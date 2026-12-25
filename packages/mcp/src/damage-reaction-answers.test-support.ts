@@ -430,6 +430,12 @@ export const sendsDartsAt =
     };
   };
 
+/** A trait that could leave the creature 1 Hit Point isn't used. */
+export const dealsOrdinaryDamage: Answer = (hole) =>
+  hole.kind === "attackDamageDisposition"
+    ? { value: { kind: "ordinaryDamage" } }
+    : undefined;
+
 /** The questions of these answers' game, for what an attack offered. */
 export const noting = (questions: Json[]): Answer =>
   ifAsked((hole) => {

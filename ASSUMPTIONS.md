@@ -3293,14 +3293,14 @@ has no immediate effect when cast in this way."
 **Assumption:** A Monk with Empowered Strikes chooses Force or the normal damage
 type together with the attack, before the attack roll. Discovery offers one
 Unarmed Strike for each type. A Retaliation offers one attack for each type, and
-so does an Opportunity Attack when the table reports the Monk's threat with
-each. A readied strike names its type when it is readied. On the Monk's own turn
-this costs nothing: no roll or answer between the declaration and the damage
-tells the player more about the target's defenses. The type is also chosen for
-an attack that then misses. A readied strike does lose something. Its type is
-fixed before the trigger, when the player may not know which creature will be
-hit, so a strike readied as Bludgeoning can't turn to Force against a creature
-with Resistance to Bludgeoning.
+so does an Opportunity Attack (A194). A readied strike names its type when it is
+readied. On the Monk's own turn this costs nothing: no roll or answer between
+the declaration and the damage tells the player more about the target's
+defenses. The type is also chosen for an attack that then misses. A readied
+strike does lose something. Its type is fixed before the trigger, when the
+player may not know which creature will be hit, so a strike readied as
+Bludgeoning can't turn to Force against a creature with Resistance to
+Bludgeoning.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md:5204`, "Empowered
 Strikes": "Whenever you deal damage with your Unarmed Strike, it can deal your
@@ -3736,3 +3736,113 @@ roll if you are within 5 feet of an enemy who can see you". The rules don't say
 whether a hit with True Strike's weapon is a hit "with that cantrip".
 
 [Repelling Blast](packages/battle-runtime/src/battle-reducer/cantrip-hit-push.ts).
+
+## A190: What has begun goes on after its creature drops to 0 Hit Points
+
+**Assumption:** A spell that is cast goes on after its caster drops to 0 Hit
+Points or dies in the middle of it, by its own spell or by a Reaction. The rays
+of Scorching Ray and the beams of Eldritch Blast that are left still strike the
+targets named for them, and Chromatic Orb still leaps. The table names the
+creature that the orb leaps to, as it does for a conscious caster, or says that
+none is in range. Only Concentration ends: a spell that needs it, whose caster
+dropped to a Reaction to the casting, does what it does at once, and its lasting
+effect ends right away.
+
+A weapon attack that has hit goes on in the same way. What the creature would
+begin after that is lost: its next attack, the rest of a Multiattack, a Bonus
+Action, and the extra attack of Cleave or Horde Breaker, unless that attack is
+already rolled for. The creature's turn then ends as usual, and its Death Saving
+Throws start on its next turn.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md:4720`, "Scorching Ray":
+"You hurl three fiery rays. You can hurl them at one target within range or at
+several. Make a ranged spell attack for each ray." `spells.md:2055` and `:2057`,
+"Eldritch Blast": "You hurl a beam of crackling energy." "The spell creates two
+beams at level 5". `spells.md:979`, "Chromatic Orb": "the orb leaps to a
+different target of your choice within 30 feet of the target." The rays, the
+beams and the orb are there once the spell is cast, and the action is taken.
+`rules-glossary.md:927`, "Incapacitated": "You can't take any action, Bonus
+Action, or Reaction." `:929`: "Your Concentration is broken." "Unconscious"
+(`:1507` to `:1517`) adds Prone, a Speed of 0 and "You're unaware of your
+surroundings", and says nothing of a spell that is cast either.
+
+The other reading is that the rest of the spell is lost, because each ray is an
+attack that the caster makes, and an Unconscious creature can neither attack nor
+choose where the orb leaps. No rule says so. An attack roll of a spell isn't an
+action of its own, and the orb's leap isn't optional, so somebody has to say
+where it goes. That reading would also make the outcome depend on the order in
+which the rays are rolled, though the spell is "Instantaneous": its "magic
+appears only for a moment" (`spells.md:216`).
+
+Cleave is different. With it "you can make a melee attack roll with the weapon
+against a second creature" (`equipment.md:98`), and Horde Breaker's "another
+attack with the same weapon" (`classes.md:6823`) is the same: each begins
+another attack, and an Unconscious creature drops "whatever you're holding".
+
+A Reaction readied for the casting comes "right after the trigger finishes"
+(`rules-glossary.md:1206`), so the spell is cast by then too.
+
+[Admission](packages/battle-runtime/src/battle-reducer/dispatcher.ts) ·
+[Extra attacks](packages/battle-runtime/src/battle-reducer/attack-main.ts).
+
+## A194: The movement question names each creature that could make an Opportunity Attack, and the table names the reaches the walk leaves
+
+**Assumption:** The battle keeps no map, so the movement question names every
+creature that could make an Opportunity Attack against the mover: it is another
+creature, it has its Reaction, it can see the mover somewhere, it has a melee
+attack, and the mover hasn't taken the Disengage action. It gives every reach
+that these attacks have. The table lists in `provokedOpportunityAttacks` each of
+these reaches that the walk leaves, with the distance right before the mover
+leaves it. A walk can leave two reaches of one creature. The table leaves out a
+creature that wouldn't attack the mover, such as its ally, because the battle
+doesn't know the sides, and one from which the mover has Total Cover.
+
+The list doesn't check the speed the walk uses, so it still names a creature for
+a mover that provokes no Opportunity Attack when it flies (Flyby). The battle
+checks that, and the sight the table states for the walk, when the walk is
+answered, and then it offers nothing.
+
+A report that names no attack is offered to the creature with each melee attack
+whose reach the mover leaves there, and it chooses one or lets it pass. That
+reach is the shortest one that covers the reported distance: a mover that steps
+back from 5 feet is still within a reach of 10 feet, so it provokes no attack
+with a Glaive. With two reports the creature chooses among the attacks of both.
+A report for which none of them reach, or with Total Cover, is refused, and so
+is the same reach reported twice. An attack that is "Melee or Ranged" is offered
+only as a melee attack. A Stat Block's natural attacks count as weapons. A
+report for a creature with no melee attack it can make is accepted and offers
+nothing.
+
+**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md:1121`,
+"Opportunity Attacks": "You can make an Opportunity Attack when a creature that
+you can see leaves your reach using its action, its Bonus Action, its Reaction,
+or one of its speeds. To make the Opportunity Attack, take a Reaction to make one
+melee attack with a weapon or an Unarmed Strike against the provoking creature."
+`.references/srd-5.2.1/equipment.md:82`, "Reach": "A Reach weapon adds 5 feet to
+your reach when you attack with it, as well as when determining your reach for
+Opportunity Attacks with it." So each attack has its own reach.
+`.references/srd-5.2.1/rules-glossary.md:750`, "Disengage": "your movement
+doesn't provoke Opportunity Attacks for the rest of the current turn." The rules
+don't say which of its melee attacks the creature uses, so it chooses. They don't
+say whether a monster's natural attack, such as a Bite, is a weapon; the model
+takes it as one.
+
+[Question](packages/battle-runtime/src/battle-reducer/opportunity-attack-reactors.ts) ·
+[Instructions](packages/mcp/src/battle-table-fact-instructions.ts).
+
+## A196: Cover that the table doesn't name for an attacker is none
+
+**Assumption:** When the table reports an attack and says nothing of cover on the
+attacker's side, the battle takes it that nothing there hides the attacker from
+the target. It asks no question for it. If the table says that the target can't
+see the attacker, that word stands, and the battle draws no conclusion about
+cover from its silence.
+
+**Rules basis / gap:** `.references/srd-5.2.1/playing-the-game.md:1033`, "Unseen
+Attackers and Targets": "When a creature can't see you, you have Advantage on
+attack rolls against it." The rule asks who sees whom and doesn't say who has to
+state it. Most attacks have no cover on the attacker's side, so a question at
+each of them would only slow the table. An attacker who stands behind something
+that hides them has a reason to say so.
+
+[Who sees whom at an attack](packages/battle-runtime/src/battle-reducer/attack-roll.ts).

@@ -13,6 +13,7 @@ import {
 } from "@dnd/shared/creature-type-protection";
 import type { DamageType, DiceExpr } from "@dnd/surface/surface/types";
 import { Schema } from "effect";
+import { exactSchema } from "../exact-schema.ts";
 import { BattleEffectOccurrenceTemplateSchemaFields } from "./template-codec.ts";
 import { MARKED_TARGET_FINDING_SKILLS } from "../battle-reducer/domain-constants.ts";
 import {
@@ -54,13 +55,6 @@ type ConcentrationBattleActiveEffectExpiration = Extract<
   BattleActiveEffectExpiration,
   { readonly kind: "concentration" }
 >;
-
-function exactSchema<Expected>() {
-  return <Encoded, Actual extends Expected>(
-    schema: Schema.Codec<Actual, Encoded, never, never> &
-      ([Expected] extends [Actual] ? unknown : never),
-  ): Schema.Codec<Actual, Encoded, never, never> => schema;
-}
 
 /** The turn a spell was cast on: its caster's turn and the round. */
 export const BattleTurnAnchorSchema = Schema.Struct({

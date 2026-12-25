@@ -34,6 +34,17 @@ export const TARGET_SIGHT_INSTRUCTION =
 export const STOPPED_WALK_INSTRUCTION =
   "When a Reaction's hit knocks a walking mover Prone or makes its Speed 0, it stops where it was hit, and the walk spends no movement.";
 
+/** SRD 5.2.1 "Opportunity Attacks": the table says whose reach a route leaves. */
+export const OPPORTUNITY_ATTACK_REACH_INSTRUCTION =
+  "When a movement hole has opportunityAttackReactors, each entry names a creature that could make an Opportunity Attack against the mover, and reachesFeet lists the reaches of its melee attacks. For each of these reaches that the route leaves, add one {reactorId, distanceFeet} to value.provokedOpportunityAttacks, where distanceFeet is the distance between the two right before the mover leaves that reach. A route can leave two reaches of one creature. Leave out a creature that wouldn't attack the mover, such as its ally, and one from which the mover has Total Cover. Add cover when the table rules that the mover has Half or Three-Quarters Cover from it, and moverSightFacts when its sight of the mover depends on the line or the light. Name no attack: when that creature can still make one, the battle offers it its Opportunity Attack with each melee attack whose reach is left, and it chooses one or lets it pass. Send [] when that leaves nothing to list, and always when the hole has no opportunityAttackReactors, for example after the mover's Disengage.";
+
+/** Two ways to make one attack are two choices with the same name (issue #1218). */
+export const SAME_NAME_ATTACKS_INSTRUCTION =
+  "Choices with the same name differ in their subject. A weapon or an Unarmed Strike differs in attackAbility, such as a Finesse weapon with Strength or Dexterity, or in attackDamageType. A Stat Block attack differs in statBlockDamageSelection, which says for each part of its damage whether the table rolls it (rolled) or takes the printed number (static): it is offered 2 times when one part has dice, 4 times with two such parts and 8 times with three.";
+
+/** How a regular host takes or passes an Opportunity Attack. */
+export const OPPORTUNITY_ATTACK_DECISION_INSTRUCTION = `An Opportunity Attack decision (frontier.trigger opportunityAttack) has one choice for each attack the reactor can make, named by its presentation.name. To take one, send {kind: interruptDecision, holeId: decisionHole.holeId, value: {kind: resolve, responderId: the choice's subject.reactorId, choice: {kind: opportunityAttack, selection, fills: []}}}, where selection is that choice's subject without tag, actorId, command, reactorId, targetId, distanceFeet and cover. To let it pass, send value {kind: decline, responderId}. ${SAME_NAME_ATTACKS_INSTRUCTION}`;
+
 /** SRD 5.2.1 "Retaliation" and "Hellish Rebuke". */
 export const DAMAGE_TAKEN_REACTION_INSTRUCTION =
   "When hole.damageTakenReactionRequests is present, each entry names a creature that could take a Reaction to this damage, such as Retaliation or Hellish Rebuke. For each reactorId that this answer targets, or that is in its area, if damageSourceId is within rangeFeet of it, include one damageSourceWithinReactionRange fact {reactorId, damageSourceId, sourceProcedureRef, rangeFeet, reactorCanSeeSource}; reactorCanSeeSource says whether the reactor sees it when the damage lands, which an attacker unseen for its attack roll can be, and an entry with requiresVisibleSource needs it to be true. Without the fact that Reaction isn't offered.";

@@ -29,6 +29,7 @@ import {
   choosesFire,
   orbHits,
   refuses,
+  withLevelTwoSlot,
 } from "./impossible-spell-battle.test-support.ts";
 
 const NoLeapTargetHoleSchema = Schema.Struct({
@@ -38,13 +39,6 @@ const NoLeapTargetHoleSchema = Schema.Struct({
     rangeFeet: Schema.Literal(30),
   }),
 });
-
-/** The spell's second act: a level 5 caster has slots of levels 1 to 3. */
-const withLevelTwoSlot = (spell: string) => {
-  let slotLevel = 0;
-  return (act: { readonly summary: string }) =>
-    castsSpell(spell)(act) && ++slotLevel === 2;
-};
 
 // .references/srd-5.2.1/spells.md:979 (Chromatic Orb): "the orb leaps to a
 // different target of your choice within 30 feet of the target."

@@ -12,6 +12,7 @@ import {
 import { movementFeet, type MovementFeet } from "@dnd/shared/types";
 import { Result } from "effect";
 import { frightenedSourceIdsField } from "./frightened-approach.ts";
+import { opportunityAttackReactorsField } from "./opportunity-attack-reactors.ts";
 
 import type {
   BattleActiveEffect,
@@ -29,7 +30,7 @@ import {
   currentActorId,
 } from "./creature-state-leaves.ts";
 import { applyDashToActor } from "./mobility-actions.ts";
-import { movementHole, movementHoleWithBudget } from "./movement-holes.ts";
+import { movementHoleWithBudget } from "./movement-holes.ts";
 import {
   battleMovementBudgetForActor,
   combatantCanMoveWithBudget,
@@ -107,7 +108,7 @@ export function dashAwayIsPending(
   return (
     flightStageThisTurn(state, effect) !== "done" &&
     canSpendMovement(state.currentTurnResources) &&
-    dashAwayMovementHole(state, actorId) !== null
+    flightBudget(state, actorId) !== null
   );
 }
 
@@ -115,27 +116,47 @@ export function dashAwayIsPending(
  * The movement a fleeing creature has with the Dash its flight takes, or null
  * when it can't move even so.
  */
+function flightBudget(
+  state: BattleState,
+  actorId: CombatantId,
+): Pick<
+  ReturnType<typeof movementHoleWithBudget>,
+  "movementBudgetFeet" | "speedKinds"
+> | null {
+  const speedKinds = battleMovementBudgetForActor(
+    state,
+    actorId,
+  ).speedKinds.map(({ kind }) => ({
+    kind,
+    movementBudgetFeet: flightBudgetFeet(state, actorId, kind),
+  }));
+  const walk = speedKinds.find(({ kind }) => kind === "walk") ?? speedKinds[0];
+  return walk !== undefined &&
+    speedKinds.some(({ movementBudgetFeet }) =>
+      combatantCanMoveWithBudget(state, actorId, movementBudgetFeet),
+    )
+    ? { movementBudgetFeet: walk.movementBudgetFeet, speedKinds }
+    : null;
+}
+
+/** The question of a fleeing creature's movement, or null when it can't move. */
 export function dashAwayMovementHole(
   state: BattleState,
   actorId: CombatantId,
   fleesFromId?: CombatantId,
-): ReturnType<typeof movementHole> | null {
-  const speedKinds = movementHole(state, actorId).speedKinds.map(
-    ({ kind }) => ({
-      kind,
-      movementBudgetFeet: flightBudgetFeet(state, actorId, kind),
-    }),
-  );
-  const walk = speedKinds.find(({ kind }) => kind === "walk") ?? speedKinds[0];
-  if (walk === undefined) return null;
-  return speedKinds.some(({ movementBudgetFeet }) =>
-    combatantCanMoveWithBudget(state, actorId, movementBudgetFeet),
-  )
-    ? {
-        ...movementHoleWithBudget(actorId, walk.movementBudgetFeet, speedKinds),
+): ReturnType<typeof movementHoleWithBudget> | null {
+  const budget = flightBudget(state, actorId);
+  return budget === null
+    ? null
+    : {
+        ...movementHoleWithBudget(
+          actorId,
+          budget.movementBudgetFeet,
+          budget.speedKinds,
+        ),
         ...frightenedSourceIdsField(state, actorId, fleesFromId),
-      }
-    : null;
+        ...opportunityAttackReactorsField(state, actorId),
+      };
 }
 
 /**

@@ -21,6 +21,7 @@ import {
   resolveMoveAfterMovement,
 } from "./movement-procedures.ts";
 import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
+import { opportunityAttackReactorsField } from "./opportunity-attack-reactors.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
@@ -198,6 +199,10 @@ function resolveChosenActivationMovement(
             movementBudgetFeet: budget.movementBudgetFeet,
             speedKinds: budget.speedKinds,
             ...frightenedSourceIdsField(
+              input.activatedState,
+              request.subject.actorId,
+            ),
+            ...opportunityAttackReactorsField(
               input.activatedState,
               request.subject.actorId,
             ),

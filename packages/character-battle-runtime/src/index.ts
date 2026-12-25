@@ -182,7 +182,6 @@ export {
   battleCreatureInitIssueLeaves,
   battleCreatureInitIssueMessage,
   battleCreatureInitIssues,
-  characterArmorClassState,
   characterBattleWeaponAttackInitProjection,
   characterBuildEquippedWeaponBattleBlockers,
   CHARACTER_WEAPON_ATTACK_SLOTS,

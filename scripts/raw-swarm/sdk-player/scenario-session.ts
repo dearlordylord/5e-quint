@@ -11,6 +11,7 @@ import type {
   BattleOrdinaryHole,
   BattleOrdinaryMovementRouteOccupant,
   BattleOpportunityAttackThreat,
+  BattleOpportunityAttackThreatReport,
   BattleFill,
   BattleHole,
   BattleTargetChoiceHole,
@@ -3638,7 +3639,7 @@ function scenarioPositionId(
 
 function sameOpportunityAttackThreats(
   first: readonly BattleOpportunityAttackThreat[],
-  second: readonly BattleOpportunityAttackThreat[],
+  second: readonly BattleOpportunityAttackThreatReport[],
 ): boolean {
   return (
     first.length === second.length &&

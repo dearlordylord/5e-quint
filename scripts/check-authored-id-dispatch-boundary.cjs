@@ -1277,11 +1277,7 @@ const EXECUTION_IDENTITY_COLLISION_EXEMPTIONS = [
     [
       {
         identifier: "teleportDestination",
-        roles: [
-          "discriminant-literal",
-          "registry-key",
-          "schema-discriminant-literal",
-        ],
+        roles: ["registry-key", "schema-discriminant-literal"],
       },
     ],
     "teleport names the generic relocation destination mechanic",
@@ -2962,9 +2958,9 @@ EXECUTION_IDENTITY_COLLISION_EXEMPTIONS.push(
 );
 
 const EXECUTION_IDENTITY_COLLISION_SITE_EVIDENCE = {
-  sha256: "2eba8376bba67564595995dea22a3791886cc833eef3ec6fdf96a7404d6b28d0",
-  siteCount: 1913,
-  violationCount: 2077,
+  sha256: "71da53687a20fe6fd99009b00604cd451401d60b3dd664ee23a6e8b4f33b9f6d",
+  siteCount: 1902,
+  violationCount: 2062,
 };
 
 function escapeForRegExp(text) {

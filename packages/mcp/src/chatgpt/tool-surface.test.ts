@@ -729,7 +729,9 @@ describe("ChatGPT tool surface", () => {
       throw new Error("Expected movement guidance.");
     const movement = guidance.movementInputs[0];
     if (movement === undefined) throw new Error("Expected a movement example.");
-    expect(movement.instructions.join(" ")).toContain("table confirms none");
+    expect(movement.instructions.join(" ")).toContain(
+      "always when the hole has no opportunityAttackReactors",
+    );
     expect(
       Schema.decodeUnknownSync(BattleFillSchema)(movement.example),
     ).toMatchObject({
