@@ -181,7 +181,6 @@
     "packages/character-battle-runtime/src/synthetic-cleave-sdk-integration.test.ts": 1,
     "packages/character-battle-runtime/src/wizard-ten-created-empowered-evocation-sdk.test.ts": 1,
     "packages/mcp/src/admin-mirror.test.ts": 1,
-    "packages/mcp/src/answers-around-reactions.test.ts": 1,
     "packages/mcp/src/attack-roll-after-reaction.test.ts": 1,
     "packages/mcp/src/attacks-in-a-turn-play.test.ts": 2,
     "packages/mcp/src/barbarian-retaliation.test.ts": 2,

@@ -18,11 +18,6 @@ type Gap = {
  */
 const KNOWN_GAPS: readonly Gap[] = [
   {
-    fact: "hordeBreakerSecondTargetEligible",
-    question: "Horde Breaker second target",
-    why: "The target is refused without it (#1351).",
-  },
-  {
     fact: "meleeRedirectTargetWithin5Feet",
     question: "Attack damage reduction redirect target",
     why: "The target of Deflect Attacks is refused without it (#1319).",

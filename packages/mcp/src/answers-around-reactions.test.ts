@@ -32,6 +32,7 @@ import {
   completeSupportedProgressionDraft,
   testProgression,
 } from "../../character-creation-runtime/src/supported-progression-fill.test-support.ts";
+import { attacksSecond } from "./attack-facts-answers.test-support.ts";
 import {
   attacksFrom,
   castsAt,
@@ -305,28 +306,6 @@ async function dodges(
 const usesHordeBreaker: Answer = (hole) =>
   hole.label === "Use Horde Breaker" ? { value: "use" } : undefined;
 
-const SecondTargetSchema = Schema.Struct({
-  holeId: Schema.String.check(Schema.isPattern(/horde-breaker/)),
-  procedureRef: Schema.String,
-  attack: Schema.Struct({ actorId: Schema.String }),
-});
-
-/** Names Horde Breaker's second target, beside the Ogre struck first. */
-const strikesSecond =
-  (targetId: string): Answer =>
-  (hole) =>
-    Schema.is(SecondTargetSchema)(hole)
-      ? attacksFrom(targetId, 5, () => [
-          {
-            kind: "hordeBreakerSecondTargetEligible",
-            attackerId: hole.attack.actorId,
-            sourceProcedureRef: hole.procedureRef,
-            originalTargetId: OGRE,
-            secondTargetId: targetId,
-          },
-        ])(hole)
-      : undefined;
-
 type Act = Parameters<Parameters<Table["act"]>[0]>[0];
 type Offered = Awaited<ReturnType<Table["act"]>>;
 
@@ -527,7 +506,7 @@ describe.each(SURFACES)(
             [attacksFrom(OGRE, 5), hits],
           ),
           [
-            strikesSecond(HUNTED),
+            attacksSecond(HUNTED),
             hits,
             dealsDamageFirst,
             rollsTwos,

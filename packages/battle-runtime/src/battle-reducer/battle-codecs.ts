@@ -3670,6 +3670,12 @@ const BattleHolePayloadMembers = [
           attackerId: CombatantId,
           firstTargetId: CombatantId,
         }),
+        Schema.Struct({
+          kind: Schema.Literal("hordeBreakerSecondTargetEligible"),
+          attackerId: CombatantId,
+          sourceProcedureRef: BattleProcedureExecutionRef,
+          originalTargetId: CombatantId,
+        }),
         Schema.Struct(UnitFeatureVisibleTargetFactRequestFields),
       ]),
     ),
@@ -9989,7 +9995,17 @@ function serializedBattleHoleExecutionReferences(
             ? [
                 source(
                   request.sourceProcedureRef,
-                  "bardId" in request ? request.bardId : request.actorId,
+                  Match.value(request).pipe(
+                    Match.when(
+                      { bardId: Match.string },
+                      ({ bardId }) => bardId,
+                    ),
+                    Match.when(
+                      { attackerId: Match.string },
+                      ({ attackerId }) => attackerId,
+                    ),
+                    Match.orElse(({ actorId }) => actorId),
+                  ),
                 ),
               ]
             : [],

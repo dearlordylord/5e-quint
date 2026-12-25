@@ -3146,7 +3146,8 @@ function chosenTargetFactsForTest(
   if (request === undefined) return [];
   if (request.kind === "heightenedStepOfTheWindCarryEligible")
     return [{ ...request, carriedCreatureId: targetId }];
-  return request.kind === "cleaveSecondTargetWithin5FeetOfFirstTarget"
+  return request.kind === "cleaveSecondTargetWithin5FeetOfFirstTarget" ||
+    request.kind === "hordeBreakerSecondTargetEligible"
     ? [{ ...request, secondTargetId: targetId }]
     : [{ ...request, targetId }];
 }

@@ -6619,6 +6619,7 @@ export type BattleTargetChoiceHole = Extract<
       | "heightenedStepOfTheWindCarryEligible"
       | "unitFeatureVisibleTargetWithinRange"
       | "cleaveSecondTargetWithin5FeetOfFirstTarget"
+      | "hordeBreakerSecondTargetEligible"
     >;
     /**
      * The fact that the target hears the user, which answers a

@@ -1197,6 +1197,20 @@ export const HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE: BattleUnitFeatureDecision
     choices: ["use", "decline"],
   };
 
+/** The fact that makes a creature Horde Breaker's second target. */
+function hordeBreakerSecondTargetFactRequest(
+  attackerId: CombatantId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  originalTargetId: CombatantId,
+): BattleChosenTargetFactRequest<"hordeBreakerSecondTargetEligible"> {
+  return {
+    kind: "hordeBreakerSecondTargetEligible",
+    attackerId,
+    sourceProcedureRef,
+    originalTargetId,
+  };
+}
+
 export function huntersPreyHordeBreakerTargetHole(
   state: BattleState,
   attackerId: CombatantId,
@@ -1212,6 +1226,11 @@ export function huntersPreyHordeBreakerTargetHole(
     label: "Horde Breaker second target",
     requiresTableSpatialFact: true,
     attack: followUpAttackTargetRequest(state, attackerId, attack, choices),
+    targetSpatialFactRequest: hordeBreakerSecondTargetFactRequest(
+      attackerId,
+      sourceProcedureRef,
+      firstTargetId,
+    ),
     procedureRef: sourceProcedureRef,
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(
       state,
@@ -1372,14 +1391,16 @@ export function huntersPreyHordeBreakerTargetAdmission(input: {
 }): AdditionalWeaponAttackTargetAdmission | null {
   const secondTarget = input.secondTarget;
   if (secondTarget === undefined) return null;
+  const request = hordeBreakerSecondTargetFactRequest(
+    input.attackerId,
+    input.sourceProcedureRef,
+    input.firstTargetId,
+  );
   if (
     secondTarget.combatantId === input.firstTargetId ||
     !input.targetSpatialFacts.some(
       (fact) =>
-        fact.kind === "hordeBreakerSecondTargetEligible" &&
-        fact.attackerId === input.attackerId &&
-        fact.sourceProcedureRef === input.sourceProcedureRef &&
-        fact.originalTargetId === input.firstTargetId &&
+        factAnswersRequest(fact, request) &&
         fact.secondTargetId === secondTarget.combatantId,
     )
   )

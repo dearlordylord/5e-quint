@@ -7,7 +7,10 @@ import {
   attacks,
   attacksSecond,
 } from "./attack-facts-answers.test-support.ts";
-import { greataxeBarbarianAndOgres } from "./attack-sequence-battle.test-support.ts";
+import {
+  greataxeBarbarianAndOgres,
+  hordeBreakerRangerAndOgres,
+} from "./attack-sequence-battle.test-support.ts";
 import {
   declines,
   hits,
@@ -54,8 +57,10 @@ const ROLLS = [
 
 describe.each(SURFACES)("a second target on the %s surface", (surface) => {
   // .references/srd-5.2.1/equipment.md:98 (Cleave): "a second creature within 5
-  // feet of the first that is also within your reach". playing-the-game.md:1031
-  // and 1033: "When you make an attack roll against a target you can't see, you
+  // feet of the first that is also within your reach". classes.md:6823
+  // (Horde Breaker): "a different creature that is within 5 feet of the original
+  // target, that is within the weapon's range, and that you haven't attacked this
+  // turn." playing-the-game.md:1031 and 1033: "When you make an attack roll against a target you can't see, you
   // have Disadvantage on the roll." "When a creature can't see you, you have
   // Advantage on attack rolls against it."
   describe.each([
@@ -63,6 +68,11 @@ describe.each(SURFACES)("a second target on the %s surface", (surface) => {
       use: "Cleave",
       weapon: "with Greataxe",
       battle: greataxeBarbarianAndOgres,
+    },
+    {
+      use: "Horde Breaker",
+      weapon: "with Longsword",
+      battle: hordeBreakerRangerAndOgres,
     },
   ])("of $use", ({ use, weapon, battle }) => {
     it.each(ROLLS)(
