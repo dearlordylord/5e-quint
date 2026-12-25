@@ -46,7 +46,7 @@ let dwarvenResilience =
       , species = "dwarf"
       , provenance =
           { kind = "srd-5.2.1"
-          , section = "character-origins.md#Dwarf"
+          , section = "character-origins.md:172"
           }
 
       , mechanics =

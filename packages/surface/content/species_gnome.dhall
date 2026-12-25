@@ -6,7 +6,7 @@ let gnome =
       , name = "Gnome"
       , provenance =
         { kind = "srd-5.2.1"
-        , section = "character-creation.md:183-187; character-origins.md:235-262"
+        , section = "character-creation.md:183-187; character-origins.md:235-251"
         }
       , size = { kind = "fixed", size = "small" }
       , species = "gnome"

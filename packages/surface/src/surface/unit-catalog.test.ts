@@ -8408,8 +8408,7 @@ describe("SRD Unit catalog boundary", () => {
       },
       provenance: {
         kind: "srd-5.2.1",
-        section:
-          "classes.md#Sorcerer Class Features; classes.md#Level 2: Font of Magic",
+        section: "classes.md:7224-7603; classes.md#Level 2: Font of Magic",
       },
     });
   });

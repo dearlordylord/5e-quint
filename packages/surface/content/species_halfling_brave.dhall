@@ -15,7 +15,7 @@ let brave =
       , name = "Brave"
       , provenance =
         { kind = "srd-5.2.1"
-        , section = "character-origins.md#Halfling"
+        , section = "character-origins.md:287"
         }
       , species = "halfling"
       }

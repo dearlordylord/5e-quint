@@ -21,7 +21,7 @@ let openHandTechnique =
       , className = "monk"
       , acquiredAtLevel = 3
       , provenance =
-          { kind = "srd-5.2.1", section = "classes.md:5264-5274" }
+          { kind = "srd-5.2.1", section = "classes.md#Level 3: Open Hand Technique" }
 
       , mechanics =
           { family = "open_hand_technique"
