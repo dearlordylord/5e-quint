@@ -22,24 +22,27 @@ function spatialFactRequest(hole: BattleHole) {
     return { request: hole.noLeapTargetRequest, count: exactly(1) };
   if ("attachedMonsterReachRequest" in hole)
     return { request: hole.attachedMonsterReachRequest, count: exactly(1) };
+  if (hole.kind === "abilityCheck")
+    return { request: hole.helperReachRequest, count: exactly(1) };
+
+  return { request: chosenTargetFactRequest(hole), count: { minItems: 1 } };
+}
+
+/** The fact a hole asks for about the target that its answer chooses. */
+function chosenTargetFactRequest(
+  hole: BattleHole,
+): SpatialFactRequest | undefined {
   if (
     hole.kind === "targetChoice" &&
     hole.visibleSecondaryDamageTargetRequest !== undefined
   ) {
     const { rangeFromOriginalTargetFeet: _limit, ...request } =
       hole.visibleSecondaryDamageTargetRequest;
-    return { request, count: { minItems: 1 } };
+    return request;
   }
-  if (hole.kind === "abilityCheck")
-    return { request: hole.helperReachRequest, count: exactly(1) };
-
-  return {
-    request:
-      "targetSpatialFactRequest" in hole
-        ? hole.targetSpatialFactRequest
-        : undefined,
-    count: { minItems: 1 },
-  };
+  return "targetSpatialFactRequest" in hole
+    ? hole.targetSpatialFactRequest
+    : undefined;
 }
 
 type SpatialFactRequest = {
