@@ -3305,12 +3305,10 @@ function questionsAfterAnswers(
   const { session, envelope } = before;
   const { holes } = before.envelope.frontier;
   const answered = answersOf(operation)[index]?.holeId;
-  return {
-    holes: holes.some(({ holeId }) => holeId === answered)
-      ? holes
-      : questionsOffered(input),
-    retry: { session, envelope },
-  };
+  // The act begun doesn't ask what only its offer lists, so it isn't begun then.
+  return holes.some(({ holeId }) => holeId === answered)
+    ? { holes, retry: { session, envelope } }
+    : { holes: questionsOffered(input) };
 }
 
 /**

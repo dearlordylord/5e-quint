@@ -15,7 +15,7 @@ import {
   castsAt,
   failsSave,
   misses,
-  rollsTwos,
+  rollsSpellDamage,
 } from "./damage-reaction-answers.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
@@ -58,7 +58,7 @@ describe.each(SURFACES)("on the %s surface", (surface) => {
         castsAt(CASTER),
         flameTurnsToOgre,
         failsSave(OGRE),
-        rollsTwos,
+        rollsSpellDamage(2, 2),
       ]);
       expect(hitPointsOf(burned, OGRE)).toBeLessThan(68);
       await table.endTurn();
@@ -67,7 +67,7 @@ describe.each(SURFACES)("on the %s surface", (surface) => {
       await table.act(casts("Sacred Flame"), [
         castsAt(OGRE),
         failsSave(OGRE),
-        rollsTwos,
+        rollsSpellDamage(2, 2),
       ]);
       await table.goesOn();
     });
@@ -106,21 +106,17 @@ it("a wrong copy of Counterspell's range is refused on the regular surface, and 
             ).map((fact) => ({ ...fact, rangeFeet: 90 })),
           };
     };
-    await expect(
-      table.act(
-        ({ label, summary }) =>
-          label === "Chromatic Orb" && !summary.startsWith("Ready"),
-        [wrongRange],
-      ),
-    ).rejects.toThrow("copies none of its entries");
-    const offered = await table.settle(
-      await table.played("read_battle_state", {}),
-      [
-        seesTheCasting,
-        says("damageTypeChoice", "fire"),
-        castsAt(SECOND_CASTER, undefined, { distanceFeet: 30 }),
-      ],
+    const orb: Parameters<Table["act"]>[0] = ({ label, summary }) =>
+      label === "Chromatic Orb" && !summary.startsWith("Ready");
+    await expect(table.act(orb, [wrongRange])).rejects.toThrow(
+      "copies none of its entries",
     );
+    // The act isn't begun, and offers its questions again.
+    const offered = await table.act(orb, [
+      seesTheCasting,
+      says("damageTypeChoice", "fire"),
+      castsAt(SECOND_CASTER, undefined, { distanceFeet: 30 }),
+    ]);
     expect(offeredCommands(offered)).toContain("castTriggeredReactionSpell");
     await table.passes(offered, [misses]);
     await table.goesOn();

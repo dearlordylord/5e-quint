@@ -326,13 +326,24 @@ describe.each([
         { sourceProcedureRef: subject.procedureRef },
       ],
     ])("is refused with %s, and can be given again", (_what, wrong) => {
-      expect(answers({ ...entry, ...wrong })).toMatchObject({
+      const refused = answers({ ...entry, ...wrong });
+      expect(refused).toMatchObject({
         tag: "invalid",
+        // The act isn't begun: only its offer lists the question.
+        transaction: null,
         resolution: {
           message:
             'The question "Spell-cast Reaction facts" doesn\'t ask for a spellCasterWithinReactionRange fact that copies none of its entries. Answer it without that.',
         },
       });
+      if (refused.tag === "defect") throw new Error("Expected a refusal.");
+      const { frontier } = refused.resolution.envelope;
+      expect(frontier.kind === "acts" ? frontier.acts : []).toContainEqual(
+        expect.objectContaining({
+          subject,
+          initialHoles: expect.arrayContaining([hole]),
+        }),
+      );
       expect(answers(entry).tag).toBe("needsHoles");
     });
 
