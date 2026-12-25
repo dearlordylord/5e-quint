@@ -39,7 +39,10 @@ export type MbtRunSettings = {
 };
 
 export type MbtRunOptions<S, Actions extends SimpleActionMap> = MbtSpec &
-  Required<Pick<SimpleRunOptions<S, Actions>, "driver" | "stateCheck">> & {
+  Pick<SimpleRunOptions<S, Actions>, "driver"> & {
+    readonly stateCheck: NonNullable<
+      SimpleRunOptions<S, Actions>["stateCheck"]
+    >;
     /** The most steps that the test supports. `MBT_STEPS` can only lower it. */
     readonly maxSteps: number;
   };
