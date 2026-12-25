@@ -212,6 +212,7 @@ describe.each(SURFACES)("nowhere to go on the %s surface", (surface) => {
         casterAgainst("Cleric", "ghoul", "dire_wolf"),
         async (table) => {
           await turnsTheGhoul(table);
+          table.failOnUnaskedAnswers();
           table.opensEveryGame();
           const offered = await table.act(flees, [
             goes(30, {
