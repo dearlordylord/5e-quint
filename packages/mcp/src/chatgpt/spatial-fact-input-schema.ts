@@ -29,20 +29,25 @@ function spatialFactRequest(hole: BattleHole) {
 }
 
 /** The fact a hole asks for about the target that its answer chooses. */
-function chosenTargetFactRequest(
-  hole: BattleHole,
-): SpatialFactRequest | undefined {
-  if (
-    hole.kind === "targetChoice" &&
-    hole.visibleSecondaryDamageTargetRequest !== undefined
-  ) {
+function chosenTargetFactRequest(hole: BattleHole) {
+  if (hole.kind !== "targetChoice")
+    return "targetSpatialFactRequest" in hole
+      ? hole.targetSpatialFactRequest
+      : undefined;
+  if (hole.pushRequest !== undefined) {
+    const { pusherId, targetId } = hole.pushRequest;
+    return {
+      kind: "attackForcedMovement",
+      attackerId: pusherId,
+      targetId,
+    } as const;
+  }
+  if (hole.visibleSecondaryDamageTargetRequest !== undefined) {
     const { rangeFromOriginalTargetFeet: _limit, ...request } =
       hole.visibleSecondaryDamageTargetRequest;
     return request;
   }
-  return "targetSpatialFactRequest" in hole
-    ? hole.targetSpatialFactRequest
-    : undefined;
+  return hole.targetSpatialFactRequest;
 }
 
 type SpatialFactRequest = {

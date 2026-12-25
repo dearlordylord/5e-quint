@@ -731,6 +731,47 @@ test("a chosen Cleave's target question says how to answer that there is no targ
   );
 });
 
+// SRD 5.2.1 equipment.md:104 (Push): "you can push the creature up to 10 feet
+// straight away from yourself if it is Large or smaller."
+test("a push's question takes no answer without where its target ends", () => {
+  const question = {
+    kind: "targetChoice",
+    holeId: holeId("push"),
+    holeInstanceKey: holeInstanceKey("push"),
+    label: "Push, where does the target end after the push?",
+    choices: [goblinId],
+    pushRequest: {
+      pusherId: fighterId,
+      targetId: goblinId,
+      upToFeet: movementFeet(10),
+    },
+  } as const;
+  const [guidance] = battleInputGuidance(question);
+  const validate = createDraft2020JsonSchemaValidator().getValidator(
+    requireJsonSchema(guidance?.fillSchema, "push fill"),
+  );
+  const ends = (...spatialFacts: readonly object[]) => ({
+    kind: question.kind,
+    holeId: question.holeId,
+    value: goblinId,
+    spatialFacts,
+  });
+  const pushed = {
+    kind: "attackForcedMovement",
+    attackerId: fighterId,
+    targetId: goblinId,
+    disposition: {
+      kind: "pushed",
+      distanceFeet: 10,
+      destinationId: "pushed-away",
+      provokesOpportunityAttacks: false,
+    },
+  };
+  expect(validate(ends(pushed)).valid).toBe(true);
+  expect(validate(ends()).valid).toBe(false);
+  expect(validate(ends({ ...pushed, attackerId: goblinId })).valid).toBe(false);
+});
+
 // SRD 5.2.1 classes.md:5180 (Deflect Attacks): "choose a creature you can see
 // within 5 feet of yourself if the attack was a melee attack or a creature you
 // can see within 60 feet of yourself that isn't behind Total Cover if the attack
