@@ -35129,9 +35129,18 @@
                               "reactorId": "corpus:stat-block-b",
                               "reachesFeet": [
                                 5
+                              ],
+                              "factRequests": [
+                                {
+                                  "field": "cover"
+                                },
+                                {
+                                  "field": "moverSightFacts"
+                                }
                               ]
                             }
-                          ]
+                          ],
+                          "factRequests": []
                         }
                       ],
                       "pendingProcedure": {
@@ -41730,9 +41739,18 @@
                               "reactorId": "corpus:stat-block-b",
                               "reachesFeet": [
                                 5
+                              ],
+                              "factRequests": [
+                                {
+                                  "field": "cover"
+                                },
+                                {
+                                  "field": "moverSightFacts"
+                                }
                               ]
                             }
-                          ]
+                          ],
+                          "factRequests": []
                         }
                       ],
                       "pendingProcedure": {
