@@ -124,11 +124,14 @@ export type Played = {
   readonly asked: readonly Question[];
   /** Who was offered a Reaction, in order, less the action's own. */
   readonly offered: readonly CombatantId[];
+  /** To what each of them could react, and with what. */
+  readonly choices: readonly string[];
 };
 
 export function played(play: Play): Played {
   const asked: Question[] = [];
   const offered: CombatantId[] = [];
+  const choices: string[] = [];
   let rollsMade = 0;
   const end = play.acts.reduce((session, act) => {
     const subject = act(session);
@@ -181,6 +184,7 @@ export function played(play: Play): Played {
             ),
           );
         offered.push(responderId);
+        choices.push(choicesOf(responderId, pending));
         return play.reactions === "declined" || responderId === play.declines
           ? { kind: "decline", responderId }
           : resolve(taken(pending, choice, at));
@@ -190,7 +194,7 @@ export function played(play: Play): Played {
     if (outcome !== "settled") throw new Error(`The action is ${outcome}.`);
     return battleRuntimeSessionWithState(session, state);
   }, play.session);
-  return { end: end.state, asked, offered };
+  return { end: end.state, asked, offered, choices };
 }
 
 /** What a question comes from. */
@@ -198,6 +202,18 @@ type Asking = {
   readonly play: Play;
   readonly session: BattleRuntimeSession;
   readonly subject: BattleSubject;
+};
+
+const choicesOf = (responderId: CombatantId, state: BattleState): string => {
+  const decision = battleFrontierInterruptDecisionForState(state);
+  const names = (decision?.choices ?? [])
+    .filter((choice) => interruptChoiceResponderId(choice) === responderId)
+    .map((choice) =>
+      choice.kind === "reactionModifier"
+        ? choice.modifier.kind
+        : choice.subject.command,
+    );
+  return `${decision?.trigger}: ${names.sort().join(", ")}`;
 };
 
 const reactionOf = (

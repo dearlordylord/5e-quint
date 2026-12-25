@@ -86,7 +86,7 @@ import {
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
 type Creature =
-  BattleState["combatants"] extends ReadonlyMap<infer _Id, infer Value>
+  BattleState["combatants"] extends ReadonlyMap<CombatantId, infer Value>
     ? Value
     : never;
 type Character = Extract<Creature["origin"], { readonly kind: "character" }>;
@@ -222,14 +222,29 @@ const multiattack: Act = ({ state }) => {
   return act.subject;
 };
 
+/** A Reaction window that an action opens when every Reaction can be taken. */
+type Window = keyof typeof WINDOWS;
+const WINDOWS = {
+  cast: { by: allyId, choices: "spellCast: castTriggeredReactionSpell" },
+  hit: {
+    by: targetId,
+    choices: "attackHit: attackDamageReduction, castTriggeredReactionSpell",
+  },
+  damage: { by: targetId, choices: "afterDamage: castTriggeredReactionSpell" },
+} as const;
+
 type ActionCase = {
   readonly action: string;
   readonly attacker: Seed | { readonly slug: string };
   readonly acts: Play["acts"];
   /** Whether the target acts, and the attacker reacts to it. */
   readonly onTargetsTurn?: true;
-  /** Who is offered a Reaction when all decline, when it isn't windowsOf's. */
-  readonly windows?: readonly CombatantId[];
+  /** The windows when all decline, when they aren't windowsOf's. */
+  readonly windows?: readonly Window[];
+  /** Whether its damage reaches both the target and the creature beside it. */
+  readonly hitsBoth?: true;
+  /** Whether it casts a spell on the way, and so asks who could react to it. */
+  readonly castsAtHit?: true;
   /** What the target of the attack has besides its Reaction. */
   readonly target?: Seed;
   readonly prepared?: Change;
@@ -260,9 +275,10 @@ const casting = (spellId: string): Play["acts"] => [
 
 /**
  * Only the hit's. Neither Cleave's second target nor an Opportunity Attack is
- * asked with the facts that Hellish Rebuke needs, so the damage opens none.
+ * asked with the facts that Hellish Rebuke needs, so the damage opens none
+ * (#1338).
  */
-const HIT_WINDOW = [targetId];
+const HIT_WINDOW: readonly Window[] = ["hit"];
 
 /** The other creature's Help gives the first attack roll alone Advantage. */
 const helped: Change = (state) => ({
@@ -360,10 +376,12 @@ const ACTIONS: readonly ActionCase[] = [
       ...spellcaster({ className: "paladin", prepared: ["divine_smite"] }),
     },
     acts: withWeapon("Longsword"),
-    windows: [targetId, allyId, targetId],
+    windows: ["hit", "cast", "damage"],
+    castsAtHit: true,
   },
   {
     action: "a Cleave past the target",
+    hitsBoth: true,
     representative: true,
     attacker: cleaver,
     acts: withWeapon("Greataxe"),
@@ -371,6 +389,7 @@ const ACTIONS: readonly ActionCase[] = [
   },
   {
     action: "a Cleave into the target",
+    hitsBoth: true,
     representative: true,
     attacker: cleaver,
     acts: withWeapon("Greataxe"),
@@ -386,6 +405,7 @@ const ACTIONS: readonly ActionCase[] = [
   },
   {
     action: "a Cleave into Multiattack Defense",
+    hitsBoth: true,
     attacker: cleaver,
     acts: withWeapon("Greataxe"),
     target: multiattackDefense,
@@ -426,7 +446,7 @@ const ACTIONS: readonly ActionCase[] = [
     action: "a Brown Bear's Multiattack",
     attacker: { slug: "brown_bear" },
     acts: [multiattack, ...withStatBlockAttacks("Bite", "Claw")],
-    windows: [targetId, targetId, targetId, targetId],
+    windows: ["hit", "damage", "hit", "damage"],
     firstHit: DAMAGE_DIE + 3,
   },
   {
@@ -439,15 +459,7 @@ const ACTIONS: readonly ActionCase[] = [
   {
     action: "Scorching Ray",
     representative: true,
-    windows: [
-      allyId,
-      targetId,
-      targetId,
-      targetId,
-      targetId,
-      targetId,
-      targetId,
-    ],
+    windows: ["cast", "hit", "hit", "hit", "damage", "damage", "damage"],
     attacker: spellcaster({ prepared: ["scorching_ray"], spellLevel: 2 }),
     prepared: helped,
     besideAnother: true,
@@ -465,6 +477,7 @@ const ACTIONS: readonly ActionCase[] = [
   },
   {
     action: "a Chromatic Orb that leaps from the target",
+    hitsBoth: true,
     attacker: spellcaster({ prepared: ["chromatic_orb"] }),
     acts: casting("chromatic_orb"),
     castsSpell: true,
@@ -474,6 +487,7 @@ const ACTIONS: readonly ActionCase[] = [
   },
   {
     action: "a Chromatic Orb that leaps to the target",
+    hitsBoth: true,
     attacker: spellcaster({ prepared: ["chromatic_orb"] }),
     acts: casting("chromatic_orb"),
     castsSpell: true,
@@ -496,7 +510,7 @@ const ACTIONS: readonly ActionCase[] = [
     action: "Ice Knife",
     attacker: spellcaster({ prepared: ["ice_knife"] }),
     acts: casting("ice_knife"),
-    windows: [allyId, targetId, targetId, targetId],
+    windows: ["cast", "hit", "damage", "damage"],
     castsSpell: true,
     ranged: true,
     firstHit: DAMAGE_DIE,
@@ -635,6 +649,10 @@ const ARMOR_CLASS = 10;
 const THROUGH = ARMOR_CLASS + 5;
 const TURNED = ARMOR_CLASS + 4;
 
+/**
+ * A Reaction. It meets the `representative` actions, or every action when it
+ * says so.
+ */
 type ReactionCase = {
   readonly reaction: string;
   readonly target: Seed;
@@ -643,8 +661,13 @@ type ReactionCase = {
   readonly meetsEveryAction?: true;
   /** The actions that can meet it; any when omitted. */
   readonly against?: (action: ActionCase) => boolean;
-  /** Against which the runtime is known to go wrong. */
-  readonly wrongAgainst?: (action: ActionCase) => boolean;
+  /** Against which the runtime is known to go wrong, and how. */
+  readonly wrongAgainst?: {
+    readonly issue: string;
+    readonly action: (action: ActionCase) => boolean;
+    /** Whether it is offered, and spent, without doing anything. */
+    readonly offered: boolean;
+  };
   readonly total: number;
   readonly prepared?: Change;
   /** Who is offered a Reaction, in order. */
@@ -704,14 +727,6 @@ const shieldCast = (
 const LONGSWORD_DAMAGE = DAMAGE_DIE + 3;
 const REBUKE_DAMAGE = DAMAGE_DIE + (DAMAGE_DIE + 1);
 const RETALIATION_ROLL = "attackRoll: weapon_longsword attack roll";
-/** Vex, Sap and the like reach the next attack roll, which is Retaliation's. */
-const nextRollMade = (id: CombatantId): Change =>
-  withCreature(id, (creature) => ({
-    ...creature,
-    activeEffects: creature.activeEffects.filter(
-      ({ kind }) => kind !== "nextAttackRollBySelf",
-    ),
-  }));
 /** Where the target can retaliate, and not with an attack of its own turn. */
 const inMelee = ({ ranged, onTargetsTurn }: ActionCase) =>
   ranged === undefined && onTargetsTurn === undefined;
@@ -754,10 +769,12 @@ const REACTIONS: readonly ReactionCase[] = [
   {
     reaction: "Uncanny Dodge",
     target: uncannyDodge,
-    // It is offered for the hit of a spell or of Cleave, and spent, and the
-    // damage stays whole.
-    wrongAgainst: (action) =>
-      action.castsSpell === true || cleavesIntoTarget(action),
+    wrongAgainst: {
+      issue: "#1337",
+      action: (action) =>
+        action.castsSpell === true || cleavesIntoTarget(action),
+      offered: true,
+    },
     total: THROUGH,
     offered: [targetId],
     // Half of the hit's damage, rounded down, is all that the target loses.
@@ -850,7 +867,6 @@ const REACTIONS: readonly ReactionCase[] = [
       "rolledDice: weapon_longsword damage (1d8+3-slashing)",
     ],
     leaves: withHitPoints(attackerId, (left) => left - LONGSWORD_DAMAGE),
-    adds: nextRollMade(targetId),
   },
   {
     reaction: "Retaliation, and Shield to it",
@@ -864,13 +880,16 @@ const REACTIONS: readonly ReactionCase[] = [
     offered: [targetId, attackerId],
     asks: [RETALIATION_ROLL],
     leaves: shieldCast(attackerId).leaves,
-    adds: all(shieldCast(attackerId).adds, nextRollMade(targetId)),
+    adds: shieldCast(attackerId).adds,
   },
   {
     reaction: "Hellish Rebuke",
     target: spellcaster({ prepared: ["hellish_rebuke"] }),
-    // It isn't offered, as HIT_WINDOW says.
-    wrongAgainst: cleavesIntoTarget,
+    wrongAgainst: {
+      issue: "#1338",
+      action: cleavesIntoTarget,
+      offered: false,
+    },
     total: THROUGH,
     offered: [targetId],
     spellSaver: attackerId,
@@ -1004,12 +1023,12 @@ const playedOn = (
     savedAtQuestions,
   });
 
-/** Who is offered a Reaction to the action when all decline. */
-const windowsOf = ({ castsSpell, windows }: ActionCase) =>
+/** The windows that the action opens when all decline. */
+const windowsOf = ({ castsSpell, windows }: ActionCase): readonly Window[] =>
   windows ?? [
-    ...(castsSpell === undefined ? [] : [allyId]),
-    targetId,
-    targetId,
+    ...(castsSpell === undefined ? [] : (["cast"] as const)),
+    "hit",
+    "damage",
   ];
 
 /** The questions without the last run of those that the Reaction asked. */
@@ -1024,9 +1043,8 @@ const without = (
         : [],
     )
     .at(-1);
-  return at === undefined
-    ? asked
-    : [...asked.slice(0, at), ...asked.slice(at + run.length)];
+  if (at === undefined) throw new Error(`Nobody asked ${run.join(", ")}.`);
+  return [...asked.slice(0, at), ...asked.slice(at + run.length)];
 };
 
 describe.each([
@@ -1034,7 +1052,7 @@ describe.each([
     declined: "every Reaction",
     meets: () => true,
     ...EVERY_REACTION,
-    windows: undefined,
+    offered: undefined,
   },
   {
     // The action goes on after its casting with no other window in between.
@@ -1042,7 +1060,7 @@ describe.each([
     meets: ({ castsSpell }: ActionCase) => castsSpell === true,
     target: {},
     ally: counterspeller,
-    windows: [allyId],
+    offered: [allyId],
   },
   {
     // The failed save comes before the damage and knocks the target Prone, which
@@ -1052,9 +1070,9 @@ describe.each([
     target: {},
     ally: spellcaster({ cantrips: ["ray_of_frost"] }),
     allyReadiesFor: "saveFailed" as const,
-    windows: [allyId],
+    offered: [allyId],
   },
-])("$declined declined", ({ meets, windows, ...reactions }) => {
+])("$declined declined", ({ meets, offered, ...reactions }) => {
   test.each(ACTIONS.filter(meets))("$action", (action) => {
     const session = battle(action, reactions);
     const reactors = [targetId, allyId];
@@ -1072,14 +1090,35 @@ describe.each([
     const declined = playedFrom(session.state, true);
 
     expect.soft(spent.offered).toEqual([]);
-    expect.soft(declined.offered).toEqual(windows ?? windowsOf(action));
-    expect.soft(without(declined.asked, [CASTING_FACTS])).toEqual(spent.asked);
+    const windows = windowsOf(action).map((window) => WINDOWS[window]);
+    expect
+      .soft(declined.offered)
+      .toEqual(offered ?? windows.map(({ by }) => by));
+    if (offered === undefined)
+      expect
+        .soft(declined.choices)
+        .toEqual(windows.map(({ choices }) => choices));
+    expect
+      .soft(
+        action.castsAtHit
+          ? without(declined.asked, [CASTING_FACTS])
+          : declined.asked,
+      )
+      .toEqual(spent.asked);
+    // The action is what its name says, and not a plain hit in every play.
+    const asked = spent.asked.map(({ question }) => question);
+    for (const label of Object.keys(action.answers?.decisions ?? {}))
+      expect.soft(asked.join()).toContain(`: ${label}`);
+    if (action.hitsBoth)
+      for (const id of [targetId, secondTargetId])
+        expect.soft(hitPointsOf(spent.end, id)).toBeLessThan(200);
     expect.soft(declined.end).toEqual(withReaction(true, reactors)(spent.end));
   });
 });
 
 describe.each(REACTIONS)("$reaction", (reaction) => {
-  const { against = () => true, wrongAgainst = () => false } = reaction;
+  const { against = () => true, wrongAgainst } = reaction;
+  const isWrong = (action: ActionCase) => wrongAgainst?.action(action) ?? false;
   const actions = ACTIONS.filter(
     (action) =>
       (reaction.meetsEveryAction ?? action.representative ?? false) &&
@@ -1125,12 +1164,36 @@ describe.each(REACTIONS)("$reaction", (reaction) => {
       );
   };
 
-  test.each(actions.filter((action) => !wrongAgainst(action)))(
+  test.each(actions.filter((action) => !isWrong(action)))(
     "$action",
     goesOnAsIfItWasThereFromTheStart,
   );
-  test.fails.each(actions.filter(wrongAgainst))(
-    "$action",
-    goesOnAsIfItWasThereFromTheStart,
-  );
+
+  // The Reaction does nothing. Once the issue is repaired this goes red, and
+  // the Reaction's `wrongAgainst` can go.
+  const wrong = actions.filter(isWrong);
+  if (wrongAgainst !== undefined)
+    test.each(wrong)(
+      `$action, wrong as ${wrongAgainst.issue} says`,
+      (action) => {
+        const session = battle(action, reaction);
+        const { total } = reaction;
+        const taken = playedOn(session, session.state, action, {
+          reactions: "taken",
+          savedAtQuestions: true,
+          total,
+        });
+        const unreacted = playedOn(
+          session,
+          withReaction(false, [targetId])(session.state),
+          action,
+          { reactions: "declined", savedAtQuestions: false, total },
+        );
+        expect(taken.offered).toEqual(wrongAgainst.offered ? [targetId] : []);
+        expect(taken.asked).toEqual(unreacted.asked);
+        expect(taken.end).toEqual(
+          withReaction(!wrongAgainst.offered, [targetId])(unreacted.end),
+        );
+      },
+    );
 });
