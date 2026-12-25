@@ -249,15 +249,17 @@ export class Table {
 
   async settle(started: Played, answers: readonly Answer[]): Promise<Played> {
     let played = started;
+    let lastStep = "";
     for (;;) {
       const { envelope, result } = played.operation.result;
       const { frontier } = envelope;
       if (result?.tag === "invalid") throw new Error(JSON.stringify(result));
       if (frontier.kind !== "holes") return played;
-      played = await this.answer(
-        frontier.replaySubject,
-        answered(frontier.holes ?? [], answers),
-      );
+      const fill = answered(frontier.holes ?? [], answers);
+      const step = JSON.stringify([frontier.holes, fill]);
+      if (step === lastStep) throw new Error(`Asked again after ${step}`);
+      lastStep = step;
+      played = await this.answer(frontier.replaySubject, fill);
     }
   }
 
