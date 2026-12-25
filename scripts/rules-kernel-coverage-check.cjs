@@ -30,6 +30,7 @@ const {
   skippedScanDirs,
 } = require("./rules-kernel-coverage-config.cjs");
 const { scanClaimFiles } = require("./rules-kernel-coverage-claim-scan.cjs");
+const { stripCommentsPreserveLines } = require("./qnt-import-closure.cjs");
 const {
   validateWitnessGates,
 } = require("./rules-kernel-coverage-witness-gates.cjs");
@@ -144,65 +145,6 @@ function packageQntRegistryPaths(rootPath) {
     .map((filePath) => repoPath(rootPath, filePath))
     .filter(isRegistryScopedQntPath)
     .sort();
-}
-
-function stripCommentsPreserveLines(text) {
-  let output = "";
-  let quote = null;
-  let escaped = false;
-  let lineComment = false;
-  let blockComment = false;
-  for (let index = 0; index < text.length; index += 1) {
-    const char = text[index];
-    const next = text[index + 1];
-    if (lineComment) {
-      if (char === "\n") {
-        lineComment = false;
-        output += "\n";
-      } else {
-        output += " ";
-      }
-      continue;
-    }
-    if (blockComment) {
-      if (char === "*" && next === "/") {
-        blockComment = false;
-        output += "  ";
-        index += 1;
-      } else {
-        output += char === "\n" ? "\n" : " ";
-      }
-      continue;
-    }
-    if (quote !== null) {
-      output += char;
-      if (escaped) {
-        escaped = false;
-      } else if (char === "\\") {
-        escaped = true;
-      } else if (char === quote) {
-        quote = null;
-      }
-      continue;
-    }
-    if (char === "/" && next === "/") {
-      lineComment = true;
-      output += "  ";
-      index += 1;
-      continue;
-    }
-    if (char === "/" && next === "*") {
-      blockComment = true;
-      output += "  ";
-      index += 1;
-      continue;
-    }
-    if (char === '"' || char === "'") {
-      quote = char;
-    }
-    output += char;
-  }
-  return output;
 }
 
 function lineNumberAt(text, offset) {
