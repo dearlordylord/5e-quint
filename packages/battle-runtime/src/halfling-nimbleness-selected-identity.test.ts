@@ -1,12 +1,11 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.creature-space-movement-permission
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.creature-space-movement-permission
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3-FOLLOWUP-HALFLING-NIMBLENESS-RUNTIME species_halfling_nimbleness
 // UNIT-IDENTITY-REPLAY: L3-FOLLOWUP-HALFLING-NIMBLENESS-RUNTIME species_halfling_nimbleness doMoveThroughLargerCreatureSpace doRejectOccupiedStop doRejectMissingProfile doRejectSameSizeTraversal
 import { expect, it } from "vitest";
 import { movementFeet, NonNegativeInteger } from "@dnd/shared/types";
 
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import {
   battleId,
   battleTablePositionId,
@@ -202,39 +201,31 @@ it("observes selected Halfling Nimbleness qRoute through public reducer events",
   ).toBe(false);
 });
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Halfling Nimbleness selected identity replay",
   taskId: "L3-FOLLOWUP-HALFLING-NIMBLENESS-RUNTIME",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-halfling-nimbleness-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "scenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: {
-      Init: "init",
-      MoveThroughLargerCreatureSpace: "moveThroughLargerCreatureSpace",
-      RejectOccupiedStop: "rejectOccupiedStop",
-      RejectMissingProfile: "rejectMissingProfile",
-      RejectSameSizeTraversal: "rejectSameSizeTraversal",
-    },
-  },
-  projectionSchema: {
-    traversalAccepted: "bool",
-    acceptedMovementSpentFeet: "int",
-    occupiedStopRejected: "bool",
-    missingProfileRejected: "bool",
-    sameSizeRejected: "bool",
-    lastResult: "variant",
-  },
   initialProjection: expectedProjection(),
+  expectedInitialProjection: {
+    traversalAccepted: false,
+    acceptedMovementSpentFeet: 0,
+    occupiedStopRejected: false,
+    missingProfileRejected: false,
+    sameSizeRejected: false,
+    lastResult: "init",
+  },
   units: [
     {
       unitId: speciesHalflingNimblenessUnitId,
       procedures: [
         {
+          projectionAfter: {
+            traversalAccepted: true,
+            acceptedMovementSpentFeet: 10,
+            occupiedStopRejected: false,
+            missingProfileRejected: false,
+            sameSizeRejected: false,
+            lastResult: "moveThroughLargerCreatureSpace",
+          },
           actionName: "doMoveThroughLargerCreatureSpace",
           discover: () =>
             projectAcceptedTraversal(
@@ -242,6 +233,14 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            traversalAccepted: false,
+            acceptedMovementSpentFeet: 0,
+            occupiedStopRejected: true,
+            missingProfileRejected: false,
+            sameSizeRejected: false,
+            lastResult: "rejectOccupiedStop",
+          },
           actionName: "doRejectOccupiedStop",
           discover: () =>
             projectRejectedTraversal({
@@ -258,6 +257,14 @@ defineSelectedIdentityReplayAndQntReplay({
             }),
         },
         {
+          projectionAfter: {
+            traversalAccepted: false,
+            acceptedMovementSpentFeet: 0,
+            occupiedStopRejected: false,
+            missingProfileRejected: true,
+            sameSizeRejected: false,
+            lastResult: "rejectMissingProfile",
+          },
           actionName: "doRejectMissingProfile",
           discover: () =>
             projectRejectedTraversal({
@@ -275,6 +282,14 @@ defineSelectedIdentityReplayAndQntReplay({
             }),
         },
         {
+          projectionAfter: {
+            traversalAccepted: false,
+            acceptedMovementSpentFeet: 0,
+            occupiedStopRejected: false,
+            missingProfileRejected: false,
+            sameSizeRejected: true,
+            lastResult: "rejectSameSizeTraversal",
+          },
           actionName: "doRejectSameSizeTraversal",
           discover: () =>
             projectRejectedTraversal({

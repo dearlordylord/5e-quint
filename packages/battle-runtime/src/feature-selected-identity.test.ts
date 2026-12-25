@@ -21,7 +21,6 @@ import {
   srdUnitCollection,
 } from "@dnd/surface/surface/unit-catalog";
 
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import {
   activeFeatureSpellSaveDcRouteEvents,
@@ -44,7 +43,7 @@ import {
   type BattleSubject,
   type CombatantId,
 } from "./index.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 import { spellTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { battleActsWithReducerRouteEvents } from "./battle-act-composition.ts";
@@ -55,13 +54,6 @@ type InnateSorcerySelectedIdentityLastResult =
   | "activated"
   | "spellBenefitsProjected"
   | "nonSorcererExcluded";
-
-const FEATURE_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG = {
-  Init: "init",
-  Activated: "activated",
-  SpellBenefitsProjected: "spellBenefitsProjected",
-  NonSorcererExcluded: "nonSorcererExcluded",
-} as const;
 
 type InnateSorceryOccurrenceProjection = "inactive" | "activeUntilEndOfRound11";
 type InnateSorcerySelectedIdentityProjection = {
@@ -82,7 +74,6 @@ type ResolvedBattleResult = Extract<
 
 const innateSorceryUnitId = "sorcerer_innate_sorcery";
 const rayOfFrostUnitId = "ray_of_frost";
-const baseSorcererSpellSaveDc = 13;
 const innateSorceryExpiresRound = 11;
 const activeInnateSorceryOccurrence = "activeUntilEndOfRound11";
 const sorcererId = combatantId("innate-sorcery-selected-identity-sorcerer");
@@ -109,34 +100,31 @@ it("observes selected feature qRoute through public reducer events", () => {
   );
 });
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Innate Sorcery selected identity replay",
   taskId: "L1D2-SORCERER-INNATE-SORCERY",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-feature-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: FEATURE_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG,
+  initialProjection: initialInnateSorceryProjection(),
+  expectedInitialProjection: {
+    bonusActionAvailable: true,
+    featureUsesRemaining: 2,
+    innateSorceryOccurrence: "inactive",
+    spellSaveDc: 13,
+    spellAttackRollMode: "none",
+    lastResult: "init",
   },
-  projectionSchema: {
-    bonusActionAvailable: "bool",
-    featureUsesRemaining: "int",
-    innateSorceryOccurrence: "str",
-    spellSaveDc: "int",
-    spellAttackRollMode: "str",
-    lastResult: "variant",
-  },
-  initialProjection: expectedProjection(),
   units: [
     {
       unitId: innateSorceryUnitId,
       procedures: [
         {
+          projectionAfter: {
+            bonusActionAvailable: false,
+            featureUsesRemaining: 1,
+            innateSorceryOccurrence: "activeUntilEndOfRound11",
+            spellSaveDc: 14,
+            spellAttackRollMode: "none",
+            lastResult: "activated",
+          },
           actionName: "doActivateInnateSorcery",
           discover: () =>
             withSelectedUnitBoundaryCheck("doActivateInnateSorcery", () =>
@@ -148,6 +136,14 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            bonusActionAvailable: false,
+            featureUsesRemaining: 1,
+            innateSorceryOccurrence: "activeUntilEndOfRound11",
+            spellSaveDc: 14,
+            spellAttackRollMode: "advantage",
+            lastResult: "spellBenefitsProjected",
+          },
           actionName: "doProjectInnateSorcerySpellBenefits",
           discover: () =>
             withSelectedUnitBoundaryCheck(
@@ -165,6 +161,14 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            bonusActionAvailable: false,
+            featureUsesRemaining: 1,
+            innateSorceryOccurrence: "activeUntilEndOfRound11",
+            spellSaveDc: 13,
+            spellAttackRollMode: "none",
+            lastResult: "nonSorcererExcluded",
+          },
           actionName: "doExcludeInnateSorceryNonSorcererSpellBenefits",
           discover: () =>
             withSelectedUnitBoundaryCheck(
@@ -198,20 +202,6 @@ it("applies Innate Sorcery only to the class access when a feat grants the same 
   );
 });
 
-function expectedProjection(
-  overrides: Partial<InnateSorcerySelectedIdentityProjection> = {},
-): InnateSorcerySelectedIdentityProjection {
-  return {
-    bonusActionAvailable: true,
-    featureUsesRemaining: 2,
-    innateSorceryOccurrence: "inactive",
-    spellSaveDc: baseSorcererSpellSaveDc,
-    spellAttackRollMode: "none",
-    lastResult: "init",
-    ...overrides,
-  };
-}
-
 function projectBattleState(
   state: BattleState,
   spellAttackRollMode: InnateSorcerySpellAttackRollMode,
@@ -229,6 +219,15 @@ function projectBattleState(
     spellAttackRollMode,
     lastResult,
   };
+}
+
+function initialInnateSorceryProjection(): InnateSorcerySelectedIdentityProjection {
+  const state = innateSorceryBattle("sorcerer");
+  return projectBattleState(
+    state,
+    spellAttackRollModeForRayOfFrost(state),
+    "init",
+  );
 }
 
 function resolveInnateSorcery(state: BattleState): ResolvedBattleResult {
