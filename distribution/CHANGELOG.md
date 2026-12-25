@@ -333,7 +333,11 @@
   how near the enemy was. The `damageRelationshipDecisions` question that comes
   when a creature drops to 0 Hit Points now comes then too, and its new
   `targetWithinFeetOfBeneficiary` gives the distance: answer true only for an
-  enemy that near. Breaking: the unasked fact
+  enemy that near. Not covered yet, not even for the Warlock's own kill: a lasting
+  spell's later damage (its area, a ram of Flaming Sphere, the start or end of a
+  turn), damage shared through Warding Bond, a Cloaker or a Rug of Smothering, and
+  damage from an area that a spell grants or stores, such as Dragon's Breath, Call
+  Lightning's later bolts and Glyph of Warding. Breaking: the unasked fact
   `enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange` is gone.
 - Breaking: a level gain that takes a Bard, Cleric, Druid or Sorcerer to class
   level 4 or 10 names the cantrip it learns in the new

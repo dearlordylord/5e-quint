@@ -2,6 +2,7 @@ import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.enemy-zero-hit-point-temporary-hit-points
 import { describe, expect, test } from "vitest";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
+import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 
 import { classLevel, damageAmount, Hp } from "@dnd/shared/types";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
@@ -755,6 +756,61 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
 
     expect(tempHp(result, warlockId)).toBe(6);
     expect(tempHp(result, secondWarlockId)).toBe(0);
+  });
+
+  test("asks nothing about a dead Warlock", () => {
+    const alive = darkOnesBlessingSession({
+      warlockCha: 16,
+      warlockLevel: 3,
+      secondWarlock: true,
+      allyBurningHands: true,
+    });
+    const warlock = alive.state.combatants.get(warlockId);
+    if (warlock === undefined) throw new Error("Expected the Warlock.");
+    const state = applyBattleHitPointDamage({
+      saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
+      state: alive.state,
+      target: warlock,
+      damageAmount: 1000,
+      damageTypes: ["slashing"],
+      deathFailuresAtZeroHp: 1,
+    });
+    expect(state.combatants.get(warlockId)?.zeroHpLifecycle).toMatchObject({
+      deathSaves: { tag: "dead" },
+    });
+    const session = battleRuntimeSessionForTest({ ...alive, state });
+    const act = spellAct({ session, spellId: "burning_hands", slotLevel: 1 });
+    const save = findHole(act.initialHoles, "savingThrowOutcome");
+    const base = savingThrowOutcomeFill(save, [
+      { targetId: enemyId, succeeded: false, withoutRoll: true },
+    ]);
+    const fills: BattleFill[] = [
+      {
+        ...base,
+        value: {
+          ...base.value,
+          area: { originAnchorId: allyId, affectedTargetIds: [enemyId] },
+        },
+      },
+    ];
+    const nextHoles = () => {
+      const result = resolveBattleSubject({
+        state,
+        subject: act.subject,
+        fills,
+      });
+      return result.tag === "needsHoles"
+        ? battleResolutionHolesForTest(result)
+        : [];
+    };
+    fills.push(
+      damageRollFillWithGroups(findHole(nextHoles(), "rolledDice"), [
+        [3, 3, 3],
+      ]),
+    );
+    expect(
+      findHole(nextHoles(), "damageRelationshipDecisions").questions,
+    ).toMatchObject([{ beneficiaryId: secondWarlockId, targetId: enemyId }]);
   });
 
   test("applies the minimum Temporary Hit Point amount", () => {

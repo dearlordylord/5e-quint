@@ -9,6 +9,7 @@ import {
 import {
   attacksFrom,
   castsAt,
+  choosesMetalObject,
   declines,
   failsSave,
   hits,
@@ -28,6 +29,9 @@ import {
   offeredCommands,
 } from "./damage-reaction-table.test-support.ts";
 import { castsSpell, refuses } from "./impossible-spell-battle.test-support.ts";
+
+/** Charisma modifier 1 (a score of 12) and Warlock level 5. */
+const BLESSING = 6;
 
 const DropHoleSchema = Schema.Struct({
   questions: Schema.NonEmptyArray(
@@ -87,22 +91,7 @@ const temporaryHitPointsOfWarlock = async (table: Table) =>
   )?.tempHp;
 
 const heatsRat: readonly Answer[] = [
-  (hole) =>
-    hole.kind === "objectTargetChoice"
-      ? {
-          value: "collar",
-          spatialFacts: [
-            {
-              kind: "spellManufacturedMetalObjectTarget",
-              casterId: CASTER,
-              objectId: "collar",
-              sourceProcedureRef: hole.sourceProcedureRef,
-              rangeFeet: 60,
-              casterCanSeeObject: true,
-            },
-          ],
-        }
-      : undefined,
+  choosesMetalObject("collar"),
   (hole) => {
     if (hole.kind !== "objectContactTargets") return undefined;
     const { sourceCombatantId, sourceProcedureRef, objectId } =
@@ -176,6 +165,7 @@ describe.each(SURFACES)("Dark One's Blessing on the %s surface", (surface) => {
     async (_where, distanceFeet, isBlessed) => {
       const battle = casterWarlockAndRat("class_sorcerer");
       await Table.play(surface, battle, async (table) => {
+        table.failOnUnaskedAnswers();
         const questions: Json[] = [];
         const dropped = await table.act(castsSpell("Fire Bolt"), [
           noting(questions),
@@ -190,8 +180,7 @@ describe.each(SURFACES)("Dark One's Blessing on the %s surface", (surface) => {
           { targetWithinFeetOfBeneficiary: 10 },
         ]);
         const gained = await temporaryHitPointsOfWarlock(table);
-        if (isBlessed) expect(gained).toBeGreaterThan(5);
-        else expect(gained).toBe(0);
+        expect(gained).toBe(isBlessed ? BLESSING : 0);
 
         await table.endTurn();
         await table.endTurn();
@@ -214,8 +203,9 @@ describe.each(SURFACES)("Dark One's Blessing on the %s surface", (surface) => {
     async (_how, className, spell, answers) => {
       const battle = casterWarlockAndRat(className);
       await Table.play(surface, battle, async (table) => {
+        table.failOnUnaskedAnswers();
         await table.act(castsSpell(spell), [...answers, ratIsFrom(5)]);
-        expect(await temporaryHitPointsOfWarlock(table)).toBeGreaterThan(5);
+        expect(await temporaryHitPointsOfWarlock(table)).toBe(BLESSING);
         await table.goesOn();
       });
     },
@@ -224,6 +214,7 @@ describe.each(SURFACES)("Dark One's Blessing on the %s surface", (surface) => {
   it("when somebody else drops an enemy nearby with a weapon attack", async () => {
     const battle = casterWarlockAndRat("class_druid");
     await Table.play(surface, battle, async (table) => {
+      table.failOnUnaskedAnswers();
       await table.act(
         ({ summary }) => summary.includes("with Dagger"),
         [
@@ -235,7 +226,40 @@ describe.each(SURFACES)("Dark One's Blessing on the %s surface", (surface) => {
           ratIsFrom(5),
         ],
       );
-      expect(await temporaryHitPointsOfWarlock(table)).toBeGreaterThan(5);
+      expect(await temporaryHitPointsOfWarlock(table)).toBe(BLESSING);
+      await table.goesOn();
+    });
+  });
+
+  it("when a monster drops an enemy nearby", async () => {
+    const battle = casterWarlockAndRat("class_sorcerer");
+    await Table.play(surface, battle, async (table) => {
+      table.failOnUnaskedAnswers();
+      await table.endTurn();
+      await table.endTurn();
+      await table.act(casts("Greatclub"), [
+        attacksFrom(RAT, 5),
+        hits,
+        rollsTwos,
+        says("attackDamageDisposition", { kind: "ordinaryDamage" }),
+        ratIsFrom(5),
+      ]);
+      expect(await temporaryHitPointsOfWarlock(table)).toBe(BLESSING);
+      await table.goesOn();
+    });
+  });
+
+  it("when the game is saved and opened again on the question", async () => {
+    const battle = casterWarlockAndRat("class_sorcerer");
+    await Table.playSaved(surface, battle, async (table) => {
+      table.failOnUnaskedAnswers();
+      await expect(
+        table.act(castsSpell("Fire Bolt"), firesAtRat),
+      ).rejects.toThrow("Nobody answers");
+      await table.reopen();
+      const open = await table.played("read_battle_state", {});
+      await table.settle(open, [ratIsFrom(5)]);
+      expect(await temporaryHitPointsOfWarlock(table)).toBe(BLESSING);
       await table.goesOn();
     });
   });
@@ -243,6 +267,7 @@ describe.each(SURFACES)("Dark One's Blessing on the %s surface", (surface) => {
   it("asks no distance when the Warlock drops the enemy", async () => {
     const battle = casterWarlockAndRat("class_sorcerer");
     await Table.play(surface, battle, async (table) => {
+      table.failOnUnaskedAnswers();
       await table.endTurn();
       const questions: Json[] = [];
       await table.act(castsSpell("Poison Spray"), [
@@ -256,7 +281,7 @@ describe.each(SURFACES)("Dark One's Blessing on the %s surface", (surface) => {
       expect(dropQuestions(drop ?? {})[0]).not.toHaveProperty(
         "targetWithinFeetOfBeneficiary",
       );
-      expect(await temporaryHitPointsOfWarlock(table)).toBeGreaterThan(5);
+      expect(await temporaryHitPointsOfWarlock(table)).toBe(BLESSING);
       await table.goesOn();
     });
   });
@@ -264,6 +289,7 @@ describe.each(SURFACES)("Dark One's Blessing on the %s surface", (surface) => {
   it("refuses a question answered twice, and the battle goes on", async () => {
     const battle = casterWarlockAndRat("class_sorcerer");
     await Table.play(surface, battle, async (table) => {
+      table.failOnUnaskedAnswers();
       const open = await refuses(
         table,
         table.act(castsSpell("Fire Bolt"), [...firesAtRat, answersTwice]),
