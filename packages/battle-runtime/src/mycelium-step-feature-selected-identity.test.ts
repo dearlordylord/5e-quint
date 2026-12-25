@@ -32,8 +32,7 @@ import {
   type CombatantId,
 } from "./index.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 import {
   battleUnitSupportProfilesForUnit,
@@ -66,31 +65,25 @@ const myceliumStepUnit = mechanicsOnlyClassicUnit(myceliumStepInput);
 const myceliumStepSupportProfile =
   requireMyceliumStepAlternateActionCostProfile(myceliumStepUnit);
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Mycelium Step feature selected identity replay",
   taskId: "L1D2-MYCELIUM-STEP",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-mycelium-step-feature-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: { Init: "init", Discovered: "discovered", Dashed: "dashed" },
-  },
-  projectionSchema: {
-    bonusActionAvailable: "bool",
-    dashBonusFeet: "int",
-    lastResult: "variant",
-  },
   initialProjection: projectBattleState(myceliumStepBattle().state, "init"),
+  expectedInitialProjection: {
+    bonusActionAvailable: true,
+    dashBonusFeet: 0,
+    lastResult: "init",
+  },
   units: [
     {
       unitId: myceliumStepUnitId,
       procedures: [
         {
+          projectionAfter: {
+            bonusActionAvailable: true,
+            dashBonusFeet: 0,
+            lastResult: "discovered",
+          },
           actionName: "doDiscoverMyceliumStepDash",
           discover: () => {
             const session = myceliumStepBattle();
@@ -103,6 +96,11 @@ defineSelectedIdentityReplayAndQntReplay({
           },
         },
         {
+          projectionAfter: {
+            bonusActionAvailable: false,
+            dashBonusFeet: 30,
+            lastResult: "dashed",
+          },
           actionName: "doDashAsBonusAction",
           discover: () => {
             const session = myceliumStepBattle();

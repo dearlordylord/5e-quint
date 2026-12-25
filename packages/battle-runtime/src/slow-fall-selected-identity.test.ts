@@ -5,8 +5,7 @@ import {
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L14G-03A-MONK-SLOW-FALL-RUNTIME monk_slow_fall
 // UNIT-IDENTITY-REPLAY: L14G-03A-MONK-SLOW-FALL-RUNTIME monk_slow_fall doSlowFallReduceDamage doSlowFallPreventDamage
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.reaction-roll-or-damage-reduction
-// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.reaction-roll-or-damage-reduction
 import { classLevel } from "@dnd/shared/types";
 import {
   type BattleState,
@@ -30,8 +29,7 @@ import {
   startBattleRight,
   unitLibrary,
 } from "./battle-runtime.test-support.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { REACTION_ROLL_OR_DAMAGE_REDUCTION_SUPPORT_PROFILE } from "./unit-feature-support.ts";
 
 type SlowFallLastResult = "init" | "reducedDamage" | "preventedDamage";
@@ -45,40 +43,31 @@ type SlowFallProjection = {
 const monkId = combatantId("slow-fall-selected-identity-monk");
 const slowFallUnitId = "monk_slow_fall";
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Slow Fall selected identity replay",
   taskId: "L14G-03A-MONK-SLOW-FALL-RUNTIME",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-slow-fall-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: {
-      Init: "init",
-      ReducedDamage: "reducedDamage",
-      PreventedDamage: "preventedDamage",
-    },
-  },
-  projectionSchema: {
-    reactionAvailable: "bool",
-    effectiveFallDamage: "int",
-    fallingProne: "bool",
-    lastResult: "variant",
-  },
   initialProjection: projectBattleState(
     battleWithSlowFallMonk({ level: 4 }),
     0,
     "init",
   ),
+  expectedInitialProjection: {
+    reactionAvailable: true,
+    effectiveFallDamage: 0,
+    fallingProne: false,
+    lastResult: "init",
+  },
   units: [
     {
       unitId: slowFallUnitId,
       procedures: [
         {
+          projectionAfter: {
+            reactionAvailable: false,
+            effectiveFallDamage: 3,
+            fallingProne: true,
+            lastResult: "reducedDamage",
+          },
           actionName: "doSlowFallReduceDamage",
           discover: () =>
             resolveSlowFallScenario({
@@ -88,6 +77,12 @@ defineSelectedIdentityReplayAndQntReplay({
             }),
         },
         {
+          projectionAfter: {
+            reactionAvailable: false,
+            effectiveFallDamage: 0,
+            fallingProne: false,
+            lastResult: "preventedDamage",
+          },
           actionName: "doSlowFallPreventDamage",
           discover: () =>
             resolveSlowFallScenario({

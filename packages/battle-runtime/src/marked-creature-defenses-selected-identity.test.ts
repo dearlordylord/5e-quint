@@ -1,12 +1,11 @@
 // UNIT-IDENTITY-REPLAY: FEATURE-568 ranger_hunters_lore doResolveMarkedDefenses
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay FEATURE-568 ranger_hunters_lore
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt table-caller.marked-creature-defenses
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test table-caller.marked-creature-defenses
 // RAW: .references/srd-5.2.1/classes.md:6813-6816; playing-the-game.md:1181-1197.
 import { discloseMarkedCreatureDefenses } from "./marked-creature-defenses.ts";
 import { markedDefenseEffectLifetime } from "./marked-creature-defenses.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { fighterId, skeletonId } from "./battle-runtime.test-support.ts";
 
 function defenseProjection() {
@@ -38,24 +37,18 @@ function defenseProjection() {
   };
 }
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Marked creature current defenses selected identity",
   taskId: "FEATURE-568",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-marked-creature-defenses.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  projectionSchema: {
-    activeResistanceDisclosed: "bool",
-    expiredResistanceDisclosed: "bool",
-    activeConditionImmunityDisclosed: "bool",
-    expiredConditionImmunityDisclosed: "bool",
-    baseImmunitiesRetained: "bool",
-    baseVulnerabilityRetained: "bool",
-  },
   initialProjection: {
+    activeResistanceDisclosed: false,
+    expiredResistanceDisclosed: false,
+    activeConditionImmunityDisclosed: false,
+    expiredConditionImmunityDisclosed: false,
+    baseImmunitiesRetained: false,
+    baseVulnerabilityRetained: false,
+  },
+  expectedInitialProjection: {
     activeResistanceDisclosed: false,
     expiredResistanceDisclosed: false,
     activeConditionImmunityDisclosed: false,
@@ -67,7 +60,18 @@ defineSelectedIdentityReplayAndQntReplay({
     {
       unitId: "ranger_hunters_lore",
       procedures: [
-        { actionName: "doResolveMarkedDefenses", discover: defenseProjection },
+        {
+          projectionAfter: {
+            activeResistanceDisclosed: true,
+            expiredResistanceDisclosed: false,
+            activeConditionImmunityDisclosed: true,
+            expiredConditionImmunityDisclosed: false,
+            baseImmunitiesRetained: true,
+            baseVulnerabilityRetained: true,
+          },
+          actionName: "doResolveMarkedDefenses",
+          discover: defenseProjection,
+        },
       ],
     },
   ],

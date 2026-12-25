@@ -1,12 +1,11 @@
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
-  battleProcedureExecutionRefForSpellHoleForTest,
   resolveBattleSubject,
   runtimeStatBlockCatalog,
 } from "./battle-runtime.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.companion-lifecycle
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.companion-lifecycle
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay B22-FIND-FAMILIAR-IDENTITY-WITNESS find_familiar
 // UNIT-IDENTITY-REPLAY: B22-FIND-FAMILIAR-IDENTITY-WITNESS find_familiar doCastFindFamiliar doRecastFindFamiliarReplacement doDismissAndReappearFindFamiliar doDeliverTouchSpellThroughFindFamiliar
 import {
@@ -22,8 +21,8 @@ import type { SpellRecord } from "@dnd/surface/surface/types";
 import { Result } from "effect";
 import { expect, it } from "vitest";
 
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { spawnedCompanionTouchSpellTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 import {
   characterCreature,
@@ -93,20 +92,7 @@ if (firstTypeOverride === undefined) {
   throw new Error("Expected Find Familiar creature type override choices.");
 }
 
-const FIND_FAMILIAR_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG = {
-  Init: "init",
-  Cast: "cast",
-  Recast: "recast",
-  DismissedAndReappeared: "dismissedAndReappeared",
-  TouchDelivered: "touchDelivered",
-} as const satisfies Readonly<
-  Record<
-    string,
-    "init" | "cast" | "recast" | "dismissedAndReappeared" | "touchDelivered"
-  >
->;
-
-it("observes selected Find Familiar qRoute through public reducer events", () => {
+it("observes selected Find Familiar route through public reducer events", () => {
   expect(observeCastSpawnedCompanionRoute()).toEqual(
     spawnedCompanionLifecycleCompanionLifecycleRoute(),
   );
@@ -121,49 +107,82 @@ it("observes selected Find Familiar qRoute through public reducer events", () =>
   );
 });
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Find Familiar selected identity replay",
   taskId: "B22-FIND-FAMILIAR-IDENTITY-WITNESS",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-find-familiar-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: FIND_FAMILIAR_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG,
-  },
-  projectionSchema: {
-    familiarStatus: "str",
-    formId: "str",
-    familiarCombatantPresent: "bool",
-    replacementCombatantPresent: "bool",
-    familiarReactionAvailable: "bool",
-    ownerActionAvailable: "bool",
-    ownerSpellSlotCommitted: "bool",
-    targetHp: "int",
-    lastResult: "variant",
-  },
   initialProjection: expectedSpawnedCompanionProjection({}),
+  expectedInitialProjection: {
+    familiarStatus: "none",
+    formId: "none",
+    familiarCombatantPresent: false,
+    replacementCombatantPresent: false,
+    familiarReactionAvailable: false,
+    ownerActionAvailable: true,
+    ownerSpellSlotCommitted: false,
+    targetHp: 1,
+    lastResult: "init",
+  },
   units: [
     {
       unitId: spawnedCompanionLifecycleUnitId,
       procedures: [
         {
+          projectionAfter: {
+            familiarStatus: "present",
+            formId: "cat",
+            familiarCombatantPresent: true,
+            replacementCombatantPresent: false,
+            familiarReactionAvailable: true,
+            ownerActionAvailable: true,
+            ownerSpellSlotCommitted: false,
+            targetHp: 1,
+            lastResult: "cast",
+          },
           actionName: "doCastFindFamiliar",
           discover: castSpawnedCompanionProjection,
         },
         {
+          projectionAfter: {
+            familiarStatus: "present",
+            formId: "rat",
+            familiarCombatantPresent: true,
+            replacementCombatantPresent: false,
+            familiarReactionAvailable: true,
+            ownerActionAvailable: true,
+            ownerSpellSlotCommitted: false,
+            targetHp: 1,
+            lastResult: "recast",
+          },
           actionName: "doRecastFindFamiliarReplacement",
           discover: recastSpawnedCompanionReplacementProjection,
         },
         {
+          projectionAfter: {
+            familiarStatus: "present",
+            formId: "cat",
+            familiarCombatantPresent: true,
+            replacementCombatantPresent: false,
+            familiarReactionAvailable: true,
+            ownerActionAvailable: false,
+            ownerSpellSlotCommitted: false,
+            targetHp: 1,
+            lastResult: "dismissedAndReappeared",
+          },
           actionName: "doDismissAndReappearFindFamiliar",
           discover: dismissAndReappearSpawnedCompanionProjection,
         },
         {
+          projectionAfter: {
+            familiarStatus: "present",
+            formId: "cat",
+            familiarCombatantPresent: true,
+            replacementCombatantPresent: false,
+            familiarReactionAvailable: false,
+            ownerActionAvailable: false,
+            ownerSpellSlotCommitted: true,
+            targetHp: 12,
+            lastResult: "touchDelivered",
+          },
           actionName: "doDeliverTouchSpellThroughFindFamiliar",
           discover: deliverTouchSpellThroughSpawnedCompanionProjection,
         },
@@ -215,9 +234,12 @@ function observeDeliverTouchSpellThroughSpawnedCompanionRoute(): readonly Battle
   const act = touchDeliveryAct(
     battleRuntimeSessionForTest({ ...session, state }),
   );
-  const targetFill = selectedTouchSpellTargetFill(
-    requireHole(act.initialHoles, "targetChoice"),
-  );
+  const targetFill = spawnedCompanionTouchSpellTargetFill({
+    hole: requireHole(act.initialHoles, "targetChoice"),
+    ownerId: casterId,
+    familiarId,
+    targetId,
+  });
   const connectionFill = spawnedCompanionConnectionFill(
     requireHole(act.initialHoles, "spawnedCompanionConnection"),
   );
@@ -376,9 +398,12 @@ function deliverTouchSpellThroughSpawnedCompanionProjection(): SpawnedCompanionS
   if (cureWoundsAct?.subject.tag !== "actionSpell") {
     throw new Error("Expected Cure Wounds action spell act.");
   }
-  const targetFill = selectedTouchSpellTargetFill(
-    requireHole(cureWoundsAct.initialHoles, "targetChoice"),
-  );
+  const targetFill = spawnedCompanionTouchSpellTargetFill({
+    hole: requireHole(cureWoundsAct.initialHoles, "targetChoice"),
+    ownerId: casterId,
+    familiarId,
+    targetId,
+  });
   const awaitingHealingRoll = deliverTouchSpellThroughSpawnedCompanion({
     state: cast.state,
     subject: cureWoundsAct.subject,
@@ -527,26 +552,6 @@ function touchDeliveryAct(session: BattleRuntimeSession): AvailableBattleAct & {
     throw new Error("Expected Companion touch delivery act.");
   }
   return act;
-}
-
-function selectedTouchSpellTargetFill(
-  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
-): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value: targetId,
-    spatialFacts: [
-      {
-        kind: "spawnedCompanionTouchSpellTarget",
-        ownerId: casterId,
-        familiarId,
-        targetId,
-        sourceProcedureRef:
-          battleProcedureExecutionRefForSpellHoleForTest(hole),
-      },
-    ],
-  };
 }
 
 function spawnedCompanionConnectionFill(

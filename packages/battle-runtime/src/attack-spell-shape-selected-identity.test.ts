@@ -45,13 +45,12 @@ import {
   type BattleRolledDiceFill,
   type BattleRuntimeSession,
   type BattleState,
-  type BattleProcedureExecutionRef,
   type BattleSubject,
   type CombatantId,
 } from "./index.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import { spellTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 
 type AttackSpellShapeSpellId =
@@ -82,16 +81,6 @@ type AttackSpellShapeSelectedIdentityProjection = {
     | "shockingGrasp";
 };
 
-const ATTACK_SPELL_SHAPE_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG = {
-  Init: "init",
-  FireBolt: "fireBolt",
-  ChillTouch: "chillTouch",
-  GuidingBolt: "guidingBolt",
-  InflictWoundsFailure: "inflictWoundsFailure",
-  InflictWoundsSuccess: "inflictWoundsSuccess",
-  ShockingGrasp: "shockingGrasp",
-} as const;
-
 type ActionSpellAct = AvailableBattleAct & {
   readonly subject: Extract<BattleSubject, { readonly tag: "actionSpell" }>;
 };
@@ -109,7 +98,7 @@ if (unitCatalogResult.tag !== "ok") {
 }
 const unitLibrary = unitCatalogResult.catalog;
 
-it("observes selected attack spell shape qRoute through public reducer events", () => {
+it("observes selected attack spell shape route through public reducer events", () => {
   expect(
     resolveSpellAttackHitRoute({
       session: attackSpellShapeBattle({
@@ -207,34 +196,31 @@ it("observes selected attack spell shape qRoute through public reducer events", 
   ]);
 });
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Attack spell shape selected identity replay",
   taskId: "attack-spell-shape",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-attack-spell-shape-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: ATTACK_SPELL_SHAPE_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG,
-  },
-  projectionSchema: {
-    targetHp: "int",
-    spellSlotSpentThisTurn: "bool",
-    level1SlotsRemaining: "int",
-    activeEffectKind: "str",
-    activeEffectCount: "int",
-    lastResult: "variant",
-  },
   initialProjection: expectedProjection(),
+  expectedInitialProjection: {
+    targetHp: 12,
+    spellSlotSpentThisTurn: false,
+    level1SlotsRemaining: 2,
+    activeEffectKind: "none",
+    activeEffectCount: 0,
+    lastResult: "init",
+  },
   units: [
     {
       unitId: "fire_bolt",
       procedures: [
         {
+          projectionAfter: {
+            targetHp: 8,
+            spellSlotSpentThisTurn: false,
+            level1SlotsRemaining: 2,
+            activeEffectKind: "none",
+            activeEffectCount: 0,
+            lastResult: "fireBolt",
+          },
           actionName: "doFireBoltHit",
           discover: () =>
             resolveAttackSpellShapeProjection({
@@ -253,6 +239,14 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "chill_touch",
       procedures: [
         {
+          projectionAfter: {
+            targetHp: 8,
+            spellSlotSpentThisTurn: false,
+            level1SlotsRemaining: 2,
+            activeEffectKind: "hitPointRegainPrevented",
+            activeEffectCount: 1,
+            lastResult: "chillTouch",
+          },
           actionName: "doChillTouchHitPointRegainPrevention",
           discover: () =>
             resolveAttackSpellShapeProjection({
@@ -271,6 +265,14 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "guiding_bolt",
       procedures: [
         {
+          projectionAfter: {
+            targetHp: 8,
+            spellSlotSpentThisTurn: true,
+            level1SlotsRemaining: 1,
+            activeEffectKind: "nextAttackRollAgainstSelf",
+            activeEffectCount: 1,
+            lastResult: "guidingBolt",
+          },
           actionName: "doGuidingBoltNextAttackAdvantage",
           discover: () =>
             resolveAttackSpellShapeProjection({
@@ -289,6 +291,14 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "inflict_wounds",
       procedures: [
         {
+          projectionAfter: {
+            targetHp: 6,
+            spellSlotSpentThisTurn: true,
+            level1SlotsRemaining: 1,
+            activeEffectKind: "none",
+            activeEffectCount: 0,
+            lastResult: "inflictWoundsFailure",
+          },
           actionName: "doInflictWoundsFailedSave",
           discover: () =>
             resolveSaveDamageProjection({
@@ -303,6 +313,14 @@ defineSelectedIdentityReplayAndQntReplay({
             }),
         },
         {
+          projectionAfter: {
+            targetHp: 9,
+            spellSlotSpentThisTurn: true,
+            level1SlotsRemaining: 1,
+            activeEffectKind: "none",
+            activeEffectCount: 0,
+            lastResult: "inflictWoundsSuccess",
+          },
           actionName: "doInflictWoundsSuccessfulSave",
           discover: () =>
             resolveSaveDamageProjection({
@@ -322,6 +340,14 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "shocking_grasp",
       procedures: [
         {
+          projectionAfter: {
+            targetHp: 8,
+            spellSlotSpentThisTurn: false,
+            level1SlotsRemaining: 2,
+            activeEffectKind: "opportunityAttackDenied",
+            activeEffectCount: 1,
+            lastResult: "shockingGrasp",
+          },
           actionName: "doShockingGraspOpportunityAttackDenied",
           discover: () =>
             resolveAttackSpellShapeProjection({
@@ -373,7 +399,7 @@ function resolveSpellAttackHitRoute(input: {
 }): readonly BattleReducerRouteEvent[] {
   const act = actionSpellAct(input.session, input.spellId);
   const target = requireTypedHole(act.initialHoles, "targetChoice");
-  const targetFill = spellTargetFill(target, act.subject.procedureRef);
+  const targetFill = spellTargetFill(target, input.spellId, casterId, targetId);
   const awaitingAttack = requireNeedsHoles(
     resolveBattleSubject({
       state: input.session.state,
@@ -428,7 +454,7 @@ function resolveSaveDamageRoute(input: {
 }): readonly BattleReducerRouteEvent[] {
   const act = actionSpellAct(input.session, input.spellId);
   const target = requireTypedHole(act.initialHoles, "targetChoice");
-  const targetFill = spellTargetFill(target, act.subject.procedureRef);
+  const targetFill = spellTargetFill(target, input.spellId, casterId, targetId);
   const awaitingSave = requireNeedsHoles(
     resolveBattleSubject({
       state: input.session.state,
@@ -668,7 +694,7 @@ function resolveSpellAttackHit(input: {
     }),
     "targetChoice",
   );
-  const targetFill = spellTargetFill(target, act.subject.procedureRef);
+  const targetFill = spellTargetFill(target, input.spellId, casterId, targetId);
   const attack = requireResultHole(
     resolveBattleSubject({
       state: input.session.state,
@@ -715,7 +741,7 @@ function resolveSaveDamageSpell(input: {
     }),
     "targetChoice",
   );
-  const targetFill = spellTargetFill(target, act.subject.procedureRef);
+  const targetFill = spellTargetFill(target, input.spellId, casterId, targetId);
   const save = requireResultHole(
     resolveBattleSubject({
       state: input.session.state,
@@ -865,41 +891,6 @@ function actionSpellAct(
     throw new Error(`Expected ${spellId} action Spell act.`);
   }
   return act;
-}
-
-function spellTargetFill(
-  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
-  procedureRef: BattleProcedureExecutionRef,
-): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  const distanceFeet =
-    hole.spellTargetSpatialFactRequest?.requiresExactDistance === true
-      ? movementFeet(30)
-      : undefined;
-  return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value: targetId,
-    spatialFacts: [
-      {
-        kind: "spellTarget",
-        casterId,
-        targetId,
-        sourceProcedureRef: procedureRef,
-        ...(distanceFeet === undefined ? {} : { distanceFeet }),
-      },
-      ...(hole.spellTargetSpatialFactRequest
-        ?.requiresEnemyProximityQualification === true
-        ? [
-            {
-              kind: "rangedAttackEnemyProximity" as const,
-              attackerId: casterId,
-              procedureRef: procedureRef,
-              enemies: [],
-            },
-          ]
-        : []),
-    ],
-  };
 }
 
 function savingThrowOutcomeFill(

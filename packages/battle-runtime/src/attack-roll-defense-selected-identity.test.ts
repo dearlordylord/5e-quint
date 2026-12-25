@@ -3,12 +3,11 @@ import { requireCombatant } from "./unit-profile-admission-creature-fixture.test
 // UNIT-IDENTITY-REPLAY: FEATURE-585 ranger_defensive_tactics doResolveDefense
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay FEATURE-585 ranger_defensive_tactics
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.ATTACK_ROLL_DEFENSE
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.attack-roll-defense
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.attack-roll-defense
 import type { AttackRollDefenseSelection } from "@dnd/shared/game-facts";
 // RAW: .references/srd-5.2.1/classes.md:6825-6832.
 import { Result } from "effect";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { battleUnitRefWithSupportProfiles } from "./unit-feature-support.ts";
 import { recordAttackRollOngoingFeatures } from "./battle-reducer/attack-roll.ts";
 import { resetBattleTurnResources } from "./battle-reducer/turn-resource-reset.ts";
@@ -111,23 +110,17 @@ function defenseProjection() {
   };
 }
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Attack roll defense selected identity",
   taskId: "FEATURE-585",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-attack-roll-defense.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  projectionSchema: {
-    opportunityDisadvantage: "bool",
-    ordinaryDisadvantage: "bool",
-    repeatDisadvantage: "bool",
-    missDisadvantage: "bool",
-    nextTurnDisadvantage: "bool",
-  },
   initialProjection: {
+    opportunityDisadvantage: false,
+    ordinaryDisadvantage: false,
+    repeatDisadvantage: false,
+    missDisadvantage: false,
+    nextTurnDisadvantage: false,
+  },
+  expectedInitialProjection: {
     opportunityDisadvantage: false,
     ordinaryDisadvantage: false,
     repeatDisadvantage: false,
@@ -138,7 +131,17 @@ defineSelectedIdentityReplayAndQntReplay({
     {
       unitId: "ranger_defensive_tactics",
       procedures: [
-        { actionName: "doResolveDefense", discover: defenseProjection },
+        {
+          projectionAfter: {
+            opportunityDisadvantage: true,
+            ordinaryDisadvantage: false,
+            repeatDisadvantage: true,
+            missDisadvantage: false,
+            nextTurnDisadvantage: false,
+          },
+          actionName: "doResolveDefense",
+          discover: defenseProjection,
+        },
       ],
     },
   ],

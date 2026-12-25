@@ -20,7 +20,6 @@ import {
 } from "@dnd/surface/surface/unit-catalog";
 import { battleActUnitPresentation } from "./battle-act-composition.ts";
 
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import {
   BARDIC_INSPIRATION_GRANT_SUPPORT_PROFILE,
@@ -32,13 +31,11 @@ import {
   startBattle,
   type BattleCreatureInit,
   type CharacterBattleCombatantInit,
-  type BattleFill,
   type BattleHole,
-  type BattleProcedureExecutionRef,
   type BattleRuntimeSession,
   type BattleState,
 } from "./index.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 
 type BardicInspirationProjection = {
@@ -61,28 +58,27 @@ if (unitCatalogResult.tag !== "ok") {
 }
 const unitLibrary = unitCatalogResult.catalog;
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Bardic Inspiration selected identity replay",
   taskId: "L1D2-BARDIC-INSPIRATION-SCALING",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "bardic-inspiration-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  projectionSchema: {
-    bonusActionAvailable: "bool",
-    featureUsesRemaining: "int",
-    targetBardicInspirationDieSize: "int",
-    lastResult: "str",
-  },
   initialProjection: initialProjection(),
+  expectedInitialProjection: {
+    bonusActionAvailable: true,
+    featureUsesRemaining: 1,
+    targetBardicInspirationDieSize: 0,
+    lastResult: "init",
+  },
   units: [
     {
       unitId: "bard_bardic_inspiration",
       procedures: [
         {
+          projectionAfter: {
+            bonusActionAvailable: false,
+            featureUsesRemaining: 0,
+            targetBardicInspirationDieSize: 12,
+            lastResult: "resolved",
+          },
           actionName: "doGrantBardicInspirationD12",
           discover: () => grantBardicInspirationD12(),
         },
@@ -112,10 +108,21 @@ function grantBardicInspirationD12(): BardicInspirationProjection {
     "Bardic Inspiration presentation must bind unit id",
   ).toBe("bard_bardic_inspiration");
   const target = findHole(act.initialHoles, "targetChoice");
+  const withinRange = target.targetSpatialFactRequest;
+  if (withinRange?.kind !== "bardicInspirationTargetWithinRange") {
+    throw new Error("Expected the Bardic Inspiration range question.");
+  }
   const result = resolveBattleSubject({
     state: session.state,
     subject,
-    fills: [bardicInspirationTargetFill(target, subject.procedureRef)],
+    fills: [
+      {
+        kind: "targetChoice",
+        holeId: target.holeId,
+        value: targetId,
+        spatialFacts: [{ ...withinRange, targetId }],
+      },
+    ],
   });
   if (result.tag !== "resolved") {
     return { ...initialProjection(), lastResult: "invalid" };
@@ -241,26 +248,6 @@ function bardicInspirationUnit(): Extract<
     throw new Error("Expected Bardic Inspiration class feature Unit.");
   }
   return unit;
-}
-
-function bardicInspirationTargetFill(
-  hole: BattleHole,
-  sourceProcedureRef: BattleProcedureExecutionRef,
-): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value: targetId,
-    spatialFacts: [
-      {
-        kind: "bardicInspirationTargetWithinRange",
-        bardId,
-        targetId,
-        sourceProcedureRef,
-        rangeFeet: movementFeet(60),
-      },
-    ],
-  };
 }
 
 function bardicInspirationDieSize(state: BattleState): DamageDieSize | 0 {
