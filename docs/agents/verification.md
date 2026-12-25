@@ -8,7 +8,15 @@ semantic witness, not only an import or coverage receipt.
 `pnpm typecheck` checks the Node packages as one program, defined by
 [tsconfig.workspace.json](../../tsconfig.workspace.json), so shared sources are
 checked once. A package outside that file is checked alone. Each package's own
-`typecheck` script still works for focused checks.
+`typecheck` script still works for focused checks, but the shared program
+rejects unused locals and the scripts of battle-runtime,
+character-battle-runtime, mcp and opaque-oracle do not, so a focused check can
+pass where `pnpm typecheck` fails.
+
+Type checking uses TypeScript 7.1. The alias `@typescript/native-7.0` keeps 7.0
+for declaration emit, the npm distribution build and MCP operation accounting,
+whose launcher internals and compiler APIs changed in 7.1; it can go once those
+run on 7.1.
 
 Direct Quint or filtered MBT work uses [the MBT lock](../../scripts/with-mbt-lock.sh).
 After exit 137, inspect the named process and memory pressure before retrying;
