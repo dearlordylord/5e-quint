@@ -747,6 +747,21 @@ describe("Fear's flight through an Opportunity Attack", () => {
     ).state;
   }
 
+  test("the flight's question names who could make an Opportunity Attack", () => {
+    const state = targetTurn(battle({ extraTargetIds: [allyId] }));
+    const hole = requireHole(fleeAct(state).initialHoles, "movement");
+    expect(hole.opportunityAttackReactors).toContainEqual({
+      reactorId: allyId,
+      reachFeet: movementFeet(5),
+    });
+    const fled = flee(state, ROUTE_FEET, [
+      { reactorId: allyId, distanceFeet: movementFeet(5) },
+    ]);
+    expect(requireResultHole(fled, "interruptDecision")).toMatchObject({
+      kind: "interruptDecision",
+    });
+  });
+
   test("the flight goes on after the attack is declined", () => {
     const { interrupted, reaction } = fleePastAlly();
     const { state } = resolved(

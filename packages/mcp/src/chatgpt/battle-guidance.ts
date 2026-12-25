@@ -115,7 +115,7 @@ export function battleMovementInputGuidance(
       },
       instructions: [
         "Submit example as fill to provide_battle_input for a 5-foot walk only when the table confirms the mover walks 5 feet outside Difficult Terrain and no opportunity attacks are provoked.",
-        "Report the table's provoked opportunity attacks; use [] only when the table confirms none are provoked. Adjust speedKind and the path segments for the actual movement: each segment's distance, activity, Difficult Terrain and dragged Grappled creatures. The battle derives the movement cost from the path.",
+        "List in provokedOpportunityAttacks each creature of hole.opportunityAttackReactors whose reach the walk leaves; use [] only when the table confirms the walk leaves no creature's reach. Adjust speedKind and the path segments for the actual movement: each segment's distance, activity, Difficult Terrain and dragged Grappled creatures. The battle derives the movement cost from the path.",
       ],
     },
   ] as const;

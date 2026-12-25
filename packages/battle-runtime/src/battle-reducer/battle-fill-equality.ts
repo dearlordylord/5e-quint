@@ -9,7 +9,7 @@ import type {
   BattleD20TestRollRerollDecision,
   BattleFill,
   BattleMovementFillValueCommon,
-  BattleOpportunityAttackThreat,
+  BattleOpportunityAttackThreatReport,
   BattleRolledDiceFill,
   BattleRolledOutcomeAddedDieDecision,
   BattleRolledOutcomeD20TestRerollDecision,
@@ -962,8 +962,8 @@ function acrobaticMovementFactsEqual(
 }
 
 function opportunityAttackThreatListsEqual(
-  a: readonly BattleOpportunityAttackThreat[],
-  b: readonly BattleOpportunityAttackThreat[],
+  a: readonly BattleOpportunityAttackThreatReport[],
+  b: readonly BattleOpportunityAttackThreatReport[],
 ): boolean {
   if (a.length !== b.length) return false;
   const unmatched = [...b];

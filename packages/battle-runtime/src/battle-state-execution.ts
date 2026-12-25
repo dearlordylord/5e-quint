@@ -2130,7 +2130,7 @@ export type BattleFrightenedSourceApproachFact = {
 export type BattleMovementFillValueCommon = {
   readonly speedKind: BattleMovementSpeedKind;
   readonly path: BattleMovementPath;
-  readonly provokedOpportunityAttacks: readonly BattleOpportunityAttackThreat[];
+  readonly provokedOpportunityAttacks: readonly BattleOpportunityAttackThreatReport[];
   readonly acrobaticMovement?: BattleAcrobaticMovementFact;
   readonly areaDifficultTerrain?: BattleAreaDifficultTerrainMovementFact;
   readonly directionalPersistentAreaMovement?: BattleDirectionalPersistentAreaMovementFact;
@@ -2341,7 +2341,7 @@ export type BattleSpatialMeleeSpellAttackProxyPosition = {
 );
 export type BattleOpportunityAttackSelection =
   BattleInterruptAttackExecutionSelection;
-export type BattleOpportunityAttackThreat = {
+type BattleOpportunityAttackThreatFacts = {
   readonly reactorId: CombatantId;
   /** Distance at the reach-leaving trigger, before the mover's step. */
   readonly distanceFeet: MovementFeet;
@@ -2356,7 +2356,17 @@ export type BattleOpportunityAttackThreat = {
    * Truesight can't be decided.
    */
   readonly moverSightFacts?: ObserverSightLineFacts;
-} & BattleOpportunityAttackSelection;
+};
+export type BattleOpportunityAttackThreat = BattleOpportunityAttackThreatFacts &
+  BattleOpportunityAttackSelection;
+/**
+ * The table's report that a route leaves a creature's reach. Without an
+ * attack, the reactor chooses one of its melee attacks when it takes the
+ * Reaction.
+ */
+export type BattleOpportunityAttackThreatReport =
+  | BattleOpportunityAttackThreat
+  | (BattleOpportunityAttackThreatFacts & { readonly procedureRef?: never });
 export type BattleTargetSpatialFact =
   | {
       readonly kind: "attackObjectTarget";
@@ -9856,10 +9866,20 @@ type BattleMovementHoleCommon = {
    * closer to: the movement needs a `frightenedSourceApproaches` fact for each.
    */
   readonly frightenedSourceIds?: ReadonlyNonEmptyArray<CombatantId>;
+  /**
+   * The creatures that could make an Opportunity Attack against the mover,
+   * each with the reach of its farthest melee attack. The movement's
+   * `provokedOpportunityAttacks` names each one whose reach the route leaves.
+   */
+  readonly opportunityAttackReactors?: ReadonlyNonEmptyArray<BattleOpportunityAttackReactor>;
   /** The route that an effect makes the mover take, toward or away from its source. */
   readonly compelledRoute?: BattleCompelledRouteRequest;
   /** The mover has to go as far as it can: `notTaken` says that it can't move at all. */
   readonly acceptsNotTaken?: true;
+};
+export type BattleOpportunityAttackReactor = {
+  readonly reactorId: CombatantId;
+  readonly reachFeet: MovementFeet;
 };
 export type BattleCompelledRouteRequest = {
   readonly sourceId: CombatantId;

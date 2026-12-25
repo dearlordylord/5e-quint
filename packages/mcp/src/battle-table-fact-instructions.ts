@@ -18,6 +18,14 @@ export const PROJECTILE_DEFLECTION_INSTRUCTION =
 export const STOPPED_WALK_INSTRUCTION =
   "When a Reaction's hit knocks a walking mover Prone or makes its Speed 0, it stops where it was hit, and the walk spends no movement.";
 
+/** SRD 5.2.1 "Opportunity Attacks": the table says whose reach a route leaves. */
+export const OPPORTUNITY_ATTACK_REACH_INSTRUCTION =
+  "When a movement hole has opportunityAttackReactors, each entry names a creature that could make an Opportunity Attack against the mover, and reachFeet is the reach of its farthest melee attack. For each one whose reach the route leaves, add {reactorId, distanceFeet} to value.provokedOpportunityAttacks, where distanceFeet is the distance between them right before the mover leaves that reach. Leave out a creature from which the mover has Total Cover. Add cover when the table rules that the mover has Half or Three-Quarters Cover from it, and moverSightFacts when its sight of the mover depends on the line or the light. Name no attack: when that creature can still make one, the battle offers it its Opportunity Attack with each melee attack that reaches, and it chooses one or lets it pass. Send [] when the route leaves no creature's reach.";
+
+/** How a regular host takes or passes an Opportunity Attack. */
+export const OPPORTUNITY_ATTACK_DECISION_INSTRUCTION =
+  "An Opportunity Attack decision (frontier.trigger opportunityAttack) has one choice for each attack the reactor can make, named by its presentation.name. To take one, send {kind: interruptDecision, holeId: decisionHole.holeId, value: {kind: resolve, responderId: the choice's subject.reactorId, choice: {kind: opportunityAttack, selection, fills: []}}}, where selection is that choice's subject without tag, actorId, command, reactorId, targetId, distanceFeet and cover. Two choices can have the same name, such as a Finesse weapon with Strength or Dexterity: tell them apart by subject.attackAbility and subject.attackDamageType. To let it pass, send value {kind: decline, responderId}.";
+
 /** SRD 5.2.1 "Retaliation" and "Hellish Rebuke". */
 export const DAMAGE_TAKEN_REACTION_INSTRUCTION =
   "When hole.damageTakenReactionRequests is present, each entry names a creature that could take a Reaction to this damage, such as Retaliation or Hellish Rebuke. For each reactorId that this answer targets, or that is in its area, if damageSourceId is within rangeFeet of it, include one damageSourceWithinReactionRange fact {reactorId, damageSourceId, sourceProcedureRef, rangeFeet, reactorCanSeeSource}; reactorCanSeeSource says whether the reactor sees it when the damage lands, which an attacker unseen for its attack roll can be, and an entry with requiresVisibleSource needs it to be true. Without the fact that Reaction isn't offered.";

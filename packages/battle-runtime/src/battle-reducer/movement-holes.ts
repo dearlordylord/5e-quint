@@ -8,6 +8,7 @@ import type {
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { frightenedSourceIdsField } from "./frightened-approach.ts";
+import { opportunityAttackReactorsField } from "./opportunity-attack-reactors.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import {
   MOVEMENT_HOLE_ID,
@@ -42,6 +43,7 @@ export function movementHole(
       })),
     ),
     ...frightenedSourceIdsField(state, actorId, fleesFromId),
+    ...opportunityAttackReactorsField(state, actorId),
   };
 }
 
@@ -94,6 +96,7 @@ export function readiedMovementHole(
       speedKinds,
     ),
     ...frightenedSourceIdsField(state, actorId, fleesFromId),
+    ...opportunityAttackReactorsField(state, actorId),
   };
 }
 

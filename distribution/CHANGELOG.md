@@ -12,6 +12,16 @@
 - A call whose game couldn't be opened again is refused with the reason
   `gameWouldNotReopen`, and the saved game stays as it was before the call.
 - Opening a saved game, and checking that one can be opened again, is faster.
+- Fixed: over MCP, a walk out of a creature's reach offered no Opportunity
+  Attack unless the host built one from internal references. The movement
+  question now names in `opportunityAttackReactors` each creature that could
+  make one, with the reach of its farthest melee attack. The table lists in
+  `provokedOpportunityAttacks` each one whose reach the walk leaves, with only
+  `reactorId` and `distanceFeet`. The battle then offers that creature an
+  Opportunity Attack with each melee attack it can make, its Unarmed Strike
+  included, and it chooses one or lets it pass. The `fill_battle_hole` input, the
+  ChatGPT movement input and `describe_mcp_workflow` explain both steps
+  (ASSUMPTIONS A189).
 - Fixed: a battle couldn't be ended, and a character couldn't be taken out of it,
   while anything still lasted, such as Mage Armor, Aid, Rage, Innate Sorcery or a
   Petrified character. `end_battle` and `removeCombatant` now work whenever no

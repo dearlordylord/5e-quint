@@ -12,6 +12,7 @@ import {
 import { movementFeet, type MovementFeet } from "@dnd/shared/types";
 import { Result } from "effect";
 import { frightenedSourceIdsField } from "./frightened-approach.ts";
+import { opportunityAttackReactorsField } from "./opportunity-attack-reactors.ts";
 
 import type {
   BattleActiveEffect,
@@ -134,6 +135,7 @@ export function dashAwayMovementHole(
     ? {
         ...movementHoleWithBudget(actorId, walk.movementBudgetFeet, speedKinds),
         ...frightenedSourceIdsField(state, actorId, fleesFromId),
+        ...opportunityAttackReactorsField(state, actorId),
       }
     : null;
 }
