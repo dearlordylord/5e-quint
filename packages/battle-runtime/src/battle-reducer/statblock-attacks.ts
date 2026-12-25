@@ -991,6 +991,53 @@ export function targetHasAdjacentNonIncapacitatedAlly(
   });
 }
 
+/**
+ * Whether an ally beside the target could change what this attack does: Pack
+ * Tactics on its roll, or an unspent Sneak Attack at its hit.
+ */
+export function attackTurnsOnAllyBesideTarget(
+  state: BattleState,
+  attackerId: CombatantId,
+  attack: SupportedAttackActionOption,
+): boolean {
+  if (attack.kind === "statBlockAttack") {
+    return (
+      attack.traitAttackRollModes?.some(
+        ({ predicate }) =>
+          predicate === "nonIncapacitatedAllyWithin5FeetOfTarget",
+      ) ?? false
+    );
+  }
+  const attacker = state.combatants.get(attackerId);
+  if (!isCharacterBattleCreatureState(attacker)) return false;
+  // No such rider's trigger asks which act granted the attack.
+  const facts = attackOutcomeFactsForAttack(
+    state,
+    attackerId,
+    attack,
+    CREATURE_ATTACK_TARGET,
+    ATTACK_ACTION_GRANT,
+  );
+  return attacker.origin.execution.procedureBindings.some(
+    ({ procedure, procedureRef }) =>
+      procedure.kind === "unitFeature" &&
+      procedure.execution.kind === "attackDamageRider" &&
+      !isFirstTargetHitAttackDamageRider(procedure.execution) &&
+      procedure.execution.eligibility ===
+        "advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage" &&
+      attackOutcomeTriggerFires(
+        procedure.execution.trigger,
+        "attackHit",
+        facts,
+      ) &&
+      !state.currentTurnResources.attackDamageRidersUsedThisTurn.some(
+        (usage) =>
+          usage.attackerId === attackerId &&
+          usage.procedureRef === procedureRef,
+      ),
+  );
+}
+
 export function eligibleAttackDamageRiders(
   state: BattleState,
   attackerId: CombatantId,

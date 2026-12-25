@@ -2,6 +2,7 @@ import type { BattleFrightenedSourceSightWitness } from "../battle-state-executi
 import type { CoverType, MovementFeet } from "@dnd/shared/types";
 import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import { projectileDeflectionRequest } from "./projectile-deflection.ts";
+import { attackTargetFactRequests } from "./attack-target-fact-requests.ts";
 import { combatantSenses } from "./observer-senses.ts";
 import {
   blindsightPerceivesAt,
@@ -1164,6 +1165,7 @@ export function huntersPreyHordeBreakerTargetHole(
   sourceProcedureRef: BattleProcedureExecutionRef,
   attack: BoundCharacterWeaponAttackActionOption,
 ): BattleTargetChoiceHole {
+  const choices = followUpAttackTargetChoices(state, attackerId, firstTargetId);
   return {
     kind: "targetChoice",
     holeId: HUNTERS_PREY_HORDE_BREAKER_TARGET_HOLE_ID,
@@ -1175,6 +1177,7 @@ export function huntersPreyHordeBreakerTargetHole(
       selection: attackExecutionSelectionForOption(attack),
       targetConstraint: attackTargetConstraint(attack),
       ...projectileDeflectionRequest(state, attack),
+      ...attackTargetFactRequests(state, attackerId, attack, choices),
     },
     procedureRef: sourceProcedureRef,
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(
@@ -1189,7 +1192,7 @@ export function huntersPreyHordeBreakerTargetHole(
           },
         }
       : {}),
-    choices: followUpAttackTargetChoices(state, attackerId, firstTargetId),
+    choices,
     acceptsDecline: true,
   };
 }

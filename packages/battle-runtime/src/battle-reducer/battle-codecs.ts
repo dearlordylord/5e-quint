@@ -3548,6 +3548,9 @@ const BattleAttackTargetRequestFields = {
   forcedMovementRider: Schema.optionalKey(
     StatBlockAttackForcedMovementRiderSchema,
   ),
+  allyWithin5FeetOfTargetMatters: Schema.optionalKey(Schema.Literal(true)),
+  attackerSightOfTargetMatters: Schema.optionalKey(Schema.Literal(true)),
+  targetSightOfAttackerMatters: Schema.optionalKey(Schema.Literal(true)),
   endsReactionIfImpossible: Schema.optionalKey(Schema.Literal(true)),
 } as const;
 

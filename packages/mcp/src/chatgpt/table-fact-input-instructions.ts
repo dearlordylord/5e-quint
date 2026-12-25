@@ -4,6 +4,8 @@ import {
 } from "@dnd/battle-runtime";
 import { Match } from "effect";
 import {
+  ALLY_BESIDE_TARGET_INSTRUCTION,
+  ATTACKER_SIGHT_INSTRUCTION,
   COMPELLED_ROUTE_INSTRUCTION,
   DAMAGE_TAKEN_REACTION_INSTRUCTION,
   FORCED_MOVEMENT_INSTRUCTION,
@@ -15,6 +17,7 @@ import {
   SPELL_LEAP_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
+  TARGET_SIGHT_INSTRUCTION,
 } from "../battle-table-fact-instructions.ts";
 import type { AttackTargetRequest } from "./battle-target-fact-schema.ts";
 
@@ -93,6 +96,9 @@ const ATTACK_TARGET_FACT_INSTRUCTIONS = [
   ["straightMovementRiderMinimumFeet", STRAIGHT_MOVEMENT_INSTRUCTION],
   ["forcedMovementRider", FORCED_MOVEMENT_INSTRUCTION],
   ["projectileDeflectingEffectRefs", PROJECTILE_DEFLECTION_INSTRUCTION],
+  ["allyWithin5FeetOfTargetMatters", ALLY_BESIDE_TARGET_INSTRUCTION],
+  ["attackerSightOfTargetMatters", ATTACKER_SIGHT_INSTRUCTION],
+  ["targetSightOfAttackerMatters", TARGET_SIGHT_INSTRUCTION],
   ["endsReactionIfImpossible", IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION],
 ] as const satisfies readonly (readonly [keyof AttackTargetRequest, string])[];
 

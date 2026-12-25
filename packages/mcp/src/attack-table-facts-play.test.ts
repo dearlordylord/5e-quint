@@ -1,0 +1,518 @@
+// An attack asks the table for what its roll and its hit turn on and the engine
+// can't know: an ally beside the target, and who sees whom. The table answers
+// only what a question asks.
+// .references/srd-5.2.1/classes.md:7043 (Sneak Attack): "You don't need
+// Advantage on the attack roll if at least one of your allies is within 5 feet of
+// the target, the ally doesn't have the Incapacitated condition, and you don't
+// have Disadvantage on the attack roll."
+// .references/srd-5.2.1/animals.md:1287 (Pack Tactics): "The wolf has Advantage on
+// an attack roll against a creature if at least one of the wolf's allies is within
+// 5 feet of the creature and the ally doesn't have the Incapacitated condition."
+// .references/srd-5.2.1/playing-the-game.md:1031 and 1033 (Unseen Attackers and
+// Targets): "When you make an attack roll against a target you can't see, you have
+// Disadvantage on the roll." "When a creature can't see you, you have Advantage on
+// attack rolls against it."
+import { combatantId } from "@dnd/battle-runtime";
+import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
+import { statBlockId } from "@dnd/shared/game-facts";
+import { PositiveInteger } from "@dnd/shared/types";
+import { Schema } from "effect";
+import { describe, expect, it } from "vitest";
+import { battleRuntimeSessionWithState } from "../../battle-runtime/src/battle-runtime-context.ts";
+import { battleCreatureStateWithKnockOutPreservedConditions } from "../../battle-runtime/src/battle-reducer/creature-hit-point-state.ts";
+import {
+  characterSheet,
+  equipmentItemIdForTest,
+  legalFighterBuild,
+  monsterBattleInput,
+  srdStatBlock,
+} from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
+import { createClassLevelPathBuild } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
+import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
+import { rogueLevelPathScenario } from "../../character-creation-runtime/src/rogue-level-path-scenario.test-support.ts";
+import { wizardLevelPathScenario } from "../../character-creation-runtime/src/wizard-level-path-scenario.test-support.ts";
+import { hordeBreakerRangerAndOgres } from "./attack-sequence-battle.test-support.ts";
+import {
+  attacksFrom,
+  declines,
+  hits,
+  inTurn,
+  keepsListedOrder,
+  misses,
+  noting,
+  rollsTwos,
+} from "./damage-reaction-answers.test-support.ts";
+import {
+  type Builder,
+  battleOf,
+  ogre,
+} from "./damage-reaction-battle.test-support.ts";
+import {
+  type Answer,
+  type Battle,
+  CASTER,
+  FIGHTER,
+  type Json,
+  OGRE,
+  RANGER,
+  SECOND_OGRE,
+  SURFACES,
+  Table,
+  hitPointsOf,
+  offeredCommands,
+} from "./damage-reaction-table.test-support.ts";
+
+const ROGUE = "rogue";
+const WOLF = "wolf";
+
+const hero = (id: string, build: Builder, initiative: number) =>
+  characterSheet({
+    characterIdText: `character:${id}`,
+    combatantId: combatantId(id),
+    build,
+    initiative,
+    unitLibrary,
+  });
+
+/** A Wizard 9, who has Shield prepared. */
+const wizard = () =>
+  hero(
+    CASTER,
+    createClassLevelPathBuild(wizardLevelPathScenario, unitLibrary, 9),
+    10,
+  );
+
+/** A Thief 9 with a Shortsword and a Dagger. */
+function rogue() {
+  const build = createClassLevelPathBuild(
+    rogueLevelPathScenario,
+    unitLibrary,
+    9,
+  );
+  const main = equipmentItemIdForTest("main", "weapon_shortsword");
+  const off = equipmentItemIdForTest("off", "weapon_dagger");
+  return hero(
+    ROGUE,
+    {
+      ...build,
+      equipment: {
+        ...build.equipment,
+        owned: [main, off].map((itemId) => ({
+          kind: "catalogItem" as const,
+          itemId,
+          quantity: PositiveInteger(1),
+        })),
+        loadout: {
+          weapon: { itemId: main, grip: "one_handed" as const },
+          offHandWeapon: { itemId: off },
+        },
+      },
+    },
+    20,
+  );
+}
+
+const wolf = () =>
+  monsterBattleInput(
+    combatantId(WOLF),
+    20,
+    srdStatBlock(statBlockId("stat_block_wolf")),
+  );
+
+const rogueWizardAndOgre = () =>
+  battleOf({
+    battleIdText: "battle:attack-facts",
+    characters: [rogue(), wizard()],
+    monsters: [ogre(OGRE, 5)],
+  });
+
+const wolfWizardAnd = (...ogres: readonly string[]) =>
+  battleOf({
+    battleIdText: "battle:attack-facts",
+    characters: [wizard()],
+    monsters: [wolf(), ...ogres.map((id) => ogre(id, 5))],
+  });
+
+const ogreAndWizard = () =>
+  battleOf({
+    battleIdText: "battle:attack-facts",
+    characters: [wizard()],
+    monsters: [ogre(OGRE, 20)],
+  });
+
+const fighterAndWizard = () =>
+  battleOf({
+    battleIdText: "battle:attack-facts",
+    characters: [hero(FIGHTER, legalFighterBuild(5), 20), wizard()],
+    monsters: [],
+  });
+
+function whileIncapacitated(battle: Battle, id: string): Battle {
+  const { state } = battle.session;
+  const creature = state.combatants.get(combatantId(id));
+  if (creature === undefined) throw new Error(`${id} isn't in the battle.`);
+  return {
+    ...battle,
+    session: battleRuntimeSessionWithState(battle.session, {
+      ...state,
+      combatants: new Map(state.combatants).set(
+        creature.combatantId,
+        battleCreatureStateWithKnockOutPreservedConditions(
+          creature,
+          applyCondition(creature.standaloneConditions, "incapacitated"),
+        ),
+      ),
+    }),
+  };
+}
+
+/** How things stand around the target, which the table tells only if asked. */
+type Around = {
+  readonly allies?: readonly string[];
+  readonly targetSeesAttacker?: boolean;
+  readonly sightLine?: Json;
+};
+
+const AskingAttackSchema = Schema.Struct({
+  attack: Schema.Struct({
+    actorId: Schema.String,
+    allyWithin5FeetOfTargetMatters: Schema.optionalKey(Schema.Literal(true)),
+    attackerSightOfTargetMatters: Schema.optionalKey(Schema.Literal(true)),
+    targetSightOfAttackerMatters: Schema.optionalKey(Schema.Literal(true)),
+  }),
+});
+const FactsSchema = Schema.Struct({
+  spatialFacts: Schema.Array(Schema.Record(Schema.String, Schema.Unknown)),
+});
+
+/** Attacks the target from 5 feet and tells what its question asks. */
+const attacks =
+  (targetId: string, around: Around): Answer =>
+  (hole) => {
+    const fill = attacksFrom(targetId, 5)(hole);
+    if (fill === undefined) return undefined;
+    const { attack } = Schema.decodeUnknownSync(AskingAttackSchema)(hole);
+    const { actorId: attackerId } = attack;
+    const [distance, ...others] =
+      Schema.decodeUnknownSync(FactsSchema)(fill).spatialFacts;
+    return {
+      ...fill,
+      spatialFacts: [
+        {
+          ...distance,
+          ...(attack.attackerSightOfTargetMatters && around.sightLine
+            ? { targetSightFacts: around.sightLine }
+            : {}),
+        },
+        ...others,
+        ...(attack.allyWithin5FeetOfTargetMatters
+          ? (around.allies ?? []).map((allyId) => ({
+              kind: "attackerAllyWithin5FeetOfTarget",
+              attackerId,
+              targetId,
+              allyId,
+            }))
+          : []),
+        ...(attack.targetSightOfAttackerMatters &&
+        around.targetSeesAttacker === false
+          ? [{ kind: "attackTargetCannotSeeAttacker", attackerId, targetId }]
+          : []),
+      ],
+    };
+  };
+
+/** Takes the first use the hit offers, which is Sneak Attack if it applies. */
+const takesUse: Answer = (hole) =>
+  hole.kind === "triggeredUseDecision" ? { value: "use" } : undefined;
+const addsNoCunningStrike: Answer = (hole) =>
+  hole.kind === "cunningStrikeOption"
+    ? { value: { kind: "decline" } }
+    : undefined;
+
+const ReadyHoleSchema = Schema.Struct({
+  kind: Schema.Literal("readyDeclaration"),
+  responseChoices: Schema.Array(Schema.Record(Schema.String, Schema.Unknown)),
+});
+const readiesAttack: Answer = (hole) =>
+  Schema.is(ReadyHoleSchema)(hole)
+    ? {
+        value: {
+          trigger: "The Wizard casts a spell",
+          response: hole.responseChoices.find(({ kind }) => kind === "attack"),
+        },
+      }
+    : undefined;
+
+const withWeapon =
+  (weapon: string) =>
+  ({ summary }: { readonly summary: string }) =>
+    summary.includes(`with ${weapon}`);
+
+const rollModeIn = (questions: readonly Json[]) =>
+  questions.find(({ kind }) => kind === "attackRoll")?.rollMode;
+const attackAskedIn = (questions: readonly Json[]) =>
+  Schema.decodeUnknownSync(AskingAttackSchema)(
+    questions.find(({ kind }) => kind === "targetChoice"),
+  ).attack;
+
+const CancellationSchema = Schema.fromJsonString(
+  Schema.Struct({ expectedSelectionId: Schema.String }),
+);
+async function cancels(table: Table): Promise<void> {
+  const { text } = await table.call("read_battle_state", {});
+  const [found] = /\{"expectedSelectionId":"[^"]+"\}/u.exec(text) ?? [];
+  const cancelled = await table.call(
+    "cancel_battle_action",
+    Schema.decodeUnknownSync(CancellationSchema)(found),
+  );
+  expect(cancelled.text).toContain("battleActionCancelled");
+}
+
+describe.each(SURFACES)(
+  "the facts of an attack on the %s surface",
+  (surface) => {
+    it.each([
+      ["an ally at 5 feet", [OGRE], true],
+      ["no ally there", [], false],
+    ] as const)(
+      "Sneak Attack with %s, past the Wizard's Shield",
+      async (_where, allies, sneaks) => {
+        await Table.play(surface, rogueWizardAndOgre(), async (table) => {
+          const questions: Json[] = [];
+          const answers = [
+            noting(questions),
+            attacks(CASTER, { allies }),
+            hits,
+            ...(sneaks ? [inTurn(takesUse)] : []),
+            addsNoCunningStrike,
+            keepsListedOrder,
+            rollsTwos,
+            declines,
+          ];
+          const offered = await table.act(withWeapon("Shortsword"), answers);
+          expect(offeredCommands(offered)).toContain(
+            "castTriggeredReactionSpell",
+          );
+          const shielded = await table.react(
+            offered,
+            "castTriggeredReactionSpell",
+            answers,
+          );
+          expect(shielded.operation.result.result?.tag).toBe("resolved");
+          expect(rollModeIn(questions)).toBeUndefined();
+          // The Soldier's Savage Attacker is the other use of the hit.
+          const uses = questions
+            .filter(({ kind }) => kind === "triggeredUseDecision")
+            .map(({ holeId }) => holeId);
+          expect(new Set(uses).size).toBe(sneaks ? 2 : 1);
+          expect(
+            questions.some(({ kind }) => kind === "cunningStrikeOption"),
+          ).toBe(sneaks);
+          // Five Sneak Attack dice, each a 2.
+          const lost =
+            Number(hitPointsOf(offered, CASTER)) -
+            Number(hitPointsOf(shielded, CASTER));
+          expect(lost).toBe(sneaks ? 2 + 4 + 5 * 2 : 2 + 4);
+          await table.goesOn();
+        });
+      },
+    );
+
+    it.each([
+      ["an ally at 5 feet", [OGRE], "advantage"],
+      ["no ally there", [], undefined],
+      ["only an Incapacitated ally there", [SECOND_OGRE], undefined],
+      ["the attacker and the target named", [WOLF, CASTER], undefined],
+    ] as const)("Pack Tactics with %s", async (_where, allies, rollMode) => {
+      const battle = whileIncapacitated(
+        wolfWizardAnd(OGRE, SECOND_OGRE),
+        SECOND_OGRE,
+      );
+      await Table.play(surface, battle, async (table) => {
+        const questions: Json[] = [];
+        await table.act(withWeapon("Bite"), [
+          noting(questions),
+          attacks(CASTER, { allies }),
+          misses,
+        ]);
+        expect(rollModeIn(questions)).toBe(rollMode);
+        await table.goesOn();
+      });
+    });
+
+    it.each([
+      ["an attacker without the feature", ogreAndWizard, "Greatclub"],
+      ["a wolf with nobody else in the battle", wolfWizardAnd, "Bite"],
+    ] as const)("asks for no ally of %s", async (_whose, battle, weapon) => {
+      await Table.play(surface, battle(), async (table) => {
+        const questions: Json[] = [];
+        await table.act(withWeapon(weapon), [
+          noting(questions),
+          attacks(CASTER, {}),
+          misses,
+        ]);
+        expect(attackAskedIn(questions)).not.toHaveProperty(
+          "allyWithin5FeetOfTargetMatters",
+        );
+        await table.goesOn();
+      });
+    });
+
+    // The Ogre has Darkvision 60 feet, and heavy fog blinds that too.
+    const sight = (illumination: string, obscuredBy?: string): Json => ({
+      hasSightLine: true,
+      illumination,
+      ...(obscuredBy === undefined ? {} : { obscuredBy }),
+    });
+    it.each<readonly [string, Around, string | undefined]>([
+      ["that sees it", { targetSeesAttacker: true }, undefined],
+      ["that can't see it", { targetSeesAttacker: false }, "advantage"],
+      ["in bright light", { sightLine: sight("brightLight") }, undefined],
+      [
+        "in heavy fog",
+        { sightLine: sight("brightLight", "heavyObscurement") },
+        "disadvantage",
+      ],
+      ["in Darkness", { sightLine: sight("darkness") }, undefined],
+      [
+        "in magical Darkness",
+        { sightLine: sight("darkness", "magicalDarkness") },
+        "disadvantage",
+      ],
+      [
+        "in fog that hides both",
+        {
+          targetSeesAttacker: false,
+          sightLine: sight("brightLight", "heavyObscurement"),
+        },
+        "normal",
+      ],
+    ])("the Ogre's attack on a target %s", async (_where, around, rollMode) => {
+      await Table.play(surface, ogreAndWizard(), async (table) => {
+        const questions: Json[] = [];
+        const offered = await table.act(withWeapon("Greatclub"), [
+          noting(questions),
+          attacks(CASTER, around),
+          hits,
+          rollsTwos,
+          declines,
+        ]);
+        expect(rollModeIn(questions)).toBe(rollMode);
+        await table.react(offered, "castTriggeredReactionSpell", [
+          rollsTwos,
+          declines,
+        ]);
+        await table.goesOn();
+      });
+    });
+
+    it("each attack of Extra Attack asks again", async () => {
+      await Table.play(surface, fighterAndWizard(), async (table) => {
+        const rollModes: unknown[] = [];
+        for (const targetSeesAttacker of [false, true]) {
+          const questions: Json[] = [];
+          await table.act(withWeapon("Longsword"), [
+            noting(questions),
+            attacks(CASTER, { targetSeesAttacker }),
+            misses,
+            declines,
+          ]);
+          rollModes.push(rollModeIn(questions));
+        }
+        expect(rollModes).toEqual(["advantage", undefined]);
+        await table.goesOn();
+      });
+    });
+
+    it.each([
+      ["an ally at 5 feet", [OGRE], "advantage"],
+      ["no ally there", [], undefined],
+    ] as const)(
+      "a readied Bite, released with %s",
+      async (_where, allies, rollMode) => {
+        await Table.play(surface, wolfWizardAnd(OGRE), async (table) => {
+          await table.act(({ label }) => label === "Ready", [readiesAttack]);
+          await table.endTurn();
+          const offered = await table.act(
+            ({ label }) => label === "Report Ready Trigger",
+            [],
+          );
+          const questions: Json[] = [];
+          await table.react(offered, "releaseReadiedAttack", [
+            noting(questions),
+            attacks(CASTER, { allies }),
+            misses,
+          ]);
+          expect(rollModeIn(questions)).toBe(rollMode);
+          await table.goesOn();
+        });
+      },
+    );
+
+    it("Horde Breaker's second target is asked for its own sight", async () => {
+      const battle = hordeBreakerRangerAndOgres(OGRE, SECOND_OGRE);
+      await Table.play(surface, battle, async (table) => {
+        const questions: Json[] = [];
+        const strikesUnseen: Answer = (hole) => {
+          const fill = attacks(SECOND_OGRE, { targetSeesAttacker: false })(
+            hole,
+          );
+          if (hole.acceptsDecline !== true || fill === undefined)
+            return undefined;
+          const { spatialFacts } = Schema.decodeUnknownSync(FactsSchema)(fill);
+          return {
+            ...fill,
+            spatialFacts: [
+              ...spatialFacts,
+              {
+                kind: "hordeBreakerSecondTargetEligible",
+                attackerId: RANGER,
+                originalTargetId: OGRE,
+                secondTargetId: SECOND_OGRE,
+                sourceProcedureRef: hole.procedureRef,
+              },
+            ],
+          };
+        };
+        await table.act(withWeapon("Longsword"), [
+          noting(questions),
+          strikesUnseen,
+          attacks(OGRE, { targetSeesAttacker: true }),
+          (hole) =>
+            hole.label === "Use Horde Breaker" ? { value: "use" } : undefined,
+          hits,
+          keepsListedOrder,
+          rollsTwos,
+          declines,
+        ]);
+        expect(
+          questions
+            .filter(({ kind }) => kind === "attackRoll")
+            .map(({ rollMode }) => rollMode),
+        ).toEqual([undefined, "advantage"]);
+        await table.goesOn();
+      });
+    });
+
+    it("refuses contradictory sight, then cancels and the battle ends", async () => {
+      await Table.play(surface, ogreAndWizard(), async (table) => {
+        const unseenTwice: Answer = (hole) => {
+          const fill = attacks(CASTER, { targetSeesAttacker: false })(hole);
+          if (fill === undefined) return undefined;
+          const { spatialFacts } = Schema.decodeUnknownSync(FactsSchema)(fill);
+          return {
+            ...fill,
+            spatialFacts: [...spatialFacts, ...spatialFacts.slice(-1)],
+          };
+        };
+        await expect(
+          table.act(withWeapon("Greatclub"), [unseenTwice]),
+        ).rejects.toThrow(
+          "Attack sight facts must contain at most one witness",
+        );
+        await cancels(table);
+        await table.goesOn();
+      });
+    });
+  },
+);

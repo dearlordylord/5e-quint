@@ -2,6 +2,15 @@
 
 ## 0.2.0 — unreleased
 
+- Fixed: Sneak Attack from an ally beside the target, Pack Tactics, and the
+  Advantage or Disadvantage of an unseen attacker or target came up only when the
+  table volunteered the fact. An attack's target question now asks: `attack` has
+  the optional `allyWithin5FeetOfTargetMatters` (only for an attacker whose
+  Pack Tactics or unspent Sneak Attack can use an ally),
+  `attackerSightOfTargetMatters` and `targetSightOfAttackerMatters`. The MCP tools
+  say which fact answers each one, and leaving the fact out still means no. An
+  Opportunity Attack, Cleave's second target and spell attacks don't ask yet.
+
 - Fixed: a saved game couldn't be opened again once a spell with Transmuted,
   Extended or Subtle Spell waited for another creature's Reaction, or while a
   Warlock shared the senses of an Imp or another familiar whose Darkvision
