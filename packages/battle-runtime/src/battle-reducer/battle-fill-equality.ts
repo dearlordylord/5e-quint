@@ -5,109 +5,22 @@ import type {
 } from "../battle-state-execution.ts";
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import { Match } from "effect";
+import { battleFillKey } from "./battle-fill-lists.ts";
 import {
   d20TestOutcomeThatStands,
   isD20TestOutcome,
 } from "./d20-test-rolls-that-stand.ts";
 
-/**
- * Whether two answers say the same: they differ at most in the order of the
- * lists that {@link fillWithListsInOneOrder} names.
- */
+/** Whether two answers say the same: every field counts ({@link battleFillKey}). */
 export function battleContinuationFillEquals(
   a: BattleFill,
   b: BattleFill,
 ): boolean {
   return (
     a.holeId === b.holeId &&
-    canonicalStructuralKey(fillWithListsInOneOrder(a)) ===
-      canonicalStructuralKey(fillWithListsInOneOrder(b))
+    a.kind === b.kind &&
+    battleFillKey(a, a.kind) === battleFillKey(b, b.kind)
   );
-}
-
-/**
- * The answer with each list whose order says nothing in one order. The result
- * is compared by structure only.
- */
-function fillWithListsInOneOrder(fill: BattleFill): object {
-  return {
-    ...Match.value(fill).pipe(
-      Match.discriminators("kind")({
-        // Each fact names its source of fear.
-        frightenedSourceSight: (sight) => ({
-          ...sight,
-          value: {
-            ...sight.value,
-            sourceFacts: inOneOrder(sight.value.sourceFacts),
-          },
-        }),
-        // Each reroll and each modifier names its die or group.
-        rolledDice: (roll) => ({
-          ...roll,
-          ...(roll.spellDamageReroll === undefined
-            ? {}
-            : {
-                spellDamageReroll: {
-                  ...roll.spellDamageReroll,
-                  dice: inOneOrder(roll.spellDamageReroll.dice),
-                },
-              }),
-          ...(roll.spellDamageRollAbilityModifiers === undefined
-            ? {}
-            : {
-                spellDamageRollAbilityModifiers: inOneOrder(
-                  roll.spellDamageRollAbilityModifiers,
-                ),
-              }),
-        }),
-        // Each threat names its reactor, each approach its source of fear.
-        movement: (movement) => ({
-          ...movement,
-          value: {
-            ...movement.value,
-            provokedOpportunityAttacks: inOneOrder(
-              movement.value.provokedOpportunityAttacks,
-            ),
-            frightenedSourceApproaches: inOneOrder(
-              movement.value.frightenedSourceApproaches ?? [],
-            ),
-          },
-        }),
-        // Each membership names its creature, each area its effect.
-        persistentAreaSourceTurnTranslation: (translation) => ({
-          ...translation,
-          value: {
-            ...translation.value,
-            sameSpellAreaMembership: inOneOrder(
-              (translation.value.sameSpellAreaMembership ?? []).map(
-                (membership) => ({
-                  ...membership,
-                  areas: inOneOrder(membership.areas),
-                }),
-              ),
-            ),
-          },
-        }),
-        // Each roll names its resource.
-        statBlockRechargeRoll: (recharge) => ({
-          ...recharge,
-          value: inOneOrder(recharge.value),
-        }),
-      }),
-      Match.orElse((other) => other),
-    ),
-    // Each of the table's facts names what it is about.
-    ...("spatialFacts" in fill && fill.spatialFacts !== undefined
-      ? { spatialFacts: inOneOrder(fill.spatialFacts) }
-      : {}),
-    ...("relationshipFacts" in fill && fill.relationshipFacts !== undefined
-      ? { relationshipFacts: inOneOrder(fill.relationshipFacts) }
-      : {}),
-  };
-}
-
-function inOneOrder(list: readonly unknown[]): readonly string[] {
-  return list.map(canonicalStructuralKey).sort();
 }
 
 export function battleFillPrefixAccumulated(
@@ -162,19 +75,13 @@ export function battleResubmittedFillKeepsAcceptedFill(
   accepted: BattleFill,
   resubmitted: BattleFill,
 ): boolean {
-  if (
-    accepted.kind === "frightenedSourceSight" &&
-    resubmitted.kind === "frightenedSourceSight"
-  ) {
-    return battleContinuationFillEquals(accepted, resubmitted);
-  }
   const atAcceptedDecisions = isBattleRerollDecisionFill(resubmitted)
     ? resubmittedFillAtAcceptedDecisions(accepted, resubmitted)
     : resubmitted;
   return (
     atAcceptedDecisions !== null &&
-    canonicalStructuralKey(accepted) ===
-      canonicalStructuralKey(atAcceptedDecisions)
+    battleFillKey(accepted, accepted.kind) ===
+      battleFillKey(atAcceptedDecisions, accepted.kind)
   );
 }
 

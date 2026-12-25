@@ -1,28 +1,17 @@
 // An answer that arrives again after a Reaction is compared in every field. The
-// answers are built from the schema that reads them, so a new kind or a new
-// field is tried here without being added.
+// answers are built from the schema that reads them, so a new kind, field or
+// list is tried here without being added. What a list means is in
+// `BATTLE_FILL_LISTS`, which the comparison reads too.
 import { Match, SchemaAST } from "effect";
 import { describe, expect, test } from "vitest";
 import { BattleFillSchema } from "./battle-reducer/battle-codecs.ts";
 import { battleContinuationFillEquals } from "./battle-reducer/battle-fill-equality.ts";
+import {
+  BATTLE_FILL_LISTS,
+  battleFillListHolder,
+  battleFillListKey,
+} from "./battle-reducer/battle-fill-lists.ts";
 import type { BattleFill } from "./battle-state-execution.ts";
-
-/** The lists whose order says nothing. Any other list is an order. */
-const LISTS_IN_ANY_ORDER = [
-  /^\w+\.(spatialFacts|relationshipFacts)$/,
-  /^frightenedSourceSight\.value\.sourceFacts$/,
-  /^rolledDice\.spellDamageReroll\.dice$/,
-  /^rolledDice\.spellDamageRollAbilityModifiers$/,
-  /^movement\.value\.(provokedOpportunityAttacks|frightenedSourceApproaches)$/,
-  /^persistentAreaSourceTurnTranslation\.value\.sameSpellAreaMembership(\.\d+\.areas)?$/,
-  /^statBlockRechargeRoll\.value$/,
-];
-
-type Change = {
-  readonly what: string;
-  readonly answer: unknown;
-  readonly saysTheSame: boolean;
-};
 
 function withMember(
   list: readonly unknown[],
@@ -38,24 +27,11 @@ let leaves = 0;
  * Values of a schema's type. The first has every optional field, and each of
  * the others differs from it in one place: another member of a union, or an
  * optional field left out. The schema's filters aren't kept, since the
- * comparison doesn't read them. A schema that was built before gives only a new
- * first value, and none within itself.
+ * comparison doesn't read them. A schema within itself gives no value.
  */
 function examplesOf(
   ast: SchemaAST.AST,
-  built: Map<SchemaAST.AST, boolean>,
-): readonly unknown[] {
-  const before = built.get(ast);
-  if (before === false) return [];
-  built.set(ast, false);
-  const examples = newExamplesOf(ast, built);
-  built.set(ast, true);
-  return before === undefined ? examples : examples.slice(0, 1);
-}
-
-function newExamplesOf(
-  ast: SchemaAST.AST,
-  built: Map<SchemaAST.AST, boolean>,
+  within: readonly SchemaAST.AST[],
 ): readonly unknown[] {
   return Match.value(ast).pipe(
     Match.tags({
@@ -64,14 +40,18 @@ function newExamplesOf(
       Number: () => [(leaves += 1)],
       String: () => [`text ${(leaves += 1)}`],
       Never: () => [],
-      Suspend: (suspended) => examplesOf(suspended.thunk(), built),
-      Union: ({ types }) => types.flatMap((type) => examplesOf(type, built)),
+      Suspend: (suspended) =>
+        within.includes(suspended)
+          ? []
+          : examplesOf(suspended.thunk(), [...within, suspended]),
+      Union: ({ types }) => types.flatMap((type) => examplesOf(type, within)),
       Arrays: ({ elements, rest }) => {
-        // Two of a repeated member, so that their order can change.
-        const members = [...elements, ...rest, ...rest].flatMap((member) => {
-          const examples = examplesOf(member, built);
-          return examples.length === 0 ? [] : [examples];
-        });
+        // Two of a repeated member, so that their order can change. Only the
+        // first of them is varied.
+        const members = [
+          ...[...elements, ...rest].map((member) => examplesOf(member, within)),
+          ...rest.map((member) => examplesOf(member, within).slice(0, 1)),
+        ].filter((examples) => examples.length > 0);
         const full = members.map(([first]) => first);
         return [
           full,
@@ -84,7 +64,7 @@ function newExamplesOf(
         if (indexSignatures.length > 0)
           throw new Error("Expected an answer's fields to have names.");
         const properties = propertySignatures.flatMap(({ name, type }) => {
-          const [first, ...others] = examplesOf(type, built);
+          const [first, ...others] = examplesOf(type, within);
           return first === undefined
             ? []
             : [{ name, first, others, optional: SchemaAST.isOptional(type) }];
@@ -113,68 +93,6 @@ function newExamplesOf(
   );
 }
 
-/**
- * Each way to change one value or one list of an answer, or to add a field.
- * What the answer shares with `tried` is left as it is.
- */
-function changesOf(
-  value: unknown,
-  field: string,
-  tried?: unknown,
-): readonly Change[] {
-  if (value === tried) return [];
-  const triedMember = (name: string | number): unknown =>
-    typeof tried === "object" && tried !== null
-      ? Reflect.get(tried, name)
-      : undefined;
-  if (Array.isArray(value)) {
-    const members: readonly unknown[] = value;
-    const inside = members.flatMap((member, index) =>
-      changesOf(member, `${field}.${index}`, triedMember(index)).map(
-        (change) => ({
-          ...change,
-          answer: withMember(members, index, change.answer),
-        }),
-      ),
-    );
-    if (members.length === 0) return inside;
-    const reversed = [...members].reverse();
-    return [
-      ...inside,
-      {
-        what: `${field} with one more`,
-        answer: [...members, members[0]],
-        saysTheSame: false,
-      },
-      {
-        what: `${field} in another order`,
-        answer: reversed,
-        saysTheSame:
-          JSON.stringify(reversed) === JSON.stringify(members) ||
-          LISTS_IN_ANY_ORDER.some((list) => list.test(field)),
-      },
-    ];
-  }
-  if (typeof value === "object" && value !== null) {
-    return [
-      {
-        what: `${field} with a new field`,
-        answer: { ...value, addedLater: true },
-        saysTheSame: false,
-      },
-      ...Object.entries(value).flatMap(([name, member]) =>
-        changesOf(member, `${field}.${name}`, triedMember(name)).map(
-          (change) => ({
-            ...change,
-            answer: { ...value, [name]: change.answer },
-          }),
-        ),
-      ),
-    ];
-  }
-  return [{ what: field, answer: `not ${String(value)}`, saysTheSame: false }];
-}
-
 function kindsOfAnswer() {
   const answers = SchemaAST.isSuspend(BattleFillSchema.ast)
     ? BattleFillSchema.ast.thunk()
@@ -182,17 +100,119 @@ function kindsOfAnswer() {
   if (!SchemaAST.isUnion(answers)) throw new Error("Expected many kinds.");
   return answers.types.map((type) => {
     // Built from the schema of an answer, except for its filters.
-    const fills = examplesOf(
-      type,
-      new Map([[BattleFillSchema.ast, false]]),
-    ) as readonly BattleFill[];
+    const fills = examplesOf(type, [
+      BattleFillSchema.ast,
+    ]) as readonly BattleFill[];
     return { kind: fills[0]!.kind, fills };
   });
 }
 
-describe.each(kindsOfAnswer())("$kind", ({ kind, fills }) => {
+const KINDS_OF_ANSWER = kindsOfAnswer();
+
+type Change = {
+  readonly what: string;
+  readonly answer: unknown;
+  readonly saysTheSame: boolean;
+};
+type Place = {
+  /** The field's path, without the positions in lists. */
+  readonly path: string;
+  readonly field: string;
+  readonly holder: string;
+};
+
+function placeWithin({ path, field, holder }: Place, member: string): Place {
+  return {
+    path: `${path}.${member}`,
+    field: member,
+    holder: battleFillListHolder(field, holder),
+  };
+}
+
+function changesInside(
+  value: object,
+  place: Place,
+  tried: Set<string>,
+): readonly Change[] {
+  return Array.isArray(value)
+    ? value.flatMap((member, index) =>
+        changesOf(member, place, tried).map((change) => ({
+          ...change,
+          answer: withMember(value, index, change.answer),
+        })),
+      )
+    : Object.entries(value).flatMap(([field, member]) =>
+        changesOf(member, placeWithin(place, field), tried).map((change) => ({
+          ...change,
+          answer: { ...value, [field]: change.answer },
+        })),
+      );
+}
+
+/** A list that reads the same backwards is left for another example to reverse. */
+function listChanges(list: readonly unknown[], place: Place): Change[] {
+  const { path, field, holder } = place;
+  const key = battleFillListKey(field, holder);
+  const meaning = key === undefined ? undefined : BATTLE_FILL_LISTS.get(key);
+  const reversed = [...list].reverse();
+  return [
+    {
+      what: `${path} with one more`,
+      answer: [...list, list[0]],
+      saysTheSame: false,
+    },
+    ...(JSON.stringify(reversed) === JSON.stringify(list)
+      ? []
+      : [
+          {
+            what: `${path} in another order`,
+            answer: reversed,
+            saysTheSame: meaning === "set" || meaning === "setOrAbsent",
+          },
+        ]),
+  ];
+}
+
+function changesHere(value: unknown, place: Place): Change[] {
+  if (Array.isArray(value))
+    return value.length === 0 ? [] : listChanges(value, place);
+  return typeof value === "object" && value !== null
+    ? [
+        {
+          what: `${place.path} with a new field`,
+          answer: { ...value, addedLater: true },
+          saysTheSame: false,
+        },
+      ]
+    : [
+        {
+          what: place.path,
+          answer: `not ${String(value)}`,
+          saysTheSame: false,
+        },
+      ];
+}
+
+/**
+ * Each way to change one value or one list of an answer, or to add a field,
+ * that isn't in `tried` yet.
+ */
+function changesOf(
+  value: unknown,
+  place: Place,
+  tried: Set<string>,
+): readonly Change[] {
+  const here = changesHere(value, place).filter(({ what }) => !tried.has(what));
+  here.forEach(({ what }) => tried.add(what));
+  return typeof value === "object" && value !== null
+    ? [...here, ...changesInside(value, place, tried)]
+    : here;
+}
+
+describe.each(KINDS_OF_ANSWER)("$kind", ({ kind, fills }) => {
   test("another value in any field makes another answer", () => {
     const [full, ...others] = fills;
+    const tried = new Set<string>();
     const changes = [
       ...others.map((answer) => ({
         from: full!,
@@ -201,9 +221,11 @@ describe.each(kindsOfAnswer())("$kind", ({ kind, fills }) => {
         saysTheSame: false,
       })),
       ...fills.flatMap((from) =>
-        changesOf(from, kind, from === full ? undefined : full).map(
-          (change) => ({ ...change, from }),
-        ),
+        changesInside(from, { path: kind, field: "value", holder: kind }, tried)
+          .concat(
+            changesHere(from, { path: kind, field: "value", holder: kind }),
+          )
+          .map((change) => ({ ...change, from })),
       ),
     ];
     expect(
@@ -225,19 +247,56 @@ describe.each(kindsOfAnswer())("$kind", ({ kind, fills }) => {
   });
 });
 
-test.each([
-  ["movement", "frightenedSourceApproaches"],
-  ["persistentAreaSourceTurnTranslation", "sameSpellAreaMembership"],
-] as const)("%s without %s says the same as with none", (kind, list) => {
-  const fills = kindsOfAnswer().find((answers) => answers.kind === kind)?.fills;
-  const without = fills?.find(
-    (fill) => "value" in fill && !Object.hasOwn(Object(fill.value), list),
+/** Every list in an answer: its path, and what it is called and held by. */
+function listsIn(value: unknown, place: Place): readonly Place[] {
+  if (typeof value !== "object" || value === null) return [];
+  return Array.isArray(value)
+    ? [place, ...value.flatMap((member) => listsIn(member, place))]
+    : Object.entries(value).flatMap(([field, member]) =>
+        listsIn(member, placeWithin(place, field)),
+      );
+}
+
+test("every list of an answer has a meaning, and every meaning has a list", () => {
+  const lists = KINDS_OF_ANSWER.flatMap(({ kind, fills }) =>
+    fills.flatMap((fill) =>
+      listsIn(fill, { path: kind, field: "value", holder: kind }),
+    ),
   );
-  if (without === undefined || !("value" in without))
-    throw new Error(`Expected an answer without ${list}.`);
-  const empty = {
-    ...without,
-    value: { ...Object(without.value), [list]: [] },
-  } as BattleFill;
-  expect(battleContinuationFillEquals(without, empty)).toBe(true);
+  const unknown = lists.filter(
+    ({ field, holder }) => battleFillListKey(field, holder) === undefined,
+  );
+  expect([...new Set(unknown.map(({ path }) => path))]).toEqual([]);
+
+  const used = lists.map(({ field, holder }) =>
+    battleFillListKey(field, holder),
+  );
+  expect(new Set(used)).toEqual(new Set(BATTLE_FILL_LISTS.keys()));
+});
+
+describe("a list left out", () => {
+  const sayTheSame = (first: object, second: object) =>
+    battleContinuationFillEquals(first as BattleFill, second as BattleFill);
+
+  test("says the same as an empty one where no facts are none", () => {
+    const save = { kind: "savingThrowOutcome", holeId: "save", value: {} };
+    expect(sayTheSame(save, { ...save, spatialFacts: [] })).toBe(true);
+    const move = (segment: object) => ({
+      kind: "movement",
+      holeId: "move",
+      value: { additionalSpeedSegments: [segment] },
+    });
+    expect(sayTheSame(move({}), move({ frightenedSourceApproaches: [] }))).toBe(
+      true,
+    );
+  });
+
+  test("differs from an empty one where the question then stays open", () => {
+    const held = (value: object) => ({
+      kind: "heldObjectFacts",
+      holeId: "held",
+      value: { objectIds: [], ...value },
+    });
+    expect(sayTheSame(held({}), held({ droppedThrownGear: [] }))).toBe(false);
+  });
 });

@@ -14,6 +14,7 @@ import {
 } from "./battle-runtime-transaction.ts";
 import { unitId as parseUnitId } from "@dnd/shared/game-facts";
 import { battleObjectId } from "./identity.ts";
+import { EARLIER_ANSWERS_KEPT_MESSAGE } from "./battle-reducer/replay-continuation.ts";
 import { greatWeaponFightingUnitId } from "./unit-profile-admission-catalog.test-support.ts";
 import { greatWeaponFightingBattleUnitRef } from "./unit-profile-admission-feature-fixture.test-support.ts";
 import { classLevel, difficultyClass, movementFeet } from "@dnd/shared/types";
@@ -619,7 +620,7 @@ describe("battle runtime: Reaction windows at a step of a hit's order", () => {
     expect(changed).not.toEqual(answers);
     expect(resubmit(changed)).toMatchObject({
       tag: "invalid",
-      message: "Attack damage was filled twice.",
+      message: `Attack damage was filled twice. ${EARLIER_ANSWERS_KEPT_MESSAGE}`,
     });
   });
 
@@ -640,7 +641,22 @@ describe("battle runtime: Reaction windows at a step of a hit's order", () => {
     expect(changed).not.toEqual(answers);
     expect(resubmit(changed)).toMatchObject({
       tag: "invalid",
-      message: "Attack target was filled twice.",
+      message: `Attack target was filled twice. ${EARLIER_ANSWERS_KEPT_MESSAGE}`,
+    });
+  });
+
+  // The attacker's order of the hit's effects is an order, not a set.
+  test("the hit's effects in another order after the window are refused", () => {
+    const { answers, resubmit } = afterWindowBeforeKnockOut();
+    const changed = answers.map((fill): BattleFill => {
+      if (fill.kind !== "simultaneousEffectOrder") return fill;
+      const [first, second, ...rest] = fill.value.effects;
+      return { ...fill, value: { effects: [second, first, ...rest] } };
+    });
+    expect(changed).not.toEqual(answers);
+    expect(resubmit(changed)).toMatchObject({
+      tag: "invalid",
+      message: `A simultaneous effect order was filled twice. ${EARLIER_ANSWERS_KEPT_MESSAGE}`,
     });
   });
 

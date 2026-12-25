@@ -204,19 +204,40 @@ export function resolveReplayContinuation(input: {
       "Interrupted procedure replay must be resolved before other battle subjects.",
     );
   }
-  return resolveReplayContinuationFromState({
+  const recordedFills = frame.continuation.fills;
+  const fills = reconstructReplayContinuationFills(recordedFills, input.fills);
+  const result = resolveReplayContinuationFromState({
     state: {
       ...input.state,
       interruptStack: input.state.interruptStack.slice(0, -1),
     },
     continuation: frame.continuation,
     handledInterruptOccurrence: frame.handledInterruptOccurrence,
-    fills: reconstructReplayContinuationFills(
-      frame.continuation.fills,
-      input.fills,
-    ),
+    fills,
     execution: input.execution,
   });
+  return result.tag === "invalid" &&
+    recordedQuestionAnsweredAgain(recordedFills, fills)
+    ? {
+        ...result,
+        message: `${result.message} ${EARLIER_ANSWERS_KEPT_MESSAGE}`,
+      }
+    : result;
+}
+
+export const EARLIER_ANSWERS_KEPT_MESSAGE =
+  "The answers from before the Reaction are kept. Leave them out and send only the new ones.";
+
+/** Whether an answer added to the recorded ones answers a question that they answer. */
+function recordedQuestionAnsweredAgain(
+  recordedFills: readonly BattleFill[],
+  fills: readonly BattleFill[],
+): boolean {
+  return fills
+    .slice(recordedFills.length)
+    .some((fill) =>
+      recordedFills.some((recorded) => recorded.holeId === fill.holeId),
+    );
 }
 
 /**
