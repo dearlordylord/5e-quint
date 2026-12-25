@@ -95,8 +95,10 @@ const ADVICE = [
     "name the open issue about that question in the pull request (open one if there is none), and leave this check red. " +
     "The integrator adds the count; don't edit the list yourself.",
   "An MBT driver plays through settleBattleRuntimeTransaction, which refuses a fact that nobody asked for; the resolver doesn't. " +
-    "See packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts, or play with battleTable from packages/battle-runtime/src/battle-table.test-support.ts. " +
-    'To end a turn there, answer the subject { tag: "runtimeCommand", command: "endTurn", actorId }, as that test does.',
+    "See packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts. To end a turn, send it the operation " +
+    '{ kind: "ordinarySubject", subject: { tag: "runtimeCommand", command: "endTurn", actorId }, fills: [] }, as that test does. ' +
+    "While a question stays open, battleTable from packages/battle-runtime/src/battle-table.test-support.ts keeps the session and transaction for you; " +
+    "it throws on an answer that settles, so don't finish an action or end a turn with it.",
   `Only a test that expects a wrong fact to be refused may write it, under a "// ${EXCEPTION_MARKER}: <reason>" line directly above the object.`,
   `Renamed a file? Rename its entry in ${BASELINE_PATH}.`,
 ].join("\n");
