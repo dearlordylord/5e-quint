@@ -181,9 +181,13 @@ export class Table {
     };
   }
 
-  /** From here on, the game that each call leads to has to open again. */
+  /**
+   * From here on, the game that each call leads to has to open again. Both
+   * surfaces save the same game, and each opening takes a second or more, so
+   * only the regular one does it.
+   */
   opensEveryGame(): void {
-    this.#opensEveryGame = true;
+    this.#opensEveryGame = this.#surface === "regular";
   }
 
   async call(name: string, args: Json) {
