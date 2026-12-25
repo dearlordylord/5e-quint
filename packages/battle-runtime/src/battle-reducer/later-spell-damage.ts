@@ -22,7 +22,7 @@ import type {
 import type { CombatantId } from "../identity.ts";
 import {
   addDamageAmountForType,
-  applyAvailableSpellDamageReduction,
+  applySpellDamageReductionFromRolls,
   availableSpellDamageReduction,
   damageByTypeWithCurseDamage,
   damageTakenByTarget,
@@ -375,33 +375,28 @@ export function spellDamageReductionRolls(
   );
 }
 
-/** The die sent for this damage, applied, or why it is wrong. */
-function appliedSpellDamageReduction(
+/** The die for this damage among the rolls, applied, else asked for. */
+const appliedSpellDamageReduction = (
   input: IncomingDamage,
   reductionRolls: readonly BattleRolledDiceFill[],
-) {
-  const hole = spellDamageReductionHoleFor(input);
-  const roll =
-    hole === null
-      ? undefined
-      : reductionRolls.find((candidate) => candidate.holeId === hole.holeId);
-  return roll === undefined
-    ? undefined
-    : applyAvailableSpellDamageReduction(
-        input.target,
-        input.damageByType,
-        roll,
-        turnSpellDamageReductionRollHole(input.state),
-      );
-}
+) =>
+  applySpellDamageReductionFromRolls(
+    input.target,
+    input.damageByType,
+    reductionRolls,
+    turnSpellDamageReductionRollHole(input.state),
+  );
 
 /** What the creature takes: less the die, when it is among the rolls. */
 function loweredDamageTaken(
   input: IncomingDamage,
   reductionRolls: readonly BattleRolledDiceFill[],
 ): LoweredDamageTaken {
-  const reduced = appliedSpellDamageReduction(input, reductionRolls);
-  return reduced?.tag === "ok"
+  const { result: reduced } = appliedSpellDamageReduction(
+    input,
+    reductionRolls,
+  );
+  return reduced.tag === "ok"
     ? {
         ...damageTakenByTarget(
           input.state,
@@ -447,10 +442,12 @@ function spellDamageReductionStep(
 ): LaterSpellDamageReductionStep {
   const hole = spellDamageReductionHoleFor(input);
   if (hole === null) return { tag: "none", holes: [] };
-  const reductionRolls = spellDamageReductionRolls(fills);
-  if (!reductionRolls.some((die) => die.holeId === hole.holeId))
-    return { tag: "needsHole", hole };
-  return appliedSpellDamageReduction(input, reductionRolls)?.tag === "ok"
+  const { roll, result } = appliedSpellDamageReduction(
+    input,
+    spellDamageReductionRolls(fills),
+  );
+  if (roll === undefined) return { tag: "needsHole", hole };
+  return result.tag === "ok"
     ? { tag: "answered", holes: [hole] }
     : { tag: "invalid", hole, issue: LOWERING_DIE_MISMATCH };
 }
