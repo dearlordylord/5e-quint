@@ -15,12 +15,13 @@ const {
   extractBattleSubjectKinds,
 } = require("./battle-subject-kind-folds.cjs");
 
-// Self-test roots are synthetic: the checker-owned qntRegistryExemptions name
-// real repo paths that never exist under the temp root, so default the
-// exemption list to empty here and inject per-case exemptions explicitly.
+// Self-test roots are synthetic: the checker-owned qntRegistryExemptions and
+// legacy witness lists name real repo paths that never exist under the temp
+// root, so default them to empty here and inject per-case values explicitly.
 const buildKernelCoverage = (options) =>
   buildKernelCoverageWithRepoExemptions({
     qntRegistryExemptions: [],
+    legacyWitnesses: { engineLess: [], disconnected: [] },
     ...options,
   });
 
@@ -33,6 +34,7 @@ function writeFile(filePath, text) {
 
 function runSelfTest() {
   require("./generated-markdown-snapshots.test.cjs").runSelfTest();
+  require("./rules-kernel-coverage-witness-gates-self-test.cjs").runSelfTest();
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "rules-kernel-coverage-"));
   const rawLocator = ".references/srd-5.2.1/spells.md#Sanctuary";
   writeFile(
@@ -343,17 +345,19 @@ function runSelfTest() {
   );
   writeFile(
     path.join(root, "sample.ts"),
-    "// KERNEL-COVERAGE: runtime-owner BATTLE.SAMPLE\nexport const sample = true;\n",
+    "// KERNEL-COVERAGE: runtime-owner BATTLE.SAMPLE\nexport const sample = () => true;\n",
   );
   writeFile(
     path.join(root, "sample.mbt.qnt"),
-    "module sampleMbt { action step = any { doSample, } action doSample = true }\n",
+    'module sampleMbt { import sample.* from "./sample" action step = any { doSample, } action doSample = true }\n',
   );
   writeFile(
     path.join(root, "sample.mbt.test.ts"),
     [
       "// KERNEL-COVERAGE: parity-witness BATTLE.SAMPLE",
       "import { run, stateCheck } from '@firfi/quint-connect';",
+      "import { sample } from './sample.ts';",
+      "sample();",
       "const sampleStateCheck = stateCheck(() => ({}), () => undefined);",
       "void run({",
       "  spec: path.resolve(import.meta.dirname, './sample.mbt.qnt'),",
@@ -365,6 +369,16 @@ function runSelfTest() {
 
   const result = buildKernelCoverage({ root });
   assert.deepEqual(result.issues, []);
+  assert.match(
+    buildKernelCoverage({
+      root,
+      legacyWitnesses: {
+        engineLess: ["GONE gone.mbt.test.ts"],
+        disconnected: [],
+      },
+    }).issues.join("\n"),
+    /LEGACY_ENGINE_LESS_WITNESSES entry "GONE gone\.mbt\.test\.ts" is stale/,
+  );
   const rawObligationsPath = path.join(
     root,
     "plans",
@@ -540,7 +554,7 @@ function runSelfTest() {
   writeFile(bridgeParityOwnerRolesPath, initialBridgeParityOwnerRolesText);
   writeFile(
     path.join(root, "sample.mbt.qnt"),
-    "module sampleMbt { action step = any { doSample, } action doSample = true }\n",
+    'module sampleMbt { import sample.* from "./sample" action step = any { doSample, } action doSample = true }\n',
   );
 
   const unregisteredPackageQntPath = path.join(
@@ -1946,6 +1960,8 @@ function runSelfTest() {
     [
       "// KERNEL-COVERAGE: parity-witness BATTLE.SAMPLE",
       "import { run, stateCheck } from '@firfi/quint-connect';",
+      "import { sample } from './sample.ts';",
+      "sample();",
       "const sampleStateCheck = stateCheck(() => ({}), () => undefined);",
       "void run({",
       "  spec: path.resolve(import.meta.dirname, './wrong.mbt.qnt'),",
@@ -2003,6 +2019,8 @@ function runSelfTest() {
     [
       "// KERNEL-COVERAGE: parity-witness BATTLE.SAMPLE",
       "import { run, stateCheck } from '@firfi/quint-connect';",
+      "import { sample } from './sample.ts';",
+      "sample();",
       "const sampleStateCheck = stateCheck(() => ({}), () => undefined);",
       "void run({",
       "  spec: path.resolve(import.meta.dirname, './wrong.mbt.qnt'),",

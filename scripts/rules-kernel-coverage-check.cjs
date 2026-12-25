@@ -31,6 +31,10 @@ const {
 } = require("./rules-kernel-coverage-config.cjs");
 const { scanClaimFiles } = require("./rules-kernel-coverage-claim-scan.cjs");
 const {
+  validateWitnessGates,
+} = require("./rules-kernel-coverage-witness-gates.cjs");
+const legacyWitnessClaims = require("./rules-kernel-coverage-witness-legacy.cjs");
+const {
   isUnitFeatureProfileId,
   rulesKernelProfileKinds,
   rulesKernelProfileKindClassificationIssues,
@@ -3002,6 +3006,7 @@ function buildKernelCoverage({
   root: rootPath,
   generatorSubsetAuditObligationIds = generatorSubsetObservedConstructAuditObligationIds,
   qntRegistryExemptions: registryExemptions = qntRegistryExemptions,
+  legacyWitnesses = legacyWitnessClaims,
 }) {
   const paths = coveragePaths(rootPath);
   const obligations = readJsonl(rootPath, paths.obligations);
@@ -3272,6 +3277,16 @@ function buildKernelCoverage({
       );
     }
   }
+
+  issues.push(
+    ...validateWitnessGates({
+      rootPath,
+      obligations: obligations.filter((obligation) =>
+        coveredStatuses.has(obligation.status),
+      ),
+      legacy: legacyWitnesses,
+    }),
+  );
 
   const matrix = buildMatrix(rootPath, registryExemptions);
   return {
