@@ -233,7 +233,6 @@ import {
   characterBattleSupportProjection,
   characterSheetBattleInit,
   characterSheetBattleInitWithRoute,
-  characterArmorClassState,
   characterBattleInitiativeScore,
   characterBattleResourceInitsFromBuild,
   composeBattleRoster,
@@ -10786,24 +10785,6 @@ describe("Character Build battle projection", () => {
       },
     });
     expect(
-      characterArmorClassState({
-        build: {
-          ...build,
-          features: [
-            {
-              kind: "selectedClassChoice",
-              selectedFromUnitId: authoredUnitId("fighter_fighting_style"),
-              unitId: authoredUnitId("synthetic:missing-armor-feature"),
-            },
-          ],
-        },
-        unitLibrary,
-      }),
-    ).toMatchObject({
-      _tag: "Failure",
-      failure: { message: expect.stringContaining("Unknown Unit") },
-    });
-    expect(
       characterBaseUnarmedStrikeActionOption(
         {
           ...build,
@@ -11501,39 +11482,34 @@ describe("Character Build battle projection", () => {
     ).toEqual({});
   });
 
-  test("applies Defense Armor Class bonus while wearing eligible armor", () => {
-    const armorClass = expectSuccess(
-      characterArmorClassState({
-        build: defenseBuild({ wearingArmor: true }),
-        unitLibrary,
-      }),
-    );
+  test.each([
+    { armor: "Chain Mail", wearingArmor: true, armorClass: 17 },
+    { armor: "no armor", wearingArmor: false, armorClass: 12 },
+  ])(
+    "counts Defense once in battle with $armor",
+    ({ wearingArmor, armorClass }) => {
+      const { creatureInit } = expectSuccess(
+        battleCreatureInitFromCharacterBuild({
+          combatantId: combatantId("defense-fighter"),
+          characterId: characterId("character:defense-fighter"),
+          displayName: "Defense Fighter",
+          build: defenseBuild({ wearingArmor }),
+          initiative: initiativeScore(10),
+          ammunitionStocks: [],
+          unitLibrary,
+        }),
+      );
+      if (creatureInit.kind !== "character")
+        throw new Error("Expected a character.");
 
-    expect(currentArmorClass(armorClass)).toBe(17);
-    expect(armorClass.bonuses).toContainEqual({
-      kind: "wearing_armor",
-      bonus: 1,
-      categories: ["light", "medium", "heavy"],
-      sourceUnitId: "defense",
-    });
-  });
-
-  test("does not apply Defense Armor Class bonus when no eligible armor is worn", () => {
-    const armorClass = expectSuccess(
-      characterArmorClassState({
-        build: defenseBuild({ wearingArmor: false }),
-        unitLibrary,
-      }),
-    );
-
-    expect(currentArmorClass(armorClass)).toBe(12);
-    expect(armorClass.bonuses).toContainEqual({
-      kind: "wearing_armor",
-      bonus: 1,
-      categories: ["light", "medium", "heavy"],
-      sourceUnitId: "defense",
-    });
-  });
+      expect(currentArmorClass(creatureInit.armorClass)).toBe(armorClass);
+      expect(
+        creatureInit.armorClass.bonuses.filter(
+          ({ sourceUnitId }) => sourceUnitId === "defense",
+        ),
+      ).toHaveLength(1);
+    },
+  );
 
   test.each([
     { strength: 10, speedFeet: 20 },
@@ -11671,6 +11647,27 @@ describe("Character Build battle projection", () => {
       sourceUnitId: "monk_unarmored_defense",
     });
     expect(currentArmorClass(init.creatureInit.armorClass)).toBe(15);
+  });
+
+  test("reports a sheet Armor Class that still needs a base choice", () => {
+    expect(
+      battleCreatureInitFromCharacterBuild({
+        combatantId: combatantId("barbarian-monk-no-choice"),
+        characterId: characterId("character:barbarian-monk-no-choice"),
+        displayName: "Barbarian Monk",
+        build: multiclassUnarmoredDefenseBuild(),
+        initiative: initiativeScore(10),
+        ammunitionStocks: [],
+        unitLibrary,
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        tag: "battleCreatureInitIssue",
+        message:
+          "Multiple class-feature Armor Class base formulas are available; choose one.",
+      },
+    });
   });
 
   test("retains distinct Shielded and unshielded Armor Class base choices", () => {

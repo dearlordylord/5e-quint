@@ -845,7 +845,8 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-passive-movement-defense-core.qnt"
       ],
       "runtimeOwners": [
-        "packages/battle-runtime/src/unit-feature-support.ts"
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/character-sheet-runtime/src/armor-class.ts"
       ],
       "taskRefs": [
         "QCORE9",
@@ -44895,7 +44896,8 @@
             "packages/shared-algebras/proofs/rule-core/unit-feature-passive-movement-defense-core.qnt"
           ],
           "runtimeOwners": [
-            "packages/battle-runtime/src/unit-feature-support.ts"
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/character-sheet-runtime/src/armor-class.ts"
           ],
           "taskRefs": [
             "QCORE9",

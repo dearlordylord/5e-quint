@@ -81,7 +81,8 @@ function replayStartingEquipment(input: {
   readonly classUnitId: ReturnType<typeof unitId>;
   readonly packageChoice: EquipmentPackageChoice;
   readonly expectedArmorClass: number;
-  readonly equipmentLoadout?: { readonly armor: string };
+  readonly equipmentLoadout?: { readonly armor: string | null };
+  readonly fightingStyle?: "defense";
   readonly expectedEquipment: {
     readonly startingEquipmentCurrencyRemainderCp: number;
     readonly owned: ReturnType<typeof expect.arrayContaining>;
@@ -138,7 +139,10 @@ function replayStartingEquipment(input: {
             ? equipmentFixtureOptions(source, packageChoice)
             : source.choiceKey === "class_equipment_choice"
               ? [creationChoiceOptionId(packageChoice)]
-              : manifestFixtureOptionIds(source),
+              : source.unitId === "fighter_fighting_style" &&
+                  input.fightingStyle !== undefined
+                ? [creationChoiceOptionId(input.fightingStyle)]
+                : manifestFixtureOptionIds(source),
       }),
     );
     const result = call("apply_character_creation_choices", {
@@ -282,3 +286,27 @@ for (const scenario of armorPackages) {
     });
   });
 }
+
+const [chainMailFighter] = armorPackages;
+const chainMail = chainMailFighter.armorItemId;
+test.each([
+  { worn: "Chain Mail", armor: chainMail, expectedArmorClass: 17 },
+  { worn: "no armor", armor: null, expectedArmorClass: 11 },
+])(
+  "a Fighter with Defense and $worn has the same Armor Class on the sheet and in Battle",
+  ({ armor, expectedArmorClass }) => {
+    replayStartingEquipment({
+      ...chainMailFighter,
+      fightingStyle: "defense",
+      expectedArmorClass,
+      equipmentLoadout: { armor },
+      expectedEquipment: {
+        startingEquipmentCurrencyRemainderCp: chainMailFighter.expectedCurrency,
+        owned: expect.arrayContaining([
+          { kind: "catalogItem", itemId: chainMail, quantity: 1 },
+        ]),
+        loadout: {},
+      },
+    });
+  },
+);

@@ -41,6 +41,7 @@ import {
 import { characterSheetSelectedEquipmentFacts } from "./armor-class.ts";
 import type { CharacterSheetInput } from "./sheet-types.ts";
 
+type FixtureFeatures = CharacterSheetInput<undefined>["build"]["features"];
 type FixtureEquipment = CharacterSheetInput<undefined>["build"]["equipment"];
 
 /** An item's base Unit id, then the magic variant it carries, if any. */
@@ -306,6 +307,77 @@ describe("Character Sheet runtime / armor class", () => {
       category: "heavy",
     });
     expect(currentArmorClass(state)).toBe(16);
+  });
+
+  describe("Defense", () => {
+    const fightingStyle = (unitId: string): FixtureFeatures => [
+      {
+        kind: "selectedClassChoice",
+        selectedFromUnitId: authoredUnitId("fighter_fighting_style"),
+        unitId: authoredUnitId(unitId),
+      },
+    ];
+    const chainMail = "armor_chain_mail";
+
+    test.each([
+      { worn: "Chain Mail", armor: chainMail, without: 16, withDefense: 17 },
+      {
+        worn: "Chain Mail and a Shield",
+        armor: chainMail,
+        shield: true,
+        without: 18,
+        withDefense: 19,
+      },
+      {
+        worn: "Leather Armor",
+        armor: "armor_leather",
+        without: 13,
+        withDefense: 14,
+      },
+      { worn: "no armor", without: 12, withDefense: 12 },
+      {
+        worn: "a Shield without armor",
+        shield: true,
+        without: 14,
+        withDefense: 14,
+      },
+    ])(
+      "with $worn, Armor Class is $without without the feat and $withDefense with it",
+      ({ armor, shield, without, withDefense }) => {
+        const armorClassWith = (features: FixtureFeatures) =>
+          requireSuccess(
+            characterSheetArmorClass({
+              build: armorClassBuild({
+                startingClass: "class_fighter",
+                features,
+                ...(armor === undefined ? {} : { armor }),
+                ...(shield === undefined ? {} : { shield }),
+              }),
+              unitLibrary,
+            }),
+          );
+
+        expect(armorClassWith([])).toBe(without);
+        expect(armorClassWith(fightingStyle("defense"))).toBe(withDefense);
+      },
+    );
+
+    test("reports a missing feature of a character in armor", () => {
+      expect(
+        characterSheetArmorClassState({
+          build: armorClassBuild({
+            startingClass: "class_fighter",
+            armor: chainMail,
+            features: fightingStyle("synthetic:missing-armor-feature"),
+          }),
+          unitLibrary,
+        }),
+      ).toMatchObject({
+        failure: {
+          message: "Unknown Unit id: synthetic:missing-armor-feature",
+        },
+      });
+    });
   });
 
   test("reports an invalid armor or shield reference without deriving fallback AC", () => {

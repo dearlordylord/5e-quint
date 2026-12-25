@@ -64,6 +64,7 @@ import {
   type CharacterBuildDruidWildShapeFacts,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import {
+  characterSheetArmorClassState,
   characterSheetSpeciesTraitSpellFreeCastResources,
   type CharacterSheet,
   type CharacterSheetArmorClassBaseChoice,
@@ -102,7 +103,6 @@ import {
   battleCreatureInitIssuesFromMessages,
   battleSupportProfileIssueLeaves,
   battleSupportProfileIssuesToBattleCreatureInitIssue,
-  characterArmorClassState,
   characterUnarmoredArmorClassBases,
   characterBattleWeaponAttackInitProjectionFromWeaponProficiencies,
   characterWeaponProficiencies,
@@ -638,13 +638,16 @@ export function battleCreatureInitFromCharacterBuild(
             ? input.armorClassBaseChoices.shielded
             : input.armorClassBaseChoices.unshielded
           : undefined;
-    const armorClass = yield* characterArmorClassState({
-      build: input.build,
-      unitLibrary: input.unitLibrary,
-      ...(currentArmorClassBaseChoice === undefined
-        ? {}
-        : { baseChoice: currentArmorClassBaseChoice }),
-    });
+    const armorClass = yield* Result.orElse(
+      characterSheetArmorClassState({
+        build: input.build,
+        unitLibrary: input.unitLibrary,
+        ...(currentArmorClassBaseChoice === undefined
+          ? {}
+          : { baseChoice: currentArmorClassBaseChoice }),
+      }),
+      ({ message }) => battleCreatureInitIssue(message),
+    );
     const shieldedBaseChoice =
       input.armorClassBaseChoices?.kind === "byShieldUse"
         ? input.armorClassBaseChoices.shielded
