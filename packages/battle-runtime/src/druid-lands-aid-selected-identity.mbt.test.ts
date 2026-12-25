@@ -1,4 +1,5 @@
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
+import { expect } from "vitest";
 import {
   statBlockId,
   unitId as parseSharedUnitId,
@@ -207,10 +208,14 @@ defineSelectedIdentityReplayAndQntReplay({
           actionName: "doRejectMissingResource",
           discover: () => {
             const state = landsAidBattle({ wildShapeUsesRemaining: 0 });
+            const act = landsAidAct(landsAidBattle());
+            expect(discoverBattleActCandidates(state)).not.toContainEqual(
+              expect.objectContaining({ subject: act.subject }),
+            );
             recordInvalidResult(
               resolveBattleSubject({
                 state,
-                subject: landsAidAct(state).subject,
+                subject: act.subject,
                 fills: [],
               }),
             );

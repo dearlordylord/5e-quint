@@ -278,6 +278,7 @@ function battleWithLightEmitters(
     preparedSpells: [
       spellRecord(dispelMagicUnitId),
       spellRecord(continualFlameUnitId),
+      spellRecord(heatMetalUnitId),
     ],
     spellSlots: [
       { spellLevel: 2, count: 1 },
@@ -310,6 +311,13 @@ function battleWithActiveEffects(
   activeEffects: readonly BattleActiveEffect[],
 ): BattleRuntimeSession {
   const battle = battleWithLightEmitters([]);
+  // The effect ends only if the engine can find its spell's level, so the
+  // caster's effect and Concentration name the Heat Metal it has prepared.
+  const casterHeatMetalRef = spellAct({
+    session: battle,
+    spellId: heatMetalUnitId,
+    slotLevel: 2,
+  }).subject.procedureRef;
   const combatants = new Map(battle.state.combatants);
   const caster = combatants.get(spellCasterId);
   const target = combatants.get(spellTargetId);
@@ -319,16 +327,17 @@ function battleWithActiveEffects(
   combatants.set(spellCasterId, {
     ...caster,
     concentration: {
-      sourceProcedureRef: battleProcedureExecutionRefForTest(
-        String(heatMetalUnitId),
-      ),
+      sourceProcedureRef: casterHeatMetalRef,
       effectKind: "spellEffect",
     },
     activeEffects: [
       ...caster.activeEffects,
-      ...activeEffects.filter(
-        (effect) => effect.sourceCombatantId === spellCasterId,
-      ),
+      ...activeEffects
+        .filter((effect) => effect.sourceCombatantId === spellCasterId)
+        .map((effect) => ({
+          ...effect,
+          sourceProcedureRef: casterHeatMetalRef,
+        })),
     ],
   });
   combatants.set(spellTargetId, {
@@ -497,10 +506,7 @@ function ongoingSpellTargetFill(input: {
     holeId: input.hole.holeId,
     value: input.target,
     spatialFacts: input.facts ?? [
-      ongoingSpellTargetWithinRangeFact({
-        hole: input.hole,
-        target: input.target,
-      }),
+      { ...input.hole.targetSpatialFactRequest, target: input.target },
     ],
   };
 }
@@ -514,11 +520,9 @@ function ongoingSpellTargetWithinRangeFact(input: {
   readonly rangeFeet?: ReturnType<typeof movementFeet>;
 }): OngoingSpellTargetWithinRangeFact {
   return {
-    kind: "ongoingSpellTargetWithinRange",
-    casterId: spellCasterId,
-    sourceProcedureRef: input.hole.procedureRef,
+    ...input.hole.targetSpatialFactRequest,
     target: input.target,
-    rangeFeet: input.rangeFeet ?? movementFeet(120),
+    rangeFeet: input.rangeFeet ?? input.hole.targetSpatialFactRequest.rangeFeet,
   };
 }
 

@@ -1,8 +1,5 @@
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
-import {
-  battleProcedureExecutionRefForTest,
-  resolveBattleSubject,
-} from "./battle-runtime.test-support.ts";
+import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
 import {
   battleActSpellSlotPresentation,
   battleActSpellPresentation,
@@ -44,7 +41,6 @@ import {
   characterId,
   combatantId,
   discoverBattleActs,
-  endTurn,
   initiativeScore,
   snapshotBattle,
   startBattle,
@@ -63,7 +59,10 @@ import {
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
 import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { spellConditionChoiceFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  spellConditionChoiceFill,
+  spellTargetListFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 
 type ConditionSavingThrowSelectedIdentityProjection = {
@@ -345,9 +344,11 @@ function resolveAreaSavingThrowSpell(
     state: session.state,
     subject: act.subject,
     fills: [
-      savingThrowOutcomeFill(savingThrow, [
-        { targetId, succeeded: false, withoutRoll: true as const },
-      ]),
+      savingThrowOutcomeFill(
+        savingThrow,
+        [{ targetId, succeeded: false, withoutRoll: true as const }],
+        spellId,
+      ),
     ],
   });
 }
@@ -374,7 +375,7 @@ function resolveBlindnessDeafnessFailedSavingThrow(
   });
   const target = requireHole(act.initialHoles, "spellTargetList");
   const conditionChoice = requireHole(act.initialHoles, "conditionChoice");
-  const targetFill = spellTargetListFill(target, [targetId]);
+  const targetFill = spellTargetListFill(target, casterId, "", [targetId]);
   const conditionChoiceFill = spellConditionChoiceFill(
     conditionChoice,
     selectedCondition,
@@ -418,7 +419,7 @@ function resolveHoldSpellFailedSavingThrow(
   const session = conditionSpellBattle(srdSpellRecord(spellId), "wizard");
   const act = spellAct({ session, spellId, slotLevel });
   const target = requireHole(act.initialHoles, "spellTargetList");
-  const targetFill = spellTargetListFill(target, [targetId]);
+  const targetFill = spellTargetListFill(target, casterId, "", [targetId]);
   const initialSave = requireResultHole(
     resolveBattleSubject({
       state: session.state,
@@ -460,7 +461,11 @@ function resolveHoldSpellRepeatSavingThrowSuccess(
   if (cast.tag !== "resolved") {
     throw new Error(`Expected ${spellName} cast to resolve.`);
   }
-  const targetTurn = endTurn({ state: cast.state, actorId: casterId });
+  const targetTurn = resolveBattleSubject({
+    state: cast.state,
+    subject: endTurnSubjectFor(casterId),
+    fills: [],
+  });
   if (targetTurn.tag !== "resolved") {
     throw new Error("Expected caster End Turn to resolve.");
   }
@@ -497,7 +502,7 @@ function resolveStagedConditionRepeatSavingThrowSuccess(): BattleResolutionResul
     slotLevel: 1,
   });
   const target = requireHole(act.initialHoles, "spellTargetList");
-  const targetFill = spellTargetListFill(target, [targetId]);
+  const targetFill = spellTargetListFill(target, casterId, "", [targetId]);
   const initialSave = requireResultHole(
     resolveBattleSubject({
       state: session.state,
@@ -519,7 +524,11 @@ function resolveStagedConditionRepeatSavingThrowSuccess(): BattleResolutionResul
   if (cast.tag !== "resolved") {
     throw new Error("Expected Hideous Laughter cast to resolve.");
   }
-  const targetTurn = endTurn({ state: cast.state, actorId: casterId });
+  const targetTurn = resolveBattleSubject({
+    state: cast.state,
+    subject: endTurnSubjectFor(casterId),
+    fills: [],
+  });
   if (targetTurn.tag !== "resolved") {
     throw new Error("Expected caster End Turn to resolve.");
   }
@@ -561,7 +570,11 @@ function resolveSleepRepeatSavingThrowFailure(): BattleResolutionResult {
   if (cast.tag !== "resolved") {
     throw new Error("Expected Sleep cast to resolve.");
   }
-  const targetTurn = endTurn({ state: cast.state, actorId: casterId });
+  const targetTurn = resolveBattleSubject({
+    state: cast.state,
+    subject: endTurnSubjectFor(casterId),
+    fills: [],
+  });
   if (targetTurn.tag !== "resolved") {
     throw new Error("Expected caster End Turn to resolve.");
   }
@@ -629,7 +642,7 @@ function resolveBlindnessDeafnessFailedSavingThrowRoute(
   });
   const target = requireHole(act.initialHoles, "spellTargetList");
   const conditionChoice = requireHole(act.initialHoles, "conditionChoice");
-  const targetFill = spellTargetListFill(target, [targetId]);
+  const targetFill = spellTargetListFill(target, casterId, "", [targetId]);
   const conditionChoiceFill = spellConditionChoiceFill(
     conditionChoice,
     selectedCondition,
@@ -692,7 +705,7 @@ function resolveHoldSpellFailedSavingThrowRoute(
   const session = conditionSpellBattle(srdSpellRecord(spellId), "wizard");
   const act = spellAct({ session, spellId, slotLevel });
   const target = requireHole(act.initialHoles, "spellTargetList");
-  const targetFill = spellTargetListFill(target, [targetId]);
+  const targetFill = spellTargetListFill(target, casterId, "", [targetId]);
   const awaitingSave = requireNeedsHolesResult(
     resolveBattleSubject({
       state: session.state,
@@ -744,7 +757,11 @@ function resolveHoldSpellRepeatSavingThrowSuccessRoute(
 ): readonly BattleReducerRouteEvent[] {
   const cast = requireResolvedResult(castResult);
   const targetTurn = requireResolvedResult(
-    endTurn({ state: cast.state, actorId: casterId }),
+    resolveBattleSubject({
+      state: cast.state,
+      subject: endTurnSubjectFor(casterId),
+      fills: [],
+    }),
   );
   const subject = endTurnSubjectFor(targetId);
   const repeat = requireNeedsHolesResult(
@@ -788,7 +805,7 @@ function resolveStagedConditionRepeatSavingThrowSuccessRoute(): readonly BattleR
     slotLevel: 1,
   });
   const target = requireHole(act.initialHoles, "spellTargetList");
-  const targetFill = spellTargetListFill(target, [targetId]);
+  const targetFill = spellTargetListFill(target, casterId, "", [targetId]);
   const awaitingSave = requireNeedsHolesResult(
     resolveBattleSubject({
       state: session.state,
@@ -813,7 +830,11 @@ function resolveStagedConditionRepeatSavingThrowSuccessRoute(): readonly BattleR
     }),
   );
   const targetTurn = requireResolvedResult(
-    endTurn({ state: cast.state, actorId: casterId }),
+    resolveBattleSubject({
+      state: cast.state,
+      subject: endTurnSubjectFor(casterId),
+      fills: [],
+    }),
   );
   const subject = endTurnSubjectFor(targetId);
   const repeat = requireNeedsHolesResult(
@@ -865,7 +886,11 @@ function resolveSleepRepeatSavingThrowFailureRoute(): readonly BattleReducerRout
     }),
   );
   const targetTurn = requireResolvedResult(
-    endTurn({ state: cast.state, actorId: casterId }),
+    resolveBattleSubject({
+      state: cast.state,
+      subject: endTurnSubjectFor(casterId),
+      fills: [],
+    }),
   );
   const subject = endTurnSubjectFor(targetId);
   const repeat = requireNeedsHolesResult(
@@ -916,7 +941,11 @@ function resolveSleepRepeatSaveAndDeathSaveMixedFrontierRoute(): readonly Battle
     }),
   );
   const targetTurn = requireResolvedResult(
-    endTurn({ state: cast.state, actorId: casterId }),
+    resolveBattleSubject({
+      state: cast.state,
+      subject: endTurnSubjectFor(casterId),
+      fills: [],
+    }),
   );
   const mixedFrontierState = withCombatantHp(targetTurn.state, casterId, Hp(0));
   const subject = endTurnSubjectFor(targetId);
@@ -1354,23 +1383,6 @@ function spellAct(input: {
   return act;
 }
 
-function spellTargetListFill(
-  hole: Extract<BattleHole, { readonly kind: "spellTargetList" }>,
-  targetIds: readonly CombatantId[],
-): Extract<BattleFill, { readonly kind: "spellTargetList" }> {
-  return {
-    kind: "spellTargetList",
-    holeId: hole.holeId,
-    value: { targetIds },
-    spatialFacts: targetIds.map((selectedTargetId) => ({
-      kind: "spellTarget",
-      casterId,
-      targetId: selectedTargetId,
-      sourceProcedureRef: hole.sourceProcedureRef,
-    })),
-  };
-}
-
 function savingThrowOutcomeFill(
   hole: Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>,
   outcomes: readonly {
@@ -1378,14 +1390,13 @@ function savingThrowOutcomeFill(
     readonly succeeded: boolean;
     readonly withoutRoll: true;
   }[],
+  spellId?: ConditionSavingThrowSpellUnitId,
 ): Extract<BattleFill, { readonly kind: "savingThrowOutcome" }> {
   return {
     kind: "savingThrowOutcome",
     holeId: hole.holeId,
     value:
-      "sourceProcedureRef" in hole &&
-      hole.sourceProcedureRef ===
-        battleProcedureExecutionRefForTest("hypnotic_pattern")
+      spellId === "hypnotic_pattern"
         ? {
             area: {
               kind: "saveGatedAreaControlArea",

@@ -1,15 +1,11 @@
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
-import { battleProcedureExecutionRefForTest } from "./battle-runtime.test-support.ts";
 import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L1H-ELDRITCH-BLAST eldritch_blast
 // UNIT-IDENTITY-REPLAY: L1H-ELDRITCH-BLAST eldritch_blast doDiscoverLevelFiveBeamTargetHoles doResolveTwoCreatureBeamsSameTarget doResolveTwoCreatureBeamsSplitTargets doResolveCreatureAndObjectBeamTargets
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.INDEPENDENT_ATTACK_SEQUENCE
 import { Result } from "effect";
 
-import {
-  armorClass,
-  defaultArmorClassState,
-} from "@dnd/shared-algebras/armor-class-algebra";
+import { defaultArmorClassState } from "@dnd/shared-algebras/armor-class-algebra";
 import {
   DieRollResult,
   Hp,
@@ -47,6 +43,10 @@ import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
 import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
+import {
+  spellObjectTargetFill,
+  spellTargetFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 
 const eldritchBlastUnitId = "eldritch_blast";
 const initialSkeletonHp = 13;
@@ -103,14 +103,6 @@ type BeamAttackOutcome = {
   readonly naturalD20: number;
   readonly damageGroups?: readonly (readonly number[])[];
 };
-type ObjectTargetChoiceFill = Extract<
-  BattleFill,
-  { readonly kind: "objectTargetChoice" }
->;
-type SpellObjectTargetFact = Extract<
-  ObjectTargetChoiceFill["spatialFacts"][number],
-  { readonly kind: "spellObjectTarget" }
->;
 
 const casterId = combatantId("beam-sequence-selected-identity-caster");
 const skeletonId = combatantId("beam-sequence-selected-identity-skeleton");
@@ -163,8 +155,18 @@ defineSelectedIdentityReplayAndQntReplay({
             projectResolvedBattle(
               resolveEldritchBlastTwoBeamSequence({
                 targetFills: (holes) => [
-                  spellTargetFill(beamCreatureTargetHole(holes, 0), skeletonId),
-                  spellTargetFill(beamCreatureTargetHole(holes, 1), skeletonId),
+                  spellTargetFill(
+                    beamCreatureTargetHole(holes, 0),
+                    eldritchBlastUnitId,
+                    casterId,
+                    skeletonId,
+                  ),
+                  spellTargetFill(
+                    beamCreatureTargetHole(holes, 1),
+                    eldritchBlastUnitId,
+                    casterId,
+                    skeletonId,
+                  ),
                 ],
                 outcomes: [hitForFour(), miss()],
               }),
@@ -177,8 +179,18 @@ defineSelectedIdentityReplayAndQntReplay({
             projectResolvedBattle(
               resolveEldritchBlastTwoBeamSequence({
                 targetFills: (holes) => [
-                  spellTargetFill(beamCreatureTargetHole(holes, 0), skeletonId),
-                  spellTargetFill(beamCreatureTargetHole(holes, 1), zombieId),
+                  spellTargetFill(
+                    beamCreatureTargetHole(holes, 0),
+                    eldritchBlastUnitId,
+                    casterId,
+                    skeletonId,
+                  ),
+                  spellTargetFill(
+                    beamCreatureTargetHole(holes, 1),
+                    eldritchBlastUnitId,
+                    casterId,
+                    zombieId,
+                  ),
                 ],
                 outcomes: [hitForFour(), hitForFour()],
               }),
@@ -191,8 +203,13 @@ defineSelectedIdentityReplayAndQntReplay({
             projectResolvedBattle(
               resolveEldritchBlastTwoBeamSequence({
                 targetFills: (holes) => [
-                  spellTargetFill(beamCreatureTargetHole(holes, 0), skeletonId),
-                  spellObjectTargetFill(beamObjectTargetHole(holes, 1)),
+                  spellTargetFill(
+                    beamCreatureTargetHole(holes, 0),
+                    eldritchBlastUnitId,
+                    casterId,
+                    skeletonId,
+                  ),
+                  beamObjectFill(beamObjectTargetHole(holes, 1)),
                 ],
                 outcomes: [hitForFour(), hitForFour()],
               }),
@@ -493,74 +510,19 @@ function beamObjectTargetHole(
   return hole;
 }
 
-function spellTargetFill(
-  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
-  targetId: CombatantId,
-): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  const distanceFeet =
-    hole.spellTargetSpatialFactRequest?.requiresExactDistance === true
-      ? movementFeet(30)
-      : undefined;
-  return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value: targetId,
-    spatialFacts: [
-      {
-        kind: "spellTarget",
-        casterId,
-        targetId,
-        sourceProcedureRef:
-          hole.spellTargetSpatialFactRequest?.sourceProcedureRef ??
-          battleProcedureExecutionRefForTest(String(eldritchBlastUnitId)),
-        ...(distanceFeet === undefined ? {} : { distanceFeet }),
-      },
-      ...(hole.spellTargetSpatialFactRequest
-        ?.requiresEnemyProximityQualification === true
-        ? [
-            {
-              kind: "rangedAttackEnemyProximity" as const,
-              attackerId: casterId,
-              procedureRef:
-                hole.spellTargetSpatialFactRequest?.sourceProcedureRef ??
-                battleProcedureExecutionRefForTest(String(eldritchBlastUnitId)),
-              enemies: [],
-            },
-          ]
-        : []),
-    ],
-  };
-}
-
-function spellObjectTargetFill(
+function beamObjectFill(
   hole: Extract<BattleHole, { readonly kind: "objectTargetChoice" }>,
-): ObjectTargetChoiceFill {
-  return {
-    kind: "objectTargetChoice",
-    holeId: hole.holeId,
-    value: objectId,
-    spatialFacts: [
-      {
-        kind: "spellObjectTarget",
-        casterId,
-        objectId,
-        sourceProcedureRef: hole.sourceProcedureRef,
-        rangeFeet: movementFeet(120),
-        distanceFeet: movementFeet(30),
-        armorClass: armorClass(13),
-        damageDisposition: {
-          kind: "hitPoints",
-          hitPoints: Hp(initialObjectHp),
-        },
-      } satisfies SpellObjectTargetFact,
-      {
-        kind: "rangedAttackEnemyProximity",
-        attackerId: casterId,
-        procedureRef: hole.sourceProcedureRef,
-        enemies: [],
-      },
-    ],
-  };
+): Extract<BattleFill, { readonly kind: "objectTargetChoice" }> {
+  return spellObjectTargetFill({
+    hole,
+    spellId: eldritchBlastUnitId,
+    casterId,
+    objectId,
+    enemies: [],
+    rangeFeet: movementFeet(120),
+    damageDisposition: { kind: "hitPoints", hitPoints: Hp(initialObjectHp) },
+    distanceFeet: movementFeet(30),
+  });
 }
 
 function attackRollFill(
