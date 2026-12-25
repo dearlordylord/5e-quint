@@ -7,6 +7,7 @@ import {
   createBattleRuntimeDriver,
   createBattleRuntimeRouteDriver,
   createChainedAttackProcedureRouteDriver,
+  createCommandOrderingDriver,
   createCommandOrderingRouteDriver,
   createConcentrationBreakTeardownRouteDriver,
   createConditionRiderRouteDriver,
@@ -423,6 +424,38 @@ describe("battle runtime deterministic driver replays", () => {
     command.actions.doFleeOpportunityAttack.handler({});
     expect(command.getState?.()).toBeDefined();
   });
+
+  test.each([
+    ["direct", createCommandOrderingDriver],
+    ["routed", createCommandOrderingRouteDriver],
+  ] as const)(
+    "%s Command driver asks for the target list, then the option, after an early option",
+    (_label, createDriver) => {
+      const command = createDriver()();
+      command.actions.init.handler({});
+      command.actions.doDiscoverCommand.handler({});
+      command.actions.doSubmitOptionBeforeTargetList.handler({});
+      expect(command.getState?.()).toMatchObject({
+        stage: "targetList",
+        holes: ["spellTargetList"],
+        orderingError: "commandTargetListRequired",
+      });
+
+      command.actions.doFillTargetList.handler({});
+      expect(command.getState?.()).toMatchObject({
+        stage: "optionChoice",
+        holes: ["compelledBehaviorOptionChoice"],
+        orderingError: "",
+      });
+
+      command.actions.doFillGrovelOption.handler({});
+      expect(command.getState?.()).toMatchObject({
+        stage: "savingThrowOutcome",
+        holes: ["savingThrowOutcome"],
+        orderingError: "",
+      });
+    },
+  );
 
   test("feature activation routes replay resource, movement, and spell benefits", () => {
     const adrenaline = createAdrenalineRushRouteDriver()();

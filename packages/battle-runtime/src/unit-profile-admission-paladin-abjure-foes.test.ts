@@ -65,6 +65,7 @@ import {
   discoverBattleActCandidates,
   discoverBattleActs,
   endTurn,
+  movementFeet,
   resolveBattleSubject,
   startBattle,
 } from "./unit-profile-admission.test-support.ts";
@@ -484,6 +485,50 @@ describe("Paladin Abjure Foes Magic Action save-gated condition", () => {
       tag: "invalid",
       reason: "invalidFill",
       message: expect.stringContaining("target evidence its hole asks for"),
+    });
+  });
+
+  // playing-the-game.md, "Cover": Total Cover "Can't be targeted directly".
+  test("rejects a target the Paladin sees behind Total Cover", () => {
+    const session = abjureFoesBattle();
+    const act = abjureFoesAct(session);
+    const fill = abjureFoesSavingThrowFill(
+      requireCharacterUnitProcedureRefForTest(
+        session,
+        spellCasterId,
+        paladinAbjureFoesUnitId,
+      ),
+      requireHole(act.initialHoles, "savingThrowOutcome"),
+      [{ targetId: spellTargetId, succeeded: false, withoutRoll: true }],
+    );
+    const facing = (cover: "none" | "total") =>
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [
+          {
+            ...fill,
+            spatialFacts: (fill.spatialFacts ?? []).map((fact) =>
+              fact.kind === "unitFeatureVisibleTargetWithinRange"
+                ? {
+                    ...fact,
+                    sightFacts: {
+                      hasSightLine: true,
+                      illumination: "brightLight" as const,
+                      distanceFeet: movementFeet(10),
+                      cover,
+                    },
+                  }
+                : fact,
+            ),
+          },
+        ],
+      });
+
+    expect(facing("none").tag).toBe("resolved");
+    expect(facing("total")).toMatchObject({
+      tag: "invalid",
+      message: "The sightFacts put the target behind Total Cover.",
     });
   });
 

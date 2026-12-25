@@ -93,6 +93,7 @@ export const CHATGPT_BATTLE_EXECUTION_TOOLS = {
   gain_extra_action: defineChatGptBattleTool("gain_extra_action"),
   grant_inspiration_die: defineChatGptBattleTool("grant_inspiration_die"),
   heal_from_resource_pool: defineChatGptBattleTool("heal_from_resource_pool"),
+  heal_or_damage_creature: defineChatGptBattleTool("heal_or_damage_creature"),
   heal_self: defineChatGptBattleTool("heal_self"),
   hurl_spell_light: defineChatGptBattleTool("hurl_spell_light"),
   imbue_held_weapon: defineChatGptBattleTool("imbue_held_weapon"),

@@ -1499,6 +1499,36 @@ export const MagicActionSaveGatedConditionProcedureExecutionSchema =
     }),
   });
 
+export const MagicActionRestoreOrSaveDamageProcedureExecutionSchema =
+  Schema.Struct({
+    kind: Schema.Literal("magicActionRestoreOrSaveDamage"),
+    restoreOrDamage: Schema.Struct({
+      activationCost: Schema.Struct({
+        kind: Schema.Literal("standardAction"),
+        action: Schema.Literal("magic"),
+      }),
+      spends: MechanicalSingleResourceSpendSchema,
+      target: Schema.Struct({
+        kind: Schema.Literal("anotherVisibleCreatureWithinRange"),
+        rangeFeet: MovementFeet,
+      }),
+      amount: Schema.Struct({
+        dice: Schema.Literals([1, 2, 3, 4]),
+        dieSize: Schema.Literal(8),
+        abilityModifier: Schema.Literal("wis"),
+      }),
+      save: Schema.Struct({
+        ability: Schema.Literal("con"),
+        dc: ClassSpellcastingSpellSaveDcSchema,
+      }),
+      damageTypes: Schema.Tuple([
+        Schema.Literal("necrotic"),
+        Schema.Literal("radiant"),
+      ]),
+      onSuccess: Schema.Literal("halfDamage"),
+    }),
+  });
+
 export const OpenHandTechniqueProcedureExecutionSchema = Schema.Struct({
   kind: Schema.Literal("openHandTechnique"),
   technique: Schema.Struct({
@@ -1786,6 +1816,7 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
   MagicActionHealingPoolProcedureExecutionSchema,
   MagicActionAreaSaveDamageHealingProcedureExecutionSchema,
   MagicActionSaveGatedConditionProcedureExecutionSchema,
+  MagicActionRestoreOrSaveDamageProcedureExecutionSchema,
   OpenHandTechniqueProcedureExecutionSchema,
   StunningStrikeProcedureExecutionSchema,
   CunningStrikeProcedureExecutionSchema,
@@ -1833,6 +1864,7 @@ export const UnitFeatureProcedureExecutionSchema = Schema.Union([
   MagicActionHealingPoolProcedureExecutionSchema,
   MagicActionAreaSaveDamageHealingProcedureExecutionSchema,
   MagicActionSaveGatedConditionProcedureExecutionSchema,
+  MagicActionRestoreOrSaveDamageProcedureExecutionSchema,
   EnemyZeroHitPointTemporaryHitPointsProcedureExecutionSchema,
   UnitFeatureBonusActionDelegatedStandardActionsProcedureExecutionSchema,
   RemarkableAthleteProcedureExecutionSchema,

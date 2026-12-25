@@ -58,6 +58,7 @@ import {
   type BattleSubject,
   type CombatantId,
 } from "./index.ts";
+import type { BattleTargetChoiceHole } from "./battle-state-execution.ts";
 import {
   statBlockAttackDamageSelectionUsesOnlyComponentNotation,
   type StatBlockDamageComponentNotation,
@@ -488,7 +489,10 @@ export const rolledOpportunityAttack = ({
   readonly state: BattleState;
   readonly attackName: string;
   readonly roll?: TestAttackRoll;
-  readonly facts?: readonly TargetFact[];
+  /** The facts, or what the table answers to the attack's target question. */
+  readonly facts?:
+    | readonly TargetFact[]
+    | ((question: BattleTargetChoiceHole) => readonly TargetFact[]);
   readonly damageRoll?: AnswerToAttack;
   readonly savingThrow?: AnswerToAttack;
 }): ReturnType<typeof resolveBattleInterrupt> => {
@@ -508,20 +512,20 @@ export const rolledOpportunityAttack = ({
       }),
     });
   const asked = taken([]);
+  const answered = (question: BattleTargetChoiceHole) =>
+    attackTargetFill(
+      question,
+      goblinId,
+      fighterId,
+      undefined,
+      typeof facts === "function" ? facts(question) : facts,
+    );
   const target =
     asked.tag === "needsHoles" &&
     battleResolutionHolesForTest(asked).some(
       ({ kind }) => kind === "targetChoice",
     )
-      ? [
-          attackTargetFill(
-            requireHole(asked, "targetChoice"),
-            goblinId,
-            fighterId,
-            undefined,
-            facts,
-          ),
-        ]
+      ? [answered(requireHole(asked, "targetChoice"))]
       : [];
   const rolled = [
     ...target,

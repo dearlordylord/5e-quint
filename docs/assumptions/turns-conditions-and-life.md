@@ -51,6 +51,12 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 
 **Rules basis / gap:** SRD 5.2.1 defines effect durations (`spells.md`, "Mage Armor", "Aid", "Death Ward", "Guardian of Faith"; `classes.md`, "Level 1: Rage", "Font of Magic"; `rules-glossary.md`, "Concentration", "Suffocation") but has no end-of-battle boundary. Because the model tracks time only in combat turns, it settles durable state and hands active durations to the table.
 
+## A187: A character rights itself when it leaves a battle, unless a condition it keeps holds it
+
+**Assumption:** A character who leaves a battle Prone, because the battle ends or because it leaves one that goes on, gets up: the Character Sheet doesn't keep Prone, and the table is told who left Prone. An effect or a grapple that A183 leaves to the table can still hold its Speed at 0; then the table lets it get up once that ends. A character who comes back to the same battle comes back standing. Prone stays on the sheet only beside a condition that the sheet keeps and whose Speed is 0 (Paralyzed, Petrified, Restrained). A character at 0 Hit Points or knocked out isn't named: the next battle makes it Unconscious, and so Prone, again. Exhaustion doesn't keep Prone, though it can lower to 0 a Speed that heavy armor already lowers.
+
+**Rules basis / gap:** `rules-glossary.md`, "Prone" lets a creature right itself for half its Speed and not at Speed 0; "Paralyzed", "Petrified" and "Restrained" set the Speed to 0, and "Unconscious" leaves a creature Prone when it ends. The rules don't say when a creature stands up after combat. A sheet has no turns, so the model takes the first moment at which it could.
+
 ### Compelled Turns, Restricted Actions, and Banishment
 
 ## A52: Command's Halt prevents Dropping Prone

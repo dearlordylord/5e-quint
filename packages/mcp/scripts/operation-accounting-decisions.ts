@@ -2306,12 +2306,39 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitDecision,
     ),
+    necroticDamage: account(
+      "continuation",
+      "necroticDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/restore-or-save-damage.ts",
+        "chosenEffectAndTarget",
+      ),
+      REASONS.unitDecision,
+    ),
     push: account(
       "continuation",
       "push",
       at(
         "packages/battle-runtime/src/battle-reducer/attack-roll.ts",
         "selectedWeaponMasteryProperty",
+      ),
+      REASONS.unitDecision,
+    ),
+    radiantDamage: account(
+      "continuation",
+      "radiantDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/restore-or-save-damage.ts",
+        "chosenEffectAndTarget",
+      ),
+      REASONS.unitDecision,
+    ),
+    restoreHitPoints: account(
+      "continuation",
+      "restoreHitPoints",
+      at(
+        "packages/battle-runtime/src/battle-reducer/restore-or-save-damage.ts",
+        "chosenEffectAndTarget",
       ),
       REASONS.unitDecision,
     ),
@@ -4511,6 +4538,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitActivation,
     ),
+    magicActionRestoreOrSaveDamage: account(
+      "operation",
+      "magicActionRestoreOrSaveDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/restore-or-save-damage.ts",
+        "resolveMagicActionRestoreOrSaveDamageUnitFeature",
+      ),
+      REASONS.unitActivation,
+    ),
     martialArtsAttackProjection: account(
       "internal",
       "martialArtsAttackProjection",
@@ -5121,6 +5157,15 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/battle-reducer/unit-features.ts",
         "resolveMagicActionSaveGatedConditionUnitFeature",
+      ),
+      REASONS.unitActivation,
+    ),
+    magicActionRestoreOrSaveDamage: account(
+      "operation",
+      "magicActionRestoreOrSaveDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/restore-or-save-damage.ts",
+        "resolveMagicActionRestoreOrSaveDamageUnitFeature",
       ),
       REASONS.unitActivation,
     ),

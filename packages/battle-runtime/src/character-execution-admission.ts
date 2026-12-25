@@ -1932,6 +1932,23 @@ export function unitFeatureProcedureExecution(
               },
             };
       },
+      magicActionRestoreOrSaveDamage: (value) => {
+        const resourcePoolRef = context.resourcePoolRefsByUnitId.get(
+          value.restoreOrDamage.spends.resourceUnitId,
+        );
+        return resourcePoolRef === undefined
+          ? undefined
+          : {
+              kind: value.kind,
+              restoreOrDamage: {
+                ...value.restoreOrDamage,
+                spends: {
+                  resourcePoolRef,
+                  amount: value.restoreOrDamage.spends.amount,
+                },
+              },
+            };
+      },
       enemyZeroHitPointTemporaryHitPoints: (value) => ({
         kind: value.kind,
         className: value.className,
@@ -2403,6 +2420,23 @@ export function unitSupportProcedureExecution(
                 targetSelection: value.condition.targetSelection,
                 save: value.condition.save,
                 onFail: value.condition.onFail,
+              },
+            };
+      },
+      magicActionRestoreOrSaveDamage: (value) => {
+        const resourcePoolRef = context.resourcePoolRefsByUnitId.get(
+          value.restoreOrDamage.spends.resourceUnitId,
+        );
+        return resourcePoolRef === undefined
+          ? undefined
+          : {
+              kind: value.kind,
+              restoreOrDamage: {
+                ...value.restoreOrDamage,
+                spends: {
+                  resourcePoolRef,
+                  amount: value.restoreOrDamage.spends.amount,
+                },
               },
             };
       },

@@ -7,6 +7,7 @@ import {
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WEAPON_MASTERY_GRAZE
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
+import { damageSourceFactsAsAsked } from "../../battle-runtime/src/damage-source-facts.test-support.ts";
 import {
   attackExecutionSelectionForSubjectForTest,
   characterBattleFeatureInitForTest,
@@ -907,19 +908,14 @@ describe("manual MCP battle surface coverage", () => {
         ...selectedPrimary,
         spatialFacts: [
           ...selectedPrimary.spatialFacts,
-          {
-            kind: "damageSourceWithinReactionRange",
-            reactorId: "goblin",
-            damageSourceId: "fighter",
-            sourceProcedureRef: spellProcedureRef(
-              root,
-              goblinId,
-              "hellish_rebuke",
-              1,
-            ),
-            rangeFeet: 60,
-            reactorCanSeeSource: true,
-          },
+          ...damageSourceFactsAsAsked(
+            requireHole(attack.initialHoles, "targetChoice"),
+            {
+              nearSourceId: fighterId,
+              reactorIds: [goblinId],
+              reactorSeesSource: true,
+            },
+          ),
         ],
       },
     });
@@ -1409,12 +1405,6 @@ describe("manual MCP battle surface coverage", () => {
     );
 
     const goblinAttack = requireAct(root, "Attack", "Scimitar");
-    const hellishRebukeProcedureRef = spellProcedureRef(
-      root,
-      fighterId,
-      "hellish_rebuke",
-      2,
-    );
     const attackTarget = attackTargetFill(
       "battle:attack:target",
       "goblin",
@@ -1427,14 +1417,14 @@ describe("manual MCP battle surface coverage", () => {
         ...attackTarget,
         spatialFacts: [
           ...attackTarget.spatialFacts,
-          {
-            kind: "damageSourceWithinReactionRange",
-            reactorId: "fighter",
-            damageSourceId: "goblin",
-            sourceProcedureRef: hellishRebukeProcedureRef,
-            rangeFeet: 60,
-            reactorCanSeeSource: true,
-          },
+          ...damageSourceFactsAsAsked(
+            requireHole(goblinAttack.initialHoles, "targetChoice"),
+            {
+              nearSourceId: goblinId,
+              reactorIds: [fighterId],
+              reactorSeesSource: true,
+            },
+          ),
         ],
       },
     });

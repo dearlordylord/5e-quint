@@ -16,6 +16,7 @@ import type { BattleSheetHistory } from "./battle-creature-init.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-source-scoped-casting
 import {
   admitHeldConsumable,
+  cannotRightItselfAfterBattle,
   combatantKnockedOutUnconscious,
   battleObjectIsOnGround,
   characterAbilityScores,
@@ -2225,7 +2226,7 @@ function characterSheetConditionsFromBattle(
   // The character takes its conditions out of the battle: an aura's Immunity
   // holds only while it is in the aura, and a magic item's while it is worn.
   const conditions = combatantOwnConditions(combatant);
-  return CONDITIONS.filter(
+  const kept = CONDITIONS.filter(
     (condition): condition is Exclude<Condition, "unconscious"> =>
       condition !== "unconscious" &&
       // Petrified or 0 Hit Points bring Incapacitated along, and end it too.
@@ -2233,6 +2234,11 @@ function characterSheetConditionsFromBattle(
         ? conditions.directIncapacitated
         : hasCondition(conditions, condition)),
   );
+  // Out of combat it rights itself, unless a condition it keeps holds its
+  // Speed at 0 (ASSUMPTIONS A187).
+  return cannotRightItselfAfterBattle(combatant)
+    ? kept
+    : kept.filter((condition) => condition !== "prone");
 }
 
 function combatantHasActiveBattleLocalState(
