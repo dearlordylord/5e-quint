@@ -602,7 +602,7 @@ function acceptedGroupFileShape(pkg, file, group) {
   const hasCombinedQntHelper =
     /defineSelectedIdentityReplayAndQntReplay\s*\(/.test(text);
   const hasHandRolledQntReplay =
-    /\brun\s*\(\s*\{/.test(text) && /\bstateCheck\s*:/.test(text);
+    /\b(?:run|runMbt)\s*\(\s*\{/.test(text) && /\bstateCheck\s*:/.test(text);
   const hasQntReplayShape =
     hasSplitQntHelper || hasCombinedQntHelper || hasHandRolledQntReplay;
   return (hasQntReplayMarker || hasLegacyReplayMarker) && hasQntReplayShape;

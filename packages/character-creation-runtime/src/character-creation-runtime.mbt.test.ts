@@ -1,9 +1,11 @@
 // KERNEL-COVERAGE: parity-witness CREATION.DRAFT.FILL_BATCH_SLICE_REPLAY CREATION.CHOICE_DISCOVERY_CARDINALITY
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import * as path from "node:path";
-import { randomBytes } from "node:crypto";
-
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
+import { defineDriver, stateCheck } from "@firfi/quint-connect";
 import {
   buildUnitCatalog,
   srdUnitCollection,
@@ -1342,23 +1344,21 @@ describe("Character creation runtime MBT", () => {
     }
   });
 
-  it("replays character creation fill traces against the runtime reducer", async () => {
-    const seed =
-      process.env["QUINT_SEED"] ?? `0x${randomBytes(6).toString("hex")}`;
-    console.info(`[creation-mbt] QUINT_SEED=${seed}`);
-    await run({
-      seed,
-      spec: path.resolve(
-        import.meta.dirname,
-        "../character-creation-runtime.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createCharacterCreationDriver(),
-      backend: "typescript",
-      nTraces: Number(process.env["MBT_TRACES"] ?? 1),
-      maxSteps: Number(process.env["MBT_STEPS"] ?? 16),
-      stateCheck: runtimeStateCheck,
-    });
-  }, 600_000);
+  it(
+    "replays character creation fill traces against the runtime reducer",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "character-creation-runtime.mbt.qnt",
+        ),
+        init: "init",
+        step: "step",
+        driver: createCharacterCreationDriver(),
+        maxSteps: 16,
+        stateCheck: runtimeStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 });

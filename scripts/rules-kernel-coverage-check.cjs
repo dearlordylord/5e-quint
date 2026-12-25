@@ -716,7 +716,7 @@ function findObjectEnd(text, openBraceIndex) {
 
 function runObjectBodies(text) {
   const bodies = [];
-  const runPattern = /\brun\s*\(\s*\{/g;
+  const runPattern = /\b(?:run|runMbt)\s*\(\s*\{/g;
   for (
     let match = runPattern.exec(text);
     match !== null;
@@ -2182,9 +2182,9 @@ function validateCoveredEvidence(
         witnessText,
       );
       const parityTexts = [witnessText, ...helperTexts];
-      if (!parityTexts.some((text) => /\brun\s*\(/.test(text))) {
+      if (!parityTexts.some((text) => /\b(?:run|runMbt)\s*\(/.test(text))) {
         issues.push(
-          `${obligation.id} parity witness ${witness.ownerPath} does not call quint-connect run().`,
+          `${obligation.id} parity witness ${witness.ownerPath} does not call runMbt() or quint-connect run().`,
         );
       }
       if (!parityTexts.some((text) => /\bstateCheck\s*\(/.test(text))) {

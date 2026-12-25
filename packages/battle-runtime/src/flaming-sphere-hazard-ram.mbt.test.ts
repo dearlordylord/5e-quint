@@ -1,17 +1,16 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.FLAMING_SPHERE_HAZARD_LIFECYCLE
 import { describe, expect, it } from "vitest";
-
 import {
   MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
+import {
   booleanValue,
   defineDriver,
-  focusedMbtMaxSteps,
   mbtPickSchemas,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintStateRecord,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
@@ -150,7 +149,7 @@ describe("Flaming Sphere hazard/ram MBT parity", () => {
   it(
     "matches the TS reducer slice against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-flaming-sphere-hazard-ram.mbt.qnt",
@@ -158,9 +157,7 @@ describe("Flaming Sphere hazard/ram MBT parity", () => {
         init: "init",
         step: "step",
         driver: createFlamingSphereHazardRamDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(6),
+        maxSteps: 6,
         stateCheck: persistentAreaSaveDamageHazardRamStateCheck,
       });
     },

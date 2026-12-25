@@ -6,24 +6,23 @@ import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
 
 import { canSpendAction } from "@dnd/shared-algebras/action-economy-algebra";
 import { describe, expect, it } from "vitest";
-
 import {
   MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
+import {
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
   mbtPickSchemas,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintRecordField,
   quintStateRecord,
   quintVariantMappedValue,
   quintVariantTag,
   quintVariantValue,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
@@ -212,7 +211,7 @@ describe("Acid Arrow timing MBT parity", () => {
   it(
     "matches hit delayed damage and miss half-initial timing",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-acid-arrow-timing.mbt.qnt",
@@ -220,9 +219,7 @@ describe("Acid Arrow timing MBT parity", () => {
         init: "init",
         step: "step",
         driver: createAcidArrowTimingDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(14),
+        maxSteps: 14,
         stateCheck: acidArrowTimingStateCheck,
       });
     },
