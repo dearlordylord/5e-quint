@@ -136,6 +136,36 @@ export function unarmedStrikeWithRaisedStrength(
       };
 }
 
+/**
+ * A Monk's Unarmed Strike in a Wild Shape form (ASSUMPTIONS.md A197). The form
+ * replaces Strength and Dexterity, and Martial Arts lets the strike use the
+ * better of the two (classes.md:5143). The form's Proficiency Bonus is the one
+ * its own attacks use. The Martial Arts die and the damage types stay.
+ */
+export function unarmedStrikeOfForm(
+  state: CombatantConditionsBattle,
+  actor: CharacterBattleCreatureState,
+  strike: BoundCharacterUnarmedStrikeActionOption,
+  formProficiencyBonus: number,
+): BoundCharacterUnarmedStrikeActionOption {
+  // A spell's natural weapons attack with the spellcasting ability, which the
+  // form doesn't replace.
+  if (strike.attackAbility === "spellcasting") return strike;
+  const strength = abilityModifierInEffect(state, actor, "str");
+  const dexterity = abilityModifierInEffect(state, actor, "dex");
+  const [ability, modifier] =
+    dexterity > strength
+      ? (["dex", dexterity] as const)
+      : (["str", strength] as const);
+  return {
+    ...strike,
+    attackAbility: ability,
+    attackAbilityModifier: modifier,
+    attackBonus: attackBonus(Number(modifier) + formProficiencyBonus),
+    damageAbilityModifier: modifier,
+  };
+}
+
 // SRD 5.2.1 playing-the-game.md, "Attack Roll Abilities": Strength for a "Melee
 // attack with a weapon"; equipment.md, "Finesse": "use your choice of your Strength or
 // Dexterity modifier".

@@ -1,152 +1,29 @@
-import { combatantId } from "@dnd/battle-runtime";
-import {
-  creationChoiceOptionId,
-  finalizeCharacterDraft,
-} from "@dnd/character-creation-runtime";
-import {
-  completeSupportedProgressionDraft,
-  manifestFixtureOptionIds,
-  testProgression,
-  testUnitChoiceSourceKey,
-} from "@dnd/character-creation-runtime/test-support";
-import type { CharacterSheet } from "@dnd/character-sheet-runtime";
-import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
-import {
-  battleSessionFromSheets,
-  characterSheet,
-  monsterBattleInput,
-  srdStatBlock,
-  unitLibrary,
-} from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
 import {
   attacksFrom,
   declines,
   hits,
   noting,
+  rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
-  type Battle,
   type Json,
   SURFACES,
   Table,
 } from "./damage-reaction-table.test-support.ts";
+import {
+  MONK,
+  dealsDamageFirst,
+  druidMonkBattle,
+  merges,
+  walk,
+} from "./wild-shape-monk.test-support.ts";
 
-const MONK = "monk";
 const SKELETON = "skeleton";
-
-/** A Monk 6 who took two Druid levels, so it has Empowered Strikes and Wild Shape. */
-function druidMonkBuild() {
-  const monk = testProgression(unitLibrary, unitId("class_monk"), 6);
-  const druid = testProgression(unitLibrary, unitId("class_druid"), 1);
-  const druidLevel = {
-    classUnitId: druid.startingClass,
-    hitPointRule: { tag: "fixedHigherLevelGain" as const },
-  };
-  const draft = completeSupportedProgressionDraft({
-    draftId: "draft:wolf-monk",
-    unitLibrary,
-    progression: {
-      ...monk,
-      advancements: [...monk.advancements, druidLevel, druidLevel],
-    },
-    fixtureOptionIds: manifestFixtureOptionIds,
-    preferredOptionIdsBySource: {
-      [testUnitChoiceSourceKey(
-        unitId("monk_ability_score_improvement_l4"),
-        "class_feature_feat_choice",
-      )]: [creationChoiceOptionId("feat_ability_score_improvement")],
-      [testUnitChoiceSourceKey(
-        unitId("monk_ability_score_improvement_l4"),
-        "class_feature_ability_score_increase_choice",
-      )]: [creationChoiceOptionId("ability_score:dex:+2:max20")],
-    },
-    standardArrayAssignment: {
-      str: 8,
-      dex: 15,
-      con: 13,
-      int: 10,
-      wis: 14,
-      cha: 12,
-    },
-  });
-  const result = finalizeCharacterDraft({ draft, unitLibrary });
-  if (result.tag !== "ready") throw new Error(`Creation: ${result.tag}`);
-  return result.build;
-}
-
-/** The Druid 2 / Monk 6 beside a Skeleton, on the Monk's turn. */
-function wolfMonkBattle(): Battle {
-  const monk = characterSheet({
-    characterIdText: "character:wolf-monk",
-    combatantId: combatantId(MONK),
-    build: druidMonkBuild(),
-    initiative: 20,
-    druidWildShapeKnownFormStatBlockIds: [
-      statBlockId("stat_block_rat"),
-      statBlockId("stat_block_riding_horse"),
-      statBlockId("stat_block_spider"),
-      statBlockId("stat_block_wolf"),
-    ],
-  });
-  const sheets: CharacterSheet[] = [];
-  if (monk.sheet.build.development !== undefined) sheets.push(monk.sheet);
-  return {
-    sheets,
-    session: battleSessionFromSheets({
-      battleIdText: "battle:wolf-monk",
-      characters: [monk],
-      monsters: [
-        monsterBattleInput(
-          combatantId(SKELETON),
-          10,
-          srdStatBlock(statBlockId("stat_block_skeleton")),
-        ),
-      ],
-    }),
-  };
-}
-
-const DispositionHoleSchema = Schema.Struct({
-  candidates: Schema.Array(JsonSchema),
-});
-
-/** The Monk's gear merges into the Wolf form. */
-const merges: Answer = (hole) =>
-  hole.kind === "wildShapeEquipmentDisposition"
-    ? {
-        value: {
-          formLimbs: { kind: "cannotHandleObjects" },
-          choices: Schema.decodeUnknownSync(DispositionHoleSchema)(
-            hole,
-          ).candidates.map((item) => ({ item, disposition: "merges" })),
-        },
-      }
-    : undefined;
-
-const walk =
-  (provokedOpportunityAttacks: readonly Json[]): Answer =>
-  (hole) =>
-    hole.kind === "movement"
-      ? {
-          value: {
-            speedKind: "walk",
-            path: [
-              {
-                distanceFeet: 10,
-                activity: "ordinary",
-                difficultTerrain: "none",
-                movesCloserThroughDirectionalArea: false,
-                draggedGrappledTargetIds: [],
-              },
-            ],
-            provokedOpportunityAttacks,
-          },
-        }
-      : undefined;
+const wolfMonkBattle = () => druidMonkBattle(SKELETON, "stat_block_skeleton");
 
 /** The last blow deals ordinary damage rather than knocking the target out. */
 const dealsOrdinaryDamage: Answer = (hole) =>
@@ -197,7 +74,13 @@ describe.each(SURFACES)(
           "Take the Attack action with Unarmed Strike (force).",
         ]);
 
-        const strike = [attacksFrom(SKELETON, 5), hits, declines];
+        const strike = [
+          attacksFrom(SKELETON, 5),
+          hits,
+          dealsDamageFirst,
+          rollsTwos,
+          declines,
+        ];
         await expect(
           table.act(strikes("force"), [attacksFrom(SKELETON, 10), hits]),
         ).rejects.toThrow(
@@ -214,10 +97,11 @@ describe.each(SURFACES)(
         expect(attackSelection(questions)).toMatchObject({
           attackDamageType: "force",
         });
-        // The Wolf's Unarmed Strike deals 1 + its Strength modifier, 3.
-        expect(hpOf(struck, SKELETON)).toBe(10);
+        // The Martial Arts die, a d8 rolled as 2, + the Wolf's Strength
+        // modifier, 2 (a tie with its Dexterity), deals 4.
+        expect(hpOf(struck, SKELETON)).toBe(9);
         expect(hpOf(await table.act(strikes("force"), strike), SKELETON)).toBe(
-          7,
+          5,
         );
         await table.endTurn();
 
@@ -238,7 +122,7 @@ describe.each(SURFACES)(
           "opportunityAttack",
           strike,
         );
-        expect(hpOf(answered, SKELETON)).toBe(4);
+        expect(hpOf(answered, SKELETON)).toBe(1);
         await table.endTurn();
 
         await table.act(({ label }) => label === "Move", [walk([])]);
