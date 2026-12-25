@@ -6,10 +6,11 @@ import {
   combatantConditions,
   combatantId,
   discoverBattleActs,
-  resolveBattleRuntimeSubject,
+  settleBattleRuntimeTransaction,
   snapshotBattle,
   type BattleFill,
   type BattleHole,
+  type BattlePendingTransaction,
   type BattleRuntimeSession,
   type CombatantId,
 } from "@dnd/battle-runtime";
@@ -180,12 +181,12 @@ function turnOf(
       subject.tag === "runtimeCommand" && subject.command === "endTurn",
   );
   if (ends === undefined) throw new Error("No turn can end.");
-  const ended = resolveBattleRuntimeSubject({
+  const ended = settleBattleRuntimeTransaction({
     session,
-    subject: ends.subject,
-    fills: [],
+    transaction: null,
+    operation: { kind: "ordinarySubject", subject: ends.subject, fills: [] },
   });
-  if (ended.tag !== "resolved") throw new Error(`End Turn: ${ended.tag}.`);
+  if (ended.tag !== "settled") throw new Error(`End Turn: ${ended.tag}.`);
   return turnOf(ended.session, actorId);
 }
 
@@ -241,19 +242,26 @@ function hits(
   const subject = javelinOf(session, actorId);
   if (subject === undefined) throw new Error("No Javelin attack.");
   let fills: readonly BattleFill[] = [];
+  let current = session;
+  let transaction: BattlePendingTransaction | null = null;
   const asked: Decision[] = [];
   for (;;) {
-    const result = resolveBattleRuntimeSubject({ session, subject, fills });
-    if (result.tag === "resolved") return { asked, session: result.session };
+    const result = settleBattleRuntimeTransaction({
+      session: current,
+      transaction,
+      operation: { kind: "ordinarySubject", subject, fills },
+    });
+    if (result.tag === "settled") return { asked, session: result.session };
     if (
       result.tag !== "needsHoles" ||
-      result.envelope.frontier.kind !== "holes"
+      result.resolution.envelope.frontier.kind !== "holes"
     )
       throw new Error(`The attack stopped at ${result.tag}.`);
-    const [hole] = result.envelope.frontier.holes;
+    current = result.resolution.session;
+    transaction = result.transaction;
+    const [hole] = result.resolution.envelope.frontier.holes;
     if (hole === undefined) throw new Error("No hole is open.");
     fills = [
-      ...fills,
       hole.kind === "targetChoice"
         ? attackTargetFill(hole, actorId, opponentId, "Javelin")
         : hole.kind === "attackRoll"
