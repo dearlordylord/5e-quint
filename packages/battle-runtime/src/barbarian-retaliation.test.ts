@@ -45,7 +45,7 @@ describe("battle runtime: Barbarian Retaliation", () => {
   test("opens an after-damage Reaction attack against the damaging creature within 5 feet", () => {
     const awaitingRetaliation = resolveGoblinScimitarDamage({
       state: barbarianRetaliationBattle(),
-      includeRetaliationWitness: true,
+      includeRetaliationWitness: false,
     });
 
     expect(awaitingRetaliation).toMatchObject({

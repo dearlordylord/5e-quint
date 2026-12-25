@@ -6,8 +6,9 @@
 // "Gouge": "until the end of its next turn."
 import { describe, expect, test } from "vitest";
 
-import { movementFeet, type Condition } from "@dnd/shared/types";
+import { type Condition } from "@dnd/shared/types";
 
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import { isConditionActiveEffect } from "./active-effect/condition-ledger.ts";
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import {
@@ -29,7 +30,6 @@ import {
   goblinId,
   interruptDecisionFill,
   reactionModifierChoice,
-  requireCharacterSpellProcedureRefForTest,
   requireHole,
   requireResolved,
   resolveBattleInterrupt,
@@ -42,12 +42,12 @@ import {
 import {
   combatantId,
   discoverBattleActCandidates,
-  spellSlotInvocationRef,
   type BattleState,
   type BattleSubject,
   type CombatantId,
 } from "./index.ts";
 import {
+  attackTargetHole,
   attackSubject,
   battleAfterAttack,
   battleAfterOpportunityAttack,
@@ -547,18 +547,14 @@ describe("battle runtime: what a hit's timed condition does", () => {
         attackName,
         notation: "static",
         facts: [
-          {
-            kind: "damageSourceWithinReactionRange",
-            reactorId: fighterId,
-            damageSourceId: goblinId,
-            sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
-              start,
-              fighterId,
-              spellSlotInvocationRef("hellish_rebuke", 2, "saveGatedDamage"),
-            ),
-            rangeFeet: movementFeet(60),
-            reactorCanSeeSource: true,
-          },
+          ...damageSourceFactsAsAsked(
+            attackTargetHole(start.state, attackName),
+            {
+              nearSourceId: goblinId,
+              reactorIds: [fighterId],
+              reactorSeesSource: true,
+            },
+          ),
         ],
       });
 

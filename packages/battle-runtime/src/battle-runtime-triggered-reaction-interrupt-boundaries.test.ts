@@ -1,3 +1,4 @@
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { describe, expect, test } from "vitest";
 import { decodeCreatureImmunityDeclarationSync } from "@dnd/surface/surface/schema";
@@ -22,7 +23,6 @@ import {
   discoverBattleActs,
   endTurn,
   findHole,
-  movementFeet,
   requireCharacterSpellProcedureRefForTest,
   requireHole,
   resolveBattleInterrupt,
@@ -171,8 +171,6 @@ describe("triggered Reaction spell interrupt boundaries", () => {
       attackerId,
       targetId: reactionCasterId,
       reactorId: reactionCasterId,
-      spellId: "hellish_rebuke",
-      slotLevel: 1,
       attackRoll: { total: 20, naturalD20: 15 },
     });
     const choice = requireReactionSpellChoice(attack.result, reactionCasterId);
@@ -280,8 +278,6 @@ describe("triggered Reaction spell interrupt boundaries", () => {
       attackerId: beastId,
       targetId: casterBId,
       reactorId: casterBId,
-      spellId: "hellish_rebuke",
-      slotLevel: 1,
       attackRoll: { total: 20, naturalD20: 15 },
     });
     const choice = requireReactionSpellChoice(attack.result, casterBId);
@@ -450,8 +446,6 @@ function attackAgainstReactionCaster(input: {
   readonly attackerId: ReturnType<typeof combatantId>;
   readonly targetId: ReturnType<typeof combatantId>;
   readonly reactorId: ReturnType<typeof combatantId>;
-  readonly spellId: string;
-  readonly slotLevel: 1 | 2 | 3;
   readonly attackRoll: Parameters<typeof attackRollFill>[1];
 }): {
   readonly result: Extract<
@@ -463,11 +457,6 @@ function attackAgainstReactionCaster(input: {
     { readonly tag: "action"; readonly action: "attack" }
   >;
 } {
-  const spellProcedureRef = requireCharacterSpellProcedureRefForTest(
-    input.session,
-    input.reactorId,
-    spellSlotInvocationRef(input.spellId, input.slotLevel, "saveGatedDamage"),
-  );
   const act = discoverBattleActs(input.session).find(
     (candidate): candidate is AttackAct =>
       candidate.subject.tag === "action" &&
@@ -486,14 +475,11 @@ function attackAgainstReactionCaster(input: {
     ...baseTarget,
     spatialFacts: [
       ...(baseTarget.spatialFacts ?? []),
-      {
-        kind: "damageSourceWithinReactionRange" as const,
-        reactorId: input.reactorId,
-        damageSourceId: input.attackerId,
-        sourceProcedureRef: spellProcedureRef,
-        rangeFeet: movementFeet(60),
-        reactorCanSeeSource: true,
-      },
+      ...damageSourceFactsAsAsked(targetHole, {
+        nearSourceId: input.attackerId,
+        reactorIds: [input.reactorId],
+        reactorSeesSource: true,
+      }),
     ],
   } satisfies Extract<BattleFill, { readonly kind: "targetChoice" }>;
   const attackRollHole = requireHole(
