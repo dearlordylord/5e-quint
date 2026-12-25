@@ -43,6 +43,7 @@ import type {
   EquipmentPredicate,
   UnitRecord,
 } from "@dnd/surface/surface/types";
+import { passiveArmorClassBonusProfileForUnit } from "@dnd/surface/surface/passive-armor-class-bonus";
 import {
   magicTemplateVariantIssueMessage,
   resolveMagicTemplateVariant,
@@ -123,6 +124,9 @@ export function characterSheetArmorClassState(
   /* v8 ignore next -- @preserve -- Base selection rejection is malformed stored choice or build/catalog input. */
   if (Result.isFailure(base)) return Result.fail(base.failure);
 
+  const featBonuses = selectedFeatBonuses(input);
+  if (Result.isFailure(featBonuses)) return Result.fail(featBonuses.failure);
+
   return Result.succeed({
     ...defaultState,
     abilityModifiers: characterSheetAbilityModifiers(
@@ -133,6 +137,7 @@ export function characterSheetArmorClassState(
       ...selectedArmorMagicBonuses(armor),
       ...selectedShieldBonuses(shield),
       ...wornItems.success.flatMap(wornItemArmorClassBonuses),
+      ...featBonuses.success,
     ],
     armorTraining: new Set(armorTraining.success),
     ...loadoutHandUses({
@@ -354,6 +359,31 @@ function selectedShieldBonuses(
           },
         ]),
   ];
+}
+
+function selectedFeatBonuses({
+  build,
+  unitLibrary,
+}: CharacterSheetArmorClassStateInput): Result.Result<
+  ArmorClassState["bonuses"],
+  CharacterSheetIssue
+> {
+  return Result.gen(function* () {
+    const bonuses: ArmorClassState["bonuses"][number][] = [];
+    for (const unitId of characterBuildFeatureUnitIds(build, unitLibrary)) {
+      const profile = passiveArmorClassBonusProfileForUnit(
+        yield* getRequiredUnit(unitLibrary, unitId),
+      );
+      if (profile !== null)
+        bonuses.push({
+          kind: "wearing_armor",
+          bonus: armorClassDelta(profile.bonus),
+          categories: profile.condition.categories,
+          sourceUnitId: unitId,
+        });
+    }
+    return bonuses;
+  });
 }
 
 function selectedEquipmentDefinition(

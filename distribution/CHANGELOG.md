@@ -2,6 +2,10 @@
 
 ## 0.2.0 — unreleased
 
+- Fixed: a character in armor with the Defense feat read one less Armor Class on
+  the sheet than it had in battle. The sheet now counts the feat, and
+  `characterArmorClassState` is gone from the SDK because
+  `characterSheetArmorClassState` answers the same.
 - Fixed: a saved game couldn't be opened again once a spell with Transmuted,
   Extended or Subtle Spell waited for another creature's Reaction, or while a
   Warlock shared the senses of an Imp or another familiar whose Darkvision

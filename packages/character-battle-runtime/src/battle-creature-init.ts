@@ -64,6 +64,7 @@ import {
   type CharacterBuildDruidWildShapeFacts,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import {
+  characterSheetArmorClassState,
   characterSheetSpeciesTraitSpellFreeCastResources,
   type CharacterSheet,
   type CharacterSheetArmorClassBaseChoice,
@@ -102,7 +103,6 @@ import {
   battleCreatureInitIssuesFromMessages,
   battleSupportProfileIssueLeaves,
   battleSupportProfileIssuesToBattleCreatureInitIssue,
-  characterArmorClassState,
   characterUnarmoredArmorClassBases,
   characterBattleWeaponAttackInitProjectionFromWeaponProficiencies,
   characterWeaponProficiencies,
@@ -638,13 +638,15 @@ export function battleCreatureInitFromCharacterBuild(
             ? input.armorClassBaseChoices.shielded
             : input.armorClassBaseChoices.unshielded
           : undefined;
-    const armorClass = yield* characterArmorClassState({
+    const armorClass = characterSheetArmorClassState({
       build: input.build,
       unitLibrary: input.unitLibrary,
       ...(currentArmorClassBaseChoice === undefined
         ? {}
         : { baseChoice: currentArmorClassBaseChoice }),
     });
+    if (Result.isFailure(armorClass))
+      return yield* battleCreatureInitIssue(armorClass.failure.message);
     const shieldedBaseChoice =
       input.armorClassBaseChoices?.kind === "byShieldUse"
         ? input.armorClassBaseChoices.shielded
@@ -779,7 +781,7 @@ export function battleCreatureInitFromCharacterBuild(
           skillExpertise: proficiencies.success.expertise,
         },
         weaponProficiencies,
-        armorClass,
+        armorClass: armorClass.success,
         unarmoredArmorClassBases,
         size: characterSize,
         speed: { walkFeet: movementFeet(walkFeet) },
