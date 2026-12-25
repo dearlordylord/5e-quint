@@ -391,6 +391,7 @@ function replacementTargetNeedsFreshProximity(hole: BattleHole): boolean {
   return (
     hole.kind === "targetingSaveInterdictionOutcome" &&
     hole.replacementTargetKind === "attackRoll" &&
+    hole.choices.length > 0 &&
     (hole.attack?.targetConstraint.kind === "rangedRange" ||
       hole.spellTargetSpatialFactRequest
         ?.requiresEnemyProximityQualification === true)

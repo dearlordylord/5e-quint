@@ -49,6 +49,15 @@ import {
 export const TARGETING_SAVE_INTERDICTION_FAILED_OUTCOME_REQUIRED_MESSAGE =
   "A failed save against the ward needs failedOutcome: a new target, or the attack or spell lost.";
 
+/** Why a failed save is refused without what it does, when there is no other creature to target. */
+export const TARGETING_SAVE_INTERDICTION_LOSS_REQUIRED_MESSAGE =
+  "A failed save against the ward needs failedOutcome loseAttackOrSpell: the attack or spell has no other creature to target.";
+
+const failedOutcomeRequiredMessage = (choices: readonly CombatantId[]) =>
+  choices.length === 0
+    ? TARGETING_SAVE_INTERDICTION_LOSS_REQUIRED_MESSAGE
+    : TARGETING_SAVE_INTERDICTION_FAILED_OUTCOME_REQUIRED_MESSAGE;
+
 type TargetingSaveInterdictionCheckCommon =
   | { readonly tag: "notWarded" }
   | { readonly tag: "invalid"; readonly message: string }
@@ -60,7 +69,7 @@ type TargetingSaveInterdictionOutcomeFill = Extract<
   { readonly kind: "targetingSaveInterdictionOutcome" }
 >;
 
-type AttackRollTargetingSaveInterdictionCheck =
+export type AttackRollTargetingSaveInterdictionCheck =
   | TargetingSaveInterdictionCheckCommon
   | {
       readonly tag: "needsHoles";
@@ -395,7 +404,7 @@ function targetingSaveInterdictionOutcomeCheck(
   if (consequence.tag === "failureMissing") {
     return {
       tag: "invalid",
-      message: TARGETING_SAVE_INTERDICTION_FAILED_OUTCOME_REQUIRED_MESSAGE,
+      message: failedOutcomeRequiredMessage(replacementTargetChoices(input)),
     };
   }
   const outcome = consequence.failure;
