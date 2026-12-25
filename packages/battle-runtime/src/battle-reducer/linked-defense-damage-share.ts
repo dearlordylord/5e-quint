@@ -13,6 +13,7 @@ import type {
 } from "../battle-state-execution.ts";
 import { allocateBattleEffectExecutionRefForCreature } from "../effect-execution-ref.ts";
 import type { CombatantId } from "../identity.ts";
+import { factAnswersRequest } from "./chosen-target-fact.ts";
 import {
   LINKED_DEFENSE_DAMAGE_SHARE_CONNECTION_RANGE_FEET,
   LINKED_DEFENSE_DAMAGE_SHARE_SEPARATION_FACTS_HOLE_ID,
@@ -91,18 +92,21 @@ export function linkedDefenseResistanceDamageShareCastFactsAreSatisfied(input: {
   readonly invocation: LinkedDefenseInvocation;
   readonly facts: readonly BattleTargetSpatialFact[];
 }): boolean {
-  return linkedDefenseCastFactRequests(input.casterId, input.invocation).every(
-    (request) =>
-      input.facts.some(
-        (fact) =>
-          fact.kind === request.kind &&
-          fact.casterId === request.casterId &&
-          fact.targetId === input.targetId &&
-          fact.sourceProcedureRef === request.sourceProcedureRef &&
-          (!("maxDistanceFeet" in request) ||
-            ("distanceFeet" in fact &&
-              Number(fact.distanceFeet) <= Number(request.maxDistanceFeet))),
-      ),
+  const [worn, { maxDistanceFeet, ...apart }] = linkedDefenseCastFactRequests(
+    input.casterId,
+    input.invocation,
+  );
+  return (
+    input.facts.some(
+      (fact) =>
+        factAnswersRequest(fact, worn) && fact.targetId === input.targetId,
+    ) &&
+    input.facts.some(
+      (fact) =>
+        factAnswersRequest(fact, apart) &&
+        fact.targetId === input.targetId &&
+        Number(fact.distanceFeet) <= Number(maxDistanceFeet),
+    )
   );
 }
 

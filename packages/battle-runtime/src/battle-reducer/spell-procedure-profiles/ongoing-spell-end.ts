@@ -1,6 +1,7 @@
 import { frightenedRollHasDisadvantage } from "../frightened-source-sight.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { combatantIdsOnBattlefield } from "../away-from-battlefield.ts";
+import { factAnswersRequest } from "../chosen-target-fact.ts";
 import { abilityCheckD20RollModifierHoleField } from "../d20-roll-modifier-terms.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 import { maybeOpenSpellCastReactionWindow } from "../spell-cast-reaction-window.ts";
@@ -1056,16 +1057,11 @@ function ongoingSpellTargetMatchesFact(input: {
   readonly invocation: BattleExecutableSpellInvocation<OngoingSpellEndInvocation>;
   readonly target: BattleOngoingSpellTarget;
 }): boolean {
-  const request = ongoingSpellTargetFactRequest(
-    input.casterId,
-    input.invocation,
-  );
   return (
-    input.fact.kind === request.kind &&
-    input.fact.casterId === request.casterId &&
-    input.fact.sourceProcedureRef === request.sourceProcedureRef &&
-    Number(input.fact.rangeFeet) <= Number(request.rangeFeet) &&
-    ongoingSpellTargetEquals(input.fact.target, input.target)
+    factAnswersRequest(
+      input.fact,
+      ongoingSpellTargetFactRequest(input.casterId, input.invocation),
+    ) && ongoingSpellTargetEquals(input.fact.target, input.target)
   );
 }
 

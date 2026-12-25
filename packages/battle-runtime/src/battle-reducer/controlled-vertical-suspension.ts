@@ -24,6 +24,7 @@ import type {
   ControlledVerticalSuspensionActiveEffect,
 } from "../battle-state-execution.ts";
 import { Match } from "effect";
+import { factAnswersRequest } from "./chosen-target-fact.ts";
 import { spellProcedureBoundToActiveEffect } from "./spell-active-effect-binding.ts";
 import {
   battleMovementPathIsClimbing,
@@ -204,15 +205,7 @@ export function controlledVerticalSuspensionTargetIsWithinRange(
   }: BattleControlledVerticalSuspensionAltitudeChangeHole,
   facts: readonly BattleTargetSpatialFact[],
 ): boolean {
-  return facts.some(
-    (fact) =>
-      fact.kind === request.kind &&
-      fact.effectRef === request.effectRef &&
-      fact.sourceCombatantId === request.sourceCombatantId &&
-      fact.sourceProcedureRef === request.sourceProcedureRef &&
-      fact.targetId === request.targetId &&
-      fact.rangeFeet === request.rangeFeet,
-  );
+  return facts.some((fact) => factAnswersRequest(fact, request));
 }
 
 export function validateControlledVerticalSuspensionMovementFact(input: {

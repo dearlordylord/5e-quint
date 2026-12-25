@@ -16,6 +16,7 @@ import {
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { optionalProperty } from "../optional-property.ts";
 import { spellAttackFactRequests } from "./attack-target-fact-requests.ts";
+import { factAnswersRequest } from "./chosen-target-fact.ts";
 import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import {
   directTargetCover,
@@ -1268,19 +1269,14 @@ function spatialMeleeSpellAttackProxyTargetFactMatches(
   options: SpellTargetLegalityOptions,
 ): boolean {
   const forcePositionId = options.spatialMeleeSpellAttackProxyPositionId;
-  const request = spatialMeleeSpellAttackProxyTargetFactRequest(
-    actorId,
-    invocation,
-  );
   return (
-    fact.kind === request.kind &&
-    fact.casterId === request.casterId &&
+    factAnswersRequest(
+      fact,
+      spatialMeleeSpellAttackProxyTargetFactRequest(actorId, invocation),
+    ) &&
     fact.targetId === targetId &&
-    fact.sourceProcedureRef === request.sourceProcedureRef &&
     directTargetCover(fact.cover) !== null &&
-    (forcePositionId === undefined ||
-      fact.forcePositionId === forcePositionId) &&
-    fact.reachFeet === request.reachFeet
+    (forcePositionId === undefined || fact.forcePositionId === forcePositionId)
   );
 }
 
@@ -1463,23 +1459,22 @@ export function spellObjectLightTargetFact(
   invocation: ObjectLightInvocation,
   applications?: readonly SpellMetamagicApplicationFact[],
 ): ObjectLightTargetFact | null {
-  const request = objectLightTargetFactRequest(
-    actorId,
-    invocation,
-    distantSpellRangeModifierForApplications(applications),
-  );
+  const { maxSize, ...request } = {
+    maxSize: undefined,
+    ...objectLightTargetFactRequest(
+      actorId,
+      invocation,
+      distantSpellRangeModifierForApplications(applications),
+    ),
+  };
   return (
     facts.find(
       (fact) =>
-        fact.kind === request.kind &&
-        fact.casterId === request.casterId &&
+        factAnswersRequest(fact, request) &&
         fact.objectId === objectId &&
-        fact.sourceProcedureRef === request.sourceProcedureRef &&
-        (!("rangeFeet" in request) ||
-          ("rangeFeet" in fact && fact.rangeFeet === request.rangeFeet)) &&
-        (!("maxSize" in request) ||
+        (maxSize === undefined ||
           ("size" in fact &&
-            objectSizeIsAtMost(fact.size, request.maxSize) &&
+            objectSizeIsAtMost(fact.size, maxSize) &&
             fact.wornOrCarried.kind !== "someoneElse")),
     ) ?? null
   );

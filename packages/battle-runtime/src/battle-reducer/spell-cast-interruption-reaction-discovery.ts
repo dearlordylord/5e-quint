@@ -13,6 +13,7 @@ import {
   SPELL_CAST_REACTION_FACTS_HOLE_ID,
   SPELL_CAST_REACTION_FACTS_HOLE_INSTANCE,
 } from "./battle-runtime-protocol.ts";
+import { factAnswersRequest } from "./chosen-target-fact.ts";
 import { combatantCanTakeReactions } from "./creature-state-execution.ts";
 import {
   combatantHasSpellSlotUseThisTurn,
@@ -155,15 +156,13 @@ export function spellCastReactionIsReported(
   facts: readonly BattleTargetSpatialFact[],
   ...reaction: Parameters<typeof spellCastReactionRequest>
 ): boolean {
-  const request = spellCastReactionRequest(...reaction);
+  const { requiresVisibleCaster, ...request } = spellCastReactionRequest(
+    ...reaction,
+  );
   return facts.some(
     (fact) =>
-      fact.kind === request.kind &&
-      fact.reactorId === request.reactorId &&
-      fact.casterId === request.casterId &&
-      fact.sourceProcedureRef === request.sourceProcedureRef &&
-      fact.rangeFeet === request.rangeFeet &&
-      (fact.reactorCanSeeCaster || !request.requiresVisibleCaster),
+      factAnswersRequest(fact, request) &&
+      (fact.reactorCanSeeCaster || !requiresVisibleCaster),
   );
 }
 
