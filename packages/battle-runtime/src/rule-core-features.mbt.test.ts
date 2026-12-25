@@ -7,7 +7,6 @@ import {
   type UnitId,
 } from "@dnd/shared/game-facts";
 import {
-  battleProcedureExecutionRefForTest,
   characterBattleFeatureInitForTest,
   testD20TestRoll,
 } from "./battle-runtime.test-support.ts";
@@ -2796,20 +2795,6 @@ function attackTargetFill(
           distanceFeet: movementFeet(5),
           ...hole.attack.selection,
         },
-    {
-      kind: "attackerAllyWithin5FeetOfTarget",
-      attackerId,
-      targetId: defenderId,
-      allyId: combatantId("rule-core-feature-ally"),
-    },
-    {
-      kind: "spellTarget",
-      casterId: combatantId("rule-core-feature-wizard"),
-      targetId: defenderId,
-      sourceProcedureRef: battleProcedureExecutionRefForTest(
-        String("dex_half_cantrip"),
-      ),
-    },
   ]);
 }
 
