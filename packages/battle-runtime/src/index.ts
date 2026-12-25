@@ -12,6 +12,7 @@ export {
   namedAttackDamageUseLabel,
 } from "./battle-reducer/attack-damage-use-label.ts";
 export { frontierWithPresentedTriggeredUses } from "./battle-triggered-use-presentation.ts";
+export { spellCastingCost } from "./spell-casting-cost.ts";
 export { creatureSpellProcedure } from "./creature-spell-procedure.ts";
 export { characterSpellProcedure } from "./character-execution-queries.ts";
 export * from "./consumer-protocol.ts";

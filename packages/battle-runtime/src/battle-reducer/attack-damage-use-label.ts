@@ -3,7 +3,7 @@ export const ATTACK_DAMAGE_USE_LABEL = "Use with this hit's damage roll";
 
 /**
  * The label of that use once the tools name what it uses: "Use Sneak Attack
- * with this hit's damage roll". A spell can name its slot in `name`.
+ * with this hit's damage roll". A spell's `name` also says what it costs.
  */
 export function namedAttackDamageUseLabel(name: string): string {
   return `Use ${name} with this hit's damage roll`;

@@ -2,11 +2,12 @@
 
 ## 0.2.0 — unreleased
 
-- Changed: a `triggeredUseDecision` that joins a hit's damage names its spell or
-  feature in `label`, such as "Use Sneak Attack with this hit's damage roll" or
-  "Use Divine Smite with this hit's damage roll", instead of "Use with this hit's
-  damage roll" for all of them. A use whose spell or feature has no name keeps
-  the old text. A smite at two slot levels still reads the same (#1167).
+- Changed: a `triggeredUseDecision` after a hit names its spell or feature in
+  `label`, and what a casting of the spell costs: "Use Sneak Attack with this
+  hit's damage roll", "Use Divine Smite (Level 2 Spell Slot) with this hit's
+  damage roll", "Cast Ensnaring Strike (Level 1 Spell Slot) on the creature this
+  hit struck". A `simultaneousEffectOrder` lists them by the same names. A use
+  whose spell or feature has no name keeps the old text.
 - Breaking: a table fact that the open question doesn't ask for is refused by its
   name, and the question stays open. A field that is asked for on its own counts
   too, such as `cover`, `distanceFeet` or `targetSightFacts`. In an answer about

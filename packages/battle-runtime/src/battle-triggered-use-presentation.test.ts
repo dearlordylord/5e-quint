@@ -150,8 +150,8 @@ describe("the tools' text of a use a hit offers", () => {
         ({ label }) => label,
       ),
     ).toEqual([
-      "Use Divine Smite with this hit's damage roll",
-      "Use Searing Smite with this hit's damage roll",
+      "Use Divine Smite (Level 1 Spell Slot) with this hit's damage roll",
+      "Use Searing Smite (Level 1 Spell Slot) with this hit's damage roll",
     ]);
   });
 });
