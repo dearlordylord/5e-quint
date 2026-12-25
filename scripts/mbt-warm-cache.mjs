@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Compiles the Quint spec of every runMbt() call into .quint-cache, so that the
 // tests start with cache hits. It reads the calls from the source, because
-// importing a test file costs far more than compiling its spec.
+// importing a test file costs far more than compiling its spec. Without
+// arguments it reads every package; with file names it reads only those.
 
 import { globSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -32,42 +33,61 @@ export function readMbtSpecs(fileName, text) {
   );
   const constants = new Map();
   const calls = [];
+  const unreadable = [];
+  const reportUnreadable = (node, reason) => {
+    const { line } = source.getLineAndCharacterOfPosition(node.getStart());
+    unreadable.push(`${fileName}:${line + 1}: ${reason}`);
+  };
   const visit = (node) => {
     if (
-      ts.isVariableDeclaration(node) &&
-      ts.isIdentifier(node.name) &&
-      node.initializer !== undefined &&
-      (node.parent.flags & ts.NodeFlags.Const) !== 0
+      (ts.isVariableDeclaration(node) ||
+        ts.isParameter(node) ||
+        ts.isBindingElement(node)) &&
+      ts.isIdentifier(node.name)
     ) {
-      // Two constants with one name need scopes to tell apart, so read neither.
+      // Two declarations with one name need scopes to tell apart, so read neither.
       constants.set(
         node.name.text,
-        constants.has(node.name.text) ? undefined : node.initializer,
+        constants.has(node.name.text) || !isConstant(node)
+          ? undefined
+          : node.initializer,
       );
     }
-    if (
-      ts.isCallExpression(node) &&
-      ts.isIdentifier(node.expression) &&
-      node.expression.text === "runMbt"
-    ) {
-      calls.push(node);
+    if (ts.isIdentifier(node) && node.text === "runMbt") {
+      const { parent } = node;
+      if (ts.isCallExpression(parent) && parent.expression === node) {
+        calls.push(parent);
+      } else if (
+        !ts.isImportSpecifier(parent) ||
+        parent.propertyName !== undefined
+      ) {
+        reportUnreadable(
+          node,
+          "runMbt is renamed or passed on, so its calls are not read",
+        );
+      }
     }
     ts.forEachChild(node, visit);
   };
   visit(source);
 
   const specs = [];
-  const unreadable = [];
   for (const call of calls) {
     try {
       specs.push(...specsOfCall(call, path.dirname(fileName), constants));
     } catch (error) {
       if (!(error instanceof UnreadableOption)) throw error;
-      const { line } = source.getLineAndCharacterOfPosition(call.getStart());
-      unreadable.push(`${fileName}:${line + 1}: ${error.message}`);
+      reportUnreadable(call, error.message);
     }
   }
   return { specs, unreadable };
+}
+
+function isConstant(declaration) {
+  return (
+    ts.isVariableDeclaration(declaration) &&
+    (declaration.parent.flags & ts.NodeFlags.Const) !== 0
+  );
 }
 
 function specsOfCall(call, directory, constants) {
@@ -138,17 +158,24 @@ function possibleValues(expression, directory, constants) {
   );
 }
 
+function filesThatCallTheRunner() {
+  return globSync("packages/*/src/**/*.ts", { cwd: REPOSITORY_ROOT })
+    .map((file) => path.join(REPOSITORY_ROOT, file))
+    .filter((file) => readFileSync(file, "utf8").includes(RUNNER_MODULE))
+    .sort();
+}
+
 async function main() {
   const started = performance.now();
-  const files = globSync("packages/*/src/**/*.ts", { cwd: REPOSITORY_ROOT })
-    .map((file) => path.join(REPOSITORY_ROOT, file))
-    .sort();
+  const requested = process.argv.slice(2);
+  const files =
+    requested.length > 0
+      ? requested.map((file) => path.resolve(file))
+      : filesThatCallTheRunner();
   const specs = new Map();
   const unreadable = [];
   for (const file of files) {
-    const text = readFileSync(file, "utf8");
-    if (!text.includes(RUNNER_MODULE)) continue;
-    const calls = readMbtSpecs(file, text);
+    const calls = readMbtSpecs(file, readFileSync(file, "utf8"));
     for (const spec of calls.specs) specs.set(JSON.stringify(spec), spec);
     unreadable.push(...calls.unreadable);
   }

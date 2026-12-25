@@ -49,3 +49,23 @@ test("reports a call whose options exist only at run time", () => {
     unreadable: [`${FILE}:2: cannot read stepFor(action)`],
   });
 });
+
+test("reports a runMbt import under another name", () => {
+  const text = `import { runMbt as replay } from "@dnd/shared/mbt-runner";
+    await replay({ spec: mbtSpecPath(import.meta.dirname, "a.mbt.qnt") });`;
+  assert.deepEqual(readMbtSpecs(FILE, text), {
+    specs: [],
+    unreadable: [
+      `${FILE}:1: runMbt is renamed or passed on, so its calls are not read`,
+    ],
+  });
+});
+
+test("reports a parameter that has the name of a constant", () => {
+  const text = `const SPEC = path.resolve(import.meta.dirname, "../constant.mbt.qnt");
+    const replay = (SPEC) => runMbt({ spec: SPEC });`;
+  assert.deepEqual(readMbtSpecs(FILE, text), {
+    specs: [],
+    unreadable: [`${FILE}:2: cannot read SPEC`],
+  });
+});
