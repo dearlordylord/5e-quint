@@ -1174,6 +1174,9 @@ export type BrutalStrikeMechanics = Schema.Schema.Type<
 export type IndomitableMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.IndomitableMechanicsSchema
 >;
+export type FailedSavingThrowReactionRerollMechanics = Schema.Schema.Type<
+  typeof SurfaceSchema.FailedSavingThrowReactionRerollMechanicsSchema
+>;
 export type TacticalMasterMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.TacticalMasterMechanicsSchema
 >;
@@ -1306,6 +1309,12 @@ export type SpeciesLineageChoiceMechanics =
   | GnomishLineageMechanics
   | ElvenLineageMechanics
   | FiendishLegacyMechanics;
+/** A species trait whose benefit is chosen at species selection (Giant Ancestry). */
+export type SpeciesAncestryBenefitChoiceMechanics = Schema.Schema.Type<
+  typeof SurfaceSchema.SpeciesAncestryBenefitChoiceMechanicsSchema
+>;
+export type SpeciesAncestryBenefitId =
+  SpeciesAncestryBenefitChoiceMechanics["options"][number]["id"];
 export type SpeciesLineageAbilitySpellAccessMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.SpeciesLineageAbilitySpellAccessMechanicsSchema
 >;
@@ -1564,6 +1573,93 @@ export function circleLandPreparedSpellIds(
   return grant.spellsByLand[land]
     .filter((tier) => tier.minimumClassLevel <= druidLevel)
     .flatMap((tier) => tier.spellIds);
+}
+
+export const FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID =
+  "warlock_fiendish_resilience_damage_type";
+export const DRUID_CIRCLE_LAND_HOLE_ID = "druid_circle_land";
+
+export type RestChoiceResistanceFacts = {
+  readonly [FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID]?: DamageType;
+  readonly [DRUID_CIRCLE_LAND_HOLE_ID]?: DruidCircleLandChoice;
+};
+export type RestChoiceResistanceHoleId = keyof RestChoiceResistanceFacts;
+
+export type RestChoiceResistance =
+  | { readonly tag: "notRestChoice" }
+  | { readonly tag: "unchosen"; readonly holeId: RestChoiceResistanceHoleId }
+  | { readonly tag: "unmatched"; readonly holeId: RestChoiceResistanceHoleId }
+  | {
+      readonly tag: "chosen";
+      readonly holeId: RestChoiceResistanceHoleId;
+      readonly damageType: DamageType;
+    };
+
+export function restChoiceResistance(
+  damageType: DamageTypeRef,
+  choices: RestChoiceResistanceFacts,
+): RestChoiceResistance {
+  if (typeof damageType !== "object") return { tag: "notRestChoice" };
+  return (
+    fiendishResilienceDamageTypeChoice(damageType, choices) ??
+    circleLandDamageTypeChoice(damageType, choices) ?? { tag: "notRestChoice" }
+  );
+}
+
+/** The damage types that Fiendish Resilience's record lets a rest choose. */
+export function fiendishResilienceDamageTypeOptions(
+  damageType: DamageTypeRef,
+): readonly DamageType[] | null {
+  return typeof damageType === "object" &&
+    damageType.kind === "hole" &&
+    damageType.holeId === FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID &&
+    typeof damageType.value === "object" &&
+    damageType.value.kind === "choice"
+    ? damageType.value.options
+    : null;
+}
+
+function fiendishResilienceDamageTypeChoice(
+  damageType: Exclude<DamageTypeRef, DamageType>,
+  choices: RestChoiceResistanceFacts,
+): RestChoiceResistance | null {
+  const options = fiendishResilienceDamageTypeOptions(damageType);
+  if (options === null) return null;
+  const chosen = choices[FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID];
+  return restChosenDamageType(
+    FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID,
+    chosen,
+    options.find((option) => option === chosen),
+  );
+}
+
+function circleLandDamageTypeChoice(
+  damageType: Exclude<DamageTypeRef, DamageType>,
+  choices: RestChoiceResistanceFacts,
+): RestChoiceResistance | null {
+  if (
+    damageType.kind !== "same_table_choice_as" ||
+    damageType.holeId !== DRUID_CIRCLE_LAND_HOLE_ID
+  ) {
+    return null;
+  }
+  const land = choices[DRUID_CIRCLE_LAND_HOLE_ID];
+  return restChosenDamageType(
+    DRUID_CIRCLE_LAND_HOLE_ID,
+    land,
+    damageType.options.find((option) => option.id === land)?.damageType,
+  );
+}
+
+function restChosenDamageType(
+  holeId: RestChoiceResistanceHoleId,
+  choice: string | undefined,
+  damageType: DamageType | undefined,
+): RestChoiceResistance {
+  if (choice === undefined) return { tag: "unchosen", holeId };
+  return damageType === undefined
+    ? { tag: "unmatched", holeId }
+    : { tag: "chosen", holeId, damageType };
 }
 
 export function classFeaturePreparedSpellIds(

@@ -1,0 +1,3 @@
+/** What a player who chooses Metamagic options reads, when a Sorcerer is created and when one gains a level. */
+export const METAMAGIC_IN_BATTLE_INSTRUCTION =
+  "Every Metamagic option can be chosen, but a battle offers some of them for only a few spells so far: Distant Spell for Light, Extended Spell for Enlarge/Reduce, Subtle Spell for spells such as Fly, Twinned Spell for Command, Enhance Ability, Fly and Jump but not for Charm Person or Hold Person, and Empowered Spell for spells with a single attack roll, such as Fire Bolt. Careful, Heightened, Quickened, Seeking and Transmuted Spell are offered for most spells they apply to. Tell the player before they choose.";

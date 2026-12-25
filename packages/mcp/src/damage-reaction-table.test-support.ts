@@ -1,15 +1,15 @@
 // A host that plays a battle in which creatures react to damage, through an MCP
 // client on either surface.
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { type BattleRuntimeSession } from "@dnd/battle-runtime";
 import type { CharacterSheet } from "@dnd/character-sheet-runtime";
 import { Result, Schema } from "effect";
 import { expect } from "vitest";
-import { createMcpApplicationServices } from "./composition-root.ts";
+import {
+  createMcpApplicationServices,
+  type McpPlaySessionRoot,
+} from "./composition-root.ts";
 import {
   ActSchema,
   OtherSubjectPendingSchema,
@@ -21,6 +21,8 @@ import { decodePrincipalId } from "./play-session-access.ts";
 import { PlaySessionIdSchema } from "./play-session.ts";
 import { createDndMcpProtocolServer } from "./protocol-server.ts";
 import { openSqlitePlaySessionRepository } from "./recoverable-play-session.ts";
+import { expectSavedShape } from "./saved-game-shape.test-support.ts";
+import { inSavedPlayDirectory } from "./saved-play-directory.test-support.ts";
 
 export const SURFACES = ["regular", "chatgpt"] as const;
 type Surface = (typeof SURFACES)[number];
@@ -98,6 +100,13 @@ async function connected(surface: Surface, databasePath?: string) {
 }
 
 /** A host that plays one battle through an MCP client. */
+const dealt =
+  (battle: Battle, game: (table: Table) => Promise<void>) =>
+  async (table: Table): Promise<void> => {
+    await table.deal(battle);
+    await game(table);
+  };
+
 export class Table {
   readonly #surface: Surface;
   readonly #databasePath: string | undefined;
@@ -121,7 +130,7 @@ export class Table {
     battle: Battle,
     game: (table: Table) => Promise<void>,
   ): Promise<void> {
-    await new Table(surface, await connected(surface)).#play(battle, game);
+    await Table.open(surface, dealt(battle, game));
   }
 
   /** Plays on a server that saves each call's game, so it can be reopened. */
@@ -130,41 +139,61 @@ export class Table {
     battle: Battle,
     game: (table: Table) => Promise<void>,
   ): Promise<void> {
-    const directory = await mkdtemp(join(tmpdir(), "dnd-saved-table-"));
+    await Table.openSaved(surface, dealt(battle, game));
+  }
+
+  /** Like `open`, on a server that saves each call's game, so it can be reopened. */
+  static async openSaved(
+    surface: Surface,
+    game: (table: Table) => Promise<void>,
+  ): Promise<void> {
+    await inSavedPlayDirectory((databasePath) =>
+      Table.open(surface, game, databasePath),
+    );
+  }
+
+  /** Plays a game that starts with no battle, as a table starts from creation. */
+  static async open(
+    surface: Surface,
+    game: (table: Table) => Promise<void>,
+    databasePath?: string,
+  ): Promise<void> {
+    const connection = await connected(surface, databasePath);
+    const table = new Table(surface, connection, databasePath);
     try {
-      const databasePath = join(directory, "play-sessions.sqlite");
-      const connection = await connected(surface, databasePath);
-      await new Table(surface, connection, databasePath).#play(battle, game);
+      await table.#createPlaySession();
+      await game(table);
     } finally {
-      await rm(directory, { force: true, recursive: true });
+      await table.#connection.close();
     }
   }
 
-  async #play(
-    { session, sheets }: Battle,
-    game: (table: Table) => Promise<void>,
-  ): Promise<void> {
-    try {
-      const { json } = await this.call("create_play_session", {});
-      this.#playSessionId = Schema.decodeUnknownSync(
-        Schema.Struct({ playSessionId: PlaySessionIdSchema }),
-      )(json).playSessionId;
-      const dealt = await this.#connection.host.playSessions.run(
-        Schema.decodeUnknownSync(PlaySessionIdSchema)(this.#playSessionId),
-        this.#databasePath === undefined ? LOCAL_HOST : SAVED_HOST,
-        ({ sessionStore }) => {
-          for (const sheet of sheets) {
-            const { battleId } = session.state;
-            sessionStore.characters.set({ tag: "inBattle", sheet, battleId });
-          }
-          return sessionStore.storeActiveBattle(session);
-        },
-      );
-      expect(Result.isSuccess(dealt)).toBe(true);
-      await game(this);
-    } finally {
-      await this.#connection.close();
-    }
+  async #createPlaySession(): Promise<void> {
+    const { json } = await this.call("create_play_session", {});
+    this.#playSessionId = Schema.decodeUnknownSync(
+      Schema.Struct({ playSessionId: PlaySessionIdSchema }),
+    )(json).playSessionId;
+  }
+
+  /** Puts a battle on the table, with the sheets of its characters. */
+  async deal({ session, sheets }: Battle): Promise<void> {
+    const stored = await this.#run(({ sessionStore }) => {
+      for (const sheet of sheets) {
+        const { battleId } = session.state;
+        sessionStore.characters.set({ tag: "inBattle", sheet, battleId });
+      }
+      return sessionStore.storeActiveBattle(session);
+    });
+    expect(Result.isSuccess(stored)).toBe(true);
+  }
+
+  /** Reaches into the game past the tools. */
+  #run<A>(operation: (root: McpPlaySessionRoot) => A) {
+    return this.#connection.host.playSessions.run(
+      Schema.decodeUnknownSync(PlaySessionIdSchema)(this.#playSessionId),
+      this.#databasePath === undefined ? LOCAL_HOST : SAVED_HOST,
+      operation,
+    );
   }
 
   /** Stops the server, and starts another that opens the saved game. */
@@ -189,6 +218,9 @@ export class Table {
             : { playSessionId: this.#playSessionId, ...args },
       }),
     );
+    // A server that saves each call's game checks it itself.
+    if (this.#playSessionId !== "" && this.#databasePath === undefined)
+      await this.#run((root) => expectSavedShape(root, name));
     const [{ text }] = result.content;
     const json: unknown = JSON.parse(text);
     return { refused: result.isError === true, text, json };
@@ -262,15 +294,17 @@ export class Table {
 
   async settle(started: Played, answers: readonly Answer[]): Promise<Played> {
     let played = started;
+    let lastStep = "";
     for (;;) {
       const { envelope, result } = played.operation.result;
       const { frontier } = envelope;
       if (result?.tag === "invalid") throw new Error(JSON.stringify(result));
       if (frontier.kind !== "holes") return played;
-      played = await this.answer(
-        frontier.replaySubject,
-        answered(frontier.holes ?? [], answers),
-      );
+      const fill = answered(frontier.holes ?? [], answers);
+      const step = JSON.stringify([frontier.holes, fill]);
+      if (step === lastStep) throw new Error(`Asked again after ${step}`);
+      lastStep = step;
+      played = await this.answer(frontier.replaySubject, fill);
     }
   }
 

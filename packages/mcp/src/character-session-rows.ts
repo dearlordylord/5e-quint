@@ -1,4 +1,5 @@
 import { equippedWeaponBattleBlockersOutput } from "./equipped-weapon-battle-blockers.ts";
+import { benefitsLeftToTableOutput } from "./benefits-left-to-table.ts";
 import { characterBattleSpellSupportOutput } from "./character-battle-spell-support-output.ts";
 import type { CharacterId } from "@dnd/battle-runtime";
 import type { BattleCreatureInitIssue } from "@dnd/character-battle-runtime";
@@ -17,6 +18,7 @@ import {
 import { Result, Match } from "effect";
 
 import { characterBuildDisplayName } from "./character-display.ts";
+import { characterPassiveDefenses } from "./character-passive-defenses.ts";
 import type { McpPlaySessionRoot } from "./composition-root.ts";
 import {
   parseCharacterSessionSheetProjection,
@@ -260,12 +262,29 @@ function availableCharacterSessionDetail(
           { readonly tag: "sheetProjectionUnavailable" }
         >
       > => {
+        const passiveDefenses = characterPassiveDefenses(
+          sheet,
+          root.unitLibrary,
+        );
+        /* v8 ignore start -- @preserve -- The sheet's build, rest choices and worn items were admitted when it was built. */
+        if (Result.isFailure(passiveDefenses)) {
+          return Result.fail({
+            tag: "sheetProjectionUnavailable",
+            message: passiveDefenses.failure.message,
+          });
+        }
+        /* v8 ignore stop -- @preserve */
+        const benefitsLeftToTable = benefitsLeftToTableOutput({
+          build: sheet.build,
+          unitLibrary: root.unitLibrary,
+        });
         const sheetProjection = parseCharacterSessionSheetProjection({
           equippedWeaponBattleBlockers,
           classSpellBattleSupport: characterBattleSpellSupportOutput({
             build: sheet.build,
             unitLibrary: root.unitLibrary,
           }),
+          ...(benefitsLeftToTable === undefined ? {} : { benefitsLeftToTable }),
           currentHp: characterSessionCurrentHp(sheet),
           companion: characterSheetCompanionProjection(sheet),
           hitPointMaximum: hitPointMaximum.success,
@@ -273,6 +292,7 @@ function availableCharacterSessionDetail(
           ...(spellSlots === undefined ? {} : { spellSlots }),
           ...(pactSlots === undefined ? {} : { pactSlots }),
           resources: resources.success.map(characterSheetResourceDisplayRow),
+          passiveDefenses: passiveDefenses.success,
         });
         if (Result.isFailure(sheetProjection)) {
           return Result.fail({

@@ -13,7 +13,7 @@
 
 import type { D20TestDieMinimumFace } from "./d20-test-die-minimum.ts";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
-import type { DifficultyClass } from "@dnd/shared/types";
+import type { DifficultyClass, ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { DeathSavingThrowRoll } from "@dnd/shared-algebras/death-saves-algebra";
 import { d20RollModifierTermsTotal } from "./d20-roll-modifier-terms.ts";
 
@@ -25,9 +25,11 @@ import type {
   BattleD20TestRerollHoleOptions,
   BattleD20TestRollKey,
   BattleFailedSavingThrowSuccessOption,
+  BattleHole,
   BattleSavingThrowAfterRollHoleOptions,
   BattleState,
 } from "../battle-state-execution.ts";
+import type { CombatantId } from "../identity.ts";
 import {
   abilityCheckAddedDice,
   checkOrSaveHoleWithAddedDieOptions,
@@ -60,6 +62,7 @@ import {
   type FailedSavingThrowSuccessUse,
 } from "./failed-saving-throw-success.ts";
 import type { D20TestSpendScope } from "./d20-test-source-spend.ts";
+import type { FailedSavingThrowReactionRerollContext } from "./failed-saving-throw-reaction-reroll.ts";
 import type { D20TestAbilityCheckValue } from "./d20-test-rolls-that-stand.ts";
 
 /** What a Death Saving Throw hole is asked again with: its rerolls, or once they are decided, its added dice. */
@@ -180,7 +183,11 @@ export function afterRollDecisions<
  * succeeds, by the table's ruling on the roll that stands.
  */
 export function savingThrowAfterRollDecisions<T extends BattleD20TestOutcome>(
-  input: D20TestAfterRollContext & { readonly outcome: T },
+  input: D20TestAfterRollContext & {
+    readonly outcome: T;
+    /** What the save's hole says for a reactor's Reaction reroll, if it offers one. */
+    readonly failedSavingThrowReactionReroll?: FailedSavingThrowReactionRerollContext;
+  },
 ): D20TestAfterRoll<T, SavingThrowAfterRollAsk, SavingThrowAfterRollUses> {
   const rolled = afterRollDecisions(
     d20TestOutcomeRerolls(input),
@@ -308,6 +315,20 @@ export function savingThrowHoleAskedAfterRoll<
   return ask.stage === "rerolls"
     ? savingThrowHoleWithRerollOptions(hole, ask.options)
     : checkOrSaveHoleWithAddedDieOptions(hole, ask.options);
+}
+
+/**
+ * The question of several creatures' saving throws asked again: what the first
+ * undecided roller has to decide next, and everyone who still has a decision.
+ */
+export function savingThrowOutcomeHoleAskedAfterRoll<
+  T extends Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>,
+>(
+  hole: T,
+  ask: SavingThrowAfterRollAsk,
+  undecidedRollerIds: ReadonlyNonEmptyArray<CombatantId>,
+): T {
+  return { ...savingThrowHoleAskedAfterRoll(hole, ask), undecidedRollerIds };
 }
 
 /** The ability check hole asked again with what its roller has to decide next. */

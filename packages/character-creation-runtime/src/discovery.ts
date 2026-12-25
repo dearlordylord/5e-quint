@@ -6,6 +6,7 @@ import {
 } from "./chosen-prepared-spell-access.ts";
 // KERNEL-COVERAGE: runtime-owner CREATION.CHOICE_DISCOVERY_CARDINALITY CREATION.SPELL_ACCESS.PACT_MAGIC_PROGRESSION CREATION.ELDRITCH_INVOCATION.CHOICE_LIFECYCLE CREATION.WIZARD_SPELLBOOK_LEARNING.CHOICE_FINALIZATION CREATION.MAGIC_INITIATE.CHOICE_FINALIZATION
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.wizard-spellbook-learning-choice unit-feature.hunters-prey character-creation.origin-feat-proficiency-choice character-creation.species-trait-proficiency-choice character-creation.species-origin-feat-choice character-creation.species-origin-feat-proficiency-choice character-creation.species-lineage-choice
+// UNIT-PROFILE-COVERAGE: runtime-owner character-creation.species-ancestry-benefit-choice
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import { Result, Match, Option } from "effect";
 import {
@@ -39,6 +40,7 @@ import type {
   EffectAtom,
   FeatRecord,
   FeatureChoiceMechanics,
+  SpeciesAncestryBenefitChoiceMechanics,
   SpeciesLineageChoiceMechanics,
   ProficiencyGrant,
   ProficiencyGrantSubject,
@@ -124,6 +126,7 @@ import {
   exactChoiceCardinality,
   unitChoiceKey,
   type CharacterChoiceSelection,
+  type AddedSpellListOptions,
   type CharacterDraft,
   type CharacterSelectedChoiceOption,
   type ChoiceCardinality,
@@ -168,7 +171,11 @@ import {
   spellsAlwaysPreparedFromFirstClassLevel,
   type ReadableClassSpellcasting,
 } from "./class-spellcasting.ts";
-import { listPreparedSpellOptionsAtClassLevel } from "./prepared-spell-list-expansion.ts";
+import {
+  addedListPreparedSpellMaximum,
+  listPreparedSpellOptionsAtClassLevel,
+  spellsOutsideOwnList,
+} from "./prepared-spell-list-expansion.ts";
 import {
   projectCharacterDefinition,
   type CharacterDefinitionProjection,
@@ -472,6 +479,23 @@ export function preparedSpellHoleFromSpellbook(
     : hole;
 }
 
+function addedSpellListOptions({
+  spellIds,
+  ...facts
+}: Parameters<typeof addedListPreparedSpellMaximum>[0] & {
+  readonly spellIds: readonly string[];
+}): AddedSpellListOptions | undefined {
+  const max = addedListPreparedSpellMaximum(facts);
+  return max === undefined
+    ? undefined
+    : {
+        max,
+        optionIds: spellsOutsideOwnList({ ...facts, spellIds }).map(
+          creationChoiceOptionId,
+        ),
+      };
+}
+
 export function classSpellcastingChoiceHoles(
   classUnitId: UnitRecord["id"],
   facts: ReadableClassCreationFacts,
@@ -518,6 +542,12 @@ export function classSpellcastingChoiceHoles(
           label: spell.spellId,
           unitRef: { unitId: authoredUnitId(spell.spellId) },
         })),
+        addedSpellListOptions: addedSpellListOptions({
+          facts,
+          classLevel,
+          unitLibrary,
+          spellIds: preparedSpells.map((spell) => spell.spellId),
+        }),
       }),
     ]);
   }
@@ -1293,6 +1323,12 @@ function speciesTraitGrantChoiceHoles(input: {
     if (trait.facts.mechanics.family === "species_lineage_choice") {
       return speciesLineageChoiceHoles(trait.unitId, trait.facts.mechanics);
     }
+    if (trait.facts.mechanics.family === "species_ancestry_benefit_choice") {
+      return speciesAncestryBenefitChoiceHoles(
+        trait.unitId,
+        trait.facts.mechanics,
+      );
+    }
 
     if (trait.facts.mechanics.family !== "passive") {
       return [];
@@ -1342,6 +1378,23 @@ export function speciesLineageChoiceHoles(
       options: mechanics.spellcastingAbilityChoice.abilities.map((ability) => ({
         optionId: creationChoiceOptionId(ability),
         label: ability.toUpperCase(),
+      })),
+    }),
+  ].filter(isChoiceCreationHole);
+}
+
+/** The one choice of a species trait's benefit, such as Giant Ancestry. */
+export function speciesAncestryBenefitChoiceHoles(
+  traitUnitId: UnitRecord["id"],
+  mechanics: SpeciesAncestryBenefitChoiceMechanics,
+): readonly ChoiceCreationHole[] {
+  return [
+    choiceHole({
+      source: unitSource(traitUnitId, mechanics.choiceKey),
+      cardinality: EXACTLY_ONE_CHOICE,
+      options: mechanics.options.map((option) => ({
+        optionId: creationChoiceOptionId(option.id),
+        label: option.displayName,
       })),
     }),
   ].filter(isChoiceCreationHole);

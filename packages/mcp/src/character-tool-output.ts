@@ -1,6 +1,7 @@
 import { JsonSerializableObjectSchema as JsonObjectSchema } from "./tool-content.ts";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
 import { EquippedWeaponBattleBlockersSchema } from "./equipped-weapon-battle-blockers.ts";
+import { BenefitsLeftToTableSchema } from "./benefits-left-to-table.ts";
 import { CharacterBattleSpellSupportSchema } from "./character-battle-spell-support-schema.ts";
 import {
   CHARACTER_SHEET_REST_ACTIVITY_INTERRUPTION_VALUES,
@@ -13,6 +14,7 @@ import {
   CharacterSheetRetainedCompanionId,
 } from "@dnd/character-sheet-runtime";
 import { UnitId } from "@dnd/shared/game-facts";
+import { CONDITIONS, DAMAGE_TYPES } from "@dnd/shared/types";
 import { Result, Schema } from "effect";
 
 import { McpSessionSummarySchema } from "./session-snapshot-output.ts";
@@ -233,6 +235,7 @@ export const CharacterSessionOperationResultSchema = Schema.Union([
 export const CharacterSessionSheetProjectionSchema = Schema.Struct({
   equippedWeaponBattleBlockers: EquippedWeaponBattleBlockersSchema,
   classSpellBattleSupport: CharacterBattleSpellSupportSchema,
+  benefitsLeftToTable: Schema.optionalKey(BenefitsLeftToTableSchema),
   currentHp: NonNegativeIntegerSchema,
   companion: Schema.Union([
     Schema.Struct({ tag: Schema.Literal("none") }),
@@ -256,6 +259,14 @@ export const CharacterSessionSheetProjectionSchema = Schema.Struct({
   ),
   pactSlots: Schema.optionalKey(CharacterSheetPactSlotDisplayRowSchema),
   resources: Schema.Array(CharacterSheetResourceDisplayRowSchema),
+  passiveDefenses: Schema.Struct({
+    damageResistances: Schema.Array(Schema.Literals(DAMAGE_TYPES)),
+    damageImmunities: Schema.Array(Schema.Literals(DAMAGE_TYPES)),
+    conditionImmunities: Schema.Array(Schema.Literals(CONDITIONS)).annotate({
+      description:
+        "A Paladin's Charmed (Aura of Devotion) and Frightened (Aura of Courage) stop while the Paladin is Incapacitated. Allies in the Aura of Protection share them.",
+    }),
+  }),
 });
 
 export type CharacterSessionSheetProjection = Schema.Schema.Type<

@@ -527,6 +527,9 @@ describe("Task 12 deterministic Slow active-penalties admission", () => {
         : [],
     ).toHaveLength(3);
     expect(canSpendAction(resolved.state.currentTurnResources, "attack")).toBe(
+      true,
+    );
+    expect(canSpendBonusAction(resolved.state.currentTurnResources)).toBe(
       false,
     );
     const activated = battleRuntimeSessionForTest({

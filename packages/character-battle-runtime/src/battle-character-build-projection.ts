@@ -114,7 +114,6 @@ import {
 } from "@dnd/shared/types";
 import type {
   Ability,
-  ClassName,
   DamageType,
   SpellRecord,
   UnitRecord,
@@ -2283,13 +2282,11 @@ function characterBattleClassSpellcasting(input: {
   }
   const cantrips = battleProjectedSpellRecordsForIds({
     unitLibrary,
-    sourceClassName: className.success,
     spellIds: source.cantrips,
     selectionKind: "cantrip",
   });
   const preparedSpells = battleProjectedSpellRecordsForIds({
     unitLibrary,
-    sourceClassName: className.success,
     spellIds: source.preparedSpells,
     selectionKind: "leveledSpell",
   });
@@ -2611,23 +2608,14 @@ function spellbookRitualSpellAccess(input: {
 > {
   const projectSource = (
     source: CharacterBuildSpellcastingSource,
-  ): CharacterBuildSpellcastingSource => {
-    const sourceClassName = classUnitIdToClassName({
+  ): CharacterBuildSpellcastingSource => ({
+    ...source,
+    spellbook: omitRuntimeDetachedClassSpellChoices({
       unitLibrary: input.unitLibrary,
-      classUnitId: source.sourceUnitId,
-    });
-    return Result.isFailure(sourceClassName)
-      ? source
-      : {
-          ...source,
-          spellbook: omitRuntimeDetachedClassSpellChoices({
-            unitLibrary: input.unitLibrary,
-            sourceClassName: sourceClassName.success,
-            spellIds: source.spellbook,
-            choiceKind: "leveledSpell",
-          }),
-        };
-  };
+      spellIds: source.spellbook,
+      choiceKind: "leveledSpell",
+    }),
+  });
   const spellcasting = input.build.spellcasting;
   const ritualProjectionBuild =
     spellcasting === undefined
@@ -2984,7 +2972,6 @@ function spellRecordsForIds<const UnitIds extends readonly UnitRecord["id"][]>(
 
 function battleProjectedSpellRecordsForIds(input: {
   readonly unitLibrary: UnitCatalog;
-  readonly sourceClassName: ClassName;
   readonly spellIds: readonly UnitRecord["id"][];
   readonly selectionKind: ClassSpellChoiceKind;
 }): Result.Result<readonly SpellRecord[], BattleCreatureInitIssue> {
@@ -2996,7 +2983,6 @@ function battleProjectedSpellRecordsForIds(input: {
       if (
         classSpellChoiceIsRuntimeDetached({
           unitLibrary: input.unitLibrary,
-          sourceClassName: input.sourceClassName,
           spellId,
           choiceKind: input.selectionKind,
         })

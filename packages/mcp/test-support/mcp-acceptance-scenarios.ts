@@ -3056,6 +3056,52 @@ export async function createAndFinalizeElfWizardTwo(
   return createAndFinalizeElfWizardTwoWithSpells(client, draftId);
 }
 
+/** A level 3 Orc Barbarian, its choices filled with the first options. */
+export async function createAndFinalizeOrcBarbarianThree(
+  client: Client,
+  draftId: string,
+) {
+  const preferences: CreationPreferences = {
+    classPath: sameClassPath("class_barbarian", 3),
+    abilityScores: { str: 15, dex: 13, con: 14, int: 8, wis: 12, cha: 10 },
+    unsupportedHoleMessage: "Unsupported Barbarian 3 creation hole kind",
+    optionIdsForReturnedHole: (holeId) =>
+      ({
+        "cc:draft:draft.background": ["background_soldier"],
+        "cc:draft:draft.species": ["species_orc"],
+        "cc:draft:draft.languages": ["Dwarvish", "Goblin"],
+        "cc:draft:draft.alignment": ["lawful_good"],
+        [unitHoleId("background_soldier", "background_ability_score_increase")]:
+          ["two_and_one:str:con"],
+      })[holeId],
+  };
+  const created = await callTool(client, "create_character_draft", { draftId });
+  let current = await callTool(client, "apply_character_creation_choices", {
+    draftId,
+    expectedRevision: returnedDraftRevision(created),
+    fills: creationFillsForReturnedHoles(created, preferences),
+  });
+  for (let pass = 0; pass < 12; pass += 1) {
+    assert.equal(
+      get(current, "result.tag"),
+      "accepted",
+      JSON.stringify(current),
+    );
+    const holes = await callTool(client, "get_character_creation_choices", {
+      draftId,
+    });
+    if (holeIds(holes).length === 0) {
+      return callTool(client, "finalize_character", { draftId });
+    }
+    current = await callTool(client, "apply_character_creation_choices", {
+      draftId,
+      expectedRevision: returnedDraftRevision(holes),
+      fills: creationFillsForReturnedHoles(holes, preferences),
+    });
+  }
+  assert.fail("Barbarian 3 creation still has holes after iterative fills.");
+}
+
 async function createAndFinalizeElfWizardTwoWithSpells(
   client: Client,
   draftId: string,
@@ -3652,47 +3698,18 @@ async function createAndFinalizeOrcRogueSixWithExpertise(
   return callTool(client, "finalize_character", { draftId });
 }
 
-export async function createAndFinalizeOrcRangerNineWithExpertise(
+export function createAndFinalizeOrcRangerNineWithExpertise(
   client: Client,
   draftId: string,
 ) {
-  const created = await callTool(client, "create_character_draft", { draftId });
-  let current = await callTool(client, "apply_character_creation_choices", {
+  return createAndFinalizeIteratively(
+    client,
     draftId,
-    expectedRevision: returnedDraftRevision(created),
-    fills: creationFillsForReturnedHoles(
-      created,
-      rangerNineCreationPreferences,
-    ),
-  });
-  assert.equal(get(current, "result.tag"), "accepted");
-
-  for (let pass = 0; pass < 12; pass += 1) {
-    const holes = await callTool(client, "get_character_creation_choices", {
-      draftId,
-    });
-    if (holeIds(holes).length === 0) {
-      return callTool(client, "finalize_character", { draftId });
-    }
-    current = await callTool(client, "apply_character_creation_choices", {
-      draftId,
-      expectedRevision: returnedDraftRevision(holes),
-      fills: creationFillsForReturnedHoles(
-        holes,
-        rangerNineCreationPreferences,
-      ),
-    });
-    assert.equal(
-      get(current, "result.tag"),
-      "accepted",
-      JSON.stringify(current),
-    );
-  }
-
-  assert.fail("Ranger 9 creation still has holes after iterative fills.");
+    rangerNineCreationPreferences,
+  );
 }
 
-export async function createAndFinalizeOrcFighterChampion(
+export function createAndFinalizeOrcFighterChampion(
   client: Client,
   draftId: string,
   level: FighterChampionLevel,
@@ -3705,9 +3722,17 @@ export async function createAndFinalizeOrcFighterChampion(
 }
 
 /** A level 1 Orc Barbarian without armor. */
-export async function createAndFinalizeOrcBarbarianOne(
+export const createAndFinalizeOrcBarbarianOne = (
   client: Client,
   draftId: string,
+) => createAndFinalizeBarbarianOne(client, draftId, "species_orc");
+
+/** A level 1 Barbarian without armor, of this species and its choices by hole. */
+export async function createAndFinalizeBarbarianOne(
+  client: Client,
+  draftId: string,
+  speciesUnitId: string,
+  speciesChoices: Readonly<Record<string, readonly string[]>> = {},
 ) {
   return createAndFinalizeIteratively(client, draftId, {
     classPath: ["class_barbarian"],
@@ -3716,16 +3741,46 @@ export async function createAndFinalizeOrcBarbarianOne(
     optionIdsForReturnedHole: (holeId) =>
       ({
         "cc:draft:draft.background": ["background_soldier"],
-        "cc:draft:draft.species": ["species_orc"],
+        "cc:draft:draft.species": [speciesUnitId],
         "cc:draft:draft.languages": ["Dwarvish", "Goblin"],
         "cc:draft:draft.alignment": ["lawful_good"],
         [unitHoleId("background_soldier", "background_ability_score_increase")]:
           ["two_and_one:str:con"],
+        ...speciesChoices,
       })[holeId],
   });
 }
 
-async function createAndFinalizeIteratively(
+/** An Orc Monk without armor, its other choices filled with the first options. */
+export async function createAndFinalizeOrcMonk(
+  client: Client,
+  draftId: string,
+  level: number,
+) {
+  return createAndFinalizeIteratively(client, draftId, {
+    classPath: sameClassPath("class_monk", level),
+    abilityScores: { str: 10, dex: 15, con: 13, int: 8, wis: 14, cha: 12 },
+    unsupportedHoleMessage: `Unsupported Monk ${level} creation hole kind`,
+    optionIdsForReturnedHole: (holeId) =>
+      ({
+        "cc:draft:draft.background": ["background_soldier"],
+        "cc:draft:draft.species": ["species_orc"],
+        "cc:draft:draft.languages": ["Dwarvish", "Goblin"],
+        "cc:draft:draft.alignment": ["lawful_good"],
+        [unitHoleId("background_soldier", "background_ability_score_increase")]:
+          ["two_and_one:dex:con"],
+        [unitHoleId("class_monk", "class_equipment_choice")]: ["option_a"],
+        [unitHoleId("background_soldier", "background_equipment_choice")]: [
+          "option_a",
+        ],
+        [unitHoleId("class_monk", "equipment_purchase")]: [
+          "weapon_quarterstaff",
+        ],
+      })[holeId],
+  });
+}
+
+export async function createAndFinalizeIteratively(
   client: Client,
   draftId: string,
   preferences: CreationPreferences,
@@ -4033,7 +4088,7 @@ async function createAndFinalizeElfSoldierWizardWithAsi(
   return callTool(client, "finalize_character", { draftId });
 }
 
-type CreationPreferences = {
+export type CreationPreferences = {
   readonly classPath: Parameters<typeof initialProgressionFill>[0];
   readonly abilityScores: JsonObject;
   readonly unsupportedHoleMessage: string;

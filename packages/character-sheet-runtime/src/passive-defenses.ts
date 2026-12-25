@@ -22,12 +22,15 @@ import {
   wornItemDamageImmunities,
   wornItemDamageResistances,
 } from "@dnd/shared-algebras/worn-item-algebra";
-import type {
-  ClassSpellSchoolSpellFilter,
-  DamageType,
-  DruidCircleLandChoice,
-  SpellDamageRollAbilityModifierMechanics,
-  UnitRecord,
+import {
+  DRUID_CIRCLE_LAND_HOLE_ID,
+  fiendishResilienceDamageTypeOptions,
+  restChoiceResistance,
+  type ClassSpellSchoolSpellFilter,
+  type DamageType,
+  type DruidCircleLandChoice,
+  type SpellDamageRollAbilityModifierMechanics,
+  type UnitRecord,
 } from "@dnd/surface/surface/types";
 import { Result, Option } from "effect";
 
@@ -37,6 +40,7 @@ import {
 } from "./character-feature-projection.ts";
 import type { CharacterSheetSpellSource } from "./character-spell-projection.ts";
 import {
+  CHARACTER_SHEET_CONDITIONS,
   characterSheetIssue,
   type CharacterSheet,
   type CharacterSheetAuraOfCourage,
@@ -58,23 +62,12 @@ const FIENDISH_RESILIENCE_UNIT_ID = authoredUnitId(
 );
 const NATURES_WARD_UNIT_ID = authoredUnitId("druid_natures_ward");
 const AURA_OF_COURAGE_UNIT_ID = authoredUnitId("paladin_aura_of_courage");
+const AURA_OF_DEVOTION_UNIT_ID = authoredUnitId("paladin_aura_of_devotion");
 const SELF_RESTORATION_UNIT_ID = authoredUnitId("monk_self_restoration");
 const EMPOWERED_EVOCATION_UNIT_ID = authoredUnitId(
   "wizard_empowered_evocation",
 );
-const NATURES_WARD_CONDITION_IMMUNITIES = ["poisoned"] as const;
 const AURA_OF_COURAGE_CONDITION_IMMUNITIES = ["frightened"] as const;
-const FIENDISH_RESILIENCE_DAMAGE_TYPES = DAMAGE_TYPES.filter(
-  (damageType): damageType is Exclude<DamageType, "force"> =>
-    damageType !== "force",
-);
-const NATURES_WARD_RESISTANCE_BY_LAND = {
-  arid: "fire",
-  polar: "cold",
-  temperate: "lightning",
-  tropical: "poison",
-} as const satisfies Record<DruidCircleLandChoice, DamageType>;
-
 export function fiendishResilienceFromInput(
   input: Pick<
     CharacterSheetInput<SheetBuildHistory>,
@@ -84,6 +77,9 @@ export function fiendishResilienceFromInput(
   CharacterSheetFiendishResilience | undefined,
   CharacterSheetIssue
 > {
+  // SRD 5.2.1 classes.md:9790: the type is chosen "whenever you finish a Short
+  // or Long Rest", so a Warlock who has just gained the feature has none yet.
+  if (input.fiendishResilience === undefined) return Result.succeed(undefined);
   const featureOwned = ownedClassFeature(
     input,
     authoredUnitId(FIENDISH_RESILIENCE_UNIT_ID),
@@ -91,20 +87,31 @@ export function fiendishResilienceFromInput(
   /* v8 ignore next -- @preserve -- Feature lookup rejection is malformed Fiendish Resilience build/catalog correlation. */
   if (Result.isFailure(featureOwned)) return Result.fail(featureOwned.failure);
   if (featureOwned.success === undefined) {
-    return input.fiendishResilience === undefined
-      ? Result.succeed(undefined)
-      : characterSheetIssue(
-          "Fiendish Resilience selection requires the Fiendish Resilience feature.",
-        );
-  }
-  /* v8 ignore start -- @preserve -- Feature ownership and retained Fiendish Resilience state are correlated by Character Sheet construction. */
-  if (input.fiendishResilience === undefined) {
     return characterSheetIssue(
-      "Fiendish Resilience requires selected damage type state.",
+      "Fiendish Resilience selection requires the Fiendish Resilience feature.",
     );
   }
-  /* v8 ignore stop -- @preserve */
-  return fiendishResilienceSelection(input.fiendishResilience.damageType);
+  return fiendishResilienceSelection(
+    featureOwned.success,
+    input.fiendishResilience.damageType,
+  );
+}
+
+/**
+ * The damage types a build's Fiendish Resilience can resist, or undefined for
+ * a build without the feature.
+ */
+export function fiendishResilienceDamageTypeChoicesForBuild(input: {
+  readonly build: Pick<CharacterBuild, "progression" | "features">;
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<readonly DamageType[] | undefined, CharacterSheetIssue> {
+  return Result.map(
+    ownedClassFeature(input, FIENDISH_RESILIENCE_UNIT_ID),
+    (feature) =>
+      feature === undefined
+        ? undefined
+        : fiendishResilienceDamageTypes(feature),
+  );
 }
 
 export function fiendishResilienceAfterShortRest(input: {
@@ -170,10 +177,10 @@ export function characterSheetPassiveDefenseProjection(input: {
   const naturesWard = naturesWardForSheet(input);
   /* v8 ignore next -- @preserve -- Nature's Ward projection rejection is malformed retained build/state correlation. */
   if (Result.isFailure(naturesWard)) return Result.fail(naturesWard.failure);
-  const auraOfCourage = auraOfCourageForSheet(input);
-  /* v8 ignore next -- @preserve -- Aura of Courage projection rejection is malformed retained build/catalog correlation. */
-  if (Result.isFailure(auraOfCourage))
-    return Result.fail(auraOfCourage.failure);
+  const auras = paladinAuras(input);
+  /* v8 ignore next -- @preserve -- An aura's projection rejection is malformed retained build/catalog correlation. */
+  if (Result.isFailure(auras)) return Result.fail(auras.failure);
+  const { auraOfCourage } = auras.success;
   const selfRestoration = selfRestorationForSheet(input);
   /* v8 ignore start -- @preserve -- A retained feature lookup failure indicates a build/catalog correlation error, not a passive-defense outcome. */
   if (Result.isFailure(selfRestoration)) {
@@ -201,7 +208,7 @@ export function characterSheetPassiveDefenseProjection(input: {
   );
   const conditionImmunities = distinctValues([
     ...(naturesWard.success?.conditionImmunities ?? []),
-    ...(auraOfCourage.success?.conditionImmunities ?? []),
+    ...auras.success.conditionImmunities,
     ...wornItems.success.flatMap(wornItemConditionImmunities),
   ]);
 
@@ -209,9 +216,7 @@ export function characterSheetPassiveDefenseProjection(input: {
     damageResistances,
     damageImmunities,
     conditionImmunities,
-    ...(auraOfCourage.success === undefined
-      ? {}
-      : { auraOfCourage: auraOfCourage.success }),
+    ...(auraOfCourage === undefined ? {} : { auraOfCourage }),
     ...(selfRestoration.success === undefined
       ? {}
       : { selfRestoration: selfRestoration.success }),
@@ -416,14 +421,41 @@ function naturesWardForSheet(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
+  return naturesWardForLand(
+    featureOwned.success.mechanics,
+    input.sheet.druidCircleLand.land,
+  );
+}
+
+function naturesWardForLand(
+  mechanics: CharacterSheetClassFeatureFacts["mechanics"],
+  land: DruidCircleLandChoice,
+): Result.Result<CharacterSheetNatureWard, CharacterSheetIssue> {
+  const grants = mechanics.family === "passive" ? mechanics.grants : [];
+  const [damageType] = grants.flatMap((grant) => {
+    if (grant.kind !== "grant_resistance") return [];
+    const resistance = restChoiceResistance(grant.damageType, {
+      [DRUID_CIRCLE_LAND_HOLE_ID]: land,
+    });
+    return resistance.tag === "chosen" ? [resistance.damageType] : [];
+  });
+  /* v8 ignore start -- @preserve -- The published Nature's Ward record gives every Circle Spells land a Resistance. */
+  if (damageType === undefined) {
+    return characterSheetIssue(
+      "Nature's Ward requires a Resistance for the current Circle Spells land.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
   return Result.succeed({
     sourceUnitId: NATURES_WARD_UNIT_ID,
-    conditionImmunities: NATURES_WARD_CONDITION_IMMUNITIES,
-    resistance: {
-      land: input.sheet.druidCircleLand.land,
-      damageType:
-        NATURES_WARD_RESISTANCE_BY_LAND[input.sheet.druidCircleLand.land],
-    },
+    conditionImmunities: grants.flatMap((grant) =>
+      CHARACTER_SHEET_CONDITIONS.filter(
+        (condition) =>
+          grant.kind === "grant_condition_immunity" &&
+          condition === grant.condition,
+      ),
+    ),
+    resistance: { land, damageType },
   });
 }
 
@@ -449,6 +481,42 @@ function auraOfCourageForSheet(input: {
       condition: "frightened",
     },
   });
+}
+
+/** SRD 5.2.1 classes.md:6053, Oath of Devotion: "Immunity to the Charmed condition while in your Aura of Protection". */
+function auraOfDevotionConditionImmunities(input: {
+  readonly sheet: Pick<CharacterSheet<SheetBuildHistory>, "build">;
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<readonly ["charmed"] | readonly [], CharacterSheetIssue> {
+  return Result.map(
+    ownedClassFeature(
+      { build: input.sheet.build, unitLibrary: input.unitLibrary },
+      AURA_OF_DEVOTION_UNIT_ID,
+    ),
+    (feature) => (feature === undefined ? [] : ["charmed"]),
+  );
+}
+
+/** The auras of a Paladin, and the conditions that they keep from them. */
+function paladinAuras(input: {
+  readonly sheet: Pick<CharacterSheet<SheetBuildHistory>, "build">;
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<
+  {
+    readonly auraOfCourage: CharacterSheetAuraOfCourage | undefined;
+    readonly conditionImmunities: CharacterSheetPassiveDefenseProjection["conditionImmunities"];
+  },
+  CharacterSheetIssue
+> {
+  return Result.flatMap(auraOfCourageForSheet(input), (auraOfCourage) =>
+    Result.map(auraOfDevotionConditionImmunities(input), (byDevotion) => ({
+      auraOfCourage,
+      conditionImmunities: [
+        ...(auraOfCourage?.conditionImmunities ?? []),
+        ...byDevotion,
+      ],
+    })),
+  );
 }
 
 function selfRestorationForSheet(input: {
@@ -495,28 +563,40 @@ function fiendishResilienceAfterRestSelection(input: {
   );
   /* v8 ignore next -- @preserve -- Malformed build/catalog correlation: retained Fiendish Resilience must resolve from its admitted feature Unit. */
   if (Result.isFailure(featureOwned)) return Result.fail(featureOwned.failure);
+  const feature = featureOwned.success;
+  if (input.selectedDamageType === undefined) {
+    return feature !== undefined && input.sheet.fiendishResilience === undefined
+      ? characterSheetIssue(
+          "Fiendish Resilience requires a damage type when its first rest ends.",
+        )
+      : Result.succeed(input.sheet.fiendishResilience);
+  }
   /* v8 ignore start -- @preserve -- Supplying a rest reselection without the retained Fiendish Resilience feature is a malformed rest request. */
-  if (
-    featureOwned.success === undefined &&
-    input.selectedDamageType !== undefined
-  ) {
+  if (feature === undefined) {
     return characterSheetIssue(
       "Fiendish Resilience selection requires the Fiendish Resilience feature.",
     );
   }
   /* v8 ignore stop -- @preserve */
-  if (input.selectedDamageType === undefined) {
-    return Result.succeed(input.sheet.fiendishResilience);
-  }
-  return fiendishResilienceSelection(input.selectedDamageType);
+  return fiendishResilienceSelection(feature, input.selectedDamageType);
+}
+
+function fiendishResilienceDamageTypes({
+  mechanics,
+}: CharacterSheetClassFeatureFacts): readonly DamageType[] {
+  const grants = mechanics.family === "passive" ? mechanics.grants : [];
+  return grants.flatMap((grant) =>
+    grant.kind === "grant_resistance"
+      ? (fiendishResilienceDamageTypeOptions(grant.damageType) ?? [])
+      : [],
+  );
 }
 
 function fiendishResilienceSelection(
+  feature: CharacterSheetClassFeatureFacts,
   damageType: DamageType,
 ): Result.Result<CharacterSheetFiendishResilience, CharacterSheetIssue> {
-  return FIENDISH_RESILIENCE_DAMAGE_TYPES.some(
-    (candidate) => candidate === damageType,
-  )
+  return fiendishResilienceDamageTypes(feature).includes(damageType)
     ? Result.succeed({
         damageType,
       })
@@ -551,7 +631,7 @@ export function parseStoredFiendishResilience(
     );
   }
   /* v8 ignore stop -- @preserve */
-  return fiendishResilienceSelection(value.damageType);
+  return Result.succeed({ damageType: value.damageType });
 }
 
 function ownedClassFeature(

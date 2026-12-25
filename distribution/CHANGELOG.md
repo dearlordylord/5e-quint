@@ -2,6 +2,16 @@
 
 ## 0.2.0 — unreleased
 
+- Fixed: a saved game couldn't be opened again once a spell with Transmuted,
+  Extended or Subtle Spell waited for another creature's Reaction, or while a
+  Warlock shared the senses of an Imp or another familiar whose Darkvision
+  magical Darkness doesn't impede.
+- Fixed: with several creatures saving at once, a reroll decision for one that has
+  none was accepted, and the battle was stuck. It is refused now, and
+  `undecidedRollerIds` in the question names who still has something to decide.
+- A call whose game couldn't be opened again is refused with the reason
+  `gameWouldNotReopen`, and the saved game stays as it was before the call.
+- Opening a saved game, and checking that one can be opened again, is faster.
 - Fixed: a battle couldn't be ended, and a character couldn't be taken out of it,
   while anything still lasted, such as Mage Armor, Aid, Rage, Innate Sorcery or a
   Petrified character. `end_battle` and `removeCombatant` now work whenever no
@@ -12,17 +22,61 @@
   much ammunition each character has left.
 - Fixed: a Sorcerer who spent a spell slot of a level that also had a slot created
   with Font of Magic couldn't end the battle. The ordinary slots are spent first.
+- Fixed: the damage type a Fiend Warlock 10 chooses for Fiendish Resilience,
+  and the one a Circle of the Land Druid 10's current land gives with Nature's
+  Ward, now halve that damage in a battle, and Nature's Ward keeps the Druid from
+  being Poisoned there. The battle's procedure bindings show the Resistance as a
+  `passiveDamageResistance` whose damage type is
+  `{ kind: "restChoice", holeId, value }`, and the immunity as the new
+  `passiveConditionImmunity`. `battleCreatureInitFromCharacterBuild` takes the
+  sheet's `fiendishResilience` as it takes `druidCircleLand`.
+- Fixed: a Fiend Warlock can reach level 10 over MCP, and one can be created at
+  level 10. A new character has already rested, so `finalize_character` asks for
+  the damage type of Fiendish Resilience in the new `fiendishResilience`
+  argument, `{ damageType }` of any type but Force. A Warlock who gains level 10
+  in play has no type until the next Short or Long Rest, which has to choose one.
+  `fiendishResilienceDamageTypeChoicesForBuild` lists the choices.
+- Added: an MCP character sheet projection lists in the new `passiveDefenses`
+  the damage types and conditions the character always resists or is immune to,
+  by its species, its features and the magic items it wears. The SDK exports
+  `characterFeatureDamageResistances` for the first two and
+  `characterSheetPassiveDefenseProjection`, which reads rest choices, Aura of
+  Courage, Aura of Devotion and worn items. A Paladin's auras stop while the
+  Paladin is Incapacitated. The Nature's Ward record
+  (`druid_natures_ward`) now carries the Resistance of each land.
 - A character can spend a use of Rage, Innate Sorcery, Adrenaline Rush, Draconic
-  Flight or Large Form outside a battle: `spendCharacterSheetLimitedUse` in the
-  SDK, the operation `spendLimitedUse` with the result `limitedUseSpent` over MCP,
-  and the ChatGPT tool `spend_limited_use`. The next battle starts with the uses
-  that are left. The sheet keeps the Temporary Hit Points of Adrenaline Rush, and
-  the table tracks the other benefits. They don't carry into a battle: to have
-  them there, start the battle first and use the feature in it. A use is refused
-  when none is left, in Heavy armor for Rage, and for an Incapacitated character
-  or one at 0 Hit Points. Every other limited use is refused outside a battle,
-  and so is Innate Sorcery for 2 Sorcery Points. A Berserker's Mindless Rage
-  doesn't end the sheet's Charmed or Frightened condition (ASSUMPTIONS A178).
+  Flight, Large Form or Stonecunning outside a battle:
+  `spendCharacterSheetLimitedUse` in the SDK, the operation `spendLimitedUse`
+  with the result `limitedUseSpent` over MCP, and the ChatGPT tool
+  `spend_limited_use`. The next battle starts with the uses that are left. The
+  sheet keeps the Temporary Hit Points of Adrenaline Rush, and the table tracks
+  the other benefits. They don't carry into a battle: to have them there, start
+  the battle first and use the feature in it. A use is refused when none is left,
+  in Heavy armor for Rage, and for an Incapacitated character or one at 0 Hit
+  Points. Every other limited use is refused outside a battle, and so is Innate
+  Sorcery for 2 Sorcery Points. A Berserker's Mindless Rage doesn't end the
+  sheet's Charmed or Frightened condition (ASSUMPTIONS A178).
+- Fixed: a Monk's Unarmored Movement bonus stayed at 10 feet. It now grows
+  with the Monk level, as the Monk Features table shows: +15 feet at level 6,
+  +20 at 10, +25 at 14 and +30 at 18, in the battle's Speed and in Dash. A
+  character with levels in other classes gets the bonus of its Monk level.
+  Armor or a Shield still removes all of it. The `modify_speed` grant of a
+  Surface record can carry `scaling`, the class levels where the bonus grows.
+- Fixed: a character with Extra Attack keeps the other attacks of its Attack
+  action when the first attack is a Grapple or a Shove, whether the target
+  saves or not. Before, the Grapple or Shove spent the whole action. A Grapple
+  or Shove made with an attack that is already owed, or with a Flurry of Blows
+  strike, still opens no new attacks.
+- Fixed: a creature that can take only an action or a Bonus Action (Slow), or do
+  only one of move, action or Bonus Action (Abjure Foes), keeps what goes on with
+  the one it takes. Under Abjure Foes that is the other attacks of its Attack
+  action, and under both a Grapple or Shove as a strike of a Flurry of Blows.
+- Fixed: Counterspell isn't offered against a spell cast with Subtle Spell, unless
+  the spell keeps a Material component that it consumes or that has a cost.
+- Fixed: a slowed creature with the Nick mastery made two attacks in its Attack
+  action. Slow allows one.
+- Fixed: an attack that first equips a stowed melee weapon is offered, such as a
+  Longsword put away after the first attack and drawn for the second.
 - Fixed: a Monk with Empowered Strikes in a Wild Shape form had only the
   form's Bludgeoning Unarmed Strike. Wild Shape keeps class features, so the
   form's Unarmed Strike now offers Bludgeoning and Force, named "Unarmed Strike
@@ -52,6 +106,27 @@
   refuse the choice. An area spell's opening hole doesn't count Blindsight or
   Truesight yet (ASSUMPTIONS A164). Careful Spell still offers every creature the
   spell can affect.
+- Fixed: nobody could give a Bardic Inspiration die on the ChatGPT surface. The
+  call for the act was refused with "requires a target creature", and no question
+  followed. It now asks for the target. On both surfaces the question names the
+  facts it needs: `targetSpatialFactRequest` for the target's range and
+  `targetHearingFactRequest` for a target that hears the Bard. Copy each into
+  `spatialFacts` and add the `targetId`.
+- The questions of Grapple, Shove, Shake Awake, Preserve Life and the creature
+  that a Monk carries with Step of the Wind name their fact in the same
+  `targetSpatialFactRequest`. Before, a host had to know its name.
+- The creation question for a Bard's prepared spells says how many of them may
+  come from other classes' lists (Magical Secrets): the hole has
+  `addedSpellListOptions` with `max` and the `optionIds` it counts. An answer with
+  more is refused with the number while the question is open. Before, it was
+  accepted, and the character couldn't be finished or corrected.
+- The creation question for Metamagic and the Sorcerer's level gain say which
+  options a battle offers for only a few spells so far: Distant, Empowered,
+  Extended, Subtle and Twinned Spell.
+- Fixed: a Bard who took Alarm, Arcane Lock, Create or Destroy Water, Floating
+  Disk, Gentle Repose, Goodberry, Phantom Steed or Purify Food and Drink through
+  Magical Secrets couldn't enter any battle. The battle leaves such a spell out,
+  and `classSpellBattleSupport` marks it `spellRecordUnavailable`.
 - Fixed: the spells a subclass always has prepared (Life Domain, Oath of
   Devotion, Draconic Sorcery, Fiend Patron, Circle of the Land) and the other
   always-prepared spells of class features are offered in battle with Spell
@@ -60,6 +135,46 @@
 - Breaking: `unitIsSupportedClassFeatureSpellFreeCastResource` is removed from
   `@dearlordylord/dnd-sdk/battle`. Use `characterBattleResourceSupportedForUnit`
   to ask whether battle supports a Unit's resource.
+- Added: a raging Barbarian of level 3 or higher is offered Strength, with Rage's
+  Advantage, for a battle check with Acrobatics, Intimidation, Perception,
+  Stealth or Survival (Primal Knowledge): Hide, Search, an Acrobatics check to
+  escape a Grapple, and any other check of those skills that a battle asks for.
+  The question lists it under `abilitySubstitutions` with the roll mode it has
+  with Strength; the answer is still the total (ASSUMPTIONS A184). Over MCP only
+  the escape can be played yet: no tool input says where a creature can hide, so
+  a battle there offers neither Hide nor Search.
+- Added: a Bard of level 7 has Countercharm. When the Bard or another creature
+  fails the save of a spell that makes it Charmed or Frightened, the save's
+  question is asked again with the new `failedSavingThrowReactionRerolls`: the
+  Bard can take a Reaction to reroll the save, and the new roll has Advantage
+  unless a Disadvantage cancels it. The new roll stands. For another creature,
+  the answer says `reactorWithinRange: true`, the table's word that it is within
+  30 feet. One save is rerolled this way once, so a second Bard can't react to the
+  same save. The question's new `failedSaveConditions` names the conditions a
+  failed save surely applies; without it the question doesn't say, and the effect
+  can still apply one. Hypnotic Pattern, Abjure Foes, Turn Undead and the repeated
+  saves of Fear, Dominate Beast and Compulsion don't offer it yet (ASSUMPTIONS
+  A185).
+- Added: Stonecunning for a Dwarf. As a Bonus Action the Dwarf gains Tremorsense
+  with a range of 60 feet for 10 minutes, Proficiency Bonus times per Long Rest.
+  The sheet lists the uses, and a use spent in battle stays spent until a Long
+  Rest. The Tremorsense works only while the Dwarf is on or touching stone. It
+  isn't sight, and no question of a battle uses it yet, so the table judges what it
+  pinpoints; the act says so. An SDK host can ask `combatantSightOfTarget`, whose
+  `spatial` facts take the new optional `observerTouchingStone`. Nothing ends the
+  Tremorsense early: a battle that ends sooner names it in `leftToTable` with the
+  time it has left.
+- Added: Giant Ancestry for a Goliath. Creation asks for one of the six benefits,
+  and the build keeps it in `speciesChoiceFacts.giantAncestry`. The benefits don't
+  run in a battle yet. The question says so, and so does the sheet's inspection
+  over MCP, in the new optional `benefitsLeftToTable`. The sheet counts no uses of
+  a benefit until something can spend them.
+- Fixed: Sacred Weapon no longer uses up the Attack action. The Paladin still
+  has every attack of that action after it, one, or two with Extra Attack, and
+  they get the bonus. Only attacks can follow, and Sacred Weapon is offered only
+  before the first attack of the action. Its act now reads "Start the Attack
+  action with Sacred Weapon.", so it no longer has the same summary as the act
+  that ends it, "Use Sacred Weapon.".
 - Fixed: a Reaction attack on the Barbarian's own turn, such as Retaliation after
   an Opportunity Attack hit it on the move, can use Reckless Attack if it is the
   first attack roll of the turn, and Brutal Strike. The attack asks for both as

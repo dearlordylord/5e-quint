@@ -17,8 +17,10 @@ import {
   progressionClassLevels,
   restoreCharacterBuild,
   retainCharacterBuild,
+  sorcererLevelGain,
   unitChoiceSourceKey,
   unitChoiceSourceUnitId,
+  warlockLevelGain,
   weaponMasteryLevelGain,
   type CharacterBuild,
   type CharacterBuildAdvancementIssue,
@@ -28,6 +30,7 @@ import {
   type CharacterBuildListPreparedSpellcastingLevelGain,
   type CharacterBuildProficiencies,
   type CharacterBuildSpellSlotPools,
+  type CharacterBuildWarlockPactMagicLevelGain,
   type CreationFill,
   type CreationHole,
   type UnitCatalog,
@@ -39,6 +42,8 @@ import {
   CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY,
   CLASS_FEATURE_FEAT_CHOICE_KEY,
   CLASS_PREPARED_SPELL_CHOICE_KEY,
+  ELDRITCH_INVOCATIONS_CHOICE_KEY,
+  SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY,
   WEAPON_MASTERY_OPTIONS_CHOICE_KEY,
 } from "./phase1-manifest.ts";
 import {
@@ -314,7 +319,7 @@ function choiceSource(source: ClassChoiceSource): UnitChoiceSource {
 const sourceKey = (source: ClassChoiceSource) =>
   unitChoiceSourceKey(choiceSource(source));
 
-function creationPreferences(
+export function classLevelPathCreationPreferences(
   scenario: ClassLevelPathScenario,
   level: DecisionLevel,
 ): PreferredSupportedFillOptionIdsBySource {
@@ -357,7 +362,10 @@ export function creationDraftInput(
   const classPath = progressionFillClassPath(
     testProgression(unitLibrary, scenario.classUnitId, level),
   );
-  const preferredOptionIdsBySource = creationPreferences(scenario, level);
+  const preferredOptionIdsBySource = classLevelPathCreationPreferences(
+    scenario,
+    level,
+  );
   return {
     draftId: `draft:${scenario.draftIdStem}-direct-${level}`,
     unitLibrary,
@@ -465,7 +473,8 @@ const isClassCantripSource = isClassSource(CLASS_CANTRIP_CHOICE_KEY);
 function preparedSpellcastingGain(
   scenario: ClassLevelPathScenario,
   decisions: ClassLevelDecisions,
-): CharacterBuildListPreparedSpellcastingLevelGain {
+): CharacterBuildListPreparedSpellcastingLevelGain &
+  Pick<CharacterBuildWarlockPactMagicLevelGain, "gainedCantrips"> {
   const [replacement, ...extraReplacements] = decisions.replacements ?? [];
   if (extraReplacements.length > 0)
     throw new Error("A level gain replaces at most one prepared spell.");
@@ -497,12 +506,44 @@ function weaponMasterySelection(
   if (decision === undefined) return undefined;
   if (extra.length > 0)
     throw new Error("A level gain selects one Weapon Mastery feature.");
-  const selected = creationPreferences(scenario, level)[sourceKey(decision)];
+  const selected = classLevelPathCreationPreferences(scenario, level)[
+    sourceKey(decision)
+  ];
   return {
     featureUnitId: decision.unitId,
     selectedWeaponUnitIds: (selected ?? []).map(unitId),
   };
 }
+
+function gainedMetamagicOptions(
+  decisions: ClassLevelDecisions,
+): readonly string[] | undefined {
+  const [decision, ...extra] = decisions.choices.filter(
+    ({ choiceKey }) => choiceKey === SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY,
+  );
+  if (extra.length > 0)
+    throw new Error("A level gain decides Metamagic options once.");
+  return decision?.optionIds;
+}
+
+function gainedInvocations(decisions: ClassLevelDecisions) {
+  return decisions.choices
+    .filter(({ choiceKey }) => choiceKey === ELDRITCH_INVOCATIONS_CHOICE_KEY)
+    .flatMap(({ optionIds }) =>
+      optionIds.map((invocationId) => ({
+        kind: "nonRepeatable" as const,
+        invocationId,
+      })),
+    );
+}
+
+const TRANSLATED_CHOICE_KEYS: readonly UnitChoiceKey[] = [
+  CLASS_FEATURE_FEAT_CHOICE_KEY,
+  CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY,
+  WEAPON_MASTERY_OPTIONS_CHOICE_KEY,
+  SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY,
+  ELDRITCH_INVOCATIONS_CHOICE_KEY,
+];
 
 function classLevelPathGain(
   scenario: ClassLevelPathScenario,
@@ -518,9 +559,7 @@ function classLevelPathGain(
       `No level gain carries a replacement for ${sourceKey(unsupported)}.`,
     );
   const isTranslatedKey = (decision: ClassChoiceDecision) =>
-    decision.choiceKey === CLASS_FEATURE_FEAT_CHOICE_KEY ||
-    decision.choiceKey === CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY ||
-    decision.choiceKey === WEAPON_MASTERY_OPTIONS_CHOICE_KEY ||
+    TRANSLATED_CHOICE_KEYS.includes(decision.choiceKey) ||
     isPreparedSpellSource(scenario, decision) ||
     isClassCantripSource(scenario, decision);
   const [firstChoice, ...otherChoices] = [
@@ -563,6 +602,17 @@ function classLevelPathGain(
       (gain) => ({ ...gain, ...gainedChoices }),
     );
   }
+  if (scenario.table[level].spellcasting.kind === "pact")
+    return Result.map(
+      warlockLevelGain({
+        unitLibrary,
+        classUnitId,
+        hitPointRule,
+        pactMagic: preparedSpellcastingGain(scenario, decisions),
+        gainedInvocations: gainedInvocations(decisions),
+      }),
+      (gain) => ({ ...gain, ...gainedChoices }),
+    );
   if (!listPrepared)
     return Result.succeed({
       tag: "classLevelGain",
@@ -570,6 +620,18 @@ function classLevelPathGain(
       hitPointRule,
       ...gainedChoices,
     });
+  const metamagicOptions = gainedMetamagicOptions(decisions);
+  if (metamagicOptions !== undefined)
+    return Result.map(
+      sorcererLevelGain({
+        unitLibrary,
+        classUnitId,
+        hitPointRule,
+        preparedSpellcasting: preparedSpellcastingGain(scenario, decisions),
+        gainedOptions: metamagicOptions,
+      }),
+      (gain) => ({ ...gain, ...gainedChoices }),
+    );
   return Result.succeed({
     tag: "classLevelGainWithListPreparedSpellcasting",
     classUnitId,
@@ -757,7 +819,8 @@ export function expectInvalidDecisionRejected(
 
   if (creationFailure !== undefined) {
     const input = creationDraftInput(invalid, unitLibrary, level);
-    const optionIds = creationPreferences(invalid, level)[key] ?? [];
+    const optionIds =
+      classLevelPathCreationPreferences(invalid, level)[key] ?? [];
     expect(
       fillCreationDraftUntilComplete({
         ...input,

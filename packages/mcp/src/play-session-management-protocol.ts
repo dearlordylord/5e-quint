@@ -83,6 +83,9 @@ export function authenticationRequired(
   };
 }
 
+const GAME_WOULD_NOT_REOPEN_MESSAGE =
+  "This call was not carried out, because the game after it could not be opened again. The game is as it was before the call. The same call will be refused again, so go on another way.";
+
 export function playSessionAccessFailureContent(
   failure: PlaySessionAccessFailure,
 ): ReturnType<typeof errorContent> {
@@ -100,10 +103,12 @@ export function playSessionAccessFailureContent(
         : {}),
     });
   }
-  return errorContent("Play Session storage is unavailable.", {
-    code: "PLAY_SESSION_STORAGE_FAILURE",
-    reason: failure.reason,
-  });
+  return errorContent(
+    failure.reason === "gameWouldNotReopen"
+      ? GAME_WOULD_NOT_REOPEN_MESSAGE
+      : "Play Session storage is unavailable.",
+    { code: "PLAY_SESSION_STORAGE_FAILURE", reason: failure.reason },
+  );
 }
 
 function invalidArguments(

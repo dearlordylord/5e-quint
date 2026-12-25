@@ -11,6 +11,7 @@ import {
   combatantsOnBattlefield,
 } from "./away-from-battlefield.ts";
 import { Match } from "effect";
+import { canOpenAttackAction } from "./attack-action-start.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import {
   CHARACTER_UNIT_FEATURE_PROCEDURE_QUERY,
@@ -203,6 +204,7 @@ export function supportedUnitFeatureActs(
                   state,
                   actorId,
                   procedureRef,
+                  unitFeature,
                   battleObserverSenses,
                 ),
               ],
@@ -477,7 +479,7 @@ function paladinSacredWeaponActs(
   state: BattleState,
   actor: CharacterBattleCreatureState,
 ): readonly BattleActDiscoveryCandidate[] {
-  if (!canSpendAction(state.currentTurnResources, "attack")) {
+  if (!canOpenAttackAction(state.currentTurnResources, actor.combatantId)) {
     return [];
   }
   return actor.origin.execution.procedureBindings.flatMap((binding) => {
@@ -755,10 +757,11 @@ function combatantHasBardicInspirationDie(
   );
 }
 
-function bardicInspirationGrantTargetHole(
+export function bardicInspirationGrantTargetHole(
   state: BattleState,
   actorId: CombatantId,
   procedureRef: BattleProcedureExecutionRef,
+  { rangeFeet }: MechanicalUnitFeature<"bardicInspirationGrant">,
   battleObserverSenses: BattleObserverSenses | undefined,
 ): BattleTargetChoiceHole {
   const choices = bardicInspirationGrantTargetChoices(state, actorId);
@@ -776,6 +779,17 @@ function bardicInspirationGrantTargetHole(
       targetIds: choices,
       battleObserverSenses,
     }),
+    targetSpatialFactRequest: {
+      kind: "bardicInspirationTargetWithinRange",
+      bardId: actorId,
+      sourceProcedureRef: procedureRef,
+      rangeFeet,
+    },
+    targetHearingFactRequest: {
+      kind: "bardicInspirationTargetCanHear",
+      bardId: actorId,
+      sourceProcedureRef: procedureRef,
+    },
   };
 }
 
@@ -816,6 +830,12 @@ export function magicActionHealingPoolDistributionHole(
       rangeFeet: unitFeature.healingPool.rangeFeet,
       poolHitPoints: Hp(magicActionHealingPoolSize(actor, unitFeature)),
       perTargetCap: unitFeature.healingPool.perTargetCap,
+    },
+    targetSpatialFactRequest: {
+      kind: "magicActionHealingPoolTargetWithinRange",
+      actorId: actor.combatantId,
+      sourceProcedureRef: procedureRef,
+      rangeFeet: unitFeature.healingPool.rangeFeet,
     },
     choices: magicActionHealingPoolTargetChoices(state),
   };

@@ -1333,13 +1333,14 @@ either route.
 ## A106: Sight is one decision; the table gives the geometry it turns on
 
 **Assumption:** Whether a creature sees another is one shared decision. The
-battle owns the observer's conditions (Blinded, Unconscious), senses and effects
-(See Invisibility), and the target's Invisible condition, hiding and plane (and
-what takes their benefit away, such as Faerie Fire). The table gives geometry
-only, never "sees": distance, cover, whether a sight line runs to the target,
-the light at the target and the worst obscurement on the line. Table facts never
-override what the battle owns, and a fact the table hasn't given is unknown, not
-false.
+battle owns the observer's conditions (Blinded, Unconscious), senses (a Stat
+Block's or form's, those of features and traits, and the Tremorsense of a
+running Stonecunning) and effects (See Invisibility), and the target's Invisible
+condition, hiding and plane (and what takes their benefit away, such as Faerie
+Fire). The table gives geometry only, never "sees": distance, cover, whether a
+sight line runs to the target, the light at the target and the worst obscurement
+on the line. Table facts never override what the battle owns, and a fact the
+table hasn't given is unknown, not false.
 
 Each means of sight answers for itself, and the decision names every means that
 succeeds:
@@ -1355,7 +1356,12 @@ succeeds:
 - **Blindsight** sees within range short of Total Cover, Blinded or not, but not
   into the Ethereal Plane.
 - **Tremorsense** places a creature touching the same surface but never counts as
-  seeing it.
+  seeing it. One that needs stone (Stonecunning) works only while the table says
+  that the observer is on or touching stone. That is a fact of its own: a Dwarf on
+  a wooden floor with a hand on a stone wall shares the floor with a creature and
+  touches stone. No question of a battle turns on where Tremorsense places a
+  creature, so none asks for that fact: the table judges it, and an SDK host can
+  give it to `combatantSightOfTarget`.
 
 An Unconscious observer is unaware, so none of these tells it anything. With no
 spatial facts ordinary vision assumes an open line in good light, as before;
@@ -3330,16 +3336,17 @@ one. The limit is on what a creature does on its turn, so the model counts it.
 ## A178: A limited use spent outside a battle keeps only its Temporary Hit Points
 
 **Assumption:** Outside a battle, the Character Sheet spends one use of a
-limited-use feature that a character uses on itself with a Bonus Action and whose
-other effects the table tracks: Rage, Innate Sorcery, Adrenaline Rush, Draconic
-Flight and Large Form. The use stays spent until the rest that restores it, and
-the next battle starts with the uses that are left. Of the benefits, the sheet
-keeps only Temporary Hit Points, which it sets to the higher of the old and the
-new amount. The Resistances, Speeds, size, Advantage and the like, and the Dash
-of Adrenaline Rush, are the table's. A benefit that still lasts doesn't carry
-into a battle: to have it there, start the battle first and use the feature in
-it. The sheet refuses a use the character can't make: none left, Heavy armor for
-Rage, or a character who is Incapacitated or at 0 Hit Points.
+limited-use feature that a character uses on itself with a Bonus Action and
+whose other effects the table tracks: Rage, Innate Sorcery, Adrenaline Rush,
+Draconic Flight, Large Form and Stonecunning. The use stays spent until the rest
+that restores it, and the next battle starts with the uses that are left. Of the
+benefits, the sheet keeps only Temporary Hit Points, which it sets to the higher
+of the old and the new amount. The Resistances, Speeds, size, senses, Advantage
+and the like, and the Dash of Adrenaline Rush, are the table's. A benefit that
+still lasts doesn't carry into a battle: to have it there, start the battle
+first and use the feature in it. The sheet refuses a use the character can't
+make: none left, Heavy armor for Rage, or a character who is Incapacitated or at
+0 Hit Points.
 
 These are limits of the sheet, not rules:
 
@@ -3516,3 +3523,98 @@ ends after the last one.
 [What a creature keeps](packages/battle-runtime/src/battle-reducer/battle-departure.ts) ·
 [What the table is told](packages/battle-runtime/src/battle-departure.ts) ·
 [Settlement](packages/mcp/src/character-departure.ts).
+
+## A184: Primal Knowledge's Strength check is answered with a total, and its rerolls keep the roll mode the roll shows
+
+**Assumption:** While Rage is active, a battle check with Acrobatics,
+Intimidation, Perception, Stealth or Survival that uses another ability lists
+Strength beside it, with the roll mode the check has with Strength. The answer is
+the check's total, as for any check, so it doesn't say which ability the roller
+used. When the answer reports its d20 roll and a reroll, the reroll must keep the
+roll mode of the check's own ability if the reported roll shows that mode, and
+otherwise the roll mode of Strength if the reported roll shows that one. Armor
+that gives Disadvantage on Dexterity (Stealth) checks doesn't reach the Strength
+(Stealth) check. The question's roll modifiers are listed by skill, so a modifier
+that names another ability, such as Pass without Trace's +10 to Dexterity
+(Stealth) checks, is listed too; the host is told to leave it out of the Strength
+check.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md:284`, "Level 3: Primal
+Knowledge": "whenever you make an ability check using one of the following
+skills, you can make it as a Strength check even if it normally uses a different
+ability". `.references/srd-5.2.1/classes.md:246`, "Rage": "You have Advantage on
+Strength checks". `.references/srd-5.2.1/equipment.md:457`: "the wearer has
+Disadvantage on Dexterity (Stealth) checks." The text doesn't say how the choice
+is reported. The table rolls and adds the modifier, so the model takes the
+choice from the roll it reports. It checks the roll mode only when a reroll is
+reported, as for any other check. A Grapple target's Strength or Dexterity save
+is also taken from its roll, but its roll mode is always checked.
+
+[Offer](packages/battle-runtime/src/battle-reducer/ability-check-ability-substitution.ts) ·
+[Admission](packages/battle-runtime/src/unit-feature-support.ts).
+
+## A185: Countercharm is offered on the failed save itself, for a spell's first save, and rerolls it once
+
+**Assumption:** Countercharm is offered as a reroll on the saving throw's own
+outcome, after the table states the save failed and before the save's effect
+applies. It is offered only on a spell's first save whose failure surely applies
+Charmed or Frightened (a fixed failed-save condition, as for Charm Person or
+Fear). These run in a battle and don't offer it yet: Hypnotic Pattern, Abjure
+Foes, Turn Undead, and the repeated saves of Fear, Dominate Beast and
+Compulsion. When the Bard is not the creature that failed, the Bard states that
+the creature is within 30 feet, because the battle has no positions.
+
+The whole save is rolled again: two d20s with Advantage, or one d20 when a
+Disadvantage on the save cancels it. The new roll stands.
+
+One save is rerolled this way at most once. The question lists every Bard who
+could react, and one of them takes it or all decline together. When the new roll
+fails too, a second Bard can't react to the same save, though the rules would
+let them. The Bard takes one Reaction for one roll; a second Bard can still take
+theirs for another creature in the same area. A Bard who declined and then spent
+the Reaction on something else has still declined.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md:914-916`, "Level 7:
+Countercharm": "If you or a creature within 30 feet of you fails a saving throw
+against an effect that applies the Charmed or Frightened condition, you can take
+a Reaction to cause the save to be rerolled, and the new roll has Advantage."
+`.references/srd-5.2.1/playing-the-game.md:409`: "If circumstances cause a roll
+to have both Advantage and Disadvantage, the roll has neither of them, and you
+roll one d20." `.references/srd-5.2.1/playing-the-game.md:413` lets a feature
+that rerolls a d20 replace only one die of a roll with Advantage. Countercharm
+says that "the save" is rerolled and that "the new roll has Advantage", so both
+dice are rolled. The text doesn't say whether the Reaction opens its own window
+or comes with the save, so the model offers it with the save's other rerolls
+(Indomitable, Heroic Inspiration). The engine also has a Reaction window for a
+failed save, which readied spells use; it doesn't name the conditions of the
+save, and the offer isn't made there yet. Only the first save of a spell says in
+its question which condition a failure surely applies, in the field that opens
+the offer.
+
+[Reroll](packages/battle-runtime/src/battle-reducer/failed-saving-throw-reaction-reroll.ts) ·
+[Save conditions](packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts).
+
+## A186: Sacred Weapon starts the Attack action and leaves all of its attacks
+
+**Assumption:** A Paladin uses Sacred Weapon as the Attack action starts, before
+its first attack. Using it spends the action, and every attack of that action is
+still to make: one, or two with Extra Attack. Only attacks can follow. Grapple
+and Shove are Unarmed Strikes, so they count as attacks of the action. Sacred
+Weapon isn't offered once an attack of the action is made, and it isn't offered
+again on the attacks it left. So a Paladin who takes Action Surge with an attack
+still left isn't offered it for the second action until that attack is made. With
+nobody in reach of the attack, they can't use it on that action.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md:6045`, "Sacred Weapon":
+"When you take the Attack action, you can expend one use of your Channel
+Divinity to imbue one Melee weapon that you are holding with positive energy."
+`.references/srd-5.2.1/rules-glossary.md:237`, "Attack [Action]": "When you take
+the Attack action, you can make one attack roll with a weapon or an Unarmed
+Strike." `.references/srd-5.2.1/classes.md:5688`, "Extra Attack": "You can attack
+twice instead of once whenever you take the Attack action on your turn." The
+feature makes no attack, so it can't use up one. The text doesn't say whether it
+can be used between the attacks of one action. The model takes "when you take
+the Attack action" as the moment the action starts.
+
+[Start](packages/battle-runtime/src/battle-reducer/attack-action-opening.ts) ·
+[Offer](packages/battle-runtime/src/battle-reducer/unit-feature-discovery.ts).

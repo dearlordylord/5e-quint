@@ -8,6 +8,8 @@ import {
   creationChoiceOptionId,
   draftRevision,
   ELDRITCH_INVOCATIONS_CHOICE_KEY,
+  GIANT_ANCESTRY_CHOICE_KEY,
+  SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY,
   parseCreationHoleId,
   type CharacterDraftId,
   type CreationFill,
@@ -20,6 +22,7 @@ import { CHARACTER_CLASS_LEVELS } from "@dnd/shared/game-facts";
 import { traverseValidation } from "@dnd/shared/validation";
 import { Match, Result, Schema } from "effect";
 
+import { METAMAGIC_IN_BATTLE_INSTRUCTION } from "./metamagic-in-battle-instruction.ts";
 import { errorContent, jsonContentPayload } from "./tool-content.ts";
 import {
   decodeToolArgs,
@@ -146,6 +149,8 @@ const submitInstructions =
   "Submit this fill through apply_character_creation_choices.fills using the current draft revision as expectedRevision.";
 const eldritchInvocationInstructions =
   "An option that names a cantrip can be combined with the same invocation for another cantrip. Lessons of the First Ones (Warlock level 2+) isn't offered, because the effect of its Origin feat isn't supported.";
+const giantAncestryInstructions =
+  "Tell the player before the choice that none of these benefits runs in a Battle yet: the table applies the chosen one and counts its uses.";
 
 export function creationInputGuidance(holes: readonly CreationHole[]) {
   return holes.map((hole) => {
@@ -210,18 +215,35 @@ export function creationInputGuidance(holes: readonly CreationHole[]) {
     return {
       holeId: hole.holeId,
       fillSchema,
-      instructions: isEldritchInvocationHole(hole)
-        ? `${submitInstructions} ${eldritchInvocationInstructions}`
-        : submitInstructions,
+      instructions: [
+        submitInstructions,
+        ...choiceInstructions(hole),
+        ...addedSpellListInstructions(hole),
+      ].join(" "),
     };
   });
 }
 
-function isEldritchInvocationHole({ source }: CreationHole): boolean {
-  return (
-    source.tag === "unitChoice" &&
-    source.choiceKey === ELDRITCH_INVOCATIONS_CHOICE_KEY
-  );
+function addedSpellListInstructions(hole: CreationHole): readonly string[] {
+  if (hole.kind !== "choice" || hole.addedSpellListOptions === undefined)
+    return [];
+  const { max } = hole.addedSpellListOptions;
+  return [
+    `At most ${max} of the chosen spells may come from other classes' spell lists. The hole's addedSpellListOptions.optionIds names those spells; every other option is on the class's own list.`,
+  ];
+}
+
+/** What a host has to know about some choices beside their options. */
+const CHOICE_INSTRUCTIONS: ReadonlyMap<string, string> = new Map([
+  [ELDRITCH_INVOCATIONS_CHOICE_KEY, eldritchInvocationInstructions],
+  [GIANT_ANCESTRY_CHOICE_KEY, giantAncestryInstructions],
+  [SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY, METAMAGIC_IN_BATTLE_INSTRUCTION],
+]);
+
+function choiceInstructions({ source }: CreationHole): readonly string[] {
+  if (source.tag !== "unitChoice") return [];
+  const instructions = CHOICE_INSTRUCTIONS.get(source.choiceKey);
+  return instructions === undefined ? [] : [instructions];
 }
 
 type FillCreationHolesArgs = Schema.Schema.Type<

@@ -2,7 +2,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.FIND_FAMILIAR_COMPANION_LIFECYCLE
 import { spendActivationResource } from "@dnd/shared-algebras/action-economy-algebra";
 import type { MovementFeet } from "@dnd/shared/types";
-import type { CreatureSense } from "@dnd/surface/surface/types";
+import type { BattleStatBlockRuntimeSense } from "./stat-block-execution-state.ts";
 import { Match, Result } from "effect";
 
 import type {
@@ -509,7 +509,7 @@ function spawnedCompanionTouchSpellTargetFactMatches(input: {
 function spawnedCompanionSharedSensesEffect(input: {
   readonly casterId: CombatantId;
   readonly familiarId: CombatantId;
-  readonly familiarSenses: readonly CreatureSense[];
+  readonly familiarSenses: readonly BattleStatBlockRuntimeSense[];
   readonly effectRef: BattleEffectExecutionRef;
 }): CompanionSharedSensesEffect {
   return {

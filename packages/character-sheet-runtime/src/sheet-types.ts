@@ -148,6 +148,8 @@ export const CHARACTER_SHEET_USE_COUNT_RESOURCE_UNIT_IDS = [
   authoredUnitId("species_dragonborn_draconic_flight"),
   // authored-id-dispatch-allow: character-sheet-resource-support-admission-boundary
   authoredUnitId("species_goliath_large_form"),
+  // authored-id-dispatch-allow: character-sheet-resource-support-admission-boundary
+  authoredUnitId("species_dwarf_stonecunning"),
 ] as const satisfies ReadonlyArray<UnitRecord["id"]>;
 export type CharacterSheetUseCountResourceUnitId =
   (typeof CHARACTER_SHEET_USE_COUNT_RESOURCE_UNIT_IDS)[number];
@@ -694,7 +696,7 @@ export type CharacterSheetFiendishResilience = {
 
 export type CharacterSheetNatureWard = {
   readonly sourceUnitId: UnitRecord["id"];
-  readonly conditionImmunities: readonly ["poisoned"];
+  readonly conditionImmunities: readonly CharacterSheetCondition[];
   readonly resistance: {
     readonly damageType: DamageType;
     readonly land: DruidCircleLandChoice;

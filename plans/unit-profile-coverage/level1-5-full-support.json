@@ -6368,13 +6368,13 @@
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 129,
-      "numerator": 117,
-      "percent": "90.7%"
+      "denominator": 130,
+      "numerator": 118,
+      "percent": "90.8%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 129,
-      "numerator": 129,
+      "denominator": 130,
+      "numerator": 130,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -10277,6 +10277,22 @@
             "profileId": "character-creation.class-feature-source-fact-projection",
             "profileKind": "character-creation",
             "qntOwners": []
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+              }
+            ],
+            "profileId": "unit-feature.ability-check-ability-substitution",
+            "profileKind": "passive",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt"
+            ]
           }
         ],
         "unitId": "barbarian_primal_knowledge"
@@ -15798,8 +15814,8 @@
         "group": "species-trait-refs",
         "label": "SRD species trait refs",
         "metrics": {
-          "denominator": 30,
-          "numerator": 30,
+          "denominator": 32,
+          "numerator": 32,
           "percent": "100%"
         },
         "rows": [
@@ -15865,6 +15881,15 @@
             "sourceRecordPath": "packages/surface/content/species_dwarf_dwarven_toughness.json",
             "status": "installed",
             "unitId": "dwarf_dwarven_toughness"
+          },
+          {
+            "kind": "species_trait",
+            "ownerUnitId": "species_dwarf",
+            "ready": true,
+            "relation": "species.traits.stonecunning",
+            "sourceRecordPath": "packages/surface/content/species_dwarf_stonecunning.json",
+            "status": "installed",
+            "unitId": "species_dwarf_stonecunning"
           },
           {
             "kind": "species_trait",
@@ -15937,6 +15962,15 @@
             "sourceRecordPath": "packages/surface/content/species_gnome_gnomish_lineage.json",
             "status": "installed",
             "unitId": "species_gnome_gnomish_lineage"
+          },
+          {
+            "kind": "species_trait",
+            "ownerUnitId": "species_goliath",
+            "ready": true,
+            "relation": "species.traits.giantAncestry",
+            "sourceRecordPath": "packages/surface/content/species_goliath_giant_ancestry.json",
+            "status": "installed",
+            "unitId": "species_goliath_giant_ancestry"
           },
           {
             "kind": "species_trait",
@@ -16075,7 +16109,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 30
+          "installed": 32
         }
       },
       {
@@ -17108,8 +17142,8 @@
       }
     ],
     "metrics": {
-      "denominator": 156,
-      "numerator": 156,
+      "denominator": 158,
+      "numerator": 158,
       "percent": "100%"
     },
     "openBlockerCount": 0

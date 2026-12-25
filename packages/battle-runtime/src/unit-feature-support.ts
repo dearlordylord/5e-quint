@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ability-check-ability-substitution
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.failed-saving-throw-reaction-reroll
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.unarmed-strike-damage-type-choice
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura-member-grant
@@ -12,7 +14,7 @@ import type {
 } from "@dnd/shared/game-facts";
 // RAW-COVERAGE: runtime-owner RAW-QCORE9-UNIT-FEATURE-PROFILES-001
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.bonus-action-healing-movement-rider
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.alternate-action-cost unit-feature.ongoing-feature-fly-speed-grant unit-feature.ongoing-feature-size-change unit-feature.action-surge-resource unit-feature.acrobatic-movement unit-feature.attack-action-area-save-damage-replacement unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-damage-die-floor unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bardic-inspiration-grant unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-delegated-standard-actions unit-feature.bonus-action-ongoing-rage unit-feature.brutal-strike unit-feature.creature-space-movement-permission unit-feature.cunning-strike unit-feature.druid-wild-shape-known-form unit-feature.enemy-zero-hit-point-temporary-hit-points unit-feature.d20-test-feature-die unit-feature.failed-saving-throw-reroll unit-feature.first-attack-roll-reckless-advantage unit-feature.grappler unit-feature.hide-action-obscurement-permission unit-feature.hunters-prey unit-feature.initiative-proficiency-and-swap unit-feature.innate-sorcery-activation unit-feature.light-extra-attack-damage-ability-modifier unit-feature.magic-action-area-save-damage-healing unit-feature.magic-action-healing-pool unit-feature.magic-action-save-gated-condition unit-feature.martial-arts-attack-projection unit-feature.monk-focus-battle-options unit-feature.open-hand-technique unit-feature.paladin-sacred-weapon unit-feature.passive-ability-check-roll-mode unit-feature.passive-armor-class-bonus unit-feature.passive-damage-resistance unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-saving-throw-roll-mode unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.potent-cantrip unit-feature.reaction-roll-or-damage-reduction unit-feature.retaliation-reaction-attack unit-feature.remarkable-athlete unit-feature.rogue-steady-aim unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.spell-slot-healing-modifier unit-feature.stunning-strike unit-feature.weapon-critical-range-19 unit-feature.weapon-damage-dice-roll-choice unit-feature.weapon-mastery-sap unit-feature.weapon-mastery-topple unit-feature.weapon-mastery-cleave unit-feature.weapon-mastery-push unit-feature.weapon-mastery-slow unit-feature.fighter-tactical-master unit-feature.zero-hit-point-replacement unit-feature.class-cantrip-damage-modifier
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.alternate-action-cost unit-feature.ongoing-feature-fly-speed-grant unit-feature.ongoing-feature-sense-grant unit-feature.ongoing-feature-size-change unit-feature.action-surge-resource unit-feature.acrobatic-movement unit-feature.attack-action-area-save-damage-replacement unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-damage-die-floor unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bardic-inspiration-grant unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-delegated-standard-actions unit-feature.bonus-action-ongoing-rage unit-feature.brutal-strike unit-feature.creature-space-movement-permission unit-feature.cunning-strike unit-feature.druid-wild-shape-known-form unit-feature.enemy-zero-hit-point-temporary-hit-points unit-feature.d20-test-feature-die unit-feature.failed-saving-throw-reroll unit-feature.first-attack-roll-reckless-advantage unit-feature.grappler unit-feature.hide-action-obscurement-permission unit-feature.hunters-prey unit-feature.initiative-proficiency-and-swap unit-feature.innate-sorcery-activation unit-feature.light-extra-attack-damage-ability-modifier unit-feature.magic-action-area-save-damage-healing unit-feature.magic-action-healing-pool unit-feature.magic-action-save-gated-condition unit-feature.martial-arts-attack-projection unit-feature.monk-focus-battle-options unit-feature.open-hand-technique unit-feature.paladin-sacred-weapon unit-feature.passive-ability-check-roll-mode unit-feature.passive-armor-class-bonus unit-feature.passive-damage-resistance unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-saving-throw-roll-mode unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.potent-cantrip unit-feature.reaction-roll-or-damage-reduction unit-feature.retaliation-reaction-attack unit-feature.remarkable-athlete unit-feature.rogue-steady-aim unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.spell-slot-healing-modifier unit-feature.stunning-strike unit-feature.weapon-critical-range-19 unit-feature.weapon-damage-dice-roll-choice unit-feature.weapon-mastery-sap unit-feature.weapon-mastery-topple unit-feature.weapon-mastery-cleave unit-feature.weapon-mastery-push unit-feature.weapon-mastery-slow unit-feature.fighter-tactical-master unit-feature.zero-hit-point-replacement unit-feature.class-cantrip-damage-modifier
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.cunning-strike-option-grant
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-graze
@@ -81,9 +83,13 @@ import type {
   FeatureAugmentAddition,
   MagicActionSaveGatedConditionMechanics,
   PassiveMechanics,
+  RestChoiceResistanceFacts,
+  RestChoiceResistanceHoleId,
   SpeciesLineageChoiceMechanics,
   SpellDamageRollAbilityModifierMechanics,
   SpellSaveProtectedCreaturesMechanics,
+  Skill,
+  FailedSavingThrowReactionRerollMechanics,
   StandardActionKind,
   AuthoredUnitSource,
   DcSource,
@@ -91,6 +97,7 @@ import type {
 import {
   isCombatTurnStartHeroicInspirationMechanics,
   isEffectAtom,
+  restChoiceResistance,
 } from "@dnd/surface/surface/types";
 import type { BattleUnitRef } from "./battle-init.ts";
 import {
@@ -169,10 +176,16 @@ export const PASSIVE_ABILITY_CHECK_ROLL_MODE_SUPPORT_PROFILE =
   "passiveAbilityCheckRollMode";
 export const PASSIVE_DAMAGE_RESISTANCE_SUPPORT_PROFILE =
   "passiveDamageResistance";
+export const PASSIVE_CONDITION_IMMUNITY_SUPPORT_PROFILE =
+  "passiveConditionImmunity";
 export const SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE =
   "spellDamageRollAbilityModifier";
 export const SPELL_SAVE_PROTECTED_CREATURES_SUPPORT_PROFILE =
   "spellSaveProtectedCreatures";
+export const ABILITY_CHECK_ABILITY_SUBSTITUTION_SUPPORT_PROFILE =
+  "abilityCheckAbilitySubstitution";
+export const FAILED_SAVING_THROW_REACTION_REROLL_SUPPORT_PROFILE =
+  "failedSavingThrowReactionReroll";
 export const ACROBATIC_MOVEMENT_SUPPORT_PROFILE = "acrobaticMovement";
 export const D20_TEST_DIE_MINIMUM_SUPPORT_PROFILE = "d20TestDieMinimum";
 export const CREATURE_SPACE_MOVEMENT_PERMISSION_SUPPORT_PROFILE =
@@ -239,6 +252,7 @@ import {
   type OngoingFeatureRollModifier,
   ONGOING_FEATURE_SPEED_GRANT_KINDS,
   type OngoingFeatureAbilityRollMode,
+  type OngoingFeatureSenseGrant,
   type OngoingFeatureSizeSetting,
   type OngoingFeatureSpeedBonus,
   type OngoingFeatureSpeedGrant,
@@ -316,11 +330,7 @@ const DAMAGE_TYPE_VALUES = new Set<string>(DAMAGE_TYPES);
 /** The species lineage a character chose, as an option id of its lineage trait. */
 export type BattleSpeciesLineageId =
   SpeciesLineageChoiceMechanics["options"][number]["id"];
-/**
- * Facts a character's species choices supply to its trait profiles. A species
- * offers at most one of these choices.
- */
-export type BattleUnitSupportProfileSourceFacts =
+export type BattleUnitSupportProfileSourceFacts = (
   | {
       readonly draconicAncestryDamageType: DraconicAncestryDamageType;
       readonly speciesLineageId?: never;
@@ -328,7 +338,12 @@ export type BattleUnitSupportProfileSourceFacts =
   | {
       readonly speciesLineageId: BattleSpeciesLineageId;
       readonly draconicAncestryDamageType?: never;
-    };
+    }
+  | {
+      readonly draconicAncestryDamageType?: never;
+      readonly speciesLineageId?: never;
+    }
+) & { readonly restChoices?: RestChoiceResistanceFacts };
 const BARDIC_INSPIRATION_DIE_TIERS = [
   { atLevel: 5, dieSize: 8 },
   { atLevel: 10, dieSize: 10 },
@@ -359,6 +374,7 @@ export const BATTLE_UNIT_SUPPORT_PROFILES = [
   PASSIVE_SAVING_THROW_ROLL_MODE_SUPPORT_PROFILE,
   PASSIVE_ABILITY_CHECK_ROLL_MODE_SUPPORT_PROFILE,
   PASSIVE_DAMAGE_RESISTANCE_SUPPORT_PROFILE,
+  PASSIVE_CONDITION_IMMUNITY_SUPPORT_PROFILE,
   PASSIVE_SPEED_BONUS_SUPPORT_PROFILE,
   PASSIVE_SPEED_KIND_GRANTS_SUPPORT_PROFILE,
   ACROBATIC_MOVEMENT_SUPPORT_PROFILE,
@@ -402,6 +418,8 @@ export const BATTLE_UNIT_SUPPORT_PROFILES = [
   CLASS_CANTRIP_DAMAGE_MODIFIER_SUPPORT_PROFILE,
   SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE,
   SPELL_SAVE_PROTECTED_CREATURES_SUPPORT_PROFILE,
+  ABILITY_CHECK_ABILITY_SUBSTITUTION_SUPPORT_PROFILE,
+  FAILED_SAVING_THROW_REACTION_REROLL_SUPPORT_PROFILE,
   GRAPPLER_SUPPORT_PROFILE,
   BRUTAL_STRIKE_SUPPORT_PROFILE,
   RETALIATION_REACTION_ATTACK_SUPPORT_PROFILE,
@@ -538,11 +556,20 @@ export type PassiveDamageResistanceProfile = {
     | {
         readonly kind: "fixed";
         readonly value: DamageType;
+      }
+    | {
+        readonly kind: "restChoice";
+        readonly holeId: RestChoiceResistanceHoleId;
+        readonly value: DamageType;
       };
 };
 export type BattlePassiveDamageResistanceSupportProfile = {
   readonly kind: typeof PASSIVE_DAMAGE_RESISTANCE_SUPPORT_PROFILE;
   readonly resistance: PassiveDamageResistanceProfile;
+};
+export type BattlePassiveConditionImmunitySupportProfile = {
+  readonly kind: typeof PASSIVE_CONDITION_IMMUNITY_SUPPORT_PROFILE;
+  readonly conditions: ReadonlyNonEmptyArray<Condition>;
 };
 export type BattleAttackActionAttackCountScalingSupportProfile = {
   readonly kind: typeof ATTACK_ACTION_ATTACK_COUNT_SCALING_SUPPORT_PROFILE;
@@ -1290,6 +1317,32 @@ export type SpellSaveProtectedCreaturesProfile = {
   };
   readonly maxCreatures: "onePlusSpellLevel";
 };
+/**
+ * An ability a check with one of the skills can use instead of its own while
+ * the feature it names is active (SRD 5.2.1 classes.md: Primal Knowledge).
+ */
+export type AbilityCheckAbilitySubstitutionProfile = {
+  readonly ability: Ability;
+  readonly skills: ReadonlyNonEmptyArray<Skill>;
+  readonly whileActiveFeatureUnitId: AuthoredUnitSource["id"];
+};
+export type BattleAbilityCheckAbilitySubstitutionSupportProfile = {
+  readonly kind: typeof ABILITY_CHECK_ABILITY_SUBSTITUTION_SUPPORT_PROFILE;
+  readonly substitution: AbilityCheckAbilitySubstitutionProfile;
+};
+/**
+ * A Reaction that has a failed saving throw rerolled with Advantage, when the
+ * save's effect applies one of the conditions and the roller is the reactor
+ * or within range of it (SRD 5.2.1 classes.md: Countercharm).
+ */
+export type FailedSavingThrowReactionRerollProfile = {
+  readonly rangeFeet: FailedSavingThrowReactionRerollMechanics["trigger"]["rangeFeet"];
+  readonly againstEffectApplyingAnyOf: ReadonlyNonEmptyArray<Condition>;
+};
+export type BattleFailedSavingThrowReactionRerollSupportProfile = {
+  readonly kind: typeof FAILED_SAVING_THROW_REACTION_REROLL_SUPPORT_PROFILE;
+  readonly failedSavingThrowReactionReroll: FailedSavingThrowReactionRerollProfile;
+};
 export type BattleSpellSaveProtectedCreaturesSupportProfile = {
   readonly kind: typeof SPELL_SAVE_PROTECTED_CREATURES_SUPPORT_PROFILE;
   readonly spellSaveProtectedCreatures: SpellSaveProtectedCreaturesProfile;
@@ -1353,6 +1406,7 @@ export type BattleUnitSupportProfile =
   | BattlePassiveSavingThrowRollModeSupportProfile
   | BattlePassiveAbilityCheckRollModeSupportProfile
   | BattlePassiveDamageResistanceSupportProfile
+  | BattlePassiveConditionImmunitySupportProfile
   | BattlePassiveSpeedBonusSupportProfile
   | BattlePassiveSpeedKindGrantsSupportProfile
   | BattleAcrobaticMovementSupportProfile
@@ -1392,6 +1446,8 @@ export type BattleUnitSupportProfile =
   | BattleClassCantripDamageModifierSupportProfile
   | BattleSpellDamageRollAbilityModifierSupportProfile
   | BattleSpellSaveProtectedCreaturesSupportProfile
+  | BattleAbilityCheckAbilitySubstitutionSupportProfile
+  | BattleFailedSavingThrowReactionRerollSupportProfile
   | BattleGrapplerSupportProfile
   | BattleBrutalStrikeSupportProfile
   | BattleRetaliationReactionAttackSupportProfile
@@ -1412,6 +1468,7 @@ export type BattleUnitSupportProfile =
       | "passiveSavingThrowRollMode"
       | "passiveAbilityCheckRollMode"
       | "passiveDamageResistance"
+      | "passiveConditionImmunity"
       | "passiveSpeedBonus"
       | "passiveSpeedKindGrants"
       | "acrobaticMovement"
@@ -1449,6 +1506,8 @@ export type BattleUnitSupportProfile =
       | "classCantripDamageModifier"
       | "spellDamageRollAbilityModifier"
       | "spellSaveProtectedCreatures"
+      | "abilityCheckAbilitySubstitution"
+      | "failedSavingThrowReactionReroll"
       | "brutalStrike"
       | "retaliationReactionAttack"
       | "grappler"
@@ -2140,7 +2199,7 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
   const passiveDamageResistanceSupport =
     battlePassiveDamageResistanceSupportForUnit({
       unit: input.unit,
-      ...speciesChoiceSourceFactValues(input.sourceFacts),
+      ...choiceSourceFactValues(input.sourceFacts),
     });
   /* v8 ignore start -- @preserve -- Each focused hook reader owns malformed-shape conformance; this branch only translates its unsupported sentinel into the aggregate typed issue. */
   if (passiveDamageResistanceSupport === "unsupported") {
@@ -2153,12 +2212,16 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
     supportProfiles.push(passiveDamageResistanceSupport);
   }
   supportProfiles.push(
+    ...battlePassiveConditionImmunitySupportsForUnit(input.unit),
     ...battleSpellDamageRollAbilityModifierSupportsForUnit(input.unit),
     ...battleSpellSaveProtectedCreaturesSupportsForUnit(input.unit),
+    ...battleAbilityCheckAbilitySubstitutionSupportsForUnit(input.unit),
+    ...battleFailedSavingThrowReactionRerollSupportsForUnit(input.unit),
   );
 
   const passiveSpeedBonusSupport = battlePassiveSpeedBonusSupportForUnit(
     input.unit,
+    input.classLevels,
   );
   /* v8 ignore start -- @preserve -- Each focused hook reader owns malformed-shape conformance; this branch only translates its unsupported sentinel into the aggregate typed issue. */
   if (passiveSpeedBonusSupport === "unsupported") {
@@ -3145,6 +3208,7 @@ export type SupportedUnitFeatureFacts =
       readonly damageModifiers: readonly OngoingFeatureDamageModifier[];
       readonly resistances: readonly DamageType[];
       readonly speedGrants: readonly OngoingFeatureSpeedGrant[];
+      readonly senseGrants?: readonly OngoingFeatureSenseGrant[];
       readonly sizeSetting?: OngoingFeatureSizeSetting;
       readonly abilityCheckRollModes: readonly OngoingFeatureAbilityRollMode[];
       readonly savingThrowRollModes: readonly OngoingFeatureAbilityRollMode[];
@@ -4093,11 +4157,9 @@ export function battlePassiveAbilityCheckRollModeSupportForUnit(
       };
 }
 
-export function battlePassiveDamageResistanceSupportForUnit(input: {
-  readonly unit: AuthoredUnitSource;
-  readonly draconicAncestryDamageType?: DraconicAncestryDamageType | undefined;
-  readonly speciesLineageId?: BattleSpeciesLineageId | undefined;
-}): BattlePassiveDamageResistanceSupport {
+export function battlePassiveDamageResistanceSupportForUnit(
+  input: PassiveDamageResistanceInput,
+): BattlePassiveDamageResistanceSupport {
   if (!hasPassiveDamageResistanceMechanics(input)) {
     return null;
   }
@@ -4110,13 +4172,29 @@ export function battlePassiveDamageResistanceSupportForUnit(input: {
       };
 }
 
+export function battlePassiveConditionImmunitySupportsForUnit(
+  unit: AuthoredUnitSource,
+): readonly BattlePassiveConditionImmunitySupportProfile[] {
+  const conditions = battleUnitPassiveGrants({ unit }).flatMap((grant) =>
+    ALL_CONDITIONS.filter(
+      (condition) =>
+        grant.kind === "grant_condition_immunity" &&
+        condition === grant.condition,
+    ),
+  );
+  return isReadonlyArrayNonEmpty(conditions)
+    ? [{ kind: PASSIVE_CONDITION_IMMUNITY_SUPPORT_PROFILE, conditions }]
+    : [];
+}
+
 export function battlePassiveSpeedBonusSupportForUnit(
   unit: AuthoredUnitSource,
+  classLevels?: readonly CharacterBattleClassLevel[],
 ): BattlePassiveSpeedBonusSupport {
   if (!hasPassiveSpeedBonusMechanics(unit)) {
     return null;
   }
-  const speed = passiveSpeedBonusProfileForUnit(unit);
+  const speed = passiveSpeedBonusProfileForUnit(unit, classLevels);
   return speed === null
     ? "unsupported"
     : { kind: PASSIVE_SPEED_BONUS_SUPPORT_PROFILE, ...speed };
@@ -4711,13 +4789,16 @@ function hasPassiveAbilityCheckRollModeMechanics(
 }
 
 function hasPassiveDamageResistanceMechanics(
-  input: PassiveGrantsInput,
+  input: PassiveDamageResistanceInput,
 ): boolean {
   const grants = unitPassiveGrants(input);
   return (grants ?? []).some(
     (effect) =>
       effect.kind === "grant_resistance" &&
-      passiveResistanceDamageTypeMechanicsAreSupported(effect.damageType),
+      passiveResistanceDamageTypeIsClaimed(
+        effect.damageType,
+        input.restChoices ?? {},
+      ),
   );
 }
 
@@ -5929,19 +6010,39 @@ function isDamageType(value: string): value is DamageType {
 function passiveResistanceDamageTypeRef(
   damageType: GrantResistanceEffectAtom["damageType"],
   selectedDamageType: DraconicAncestryDamageType | undefined,
+  restChoices: RestChoiceResistanceFacts,
 ): PassiveDamageResistanceProfile["damageType"] | null {
   return (
     fixedResistanceDamageTypeRef(damageType) ??
-    draconicAncestryResistanceDamageTypeRef(damageType, selectedDamageType)
+    draconicAncestryResistanceDamageTypeRef(damageType, selectedDamageType) ??
+    restChoiceResistanceDamageTypeRef(damageType, restChoices)
   );
 }
 
-function passiveResistanceDamageTypeMechanicsAreSupported(
+function restChoiceResistanceDamageTypeRef(
   damageType: GrantResistanceEffectAtom["damageType"],
+  restChoices: RestChoiceResistanceFacts,
+): PassiveDamageResistanceProfile["damageType"] | null {
+  const resistance = restChoiceResistance(damageType, restChoices);
+  return resistance.tag === "chosen"
+    ? {
+        kind: "restChoice",
+        holeId: resistance.holeId,
+        value: resistance.damageType,
+      }
+    : null;
+}
+
+function passiveResistanceDamageTypeIsClaimed(
+  damageType: GrantResistanceEffectAtom["damageType"],
+  restChoices: RestChoiceResistanceFacts,
 ): boolean {
+  const restChoice = restChoiceResistance(damageType, restChoices).tag;
   return (
     fixedResistanceDamageTypeRef(damageType) !== null ||
-    draconicAncestryResistanceDamageTypeMechanicsAreSupported(damageType)
+    draconicAncestryResistanceDamageTypeMechanicsAreSupported(damageType) ||
+    restChoice === "chosen" ||
+    restChoice === "unmatched"
   );
 }
 
@@ -5956,22 +6057,28 @@ function draconicAncestryResistanceDamageTypeMechanicsAreSupported(
   );
 }
 
-/** Each species choice fact, absent when the character made no such choice. */
-function speciesChoiceSourceFactValues(
+function choiceSourceFactValues(
   sourceFacts: BattleUnitSupportProfileSourceFacts | undefined,
 ): {
   readonly draconicAncestryDamageType: DraconicAncestryDamageType | undefined;
   readonly speciesLineageId: BattleSpeciesLineageId | undefined;
+  readonly restChoices: RestChoiceResistanceFacts | undefined;
 } {
   return {
     draconicAncestryDamageType: sourceFacts?.draconicAncestryDamageType,
     speciesLineageId: sourceFacts?.speciesLineageId,
+    restChoices: sourceFacts?.restChoices,
   };
 }
 
 type PassiveGrantsInput = {
   readonly unit: AuthoredUnitSource;
   readonly speciesLineageId?: BattleSpeciesLineageId | undefined;
+};
+
+type PassiveDamageResistanceInput = PassiveGrantsInput & {
+  readonly draconicAncestryDamageType?: DraconicAncestryDamageType | undefined;
+  readonly restChoices?: RestChoiceResistanceFacts | undefined;
 };
 
 type PassiveGrant = PassiveMechanics["grants"][number];
@@ -6056,6 +6163,32 @@ export function battleSpellDamageRollAbilityModifierSupportsForUnit(
 }
 
 /**
+ * The battle support profile of a class feature that lets checks with its
+ * skills use another ability while a feature is active (SRD 5.2.1 classes.md:
+ * Primal Knowledge).
+ */
+export function battleAbilityCheckAbilitySubstitutionSupportsForUnit(
+  unit: AuthoredUnitSource,
+): readonly BattleAbilityCheckAbilitySubstitutionSupportProfile[] {
+  if (unit.kind !== "class_feature") return [];
+  return (classFeaturePassiveGrants(unit) ?? []).flatMap((grant) =>
+    grant.kind === "offer_ability_substitution_for_ability_checks" &&
+    grant.requiredActiveFeature !== undefined
+      ? [
+          {
+            kind: ABILITY_CHECK_ABILITY_SUBSTITUTION_SUPPORT_PROFILE,
+            substitution: {
+              ability: grant.use,
+              skills: grant.skillFilter.skills,
+              whileActiveFeatureUnitId: grant.requiredActiveFeature.unitId,
+            },
+          },
+        ]
+      : [],
+  );
+}
+
+/**
  * The battle support profile of a class feature that protects chosen
  * creatures from a spell's save (SRD 5.2.1 classes.md: Sculpt Spells).
  */
@@ -6085,6 +6218,38 @@ export function battleSpellSaveProtectedCreaturesSupportsForUnit(
   );
 }
 
+/**
+ * The battle support profile of a class feature whose Reaction has a failed
+ * saving throw rerolled with Advantage (SRD 5.2.1 classes.md: Countercharm).
+ */
+export function battleFailedSavingThrowReactionRerollSupportsForUnit(
+  unit: AuthoredUnitSource,
+): readonly BattleFailedSavingThrowReactionRerollSupportProfile[] {
+  if (unit.kind !== "class_feature") return [];
+  const parts =
+    unit.mechanics.family === "composite"
+      ? unit.mechanics.parts
+      : [unit.mechanics];
+  return parts.flatMap((part) => {
+    if (part.family !== "failed_saving_throw_reaction_reroll") return [];
+    const [first, ...rest] = part.trigger.againstEffectApplyingAnyOf.flatMap(
+      (condition) =>
+        ALL_CONDITIONS.filter((candidate) => candidate === condition),
+    );
+    return first === undefined
+      ? []
+      : [
+          {
+            kind: FAILED_SAVING_THROW_REACTION_REROLL_SUPPORT_PROFILE,
+            failedSavingThrowReactionReroll: {
+              rangeFeet: part.trigger.rangeFeet,
+              againstEffectApplyingAnyOf: [first, ...rest],
+            },
+          },
+        ];
+  });
+}
+
 function spellDamageRollAbilityModifierSpellFilter(
   filter: SpellDamageRollAbilityModifierMechanics["spellFilter"],
 ): SpellDamageRollAbilityModifierSpellFilter {
@@ -6103,11 +6268,9 @@ function spellDamageRollAbilityModifierSpellFilter(
   );
 }
 
-export function passiveDamageResistanceProfileForUnit(input: {
-  readonly unit: AuthoredUnitSource;
-  readonly draconicAncestryDamageType?: DraconicAncestryDamageType | undefined;
-  readonly speciesLineageId?: BattleSpeciesLineageId | undefined;
-}): PassiveDamageResistanceProfile | null {
+export function passiveDamageResistanceProfileForUnit(
+  input: PassiveDamageResistanceInput,
+): PassiveDamageResistanceProfile | null {
   const grants = unitPassiveGrants(input);
   if (grants === null) {
     return null;
@@ -6126,6 +6289,7 @@ export function passiveDamageResistanceProfileForUnit(input: {
   const damageType = passiveResistanceDamageTypeRef(
     grant.damageType,
     input.draconicAncestryDamageType,
+    input.restChoices ?? {},
   );
   return damageType === null ? null : { damageType };
 }
@@ -6303,13 +6467,28 @@ function isRollModeAdvantage(
   return effect.kind === "modify_roll_advantage";
 }
 
+/**
+ * A passive Speed bonus. A bonus that grows with the class level, such as
+ * Unarmored Movement, takes the tier of the feature's class level; with no
+ * class levels given, that is the level the feature is acquired at.
+ */
 export function passiveSpeedBonusProfileForUnit(
   unit: AuthoredUnitSource,
+  classLevels?: readonly CharacterBattleClassLevel[],
 ): PassiveSpeedBonusProfile | null {
   if (unit.kind !== "class_feature" || unit.mechanics.family !== "passive") {
     return null;
   }
-  return passiveSpeedBonusProfileForPassiveMechanics(unit.mechanics);
+  const featureClassLevel =
+    classLevels === undefined
+      ? classLevel(unit.acquiredAtLevel)
+      : findCharacterClassLevel(classLevels, unit.className);
+  return passiveSpeedBonusProfileForPassiveMechanics(
+    unit.mechanics,
+    featureClassLevel === undefined || featureClassLevel < unit.acquiredAtLevel
+      ? null
+      : featureClassLevel,
+  );
 }
 
 export function passiveSpeedKindGrantsProfileForUnit(
@@ -6333,7 +6512,7 @@ export function passiveSpeedKindGrantsProfileForUnit(
   ) {
     return null;
   }
-  const speed = passiveSpeedBonusProfileForPassiveMechanics(speedPart);
+  const speed = passiveSpeedBonusProfileForPassiveMechanics(speedPart, null);
   const grants = passiveSpeedKindGrantsForPassiveMechanics(kindGrantPart);
   return speed === null || grants === null ? null : { speed, grants };
 }
@@ -6373,15 +6552,18 @@ function passiveSpeedBonusProfileForPassiveMechanics(
     >["mechanics"],
     { readonly family: "passive" }
   >,
+  featureClassLevel: ClassLevel | null,
 ): PassiveSpeedBonusProfile | null {
   const [effect, ...extraEffects] = mechanics.grants;
   const condition = passiveSpeedBonusConditionForEquipmentPredicate(
     mechanics.condition,
   );
-  const deltaFeet = effect === undefined ? null : speedIncreaseFeet(effect);
+  const deltaFeet =
+    effect === undefined || Number(speedIncreaseFeet(effect)) !== 10
+      ? null
+      : classScaledSpeedIncreaseFeet(effect, featureClassLevel);
   if (
     deltaFeet === null ||
-    Number(deltaFeet) !== 10 ||
     extraEffects.length > 0 ||
     condition === null ||
     mechanics.operations !== undefined ||
@@ -6950,7 +7132,7 @@ export function parseSupportedUnitFeatureProfile(
           draconicAncestryDamageType: sourceFacts.draconicAncestryDamageType,
         })) ??
     d20TestNaturalOneRerollUnitFeatureProfile(unit) ??
-    parseStandingUnitFeatureProfile(unit) ??
+    parseStandingUnitFeatureProfile(unit, classLevels) ??
     parseWeaponDamageDiceRollChoiceUnitFeatureProfile(unit) ??
     parseAttackDamageDieFloorUnitFeatureProfile(unit) ??
     parseLightExtraAttackDamageAbilityModifierUnitFeatureProfile(unit) ??
@@ -6987,11 +7169,12 @@ export function parseSupportedUnitFeatureProfile(
  */
 function parseStandingUnitFeatureProfile(
   unit: AuthoredUnitSource,
+  classLevels: readonly CharacterBattleClassLevel[],
 ): SupportedUnitFeatureProfile | null {
   return (
     parsePassiveSavingThrowRollModeUnitFeatureProfile(unit) ??
     parsePassiveAbilityCheckRollModeUnitFeatureProfile(unit) ??
-    parsePassiveSpeedBonusUnitFeatureProfile(unit) ??
+    parsePassiveSpeedBonusUnitFeatureProfile(unit, classLevels) ??
     parsePassiveSpeedKindGrantsUnitFeatureProfile(unit) ??
     parseAcrobaticMovementUnitFeatureProfile(unit) ??
     parseD20TestDieMinimumUnitFeatureProfile(unit) ??
@@ -8884,6 +9067,7 @@ function parseOngoingFeatureUnitFeatureProfile(
     damageModifiers: parsedEffects.effects.damageModifiers,
     resistances: parsedEffects.effects.resistances,
     speedGrants: parsedEffects.effects.speedGrants,
+    ...optionalProperty("senseGrants", parsedEffects.effects.senseGrants),
     ...optionalProperty("sizeSetting", parsedEffects.effects.sizeSetting),
     abilityCheckRollModes: parsedEffects.effects.abilityCheckRollModes,
     savingThrowRollModes: parsedEffects.effects.savingThrowRollModes,
@@ -8920,6 +9104,7 @@ type OngoingFeatureEffects = Pick<
   | "damageModifiers"
   | "resistances"
   | "speedGrants"
+  | "senseGrants"
   | "sizeSetting"
   | "abilityCheckRollModes"
   | "savingThrowRollModes"
@@ -8928,7 +9113,8 @@ type OngoingFeatureEffects = Pick<
 
 /**
  * Whether a species trait is a timed ongoing feature whose every effect is a
- * bearer effect this profile admits (Draconic Flight, Large Form).
+ * bearer effect this profile admits (Draconic Flight, Large Form,
+ * Stonecunning).
  */
 export function speciesTraitHasOngoingFeatureMechanics(
   unit: AuthoredUnitSource,
@@ -9059,10 +9245,15 @@ function parseClassFeatureOngoingFeatureEffects(
 // What a species trait's ongoing feature does to its bearer while it lasts.
 type SpeciesTraitBearerEffects = Pick<
   OngoingFeatureEffects,
-  "speedGrants" | "sizeSetting" | "abilityCheckRollModes" | "speedBonuses"
+  | "speedGrants"
+  | "senseGrants"
+  | "sizeSetting"
+  | "abilityCheckRollModes"
+  | "speedBonuses"
 >;
 type SpeciesTraitBearerEffect =
   | { readonly kind: "speedGrant"; readonly grant: OngoingFeatureSpeedGrant }
+  | { readonly kind: "senseGrant"; readonly grant: OngoingFeatureSenseGrant }
   | {
       readonly kind: "sizeSetting";
       readonly setting: OngoingFeatureSizeSetting;
@@ -9110,6 +9301,10 @@ function addSpeciesTraitBearerEffect(
       ...effects,
       speedGrants: [...effects.speedGrants, grant],
     })),
+    Match.when({ kind: "senseGrant" }, ({ grant }) => ({
+      ...effects,
+      senseGrants: [...(effects.senseGrants ?? []), grant],
+    })),
     Match.when({ kind: "sizeSetting" }, ({ setting }) =>
       effects.sizeSetting === undefined
         ? { ...effects, sizeSetting: setting }
@@ -9132,6 +9327,7 @@ function speciesTraitBearerEffect(
 ): SpeciesTraitBearerEffect | null {
   return (
     speciesTraitSpeedGrant(effect) ??
+    speciesTraitSenseGrant(effect) ??
     speciesTraitSizeSetting(effect) ??
     speciesTraitAbilityCheckRollModes(effect) ??
     speciesTraitSpeedBonus(effect)
@@ -9156,6 +9352,28 @@ function speciesTraitSpeedGrant(
   return speedKind === undefined
     ? null
     : { kind: "speedGrant", grant: { speedKind, speed: "equalToSpeed" } };
+}
+
+// Tremorsense with a range, which may need stone to work (Stonecunning).
+function speciesTraitSenseGrant(
+  effect: EffectAtom,
+): SpeciesTraitBearerEffect | null {
+  if (
+    effect.kind !== "grant_sense" ||
+    effect.sense !== "tremorsense" ||
+    effect.rangeFeet <= 0
+  ) {
+    return null;
+  }
+  const { sense, rangeFeet, requiresContactWith } = effect;
+  return {
+    kind: "senseGrant",
+    grant: {
+      sense,
+      rangeFeet,
+      ...optionalProperty("requiresContactWith", requiresContactWith),
+    },
+  };
 }
 
 // The bearer's size changes to a named size (Large Form).
@@ -9219,6 +9437,32 @@ function speciesTraitSpeedBonus(
   return deltaFeet === null
     ? null
     : { kind: "speedBonus", bonus: { deltaFeet } };
+}
+
+// The feet a `modify_speed` effect increases Speed by at a class level: the
+// last tier the level reaches. The tiers must rise in level and in feet.
+function classScaledSpeedIncreaseFeet(
+  effect: EffectAtom,
+  featureClassLevel: ClassLevel | null,
+): MovementDeltaFeet | null {
+  if (effect.kind !== "modify_speed" || effect.scaling === undefined) {
+    return speedIncreaseFeet(effect);
+  }
+  if (featureClassLevel === null) return null;
+  let atLevel = 0;
+  let deltaFeet = effect.delta;
+  for (const tier of effect.scaling.tiers) {
+    if (tier.atLevel <= atLevel || tier.delta <= deltaFeet) return null;
+    atLevel = tier.atLevel;
+    deltaFeet = tier.delta;
+  }
+  return movementDeltaFeet(
+    effect.scaling.tiers.reduce(
+      (current, tier) =>
+        featureClassLevel >= tier.atLevel ? tier.delta : current,
+      effect.delta,
+    ),
+  );
 }
 
 // The feet a `modify_speed` effect increases Speed by.
@@ -9411,11 +9655,12 @@ function parseInitiativeProficiencyAndSwapUnitFeatureProfile(
 
 function parsePassiveSpeedBonusUnitFeatureProfile(
   unit: AuthoredUnitSource,
+  classLevels: readonly CharacterBattleClassLevel[],
 ): Extract<
   SupportedUnitFeatureProfile,
   { readonly kind: "passiveSpeedBonus" }
 > | null {
-  const speed = passiveSpeedBonusProfileForUnit(unit);
+  const speed = passiveSpeedBonusProfileForUnit(unit, classLevels);
   return speed === null
     ? null
     : {
@@ -9747,7 +9992,7 @@ function durationToRounds(duration: {
 // What a class feature's ongoing feature does to its bearer while it lasts.
 type ClassFeatureOngoingEffects = Omit<
   OngoingFeatureEffects,
-  "speedGrants" | "sizeSetting" | "speedBonuses"
+  "speedGrants" | "senseGrants" | "sizeSetting" | "speedBonuses"
 >;
 
 function parseOngoingFeatureEffects(

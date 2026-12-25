@@ -42,8 +42,10 @@ import {
 import {
   boundAttackExecutionSelectionMatchesOption,
   type BattleTraitLight,
+  type BoundSupportedAttackActionOption,
 } from "./battle-action-options.ts";
 import {
+  attackActionOptionsAfterWeaponChange,
   attackActionOptionsForActor,
   offHandAttackActionOptionsForActor,
 } from "./battle-reducer/attack-damage-apply.ts";
@@ -85,6 +87,10 @@ import {
   spellAttackHasSiphoningRepeat,
 } from "./creature-spell-procedure.ts";
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state.ts";
+import type {
+  OngoingFeatureLifecycleProfile,
+  OngoingFeatureSenseGrant,
+} from "./unit-feature-execution-constants.ts";
 import { characterProcedureBinding } from "./character-execution-queries.ts";
 import type { UnitId } from "@dnd/shared/game-facts";
 import type { BattleActiveEffect } from "./active-effect/types.ts";
@@ -365,12 +371,9 @@ function intrinsicSubjectPresentation(
   }
   const attackSubject = isWeaponAttackActSubject(subject) ? subject : undefined;
   if (attackSubject !== undefined) {
-    const attackOptions =
-      attackSubject.tag === "action"
-        ? attackActionOptionsForActor(state, attackSubject.actorId)
-        : offHandAttackActionOptionsForActor(state, attackSubject.actorId);
-    const attack = attackOptions.find((candidate) =>
-      boundAttackExecutionSelectionMatchesOption(attackSubject, candidate),
+    const attack = attackOptionsOfSubject(state, attackSubject).find(
+      (candidate) =>
+        boundAttackExecutionSelectionMatchesOption(attackSubject, candidate),
     );
     if (attack !== undefined) {
       const name = attackActionOptionPresentationName(
@@ -391,6 +394,22 @@ function intrinsicSubjectPresentation(
     return undefined;
   }
   return statBlockProcedureOrIntrinsicPresentation(state, context, subject);
+}
+
+/** The attacks the act can be among: those after its weapon change, if any. */
+function attackOptionsOfSubject(
+  state: BattleState,
+  subject: WeaponAttackActSubject,
+): readonly BoundSupportedAttackActionOption[] {
+  if (subject.tag !== "action")
+    return offHandAttackActionOptionsForActor(state, subject.actorId);
+  return "weaponChange" in subject && subject.weaponChange !== undefined
+    ? attackActionOptionsAfterWeaponChange(
+        state,
+        subject.actorId,
+        subject.weaponChange,
+      )
+    : attackActionOptionsForActor(state, subject.actorId);
 }
 
 function statBlockProcedureOrIntrinsicPresentation(
@@ -428,17 +447,19 @@ function statBlockProcedureOrIntrinsicPresentation(
   };
 }
 
+type WeaponAttackActSubject = Extract<
+  IntrinsicBattleSubject,
+  | { readonly tag: "action"; readonly action: "attack" }
+  | OffHandExtraAttackSubjectShape
+>;
+
 /**
  * An Attack action attack, or the Light property's extra attack as a Bonus
  * Action or, with Nick, as part of the Attack action.
  */
 function isWeaponAttackActSubject(
   subject: IntrinsicBattleSubject,
-): subject is Extract<
-  IntrinsicBattleSubject,
-  | { readonly tag: "action"; readonly action: "attack" }
-  | OffHandExtraAttackSubjectShape
-> {
+): subject is WeaponAttackActSubject {
   return (
     (subject.tag === "action" && subject.action === "attack") ||
     isOffHandExtraAttackSubject(subject)
@@ -1361,7 +1382,59 @@ function procedurePresentationJoin(
       presentation,
     };
   }
-  return { label: name, summary: `Use ${name}.`, presentation };
+  return {
+    label: name,
+    summary: unitActSummary(actor, subject, name),
+    presentation,
+  };
+}
+
+/**
+ * What the act of a Unit's procedure does, as far as its name doesn't say it.
+ * One that starts the Attack action (ASSUMPTIONS A186) says so, which also sets
+ * it apart from the act that ends the feature.
+ */
+function unitActSummary(
+  actor: CharacterBattleCreatureState,
+  subject: CharacterProcedureBattleSubject,
+  name: string,
+): string {
+  if (subject.tag === "unitFeatureHeldWeaponActivation")
+    return `Start the Attack action with ${name}.`;
+  const procedure = characterProcedureBinding(
+    actor.origin.execution,
+    subject.procedureRef,
+  )?.procedure;
+  const grant =
+    procedure?.kind === "unitFeature" &&
+    procedure.execution.kind === "ongoingFeature"
+      ? senseGrantSummary(procedure.execution)
+      : undefined;
+  return grant ?? `Use ${name}.`;
+}
+
+/** A round is about 6 seconds (SRD 5.2.1 playing-the-game.md). */
+const ROUNDS_PER_MINUTE = 10;
+
+/**
+ * What a feature that grants a sense gives, and what the table judges: no
+ * question of a battle uses a granted Tremorsense yet.
+ */
+function senseGrantSummary({
+  lifecycle,
+  senseGrants,
+}: {
+  readonly lifecycle: OngoingFeatureLifecycleProfile;
+  readonly senseGrants?: readonly OngoingFeatureSenseGrant[];
+}): string | undefined {
+  const grant = senseGrants?.[0];
+  if (grant === undefined || lifecycle.kind !== "fixedDuration")
+    return undefined;
+  const contact =
+    grant.requiresContactWith === undefined
+      ? ""
+      : `, while on or touching ${grant.requiresContactWith}`;
+  return `Gain Tremorsense with a range of ${grant.rangeFeet} feet for ${lifecycle.maximumDurationRounds / ROUNDS_PER_MINUTE} minutes${contact}. It isn't sight, and no question in a Battle uses it yet: the table judges which creatures touching the same surface it pinpoints.`;
 }
 
 function isPresentedSpellProcedureSubject(

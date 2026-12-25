@@ -21,9 +21,14 @@ import {
   ClassNameSchema,
   D20_TEST_DIE_MINIMUM_FACE,
   SizeSchema,
+  SkillSchema,
   SpellSchoolSchema,
   WeaponUsageSchema,
 } from "@dnd/surface/surface/schema";
+import {
+  DRUID_CIRCLE_LAND_HOLE_ID,
+  FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID,
+} from "@dnd/surface/surface/types";
 import {
   ATTACK_DAMAGE_RIDER_ROLL_ELIGIBILITIES,
   BATTLE_ATTACK_ACTION_ADDITIONAL_ATTACKS,
@@ -629,6 +634,37 @@ export const SpellSaveProtectedCreaturesProcedureExecutionSchema =
     }),
   });
 
+/**
+ * A feature that lets a check with one of the skills use another ability while
+ * the Ongoing Feature it names is active (SRD 5.2.1 classes.md: Primal
+ * Knowledge).
+ */
+export const AbilityCheckAbilitySubstitutionProcedureExecutionSchema =
+  Schema.Struct({
+    kind: Schema.Literal("abilityCheckAbilitySubstitution"),
+    substitution: Schema.Struct({
+      ability: AbilitySchema,
+      skills: Schema.NonEmptyArray(SkillSchema),
+      whileOngoingFeatureRef: BattleProcedureExecutionRef,
+    }),
+  });
+
+/**
+ * A Reaction that has a failed saving throw rerolled with Advantage, when the
+ * save's effect applies one of the conditions and the roller is the reactor
+ * or within range of it (SRD 5.2.1 classes.md: Countercharm).
+ */
+export const FailedSavingThrowReactionRerollProcedureExecutionSchema =
+  Schema.Struct({
+    kind: Schema.Literal("failedSavingThrowReactionReroll"),
+    failedSavingThrowReactionReroll: Schema.Struct({
+      rangeFeet: PositiveIntegerNumberSchema,
+      againstEffectApplyingAnyOf: Schema.NonEmptyArray(
+        Schema.Literals(CONDITIONS),
+      ),
+    }),
+  });
+
 export const PassiveDamageResistanceProcedureExecutionSchema = Schema.Struct({
   kind: Schema.Literal("passiveDamageResistance"),
   resistance: Schema.Struct({
@@ -641,8 +677,21 @@ export const PassiveDamageResistanceProcedureExecutionSchema = Schema.Struct({
         value: DamageTypeSchema,
       }),
       Schema.Struct({ kind: Schema.Literal("fixed"), value: DamageTypeSchema }),
+      Schema.Struct({
+        kind: Schema.Literal("restChoice"),
+        holeId: Schema.Literals([
+          FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID,
+          DRUID_CIRCLE_LAND_HOLE_ID,
+        ]),
+        value: DamageTypeSchema,
+      }),
     ]),
   }),
+});
+
+export const PassiveConditionImmunityProcedureExecutionSchema = Schema.Struct({
+  kind: Schema.Literal("passiveConditionImmunity"),
+  conditions: Schema.NonEmptyArray(Schema.Literals(CONDITIONS)),
 });
 
 const PassiveSpeedBonusFactsSchema = Schema.Struct({
@@ -1020,6 +1069,15 @@ export const OngoingFeatureProcedureExecutionSchema = Schema.Struct({
       speedKind: Schema.Literals(ONGOING_FEATURE_SPEED_GRANT_KINDS),
       speed: Schema.Literal("equalToSpeed"),
     }),
+  ),
+  senseGrants: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({
+        sense: Schema.Literal("tremorsense"),
+        rangeFeet: Schema.Finite,
+        requiresContactWith: Schema.optionalKey(Schema.Literal("stone")),
+      }),
+    ),
   ),
   sizeSetting: Schema.optionalKey(Schema.Struct({ size: SizeSchema })),
   abilityCheckRollModes: OngoingFeatureAbilityRollModesProcedureExecutionSchema,
@@ -1704,8 +1762,11 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
   PassiveSavingThrowRollModeProcedureExecutionSchema,
   PassiveAbilityCheckRollModeProcedureExecutionSchema,
   PassiveDamageResistanceProcedureExecutionSchema,
+  PassiveConditionImmunityProcedureExecutionSchema,
   SpellDamageRollAbilityModifierProcedureExecutionSchema,
   SpellSaveProtectedCreaturesProcedureExecutionSchema,
+  AbilityCheckAbilitySubstitutionProcedureExecutionSchema,
+  FailedSavingThrowReactionRerollProcedureExecutionSchema,
   PassiveSpeedBonusProcedureExecutionSchema,
   PassiveSpeedKindGrantsProcedureExecutionSchema,
   AcrobaticMovementProcedureExecutionSchema,

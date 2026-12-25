@@ -2233,7 +2233,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -2265,11 +2265,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",
@@ -8728,7 +8728,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -8760,11 +8760,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",
@@ -9051,7 +9051,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -9083,11 +9083,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",
@@ -15546,7 +15546,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -15578,11 +15578,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",
@@ -22213,7 +22213,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -22245,11 +22245,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",
@@ -28573,7 +28573,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -28605,11 +28605,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",
@@ -35164,7 +35164,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -35196,11 +35196,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",
@@ -41757,7 +41757,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -41789,11 +41789,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",
@@ -48422,7 +48422,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -48454,11 +48454,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",
@@ -55167,7 +55167,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -55199,11 +55199,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",
@@ -61520,7 +61520,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -61552,11 +61552,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",
@@ -61851,7 +61851,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -61883,11 +61883,11 @@
                   },
                   {
                     "classUnitId": "class_sorcerer",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_warlock",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_wizard",

@@ -5030,6 +5030,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitContinuation,
     ),
+    failedSavingThrowReactionReroll: account(
+      "continuation",
+      "failedSavingThrowReactionReroll",
+      at(
+        "packages/battle-runtime/src/battle-reducer/failed-saving-throw-reaction-reroll.ts",
+        "failedSavingThrowReactionRerollIssue",
+      ),
+      REASONS.unitContinuation,
+    ),
     grappler: account(
       "internal",
       "grappler",
@@ -5195,12 +5204,30 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitFact,
     ),
+    passiveConditionImmunity: account(
+      "internal",
+      "passiveConditionImmunity",
+      at(
+        "packages/battle-runtime/src/battle-reducer/combatant-conditions.ts",
+        "characterFeatureConditionImmunities",
+      ),
+      REASONS.unitFact,
+    ),
     spellDamageRollAbilityModifier: account(
       "internal",
       "spellDamageRollAbilityModifier",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier.ts",
         "spellDamageRollAbilityModifierOptions",
+      ),
+      REASONS.unitFact,
+    ),
+    abilityCheckAbilitySubstitution: account(
+      "internal",
+      "abilityCheckAbilitySubstitution",
+      at(
+        "packages/battle-runtime/src/battle-reducer/ability-check-ability-substitution.ts",
+        "abilityCheckAbilitySubstitutionsField",
       ),
       REASONS.unitFact,
     ),

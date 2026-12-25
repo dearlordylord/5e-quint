@@ -28,22 +28,22 @@ function applyBardProgression(level: number) {
   );
 }
 
-describe("MCP level 9 Bard availability", () => {
-  test("accepts a new Bard 9 progression and not a Bard 10 one", () => {
-    expect(applyBardProgression(9)).toMatchObject({
+describe("MCP level 10 Bard availability", () => {
+  test("accepts a new Bard 10 progression and not a Bard 11 one", () => {
+    expect(applyBardProgression(10)).toMatchObject({
       result: { tag: "accepted" },
     });
-    expect(applyBardProgression(10)).toMatchObject({
+    expect(applyBardProgression(11)).toMatchObject({
       result: { tag: "rejected" },
     });
   });
 
-  test("finalizes a complete Bard 9 draft", () => {
+  test("finalizes a complete Bard 10 draft", () => {
     const root = createMcpPlaySessionRoot();
     const draft = completeSupportedProgressionDraft({
-      draftId: "draft:level-nine-bard",
+      draftId: "draft:level-ten-bard",
       unitLibrary: root.unitLibrary,
-      progression: testProgression(root.unitLibrary, unitId("class_bard"), 9),
+      progression: testProgression(root.unitLibrary, unitId("class_bard"), 10),
       standardArrayAssignment: {
         str: 8,
         dex: 14,

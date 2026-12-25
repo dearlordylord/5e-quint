@@ -10,6 +10,7 @@ module observerSightExamples {
     illumination: "brightLight",
     obscuredBy: "none",
     sharedSurfaceContact: false,
+    observerTouchingStone: false,
   }
 
   pure val plain: ObserverSightFacts = {
@@ -25,6 +26,7 @@ module observerSightExamples {
     darkvisionUnimpededByMagicalDarkness: false,
     normalSightInTheDarkRange: 0,
     tremorsenseRange: 0,
+    stoneTremorsenseRange: 0,
     hasSpatialFacts: false,
     spatial: near,
   }
@@ -183,6 +185,24 @@ module observerSightExamples {
     }
   }
 
+  // Stonecunning's Tremorsense needs the observer on or touching stone, beside
+  // the surface both share. One that needs no stone isn't held back by it.
+  run test_tremorsense_that_needs_stone = {
+    val sensing = { ...plain, observerBlinded: true, stoneTremorsenseRange: 60 }
+    val onStone = { ...away(near, 60), sharedSurfaceContact: true, observerTouchingStone: true }
+    val offStone = { ...onStone, observerTouchingStone: false }
+    all {
+      assert(observerLocation(at(sensing, onStone)) == LocatedByTremorsense),
+      assert(observerLocation(at(sensing, offStone)) == NotLocated),
+      assert(observerLocation(at(sensing, { ...onStone, sharedSurfaceContact: false })) == NotLocated),
+      assert(observerLocation(at(sensing, { ...onStone, distanceFeet: 65 })) == NotLocated),
+      assert(observerLocation(at({ ...sensing, targetEthereal: true }, onStone)) == NotLocated),
+      assert(observerLocation(sensing) == LocationNeedsSpatialFacts),
+      assert(observerSight(at(sensing, onStone)) == DoesNotSee),
+      assert(observerLocation(at({ ...sensing, tremorsenseRange: 60 }, offStone)) == LocatedByTremorsense),
+    }
+  }
+
   // 20: every means that succeeds is named, and a rule can ask about some.
   run test_sight_by_chosen_means = {
     val blurBypass = Set("blindsight", "truesight")
@@ -250,6 +270,7 @@ module observerSightExamples {
       illumination: illumination,
       obscuredBy: obscuredBy,
       sharedSurfaceContact: true,
+      observerTouchingStone: true,
     })
 
   pure val observers: Set[ObserverSightFacts] =
@@ -257,7 +278,15 @@ module observerSightExamples {
       Set("aware", "blinded", "unconscious"),
       Set("plain", "invisible", "ethereal"),
       Set(false, true),
-      Set("none", "blindsight", "truesight", "darkvision", "normalSightInTheDark", "tremorsense"),
+      Set(
+        "none",
+        "blindsight",
+        "truesight",
+        "darkvision",
+        "normalSightInTheDark",
+        "tremorsense",
+        "stoneTremorsense",
+      ),
     ).map(((condition, target, seesInvisibleAndEthereal, sense)) => {
       ...plain,
       observerBlinded: condition == "blinded",
@@ -270,6 +299,7 @@ module observerSightExamples {
       darkvisionRange: if (sense == "darkvision") 30 else 0,
       normalSightInTheDarkRange: if (sense == "normalSightInTheDark") 30 else 0,
       tremorsenseRange: if (sense == "tremorsense") 30 else 0,
+      stoneTremorsenseRange: if (sense == "stoneTremorsense") 30 else 0,
     })
 
   // Seeing with the eyes needs line of sight.

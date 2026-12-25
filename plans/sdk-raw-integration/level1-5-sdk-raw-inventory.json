@@ -21538,22 +21538,29 @@
         "evidenceTags": ["deterministic-admission-projection"],
         "profileIds": [
           "character-creation.class-feature-source-fact-projection",
-          "character-sheet.ability-check-ability-substitution"
+          "character-sheet.ability-check-ability-substitution",
+          "unit-feature.ability-check-ability-substitution"
         ],
-        "profileOwnerBoundaries": ["character-creation", "character-sheet"],
+        "profileOwnerBoundaries": [
+          "character-battle-to-battle",
+          "character-creation",
+          "character-sheet"
+        ],
         "rowEvidenceOwnerBoundaries": ["character-creation", "character-sheet"],
         "selectedIdentityEvidenceDisposition": {
-          "owner": "character-creation and character-sheet deterministic projection owners",
-          "reason": "Primal Knowledge support is a retained CharacterBuild source fact plus Character Sheet Ability Check option projection. It has no battle-runtime selected Unit identity replay boundary; deterministic admission/projection tests bind the authored Unit identity to the executable Surface facts.",
+          "owner": "unit-feature.ability-check-ability-substitution",
+          "reason": "Primal Knowledge is a passive class feature with no activation of its own to replay; in battle it adds an ability choice to skill checks while Rage is active. Deterministic battle tests decode the authored SRD Unit record and admit it through the generic ability-check substitution owner; character-creation and character-sheet tests bind it to the Surface facts outside battle.",
           "tag": "not-applicable"
         },
         "source": "unit-profile-owner-evidence",
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": [
+          "character-battle-to-battle",
           "character-creation",
           "character-sheet"
         ],
         "unitEvidenceOwnerPaths": [
+          "packages/battle-runtime/src/primal-knowledge-battle-checks.test.ts",
           "packages/character-creation-runtime/src/index.test.ts",
           "packages/character-sheet-runtime/src/ability-checks.test.ts"
         ]

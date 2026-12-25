@@ -5,6 +5,8 @@ import {
 import type { CharacterBattleSpellSupportSchema } from "./character-battle-spell-support-schema.ts";
 import {
   CIRCLE_LAND_ARGUMENT,
+  FIENDISH_RESILIENCE_ARGUMENT,
+  INITIALIZATION_ARGUMENTS,
   KNOWN_FORMS_ARGUMENT,
   type InitializationArgument,
   type FinalizationInputGuidance,
@@ -21,8 +23,9 @@ import {
   characterSheetConstructionIssuesSummary,
   createFreshCharacterSheet,
   druidCircleLandChoicesForBuild,
+  fiendishResilienceDamageTypeChoicesForBuild,
 } from "@dnd/character-sheet-runtime";
-import { Hp } from "@dnd/shared/types";
+import { Hp, type DamageType } from "@dnd/shared/types";
 import type { DruidCircleLandChoice } from "@dnd/surface/surface/types";
 import { Result, Schema } from "effect";
 
@@ -51,10 +54,16 @@ export function characterFinalizationInput(input: {
     build,
     unitLibrary: input.root.unitLibrary,
   });
+  const resilience = fiendishResilienceDamageTypeChoicesForBuild({
+    build,
+    unitLibrary: input.root.unitLibrary,
+  });
   if (Result.isFailure(land))
     return initializationDiscoveryFailure(land.failure);
   if (Result.isFailure(wildShape))
     return initializationDiscoveryFailure(wildShape.failure);
+  if (Result.isFailure(resilience))
+    return initializationDiscoveryFailure(resilience.failure);
   const weaponBlockers = equippedWeaponBattleBlockersOutput({
     build,
     unitLibrary: input.root.unitLibrary,
@@ -66,6 +75,7 @@ export function characterFinalizationInput(input: {
       draftId: input.draftId,
       land: land.success,
       knownForms: wildShape.success?.knownFormRoster,
+      resilienceDamageTypes: resilience.success,
       equippedWeaponBattleBlockers: weaponBlockers.success,
       classSpellBattleSupport: characterBattleSpellSupportOutput({
         build,
@@ -98,10 +108,58 @@ function classSpellBattleSupportInstructions(
       : []),
     ...(support.some(({ tag }) => tag === "spellRecordUnavailable")
       ? [
-          "For resolveSpellRecordAvailability, the selected spell record could not be read. This alone establishes neither Battle entry nor a casting route. Canonical character-to-Battle admission determines whether an absent selection is runtime-detached or a handoff issue.",
+          "For resolveSpellRecordAvailability, the catalog has no record of the spell. The character enters Battle without that spell, and the table plays it.",
         ]
       : []),
   ];
+}
+
+function initializationRequirements(input: {
+  readonly land: readonly DruidCircleLandChoice[] | undefined;
+  readonly knownForms:
+    | CharacterBuildDruidWildShapeFacts["knownFormRoster"]
+    | undefined;
+  readonly resilienceDamageTypes: readonly DamageType[] | undefined;
+}) {
+  const { land, knownForms, resilienceDamageTypes } = input;
+  const notRequired = {
+    schema: Schema.optionalKey(Schema.Never),
+    instruction: undefined,
+  };
+  return {
+    [CIRCLE_LAND_ARGUMENT]:
+      land === undefined
+        ? notRequired
+        : {
+            schema: Schema.Struct({ land: Schema.Literals(land) }),
+            instruction:
+              "Choose the initial Circle Spells land explicitly. It is retained Character Sheet state and can change when a Long Rest finishes; it is not a permanent build choice.",
+          },
+    [KNOWN_FORMS_ARGUMENT]:
+      knownForms === undefined
+        ? notRequired
+        : {
+            schema: Schema.Array(StatBlockId).check(
+              Schema.isMinLength(knownForms.count),
+              Schema.isMaxLength(knownForms.count),
+              Schema.isUnique(),
+            ),
+            instruction: `Choose ${knownForms.count} distinct known ${knownForms.creatureType} forms from list_stat_blocks, each with Challenge Rating at most ${knownForms.maxChallengeRating}; Fly Speed is ${knownForms.flySpeed}. Supply their canonical Stat Block ids.`,
+          },
+    [FIENDISH_RESILIENCE_ARGUMENT]:
+      resilienceDamageTypes === undefined
+        ? notRequired
+        : {
+            schema: Schema.Struct({
+              damageType: Schema.Literals(resilienceDamageTypes),
+            }),
+            instruction:
+              "Choose the damage type Fiendish Resilience resists: a new character has already rested. It is retained Character Sheet state and can change when a Short or Long Rest finishes. A Warlock who gains level 10 in play has none until the next rest.",
+          },
+  } as const satisfies Record<
+    InitializationArgument,
+    { readonly schema: unknown; readonly instruction: string | undefined }
+  >;
 }
 
 function characterSheetInitializationCall(input: {
@@ -112,45 +170,30 @@ function characterSheetInitializationCall(input: {
   readonly knownForms:
     | CharacterBuildDruidWildShapeFacts["knownFormRoster"]
     | undefined;
+  readonly resilienceDamageTypes: readonly DamageType[] | undefined;
 }): Exclude<FinalizationInputGuidance, null> {
-  const { land, knownForms } = input;
-  const requiredArguments: InitializationArgument[] = [
-    ...(land === undefined ? [] : ([CIRCLE_LAND_ARGUMENT] as const)),
-    ...(knownForms === undefined ? [] : ([KNOWN_FORMS_ARGUMENT] as const)),
-  ];
+  const requirements = initializationRequirements(input);
   const argumentsSchema = mcpObjectJsonSchema(
     Schema.Struct({
       ...FinalizeCharacterArgsSchema.fields,
       draftId: Schema.Literal(input.draftId),
-      druidCircleLand:
-        land === undefined
-          ? Schema.optionalKey(Schema.Never)
-          : Schema.Struct({ land: Schema.Literals(land) }),
+      druidCircleLand: requirements.druidCircleLand.schema,
       druidWildShapeKnownFormStatBlockIds:
-        knownForms === undefined
-          ? Schema.optionalKey(Schema.Never)
-          : Schema.Array(StatBlockId).check(
-              Schema.isMinLength(knownForms.count),
-              Schema.isMaxLength(knownForms.count),
-              Schema.isUnique(),
-            ),
+        requirements.druidWildShapeKnownFormStatBlockIds.schema,
+      fiendishResilience: requirements.fiendishResilience.schema,
     }),
   );
+  const required = INITIALIZATION_ARGUMENTS.flatMap((argument) => {
+    const { instruction } = requirements[argument];
+    return instruction === undefined ? [] : [{ argument, instruction }];
+  });
   const instructions = [
     "Review equippedWeaponBattleBlockers before planning an encounter. Ownership and equipping remain valid for noncombat use; resolve any listed Battle-entry blockers using their nextStep guidance.",
     ...classSpellBattleSupportInstructions(input.classSpellBattleSupport),
     "The Character Build is complete. This schema describes the operation arguments for finalize_character; add the current playSessionId when invoking the hosted tool. Supply these initialization choices to create the in-play Character Sheet; no additional creation-hole fills are needed.",
-    ...(land === undefined
-      ? []
-      : [
-          "Choose the initial Circle Spells land explicitly. It is retained Character Sheet state and can change when a Long Rest finishes; it is not a permanent build choice.",
-        ]),
-    ...(knownForms === undefined
-      ? []
-      : [
-          `Choose ${knownForms.count} distinct known ${knownForms.creatureType} forms from list_stat_blocks, each with Challenge Rating at most ${knownForms.maxChallengeRating}; Fly Speed is ${knownForms.flySpeed}. Supply their canonical Stat Block ids.`,
-        ]),
+    ...required.map(({ instruction }) => instruction),
   ];
+  const requiredArguments = required.map(({ argument }) => argument);
   const [first, ...rest] = requiredArguments;
   return first === undefined
     ? {
@@ -236,6 +279,9 @@ export function createCharacterSheetForFinalization(input: {
             druidWildShapeKnownFormStatBlockIds:
               input.args.druidWildShapeKnownFormStatBlockIds,
           }),
+      ...(input.args.fiendishResilience === undefined
+        ? {}
+        : { fiendishResilience: input.args.fiendishResilience }),
     }),
     (issues) =>
       errorContent("Character finalization session failed.", {

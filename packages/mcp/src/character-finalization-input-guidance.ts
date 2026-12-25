@@ -5,9 +5,11 @@ import { CharacterBattleSpellSupportSchema } from "./character-battle-spell-supp
 
 export const CIRCLE_LAND_ARGUMENT = "druidCircleLand";
 export const KNOWN_FORMS_ARGUMENT = "druidWildShapeKnownFormStatBlockIds";
-const INITIALIZATION_ARGUMENTS = [
+export const FIENDISH_RESILIENCE_ARGUMENT = "fiendishResilience";
+export const INITIALIZATION_ARGUMENTS = [
   CIRCLE_LAND_ARGUMENT,
   KNOWN_FORMS_ARGUMENT,
+  FIENDISH_RESILIENCE_ARGUMENT,
 ] as const satisfies readonly (keyof typeof FinalizeCharacterArgsSchema.fields)[];
 export type InitializationArgument = (typeof INITIALIZATION_ARGUMENTS)[number];
 const FinalizationCallFields = {

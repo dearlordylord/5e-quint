@@ -241,7 +241,7 @@ describe("Character Sheet runtime / spend a limited use outside a battle", () =>
     ).toBe("The Character Sheet has no uses of Large Form.");
   });
 
-  test("exactly five features of the SRD collection can be spent", () => {
+  test("exactly six features of the SRD collection can be spent", () => {
     // A new feature of this shape needs a look at the rest of its rules before
     // it joins the list: what else a use costs, ends or forbids.
     const sheet = sheetFor(barbarian);
@@ -251,8 +251,9 @@ describe("Character Sheet runtime / spend a limited use outside a battle", () =>
         const result = spend(sheet, id);
         return (
           Result.isSuccess(result) ||
-          result.failure.message !==
-            `${name} can't be used on the Character Sheet outside a battle.`
+          !result.failure.message.startsWith(
+            `${name} can't be used on the Character Sheet`,
+          )
         );
       })
       .map(({ id }) => id);
@@ -262,8 +263,27 @@ describe("Character Sheet runtime / spend a limited use outside a battle", () =>
         "orc_adrenaline_rush",
         "sorcerer_innate_sorcery",
         "species_dragonborn_draconic_flight",
+        "species_dwarf_stonecunning",
         "species_goliath_large_form",
       ]),
+    );
+  });
+
+  test("Stonecunning spends a use on the sheet", () => {
+    const sheet = sheetFor(levelFiveBuild("fighter", "species_dwarf"));
+    const spent = Result.getOrThrow(spend(sheet, "species_dwarf_stonecunning"));
+    expect(pool(spent, "species_dwarf_stonecunning")).toMatchObject({
+      count: 3,
+      expended: 1,
+    });
+  });
+
+  test("Giant Ancestry has no uses, and the refusal says that its benefits don't run", () => {
+    const sheet = sheetFor(levelFiveBuild("fighter", "species_goliath"));
+    const trait = "species_goliath_giant_ancestry";
+    expect(pool(sheet, trait)).toBeUndefined();
+    expect(failureMessage(spend(sheet, trait))).toBe(
+      "Giant Ancestry can't be used on the Character Sheet or in a battle yet: the table applies the chosen benefit and counts its uses.",
     );
   });
 

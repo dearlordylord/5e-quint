@@ -237,6 +237,35 @@ describe("battle runtime: Bardic Inspiration", () => {
     ).toBe(false);
   });
 
+  test("Bardic Inspiration started without a target asks the offered question", () => {
+    const state = bardicInspirationBattle({ charismaModifier: 3 });
+    const subject = bardicInspirationSubject(bardicInspirationUnit().id);
+    const { initialHoles } = findAct(state, subject);
+    const started = resolveBattleSubject({
+      session: state,
+      subject,
+      fills: [],
+    });
+
+    expect(started).toMatchObject({
+      tag: "needsHoles",
+      frontier: { kind: "holes", holes: initialHoles },
+    });
+    expect(initialHoles).toMatchObject([
+      {
+        targetSpatialFactRequest: {
+          kind: "bardicInspirationTargetWithinRange",
+          bardId: fighterId,
+          rangeFeet: 60,
+        },
+        targetHearingFactRequest: {
+          kind: "bardicInspirationTargetCanHear",
+          bardId: fighterId,
+        },
+      },
+    ]);
+  });
+
   test("Bardic Inspiration rejects missing range facts before spending resources", () => {
     const bardicInspiration = bardicInspirationUnit();
     const state = bardicInspirationBattle({ charismaModifier: 3 });

@@ -5864,6 +5864,12 @@ export type BattleExpendedBardicInspirationDie = BattleD20TestRollKey & {
   readonly dieSize: DamageDieSize;
 };
 
+/** A failed saving throw that a reactor's Reaction had rerolled (Countercharm). */
+export type BattleTakenFailedSavingThrowReactionReroll =
+  BattleD20TestRollKey & {
+    readonly reactorId: CombatantId;
+  };
+
 /** A roll that took its roller's D20 Test feature die. */
 export type BattleTakenD20TestFeatureDie = BattleD20TestRollKey & {
   readonly procedureRef: BattleProcedureExecutionRef;
@@ -5935,6 +5941,8 @@ export type BattleAcceptedSubjectReplayEvidence = {
   readonly acceptedFailedSavingThrowRerolls?: ReadonlyNonEmptyArray<BattleD20TestRollKey>;
   /** The saving throws of this subject that spent a use of a trait to succeed on a failure. */
   readonly acceptedFailedSavingThrowSuccesses?: ReadonlyNonEmptyArray<BattleD20TestRollKey>;
+  /** The failed saving throws of this subject that a reactor spent its Reaction to have rerolled. */
+  readonly acceptedFailedSavingThrowReactionRerolls?: ReadonlyNonEmptyArray<BattleTakenFailedSavingThrowReactionReroll>;
   /**
    * The saving throw holes of this subject whose after-roll decisions were
    * accepted, a decline included. Once a Reaction interrupted the subject, it
@@ -6490,6 +6498,18 @@ export type BattleTargetSightRequest = {
   readonly sightFactsRequiredFor: readonly CombatantId[];
 };
 /**
+ * A fact that a question asks of the table about each target chosen for it, as
+ * the table gives it back with the target's id.
+ */
+export type BattleChosenTargetFactRequest<
+  Kind extends BattleTargetSpatialFact["kind"],
+> = Kind extends unknown
+  ? Omit<
+      Extract<BattleTargetSpatialFact, { readonly kind: Kind }>,
+      "targetId" | "carriedCreatureId" | "sightFacts"
+    >
+  : never;
+/**
  * The sources of a Frightened creature's fear. Its attack rolls and ability
  * checks have Disadvantage while one is within its line of sight, so the table
  * answers with one `frightenedSourceSight` fact for each. On an attack roll, a source
@@ -6513,6 +6533,20 @@ export type BattleTargetChoiceHole = Extract<
     readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
     readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
     readonly targetSightRequest?: BattleTargetSightRequest;
+    /** Present when the target needs a fact of the table that no other request names. */
+    readonly targetSpatialFactRequest?: BattleChosenTargetFactRequest<
+      | "bardicInspirationTargetWithinRange"
+      | "grappleTargetWithinReach"
+      | "shoveTargetWithinReach"
+      | "stagedConditionShakeAwakeActorWithin5Feet"
+      | "areaControlShakeAwakePhysicalReachability"
+      | "heightenedStepOfTheWindCarryEligible"
+    >;
+    /**
+     * The fact that the target hears the user, which answers a
+     * `targetSightRequest` for sight or hearing without `sightFacts`.
+     */
+    readonly targetHearingFactRequest?: BattleChosenTargetFactRequest<"bardicInspirationTargetCanHear">;
     /** The attack is optional: `notTaken` says that none is made. */
     readonly acceptsNotTaken?: true;
     readonly visibleSecondaryDamageTargetRequest?: {
@@ -6610,6 +6644,7 @@ export type BattleSavingThrowRerollHoleOptions =
     readonly failedSavingThrowRerolls?: readonly [
       BattleFailedSavingThrowRerollOption,
     ];
+    readonly failedSavingThrowReactionRerolls?: ReadonlyNonEmptyArray<BattleFailedSavingThrowReactionRerollOption>;
   };
 /**
  * The dice a D20 Test hole offers to add to a test that stands failed, once
@@ -6644,7 +6679,16 @@ export type BattleFailedSavingThrowSuccessHoleOptions = {
 export type BattleSavingThrowAfterRollHoleOptions =
   BattleSavingThrowRerollHoleOptions &
     BattleCheckOrSaveAddedDieHoleOptions &
-    BattleFailedSavingThrowSuccessHoleOptions;
+    BattleFailedSavingThrowSuccessHoleOptions &
+    BattleUndecidedRollersHoleField;
+/**
+ * Who still has something to decide about their roll, on a question that
+ * several creatures' saving throws answer. What the question offers is the
+ * first one's.
+ */
+export type BattleUndecidedRollersHoleField = {
+  readonly undecidedRollerIds?: ReadonlyNonEmptyArray<CombatantId>;
+};
 export type BattleObjectContactSavingThrowOutcomeHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -7395,6 +7439,51 @@ export type BattleFailedSavingThrowRerollOption = {
    */
   readonly bonus: ClassLevel;
 };
+export const FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND =
+  "failed_saving_throw_reaction_reroll";
+/**
+ * A Reaction another creature, or the roller itself, can take to have a saving
+ * throw that stands failed rerolled; the new roll has Advantage (Countercharm).
+ * The hole offers one for each creature that could take it.
+ */
+export type BattleFailedSavingThrowReactionRerollOption = {
+  readonly effectKind: typeof FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND;
+  readonly label: string;
+  /** The creature that takes the Reaction. */
+  readonly reactorId: CombatantId;
+  /** The creature whose failed saving throw is rerolled. */
+  readonly rollerId: CombatantId;
+  readonly procedureRef: BattleProcedureExecutionRef;
+  /** How near the roller must be to a reactor that isn't the roller. */
+  readonly rangeFeet: MovementFeet;
+  /**
+   * `required` when the reactor isn't the roller: the engine has no
+   * positions, so the decision states that the roller is within range.
+   */
+  readonly reactorWithinRangeFact: "required" | "notRequired";
+  /**
+   * The mode of the new roll: Advantage, unless a Disadvantage on the save
+   * cancels it.
+   */
+  readonly newRollMode: "advantage" | "normal";
+};
+/**
+ * The decision on a failed saving throw Reaction reroll: no one takes it, or a
+ * reactor takes its Reaction and the new roll replaces the save. A reactor
+ * that isn't the roller states that the roller is within its range.
+ */
+export type BattleFailedSavingThrowReactionRerollDecision =
+  | {
+      readonly kind: "decline";
+      readonly effectKind: typeof FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND;
+    }
+  | {
+      readonly kind: "reroll";
+      readonly effectKind: typeof FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND;
+      readonly reactorId: CombatantId;
+      readonly reactorWithinRange?: true;
+      readonly replacement: BattleD20TestOutcomeReplacement;
+    };
 /**
  * A failed saving throw reroll's decision. Under Advantage or Disadvantage it
  * rerolls one chosen die; each replacement states the new roll and the
@@ -7514,7 +7603,8 @@ export type BattleRolledOutcomeAddedDieDecisions = readonly [
 export type BattleRolledOutcomeD20TestRerollDecision =
   | BattleD20TestNaturalOneRerollOutcomeDecision
   | BattleHeroicInspirationOutcomeRerollDecision
-  | BattleFailedSavingThrowRerollDecision;
+  | BattleFailedSavingThrowRerollDecision
+  | BattleFailedSavingThrowReactionRerollDecision;
 /**
  * A rolled outcome's D20 Test reroll decisions in the order the roller made
  * them, as on an attack roll (ASSUMPTIONS.md A55).
@@ -9064,6 +9154,7 @@ export type BattleSpellSavingThrowOutcomeHole =
     readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
     /** Without it, cover adds to a Dexterity save on each target's outcome. */
     readonly saveCover?: BattleSpellSaveCover;
+    readonly undecidedRollerIds?: ReadonlyNonEmptyArray<CombatantId>;
     readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
     readonly heroicInspirationRerolls?: readonly [
       BattleHeroicInspirationRerollOption,
@@ -9071,6 +9162,12 @@ export type BattleSpellSavingThrowOutcomeHole =
     readonly failedSavingThrowRerolls?: readonly [
       BattleFailedSavingThrowRerollOption,
     ];
+    readonly failedSavingThrowReactionRerolls?: ReadonlyNonEmptyArray<BattleFailedSavingThrowReactionRerollOption>;
+    /**
+     * The conditions the save's effect surely applies to a creature that fails
+     * it. Without the field the hole doesn't say: the effect can still apply one.
+     */
+    readonly failedSaveConditions?: ReadonlyNonEmptyArray<Condition>;
     readonly failedSavingThrowSuccesses?: readonly [
       BattleFailedSavingThrowSuccessOption,
     ];
@@ -9130,6 +9227,7 @@ export type BattleGrantedAreaSaveDamageActionSavingThrowOutcomeHole = {
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
   readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
+  readonly undecidedRollerIds?: ReadonlyNonEmptyArray<CombatantId>;
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
   readonly heroicInspirationRerolls?: readonly [
     BattleHeroicInspirationRerollOption,
@@ -9162,6 +9260,7 @@ export type BattleGlyphExplosiveRuneSavingThrowOutcomeHole = {
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
   readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
+  readonly undecidedRollerIds?: ReadonlyNonEmptyArray<CombatantId>;
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
   readonly heroicInspirationRerolls?: readonly [
     BattleHeroicInspirationRerollOption,
@@ -9187,6 +9286,7 @@ export type BattleUnitFeatureSavingThrowOutcomeHole = {
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
   readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
+  readonly undecidedRollerIds?: ReadonlyNonEmptyArray<CombatantId>;
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
   readonly heroicInspirationRerolls?: readonly [
     BattleHeroicInspirationRerollOption,
@@ -9288,6 +9388,7 @@ export type BattleHitSavingThrowOutcomeHoleFacts = {
   | "targetAutomaticFailures"
   | "targetAutomaticSuccesses"
   | "relationshipFactRequest"
+  | "undecidedRollerIds"
   | "d20TestNaturalOneRerolls"
   | "heroicInspirationRerolls"
   | "failedSavingThrowRerolls"
@@ -9362,6 +9463,7 @@ export type BattleHitPointHealingPoolDistributionHole = {
     readonly poolHitPoints: Hp;
     readonly perTargetCap: "halfHitPointMaximum";
   };
+  readonly targetSpatialFactRequest: BattleChosenTargetFactRequest<"magicActionHealingPoolTargetWithinRange">;
   readonly choices: readonly CombatantId[];
 };
 export type BattleDeathSavingThrowHole = {
@@ -9808,6 +9910,8 @@ export type BattleAbilityCheckHole = {
   readonly skill: Skill;
   readonly dc: DifficultyClass;
   readonly rollMode?: AttackRollMode;
+  /** Other abilities the roller can make the check with instead. */
+  readonly abilitySubstitutions?: ReadonlyNonEmptyArray<BattleAbilityCheckAbilitySubstitution>;
   /** The roll modifier effects that reach this roll, when any does. */
   readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
   /** Another creature makes the check: the fill's fact that it is close enough. */
@@ -9820,6 +9924,16 @@ export type BattleAbilityCheckHole = {
   ];
 } & BattleCheckOrSaveAddedDieHoleOptions &
   BattleAbilityCheckSuccessHoleOptions;
+/**
+ * An ability the roller can make a skill check with instead of the check's
+ * own, the feature that allows it, and the roll mode the check has with it
+ * (SRD 5.2.1 classes.md: Primal Knowledge).
+ */
+export type BattleAbilityCheckAbilitySubstitution = {
+  readonly ability: Ability;
+  readonly rollMode?: AttackRollMode;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+};
 /**
  * What an ability check's hole asks once the check stands successful and a
  * reactor could lower it.
@@ -9902,6 +10016,8 @@ export type BattleGrappleOutcomeHole = {
   | {
       readonly mode: "escapeCheck";
       readonly rollMode?: AttackRollMode;
+      /** Other abilities the roller can make the check with instead. */
+      readonly abilitySubstitutions?: ReadonlyNonEmptyArray<BattleAbilityCheckAbilitySubstitution>;
       /** The roll modifier effects that reach the check, when any does. */
       readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
       readonly targetSavingThrowChoices?: never;

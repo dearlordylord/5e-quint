@@ -754,6 +754,75 @@ describe("action-economy-algebra", () => {
     expect(canSpendBonusAction(restricted)).toBe(false);
   });
 
+  // spells.md, Slow: "On its turns, it can take either an action or a Bonus
+  // Action, not both". classes.md, Abjure Foes: "a target can do only one of the
+  // following on its turns: move, take an action, or take a Bonus Action."
+  it.each([
+    { limit: "Slow", limited: enableActionOrBonusActionExclusion },
+    {
+      limit: "Abjure Foes",
+      limited: (turn: ActionEconomyState) =>
+        enableMovementActionBonusActionExclusion(turn, false),
+    },
+  ])(
+    "keeps what goes on with the one action or Bonus Action taken under $limit",
+    ({ limited }) => {
+      const turn = limited(resetTurnActionEconomy(emptyActionEconomyState()));
+      const attacked = Result.getOrThrow(spendAction(turn, "attack"));
+      const owesAnAttack = {
+        ...attacked,
+        actionResources: [classFeatureExtraAttackActionResource],
+      };
+      expect(canSpendAction(owesAnAttack, "attack")).toBe(true);
+      expect(canSpendUnarmedStrikeActionResource(owesAnAttack)).toBe(true);
+      expect(canSpendAction(owesAnAttack, "magic")).toBe(false);
+      expect(canSpendBonusAction(owesAnAttack)).toBe(false);
+      const done = Result.getOrThrow(spendAction(owesAnAttack, "attack"));
+      expect(canSpendAction(done, "attack")).toBe(false);
+
+      const withASecondAction = {
+        ...attacked,
+        actionResources: [turnActionResource],
+      };
+      expect(canSpendAction(withASecondAction, "attack")).toBe(false);
+      expect(canSpendUnlistedAction(withASecondAction)).toBe(false);
+      expect(canSpendUnarmedStrikeActionResource(withASecondAction)).toBe(
+        false,
+      );
+      expect(Result.isFailure(spendAction(withASecondAction, "attack"))).toBe(
+        true,
+      );
+
+      const bonusActionTaken = Result.getOrThrow(
+        spendActivationResource(turn, { kind: "bonusAction" }),
+      );
+      const strikesLeft = {
+        ...bonusActionTaken,
+        actionResources: [
+          ...bonusActionTaken.actionResources,
+          monkFocusFlurryOfBlowsActionResource,
+        ],
+      };
+      expect(canSpendUnarmedStrikeActionResource(strikesLeft)).toBe(true);
+      expect(canSpendAction(strikesLeft, "attack")).toBe(false);
+    },
+  );
+
+  it("spends the attacks left of the Attack action before another action", () => {
+    const surged = grantTestUnitActionResource();
+    const { state, spentResource } = Result.getOrThrow(
+      spendUnarmedStrikeActionResource({
+        ...surged,
+        actionResources: [
+          ...surged.actionResources,
+          classFeatureExtraAttackActionResource,
+        ],
+      }),
+    );
+    expect(spentResource).toEqual(classFeatureExtraAttackActionResource);
+    expect(state.actionResources).toEqual(surged.actionResources);
+  });
+
   it("restricts a turn to one of Movement, an Action, or a Bonus Action", () => {
     const restricted = enableMovementActionBonusActionExclusion(
       resetTurnActionEconomy(emptyActionEconomyState()),

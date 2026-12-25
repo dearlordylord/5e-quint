@@ -2,170 +2,26 @@
 // SRD 5.2.1 classes.md, Rage: "You can enter it as a Bonus Action if you
 // aren't wearing Heavy armor." No battle is needed, so a Barbarian can spend a
 // Rage at the table, and the next battle starts with the uses that are left.
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { characterDraftId } from "@dnd/character-creation-runtime";
 import { describe, expect, it } from "vitest";
 import { declineAttackDamageUsesAsync } from "../test-support/attack-damage-uses.ts";
 import {
-  acceptancePlaySessionId,
   attackRollFill,
   attackTargetFill,
   createAndFinalizeElfWizardTwo,
   createAndFinalizeOrcBarbarianOne,
   get,
-  isJsonObject,
   jsonObjectArrayAt,
   rolledDiceFill,
   type JsonObject,
 } from "../test-support/mcp-acceptance-scenarios.ts";
+import { SURFACES } from "./battle-surface-client.test-support.ts";
 import {
-  SURFACES,
-  type Surface,
-} from "./battle-surface-client.test-support.ts";
-import { createMcpApplicationServices } from "./composition-root.ts";
-import { createDndMcpProtocolServer } from "./protocol-server.ts";
-import { characterIdFromDraftId } from "./session-store.ts";
+  characterIdOf,
+  tableOn,
+} from "./created-character-table.test-support.ts";
 
 const BARBARIAN_DRAFT = "draft:limited-use-barbarian";
 const WIZARD_DRAFT = "draft:limited-use-wizard";
-const characterIdOf = (draftId: string) =>
-  String(characterIdFromDraftId(characterDraftId(draftId)));
-
-type Reply = { readonly isError: boolean; readonly payload: JsonObject };
-
-/** A Play Session on one MCP tool surface, played one tool call at a time. */
-async function tableOn(surface: Surface) {
-  const [clientTransport, serverTransport] =
-    InMemoryTransport.createLinkedPair();
-  const host = createDndMcpProtocolServer(
-    createMcpApplicationServices(),
-    undefined,
-    { toolSurface: surface, requestIdentity: { tag: "localProcess" } },
-  );
-  const client = new Client({ name: "limited-use", version: "0.1.0" });
-  await host.server.connect(serverTransport);
-  await client.connect(clientTransport);
-  const playSessionId = await acceptancePlaySessionId(client);
-
-  const send = async (name: string, args: JsonObject): Promise<Reply> => {
-    const response = await client.callTool({
-      name,
-      arguments: { playSessionId, ...args },
-    });
-    const [content] = Array.isArray(response.content) ? response.content : [];
-    const payload: unknown =
-      isJsonObject(content) && typeof content.text === "string"
-        ? JSON.parse(content.text)
-        : undefined;
-    if (!isJsonObject(payload)) throw new Error(`${name}: no payload.`);
-    return { isError: response.isError === true, payload };
-  };
-  const accepted = async (name: string, args: JsonObject) => {
-    const reply = await send(name, args);
-    expect(reply.isError, JSON.stringify(reply.payload)).toBe(false);
-    return reply.payload;
-  };
-
-  /** Opens the first act with this summary, the way the surface offers it. */
-  const openAct = async (summary: string) => {
-    const discovered = await accepted("discover_battle_acts", {});
-    const acts = jsonObjectArrayAt(
-      discovered,
-      "operation.result.envelope.frontier.acts",
-    );
-    const index = acts.findIndex((act) => act.summary === summary);
-    const subject = acts[index]?.subject;
-    if (!isJsonObject(subject)) throw new Error(`No act: ${summary}`);
-    if (surface === "chatgpt") {
-      const [ready] = jsonObjectArrayAt(
-        discovered,
-        `chatGptBattleOperations.acts.${index}.readyCalls`,
-      );
-      if (typeof ready?.tool !== "string" || !isJsonObject(ready.arguments))
-        throw new Error(`No ready call: ${summary}`);
-      await accepted(ready.tool, ready.arguments);
-    }
-    const sendFill = (fill: JsonObject) =>
-      surface === "chatgpt"
-        ? send("provide_battle_input", { fill })
-        : send("fill_battle_hole", { subject, fill });
-    return {
-      subject,
-      send: sendFill,
-      answer: async (fill: JsonObject) => {
-        const reply = await sendFill(fill);
-        expect(reply.isError, JSON.stringify(reply.payload)).toBe(false);
-        return reply.payload;
-      },
-    };
-  };
-  type OpenAct = Awaited<ReturnType<typeof openAct>>;
-
-  /** Takes the Reaction spell that the open act's interrupt offers. */
-  const castReactionSpell = async (interrupted: JsonObject, act: OpenAct) => {
-    if (surface === "chatgpt") {
-      const cast = jsonObjectArrayAt(
-        interrupted,
-        "chatGptBattleOperations.readyCalls",
-      ).find((call) => call.tool === "cast_spell");
-      if (!isJsonObject(cast?.arguments))
-        throw new Error("No cast_spell call.");
-      return accepted("cast_spell", cast.arguments);
-    }
-    const frontier = get(interrupted, "operation.result.envelope.frontier");
-    const [offered] = isJsonObject(frontier)
-      ? jsonObjectArrayAt(frontier, "choices")
-      : [];
-    const subject = get(offered, "choice.subject");
-    if (!isJsonObject(subject)) throw new Error("No Reaction spell offered.");
-    return act.answer({
-      kind: "interruptDecision",
-      holeId: get(frontier, "decisionHole.holeId"),
-      value: {
-        kind: "resolve",
-        responderId: subject.reactorId,
-        choice: {
-          kind: "castTriggeredReactionSpell",
-          procedureRef: subject.procedureRef,
-          fills: [],
-        },
-      },
-    });
-  };
-
-  const endTurn = async (actorId: string) => {
-    if (surface === "regular") return accepted("end_turn", { actorId });
-    const discovered = await accepted("discover_battle_acts", {});
-    const [ready] = jsonObjectArrayAt(
-      discovered,
-      "chatGptBattleOperations.acts",
-    )
-      .filter((act) => act.label === "End Turn")
-      .flatMap((act) => jsonObjectArrayAt(act, "readyCalls"));
-    if (!isJsonObject(ready?.arguments)) throw new Error("No End Turn call.");
-    return accepted("end_turn", ready.arguments);
-  };
-
-  return {
-    client,
-    accepted,
-    openAct,
-    castReactionSpell,
-    endTurn,
-    spendLimitedUse: (unitId: string) =>
-      send(
-        surface === "chatgpt"
-          ? "spend_limited_use"
-          : "apply_character_session_operation",
-        {
-          characterId: characterIdOf(BARBARIAN_DRAFT),
-          operation: { kind: "spendLimitedUse", unitId },
-        },
-      ),
-    close: () => Promise.allSettled([client.close(), host.server.close()]),
-  };
-}
 
 function combatant(payload: JsonObject, combatantId: string) {
   return jsonObjectArrayAt(
@@ -187,7 +43,10 @@ describe.each(SURFACES)("a limited use on the %s surface", (surface) => {
 
       // A level 1 Barbarian has 2 Rages; a third is refused.
       for (const expended of [1, 2]) {
-        const spent = await table.spendLimitedUse("barbarian_rage");
+        const spent = await table.spendLimitedUse(
+          BARBARIAN_DRAFT,
+          "barbarian_rage",
+        );
         expect(spent.isError).toBe(false);
         expect(get(spent.payload, "operation.result")).toMatchObject({
           result: { tag: "limitedUseSpent", unitId: "barbarian_rage" },
@@ -198,7 +57,10 @@ describe.each(SURFACES)("a limited use on the %s surface", (surface) => {
           },
         });
       }
-      const refused = await table.spendLimitedUse("barbarian_rage");
+      const refused = await table.spendLimitedUse(
+        BARBARIAN_DRAFT,
+        "barbarian_rage",
+      );
       expect(refused.isError).toBe(true);
       expect(get(refused.payload, "operation.result.details")).toMatchObject({
         code: "CHARACTER_SESSION_OPERATION_INVALID",
@@ -209,7 +71,10 @@ describe.each(SURFACES)("a limited use on the %s surface", (surface) => {
 
       // Adrenaline Rush grants Temporary Hit Points equal to the Proficiency
       // Bonus, which the sheet keeps.
-      const rushed = await table.spendLimitedUse("orc_adrenaline_rush");
+      const rushed = await table.spendLimitedUse(
+        BARBARIAN_DRAFT,
+        "orc_adrenaline_rush",
+      );
       expect(rushed.isError).toBe(false);
       expect(get(rushed.payload, "operation.result.character")).toMatchObject({
         hitPoints: { tempHp: 2 },

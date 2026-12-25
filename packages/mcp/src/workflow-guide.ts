@@ -77,6 +77,10 @@ export function workflowGuide(toolSurface: McpToolSurface) {
     selectionPolicies: {
       finesseWeaponAbility:
         "For a Finesse weapon, Battle considers the character's Strength and Dexterity modifiers, selects the stronger modifier as the default attack ability, and returns both attack variants when the modifiers tie. This is a product selection policy over both rules-legal abilities; it does not claim that the SRD requires automatic selection. Separately granted ability choices, such as Pact of the Blade, remain available through their feature contracts.",
+      abilityCheckAbility:
+        "When an ability check's hole lists abilitySubstitutions, the roller can make that check with a listed ability instead of the check's own. Add that ability's modifier, keep the same skill's Proficiency Bonus or Expertise, and roll with that entry's rollMode (one d20 if it has none) instead of the hole's. A modifier that names the check's own ability, such as +10 to Dexterity (Stealth) checks, doesn't apply to it.",
+      failedSaveReactionReroll:
+        "When a saving throw's hole comes back with failedSavingThrowReactionRerolls, the creature named as rollerId failed, and the one named as reactorId can take its Reaction to have that save rerolled. Whoever plays the reactor decides. Give the same fill again with d20TestRerolls on that outcome: kind reroll with reactorId and the new roll as replacement in the listed newRollMode, or kind decline. When reactorWithinRangeFact is required, add reactorWithinRange true if the table confirms that the roller is within rangeFeet, and decline otherwise.",
     },
     naturalLanguagePolicy:
       "MCP does not own synonym lists for character options. Use returned Unit names/ids and current creation holes as the source of truth; ask a clarification for terms such as 'warrior' before selecting class_fighter.",

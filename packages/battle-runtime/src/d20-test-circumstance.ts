@@ -4,6 +4,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.CONDITION_ROLL_MODE
 import type { CombatantId } from "./identity.ts";
 import type {
+  BattleAbilityCheckHole,
   BattleAttackRollResult,
   BattleD20TestOutcome,
   BattleFill,
@@ -12,6 +13,8 @@ import type {
   BattleSavingThrowChoice,
 } from "./battle-state-execution.ts";
 import { Boolean, Brand, Result, Struct } from "effect";
+import { map as mapNonEmpty } from "effect/Array";
+import { optionalProperty } from "./optional-property.ts";
 import { PRONE_ATTACK_ADVANTAGE_DISTANCE_FEET } from "./battle-reducer/domain-constants.ts";
 import {
   EMPTY_CONDITION_STATE,
@@ -806,9 +809,34 @@ function holeWithTableD20TestCircumstances(input: {
   if (request === undefined) return hole;
   const withRollMode = {
     ...hole,
+    ...abilitySubstitutionsWithTableSource(
+      hole,
+      input.admitted.get(request.requestRef)?.source,
+    ),
     rollMode: effectiveD20TestRollMode({ request, admitted: input.admitted }),
   };
   return withRollMode;
+}
+
+// The table's circumstance reaches the check whichever ability its roller
+// uses, so it combines with each other ability's own roll mode.
+function abilitySubstitutionsWithTableSource(
+  hole: BattleHole,
+  tableSource: TableD20TestCircumstanceSource | undefined,
+): Pick<BattleAbilityCheckHole, "abilitySubstitutions"> {
+  if (!("abilitySubstitutions" in hole)) return {};
+  return optionalProperty(
+    "abilitySubstitutions",
+    hole.abilitySubstitutions === undefined
+      ? undefined
+      : mapNonEmpty(hole.abilitySubstitutions, (substitution) => ({
+          ...substitution,
+          rollMode: combineD20TestRollMode(
+            mechanicalD20TestRollModeSources(substitution.rollMode),
+            tableSource,
+          ),
+        })),
+  );
 }
 
 // The table's circumstance reaches whichever save the Grapple or Shove target

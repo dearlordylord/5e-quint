@@ -1,4 +1,3 @@
-import { characterClassLevel } from "@dnd/shared/game-facts";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
@@ -19,40 +18,20 @@ import {
   type ClassLevelPathScenario,
 } from "./class-level-path-comparison.test-support.ts";
 import {
+  createCharacterDraft,
+  discoverCreationHoles,
+  fillCreationHoles,
   restoreCharacterBuild,
   retainCharacterBuild,
   type CharacterBuild,
 } from "./index.ts";
 import { unitLibrary } from "./repeated-feat-grants.test-support.ts";
-import {
-  CHARACTER_CREATION_SUPPORT_PROFILE,
-  type CharacterCreationSupportProfile,
-} from "./support-gates.ts";
 
 function bardSource(build: CharacterBuild) {
   return build.spellcasting?.sources.find(
     (source) => source.sourceUnitId === "class_bard",
   );
 }
-
-const profileAheadOfBardFrontier = {
-  ...CHARACTER_CREATION_SUPPORT_PROFILE,
-  progressionCapabilities: {
-    ...CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities,
-    classLevelFrontiers:
-      CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities.classLevelFrontiers.map(
-        (frontier) =>
-          frontier.classUnitId === bard.classUnitId
-            ? { ...frontier, throughClassLevel: characterClassLevel(10) }
-            : frontier,
-      ),
-  },
-} satisfies CharacterCreationSupportProfile;
-
-const bardThroughTen = {
-  ...bard,
-  supportProfile: profileAheadOfBardFrontier,
-} satisfies ClassLevelPathScenario;
 
 function advancedToNine(): CharacterBuild {
   return Result.getOrThrow(
@@ -70,7 +49,7 @@ const bardTenWith = (
   replacements: readonly ClassChoiceReplacement[] = [levelTenSwap],
 ) =>
   ({
-    ...bardThroughTen,
+    ...bard,
     levels: {
       ...bard.levels,
       10: {
@@ -109,7 +88,7 @@ describe("Bard 9: direct creation matches advancing from 8", () => {
 
 describe("Bard 10 direct creation: Magical Secrets", () => {
   test("both paths agree through 10, including the fourth cantrip, before and after retain/restore", () => {
-    expectClassLevelPathsAgree(bardThroughTen, unitLibrary, 10);
+    expectClassLevelPathsAgree(bard, unitLibrary, 10);
   });
 
   test.each([
@@ -154,7 +133,7 @@ describe("Bard 10 direct creation: Magical Secrets", () => {
   ])(
     "both paths reject $gain at 10, keep the level-9 sheet, and accept a retry",
     ({ optionIds, failure, creationCode }) => {
-      expectInvalidDecisionRejected(bardThroughTen, unitLibrary, {
+      expectInvalidDecisionRejected(bard, unitLibrary, {
         level: 10,
         decision: bardCantrips(optionIds),
         failure,
@@ -198,6 +177,50 @@ describe("Bard 10 direct creation: Magical Secrets", () => {
     ).toThrow("Not enough supported options");
   });
 
+  test("the question says how many spells may come from the other lists, from level 10 on", () => {
+    const limitAt = (classLevel: 9 | 10) => {
+      const created = createCharacterDraft({ unitLibrary });
+      const [progression] = discoverCreationHoles({
+        draft: created,
+        unitLibrary,
+      });
+      if (progression === undefined) throw new Error("Expected a class path.");
+      return fillCreationHoles({
+        draft: created,
+        unitLibrary,
+        expectedRevision: created.revision,
+        fills: [
+          {
+            kind: "progression",
+            holeId: progression.holeId,
+            classPath: [
+              bard.classUnitId,
+              ...Array<typeof bard.classUnitId>(classLevel - 1).fill(
+                bard.classUnitId,
+              ),
+            ],
+          },
+        ],
+      }).holes.flatMap((hole) =>
+        hole.kind === "choice" && hole.addedSpellListOptions !== undefined
+          ? [hole.addedSpellListOptions]
+          : [],
+      );
+    };
+    expect(limitAt(9)).toEqual([]);
+    expect(limitAt(10)).toEqual([
+      {
+        max: 2,
+        optionIds: expect.arrayContaining([
+          "fireball",
+          "revivify",
+          "goodberry",
+        ]),
+      },
+    ]);
+    expect(limitAt(10)[0]?.optionIds).not.toContain("sleep");
+  });
+
   test("rejects more added-list spells than one gain and one replacement", () => {
     expect(() =>
       createClassLevelPathBuild(
@@ -208,6 +231,6 @@ describe("Bard 10 direct creation: Magical Secrets", () => {
         unitLibrary,
         10,
       ),
-    ).toThrow("preparedSpellListExpansionExceeded");
+    ).toThrow("expected at most 2, got 3");
   });
 });

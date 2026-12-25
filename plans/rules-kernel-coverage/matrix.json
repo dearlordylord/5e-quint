@@ -1,8 +1,8 @@
 {
   "summary": {
     "total": 289,
-    "covered": 273,
-    "open": 9,
+    "covered": 274,
+    "open": 8,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
@@ -12,9 +12,9 @@
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 273,
+      "covered": 274,
       "needs-qnt-owner": 5,
-      "needs-parity-witness": 4,
+      "needs-parity-witness": 3,
       "needs-surface-evidence": 0,
       "boundary-only": 5,
       "unsupported-by-admission": 2
@@ -628,7 +628,9 @@
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt",
         "packages/shared-algebras/proofs/rule-core/second-wind-heroic-inspiration.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-dice-roll-choice-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -7626,14 +7628,25 @@
     {
       "id": "BATTLE.FEATURE.COUNTERCHARM",
       "kind": "state-transition",
-      "profiles": [],
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/bard-countercharm-sdk.test.ts"
+        }
+      ],
+      "profiles": ["unit-feature.failed-saving-throw-reaction-reroll"],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/countercharm.qnt"
       ],
-      "reason": "The rule core covers the standing failed Saving Throw, target relation and distance, qualifying source condition, Reaction, and replacement roll mode and outcome. Battle still needs to connect the selected feature, source and range facts, responder, and per-target save continuation; the authored feature remains uninstalled and no runtime parity is claimed.",
+      "reason": "The rule core covers the standing failed Saving Throw, target relation and distance, qualifying source condition, Reaction, and replacement roll mode and outcome. Battle offers the Reaction on a spell save hole whose failed save applies Charmed or Frightened, takes the table's range fact for another creature, spends the Bard's Reaction once per roll and replaces the save with the new roll under Advantage. Repeat saves, area control saves and stat block saves do not offer it yet.",
       "runtime": "battle",
-      "runtimeOwners": [],
-      "status": "needs-parity-witness",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/failed-saving-throw-reaction-reroll.ts",
+        "packages/battle-runtime/src/battle-reducer/d20-test-outcome-rerolls.ts",
+        "packages/battle-runtime/src/battle-reducer/d20-test-reroll-fills.ts",
+        "packages/battle-runtime/src/battle-reducer/d20-test-source-spend.ts"
+      ],
+      "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/classes.md#Level 7: Countercharm",
         ".references/srd-5.2.1/playing-the-game.md#Advantage/Disadvantage"
@@ -14640,6 +14653,18 @@
         "BATTLE.ATTACK.PROJECTILE_DEFLECTION"
       ],
       "profileId": "spell.invocation-wind-wall"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "profileId": "unit-feature.ability-check-ability-substitution"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.COUNTERCHARM"],
+      "profileId": "unit-feature.failed-saving-throw-reaction-reroll"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "profileId": "unit-feature.ongoing-feature-sense-grant"
     }
   ],
   "qntOwnerRoles": [
@@ -19918,6 +19943,42 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt carries shared rule-core facts for unit-feature.ability-check-ability-substitution without importing authored Unit catalog rows or battle-runtime reducers.",
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt",
+      "profileScopes": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "profileId": "unit-feature.ability-check-ability-substitution"
+        }
+      ],
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core-examples.qnt is proof/example evidence for the shared rule-core facts of unit-feature.ability-check-ability-substitution.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt is the covered obligation QNT owner carrying an ongoing feature's Proficiency Bonus uses, Bonus Action activation and ten-minute duration of a granted sense, without importing authored Unit catalog rows. observer-sight.qnt owns what the sense locates.",
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt",
+      "profileScopes": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "profileId": "unit-feature.ongoing-feature-sense-grant"
+        }
+      ],
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core-examples.qnt is assessed generator-readiness proofOnly example evidence for an ongoing feature's sense grant.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -21833,6 +21894,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core-examples.qnt",
       "role": "proof-only"
     },
@@ -22730,6 +22801,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-action-count-core-examples.qnt",
       "role": "proof-only"
     },
@@ -23203,6 +23284,16 @@
   ],
   "unitFeatureProfileOwnerRows": [
     {
+      "profileId": "unit-feature.ability-check-ability-substitution",
+      "qntOwners": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt",
+          "role": "semantic-core"
+        }
+      ]
+    },
+    {
       "profileId": "unit-feature.action-surge-resource",
       "qntOwners": [
         {
@@ -23568,6 +23659,16 @@
         {
           "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
           "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt",
+          "role": "semantic-core"
+        }
+      ]
+    },
+    {
+      "profileId": "unit-feature.ongoing-feature-sense-grant",
+      "qntOwners": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt",
           "role": "semantic-core"
         }
       ]
@@ -24330,7 +24431,9 @@
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core-examples.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core-examples.qnt"
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt",
@@ -24374,7 +24477,9 @@
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt",
         "packages/shared-algebras/proofs/rule-core/second-wind-heroic-inspiration.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-dice-roll-choice-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -31287,6 +31392,7 @@
     "character-creation.origin-feat-proficiency-choice",
     "character-creation.saving-throw-proficiency-grant",
     "character-creation.skill-expertise-choice",
+    "character-creation.species-ancestry-benefit-choice",
     "character-creation.species-lineage-choice",
     "character-creation.species-origin-feat-choice",
     "character-creation.species-origin-feat-proficiency-choice",
@@ -31527,6 +31633,7 @@
     "table-caller.tree-stride-travel",
     "table-caller.wall-of-force-barrier-contract",
     "table-caller.wall-of-stone-object-barrier-contract",
+    "unit-feature.ability-check-ability-substitution",
     "unit-feature.acrobatic-movement",
     "unit-feature.action-surge-resource",
     "unit-feature.activation-alternate-cost",
@@ -31558,6 +31665,7 @@
     "unit-feature.emanation-aura-member-grant",
     "unit-feature.emanation-aura-radius",
     "unit-feature.enemy-zero-hit-point-temporary-hit-points",
+    "unit-feature.failed-saving-throw-reaction-reroll",
     "unit-feature.failed-saving-throw-reroll",
     "unit-feature.feature-failed-save-damage-roll",
     "unit-feature.fighter-tactical-master",
@@ -31588,6 +31696,7 @@
     "unit-feature.ongoing-feature-condition-immunity",
     "unit-feature.ongoing-feature-fly-speed-grant",
     "unit-feature.ongoing-feature-metamagic-options-per-spell",
+    "unit-feature.ongoing-feature-sense-grant",
     "unit-feature.ongoing-feature-size-change",
     "unit-feature.open-hand-technique",
     "unit-feature.paladin-sacred-weapon",

@@ -9,6 +9,7 @@ import {
 } from "@dnd/shared/game-facts";
 import { Match, Result, Schema } from "effect";
 import { DRUID_CIRCLE_LAND_CHOICES } from "@dnd/surface/surface/types";
+import { DAMAGE_TYPES } from "@dnd/shared/types";
 import type { CharacterSheetInput } from "@dnd/character-sheet-runtime";
 
 import {
@@ -63,6 +64,14 @@ export const FinalizeCharacterArgsSchema = Schema.Struct({
         "Initial retained land choice when the build grants Circle Spells. Follow finalizationInput.argumentsSchema; this choice can change after a Long Rest.",
     }),
   ),
+  fiendishResilience: Schema.optionalKey(
+    Schema.Struct({
+      damageType: Schema.Literals(DAMAGE_TYPES),
+    }).annotate({
+      description:
+        "Initial damage type, other than Force, that Fiendish Resilience resists. Follow finalizationInput.argumentsSchema; this choice can change after a Short or Long Rest.",
+    }),
+  ),
 });
 
 const CreateCharacterDraftArgsSchema = Schema.Struct({
@@ -107,6 +116,9 @@ type FinalizeCharacterToolInput = {
   readonly druidWildShapeKnownFormStatBlockIds?: readonly StatBlockIdType[];
   readonly druidCircleLand?: NonNullable<
     CharacterSheetInput["druidCircleLand"]
+  >;
+  readonly fiendishResilience?: NonNullable<
+    CharacterSheetInput["fiendishResilience"]
   >;
 };
 type EmptyToolInput = Record<string, never>;
@@ -295,6 +307,9 @@ function decodeFinalizeCharacterArgs(
     ...(value.druidCircleLand === undefined
       ? {}
       : { druidCircleLand: value.druidCircleLand }),
+    ...(value.fiendishResilience === undefined
+      ? {}
+      : { fiendishResilience: value.fiendishResilience }),
   }));
 }
 

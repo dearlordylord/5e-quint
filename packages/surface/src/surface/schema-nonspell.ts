@@ -2084,6 +2084,32 @@ type IndomitableMechanicsCodec = Schema.Struct<
 export const IndomitableMechanicsSchema: IndomitableMechanicsCodec =
   Schema.Struct(indomitableMechanicsFields);
 
+/**
+ * When the feature's owner, or a creature within range of it, fails a saving
+ * throw against an effect that applies one of the listed conditions, the owner
+ * can take a Reaction to have the save rerolled, and the new roll has
+ * Advantage (SRD 5.2.1 classes.md: Countercharm).
+ */
+const failedSavingThrowReactionRerollMechanicsFields = codecFields({
+  family: Schema.Literal("failed_saving_throw_reaction_reroll"),
+  activationCost: Schema.Struct({ kind: Schema.Literal("reaction") }),
+  trigger: Schema.Struct({
+    kind: Schema.Literal("creature_fails_saving_throw"),
+    creatures: Schema.Literal("self_or_creature_within_range"),
+    rangeFeet: PositiveIntegerSchema,
+    againstEffectApplyingAnyOf: ReadonlyNonEmptyArrayConditionSchema,
+  }),
+  reroll: Schema.Struct({
+    mustUseNewRoll: Schema.Literal(true),
+    rollMode: Schema.Literal("advantage"),
+  }),
+});
+type FailedSavingThrowReactionRerollMechanicsCodec = Schema.Struct<
+  typeof failedSavingThrowReactionRerollMechanicsFields
+>;
+export const FailedSavingThrowReactionRerollMechanicsSchema: FailedSavingThrowReactionRerollMechanicsCodec =
+  Schema.Struct(failedSavingThrowReactionRerollMechanicsFields);
+
 const tacticalMasterMechanicsFields = codecFields({
   family: Schema.Literal("weapon_mastery_property_replacement"),
   trigger: AttackMadeTriggerSchema,
@@ -2962,6 +2988,7 @@ const classFeatureMechanicsMembers = codecMembers(
   CunningStrikeMechanicsSchema,
   BrutalStrikeMechanicsSchema,
   IndomitableMechanicsSchema,
+  FailedSavingThrowReactionRerollMechanicsSchema,
   TacticalMasterMechanicsSchema,
   MagicActionSaveGatedConditionMechanicsSchema,
   AcrobaticMovementMechanicsSchema,
@@ -3019,6 +3046,7 @@ const bardClassFeatureMechanicsMembers = codecMembers(
   PreparedSpellListExpansionMechanicsSchema,
   ResourceRecoveryMechanicsSchema,
   ChosenPreparedSpellAccessMechanicsSchema,
+  FailedSavingThrowReactionRerollMechanicsSchema,
 );
 type BardClassFeatureMechanicsCodec = Schema.Union<
   typeof bardClassFeatureMechanicsMembers
@@ -5613,6 +5641,47 @@ type FiendishLegacyMechanicsCodec = Schema.Struct<
 export const FiendishLegacyMechanicsSchema: FiendishLegacyMechanicsCodec =
   Schema.Struct(fiendishLegacyMechanicsFields);
 
+const giantAncestryOptionSchema = <
+  const Id extends string,
+  const DisplayName extends string,
+>(
+  id: Id,
+  displayName: DisplayName,
+) =>
+  Schema.Struct({
+    id: surfaceIdentity(Schema.Literal(id), "id"),
+    displayName: surfaceIdentity(Schema.Literal(displayName), "displayName"),
+  });
+
+/**
+ * A species trait whose benefit is chosen when the species is chosen, with
+ * Proficiency Bonus uses per Long Rest: Giant Ancestry (SRD 5.2.1
+ * character-origins.md, Goliath). The options carry only their identity.
+ */
+const speciesAncestryBenefitChoiceMechanicsFields = codecFields({
+  family: Schema.Literal("species_ancestry_benefit_choice"),
+  choiceKey: speciesLineageChoiceKeySchema("giant_ancestry"),
+  timing: Schema.Literal("species_selection"),
+  resource: Schema.Struct({
+    kind: Schema.Literal("use_count"),
+    cap: Schema.Struct({ kind: Schema.Literal("proficiency_bonus") }),
+  }),
+  resetCadence: Schema.Struct({ kind: Schema.Literal("long_rest") }),
+  options: Schema.Tuple([
+    giantAncestryOptionSchema("clouds_jaunt", "Cloud's Jaunt"),
+    giantAncestryOptionSchema("fires_burn", "Fire's Burn"),
+    giantAncestryOptionSchema("frosts_chill", "Frost's Chill"),
+    giantAncestryOptionSchema("hills_tumble", "Hill's Tumble"),
+    giantAncestryOptionSchema("stones_endurance", "Stone's Endurance"),
+    giantAncestryOptionSchema("storms_thunder", "Storm's Thunder"),
+  ]),
+});
+type SpeciesAncestryBenefitChoiceMechanicsCodec = Schema.Struct<
+  typeof speciesAncestryBenefitChoiceMechanicsFields
+>;
+export const SpeciesAncestryBenefitChoiceMechanicsSchema: SpeciesAncestryBenefitChoiceMechanicsCodec =
+  Schema.Struct(speciesAncestryBenefitChoiceMechanicsFields);
+
 /**
  * A species trait that grants spells cast with the spellcasting ability chosen
  * for another trait of the same species: Otherworldly Presence's Thaumaturgy
@@ -5717,6 +5786,7 @@ const speciesTraitMechanicsMembers = codecMembers(
   GnomishLineageMechanicsSchema,
   ElvenLineageMechanicsSchema,
   FiendishLegacyMechanicsSchema,
+  SpeciesAncestryBenefitChoiceMechanicsSchema,
   SpeciesLineageAbilitySpellAccessMechanicsSchema,
   D20TestNaturalOneRerollMechanicsSchema,
   CreatureSpaceMovementPermissionMechanicsSchema,
@@ -5891,6 +5961,7 @@ export const DwarfSpeciesTraitsSchema = Schema.Struct({
   darkvision: Schema.Literal("dwarf_darkvision"),
   dwarvenResilience: Schema.Literal("dwarf_dwarven_resilience"),
   dwarvenToughness: Schema.Literal("dwarf_dwarven_toughness"),
+  stonecunning: Schema.Literal("species_dwarf_stonecunning"),
 });
 
 export const DwarfSpeciesRecordSchema = Schema.Struct({
@@ -5966,6 +6037,7 @@ export const HumanSpeciesRecordSchema = Schema.Struct({
 });
 
 export const GoliathSpeciesTraitsSchema = Schema.Struct({
+  giantAncestry: Schema.Literal("species_goliath_giant_ancestry"),
   largeForm: Schema.Literal("species_goliath_large_form"),
   powerfulBuild: Schema.Literal("species_goliath_powerful_build"),
 });

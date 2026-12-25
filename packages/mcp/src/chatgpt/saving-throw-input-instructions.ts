@@ -1,8 +1,9 @@
 // Instructions for the facts a saving throw fill reports: its roll, the cover
 // on its outcomes, the targets that fail without rolling, an elf the effect
-// spares, whether a failure was by 5 or more, a failed save its creature can
-// choose to succeed on, a Grapple or Shove target's choice of save, and what a
-// failed save against a Shove or a ward does.
+// spares, whether a failure was by 5 or more, who still decides about a roll, a
+// failed save its creature can choose to succeed on or another creature's
+// Reaction can have rerolled, a Grapple or Shove target's choice of save, and
+// what a failed save against a Shove or a ward does.
 import { savingThrowCoverRuling, type BattleHole } from "@dnd/battle-runtime";
 import { coverBonus } from "@dnd/shared-algebras/cover-algebra";
 import { Match } from "effect";
@@ -19,7 +20,9 @@ export function savingThrowInputInstructions(
     ...wardSaveRollInstructions(hole),
     ...unaffectedElfInstructions(hole),
     ...failureByFiveOrMoreInstructions(hole),
+    ...undecidedRollerInstructions(hole),
     ...failedSavingThrowSuccessInstructions(hole),
+    ...failedSavingThrowReactionRerollInstructions(hole),
     ...strengthOrDexteritySaveInstructions(hole),
     ...savingThrowFailureInstructions(hole),
   ];
@@ -36,6 +39,15 @@ function savingThrowRollInstructions(hole: BattleHole): readonly string[] {
     : [];
 }
 
+function undecidedRollerInstructions(hole: BattleHole): readonly string[] {
+  return hole.kind !== "savingThrowOutcome" ||
+    hole.undecidedRollerIds === undefined
+    ? []
+    : [
+        "The creatures in undecidedRollerIds still have something to decide about their roll, and no other creature has. What this question offers is for the first of them. Give the same fill again with that creature's decision added to its outcome, and keep the other outcomes as they were accepted. The next creature is asked after that.",
+      ];
+}
+
 // SRD 5.2.1 Legendary Resistance: "If the [monster] fails a saving throw, it
 // can choose to succeed instead."
 function failedSavingThrowSuccessInstructions(
@@ -49,6 +61,22 @@ function failedSavingThrowSuccessInstructions(
   }
   return [
     "The creature with the rollerId in failedSavingThrowSuccesses failed this saving throw and can choose to succeed instead, which spends one of its uses. Ask whoever plays it, then give the same fill again with failedSavingThrowSuccess on that creature's outcome: kind succeed or kind decline. Keep the rest of that outcome as it was accepted, succeeded included.",
+  ];
+}
+
+// SRD 5.2.1 Countercharm: "If you or a creature within 30 feet of you fails a
+// saving throw ..., you can take a Reaction to cause the save to be rerolled".
+function failedSavingThrowReactionRerollInstructions(
+  hole: BattleHole,
+): readonly string[] {
+  if (
+    !("failedSavingThrowReactionRerolls" in hole) ||
+    hole.failedSavingThrowReactionRerolls === undefined
+  ) {
+    return [];
+  }
+  return [
+    "The creature with the rollerId in failedSavingThrowReactionRerolls failed this saving throw, and a creature named there as reactorId can take its Reaction to have the save rerolled. Ask whoever plays the reactor, then give the same fill again with d20TestRerolls on that roller's outcome, which keeps its first roll and succeeded as they were accepted. To take it, add kind reroll with the option's effectKind and reactorId, and the new roll as replacement: two d20s with Advantage when newRollMode is advantage, one d20 when it is normal. When reactorWithinRangeFact is required, the table must confirm that the roller is within rangeFeet of the reactor; then add reactorWithinRange true. If it isn't, or nobody takes the Reaction, add kind decline with the effectKind. The new roll stands, and one Reaction rerolls one creature's save.",
   ];
 }
 

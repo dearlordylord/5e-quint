@@ -6,6 +6,7 @@ import { expect } from "vitest";
 import { createMcpApplicationServices } from "./composition-root.ts";
 import { PlaySessionIdSchema } from "./play-session.ts";
 import { createDndMcpProtocolServer } from "./protocol-server.ts";
+import { expectSavedShape } from "./saved-game-shape.test-support.ts";
 
 export const SURFACES = ["regular", "chatgpt"] as const;
 export type Surface = (typeof SURFACES)[number];
@@ -92,6 +93,9 @@ export async function castOver(
   expect(Result.isSuccess(dealt)).toBe(true);
   const play = async (name: string, args: Json) => {
     const json = await call(name, { playSessionId, ...args });
+    await host.playSessions.run(playSessionId, LOCAL_HOST, (root) =>
+      expectSavedShape(root, name),
+    );
     try {
       return Schema.decodeUnknownSync(PlayedSchema)(json);
     } catch {

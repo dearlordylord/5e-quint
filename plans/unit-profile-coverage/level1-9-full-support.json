@@ -749,6 +749,43 @@
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
+      "kind": "class_feature",
+      "reason": "The offer reads the conditions from the spell save hole's failedSaveConditions. The other saves don't carry that field, though a save at the end of a turn names its conditions in its own way, so they do not offer Countercharm yet.; The save's question takes one decision for all listed reactors, so one save is rerolled this way at most once.",
+      "selectedIdentity": {
+        "reason": "The Unit has selected-identity-replay evidence.",
+        "status": "witness-present"
+      },
+      "sourceRecordPath": "packages/surface/content/bard_countercharm.json",
+      "sourceRows": [
+        {
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
+          "category": "class feature",
+          "concept": "Bard Countercharm",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "id": "srd521:classes:level-7:class-feature-grant:bard_countercharm",
+          "levelBand": "level-7",
+          "rowKind": "class-feature-grant",
+          "source": {
+            "lineEnd": 917,
+            "lineStart": 914,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "profile-subset-supported"
+        }
+      ],
+      "status": "closed-outside-battle-runtime-boundary",
+      "strictTargetClosed": true,
+      "unitId": "bard_countercharm"
+    },
+    {
+      "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
+      "closureKinds": [
+        "outside-battle-runtime"
+      ],
+      "collectionId": "srd-5.2.1",
+      "executableMechanics": true,
       "kind": "spell",
       "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
       "selectedIdentity": {
@@ -1949,7 +1986,7 @@
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "The completed level-9 Warlock Contact Patron subset is executable and playable. Ordinary casting remains a separate nonbattle spell invocation/session workflow because Contact Other Plane is not a battle reducer procedure and requires table-mediated answers plus failed-save consequences outside the Contact Patron automatic-success override.",
+      "reason": "The level-9 Warlock Contact Patron subset runs on the Character Sheet, and no MCP operation casts it yet (#1247). Ordinary casting remains a separate nonbattle spell invocation/session workflow because Contact Other Plane is not a battle reducer procedure and requires table-mediated answers plus failed-save consequences outside the Contact Patron automatic-success override.",
       "selectedIdentity": {
         "reason": "The Unit has selected-identity-replay evidence.",
         "status": "witness-present"
@@ -9788,6 +9825,43 @@
     },
     {
       "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
+      "closureKinds": [
+        "outside-battle-runtime"
+      ],
+      "collectionId": "srd-5.2.1",
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "reason": "castContactPatron runs only from tests: no MCP session operation calls it. Battle lists the always-prepared Contact Other Plane but never offers it, because the spell has no battle procedure. Issue #1247 tracks prepared spells that MCP can't cast.",
+      "selectedIdentity": {
+        "reason": "The Unit has selected-identity-replay evidence.",
+        "status": "witness-present"
+      },
+      "sourceRecordPath": "packages/surface/content/warlock_contact_patron.json",
+      "sourceRows": [
+        {
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
+          "category": "class feature",
+          "concept": "Warlock Contact Patron",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "id": "srd521:classes:level-9:class-feature-grant:warlock_contact_patron",
+          "levelBand": "level-9",
+          "rowKind": "class-feature-grant",
+          "source": {
+            "lineEnd": 9015,
+            "lineStart": 9010,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "profile-subset-supported"
+        }
+      ],
+      "status": "closed-outside-battle-runtime-boundary",
+      "strictTargetClosed": true,
+      "unitId": "warlock_contact_patron"
+    },
+    {
+      "catalogStatus": "installed",
       "claimTag": "unsupported-profile",
       "closureKinds": [
         "outside-runtime-presentation-exploration"
@@ -10158,7 +10232,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 218,
+      "count": 217,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -10367,7 +10441,6 @@
         "vicious_mockery",
         "warding_bond",
         "warlock_ability_score_improvement_l4",
-        "warlock_contact_patron",
         "warlock_dark_ones_blessing",
         "warlock_dark_ones_own_luck",
         "warlock_eldritch_invocations",
@@ -10487,11 +10560,12 @@
       ]
     },
     {
-      "count": 40,
+      "count": 42,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
         "banishment",
+        "bard_countercharm",
         "bestow_curse",
         "blight",
         "call_lightning",
@@ -10530,6 +10604,7 @@
         "sorcerer_metamagic",
         "stinking_cloud",
         "stoneskin",
+        "warlock_contact_patron",
         "wizard_sculpt_spells"
       ]
     },
@@ -10588,25 +10663,25 @@
       "numerator": 1067,
       "percent": "99.7%",
       "rowsByStatus": {
-        "accepted": 735,
-        "accepted-no-battle-effect": 332,
+        "accepted": 736,
+        "accepted-no-battle-effect": 331,
         "owner-evidence-required": 3
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 148,
-      "numerator": 136,
+      "denominator": 149,
+      "numerator": 137,
       "percent": "91.9%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 148,
-      "numerator": 148,
+      "denominator": 149,
+      "numerator": 149,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 216,
+      "denominator": 215,
       "numerator": 172,
-      "percent": "79.6%"
+      "percent": "80%"
     },
     "strictFinalSupport": {
       "denominator": 387,
@@ -10614,13 +10689,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 375,
-      "numerator": 218,
-      "percent": "58.1%"
+      "denominator": 376,
+      "numerator": 217,
+      "percent": "57.7%"
     },
     "strictTargetClosure": {
-      "denominator": 375,
-      "numerator": 375,
+      "denominator": 376,
+      "numerator": 376,
       "percent": "100%"
     }
   },
@@ -10651,47 +10726,6 @@
       }
     ],
     "noMatrixSrdPressure": [
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future class-feature triggered-Reaction save-failure reroll owner plus condition-application and range-witness owners",
-              "reason": "A future owner must consume a selected Countercharm source fact, observe an in-flight failed Saving Throw event, verify that the failed save's source effect applies the Charmed or Frightened condition, verify the triggering creature is the Bard or is within 30 feet through caller/table range witnesses, open an optional Reaction window for the Bard, spend the Bard's existing Reaction resource on commit, and reroll the same Saving Throw with Advantage while preserving the ordinary save outcome pipeline. The closure must not model Countercharm as a passive save bonus, preemptively grant Advantage to all Charmed/Frightened saves, copy spell or condition state into Bard-local storage, create a second Reaction ledger, or dispatch on Bard, Countercharm, Charmed/Frightened source spell, or condition authored identity.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Bard Countercharm",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-7",
-            "rowId": "srd521:classes:level-7:class-feature-grant:bard_countercharm",
-            "rowKind": "class-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-7 class-feature pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "class feature",
-            "concept": "Bard Countercharm",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-7:class-feature-grant:bard_countercharm",
-            "levelBand": "level-7",
-            "rowKind": "class-feature-grant",
-            "source": {
-              "lineEnd": 917,
-              "lineStart": 914,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "bard_countercharm"
-      },
       {
         "decision": "catalog-only/no-runtime-profile",
         "inventoryAccounting": [
@@ -15333,9 +15367,9 @@
   "rulesKernelSupportedUnitJoin": {
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 216,
+        "denominator": 215,
         "numerator": 172,
-        "percent": "79.6%"
+        "percent": "80%"
       }
     },
     "units": [
@@ -15751,6 +15785,22 @@
             "profileId": "character-creation.class-feature-source-fact-projection",
             "profileKind": "character-creation",
             "qntOwners": []
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+              }
+            ],
+            "profileId": "unit-feature.ability-check-ability-substitution",
+            "profileKind": "passive",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt"
+            ]
           }
         ],
         "unitId": "barbarian_primal_knowledge"
@@ -21398,26 +21448,6 @@
         "unitId": "warlock_ability_score_improvement_l4"
       },
       {
-        "joinStatus": "mapped-open",
-        "profiles": [
-          {
-            "joinStatus": "mapped-open",
-            "obligations": [
-              {
-                "obligationId": "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
-                "runtime": "character-sheet",
-                "status": "covered",
-                "title": "Character Sheet projects retained class-feature always-prepared Spell Access without duplicating class prepared-spell state"
-              }
-            ],
-            "profileId": "character-sheet.class-feature-prepared-spell-access",
-            "profileKind": "character-sheet",
-            "qntOwners": []
-          }
-        ],
-        "unitId": "warlock_contact_patron"
-      },
-      {
         "joinStatus": "covered",
         "profiles": [
           {
@@ -21735,18 +21765,18 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 310,
-      "numerator": 310,
+      "denominator": 311,
+      "numerator": 311,
       "percent": "100%"
     },
     "readyRowsByStatus": {
       "not-applicable": 64,
-      "witness-present": 246
+      "witness-present": 247
     },
     "rowsByStatus": {
       "not-applicable": 64,
       "not-required": 65,
-      "witness-present": 246
+      "witness-present": 247
     }
   },
   "sourceArtifacts": {
@@ -22052,8 +22082,8 @@
         "group": "species-trait-refs",
         "label": "SRD species trait refs",
         "metrics": {
-          "denominator": 30,
-          "numerator": 30,
+          "denominator": 32,
+          "numerator": 32,
           "percent": "100%"
         },
         "rows": [
@@ -22119,6 +22149,15 @@
             "sourceRecordPath": "packages/surface/content/species_dwarf_dwarven_toughness.json",
             "status": "installed",
             "unitId": "dwarf_dwarven_toughness"
+          },
+          {
+            "kind": "species_trait",
+            "ownerUnitId": "species_dwarf",
+            "ready": true,
+            "relation": "species.traits.stonecunning",
+            "sourceRecordPath": "packages/surface/content/species_dwarf_stonecunning.json",
+            "status": "installed",
+            "unitId": "species_dwarf_stonecunning"
           },
           {
             "kind": "species_trait",
@@ -22191,6 +22230,15 @@
             "sourceRecordPath": "packages/surface/content/species_gnome_gnomish_lineage.json",
             "status": "installed",
             "unitId": "species_gnome_gnomish_lineage"
+          },
+          {
+            "kind": "species_trait",
+            "ownerUnitId": "species_goliath",
+            "ready": true,
+            "relation": "species.traits.giantAncestry",
+            "sourceRecordPath": "packages/surface/content/species_goliath_giant_ancestry.json",
+            "status": "installed",
+            "unitId": "species_goliath_giant_ancestry"
           },
           {
             "kind": "species_trait",
@@ -22329,7 +22377,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 30
+          "installed": 32
         }
       },
       {
@@ -22339,8 +22387,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 9",
         "metrics": {
-          "denominator": 112,
-          "numerator": 112,
+          "denominator": 113,
+          "numerator": 113,
           "percent": "100%"
         },
         "rows": [
@@ -22505,6 +22553,15 @@
             "sourceRecordPath": "packages/surface/content/bard_font_of_inspiration.json",
             "status": "installed",
             "unitId": "bard_font_of_inspiration"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_bard",
+            "ready": true,
+            "relation": "class.featureGrants.level-7",
+            "sourceRecordPath": "packages/surface/content/bard_countercharm.json",
+            "status": "installed",
+            "unitId": "bard_countercharm"
           },
           {
             "kind": "class_feature",
@@ -23354,7 +23411,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 112
+          "installed": 113
         }
       },
       {
@@ -23650,8 +23707,8 @@
       }
     ],
     "metrics": {
-      "denominator": 188,
-      "numerator": 188,
+      "denominator": 191,
+      "numerator": 191,
       "percent": "100%"
     },
     "openBlockerCount": 0
@@ -23660,8 +23717,8 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 400,
     "groupsByClaimTag": {
-      "profile-subset-supported": 92,
-      "supported-profile": 218,
+      "profile-subset-supported": 94,
+      "supported-profile": 217,
       "unsupported-profile": 65
     },
     "groupsByStatus": {
@@ -23669,11 +23726,11 @@
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 7,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 40,
+      "closed-outside-battle-runtime-boundary": 42,
       "closed-runtime-detached-table-adjudication": 97,
-      "supported-profile": 218
+      "supported-profile": 217
     },
-    "nonSupportedFrontier": 157,
-    "strictDenominator": 375
+    "nonSupportedFrontier": 159,
+    "strictDenominator": 376
   }
 }

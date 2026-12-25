@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 
-import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { Result } from "effect";
 
+import { createMcpApplicationServices } from "../src/composition-root.ts";
+import type { McpToolSurface } from "../src/mcp-tool-surface.ts";
+import { decodePrincipalId } from "../src/play-session-access.ts";
+import { createDndMcpProtocolServer } from "../src/protocol-server.ts";
+import { openSqlitePlaySessionRepository } from "../src/recoverable-play-session.ts";
 import {
   callTool,
   expectToolError,
@@ -11,6 +18,42 @@ import {
   testCharacterId,
   type JsonObject,
 } from "./mcp-acceptance-scenarios.ts";
+
+export type AcceptanceConnection = Awaited<
+  ReturnType<typeof connectToSavedPlaySessions>
+>;
+
+export async function connectToSavedPlaySessions(
+  databasePath: string,
+  principalIdText: string,
+  toolSurface?: McpToolSurface,
+) {
+  const services = createMcpApplicationServices();
+  const repository = openSqlitePlaySessionRepository(databasePath, services);
+  if (Result.isFailure(repository)) throw new Error(repository.failure.message);
+  const principal = decodePrincipalId(principalIdText);
+  if (Result.isFailure(principal)) throw new Error(principal.failure);
+  const [clientTransport, serverTransport] =
+    InMemoryTransport.createLinkedPair();
+  const { server } = createDndMcpProtocolServer(services, undefined, {
+    playSessionRepository: repository.success,
+    requestIdentity: { tag: "authenticated", principalId: principal.success },
+    ...(toolSurface === undefined ? {} : { toolSurface }),
+  });
+  const client = new Client({
+    name: "dnd-saved-play-session-client",
+    version: "0.1.0",
+  });
+  await server.connect(serverTransport);
+  await client.connect(clientTransport);
+  return {
+    client,
+    close: async () => {
+      await Promise.allSettled([client.close(), server.close()]);
+      repository.success.close();
+    },
+  };
+}
 
 export async function inspectCharacter(client: Client, characterId: string) {
   const inspected = await callTool(client, "inspect_character_session", {

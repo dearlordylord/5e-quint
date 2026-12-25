@@ -1523,6 +1523,13 @@ type EffectAtom =
       readonly kind: "modify_speed";
       readonly delta: number;
       readonly unit: "feet";
+      readonly scaling?: {
+        readonly axis: "class";
+        readonly tiers: ReadonlyNonEmptyArray<{
+          readonly atLevel: number;
+          readonly delta: number;
+        }>;
+      };
     }
   | { readonly kind: "set_speed"; readonly feet: number }
   | {
@@ -1640,8 +1647,15 @@ type EffectAtom =
   | { readonly kind: "see_invisible_and_ethereal" }
   | {
       readonly kind: "grant_sense";
-      readonly sense: "darkvision" | "blindsight" | "tremorsense" | "truesight";
+      readonly sense: "darkvision" | "blindsight" | "truesight";
       readonly rangeFeet: number;
+    }
+  | {
+      readonly kind: "grant_sense";
+      readonly sense: "tremorsense";
+      readonly rangeFeet: number;
+      /** The sense works only while the bearer is on or touching this. */
+      readonly requiresContactWith?: "stone";
     }
   | {
       readonly kind: "modify_sense_range";
@@ -4134,6 +4148,17 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
           kind: Schema.Literal("modify_speed"),
           delta: Schema.Finite,
           unit: Schema.Literal("feet"),
+          scaling: optionalExact(
+            Schema.Struct({
+              axis: Schema.Literal("class"),
+              tiers: nonEmpty(
+                Schema.Struct({
+                  atLevel: PositiveIntegerSchema,
+                  delta: Schema.Finite,
+                }),
+              ),
+            }),
+          ),
         }),
         Schema.Struct({
           kind: Schema.Literal("set_speed"),
@@ -4283,13 +4308,14 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
         Schema.Struct({ kind: Schema.Literal("see_invisible_and_ethereal") }),
         Schema.Struct({
           kind: Schema.Literal("grant_sense"),
-          sense: Schema.Literals([
-            "darkvision",
-            "blindsight",
-            "tremorsense",
-            "truesight",
-          ]),
+          sense: Schema.Literals(["darkvision", "blindsight", "truesight"]),
           rangeFeet: Schema.Finite,
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("grant_sense"),
+          sense: Schema.Literal("tremorsense"),
+          rangeFeet: Schema.Finite,
+          requiresContactWith: optionalExact(Schema.Literal("stone")),
         }),
         Schema.Struct({
           kind: Schema.Literal("modify_sense_range"),

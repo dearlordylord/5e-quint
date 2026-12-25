@@ -45,6 +45,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   extraActionGrant: tool("gain_extra_action"),
   d20TestFeatureDie: boundContinuation(),
   failedSavingThrowReroll: boundContinuation(),
+  failedSavingThrowReactionReroll: boundContinuation(),
   grappler: internal(),
   hideActionObscurementPermission: internal(),
   huntersPrey: boundContinuation(),
@@ -69,8 +70,10 @@ const UNIT_PROCEDURE_EXPOSURE = {
   passiveAbilityCheckRollMode: internal(),
   passiveArmorClassBonus: internal(),
   passiveDamageResistance: internal(),
+  passiveConditionImmunity: internal(),
   spellDamageRollAbilityModifier: internal(),
   spellSaveProtectedCreatures: internal(),
+  abilityCheckAbilitySubstitution: internal(),
   passiveRangedAttackRollBonus: internal(),
   passiveSavingThrowRollMode: internal(),
   passiveSpeedBonus: internal(),
@@ -202,6 +205,8 @@ export const UNIT_SUPPORT_EXPOSURE = {
   emanationAuraMemberGrant: UNIT_PROCEDURE_EXPOSURE["emanationAuraMemberGrant"],
   featureFailedSaveDamageRoll:
     UNIT_PROCEDURE_EXPOSURE["featureFailedSaveDamageRoll"],
+  failedSavingThrowReactionReroll:
+    UNIT_PROCEDURE_EXPOSURE["failedSavingThrowReactionReroll"],
   passiveInitiativeRollMode:
     UNIT_PROCEDURE_EXPOSURE["passiveInitiativeRollMode"],
   ...SHARED_UNIT_PROCEDURE_EXPOSURE,
@@ -225,10 +230,13 @@ export const UNIT_SUPPORT_EXPOSURE = {
   markedDamageSecondaryTarget:
     UNIT_PROCEDURE_EXPOSURE["markedDamageSecondaryTarget"],
   passiveDamageResistance: UNIT_PROCEDURE_EXPOSURE["passiveDamageResistance"],
+  passiveConditionImmunity: UNIT_PROCEDURE_EXPOSURE["passiveConditionImmunity"],
   spellDamageRollAbilityModifier:
     UNIT_PROCEDURE_EXPOSURE["spellDamageRollAbilityModifier"],
   spellSaveProtectedCreatures:
     UNIT_PROCEDURE_EXPOSURE["spellSaveProtectedCreatures"],
+  abilityCheckAbilitySubstitution:
+    UNIT_PROCEDURE_EXPOSURE["abilityCheckAbilitySubstitution"],
   spellConcentrationDamageProtection:
     UNIT_PROCEDURE_EXPOSURE["spellConcentrationDamageProtection"],
   tacticalMasterReplacement:

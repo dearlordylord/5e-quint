@@ -41,14 +41,14 @@
       "spell-level": 730
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 736,
-      "accepted-no-battle-effect": 369,
+      "accepted": 737,
+      "accepted-no-battle-effect": 368,
       "battle-runtime-required": 27,
       "owner-evidence-required": 29
     },
     "rowsByCatalogAdmission": {
-      "installed": 1074,
-      "not-installed": 87
+      "installed": 1075,
+      "not-installed": 86
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 220,
@@ -63,9 +63,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 20,
-      "catalog-installed-owner-evidence-present": 740,
+      "catalog-installed-owner-evidence-present": 741,
       "catalog-installed-owner-evidence-required": 4,
-      "catalog-only/dead-for-now": 224,
+      "catalog-only/dead-for-now": 223,
       "class-progression-follow-up-required": 5,
       "missing-authored-record": 27,
       "missing-authored-runtime-closed": 9,
@@ -107,9 +107,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 63,
-      "profile-subset-supported": 211,
-      "supported-profile": 399,
-      "unsupported-profile": 488
+      "profile-subset-supported": 213,
+      "supported-profile": 398,
+      "unsupported-profile": 487
     }
   },
   "rows": [
@@ -8399,7 +8399,7 @@
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
           "owner": "Character Sheet passive defense projection owner",
-          "reason": "Nature's Ward is a passive Character Sheet defense projection over existing selected-land state. The runtime derives immunity and Resistance at the sheet owner rather than adding parallel battle-local or feature-local resistance state.",
+          "reason": "Nature's Ward reads the selected land that the Character Sheet already holds. The sheet shows the immunity and the Resistance, and a battle applies both from the same table, through the passive damage Resistance and a passive condition immunity bound to the feature. Neither stores a second choice.",
           "source": "unit-claim",
           "state": "recorded"
         },
@@ -8495,7 +8495,7 @@
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
           "owner": "Character Sheet rest-choice passive defense projection owner",
-          "reason": "Fiendish Resilience is a Character Sheet rest-choice state and passive defense projection. Battle consumers should read the derived resistance projection rather than storing a second damage-type choice.",
+          "reason": "Fiendish Resilience's type is a Character Sheet rest choice. The sheet shows the Resistance, and a battle applies it through the passive damage Resistance bound to the feature, read from the sheet when the battle starts. Neither stores a second choice.",
           "source": "unit-claim",
           "state": "recorded"
         },
@@ -17044,26 +17044,28 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/bard_countercharm.json",
+          "state": "authored-record-present",
+          "unitId": "bard_countercharm"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future class-feature triggered-Reaction save-failure reroll owner plus condition-application and range-witness owners",
-          "reason": "A future owner must consume a selected Countercharm source fact, observe an in-flight failed Saving Throw event, verify that the failed save's source effect applies the Charmed or Frightened condition, verify the triggering creature is the Bard or is within 30 feet through caller/table range witnesses, open an optional Reaction window for the Bard, spend the Bard's existing Reaction resource on commit, and reroll the same Saving Throw with Advantage while preserving the ordinary save outcome pipeline. The closure must not model Countercharm as a passive save bonus, preemptively grant Advantage to all Charmed/Frightened saves, copy spell or condition state into Bard-local storage, create a second Reaction ledger, or dispatch on Bard, Countercharm, Charmed/Frightened source spell, or condition authored identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future offer through the failed-save Reaction window",
+          "reason": "The offer reads the conditions from the spell save hole's failedSaveConditions. The other saves don't carry that field, though a save at the end of a turn names its conditions in its own way, so they do not offer Countercharm yet.; The save's question takes one decision for all listed reactors, so one save is rerolled this way at most once.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "bard_countercharm"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -19885,10 +19887,10 @@
           "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "character-sheet-runtime Contact Patron session invocation",
-          "reason": "Contact Patron is a nonbattle Warlock feature and table-facing spell invocation override. The promoted owner is Character Sheet/session runtime; battle reducers do not need a standalone Unit procedure unless a future battle handoff consumes this nonbattle invocation fact.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future MCP nonbattle spell-casting session operation",
+          "reason": "castContactPatron runs only from tests: no MCP session operation calls it. Battle lists the always-prepared Contact Other Plane but never offers it, because the spell has no battle procedure. Issue #1247 tracks prepared spells that MCP can't cast.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
@@ -19897,7 +19899,7 @@
         },
         "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "supported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -55154,7 +55156,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future generic nonbattle spell invocation/session owner for ordinary Contact Other Plane casting",
-          "reason": "The completed level-9 Warlock Contact Patron subset is executable and playable. Ordinary casting remains a separate nonbattle spell invocation/session workflow because Contact Other Plane is not a battle reducer procedure and requires table-mediated answers plus failed-save consequences outside the Contact Patron automatic-success override.",
+          "reason": "The level-9 Warlock Contact Patron subset runs on the Character Sheet, and no MCP operation casts it yet (#1247). Ordinary casting remains a separate nonbattle spell invocation/session workflow because Contact Other Plane is not a battle reducer procedure and requires table-mediated answers plus failed-save consequences outside the Contact Patron automatic-success override.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -55810,7 +55812,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future generic nonbattle spell invocation/session owner for ordinary Contact Other Plane casting",
-          "reason": "The completed level-9 Warlock Contact Patron subset is executable and playable. Ordinary casting remains a separate nonbattle spell invocation/session workflow because Contact Other Plane is not a battle reducer procedure and requires table-mediated answers plus failed-save consequences outside the Contact Patron automatic-success override.",
+          "reason": "The level-9 Warlock Contact Patron subset runs on the Character Sheet, and no MCP operation casts it yet (#1247). Ordinary casting remains a separate nonbattle spell invocation/session workflow because Contact Other Plane is not a battle reducer procedure and requires table-mediated answers plus failed-save consequences outside the Contact Patron automatic-success override.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -65716,7 +65718,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future generic nonbattle spell invocation/session owner for ordinary Contact Other Plane casting",
-          "reason": "The completed level-9 Warlock Contact Patron subset is executable and playable. Ordinary casting remains a separate nonbattle spell invocation/session workflow because Contact Other Plane is not a battle reducer procedure and requires table-mediated answers plus failed-save consequences outside the Contact Patron automatic-success override.",
+          "reason": "The level-9 Warlock Contact Patron subset runs on the Character Sheet, and no MCP operation casts it yet (#1247). Ordinary casting remains a separate nonbattle spell invocation/session workflow because Contact Other Plane is not a battle reducer procedure and requires table-mediated answers plus failed-save consequences outside the Contact Patron automatic-success override.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },

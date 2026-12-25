@@ -28,6 +28,7 @@ module battleRuntimeFaerieFireVisibilityTests {
     darkvisionUnimpededByMagicalDarkness: false,
     normalSightInTheDarkRange: 0,
     tremorsenseRange: 0,
+    stoneTremorsenseRange: 0,
     hasSpatialFacts: true,
     spatial: {
       distanceFeet: 30,
@@ -36,6 +37,7 @@ module battleRuntimeFaerieFireVisibilityTests {
       illumination: "brightLight",
       obscuredBy: "none",
       sharedSurfaceContact: true,
+      observerTouchingStone: true,
     },
   }
 

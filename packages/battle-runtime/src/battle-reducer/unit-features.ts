@@ -156,6 +156,7 @@ import type {
 import { characterAfterHeroicInspirationSpend } from "./heroic-inspiration-reroll.ts";
 import { resolveSelfHealingRoll } from "./self-healing-heroic-inspiration.ts";
 import type { UnitFeatureRolledDiceFill } from "./battle-runtime-protocol.ts";
+import { turnResourcesWithOpenedAttackAction } from "./attack-action-opening.ts";
 import { validateRolledDiceFillForDiceExpr } from "../battle-state-execution.ts";
 import { failedSavingThrowTargetIds } from "./saving-throw-outcomes.ts";
 import { damageAfterHalfDamageSave } from "./save-damage-result.ts";
@@ -176,6 +177,7 @@ import {
   attackActionAreaSaveDamageReplacementSavingThrowHole,
   attackActionAreaSaveDamageReplacementSavingThrowHoleId,
   bardicInspirationGrantTargetChoices,
+  bardicInspirationGrantTargetHole,
   bardicInspirationGrantTargetHoleId,
   bardicInspirationTargetCanPerceiveSurroundings,
   characterTotalLevel,
@@ -386,18 +388,17 @@ export function resolveUnitFeatureHeldWeaponActivation(
       "Sacred Weapon has no Channel Divinity uses remaining.",
     );
   }
-  const spentAction = spendActivationResource(
-    input.state.currentTurnResources,
-    {
-      kind: "action",
-      action: unitFeature.sacredWeapon.activationCost.action,
-    },
-  );
+  // Sacred Weapon is used as the Attack action starts, and leaves its attacks.
+  const spentAction = turnResourcesWithOpenedAttackAction({
+    state: input.state,
+    actorId: actor.combatantId,
+    sourceProcedureRef: input.subject.procedureRef,
+  });
   if (Result.isFailure(spentAction)) {
     return invalidResult(
       input.state,
       "staleSubject",
-      "Sacred Weapon requires an available action.",
+      "Sacred Weapon is used as an Attack action starts, and no Attack action can start now.",
     );
   }
   const durationTicks = elapsedTimeTicksFromTimeSpanDuration({
@@ -1638,7 +1639,7 @@ export function resolveBardicInspirationGrantUnitFeature(
   actor: CharacterBattleCreatureState,
   resource: CharacterBattleResourceState,
   unitFeature: MechanicalUnitFeature<"bardicInspirationGrant">,
-): Extract<BattleResolutionResult, { readonly tag: "resolved" | "invalid" }> {
+): BattleResolutionResult {
   const spent = spendActivationResource(input.state.currentTurnResources, {
     kind: "bonusAction",
   });
@@ -1660,16 +1661,17 @@ export function resolveBardicInspirationGrantUnitFeature(
     return invalidResult(input.state, "invalidFill", targetFill.message);
   }
   /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (targetFill.value === undefined) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Bardic Inspiration requires a target creature.",
-    );
+    return needsHolesResult(input.state, input.subject, [
+      bardicInspirationGrantTargetHole(
+        input.state,
+        input.subject.actorId,
+        input.subject.procedureRef,
+        unitFeature,
+        input.battleObserverSenses,
+      ),
+    ]);
   }
-  /* v8 ignore stop -- @preserve */
 
   const target = input.state.combatants.get(targetFill.value.value);
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */

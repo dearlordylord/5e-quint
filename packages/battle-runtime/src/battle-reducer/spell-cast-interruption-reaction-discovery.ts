@@ -2,6 +2,7 @@ import {
   type BattleState,
   type BattleExecutableSpellInvocation,
 } from "../battle-state-execution.ts";
+import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { combatantCanTakeReactions } from "./creature-state-execution.ts";
 import {
@@ -59,9 +60,13 @@ export function spellCastInterruptionReactionCapableReactors(
 export function spellCastCanTriggerSpellCastInterruption(input: {
   readonly casterId: CombatantId;
   readonly invocation: BattleExecutableSpellInvocation;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
   readonly reactors: readonly SpellCastInterruptionCapableReactor[];
 }): boolean {
-  const triggeringComponents = spellComponents(input.invocation);
+  const triggeringComponents = spellComponents(
+    input.invocation,
+    input.metamagicApplications,
+  );
   return (
     triggeringComponents.length > 0 &&
     input.reactors.some(

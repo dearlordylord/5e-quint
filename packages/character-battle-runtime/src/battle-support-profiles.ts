@@ -1,7 +1,9 @@
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import {
   admitCharacterBattleResourceForUnit,
+  battleUnitForSelectedFeatureOption,
   battleUnitRefWithSupportProfiles,
+  passiveDamageResistanceProfileForUnit,
   TACTICAL_MASTER_REPLACEMENT_SUPPORT_PROFILE,
   type CharacterBattleCreatureInit,
   type BattleUnitRef,
@@ -11,16 +13,22 @@ import {
 } from "@dnd/battle-runtime/consumer-protocol";
 import {
   characterBuildUnitRefs,
-  classUnitIdToClassName,
   type CharacterBuildProjection,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import { traverseValidation } from "@dnd/shared/validation";
-import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
-import type {
-  DragonbornSpeciesRecord,
-  UnitRecord,
-  WeaponMasteryName,
+import type { DamageType, ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import {
+  DRUID_CIRCLE_LAND_HOLE_ID,
+  FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID,
+  type DragonbornSpeciesRecord,
+  type RestChoiceResistanceFacts,
+  type UnitRecord,
+  type WeaponMasteryName,
 } from "@dnd/surface/surface/types";
+import type {
+  CharacterSheetDruidCircleLand,
+  CharacterSheetFiendishResilience,
+} from "@dnd/character-sheet-runtime/battle-init-protocol";
 import { type UnitCatalog } from "@dnd/surface/surface/unit-catalog-core";
 import { Match, Option, Result } from "effect";
 import { omitRuntimeDetachedClassSpellChoices } from "./class-spell-choice-projection.ts";
@@ -114,6 +122,7 @@ export function characterBattleSupportAdmission(
   unitLibrary: UnitCatalog,
   weaponMasteries?: readonly CharacterBattleWeaponMasterySelection[],
   classLevels?: CharacterBattleCreatureInit["classLevels"],
+  restChoices?: RestChoiceResistanceFacts,
 ): Result.Result<
   CharacterBattleSupportAdmission,
   ReadonlyNonEmptyArray<BattleSupportProfileIssue>
@@ -128,6 +137,7 @@ export function characterBattleSupportAdmission(
   const sourceFacts = battleSupportProfileSourceFactsForBuild(
     build,
     unitLibrary,
+    restChoices,
   );
   if (Result.isFailure(sourceFacts)) {
     return Result.fail([
@@ -196,36 +206,24 @@ function characterBattleSupportUnitRefs(
   }
   const projectSource = (
     source: (typeof spellcasting.sources)[number],
-  ): (typeof spellcasting.sources)[number] => {
-    const className = classUnitIdToClassName({
-      classUnitId: source.sourceUnitId,
+  ): (typeof spellcasting.sources)[number] => ({
+    ...source,
+    cantrips: omitRuntimeDetachedClassSpellChoices({
       unitLibrary,
-    });
-    if (Result.isFailure(className)) {
-      return source;
-    }
-    return {
-      ...source,
-      cantrips: omitRuntimeDetachedClassSpellChoices({
-        unitLibrary,
-        sourceClassName: className.success,
-        spellIds: source.cantrips,
-        choiceKind: "cantrip",
-      }),
-      spellbook: omitRuntimeDetachedClassSpellChoices({
-        unitLibrary,
-        sourceClassName: className.success,
-        spellIds: source.spellbook,
-        choiceKind: "leveledSpell",
-      }),
-      preparedSpells: omitRuntimeDetachedClassSpellChoices({
-        unitLibrary,
-        sourceClassName: className.success,
-        spellIds: source.preparedSpells,
-        choiceKind: "leveledSpell",
-      }),
-    };
-  };
+      spellIds: source.cantrips,
+      choiceKind: "cantrip",
+    }),
+    spellbook: omitRuntimeDetachedClassSpellChoices({
+      unitLibrary,
+      spellIds: source.spellbook,
+      choiceKind: "leveledSpell",
+    }),
+    preparedSpells: omitRuntimeDetachedClassSpellChoices({
+      unitLibrary,
+      spellIds: source.preparedSpells,
+      choiceKind: "leveledSpell",
+    }),
+  });
   return characterBuildUnitRefs(
     {
       ...build,
@@ -340,6 +338,81 @@ function characterBattleResourceAdmission(
 }
 
 export function battleSupportProfileSourceFactsForBuild(
+  build: CharacterBuildProjection,
+  unitLibrary: UnitCatalog,
+  restChoices?: RestChoiceResistanceFacts,
+): Result.Result<
+  BattleUnitSupportProfileSourceFacts | undefined,
+  BattleSupportProfileIssue
+> {
+  return Result.map(
+    speciesChoiceSourceFactsForBuild(build, unitLibrary),
+    (speciesFacts) =>
+      restChoices === undefined
+        ? speciesFacts
+        : { ...speciesFacts, restChoices },
+  );
+}
+
+export function restChoiceResistanceFacts(input: {
+  readonly fiendishResilience?: CharacterSheetFiendishResilience | undefined;
+  readonly druidCircleLand?: CharacterSheetDruidCircleLand | undefined;
+}): RestChoiceResistanceFacts {
+  return {
+    ...(input.fiendishResilience === undefined
+      ? {}
+      : {
+          [FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID]:
+            input.fiendishResilience.damageType,
+        }),
+    ...(input.druidCircleLand === undefined
+      ? {}
+      : { [DRUID_CIRCLE_LAND_HOLE_ID]: input.druidCircleLand.land }),
+  };
+}
+
+/**
+ * The damage types the character's species traits and class features make it
+ * resist, as its battles read them. What it wears isn't among them.
+ */
+export function characterFeatureDamageResistances(input: {
+  readonly build: CharacterBuildProjection;
+  readonly unitLibrary: UnitCatalog;
+  readonly fiendishResilience?: CharacterSheetFiendishResilience | undefined;
+  readonly druidCircleLand?: CharacterSheetDruidCircleLand | undefined;
+}): Result.Result<readonly DamageType[], BattleSupportProfileIssue> {
+  const { build, unitLibrary } = input;
+  return Result.map(
+    battleSupportProfileSourceFactsForBuild(
+      build,
+      unitLibrary,
+      restChoiceResistanceFacts(input),
+    ),
+    (sourceFacts) => [
+      ...new Set(
+        characterBuildUnitRefs(build, unitLibrary).flatMap(
+          ({ unitId, selectedOption }) =>
+            Option.match(unitLibrary.getUnit(unitId), {
+              onNone: () => [],
+              onSome: (unit) => {
+                const played = Result.getOrElse(
+                  battleUnitForSelectedFeatureOption(unit, selectedOption),
+                  () => unit,
+                );
+                const profile = passiveDamageResistanceProfileForUnit({
+                  unit: played,
+                  ...sourceFacts,
+                });
+                return profile === null ? [] : [profile.damageType.value];
+              },
+            }),
+        ),
+      ),
+    ],
+  );
+}
+
+function speciesChoiceSourceFactsForBuild(
   build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): Result.Result<

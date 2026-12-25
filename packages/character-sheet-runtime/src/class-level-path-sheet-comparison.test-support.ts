@@ -27,9 +27,11 @@ import type {
   CharacterSheetResourceState,
 } from "./sheet-types.ts";
 
-export type ClassLevelSheetState = Pick<
+export type ClassLevelSheetInput = Pick<
   CharacterSheetInput,
-  "druidCircleLand" | "druidWildShapeKnownFormStatBlockIds"
+  | "druidCircleLand"
+  | "druidWildShapeKnownFormStatBlockIds"
+  | "fiendishResilience"
 >;
 
 export type ClassLevelSheetValues = {
@@ -55,17 +57,17 @@ const ORC_RESOURCE_MAXIMUMS = {
 export function classLevelSheetValues(
   build: CharacterBuild,
   unitLibrary: UnitCatalog,
-  sheetState: ClassLevelSheetState = {},
+  sheetInput: ClassLevelSheetInput = {},
 ): ClassLevelSheetValues {
   const sheet = requireSuccess(
     createFreshCharacterSheet({
-      ...sheetState,
       characterId: characterSheetId("character:class-level-path"),
       build,
       unitLibrary,
       tempHp: Hp(0),
       hitPointMaximumReduction: Hp(0),
       conditions: [],
+      ...sheetInput,
     }),
   );
   return {
@@ -103,10 +105,16 @@ export function expectClassLevelSheetsAgree(
   expected: {
     readonly comparedThrough?: ComparedClassLevel;
     readonly resourceMaximums?: ClassLevelResourceMaximums;
-    readonly sheetState?: ClassLevelSheetState;
+    readonly sheetInputs?: Readonly<
+      Partial<Record<ComparedClassLevel, ClassLevelSheetInput>>
+    >;
   } = {},
 ): void {
-  const { comparedThrough = 10, resourceMaximums = {}, sheetState } = expected;
+  const {
+    comparedThrough = 10,
+    resourceMaximums = {},
+    sheetInputs = {},
+  } = expected;
   let advanced = createClassLevelPathBuild(scenario, unitLibrary, 8);
   for (const level of ([9, 10] as const).filter((l) => l <= comparedThrough)) {
     advanced = requireSuccess(
@@ -115,10 +123,10 @@ export function expectClassLevelSheetsAgree(
     const direct = classLevelSheetValues(
       createClassLevelPathBuild(scenario, unitLibrary, level),
       unitLibrary,
-      sheetState,
+      sheetInputs[level],
     );
     expect(
-      classLevelSheetValues(advanced, unitLibrary, sheetState),
+      classLevelSheetValues(advanced, unitLibrary, sheetInputs[level]),
       `${scenario.draftIdStem} ${level} advanced sheet`,
     ).toEqual(direct);
     const levelMaximums = resourceMaximums[level];

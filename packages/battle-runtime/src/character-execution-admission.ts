@@ -1573,6 +1573,7 @@ export function unitFeatureProcedureExecution(
         damageModifiers: value.damageModifiers,
         resistances: value.resistances,
         speedGrants: value.speedGrants,
+        ...optionalProperty("senseGrants", value.senseGrants),
         ...optionalProperty("sizeSetting", value.sizeSetting),
         abilityCheckRollModes: value.abilityCheckRollModes,
         savingThrowRollModes: value.savingThrowRollModes,
@@ -2089,6 +2090,10 @@ export function unitSupportProcedureExecution(
         kind: value.kind,
         resistance: value.resistance,
       }),
+      passiveConditionImmunity: (value) => ({
+        kind: value.kind,
+        conditions: value.conditions,
+      }),
       spellDamageRollAbilityModifier: (value) => ({
         kind: value.kind,
         spellDamageRollAbilityModifier: value.spellDamageRollAbilityModifier,
@@ -2096,6 +2101,26 @@ export function unitSupportProcedureExecution(
       spellSaveProtectedCreatures: (value) => ({
         kind: value.kind,
         spellSaveProtectedCreatures: value.spellSaveProtectedCreatures,
+      }),
+      abilityCheckAbilitySubstitution: (value) => {
+        const whileOngoingFeatureRef =
+          context.unitFeatureProcedureRefsByUnitId.get(
+            value.substitution.whileActiveFeatureUnitId,
+          );
+        return whileOngoingFeatureRef === undefined
+          ? undefined
+          : {
+              kind: value.kind,
+              substitution: {
+                ability: value.substitution.ability,
+                skills: value.substitution.skills,
+                whileOngoingFeatureRef,
+              },
+            };
+      },
+      failedSavingThrowReactionReroll: (value) => ({
+        kind: value.kind,
+        failedSavingThrowReactionReroll: value.failedSavingThrowReactionReroll,
       }),
       passiveSpeedBonus: (value) => ({
         kind: value.kind,

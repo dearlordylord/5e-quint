@@ -390,6 +390,7 @@ function withDefinedCharacterBattleSheetState(
       | "spellSlots"
       | "bookOfShadowsPresence"
       | "druidCircleLand"
+      | "fiendishResilience"
       | "exhaustionLevel"
     >
   > {
@@ -407,6 +408,9 @@ function withDefinedCharacterBattleSheetState(
     ...(sheet.druidCircleLand === undefined
       ? {}
       : { druidCircleLand: sheet.druidCircleLand }),
+    ...(sheet.fiendishResilience === undefined
+      ? {}
+      : { fiendishResilience: sheet.fiendishResilience }),
     resourceExpenditures: sheet.resourceExpenditures,
     heroicInspiration: sheet.heroicInspiration,
     ...(exhaustionLevel === 0 ? {} : { exhaustionLevel }),

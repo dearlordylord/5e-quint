@@ -32,6 +32,7 @@ import {
 
 import { attackTargetDistanceBranchMessage } from "./attack-target-distance-message.ts";
 import {
+  CHOSEN_TARGET_FACT_INSTRUCTION,
   COMPELLED_ROUTE_INSTRUCTION,
   DAMAGE_TAKEN_REACTION_INSTRUCTION,
   FORCED_MOVEMENT_INSTRUCTION,
@@ -109,6 +110,7 @@ export const fillBattleHoleInputSchema = mcpObjectJsonSchemaWithCopiedObjects(
       SPELL_LEAP_INSTRUCTION,
       NO_TARGET_INSTRUCTION,
       "Copy a hole's helperReachRequest or attachedMonsterReachRequest into spatialFacts when the table confirms it; without it the fill is refused.",
+      CHOSEN_TARGET_FACT_INSTRUCTION,
       STOPPED_WALK_INSTRUCTION,
       COMPELLED_ROUTE_INSTRUCTION,
       NOT_TAKEN_INSTRUCTION,

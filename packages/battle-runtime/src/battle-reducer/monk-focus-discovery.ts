@@ -236,6 +236,10 @@ export function heightenedStepOfTheWindCarryHole(
     holeInstanceKey: holeInstanceKey(protocolId),
     label: "Step of the Wind carried creature",
     requiresTableSpatialFact: true,
+    targetSpatialFactRequest: {
+      kind: "heightenedStepOfTheWindCarryEligible",
+      carrierId: focus.actor.combatantId,
+    },
     choices: combatantIdsOnBattlefield(state).filter(
       (combatantId) => combatantId !== focus.actor.combatantId,
     ),
