@@ -15,6 +15,7 @@ import {
   attackRollFill,
   attackRollHoleAfterTarget,
   attackTargetFill,
+  attackTargetSpatialFact,
   battleFrontierInterruptDecisionForState,
   battleId,
   characterSeed,
@@ -24,7 +25,9 @@ import {
   fighterAttackSubject,
   fighterId,
   goblinId,
+  greataxeWeaponMasterySelections,
   interruptDecisionFill,
+  masteryCleaveUnitRefs,
   meleeObjectTargetFill,
   movementFill,
   opportunityAttackProcedureSelectionForTest,
@@ -35,11 +38,15 @@ import {
   requireResolved,
   resolveBattleInterrupt,
   resolveBattleSubject,
+  skeletonId,
   startBattleSessionRight,
   statBlockCreatureInit,
   syntheticClassFeatureForTest,
+  targetFill,
   testCharacterWeaponAttackForUnit,
+  testGreataxeAttack,
   testLongswordAttack,
+  unitFeatureDecisionFill,
   unitLibrary,
   type BattleState,
 } from "./battle-runtime.test-support.ts";
@@ -275,9 +282,90 @@ describe("battle runtime: Radiant Strikes", () => {
 
   test("adds it to an Unarmed Strike", () => {
     const { state } = radiantStrikesBattle();
-    expect(
-      hitDamage(state, fighterAttackSubject(state, "Unarmed Strike")).damage,
-    ).toMatchObject({ attackDamageRiders: [{ damage: RADIANT_D8 }] });
+    const subject = fighterAttackSubject(state, "Unarmed Strike");
+    const hit = hitDamage(state, subject);
+    expect(hit.damage).toMatchObject({
+      attackDamageRiders: [{ damage: RADIANT_D8 }],
+    });
+    // An Unarmed Strike's 1 + Strength 3, and the Radiant 2.
+    expect(goblinHp(state) - goblinHp(dealt(state, subject, hit, [[2]]))).toBe(
+      1 + 3 + 2,
+    );
+  });
+
+  test("adds it to Cleave's attack on the second creature", () => {
+    const radiantStrikes = syntheticClassFeatureForTest(
+      radiantStrikesRecord(),
+      PALADIN_ELEVEN,
+    );
+    const { state } = startBattleSessionRight({
+      battleId: battleId("battle-radiant-strikes-cleave"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          classLevels: PALADIN_ELEVEN,
+          unitFeatures: [radiantStrikes.feature],
+          characterUnitRefs: [
+            ...masteryCleaveUnitRefs(),
+            radiantStrikes.unitRef,
+          ],
+          weaponMasteries: greataxeWeaponMasterySelections(),
+          attack: testGreataxeAttack(),
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+        characterSeed({
+          combatantId: skeletonId,
+          displayName: "Second Target",
+          initiative: 9,
+          currentHp: 40,
+          maxHp: 40,
+          attack: null,
+        }),
+      ],
+    });
+    const subject = fighterAttackSubject(state, "Greataxe");
+    const selection = attackExecutionSelectionForSubjectForTest(subject);
+    const primary = hitDamage(state, subject, { total: 15, naturalD20: 10 });
+    const primaryDealt = [
+      ...primary.fills,
+      damageRollFillWithGroups(primary.damage, [[1], [1]]),
+    ];
+    const resolve = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({ state, subject, fills });
+    const used = [
+      ...primaryDealt,
+      unitFeatureDecisionFill(
+        requireHole(resolve(primaryDealt), "unitFeatureDecision"),
+        "use",
+      ),
+    ];
+    const second = requireHole(resolve(used), "targetChoice");
+    const near = second.targetSpatialFactRequest;
+    if (near?.kind !== "cleaveSecondTargetWithin5FeetOfFirstTarget")
+      throw new Error("Expected Cleave to ask about its second creature.");
+    const targeted = [
+      ...used,
+      targetFill(second, skeletonId, [
+        attackTargetSpatialFact(fighterId, skeletonId, selection),
+        { ...near, secondTargetId: skeletonId },
+      ]),
+    ];
+    const rolled = [
+      ...targeted,
+      attackRollFill(requireHole(resolve(targeted), "attackRoll"), {
+        total: 15,
+        naturalD20: 10,
+      }),
+    ];
+    const damage = requireHole(resolve(rolled), "rolledDice");
+    expect(damage).toMatchObject({
+      attackDamageRiders: [{ optional: false, damage: RADIANT_D8 }],
+    });
+    const resolved = requireResolved(
+      resolve([...rolled, damageRollFillWithGroups(damage, [[1], [2]])]),
+    );
+    // Cleave's Greataxe 1 without the Strength modifier, and the Radiant 2.
+    expect(resolved.state.combatants.get(skeletonId)?.hp).toBe(Hp(40 - 1 - 2));
   });
 
   test("adds it to an Opportunity Attack on another creature's turn", () => {
@@ -329,16 +417,22 @@ describe("battle runtime: Radiant Strikes", () => {
     const roll = requireHole(started, "attackRoll");
     if (started.tag !== "needsHoles")
       throw new Error("Expected the Opportunity Attack roll.");
-    expect(
-      requireHole(
-        resolveBattleSubject({
-          state: started.state,
-          subject: choice.subject,
-          fills: [attackRollFill(roll, { total: 25, naturalD20: 15 })],
-        }),
-        "rolledDice",
-      ),
-    ).toMatchObject({ attackDamageRiders: [{ damage: RADIANT_D8 }] });
+    const reaction = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({
+        state: started.state,
+        subject: choice.subject,
+        fills,
+      });
+    const hit = [attackRollFill(roll, { total: 25, naturalD20: 15 })];
+    const damage = requireHole(reaction(hit), "rolledDice");
+    expect(damage).toMatchObject({
+      attackDamageRiders: [{ damage: RADIANT_D8 }],
+    });
+    const struck = requireResolved(
+      reaction([...hit, damageRollFillWithGroups(damage, [[1], [2]])]),
+    );
+    // Longsword 1 + Strength 3, and the Radiant 2.
+    expect(goblinHp(state) - goblinHp(struck.state)).toBe(1 + 3 + 2);
   });
 
   test("adds it to a Longsword hit on an object, since the rule says target", () => {
