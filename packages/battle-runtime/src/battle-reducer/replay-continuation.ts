@@ -40,6 +40,7 @@ import {
 import { stateWithRevisedActiveInterrupt } from "./interrupt-execution.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { admitBattleResolutionInput } from "./resolution-admission.ts";
+import { resolveWithActSource } from "./act-source.ts";
 import { invalidResult } from "./result-helpers.ts";
 import type { SpellProcedureExecutionRegistry } from "./spell-procedure-profiles/execution-registry.ts";
 import { targetFillMovedByWard } from "./targeting-save-interdiction.ts";
@@ -340,26 +341,10 @@ export function resolveReplayContinuationFromState(
       glyphStoredSpellReleaseReplay,
     );
   }
-  const admission = admitBattleResolutionInput({
-    state: replayState,
-    subject: input.continuation.subject,
-    fills: input.fills,
-  });
-  if (admission.tag === "staleCharacterProcedure") {
-    return invalidResult(
-      replayState,
-      "staleSubject",
-      "The interrupted character procedure reference is no longer bound to its actor.",
-    );
-  }
-  const result = input.execution.resolveSubject(
-    admitReplayContinuationSubject(
-      admission.input,
-      replayInterruptRouteOptions(
-        input.continuation,
-        input.handledInterruptOccurrence,
-      ),
-    ),
+  const result = resolveWithActSource(
+    replayState,
+    input.continuation.subject,
+    (state) => resolveReplayedSubject({ ...input, state }),
   );
   if (result.tag !== "needsHoles" || result.checkpointBoundary !== undefined) {
     return result.tag === "resolved"
@@ -406,6 +391,32 @@ export function resolveReplayContinuationFromState(
     state: pendingState,
     snapshot: snapshotBattle(pendingState),
   };
+}
+
+function resolveReplayedSubject(
+  input: ReplayContinuationResolutionInput,
+): BattleResolutionResult {
+  const admission = admitBattleResolutionInput({
+    state: input.state,
+    subject: input.continuation.subject,
+    fills: input.fills,
+  });
+  if (admission.tag === "staleCharacterProcedure") {
+    return invalidResult(
+      input.state,
+      "staleSubject",
+      "The interrupted character procedure reference is no longer bound to its actor.",
+    );
+  }
+  return input.execution.resolveSubject(
+    admitReplayContinuationSubject(
+      admission.input,
+      replayInterruptRouteOptions(
+        input.continuation,
+        input.handledInterruptOccurrence,
+      ),
+    ),
+  );
 }
 
 /**

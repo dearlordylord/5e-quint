@@ -34,9 +34,7 @@ import { attackRollResultIsValid } from "@dnd/shared-algebras/attack-roll-algebr
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { type ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
-import type { BattleSubject } from "../battle-subjects.ts";
 import {
-  attackActionOptionsForReaction,
   attackDamageDispositionHole,
   attackDamageHole,
   damageDispositionFillValidation,
@@ -136,8 +134,6 @@ import {
 import {
   attackKindForDeflectRedirect,
   attackTargetDistanceFeet,
-  meleeWeaponOrUnarmedStrikeOptionForReactor,
-  opportunityAttackOptionForReactor,
 } from "./movement-speed.ts";
 import {
   attackDeflectionIssue,
@@ -184,7 +180,10 @@ import {
   type AttackFillSet,
 } from "./battle-runtime-protocol.ts";
 import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
-import { readiedAttackOption } from "./ready.ts";
+import {
+  reactionAttackOption,
+  type ReactionAttackSubject,
+} from "./reaction-attack-option.ts";
 import {
   readiedReleaseFills,
   resolveReadiedReleaseWithWeaponChange,
@@ -212,21 +211,11 @@ import {
 
 const byReactionAttackDamagePathKind = Match.discriminator("kind");
 
-type OpportunityAttackResolutionInput = BattleResolutionInputForSubject<
-  Extract<
-    BattleSubject,
-    {
-      readonly tag: "runtimeCommand";
-      readonly command:
-        | "opportunityAttack"
-        | "retaliationAttack"
-        | "releaseReadiedAttack";
-    }
-  >
-> & {
-  readonly handledInterruptTrigger?: BattleInterruptTrigger;
-  readonly pendingAttackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
-};
+type OpportunityAttackResolutionInput =
+  BattleResolutionInputForSubject<ReactionAttackSubject> & {
+    readonly handledInterruptTrigger?: BattleInterruptTrigger;
+    readonly pendingAttackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
+  };
 
 type ResolvedAttackFillSet = Extract<AttackFillSet, { readonly tag: "ok" }>;
 
@@ -859,38 +848,7 @@ function reactionAttackBinding(
       ),
     };
   }
-  const attack = Match.value(subject).pipe(
-    Match.when({ command: "retaliationAttack" }, (reaction) =>
-      meleeWeaponOrUnarmedStrikeOptionForReactor(
-        input.state,
-        reaction.reactorId,
-        reaction.targetId,
-        reaction,
-      ),
-    ),
-    Match.when({ command: "opportunityAttack" }, (reaction) =>
-      opportunityAttackOptionForReactor(
-        input.state,
-        reaction.reactorId,
-        reaction.targetId,
-        reaction,
-      ),
-    ),
-    Match.when({ command: "releaseReadiedAttack" }, (reaction) =>
-      readiedAttackOption(
-        input.state,
-        reaction.reactorId,
-        reaction.targetId,
-        reaction.procedureRef,
-        attackActionOptionsForReaction(
-          input.state,
-          reaction,
-          reaction.reactorId,
-        ),
-      ),
-    ),
-    Match.exhaustive,
-  );
+  const attack = reactionAttackOption(input.state, subject);
   if (target === undefined || attack === undefined) {
     return {
       tag: "result",

@@ -77,7 +77,7 @@ export {
   interruptCheckpointFrame,
   interruptChoices,
   interruptWindowProgress,
-  interruptedProcedureSupportsAttackDamageChanges,
+  interruptedProcedureReplaysItsAct,
   maybeOpenInterruptWindow,
   maybeOpenSpellCastInterruptWindowWithTriggeredSpellChoices,
   openAfterDamageSequenceInterruptWindow,

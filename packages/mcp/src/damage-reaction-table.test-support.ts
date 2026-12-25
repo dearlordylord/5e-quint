@@ -13,7 +13,10 @@ import {
   type Played,
 } from "./damage-reaction-played.test-support.ts";
 import { PlaySessionIdSchema } from "./play-session.ts";
-import { expectSavedShape } from "./saved-game-shape.test-support.ts";
+import {
+  expectSavedGameOpens,
+  expectSavedShape,
+} from "./saved-game-shape.test-support.ts";
 import { inSavedPlayDirectory } from "./saved-play-directory.test-support.ts";
 import { connected, type Surface } from "./surface-connection.test-support.ts";
 
@@ -60,6 +63,7 @@ export class Table {
   readonly #databasePath: string | undefined;
   #connection: Awaited<ReturnType<typeof connected>>;
   #playSessionId = "";
+  #opensEveryGame = false;
   /** What a regular host is playing, which it names with each answer. */
   #subject: Json | undefined;
 
@@ -151,6 +155,11 @@ export class Table {
     this.#connection = await connected(this.#surface, this.#databasePath);
   }
 
+  /** From here on, the game that each call leads to has to open again. */
+  opensEveryGame(): void {
+    this.#opensEveryGame = true;
+  }
+
   async call(name: string, args: Json) {
     const result = Schema.decodeUnknownSync(
       Schema.Struct({
@@ -169,6 +178,8 @@ export class Table {
     // A server that saves each call's game checks it itself.
     if (this.#playSessionId !== "" && this.#databasePath === undefined)
       await this.#run((root) => expectSavedShape(root, name));
+    if (this.#opensEveryGame)
+      await this.#run((root) => expectSavedGameOpens(root, name));
     const [{ text }] = result.content;
     const json: unknown = JSON.parse(text);
     return { refused: result.isError === true, text, json };

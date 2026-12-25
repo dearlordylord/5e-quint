@@ -301,6 +301,16 @@ export const keepsConcentration: Answer = (hole) =>
       }
     : undefined;
 
+export const losesConcentration: Answer = (hole) =>
+  hole.kind === "concentrationSavingThrow"
+    ? {
+        value: {
+          succeeded: false,
+          d20TestRoll: { tag: "single", naturalD20: 2 },
+        },
+      }
+    : undefined;
+
 const ObjectTargetHoleSchema = Schema.Struct({
   spellObjectTargetSpatialFactRequest: Schema.Struct({
     casterId: Schema.String,

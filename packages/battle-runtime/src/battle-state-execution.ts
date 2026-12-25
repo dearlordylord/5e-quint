@@ -5904,7 +5904,20 @@ export type BattleFrightenedSourceSightHole = {
   readonly sourceIds: readonly CombatantId[];
 };
 
+/** The effect that an act comes from, as it was when a Reaction window opened. */
+export type BattleActSource = {
+  /** The creature that has the effect. */
+  readonly holderId: CombatantId;
+  readonly effect: BattleActiveEffect;
+  /** What the holder concentrated on, which the next Vampiric Touch needs. */
+  readonly concentration: BattleConcentration | null;
+};
+
 export type BattleAcceptedSubjectReplayEvidence = {
+  /** The attack that a Reaction window interrupted, whatever has ended since. */
+  readonly acceptedAttack?: BoundSupportedAttackActionOption;
+  /** The effect that the interrupted act comes from, though it may have ended. */
+  readonly acceptedActSource?: BattleActSource;
   readonly acceptedAttackBurstAttack?: {
     readonly sourceProcedureRef: BattleProcedureExecutionRef;
     readonly resource: Extract<

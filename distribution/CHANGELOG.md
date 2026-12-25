@@ -11,6 +11,12 @@
   Ray before somebody could answer the next ray with Shield. The spell or attack
   goes on now, and Cleave or Horde Breaker no longer follows once the attacker is
   down.
+- Fixed: a battle could also get stuck when a Reaction ended what an attack comes
+  from, by dropping its creature or only breaking its Concentration: a Bite in
+  Wild Shape, Flame Blade, a later touch of Vampiric Touch, a ram with Flaming
+  Sphere. The act goes on now. A creature under Haste that dropped on its own
+  turn no longer leaves a saved game that can't be opened, and Vampiric Touch no
+  longer keeps its Concentration when it wakes a caster who had dropped.
 - Fixed: with several creatures saving at once, a reroll decision for one that has
   none was accepted, and the battle was stuck. It is refused now, and
   `undecidedRollerIds` in the question names who still has something to decide.

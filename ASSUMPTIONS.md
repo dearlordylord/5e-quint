@@ -3692,6 +3692,13 @@ Action, and the extra attack of Cleave or Horde Breaker, unless that attack is
 already rolled for. The creature's turn then ends as usual, and its Death Saving
 Throws start on its next turn.
 
+An act also goes on when the Reaction ends only what the act comes from, whether
+the creature drops or just loses its Concentration: the Bite of a Wild Shape
+form, an attack with Flame Blade, the next touch of Vampiric Touch, a ram with
+Flaming Sphere. What the source would still give after that is lost, such as
+Haste's additional action. Concentration that a drop has broken stays broken,
+even if the spell then wakes its caster, as Vampiric Touch can.
+
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md:4720`, "Scorching Ray":
 "You hurl three fiery rays. You can hurl them at one target within range or at
 several. Make a ranged spell attack for each ray." `spells.md:2055` and `:2057`,
@@ -3716,6 +3723,10 @@ Cleave is different. With it "you can make a melee attack roll with the weapon
 against a second creature" (`equipment.md:98`), and Horde Breaker's "another
 attack with the same weapon" (`classes.md:6823`) is the same: each begins
 another attack, and an Unconscious creature drops "whatever you're holding".
+
+Flame Blade "lasts for the duration", and Vampiric Touch lets its caster "make
+the attack again" "until the spell ends". Neither says that an attack that has
+hit is undone when the spell ends, and a hit deals its damage.
 
 A Reaction readied for the casting comes "right after the trigger finishes"
 (`rules-glossary.md:1206`), so the spell is cast by then too.
