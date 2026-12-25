@@ -400,10 +400,6 @@ describe.each(SURFACES)("a rest's Resistance on the %s surface", (surface) => {
         ]);
         expect(hitPointsOf(rebuked, WARLOCK)).toBe(unhurt - 7 - 2);
         expect(reactionIsAvailable(rebuked, WARLOCK)).toBe(false);
-        table.actPlayed("hellish_rebuke", [
-          "spell.reaction-hellish-rebuke",
-          "spell.invocation-damage-save-or-attack",
-        ]);
         await table.goesOn();
 
         const again = await rest(warlock, "long", {

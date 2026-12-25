@@ -5,10 +5,6 @@
       "by": "act",
       "unitId": "hellish_rebuke",
       "place": "battle",
-      "profileIds": [
-        "spell.reaction-hellish-rebuke",
-        "spell.invocation-damage-save-or-attack"
-      ],
       "surfaces": [
         "chatgpt",
         "regular"

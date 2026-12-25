@@ -18,7 +18,8 @@ const HOW_TO_PLAY =
   "Play it through the MCP tools on both surfaces, up to end_battle or the changed sheet, in a test that ends with playsGoOnRecord " +
   "(packages/mcp/src/table-plays.test-support.ts). An offered act names its record itself; a record without one, or a Reaction that only changes a roll or damage, needs shows, and one with several profiles " +
   "in battle needs actPlayed or profileIds. See plans/unit-profile-coverage/README.md, Played by the table. " +
-  "If the table can't play it, ask before you lower its claim.";
+  "If the table can't play it, ask before you lower its claim. " +
+  "If your PR was open before this check came, you don't have to do anything: whoever integrates it adds the play.";
 
 // Where a profile's kind and package mislead. A Resistance on the sheet did
 // nothing in battle once (#1272), so what a sheet hands to a battle has to show

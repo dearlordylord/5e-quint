@@ -187,6 +187,11 @@ export class Table {
     this.#connection.plays.actPlayed(unitId, profileIds);
   }
 
+  /** Says that the record's act needed a fact which no tool had asked for. */
+  volunteered(unitId: string): void {
+    this.#connection.plays.volunteered(unitId);
+  }
+
   /** Puts a record that has no act of its own on record, by what it changes. */
   shows(difference: Difference): void {
     this.#connection.plays.shows(difference);

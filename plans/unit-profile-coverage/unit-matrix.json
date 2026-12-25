@@ -66826,11 +66826,14 @@
       "sourceRecordPath": "packages/surface/content/resistance.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [],
-        "status": "played",
-        "testPaths": [
-          "packages/mcp/src/cleric-divine-spark-play.test.ts"
-        ]
+        "missing": [
+          {
+            "place": "battle",
+            "profileId": "spell.invocation-damage-reduction"
+          }
+        ],
+        "status": "owed",
+        "testPaths": []
       },
       "unitId": "resistance"
     },

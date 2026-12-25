@@ -78,7 +78,10 @@ files, so don't edit them. Vitest compares them with each run.
   changes a roll or damage, shows as a difference: the test plays the same thing
   with the record's effect and without it, and hands both outcomes to `shows`.
 - **A game that a test prepared past the tools**, with a ready battle or sheet,
-  counts for nothing.
+  counts for nothing. `Table.deal` tells the recorder so. A test with a client of
+  its own has to call `prepared`.
+- **An act that needed a volunteered fact** isn't played. The test says so with
+  `volunteered`.
 - **Every profile of the claim needs a play** where it has its consequence: in
   battle, on the sheet, or in both when a battle reads it from the sheet.
   `placesOf` in `scripts/table-plays.cjs` decides which. Where a claim has several

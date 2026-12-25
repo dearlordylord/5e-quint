@@ -156,6 +156,20 @@ test("each act of a battle keeps the profiles it played", () => {
   ]);
 });
 
+test("an act that needed a volunteered fact doesn't count", () => {
+  const plays = playsIn(() => {
+    const observer = new PlayObserver("regular");
+    expect(() => {
+      observer.volunteered("barbarian_rage");
+    }).toThrow("Nothing of barbarian_rage is over in this battle.");
+    observer.answered(...START);
+    observer.answered("resolve_battle_act", { subject: RAGE }, answer(acts));
+    observer.volunteered("barbarian_rage");
+    observer.answered("end_battle", {}, {});
+  });
+  expect(plays).toEqual([]);
+});
+
 test("nothing counts in a game that was prepared past the tools", () => {
   const plays = playsIn(() => {
     const observer = new PlayObserver("regular");

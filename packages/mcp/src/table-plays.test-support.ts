@@ -1,7 +1,8 @@
 // What a test plays through the MCP tools, read from the calls and answers
 // themselves. An offered act names its record, and it counts once the act is
-// over and the battle has ended. Only a record without an act rests on the
-// test's word, which names it in `shows`. Nothing counts in a game that a test
+// over and the battle has ended. Two things rest on the test's word: a record
+// without an act, which it names in `shows`, and the profiles that an act played.
+// Nothing counts in a game that a test
 // prepared past the tools.
 import { basename, join, relative, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
@@ -264,6 +265,17 @@ export class PlayObserver {
     this.#inBattle = this.#inBattle.map((play) =>
       isTheAct(play) ? { ...play, profileIds } : play,
     );
+  }
+
+  /**
+   * The table said something for this record's act that no tool had asked, so
+   * the act isn't played.
+   */
+  volunteered(unitId: string): void {
+    const others = this.#inBattle.filter((play) => play.unitId !== unitId);
+    if (others.length === this.#inBattle.length)
+      throw new Error(`Nothing of ${unitId} is over in this battle.`);
+    this.#inBattle = others;
   }
 
   shows(difference: Difference): void {
