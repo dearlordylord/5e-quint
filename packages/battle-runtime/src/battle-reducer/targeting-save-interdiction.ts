@@ -10,6 +10,7 @@ import type {
   BattleAttackRollRelationshipFact,
   BattleCreatureState,
   BattleFill,
+  BattleForceTargetFactRequest,
   BattleHoleId,
   BattleTargetingSaveInterdictionFailedOutcome,
   BattleTargetingSaveInterdictionOutcomeHole,
@@ -274,6 +275,7 @@ type TargetingSaveInterdictionInput = {
   readonly fills: readonly BattleFill[];
   readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
   readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
+  readonly targetSpatialFactRequest?: BattleForceTargetFactRequest;
   readonly spellAttackFactRequests?: BattleTargetChoiceHole["spellAttackFactRequests"];
 };
 
@@ -312,6 +314,10 @@ export function targetingSaveInterdictionCheck(
       : {
           spellTargetSpatialFactRequest: input.spellTargetSpatialFactRequest,
         }),
+    ...optionalProperty(
+      "targetSpatialFactRequest",
+      input.targetSpatialFactRequest,
+    ),
     ...optionalProperty(
       "spellAttackFactRequests",
       input.spellAttackFactRequests,
@@ -470,6 +476,7 @@ type TargetingSaveInterdictionOutcomeHoleInput = {
   readonly effect: BoundTargetingSaveInterdictionEffect;
   readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
   readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
+  readonly targetSpatialFactRequest?: BattleForceTargetFactRequest;
   readonly spellAttackFactRequests?: BattleTargetChoiceHole["spellAttackFactRequests"];
 };
 
@@ -544,6 +551,10 @@ function targetingSaveInterdictionOutcomeHole(
               spellTargetSpatialFactRequest:
                 input.spellTargetSpatialFactRequest,
             }),
+        ...optionalProperty(
+          "targetSpatialFactRequest",
+          input.targetSpatialFactRequest,
+        ),
         ...optionalProperty(
           "spellAttackFactRequests",
           input.spellAttackFactRequests,

@@ -15,7 +15,10 @@ import {
   srdStatBlock,
 } from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
 import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
-import { casterAndOgre } from "./cancelled-battle-action.test-support.ts";
+import {
+  casterAndOgre,
+  twoClericsAndOgre,
+} from "./cancelled-battle-action.test-support.ts";
 import {
   castsAt,
   misses,
@@ -33,7 +36,7 @@ import {
   Table,
   casts,
 } from "./damage-reaction-table.test-support.ts";
-import { placesForce } from "./nowhere-to-go-battle.test-support.ts";
+import { placesForce, touches } from "./nowhere-to-go-battle.test-support.ts";
 
 const BAT = "bat";
 
@@ -48,6 +51,17 @@ const AskingSchema = Schema.Struct({
 const asksIn = (hole: Json) =>
   Schema.decodeUnknownSync(AskingSchema)(hole).spellAttackFactRequests.map(
     ({ kind, field }) => field ?? kind,
+  );
+const RequestsSchema = Schema.Struct({
+  spellAttackFactRequests: Schema.Array(JsonSchema),
+});
+/** Each request for a fact of this kind, or for this field of one, to copy. */
+const asked = (hole: Json, name: string): readonly Json[] =>
+  Schema.decodeUnknownSync(RequestsSchema)(
+    hole,
+  ).spellAttackFactRequests.flatMap(
+    ({ field, required: _always, ...request }) =>
+      (field ?? request.kind) === name ? [request] : [],
   );
 
 type Around = {
@@ -66,7 +80,7 @@ const tellsAsked =
   (hole) => {
     const fill = answer(hole);
     if (fill === undefined) return undefined;
-    const asked = asksIn(hole);
+    const names = asksIn(hole);
     const facts = Schema.decodeUnknownSync(Schema.Array(JsonSchema))(
       fill.spatialFacts,
     );
@@ -75,21 +89,17 @@ const tellsAsked =
       spatialFacts: [
         ...facts.map((fact) =>
           fact.kind === "spellTarget" &&
-          asked.includes("targetSightFacts") &&
+          names.includes("targetSightFacts") &&
           !around.casterSees
             ? { ...fact, targetSightFacts: BEHIND_FOG }
             : fact,
         ),
-        ...(asked.includes("attackTargetCannotSeeAttacker") &&
-        !around.targetSees
-          ? [
-              {
-                kind: "attackTargetCannotSeeAttacker",
-                attackerId: CASTER,
-                targetId,
-              },
-            ]
-          : []),
+        ...(around.targetSees
+          ? []
+          : asked(hole, "attackTargetCannotSeeAttacker").map((request) => ({
+              ...request,
+              targetId,
+            }))),
       ],
     };
   };
@@ -119,28 +129,58 @@ const coveredAsAsked =
 const FactRequestSchema = Schema.Struct({
   targetSpatialFactRequest: JsonSchema,
 });
-/** The force's target, and how far from it the caster stands. */
+/** The force's target, and what is asked about it and the caster. */
 const forceStrikes =
-  (positionId: string, distanceFeet: number): Answer =>
-  (hole) => {
-    if (hole.kind !== "targetChoice") return undefined;
-    const { targetSpatialFactRequest: request } =
-      Schema.decodeUnknownSync(FactRequestSchema)(hole);
-    const { casterId, sourceProcedureRef } = request;
-    return {
-      value: OGRE,
-      spatialFacts: [
-        { ...request, targetId: OGRE, forcePositionId: positionId },
-        {
-          kind: "spellTarget",
-          casterId,
-          sourceProcedureRef,
-          targetId: OGRE,
-          distanceFeet,
-        },
-      ],
-    };
-  };
+  (positionId: string, distanceFeet: number, targetId = OGRE): Answer =>
+  (hole) =>
+    hole.kind === "targetChoice"
+      ? {
+          value: targetId,
+          spatialFacts: forceFacts(hole, targetId, positionId, distanceFeet),
+        }
+      : undefined;
+
+function forceFacts(
+  hole: Json,
+  targetId: string,
+  forcePositionId: string,
+  distanceFeet: number,
+): readonly Json[] {
+  const { targetSpatialFactRequest: request } =
+    Schema.decodeUnknownSync(FactRequestSchema)(hole);
+  return [
+    { ...request, targetId, forcePositionId },
+    ...asked(hole, "distanceFeet").map((aboutCaster) => ({
+      ...aboutCaster,
+      targetId,
+      distanceFeet,
+    })),
+  ];
+}
+
+/** The ward holds, and the force strikes the Ogre instead. */
+const forceTurnsToOgre =
+  (positionId: string): Answer =>
+  (hole) =>
+    hole.kind === "targetingSaveInterdictionOutcome"
+      ? {
+          value: {
+            succeeded: false,
+            d20TestRoll: { tag: "single", naturalD20: 2 },
+            failedOutcome: {
+              kind: "newTarget",
+              replacementTargetKind: "attackRoll",
+              targetId: OGRE,
+              spatialFacts: forceFacts(hole, OGRE, positionId, 30).map(
+                (fact) =>
+                  fact.kind === "spellTarget"
+                    ? { ...fact, cover: "none" }
+                    : fact,
+              ),
+            },
+          },
+        }
+      : undefined;
 
 const rollModeIn = (questions: readonly Json[]) =>
   questions.find(({ kind }) => kind === "attackRoll")?.rollMode;
@@ -197,7 +237,7 @@ describe.each(SURFACES)(
         const questions: Json[] = [];
         await table.act(casts("Fire Bolt"), [
           noting(questions),
-          tellsAsked(OGRE, around, atOgre(30)),
+          coveredAsAsked(tellsAsked(OGRE, around, atOgre(30))),
           misses,
         ]);
         expect(rollModeIn(questions)).toBe(rollMode);
@@ -212,7 +252,7 @@ describe.each(SURFACES)(
         const around = { casterSees: false, targetSees: true };
         await table.act(casts("Chill Touch"), [
           noting(questions),
-          tellsAsked(OGRE, around, atOgre(5)),
+          coveredAsAsked(tellsAsked(OGRE, around, atOgre(5))),
           misses,
         ]);
         expect(asksIn(questions[0] ?? {})).toEqual([
@@ -234,10 +274,36 @@ describe.each(SURFACES)(
         await table.act(casts("Spiritual Weapon"), [
           noting(questions),
           placesForce("force"),
-          tellsAsked(OGRE, around, forceStrikes("force", 30)),
+          coveredAsAsked(tellsAsked(OGRE, around, forceStrikes("force", 30))),
           misses,
         ]);
         expect(rollModeIn(questions)).toBe("disadvantage");
+        await table.goesOn();
+      });
+    });
+
+    // .references/srd-5.2.1/spells.md:4709 (Sanctuary): "must succeed on a Wisdom
+    // saving throw or either choose a new target or lose the attack or spell."
+    it("Spiritual Weapon at a warded creature asks the same about its new target", async () => {
+      await Table.play(surface, twoClericsAndOgre(), async (table) => {
+        await table.act(casts("Sanctuary"), [touches(CASTER)]);
+        await table.endTurn();
+        const questions: Json[] = [];
+        await table.act(casts("Spiritual Weapon"), [
+          noting(questions),
+          placesForce("force"),
+          coveredAsAsked(forceStrikes("force", 30, CASTER)),
+          forceTurnsToOgre("force"),
+          misses,
+        ]);
+        expect(questions.map(({ kind }) => kind)).toContain("attackRoll");
+        await table.endTurn();
+        await table.endTurn();
+        // A spell of the Cleric's own ends the ward, which a battle can't end with.
+        await table.act(casts("Guiding Bolt"), [
+          coveredAsAsked(castsAt(OGRE, undefined, { distanceFeet: 30 })),
+          misses,
+        ]);
         await table.goesOn();
       });
     });

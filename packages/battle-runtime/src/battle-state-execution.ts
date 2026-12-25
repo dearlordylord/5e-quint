@@ -6650,6 +6650,9 @@ export type BattleSecondaryDamageTargetRequest = Omit<
   BattleChosenTargetFactRequest<"visibleSecondaryDamageTarget">,
   "distanceFromOriginalTargetFeet"
 > & { readonly rangeFromOriginalTargetFeet: MovementFeet };
+/** Spiritual Weapon: the target is within the reach of the force. */
+export type BattleForceTargetFactRequest =
+  BattleChosenTargetFactRequest<"spatialMeleeSpellAttackProxyTargetWithinReach">;
 export type BattleTargetChoiceHole = Extract<
   RuntimeHole & { readonly label: string },
   { readonly kind: "targetChoice" }
@@ -10364,6 +10367,7 @@ export type BattleTargetingSaveInterdictionOutcomeHole =
             BattleTargetChoiceRelationshipFactRequest,
             { readonly kind: "attackRollTargetIsEnemy" }
           >;
+          readonly targetSpatialFactRequest?: BattleForceTargetFactRequest;
           readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
           readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
           readonly spellAttackFactRequests?: ReadonlyNonEmptyArray<BattleSpellAttackFactRequest>;

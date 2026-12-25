@@ -3607,6 +3607,13 @@ const SpellAttackFactRequestsSchema = Schema.NonEmptyArray(
   ]),
 );
 
+const ForceTargetFactRequestSchema = Schema.Struct({
+  kind: Schema.Literal("spatialMeleeSpellAttackProxyTargetWithinReach"),
+  casterId: CombatantId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  reachFeet: MovementFeet,
+});
+
 const BattleAttackTargetRequestFields = {
   actorId: CombatantId,
   selection: BattleAttackExecutionSelectionSchema,
@@ -3731,12 +3738,7 @@ const BattleHolePayloadMembers = [
           sourceProcedureRef: BattleProcedureExecutionRef,
           rangeFeet: MovementFeet,
         }),
-        Schema.Struct({
-          kind: Schema.Literal("spatialMeleeSpellAttackProxyTargetWithinReach"),
-          casterId: CombatantId,
-          sourceProcedureRef: BattleProcedureExecutionRef,
-          reachFeet: MovementFeet,
-        }),
+        ForceTargetFactRequestSchema,
         Schema.Struct({
           kind: Schema.Literal("grappleTargetWithinReach"),
           grapplerId: CombatantId,
@@ -5500,6 +5502,9 @@ const BattleHolePayloadMembers = [
             Schema.Literal(true),
           ),
         }),
+      ),
+      targetSpatialFactRequest: Schema.optionalKey(
+        ForceTargetFactRequestSchema,
       ),
       spellAttackFactRequests: Schema.optionalKey(
         SpellAttackFactRequestsSchema,
@@ -10560,6 +10565,15 @@ function serializedBattleHoleExecutionReferences(
         ...d20RollModifierTermReferences(value.d20RollModifiers),
         ...(value.replacementTargetKind === "attackRoll"
           ? deflectingAreaReferences(value.attack)
+          : []),
+        ...("targetSpatialFactRequest" in value &&
+        value.targetSpatialFactRequest !== undefined
+          ? [
+              source(
+                value.targetSpatialFactRequest.sourceProcedureRef,
+                value.targetSpatialFactRequest.casterId,
+              ),
+            ]
           : []),
         ...("spellAttackFactRequests" in value
           ? spellAttackRequestReferences(value.spellAttackFactRequests)

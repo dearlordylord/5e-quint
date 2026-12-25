@@ -48,6 +48,7 @@ import {
   type BattleObjectLightTargetFactRequest,
   type BattleObjectTargetChoiceHole,
   type BattleSpellObjectTargetSpatialFactRequest,
+  type BattleForceTargetFactRequest,
   type BattleTargetChoiceHole,
   type BattleTargetSpatialFact,
   type BattleSpellCurseChoiceHole,
@@ -268,8 +269,17 @@ type InterdictionRequestField =
 
 /** What the question for a warded target's replacement asks as the first one did. */
 export const spellTargetInterdictionRequests = (
-  hole: Pick<BattleTargetChoiceHole, InterdictionRequestField>,
-): Pick<BattleTargetChoiceHole, InterdictionRequestField> => ({
+  hole: Pick<
+    BattleTargetChoiceHole,
+    InterdictionRequestField | "targetSpatialFactRequest"
+  >,
+): Pick<BattleTargetChoiceHole, InterdictionRequestField> & {
+  readonly targetSpatialFactRequest?: BattleForceTargetFactRequest;
+} => ({
+  ...(hole.targetSpatialFactRequest?.kind ===
+  "spatialMeleeSpellAttackProxyTargetWithinReach"
+    ? { targetSpatialFactRequest: hole.targetSpatialFactRequest }
+    : {}),
   ...optionalProperty(
     "spellTargetSpatialFactRequest",
     hole.spellTargetSpatialFactRequest,
@@ -1252,9 +1262,9 @@ type SpatialMeleeSpellAttackProxyInvocation = Extract<
 function spatialMeleeSpellAttackProxyTargetFactRequest(
   casterId: CombatantId,
   invocation: SpatialMeleeSpellAttackProxyInvocation,
-) {
+): BattleForceTargetFactRequest {
   return {
-    kind: "spatialMeleeSpellAttackProxyTargetWithinReach" as const,
+    kind: "spatialMeleeSpellAttackProxyTargetWithinReach",
     casterId,
     sourceProcedureRef: invocation.sourceProcedureRef,
     reachFeet: invocation.forceReachFeet,
