@@ -6,6 +6,7 @@ import {
   END_OF_NEXT_TURN_DURING_TURN,
   endOfNextTurnExpiration,
 } from "./spell-end-target-state.ts";
+import { movementFeet } from "@dnd/shared/types";
 import type { AttackGrant } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import type { SupportedAttackActionOption } from "../battle-action-options.ts";
@@ -15,6 +16,7 @@ import type {
   BattleHoleId,
   BattleShovePushOutcome,
   BattleState,
+  BattleTargetSpatialFact,
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import { USE_OR_DECLINE_CHOICES } from "../battle-state-execution.ts";
@@ -25,6 +27,8 @@ import {
   selectedWeaponMasteryProperty,
   weaponMasteryPushCanMoveTarget,
 } from "./attack-roll.ts";
+import { endGrapplesAfterStraightAwayPush } from "./creature-state-leaves.ts";
+import { distanceBeforePush } from "./distance-after-push.ts";
 import { CREATURE_ATTACK_TARGET } from "./statblock-attacks.ts";
 import { straightAwayPushAnswer } from "./straight-away-push.ts";
 import {
@@ -71,6 +75,10 @@ export type WeaponMasteryUseInput = {
   readonly grantedBy: AttackGrant;
   readonly attackRollHoleId: BattleHoleId;
   readonly fills: TriggeredUseFills;
+};
+
+type WeaponMasteryHitUseInput = WeaponMasteryUseInput & {
+  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
 };
 
 export type WeaponMasteryUsesResult<Applied> =
@@ -127,7 +135,7 @@ function offeredWeaponMasteryUse(
  * only against a creature it can move: one that is Large or smaller.
  */
 export function weaponMasteryHitUseEntries(
-  input: WeaponMasteryUseInput,
+  input: WeaponMasteryHitUseInput,
   point: BattleAttackOutcomePoint,
 ): readonly TriggeredUseBodyEntry[] {
   const push = weaponMasteryPushCanMoveTarget(input.state, input.target)
@@ -148,10 +156,11 @@ export function weaponMasteryHitUseEntries(
  * Push: a chosen use asks the table where the target ends, once it is used and
  * where the creatures stand then: "you can push the creature up to 10 feet
  * straight away from yourself if it is Large or smaller" (SRD 5.2.1
- * equipment.md:104).
+ * equipment.md:104). A push out of a grapple's range ends it. When a use before
+ * it moved a creature, only the feet of this push are sure to lie between them.
  */
 function pushUseEntry(
-  input: WeaponMasteryUseInput,
+  input: WeaponMasteryHitUseInput,
   point: BattleAttackOutcomePoint,
   push: OfferedWeaponMasteryUse,
 ): TriggeredUseBodyEntry {
@@ -162,7 +171,13 @@ function pushUseEntry(
     "targetChoice",
   );
   const { combatantId: targetId } = input.target;
-  return triggeredUseEntry(push, () => ({
+  const distanceBeforeFeet =
+    distanceBeforePush({
+      attackerId: input.attacker.combatantId,
+      targetId,
+      facts: input.targetSpatialFacts,
+    }) ?? 0;
+  return triggeredUseEntry(push, (_choice, earlier) => ({
     followUps: [step],
     run: (state) =>
       withParticipantsAtPoint(state, input, (attacker) => {
@@ -177,14 +192,26 @@ function pushUseEntry(
           input.fills,
           step,
         );
-        return answer.tag === "stated"
-          ? {
-              tag: "ok",
-              state,
-              shovePushes: [{ targetId, disposition: answer.disposition }],
-              movedCreatureIds: [],
-            }
-          : answer;
+        if (answer.tag !== "stated") return answer;
+        const { disposition } = answer;
+        return {
+          tag: "ok",
+          state:
+            disposition.kind === "pushed"
+              ? endGrapplesAfterStraightAwayPush(
+                  state,
+                  attacker.combatantId,
+                  targetId,
+                  movementFeet(
+                    (earlier.relocatedCreatureIds.size > 0
+                      ? 0
+                      : distanceBeforeFeet) + disposition.distanceFeet,
+                  ),
+                )
+              : state,
+          shovePushes: [{ targetId, disposition }],
+          movedCreatureIds: [],
+        };
       }),
   }));
 }
