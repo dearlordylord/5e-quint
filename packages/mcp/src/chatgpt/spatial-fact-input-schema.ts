@@ -25,13 +25,17 @@ function spatialFactRequest(hole: BattleHole) {
   if (hole.kind === "abilityCheck")
     return { request: hole.helperReachRequest, count: exactly(1) };
 
-  return {
-    request:
-      "targetSpatialFactRequest" in hole
-        ? hole.targetSpatialFactRequest
-        : undefined,
-    count: { minItems: 1 },
+  if (
+    !("targetSpatialFactRequest" in hole) ||
+    hole.targetSpatialFactRequest === undefined
+  )
+    return { request: undefined, count: {} };
+  // The largest size is a limit on the fact, not a part of it.
+  const { maxSize: _limit, ...request } = {
+    maxSize: undefined,
+    ...hole.targetSpatialFactRequest,
   };
+  return { request, count: { minItems: 1 } };
 }
 
 type SpatialFactRequest = {

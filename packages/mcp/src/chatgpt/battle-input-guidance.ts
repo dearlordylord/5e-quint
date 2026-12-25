@@ -183,6 +183,13 @@ function chosenTargetFactInstructions(hole: BattleHole): readonly string[] {
             "it is a manufactured metal object that the caster can see within rangeFeet; objectId is its id",
           spatialMeleeSpellAttackProxyTargetWithinReach: () =>
             "it is within reachFeet of the force; forcePositionId is the positionId that you gave the force, and cover is measured from there",
+          spellObjectLightTarget: lightedObject,
+          spellDistantObjectLightTarget: (request) =>
+            `it is within ${request.rangeFeet} feet and ${lightedObject(request)}`,
+          spellTouchedObjectTarget: () =>
+            "the caster touches it; objectId is its id",
+          spellDistantTouchedObjectTarget: ({ rangeFeet }) =>
+            `it is within ${rangeFeet} feet; objectId is its id`,
           grappleTargetWithinReach: () => "it is within reach",
           shoveTargetWithinReach: () => "it is within reach",
           stagedConditionShakeAwakeActorWithin5Feet: () =>
@@ -198,6 +205,10 @@ function chosenTargetFactInstructions(hole: BattleHole): readonly string[] {
     ? savingThrowSpatialInstructions(hole)
     : [];
 }
+
+/** SRD 5.2.1 "Light". */
+const lightedObject = ({ maxSize }: { readonly maxSize: string }): string =>
+  `it is no larger than ${maxSize} and nobody but the caster wears or carries it; objectId is its id`;
 
 function savingThrowSpatialInstructions(
   hole: Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>,

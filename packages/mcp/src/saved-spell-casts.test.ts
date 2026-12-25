@@ -4,6 +4,7 @@ import { combatantId } from "@dnd/battle-runtime";
 import { describe, expect, it } from "vitest";
 import { spellSlotInvocationRef } from "../../battle-runtime/src/battle-subjects.ts";
 import { requireCharacterSpellProcedureRefForTest } from "../../battle-runtime/src/battle-runtime.test-support.ts";
+import { lightsUp } from "./heated-object-answers.test-support.ts";
 import { says } from "./cancelled-battle-action.test-support.ts";
 import {
   castsAt,
@@ -25,25 +26,6 @@ import {
   wizardAndSorcerer,
 } from "./wizard-and-sorcerer-battle.test-support.ts";
 
-/** Casts Light on a stone 30 feet away. */
-const lightsAStone: Answer = (hole) =>
-  hole.kind === "objectTargetChoice"
-    ? {
-        value: "stone",
-        spatialFacts: [
-          {
-            kind: "spellDistantObjectLightTarget",
-            casterId: CASTER,
-            objectId: "stone",
-            sourceProcedureRef: hole.sourceProcedureRef,
-            rangeFeet: 30,
-            size: "small",
-            wornOrCarried: { kind: "nobody" },
-          },
-        ],
-      }
-    : undefined;
-
 const CHANGED_CASTS = [
   {
     act: "Fire Bolt — Transmuted Spell (cold)",
@@ -55,7 +37,7 @@ const CHANGED_CASTS = [
   {
     act: "Light — Distant Spell",
     metamagic: "sorcerer_distant_spell",
-    aims: lightsAStone,
+    aims: lightsUp("stone"),
     afterReactions: [],
     ogreLoses: 0,
   },

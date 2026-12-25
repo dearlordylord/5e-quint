@@ -6578,6 +6578,8 @@ export type BattleChosenTargetFactRequest<
       | "sightFacts"
       | "forcePositionId"
       | "cover"
+      | "size"
+      | "wornOrCarried"
     >
   : never;
 /**
@@ -6670,6 +6672,17 @@ export type BattleHelpAbilityCheckDecisionHole = {
   readonly allyChoices: ReadonlyNonEmptyArray<CombatantId>;
   readonly skillChoices: ReadonlyNonEmptyArray<Skill>;
 };
+/**
+ * What Light or Continual Flame asks about its object. Light's fact adds the
+ * object's `size`, at most `maxSize`, and `wornOrCarried`, by nobody else.
+ */
+export type BattleObjectLightTargetFactRequest =
+  | BattleChosenTargetFactRequest<
+      "spellTouchedObjectTarget" | "spellDistantTouchedObjectTarget"
+    >
+  | (BattleChosenTargetFactRequest<
+      "spellObjectLightTarget" | "spellDistantObjectLightTarget"
+    > & { readonly maxSize: Size });
 export type BattleObjectTargetChoiceHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -6678,8 +6691,10 @@ export type BattleObjectTargetChoiceHole = {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly requiresTableSpatialFact: true;
   readonly spellObjectTargetSpatialFactRequest?: BattleSpellObjectTargetSpatialFactRequest;
-  /** Heat Metal's object. */
-  readonly targetSpatialFactRequest?: BattleChosenTargetFactRequest<"spellManufacturedMetalObjectTarget">;
+  /** Heat Metal's object, or one that a spell makes glow. */
+  readonly targetSpatialFactRequest?:
+    | BattleChosenTargetFactRequest<"spellManufacturedMetalObjectTarget">
+    | BattleObjectLightTargetFactRequest;
 };
 export type BattleObjectContactTargetSpatialFact = Extract<
   BattleTargetSpatialFact,

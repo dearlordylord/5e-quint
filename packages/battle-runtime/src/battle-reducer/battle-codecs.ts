@@ -3811,13 +3811,39 @@ const BattleHolePayloadMembers = [
       ]),
     ),
     targetSpatialFactRequest: Schema.optionalKey(
-      Schema.Struct({
-        kind: Schema.Literal("spellManufacturedMetalObjectTarget"),
-        casterId: CombatantId,
-        sourceProcedureRef: BattleProcedureExecutionRef,
-        rangeFeet: MovementFeet,
-        casterCanSeeObject: Schema.Literal(true),
-      }),
+      Schema.Union([
+        Schema.Struct({
+          kind: Schema.Literal("spellManufacturedMetalObjectTarget"),
+          casterId: CombatantId,
+          sourceProcedureRef: BattleProcedureExecutionRef,
+          rangeFeet: MovementFeet,
+          casterCanSeeObject: Schema.Literal(true),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("spellObjectLightTarget"),
+          casterId: CombatantId,
+          sourceProcedureRef: BattleProcedureExecutionRef,
+          maxSize: Schema.Literals(SIZES),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("spellDistantObjectLightTarget"),
+          casterId: CombatantId,
+          sourceProcedureRef: BattleProcedureExecutionRef,
+          rangeFeet: MovementFeet,
+          maxSize: Schema.Literals(SIZES),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("spellTouchedObjectTarget"),
+          casterId: CombatantId,
+          sourceProcedureRef: BattleProcedureExecutionRef,
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("spellDistantTouchedObjectTarget"),
+          casterId: CombatantId,
+          sourceProcedureRef: BattleProcedureExecutionRef,
+          rangeFeet: MovementFeet,
+        }),
+      ]),
     ),
   }),
   pairedBattleHoleMember({

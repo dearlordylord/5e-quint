@@ -21,7 +21,7 @@ import {
 } from "@dnd/shared-algebras/cover-algebra";
 import { spellAttackHasSiphoningRepeat } from "../creature-spell-procedure.ts";
 import { spellDamageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
-import { SIZES, type MovementFeet } from "@dnd/shared/types";
+import { SIZES, type MovementFeet, type Size } from "@dnd/shared/types";
 import { Match, Result } from "effect";
 import {
   type BattleObjectContactTargetsHole,
@@ -41,6 +41,7 @@ import {
   type BattleState,
   type BattleTeleportDestinationHole,
   type BattleWeaponEnhancementTargetItemHole,
+  type BattleObjectLightTargetFactRequest,
   type BattleObjectTargetChoiceHole,
   type BattleSpellObjectTargetSpatialFactRequest,
   type BattleTargetChoiceHole,
@@ -58,6 +59,7 @@ import type { RuntimeSpellProcedureExecution } from "../character-execution.ts";
 import { COMPELLED_BEHAVIOR_OPTIONS } from "./domain-constants.ts";
 import {
   distantSpellRangeModifierForApplications,
+  type DistantSpellRangeModifierFact,
   type SpellMetamagicApplicationFact,
 } from "./metamagic-support.ts";
 import {
@@ -146,18 +148,6 @@ export type ObjectLightTargetFact = Extract<
       | "spellDistantTouchedObjectTarget";
   }
 >;
-type LightCantripObjectTargetFact = Extract<
-  ObjectLightTargetFact,
-  { readonly kind: "spellObjectLightTarget" | "spellDistantObjectLightTarget" }
->;
-type TouchedObjectTargetFact = Extract<
-  ObjectLightTargetFact,
-  {
-    readonly kind:
-      | "spellTouchedObjectTarget"
-      | "spellDistantTouchedObjectTarget";
-  }
->;
 type ObjectTargetSightFact = Extract<
   BattleTargetSpatialFact,
   { readonly kind: "spellObjectTargetSight" }
@@ -170,7 +160,9 @@ type ManufacturedMetalObjectTargetFact = Extract<
   BattleTargetSpatialFact,
   { readonly kind: "spellManufacturedMetalObjectTarget" }
 >;
-type ObjectLightTargetSize = LightCantripObjectTargetFact["size"];
+type ObjectLightInvocation = BattleExecutableSpellInvocation<
+  Extract<RuntimeSpellProcedure, { readonly procedure: "objectLight" }>
+>;
 
 /** The answer that a spell's attack, which its caster needn't make, isn't made. */
 export function isTargetNotTaken(fill: BattleFill): fill is BattleNotTakenFill {
@@ -437,6 +429,7 @@ function spellAttackSequencePartTargetHoleKey(
 export function spellObjectTargetHole(
   actorId: CombatantId,
   invocation: BattleExecutableSpellInvocation<SingleObjectSpellInvocation>,
+  distantRange: DistantSpellRangeModifierFact | null = null,
 ): BattleObjectTargetChoiceHole {
   const holeKey = `battle:spell:object-target:${invocation.procedure}`;
   return {
@@ -461,6 +454,15 @@ export function spellObjectTargetHole(
             rangeFeet: invocation.rangeFeet,
             casterCanSeeObject: true,
           },
+        }
+      : {}),
+    ...(invocation.procedure === "objectLight"
+      ? {
+          targetSpatialFactRequest: objectLightTargetFactRequest(
+            actorId,
+            invocation,
+            distantRange,
+          ),
         }
       : {}),
   };
@@ -1432,49 +1434,62 @@ export function spellObjectLightTargetFact(
   facts: readonly ObjectLightTargetFact[],
   actorId: CombatantId,
   objectId: BattleObjectId,
-  invocation: BattleExecutableSpellInvocation<
-    Extract<RuntimeSpellProcedure, { readonly procedure: "objectLight" }>
-  >,
+  invocation: ObjectLightInvocation,
   applications?: readonly SpellMetamagicApplicationFact[],
 ): ObjectLightTargetFact | null {
-  const distantRange = distantSpellRangeModifierForApplications(applications);
-  if (invocation.targeting.object.kind === "touchedObject") {
-    return (
-      facts.find(
-        (fact): fact is TouchedObjectTargetFact =>
-          fact.casterId === actorId &&
-          fact.objectId === objectId &&
-          fact.sourceProcedureRef === invocation.sourceProcedureRef &&
-          (distantRange === null
-            ? fact.kind === "spellTouchedObjectTarget"
-            : fact.kind === "spellDistantTouchedObjectTarget" &&
-              fact.rangeFeet === distantRange.rangeFeet),
-      ) ?? null
-    );
-  }
-  const objectTargeting = invocation.targeting.object;
-  const fact =
+  const request = objectLightTargetFactRequest(
+    actorId,
+    invocation,
+    distantSpellRangeModifierForApplications(applications),
+  );
+  return (
     facts.find(
-      (candidate): candidate is LightCantripObjectTargetFact =>
-        candidate.casterId === actorId &&
-        candidate.objectId === objectId &&
-        candidate.sourceProcedureRef === invocation.sourceProcedureRef &&
-        (distantRange === null
-          ? candidate.kind === "spellObjectLightTarget"
-          : candidate.kind === "spellDistantObjectLightTarget" &&
-            candidate.rangeFeet === distantRange.rangeFeet),
-    ) ?? null;
-  return fact !== null &&
-    objectSizeIsAtMost(fact.size, objectTargeting.maxSize) &&
-    fact.wornOrCarried.kind !== "someoneElse"
-    ? fact
-    : null;
+      (fact) =>
+        fact.kind === request.kind &&
+        fact.casterId === request.casterId &&
+        fact.objectId === objectId &&
+        fact.sourceProcedureRef === request.sourceProcedureRef &&
+        (!("rangeFeet" in request) ||
+          ("rangeFeet" in fact && fact.rangeFeet === request.rangeFeet)) &&
+        (!("maxSize" in request) ||
+          ("size" in fact &&
+            objectSizeIsAtMost(fact.size, request.maxSize) &&
+            fact.wornOrCarried.kind !== "someoneElse")),
+    ) ?? null
+  );
 }
 
-function objectSizeIsAtMost(
-  objectSize: ObjectLightTargetSize,
-  maxSize: ObjectLightTargetSize,
-): boolean {
+/**
+ * What the table has to confirm of the object that Light or Continual Flame
+ * makes glow. Light's fact adds the size, up to `maxSize`, and who wears or
+ * carries the object. `distantRange` is set when Distant Spell changes the cast.
+ */
+function objectLightTargetFactRequest(
+  casterId: CombatantId,
+  { targeting: { object }, sourceProcedureRef }: ObjectLightInvocation,
+  distantRange: DistantSpellRangeModifierFact | null,
+): BattleObjectLightTargetFactRequest {
+  const about = { casterId, sourceProcedureRef };
+  if (object.kind === "touchedObject")
+    return distantRange === null
+      ? { kind: "spellTouchedObjectTarget", ...about }
+      : {
+          kind: "spellDistantTouchedObjectTarget",
+          ...about,
+          rangeFeet: distantRange.rangeFeet,
+        };
+  const { maxSize } = object;
+  return distantRange === null
+    ? { kind: "spellObjectLightTarget", ...about, maxSize }
+    : {
+        kind: "spellDistantObjectLightTarget",
+        ...about,
+        rangeFeet: distantRange.rangeFeet,
+        maxSize,
+      };
+}
+
+function objectSizeIsAtMost(objectSize: Size, maxSize: Size): boolean {
   return SIZES.indexOf(objectSize) <= SIZES.indexOf(maxSize);
 }
 

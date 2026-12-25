@@ -10,8 +10,10 @@ import {
   levelFiveWizardBuild,
 } from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
 import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
+import { casterAndOgre } from "./cancelled-battle-action.test-support.ts";
 import { castsAt, noting } from "./damage-reaction-answers.test-support.ts";
 import { battleOf, ogre } from "./damage-reaction-battle.test-support.ts";
+import { lightsUp } from "./heated-object-answers.test-support.ts";
 import {
   type Answer,
   CASTER,
@@ -99,6 +101,34 @@ describe.each(SURFACES)(
         const cast = await table.settle(
           await table.played("read_battle_state", {}),
           [hastes],
+        );
+        expect(cast.operation.result.result?.tag).toBe("resolved");
+        await table.goesOn();
+      });
+    });
+
+    // .references/srd-5.2.1/spells.md:3503 (Light): "You touch one Large or
+    // smaller object that isn't being worn or carried by someone else."
+    it("asks what Light is cast on", async () => {
+      const battle = casterAndOgre("class_sorcerer");
+      await Table.play(surface, battle, async (table) => {
+        const question = await questionOf(table, "Light");
+        expect(question).toMatchObject({
+          targetSpatialFactRequest: {
+            kind: "spellObjectLightTarget",
+            maxSize: "large",
+          },
+        });
+        const carried = lightsUp("club", {
+          kind: "someoneElse",
+          relation: "carried",
+        })(question);
+        expect(await refusalOf(table, question, carried ?? {})).toContain(
+          "object targeting requirements",
+        );
+        const cast = await table.settle(
+          await table.played("read_battle_state", {}),
+          [lightsUp("stone")],
         );
         expect(cast.operation.result.result?.tag).toBe("resolved");
         await table.goesOn();
