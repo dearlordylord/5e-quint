@@ -47,6 +47,7 @@ const EFFECT_WORDS: Readonly<
   nextAttackRollAgainstSelf: "changed next attack roll against it",
   nextAttackRollBySelf: "changed next attack roll",
   opportunityAttackDenied: "no Opportunity Attacks",
+  paladinDivineSense: "Divine Sense",
   paladinSacredWeapon: "Sacred Weapon",
   perceptionGatedAttackRollDefense: "disadvantage on attack rolls against it",
   persistentAreaSaveComposite: "dangerous area",

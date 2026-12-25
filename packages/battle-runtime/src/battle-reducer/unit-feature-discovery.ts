@@ -108,6 +108,7 @@ import {
   creatureChoiceSight,
   targetSightRequest,
 } from "./visible-creature-choice.ts";
+import { paladinDivineSenseActs } from "./paladin-divine-sense.ts";
 
 const WILD_SHAPE_EQUIPMENT_DISPOSITION_PROTOCOL =
   "druid-wild-shape-equipment-disposition";
@@ -251,6 +252,7 @@ export function supportedUnitFeatureActs(
     ...magicActionSaveGatedConditionActs(state, actor, battleObserverSenses),
     ...magicActionRestoreOrSaveDamageActs(state, actor, battleObserverSenses),
     ...paladinSacredWeaponActs(state, actor),
+    ...paladinDivineSenseActs(state, actor),
     ...noActionActs,
     ...rogueSteadyAimActs(state, actor),
   ];

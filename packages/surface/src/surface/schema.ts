@@ -448,6 +448,7 @@ export {
   SapMasteryEffectSchema,
   SapMasteryMechanicsSchema,
   SacredWeaponMechanicsSchema,
+  DivineSenseMechanicsSchema,
   SaveGateRiderResultSchema,
   SaveGateRiderSchema,
   SorcererClassFeatureMechanicsSchema,

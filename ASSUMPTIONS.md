@@ -3674,3 +3674,40 @@ the number. `.references/srd-5.2.1/playing-the-game.md:1156`: "it's possible to
 deal 0 damage but not negative damage." Battle doesn't track a held Holy Symbol.
 
 [Divine Spark](packages/battle-runtime/src/battle-reducer/restore-or-save-damage.ts).
+
+## A189: Divine Sense names the creatures, and the table says which are within 60 feet
+
+**Assumption:**
+
+- When a Paladin uses Divine Sense, the reply names each Celestial, Fiend and
+  Undead in the battle, with its creature type. The runtime keeps no positions,
+  so the table says which of them are within 60 feet. It also says which
+  consecrated or desecrated places and objects are within 60 feet.
+- The reply names the creatures when the Paladin uses Divine Sense. A creature
+  that joins the battle later isn't named; the table tells the player about it.
+- A dead creature isn't named, and nor is one that is away from the battle (for
+  example, sent away by Banishment). "The spirit of a dead creature has left
+  the body" (`.references/srd-5.2.1/rules-glossary.md:672`).
+- Knowing where a creature is isn't seeing it. Divine Sense changes no sight
+  rule, so an attack roll against an Invisible Fiend still has Disadvantage.
+  The Paladin knows its space, so the attack never misses for a wrong guess of
+  the space ("If the target isn't in the location you targeted, you miss.",
+  `.references/srd-5.2.1/playing-the-game.md:1031`). The runtime
+  keeps no positions, so this needs no code.
+- The effect ends when the Paladin has the Incapacitated condition. The
+  condition ending doesn't bring it back.
+- Using Divine Sense again while it lasts starts the 10 minutes over.
+- A character counts as a Humanoid, as every SRD species is, so Divine Sense
+  never names one.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md:5676`, "Divine Sense":
+"As a Bonus Action, you can open your awareness to detect Celestials, Fiends,
+and Undead. For the next 10 minutes or until you have the Incapacitated
+condition, you know the location of any creature of those types within 60 feet
+of yourself, and you know its creature type. Within the same radius, you also
+detect the presence of any place or object that has been consecrated or
+desecrated, as with the _Hallow_ spell." The rule doesn't say what happens if
+the Paladin uses it again while it lasts.
+
+[Divine Sense](packages/battle-runtime/src/battle-reducer/paladin-divine-sense.ts) ·
+[The reply](packages/mcp/src/battle-tool-payloads.ts).

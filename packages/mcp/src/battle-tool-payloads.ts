@@ -277,6 +277,26 @@ export function battleResolutionResultPayload(
   };
 }
 
+// The runtime keeps no positions or consecrated places (classes.md:5676).
+function divineSensePayload(
+  divineSense: Extract<
+    BattleRuntimeResolutionResult,
+    { readonly tag: "resolved" }
+  >["divineSense"],
+): Pick<
+  Extract<BattleResolutionResultPayload, { readonly tag: "resolved" }>,
+  "divineSense"
+> {
+  if (divineSense === undefined) return {};
+  const { radiusFeet } = divineSense;
+  return {
+    divineSense: {
+      ...divineSense,
+      tableDecides: `The table says which of these creatures are within ${radiusFeet} feet, and which consecrated or desecrated places or objects are within ${radiusFeet} feet. The Paladin knows where each one is and its creature type, but doesn't see it.`,
+    },
+  };
+}
+
 function resolvedBattleResolutionPayload(
   result: Extract<BattleRuntimeResolutionResult, { readonly tag: "resolved" }>,
 ): Extract<BattleResolutionResultPayload, { readonly tag: "resolved" }> {
@@ -306,5 +326,6 @@ function resolvedBattleResolutionPayload(
     ...(result.shovePushes === undefined
       ? {}
       : { shovePushes: result.shovePushes }),
+    ...divineSensePayload(result.divineSense),
   };
 }

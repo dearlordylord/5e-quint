@@ -1195,6 +1195,9 @@ export type SupremeSneakMechanics = Schema.Schema.Type<
 export type SacredWeaponMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.SacredWeaponMechanicsSchema
 >;
+export type DivineSenseMechanics = Schema.Schema.Type<
+  typeof SurfaceSchema.DivineSenseMechanicsSchema
+>;
 export type HuntersPreyMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.HuntersPreyMechanicsSchema
 >;

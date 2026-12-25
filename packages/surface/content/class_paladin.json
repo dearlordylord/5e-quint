@@ -31,6 +31,10 @@
       "unitId": "paladin_channel_divinity"
     },
     {
+      "level": 3,
+      "unitId": "paladin_divine_sense"
+    },
+    {
       "level": 4,
       "unitId": "paladin_ability_score_improvement_l4"
     },
