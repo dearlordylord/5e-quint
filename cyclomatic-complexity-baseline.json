@@ -256,7 +256,7 @@
       "module/binding:battleReducerRouteEventsForDiscoveredAct/call:terminalRouteCandidate:argument-0": 9
     },
     "packages/battle-runtime/src/battle-reducer/replay-continuation.ts": {
-      "module/binding:resolveReplayContinuationFromState": 10
+      "module/binding:resolveReplayContinuationFromState": 9
     },
     "packages/battle-runtime/src/battle-reducer/resolution-admission.ts": {
       "module/binding:admitUnitSubject": 12

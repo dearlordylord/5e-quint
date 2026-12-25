@@ -37,6 +37,7 @@ import {
 import {
   WIZARD,
   castsSpell,
+  sourceIsNearAndSeen,
   warlock,
 } from "./impossible-spell-battle.test-support.ts";
 import {
@@ -207,7 +208,7 @@ describe.each(SURFACES)(
         hitPoints,
         bolt,
       }) => {
-        await Table.playSaved(
+        await Table.play(
           surface,
           withHitPoints(battle(), creature, hitPoints),
           async (table) => {
@@ -220,7 +221,6 @@ describe.each(SURFACES)(
             await before?.(table);
             table.opensEveryGame();
             const offered = await table.act(takes, answers);
-            await table.reopen();
             const done = await releasedAt(
               table,
               offered,
@@ -244,7 +244,7 @@ describe.each(SURFACES)(
     // spells.md, Haste: "Until the spell ends, the target ... gains an
     // additional action on each of its turns."
     it("takes Haste's action from a Sorcerer whom Hellish Rebuke drops", async () => {
-      await Table.playSaved(
+      await Table.play(
         surface,
         withHitPoints(
           battleOf({
@@ -268,13 +268,13 @@ describe.each(SURFACES)(
             hits,
             rollsSpellDamage(1, 1),
           ]);
-          await table.reopen();
           const rebuked = await table.react(
             offered,
             "castTriggeredReactionSpell",
             [
               failsSave(SORCERER),
               rollsSpellDamage(10, 10, 10, 10),
+              sourceIsNearAndSeen,
               losesConcentration,
               dealsOrdinaryDamage,
             ],
@@ -290,7 +290,7 @@ describe.each(SURFACES)(
 
     // rules-glossary.md (Incapacitated): "Your Concentration is broken."
     it("leaves no Vampiric Touch to a caster who dropped at its casting and woke", async () => {
-      await Table.playSaved(
+      await Table.play(
         surface,
         withHitPoints(beside(wizard()), WIZARD, 1),
         async (table) => {
@@ -299,7 +299,6 @@ describe.each(SURFACES)(
           const touch = [atTheOgre, hits, rollsSpellDamage(2, 2, 2)];
           table.opensEveryGame();
           const offered = await table.act(castsSpell("Vampiric Touch"), touch);
-          await table.reopen();
           const cast = await releasedAt(
             table,
             offered,

@@ -200,6 +200,7 @@ type ActFromAnEffect = {
   readonly later?: true;
   readonly trigger: BattleReadiedSpellTrigger;
   readonly takes: Act;
+  readonly own?: Answers["own"];
 };
 const ACTS: readonly ActFromAnEffect[] = [
   {
@@ -231,6 +232,7 @@ const ACTS: readonly ActFromAnEffect[] = [
         subject.command === "movableZoneRam" &&
         subject.targetId === targetId,
     ),
+    own: inSphere,
   },
 ];
 
@@ -242,13 +244,21 @@ const HOWS = [
 describe("An act whose source a Reaction ends", () => {
   test.each(ACTS.flatMap((act) => HOWS.map((how) => ({ ...act, ...how }))))(
     "is $act, though its creature $how",
-    ({ spell, cast, later, trigger, takes, hitPoints, holds }) => {
+    ({
+      spell,
+      cast,
+      later,
+      trigger,
+      takes,
+      own: answersOfItsOwn,
+      hitPoints,
+      holds,
+    }) => {
       const session = battleOf(caster(spell));
       const at = (state: BattleState) =>
         battleRuntimeSessionWithState(session, state);
       const own: Answers["own"] = (question) =>
-        concentrates(holds)(question) ??
-        (spell === "flaming_sphere" ? inSphere(question) : undefined);
+        concentrates(holds)(question) ?? answersOfItsOwn?.(question);
       const playedAt = (
         state: BattleState,
         act: Act,

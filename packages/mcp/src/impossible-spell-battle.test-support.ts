@@ -16,7 +16,7 @@ import {
   buildStatBlockCatalog,
   srdStatBlockCollection,
 } from "@dnd/surface/surface/stat-block-catalog";
-import { Result } from "effect";
+import { Result, Schema } from "effect";
 import { expect } from "vitest";
 import { spawnedCompanionCurrentHitPoints } from "../../battle-runtime/src/companion-lifecycle-execution.ts";
 import { spellRecord } from "../../battle-runtime/src/unit-profile-admission-spell-record.test-support.ts";
@@ -326,6 +326,22 @@ export const withLevelTwoSlot = (spell: string) => {
 
 export const choosesFire: Answer = (hole) =>
   hole.kind === "damageTypeChoice" ? { value: "fire" } : undefined;
+
+const RelationshipHoleSchema = Schema.Struct({
+  kind: Schema.Literal("damageRelationshipDecisions"),
+  questions: Schema.Array(Schema.Struct({ questionId: Schema.String })),
+});
+
+/** The source of the damage is as near, and seen, as Hellish Rebuke asks. */
+export const sourceIsNearAndSeen: Answer = (hole) =>
+  Schema.is(RelationshipHoleSchema)(hole)
+    ? {
+        answers: hole.questions.map(({ questionId }) => ({
+          questionId,
+          answer: true,
+        })),
+      }
+    : undefined;
 
 /** Hits for 15 with two equal dice, so that the orb leaps. */
 export const orbHits = (
