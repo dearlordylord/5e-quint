@@ -719,12 +719,16 @@ function spellCastInitialHoles(
     invocation,
     metamagicApplications,
   });
-  const interruptionHole = spellCastReactionFactsHole({
-    casterId: actorId,
-    invocation,
-    metamagicApplications,
-    reactors: interruptionReactors,
-  });
+  // An attack with Flame Blade's blade casts nothing.
+  const interruptionHole =
+    invocation.procedure === "spellCreatedHeldObjectAttack"
+      ? null
+      : spellCastReactionFactsHole({
+          casterId: actorId,
+          invocation,
+          metamagicApplications,
+          reactors: interruptionReactors,
+        });
   return [
     ...holes,
     ...(turnConstraintHole === null ? [] : [turnConstraintHole]),

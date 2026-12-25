@@ -48,6 +48,7 @@ import {
   type BattleObjectLightTargetFactRequest,
   type BattleObjectTargetChoiceHole,
   type BattleSpellObjectTargetSpatialFactRequest,
+  type BattleChosenTargetFactRequest,
   type BattleForceTargetFactRequest,
   type BattleTargetChoiceHole,
   type BattleTargetSpatialFact,
@@ -742,6 +743,7 @@ export function spellTargetAllocationHole(
       sourceProcedureRef: invocation.sourceProcedureRef,
       rangeFeet: invocation.rangeFeet,
       visibility: "requiresSight",
+      asksForCover: true,
     },
     ...spellDamageTakenReactionRequestsField(state, {
       casterId: actorId,
@@ -784,9 +786,7 @@ export function spellTargetListHole(
           }
         : { kind: "individualTargets" },
     requiresTableSpatialFact: true,
-    ...(invocation.targeting.kind === "pointOriginSphereTargetList"
-      ? {}
-      : ordinarySpellTargetSpatialFactRequest(actorId, invocation)),
+    ...spellTargetListFactRequest(actorId, invocation),
     ...spellDamageTakenReactionRequestsField(state, {
       casterId: actorId,
       invocation,
@@ -795,6 +795,9 @@ export function spellTargetListHole(
     }),
     ...(spellInvocationRequiresKnownWillingTarget(invocation)
       ? { requiresKnownWillingTargets: true as const }
+      : {}),
+    ...(targetListTargetingRequiresCaster(invocation.targeting)
+      ? { requiresCasterAmongTargets: true as const }
       : {}),
     ...("saveRollModeRule" in invocation &&
     invocation.saveRollModeRule?.kind === "hostileTarget"
@@ -808,6 +811,24 @@ export function spellTargetListHole(
       : {}),
     choices,
   };
+}
+
+function spellTargetListFactRequest(
+  actorId: CombatantId,
+  invocation: BattleExecutableSpellInvocation<MechanicalTargetListSpellInvocation>,
+): Pick<
+  BattleSpellTargetListHole,
+  "spellTargetSpatialFactRequest" | "targetSpatialFactRequest"
+> {
+  if (invocation.targeting.kind === "pointOriginSphereTargetList") return {};
+  return invocation.procedure === "fallingCreatureMitigationReaction"
+    ? {
+        targetSpatialFactRequest: fallingCreatureTargetFactRequest(
+          actorId,
+          invocation,
+        ),
+      }
+    : ordinarySpellTargetSpatialFactRequest(actorId, invocation);
 }
 
 function ordinarySpellTargetSpatialFactRequest(
@@ -832,6 +853,9 @@ function ordinarySpellTargetSpatialFactRequest(
             spellSavesOnlyUnwillingTargets(invocation)
               ? ("requiresSight" as const)
               : ("notSpecifiedByProcedure" as const),
+          ...("attackKind" in invocation
+            ? {}
+            : { asksForCover: true as const }),
           ...(spellAttackRequiresExactDistance(invocation)
             ? {
                 requiresExactDistance: true as const,
@@ -1012,6 +1036,7 @@ export function spellAreaChoiceHole(
       }
     >
   >,
+  chosenBy: "caster" | "triggeredGlyph" = "caster",
 ): BattleSpellAreaChoiceHole {
   const holeKey = `battle:spell:area-choice:${invocation.procedure}`;
   return {
@@ -1021,7 +1046,28 @@ export function spellAreaChoiceHole(
     label: `Spell area`,
     sourceProcedureRef: invocation.sourceProcedureRef,
     area: invocation.targeting,
+    ...(spellAreaNeedsCasterSight(invocation, chosenBy)
+      ? { requiresCasterSight: true as const }
+      : {}),
   };
+}
+
+/**
+ * Whether the caster picks a point or a space that it must see: Call Lightning
+ * "at a point you can see", Black Tentacles "on ground that you can see",
+ * Guardian of Faith "in an unoccupied space that you can see". A glyph centers
+ * its spell on the creature that triggered it, and nobody picks.
+ */
+export function spellAreaNeedsCasterSight(
+  invocation: Parameters<typeof spellAreaChoiceHole>[0],
+  chosenBy: "caster" | "triggeredGlyph",
+): boolean {
+  return (
+    invocation.procedure === "repeatableAreaSaveDamage" ||
+    invocation.targeting.kind === "unoccupiedSpaceOriginEmanation" ||
+    (invocation.targeting.kind === "pointOriginGroundSquare" &&
+      chosenBy === "caster")
+  );
 }
 
 export function spellAreaChoiceHoleId(
@@ -1204,7 +1250,6 @@ export function spellTargetSpatialFactMatches(
       fact,
       actorId,
       targetId,
-      sourceProcedureRef,
       invocation,
     );
   }
@@ -1292,22 +1337,34 @@ function spatialMeleeSpellAttackProxyTargetFactMatches(
   );
 }
 
+type FallingCreatureMitigationInvocation = Extract<
+  BattleExecutableSpellInvocation,
+  { readonly procedure: "fallingCreatureMitigationReaction" }
+>;
+
+function fallingCreatureTargetFactRequest(
+  casterId: CombatantId,
+  invocation: FallingCreatureMitigationInvocation,
+): BattleChosenTargetFactRequest<"fallingCreatureTargetWithinRange"> {
+  return {
+    kind: "fallingCreatureTargetWithinRange",
+    casterId,
+    sourceProcedureRef: invocation.sourceProcedureRef,
+    rangeFeet: invocation.rangeFeet,
+  };
+}
+
 function fallingCreatureTargetFactMatches(
   fact: BattleTargetSpatialFact,
   actorId: CombatantId,
   targetId: CombatantId,
-  sourceProcedureRef: BattleProcedureExecutionRef,
-  invocation: Extract<
-    BattleExecutableSpellInvocation,
-    { readonly procedure: "fallingCreatureMitigationReaction" }
-  >,
+  invocation: FallingCreatureMitigationInvocation,
 ): boolean {
   return (
-    fact.kind === "fallingCreatureTargetWithinRange" &&
-    fact.casterId === actorId &&
-    fact.targetId === targetId &&
-    fact.sourceProcedureRef === sourceProcedureRef &&
-    fact.rangeFeet === invocation.rangeFeet
+    factAnswersRequest(
+      fact,
+      fallingCreatureTargetFactRequest(actorId, invocation),
+    ) && fact.targetId === targetId
   );
 }
 

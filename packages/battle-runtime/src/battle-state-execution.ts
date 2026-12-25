@@ -6455,6 +6455,12 @@ export type BattleSpellTargetSpatialFactRequest = {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly rangeFeet: MovementFeet;
   readonly visibility: "requiresSight" | "notSpecifiedByProcedure";
+  /**
+   * The spell makes no attack roll: the `spellTarget` fact takes the target's
+   * `cover` from the caster, if it has any. Total Cover refuses the target, and
+   * less adds to a Dexterity save. A spell's attack asks for it on its own.
+   */
+  readonly asksForCover?: true;
   readonly requiresKnownWillingTarget?: true;
   /** Only an unwilling creature saves: a spellTargetKnownWilling fact spares a willing one the save. */
   readonly asksWhetherTargetIsWilling?: true;
@@ -6568,11 +6574,14 @@ export type BattleAttackTargetFactRequest =
    */
   | RequestedSpatialFact<"attackerAllyWithin5FeetOfTarget">
   /**
-   * The line, light or obscurement can keep the attacker from seeing the
-   * target: the fill adds them to the target's distance.
+   * A field that the fill adds to the target's distance:
+   * - `cover`, if the target has any;
+   * - `targetSightFacts`, where the line, light or obscurement can keep the
+   *   attacker from seeing the target;
+   * - `attackerCover`, if a target with Blindsight has the attacker behind some.
    */
   | (RequestedSpatialFact<"attackTargetDistance"> & {
-      readonly field: "targetSightFacts";
+      readonly field: "cover" | "targetSightFacts" | "attackerCover";
     })
   /** The target could see the attacker: the fill says so if it can't. */
   | RequestedSpatialFact<"attackTargetCannotSeeAttacker">;
@@ -7087,6 +7096,8 @@ export type BattleSpellAreaChoiceHole = {
   readonly holeId: BattleHoleId;
   readonly kind: "spellAreaChoice";
   readonly label: string;
+  /** The caster must see the point or the space: the area takes `casterSightFacts`. */
+  readonly requiresCasterSight?: true;
   readonly area: Extract<
     SpellTargeting,
     {
@@ -7408,6 +7419,8 @@ export type BattleSpellTargetAllocationHole =
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
       readonly rangeFeet: MovementFeet;
       readonly visibility: "requiresSight";
+      /** As in {@link BattleSpellTargetSpatialFactRequest}, for each target. */
+      readonly asksForCover?: true;
       readonly requiresExactDistance?: true;
       readonly requiresEnemyProximityQualification?: true;
       /**
@@ -7439,11 +7452,17 @@ export type BattleSpellTargetListHole = BattleDamageTakenReactionRequests & {
     readonly sourceProcedureRef: BattleProcedureExecutionRef;
     readonly rangeFeet: MovementFeet;
     readonly visibility: "requiresSight" | "notSpecifiedByProcedure";
+    /** As in {@link BattleSpellTargetSpatialFactRequest}, for each target. */
+    readonly asksForCover?: true;
     readonly requiresExactDistance?: true;
     readonly requiresEnemyProximityQualification?: true;
   };
   readonly requiresKnownWillingTargets?: true;
+  /** The spell always covers its caster (Pass without Trace): the answer names it too. */
+  readonly requiresCasterAmongTargets?: true;
   readonly relationshipFactRequest?: BattleSpellTargetListRelationshipFactRequest;
+  /** Feather Fall: the creature is within range as it falls. */
+  readonly targetSpatialFactRequest?: BattleChosenTargetFactRequest<"fallingCreatureTargetWithinRange">;
   /** Present when the chosen creatures must be ones the caster sees (Sculpt Spells). */
   readonly targetSightRequest?: BattleTargetSightRequest;
 };
@@ -10418,7 +10437,10 @@ export type BattleTargetingSaveInterdictionOutcomeHole =
           readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
           readonly spellAttackFactRequests?: ReadonlyNonEmptyArray<BattleSpellAttackFactRequest>;
         }
-      | { readonly replacementTargetKind: "nonAttack" }
+      | {
+          readonly replacementTargetKind: "nonAttack";
+          readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
+        }
     );
 export type BattleAttackDamageDispositionHole = {
   readonly holeInstanceKey: HoleInstanceKey;

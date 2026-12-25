@@ -82,6 +82,12 @@ function damageTakenReactions(
   return [...attacks, ...spells];
 }
 
+type PossibleDamage = {
+  readonly damageSourceId: CombatantId;
+  readonly damagedIds: readonly CombatantId[];
+  readonly distanceIsAsked: boolean;
+};
+
 /**
  * The request for the facts that would let a creature react to the damage. A
  * question that asks for the exact distance settles a trigger that needs no
@@ -89,34 +95,63 @@ function damageTakenReactions(
  */
 export function damageTakenReactionRequestsField(
   state: BattleState,
-  input: {
-    readonly damageSourceId: CombatantId;
-    readonly damagedIds: readonly CombatantId[];
-    readonly distanceIsAsked: boolean;
-  },
+  ...damages: readonly PossibleDamage[]
 ): {
   readonly damageTakenReactionRequests?: readonly [
     BattleDamageTakenReactionRequest,
     ...BattleDamageTakenReactionRequest[],
   ];
 } {
-  const { damageSourceId, damagedIds, distanceIsAsked } = input;
   return nonEmptyArrayProperty(
     "damageTakenReactionRequests",
-    damagedIds
-      .filter((damagedId) => damagedId !== damageSourceId)
-      .flatMap((damagedId) => damageTakenReactions(state, damagedId))
-      .filter(
-        ({ trigger }) => trigger.requiresVisibleSource || !distanceIsAsked,
-      )
-      .map(({ trigger, reactorId, sourceProcedureRef }) => ({
-        kind: "damageSourceWithinReactionRange" as const,
-        reactorId,
-        damageSourceId,
-        sourceProcedureRef,
-        rangeFeet: trigger.rangeFeet,
-        requiresVisibleSource: trigger.requiresVisibleSource,
-      })),
+    damages.flatMap(({ damageSourceId, damagedIds, distanceIsAsked }) =>
+      damagedIds
+        .filter((damagedId) => damagedId !== damageSourceId)
+        .flatMap((damagedId) => damageTakenReactions(state, damagedId))
+        .filter(
+          ({ trigger }) => trigger.requiresVisibleSource || !distanceIsAsked,
+        )
+        .map(({ trigger, reactorId, sourceProcedureRef }) => ({
+          kind: "damageSourceWithinReactionRange" as const,
+          reactorId,
+          damageSourceId,
+          sourceProcedureRef,
+          rangeFeet: trigger.rangeFeet,
+          requiresVisibleSource: trigger.requiresVisibleSource,
+        })),
+    ),
+  );
+}
+
+/**
+ * The damage that an attack can bring: to its target, and back to the attacker
+ * from a target whose spell answers a melee hit, such as Fire Shield.
+ */
+export function attackDamageTakenReactionRequestsField(
+  state: BattleState,
+  input: {
+    readonly attackerId: CombatantId;
+    readonly targetIds: readonly CombatantId[];
+    readonly isMelee: boolean;
+  },
+): ReturnType<typeof damageTakenReactionRequestsField> {
+  const { attackerId, targetIds, isMelee } = input;
+  const dealsDamageBack = (id: CombatantId) =>
+    state.combatants
+      .get(id)
+      ?.activeEffects.some(({ kind }) => kind === "meleeHitRetaliatoryDamage");
+  return damageTakenReactionRequestsField(
+    state,
+    {
+      damageSourceId: attackerId,
+      damagedIds: targetIds,
+      distanceIsAsked: true,
+    },
+    ...(isMelee ? targetIds.filter(dealsDamageBack) : []).map((targetId) => ({
+      damageSourceId: targetId,
+      damagedIds: [attackerId],
+      distanceIsAsked: true,
+    })),
   );
 }
 

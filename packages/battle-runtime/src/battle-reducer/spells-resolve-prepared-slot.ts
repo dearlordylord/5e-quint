@@ -185,6 +185,8 @@ export function resolvePreparedSlotSpellAct(input: {
       wardedCombatantId: allocation.targetId,
       triggeringTargetEventId: allocationHole.holeId,
       replacementTargetKind: "nonAttack",
+      spellTargetSpatialFactRequest:
+        allocationHole.spellTargetSpatialFactRequest,
       fills: input.input.fills,
     });
     if (interdictionCheck.tag === "notWarded") {

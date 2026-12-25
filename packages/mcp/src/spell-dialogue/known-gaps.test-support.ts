@@ -1,6 +1,5 @@
 // Questions that the table can't answer yet. An entry goes when its cause does:
-// spell-round.test.ts fails for a gap that isn't there any more. Except for Pass
-// without Trace, the act ends at its gap, so nothing after it is walked.
+// spell-round.test.ts fails for a gap that isn't there any more. The act ends at its gap, so nothing after it is walked.
 import type { Finding } from "./walk.test-support.ts";
 
 type Gap = Pick<Finding, "question"> & {
@@ -9,21 +8,7 @@ type Gap = Pick<Finding, "question"> & {
   readonly also?: Finding["problem"];
 };
 
-const KNOWN_GAPS: Readonly<Record<string, readonly Gap[]>> = {
-  magic_weapon: [
-    {
-      question: "weaponAttackDamageEnhancementTargetItem: Spell target item",
-      why: "Nobody holds a weapon in this battle.",
-    },
-  ],
-  pass_without_trace: [
-    {
-      question: "spellTargetList: Spell targets",
-      why: "The spell always covers its caster, and the question doesn't say so.",
-      also: "refuses an answer that can be true",
-    },
-  ],
-};
+const KNOWN_GAPS: Readonly<Record<string, readonly Gap[]>> = {};
 
 const isKnown = (spellId: string, { problem, question }: Finding): boolean =>
   gapsOf(spellId).some(

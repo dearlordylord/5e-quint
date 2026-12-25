@@ -578,7 +578,14 @@ function targetingSaveInterdictionOutcomeHole(
             }
           : {}),
       }
-    : { ...base, replacementTargetKind: "nonAttack" };
+    : {
+        ...base,
+        replacementTargetKind: "nonAttack",
+        ...optionalProperty(
+          "spellTargetSpatialFactRequest",
+          input.spellTargetSpatialFactRequest,
+        ),
+      };
 }
 
 /**

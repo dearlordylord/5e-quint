@@ -7,7 +7,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-conjure-woodland-beings-moving-emanation
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
 import { attackRequiresObjectFlammability } from "./burning.ts";
-import { damageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
+import { attackDamageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
 import { attackTargetFactRequests } from "./attack-target-fact-requests.ts";
 import { attackerHoldsLetAttackTarget } from "./attacker-holds.ts";
 import { hitGrantedAttackTargetLimit } from "./stat-block-hit-granted-attack.ts";
@@ -531,10 +531,10 @@ export function attackTargetHole(
       ...attackTargetFactRequests(state, actorId, attack, choices),
     },
     choices,
-    ...damageTakenReactionRequestsField(state, {
-      damageSourceId: actorId,
-      damagedIds: choices,
-      distanceIsAsked: true,
+    ...attackDamageTakenReactionRequestsField(state, {
+      attackerId: actorId,
+      targetIds: choices,
+      isMelee: attackTargetConstraint(attack).kind === "meleeReach",
     }),
   };
 }

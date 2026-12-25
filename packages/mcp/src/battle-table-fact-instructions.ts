@@ -24,6 +24,22 @@ export const PROJECTILE_DEFLECTION_INSTRUCTION =
 export const ALLY_BESIDE_TARGET_INSTRUCTION =
   "When hole.attack.factRequests names attackerAllyWithin5FeetOfTarget, the attacker's Sneak Attack or Pack Tactics can turn on an ally beside the target: for each ally of the attacker within 5 feet of the chosen target, include one attackerAllyWithin5FeetOfTarget fact {attackerId: hole.attack.actorId, targetId, allyId}. The attacker and the target don't count, and the engine checks Incapacitated. Without the fact no ally is there.";
 
+/** SRD 5.2.1 "Cover" and "Blindsight", for an attack that isn't a spell's. */
+export const ATTACK_COVER_INSTRUCTION =
+  "Where hole.attack.factRequests names cover, add cover (half, threeQuarters or total) to the target's attackTargetDistance fact if the target has any from the attacker; without it the target has none. Where it names attackerCover and the target has Blindsight, add attackerCover in the same way if the attacker has any cover from the target.";
+
+/** SRD 5.2.1 "Cover", for a spell without an attack roll. */
+export const SPELL_COVER_INSTRUCTION =
+  "When spellTargetSpatialFactRequest.asksForCover is true, add cover (half, threeQuarters or total) to a chosen target's spellTarget fact if the target has any from the caster. Total Cover rules the target out.";
+
+/** SRD 5.2.1 "Pass without Trace". */
+export const CASTER_AMONG_TARGETS_INSTRUCTION =
+  "When a spellTargetList hole has requiresCasterAmongTargets, the spell always covers its caster: value.targetIds includes spellTargetSpatialFactRequest.casterId, with a spellTarget fact of its own.";
+
+/** SRD 5.2.1 "Call Lightning", "Black Tentacles", "Guardian of Faith" and "Conjure Animals". */
+export const CASTER_SIGHT_INSTRUCTION =
+  "When a spellAreaChoice hole has requiresCasterSight, the caster must see the point or the space that it picks: value.casterSightFacts is the caster's view of it, {distanceFeet, cover, hasSightLine, illumination}, with obscuredBy when something there stops sight.";
+
 /** SRD 5.2.1 "Unseen Attackers and Targets", for an attack and a spell's attack. */
 export const ATTACK_SIGHT_INSTRUCTION =
   "Sight on an attack. Where hole.attack.factRequests or hole.spellAttackFactRequests names targetSightFacts, and light, obscurement or the sight line could keep the attacker or caster from seeing the chosen target, add targetSightFacts {hasSightLine, illumination, obscuredBy} and distanceFeet to its attackTargetDistance or spellTarget fact: an attacker that can't see its target has Disadvantage. Where it names attackTargetCannotSeeAttacker and the target can't see the attacker by any of its senses, include one attackTargetCannotSeeAttacker fact {attackerId, targetId}: the attack has Advantage, and a rangedAttackEnemyProximity entry for that target then says enemyCanSeeAttacker false. Without these facts the two see each other, unless their conditions say otherwise.";
@@ -83,7 +99,7 @@ export const OPPORTUNITY_ATTACK_DECISION_INSTRUCTION = `An Opportunity Attack de
 
 /** SRD 5.2.1 "Retaliation" and "Hellish Rebuke". */
 export const DAMAGE_TAKEN_REACTION_INSTRUCTION =
-  "When hole.damageTakenReactionRequests is present, each entry names a creature that could take a Reaction to this damage, such as Retaliation or Hellish Rebuke. For each reactorId that this answer targets, or that is in its area, if damageSourceId is within rangeFeet of it, include one damageSourceWithinReactionRange fact {reactorId, damageSourceId, sourceProcedureRef, rangeFeet, reactorCanSeeSource}; reactorCanSeeSource says whether the reactor sees it when the damage lands, which an attacker unseen for its attack roll can be, and an entry with requiresVisibleSource needs it to be true. Without the fact that Reaction isn't offered.";
+  "When hole.damageTakenReactionRequests is present, each entry names a creature that could take a Reaction to this damage, such as Retaliation or Hellish Rebuke. For each reactorId that this answer targets, or that is in its area, and for the attacker's own entry when the answer targets damageSourceId, whose spell deals damage back, if damageSourceId is within rangeFeet of it, include one damageSourceWithinReactionRange fact {reactorId, damageSourceId, sourceProcedureRef, rangeFeet, reactorCanSeeSource}; reactorCanSeeSource says whether the reactor sees it when the damage lands, which an attacker unseen for its attack roll can be, and an entry with requiresVisibleSource needs it to be true. Without the fact that Reaction isn't offered.";
 
 /** SRD 5.2.1 "Fire Bolt". */
 export const OBJECT_IGNITION_INSTRUCTION =

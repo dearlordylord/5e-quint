@@ -181,6 +181,8 @@ function chosenTargetFactInstructions(hole: BattleHole): readonly string[] {
           magicActionHealingPoolTargetWithinRange: () =>
             "it is within range; it need not be visible",
           bardicInspirationTargetWithinRange: () => "it is within range",
+          fallingCreatureTargetWithinRange: () =>
+            "it is within rangeFeet as it falls",
           ongoingSpellTargetWithinRange: () =>
             "it is within rangeFeet; target is a copy of value",
           spellManufacturedMetalObjectTarget: () =>

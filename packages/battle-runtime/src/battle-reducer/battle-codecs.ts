@@ -3586,6 +3586,26 @@ const BattleSpellSavingThrowOutcomeHoleFieldsSchema = {
   ),
 } as const;
 
+/** What a spell asks about its one target, or about the target that takes its place. */
+const SpellTargetFactRequestField = {
+  spellTargetSpatialFactRequest: Schema.optionalKey(
+    Schema.Struct({
+      casterId: CombatantId,
+      sourceProcedureRef: BattleProcedureExecutionRef,
+      rangeFeet: MovementFeet,
+      visibility: Schema.Literals(["requiresSight", "notSpecifiedByProcedure"]),
+      asksForCover: Schema.optionalKey(Schema.Literal(true)),
+      requiresKnownWillingTarget: Schema.optionalKey(Schema.Literal(true)),
+      asksWhetherTargetIsWilling: Schema.optionalKey(Schema.Literal(true)),
+      requiresSpiritDecision: Schema.optionalKey(Schema.Literal(true)),
+      requiresExactDistance: Schema.optionalKey(Schema.Literal(true)),
+      requiresEnemyProximityQualification: Schema.optionalKey(
+        Schema.Literal(true),
+      ),
+    }),
+  ),
+};
+
 const SpellAttackFactRequestsSchema = Schema.NonEmptyArray(
   Schema.Union([
     Schema.Struct({
@@ -3643,7 +3663,11 @@ const BattleAttackTargetRequestFields = {
         }),
         Schema.Struct({
           kind: Schema.Literal("attackTargetDistance"),
-          field: Schema.Literal("targetSightFacts"),
+          field: Schema.Literals([
+            "cover",
+            "targetSightFacts",
+            "attackerCover",
+          ]),
         }),
         Schema.Struct({
           kind: Schema.Literal("attackTargetCannotSeeAttacker"),
@@ -3719,6 +3743,7 @@ const BattleHolePayloadMembers = [
           "requiresSight",
           "notSpecifiedByProcedure",
         ]),
+        asksForCover: Schema.optionalKey(Schema.Literal(true)),
         requiresKnownWillingTarget: Schema.optionalKey(Schema.Literal(true)),
         asksWhetherTargetIsWilling: Schema.optionalKey(Schema.Literal(true)),
         requiresSpiritDecision: Schema.optionalKey(Schema.Literal(true)),
@@ -4206,6 +4231,7 @@ const BattleHolePayloadMembers = [
       sourceProcedureRef: BattleProcedureExecutionRef,
       rangeFeet: MovementFeet,
       visibility: Schema.Literal("requiresSight"),
+      asksForCover: Schema.optionalKey(Schema.Literal(true)),
       requiresExactDistance: Schema.optionalKey(Schema.Literal(true)),
       requiresEnemyProximityQualification: Schema.optionalKey(
         Schema.Literal(true),
@@ -4239,6 +4265,7 @@ const BattleHolePayloadMembers = [
           "requiresSight",
           "notSpecifiedByProcedure",
         ]),
+        asksForCover: Schema.optionalKey(Schema.Literal(true)),
         requiresExactDistance: Schema.optionalKey(Schema.Literal(true)),
         requiresEnemyProximityQualification: Schema.optionalKey(
           Schema.Literal(true),
@@ -4246,6 +4273,15 @@ const BattleHolePayloadMembers = [
       }),
     ),
     requiresKnownWillingTargets: Schema.optionalKey(Schema.Literal(true)),
+    requiresCasterAmongTargets: Schema.optionalKey(Schema.Literal(true)),
+    targetSpatialFactRequest: Schema.optionalKey(
+      Schema.Struct({
+        kind: Schema.Literal("fallingCreatureTargetWithinRange"),
+        casterId: CombatantId,
+        sourceProcedureRef: BattleProcedureExecutionRef,
+        rangeFeet: MovementFeet,
+      }),
+    ),
     relationshipFactRequest: Schema.optionalKey(
       BattleSpellTargetListRelationshipFactRequestSchema,
     ),
@@ -4754,6 +4790,7 @@ const BattleHolePayloadMembers = [
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("spellAreaChoice"),
     sourceProcedureRef: BattleProcedureExecutionRef,
+    requiresCasterSight: Schema.optionalKey(Schema.Literal(true)),
     area: Schema.Union([
       Schema.Struct({
         kind: Schema.Literal("pointOriginSphere"),
@@ -5506,24 +5543,7 @@ const BattleHolePayloadMembers = [
           attackerId: CombatantId,
         }),
       ),
-      spellTargetSpatialFactRequest: Schema.optionalKey(
-        Schema.Struct({
-          casterId: CombatantId,
-          sourceProcedureRef: BattleProcedureExecutionRef,
-          rangeFeet: MovementFeet,
-          visibility: Schema.Literals([
-            "requiresSight",
-            "notSpecifiedByProcedure",
-          ]),
-          requiresKnownWillingTarget: Schema.optionalKey(Schema.Literal(true)),
-          asksWhetherTargetIsWilling: Schema.optionalKey(Schema.Literal(true)),
-          requiresSpiritDecision: Schema.optionalKey(Schema.Literal(true)),
-          requiresExactDistance: Schema.optionalKey(Schema.Literal(true)),
-          requiresEnemyProximityQualification: Schema.optionalKey(
-            Schema.Literal(true),
-          ),
-        }),
-      ),
+      ...SpellTargetFactRequestField,
       targetSpatialFactRequest: Schema.optionalKey(
         ForceTargetFactRequestSchema,
       ),
@@ -5556,6 +5576,7 @@ const BattleHolePayloadMembers = [
       automaticSuccess: Schema.optionalKey(Schema.Literal(true)),
       ...BattleD20RollModifierTermsField,
       replacementTargetKind: Schema.Literal("nonAttack"),
+      ...SpellTargetFactRequestField,
     },
     SavingThrowAfterRollHoleOptionsFields,
   ),
@@ -10444,7 +10465,17 @@ function serializedBattleHoleExecutionReferences(
       ],
       damageTypeChoice: (value) => [source(value.sourceProcedureRef)],
       spellTargetAllocation: (value) => [source(value.sourceProcedureRef)],
-      spellTargetList: (value) => [source(value.sourceProcedureRef)],
+      spellTargetList: ({ sourceProcedureRef, targetSpatialFactRequest }) => [
+        source(sourceProcedureRef),
+        ...(targetSpatialFactRequest === undefined
+          ? []
+          : [
+              source(
+                targetSpatialFactRequest.sourceProcedureRef,
+                targetSpatialFactRequest.casterId,
+              ),
+            ]),
+      ],
       attackRoll: (value) =>
         Match.value(value).pipe(
           Match.when({ sourceProcedureRef: Match.any }, (hole) => [
