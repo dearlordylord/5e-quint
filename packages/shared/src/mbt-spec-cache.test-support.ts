@@ -22,10 +22,22 @@ export type MbtSpec = Omit<
   "cacheDir" | "quintBin" | "verbose"
 >;
 
-export function compileMbtSpec(spec: MbtSpec) {
-  return compileEvaluatorInput({
-    ...spec,
-    cacheDir: MBT_CACHE_DIR,
-    quintBin: MBT_QUINT_BIN,
-  });
+/** Quint's code for a failure to get, start or read the Rust evaluator. */
+const EVALUATOR_FAILURE = "QNT516";
+
+export async function compileMbtSpec(spec: MbtSpec) {
+  try {
+    return await compileEvaluatorInput({
+      ...spec,
+      cacheDir: MBT_CACHE_DIR,
+      quintBin: MBT_QUINT_BIN,
+    });
+  } catch (error) {
+    if (!(error instanceof Error && error.message.includes(EVALUATOR_FAILURE)))
+      throw error;
+    throw new Error(
+      `Quint could not download or start its Rust evaluator, quint_evaluator. Quint downloads it once, into ~/.quint or QUINT_HOME, and needs the network for that. To run the test without it, set MBT_BACKEND=typescript.\n${error.message}`,
+      { cause: error },
+    );
+  }
 }

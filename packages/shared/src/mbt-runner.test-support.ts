@@ -103,12 +103,14 @@ export async function runMbt<S, Actions extends SimpleActionMap>({
   }
   const reproduction = mbtReproductionCommand(settings, testPath);
 
+  // Outside the try block, because no seed changes whether a spec compiles.
+  const compileStart = performance.now();
+  const compiled =
+    settings.backend === "rust" ? await compileMbtSpec(spec) : undefined;
+  const simulationStart = performance.now();
   try {
-    const compileStart = performance.now();
-    const compiled =
-      settings.backend === "rust" ? await compileMbtSpec(spec) : undefined;
-    const simulationStart = performance.now();
     let replayStart: number | undefined;
+    let statesChecked = 0;
     const { tracesReplayed } = await run({
       ...spec,
       // Quint has finished all traces when the first driver is created.
@@ -116,7 +118,13 @@ export async function runMbt<S, Actions extends SimpleActionMap>({
         replayStart ??= performance.now();
         return driver();
       },
-      stateCheck,
+      stateCheck: {
+        ...stateCheck,
+        deserializeState: (raw) => {
+          statesChecked += 1;
+          return stateCheck.deserializeState(raw);
+        },
+      },
       quintBin: MBT_QUINT_BIN,
       seed: settings.seed,
       nTraces: settings.nTraces,
@@ -131,16 +139,24 @@ export async function runMbt<S, Actions extends SimpleActionMap>({
         `Asked for ${settings.nTraces} traces of ${spec.spec}, but replayed ${tracesReplayed}.`,
       );
     }
+    // Each trace checks its initial state once.
+    if (statesChecked <= tracesReplayed) {
+      throw new Error(
+        `No trace of ${spec.spec} got past init, so no step was checked. Is ${spec.step ?? "step"} ever enabled?`,
+      );
+    }
     const replayed = replayStart ?? simulationStart;
     const compilation =
       compiled === undefined
         ? "no cache"
         : `cache ${compiled.cacheHit ? "hit" : "miss"} ${milliseconds(compileStart, simulationStart)}`;
     console.info(
-      `[mbt] ${path.basename(spec.spec)}: ${tracesReplayed} traces, ${compilation}, simulation ${milliseconds(simulationStart, replayed)}, replay ${milliseconds(replayed, performance.now())}. Repeat: ${reproduction}`,
+      `[mbt] ${path.basename(spec.spec)}: ${tracesReplayed} traces, ${compilation}, simulation ${milliseconds(simulationStart, replayed)}, replay ${milliseconds(replayed, performance.now())}. Repeat from the repository root: ${reproduction}`,
     );
   } catch (error) {
-    console.error(`[mbt] Failed. Reproduce: ${reproduction}`);
+    console.error(
+      `[mbt] Failed. Reproduce from the repository root: ${reproduction}`,
+    );
     throw error;
   }
 }
