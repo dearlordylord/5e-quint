@@ -4,10 +4,11 @@
 // effect. Constitution Saving Throw: DC 10. Failure: The target has the
 // Paralyzed condition until the end of its next turn." Ghast, "Claw": "If the
 // target is a non-Undead creature".
-import { Hp, movementFeet } from "@dnd/shared/types";
+import { Hp } from "@dnd/shared/types";
 import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
 
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import {
@@ -36,13 +37,13 @@ import {
 } from "./battle-runtime.test-support.ts";
 import {
   BattleHoleSchema,
-  spellSlotInvocationRef,
   type BattleFill,
   type BattleResolutionResult,
   type BattleState,
   type CombatantId,
 } from "./index.ts";
 import {
+  attackTargetHole,
   attackSubject,
   battleWith,
   combatantHasCondition,
@@ -362,23 +363,13 @@ describe("battle runtime: what comes between a hit's damage and its saving throw
     });
 
   /** The Claw, up to the Fighter's Reaction to its damage. */
-  const rebukedClaw = (
-    start: ReturnType<typeof rebukeBattle>,
-    state: BattleState,
-  ) =>
+  const rebukedClaw = (state: BattleState) =>
     claw(state, [
-      {
-        kind: "damageSourceWithinReactionRange",
-        reactorId: fighterId,
-        damageSourceId: goblinId,
-        sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
-          start,
-          fighterId,
-          spellSlotInvocationRef("hellish_rebuke", 2, "saveGatedDamage"),
-        ),
-        rangeFeet: movementFeet(60),
-        reactorCanSeeSource: true,
-      },
+      ...damageSourceFactsAsAsked(attackTargetHole(state, "Claw"), {
+        nearSourceId: goblinId,
+        reactorIds: [fighterId],
+        reactorSeesSource: true,
+      }),
     ]).result;
 
   /** The attack once the target fails the saving throw it asks for. */
@@ -397,7 +388,7 @@ describe("battle runtime: what comes between a hit's damage and its saving throw
 
   test("a Reaction to the damage comes first, while the target can still take it", () => {
     const start = rebukeBattle();
-    const result = rebukedClaw(start, start.state);
+    const result = rebukedClaw(start.state);
     const { state } = pendingReaction(result);
     const after = failedOnceAsked(declined(result, fighterId));
 
@@ -412,7 +403,7 @@ describe("battle runtime: what comes between a hit's damage and its saving throw
     const ghoul = start.state.combatants.get(goblinId);
     if (ghoul === undefined) throw new Error("Expected the Ghoul.");
     const { state, decision } = pendingReaction(
-      rebukedClaw(start, {
+      rebukedClaw({
         ...start.state,
         combatants: new Map(start.state.combatants).set(goblinId, {
           ...ghoul,

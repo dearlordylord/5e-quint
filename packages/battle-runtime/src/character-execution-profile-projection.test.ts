@@ -104,6 +104,10 @@ const SHARED_EMPTY_CONTEXT_PROJECTION_FAILURES = [
     unitId: unitId("warlock_dark_ones_own_luck"),
     kind: "d20TestFeatureDie",
   },
+  {
+    unitId: unitId("cleric_divine_spark"),
+    kind: "magicActionRestoreOrSaveDamage",
+  },
   { unitId: unitId("cleric_preserve_life"), kind: "magicActionHealingPool" },
   {
     unitId: unitId("cleric_turn_undead"),

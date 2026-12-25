@@ -132,6 +132,7 @@ const acidArrowDriverSchema = {
   },
   doFillMissInitialDamage: {
     initialDiePip: mbtPickSchemas.int,
+    lastDiePip: mbtPickSchemas.int,
   },
   doEndCasterTurn: {},
   doDiscoverLaterDamage: {},
@@ -163,10 +164,23 @@ function createAcidArrowTimingDriver() {
         state = fillAttackRoll(state, false);
       },
       doFillHitInitialDamage: (input: { readonly initialDiePip: number }) => {
-        state = fillInitialDamage(state, input.initialDiePip, true);
+        state = fillInitialDamage(
+          state,
+          input.initialDiePip,
+          input.initialDiePip,
+          true,
+        );
       },
-      doFillMissInitialDamage: (input: { readonly initialDiePip: number }) => {
-        state = fillInitialDamage(state, input.initialDiePip, false);
+      doFillMissInitialDamage: (input: {
+        readonly initialDiePip: number;
+        readonly lastDiePip: number;
+      }) => {
+        state = fillInitialDamage(
+          state,
+          input.initialDiePip,
+          input.lastDiePip,
+          false,
+        );
       },
       doEndCasterTurn: () => {
         state = endCasterTurn(state);
@@ -316,6 +330,7 @@ function fillAttackRoll(
 function fillInitialDamage(
   state: AcidArrowRuntimeState,
   initialDiePip: number,
+  lastDiePip: number,
   hit: boolean,
 ): AcidArrowRuntimeState {
   if (state.pending.tag !== "initialDamage" || state.pending.hit !== hit) {
@@ -329,7 +344,7 @@ function fillInitialDamage(
         state.pending.targetFill,
         state.pending.attackFill,
         damageRollFillWithGroups(requireHole(state.holes, "rolledDice"), [
-          [initialDiePip, initialDiePip, initialDiePip, initialDiePip],
+          [initialDiePip, initialDiePip, initialDiePip, lastDiePip],
         ]),
       ],
     }),

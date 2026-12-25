@@ -37,6 +37,7 @@ import {
   restoredCast,
   savedCast,
   type SavedCast,
+  nobodyReacts,
 } from "./spell-cast-reactions.test-support.ts";
 import { spellTargetListFillForTest } from "./spell-target-list.test-support.ts";
 import {
@@ -307,7 +308,11 @@ describe("Reactions to Chromatic Orb", () => {
     "deals each hit's damage once after declined Reactions: $name",
     ({ spells, windows }) => {
       expect(
-        castOrb({ session: orbBattle(spells), chain: at(wizardId, allyId) }),
+        castOrb({
+          session: orbBattle(spells),
+          chain: at(wizardId, allyId),
+          decide: nobodyReacts,
+        }),
       ).toEqual({
         outcome: "settled",
         windows,
@@ -324,6 +329,7 @@ describe("Reactions to Chromatic Orb", () => {
           allySpells: ["shield"],
         }),
         chain: at(wizardId, allyId, guardId),
+        decide: nobodyReacts,
       }),
     ).toEqual({
       outcome: "settled",
@@ -362,6 +368,7 @@ describe("Reactions to Chromatic Orb", () => {
       castOrb({
         session: orbBattle({ ...bard, casterHp }),
         chain: at(wizardId, allyId),
+        decide: nobodyReacts,
       });
     const damage = { ...NO_DAMAGE, wizard: HIT_DAMAGE, ally: HIT_DAMAGE };
 
@@ -397,6 +404,7 @@ describe("Reactions to Chromatic Orb", () => {
       castOrb({
         session: orbBattle({ allySpells: ["shield"], beforeTurn: readyRay }),
         chain: at(wizardId, allyId),
+        decide: nobodyReacts,
       }),
     ).toEqual({
       outcome: "settled",
@@ -430,6 +438,7 @@ describe("Reactions to Chromatic Orb", () => {
             beforeTurn: ward(allyId),
           }),
           chain,
+          decide: nobodyReacts,
         }),
       ).toEqual({ outcome: "settled", windows: [wizardId], damage });
     },
@@ -443,6 +452,7 @@ describe("Reactions to Chromatic Orb", () => {
           beforeTurn: ward(wizardId),
         }),
         chain: at(wizardId, allyId),
+        decide: nobodyReacts,
       }),
     ).toEqual({
       outcome: "settled",
@@ -492,6 +502,7 @@ describe("Reactions to Chromatic Orb", () => {
             procedureRef: subject.procedureRef,
           },
           chain: at(wizardId, allyId),
+          decide: nobodyReacts,
         }),
       ).toEqual({
         outcome: "settled",
@@ -515,8 +526,9 @@ describe("a saved Chromatic Orb", () => {
         session,
         chain,
         reopen: (pending) => restoredCast(savedCast(pending)),
+        decide: nobodyReacts,
       }),
-    ).toEqual(castOrb({ session, chain }));
+    ).toEqual(castOrb({ session, chain, decide: nobodyReacts }));
   });
 
   test.each([
@@ -531,6 +543,7 @@ describe("a saved Chromatic Orb", () => {
         archives.push(savedCast(pending));
         return pending;
       },
+      decide: nobodyReacts,
     });
     const progress = archives
       .flatMap((archive) =>
@@ -559,6 +572,7 @@ describe("a saved Chromatic Orb", () => {
             Object.assign(progress, { partIndex: 3 });
           return reopened;
         },
+        decide: nobodyReacts,
       }),
     ).toThrow("Chained spell continuation does not match this cast.");
   });

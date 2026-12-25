@@ -103,6 +103,7 @@ import {
   statBlockAttackProcedureSection,
 } from "./statblock.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
+import { magicActionRestoreOrSaveDamageActs } from "./restore-or-save-damage.ts";
 import {
   creatureChoiceSight,
   targetSightRequest,
@@ -248,6 +249,7 @@ export function supportedUnitFeatureActs(
     ...magicActionHealingPoolActs(state, actor),
     ...magicActionAreaSaveDamageHealingActs(state, actor),
     ...magicActionSaveGatedConditionActs(state, actor, battleObserverSenses),
+    ...magicActionRestoreOrSaveDamageActs(state, actor, battleObserverSenses),
     ...paladinSacredWeaponActs(state, actor),
     ...noActionActs,
     ...rogueSteadyAimActs(state, actor),

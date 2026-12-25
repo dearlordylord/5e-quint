@@ -102,6 +102,7 @@ _Read when working on:_ Turn/round boundaries, battle end/handoff, compelled tur
 - [A33](docs/assumptions/turns-conditions-and-life.md#a33-mid-combat-roster-and-initiative-changes-are-caller-decisions): Mid-combat roster and initiative changes are caller decisions
 - [A73](docs/assumptions/turns-conditions-and-life.md#a73-a-dead-creatures-turn-passes-without-being-taken): A dead creature's turn passes without being taken
 - [A183](docs/assumptions/turns-conditions-and-life.md#a183-the-table-can-end-a-battle-while-spells-and-features-still-last): The table can end a battle while spells and features still last
+- [A187](docs/assumptions/turns-conditions-and-life.md#a187-a-character-rights-itself-when-it-leaves-a-battle-unless-a-condition-it-keeps-holds-it): A character rights itself when it leaves a battle, unless a condition it keeps holds it
 
 ### Compelled Turns, Restricted Actions, and Banishment
 
@@ -186,3 +187,4 @@ _Read when working on:_ Weapons, hands, grip, swaps, ammo, Light/Nick, Combining
 - [A149](docs/assumptions/spells-items-weapons-and-classes.md#a149-one-choice-gives-the-half-dragon-its-resistance-and-its-claws-damage): One choice gives the Half-Dragon its Resistance and its Claw's damage
 - [A178](docs/assumptions/spells-items-weapons-and-classes.md#a178-a-limited-use-spent-outside-a-battle-keeps-only-its-temporary-hit-points): A limited use spent outside a battle keeps only its Temporary Hit Points
 - [A182](docs/assumptions/spells-items-weapons-and-classes.md#a182-a-wild-shape-forms-readied-attack-cant-be-released-once-the-form-has-ended): A Wild Shape form's readied attack can't be released once the form has ended
+- [A188](docs/assumptions/spells-items-weapons-and-classes.md#a188-divine-spark-asks-for-the-effect-and-damage-type-before-the-roll-and-doesnt-check-the-holy-symbol): Divine Spark asks for the effect and damage type before the roll, and doesn't check the Holy Symbol

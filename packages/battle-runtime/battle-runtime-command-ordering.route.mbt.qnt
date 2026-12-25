@@ -230,7 +230,7 @@ module battleRuntimeCommandOrderingRouteMbt {
   }
 
   action doFillTargetList = all {
-    qStage == CommandTargetListAndOptionChoiceStage,
+    qStage.in(Set(CommandTargetListAndOptionChoiceStage, CommandTargetListStage)),
     val result = commandFillOrderResult(
       qStage,
       SpellTargetListFillKind,
@@ -676,4 +676,24 @@ module battleRuntimeCommandOrderingRouteMbt {
     doFleeNoMovement,
     doFleeOpportunityAttack,
   }
+
+  run test_early_option_requests_target_list_before_option_and_saving_throw = init
+    .then(doDiscoverCommand)
+    .then(doSubmitOptionBeforeTargetList)
+    .expect(and {
+      qStage == CommandTargetListStage,
+      qHoles == Set(SpellTargetListHoleKind),
+      qLastOrderingError == "commandTargetListRequired",
+    })
+    .then(doFillTargetList)
+    .expect(and {
+      qStage == CommandOptionChoiceStage,
+      qHoles == Set(CompelledBehaviorOptionChoiceHoleKind),
+      qLastOrderingError == "",
+    })
+    .then(doFillGrovelOption)
+    .expect(and {
+      qStage == CommandSavingThrowOutcomeStage,
+      qHoles == Set(SavingThrowOutcomeHoleKind),
+    })
 }

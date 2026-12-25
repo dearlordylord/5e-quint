@@ -363,6 +363,23 @@ function resolveAcidArrowHit(
   session: BattleRuntimeSession,
   targetId: CombatantId,
 ): BattleState {
+  return resolveAcidArrow(session, targetId, {
+    attackRoll: { total: 18, naturalD20: 12 },
+    damageDice: [1, 1, 1, 1],
+  });
+}
+
+function resolveAcidArrow(
+  session: BattleRuntimeSession,
+  targetId: CombatantId,
+  rolls: {
+    readonly attackRoll: {
+      readonly total: number;
+      readonly naturalD20: number;
+    };
+    readonly damageDice: readonly number[];
+  },
+): BattleState {
   const act = spellAct({
     session,
     spellId: acidArrowUnitId,
@@ -383,10 +400,7 @@ function resolveAcidArrowHit(
     }),
     "attackRoll",
   );
-  const attackSelection = attackRollFill(attack, {
-    total: 18,
-    naturalD20: 12,
-  });
+  const attackSelection = attackRollFill(attack, rolls.attackRoll);
   const damage = requireResultHole(
     resolveBattleSubject({
       state: session.state,
@@ -401,11 +415,11 @@ function resolveAcidArrowHit(
     fills: [
       targetSelection,
       attackSelection,
-      damageRollFillWithGroups(damage, [[1, 1, 1, 1]]),
+      damageRollFillWithGroups(damage, [rolls.damageDice]),
     ],
   });
   if (resolved.tag !== "resolved") {
-    throw new Error("Expected Acid Arrow hit to resolve.");
+    throw new Error("Expected Acid Arrow to resolve.");
   }
   return resolved.state;
 }
@@ -1012,6 +1026,41 @@ describe("QMBT14 deterministic damage Spell Unit admission", () => {
       ),
     ).toBe(false);
   });
+
+  test.each([
+    { dice: [1, 1, 1, 2], remainingHp: 28 },
+    { dice: [1, 1, 1, 3], remainingHp: 27 },
+  ])(
+    "acid_arrow miss with dice $dice rounds half damage down and leaves $remainingHp HP",
+    ({ dice, remainingHp }) => {
+      const session = spellBattle({
+        preparedSpells: [spellRecord(acidArrowUnitId)],
+        spellSlots: [{ spellLevel: 2, count: 1 }],
+        targetHp: 30,
+        targetMaxHp: 30,
+      });
+      const missed = resolveAcidArrow(session, spellTargetId, {
+        attackRoll: { total: 1, naturalD20: 1 },
+        damageDice: dice,
+      });
+      expect(requireCombatant(missed, spellTargetId).hp).toBe(Hp(remainingHp));
+
+      const targetTurn = endTurn({ state: missed, actorId: spellCasterId });
+      if (targetTurn.tag !== "resolved") {
+        throw new Error("Expected the Acid Arrow caster End Turn to resolve.");
+      }
+      const afterTargetTurn = endTurn({
+        state: targetTurn.state,
+        actorId: spellTargetId,
+      });
+      if (afterTargetTurn.tag !== "resolved") {
+        throw new Error("Expected the target End Turn to ask for no damage.");
+      }
+      expect(requireCombatant(afterTargetTurn.state, spellTargetId).hp).toBe(
+        Hp(remainingHp),
+      );
+    },
+  );
 
   test("concurrent Acid Arrow effects expose the next unfilled delayed-damage roll", () => {
     const spell = spellRecord(acidArrowUnitId);
