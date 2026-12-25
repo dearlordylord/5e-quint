@@ -188,7 +188,6 @@ export const moonbeamAtAPoint: Answer = (hole) =>
       }
     : undefined;
 
-/** Spirit Guardians' Emanation spares nobody the caster names. */
 /** The first spell a hit offers is cast, and any other is not. */
 export const castsFirstOffered = (): Answer => {
   let cast = false;
@@ -206,6 +205,7 @@ export const dealsDamageOfType =
   (hole) =>
     hole.kind === "damageTypeChoice" ? { value: damageType } : undefined;
 
+/** Spirit Guardians' Emanation spares nobody the caster names. */
 export const guardiansAroundTheCaster: Answer = (hole) =>
   hole.kind === "spellAreaChoice"
     ? {
