@@ -76,6 +76,7 @@ const RequestsSchema = Schema.Struct({
   targetSightRequest: Present,
   compelledRoute: Schema.optionalKey(Schema.Struct({ fact: Schema.String })),
   frightenedSourceIds: Present,
+  /** A Monk's walk with the creature it carries. */
   carriedCreature: Present,
   opportunityAttackReactors: Schema.optionalKey(
     Schema.Array(

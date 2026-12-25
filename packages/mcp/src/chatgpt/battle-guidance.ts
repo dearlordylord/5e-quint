@@ -74,6 +74,7 @@ function movementNeedsRouteFacts(
 ): boolean {
   return (
     hole.brutalStrikeForcefulBlow !== undefined ||
+    hole.carriedCreature !== undefined ||
     hole.frightenedSourceIds !== undefined ||
     hole.factRequests.some((request) => "required" in request)
   );

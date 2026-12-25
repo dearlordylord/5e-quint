@@ -13,6 +13,7 @@ import {
   monksFocusResource,
   supportedBattleUnitRef,
   testMovementPath,
+  heightenedStepOfTheWindCarryFillsForTest,
 } from "./battle-runtime.test-support.ts";
 import { battleTablePositionId, combatantId } from "./identity.ts";
 import { discoverBattleActs } from "./battle-act-composition.ts";
@@ -106,24 +107,13 @@ test("reopens independently scoped Spike Growth rolls for the carrier and carrie
   );
   if (focus?.subject.tag !== "monkFocusOption")
     throw new Error("Expected the paid Step of the Wind.");
-  const carryChoice = requireHole(focus.initialHoles, "targetChoice");
   const stepped = resolveBattleSubject({
     state: monkTurn.state,
     subject: focus.subject,
-    fills: [
-      {
-        kind: "targetChoice",
-        holeId: carryChoice.holeId,
-        value: companionId,
-        spatialFacts: [
-          {
-            kind: "heightenedStepOfTheWindCarryEligible",
-            carrierId: spellTargetId,
-            carriedCreatureId: companionId,
-          },
-        ],
-      },
-    ],
+    fills: heightenedStepOfTheWindCarryFillsForTest(
+      { state: monkTurn.state, subject: focus.subject },
+      companionId,
+    ),
   });
   if (stepped.tag !== "resolved")
     throw new Error("Expected the paid carry to resolve.");

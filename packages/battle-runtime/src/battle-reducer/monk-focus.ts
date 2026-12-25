@@ -13,15 +13,17 @@ import type {
   AdmittedMonkFocusOptionBattleResolutionInput,
   BattleCreatureState,
   BattleFill,
+  BattleOrdinaryHole,
   BattleRolledDiceFill,
   BattleResolutionResult,
   BattleState,
+  BattleTargetChoiceHole,
   BattleTurnResources,
+  BattleUnitFeatureDecisionHole,
   BattleUnitFeatureRollHole,
   CharacterBattleCreatureState,
   MonkFocusOptionBattleResolutionInput,
 } from "../battle-state-execution.ts";
-import { SIZES } from "@dnd/shared/types";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import {
   resourceHasUsesRemaining,
@@ -36,12 +38,12 @@ import { representedMovementSpeedKinds } from "./movement-speed.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { applyTemporaryHitPoints } from "./damage-apply.ts";
-import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import { clearPendingAttackRollMissToHitReplacementSelection } from "./statblock-attacks.ts";
 import {
   flurryOfBlowsStrikesForActor,
   heightenedPatientDefenseTemporaryHitPointsDiceExpr,
   heightenedPatientDefenseTemporaryHitPointsRollHole,
+  heightenedStepOfTheWindCarryDecisionHole,
   heightenedStepOfTheWindCarryHole,
   isMonkFocusFlurryOfBlowsActionResource,
   monkFocusResourceForActor,
@@ -99,10 +101,12 @@ export function resolveMonkFocusOption(
     heightenedPatientDefenseTemporaryHitPointsRollRequest(input, focus);
   const heightenedStepOfTheWindCarryRequest =
     heightenedStepOfTheWindCarryRequestForInput(input, focus);
-  if (heightenedPatientDefenseRollRequest.tag === "needsRoll") {
-    return needsHolesResult(input.state, input.subject, [
-      heightenedPatientDefenseRollRequest.hole,
-    ]);
+  const pendingHole = monkFocusPendingHole(
+    heightenedPatientDefenseRollRequest,
+    heightenedStepOfTheWindCarryRequest,
+  );
+  if (pendingHole !== undefined) {
+    return needsHolesResult(input.state, input.subject, [pendingHole]);
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (heightenedPatientDefenseRollRequest.tag === "invalid") {
@@ -126,7 +130,7 @@ export function resolveMonkFocusOption(
   if (
     input.fills.length > 0 &&
     heightenedPatientDefenseRollRequest.tag !== "roll" &&
-    heightenedStepOfTheWindCarryRequest.tag !== "carry"
+    heightenedStepOfTheWindCarryRequest.tag !== "answered"
   ) {
     return invalidResult(
       input.state,
@@ -461,95 +465,128 @@ function resolveStepOfTheWindFocus(
 
 type HeightenedStepOfTheWindCarryRequest =
   | { readonly tag: "none" }
-  | { readonly tag: "noCarry" }
-  | { readonly tag: "carry"; readonly carriedCreatureId: CombatantId }
+  | {
+      readonly tag: "needsHole";
+      readonly hole: BattleUnitFeatureDecisionHole | BattleTargetChoiceHole;
+    }
+  | { readonly tag: "answered"; readonly carriedCreatureId?: CombatantId }
   | { readonly tag: "invalid"; readonly message: string };
 
+/** The question a Monk's Focus option still asks before it resolves. */
+function monkFocusPendingHole(
+  patientDefense: HeightenedPatientDefenseTemporaryHitPointsRollRequest,
+  carry: HeightenedStepOfTheWindCarryRequest,
+): BattleOrdinaryHole | undefined {
+  if (patientDefense.tag === "needsRoll") return patientDefense.hole;
+  return carry.tag === "needsHole" ? carry.hole : undefined;
+}
+
+/**
+ * Whom the Monk carries with Heightened Focus: first whether it carries
+ * anybody, then, if it does, the willing creature (classes.md, Heightened
+ * Focus: "you can choose a willing creature within 5 feet").
+ */
 function heightenedStepOfTheWindCarryRequestForInput(
   input: MonkFocusOptionBattleResolutionInput,
   focus: MonkFocusResourceFact,
 ): HeightenedStepOfTheWindCarryRequest {
-  if (
-    input.subject.option !== "stepOfTheWind" ||
-    input.subject.mode !== "focusDisengageDash" ||
-    !monkHasHeightenedFocus(focus.actor)
-  ) {
-    return { tag: "none" };
-  }
-  const [first, ...rest] = input.fills;
-  if (first === undefined) return { tag: "noCarry" };
+  if (!isHeightenedStepOfTheWind(input, focus)) return { tag: "none" };
+  const [decision, target, ...rest] = input.fills;
+  const decisionHole = heightenedStepOfTheWindCarryDecisionHole(focus);
+  if (decision === undefined) return { tag: "needsHole", hole: decisionHole };
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
-    rest.length > 0 ||
-    first.kind !== "targetChoice" ||
-    first.holeId !== heightenedStepOfTheWindCarryHole(input.state, focus).holeId
+    decision.kind !== "unitFeatureDecision" ||
+    decision.holeId !== decisionHole.holeId ||
+    rest.length > 0
   ) {
     return {
       tag: "invalid",
       message:
-        "Heightened Focus Step of the Wind accepts at most one carried-creature target choice.",
+        "Heightened Focus Step of the Wind takes the carry decision, then at most one carried creature.",
     };
   }
   /* v8 ignore stop -- @preserve */
-  const carriedCreature = input.state.combatants.get(first.value);
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (first.value === input.subject.actorId || carriedCreature === undefined) {
+  if (decision.value !== "use") {
+    return decision.value === "decline" && target === undefined
+      ? { tag: "answered" }
+      : {
+          tag: "invalid",
+          message:
+            'Heightened Focus Step of the Wind\'s carry decision takes "use" or "decline", and "decline" carries nobody.',
+        };
+  }
+  if (target === undefined) {
     return {
-      tag: "invalid",
-      message:
-        "Heightened Focus Step of the Wind carried creature must be another combatant in the battle.",
+      tag: "needsHole",
+      hole: heightenedStepOfTheWindCarryHole(input.state, focus),
     };
   }
-  /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    !heightenedStepOfTheWindCarryHole(input.state, focus).choices.includes(
-      first.value,
-    )
-  ) {
-    return {
-      tag: "invalid",
-      message:
-        "Heightened Focus Step of the Wind carried creature is not an eligible target choice.",
-    };
-  }
-  /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (!creatureSizeAtMostLarge(input.state, carriedCreature)) {
-    return {
-      tag: "invalid",
-      message:
-        "Heightened Focus Step of the Wind carried creature must be Large or smaller.",
-    };
-  }
-  /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    !first.spatialFacts?.some(
-      (fact) =>
-        fact.kind === "heightenedStepOfTheWindCarryEligible" &&
-        fact.carrierId === input.subject.actorId &&
-        fact.carriedCreatureId === first.value,
-    )
-  ) {
-    return {
-      tag: "invalid",
-      message:
-        "Heightened Focus Step of the Wind requires a table fact that the carried creature is willing and within 5 feet.",
-    };
-  }
-  /* v8 ignore stop -- @preserve */
-  return { tag: "carry", carriedCreatureId: first.value };
+  return carriedCreatureRequest(input, focus, target);
 }
 
-function creatureSizeAtMostLarge(
-  state: BattleState,
-  combatant: BattleCreatureState,
+function isHeightenedStepOfTheWind(
+  input: MonkFocusOptionBattleResolutionInput,
+  focus: MonkFocusResourceFact,
 ): boolean {
   return (
-    SIZES.indexOf(combatantEffectiveSize(state, combatant)) <=
-    SIZES.indexOf("large")
+    input.subject.option === "stepOfTheWind" &&
+    input.subject.mode === "focusDisengageDash" &&
+    monkHasHeightenedFocus(focus.actor) &&
+    // With nobody that could be carried, the Monk takes the step alone.
+    heightenedStepOfTheWindCarryHole(input.state, focus).choices.length > 0
   );
+}
+
+/** After "use", nobody turned out to be near enough: the Monk goes alone. */
+function declinesAfterAll(
+  carryHole: BattleTargetChoiceHole,
+  fill: BattleFill,
+): boolean {
+  return (
+    fill.kind === "unitFeatureDecision" &&
+    fill.holeId === carryHole.holeId &&
+    fill.value === "decline"
+  );
+}
+
+/** The carried creature the table chose, if Heightened Focus can carry it. */
+function carriedCreatureRequest(
+  input: MonkFocusOptionBattleResolutionInput,
+  focus: MonkFocusResourceFact,
+  fill: BattleFill,
+): HeightenedStepOfTheWindCarryRequest {
+  const carryHole = heightenedStepOfTheWindCarryHole(input.state, focus);
+  if (declinesAfterAll(carryHole, fill)) return { tag: "answered" };
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (fill.kind !== "targetChoice" || fill.holeId !== carryHole.holeId) {
+    return {
+      tag: "invalid",
+      message:
+        'Heightened Focus Step of the Wind takes the carried creature\'s target choice after "use".',
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  if (!carryHole.choices.includes(fill.value)) {
+    return {
+      tag: "invalid",
+      message:
+        "Heightened Focus Step of the Wind carries another creature that is Large or smaller.",
+    };
+  }
+  const confirmed = fill.spatialFacts?.some(
+    (fact) =>
+      fact.kind === "heightenedStepOfTheWindCarryEligible" &&
+      fact.carrierId === input.subject.actorId &&
+      fact.carriedCreatureId === fill.value,
+  );
+  return confirmed === true
+    ? { tag: "answered", carriedCreatureId: fill.value }
+    : {
+        tag: "invalid",
+        message:
+          "Heightened Focus Step of the Wind requires a table fact that the carried creature is willing and within 5 feet.",
+      };
 }
 
 function applyHeightenedStepOfTheWindCarry(
@@ -558,7 +595,9 @@ function applyHeightenedStepOfTheWindCarry(
   request: HeightenedStepOfTheWindCarryRequest,
   sourceProcedureRef: BattleProcedureExecutionRef,
 ): BattleState {
-  if (request.tag !== "carry") return state;
+  if (request.tag !== "answered" || request.carriedCreatureId === undefined) {
+    return state;
+  }
   return {
     ...state,
     currentTurnResources: {

@@ -14,6 +14,11 @@
   Blast, and takes one `attackForcedMovement` fact. Punch and Grab, when it asks
   again after a move, takes only the `attackTargetDistance` fact that its
   `targetSpatialFactRequest` names, no longer a `grappleTargetWithinReach` fact.
+- Changed: a Monk 10's Step of the Wind asks first whether the Monk carries
+  somebody (`unitFeatureDecision`: `use` or `decline`), and only after `use`
+  for the creature. The act has no initial question any more, and a host that
+  sent the carried creature as its first answer is refused. When nobody Large
+  or smaller is there, nothing is asked.
 - Fixed: Sneak Attack from an ally beside the target, Pack Tactics, and the
   Advantage or Disadvantage of an unseen attacker or target came up only when the
   table volunteered the fact. An attack's target question now asks: `attack` has

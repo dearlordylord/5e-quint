@@ -249,6 +249,27 @@ export const clericWithWardingBond = (): Battle =>
     monsters: [],
   });
 
+/** A Paladin of level 9, then a Sorcerer with Counterspell, and an Ogre. */
+export const paladinSorcererAndOgre = (): Battle =>
+  battleOf({
+    battleIdText: "battle:unarmed-smite",
+    characters: [
+      characterSheet({
+        characterIdText: `character:${CASTER}`,
+        combatantId: combatantId(CASTER),
+        build: createClassLevelPathBuild(
+          paladinLevelPathScenario,
+          unitLibrary,
+          9,
+        ),
+        initiative: 20,
+        unitLibrary,
+      }),
+      casterSheet("class_sorcerer", SECOND_CASTER, 10),
+    ],
+    monsters: [ogre(OGRE, 5)],
+  });
+
 /** A Druid of level 5, then a Sorcerer with Shield, and an Ogre. */
 export const druidSorcererAndOgre = (): Battle =>
   battleOf({

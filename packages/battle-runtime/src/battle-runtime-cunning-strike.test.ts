@@ -640,6 +640,39 @@ describe("battle runtime: Cunning Strike", () => {
     expect(targetTempHp(resolved.state)).toBe(21);
   });
 
+  // Sneak Attack is only offered: declined, it leaves no dice to roll. The
+  // goblin's 40 Temporary Hit Points take 1 flat + the Dexterity modifier 3.
+  test("an attack with a flat-damage weapon asks for no roll when Sneak Attack is declined", () => {
+    const { state, subject, target, roll, attackRoll, takeSneakAttack } =
+      cunningStrikeDamagePreview({ withFlatDagger: true });
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          cunningStrikeTargetFill(target, {}),
+          attackRollFill(roll, attackRoll),
+          { ...takeSneakAttack, value: "decline" },
+        ],
+      }),
+    );
+    expect(targetTempHp(resolved.state)).toBe(36);
+  });
+
+  test("an Opportunity Attack with a flat-damage weapon asks for no roll when Sneak Attack is declined", () => {
+    const { startedReaction, subject, hitFills } =
+      cunningStrikeOpportunityAttackHit({ withFlatDagger: true });
+    const [attackRoll, takeSneakAttack] = hitFills;
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state: startedReaction.state,
+        subject,
+        fills: [attackRoll, { ...takeSneakAttack, value: "decline" }],
+      }),
+    );
+    expect(targetTempHp(resolved.state)).toBe(36);
+  });
+
   test("Opportunity Attack refuses a Cunning Strike option the hit did not offer", () => {
     const window = cunningStrikeOpportunityAttackDamageWindow("trip");
     const forgedFills = window.damageAppliedFills.map((fill) =>
@@ -1908,7 +1941,7 @@ function supremeSneakUnitRefs(): ReturnType<typeof cunningStrikeUnitRefs> {
 function takeSneakAttackAt(
   session: BattleRuntimeSession,
   roll: BattleHole,
-): BattleFill {
+): ReturnType<typeof attackDamageUseDecisionFill> {
   return attackDamageUseDecisionFill(
     roll.holeId,
     requireCharacterUnitProcedureRefForTest(
@@ -1930,7 +1963,7 @@ function cunningStrikeDamagePreview(input: CunningStrikeBattleInput = {}): {
     readonly naturalD20: number;
     readonly rollMode: "advantage";
   };
-  readonly takeSneakAttack: BattleFill;
+  readonly takeSneakAttack: ReturnType<typeof attackDamageUseDecisionFill>;
   /** The Cunning Strike question the hit asks once Sneak Attack is taken. */
   readonly option: BattleHole;
 } {
@@ -2229,7 +2262,7 @@ function cunningStrikeOpportunityAttackHit(
   const hitFills = [
     attackRollFill(roll, attackRoll),
     takeSneakAttackAt(session, roll),
-  ];
+  ] as const;
   return { session, startedReaction, subject, hitFills };
 }
 

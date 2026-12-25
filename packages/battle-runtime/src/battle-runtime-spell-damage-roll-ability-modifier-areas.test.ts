@@ -8,7 +8,10 @@ import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
-import { requireResolved } from "./battle-runtime.test-support.ts";
+import {
+  heightenedStepOfTheWindCarryFillsForTest,
+  requireResolved,
+} from "./battle-runtime.test-support.ts";
 import type {
   BattleActiveEffect,
   BattleFill,
@@ -757,20 +760,10 @@ describe("battle runtime: the modifier on Spike Growth rolls within one move", (
       resolveBattleSubject({
         state: monkTurn,
         subject: focus.subject,
-        fills: [
-          {
-            kind: "targetChoice",
-            holeId: requireHole(focus.initialHoles, "targetChoice").holeId,
-            value: companionId,
-            spatialFacts: [
-              {
-                kind: "heightenedStepOfTheWindCarryEligible",
-                carrierId: spellTargetId,
-                carriedCreatureId: companionId,
-              },
-            ],
-          },
-        ],
+        fills: heightenedStepOfTheWindCarryFillsForTest(
+          { state: monkTurn, subject: focus.subject },
+          companionId,
+        ),
       }),
     ).state;
     const session = battleRuntimeSessionWithState(initial, stepped);

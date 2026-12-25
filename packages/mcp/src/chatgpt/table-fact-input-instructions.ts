@@ -6,6 +6,7 @@ import { Match } from "effect";
 import {
   ALLY_BESIDE_TARGET_INSTRUCTION,
   ATTACK_SIGHT_INSTRUCTION,
+  CARRIED_CREATURE_INSTRUCTION,
   COMPELLED_ROUTE_INSTRUCTION,
   DAMAGE_RELATIONSHIP_INSTRUCTION,
   DAMAGE_TAKEN_REACTION_INSTRUCTION,
@@ -164,6 +165,9 @@ function movementFactInstructions(
   hole: Extract<BattleHole, { readonly kind: "movement" }>,
 ): readonly string[] {
   return [
+    ...(hole.carriedCreature === undefined
+      ? []
+      : [CARRIED_CREATURE_INSTRUCTION]),
     ...(hole.opportunityAttackReactors.length === 0
       ? []
       : [OPPORTUNITY_ATTACK_REACH_INSTRUCTION]),
