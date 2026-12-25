@@ -19,6 +19,7 @@ import {
   characterAttackSubjectForTest,
   characterSeed,
   combatantId,
+  concentrationSavingThrowFill,
   damageRollFillWithGroups,
   fighterId,
   movementFill,
@@ -55,6 +56,7 @@ import {
   castThroughReactions,
   reopenedCast,
 } from "./spell-cast-reactions.test-support.ts";
+import { spellTargetListFillForTest } from "./spell-target-list.test-support.ts";
 import type { TargetFact } from "./stat-block-attack-rider.test-support.ts";
 import {
   damageTypeChoiceFill,
@@ -250,6 +252,12 @@ const taken = (
         hole.kind === "targetSpatialFacts" ? [answerTo(hole, at)] : [],
       ),
     };
+  if (subject.command === "releaseReadiedSpell")
+    return {
+      kind: "releaseReadiedSpell",
+      procedureRef: subject.procedureRef,
+      fills: [],
+    };
   if (subject.command !== "retaliationAttack")
     throw new Error(`Unexpected Reaction ${subject.command}.`);
   const selection = attackExecutionSelectionForSubjectForTest(
@@ -312,7 +320,9 @@ const answerTo = (question: BattleHole, at: Asking): BattleFill => {
               : movementFeet(5),
           );
         if (hole.spellTargetSpatialFactRequest !== undefined)
-          return spellTargetFill(hole, firstTarget, otherTarget);
+          return hole.spellTargetSpatialFactRequest.casterId === allyId
+            ? spellTargetFillForTest(hole, "", allyId, attackerId)
+            : spellTargetFill(hole, firstTarget, otherTarget);
         if (at.subject.tag === "bonusActionSpell") {
           const weapon = spatialMeleeSpellAttackProxyTargetFill(
             hole,
@@ -345,6 +355,10 @@ const answerTo = (question: BattleHole, at: Asking): BattleFill => {
           ...damageSourceFacts(hole),
         ]);
       },
+      concentrationSavingThrow: (hole): BattleFill =>
+        concentrationSavingThrowFill(hole, true),
+      spellTargetList: (hole): BattleFill =>
+        spellTargetListFillForTest(hole, attackerId, firstTarget),
       spatialMeleeSpellAttackProxyPosition: (hole): BattleFill =>
         spatialMeleeSpellAttackProxyPositionFill({ hole }),
       movement: (hole): BattleFill =>
@@ -532,11 +546,13 @@ const castingFacts = ({ session, subject }: Asking): readonly BattleFill[] => {
       ];
 };
 
+/** An ally with a Readied spell has no Counterspell. */
 const counterspellFacts = (
   session: BattleRuntimeSession,
   casterId: CombatantId,
 ): readonly TargetFact[] =>
-  session.state.combatants.has(allyId)
+  session.state.combatants.has(allyId) &&
+  !session.state.readiedSpells.has(allyId)
     ? [
         {
           kind: "spellCasterWithinReactionRange",

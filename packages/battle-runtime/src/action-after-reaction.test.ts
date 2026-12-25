@@ -8,6 +8,7 @@
 // Armor Class was 5 higher all along.
 // (b) and (c) save and load the battle at every question. The play they are
 // compared with doesn't, so that what a save loses shows too.
+// A Reaction that drops the creature in the middle of its action is played last.
 import { armorClass } from "@dnd/shared-algebras/armor-class-algebra";
 import { classLevel, Hp, movementFeet, resourceCount } from "@dnd/shared/types";
 import { Result } from "effect";
@@ -30,6 +31,7 @@ import {
 import { battleAmmunitionStock } from "./battle-ammunition.ts";
 import type { BattleReadiedSpellTrigger } from "./battle-interrupt-triggers.ts";
 import { attackActionOptionsForActor } from "./battle-reducer/attack-damage-apply.ts";
+import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
   battleRuntimeSessionWithState,
   type BattleRuntimeSession,
@@ -1196,4 +1198,121 @@ describe.each(REACTIONS)("$reaction", (reaction) => {
         );
       },
     );
+});
+
+// ASSUMPTIONS.md A190: a Reaction takes back nothing of what has begun, though
+// it drops the creature that began it to 0 Hit Points.
+describe("A creature that a Reaction drops to 0 Hit Points", () => {
+  const rayReadiedForThe = (allyReadiesFor: BattleReadiedSpellTrigger) => ({
+    target: {},
+    ally: spellcaster({ cantrips: ["ray_of_frost"] }),
+    allyReadiesFor,
+  });
+  const bless: ActionCase = {
+    action: "Bless",
+    attacker: spellcaster({ prepared: ["bless"] }),
+    acts: casting("bless"),
+    castsSpell: true,
+  };
+  const actionCalled = (name: string): ActionCase => {
+    const found = [...ACTIONS, bless].find(({ action }) => action === name);
+    if (found === undefined) throw new Error(`No action is called ${name}.`);
+    return found;
+  };
+
+  /** The action of a creature with 1 Hit Point, with the Reactions and without. */
+  const playedByTheWeak = (
+    name: string,
+    reaction: Parameters<typeof battle>[1],
+  ) => {
+    const action = actionCalled(name);
+    const session = battle(action, {
+      ...reaction,
+      prepared: withHitPoints(attackerId, () => 1),
+    });
+    const unreacted = playedOn(
+      session,
+      withReaction(false, [targetId, allyId])(session.state),
+      action,
+      { reactions: "declined", savedAtQuestions: false, total: THROUGH },
+    );
+    const { end, asked } = playedOn(session, session.state, action, {
+      reactions: "taken",
+      savedAtQuestions: true,
+      total: THROUGH,
+      spellSaver: attackerId,
+    });
+    expect(hitPointsOf(end, attackerId)).toBe(0);
+    return { end, asked, unreacted: unreacted.end };
+  };
+  /** A monster that dies has no turn left to end. */
+  const expectTheTurnToEnd = (state: BattleState) => {
+    if (currentActorId(state) === attackerId)
+      expect(endTurn({ state, actorId: attackerId }).tag).toBe("resolved");
+  };
+
+  test.each([
+    ["attackHit", "a Longsword"],
+    ["attackHit", "a thrown Dagger"],
+    ["attackHit", "Topple"],
+    ["attackHit", "a Stirge that attaches"],
+    ["attackHit", "an Allosaurus that gains a Bite"],
+    ["attackHit", "Fire Bolt"],
+    ["attackHit", "Scorching Ray"],
+    ["attackHit", "a Chromatic Orb that leaps from the target"],
+    ["attackHit", "Ice Knife"],
+    ["spellCast", "Fire Bolt"],
+    ["spellCast", "Scorching Ray"],
+    ["spellCast", "Spiritual Weapon"],
+    ["spellCast", "Ice Knife"],
+  ] as const)(
+    "at its %s goes on with %s, and concentrates on nothing",
+    (trigger, name) => {
+      const { end, unreacted } = playedByTheWeak(
+        name,
+        rayReadiedForThe(trigger),
+      );
+      for (const id of [targetId, secondTargetId])
+        expect(hitPointsOf(end, id)).toBe(hitPointsOf(unreacted, id));
+      expect(end.combatants.get(attackerId)?.concentration).toBeNull();
+      expectTheTurnToEnd(end);
+    },
+  );
+
+  test("casts a Concentration spell that ends at once", () => {
+    const { end, unreacted } = playedByTheWeak(
+      "Bless",
+      rayReadiedForThe("spellCast"),
+    );
+    expect(unreacted.combatants.get(targetId)?.activeEffects).toHaveLength(1);
+    expect(end.combatants.get(targetId)?.activeEffects).toEqual([]);
+    expect(end.combatants.get(attackerId)?.concentration).toBeNull();
+    expectTheTurnToEnd(end);
+  });
+
+  test("loses a Cleave, but not one already rolled for", () => {
+    for (const reaction of [
+      rayReadiedForThe("attackHit"),
+      { target: spellcaster({ prepared: ["hellish_rebuke"] }) },
+    ]) {
+      const { end, asked, unreacted } = playedByTheWeak(
+        "a Cleave past the target",
+        reaction,
+      );
+      expect(hitPointsOf(unreacted, secondTargetId)).toBeLessThan(200);
+      expect(hitPointsOf(end, secondTargetId)).toBe(200);
+      expect(asked.map(({ question }) => question).join()).not.toContain(
+        "Cleave",
+      );
+      expectTheTurnToEnd(end);
+    }
+    // The ray answers the Shield that the Cleave's roll brings on.
+    const { end, unreacted } = playedByTheWeak("a Cleave into the target", {
+      ...rayReadiedForThe("spellCast"),
+      target: shieldCaster,
+    });
+    expect(hitPointsOf(end, targetId)).toBeLessThan(200);
+    expect(hitPointsOf(end, targetId)).toBe(hitPointsOf(unreacted, targetId));
+    expectTheTurnToEnd(end);
+  });
 });
