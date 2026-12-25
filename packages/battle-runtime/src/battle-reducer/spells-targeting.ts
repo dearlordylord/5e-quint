@@ -1686,7 +1686,7 @@ function validateSpellTargetListEntry(
     spellInvocationRequiresKnownWillingTarget(invocation) &&
     !spellTargetIsKnownWilling(actorId, targetId, invocation, facts)
   ) {
-    return "Spell targets must be known willing combatants.";
+    return "Spell targets must be willing: the answer needs a spellTargetKnownWilling fact for each one except the caster.";
   }
   return null;
 }
@@ -1748,12 +1748,20 @@ export function sameCombatantIdSet(
 }
 
 /** Enlarge/Reduce and Levitate: a willing creature makes no saving throw. */
-const spellSavesOnlyUnwillingTargets = (
-  invocation: RuntimeSpellProcedure,
-): boolean =>
-  invocation.procedure === "creatureSizeIncrease" ||
-  invocation.procedure === "creatureSizeDecrease" ||
-  invocation.procedure === "controlledVerticalSuspension";
+const SAVES_ONLY_UNWILLING_TARGETS = [
+  "creatureSizeIncrease",
+  "creatureSizeDecrease",
+  "controlledVerticalSuspension",
+] as const satisfies readonly RuntimeSpellProcedure["procedure"][];
+export type UnwillingTargetSaveInvocation = Extract<
+  RuntimeSpellProcedure,
+  { readonly procedure: (typeof SAVES_ONLY_UNWILLING_TARGETS)[number] }
+>;
+
+const spellSavesOnlyUnwillingTargets = ({
+  procedure,
+}: RuntimeSpellProcedure): boolean =>
+  SAVES_ONLY_UNWILLING_TARGETS.some((spared) => spared === procedure);
 
 export function spellInvocationRequiresKnownWillingTarget(
   invocation: RuntimeSpellProcedure,

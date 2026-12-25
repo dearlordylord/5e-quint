@@ -865,7 +865,8 @@ describe("SRDINV53 Jump movement replacement interactions", () => {
     ).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
-      message: "Spell targets must be known willing combatants.",
+      message:
+        "Spell targets must be willing: the answer needs a spellTargetKnownWilling fact for each one except the caster.",
     });
 
     const cast = resolveBattleSubject({
