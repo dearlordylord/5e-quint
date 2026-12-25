@@ -27,8 +27,8 @@ export function reactionAttackOption(
   subject: ReactionAttackSubject,
 ): BoundSupportedAttackActionOption | undefined {
   return (
-    availableReactionAttackOption(state, subject) ??
-    subjectContinuationPhaseFor(state, subject).acceptedAttack
+    subjectContinuationPhaseFor(state, subject).acceptedAttack ??
+    availableReactionAttackOption(state, subject)
   );
 }
 

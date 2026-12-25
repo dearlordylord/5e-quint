@@ -1,6 +1,6 @@
 // What an interrupted act goes on with. A Reaction takes back nothing of what
 // has begun (ASSUMPTIONS.md A190), though it can end what the act comes from:
-// Wild Shape under the form's Bite, the spell under an attack with the Flame
+// Wild Shape under the form's Bite or strike, the spell under an attack with the Flame
 // Blade it created or under the next touch of Vampiric Touch. It can also end
 // Haste, whose action pays for an attack only once the attack is over.
 import { Match, Result } from "effect";
@@ -27,6 +27,7 @@ import { spendAttackActionResource } from "./attack-action-resource.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
 import { breakBattleConcentration } from "./damage-apply.ts";
+import { extraAttackOption } from "./extra-attack-option.ts";
 import { reactionAttackOption } from "./reaction-attack-option.ts";
 import { spellInvocationCasterPrerequisiteIsMet } from "./spells-discovery.ts";
 import { subjectContinuationPhaseFor } from "./subject-continuation-phase.ts";
@@ -83,6 +84,13 @@ function attackOfSubject(
       { tag: "runtimeCommand", command: "retaliationAttack" },
       { tag: "runtimeCommand", command: "releaseReadiedAttack" },
       (attack) => reactionAttackOption(state, attack),
+    ),
+    Match.whenOr(
+      { tag: "attackActionOffHandAttack" },
+      { tag: "bonusAction", action: "offHandAttack" },
+      { tag: "bonusAction", action: "martialArtsUnarmedStrike" },
+      { tag: "monkFocusFlurryOfBlowsStrike" },
+      (attack) => extraAttackOption(state, attack),
     ),
     Match.orElse(() => undefined),
   );
