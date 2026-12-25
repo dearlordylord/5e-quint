@@ -371,7 +371,8 @@ describe.each(SURFACES)("a rest's Resistance on the %s surface", (surface) => {
         // SRD 5.2.1 classes.md:9790: chosen "whenever you finish a Short or
         // Long Rest".
         const none = { damageResistances: [], conditionImmunities: [] };
-        expect(await defensesOf(table, warlock)).toMatchObject(none);
+        const unchosen = await defensesOf(table, warlock);
+        expect(unchosen).toMatchObject(none);
         for (const wrong of [
           {},
           { fiendishResilienceDamageType: "force" },
@@ -383,8 +384,13 @@ describe.each(SURFACES)("a rest's Resistance on the %s surface", (surface) => {
           fiendishResilienceDamageType: "fire",
         });
         expect(chosen.refused).toBe(false);
-        expect(await defensesOf(table, warlock)).toMatchObject({
-          damageResistances: ["fire"],
+        const resilient = await defensesOf(table, warlock);
+        expect(resilient).toMatchObject({ damageResistances: ["fire"] });
+        table.shows({
+          unitId: "warlock_fiendish_resilience",
+          place: "sheet",
+          withRecord: resilient,
+          withoutRecord: unchosen,
         });
 
         const foes = [

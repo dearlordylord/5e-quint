@@ -140,6 +140,7 @@ export async function tableOn(surface: Surface) {
 
   return {
     client,
+    plays,
     accepted,
     openAct,
     castReactionSpell,

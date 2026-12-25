@@ -50,6 +50,27 @@
         "chatgpt",
         "regular"
       ]
+    },
+    {
+      "by": "difference",
+      "unitId": "warlock_fiendish_resilience",
+      "place": "sheet",
+      "withRecord": {
+        "damageResistances": [
+          "fire"
+        ],
+        "damageImmunities": [],
+        "conditionImmunities": []
+      },
+      "withoutRecord": {
+        "damageResistances": [],
+        "damageImmunities": [],
+        "conditionImmunities": []
+      },
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
     }
   ]
 }

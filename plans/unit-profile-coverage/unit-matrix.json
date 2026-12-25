@@ -45160,16 +45160,14 @@
             "profileId": "character-sheet.passive-defense-projection"
           },
           {
-            "place": "sheet",
-            "profileId": "character-sheet.passive-defense-projection"
-          },
-          {
             "place": "battle",
             "profileId": "unit-feature.passive-damage-resistance"
           }
         ],
-        "status": "owed",
-        "testPaths": []
+        "status": "played-in-part",
+        "testPaths": [
+          "packages/mcp/src/mcp-rest-choice-resistances.test.ts"
+        ]
       },
       "unitId": "warlock_fiendish_resilience"
     },
@@ -51808,13 +51806,8 @@
       "sourceRecordPath": "packages/surface/content/species_dwarf_stonecunning.json",
       "tablePlays": {
         "isSubset": true,
-        "missing": [
-          {
-            "place": "sheet",
-            "profileId": "character-sheet.class-feature-use-count-resource"
-          }
-        ],
-        "status": "played-in-part",
+        "missing": [],
+        "status": "played",
         "testPaths": [
           "packages/mcp/src/created-dwarf-and-goliath-play.test.ts"
         ]
@@ -52879,14 +52872,11 @@
       "sourceRecordPath": "packages/surface/content/species_goliath_giant_ancestry.json",
       "tablePlays": {
         "isSubset": true,
-        "missing": [
-          {
-            "place": "sheet",
-            "profileId": "character-creation.species-ancestry-benefit-choice"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/created-dwarf-and-goliath-play.test.ts"
+        ]
       },
       "unitId": "species_goliath_giant_ancestry"
     },
