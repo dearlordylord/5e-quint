@@ -59,7 +59,7 @@ const ADVICE = [
   "Do not write the fact or call the engine's resolver yourself. " +
     "Take the act from what the engine offers, as attackSubject does in packages/character-battle-runtime/src/sdk-integration.test-support.ts " +
     "(resolvedRuntimeSubject there resolves it), and answer only what the engine asks, as reportsAsAsked does in " +
-    "packages/mcp/src/damage-reaction-answers.test-support.ts. A fact that spreads the hole's request and writes no `kind`, " +
+    "packages/mcp/src/damage-reaction-answers.test-support.ts. A fact that spreads the hole's request and writes no `kind` after it, " +
     "such as { ...hole.targetSpatialFactRequest, targetId }, passes. If no helper answers your question yet, add one to test support that reads the question. " +
     'See CONTRIBUTING.md: a play "volunteers no fact that they don\'t ask for".',
   `Only a test that expects a wrong fact to be refused may write it, under a "// ${EXCEPTION_MARKER}: <reason>" line directly above the object.`,
@@ -370,10 +370,16 @@ function spreadOfAnswer(expression) {
     return spreadOfAnswer(node.whenTrue) && spreadOfAnswer(node.whenFalse);
   }
   if (ts.isObjectLiteralExpression(node)) {
-    return node.properties.every((property) =>
+    // A `kind` in front of the request only names a request that has none; one
+    // behind it could turn the answer into another fact.
+    const firstRequest = node.properties.findIndex(
+      (property) =>
+        ts.isSpreadAssignment(property) && isRequest(property.expression),
+    );
+    return node.properties.every((property, index) =>
       ts.isSpreadAssignment(property)
         ? spreadOfAnswer(property.expression)
-        : propertyName(property.name) !== "kind",
+        : propertyName(property.name) !== "kind" || index < firstRequest,
     );
   }
   return isRequest(node);
@@ -381,7 +387,7 @@ function spreadOfAnswer(expression) {
 
 /**
  * Whether a literal only answers a question's request: it spreads that request,
- * spreads no other fact, and does not write a `kind` of its own.
+ * spreads no other fact, and writes no `kind` behind it.
  */
 function answersRequest(node) {
   return (
@@ -701,6 +707,7 @@ function runSelfTest() {
     "fill({ spatialFacts: [{ ...Schema.decodeUnknownSync(S)(hole.sightRequest), targetId }] });",
     "fill({ spatialFacts: [{ ...hole.sightRequest, ...(far ? { feet: 5 } : {}) }] });",
     "const asked = hole.sightRequest; fill({ spatialFacts: [{ ...asked, targetId }] });",
+    'fill({ spatialFacts: [{ kind: "near", ...hole.sightRequest, targetId }] });',
     "const { sightRequest: asked } = hole; fill({ spatialFacts: [{ ...asked }] });",
     "const { feet, ...rest } = hole.sightRequest; fill({ spatialFacts: [{ ...rest }] });",
     "const [first] = hole.rangeRequests; fill({ spatialFacts: [{ ...first }] });",
@@ -723,8 +730,8 @@ function runSelfTest() {
     // A request with a fact spread beside it, or with a `kind` written anew.
     "fill({ spatialFacts: [{ ...hole.sightRequest, ...near }] });",
     'fill({ spatialFacts: [{ ...hole.sightRequest, kind: "cover" }] });',
+    'fill({ spatialFacts: [{ kind: "cover", ...near, ...hole.sightRequest }] });',
     'fill({ spatialFacts: [{ ...hole.sightRequest, ...(far ? { kind: "cover" } : {}) }] });',
-    "fill({ spatialFacts: [{ kind, ...hole.sightRequest }] });",
     'const { kind, ...rest } = hole.sightRequest; const a = { ...rest, kind: "cover" };',
     // The binding in scope decides, not another one of the same name.
     "const one = hole.sightRequest; { const one = near; fill({ spatialFacts: [{ ...one }] }); }",
