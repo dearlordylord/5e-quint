@@ -1,92 +1,72 @@
 // Two ratcheting gates over covered parity witnesses.
 //
 // Production Import Gate: the witness, or a test-support declaration it uses,
-// must call a function imported from a non-test module. The walk is per
-// declaration, not per module, so importing the shared driver kit is not enough.
-// Reading a production constant is not enough either: a toy model can decode its
-// trace with production vocabulary tables.
+// must call engine code. The walk is per declaration, not per module, so
+// importing the shared driver kit is not enough.
+//
+// Engine code is a production function that takes more than raw scalars and that
+// compares, calculates, loops or switches, itself or in a repository function it
+// calls. Making, decoding or branding a value does none of that.
 //
 // QNT Owner Reachability Gate: a focused-mbt spec must import, transitively, a
 // declared qntOwner other than itself.
 //
-// Both gates are static. They show that a path exists, not that the witness
-// compares the production result with the owner's state.
+// Both gates are static. They do not show that the call runs, that its result
+// is used or compared with the owner's state, or that it is the obligation's own
+// runtime owner. A helper or catalog loader that computes also counts, unless
+// its file is named as test-only. An engine function passed as a value, called as
+// a method of an imported object, or built by a library call does not count:
+// call it directly.
 
 const fs = require("node:fs");
 const path = require("node:path");
 const ts = require("typescript");
 const { importClosure, toRepoPath } = require("./qnt-import-closure.cjs");
+const {
+  NON_PRODUCTION_TYPESCRIPT_GLOBS,
+} = require("./workspace-source-policy.mjs");
 
 const engineGatedKinds = new Set(["focused-mbt", "deterministic-qnt-replay"]);
-const testModulePattern =
-  /(\.(test|test-support)\.[cm]?tsx?$)|\/test-support\//;
-const sourceModulePattern = /\.[cm]?tsx?$/;
+const testOnlyGlobs = [
+  ...NON_PRODUCTION_TYPESCRIPT_GLOBS,
+  "**/test-support/**",
+  "**/*-test-support.ts",
+];
+const repositorySpecifier = /^(\.|#|@dnd\/)/;
+const compilerOptions = {
+  module: ts.ModuleKind.ESNext,
+  moduleResolution: ts.ModuleResolutionKind.Bundler,
+  allowImportingTsExtensions: true,
+};
 
-function isProductionModule(file) {
-  return sourceModulePattern.test(file) && !testModulePattern.test(file);
-}
-
-function existingFile(candidates) {
-  return candidates.find((candidate) =>
-    fs.statSync(candidate, { throwIfNoEntry: false })?.isFile(),
-  );
-}
-
-function workspaceTarget(rootPath, specifier) {
-  const match = /^@dnd\/([^/]+)(\/.*)?$/.exec(specifier);
-  if (match === null) return undefined;
-  const packageDir = path.join(rootPath, "packages", match[1]);
-  const manifest = existingFile([path.join(packageDir, "package.json")]);
-  if (manifest === undefined) return undefined;
-  const { exports: entries } = JSON.parse(fs.readFileSync(manifest, "utf8"));
-  const target = entries?.[`.${match[2] ?? ""}`];
-  return typeof target === "string" ? path.join(packageDir, target) : undefined;
-}
-
-function resolveModule(rootPath, fromFile, specifier) {
-  if (!specifier.startsWith(".")) {
-    const target = workspaceTarget(rootPath, specifier);
-    return target === undefined ? undefined : existingFile([target]);
-  }
-  const base = path.resolve(path.dirname(fromFile), specifier);
-  return existingFile([base, `${base}.ts`, path.join(base, "index.ts")]);
-}
-
-// `f()` and `new F()` record "f"; `ns.f()` records "ns.", which counts only when
-// ns is a namespace import.
-function calleeName(node) {
-  if (!ts.isCallExpression(node) && !ts.isNewExpression(node)) return undefined;
-  const callee = node.expression;
-  if (ts.isIdentifier(callee)) return callee.text;
-  const isMember =
-    ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression);
-  return isMember ? `${callee.expression.text}.` : undefined;
-}
-
-// Names used as values: type positions and property keys are not uses.
-function valueUses(node) {
-  const names = new Set();
-  const calls = new Set();
-  const visit = (child) => {
-    if (ts.isExpressionWithTypeArguments(child)) return visit(child.expression);
-    if (ts.isTypeNode(child)) return;
-    if (ts.isInterfaceDeclaration(child)) return;
-    if (ts.isTypeAliasDeclaration(child)) return;
-    if (ts.isImportDeclaration(child)) return;
-    if (ts.isExportDeclaration(child)) return;
-    if (ts.isPropertyAccessExpression(child)) return visit(child.expression);
-    if (ts.isPropertyAssignment(child)) {
-      if (ts.isComputedPropertyName(child.name)) visit(child.name);
-      return visit(child.initializer);
-    }
-    const callee = calleeName(child);
-    if (callee !== undefined) calls.add(callee);
-    if (ts.isIdentifier(child)) names.add(child.text);
-    ts.forEachChild(child, visit);
-  };
-  visit(node);
-  return { names, calls };
-}
+const rawTypeKinds = new Set([
+  ts.SyntaxKind.StringKeyword,
+  ts.SyntaxKind.NumberKeyword,
+  ts.SyntaxKind.BooleanKeyword,
+  ts.SyntaxKind.UnknownKeyword,
+  ts.SyntaxKind.UndefinedKeyword,
+  ts.SyntaxKind.LiteralType,
+]);
+const equalityOperators = new Set([
+  ts.SyntaxKind.EqualsEqualsToken,
+  ts.SyntaxKind.EqualsEqualsEqualsToken,
+  ts.SyntaxKind.ExclamationEqualsToken,
+  ts.SyntaxKind.ExclamationEqualsEqualsToken,
+]);
+const computingOperators = new Set([
+  ...equalityOperators,
+  ts.SyntaxKind.LessThanToken,
+  ts.SyntaxKind.LessThanEqualsToken,
+  ts.SyntaxKind.GreaterThanToken,
+  ts.SyntaxKind.GreaterThanEqualsToken,
+  ts.SyntaxKind.PlusToken,
+  ts.SyntaxKind.MinusToken,
+  ts.SyntaxKind.AsteriskToken,
+  ts.SyntaxKind.SlashToken,
+  ts.SyntaxKind.PercentToken,
+  ts.SyntaxKind.PlusEqualsToken,
+  ts.SyntaxKind.MinusEqualsToken,
+]);
 
 function boundNames(name) {
   if (ts.isIdentifier(name)) return [name.text];
@@ -95,153 +75,244 @@ function boundNames(name) {
   );
 }
 
-function declaredNames(statement) {
+// Declared names of one statement, each with the node that defines it.
+function declarationsOf(statement) {
   if (ts.isVariableStatement(statement)) {
     return statement.declarationList.declarations.flatMap((declaration) =>
-      boundNames(declaration.name),
+      boundNames(declaration.name).map((name) => [name, declaration]),
     );
   }
-  const declaresValue =
-    ts.isFunctionDeclaration(statement) ||
-    ts.isClassDeclaration(statement) ||
-    ts.isEnumDeclaration(statement);
-  return declaresValue && statement.name ? [statement.name.text] : [];
+  const isNamed =
+    ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement);
+  return isNamed && statement.name ? [[statement.name.text, statement]] : [];
 }
 
-function addImport(module, statement, resolve) {
-  const clause = statement.importClause;
-  if (clause === undefined || clause.isTypeOnly) return;
-  const target = resolve(statement.moduleSpecifier.text);
-  if (target === undefined) return;
-  if (clause.name) {
-    module.imports.set(clause.name.text, { target, name: "default" });
+function namesBoundBy(scope) {
+  const bindings = [
+    ...(scope.parameters ?? []),
+    ...(scope.initializer?.declarations ?? []),
+  ];
+  return [
+    ...bindings.flatMap((binding) => boundNames(binding.name)),
+    ...(scope.statements ?? []).flatMap(declarationsOf).map(([name]) => name),
+  ];
+}
+
+// `f` as { name: "f" } and `ns.f` as { name: "ns", member: "f" }.
+function valueUse(identifier) {
+  const { parent } = identifier;
+  const isObject =
+    ts.isPropertyAccessExpression(parent) && parent.expression === identifier;
+  const used = isObject ? parent : identifier;
+  const call = used.parent;
+  return {
+    name: identifier.text,
+    member: isObject ? parent.name.text : undefined,
+    called:
+      (ts.isCallExpression(call) || ts.isNewExpression(call)) &&
+      call.expression === used,
+  };
+}
+
+// Module-level names that a node uses as values. Types, property keys, declared
+// names and names bound in an inner scope are not uses.
+function valueUses(root) {
+  const uses = [];
+  const visit = (node, outerBound) => {
+    if (ts.isTypeNode(node)) return;
+    if (ts.isIdentifier(node)) {
+      if (!outerBound.has(node.text)) uses.push(valueUse(node));
+      return;
+    }
+    const names = namesBoundBy(node);
+    const bound =
+      names.length === 0 ? outerBound : new Set([...outerBound, ...names]);
+    ts.forEachChild(node, (child) => {
+      const isKey =
+        child === node.name &&
+        ts.isIdentifier(child) &&
+        !ts.isShorthandPropertyAssignment(node);
+      if (!isKey) visit(child, bound);
+    });
+  };
+  visit(root, new Set());
+  return uses;
+}
+
+function computes(node) {
+  if (ts.isSwitchStatement(node) || ts.isIterationStatement(node, false)) {
+    return true;
   }
-  const bindings = clause.namedBindings;
+  // Effect's Match is the repository's expression form of a switch.
+  if (ts.isIdentifier(node) && node.text === "Match") return true;
+  if (ts.isBinaryExpression(node)) {
+    const operator = node.operatorToken.kind;
+    // An optional field is `x === undefined ? {} : { x }`: still only a value.
+    const isPresenceTest =
+      equalityOperators.has(operator) && node.right.getText() === "undefined";
+    if (computingOperators.has(operator) && !isPresenceTest) return true;
+  }
+  return ts.forEachChild(node, computes) ?? false;
+}
+
+function isRawType(type) {
+  return ts.isUnionTypeNode(type)
+    ? type.types.every(isRawType)
+    : rawTypeKinds.has(type.kind);
+}
+
+function takesOnlyRawValues(node) {
+  return (
+    ts.isFunctionLike(node) &&
+    node.parameters.every(({ type }) => type !== undefined && isRawType(type))
+  );
+}
+
+function addImport(module, statement, target) {
+  const bindings = statement.importClause?.namedBindings;
   if (bindings === undefined) return;
   if (ts.isNamespaceImport(bindings)) {
     module.imports.set(bindings.name.text, { target, name: "*" });
     return;
   }
   for (const element of bindings.elements) {
-    if (element.isTypeOnly) continue;
     const name = (element.propertyName ?? element.name).text;
     module.imports.set(element.name.text, { target, name });
   }
 }
 
-function addExportDeclaration(module, statement, resolve) {
-  if (statement.isTypeOnly) return;
-  const specifier = statement.moduleSpecifier?.text;
-  const target = specifier === undefined ? undefined : resolve(specifier);
-  if (specifier !== undefined && target === undefined) return;
+function addExportDeclaration(module, statement, target) {
   const clause = statement.exportClause;
-  if (clause === undefined || !ts.isNamedExports(clause)) {
+  if (clause === undefined) {
     if (target !== undefined) module.stars.push(target);
     return;
   }
+  if (!ts.isNamedExports(clause)) return;
   for (const element of clause.elements) {
-    if (element.isTypeOnly) continue;
-    const local = (element.propertyName ?? element.name).text;
-    if (target === undefined) module.aliases.set(element.name.text, local);
-    else {
-      module.imports.set(element.name.text, { target, name: local });
+    const name = (element.propertyName ?? element.name).text;
+    if (statement.moduleSpecifier === undefined) {
+      module.aliases.set(element.name.text, name);
+    } else if (target !== undefined) {
+      module.imports.set(element.name.text, { target, name });
     }
   }
 }
 
-function parseModule(rootPath, file) {
+function parseModule(rootPath, file, resolve) {
   const source = ts.createSourceFile(
     file,
     fs.readFileSync(file, "utf8"),
-    ts.ScriptTarget.Latest,
+    {
+      languageVersion: ts.ScriptTarget.Latest,
+      jsDocParsingMode: ts.JSDocParsingMode.ParseNone,
+    },
     true,
   );
+  const repoPath = toRepoPath(rootPath, file);
   const module = {
+    file,
     source,
+    isTestOnly: testOnlyGlobs.some((glob) => path.matchesGlob(repoPath, glob)),
     imports: new Map(),
     declarations: new Map(),
     aliases: new Map(),
     stars: [],
   };
-  const resolve = (specifier) => resolveModule(rootPath, file, specifier);
   for (const statement of source.statements) {
+    const target = resolve(statement.moduleSpecifier?.text, file);
     if (ts.isImportDeclaration(statement)) {
-      addImport(module, statement, resolve);
+      if (target !== undefined) addImport(module, statement, target);
     } else if (ts.isExportDeclaration(statement)) {
-      addExportDeclaration(module, statement, resolve);
+      addExportDeclaration(module, statement, target);
     } else {
-      for (const name of declaredNames(statement)) {
-        module.declarations.set(name, statement);
+      for (const [name, declaration] of declarationsOf(statement)) {
+        module.declarations.set(name, declaration);
       }
     }
   }
   return module;
 }
 
-// One step of the walk: a name in a file, and whether the code that led here
-// called it.
-function usesIn(module, file, node) {
-  const { names, calls } = valueUses(node);
-  return [...names].map((name) => {
-    const isNamespace = module.imports.get(name)?.name === "*";
-    const called = calls.has(name) || (isNamespace && calls.has(`${name}.`));
-    return { file, name, called };
+function createModuleLoader(rootPath) {
+  const cache = ts.createModuleResolutionCache(
+    rootPath,
+    (name) => name,
+    compilerOptions,
+  );
+  const resolve = (specifier, fromFile) =>
+    specifier !== undefined && repositorySpecifier.test(specifier)
+      ? ts.resolveModuleName(
+          specifier,
+          fromFile,
+          compilerOptions,
+          ts.sys,
+          cache,
+        ).resolvedModule?.resolvedFileName
+      : undefined;
+  const modules = new Map();
+  return (file) => {
+    if (!modules.has(file)) {
+      modules.set(file, parseModule(rootPath, file, resolve));
+    }
+    return modules.get(file);
+  };
+}
+
+// Steps of the walk: a name in a file, and whether the code that led here called
+// it.
+function stepsFrom(module, node) {
+  return valueUses(node).map(({ name, member, called }) => {
+    const imported = module.imports.get(name);
+    if (imported?.name === "*") {
+      return { file: imported.target, name: member, called };
+    }
+    return { file: module.file, name, called: called && member === undefined };
   });
 }
 
-// Where one name in one test-side module leads.
-function successors(module, { file, name, called }) {
-  if (name === "*") {
-    return [
-      ...allExportNames(module).map((exported) => ({
-        file,
-        name: exported,
-        called,
-      })),
-      ...module.stars.map((target) => ({ file: target, name, called })),
-    ];
+function stepsFromDeclaration(module, declaration, called) {
+  const code = ts.isVariableDeclaration(declaration)
+    ? declaration.initializer
+    : declaration;
+  if (code === undefined) return [];
+  if (ts.isIdentifier(code)) {
+    return [{ file: module.file, name: code.text, called }];
   }
+  if (!module.isTestOnly) {
+    const isCode = ts.isFunctionLike(code) || ts.isClassLike(code);
+    if (!called || !isCode || takesOnlyRawValues(code)) return [];
+    if (computes(code)) return "engine";
+  }
+  return stepsFrom(module, code);
+}
+
+function nextSteps(module, { name, called }) {
   const local = module.aliases.get(name) ?? name;
   const imported = module.imports.get(local);
   if (imported !== undefined) {
     return [{ file: imported.target, name: imported.name, called }];
   }
   const declaration = module.declarations.get(local);
-  if (declaration !== undefined) return usesIn(module, file, declaration);
-  return module.stars.map((target) => ({ file: target, name, called }));
+  if (declaration !== undefined) {
+    return stepsFromDeclaration(module, declaration, called);
+  }
+  return module.stars.map((file) => ({ file, name, called }));
 }
 
-function allExportNames(module) {
-  return [
-    ...module.declarations.keys(),
-    ...module.imports.keys(),
-    ...module.aliases.keys(),
-  ];
-}
-
-function createProductionProbe(rootPath) {
-  const modules = new Map();
-  const load = (file) => {
-    if (!modules.has(file)) modules.set(file, parseModule(rootPath, file));
-    return modules.get(file);
-  };
-  return function callsProductionCode(witnessPath) {
-    const witnessFile = path.join(rootPath, witnessPath);
-    const witness = load(witnessFile);
-    const stack = usesIn(witness, witnessFile, witness.source);
+function createEngineProbe(rootPath) {
+  const load = createModuleLoader(rootPath);
+  return function callsEngine(witnessPath) {
+    const witness = load(path.join(rootPath, witnessPath));
+    const stack = stepsFrom(witness, witness.source);
     const seen = new Set();
     while (stack.length > 0) {
       const step = stack.pop();
       const key = `${step.file}\0${step.name}\0${step.called}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      // Only an import leads out of the witness, so a production file here is
-      // one that a used binding came from.
-      if (isProductionModule(step.file)) {
-        if (step.called) return true;
-      } else if (sourceModulePattern.test(step.file)) {
-        stack.push(...successors(load(step.file), step));
-      }
+      const next = nextSteps(load(step.file), step);
+      if (next === "engine") return true;
+      stack.push(...next);
     }
     return false;
   };
@@ -259,12 +330,16 @@ function reachesQntOwner(rootPath, specPath, qntOwners) {
 function fileExists(rootPath, filePath) {
   return (
     typeof filePath === "string" &&
-    existingFile([path.join(rootPath, filePath)]) !== undefined
+    fs
+      .statSync(path.join(rootPath, filePath), {
+        throwIfNoEntry: false,
+      })
+      ?.isFile() === true
   );
 }
 
 function findViolations(rootPath, obligations) {
-  const callsProductionCode = createProductionProbe(rootPath);
+  const callsEngine = createEngineProbe(rootPath);
   const engineLess = new Set();
   const disconnected = new Set();
   for (const obligation of obligations) {
@@ -272,7 +347,7 @@ function findViolations(rootPath, obligations) {
       if (!engineGatedKinds.has(witness.kind)) continue;
       if (!fileExists(rootPath, witness.ownerPath)) continue;
       const claim = `${obligation.id} ${witness.ownerPath}`;
-      if (!callsProductionCode(witness.ownerPath)) engineLess.add(claim);
+      if (!callsEngine(witness.ownerPath)) engineLess.add(claim);
       if (witness.kind !== "focused-mbt") continue;
       if (!fileExists(rootPath, witness.qntSpecPath)) continue;
       const owners = obligation.qntOwners ?? [];
@@ -314,14 +389,14 @@ function validateWitnessGates({ rootPath, obligations, legacy }) {
       legacy: legacy.engineLess,
       violations: violations.engineLess,
       describe: (entry) =>
-        `Production Import Gate: "${entry}" calls no production function, neither directly nor through the test-support declarations it uses.`,
+        `Production Import Gate: "${entry}" calls no engine code, neither directly nor through the test-support declarations it uses. The header of scripts/rules-kernel-coverage-witness-gates.cjs defines engine code.`,
     }),
     ...ratchetIssues({
       listName: "LEGACY_DISCONNECTED_QNT_WITNESSES",
       legacy: legacy.disconnected,
       violations: violations.disconnected,
       describe: (entry) =>
-        `QNT Owner Reachability Gate: "${entry}" has a spec that imports none of the obligation's qntOwners.`,
+        `QNT Owner Reachability Gate: "${entry}" has a spec that imports none of the obligation's qntOwners; a spec can't be its own owner.`,
     }),
   ];
 }

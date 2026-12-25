@@ -10,40 +10,101 @@ const {
 
 const productionFiles = {
   "packages/sample/package.json": JSON.stringify({
+    name: "@dnd/sample",
     exports: { ".": "./src/index.ts" },
   }),
   "packages/sample/src/index.ts": 'export * from "./engine.ts";\n',
   "packages/sample/src/engine.ts": [
-    "export const resolve = () => 1;",
+    'import { Match, Schema } from "effect";',
+    "export type State = { readonly hp: number };",
+    "export const resolve = (state: State) => ({ hp: state.hp - 1 });",
+    "export const resolveAll = (state: State) => ({ next: resolve(state) });",
+    "export const resolveAlias = resolve;",
+    "export class Engine { constructor(readonly state: State) { resolve(state); } }",
+    "export const isDown = (state: State) => Match.value(state.hp).pipe(Match.when(0, () => true));",
+    "export const parity = (state: State) => { switch (state.hp) { case 0: return 1; default: return 2; } };",
+    "export const drain = (state: State) => { for (const _ of KINDS) id('a'); };",
     'export const KINDS = ["a"];',
-    "export type Fill = string;",
+    'export const Id = Schema.String.pipe(Schema.brand("Id"));',
+    "export const id: (value: string) => typeof Id.Type = Id.make;",
+    "export const idAlias = id;",
+    "export const wrappedId = (value: string) => id(value);",
+    "export const boundedId = (value: string | null) => (value === null || value.length < 3 ? null : id(value));",
+    "export const decodeState = Schema.decodeUnknownSync(Id);",
+    "export const makeState = (state: State, note?: State) => ({ ...state, ...(note === undefined ? {} : { note }) });",
   ].join("\n"),
   "packages/sample/src/kit.test-support.ts": [
-    'import { KINDS, resolve } from "./engine.ts";',
+    'import { KINDS, id, resolve } from "./engine.ts";',
     'export { resolve as reexported } from "./engine.ts";',
-    "export const drive = () => resolve();",
-    "export const toy = () => KINDS.map((kind) => kind);",
+    "export const drive = () => resolve({ hp: 1 });",
+    "export const toy = () => KINDS.map((kind) => id(kind));",
   ].join("\n"),
+  "packages/sample/src/star.test-support.ts":
+    'export * from "./kit.test-support.ts";\nexport * as kit from "./kit.test-support.ts";',
+  "packages/sample/src/toy-test-support.ts":
+    "export const toyResolve = (state: { hp: number }) => state.hp - 1;",
+  "packages/sample/test-support/toy.ts":
+    "export const toyResolve = (state: { hp: number }) => state.hp - 1;",
 };
 
 const acceptedWitnesses = {
-  direct: 'import { resolve } from "./engine.ts";\nresolve();',
-  packageName: 'import { resolve } from "@dnd/sample";\nresolve();',
-  namespace: 'import * as engine from "./engine.ts";\nengine.resolve();',
+  direct: 'import { resolve } from "./engine.ts";\nresolve({ hp: 1 });',
+  constructed: 'import { Engine } from "./engine.ts";\nnew Engine({ hp: 1 });',
+  packageName: 'import { resolve } from "@dnd/sample";\nresolve({ hp: 1 });',
+  namespace:
+    'import * as engine from "./engine.ts";\nengine.resolve({ hp: 1 });',
+  engineAlias:
+    'import { resolveAlias } from "./engine.ts";\nresolveAlias({ hp: 1 });',
+  engineWrapper:
+    'import { resolveAll } from "./engine.ts";\nresolveAll({ hp: 1 });',
+  engineMatch: 'import { isDown } from "./engine.ts";\nisDown({ hp: 1 });',
+  engineSwitch: 'import { parity } from "./engine.ts";\nparity({ hp: 1 });',
+  engineLoop: 'import { drain } from "./engine.ts";\ndrain({ hp: 1 });',
   throughKit: 'import { drive } from "./kit.test-support.ts";\ndrive();',
+  throughStar: 'import { drive } from "./star.test-support.ts";\ndrive();',
   passedKit:
     'import { drive } from "./kit.test-support.ts";\nrun({ step: drive });',
+  shorthandKit:
+    'import { drive } from "./kit.test-support.ts";\nrun({ drive });',
   kitReexport:
-    'import { reexported } from "./kit.test-support.ts";\nreexported();',
+    'import { reexported } from "./kit.test-support.ts";\nreexported({ hp: 1 });',
+  otherScope:
+    'import { resolve } from "./engine.ts";\nconst f = (resolve) => resolve();\nresolve({ hp: 1 });',
 };
+
+const callsOnly = (name) =>
+  `import { ${name} } from "./engine.ts";\n${name}("abc");`;
 
 const rejectedWitnesses = {
   noImport: "const resolve = () => 1;\nresolve();",
   unusedImport: 'import { resolve } from "./engine.ts";',
   typeOnly:
-    'import type { Fill } from "./engine.ts";\nimport { type resolve } from "./engine.ts";\nconst fill: Fill = String("a");\nlet other: typeof resolve;',
+    'import { type State, type resolve } from "./engine.ts";\nconst state: State = Object({ hp: 1 });\nlet other: typeof resolve;',
+  kitTypeOnly:
+    'import { drive } from "./kit.test-support.ts";\nlet other: typeof drive;',
+  unusedKitImport: 'import { drive } from "./kit.test-support.ts";',
+  passedEngine:
+    'import { resolve } from "./engine.ts";\nrun({ step: resolve });',
+  engineMethod: 'import { resolve } from "./engine.ts";\nresolve.toString();',
   constantOnly: 'import { KINDS } from "./engine.ts";\nKINDS.map(String);',
+  idConstructor: callsOnly("id"),
+  idAlias: callsOnly("idAlias"),
+  idWrapper: callsOnly("wrappedId"),
+  boundedId: callsOnly("boundedId"),
+  decoder: callsOnly("decodeState"),
+  valueMaker: callsOnly("makeState"),
+  namespaceId: 'import * as engine from "./engine.ts";\nengine.id("a");',
+  shadowedParameter:
+    'import { resolve } from "./engine.ts";\nconst f = (resolve) => resolve();',
+  shadowedLocal:
+    'import { resolve } from "./engine.ts";\n{ const resolve = String; resolve(); }',
+  shadowedLoop:
+    'import { resolve } from "./engine.ts";\nfor (const resolve of [String]) resolve();',
   kitWithoutEngine: 'import { toy } from "./kit.test-support.ts";\ntoy();',
+  testSupportFile:
+    'import { toyResolve } from "./toy-test-support.ts";\ntoyResolve({ hp: 1 });',
+  testSupportDirectory:
+    'import { toyResolve } from "../test-support/toy.ts";\ntoyResolve({ hp: 1 });',
 };
 
 const specFiles = {
@@ -52,7 +113,10 @@ const specFiles = {
   "spec/direct.mbt.qnt": 'module direct { import owner.* from "./owner" }',
   "spec/transitive.mbt.qnt":
     'module transitive { import middle.* from "./middle" }',
-  "spec/copy.mbt.qnt": 'module copy { // import owner.* from "./owner"\n}',
+  "spec/quoted.mbt.qnt":
+    'module quoted { val u = "/*"\n import owner.* from "./owner"\n /* end */ }',
+  "spec/copy.mbt.qnt":
+    'module copy { action a = x\' = 1 // import owner.* from "./owner"\n}',
   "spec/self.mbt.qnt": "module self {}",
 };
 
@@ -75,7 +139,9 @@ function obligation(id, name, spec, owners = ["spec/owner.qnt"]) {
 }
 
 function writeFixture() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "witness-gates-"));
+  const root = fs.realpathSync(
+    fs.mkdtempSync(path.join(os.tmpdir(), "witness-gates-")),
+  );
   const witnesses = Object.entries({
     ...acceptedWitnesses,
     ...rejectedWitnesses,
@@ -88,6 +154,11 @@ function writeFixture() {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     fs.writeFileSync(path.join(root, file), text);
   }
+  fs.mkdirSync(path.join(root, "node_modules", "@dnd"), { recursive: true });
+  fs.symlinkSync(
+    path.join(root, "packages", "sample"),
+    path.join(root, "node_modules", "@dnd", "sample"),
+  );
   return root;
 }
 
@@ -117,6 +188,7 @@ function testOwnerReachabilityGate(rootPath) {
   const violations = findViolations(rootPath, [
     obligation("DIRECT", "direct", "direct"),
     obligation("TRANSITIVE", "direct", "transitive"),
+    obligation("QUOTED", "direct", "quoted"),
     obligation("COPY", "direct", "copy"),
     obligation("SELF", "direct", "self", ["spec/self.mbt.qnt"]),
   ]);
