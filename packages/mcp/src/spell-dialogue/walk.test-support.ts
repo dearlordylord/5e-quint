@@ -18,6 +18,7 @@ export type Finding = {
     | "takes no answer"
     | "takes an answer and is stuck later"
     | "the turn doesn't end"
+    | "the act doesn't end"
     | "the table has no answer to this question";
   readonly question: string;
   readonly after: readonly string[];
@@ -50,8 +51,20 @@ export function walk(start: Position): Walked {
   const ends = new Map<string, Reached>();
   const judged = new Set<string>();
   const open: Reached[] = [{ position: start, after: [], branch: "" }];
+  let visited = 0;
   for (let at = open.shift(); at !== undefined; at = open.shift()) {
     const { frontier, canCancel } = at.position;
+    // A question that comes back after a Reaction, a release or an answer that
+    // chose a play is a new position each time, so only a count ends the walk.
+    if (++visited > MOST_POSITIONS) {
+      findings.push({
+        problem: "the act doesn't end",
+        question: askedAt(frontier),
+        after: at.after.slice(0, 8),
+        detail: `more than ${MOST_POSITIONS} positions`,
+      });
+      break;
+    }
     if (frontier.kind === "acts") {
       if (!ends.has(at.branch)) ends.set(at.branch, at);
       continue;
@@ -88,6 +101,17 @@ export function walk(start: Position): Walked {
   }
   return { findings, ends: [...ends.values()] };
 }
+
+const MOST_POSITIONS = 200;
+
+const askedAt = (frontier: Position["frontier"]): string =>
+  Match.value(frontier).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      acts: () => "the acts",
+      holes: ({ holes }) => holes.map(({ label }) => label).join(" and "),
+      interruptDecision: ({ trigger }) => trigger,
+    }),
+  );
 
 type Judged = {
   readonly findings: readonly Finding[];
@@ -254,10 +278,7 @@ function stuckFrom(start: Position): string | undefined {
     const { frontier, canCancel } = position;
     if (frontier.kind === "acts" || canCancel) return undefined;
     const next = nextOf(position);
-    if (next === undefined)
-      return frontier.kind === "holes"
-        ? frontier.holes.map(({ label }) => label).join(" and ")
-        : frontier.trigger;
+    if (next === undefined) return askedAt(frontier);
     position = next;
   }
   return `no end after ${LONGEST_ACT} answers`;
