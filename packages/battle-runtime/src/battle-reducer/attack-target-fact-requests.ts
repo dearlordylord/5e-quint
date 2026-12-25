@@ -9,7 +9,10 @@ import type {
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { nonEmptyArrayProperty } from "../optional-property.ts";
-import { combatantCanTakeActions } from "./creature-state-leaves.ts";
+import {
+  combatantCanTakeActions,
+  zeroHpLifecycleIsTerminal,
+} from "./creature-state-leaves.ts";
 import { resolveCombatantSight } from "./observer-senses.ts";
 import { attackTurnsOnAllyBesideTarget } from "./statblock-attacks.ts";
 
@@ -18,8 +21,13 @@ export function attackTargetFactRequests(
   state: BattleState,
   attackerId: CombatantId,
   attack: SupportedAttackActionOption,
-  targetIds: readonly CombatantId[],
+  choices: readonly CombatantId[],
 ): Pick<BattleAttackTargetRequest, "factRequests"> {
+  // Nothing about an attack on a dead creature turns on these.
+  const targetIds = choices.filter((targetId) => {
+    const target = state.combatants.get(targetId);
+    return target !== undefined && !zeroHpLifecycleIsTerminal(target);
+  });
   const asksForAlly =
     attackTurnsOnAllyBesideTarget(state, attackerId, attack) &&
     targetIds.some((targetId) =>
