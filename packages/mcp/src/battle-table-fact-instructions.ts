@@ -147,15 +147,25 @@ export const IMPOSSIBLE_READIED_SPELL_INSTRUCTION =
 
 /** Spells for willing creatures only, such as Resistance and Haste (SRD 5.2.1). */
 export const KNOWN_WILLING_INSTRUCTION =
-  "When a hole has requiresKnownWillingTarget, requiresKnownWillingTargets or asksWhetherTargetIsWilling, ask whether each chosen target except the caster is willing, and if it is, include one spellTargetKnownWilling fact {casterId, targetId, sourceProcedureRef}. Without it the first two refuse the target, and with the last it makes a saving throw.";
+  "When a hole has requiresKnownWillingTarget, requiresKnownWillingTargets or asksWhetherTargetIsWilling, ask whether each chosen target except the caster is willing, and if it is, include one spellTargetKnownWilling fact {casterId, targetId, sourceProcedureRef}; for a familiar's touch, casterId is the ownerId of its targetSpatialFactRequest. Without it the first two refuse the target, and with the last it makes a saving throw.";
 
 /** A feature's targets, each with a fact of the table (SRD 5.2.1 "Bardic Inspiration", "Preserve Life", "Grapple", "Cleave", "Horde Breaker", "Deflect Attacks", "Grappler"). */
 export const CHOSEN_TARGET_FACT_INSTRUCTION =
-  "When a hole has targetSpatialFactRequest, include one spatialFacts entry for each chosen target that the table confirms: a copy of that request with the target's targetId added. Without it the fill is refused. Some add another field instead of targetId: carriedCreatureId for a creature that a Monk carries (willing, Large or smaller and within 5 feet), secondTargetId for the second target of Cleave or Horde Breaker (within 5 feet of the first and, for Horde Breaker, not attacked by the attacker this turn), objectId for an object, and target, a copy of value, for Dispel Magic. An attackTargetDistance request comes when a creature has moved since the hit: add distanceFeet too, the distance between the two now, even out of reach. Spiritual Weapon's target adds forcePositionId, the positionId that you gave the force, and any cover from the force. Light's object adds size and wornOrCarried, {kind: nobody} or {kind: caster}, instead of maxSize, the largest size. When the hole has targetHearingFactRequest too, the target must see or hear the user: if it hears the user, add a copy of that request with the same targetId; if it only sees the user, state the table's sightFacts on the first entry when distance, cover, the sight line, light or obscurement could stop that.";
+  "When a hole has targetSpatialFactRequest, include one spatialFacts entry for each chosen target that the table confirms: a copy of that request with the target's targetId added. Without it the fill is refused. Some add another field instead of targetId: carriedCreatureId for a creature that a Monk carries (willing, Large or smaller and within 5 feet), secondTargetId for the second target of Cleave or Horde Breaker (within 5 feet of the first and, for Horde Breaker, not attacked by the attacker this turn), objectId for an object, and target, a copy of value, for Dispel Magic. An attackTargetDistance request comes when a creature has moved since the hit: add distanceFeet too, the distance between the two now, even out of reach. Spiritual Weapon's target adds forcePositionId, the positionId that you gave the force, and any cover from the force. A familiar's touch adds any cover between the familiar and the target. Light's object adds size and wornOrCarried, {kind: nobody} or {kind: caster}, instead of maxSize, the largest size. When the hole has targetHearingFactRequest too, the target must see or hear the user: if it hears the user, add a copy of that request with the same targetId; if it only sees the user, state the table's sightFacts on the first entry when distance, cover, the sight line, light or obscurement could stop that.";
 
 /** SRD 5.2.1 classes.md:6835, "Superior Hunter's Prey". */
 export const SECONDARY_DAMAGE_TARGET_INSTRUCTION =
   "When a hole has visibleSecondaryDamageTargetRequest, include one copy of it with the chosen targetId and with distanceFromOriginalTargetFeet, that creature's distance from originalTargetId, instead of rangeFromOriginalTargetFeet, the most it can be. observerId must see the creature: add sightFacts when distance, cover, the sight line, light or obscurement could stop that.";
+
+/** A spell's creatures in a Sphere around a point (SRD 5.2.1 "Mass Cure Wounds"). */
+export const SPHERE_TARGETS_INSTRUCTION =
+  "When a spellTargetList has sphereTargetsFactRequest, include exactly one spatialFacts entry: a copy of that request with an areaId that the table gives the Sphere and targetIds, every chosen creature, all in that one Sphere, centered on a point the caster can see within the spell's range. Without it the fill is refused.";
+
+/** The facts of the creatures that an answer chooses: a second target, or the creatures in a Sphere. */
+export const CHOSEN_CREATURES_INSTRUCTIONS: readonly string[] = [
+  SECONDARY_DAMAGE_TARGET_INSTRUCTION,
+  SPHERE_TARGETS_INSTRUCTION,
+];
 
 /** Command, Dissonant Whispers, Fear and Turn Undead (ASSUMPTIONS A96, A116, A181). */
 export const COMPELLED_ROUTE_INSTRUCTION =

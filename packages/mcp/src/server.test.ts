@@ -6225,6 +6225,12 @@ describe("MCP server route", () => {
     expect(targetHole).toMatchObject({
       label: "Familiar touch delivery target",
       requiresTableSpatialFact: true,
+      targetSpatialFactRequest: {
+        kind: "spawnedCompanionTouchSpellTarget",
+        ownerId: "wizard",
+        familiarId: "wizard-familiar",
+        sourceProcedureRef: deliveryAct.subject.procedureRef,
+      },
     });
     if (targetHole === undefined) return;
 
@@ -6236,13 +6242,7 @@ describe("MCP server route", () => {
           holeId: targetHole.holeId,
           value: "goblin",
           spatialFacts: [
-            {
-              kind: "spawnedCompanionTouchSpellTarget",
-              ownerId: "wizard",
-              familiarId: "wizard-familiar",
-              targetId: "goblin",
-              sourceProcedureRef: deliveryAct.subject.procedureRef,
-            },
+            { ...targetHole.targetSpatialFactRequest, targetId: "goblin" },
           ],
         },
       }),

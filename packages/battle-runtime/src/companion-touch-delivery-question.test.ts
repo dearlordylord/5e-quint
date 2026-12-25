@@ -1,0 +1,82 @@
+// .references/srd-5.2.1/spells.md, "Find Familiar": "when you cast a spell
+// with a range of touch, your familiar can deliver the touch." The familiar's
+// question asks the table about the familiar, and still asks what the spell
+// asks of its target.
+import {
+  holeId,
+  holeInstanceKey,
+} from "@dnd/shared-algebras/runtime-hole-algebra";
+import { describe, expect, it } from "vitest";
+import { battleProcedureExecutionRefForTest } from "./battle-runtime.test-support.ts";
+import type { BattleHole } from "./battle-state-execution.ts";
+import {
+  COMPANION_TOUCH_DELIVERY_TARGET_LABEL,
+  spawnedCompanionTouchDeliveryTargetHoles,
+} from "./companion-subjects.ts";
+import { combatantId } from "./identity.ts";
+import { MovementFeet } from "@dnd/shared/types";
+
+const sourceProcedureRef = battleProcedureExecutionRefForTest("touch");
+const caster = combatantId("caster");
+const familiar = combatantId("familiar");
+
+const spellTargetQuestion = (
+  asks: Partial<
+    Record<
+      | "requiresKnownWillingTarget"
+      | "asksWhetherTargetIsWilling"
+      | "requiresSpiritDecision",
+      true
+    >
+  >,
+): BattleHole => ({
+  kind: "targetChoice",
+  holeId: holeId("battle:spell:target"),
+  holeInstanceKey: holeInstanceKey("battle:spell:target"),
+  label: "Spell target",
+  choices: [caster, combatantId("ally")],
+  spellTargetSpatialFactRequest: {
+    casterId: caster,
+    sourceProcedureRef,
+    rangeFeet: MovementFeet.make(5),
+    visibility: "notSpecifiedByProcedure",
+    ...asks,
+  },
+});
+
+describe("the target question of a familiar's touch", () => {
+  it.each([
+    ["Mage Armor", { requiresKnownWillingTarget: true }],
+    [
+      "a spell that saves only the unwilling",
+      { asksWhetherTargetIsWilling: true },
+    ],
+    ["Revivify", { requiresSpiritDecision: true }],
+  ] as const)(
+    "names the familiar's fact and what %s asks of the target",
+    (_spell, asks) => {
+      expect(
+        spawnedCompanionTouchDeliveryTargetHoles(
+          [spellTargetQuestion(asks)],
+          familiar,
+        ),
+      ).toEqual([
+        {
+          kind: "targetChoice",
+          holeId: "battle:spell:target",
+          holeInstanceKey: "battle:spell:target",
+          label: COMPANION_TOUCH_DELIVERY_TARGET_LABEL,
+          choices: [caster, "ally"],
+          requiresTableSpatialFact: true,
+          targetSpatialFactRequest: {
+            kind: "spawnedCompanionTouchSpellTarget",
+            ownerId: caster,
+            familiarId: familiar,
+            sourceProcedureRef,
+          },
+          ...asks,
+        },
+      ]);
+    },
+  );
+});

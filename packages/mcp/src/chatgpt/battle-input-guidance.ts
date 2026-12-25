@@ -139,6 +139,10 @@ function contextualInputInstructions(
   ];
 }
 function spatialFactInstructions(hole: BattleHole): readonly string[] {
+  if ("sphereTargetsFactRequest" in hole)
+    return [
+      "Supply exactly one spatialFacts entry matching sphereTargetsFactRequest, with an areaId that the table gives the Sphere and targetIds, every chosen creature, all in that one Sphere, centered on a point the caster can see within the spell's range.",
+    ];
   if ("sphereFactRequest" in hole)
     return [
       "Supply exactly one spatialFacts entry matching sphereFactRequest and all table-confirmed targetIds in that Sphere, including the healing target. Keep accepted Saving Throw outcomes and dice; this independent input supplies membership without replacing them.",
@@ -211,6 +215,8 @@ function chosenTargetFactInstructions(hole: BattleHole): readonly string[] {
             "it is within 5 feet of sourceId",
           rangedRedirectTargetWithin60FeetWithoutTotalCover: () =>
             "it is within 60 feet of sourceId and not behind Total Cover from it",
+          spawnedCompanionTouchSpellTarget: () =>
+            "the familiar can deliver the touch to it; cover, if any, is the cover between the familiar and it",
           hordeBreakerSecondTargetEligible: () =>
             "it is within 5 feet of the original target and the attacker hasn't attacked it this turn; secondTargetId is its id",
         }),

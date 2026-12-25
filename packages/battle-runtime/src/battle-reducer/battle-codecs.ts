@@ -3731,6 +3731,9 @@ const BattleHolePayloadMembers = [
     acceptsDecline: Schema.optionalKey(Schema.Literal(true)),
     procedureRef: Schema.optionalKey(BattleProcedureExecutionRef),
     requiresTableSpatialFact: Schema.optionalKey(Schema.Boolean),
+    requiresKnownWillingTarget: Schema.optionalKey(Schema.Literal(true)),
+    asksWhetherTargetIsWilling: Schema.optionalKey(Schema.Literal(true)),
+    requiresSpiritDecision: Schema.optionalKey(Schema.Literal(true)),
     relationshipFactRequest: Schema.optionalKey(
       BattleTargetChoiceRelationshipFactRequestSchema,
     ),
@@ -3807,6 +3810,12 @@ const BattleHolePayloadMembers = [
             "rangedRedirectTargetWithin60FeetWithoutTotalCover",
           ]),
           sourceId: CombatantId,
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("spawnedCompanionTouchSpellTarget"),
+          ownerId: CombatantId,
+          familiarId: CombatantId,
+          sourceProcedureRef: BattleProcedureExecutionRef,
         }),
         Schema.Struct(UnitFeatureVisibleTargetFactRequestFields),
       ]),
@@ -4296,6 +4305,14 @@ const BattleHolePayloadMembers = [
       BattleSpellTargetListRelationshipFactRequestSchema,
     ),
     targetSightRequest: Schema.optionalKey(BattleTargetSightRequestSchema),
+    sphereTargetsFactRequest: Schema.optionalKey(
+      Schema.Struct({
+        kind: Schema.Literal("spellTargetsInPointOriginSphere"),
+        casterId: CombatantId,
+        sourceProcedureRef: BattleProcedureExecutionRef,
+        radiusFeet: MovementFeet,
+      }),
+    ),
   }),
   pairedBattleHoleMemberWithFields(
     {
@@ -10320,6 +10337,10 @@ function serializedBattleHoleExecutionReferences(
                     Match.when(
                       { actorId: Match.any },
                       ({ actorId }) => actorId,
+                    ),
+                    Match.when(
+                      { ownerId: Match.any },
+                      ({ ownerId }) => ownerId,
                     ),
                     Match.exhaustive,
                   ),

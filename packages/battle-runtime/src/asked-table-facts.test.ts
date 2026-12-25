@@ -6,7 +6,6 @@ import { describe, expect, test } from "vitest";
 import {
   tableFactsAskedBy,
   unaskedTableFactIssue,
-  UNNAMED_FACTS,
 } from "./asked-table-facts.ts";
 import {
   attackRollFill,
@@ -31,7 +30,7 @@ import {
 import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
 import type { BattleFill, BattleHole } from "./battle-state-execution.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
-import type { CombatantId } from "./identity.ts";
+import { combatantId, type CombatantId } from "./identity.ts";
 import { spawnedCompanionTouchDeliveryTargetHoles } from "./companion-subjects.ts";
 import {
   cureWoundsUnitId,
@@ -55,6 +54,8 @@ import { spellRecord } from "./unit-profile-admission-spell-record.test-support.
 
 type TargetFill = ReturnType<typeof attackTargetFill>;
 type Fact = NonNullable<TargetFill["spatialFacts"]>[number];
+
+const familiarId = combatantId("familiar");
 
 const fight = () =>
   startBattleSessionRight({
@@ -571,7 +572,7 @@ test("a saved game opens with an answer that was taken before this check", () =>
   ).toBe(true);
 });
 
-test("a fact that its question can't name yet has a question that still doesn't", () => {
+test("healing in a Sphere and a familiar's touch name their facts", () => {
   const session = spellBattle({
     preparedSpells: [
       spellRecord(massCureWoundsUnitId),
@@ -579,15 +580,22 @@ test("a fact that its question can't name yet has a question that still doesn't"
     ],
     spellSlots: [{ spellLevel: 5, count: 1 }],
   });
-  const holes = [massCureWoundsUnitId, cureWoundsUnitId].flatMap((spellId) =>
-    spawnedCompanionTouchDeliveryTargetHoles(
-      spellAct({ session, spellId }).initialHoles,
-    ),
+  const [sphere] = spellAct({
+    session,
+    spellId: massCureWoundsUnitId,
+  }).initialHoles;
+  const [touch] = spawnedCompanionTouchDeliveryTargetHoles(
+    spellAct({ session, spellId: cureWoundsUnitId }).initialHoles,
+    familiarId,
   );
-  for (const { fact, at, isNeededBy } of UNNAMED_FACTS) {
-    const asking = holes.filter(isNeededBy);
-    expect(asking, at).not.toEqual([]);
-    for (const hole of asking)
-      expect(tableFactsAskedBy(hole), at).not.toContain(fact);
-  }
+  expect([...tableFactsAskedBy(sphere)]).toContain(
+    "spellTargetsInPointOriginSphere",
+  );
+  expect([...tableFactsAskedBy(touch)]).toEqual(
+    expect.arrayContaining([
+      "spawnedCompanionTouchSpellTarget",
+      "spawnedCompanionTouchSpellTarget.cover",
+    ]),
+  );
+  expect([...tableFactsAskedBy(touch)]).not.toContain("spellTarget");
 });
