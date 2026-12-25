@@ -35,7 +35,11 @@ afterAll(() => {
 
 function sumSpec(
   name: string,
-  guards: { readonly init?: string; readonly step?: string } = {},
+  guards: {
+    readonly init?: string;
+    readonly step?: string;
+    readonly choice?: string;
+  } = {},
 ): string {
   const spec = path.join(specDirectory, `${name}.mbt.qnt`);
   writeFileSync(
@@ -47,7 +51,7 @@ function sumSpec(
     nondet amount = 1.to(1000).oneOf()
     all { ${guards.step ?? "true"}, total' = total + amount }
   }
-  action step = any { add, }
+  action step = ${guards.choice ?? "any { add, }"}
 }
 `,
   );
@@ -134,12 +138,25 @@ describe.skipIf(isFailingRun)("runMbt", () => {
     MBT_TEST_TIMEOUT_MS,
   );
 
-  it(
-    "fails when the spec has no trace",
-    async () => {
+  it.each(["rust", "typescript"])(
+    "fails when the spec has no initial state on %s",
+    async (backend) => {
+      vi.stubEnv("MBT_BACKEND", backend);
       await expect(
         replaySums(sumSpec("disabled", { init: "false" }), add),
-      ).rejects.toThrow();
+      ).rejects.toThrow(/disabled\.mbt\.qnt has no initial state: init/);
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
+
+  it.each(["rust", "typescript"])(
+    "fails on a step that Quint Connect would skip on %s",
+    async (backend) => {
+      vi.stubEnv("MBT_BACKEND", backend);
+      const choice = "if (total == 0) any { add, } else total' = total + 1";
+      await expect(
+        replaySums(sumSpec("unnamed", { choice }), add),
+      ).rejects.toThrow(/recorded this step as "step"/);
     },
     MBT_TEST_TIMEOUT_MS,
   );
