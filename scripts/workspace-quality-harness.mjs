@@ -824,12 +824,20 @@ async function checkCyclomaticComplexity(pruneBaseline) {
   );
 }
 
-function coverageArguments(coverage) {
+/**
+ * One worker keeps a shared host usable. A GitHub runner has four cores for
+ * this job alone, and with one worker the MCP suite came near the job's limit.
+ */
+function coverageWorkers(environment) {
+  return environment.GITHUB_ACTIONS === "true" ? 2 : 1;
+}
+
+function coverageArguments(coverage, workers = coverageWorkers(process.env)) {
   const execution = [
     "run",
     "test",
     "--coverage",
-    "--maxWorkers=1",
+    `--maxWorkers=${workers}`,
     "--coverage.reportOnFailure",
     ...COVERAGE_REPORTERS,
     `--coverage.reportsDirectory=${COVERAGE_REPORT_DIRECTORY}`,
@@ -1852,7 +1860,9 @@ function selfTest() {
     ]).length,
     2,
   );
-  assert.deepEqual(coverageArguments("packageConfig"), [
+  assert.equal(coverageWorkers({}), 1);
+  assert.equal(coverageWorkers({ GITHUB_ACTIONS: "true" }), 2);
+  assert.deepEqual(coverageArguments("packageConfig", 1), [
     "run",
     "test",
     "--coverage",
