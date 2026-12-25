@@ -87,7 +87,7 @@ others, so none of them makes another redundant.
   ([forest of slices](docs/adr/0001-forest-of-qnt-slices.md)) against the
   runtime. This is the bridge that carries what is proven about a spec over to
   the code, as far as the traces reach.
-- **The Lean battle core** (a [draft PR](https://github.com/dearlordylord/5e-quint/pull/1434),
+- **The Lean battle core** (an [open PR](https://github.com/dearlordylord/5e-quint/pull/1434),
   not on master) asks about whole battles: many features combined, and
   laws that hold over them. It is a second implementation of the battle rules,
   compared with the TypeScript engine. It doesn't cover character creation,
@@ -102,7 +102,8 @@ An MBT driver is that bridge only if it calls production code and takes its
 expectations from the spec that owns the rule. A clone that runs no production
 code, or a copy of expected values cut off from its spec, is not. A one-step
 lookup with no choice to explore belongs in a contract test. Repair or move such
-a driver and keep what it checked. Don't just delete it.
+a driver and keep what it checked. Don't just delete it,
+unless it never called the engine and so checked nothing.
 
 This is the target, not yet the state:
 

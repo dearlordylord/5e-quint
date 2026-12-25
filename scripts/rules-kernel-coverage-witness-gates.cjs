@@ -378,7 +378,7 @@ function ratchetIssues({ listName, legacy, violations, describe }) {
   for (const entry of sorted) {
     if (!violations.has(entry)) {
       issues.push(
-        `${listName} entry "${entry}" is stale: it is fixed, or its file or claim is gone. Remove the entry.`,
+        `${listName} entry "${entry}" is stale: it is fixed, or its file or claim is gone. Remove the entry from scripts/rules-kernel-coverage-witness-legacy.cjs.`,
       );
     }
   }
