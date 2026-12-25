@@ -195,3 +195,4 @@ _Read when working on:_ Weapons, hands, grip, swaps, ammo, Light/Nick, Combining
 - [A193](docs/assumptions/spells-items-weapons-and-classes.md#a193-repelling-blast-pushes-at-the-hit-before-the-beams-damage): Repelling Blast pushes at the hit, before the beam's damage
 - [A195](docs/assumptions/spells-items-weapons-and-classes.md#a195-divine-sense-names-the-creatures-and-the-table-says-which-are-within-60-feet): Divine Sense names the creatures, and the table says which are within 60 feet
 - [A197](docs/assumptions/spells-items-weapons-and-classes.md#a197-lay-on-hands-refuses-points-that-would-do-nothing): Lay On Hands refuses points that would do nothing
+- [A198](docs/assumptions/spells-items-weapons-and-classes.md#a198-a-monk-in-a-wild-shape-form-strikes-with-its-own-unarmed-strike): A Monk in a Wild Shape form strikes with its own Unarmed Strike

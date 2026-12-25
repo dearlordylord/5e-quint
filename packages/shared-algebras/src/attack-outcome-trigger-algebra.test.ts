@@ -779,6 +779,19 @@ describe("attack outcome trigger algebra", () => {
     ).toBe(true);
   });
 
+  // The Unarmed Strike of a Monk who assumed a Beast form with Wild Shape.
+  test("an Unarmed Strike in a Wild Shape form matches both of its sources", () => {
+    const strike: AttackOutcomeFacts = {
+      ...unarmedStrikeOnACreature,
+      attackSource: "wildShapeFormUnarmedStrike",
+    };
+    const fires = (trigger: AttackOutcomeTrigger) =>
+      attackOutcomeTriggerFires(trigger, "attackHit", strike);
+    expect(fires(primalStrikeTrigger)).toBe(true);
+    expect(fires(stunningStrikeTrigger)).toBe(true);
+    expect(fires(savageAttackerTrigger)).toBe(false);
+  });
+
   // Fire Bolt's ranged spell attack on a creature.
   const fireBoltOnACreature: AttackOutcomeFacts = {
     attackSource: "spellAttack",
