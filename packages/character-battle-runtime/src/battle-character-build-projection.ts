@@ -117,6 +117,7 @@ import {
 } from "@dnd/shared/types";
 import type {
   Ability,
+  ClassName,
   DamageType,
   SpellRecord,
   UnitRecord,
