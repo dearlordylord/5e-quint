@@ -428,6 +428,9 @@ function battleStateAfterCombatantConcentrationBreak(input: {
     {
       ...input.state,
       combatants: broken.value,
+      objectOutlines: input.state.objectOutlines.filter(
+        (outline) => outline.expiresAt.combatantId !== input.combatantId,
+      ),
     },
     [...broken.grantedFlightEndFallCleanupFrames, ...priorFrames],
   );
