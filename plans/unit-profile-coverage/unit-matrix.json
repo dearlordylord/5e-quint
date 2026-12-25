@@ -438,8 +438,8 @@
           "ownerPath": "packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/empowered-strikes-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/empowered-strikes-selected-identity.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -5852,8 +5852,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-dark-ones-blessing.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.test.ts"
         }
       ]
     },
@@ -5903,8 +5903,8 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-level3-attack-movement-features.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/remarkable-athlete-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/remarkable-athlete-selected-identity.test.ts"
         }
       ]
     },
@@ -5936,8 +5936,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-open-hand-technique.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.test.ts"
         }
       ]
     },
@@ -5982,8 +5982,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-hit-order-reaction-windows.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/stunning-strike-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/stunning-strike-selected-identity.test.ts"
         }
       ]
     },
@@ -6097,8 +6097,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-prey.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/hunters-prey-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/hunters-prey-selected-identity.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -6301,8 +6301,8 @@
           "ownerPath": "packages/battle-runtime/src/potent-cantrip-runtime.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/potent-cantrip-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/potent-cantrip-selected-identity.test.ts"
         }
       ]
     },
@@ -6341,12 +6341,12 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-blessed-strikes-temporary-hit-points.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/blessed-strikes-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/blessed-strikes-selected-identity.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/elemental-fury-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/elemental-fury-selected-identity.test.ts"
         }
       ]
     },
@@ -6501,8 +6501,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime.test-support.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/grappler-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/grappler-selected-identity.test.ts"
         }
       ]
     },
@@ -6563,8 +6563,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-cunning-strike.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/cunning-strike-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/cunning-strike-selected-identity.test.ts"
         }
       ]
     },
@@ -9565,8 +9565,8 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core-examples.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/spell-damage-zero-hit-point-protection.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/spell-damage-zero-hit-point-protection.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -9599,8 +9599,8 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core-examples.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/spell-maximized-healing.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/spell-maximized-healing.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -10127,8 +10127,8 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-curse-core-examples.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/spell-curse.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/spell-curse.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -10685,8 +10685,8 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-rolled-turn-behavior-core-examples.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rolled-turn-behavior.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rolled-turn-behavior.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -34609,12 +34609,12 @@
           "taskId": "L13UG-A18"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/remarkable-athlete-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/remarkable-athlete-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3CF-01-FIGHTER-REMARKABLE-ATHLETE-ROLL-MODES"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/remarkable-athlete-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/remarkable-athlete-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3CF-02-FIGHTER-REMARKABLE-ATHLETE-CRITICAL-MOVEMENT"
         }
@@ -34653,8 +34653,8 @@
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-level3-attack-movement-features.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/remarkable-athlete-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/remarkable-athlete-selected-identity.test.ts"
             }
           ]
         }
@@ -37389,7 +37389,7 @@
           "taskId": "U581-582"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/blessed-strikes-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/blessed-strikes-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "U581-582"
         }
@@ -37483,12 +37483,12 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-blessed-strikes-temporary-hit-points.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/blessed-strikes-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/blessed-strikes-selected-identity.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/elemental-fury-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/elemental-fury-selected-identity.test.ts"
             }
           ]
         }
@@ -38365,7 +38365,7 @@
           "taskId": "U581-582"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/elemental-fury-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/elemental-fury-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "U581-582"
         }
@@ -38459,12 +38459,12 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-blessed-strikes-temporary-hit-points.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/blessed-strikes-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/blessed-strikes-selected-identity.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/elemental-fury-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/elemental-fury-selected-identity.test.ts"
             }
           ]
         }
@@ -40882,7 +40882,7 @@
           "taskId": "L5-A12-MONK-STUNNING-STRIKE-BATTLE-RUNTIME"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/stunning-strike-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/stunning-strike-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L5-A12-MONK-STUNNING-STRIKE-BATTLE-RUNTIME"
         }
@@ -40931,8 +40931,8 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-hit-order-reaction-windows.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/stunning-strike-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/stunning-strike-selected-identity.test.ts"
             }
           ]
         }
@@ -40982,7 +40982,7 @@
           "taskId": "GH569-MONK-EMPOWERED-STRIKES"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/empowered-strikes-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/empowered-strikes-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "GH569-MONK-EMPOWERED-STRIKES"
         }
@@ -41019,8 +41019,8 @@
               "ownerPath": "packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/empowered-strikes-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/empowered-strikes-selected-identity.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -41073,7 +41073,7 @@
           "taskId": "L13UG-A18"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3PUTB-06-MONK-OPEN-HAND-TECHNIQUE-RUNTIME"
         }
@@ -41109,8 +41109,8 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-open-hand-technique.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.test.ts"
             }
           ]
         }
@@ -43131,7 +43131,7 @@
           "taskId": "L5-A13-ROGUE-CUNNING-STRIKE-BATTLE-RUNTIME"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/cunning-strike-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/cunning-strike-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L5-A13-ROGUE-CUNNING-STRIKE-BATTLE-RUNTIME"
         }
@@ -43169,8 +43169,8 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-cunning-strike.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/cunning-strike-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/cunning-strike-selected-identity.test.ts"
             }
           ]
         }
@@ -45177,7 +45177,7 @@
           "taskId": "L13UG-A16"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3PUTB-02"
         }
@@ -45213,8 +45213,8 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-dark-ones-blessing.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.test.ts"
             }
           ]
         }
@@ -46534,7 +46534,7 @@
           "taskId": "L13UG-A18"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/potent-cantrip-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/potent-cantrip-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3PUTB-05"
         }
@@ -46570,8 +46570,8 @@
               "ownerPath": "packages/battle-runtime/src/potent-cantrip-runtime.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/potent-cantrip-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/potent-cantrip-selected-identity.test.ts"
             }
           ]
         }
@@ -47081,7 +47081,7 @@
           "taskId": "L3-FOLLOWUP-GRAPPLER-RUNTIME"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/grappler-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/grappler-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3-FOLLOWUP-GRAPPLER-RUNTIME"
         }
@@ -47141,8 +47141,8 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime.test-support.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/grappler-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/grappler-selected-identity.test.ts"
             }
           ]
         }
@@ -49439,7 +49439,7 @@
           "taskId": "L13UG-A18"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/hunters-prey-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/hunters-prey-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3PUTB-07-RANGER-HUNTERS-PREY-RUNTIME"
         },
@@ -49489,8 +49489,8 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-prey.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/hunters-prey-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/hunters-prey-selected-identity.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -50690,7 +50690,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/weapon-mastery-vex-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/weapon-mastery-vex-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "weapon-mastery-vex"
         },
@@ -53982,7 +53982,7 @@
           "taskId": "SPELLS-L4-CONFUSION"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rolled-turn-behavior.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rolled-turn-behavior.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "SPELLS-L4-CONFUSION"
         }
@@ -54012,8 +54012,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-rolled-turn-behavior-core-examples.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rolled-turn-behavior.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rolled-turn-behavior.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -57101,7 +57101,7 @@
           "taskId": "SPELLS-L3-BEACON-OF-HOPE"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/spell-maximized-healing.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/spell-maximized-healing.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "SPELLS-L3-BEACON-OF-HOPE"
         }
@@ -57130,8 +57130,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core-examples.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/spell-maximized-healing.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/spell-maximized-healing.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -57198,7 +57198,7 @@
           "taskId": "SPELLS-L3-BESTOW-CURSE"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/spell-curse.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/spell-curse.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "SPELLS-L3-BESTOW-CURSE"
         }
@@ -57229,8 +57229,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-curse-core-examples.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/spell-curse.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/spell-curse.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -78651,7 +78651,7 @@
           "taskId": "GH-944"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/spell-damage-zero-hit-point-protection.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/spell-damage-zero-hit-point-protection.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "GH-944"
         }
@@ -78680,8 +78680,8 @@
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core-examples.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/spell-damage-zero-hit-point-protection.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/spell-damage-zero-hit-point-protection.test.ts"
             },
             {
               "kind": "runtime-test",
