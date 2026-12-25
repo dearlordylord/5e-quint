@@ -118,7 +118,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 78,
+          "blockingCount": 77,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -127,7 +127,7 @@
             },
             "playedUnits": {
               "denominator": 80,
-              "numerator": 2
+              "numerator": 3
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -420,7 +420,6 @@
             "magic_missile",
             "monk_martial_arts",
             "monk_unarmored_defense",
-            "paladin_lay_on_hands",
             "paladin_weapon_mastery",
             "poison_spray",
             "produce_flame",
@@ -583,7 +582,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 94,
+          "blockingCount": 93,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -592,7 +591,7 @@
             },
             "playedUnits": {
               "denominator": 96,
-              "numerator": 2
+              "numerator": 3
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -895,7 +894,6 @@
             "monk_unarmored_movement",
             "monk_uncanny_metabolism",
             "paladin_fighting_style",
-            "paladin_lay_on_hands",
             "paladin_paladins_smite",
             "paladin_weapon_mastery",
             "poison_spray",
@@ -1079,7 +1077,7 @@
             ],
             "scopeId": "level-1-3"
           },
-          "blockingCount": 146,
+          "blockingCount": 145,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1088,7 +1086,7 @@
             },
             "playedUnits": {
               "denominator": 148,
-              "numerator": 2
+              "numerator": 3
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1247,7 +1245,6 @@
             "monk_uncanny_metabolism",
             "paladin_channel_divinity",
             "paladin_fighting_style",
-            "paladin_lay_on_hands",
             "paladin_oath_of_devotion_spells",
             "paladin_paladins_smite",
             "paladin_sacred_weapon",
@@ -1479,7 +1476,7 @@
             ],
             "scopeId": "level-1-4"
           },
-          "blockingCount": 159,
+          "blockingCount": 158,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1488,7 +1485,7 @@
             },
             "playedUnits": {
               "denominator": 161,
-              "numerator": 2
+              "numerator": 3
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1655,7 +1652,6 @@
             "paladin_ability_score_improvement_l4",
             "paladin_channel_divinity",
             "paladin_fighting_style",
-            "paladin_lay_on_hands",
             "paladin_oath_of_devotion_spells",
             "paladin_paladins_smite",
             "paladin_sacred_weapon",
@@ -1893,7 +1889,7 @@
             ],
             "scopeId": "level-1-5"
           },
-          "blockingCount": 185,
+          "blockingCount": 184,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1902,7 +1898,7 @@
             },
             "playedUnits": {
               "denominator": 187,
-              "numerator": 2
+              "numerator": 3
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2087,7 +2083,6 @@
             "paladin_channel_divinity",
             "paladin_extra_attack",
             "paladin_fighting_style",
-            "paladin_lay_on_hands",
             "paladin_oath_of_devotion_spells",
             "paladin_paladins_smite",
             "paladin_sacred_weapon",
@@ -2343,7 +2338,7 @@
             ],
             "scopeId": "level-1-6"
           },
-          "blockingCount": 194,
+          "blockingCount": 193,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2352,7 +2347,7 @@
             },
             "playedUnits": {
               "denominator": 196,
-              "numerator": 2
+              "numerator": 3
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2544,7 +2539,6 @@
             "paladin_channel_divinity",
             "paladin_extra_attack",
             "paladin_fighting_style",
-            "paladin_lay_on_hands",
             "paladin_oath_of_devotion_spells",
             "paladin_paladins_smite",
             "paladin_sacred_weapon",
@@ -2808,7 +2802,7 @@
             ],
             "scopeId": "level-1-7"
           },
-          "blockingCount": 204,
+          "blockingCount": 203,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2817,7 +2811,7 @@
             },
             "playedUnits": {
               "denominator": 206,
-              "numerator": 2
+              "numerator": 3
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3016,7 +3010,6 @@
             "paladin_channel_divinity",
             "paladin_extra_attack",
             "paladin_fighting_style",
-            "paladin_lay_on_hands",
             "paladin_oath_of_devotion_spells",
             "paladin_paladins_smite",
             "paladin_sacred_weapon",
@@ -3287,7 +3280,7 @@
             ],
             "scopeId": "level-1-8"
           },
-          "blockingCount": 205,
+          "blockingCount": 204,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3296,7 +3289,7 @@
             },
             "playedUnits": {
               "denominator": 207,
-              "numerator": 2
+              "numerator": 3
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3495,7 +3488,6 @@
             "paladin_channel_divinity",
             "paladin_extra_attack",
             "paladin_fighting_style",
-            "paladin_lay_on_hands",
             "paladin_oath_of_devotion_spells",
             "paladin_paladins_smite",
             "paladin_sacred_weapon",
@@ -3755,7 +3747,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 214,
+          "blockingCount": 213,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3764,7 +3756,7 @@
             },
             "playedUnits": {
               "denominator": 217,
-              "numerator": 3
+              "numerator": 4
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3970,7 +3962,6 @@
             "paladin_channel_divinity",
             "paladin_extra_attack",
             "paladin_fighting_style",
-            "paladin_lay_on_hands",
             "paladin_oath_of_devotion_spells",
             "paladin_paladins_smite",
             "paladin_sacred_weapon",
@@ -4232,7 +4223,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 224,
+          "blockingCount": 223,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -4241,7 +4232,7 @@
             },
             "playedUnits": {
               "denominator": 228,
-              "numerator": 4
+              "numerator": 5
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -4454,7 +4445,6 @@
             "paladin_channel_divinity",
             "paladin_extra_attack",
             "paladin_fighting_style",
-            "paladin_lay_on_hands",
             "paladin_oath_of_devotion_spells",
             "paladin_paladins_smite",
             "paladin_sacred_weapon",

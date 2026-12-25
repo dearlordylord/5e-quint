@@ -29,6 +29,7 @@ const ANSWER_KINDS = {
   helpAttackEnemyDecision: "choice",
   heroicInspirationDamageDieDecision: "choice",
   hitPointHealingDistribution: "choice",
+  healingPoolTouch: "choice",
   movableLightPlacement: "choice",
   movableZoneRamMovement: "choice",
   movableZoneRepositionMovement: "choice",

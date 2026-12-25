@@ -69,7 +69,12 @@ const byTag = Match.discriminator("tag");
 
 const BONUS_ACTION_UNIT_FEATURE_KINDS = new Set<
   UnitFeatureProcedureExecution["kind"]
->(["selfBonusActionHealing", "bardicInspirationGrant", "rogueSteadyAim"]);
+>([
+  "selfBonusActionHealing",
+  "bardicInspirationGrant",
+  "rogueSteadyAim",
+  "touchHealingPool",
+]);
 
 export function battleSubjectBeginsBonusAction(
   state: BattleState,

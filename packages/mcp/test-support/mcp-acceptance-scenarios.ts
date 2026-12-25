@@ -3780,6 +3780,32 @@ export async function createAndFinalizeOrcMonk(
   });
 }
 
+/** An Orc Paladin of this level, with the first option of every other choice. */
+export async function createAndFinalizeOrcPaladin(
+  client: Client,
+  draftId: string,
+  level: number,
+) {
+  return createAndFinalizeIteratively(client, draftId, {
+    classPath: sameClassPath("class_paladin", level),
+    abilityScores: { str: 15, dex: 10, con: 14, int: 8, wis: 12, cha: 13 },
+    unsupportedHoleMessage: `Unsupported Paladin ${level} creation hole kind`,
+    optionIdsForReturnedHole: (holeId) =>
+      ({
+        "cc:draft:draft.background": ["background_soldier"],
+        "cc:draft:draft.species": ["species_orc"],
+        "cc:draft:draft.languages": ["Dwarvish", "Goblin"],
+        "cc:draft:draft.alignment": ["lawful_good"],
+        [unitHoleId("background_soldier", "background_ability_score_increase")]:
+          ["two_and_one:str:con"],
+        [unitHoleId("class_paladin", "equipment_purchase")]: [
+          "weapon_longsword",
+        ],
+        [loadoutHoleId("weapon_longsword", "weapon")]: ["wielded_one_handed"],
+      })[holeId],
+  });
+}
+
 export async function createAndFinalizeIteratively(
   client: Client,
   draftId: string,

@@ -317,3 +317,9 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 Knowing where a creature is isn't seeing it: no sight rule changes, and an attack roll against an Invisible Fiend still has Disadvantage. The effect ends when the Paladin has the Incapacitated condition, and doesn't return when the condition ends.
 
 **Rules basis / gap:** `classes.md`, "Level 3: Channel Divinity" ("Divine Sense") gives the location and the creature type "of any creature of those types within 60 feet of yourself" for 10 minutes or until Incapacitated. The model keeps no positions, so the distance is the table's. The rule doesn't say what a second use does while the first lasts. `rules-glossary.md`, "Dead" says that the spirit of a dead creature has left the body, so a dead creature isn't named. `playing-the-game.md`, "Unseen Attackers and Targets" asks who is seen, not whose location is known.
+
+## A197: Lay On Hands refuses points that would do nothing
+
+**Assumption:** Lay On Hands, in a battle and on the sheet, refuses a touch that restores more Hit Points than the creature is missing, a touch that restores Hit Points to a creature that can't regain them, and 5 points to end the Poisoned condition on a creature that isn't Poisoned. The question stays open, and nothing is spent. The touch can heal any creature, whatever its creature type, and a creature at 0 Hit Points.
+
+**Rules basis / gap:** `classes.md`, "Level 1: Lay On Hands" restores "a number of Hit Points ... up to the maximum amount remaining in the pool" and spends 5 points "to remove the Poisoned condition from the creature". `playing-the-game.md`, "Healing" says Hit Points regained above the maximum are lost. The feature doesn't say whether points can be spent for nothing. The model refuses those answers, so a pool that replenishes only on a Long Rest isn't spent by a mistake. The text names no creature type that the touch can't heal.
