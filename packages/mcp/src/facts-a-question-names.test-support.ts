@@ -46,11 +46,6 @@ const KNOWN_GAPS: readonly Gap[] = [
     why: "Counterspell isn't offered without it, and the question names only the spell that is cast.",
   },
   {
-    fact: "opportunityAttack.cover",
-    question: "Movement",
-    why: "The mover's cover raises its Armor Class, and only the tool's text asks for it.",
-  },
-  {
     fact: "casterSightFacts",
     question: "Spell area",
     why: "The space of Guardian of Faith or Black Tentacles is refused without it, and only the argument schema asks for it.",
@@ -96,7 +91,15 @@ const RequestsSchema = Schema.Struct({
   targetSightRequest: Present,
   compelledRoute: Schema.optionalKey(Schema.Struct({ fact: Schema.String })),
   frightenedSourceIds: Present,
-  opportunityAttackReactors: Present,
+  carriedCreature: Present,
+  opportunityAttackReactors: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({
+        reactorId: Schema.String,
+        factRequests: Schema.Array(Schema.Struct({ field: Schema.String })),
+      }),
+    ),
+  ),
 });
 
 type Requests = typeof RequestsSchema.Type;
@@ -165,12 +168,19 @@ function namedBy(hole: Json): ReadonlySet<string> {
       ...(hole.kind === "movement"
         ? [
             ...EVERY_WALK,
-            ...(requests.opportunityAttackReactors === undefined
-              ? []
-              : REACH_LEFT),
+            ...(requests.opportunityAttackReactors ?? []).flatMap(
+              ({ factRequests }) => [
+                ...REACH_LEFT,
+                ...factRequests.map(
+                  ({ field }) => `opportunityAttack.${field}`,
+                ),
+              ],
+            ),
             requests.compelledRoute?.fact ?? false,
             requests.frightenedSourceIds !== undefined &&
               "frightenedSourceApproaches",
+            requests.carriedCreature !== undefined &&
+              "carriedCreaturePlacement",
           ]
         : []),
     ].filter((fact) => typeof fact === "string"),
@@ -212,14 +222,26 @@ function saidIn(hole: Json, fill: Json): readonly string[] {
   ]);
   if (Schema.is(PointSchema)(fill)) return [...facts, "casterSightFacts"];
   if (hole.kind !== "movement" || !Schema.is(WalkSchema)(fill)) return facts;
-  const { value } = fill;
-  return [
-    ...facts,
-    ...Object.keys(value),
-    ...value.provokedOpportunityAttacks.flatMap((threat) =>
-      Object.keys(threat).map((field) => `opportunityAttack.${field}`),
-    ),
-  ];
+  return [...facts, ...Object.keys(fill.value)];
+}
+
+/** Each reach that the walk leaves is an answer to its own creature's entry. */
+function reachesSaidIn(
+  hole: Json,
+  fill: Json,
+): readonly { readonly hole: Json; readonly said: readonly string[] }[] {
+  if (hole.kind !== "movement" || !Schema.is(WalkSchema)(fill)) return [];
+  const { opportunityAttackReactors = [] } =
+    Schema.decodeUnknownSync(RequestsSchema)(hole);
+  return fill.value.provokedOpportunityAttacks.map((threat) => ({
+    hole: {
+      ...hole,
+      opportunityAttackReactors: opportunityAttackReactors.filter(
+        ({ reactorId }) => reactorId === threat.reactorId,
+      ),
+    },
+    said: Object.keys(threat).map((field) => `opportunityAttack.${field}`),
+  }));
 }
 
 /**
@@ -232,10 +254,24 @@ export function expectOnlyNamedFacts(
   volunteered: string | undefined,
   gaps: readonly Gap[] = KNOWN_GAPS,
 ): void {
-  const named = namedBy(hole);
-  const said = new Set(saidIn(hole, fill));
-  if (volunteered !== undefined && !said.has(volunteered))
+  const answers = [
+    { hole, said: saidIn(hole, fill) },
+    ...reachesSaidIn(hole, fill),
+  ];
+  if (
+    volunteered !== undefined &&
+    !answers.some(({ said }) => said.includes(volunteered))
+  )
     throw new Error(`The answer doesn't volunteer ${volunteered}.`);
+  for (const answer of answers) expectNamed(answer, volunteered, gaps);
+}
+
+function expectNamed(
+  { hole, said }: { readonly hole: Json; readonly said: readonly string[] },
+  volunteered: string | undefined,
+  gaps: readonly Gap[],
+): void {
+  const named = namedBy(hole);
   for (const fact of said) {
     const isException =
       fact === volunteered ||

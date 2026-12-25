@@ -1,3 +1,4 @@
+import { expectActsDecode } from "./movement-question-facts.test-support.ts";
 import { withUnhinderedMovement } from "./freedom-of-movement.test-support.ts";
 import {
   BATTLE_WITHOUT_AURAS,
@@ -486,6 +487,7 @@ describe("L12G deterministic Spike Growth movement-hazard admission", () => {
       }),
     };
     const hazard = requireSpikeGrowthHazard(movementState);
+    expectActsDecode(movementState);
     const moveSubject = {
       tag: "runtimeCommand" as const,
       actorId: spellTargetId,
@@ -497,6 +499,20 @@ describe("L12G deterministic Spike Growth movement-hazard admission", () => {
       fills: [],
     });
     const movement = requireResultHole(moveAct, "movement");
+    expect(movement.factRequests).toEqual([
+      {
+        kind: "areaDifficultTerrain",
+        sources: [
+          {
+            kind: "areaMovementDistanceDamage",
+            effectRef: hazard.effectRef,
+            sourceCombatantId: spellCasterId,
+            sourceProcedureRef: hazard.sourceProcedureRef,
+            areaId: spikeGrowthAreaId,
+          },
+        ],
+      },
+    ]);
     const pendingDamage = resolveBattleSubject({
       state: movementState,
       subject: moveSubject,
@@ -1878,6 +1894,7 @@ describe("L12G deterministic Spike Growth movement-hazard admission", () => {
       }),
     };
     const hazard = requireSpikeGrowthHazard(jumpState);
+    expectActsDecode(jumpState);
     const jumpAct = fixedCostMovementReplacementAct(jumpState);
     const movement = requireHole(jumpAct.initialHoles, "movement");
 

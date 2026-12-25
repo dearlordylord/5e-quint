@@ -1,3 +1,4 @@
+import { expectQuestionReadsReactorSenses } from "./opportunity-attack-sight.test-support.ts";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { PositiveInteger } from "@dnd/shared/types";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
@@ -753,7 +754,11 @@ describe("Fear's flight through an Opportunity Attack", () => {
     expect(hole.opportunityAttackReactors).toContainEqual({
       reactorId: allyId,
       reachesFeet: [movementFeet(5)],
+      factRequests: [{ field: "cover" }, { field: "moverSightFacts" }],
     });
+    expectQuestionReadsReactorSenses(state, allyId, (resolve) =>
+      resolve.subject(fleeAct(state).subject, []),
+    );
     const fled = flee(state, ROUTE_FEET, [
       { reactorId: allyId, distanceFeet: movementFeet(5) },
     ]);

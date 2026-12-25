@@ -17,7 +17,7 @@ import { Match, Result } from "effect";
 import type { BattleReducerRouteEvents } from "./battle-reducer/reducer-route-protocol.ts";
 import { battleReducerRouteForResolution } from "./battle-reducer/reducer-route.ts";
 import {
-  completeBattleResolution,
+  completeContinuedBattleSubject,
   discoverBattleActCandidates,
   endTurn,
   openCreatureFallsInterruptWindow,
@@ -1093,6 +1093,15 @@ function resolveSubjectMechanicalContinuation(input: {
   )
     return resolveAdmittedBattleSubject(input.input, input.routeOptions);
   const movement = phase.admittedMovement;
+  // A transaction gives all the answers of its subject again, also those up to
+  // the movement, which are used up: only the later ones belong to its effects.
+  const movementIndex = input.input.fills.findIndex(
+    ({ kind }) => kind === "movement",
+  );
+  const effectInput = {
+    ...input.input,
+    fills: input.input.fills.slice(movementIndex + 1),
+  };
   const resolveAfterMovement = (admitted: {
     readonly state: BattleState;
     readonly fills: readonly BattleFill[];
@@ -1116,7 +1125,7 @@ function resolveSubjectMechanicalContinuation(input: {
   // The fills after an admitted movement skip the dispatcher, so their rolled
   // D20 Test outcomes are checked, and their Heroic Inspiration spent, here.
   const d20TestRerolls = resolveD20TestRerollFills({
-    resolutionInput: input.input,
+    resolutionInput: effectInput,
     resolvePrefix: resolveAfterMovement,
     interruptRouteOptions: input.routeOptions,
   });
@@ -1125,9 +1134,14 @@ function resolveSubjectMechanicalContinuation(input: {
       ? d20TestRerolls.result
       : resolveAfterMovement({
           state: d20TestRerolls.state,
-          fills: input.input.fills,
+          fills: effectInput.fills,
         });
-  return completeBattleResolution(result);
+  return completeContinuedBattleSubject({
+    inputState: input.input.state,
+    result,
+    subject: phase.subject,
+    battleObserverSenses: input.input.battleObserverSenses,
+  });
 }
 
 function interruptRouteOptionsForSubjectResolution(input: {

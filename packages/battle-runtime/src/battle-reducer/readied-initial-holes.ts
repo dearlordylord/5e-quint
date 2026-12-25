@@ -1,3 +1,4 @@
+import type { BattleObserverSenses } from "./observer-sight.ts";
 import { characterSpellProcedure } from "../character-execution-queries.ts";
 import type {
   BattleHole,
@@ -67,7 +68,8 @@ export function readiedSpellInitialHoles(
 export function readiedMovementInitialHoles(
   state: BattleState,
   actorId: CombatantId,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleHole[] {
-  const hole = readiedMovementHole(state, actorId);
+  const hole = readiedMovementHole(state, actorId, battleObserverSenses);
   return movementHoleHasRemainingBudget(hole) ? [hole] : [];
 }

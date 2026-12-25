@@ -926,6 +926,7 @@ function compelledMoveWithoutRoute(
     input.subject.actorId,
     effect,
     option,
+    input.battleObserverSenses,
   );
   return hole === null || otherFills.length < input.fills.length
     ? { tag: "staysPut", otherFills }

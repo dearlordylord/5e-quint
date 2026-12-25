@@ -523,6 +523,74 @@ const BattleBrutalStrikeForcefulBlowMovementFactSchema = Schema.Struct({
   targetId: CombatantId,
 });
 
+const BattleAreaDifficultTerrainAreaFields = {
+  effectRef: BattleEffectExecutionRef,
+  sourceCombatantId: CombatantId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  areaId: BattleAreaId,
+} as const;
+const BattleDirectionalPersistentAreaMovementFactSchema = Schema.Struct({
+  kind: Schema.Literal("directionalPersistentAreaMovement"),
+  effectRef: BattleEffectExecutionRef,
+  sourceCombatantId: CombatantId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  areaId: BattleAreaId,
+  directionId: BattleLineDirectionId,
+});
+
+const BattleMovementFactRequestSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("creatureSpaceTraversal"),
+    occupantIds: Schema.NonEmptyArray(CombatantId),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("acrobaticMovement"),
+    paths: Schema.NonEmptyArray(
+      Schema.Literals(["alongVerticalSurface", "acrossLiquid"]),
+    ),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("areaDifficultTerrain"),
+    sources: Schema.NonEmptyArray(
+      Schema.Struct({
+        kind: Schema.Literals([
+          "persistentAreaSaveCondition",
+          "persistentAreaSaveConditionEscape",
+          "persistentAreaSaveComposite",
+          "persistentAreaSaveDamage",
+          "areaMovementDistanceDamage",
+        ]),
+        ...BattleAreaDifficultTerrainAreaFields,
+      }),
+    ),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("directionalPersistentAreaMovement"),
+    areas: Schema.NonEmptyArray(
+      BattleDirectionalPersistentAreaMovementFactSchema,
+    ),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("controlledVerticalSuspensionMovement"),
+    required: Schema.Literal(true),
+    effectRef: BattleEffectExecutionRef,
+    sourceCombatantId: CombatantId,
+    sourceProcedureRef: BattleProcedureExecutionRef,
+    maxAltitudeChangeFeet: MovementFeet,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("fixedCostMovementReplacement"),
+    required: Schema.Literal(true),
+    movementCostFeet: MovementFeet,
+    maxDistanceFeet: MovementFeet,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("directedMove"),
+    required: Schema.Literal(true),
+    directionId: BattleLineDirectionId,
+  }),
+]);
+
 const BattleMovementHoleCommonSchema = {
   ...BattleHoleBaseSchema,
   kind: Schema.Literal("movement"),
@@ -536,14 +604,22 @@ const BattleMovementHoleCommonSchema = {
     }),
   ),
   frightenedSourceIds: Schema.optionalKey(Schema.NonEmptyArray(CombatantId)),
-  opportunityAttackReactors: Schema.optionalKey(
-    Schema.NonEmptyArray(
-      Schema.Struct({
-        reactorId: CombatantId,
-        reachesFeet: Schema.NonEmptyArray(MovementFeet),
-      }),
-    ),
+  opportunityAttackReactors: Schema.Array(
+    Schema.Struct({
+      reactorId: CombatantId,
+      reachesFeet: Schema.NonEmptyArray(MovementFeet),
+      factRequests: Schema.NonEmptyArray(
+        Schema.Union([
+          Schema.Struct({ field: Schema.Literal("cover") }),
+          Schema.Struct({
+            field: Schema.Literal("moverSightFacts"),
+            required: Schema.optionalKey(Schema.Literal(true)),
+          }),
+        ]),
+      ),
+    }),
   ),
+  factRequests: Schema.Array(BattleMovementFactRequestSchema),
   compelledRoute: Schema.optionalKey(
     Schema.Struct({
       sourceId: CombatantId,
@@ -5967,14 +6043,7 @@ const BattleMovementFillValueCommonSchemaFields = {
     }),
   ),
   directionalPersistentAreaMovement: Schema.optionalKey(
-    Schema.Struct({
-      kind: Schema.Literal("directionalPersistentAreaMovement"),
-      effectRef: BattleEffectExecutionRef,
-      sourceCombatantId: CombatantId,
-      sourceProcedureRef: BattleProcedureExecutionRef,
-      areaId: BattleAreaId,
-      directionId: BattleLineDirectionId,
-    }),
+    BattleDirectionalPersistentAreaMovementFactSchema,
   ),
   creatureSpaceTraversal: Schema.optionalKey(
     Schema.Struct({
@@ -9770,6 +9839,53 @@ function serializedBattleHoleExecutionReferences(
       Match.exhaustive,
     );
   };
+  // The areas, the wind and Levitate can come from any creature's spell, not
+  // only from the act that the movement belongs to.
+  const movementFactRequestReferences = (
+    request: Extract<
+      EncodedBattleHole,
+      { readonly kind: "movement" }
+    >["factRequests"][number],
+    moverId: CombatantId,
+  ): readonly SerializedExecutionReferenceOwnership[] =>
+    Match.value(request).pipe(
+      Match.discriminatorsExhaustive("kind")({
+        creatureSpaceTraversal: () => [],
+        acrobaticMovement: () => [],
+        fixedCostMovementReplacement: () => [],
+        directedMove: () => [],
+        areaDifficultTerrain: ({ sources }) =>
+          sources.flatMap((area) => [
+            owned(area.sourceProcedureRef, area.sourceCombatantId),
+            boundOccurrence(
+              area.effectRef,
+              activeEffect(area.kind, { kind: "area", areaId: area.areaId }),
+              area.sourceCombatantId,
+            ),
+          ]),
+        directionalPersistentAreaMovement: ({ areas }) =>
+          areas.flatMap((area) => [
+            owned(area.sourceProcedureRef, area.sourceCombatantId),
+            boundOccurrence(
+              area.effectRef,
+              activeEffect("directionalPersistentArea", {
+                kind: "line",
+                areaId: area.areaId,
+                directionId: area.directionId,
+              }),
+              area.sourceCombatantId,
+            ),
+          ]),
+        controlledVerticalSuspensionMovement: (suspension) => [
+          owned(suspension.sourceProcedureRef, suspension.sourceCombatantId),
+          boundOccurrence(
+            suspension.effectRef,
+            activeEffect("controlledVerticalSuspension"),
+            moverId,
+          ),
+        ],
+      }),
+    );
   const rolledDiceReferences = (
     value: Extract<EncodedBattleHole, { readonly kind: "rolledDice" }>,
   ): readonly SerializedExecutionReferenceOwnership[] => {
@@ -10415,7 +10531,10 @@ function serializedBattleHoleExecutionReferences(
         ),
       ],
       controlledVerticalSuspensionInitialRise: noSerializedExecutionReferences,
-      movement: noSerializedExecutionReferences,
+      movement: (value) =>
+        value.factRequests.flatMap((request) =>
+          movementFactRequestReferences(request, value.actorId),
+        ),
       movableZoneRamMovement: (value) => [
         source(
           value.movableZone.sourceProcedureRef,
@@ -11205,7 +11324,8 @@ function serializedSubjectHolesMatchSelectedOccurrence(
       ? [reference.effectRef]
       : [],
   );
-  if (selectedOccurrenceRefs.length === 0) return true;
+  if (selectedOccurrenceRefs.length === 0 || asksOfEffectWalk(subject, holes))
+    return true;
   const holeOccurrenceRefs = holes.flatMap((hole) =>
     serializedBattleHoleExecutionReferences(hole).flatMap((reference) =>
       reference.kind === "effectOccurrence" ? [reference.ref] : [],
@@ -11226,6 +11346,49 @@ function serializedSubjectHolesMatchSelectedOccurrence(
           ))
   );
 }
+
+/** Whether the act is the route of a jump or of a walk that a spell compels. */
+const isWalkOfAnEffect = (subject: EncodedBattleSubject): boolean =>
+  Match.value(subject).pipe(
+    Match.when(
+      {
+        tag: "runtimeCommand",
+        command: Match.is(
+          "executeCompelledApproach",
+          "executeCompelledFlee",
+          "fixedCostMovementReplacement",
+        ),
+      },
+      () => true,
+    ),
+    Match.when(
+      {
+        tag: "runtimeCommand",
+        command: "executeDirectedMove",
+        route: "safestRoute",
+      },
+      () => true,
+    ),
+    Match.orElse(() => false),
+  );
+
+/**
+ * Whether such an act asks for its route, or for what an area on that route
+ * does to the mover. The question refers to that area and not to the effect.
+ */
+const asksOfEffectWalk = (
+  subject: EncodedBattleSubject,
+  holes: readonly EncodedBattleHole[],
+): boolean =>
+  isWalkOfAnEffect(subject) &&
+  holes.length === 1 &&
+  holes.every(
+    (hole) =>
+      hole.kind === "movement" ||
+      hole.kind === "concentrationSavingThrow" ||
+      hole.kind === "attackDamageDisposition" ||
+      "areaMovementDistanceDamage" in hole,
+  );
 
 function isOnlyAbilityCheckHole(
   holes: readonly EncodedBattleHole[],
@@ -11324,22 +11487,12 @@ function selectedOccurrenceSubjectAllowsReferenceFreeHoles(
     Match.when(
       { tag: "runtimeCommand", command: "executeCompelledApproach" },
       ({ actorId }) =>
-        (holes.length === 1 && holes[0]?.kind === "movement") ||
         compelledEndTurnSaveHoleMatchesActor(holes, actorId, pendingProcedure),
     ),
     Match.when(
       { tag: "runtimeCommand", command: "executeCompelledFlee" },
       ({ actorId }) =>
-        (holes.length === 1 && holes[0]?.kind === "movement") ||
         compelledEndTurnSaveHoleMatchesActor(holes, actorId, pendingProcedure),
-    ),
-    Match.when(
-      {
-        tag: "runtimeCommand",
-        command: "executeDirectedMove",
-        route: "safestRoute",
-      },
-      () => holes.length === 1 && holes[0]?.kind === "movement",
     ),
     Match.orElse(() => false),
   );

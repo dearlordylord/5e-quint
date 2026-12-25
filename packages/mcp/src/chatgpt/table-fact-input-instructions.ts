@@ -13,6 +13,8 @@ import {
   PUSH_REQUEST_INSTRUCTION,
   IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
   IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
+  MOVEMENT_FACT_INSTRUCTIONS,
+  MOVEMENT_TERRAIN_INSTRUCTION,
   NOT_TAKEN_INSTRUCTION,
   NO_TARGET_INSTRUCTION,
   OBJECT_CONTACT_INSTRUCTION,
@@ -115,13 +117,18 @@ function requestedFactInstructions(hole: BattleHole): readonly string[] {
     : [];
 }
 
-/** Whose reach the walk leaves, and where a Reaction stops it. */
+/** Whose reach the walk leaves, where a Reaction stops it, and what it crosses. */
 function movementFactInstructions(
   hole: Extract<BattleHole, { readonly kind: "movement" }>,
 ): readonly string[] {
-  return hole.opportunityAttackReactors === undefined
-    ? [STOPPED_WALK_INSTRUCTION]
-    : [OPPORTUNITY_ATTACK_REACH_INSTRUCTION, STOPPED_WALK_INSTRUCTION];
+  return [
+    ...(hole.opportunityAttackReactors.length === 0
+      ? []
+      : [OPPORTUNITY_ATTACK_REACH_INSTRUCTION]),
+    STOPPED_WALK_INSTRUCTION,
+    MOVEMENT_TERRAIN_INSTRUCTION,
+    ...hole.factRequests.map(({ kind }) => MOVEMENT_FACT_INSTRUCTIONS[kind]),
+  ];
 }
 
 /** What each optional field of an attack's target question asks of the table. */

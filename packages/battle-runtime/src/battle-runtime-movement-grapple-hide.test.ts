@@ -7,7 +7,10 @@ import {
   withApproaches,
 } from "./frightened.test-support.ts";
 import { at, LIT } from "./creature-sight-cases.test-support.ts";
-import { expectRouteReadsReactorSenses } from "./opportunity-attack-sight.test-support.ts";
+import {
+  expectQuestionReadsReactorSenses,
+  expectRouteReadsReactorSenses,
+} from "./opportunity-attack-sight.test-support.ts";
 import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
 import { battleObjectId, type CombatantId } from "./identity.ts";
@@ -2232,6 +2235,17 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
             },
           }),
         ),
+      (resolve) =>
+        resolve.interrupt(
+          interruptDecisionFill(decision, {
+            kind: "resolve",
+            responderId: fighterId,
+            choice: { kind: "releaseReadiedMovement", fills: [] },
+          }),
+        ),
+    );
+    expectQuestionReadsReactorSenses(goblinTurn, goblinId, (resolve) =>
+      resolve.subject(reportSubject, []),
     );
 
     const released = resolveBattleInterrupt({

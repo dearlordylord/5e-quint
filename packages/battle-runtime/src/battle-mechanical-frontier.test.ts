@@ -437,6 +437,8 @@ const projectionHoles = [
     actorId: "projection-actor",
     movementBudgetFeet: 30,
     speedKinds: [],
+    opportunityAttackReactors: [],
+    factRequests: [],
   }),
   projectionHole("objectContactTargets", {
     objectContact: {
