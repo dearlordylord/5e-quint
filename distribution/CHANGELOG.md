@@ -2,6 +2,10 @@
 
 ## 0.2.0 — unreleased
 
+- Fixed: after a Reaction, `resolveBattleSubject` took a repeated answer for the
+  earlier one even when it had changed, such as Great Weapon Fighting's choice, a
+  target's distance or a saving throw's cover, and the battle went on with the
+  earlier answer. The changed answer is refused now.
 - Fixed: a saved game couldn't be opened again once a spell with Transmuted,
   Extended or Subtle Spell waited for another creature's Reaction, or while a
   Warlock shared the senses of an Imp or another familiar whose Darkvision

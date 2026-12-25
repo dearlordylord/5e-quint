@@ -10,7 +10,12 @@ import {
   restoreBattleRuntimeContinuation,
   retainBattleRuntimeContinuation,
   settleBattleRuntimeTransaction,
+  type BattleRuntimeTransactionResult,
 } from "./battle-runtime-transaction.ts";
+import { unitId as parseUnitId } from "@dnd/shared/game-facts";
+import { battleObjectId } from "./identity.ts";
+import { greatWeaponFightingUnitId } from "./unit-profile-admission-catalog.test-support.ts";
+import { greatWeaponFightingBattleUnitRef } from "./unit-profile-admission-feature-fixture.test-support.ts";
 import { classLevel, difficultyClass, movementFeet } from "@dnd/shared/types";
 import {
   BATTLE_WITHOUT_AURAS,
@@ -22,9 +27,11 @@ import {
   battleStunningStrikeSupportForUnit,
 } from "./unit-feature-support.ts";
 import {
+  attackDamageDispositionFill,
   attackInitialTargetHole,
   attackRollFill,
   attackRollHoleAfterTarget,
+  attackTargetFill,
   damageRollFill,
   damageRollFillWithGroups,
   grappleOutcomeFill,
@@ -47,6 +54,7 @@ import {
   interruptDecisionFill,
   monksFocusResource,
   requireCharacterSpellProcedureRefForTest,
+  requireCharacterUnitProcedureRefForTest,
   requireHole,
   requireResolved,
   resolveBattleInterrupt,
@@ -586,6 +594,88 @@ describe("battle runtime: Reaction windows at a step of a hit's order", () => {
     expect(resolved.state.interruptStack).toEqual([]);
   });
 
+  test("the answers from before the window finish the attack when they arrive again", () => {
+    const { answers, resubmit } = afterWindowBeforeKnockOut();
+    const resolved = requireResolved(resubmit(structuredClone(answers)));
+    expect(goblinHpOf(resolved.state)).toBe(1);
+  });
+
+  // "you can treat any 1 or 2 on a damage die as a 3" (Great Weapon Fighting):
+  // without it, this damage doesn't drop the Goblin.
+  test("a Great Weapon Fighting choice changed after the window is refused", () => {
+    const { answers, resubmit } = afterWindowBeforeKnockOut();
+    const changed = answers.map((fill) =>
+      fill.kind === "rolledDice" &&
+      fill.attackDamageDieFloorChoice !== undefined
+        ? {
+            ...fill,
+            attackDamageDieFloorChoice: {
+              ...fill.attackDamageDieFloorChoice,
+              dice: [["decline" as const]],
+            },
+          }
+        : fill,
+    );
+    expect(changed).not.toEqual(answers);
+    expect(resubmit(changed)).toMatchObject({
+      tag: "invalid",
+      message: "Attack damage was filled twice.",
+    });
+  });
+
+  test("a target's distance changed after the window is refused", () => {
+    const { answers, resubmit } = afterWindowBeforeKnockOut();
+    const changed = answers.map((fill) =>
+      fill.kind === "targetChoice"
+        ? {
+            ...fill,
+            spatialFacts: (fill.spatialFacts ?? []).map((fact) =>
+              fact.kind === "attackTargetDistance"
+                ? { ...fact, distanceFeet: movementFeet(0) }
+                : fact,
+            ),
+          }
+        : fill,
+    );
+    expect(changed).not.toEqual(answers);
+    expect(resubmit(changed)).toMatchObject({
+      tag: "invalid",
+      message: "Attack target was filled twice.",
+    });
+  });
+
+  test("the hit still ends when the battle is saved and loaded at each question", () => {
+    const { session, subject, answers } = quarterstaffHitBeforeKnockOut();
+    const window = reopened(
+      settleBattleRuntimeTransaction({
+        session,
+        transaction: null,
+        operation: { kind: "ordinarySubject", subject, fills: answers },
+      }),
+    );
+    const declined = settleBattleRuntimeTransaction({
+      ...window,
+      operation: {
+        kind: "interruptDecision",
+        fill: interruptDecisionFill(
+          battleFrontierInterruptDecisionForState(window.session.state)!
+            .decisionHole,
+          { kind: "decline", responderId: wizardId },
+        ),
+      },
+    });
+    const knockOut = attackDamageDispositionFill(
+      transactionHoleForTest(declined, "attackDamageDisposition"),
+      { kind: "knockOut" },
+    );
+    expect(
+      settleBattleRuntimeTransaction({
+        ...reopened(declined),
+        operation: { kind: "ordinarySubject", subject, fills: [knockOut] },
+      }).tag,
+    ).toBe("settled");
+  });
+
   test("Open Hand Technique's Topple: a failed save opens a saveFailed window on a Flurry of Blows hit", () => {
     const state = turnWithReadiedRay({
       displayName: "Open Hand Monk",
@@ -851,6 +941,7 @@ function turnWithReadiedRay(
 /** {@link turnWithReadiedRay}'s state with its battle's admitted context. */
 function turnSessionWithReadiedRay(
   attacker: Parameters<typeof characterSeed>[0],
+  goblin: { readonly currentHp?: number } = {},
 ): BattleRuntimeSession {
   const session = startBattleSessionRight({
     battleId: battleId("battle-hit-order-reaction-windows"),
@@ -863,7 +954,7 @@ function turnSessionWithReadiedRay(
         spellcasting: wizardSpellcasting(),
       }),
       characterSeed(attacker),
-      statBlockCreatureInit({ initiative: 10 }),
+      statBlockCreatureInit({ initiative: 10, ...goblin }),
     ],
   });
   const ready = requireResolved(
@@ -976,6 +1067,106 @@ function grapplingMonkHit(order: readonly string[]) {
     subject,
     fills: [...ordered, useStunningStrike, goblinSave(save, false)],
   };
+}
+
+/**
+ * A Monk's two-handed Quarterstaff hit that drops the Goblin only with Great
+ * Weapon Fighting, answered up to its damage. Stunning Strike comes first, and
+ * its failed save opens the window.
+ */
+function quarterstaffHitBeforeKnockOut() {
+  const session = turnSessionWithReadiedRay(
+    {
+      displayName: "Quarterstaff Monk",
+      initiative: 20,
+      attack: testQuarterstaffAttack(),
+      selectedLoadout: {
+        weapon: {
+          itemId: battleObjectId("main:weapon_quarterstaff"),
+          unitId: parseUnitId("weapon_quarterstaff"),
+          grip: "two_handed",
+        },
+      },
+      classLevels: [{ className: "monk", level: classLevel(5) }],
+      d20Statistics: testCharacterD20Statistics({ str: 16, wis: 16 }),
+      resources: [monksFocusResource({ usesRemaining: 2 })],
+      characterUnitRefs: [
+        stunningStrikeUnitRef(),
+        greatWeaponFightingBattleUnitRef(),
+      ],
+    },
+    { currentHp: 5 },
+  );
+  const { state } = session;
+  const subject = fighterAttackSubject(state, "Quarterstaff");
+  const answers: BattleFill[] = [];
+  const hole = <Kind extends BattleHole["kind"]>(kind: Kind) =>
+    requireHole(resolveBattleSubject({ state, subject, fills: answers }), kind);
+  answers.push(attackTargetFill(hole("targetChoice"), fighterId, goblinId));
+  answers.push(
+    attackRollFill(hole("attackRoll"), { total: 20, naturalD20: 15 }),
+  );
+  answers.push(
+    simultaneousEffectOrderFill(hole("simultaneousEffectOrder"), [
+      "Stunning Strike",
+      "The attack's damage",
+    ]),
+  );
+  answers.push(triggeredUseDecisionFill(hole("triggeredUseDecision"), "use"));
+  answers.push(goblinSave(hole("savingThrowOutcome"), false));
+  const declined = declineWindow(
+    requireWindow(resolveBattleSubject({ state, subject, fills: answers }))
+      .state,
+  );
+  answers.push({
+    ...damageRollFillWithGroups(requireHole(declined, "rolledDice"), [[1]]),
+    attackDamageDieFloorChoice: {
+      procedureRef: requireCharacterUnitProcedureRefForTest(
+        session,
+        fighterId,
+        greatWeaponFightingUnitId,
+      ),
+      dice: [["apply"]],
+    },
+  });
+  return { session, subject, answers };
+}
+
+/** {@link quarterstaffHitBeforeKnockOut} once the Wizard takes no Reaction. */
+function afterWindowBeforeKnockOut() {
+  const { session, subject, answers } = quarterstaffHitBeforeKnockOut();
+  const window = requireWindow(
+    resolveBattleSubject({ state: session.state, subject, fills: answers }),
+  );
+  const declined = declineWindow(window.state);
+  const knockOut = attackDamageDispositionFill(
+    requireHole(declined, "attackDamageDisposition"),
+    { kind: "knockOut" },
+  );
+  return {
+    answers,
+    resubmit: (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({
+        state: declined.tag === "invalid" ? session.state : declined.state,
+        subject,
+        fills: [...fills, knockOut],
+      }),
+  };
+}
+
+/** The battle at a question, saved and loaded. */
+function reopened(result: BattleRuntimeTransactionResult) {
+  if (result.tag !== "needsHoles")
+    throw new Error(`Expected a question, got ${result.tag}.`);
+  const saved = Result.getOrThrow(
+    retainBattleRuntimeContinuation(
+      result.resolution.session,
+      result.transaction,
+    ),
+  );
+  return Result.getOrThrow(
+    restoreBattleRuntimeContinuation(structuredClone(saved)),
+  );
 }
 
 function requireWindow(
