@@ -159,8 +159,8 @@
     },
     "rulesKernelCoveredProfileCoverage": {
       "denominator": 292,
-      "numerator": 267,
-      "percent": "91.4%"
+      "numerator": 268,
+      "percent": "91.8%"
     },
     "rulesKernelProfileJoinCoverage": {
       "denominator": 292,
@@ -169,8 +169,8 @@
     },
     "rulesKernelSupportedUnitCoverage": {
       "denominator": 307,
-      "numerator": 261,
-      "percent": "85%"
+      "numerator": 266,
+      "percent": "86.6%"
     },
     "runtimeMappingCoverage": {
       "denominator": 246,
@@ -3781,7 +3781,9 @@
     {
       "id": "character-creation.skill-expertise-choice",
       "profileKind": "character-creation",
-      "qntOwners": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+      ],
       "runtimeOwners": [
         "packages/character-creation-runtime/src/index.ts"
       ],
@@ -3792,8 +3794,28 @@
       "title": "Character Creation finalizes skill Expertise choices into build proficiency levels",
       "verificationOwners": [
         {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/skill-expertise-choice-tests.qnt"
+        },
+        {
           "kind": "runtime-test",
           "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/bard-expertise.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/ranger-expertise-level9.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/wizard-scholar.test.ts"
         }
       ]
     },
@@ -11037,8 +11059,8 @@
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
         "denominator": 292,
-        "numerator": 267,
-        "percent": "91.4%"
+        "numerator": 268,
+        "percent": "91.8%"
       },
       "rulesKernelProfileJoinCoverage": {
         "denominator": 292,
@@ -12993,18 +13015,20 @@
         "qntOwners": []
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "obligations": [
           {
             "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
             "runtime": "character-creation",
-            "status": "needs-qnt-owner",
+            "status": "covered",
             "title": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state"
           }
         ],
         "profileId": "character-creation.skill-expertise-choice",
         "profileKind": "character-creation",
-        "qntOwners": []
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+        ]
       },
       {
         "joinStatus": "mapped-open",
@@ -16117,8 +16141,8 @@
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
           "denominator": 307,
-          "numerator": 261,
-          "percent": "85%"
+          "numerator": 266,
+          "percent": "86.6%"
         }
       },
       "units": [
@@ -16865,21 +16889,23 @@
           "unitId": "bard_cutting_words"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
                   "runtime": "character-creation",
-                  "status": "needs-qnt-owner",
+                  "status": "covered",
                   "title": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state"
                 }
               ],
               "profileId": "character-creation.skill-expertise-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+              ]
             }
           ],
           "unitId": "bard_expertise"
@@ -22748,41 +22774,45 @@
           "unitId": "ranger_defensive_tactics"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
                   "runtime": "character-creation",
-                  "status": "needs-qnt-owner",
+                  "status": "covered",
                   "title": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state"
                 }
               ],
               "profileId": "character-creation.skill-expertise-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+              ]
             }
           ],
           "unitId": "ranger_deft_explorer"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
                   "runtime": "character-creation",
-                  "status": "needs-qnt-owner",
+                  "status": "covered",
                   "title": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state"
                 }
               ],
               "profileId": "character-creation.skill-expertise-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+              ]
             }
           ],
           "unitId": "ranger_expertise"
@@ -23302,21 +23332,23 @@
           "unitId": "rogue_evasion"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
                   "runtime": "character-creation",
-                  "status": "needs-qnt-owner",
+                  "status": "covered",
                   "title": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state"
                 }
               ],
               "profileId": "character-creation.skill-expertise-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+              ]
             }
           ],
           "unitId": "rogue_expertise"
@@ -24947,21 +24979,23 @@
           "unitId": "wizard_ritual_adept"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
                   "runtime": "character-creation",
-                  "status": "needs-qnt-owner",
+                  "status": "covered",
                   "title": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state"
                 }
               ],
               "profileId": "character-creation.skill-expertise-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+              ]
             }
           ],
           "unitId": "wizard_scholar"
@@ -32338,6 +32372,13 @@
         "unit-feature.touch-healing-pool"
       ],
       "taskId": "PALADIN-LAY-ON-HANDS-BATTLE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "profileIds": [
+        "character-creation.skill-expertise-choice"
+      ],
+      "taskId": "AT-L1-03S"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -36646,7 +36687,9 @@
         {
           "id": "character-creation.skill-expertise-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -36657,8 +36700,28 @@
           "title": "Character Creation finalizes skill Expertise choices into build proficiency levels",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/skill-expertise-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/bard-expertise.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/ranger-expertise-level9.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/wizard-scholar.test.ts"
             }
           ]
         }
@@ -41517,7 +41580,9 @@
         {
           "id": "character-creation.skill-expertise-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -41528,8 +41593,28 @@
           "title": "Character Creation finalizes skill Expertise choices into build proficiency levels",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/skill-expertise-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/bard-expertise.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/ranger-expertise-level9.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/wizard-scholar.test.ts"
             }
           ]
         }
@@ -41590,7 +41675,9 @@
         {
           "id": "character-creation.skill-expertise-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -41601,8 +41688,28 @@
           "title": "Character Creation finalizes skill Expertise choices into build proficiency levels",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/skill-expertise-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/bard-expertise.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/ranger-expertise-level9.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/wizard-scholar.test.ts"
             }
           ]
         }
@@ -42577,7 +42684,9 @@
         {
           "id": "character-creation.skill-expertise-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -42588,8 +42697,28 @@
           "title": "Character Creation finalizes skill Expertise choices into build proficiency levels",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/skill-expertise-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/bard-expertise.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/ranger-expertise-level9.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/wizard-scholar.test.ts"
             }
           ]
         }
@@ -45945,7 +46074,9 @@
         {
           "id": "character-creation.skill-expertise-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -45956,8 +46087,28 @@
           "title": "Character Creation finalizes skill Expertise choices into build proficiency levels",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/skill-expertise-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/bard-expertise.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/ranger-expertise-level9.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/wizard-scholar.test.ts"
             }
           ]
         }

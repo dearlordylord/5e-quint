@@ -16,17 +16,21 @@ const {
   selectedIdentityReplayEvidenceTag,
 } = require("./unit-profile-coverage-config.cjs");
 
+// Named here once, so the claim scan does not read these fixtures as evidence.
+const replays = "selectedUnitIdentityReplays";
+const replayMarker = "UNIT-IDENTITY-REPLAY";
+
 const table = (expected, before = "", matcher = "toEqual(sequence.expected)") =>
   [
     'import { resolve, Hp, MAXIMUM } from "./index.ts";',
     'import { supportRow, supportRuntimeRow } from "./rows.test-support.ts";',
     "function runtimeRow<T>() { return { hp: resolve({ hp: 6 }) }; }",
     before,
-    "const selectedUnitIdentityReplays = [",
+    `const ${replays} = [`,
     `  { taskId: "T", unitId: "u", actions: ["doIt"], sequences: [{ name: "n", actions: ["doIt"], expected: ${expected} }] },`,
     "] as const satisfies readonly unknown[];",
     'it("replays selected Unit identities deterministically", async () => {',
-    "  for (const replay of selectedUnitIdentityReplays)",
+    `  for (const replay of ${replays})`,
     "    for (const sequence of replay.sequences)",
     `      expect(runtimeRow(), sequence.name).${matcher};`,
     "});",
@@ -240,7 +244,7 @@ function assertLane() {
 // Runs the lane checker itself, on a copy of the script in a fixture repository.
 function assertDefaultLaneQuintRule() {
   const checker = path.join(__dirname, "check-mbt-test-lanes.cjs");
-  const marker = "// UNIT-IDENTITY-REPLAY: T u doIt\n";
+  const marker = `// ${replayMarker}: T u doIt\n`;
   const cases = [
     [`${marker}expect(1).toEqual(1);`, 0],
     ['run({ spec: "a.mbt.qnt" });', 0],

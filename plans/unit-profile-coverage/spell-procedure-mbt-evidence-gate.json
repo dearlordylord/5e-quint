@@ -9042,7 +9042,7 @@
           "obligationTitle": "Battle Spare the Dying target admission and zero-Hit-Point non-dead Stable lifecycle mutation",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+              "deterministicReplayRationale": "The step has one action with no random choice, and it runs only from init. The replay allows two steps but stops after one, because no action is enabled then, so this compares one fixed case and explores no sequence.",
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/healing-stabilization-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-healing-stabilization-selected-identity.mbt.qnt",
@@ -9053,7 +9053,7 @@
           "profileKind": "spell-invocation",
           "qntMbtWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+              "deterministicReplayRationale": "The step has one action with no random choice, and it runs only from init. The replay allows two steps but stops after one, because no action is enabled then, so this compares one fixed case and explores no sequence.",
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/healing-stabilization-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-healing-stabilization-selected-identity.mbt.qnt",
@@ -19025,7 +19025,7 @@
           "obligationTitle": "Battle Spare the Dying target admission and zero-Hit-Point non-dead Stable lifecycle mutation",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+              "deterministicReplayRationale": "The step has one action with no random choice, and it runs only from init. The replay allows two steps but stops after one, because no action is enabled then, so this compares one fixed case and explores no sequence.",
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/healing-stabilization-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-healing-stabilization-selected-identity.mbt.qnt",
@@ -19036,7 +19036,7 @@
           "profileKind": "spell-invocation",
           "qntMbtWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+              "deterministicReplayRationale": "The step has one action with no random choice, and it runs only from init. The replay allows two steps but stops after one, because no action is enabled then, so this compares one fixed case and explores no sequence.",
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/healing-stabilization-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-healing-stabilization-selected-identity.mbt.qnt",
