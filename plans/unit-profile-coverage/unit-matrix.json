@@ -57244,14 +57244,11 @@
       "sourceRecordPath": "packages/surface/content/blindness_deafness.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-condition-save"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/command-move-end-turn-save-play.test.ts"
+        ]
       },
       "unitId": "blindness_deafness"
     },
@@ -58599,7 +58596,9 @@
           }
         ],
         "status": "owed",
-        "testPaths": []
+        "testPaths": [
+          "packages/mcp/src/command-move-end-turn-save-play.test.ts"
+        ]
       },
       "unitId": "command"
     },
