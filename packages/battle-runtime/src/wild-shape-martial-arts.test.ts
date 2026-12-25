@@ -429,7 +429,7 @@ const inSpiderFormWith = (gear: Gear, worn: readonly string[]): BattleState =>
 const bonusStrikes = (state: BattleState) =>
   martialArtsBonusUnarmedStrikeActionOptionsForActor(state, fighterId);
 
-// classes.md:5134 (Martial Arts): "while you are unarmed or wielding only Monk
+// classes.md:5137 (Martial Arts): "while you are unarmed or wielding only Monk
 // weapons and you aren't wearing armor or wielding a Shield". classes.md:3584
 // (Wild Shape): "Equipment that merges with the form has no effect while you're
 // in that form." A Monk 6's die is a d8 (Monk Features table).

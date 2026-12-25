@@ -1,5 +1,5 @@
 // A Monk / Druid made with the creation tools, whose gear merges with a Wild
-// Shape form or is used by it. .references/srd-5.2.1/classes.md:5134 (Martial
+// Shape form or is used by it. .references/srd-5.2.1/classes.md:5137 (Martial
 // Arts): "while you are unarmed or wielding only Monk weapons and you aren't
 // wearing armor or wielding a Shield." classes.md:3584 (Wild Shape): "Worn
 // equipment functions as normal" and "Equipment that merges with the form has no
