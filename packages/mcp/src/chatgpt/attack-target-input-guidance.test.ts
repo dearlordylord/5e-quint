@@ -22,6 +22,7 @@ import {
   fighterId,
   goblinAttackSubject,
   goblinId,
+  pushedTargetFill,
   requireResolved,
   spellRecord,
   startBattleSessionRight,
@@ -748,26 +749,23 @@ test("a push's question takes no answer without where its target ends", () => {
   const validate = createDraft2020JsonSchemaValidator().getValidator(
     requireJsonSchema(guidance?.fillSchema, "push fill"),
   );
-  const ends = (...spatialFacts: readonly object[]) => ({
-    kind: question.kind,
-    holeId: question.holeId,
-    value: goblinId,
-    spatialFacts,
-  });
-  const pushed = {
-    kind: "attackForcedMovement",
-    attackerId: fighterId,
-    targetId: goblinId,
-    disposition: {
-      kind: "pushed",
-      distanceFeet: 10,
-      destinationId: "pushed-away",
-      provokesOpportunityAttacks: false,
+  const disposition = {
+    kind: "pushed",
+    distanceFeet: movementFeet(10),
+    destinationId: battleTablePositionId("pushed-away"),
+    provokesOpportunityAttacks: false,
+  } as const;
+  const pushed = pushedTargetFill(question, disposition);
+  const pushedByAnother = pushedTargetFill(
+    {
+      ...question,
+      pushRequest: { ...question.pushRequest, pusherId: goblinId },
     },
-  };
-  expect(validate(ends(pushed)).valid).toBe(true);
-  expect(validate(ends()).valid).toBe(false);
-  expect(validate(ends({ ...pushed, attackerId: goblinId })).valid).toBe(false);
+    disposition,
+  );
+  expect(validate(pushed).valid).toBe(true);
+  expect(validate({ ...pushed, spatialFacts: [] }).valid).toBe(false);
+  expect(validate(pushedByAnother).valid).toBe(false);
 });
 
 // SRD 5.2.1 classes.md:5180 (Deflect Attacks): "choose a creature you can see
