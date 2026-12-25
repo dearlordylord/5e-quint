@@ -7,6 +7,7 @@ import { expect } from "vitest";
 import {
   type BattleActiveEffect,
   type BattleD20TestRoll,
+  type BattleAreaDifficultTerrainMovementFact,
   type BattlePersistentAreaSaveCompositeTrigger,
   type BattleStationaryPersistentAreaSaveDamageTrigger,
   type BattleTranslatingPersistentAreaSaveDamageTrigger,
@@ -520,6 +521,63 @@ export function withResistanceEffect(
       },
     },
   });
+}
+
+// The Companion touch-delivery target hole carries no spatial fact request.
+export function spawnedCompanionTouchSpellTargetFill(input: {
+  readonly hole: Extract<BattleHole, { readonly kind: "targetChoice" }>;
+  readonly ownerId: CombatantId;
+  readonly familiarId: CombatantId;
+  readonly targetId: CombatantId;
+}): Extract<BattleFill, { readonly kind: "targetChoice" }> {
+  return {
+    kind: "targetChoice",
+    holeId: input.hole.holeId,
+    value: input.targetId,
+    spatialFacts: [
+      {
+        kind: "spawnedCompanionTouchSpellTarget",
+        ownerId: input.ownerId,
+        familiarId: input.familiarId,
+        targetId: input.targetId,
+        sourceProcedureRef: battleProcedureExecutionRefForSpellHoleForTest(
+          input.hole,
+        ),
+      },
+    ],
+  };
+}
+
+// The Difficult Terrain fact of a movement across one hazard that damages by
+// distance, built from what the movement question asks.
+export function movementHazardTerrainAsAsked(
+  hole: Extract<BattleHole, { readonly kind: "movement" }>,
+  table: { readonly areaId: BattleAreaId; readonly damageDistanceFeet: number },
+): BattleAreaDifficultTerrainMovementFact {
+  const request = hole.factRequests.find(
+    (candidate) => candidate.kind === "areaDifficultTerrain",
+  );
+  if (request === undefined) {
+    throw new Error("The movement question asks about no Difficult Terrain.");
+  }
+  return {
+    ...request,
+    sources: request.sources.map((source) => {
+      if (
+        source.kind !== "areaMovementDistanceDamage" ||
+        source.areaId !== table.areaId
+      ) {
+        throw new Error(
+          `The movement question asks about ${source.kind} in ${source.areaId}, not the hazard in ${table.areaId}.`,
+        );
+      }
+      return {
+        ...source,
+        kind: source.kind,
+        damageDistanceFeet: movementFeet(table.damageDistanceFeet),
+      };
+    }),
+  };
 }
 
 export function spellTargetFill(

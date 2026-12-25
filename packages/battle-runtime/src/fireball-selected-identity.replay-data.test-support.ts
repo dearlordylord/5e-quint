@@ -19,6 +19,7 @@ export const fireballSelectedIdentityReplay = {
   describeLabel: "Fireball selected identity replay",
   taskId: "B23-FIREBALL-IDENTITY-WITNESS",
   initialProjection: { lastResult: "init" },
+  expectedInitialProjection: { lastResult: "init" },
   units: [
     {
       unitId: fireballUnitId,

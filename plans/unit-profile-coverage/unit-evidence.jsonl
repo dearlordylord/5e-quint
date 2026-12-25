@@ -33,15 +33,15 @@
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-damage-spells.test.ts","tag":"deterministic-admission-projection","taskId":"QMBT14"},"unitId":"ray_of_frost"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/rule-core-spells.mbt.test.ts","tag":"selected-identity-replay","taskId":"spell-procedure-core"},"unitId":"ray_of_frost"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-damage-spells.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV28D"},"unitId":"guiding_bolt"}
-{"evidence":{"ownerPath":"packages/battle-runtime/src/attack-spell-shape-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"attack-spell-shape"},"unitId":"guiding_bolt"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/attack-spell-shape-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"attack-spell-shape"},"unitId":"guiding_bolt"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-damage-spells.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV28B"},"unitId":"inflict_wounds"}
-{"evidence":{"ownerPath":"packages/battle-runtime/src/attack-spell-shape-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"attack-spell-shape"},"unitId":"inflict_wounds"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/attack-spell-shape-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"attack-spell-shape"},"unitId":"inflict_wounds"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-damage-spells.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV28D"},"unitId":"ray_of_sickness"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/level1-damage-spell-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"level1-damage-spell-selected-identity"},"unitId":"ray_of_sickness"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-damage-spells.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV28D"},"unitId":"shocking_grasp"}
-{"evidence":{"ownerPath":"packages/battle-runtime/src/attack-spell-shape-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"attack-spell-shape"},"unitId":"shocking_grasp"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/attack-spell-shape-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"attack-spell-shape"},"unitId":"shocking_grasp"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-damage-spells.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV89A"},"unitId":"chill_touch"}
-{"evidence":{"ownerPath":"packages/battle-runtime/src/attack-spell-shape-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"attack-spell-shape"},"unitId":"chill_touch"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/attack-spell-shape-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"attack-spell-shape"},"unitId":"chill_touch"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-damage-spells.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV28B"},"unitId":"poison_spray"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/level1-damage-spell-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"level1-damage-spell-selected-identity"},"unitId":"poison_spray"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-damage-spells.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV28B"},"unitId":"sacred_flame"}
@@ -98,7 +98,7 @@
 {"evidence":{"ownerPath":"packages/character-battle-runtime/src/fighter-indomitable-sdk-handoff.test.ts","tag":"selected-identity-replay","taskId":"L19D-04-FIGHTER-INDOMITABLE"},"unitId":"fighter_indomitable"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV72A"},"unitId":"bard_bardic_inspiration"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/battle-runtime.test-support.ts","tag":"deterministic-admission-projection","taskId":"SRDINV72B"},"unitId":"bard_bardic_inspiration"}
-{"evidence":{"ownerPath":"packages/battle-runtime/src/bardic-inspiration-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"L1D2-BARDIC-INSPIRATION-SCALING"},"unitId":"bard_bardic_inspiration"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/bardic-inspiration-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"L1D2-BARDIC-INSPIRATION-SCALING"},"unitId":"bard_bardic_inspiration"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV75A"},"unitId":"sorcerer_innate_sorcery"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/battle-runtime.test-support.ts","tag":"deterministic-admission-projection","taskId":"SRDINV75B"},"unitId":"sorcerer_innate_sorcery"}
 {"evidence":{"ownerPath":"packages/character-creation-runtime/src/class-feature-projections.mbt.test.ts","tag":"selected-identity-replay","taskId":"B6-CLASS-FEATURE-IDENTITY-BATCH-3"},"unitId":"sorcerer_font_of_magic"}
@@ -229,7 +229,7 @@
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-dancing-lights.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV88A"},"unitId":"dancing_lights"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"level1-spatial-witness"},"unitId":"dancing_lights"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-candidate-narrowing-spells.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV84A"},"unitId":"fire_bolt"}
-{"evidence":{"ownerPath":"packages/battle-runtime/src/attack-spell-shape-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"attack-spell-shape"},"unitId":"fire_bolt"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/attack-spell-shape-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"attack-spell-shape"},"unitId":"fire_bolt"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-candidate-narrowing-spells.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV84B"},"unitId":"sorcerous_burst"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/level1-damage-spell-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"level1-damage-spell-selected-identity"},"unitId":"sorcerous_burst"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/battle-runtime.test-support.ts","tag":"deterministic-admission-projection","taskId":"SRDINV84C"},"unitId":"spare_the_dying"}
@@ -311,7 +311,7 @@
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-weapon-override-and-rider-spells.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV84H"},"unitId":"shillelagh"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"L1E-SHILLELAGH"},"unitId":"shillelagh"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/find-familiar-lifecycle.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV84I5"},"unitId":"find_familiar"}
-{"evidence":{"ownerPath":"packages/battle-runtime/src/find-familiar-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"B22-FIND-FAMILIAR-IDENTITY-WITNESS"},"unitId":"find_familiar"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/find-familiar-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"B22-FIND-FAMILIAR-IDENTITY-WITNESS"},"unitId":"find_familiar"}
 {"evidence":{"ownerPath":"packages/character-creation-runtime/src/index.test.ts","tag":"deterministic-admission-projection","taskId":"AT-L1-03"},"unitId":"fighter_fighting_style"}
 {"evidence":{"ownerPath":"packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"L1D2-FIGHTER-FIGHTING-STYLE"},"unitId":"fighter_fighting_style"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/rests.test.ts","tag":"deterministic-admission-projection","taskId":"AT-L1-04"},"unitId":"fighter_weapon_mastery"}
@@ -409,7 +409,7 @@
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-mirror-image.test.ts","tag":"deterministic-admission-projection","taskId":"L12G-MISSING-MIRROR-IMAGE"},"unitId":"mirror_image"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts","tag":"deterministic-admission-projection","taskId":"L12G-SPELL-SPIDER-CLIMB"},"unitId":"spider_climb"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-roll-modifier-and-resistance-spells.test.ts","tag":"deterministic-admission-projection","taskId":"L12G-SPELL-PROTECTION-FROM-POISON"},"unitId":"protection_from_poison"}
-{"evidence":{"ownerPath":"packages/battle-runtime/src/condition-removal-protection-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"RKBC-SPELL-DIRECT-CONDITION-REMOVAL-PARITY"},"unitId":"protection_from_poison"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/condition-removal-protection-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"RKBC-SPELL-DIRECT-CONDITION-REMOVAL-PARITY"},"unitId":"protection_from_poison"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-roll-modifier-and-resistance-spells.test.ts","tag":"selected-identity-replay","taskId":"L5-B08-PROTECTION-FROM-ENERGY"},"unitId":"protection_from_energy"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-roll-modifier-and-resistance-spells.test.ts","tag":"deterministic-admission-projection","taskId":"L5-B08-PROTECTION-FROM-ENERGY"},"unitId":"protection_from_energy"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/level3-spell-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"L5UG-GATE-04-LEVEL15-SELECTED-IDENTITY-WITNESSES"},"unitId":"protection_from_energy"}
@@ -417,7 +417,7 @@
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-save-condition-spells.test.ts","tag":"deterministic-admission-projection","taskId":"L12G-SPELL-HOLD-PERSON"},"unitId":"hold_person"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-invisibility.test.ts","tag":"deterministic-admission-projection","taskId":"L12G-SPELL-INVISIBILITY"},"unitId":"invisibility"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-save-condition-spells.test.ts","tag":"deterministic-admission-projection","taskId":"L12G-SPELL-LESSER-RESTORATION"},"unitId":"lesser_restoration"}
-{"evidence":{"ownerPath":"packages/battle-runtime/src/condition-removal-protection-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"RKBC-SPELL-DIRECT-CONDITION-REMOVAL-PARITY"},"unitId":"lesser_restoration"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/condition-removal-protection-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"RKBC-SPELL-DIRECT-CONDITION-REMOVAL-PARITY"},"unitId":"lesser_restoration"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-alter-self.test.ts","tag":"deterministic-admission-projection","taskId":"L12G-FOLLOWUP-ALTER-SELF-NATURAL-WEAPONS-RUNTIME"},"unitId":"alter_self"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-moonbeam.test.ts","tag":"deterministic-admission-projection","taskId":"L12G-FOLLOWUP-MOONBEAM-MOVABLE-ZONE-RUNTIME"},"unitId":"moonbeam"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"condition-saving-throw-lifecycle"},"unitId":"hold_person"}
@@ -665,7 +665,7 @@
 {"evidence":{"ownerPath":"packages/character-creation-runtime/src/repeated-feat-grants.test.ts","tag":"deterministic-admission-projection","taskId":"FEATURE-563"},"unitId":"sorcerer_ability_score_improvement_l4"}
 {"evidence":{"ownerPath":"packages/character-creation-runtime/src/repeated-feat-grants.test.ts","tag":"deterministic-admission-projection","taskId":"FEATURE-563"},"unitId":"warlock_ability_score_improvement_l4"}
 {"evidence":{"ownerPath":"packages/character-creation-runtime/src/repeated-feat-grants.test.ts","tag":"deterministic-admission-projection","taskId":"FEATURE-563"},"unitId":"wizard_ability_score_improvement_l4"}
-{"evidence":{"ownerPath":"packages/battle-runtime/src/attack-roll-defense.mbt.test.ts","tag":"selected-identity-replay","taskId":"FEATURE-585"},"unitId":"ranger_defensive_tactics"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/attack-roll-defense-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"FEATURE-585"},"unitId":"ranger_defensive_tactics"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/marked-creature-defenses.mbt.test.ts","tag":"selected-identity-replay","taskId":"FEATURE-568"},"unitId":"ranger_hunters_lore"}
 {"evidence":{"ownerPath":"packages/character-battle-runtime/src/barbarian-level7-sdk-handoff.test.ts","tag":"deterministic-admission-projection","taskId":"FACTORY-578"},"unitId":"barbarian_feral_instinct"}
 {"evidence":{"ownerPath":"packages/character-battle-runtime/src/barbarian-level7-sdk-handoff.test.ts","tag":"selected-identity-replay","taskId":"FACTORY-578"},"unitId":"barbarian_feral_instinct"}

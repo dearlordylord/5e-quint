@@ -5,12 +5,13 @@ import {
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleStateWithAllocatedEffectOccurrencesForTest } from "./battle-runtime.test-support.ts";
 import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-condition-removal-protection
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-direct-condition-removal
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.CONDITION_REMOVAL_AND_PROTECTION
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay RKBC-SPELL-DIRECT-CONDITION-REMOVAL-PARITY lesser_restoration protection_from_poison
 // UNIT-IDENTITY-REPLAY: RKBC-SPELL-DIRECT-CONDITION-REMOVAL-PARITY lesser_restoration doResolveLesserRestorationChoice doResolveLesserRestorationConcentrationCleanup
 // UNIT-IDENTITY-REPLAY: RKBC-SPELL-DIRECT-CONDITION-REMOVAL-PARITY protection_from_poison doResolveProtectionFromPoison
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import type {
   BattleActiveEffect,
   BattleProcedureExecutionRef,
@@ -61,13 +62,6 @@ type ConditionRemovalProtectionSelectedIdentityProjection = {
     | "protectionFromPoison";
 };
 
-const CONDITION_REMOVAL_PROTECTION_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG = {
-  Init: "init",
-  LesserRestorationChoice: "lesserRestorationChoice",
-  LesserRestorationConcentration: "lesserRestorationConcentration",
-  ProtectionFromPoison: "protectionFromPoison",
-} as const;
-
 type DamageResistanceEffect = Extract<
   BattleActiveEffect,
   { readonly kind: "damageResistance" }
@@ -77,39 +71,39 @@ type ConditionSavingThrowRollModeEffect = Extract<
   { readonly kind: "conditionSavingThrowRollMode" }
 >;
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Condition removal and protection selected identity replay",
   taskId: "RKBC-SPELL-DIRECT-CONDITION-REMOVAL-PARITY",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-condition-removal-protection-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult:
-      CONDITION_REMOVAL_PROTECTION_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG,
-  },
-  projectionSchema: {
-    targetParalyzed: "bool",
-    targetPoisoned: "bool",
-    targetEffectCount: "int",
-    casterConcentrating: "bool",
-    targetHasPoisonResistance: "bool",
-    targetHasPoisonSaveAdvantage: "bool",
-    secondLevelSlotsExpended: "int",
-    actionAvailable: "bool",
-    bonusActionAvailable: "bool",
-    lastResult: "variant",
-  },
   initialProjection: expectedProjection(),
+  expectedInitialProjection: {
+    targetParalyzed: false,
+    targetPoisoned: false,
+    targetEffectCount: 0,
+    casterConcentrating: false,
+    targetHasPoisonResistance: false,
+    targetHasPoisonSaveAdvantage: false,
+    secondLevelSlotsExpended: 0,
+    actionAvailable: true,
+    bonusActionAvailable: true,
+    lastResult: "init",
+  },
   units: [
     {
       unitId: lesserRestorationUnitId,
       procedures: [
         {
+          projectionAfter: {
+            targetParalyzed: false,
+            targetPoisoned: true,
+            targetEffectCount: 1,
+            casterConcentrating: false,
+            targetHasPoisonResistance: false,
+            targetHasPoisonSaveAdvantage: false,
+            secondLevelSlotsExpended: 1,
+            actionAvailable: true,
+            bonusActionAvailable: false,
+            lastResult: "lesserRestorationChoice",
+          },
           actionName: "doResolveLesserRestorationChoice",
           discover: () =>
             projectConditionRemovalProtectionSelectedIdentityState(
@@ -118,6 +112,18 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            targetParalyzed: false,
+            targetPoisoned: false,
+            targetEffectCount: 0,
+            casterConcentrating: false,
+            targetHasPoisonResistance: false,
+            targetHasPoisonSaveAdvantage: false,
+            secondLevelSlotsExpended: 1,
+            actionAvailable: true,
+            bonusActionAvailable: false,
+            lastResult: "lesserRestorationConcentration",
+          },
           actionName: "doResolveLesserRestorationConcentrationCleanup",
           discover: () =>
             projectConditionRemovalProtectionSelectedIdentityState(
@@ -131,6 +137,18 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: protectionFromPoisonUnitId,
       procedures: [
         {
+          projectionAfter: {
+            targetParalyzed: false,
+            targetPoisoned: false,
+            targetEffectCount: 2,
+            casterConcentrating: false,
+            targetHasPoisonResistance: true,
+            targetHasPoisonSaveAdvantage: true,
+            secondLevelSlotsExpended: 1,
+            actionAvailable: false,
+            bonusActionAvailable: true,
+            lastResult: "protectionFromPoison",
+          },
           actionName: "doResolveProtectionFromPoison",
           discover: () => {
             const resolved = resolveProtectionFromPoisonBattle();
