@@ -266,7 +266,10 @@ test("every list of an answer has a meaning, and every meaning has a list", () =
   const unknown = lists.filter(
     ({ field, holder }) => battleFillListKey(field, holder) === undefined,
   );
-  expect([...new Set(unknown.map(({ path }) => path))]).toEqual([]);
+  expect(
+    [...new Set(unknown.map(({ path }) => path))],
+    "Say in BATTLE_FILL_LISTS (battle-reducer/battle-fill-lists.ts) whether each list here is an order or a set to the engine.",
+  ).toEqual([]);
 
   const used = lists.map(({ field, holder }) =>
     battleFillListKey(field, holder),
