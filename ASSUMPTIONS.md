@@ -3666,8 +3666,9 @@ the creature equal to that total or force the creature to make a Constitution
 saving throw. On a failed save, the creature takes Necrotic or Radiant damage
 (your choice) equal to that total." The text puts the roll before the choice
 between healing and damage, and the damage type at the failed save. The model
-asks for both before the roll, which departs from that order; issue #1256 asks
-for it. The target is fixed before the roll in either order, so the order
+asks for both before the roll, which departs from that order. Issue #1256 asks
+for it for healing or damage, and the damage type is asked in the same question.
+The target is fixed before the roll in either order, so the order
 matters only to a Cleric who would heal or hurt the same creature depending on
 the number. `.references/srd-5.2.1/playing-the-game.md:1156`: "it's possible to
 deal 0 damage but not negative damage." Battle doesn't track a held Holy Symbol.

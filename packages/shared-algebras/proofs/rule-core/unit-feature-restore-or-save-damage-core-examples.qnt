@@ -67,6 +67,8 @@ module unitFeatureRestoreOrSaveDamageCoreExamples {
       assert(divineSparkDamage(total, false, resistant) == 5),
       assert(divineSparkDamage(total, true, resistant) == 1),
       assert(divineSparkDamage(divineSparkTotal(1, -2), false, unlowered) == 0),
+      assert(divineSparkDamage(divineSparkTotal(1, 0), true, enfeebled) == 0),
+      assert(divineSparkDamage(divineSparkTotal(1, 0), false, resistant) == 0),
     }
   }
 

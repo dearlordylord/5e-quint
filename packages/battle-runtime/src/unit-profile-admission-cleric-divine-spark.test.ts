@@ -230,6 +230,42 @@ describe("Cleric Divine Spark", () => {
     ).toMatchObject({ tag: "invalid", message });
   });
 
+  test.each(["half", "threeQuarters"] as const)(
+    "takes a target the table reports behind %s cover",
+    (cover) => {
+      const session = divineSparkBattle();
+      const target = targetFill(
+        session,
+        divineSparkProcedureRef(session),
+        goblinId,
+      );
+
+      expect(
+        pending(
+          resolve(session, [
+            effectFill(session, "radiantDamage"),
+            {
+              ...target,
+              spatialFacts: (target.spatialFacts ?? []).map((fact) =>
+                fact.kind === "unitFeatureVisibleTargetWithinRange"
+                  ? {
+                      ...fact,
+                      sightFacts: {
+                        hasSightLine: true,
+                        illumination: "brightLight" as const,
+                        distanceFeet: movementFeet(10),
+                        cover,
+                      },
+                    }
+                  : fact,
+              ),
+            },
+          ]),
+        ).map(({ kind }) => kind),
+      ).toEqual(["rolledDice"]);
+    },
+  );
+
   test("refuses each wrong answer to its questions", () => {
     const session = divineSparkBattle();
     const procedureRef = divineSparkProcedureRef(session);
@@ -491,6 +527,43 @@ describe("Cleric Divine Spark", () => {
       expect(hitPointsLost(true)).toBe(saved);
     },
   );
+
+  // spells.md, "Resistance": "A creature can benefit from this spell only once
+  // per turn."
+  test("uses up Resistance for the turn", () => {
+    const session = withEffect(divineSparkBattle(), goblinId, {
+      ...CAST_BY_ALLY,
+      kind: "spellDamageReduction",
+      amount: { dice: 1, dieSize: 4 },
+      damageType: "radiant",
+      usedThisTurn: false,
+    });
+    const fills = [
+      ...damageFills(session, "radiantDamage", goblinId, [5]),
+      saveFill(session, goblinId, false),
+    ];
+    const { holeId: reduction } = requireHole(
+      pending(resolve(session, fills)),
+      "rolledDice",
+    );
+    const damaged = resolved(
+      resolve(session, [
+        ...fills,
+        {
+          kind: "rolledDice",
+          holeId: reduction,
+          value: rolledDiceGroups([[3]]),
+        },
+      ]),
+    );
+
+    expect(requireCombatant(damaged, goblinId).activeEffects).toContainEqual(
+      expect.objectContaining({
+        kind: "spellDamageReduction",
+        usedThisTurn: true,
+      }),
+    );
+  });
 
   test("reads the save that stands after the target's Heroic Inspiration", () => {
     const session = withInspiredAlly(divineSparkBattle());

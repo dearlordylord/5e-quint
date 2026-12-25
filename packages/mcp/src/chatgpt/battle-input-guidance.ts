@@ -171,7 +171,7 @@ function chosenTargetFactInstructions(hole: BattleHole): readonly string[] {
       ).pipe(
         Match.discriminatorsExhaustive("kind")({
           unitFeatureVisibleTargetWithinRange: () =>
-            "it is visible and within range",
+            "it is visible, within range and not behind Total Cover (a window it is seen through can give Total Cover)",
           unitFeatureTargetWithinRange: () =>
             "it is within range; it need not be visible",
           magicActionHealingPoolTargetWithinRange: () =>

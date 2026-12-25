@@ -563,7 +563,7 @@ describe.each(SURFACES)("Divine Spark on the %s surface", (surface) => {
           (await table.call("read_battle_state", {})).json,
         ).chatGptBattleOperations.inputs;
         expect(input.instructions).toContain(
-          "Supply one spatialFacts entry matching targetSpatialFactRequest for each chosen target, confirming that it is visible and within range.",
+          "Supply one spatialFacts entry matching targetSpatialFactRequest for each chosen target, confirming that it is visible, within range and not behind Total Cover (a window it is seen through can give Total Cover).",
         );
         expect(JSON.stringify(input.fillSchema)).toContain(
           '"damageSourceWithinReactionRange"',
