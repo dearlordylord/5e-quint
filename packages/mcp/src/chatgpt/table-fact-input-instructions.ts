@@ -33,6 +33,7 @@ import {
   SPELL_COVER_INSTRUCTION,
   SECONDARY_DAMAGE_TARGET_INSTRUCTION,
   SPELL_LEAP_INSTRUCTION,
+  SPHERE_TARGETS_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
 } from "../battle-table-fact-instructions.ts";
@@ -154,6 +155,10 @@ const FACT_INSTRUCTIONS: readonly {
       hole.kind === "targetChoice" &&
       hole.visibleSecondaryDamageTargetRequest !== undefined,
     instruction: SECONDARY_DAMAGE_TARGET_INSTRUCTION,
+  },
+  {
+    applies: (hole) => "sphereTargetsFactRequest" in hole,
+    instruction: SPHERE_TARGETS_INSTRUCTION,
   },
   { applies: battleHoleAcceptsNotTaken, instruction: NOT_TAKEN_INSTRUCTION },
   { applies: targetQuestionAcceptsDecline, instruction: NO_TARGET_INSTRUCTION },

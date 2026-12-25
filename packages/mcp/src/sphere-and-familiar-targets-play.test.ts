@@ -12,7 +12,10 @@ import {
   srdStatBlock,
 } from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
 import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
-import { KNOWN_WILLING_INSTRUCTION } from "./battle-table-fact-instructions.ts";
+import {
+  KNOWN_WILLING_INSTRUCTION,
+  SPHERE_TARGETS_INSTRUCTION,
+} from "./battle-table-fact-instructions.ts";
 import { createsCaster } from "./created-casters.test-support.ts";
 import { noting } from "./damage-reaction-answers.test-support.ts";
 import { touchesThroughFamiliar } from "./familiar-touch-answers.test-support.ts";
@@ -268,6 +271,12 @@ describe.each(SURFACES)(
             radiusFeet: 30,
           },
         });
+        if (surface === "chatgpt") {
+          const [input] = Schema.decodeUnknownSync(InputsSchema)(
+            (await table.call("read_battle_state", {})).json,
+          ).chatGptBattleOperations.inputs;
+          expect(input.instructions).toContain(SPHERE_TARGETS_INSTRUCTION);
+        }
         const both = [CLERIC, OGRE];
         const sphere = (targetIds: readonly string[]) =>
           copyOf(question, "sphereTargetsFactRequest", {
