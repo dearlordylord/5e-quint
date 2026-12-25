@@ -1,0 +1,9 @@
+{
+  "about": "A slot on another creature's turn is another turn: Shield after a Fireball.",
+  "roster": [
+    {"id": "wizard", "sheet": "wizard5", "init": 18, "hp": 9},
+    {"id": "goblin", "sheet": "goblin", "init": 15},
+    {"id": "skeleton", "sheet": "skeleton", "init": 10}
+  ],
+  "inputs": [["burning-hands skeleton", "dice 1 1 1", "d20 18"], "end", "attack wizard", "d20 12", "shield", "end", "end", "end"]
+}

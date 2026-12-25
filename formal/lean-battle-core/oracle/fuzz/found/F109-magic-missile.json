@@ -1,0 +1,50 @@
+{
+ "about": "Magic Missile at the ogre, and somebody else has Shield and Counterspell.",
+ "roster": [
+  {
+   "id": "a",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "magic-missile"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "b",
+   "sheet": "caster-wizard",
+   "init": 20,
+   "team": "foes",
+   "with": {
+    "spells": [
+     "shield",
+     "counterspell"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 5,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "magic-missile ogre ogre ogre",
+   "shield",
+   "dice 1 for=ogre",
+   "dice 1 for=ogre",
+   "dice 1 for=ogre",
+   "?decline counterspell"
+  ]
+ ],
+ "known": {
+  "finding": "F109",
+  "says": "at input 1 \"magic-missile ogre ogre ogre & shield & dice 1 for=ogre & dice 1 for=ogre & dice 1 for=ogre & ?decline counterspell\": TS [accepted; + b has shield; b.ac: 12 -> 17; b.reaction: true -> false; b.slot1: 4 -> 3] Lean [rejected: unexpected-input]"
+ }
+}

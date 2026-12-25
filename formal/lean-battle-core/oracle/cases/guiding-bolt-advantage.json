@@ -1,0 +1,9 @@
+{
+  "about": "4d6 and Advantage for the next attack only.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "fighter", "sheet": "fighter1", "init": 16},
+    {"id": "skeleton", "sheet": "skeleton", "init": 10}
+  ],
+  "inputs": ["guiding-bolt skeleton", "d20 12", "dice 1 1 1 1", "end", "attack skeleton", "d20 3 4", "end", "end", "end", "attack skeleton", "d20 3", "end"]
+}

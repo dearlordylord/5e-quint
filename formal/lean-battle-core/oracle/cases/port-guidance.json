@@ -1,0 +1,44 @@
+{
+ "about": "1d4 on the checks with one skill: Athletics, not Acrobatics.",
+ "roster": [
+  {
+   "id": "fighter",
+   "sheet": "fighter1",
+   "init": 25,
+   "team": "party"
+  },
+  {
+   "id": "rogue",
+   "sheet": "rogue5",
+   "init": 18,
+   "team": "foes"
+  },
+  {
+   "id": "cleric",
+   "sheet": "caster-cleric",
+   "init": 20,
+   "team": "foes",
+   "with": {
+    "spells": [],
+    "cantrips": [
+     "guidance"
+    ]
+   }
+  }
+ ],
+ "inputs": [
+  "grapple rogue",
+  "d20 2",
+  "end",
+  "guidance/athletics rogue",
+  "end",
+  "escape @rogue:way-1",
+  "d20 2",
+  "end",
+  "end",
+  "end",
+  "escape",
+  "d20 9 +3",
+  "end"
+ ]
+}

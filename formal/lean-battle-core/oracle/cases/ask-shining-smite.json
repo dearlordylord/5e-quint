@@ -1,0 +1,51 @@
+{
+ "about": "2d6 Radiant at the hit, and Advantage on attacks against the target.",
+ "roster": [
+  {
+   "id": "paladin",
+   "sheet": "caster-paladin",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "shining-smite"
+    ],
+    "cantrips": [],
+    "weapon": "longsword",
+    "answers": [
+     "shining-smite"
+    ],
+    "features": [
+     "extra-attack"
+    ]
+   }
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 15,
+   "team": "party"
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 9,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "attack ogre",
+   "d20 19",
+   "shining-smite",
+   "dice 1 1 1"
+  ],
+  "end",
+  "attack ogre",
+  [
+   "d20 2 19",
+   "dice 1"
+  ],
+  "end"
+ ]
+}

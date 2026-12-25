@@ -1,0 +1,36 @@
+{
+ "about": "A creature with Hit Points is no target.",
+ "roster": [
+  {
+   "id": "c",
+   "sheet": "caster-cleric",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [],
+    "cantrips": [
+     "spare-the-dying"
+    ]
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 5,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  "spare-the-dying fighter"
+ ],
+ "known": {
+  "finding": "F40",
+  "says": "at input 1 \"spare-the-dying fighter\": TS [rejected: not-available] Lean [accepted; turn.action: 1 -> 0]"
+ }
+}

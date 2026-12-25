@@ -1,0 +1,8 @@
+{
+  "about": "2d8 + 3, and 2d8 more for each slot level. Not above the maximum.",
+  "roster": [
+    {"id": "cleric", "sheet": "caster-cleric", "init": 25, "with": {"spells": ["cure-wounds"], "cantrips": []}, "hp": 50},
+    {"id": "giant", "sheet": "srd-ogre", "init": 5}
+  ],
+  "inputs": ["cure-wounds cleric", "dice 1 8", "end", "end", "cure-wounds/3 cleric", "dice 1 1 1 1 1 1", "end", "end", "cure-wounds/9 cleric", "dice 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8"]
+}

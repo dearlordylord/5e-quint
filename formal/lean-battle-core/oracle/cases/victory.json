@@ -1,0 +1,8 @@
+{
+  "about": "The last foe falls.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter1", "init": 16},
+    {"id": "goblin", "sheet": "goblin", "init": 15, "hp": 1}
+  ],
+  "inputs": ["attack goblin", "d20 15", "dice 1"]
+}

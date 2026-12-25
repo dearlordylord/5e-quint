@@ -1,0 +1,5 @@
+{
+  "arcane_sword": {"later": true, "srd": "On your later turns, you can take a Bonus Action to move the sword and repeat the attack"},
+  "flaming_sphere": {"targets": 1, "srd": "If you move the sphere into a creature's space, that creature makes the save against the sphere, and the sphere stops moving for the turn"},
+  "maze": {"skill": "investigation", "srd": "it makes a DC 20 Intelligence (Investigation) check"}
+}

@@ -1,0 +1,8 @@
+{
+  "about": "Temporary Hit Points go first.",
+  "roster": [
+    {"id": "goblin", "sheet": "goblin", "init": 25, "tempHp": 4},
+    {"id": "fighter", "sheet": "fighter1", "init": 20}
+  ],
+  "inputs": ["end", "attack goblin", "d20 15", "dice 3", "end"]
+}

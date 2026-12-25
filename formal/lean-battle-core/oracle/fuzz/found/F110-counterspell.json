@@ -1,0 +1,52 @@
+{
+ "about": "An Invisible caster is countered.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "fireball",
+     "invisibility"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "sorcerer",
+   "sheet": "caster-sorcerer",
+   "init": 20,
+   "team": "foes",
+   "with": {
+    "spells": [
+     "counterspell"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 5,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "invisibility/3 wizard",
+  "decline counterspell",
+  "end",
+  "end",
+  "end",
+  [
+   "fireball ogre",
+   "counterspell",
+   "d20 1 for=wizard.con"
+  ]
+ ],
+ "known": {
+  "finding": "F110",
+  "says": "at input 6 \"fireball ogre & counterspell & d20 1 for=wizard.con\": TS [- wizard has concentrating; - wizard has invisibility; - wizard has invisible] Lean []"
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "about": "10 feet faster at once, also for the caster itself, and for an ally on its turn.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "longstrider"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 20,
+   "team": "party"
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "move",
+  "longstrider wizard",
+  "move",
+  "end",
+  "move",
+  "end",
+  "end",
+  "longstrider/2 fighter ogre",
+  "end",
+  "move",
+  "dash",
+  "end",
+  "move",
+  "end"
+ ]
+}

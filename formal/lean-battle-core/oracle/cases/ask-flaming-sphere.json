@@ -1,0 +1,46 @@
+{
+ "about": "The sphere is rolled into the ogre, and burns whoever ends a turn beside it.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "flaming-sphere"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 9,
+   "team": "foes"
+  },
+  {
+   "id": "giant",
+   "sheet": "srd-hill-giant",
+   "init": 8,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "flaming-sphere",
+  "end",
+  "end",
+  "end",
+  [
+   "flaming-sphere.moveOnto ogre",
+   "d20 1",
+   "dice 1 1"
+  ],
+  "end",
+  [
+   "end @ogre:in-srd-flaming-sphere.int",
+   "d20 1",
+   "dice 1 1"
+  ]
+ ]
+}

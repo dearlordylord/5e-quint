@@ -1,0 +1,48 @@
+{
+ "about": "A Potion of Giant Strength for a stat block.",
+ "roster": [
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "content": true,
+    "features": [
+     "extra-attack"
+    ],
+    "uses": {
+     "potion-of-giant-strength-cloud": 1
+    },
+    "items": [
+     "potion-of-giant-strength-cloud"
+    ]
+   }
+  },
+  {
+   "id": "djinni",
+   "sheet": "srd-djinni",
+   "init": 20,
+   "team": "party"
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 5,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "potion-of-giant-strength-cloud djinni",
+  "end",
+  [
+   "storm-blade ogre",
+   "d20 15",
+   "dice 1 1 1 1"
+  ]
+ ],
+ "known": {
+  "finding": "F98",
+  "says": "at input 3 \"storm-blade ogre & d20 15 & dice 1 1 1 1\": TS [ogre.hp: 68 -> 59] Lean [ogre.hp: 68 -> 56]"
+ }
+}

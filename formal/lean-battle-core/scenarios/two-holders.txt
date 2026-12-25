@@ -1,0 +1,27 @@
+grant 0 hold-person
+grant 1 hold-person
+grant 3 test-humanoid
+hold-person 3
+d20 1
+end
+end
+d20 1
+end
+hold-person 3
+d20 1
+end
+end
+attack 0
+end
+d20 20
+d20 3
+end
+end
+end
+attack 0
+end
+d20 19
+end
+end
+end
+attack 0

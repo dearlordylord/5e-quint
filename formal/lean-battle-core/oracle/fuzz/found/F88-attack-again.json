@@ -1,0 +1,82 @@
+{
+ "about": "Found by the fuzzer at seed 1050, 1056, 1074, 1105, 1623.",
+ "roster": [
+  {
+   "id": "ranger",
+   "sheet": "caster-ranger",
+   "with": {
+    "content": true,
+    "class": "ranger",
+    "level": 7,
+    "abilities": [
+     10,
+     14,
+     14,
+     16,
+     16,
+     16
+    ],
+    "saves": [
+     "str",
+     "dex"
+    ],
+    "ac": 12,
+    "uses": {},
+    "speed": 30,
+    "maxHp": 60,
+    "features": [
+     "extra-attack",
+     "roving",
+     "defensive-tactics/escape-the-horde",
+     "hunters-prey/colossus-slayer",
+     "favored-enemy"
+    ],
+    "cantrips": [],
+    "slots": [
+     4,
+     3
+    ],
+    "subclass": "ranger_hunter",
+    "huntersPrey": "woundedTargetWeaponDamage",
+    "defense": {
+     "kind": "attackRollDefense",
+     "selection": "opportunityAttackDisadvantage"
+    },
+    "weaponUse": "dex",
+    "without": [
+     "stunning-strike",
+     "divine-smite",
+     "deflect-attacks",
+     "uncanny-dodge",
+     "hellish-rebuke",
+     "cutting-words",
+     "cutting-words.damage",
+     "sneak-attack"
+    ],
+    "spells": []
+   },
+   "init": 20,
+   "team": "party"
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter2",
+   "init": 25,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "dodge",
+  "end",
+  "grapple fighter",
+  "d20 5 for=fighter.str",
+  [
+   "attack-again fighter",
+   "d20 10"
+  ]
+ ],
+ "known": {
+  "finding": "F88",
+  "says": "at input 5 \"attack-again fighter & d20 10\": TS [accepted; turn.attacks: 1 -> 0; asks: command] Lean [rejected: bad-roll-shape; asks: attack-roll by ranger against fighter disadvantage]"
+ }
+}

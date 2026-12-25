@@ -1,0 +1,48 @@
+{
+ "about": "Cutting Words makes a hit a miss, and the Rogue can still halve it.",
+ "roster": [
+  {
+   "id": "bard",
+   "sheet": "caster-bard",
+   "init": 22,
+   "team": "party",
+   "with": {
+    "spells": [],
+    "cantrips": [],
+    "features": [
+     "bardic-inspiration",
+     "cutting-words"
+    ],
+    "subclass": "bard_college_of_lore",
+    "without": [
+     "cutting-words.damage"
+    ]
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 25,
+   "team": "foes"
+  },
+  {
+   "id": "rogue",
+   "sheet": "rogue5",
+   "init": 20,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  [
+   "greatclub rogue",
+   "d20 8",
+   "cutting-words",
+   "dice 12",
+   "uncanny-dodge"
+  ]
+ ],
+ "known": {
+  "finding": "F77",
+  "says": "at input 1 \"greatclub rogue & d20 8 & cutting-words & dice 12 & uncanny-dodge\": TS [accepted; rogue.reaction: true -> false] Lean [rejected: unexpected-input]"
+ }
+}

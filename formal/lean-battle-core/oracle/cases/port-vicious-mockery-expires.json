@@ -1,0 +1,8 @@
+{
+  "about": "The Disadvantage is gone after the target's next turn.",
+  "roster": [
+    {"id": "bard", "sheet": "caster-bard", "init": 25, "with": {"spells": [], "cantrips": ["vicious-mockery"]}},
+    {"id": "giant", "sheet": "srd-ogre", "init": 5}
+  ],
+  "inputs": [["vicious-mockery giant", "dice 1 2 3 4", "d20 1"], "end", "end", "end", "greatclub bard", "d20 2"]
+}

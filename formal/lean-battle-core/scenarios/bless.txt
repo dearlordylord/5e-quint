@@ -1,0 +1,49 @@
+grant 1 bless
+grant 1 bless
+grant 3 shield
+end
+end
+end
+bless 0 1 2 3
+bless 0 1
+end
+attack 3
+d20 7
+d20 7 +5
+d20 7 +3
+shield
+end
+dodge
+end
+end
+sacred-flame 0
+d20 9 +3
+end
+attack 3
+d20 15 10
+d20 15 10 +4
+shield
+dice 4
+end
+end
+end
+bless 1
+end
+attack 3
+d20 2
+end
+end
+end
+bless 0
+end
+attack 3
+d20 2 +1
+end
+attack 1
+d20 20
+dice 12
+end
+end
+d20 10
+attack 3
+d20 2

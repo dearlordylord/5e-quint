@@ -1,0 +1,36 @@
+grant 0 rage
+grant 0 srd-weapon-mace
+grant 0 srd-barbarian-reckless-attack
+grant 0 srd-barbarian-frenzy
+grant 0 srd-barbarian-retaliation
+grant 0 srd-fireball.int
+grant 1 srd-druid-wild-companion
+grant 1 srd-invisibility
+grant 1 srd-species-goliath-large-form
+grant 3 srd-ogre
+grant 2 srd-ogre
+rage
+srd-fireball.int 3
+srd-barbarian-reckless-attack
+attack-again 3
+d20 2 18
+srd-barbarian-frenzy
+dice 1 2
+end
+attack 0
+d20 2 18
+dice 3
+srd-barbarian-retaliation
+d20 2 18
+dice 1
+end
+end
+srd-druid-wild-companion/owl/wild-shape
+end
+attack 0
+end
+srd-barbarian-reckless-attack
+attack-again 3
+d20 2 3
+srd-barbarian-reckless-attack
+end

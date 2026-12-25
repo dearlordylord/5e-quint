@@ -1,0 +1,35 @@
+{
+ "about": "A levitated creature walks.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "levitate"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 20,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "levitate ogre",
+   "d20 1 for=ogre.con"
+  ],
+  "end",
+  "move"
+ ],
+ "known": {
+  "finding": "F105",
+  "says": "at input 3 \"move\": TS [rejected: not-available] Lean [accepted; turn.movement: 40 -> 35]"
+ }
+}

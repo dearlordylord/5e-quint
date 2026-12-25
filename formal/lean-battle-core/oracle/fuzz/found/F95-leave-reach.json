@@ -1,0 +1,80 @@
+{
+ "about": "Found by the fuzzer at seed 527.",
+ "roster": [
+  {
+   "id": "bard",
+   "sheet": "caster-bard",
+   "with": {
+    "content": true,
+    "class": "bard",
+    "level": 17,
+    "abilities": [
+     10,
+     14,
+     14,
+     16,
+     16,
+     16
+    ],
+    "saves": [
+     "dex",
+     "cha"
+    ],
+    "ac": 12,
+    "uses": {},
+    "speed": 30,
+    "maxHp": 122,
+    "features": [
+     "bardic-inspiration",
+     "cutting-words"
+    ],
+    "slots": [
+     4,
+     3,
+     3,
+     3,
+     2,
+     1,
+     1,
+     1,
+     1
+    ],
+    "subclass": "bard_college_of_lore",
+    "weaponUse": "dex",
+    "without": [
+     "stunning-strike",
+     "divine-smite",
+     "deflect-attacks",
+     "uncanny-dodge",
+     "hellish-rebuke",
+     "cutting-words.damage",
+     "sneak-attack"
+    ],
+    "cantrips": [],
+    "spells": [
+     "invisibility"
+    ]
+   },
+   "init": 25,
+   "team": "party"
+  },
+  {
+   "id": "remorhaz",
+   "sheet": "srd-ogre",
+   "init": 20,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "invisibility remorhaz",
+  [
+   "leave-reach remorhaz",
+   "opportunity-attack",
+   "d20 1 1"
+  ]
+ ],
+ "known": {
+  "finding": "F95",
+  "says": "at input 2 \"leave-reach remorhaz & opportunity-attack & d20 1 1\": TS [] Lean [- bard has concentrating; - remorhaz has invisibility; - remorhaz has invisible]"
+ }
+}

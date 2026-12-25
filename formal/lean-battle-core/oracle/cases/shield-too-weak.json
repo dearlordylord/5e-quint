@@ -1,0 +1,8 @@
+{
+  "about": "The hit stands if 5 more AC is not enough.",
+  "roster": [
+    {"id": "goblin", "sheet": "goblin", "init": 25},
+    {"id": "wizard", "sheet": "wizard5", "init": 18}
+  ],
+  "inputs": ["attack wizard", "d20 17", "shield", "dice 3", "end"]
+}

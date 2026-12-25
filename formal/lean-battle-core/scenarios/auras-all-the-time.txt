@@ -1,0 +1,30 @@
+grant 0 srd-paladin-aura-of-protection
+grant 0 srd-rod-of-alertness.5
+grant 1 srd-stinking-cloud.wis
+grant 2 srd-hobgoblin-captain
+grant 3 srd-ogre
+srd-rod-of-alertness.5
+end
+attack 0 @0:in-srd-rod-of-alertness.5
+d20 12
+end @2:in-hobgoblin-captain-aura
+attack 0 @2:in-hobgoblin-captain-aura @0:in-srd-rod-of-alertness.5
+d20 12 1
+attack 0
+d20 12
+dice 1 1
+end
+srd-stinking-cloud.wis
+end @0:in-srd-stinking-cloud.wis
+d20 11
+attack 3
+d20 2
+end @3:in-srd-stinking-cloud.wis
+d20 11
+attack 0
+end
+end
+end @0:in-srd-stinking-cloud.wis
+d20 1
+srd-rod-of-alertness.5
+attack 3

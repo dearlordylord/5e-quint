@@ -1,0 +1,26 @@
+{
+ "about": "A creature without a Fly Speed flies after a Dash.",
+ "roster": [
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 25,
+   "team": "party"
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 20,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "move by-fly",
+  "dash",
+  "move by-fly"
+ ],
+ "known": {
+  "finding": "F111",
+  "says": "at input 3 \"move by-fly\": TS [rejected: not-available] Lean [accepted; turn.movement: 60 -> 55]"
+ }
+}

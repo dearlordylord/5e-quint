@@ -1,0 +1,33 @@
+grant 3 adult-white-dragon
+end
+decline
+move by-fly
+move by-fly
+move by-fly
+move by-fly
+move by-fly
+move by-fly
+move by-fly
+move by-fly
+move by-climb
+move
+move by-burrow
+move by-fly
+move by-fly
+move by-fly
+move by-fly
+move by-fly
+move by-fly
+move by-fly
+move by-fly
+move by-fly
+dash-fly
+move by-fly
+move by-burrow
+move by-burrow
+move by-burrow
+move by-burrow
+move by-burrow
+move by-burrow
+move by-burrow
+move by-burrow

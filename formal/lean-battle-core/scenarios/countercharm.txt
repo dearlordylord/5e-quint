@@ -1,0 +1,13 @@
+grant 1 srd-bard-countercharm
+grant 3 hold-person
+grant 0 test-humanoid
+grant 2 srd-fear.wis
+end
+end
+srd-fear.wis 0 1
+d20 1
+srd-bard-countercharm
+d20 5 19
+d20 2
+srd-bard-countercharm
+decline

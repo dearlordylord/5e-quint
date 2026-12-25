@@ -1,0 +1,35 @@
+grant 0 srd-ogre
+grant 0 srd-monk-monks-focus
+grant 0 srd-rogue-steady-aim
+grant 0 srd-orc-adrenaline-rush
+grant 1 srd-cleric-turn-undead
+grant 2 srd-ogre
+srd-rogue-steady-aim
+attack 2
+d20 2 3
+move
+end
+end
+attack 1
+d20 2
+end
+srd-cleric-turn-undead 2 3
+srd-cleric-turn-undead 3
+d20 2
+end
+srd-monk-monks-focus/patient-defense-focus
+move
+srd-rogue-steady-aim
+end
+attack 0
+end
+attack 1
+d20 20
+dice 16
+end
+srd-orc-adrenaline-rush
+end
+attack 0
+d20 15
+dice 5
+end

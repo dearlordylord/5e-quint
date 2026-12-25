@@ -1,0 +1,8 @@
+{
+ "about": "Advantage in the first round only.",
+ "roster": [
+  {"id": "doppelganger", "sheet": "srd-doppelganger", "init": 25, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party"}
+ ],
+ "inputs": [["slam fighter", "d20 3 18", "dice 3 4"], "end", "end", "slam fighter", "d20 3 18", "d20 3", "end"]
+}

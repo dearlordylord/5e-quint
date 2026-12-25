@@ -1,0 +1,8 @@
+{
+  "about": "Magic Resistance does nothing against a Shove.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter1", "init": 20, "team": "party"},
+    {"id": "satyr", "sheet": "srd-satyr", "init": 5}
+  ],
+  "inputs": ["shove-prone satyr", "d20 3 20", "d20 3", "end"]
+}

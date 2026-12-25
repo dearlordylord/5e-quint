@@ -1,0 +1,43 @@
+{
+ "about": "Whoever hits with a melee attack takes 2d8 Fire from the warm shield. A miss or a ranged attack is safe.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "fire-shield"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  },
+  {
+   "id": "goblin",
+   "sheet": "goblin",
+   "init": 5,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "fire-shield/warm",
+  "end",
+  "greatclub wizard",
+  "d20 15",
+  "dice 3 3",
+  "dice 5 5",
+  "end",
+  "end",
+  "end",
+  "greatclub wizard",
+  "d20 2",
+  "end"
+ ]
+}

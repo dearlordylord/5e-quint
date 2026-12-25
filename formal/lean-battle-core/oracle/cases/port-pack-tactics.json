@@ -1,0 +1,27 @@
+{
+ "about": "Without an ally next to the target Pack Tactics does nothing. The bite knocks Prone.",
+ "roster": [
+  {
+   "id": "wolf",
+   "sheet": "srd-wolf",
+   "init": 25,
+   "team": "party"
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 5
+  }
+ ],
+ "inputs": [
+  "bite ogre",
+  "d20 15",
+  "dice 1",
+  "end",
+  "end",
+  "bite ogre",
+  "d20 2 3",
+  "d20 2",
+  "end"
+ ]
+}

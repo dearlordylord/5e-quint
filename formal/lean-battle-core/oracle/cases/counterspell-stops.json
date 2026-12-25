@@ -1,0 +1,8 @@
+{
+  "about": "A failed Constitution save wastes the action, not the slot.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "wizard", "sheet": "wizard5", "init": 16, "team": "foes"}
+  ],
+  "inputs": ["sacred-flame wizard", "counterspell", "d20 3", "end"]
+}

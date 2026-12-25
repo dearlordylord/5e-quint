@@ -1,0 +1,32 @@
+grant 0 srd-berserker
+grant 1 srd-steam-mephit
+grant 2 srd-sahuagin-warrior
+grant 3 srd-rakshasa
+grant 0 srd-bless
+attack 3
+d20 18
+dice 3
+end
+attack 0
+d20 18
+dice 10 24
+end
+attack 0
+d20 2 2
+end
+end
+srd-bless 0
+end
+end
+attack 0
+d20 2 3
+end
+end
+attack 3
+d20 2 18 +2
+dice 1
+end
+end
+attack 1
+d20 2 3
+end

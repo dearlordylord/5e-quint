@@ -1,0 +1,36 @@
+{"label": "decide-0-full", "wall_s": 133.0, "cpu_s": 158.5, "peak_tree_mb": 3531, "peak_proc_mb": 735, "exit": 0, "timeout": false, "load_start": 42.8, "load_end": 51.1}
+{"label": "decide-0-registry", "wall_s": 3.4, "cpu_s": 1.9, "peak_tree_mb": 521, "peak_proc_mb": 379, "exit": 0, "timeout": false, "load_start": 51.1, "load_end": 50.2}
+{"label": "decide-50-full", "wall_s": 109.1, "cpu_s": 191.3, "peak_tree_mb": 3944, "peak_proc_mb": 745, "exit": 0, "timeout": false, "load_start": 50.2, "load_end": 42.0}
+{"label": "decide-50-registry", "wall_s": 1.6, "cpu_s": 1.7, "peak_tree_mb": 658, "peak_proc_mb": 510, "exit": 0, "timeout": false, "load_start": 42.0, "load_end": 42.0}
+{"label": "decide-200-full", "wall_s": 96.3, "cpu_s": 144.5, "peak_tree_mb": 3747, "peak_proc_mb": 756, "exit": 1, "timeout": false, "load_start": 42.0, "load_end": 73.4}
+{"label": "decide-200-registry", "wall_s": 1.0, "cpu_s": 0.6, "peak_tree_mb": 518, "peak_proc_mb": 377, "exit": 1, "timeout": false, "load_start": 77.1, "load_end": 77.1}
+{"label": "decide-500-full", "wall_s": 247.3, "cpu_s": 378.8, "peak_tree_mb": 4153, "peak_proc_mb": 723, "exit": 1, "timeout": false, "load_start": 78.3, "load_end": 70.9}
+{"label": "decide-500-registry", "wall_s": 2.4, "cpu_s": 1.2, "peak_tree_mb": 544, "peak_proc_mb": 401, "exit": 1, "timeout": false, "load_start": 70.9, "load_end": 70.9}
+{"label": "decide-1000-full", "wall_s": 704.6, "cpu_s": 675.4, "peak_tree_mb": 4295, "peak_proc_mb": 738, "exit": 1, "timeout": false, "load_start": 62.2, "load_end": 81.8}
+{"label": "decide-1000-registry", "wall_s": 2.3, "cpu_s": 1.0, "peak_tree_mb": 581, "peak_proc_mb": 443, "exit": 1, "timeout": false, "load_start": 81.8, "load_end": 81.8}
+{"label": "kernel-200-full", "wall_s": 382.4, "cpu_s": 332.2, "peak_tree_mb": 3743, "peak_proc_mb": 1488, "exit": 1, "timeout": false, "load_start": 66.2, "load_end": 43.1, "note": "run at nice 5 by mistake (shell background job); wall inflated"}
+{"label": "kernel-200-registry", "wall_s": 135.8, "cpu_s": 30.1, "peak_tree_mb": 1682, "peak_proc_mb": 1487, "exit": 0, "timeout": false, "load_start": 43.1, "load_end": 42.9, "note": "run at nice 5 by mistake (shell background job); wall inflated"}
+{"label": "kernel-200-registry", "wall_s": 23.5, "cpu_s": 15.1, "peak_tree_mb": 1696, "peak_proc_mb": 1500, "exit": 0, "timeout": false, "load_start": 47.1, "load_end": 40.2}
+{"label": "split-bits-200-registry", "wall_s": 2.2, "cpu_s": 1.4, "peak_tree_mb": 512, "peak_proc_mb": 388, "exit": 0, "timeout": false, "load_start": 91.8, "load_end": 91.8}
+{"label": "split-200-registry", "wall_s": 31.3, "cpu_s": 11.9, "peak_tree_mb": 835, "peak_proc_mb": 679, "exit": 0, "timeout": false, "load_start": 92.0, "load_end": 98.8}
+{"label": "split-bits-200-full", "wall_s": 369.9, "cpu_s": 364.4, "peak_tree_mb": 4107, "peak_proc_mb": 729, "exit": 0, "timeout": false, "load_start": 88.8, "load_end": 49.7}
+{"label": "split-bits-200-registry", "wall_s": 5.6, "cpu_s": 2.7, "peak_tree_mb": 534, "peak_proc_mb": 392, "exit": 0, "timeout": false, "load_start": 49.7, "load_end": 51.2}
+{"label": "split-200-registry", "wall_s": 54.7, "cpu_s": 19.3, "peak_tree_mb": 823, "peak_proc_mb": 673, "exit": 0, "timeout": false, "load_start": 45.2, "load_end": 40.4}
+{"label": "kernel-200-registry", "wall_s": 308.9, "cpu_s": 68.7, "peak_tree_mb": 1627, "peak_proc_mb": 1454, "exit": 0, "timeout": false, "load_start": 40.4, "load_end": 112.6}
+{"label": "split-bits-500-full", "wall_s": 621.4, "cpu_s": 555.5, "peak_tree_mb": 4221, "peak_proc_mb": 702, "exit": 0, "timeout": false, "load_start": 132.8, "load_end": 61.4}
+{"label": "split-bits-500-registry", "wall_s": 3.9, "cpu_s": 2.4, "peak_tree_mb": 619, "peak_proc_mb": 475, "exit": 0, "timeout": false, "load_start": 61.4, "load_end": 61.4}
+{"label": "split-500-registry", "wall_s": 175.0, "cpu_s": 83.8, "peak_tree_mb": 2182, "peak_proc_mb": 1964, "exit": 0, "timeout": false, "load_start": 59.6, "load_end": 99.0}
+{"label": "kernel-500-registry", "wall_s": 1403.6, "cpu_s": 599.4, "peak_tree_mb": 6257, "peak_proc_mb": 5951, "exit": 0, "timeout": false, "load_start": 97.6, "load_end": 45.3}
+{"label": "split-bits-1000-full", "wall_s": 405.6, "cpu_s": 676.1, "peak_tree_mb": 3900, "peak_proc_mb": 736, "exit": 0, "timeout": false, "load_start": 44.8, "load_end": 39.9}
+{"label": "split-bits-1000-registry", "wall_s": 4.6, "cpu_s": 3.7, "peak_tree_mb": 749, "peak_proc_mb": 597, "exit": 0, "timeout": false, "load_start": 39.9, "load_end": 40.2}
+{"label": "split-1000-registry", "wall_s": 161.2, "cpu_s": 121.8, "peak_tree_mb": 6665, "peak_proc_mb": 6238, "exit": 1, "timeout": false, "load_start": 38.0, "load_end": 22.8}
+{"label": "deep-200-registry", "wall_s": 92.5, "cpu_s": 58.6, "peak_tree_mb": 1691, "peak_proc_mb": 1505, "exit": 0, "timeout": false, "load_start": 22.0, "load_end": 27.6}
+{"label": "kernel-1000-registry", "wall_s": 900.5, "cpu_s": 0.2, "peak_tree_mb": 4211, "peak_proc_mb": 118, "exit": -9, "timeout": true, "load_start": 27.0, "load_end": 106.0, "note": "lean -M 8000, limit 900 s; cpu_s and peak_proc_mb invalid for a killed run"}
+{"label": "clause1-200", "wall_s": 55.8, "cpu_s": 3.1, "peak_tree_mb": 499, "peak_proc_mb": 365, "exit": 0, "timeout": false, "load_start": 66.9, "load_end": 85.5}
+{"label": "clause2-200", "wall_s": 10.8, "cpu_s": 1.5, "peak_tree_mb": 491, "peak_proc_mb": 356, "exit": 0, "timeout": false, "load_start": 85.5, "load_end": 87.5}
+{"label": "clause3-200", "wall_s": 69.8, "cpu_s": 11.2, "peak_tree_mb": 791, "peak_proc_mb": 642, "exit": 0, "timeout": false, "load_start": 87.5, "load_end": 70.0}
+{"label": "clause4-200", "wall_s": 35.0, "cpu_s": 5.4, "peak_tree_mb": 594, "peak_proc_mb": 454, "exit": 0, "timeout": false, "load_start": 70.0, "load_end": 67.7}
+{"label": "clause5-200", "wall_s": 110.4, "cpu_s": 16.2, "peak_tree_mb": 758, "peak_proc_mb": 610, "exit": 0, "timeout": false, "load_start": 67.7, "load_end": 76.1}
+{"label": "clause6-200", "wall_s": 123.0, "cpu_s": 11.9, "peak_tree_mb": 751, "peak_proc_mb": 605, "exit": 0, "timeout": false, "load_start": 76.1, "load_end": 89.2}
+{"label": "clause7-200", "wall_s": 107.4, "cpu_s": 13.5, "peak_tree_mb": 623, "peak_proc_mb": 483, "exit": 0, "timeout": false, "load_start": 89.2, "load_end": 85.8}
+{"label": "clause8-200", "wall_s": 4.2, "cpu_s": 1.3, "peak_tree_mb": 498, "peak_proc_mb": 363, "exit": 0, "timeout": false, "load_start": 85.8, "load_end": 86.7}

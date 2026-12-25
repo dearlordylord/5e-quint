@@ -1,0 +1,35 @@
+{
+ "about": "The target breathes with its own action.",
+ "roster": [
+  {
+   "id": "w",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "dragons-breath"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 5,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  "dragons-breath/fire w",
+  "end",
+  "end",
+  "end"
+ ]
+}

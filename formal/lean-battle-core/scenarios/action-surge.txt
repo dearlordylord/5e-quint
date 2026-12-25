@@ -1,0 +1,36 @@
+grant 0 action-surge
+grant 1 action-surge
+grant 2 action-surge
+grant 2 action-surge
+dodge
+dodge
+action-surge
+action-surge
+dodge
+dodge
+end
+attack 0
+d20 18 5
+end
+action-surge
+end
+sacred-flame 3
+d20 15
+action-surge
+sacred-flame 3
+dodge
+end
+attack 3
+d20 12
+dice 1
+attack 3
+action-surge
+end
+end
+attack 1
+d20 2
+attack 1
+action-surge
+attack 1
+d20 3
+end

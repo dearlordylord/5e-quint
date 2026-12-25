@@ -1,0 +1,45 @@
+{
+ "about": "Warding Bond adds 1 to a save: Wisdom 10, DC 17, and a 16 is enough.",
+ "roster": [
+  {
+   "id": "cleric",
+   "sheet": "caster-cleric",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "warding-bond"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 20,
+   "team": "party"
+  },
+  {
+   "id": "mage",
+   "sheet": "caster-wizard",
+   "init": 10,
+   "team": "foes",
+   "with": {
+    "spells": [
+     "hold-person"
+    ],
+    "cantrips": []
+   }
+  }
+ ],
+ "inputs": [
+  "warding-bond fighter",
+  "end",
+  "end",
+  [
+   "hold-person fighter",
+   "d20 16 for=fighter.wis"
+  ],
+  "end"
+ ]
+}

@@ -1,0 +1,8 @@
+{
+  "about": "2d8 Poison and Poisoned until the end of the caster's next turn. A level 3 slot adds 2d8.",
+  "roster": [
+    {"id": "wizard", "sheet": "caster-wizard", "init": 25, "with": {"spells": ["ray-of-sickness"], "cantrips": []}},
+    {"id": "giant", "sheet": "srd-ogre", "init": 5}
+  ],
+  "inputs": ["ray-of-sickness giant:far", "d20 15", "dice 3 4", "end", "greatclub wizard", "d20 11 12", "dice 1 1", "end", "end", "greatclub wizard", "d20 3", "end", "ray-of-sickness/3 giant:far", "d20 15", "dice 1 1 1 1"]
+}

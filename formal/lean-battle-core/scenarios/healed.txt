@@ -1,0 +1,52 @@
+grant 0 srd-lich
+grant 0 srd-cure-wounds.wis
+grant 0 srd-mass-healing-word.wis
+grant 0 srd-cleric-blessed-healer
+grant 0 srd-druid-natural-recovery/polar
+grant 1 srd-lich
+grant 1 srd-sorcerer-font-of-magic
+grant 1 srd-sorcerer-metamagic/seeking-spell
+grant 1 srd-ray-of-frost.cha
+grant 2 srd-ogre
+grant 3 srd-ogre
+srd-druid-natural-recovery.cone-of-cold.wis 2
+decline
+dice 40
+d20 1
+srd-druid-natural-recovery.hold-person.wis 2
+end
+decline
+end
+decline
+decline
+end
+decline
+decline
+srd-ray-of-frost.cha 2
+decline
+d20 1
+srd-sorcerer-metamagic
+d20 19
+dice 4
+end
+decline
+srd-cure-wounds.wis 0
+decline
+dice 2
+end
+decline
+end
+decline
+decline
+end
+decline
+decline
+end
+decline
+srd-mass-healing-word.wis 0 2
+decline
+dice 2
+dice 2
+srd-cleric-blessed-healer/3
+end
+decline

@@ -1,0 +1,8 @@
+{
+  "about": "Opportunity Attacks against the Ranger have Disadvantage, others have not.",
+  "roster": [
+    {"id": "ranger", "sheet": "caster-ranger", "init": 25, "with": {"level": 7, "maxHp": 60, "slots": [4, 3], "spells": [], "cantrips": [], "subclass": "ranger_hunter", "huntersPrey": "woundedTargetWeaponDamage", "content": true, "uses": {}, "features": ["defensive-tactics/escape-the-horde"], "defense": {"kind": "attackRollDefense", "selection": "opportunityAttackDisadvantage"}}},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 5, "team": "foes"}
+  ],
+  "inputs": ["leave-reach ogre", "opportunity-attack", "d20 19 2", "end", "greatclub ranger", "d20 2", "end"]
+}

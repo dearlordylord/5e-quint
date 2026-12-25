@@ -1,0 +1,44 @@
+{
+ "about": "Whoever grovels falls Prone when its next turn starts and can do nothing with it.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-cleric",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "command"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 5,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  [
+   "command/grovel ogre",
+   "d20 1"
+  ],
+  "end",
+  "end",
+  "end",
+  "end",
+  "end"
+ ],
+ "known": {
+  "finding": "F33",
+  "says": "at input 2 \"end\": TS [- ogre has command; turn: fighter, round 1] Lean [turn: ogre, round 1]"
+ }
+}

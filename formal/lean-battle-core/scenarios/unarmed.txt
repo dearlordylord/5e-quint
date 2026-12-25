@@ -1,0 +1,11 @@
+grant 2 srd-mummy
+grant 3 srd-flying-snake
+end
+attack 2
+d20 20
+dice 2 2
+dice 16
+end
+attack 0
+d20 15
+end

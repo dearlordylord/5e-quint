@@ -1,0 +1,37 @@
+grant 0 srd-orc-relentless-endurance
+grant 1 srd-death-ward
+grant 0 srd-warlock-dark-ones-blessing
+grant 2 srd-ice-mephit
+grant 3 srd-zombie
+attack 3
+d20 15
+dice 8
+end
+attack 0
+d20 2
+end
+end
+srd-death-ward 0
+end
+attack 3
+d20 15
+dice 6
+d20 13
+end
+end
+end
+attack 2
+d20 20
+dice 12
+end
+attack 2
+d20 19
+dice 5
+decline
+srd-ice-mephit.death @0:in-ice-mephit-burst @3:in-ice-mephit-burst
+dice 8
+d20 6
+d20 1
+d20 1
+end
+end

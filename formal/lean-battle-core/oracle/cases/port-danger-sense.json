@@ -1,0 +1,70 @@
+{
+ "about": "Advantage on Dexterity saves, not on other ones, and none while Incapacitated.",
+ "roster": [
+  {
+   "id": "barbarian",
+   "sheet": "barbarian1",
+   "init": 5,
+   "with": {
+    "content": true,
+    "level": 2,
+    "maxHp": 23,
+    "features": [
+     "danger-sense"
+    ],
+    "uses": {}
+   }
+  },
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "with": {
+    "spells": [
+     "fireball",
+     "cone-of-cold",
+     "hypnotic-pattern"
+    ],
+    "cantrips": []
+   },
+   "team": "foes"
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 4
+  }
+ ],
+ "inputs": [
+  [
+   "cone-of-cold barbarian",
+   "dice 1 1 1 1 1 1 1 1",
+   "d20 20"
+  ],
+  "end",
+  "end",
+  "end",
+  [
+   "fireball barbarian",
+   "dice 1 1 1 1 1 1 1 1",
+   "d20 2 3"
+  ],
+  "end",
+  "end",
+  "end",
+  [
+   "hypnotic-pattern barbarian ogre",
+   "d20 1",
+   "d20 20"
+  ],
+  "end",
+  "end",
+  "end",
+  [
+   "fireball barbarian",
+   "dice 1 1 1 1 1 1 1 1",
+   "d20 20"
+  ],
+  "end"
+ ]
+}

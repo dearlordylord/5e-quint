@@ -1,0 +1,9 @@
+{
+  "about": "A hit gives the attacker Advantage on its next attack against that creature, not another one's, and it is used up by it.",
+  "roster": [
+    {"id": "rogue", "sheet": "rogue5", "init": 25, "team": "party", "with": {"weapon": "shortsword", "weaponUse": "dex", "mastery": true, "content": true, "features": ["mastery-vex"], "uses": {}}},
+    {"id": "paladin", "sheet": "paladin1", "init": 20, "team": "party"},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 5, "team": "foes"}
+  ],
+  "inputs": ["attack ogre", "d20 15", "dice 3", "end", "attack ogre", "d20 2", "end", "end", "attack ogre", "d20 2 3", "end", "end", "end", "attack ogre", "d20 2", "end"]
+}

@@ -1,0 +1,9 @@
+{
+  "about": "DC is half the damage above 21.",
+  "roster": [
+    {"id": "wizard", "sheet": "evoker5", "init": 20, "team": "foes"},
+    {"id": "cleric", "sheet": "cleric3", "init": 25, "hp": 24},
+    {"id": "fighter", "sheet": "fighter1", "init": 16}
+  ],
+  "inputs": ["bless cleric fighter", "end", ["fireball cleric", "dice 6 6 6 6 6 6 4 4", "d20 20 +1", "d20 18 +1"], "end"]
+}

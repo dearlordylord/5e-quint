@@ -1,0 +1,24 @@
+grant 0 srd-finger-of-death.int
+grant 0 srd-censer-of-controlling-air-elementals
+grant 2 srd-bandit
+grant 3 srd-ogre
+srd-finger-of-death.int 2
+d20 1
+dice 7
+end
+end
+end
+srd-finger-of-death.rises.int
+srd-censer-of-controlling-air-elementals
+end
+attack 3
+d20 15
+dice 9
+end
+attack 3
+d20 2
+end
+end
+end
+dismiss 4
+dismiss 5

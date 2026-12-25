@@ -1,0 +1,8 @@
+{
+ "about": "Poison at each start of a turn, until a save or a minute, and no healing.",
+ "roster": [
+  {"id": "pit-fiend", "sheet": "srd-pit-fiend", "init": 25, "team": "foes"},
+  {"id": "cleric", "sheet": "caster-cleric", "init": 15, "team": "party", "with": {"spells": ["cure-wounds"], "cantrips": []}}
+ ],
+ "inputs": [["bite cleric", "d20 5", "dice 3 3 3", "d20 2"], ["end", "dice 3 3 3 3 3 5"], ["cure-wounds cleric", "dice 5 5"], ["end", "d20 20"], "end", ["cure-wounds cleric", "dice 5 5"], "end"]
+}

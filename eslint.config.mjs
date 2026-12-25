@@ -63,6 +63,7 @@ export default [
       ".turbo/**",
       ".worktrees/**",
       "_apalache-out/**",
+      "formal/lean-battle-core/**",
     ],
   },
   {

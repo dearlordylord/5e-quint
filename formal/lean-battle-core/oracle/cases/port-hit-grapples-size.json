@@ -1,0 +1,8 @@
+{
+ "about": "Not a creature that is larger than the attack can hold.",
+ "roster": [
+  {"id": "crocodile", "sheet": "srd-crocodile", "init": 25, "team": "foes"},
+  {"id": "ogre", "sheet": "srd-ogre", "init": 15, "team": "party"}
+ ],
+ "inputs": [["bite ogre", "d20 18", "dice 5"], "end", "move", "end"]
+}

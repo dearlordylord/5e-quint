@@ -1,0 +1,8 @@
+{
+  "about": "Fast Movement gives 40 feet, Extra Attack two attacks, Unarmored Defense 10 + Dexterity + Constitution.",
+  "roster": [
+    {"id": "barbarian", "sheet": "barbarian1", "init": 25, "with": {"content": true, "level": 5, "maxHp": 50, "features": ["fast-movement", "extra-attack", "unarmored-defense"], "uses": {}}},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 5}
+  ],
+  "inputs": ["attack ogre", "d20 15", "dice 3", "attack-again ogre", "d20 15", "dice 4", "attack-again ogre", "end", "greatclub barbarian", "d20 7", "end", "attack ogre", "d20 1"]
+}

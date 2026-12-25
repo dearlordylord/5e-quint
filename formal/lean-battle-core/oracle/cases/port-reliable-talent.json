@@ -1,0 +1,41 @@
+{
+ "about": "A roll below 10 counts as 10 with a skill that the Rogue has proficiency in.",
+ "roster": [
+  {
+   "id": "fighter",
+   "sheet": "fighter1",
+   "init": 25,
+   "team": "party"
+  },
+  {
+   "id": "rogue",
+   "sheet": "rogue5",
+   "init": 18,
+   "team": "foes",
+   "with": {
+    "content": true,
+    "uses": {},
+    "level": 7,
+    "maxHp": 52,
+    "features": [
+     "reliable-talent"
+    ],
+    "skills": [
+     "acrobatics"
+    ]
+   }
+  }
+ ],
+ "inputs": [
+  "grapple rogue",
+  "d20 2",
+  "end",
+  "escape",
+  "d20 2",
+  "end",
+  "end",
+  "escape @rogue:way-1",
+  "d20 9",
+  "end"
+ ]
+}

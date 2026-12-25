@@ -1,0 +1,44 @@
+{
+ "about": "The damage type of the Half-Dragon comes with the roster: 2d6 Fire on the Claw, and it resists Fire itself.",
+ "roster": [
+  {
+   "id": "dragon",
+   "sheet": "srd-half-dragon",
+   "init": 25,
+   "team": "foes",
+   "with": {
+    "choice": "fire"
+   }
+  },
+  {
+   "id": "wizard",
+   "sheet": "wizard5",
+   "init": 15,
+   "team": "party"
+  },
+  {
+   "id": "giant",
+   "sheet": "srd-fire-giant",
+   "init": 5,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  "multiattack",
+  "claw-again giant",
+  "d20 19",
+  "dice 1 6 6",
+  "claw-again wizard",
+  "d20 15",
+  "decline",
+  "dice 1 1 1",
+  "end",
+  [
+   "fireball dragon",
+   "dice 6 6 6 6 6 6 6 6",
+   "d20 2"
+  ],
+  "end",
+  "end"
+ ]
+}

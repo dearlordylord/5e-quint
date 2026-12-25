@@ -1,0 +1,28 @@
+grant 0 srd-commoner/athletics
+grant 0 srd-fighter-second-wind
+grant 0 srd-fighter-tactical-mind
+end
+grapple 0
+d20 1
+end
+end
+end
+escape
+d20 2 3
+srd-fighter-tactical-mind
+dice 1
+end
+end
+end
+end
+escape
+d20 2 3
+srd-fighter-tactical-mind
+dice 10
+srd-fighter-second-wind
+dice 1
+end
+end
+end
+end
+srd-fighter-second-wind

@@ -1,0 +1,8 @@
+{
+ "about": "With the stirge its hold is gone.",
+ "roster": [
+  {"id": "stirge", "sheet": "srd-stirge", "init": 25, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party"}
+ ],
+ "inputs": [["proboscis fighter", "d20 15", "dice 3"], "end", ["attack stirge", "d20 18", "dice 8"], "end"]
+}

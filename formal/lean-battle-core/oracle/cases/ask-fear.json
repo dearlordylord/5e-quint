@@ -1,0 +1,47 @@
+{
+ "about": "Who fails flees with the Dash action on its turn, and saves again only out of sight.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "fear"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 9,
+   "team": "foes"
+  },
+  {
+   "id": "giant",
+   "sheet": "srd-hill-giant",
+   "init": 8,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "fear ogre giant",
+   "d20 1",
+   "d20 20"
+  ],
+  [
+   "end",
+   "move"
+  ],
+  "move",
+  [
+   "end @ogre:fear-out-of-sight",
+   "d20 20"
+  ],
+  "end",
+  "end"
+ ]
+}

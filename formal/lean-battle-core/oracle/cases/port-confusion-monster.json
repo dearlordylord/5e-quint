@@ -1,0 +1,40 @@
+{
+ "about": "Confusion that a stat block casts asks for the die like any other.",
+ "roster": [
+  {
+   "id": "glabrezu",
+   "sheet": "srd-glabrezu",
+   "init": 25,
+   "team": "foes"
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  [
+   "confusion ogre",
+   "d20 1"
+  ],
+  [
+   "end",
+   "dice 2"
+  ],
+  [
+   "greatclub glabrezu",
+   "d20 20"
+  ],
+  [
+   "end",
+   "d20 1"
+  ],
+  "end"
+ ],
+ "known": {
+  "finding": "F35",
+  "says": "at input 2 \"end & dice 2\": TS [rejected: unexpected-input] Lean [accepted]"
+ }
+}

@@ -1,0 +1,10 @@
+{
+  "about": "A save at the start of a turn in the cloud. Whoever fails is Poisoned and has no action in that turn.",
+  "roster": [
+    {"id": "paladin", "sheet": "caster-paladin", "init": 20, "with": {"level": 6, "maxHp": 52, "slots": [4, 2], "spells": [], "cantrips": [], "content": true, "features": ["aura-of-protection"], "uses": {}}},
+    {"id": "rogue", "sheet": "rogue5", "init": 15},
+    {"id": "wizard", "sheet": "caster-wizard", "init": 25, "team": "foes", "with": {"spells": ["fireball", "stinking-cloud"], "cantrips": []}},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 5, "team": "foes"}
+  ],
+  "inputs": ["stinking-cloud", "end @paladin:in-srd-stinking-cloud.int", "d20 1", "attack ogre", "end @rogue:in-srd-stinking-cloud.int", "d20 20", "attack ogre", "d20 2", "end", "end"]
+}

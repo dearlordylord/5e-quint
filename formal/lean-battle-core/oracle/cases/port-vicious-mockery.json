@@ -1,0 +1,8 @@
+{
+  "about": "4d6 Psychic at level 17 and Disadvantage on the next attack only.",
+  "roster": [
+    {"id": "bard", "sheet": "caster-bard", "init": 25, "with": {"spells": [], "cantrips": ["vicious-mockery"]}},
+    {"id": "giant", "sheet": "srd-frost-giant", "init": 5}
+  ],
+  "inputs": [["vicious-mockery giant", "dice 1 2 3 4", "d20 1"], "end", "frost-axe bard", "d20 2 3", "end", ["vicious-mockery giant", "d20 20"], "end", "frost-axe bard", "d20 2"]
+}

@@ -1,0 +1,8 @@
+{
+  "about": "1 Hit Point instead of 0, once. Not from damage that kills outright.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter5", "init": 5, "with": {"content": true, "level": 5, "maxHp": 44, "features": ["relentless-endurance"], "answers": ["relentless-endurance"], "uses": {}, "species": "orc"}, "hp": 3},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 25}
+  ],
+  "inputs": ["greatclub fighter", "d20 15", "dice 8 8", "relentless-endurance", "end", "end", "greatclub fighter", "d20 15", "dice 8 8", "end"]
+}

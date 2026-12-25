@@ -1,0 +1,33 @@
+grant 3 adult-white-dragon
+grant 1 guiding-bolt
+pounce 0
+end
+freezing-burst 0 2
+dice 2
+d20 4
+d20 18
+pounce 1
+end
+end
+freezing-burst 1
+dice 2
+d20 18
+guiding-bolt 3
+d20 5
+end
+freezing-burst 0
+rend 0
+pounce 0
+d20 2
+move
+end
+pounce 2
+d20 3
+end
+end
+decline
+end
+pounce 1
+d20 9
+dice 3 1
+end

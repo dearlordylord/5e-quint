@@ -1,0 +1,9 @@
+{
+  "about": "Life Drain lowers the maximum by the damage taken. Healing stops at the new maximum.",
+  "roster": [
+    {"id": "specter", "sheet": "specter", "init": 25},
+    {"id": "fighter", "sheet": "fighter5", "init": 18},
+    {"id": "cleric", "sheet": "cleric1", "init": 12}
+  ],
+  "inputs": ["life-drain fighter", "d20 15", "dice 4 5", "end", "second-wind", "dice 9", "end", "healing-word fighter", "dice 4 4", "end", "life-drain fighter", "d20 20", "dice 6 6 6 6", "end", "second-wind", "dice 10", "end", "end"]
+}

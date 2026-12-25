@@ -1,0 +1,8 @@
+{
+  "about": "Nobody may react after Disengage.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter1", "init": 20},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["disengage", "leave-reach goblin", "opportunity-attack", "end"]
+}
