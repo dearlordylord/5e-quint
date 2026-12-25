@@ -32187,7 +32187,7 @@
     },
     {
       "claimKind": "qnt-proof",
-      "note": "The model rolls 1d8 to 4d8 by Cleric level, restores the total up to the Hit Point maximum or deals it on a failed save, takes half rounded down on a success for every roll and Wisdom modifier, takes a penalty on the damage roll off before the save halves it and a reduction of the damage off after, deals no less than 0, and spends only the Cleric's own Channel Divinity. The order of the questions, the target and the Reactions aren't in the model; the runtime tests and the MCP play cover them.",
+      "note": "The model gives one to four d8 by Cleric level. From the rolled sum and the Wisdom modifier it restores the total up to the Hit Point maximum or deals it on a failed save, takes half rounded down on a success for every roll and Wisdom modifier, takes a penalty on the damage roll off before the save halves it and a reduction of the damage off after, deals no less than 0, and spends only the Cleric's own Channel Divinity. The model doesn't connect the number of dice to the rolled sum, and it leaves out the order of the questions, the target, its Resistance, Vulnerability and Immunity, Concentration, dropping to 0 Hit Points, Beacon of Hope and the Reactions. The runtime tests and the MCP play cover the order of the questions, the target, Beacon of Hope and Hellish Rebuke.",
       "profileIds": [
         "unit-feature.magic-action-restore-or-save-damage"
       ],
