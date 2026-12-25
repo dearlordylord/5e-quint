@@ -3,6 +3,9 @@
 // Reads test sources; runs no tests. A test that states a table fact by hand, or
 // calls the engine's resolver directly, teaches the next author to do the same.
 // Existing offenders are counted per file in the baseline, which only shrinks.
+// The one way up is --refresh. It is for the integrator, who lands several
+// branches together whose tests were written before they met this check; an
+// author who is refused changes the test instead.
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -18,6 +21,17 @@ const BASELINE_PATH = "scripts/check-test-table-facts.baseline.json";
 const RESOLVERS = new Set(["resolveBattleSubject", "resolveBattleInterrupt"]);
 const EXCEPTION_MARKER = "refused-fact";
 const FACT_LISTS = new Set(["spatialFacts", "relationshipFacts"]);
+// What the engine's holes call the properties that carry their requests.
+const REQUEST_PROPERTY = /^(?:[a-z]\w*Requests?|questions)$/;
+// Array methods that hand a callback one request of a list, or keep some.
+const EACH_METHODS = new Set(["map", "flatMap", "forEach", "find"]);
+const KEEPING_METHODS = new Set(["filter", "find", "slice", "at"]);
+const USAGE = [
+  "Usage: node scripts/check-test-table-facts.cjs [--shrink | --refresh]",
+  "  --shrink   lower the listed counts to the real ones; never adds or raises one.",
+  "  --refresh  for the integrator landing several branches together: rewrite the list",
+  "             to the real counts and print every count that rises. Not for authors.",
+].join("\n");
 // One kind from each of several fact types. A moved or renamed type would
 // otherwise stop counting its facts without a word.
 const KNOWN_KINDS = [
@@ -45,7 +59,8 @@ const ADVICE = [
   "Do not write the fact or call the engine's resolver yourself. " +
     "Take the act from what the engine offers, as attackSubject does in packages/character-battle-runtime/src/sdk-integration.test-support.ts " +
     "(resolvedRuntimeSubject there resolves it), and answer only what the engine asks, as reportsAsAsked does in " +
-    "packages/mcp/src/damage-reaction-answers.test-support.ts. If no helper answers your question yet, add one to test support that reads the question. " +
+    "packages/mcp/src/damage-reaction-answers.test-support.ts. A fact that spreads the hole's request and writes no `kind`, " +
+    "such as { ...hole.targetSpatialFactRequest, targetId }, passes. If no helper answers your question yet, add one to test support that reads the question. " +
     'See CONTRIBUTING.md: a play "volunteers no fact that they don\'t ask for".',
   `Only a test that expects a wrong fact to be refused may write it, under a "// ${EXCEPTION_MARKER}: <reason>" line directly above the object.`,
   `Renamed a file? Rename its entry in ${BASELINE_PATH}.`,
@@ -241,6 +256,143 @@ function isHandWrittenFact(node, shapes) {
   );
 }
 
+function unwrapped(node) {
+  return ts.isParenthesizedExpression(node) ||
+    ts.isAsExpression(node) ||
+    ts.isSatisfiesExpression(node) ||
+    ts.isNonNullExpression(node)
+    ? unwrapped(node.expression)
+    : node;
+}
+
+/** The identifier `name` within a declaration's name or destructuring pattern. */
+function boundName(binding, name) {
+  if (ts.isIdentifier(binding)) {
+    return binding.text === name ? binding : undefined;
+  }
+  for (const element of binding.elements) {
+    if (ts.isOmittedExpression(element)) continue;
+    const found = boundName(element.name, name);
+    if (found !== undefined) return found;
+  }
+  return undefined;
+}
+
+/** The nearest variable or parameter that gives `use` its value. */
+function declarationOf(use) {
+  for (let scope = use.parent; scope !== undefined; scope = scope.parent) {
+    const declarations = ts.isFunctionLike(scope)
+      ? scope.parameters
+      : ts.isBlock(scope) || ts.isSourceFile(scope)
+        ? scope.statements
+            .filter(ts.isVariableStatement)
+            .flatMap((statement) => statement.declarationList.declarations)
+        : ts.isForOfStatement(scope) &&
+            ts.isVariableDeclarationList(scope.initializer)
+          ? scope.initializer.declarations
+          : [];
+    for (const declaration of declarations) {
+      const bound = boundName(declaration.name, use.text);
+      if (bound !== undefined) return bound;
+    }
+  }
+  return undefined;
+}
+
+/** Whether a bound identifier holds a request, or a list of requests. */
+function bindsRequest(bound) {
+  const parent = bound.parent;
+  if (ts.isBindingElement(parent)) {
+    const property = propertyName(parent.propertyName ?? parent.name);
+    if (parent.dotDotDotToken === undefined && property !== undefined) {
+      if (REQUEST_PROPERTY.test(property)) return true;
+      if (ts.isObjectBindingPattern(parent.parent)) return false;
+    }
+    // A rest object, or an element of an array, comes from what is destructured.
+    return bindsRequest(parent.parent);
+  }
+  // `bound` is now an identifier's declaration, or a whole pattern.
+  const declaration = ts.isIdentifier(bound) ? parent : bound.parent;
+  if (ts.isParameter(declaration)) {
+    const callback = declaration.parent;
+    const call = callback.parent;
+    return (
+      callback.parameters[0] === declaration &&
+      ts.isCallExpression(call) &&
+      call.arguments[0] === callback &&
+      ts.isPropertyAccessExpression(call.expression) &&
+      EACH_METHODS.has(call.expression.name.text) &&
+      isRequest(call.expression.expression)
+    );
+  }
+  if (!ts.isVariableDeclaration(declaration)) return false;
+  const loop = declaration.parent.parent;
+  if (ts.isForOfStatement(loop)) return isRequest(loop.expression);
+  return (
+    declaration.initializer !== undefined && isRequest(declaration.initializer)
+  );
+}
+
+/**
+ * Whether the expression is a request the engine put in a hole: decided by the
+ * property it was read from, never by the name of a variable.
+ */
+function isRequest(expression) {
+  const node = unwrapped(expression);
+  if (ts.isPropertyAccessExpression(node)) {
+    return REQUEST_PROPERTY.test(node.name.text);
+  }
+  if (ts.isElementAccessExpression(node)) return isRequest(node.expression);
+  if (ts.isIdentifier(node)) {
+    const bound = declarationOf(node);
+    return bound !== undefined && bindsRequest(bound);
+  }
+  if (!ts.isCallExpression(node)) return false;
+  const callee = node.expression;
+  if (ts.isPropertyAccessExpression(callee)) {
+    return (
+      KEEPING_METHODS.has(callee.name.text) && isRequest(callee.expression)
+    );
+  }
+  // Schema.decodeUnknownSync(schema)(hole.xRequest) reads the same request.
+  return (
+    ts.isCallExpression(callee) &&
+    callee.expression.getText().includes("decodeUnknown") &&
+    node.arguments.length === 1 &&
+    isRequest(node.arguments[0])
+  );
+}
+
+/** Whether a spread adds nothing beyond a request and plain properties. */
+function spreadOfAnswer(expression) {
+  const node = unwrapped(expression);
+  if (ts.isConditionalExpression(node)) {
+    return spreadOfAnswer(node.whenTrue) && spreadOfAnswer(node.whenFalse);
+  }
+  if (ts.isObjectLiteralExpression(node)) {
+    return node.properties.every((property) =>
+      ts.isSpreadAssignment(property)
+        ? spreadOfAnswer(property.expression)
+        : propertyName(property.name) !== "kind",
+    );
+  }
+  return isRequest(node);
+}
+
+/**
+ * Whether a literal only answers a question's request: it spreads that request,
+ * spreads no other fact, and does not write a `kind` of its own.
+ */
+function answersRequest(node) {
+  return (
+    spreadOfAnswer(node) &&
+    node.properties.some(
+      (property) =>
+        ts.isSpreadAssignment(property) && isRequest(property.expression),
+    )
+  );
+}
+
 /** The line of the exception comment directly above `line`, if there is one. */
 function exceptionAbove(lines, line) {
   for (let index = line - 1; index >= 0; index -= 1) {
@@ -310,7 +462,8 @@ function inspect(relativePath, source, shapes) {
       !ts.isObjectLiteralExpression(node) ||
       !(entries.has(node) || isHandWrittenFact(node, shapes)) ||
       isExpectedValue(node) ||
-      isInsideFact(node)
+      isInsideFact(node) ||
+      answersRequest(node)
     ) {
       return;
     }
@@ -381,6 +534,31 @@ function shrunk(baseline, lineNumbers) {
       ),
     ]),
   );
+}
+
+/** The list as the tree stands, with every count that goes up against it. */
+function refreshed(baseline, lineNumbers) {
+  const list = {};
+  const lines = [];
+  for (const [rule, description] of Object.entries(RULES)) {
+    list[rule] = Object.fromEntries(
+      Object.keys(lineNumbers[rule])
+        .sort()
+        .map((file) => [file, lineNumbers[rule][file].length]),
+    );
+    for (const [file, count] of Object.entries(list[rule])) {
+      const before = baseline[rule]?.[file] ?? 0;
+      if (count > before) {
+        lines.push(`${file}: ${description} rise from ${before} to ${count}.`);
+      }
+    }
+    const total = (counts) =>
+      Object.values(counts).reduce((sum, count) => sum + count, 0);
+    lines.push(
+      `Total ${description}: ${total(baseline[rule] ?? {})} listed before, ${total(list[rule])} now.`,
+    );
+  }
+  return { list, text: lines.join("\n") };
 }
 
 /** What the check prints. The advice is only for something newly written. */
@@ -513,6 +691,47 @@ function runSelfTest() {
     [4],
   );
 
+  // A literal that only answers the question's own request passes.
+  const answers = (source) => assert.deepEqual(facts(source), [], source);
+  const counts = (source) => assert.deepEqual(facts(source), [1], source);
+  for (const source of [
+    "fill({ spatialFacts: [{ ...hole.targetSpatialFactRequest, targetId }] });",
+    "fill({ spatialFacts: [{ ...(sphere.sphereFactRequest as Json)!, targetIds }] });",
+    "fill({ spatialFacts: [{ ...hole.reactionRangeFactRequests?.[0], targetId }] });",
+    "fill({ spatialFacts: [{ ...Schema.decodeUnknownSync(S)(hole.sightRequest), targetId }] });",
+    "fill({ spatialFacts: [{ ...hole.sightRequest, ...(far ? { feet: 5 } : {}) }] });",
+    "const asked = hole.sightRequest; fill({ spatialFacts: [{ ...asked, targetId }] });",
+    "const { sightRequest: asked } = hole; fill({ spatialFacts: [{ ...asked }] });",
+    "const { feet, ...rest } = hole.sightRequest; fill({ spatialFacts: [{ ...rest }] });",
+    "const [first] = hole.rangeRequests; fill({ spatialFacts: [{ ...first }] });",
+    "for (const one of hole.rangeRequests) fill({ spatialFacts: [{ ...one }] });",
+    "hole.rangeRequests.map((one) => ({ spatialFacts: [{ ...one, targetId }] }));",
+    "hole.questions.slice(1).map(({ id, ...rest }) => fill({ relationshipFacts: [{ ...rest }] }));",
+  ]) {
+    answers(source);
+  }
+  for (const source of [
+    // Another fact, or something a variable merely calls a request.
+    "fill({ spatialFacts: [{ ...near, targetId }] });",
+    "fill({ spatialFacts: [{ ...request, targetId }] });",
+    "const request = nearRequest(); fill({ spatialFacts: [{ ...request }] });",
+    "const help = (request) => fill({ spatialFacts: [{ ...request }] });",
+    "others.map((request) => ({ spatialFacts: [{ ...request }] }));",
+    "const { sight: sightRequest } = hole; fill({ spatialFacts: [{ ...sightRequest }] });",
+    "fill({ spatialFacts: [{ ...hole.attack.selection, targetId }] });",
+    "fill({ spatialFacts: [{ ...attackFact(hole.sightRequest), targetId }] });",
+    // A request with a fact spread beside it, or with a `kind` written anew.
+    "fill({ spatialFacts: [{ ...hole.sightRequest, ...near }] });",
+    'fill({ spatialFacts: [{ ...hole.sightRequest, kind: "cover" }] });',
+    'fill({ spatialFacts: [{ ...hole.sightRequest, ...(far ? { kind: "cover" } : {}) }] });',
+    "fill({ spatialFacts: [{ kind, ...hole.sightRequest }] });",
+    'const { kind, ...rest } = hole.sightRequest; const a = { ...rest, kind: "cover" };',
+    // The binding in scope decides, not another one of the same name.
+    "const one = hole.sightRequest; { const one = near; fill({ spatialFacts: [{ ...one }] }); }",
+  ]) {
+    counts(source);
+  }
+
   const excepted = inspect(
     file,
     '// refused-fact: the target is out of reach.\nconst a = { kind: "cover" };',
@@ -583,6 +802,13 @@ function runSelfTest() {
     { a: 2 },
   );
 
+  const refresh = refreshed(baseline, found({ new: [1], a: [1, 2, 3] }));
+  assert.deepEqual(refresh.list.handWrittenFacts, { a: 3, new: 1 });
+  assert.match(refresh.text, /^a: .* rise from 2 to 3\.$/m);
+  assert.match(refresh.text, /^new: .* rise from 0 to 1\.$/m);
+  assert.doesNotMatch(refresh.text, /^gone:/m);
+  assert.match(refresh.text, /by hand: 3 listed before, 4 now\./);
+
   const said = (counts) =>
     report(baseline, {
       lineNumbers: found(counts),
@@ -592,20 +818,35 @@ function runSelfTest() {
   const added = said({ a: [1, 2, 3], gone: [3] }).text;
   assert.match(added, /attackSubject .*reportsAsAsked /);
   assert.match(added, /Renamed a file\? Rename its entry/);
+  assert.doesNotMatch(added, /--refresh/);
   assert.doesNotMatch(said({ a: [1], gone: [3] }).text, /attackSubject/);
   assert.match(said({ a: [1, 2], gone: [3] }).text, /exceptions: 3\./);
 }
 
 function main(args) {
   runSelfTest();
-  const unknown = args.filter((arg) => arg !== "--shrink");
-  assert.equal(unknown.length, 0, `Unknown arguments: ${unknown.join(" ")}`);
+  const [option, ...extra] = args;
+  if (option === "--help") return console.log(USAGE);
+  if (![undefined, "--shrink", "--refresh"].includes(option) || extra.length) {
+    console.error(USAGE);
+    process.exitCode = 1;
+    return;
+  }
   const baselinePath = path.join(ROOT, BASELINE_PATH);
   let baseline = JSON.parse(fs.readFileSync(baselinePath, "utf8"));
+  // Throws when a named fact type is gone, before either option writes.
   const scanned = scan();
-  if (args.includes("--shrink")) {
-    baseline = shrunk(baseline, scanned.lineNumbers);
+  const write = () =>
     fs.writeFileSync(baselinePath, `${JSON.stringify(baseline, null, 2)}\n`);
+  if (option === "--shrink") {
+    baseline = shrunk(baseline, scanned.lineNumbers);
+    write();
+  }
+  if (option === "--refresh") {
+    const refresh = refreshed(baseline, scanned.lineNumbers);
+    baseline = refresh.list;
+    write();
+    console.log(refresh.text);
   }
   const { passed, text } = report(baseline, scanned);
   if (passed) {
@@ -616,6 +857,4 @@ function main(args) {
   }
 }
 
-if (require.main === module) main(process.argv.slice(2));
-
-module.exports = { scan };
+main(process.argv.slice(2));
