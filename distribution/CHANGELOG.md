@@ -11,6 +11,10 @@
   `targetSightFacts`, and `attackTargetCannotSeeAttacker`. The MCP tools say how
   to answer each one, and leaving the fact out still means no. An
   Opportunity Attack, Cleave's second target and spell attacks don't ask yet.
+  A wrong id in an answer about an ally or about sight is refused by its name.
+- Fixed: an Invisible attacker had Advantage against a target whose Blindsight
+  reaches it, unless the table named the attacker's cover. And a target that
+  takes the Dodge action no longer hinders an attacker that it can't see.
 
 - Fixed: a saved game couldn't be opened again once a spell with Transmuted,
   Extended or Subtle Spell waited for another creature's Reaction, or while a

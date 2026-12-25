@@ -585,6 +585,72 @@ describe.each(SURFACES)(
       });
     });
 
+    it.each([
+      [
+        "an ally who isn't in the battle",
+        "attackerAllyWithin5FeetOfTarget",
+        { allyId: "nobody" },
+        "names allyId nobody, which isn't in this battle",
+      ],
+      [
+        "another attacker's ally",
+        "attackerAllyWithin5FeetOfTarget",
+        { attackerId: OGRE },
+        "names attackerId ogre, but the attacker is wolf",
+      ],
+      [
+        "an ally beside another target",
+        "attackerAllyWithin5FeetOfTarget",
+        { targetId: OGRE },
+        "names targetId ogre, but the chosen target is caster",
+      ],
+      [
+        "another creature that can't see",
+        "attackTargetCannotSeeAttacker",
+        { targetId: OGRE },
+        "names targetId ogre, but the chosen target is caster",
+      ],
+    ] as const)(
+      "refuses %s by its name, and takes the right answer",
+      async (_what, kind, wrongIds, message) => {
+        await Table.play(surface, wolfWizardAnd(OGRE), async (table) => {
+          const questions: Json[] = [];
+          const answers = attacks(CASTER, {
+            allies: [OGRE],
+            targetSeesAttacker: false,
+          });
+          const withWrongId: Answer = (hole) => {
+            const fill = answers(hole);
+            if (fill === undefined) return undefined;
+            const { spatialFacts } =
+              Schema.decodeUnknownSync(FactsSchema)(fill);
+            return {
+              ...fill,
+              spatialFacts: spatialFacts.map((fact) =>
+                fact.kind === kind ? { ...fact, ...wrongIds } : fact,
+              ),
+            };
+          };
+          await expect(
+            table.act(withWeapon("Bite"), [noting(questions), withWrongId]),
+          ).rejects.toThrow(`${kind} ${message}`);
+          const [asked] = questions;
+          if (asked === undefined) throw new Error("Nothing was asked.");
+          const { kind: holeKind, holeId } = asked;
+          await table.settle(
+            await table.answer(undefined, {
+              kind: holeKind,
+              holeId,
+              ...answers(asked),
+            }),
+            [noting(questions), misses],
+          );
+          expect(rollModeIn(questions)).toBe("advantage");
+          await table.goesOn();
+        });
+      },
+    );
+
     it("refuses contradictory sight, then cancels and the battle ends", async () => {
       await Table.play(surface, ogreAndWizard(), async (table) => {
         const unseenTwice: Answer = (hole) => {
