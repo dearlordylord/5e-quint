@@ -394,11 +394,24 @@ function battleStateAfterCombatantConcentrationBreak(input: {
   readonly priorConcentration: BattleConcentration;
   readonly priorCombatant: BattleCreatureState;
 }): BattleState {
-  const broken = breakCombatantConcentration(
+  const ownExpiringEffects = input.priorCombatant.activeEffects.filter(
+    (effect) =>
+      concentrationBrokenEffectFrom(
+        effect,
+        input.combatantId,
+        input.priorConcentration,
+      ),
+  );
+  const broken = withOwnSpellEndTargetStates(
     input.state,
-    input.state.combatants,
     input.combatantId,
-    input.priorConcentration,
+    ownExpiringEffects,
+    breakCombatantConcentration(
+      input.state,
+      input.state.combatants,
+      input.combatantId,
+      input.priorConcentration,
+    ),
   );
   const brokenFlySpeedGrantEffects = broken.grantedFlightEndFallCleanupFrames
     .map((frame) => frame.endedGrant)
@@ -406,18 +419,9 @@ function battleStateAfterCombatantConcentrationBreak(input: {
     .map((grant) => grant.effect);
   const priorFrames = grantedFlightEndFallCleanupFramesForExpiredEffects(
     input.priorCombatant.combatantId,
-    input.priorCombatant.activeEffects
-      .filter((effect) =>
-        concentrationBrokenEffectFrom(
-          effect,
-          input.combatantId,
-          input.priorConcentration,
-        ),
-      )
-      .filter(
-        (effect) =>
-          !brokenFlySpeedGrantEffects.some((ended) => ended === effect),
-      ),
+    ownExpiringEffects.filter(
+      (effect) => !brokenFlySpeedGrantEffects.some((ended) => ended === effect),
+    ),
     broken.value.get(input.priorCombatant.combatantId)?.activeEffects ?? [],
   );
   const brokenState = battleStateWithFlySpeedGrantEndFallCleanupFrames(
@@ -444,6 +448,32 @@ function battleStateAfterCombatantConcentrationBreak(input: {
       broken.spellEndTargetStatePromotionIds,
     ),
   );
+}
+
+/**
+ * The drop to 0 Hit Points took the creature's own effects of its spell, so a
+ * spell that it cast on itself leaves its end state here (Haste's lethargy).
+ */
+function withOwnSpellEndTargetStates(
+  state: BattleState,
+  combatantId: CombatantId,
+  ownExpiringEffects: readonly BattleActiveEffect[],
+  broken: BreakCombatantConcentrationResult,
+): BreakCombatantConcentrationResult {
+  const combatant = broken.value.get(combatantId);
+  if (combatant === undefined) return broken;
+  return {
+    ...broken,
+    value: new Map(broken.value).set(
+      combatantId,
+      battleCreatureWithSpellEndTargetStatePromotions({
+        state,
+        combatant,
+        expiringEffects: ownExpiringEffects,
+        timing: END_OF_NEXT_TURN_DURING_TURN,
+      }),
+    ),
+  };
 }
 
 export function resolveBattleConcentrationDamage(input: {
