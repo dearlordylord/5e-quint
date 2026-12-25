@@ -2,7 +2,6 @@
 // table answers to their questions.
 import { combatantId } from "@dnd/battle-runtime";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
-import { Schema } from "effect";
 import { spellSlotInvocationRef } from "../../battle-runtime/src/battle-subjects.ts";
 import { requireCharacterSpellProcedureRefForTest } from "../../battle-runtime/src/battle-runtime.test-support.ts";
 import {
@@ -27,7 +26,6 @@ import {
   testUnitChoiceSourceKey,
 } from "../../character-creation-runtime/src/supported-progression-fill.test-support.ts";
 import { battleOf, ogre } from "./damage-reaction-battle.test-support.ts";
-import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
   type Battle,
@@ -268,21 +266,3 @@ export const says =
   ): Answer =>
   (hole) =>
     hole.kind === kind ? { value, ...more } : undefined;
-
-/** Chooses a metal object, about which the question names the fact it needs. */
-export const choosesMetalObject =
-  (objectId: string): Answer =>
-  (hole) =>
-    hole.kind === "objectTargetChoice"
-      ? {
-          value: objectId,
-          spatialFacts: [
-            {
-              ...Schema.decodeUnknownSync(
-                Schema.Struct({ targetSpatialFactRequest: JsonSchema }),
-              )(hole).targetSpatialFactRequest,
-              objectId,
-            },
-          ],
-        }
-      : undefined;

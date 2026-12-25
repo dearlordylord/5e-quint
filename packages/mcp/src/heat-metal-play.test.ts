@@ -1,7 +1,5 @@
-import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import {
-  choosesMetalObject,
   druidSorcererAndOgre,
   SECOND_CASTER,
   says,
@@ -27,6 +25,11 @@ import {
   hitPointsOf,
   offeredCommands,
 } from "./damage-reaction-table.test-support.ts";
+import {
+  type Relation,
+  choosesMetalObject,
+  touchesObject,
+} from "./heated-object-answers.test-support.ts";
 import { castsSpell, refuses } from "./impossible-spell-battle.test-support.ts";
 
 const ARMOR = "breastplate";
@@ -34,56 +37,9 @@ const INVALID = '"tag":"invalid"';
 
 const choosesMetal = choosesMetalObject(ARMOR);
 
-const ContactHoleSchema = Schema.Struct({
-  objectContact: Schema.Struct({
-    sourceCombatantId: Schema.String,
-    sourceProcedureRef: Schema.String,
-    objectId: Schema.String,
-    rangeFeet: Schema.Number,
-    requiresObjectWithinRange: Schema.Boolean,
-    requestsHoldingOrWearing: Schema.optionalKey(Schema.Boolean),
-  }),
-});
-type Relation = "holding" | "wearing" | "only touching";
-
-/**
- * The Sorcerer touches the metal. The table says how, for this creature, only
- * where the question asks for it.
- */
-const touches =
-  (relation: Relation, relatedId: string = SECOND_CASTER): Answer =>
-  (hole) => {
-    if (hole.kind !== "objectContactTargets") return undefined;
-    const {
-      rangeFeet,
-      requiresObjectWithinRange,
-      requestsHoldingOrWearing,
-      ...object
-    } = Schema.decodeUnknownSync(ContactHoleSchema)(hole).objectContact;
-    return {
-      value: { targetIds: [SECOND_CASTER] },
-      spatialFacts: [
-        {
-          kind: "spellObjectPhysicalContact",
-          ...object,
-          targetId: SECOND_CASTER,
-        },
-        ...(requiresObjectWithinRange
-          ? [{ kind: "spellObjectWithinSpellRange", ...object, rangeFeet }]
-          : []),
-        ...(requestsHoldingOrWearing === true && relation !== "only touching"
-          ? [
-              {
-                kind: "spellObjectHoldingOrWearing",
-                ...object,
-                targetId: relatedId,
-                relation,
-              },
-            ]
-          : []),
-      ],
-    };
-  };
+/** The Sorcerer touches the metal. */
+const touches = (relation: Relation, relatedId?: string): Answer =>
+  touchesObject(SECOND_CASTER, relation, relatedId);
 
 const dropOf = (targetId: string, canDrop: boolean): Answer =>
   says("objectDropResolution", {

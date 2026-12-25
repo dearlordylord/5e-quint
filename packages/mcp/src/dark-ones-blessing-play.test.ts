@@ -2,7 +2,6 @@ import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import {
   casterWarlockAndRat,
-  choosesMetalObject,
   RAT,
   SECOND_CASTER,
   says,
@@ -28,6 +27,10 @@ import {
   casts,
   offeredCommands,
 } from "./damage-reaction-table.test-support.ts";
+import {
+  choosesMetalObject,
+  touchesObject,
+} from "./heated-object-answers.test-support.ts";
 import { castsSpell, refuses } from "./impossible-spell-battle.test-support.ts";
 
 /** Charisma modifier 1 (a score of 12) and Warlock level 5. */
@@ -92,31 +95,7 @@ const temporaryHitPointsOfWarlock = async (table: Table) =>
 
 const heatsRat: readonly Answer[] = [
   choosesMetalObject("collar"),
-  (hole) => {
-    if (hole.kind !== "objectContactTargets") return undefined;
-    const { sourceCombatantId, sourceProcedureRef, objectId } =
-      Schema.decodeUnknownSync(
-        Schema.Struct({
-          objectContact: Schema.Struct({
-            sourceCombatantId: Schema.String,
-            sourceProcedureRef: Schema.String,
-            objectId: Schema.String,
-          }),
-        }),
-      )(hole).objectContact;
-    return {
-      value: { targetIds: [RAT] },
-      spatialFacts: [
-        {
-          kind: "spellObjectPhysicalContact",
-          sourceCombatantId,
-          sourceProcedureRef,
-          objectId,
-          targetId: RAT,
-        },
-      ],
-    };
-  },
+  touchesObject(RAT, "only touching"),
   rollsSpellDamage(4, 4),
 ];
 
