@@ -1050,7 +1050,7 @@ describe("Sculpt Spells beyond the cast's own area save", () => {
       answer({ targetId: fighterId, succeeded: true, naturalD20: 15 }),
     ).toMatchObject({
       tag: "invalid",
-      message: `${fighterId} automatically succeeds on this saving throw; its outcome is a success without a roll.`,
+      message: `${fighterId} automatically succeeds on this saving throw; its outcome is a success without a roll, or a failure without a roll if it chooses to fail.`,
     });
     const saved = requireResolved(
       answer({ targetId: fighterId, succeeded: true, withoutRoll: true }),

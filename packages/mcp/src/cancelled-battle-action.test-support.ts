@@ -209,6 +209,25 @@ export const druidSorcererAndOgre = (): Battle =>
     monsters: [ogre(OGRE, 1)],
   });
 
+export const RAKSHASA = "rakshasa";
+
+/** A Cleric of level 5, then a Sorcerer with Shield, and a Rakshasa. */
+export const clericSorcererAndRakshasa = (): Battle =>
+  battleOf({
+    battleIdText: "battle:chosen-save-failure",
+    characters: [
+      casterSheet("class_cleric", CASTER, 20),
+      casterSheet("class_sorcerer", SECOND_CASTER, 15),
+    ],
+    monsters: [
+      monsterBattleInput(
+        combatantId(RAKSHASA),
+        10,
+        srdStatBlock(statBlockId("stat_block_rakshasa")),
+      ),
+    ],
+  });
+
 /** A Rat, which any damage drops. */
 export const RAT = "rat";
 

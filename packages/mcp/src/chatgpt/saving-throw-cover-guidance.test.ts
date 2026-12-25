@@ -99,9 +99,9 @@ describe("Saving throw cover guidance", () => {
     }
   });
 
-  it("tells the table to submit an automatic success without rolling", () => {
+  it("tells the table to submit an automatic success, or a failure its player chooses, without rolling", () => {
     const instruction =
-      "Each target in targetAutomaticSuccesses succeeds on this saving throw without rolling. Give its outcome succeeded true and withoutRoll true, with no d20TestRoll.";
+      "Each target in targetAutomaticSuccesses succeeds on this saving throw without rolling, unless its player chooses to fail. Give its outcome succeeded true and withoutRoll true, with no d20TestRoll. For a failure its player chooses, give succeeded false and withoutRoll true, with no d20TestRoll.";
     expect(
       guidanceFor({
         ...saveHole,
@@ -130,7 +130,7 @@ describe("Saving throw cover guidance", () => {
     const advantage =
       "The creature in triggeringCombatantId makes this saving throw with the advantage roll mode.";
     const automaticSuccess =
-      "The creature in triggeringCombatantId succeeds on this saving throw without rolling. Give succeeded true and withoutRoll true, with no d20TestRoll.";
+      "The creature in triggeringCombatantId succeeds on this saving throw without rolling, unless its player chooses to fail. Give succeeded true and withoutRoll true, with no d20TestRoll. For a failure its player chooses, give succeeded false and withoutRoll true, with no d20TestRoll, and its failedOutcome.";
     const ordinary = guidanceFor(wardHole).instructions;
     expect(ordinary).not.toContain(advantage);
     expect(ordinary).not.toContain(automaticSuccess);
@@ -150,7 +150,7 @@ describe("Saving throw cover guidance", () => {
       targetAutomaticSuccesses: [combatantId(targetId)],
     });
     expect(instructions).toContain(
-      "Each selected creature listed in targetAutomaticSuccesses succeeds without rolling. Keep it in affectedTargetIds. If it does not sleep or has Immunity to the Exhaustion condition, omit it from outcomes. Otherwise give its outcome succeeded true and withoutRoll true, with no d20TestRoll.",
+      "Each selected creature listed in targetAutomaticSuccesses succeeds without rolling. Keep it in affectedTargetIds. If it does not sleep or has Immunity to the Exhaustion condition, omit it from outcomes. Otherwise give its outcome succeeded true and withoutRoll true, with no d20TestRoll, unless its player chooses to fail: then give succeeded false and withoutRoll true, with no d20TestRoll.",
     );
   });
 

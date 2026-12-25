@@ -126,7 +126,7 @@ function savingThrowOutcomeAutomaticSuccessIssue(input: {
 }
 
 function automaticSuccessRequiredMessage(rollerId: CombatantId): string {
-  return `${rollerId} automatically succeeds on this saving throw; its outcome is a success without a roll.`;
+  return `${rollerId} automatically succeeds on this saving throw; its outcome is a success without a roll, or a failure without a roll if it chooses to fail.`;
 }
 
 /**

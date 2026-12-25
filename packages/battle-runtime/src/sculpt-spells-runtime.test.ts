@@ -278,7 +278,7 @@ describe("Sculpt Spells runtime", () => {
     });
     expect(awaitingDamage).toMatchObject({
       tag: "invalid",
-      message: `${fighterId} automatically succeeds on this saving throw; its outcome is a success without a roll.`,
+      message: `${fighterId} automatically succeeds on this saving throw; its outcome is a success without a roll, or a failure without a roll if it chooses to fail.`,
     });
   });
 
