@@ -102,6 +102,7 @@ const EXPECTED_OBSERVED_ROOT_IDS = [
   "paladin_aura_of_protection",
   "paladin_divine_sense",
   "paladin_extra_attack",
+  "paladin_radiant_strikes",
   "paladin_sacred_weapon",
   "ranger_extra_attack",
   "ranger_hunters_lore",
