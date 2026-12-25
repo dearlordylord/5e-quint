@@ -22,6 +22,12 @@ function spatialFactRequest(hole: BattleHole) {
     return { request: hole.noLeapTargetRequest, count: exactly(1) };
   if ("attachedMonsterReachRequest" in hole)
     return { request: hole.attachedMonsterReachRequest, count: exactly(1) };
+  if ("linkedEffectSeparation" in hole) {
+    const { maxDistanceFeet: _limit, ...request } = hole.linkedEffectSeparation;
+    return { request, count: exactly(1) };
+  }
+  if ("targetRangeFactRequest" in hole)
+    return { request: hole.targetRangeFactRequest, count: exactly(1) };
   if (hole.kind === "abilityCheck")
     return { request: hole.helperReachRequest, count: exactly(1) };
 
@@ -30,11 +36,7 @@ function spatialFactRequest(hole: BattleHole) {
 
 /** The fact a hole asks for about the target that its answer chooses. */
 function chosenTargetFactRequest(hole: BattleHole) {
-  if (hole.kind !== "targetChoice")
-    return "targetSpatialFactRequest" in hole
-      ? hole.targetSpatialFactRequest
-      : undefined;
-  if (hole.pushRequest !== undefined) {
+  if (hole.kind === "targetChoice" && hole.pushRequest !== undefined) {
     const { pusherId, targetId } = hole.pushRequest;
     return {
       kind: "attackForcedMovement",
@@ -42,16 +44,31 @@ function chosenTargetFactRequest(hole: BattleHole) {
       targetId,
     } as const;
   }
-  if (hole.visibleSecondaryDamageTargetRequest !== undefined) {
+  if (
+    hole.kind === "targetChoice" &&
+    hole.visibleSecondaryDamageTargetRequest !== undefined
+  ) {
     const { rangeFromOriginalTargetFeet: _limit, ...request } =
       hole.visibleSecondaryDamageTargetRequest;
     return request;
   }
-  return hole.targetSpatialFactRequest;
+  if (
+    !("targetSpatialFactRequest" in hole) ||
+    hole.targetSpatialFactRequest === undefined
+  )
+    return undefined;
+  // The largest size is a limit on the fact, not a part of it.
+  const { maxSize: _limit, ...request } = {
+    maxSize: undefined,
+    ...hole.targetSpatialFactRequest,
+  };
+  return request;
 }
 
 type SpatialFactRequest = {
-  readonly kind: BattleTargetSpatialFact["kind"];
+  readonly kind:
+    | BattleTargetSpatialFact["kind"]
+    | "ongoingSpellTargetWithinRange";
 };
 
 /** The fact schemas that answer a request, each field it states pinned. */
@@ -76,6 +93,12 @@ export function requestedSpatialFacts(
   hole: BattleHole,
   definitions: McpOutputSchema,
 ): McpOutputSchema | undefined {
+  if ("spellCastReactionRequests" in hole)
+    return castReactionFacts(
+      resolveLocalSchemaReference(schema, definitions),
+      hole.spellCastReactionRequests,
+      definitions,
+    );
   // An attack's target schema already has its facts.
   if (hole.kind === "targetChoice" && hole.attack !== undefined)
     return undefined;
@@ -94,6 +117,13 @@ export function requestedSpatialFacts(
           hasKind(fact, "damageSourceWithinReactionRange", definitions),
         )
       : []),
+    ...("spellAttackFactRequests" in hole
+      ? facts.filter((fact) =>
+          hole.spellAttackFactRequests?.some(({ kind }) =>
+            hasKind(fact, kind, definitions),
+          ),
+        )
+      : []),
   ];
   return {
     ...array,
@@ -101,6 +131,27 @@ export function requestedSpatialFacts(
     ...(beside.length === 0
       ? { items: required }
       : { contains: required, items: { anyOf: [required, ...beside] } }),
+  };
+}
+
+/** Who is near enough to react to a casting, which can be nobody. */
+function castReactionFacts(
+  array: McpOutputSchema,
+  requests: Extract<
+    BattleHole,
+    { readonly spellCastReactionRequests: unknown }
+  >["spellCastReactionRequests"],
+  definitions: McpOutputSchema,
+): McpOutputSchema {
+  const facts = alternatives(record(array.items), definitions);
+  return {
+    ...array,
+    maxItems: requests.length,
+    items: {
+      anyOf: requests.map(({ requiresVisibleCaster: _asked, ...request }) =>
+        requestedFactSchema(facts, request, definitions),
+      ),
+    },
   };
 }
 

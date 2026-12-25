@@ -3542,6 +3542,7 @@ const SpellObjectTargetSpatialFactRequestFields = {
   sourceProcedureRef: BattleProcedureExecutionRef,
   rangeFeet: MovementFeet,
   requiresAttackerSight: Schema.Literal(true),
+  requiresObjectIgnition: Schema.optionalKey(Schema.Literal(true)),
   endsReactionIfImpossible: Schema.optionalKey(Schema.Literal(true)),
 };
 
@@ -3584,6 +3585,34 @@ const BattleSpellSavingThrowOutcomeHoleFieldsSchema = {
     BattleSavingThrowRelationshipFactRequestSchema,
   ),
 } as const;
+
+const SpellAttackFactRequestsSchema = Schema.NonEmptyArray(
+  Schema.Union([
+    Schema.Struct({
+      kind: Schema.Literal("spellTarget"),
+      field: Schema.Literals([
+        "distanceFeet",
+        "targetSightFacts",
+        "cover",
+        "attackerCover",
+      ]),
+      required: Schema.optionalKey(Schema.Literal(true)),
+      casterId: CombatantId,
+      sourceProcedureRef: BattleProcedureExecutionRef,
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("attackTargetCannotSeeAttacker"),
+      attackerId: CombatantId,
+    }),
+  ]),
+);
+
+const ForceTargetFactRequestSchema = Schema.Struct({
+  kind: Schema.Literal("spatialMeleeSpellAttackProxyTargetWithinReach"),
+  casterId: CombatantId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  reachFeet: MovementFeet,
+});
 
 const BattleAttackTargetRequestFields = {
   actorId: CombatantId,
@@ -3691,6 +3720,7 @@ const BattleHolePayloadMembers = [
           "notSpecifiedByProcedure",
         ]),
         requiresKnownWillingTarget: Schema.optionalKey(Schema.Literal(true)),
+        asksWhetherTargetIsWilling: Schema.optionalKey(Schema.Literal(true)),
         requiresSpiritDecision: Schema.optionalKey(Schema.Literal(true)),
         requiresExactDistance: Schema.optionalKey(Schema.Literal(true)),
         requiresEnemyProximityQualification: Schema.optionalKey(
@@ -3708,6 +3738,7 @@ const BattleHolePayloadMembers = [
           sourceProcedureRef: BattleProcedureExecutionRef,
           rangeFeet: MovementFeet,
         }),
+        ForceTargetFactRequestSchema,
         Schema.Struct({
           kind: Schema.Literal("grappleTargetWithinReach"),
           grapplerId: CombatantId,
@@ -3762,10 +3793,26 @@ const BattleHolePayloadMembers = [
         sourceProcedureRef: BattleProcedureExecutionRef,
       }),
     ),
+    linkedEffectFactRequests: Schema.optionalKey(
+      Schema.Tuple([
+        Schema.Struct({
+          kind: Schema.Literal("linkedEffectPairedWornComponents"),
+          casterId: CombatantId,
+          sourceProcedureRef: BattleProcedureExecutionRef,
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("linkedEffectCreaturesDistance"),
+          casterId: CombatantId,
+          sourceProcedureRef: BattleProcedureExecutionRef,
+          maxDistanceFeet: MovementFeet,
+        }),
+      ]),
+    ),
     acceptsNotTaken: Schema.optionalKey(Schema.Literal(true)),
     visibleSecondaryDamageTargetRequest: Schema.optionalKey(
       VisibleSecondaryDamageTargetRequest,
     ),
+    spellAttackFactRequests: Schema.optionalKey(SpellAttackFactRequestsSchema),
     spellLeapTargetSpatialFactRequest: Schema.optionalKey(
       Schema.Struct({
         previousTargetId: CombatantId,
@@ -3835,10 +3882,11 @@ const BattleHolePayloadMembers = [
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("targetSpatialFacts"),
     linkedEffectSeparation: Schema.Struct({
-      sourceCombatantId: CombatantId,
+      kind: Schema.Literal("linkedEffectCreaturesDistance"),
+      casterId: CombatantId,
       targetId: CombatantId,
       sourceProcedureRef: BattleProcedureExecutionRef,
-      rangeFeet: MovementFeet,
+      maxDistanceFeet: MovementFeet,
     }),
     requiresTableSpatialFact: Schema.Literal(true),
     requiresKnownWillingTargets: Schema.optionalKey(Schema.Literal(true)),
@@ -3852,6 +3900,16 @@ const BattleHolePayloadMembers = [
       castLevel: Schema.Finite,
       components: Schema.Array(Schema.Literals(["V", "S", "M"])),
     }),
+    spellCastReactionRequests: Schema.NonEmptyArray(
+      Schema.Struct({
+        kind: Schema.Literal("spellCasterWithinReactionRange"),
+        reactorId: CombatantId,
+        casterId: CombatantId,
+        sourceProcedureRef: BattleProcedureExecutionRef,
+        rangeFeet: MovementFeet,
+        requiresVisibleCaster: Schema.Boolean,
+      }),
+    ),
     requiresTableSpatialFact: Schema.Literal(true),
   }),
   pairedBattleHoleMember({
@@ -3892,13 +3950,39 @@ const BattleHolePayloadMembers = [
       ]),
     ),
     targetSpatialFactRequest: Schema.optionalKey(
-      Schema.Struct({
-        kind: Schema.Literal("spellManufacturedMetalObjectTarget"),
-        casterId: CombatantId,
-        sourceProcedureRef: BattleProcedureExecutionRef,
-        rangeFeet: MovementFeet,
-        casterCanSeeObject: Schema.Literal(true),
-      }),
+      Schema.Union([
+        Schema.Struct({
+          kind: Schema.Literal("spellManufacturedMetalObjectTarget"),
+          casterId: CombatantId,
+          sourceProcedureRef: BattleProcedureExecutionRef,
+          rangeFeet: MovementFeet,
+          casterCanSeeObject: Schema.Literal(true),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("spellObjectLightTarget"),
+          casterId: CombatantId,
+          sourceProcedureRef: BattleProcedureExecutionRef,
+          maxSize: Schema.Literals(SIZES),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("spellDistantObjectLightTarget"),
+          casterId: CombatantId,
+          sourceProcedureRef: BattleProcedureExecutionRef,
+          rangeFeet: MovementFeet,
+          maxSize: Schema.Literals(SIZES),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("spellTouchedObjectTarget"),
+          casterId: CombatantId,
+          sourceProcedureRef: BattleProcedureExecutionRef,
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("spellDistantTouchedObjectTarget"),
+          casterId: CombatantId,
+          sourceProcedureRef: BattleProcedureExecutionRef,
+          rangeFeet: MovementFeet,
+        }),
+      ]),
     ),
   }),
   pairedBattleHoleMember({
@@ -3969,6 +4053,12 @@ const BattleHolePayloadMembers = [
     casterId: CombatantId,
     procedureRef: BattleProcedureExecutionRef,
     rangeFeet: MovementFeet,
+    targetSpatialFactRequest: Schema.Struct({
+      kind: Schema.Literal("ongoingSpellTargetWithinRange"),
+      casterId: CombatantId,
+      sourceProcedureRef: BattleProcedureExecutionRef,
+      rangeFeet: MovementFeet,
+    }),
     choices: Schema.Array(BattleOngoingSpellTargetSchema),
   }),
   pairedBattleHoleMember({
@@ -5274,7 +5364,14 @@ const BattleHolePayloadMembers = [
     targetId: CombatantId,
     maxDistanceFeet: MovementFeet,
     directions: Schema.Array(Schema.Literals(["up", "down"])),
-    requiresTargetWithinRangeFact: Schema.Literal(true),
+    targetRangeFactRequest: Schema.Struct({
+      kind: Schema.Literal("controlledVerticalSuspensionTargetWithinRange"),
+      effectRef: BattleEffectExecutionRef,
+      sourceCombatantId: CombatantId,
+      sourceProcedureRef: BattleProcedureExecutionRef,
+      targetId: CombatantId,
+      rangeFeet: MovementFeet,
+    }),
   }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
@@ -5419,12 +5516,19 @@ const BattleHolePayloadMembers = [
             "notSpecifiedByProcedure",
           ]),
           requiresKnownWillingTarget: Schema.optionalKey(Schema.Literal(true)),
+          asksWhetherTargetIsWilling: Schema.optionalKey(Schema.Literal(true)),
           requiresSpiritDecision: Schema.optionalKey(Schema.Literal(true)),
           requiresExactDistance: Schema.optionalKey(Schema.Literal(true)),
           requiresEnemyProximityQualification: Schema.optionalKey(
             Schema.Literal(true),
           ),
         }),
+      ),
+      targetSpatialFactRequest: Schema.optionalKey(
+        ForceTargetFactRequestSchema,
+      ),
+      spellAttackFactRequests: Schema.optionalKey(
+        SpellAttackFactRequestsSchema,
       ),
       spellLeapTargetSpatialFactRequest: Schema.optionalKey(
         Schema.Struct({
@@ -9583,6 +9687,14 @@ function serializedBattleHoleExecutionReferences(
     (attack?.projectileDeflectingEffectRefs ?? []).map((ref) =>
       boundOccurrence(ref, activeEffect("persistentAreaSaveDamage")),
     );
+  const spellAttackRequestReferences = (
+    requests: typeof SpellAttackFactRequestsSchema.Type | undefined,
+  ): readonly SerializedExecutionReferenceOwnership[] =>
+    (requests ?? []).flatMap((request) =>
+      request.kind === "spellTarget"
+        ? [source(request.sourceProcedureRef, request.casterId)]
+        : [],
+    );
   const attackOptionReferences = (
     attack: Extract<
       EncodedBattleHole,
@@ -10130,6 +10242,10 @@ function serializedBattleHoleExecutionReferences(
                 value.spellTargetSpatialFactRequest.casterId,
               ),
             ]),
+        ...spellAttackRequestReferences(value.spellAttackFactRequests),
+        ...(value.linkedEffectFactRequests ?? []).map((request) =>
+          source(request.sourceProcedureRef, request.casterId),
+        ),
         ...(value.attack === undefined
           ? []
           : [owned(value.attack.selection.procedureRef, value.attack.actorId)]),
@@ -10159,15 +10275,20 @@ function serializedBattleHoleExecutionReferences(
                 source(
                   request.sourceProcedureRef,
                   Match.value(request).pipe(
+                    Match.when({ bardId: Match.any }, ({ bardId }) => bardId),
                     Match.when(
-                      { bardId: Match.string },
-                      ({ bardId }) => bardId,
+                      { casterId: Match.any },
+                      ({ casterId }) => casterId,
                     ),
                     Match.when(
-                      { attackerId: Match.string },
+                      { attackerId: Match.any },
                       ({ attackerId }) => attackerId,
                     ),
-                    Match.orElse(({ actorId }) => actorId),
+                    Match.when(
+                      { actorId: Match.any },
+                      ({ actorId }) => actorId,
+                    ),
+                    Match.exhaustive,
                   ),
                 ),
               ]
@@ -10199,13 +10320,17 @@ function serializedBattleHoleExecutionReferences(
           Match.when({ linkedEffectSeparation: Match.any }, (hole) => [
             source(
               hole.linkedEffectSeparation.sourceProcedureRef,
-              hole.linkedEffectSeparation.sourceCombatantId,
+              hole.linkedEffectSeparation.casterId,
             ),
           ]),
           Match.when({ spellBeingCast: Match.any }, (hole) => [
             source(
               hole.spellBeingCast.sourceProcedureRef,
               hole.spellBeingCast.casterId,
+            ),
+            ...hole.spellCastReactionRequests.map(
+              ({ sourceProcedureRef, reactorId }) =>
+                source(sourceProcedureRef, reactorId),
             ),
           ]),
           Match.exhaustive,
@@ -10254,6 +10379,10 @@ function serializedBattleHoleExecutionReferences(
       ],
       ongoingSpellTargetChoice: (value) => [
         owned(value.procedureRef, value.casterId),
+        owned(
+          value.targetSpatialFactRequest.sourceProcedureRef,
+          value.targetSpatialFactRequest.casterId,
+        ),
         ...value.choices.flatMap((choice) =>
           Match.value(choice).pipe(
             Match.discriminatorsExhaustive("kind")({
@@ -10478,6 +10607,18 @@ function serializedBattleHoleExecutionReferences(
         ...(value.replacementTargetKind === "attackRoll"
           ? deflectingAreaReferences(value.attack)
           : []),
+        ...("targetSpatialFactRequest" in value &&
+        value.targetSpatialFactRequest !== undefined
+          ? [
+              source(
+                value.targetSpatialFactRequest.sourceProcedureRef,
+                value.targetSpatialFactRequest.casterId,
+              ),
+            ]
+          : []),
+        ...("spellAttackFactRequests" in value
+          ? spellAttackRequestReferences(value.spellAttackFactRequests)
+          : []),
       ],
       abilityCheck: (value) => [
         ...d20RollModifierTermReferences(value.d20RollModifiers),
@@ -10528,6 +10669,15 @@ function serializedBattleHoleExecutionReferences(
           value.effectRef,
           activeEffect("controlledVerticalSuspension"),
           value.targetId,
+        ),
+        boundOccurrence(
+          value.targetRangeFactRequest.effectRef,
+          activeEffect("controlledVerticalSuspension"),
+          value.targetRangeFactRequest.targetId,
+        ),
+        source(
+          value.targetRangeFactRequest.sourceProcedureRef,
+          value.targetRangeFactRequest.sourceCombatantId,
         ),
       ],
       controlledVerticalSuspensionInitialRise: noSerializedExecutionReferences,

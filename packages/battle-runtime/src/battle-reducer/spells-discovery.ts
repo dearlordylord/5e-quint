@@ -55,14 +55,13 @@ import {
   spellInvocationHasReadiedSpellExecutionShape,
   type ReadiedSpellRuntimeLaneInvocation,
 } from "./spell-execution-facts.ts";
-import { spellCastReactionFactsHole } from "./spell-cast-interrupt-frame.ts";
 import {
   combatantInsideActiveMagicSuppressionEmanation,
   spellInvocationActInterdictedByMagicSuppressionEmanation,
 } from "./magic-suppression-action-interdiction.ts";
 import {
   spellCastInterruptionReactionCapableReactors,
-  spellCastCanTriggerSpellCastInterruption,
+  spellCastReactionFactsHole,
   type SpellCastInterruptionCapableReactor,
 } from "./spell-cast-interruption-reaction-discovery.ts";
 import { turnConstraintSomaticSpellFailureOutcomeHole } from "./save-gated-turn-constraint-facts.ts";
@@ -720,18 +719,12 @@ function spellCastInitialHoles(
     invocation,
     metamagicApplications,
   });
-  const interruptionHole = spellCastCanTriggerSpellCastInterruption({
+  const interruptionHole = spellCastReactionFactsHole({
     casterId: actorId,
     invocation,
     metamagicApplications,
     reactors: interruptionReactors,
-  })
-    ? spellCastReactionFactsHole({
-        casterId: actorId,
-        invocation,
-        metamagicApplications,
-      })
-    : null;
+  });
   return [
     ...holes,
     ...(turnConstraintHole === null ? [] : [turnConstraintHole]),

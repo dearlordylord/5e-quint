@@ -1,17 +1,17 @@
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
-import {
-  BARD,
-  battleAmong,
-} from "./attack-roll-after-reaction-battle.test-support.ts";
+import { battleAmong } from "./attack-roll-after-reaction-battle.test-support.ts";
 import { CANCEL_IMPOSSIBLE_ACTION } from "./battle-action-cancellation-guidance.ts";
 import {
+  bonds,
   casterAndOgre,
+  clericWithWardingBond,
   druidAndSatyr,
   SECOND_CASTER,
   says,
   seesTheCasting,
   sorcererAndSatyr,
+  standsApart,
   twoSorcerers,
 } from "./cancelled-battle-action.test-support.ts";
 import {
@@ -27,6 +27,7 @@ import {
 } from "./damage-reaction-answers.test-support.ts";
 import { berserkerAndOgre } from "./damage-reaction-battle.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
+import { volunteering } from "./damage-reaction-prepared-answers.test-support.ts";
 import {
   type Answer,
   BARBARIAN,
@@ -171,7 +172,7 @@ const spellTargets = (hole: Json, targetId: string, place: Json) => [
 ];
 
 const listed =
-  (targetId: string, place: Json): Answer =>
+  (targetId: string, place: Json = {}): Answer =>
   (hole) =>
     hole.kind === "spellTargetList"
       ? {
@@ -181,31 +182,20 @@ const listed =
       : undefined;
 
 /** The caster of Dispel Magic aims at a magical effect within its range. */
-const dispelsEffect =
-  (casterId: string): Answer =>
-  (hole) => {
-    if (hole.kind !== "ongoingSpellTargetChoice") return undefined;
-    const { choices, procedureRef: sourceProcedureRef } =
-      Schema.decodeUnknownSync(
-        Schema.Struct({
-          choices: Schema.Array(JsonSchema),
-          procedureRef: Schema.String,
-        }),
-      )(hole);
-    const target = choices.find(({ kind }) => kind === "magicalEffect");
-    return {
-      value: target,
-      spatialFacts: [
-        {
-          kind: "ongoingSpellTargetWithinRange",
-          casterId,
-          sourceProcedureRef,
-          target,
-          rangeFeet: 120,
-        },
-      ],
-    };
+const dispelsEffect: Answer = (hole) => {
+  if (hole.kind !== "ongoingSpellTargetChoice") return undefined;
+  const { choices, targetSpatialFactRequest } = Schema.decodeUnknownSync(
+    Schema.Struct({
+      choices: Schema.Array(JsonSchema),
+      targetSpatialFactRequest: JsonSchema,
+    }),
+  )(hole);
+  const target = choices.find(({ kind }) => kind === "magicalEffect");
+  return {
+    value: target,
+    spatialFacts: [{ ...targetSpatialFactRequest, target }],
   };
+};
 
 /** All darts of Magic Missile at one creature. */
 const dartsAt =
@@ -287,7 +277,7 @@ const IMPOSSIBLE: readonly Play[] = [
   {
     play: "Blindness/Deafness, Blinded, and the only target behind Total Cover",
     ...sorcererPlay("Blindness/Deafness", says("conditionChoice", "blinded"), [
-      listed(OGRE, BEHIND_TOTAL_COVER),
+      volunteering("spellTarget.cover", listed(OGRE, { cover: "total" })),
     ]),
     targetFirst: true,
   },
@@ -296,7 +286,12 @@ const IMPOSSIBLE: readonly Play[] = [
     battle: () => casterAndOgre("class_warlock"),
     act: () => named("Hex"),
     chosen: says("abilityChoice", "str"),
-    impossible: [castsAt(OGRE, undefined, BEHIND_TOTAL_COVER)],
+    impossible: [
+      volunteering(
+        "spellTarget.cover",
+        castsAt(OGRE, undefined, { cover: "total" }),
+      ),
+    ],
     targetFirst: true,
   },
   {
@@ -357,11 +352,27 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
 
   // .references/srd-5.2.1/spells.md:3490: "you can take a Magic action to move
   // the target, which must remain within the spell's range."
+  // .references/srd-5.2.1/spells.md:5882 (Warding Bond): "The spell ends if you
+  // drop to 0 Hit Points or if you and the target become separated by more than
+  // 60 feet." Within 60 feet the act has no true answer.
+  it("the end of a Warding Bond is cancelled when the two are within 60 feet", async () => {
+    await Table.play(surface, clericWithWardingBond(), async (table) => {
+      await table.act(named("Warding Bond"), [bonds(SECOND_CASTER)]);
+      const before = await stateOf(table);
+      await expect(
+        table.act(casts("End Warding Bond"), [standsApart(60)]),
+      ).rejects.toThrow("beyond 60 feet");
+      await cancels(table, before);
+      await table.act(casts("End Warding Bond"), [standsApart(65)]);
+      await table.goesOn();
+    });
+  });
+
   it("Levitate's Altitude Control is cancelled when the target is out of range", async () => {
     const battle = casterAndOgre("class_sorcerer");
     await Table.play(surface, battle, async (table) => {
       await table.act(named("Levitate"), [
-        castsAt(OGRE, undefined, IN_RANGE),
+        castsAt(OGRE),
         failsSave(OGRE),
         says("controlledVerticalSuspensionInitialRise", { distanceFeet: 20 }),
       ]);
@@ -378,6 +389,17 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
         ]),
       ).rejects.toThrow("invalid");
       await cancels(table, before);
+      // Back within range, the caster lowers it.
+      const lowered = await table.act(casts("Altitude Control"), [
+        (hole) =>
+          hole.kind === "controlledVerticalSuspensionAltitudeChange"
+            ? {
+                value: { direction: "down", distanceFeet: 5 },
+                spatialFacts: [hole.targetRangeFactRequest],
+              }
+            : undefined,
+      ]);
+      expect(lowered.operation.result.result?.tag).toBe("resolved");
       await table.act(casts("End Concentration"), []);
       await table.goesOn();
     });
@@ -505,7 +527,7 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
     await Table.play(surface, sorcererAndSatyr(), async (table) => {
       const saving = await leavesOpen(table, named("Blindness/Deafness"), [
         says("conditionChoice", "blinded"),
-        listed(SATYR, IN_RANGE),
+        listed(SATYR),
       ]);
       expect(saving.operation.result.envelope.frontier.holes).toMatchObject([
         {
@@ -598,7 +620,7 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
       ]);
       await table.endTurn();
       const checking = await leavesOpen(table, named("Dispel Magic"), [
-        dispelsEffect(BARD),
+        dispelsEffect,
       ]);
       expect(checking.operation.result.envelope.frontier.holes).toMatchObject([
         { kind: "spellcastingAbilityCheck", dc: 14 },
@@ -647,10 +669,9 @@ describe("cancelling an act that Counterspell can answer", () => {
   const playSeen = async (
     game: (table: Table, seen: Open, before: unknown) => Promise<void>,
   ) => {
-    const battle = twoSorcerers();
-    await Table.play("regular", battle, async (table) => {
+    await Table.play("regular", twoSorcerers(), async (table) => {
       const before = await stateOf(table);
-      const seen = await leavesOpen(table, orb, [seesTheCasting(battle)]);
+      const seen = await leavesOpen(table, orb, [seesTheCasting]);
       await game(table, seen, before);
       await table.goesOn();
     });
@@ -729,7 +750,7 @@ it("the flight that Command compels can't be cancelled on the chatgpt surface", 
   await Table.play("chatgpt", battle, async (table) => {
     await table.act(named("Command"), [
       says("compelledBehaviorOptionChoice", "flee"),
-      listed(OGRE, IN_RANGE),
+      listed(OGRE),
       failsSave(OGRE),
     ]);
     await table.endTurn();

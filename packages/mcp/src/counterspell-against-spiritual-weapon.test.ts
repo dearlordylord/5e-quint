@@ -6,7 +6,6 @@ import {
   seesTheCasting,
 } from "./cancelled-battle-action.test-support.ts";
 import {
-  type Battle,
   CASTER,
   Table,
   casts,
@@ -30,12 +29,9 @@ const saves = (succeeded: boolean) =>
  * The Sorcerer sees the Cleric cast, the force gets its place, and the Cleric
  * makes no attack with it.
  */
-async function forceAppears(table: Table, battle: Battle) {
+async function forceAppears(table: Table) {
   await expect(
-    table.act(
-      ({ label }) => label === "Spiritual Weapon",
-      [seesTheCasting(battle)],
-    ),
+    table.act(({ label }) => label === "Spiritual Weapon", [seesTheCasting]),
   ).rejects.toThrow("Nobody answers");
   const seen = await table.played("read_battle_state", {});
   const offered = await table.settle(seen, [
@@ -62,9 +58,8 @@ describe("Counterspell against a Spiritual Weapon that makes no attack", () => {
     ["fails, and the force appears", true],
     ["succeeds, and no force appears", false],
   ])("is offered and %s", async (_how, succeeded) => {
-    const battle = clericAndSorcerer();
-    await Table.play("regular", battle, async (table) => {
-      const offered = await forceAppears(table, battle);
+    await Table.play("regular", clericAndSorcerer(), async (table) => {
+      const offered = await forceAppears(table);
       await table.react(offered, "castTriggeredReactionSpell", [
         saves(succeeded),
       ]);
@@ -75,9 +70,8 @@ describe("Counterspell against a Spiritual Weapon that makes no attack", () => {
   });
 
   it("is offered and declined, and the force appears", async () => {
-    const battle = clericAndSorcerer();
-    await Table.play("regular", battle, async (table) => {
-      const offered = await forceAppears(table, battle);
+    await Table.play("regular", clericAndSorcerer(), async (table) => {
+      const offered = await forceAppears(table);
       const { decisionHole, replaySubject } =
         offered.operation.result.envelope.frontier;
       await table.answer(replaySubject, {

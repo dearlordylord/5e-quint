@@ -23,6 +23,7 @@ import {
 } from "@dnd/surface/surface/unit-catalog";
 import type { SpellRecord, UnitRecord } from "@dnd/surface/surface/types";
 import {
+  battleAreaId,
   battleId,
   characterId,
   combatantId,
@@ -49,6 +50,10 @@ import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics
 import { decodeSpellRecordForTest } from "./unit-profile-admission-spell-record.test-support.ts";
 import { spellCastInterruptionReactionCapableReactors } from "./battle-reducer/spell-cast-interruption-reaction-discovery.ts";
 import {
+  magicSuppressionEmanationEffectTemplateForTest,
+  magicSuppressionEmanationMembershipForTest,
+} from "./antimagic-field.test-support.ts";
+import {
   cantripSpellInvocationRef,
   spellSlotInvocationRef,
   spellAccessFreeCastSpellInvocationRef,
@@ -57,6 +62,7 @@ import {
 import {
   assertBattleSnapshotCodecRoundTripForTest,
   battleFrontierInterruptDecisionForState,
+  battleStateWithAllocatedEffectForTest,
   characterSpellInvocationRefForProcedureRefForTest,
   requireCharacterSpellProcedureRefForTest,
   resolveBattleSubject,
@@ -118,6 +124,31 @@ describe("Counterspell Reaction spell", () => {
     expect(spellCastInterruptionReactionCapableReactors(session.state)).toEqual(
       [],
     );
+  });
+
+  // .references/srd-5.2.1/spells.md, "Antimagic Field": "No one can cast spells
+  // [...] inside the aura".
+  test("does not admit a Counterspell reactor inside an Antimagic Field", () => {
+    const session = battleWithCounterspell();
+    const { sourceCombatantId, membership } =
+      magicSuppressionEmanationMembershipForTest({
+        sourceCombatantId: spellCastInterruptionReactionerId,
+        originIncluded: true,
+        nonOriginCombatantIds: [],
+      });
+    const state = battleStateWithAllocatedEffectForTest({
+      state: session.state,
+      ownerId: sourceCombatantId,
+      effect: magicSuppressionEmanationEffectTemplateForTest({
+        areaId: battleAreaId("antimagic-field"),
+        aura: { sourceCombatantId, membership },
+      }),
+    });
+
+    expect(
+      spellCastInterruptionReactionCapableReactors(session.state),
+    ).toHaveLength(1);
+    expect(spellCastInterruptionReactionCapableReactors(state)).toEqual([]);
   });
 
   test("an inherited attack trigger does not suppress the distinct spell-cast window", () => {

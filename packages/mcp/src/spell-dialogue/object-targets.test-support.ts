@@ -5,11 +5,10 @@ import {
   type BattleTargetSpatialFact,
 } from "@dnd/battle-runtime";
 import { armorClass } from "@dnd/shared-algebras/armor-class-values";
-import { movementFeet } from "@dnd/shared/types";
 import {
   beyond,
-  CASTER,
   nearWithin,
+  NOT_ASKED_HERE,
   world,
   type Asked,
 } from "./facts.test-support.ts";
@@ -76,41 +75,45 @@ function requested(
       ...about,
       attackerCanSeeObject: seen,
     },
+    ...(request.requiresObjectIgnition === true
+      ? [
+          {
+            kind: "spellObjectIgnition",
+            ...about,
+            disposition: { kind: "notFlammable" },
+          } as const,
+        ]
+      : []),
     ...enemyProximity(request),
   ]);
 }
 
-/** A question without a request doesn't say which fact about the object it wants. */
-function unrequested(question: ObjectChoice): readonly ObjectFill[] {
-  const about = {
-    casterId: CASTER,
-    objectId: ROCK,
-    sourceProcedureRef: question.sourceProcedureRef,
-  };
-  return [
-    chosen(question, [
-      {
-        kind: "spellObjectLightTarget",
-        ...about,
-        size: "small",
-        wornOrCarried: { kind: "nobody" },
-      },
-    ]),
-    chosen(question, [{ kind: "spellTouchedObjectTarget", ...about }]),
-    chosen(question, [
-      {
-        kind: "spellManufacturedMetalObjectTarget",
-        ...about,
-        rangeFeet: movementFeet(60),
-        casterCanSeeObject: true,
-      },
-    ]),
-  ];
+/** Lights or heats the rock, which nobody carries. */
+function confirmed(
+  question: ObjectChoice,
+  request: NonNullable<ObjectChoice["targetSpatialFactRequest"]>,
+): ObjectFill {
+  if (!("maxSize" in request))
+    return chosen(question, [{ ...request, objectId: ROCK }]);
+  const { maxSize: size, ...asked } = request;
+  return chosen(question, [
+    {
+      ...asked,
+      objectId: ROCK,
+      size,
+      wornOrCarried: { kind: "nobody" },
+    },
+  ]);
 }
 
 export function objectTargetChoice(question: ObjectChoice): Handling {
   const request = question.spellObjectTargetSpatialFactRequest;
-  if (request === undefined) return world(unrequested(question), []);
+  if (question.targetSpatialFactRequest !== undefined)
+    return world(
+      [confirmed(question, question.targetSpatialFactRequest)],
+      [chosen(question, [])],
+    );
+  if (request === undefined) return NOT_ASKED_HERE;
   const out = [
     requested(question, request, { distanceFeet: beyond(request.rangeFeet) }),
     requested(question, request, { cover: "total" }),

@@ -4,7 +4,6 @@ import type {
   BattleTargetSpatialFact,
   CombatantId,
 } from "@dnd/battle-runtime";
-import { movementFeet } from "@dnd/shared/types";
 import {
   beyond,
   CASTER,
@@ -92,6 +91,7 @@ function bySpell(
     chosen(question, target, [
       ...spellFacts(request, target, facts),
       ...leapFact(question, target, {}),
+      ...bondFacts(question, target),
     ]);
   return {
     fits: (target) => [
@@ -113,6 +113,20 @@ function bySpell(
     ],
   };
 }
+
+/** The two wear the rings and stand as far apart as they may. */
+const bondFacts = (
+  { linkedEffectFactRequests }: Choice,
+  targetId: CombatantId,
+): readonly BattleTargetSpatialFact[] => {
+  if (linkedEffectFactRequests === undefined) return [];
+  const [worn, { maxDistanceFeet: distanceFeet, ...apart }] =
+    linkedEffectFactRequests;
+  return [
+    { ...worn, targetId },
+    { ...apart, targetId, distanceFeet },
+  ];
+};
 
 const unwilling = (
   question: Choice,
@@ -142,17 +156,13 @@ const outOfLeap = (
 /** A target of something that was put in a place, such as a spectral weapon. */
 function byReach(
   question: Choice,
-  sourceProcedureRef: NonNullable<Choice["procedureRef"]>,
+  request: Extract<
+    NonNullable<Choice["targetSpatialFactRequest"]>,
+    { readonly kind: "spatialMeleeSpellAttackProxyTargetWithinReach" }
+  >,
 ): Targeted {
   const reach = (target: CombatantId) =>
-    ({
-      kind: "spatialMeleeSpellAttackProxyTargetWithinReach",
-      casterId: CASTER,
-      targetId: target,
-      sourceProcedureRef,
-      forcePositionId: POSITION_ID,
-      reachFeet: movementFeet(5),
-    }) as const;
+    ({ ...request, targetId: target, forcePositionId: POSITION_ID }) as const;
   return {
     fits: (target) => [chosen(question, target, [reach(target)])],
     ruledOut: (target) => [
@@ -161,6 +171,24 @@ function byReach(
     ],
   };
 }
+
+/** Somebody beside the creature that sleeps, whom it can shake awake. */
+const byTouch = (
+  question: Choice,
+  request: Extract<
+    NonNullable<Choice["targetSpatialFactRequest"]>,
+    {
+      readonly kind:
+        | "stagedConditionShakeAwakeActorWithin5Feet"
+        | "areaControlShakeAwakePhysicalReachability";
+    }
+  >,
+): Targeted => ({
+  fits: (target) => [
+    chosen(question, target, [{ ...request, targetId: target }]),
+  ],
+  ruledOut: (target) => [chosen(question, target, [])],
+});
 
 const byName = (question: Choice): Targeted => ({
   fits: (target) => [chosen(question, target, [])],
@@ -171,8 +199,18 @@ function targeted(question: Choice): Targeted {
   if (question.attack !== undefined) return byAttack(question, question.attack);
   if (question.spellTargetSpatialFactRequest !== undefined)
     return bySpell(question, question.spellTargetSpatialFactRequest);
-  if (question.procedureRef !== undefined)
-    return byReach(question, question.procedureRef);
+  if (
+    question.targetSpatialFactRequest?.kind ===
+    "spatialMeleeSpellAttackProxyTargetWithinReach"
+  )
+    return byReach(question, question.targetSpatialFactRequest);
+  if (
+    question.targetSpatialFactRequest?.kind ===
+      "stagedConditionShakeAwakeActorWithin5Feet" ||
+    question.targetSpatialFactRequest?.kind ===
+      "areaControlShakeAwakePhysicalReachability"
+  )
+    return byTouch(question, question.targetSpatialFactRequest);
   return byName(question);
 }
 

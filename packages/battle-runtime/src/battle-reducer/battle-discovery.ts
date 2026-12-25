@@ -1430,10 +1430,9 @@ function controlledVerticalSuspensionAltitudeControlActs(
             },
             initialHoles: [
               controlledVerticalSuspensionAltitudeChangeHole({
-                actorId,
                 targetId,
-                effectRef: effect.effectRef,
-                maxDistanceFeet: sourceProcedure.maxAltitudeChangeFeet,
+                effect,
+                sourceProcedure,
               }),
             ],
           },

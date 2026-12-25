@@ -1,5 +1,9 @@
 // The table's answers about creatures that move.
-import type { BattleFill, BattleMovementFillValue } from "@dnd/battle-runtime";
+import type {
+  BattleFill,
+  BattleMovementFillValue,
+  BattleTargetSpatialFact,
+} from "@dnd/battle-runtime";
 import { movementFeet, type MovementFeet } from "@dnd/shared/types";
 import { Match } from "effect";
 import {
@@ -240,22 +244,23 @@ export function spatialMeleeSpellAttackProxyPosition(
   );
 }
 
-/**
- * The question doesn't name the spell's effect or range that the fact about the
- * target asks for, so the table states no fact.
- */
 export function controlledVerticalSuspensionAltitudeChange(
   question: Asked<"controlledVerticalSuspensionAltitudeChange">,
 ): Handling {
-  const by = (distanceFeet: MovementFeet): readonly BattleFill[] =>
+  const by = (
+    distanceFeet: MovementFeet,
+    spatialFacts: readonly BattleTargetSpatialFact[],
+  ): readonly BattleFill[] =>
     question.directions.map((direction) => ({
       kind: "controlledVerticalSuspensionAltitudeChange",
       holeId: question.holeId,
       value: { direction, distanceFeet },
-      spatialFacts: [],
+      spatialFacts,
     }));
-  return world(
-    by(movementFeet(Math.min(NEAR_FEET, question.maxDistanceFeet))),
-    by(beyond(question.maxDistanceFeet)),
-  );
+  const within = [question.targetRangeFactRequest];
+  const near = movementFeet(Math.min(NEAR_FEET, question.maxDistanceFeet));
+  return world(by(near, within), [
+    ...by(beyond(question.maxDistanceFeet), within),
+    ...by(near, []),
+  ]);
 }

@@ -49,7 +49,11 @@ import { replaceTargetSpellActiveEffect } from "../active-effect-replacement.ts"
 import { needsHolesResult } from "../needs-holes-result.ts";
 import { invalidResult } from "../result-helpers.ts";
 import { spendSpellCastResources } from "../spells-resolve-resources.ts";
-import { spellTargetHole, spellTargetIsLegal } from "../spells-targeting.ts";
+import {
+  spellTargetHole,
+  spellTargetIsLegal,
+  spellTargetRefusal,
+} from "../spells-targeting.ts";
 import { willingCreatureTargetSelection } from "../spells-profiles-support.ts";
 import type {
   SpellAdmissionContext,
@@ -1045,7 +1049,14 @@ function resolvePersistentArmorEffect(
     return invalidResult(
       originalState,
       "invalidFill",
-      "Spell target must be a combatant within the selected spell's supported range.",
+      spellTargetRefusal(
+        "Spell target must be a combatant within the selected spell's supported range.",
+        originalState,
+        input.actorId,
+        input.fillSet.targetId,
+        input.invocation,
+        input.fillSet.targetSpatialFacts,
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */

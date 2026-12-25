@@ -24,13 +24,13 @@ export const PROJECTILE_DEFLECTION_INSTRUCTION =
 export const ALLY_BESIDE_TARGET_INSTRUCTION =
   "When hole.attack.factRequests names attackerAllyWithin5FeetOfTarget, the attacker's Sneak Attack or Pack Tactics can turn on an ally beside the target: for each ally of the attacker within 5 feet of the chosen target, include one attackerAllyWithin5FeetOfTarget fact {attackerId: hole.attack.actorId, targetId, allyId}. The attacker and the target don't count, and the engine checks Incapacitated. Without the fact no ally is there.";
 
-/** SRD 5.2.1 "Unseen Attackers and Targets", through the shared sight decision. */
-export const ATTACKER_SIGHT_INSTRUCTION =
-  "When hole.attack.factRequests names attackTargetDistance with the field targetSightFacts and light, obscurement or the sight line could keep the attacker from seeing the chosen target, add targetSightFacts {hasSightLine, illumination, obscuredBy} to the attackTargetDistance fact: the engine counts the attacker's senses, and an attacker that can't see its target has Disadvantage. Without them the line is open and in good light.";
+/** SRD 5.2.1 "Unseen Attackers and Targets", for an attack and a spell's attack. */
+export const ATTACK_SIGHT_INSTRUCTION =
+  "Sight on an attack. Where hole.attack.factRequests or hole.spellAttackFactRequests names targetSightFacts, and light, obscurement or the sight line could keep the attacker or caster from seeing the chosen target, add targetSightFacts {hasSightLine, illumination, obscuredBy} and distanceFeet to its attackTargetDistance or spellTarget fact: an attacker that can't see its target has Disadvantage. Where it names attackTargetCannotSeeAttacker and the target can't see the attacker by any of its senses, include one attackTargetCannotSeeAttacker fact {attackerId, targetId}: the attack has Advantage, and a rangedAttackEnemyProximity entry for that target then says enemyCanSeeAttacker false. Without these facts the two see each other, unless their conditions say otherwise.";
 
-/** SRD 5.2.1 "Unseen Attackers and Targets". */
-export const TARGET_SIGHT_INSTRUCTION =
-  "When hole.attack.factRequests names attackTargetCannotSeeAttacker and the chosen target can't see the attacker by any of its senses, for example in Darkness without Darkvision or through heavy fog, include one attackTargetCannotSeeAttacker fact {attackerId: hole.attack.actorId, targetId}: the attack has Advantage. A rangedAttackEnemyProximity entry for that target then says enemyCanSeeAttacker false. Without the fact the target sees the attacker, unless its conditions or the attacker's say otherwise.";
+/** SRD 5.2.1 "Unseen Attackers and Targets" and "Prone", for a spell's attack. */
+export const SPELL_ATTACK_FACTS_INSTRUCTION =
+  "The other fields that spellAttackFactRequests names go on the spellTarget fact {casterId, targetId, sourceProcedureRef}, which Spiritual Weapon's target needs beside the fact about the force. distanceFeet: the caster's distance, always. cover: the target's cover from the caster, if it has any, and even none when the request says required. attackerCover, if the target has Blindsight: the caster's cover from the target, even none.";
 
 /** SRD 5.2.1 "Prone" and "Opportunity Attacks" (ASSUMPTIONS A160). */
 export const STOPPED_WALK_INSTRUCTION =
@@ -42,7 +42,7 @@ export const OPPORTUNITY_ATTACK_REACH_INSTRUCTION =
 
 /** SRD 5.2.1 "Difficult Terrain", which isn't cumulative. */
 export const MOVEMENT_TERRAIN_INSTRUCTION =
-  "A movement's path has a segment of its own for the feet in Difficult Terrain, which cost 1 extra foot each. Its difficultTerrain is areaDifficultTerrain inside an area that the movement hole's areaDifficultTerrain request names, and tableTerrain in any other Difficult Terrain at the table: rubble, undergrowth, another creature's space, the ground of a spell that no request names, such as Entangle or Ice Storm. Anywhere else it is none.";
+  "A movement's path has a segment of its own for the feet in Difficult Terrain, which cost 1 extra foot each. Its difficultTerrain is areaDifficultTerrain inside an area that the areaDifficultTerrain request names, and tableTerrain in any other Difficult Terrain: rubble, undergrowth, another creature's space, the ground of a spell that no request names, such as Entangle or Ice Storm. Anywhere else it is none. Each kind in the hole's factRequests is a field of value; leave out those that have nothing to do with the route.";
 
 type MovementFactRequestKind = Extract<
   BattleHole,
@@ -53,25 +53,25 @@ type MovementFactRequestKind = Extract<
 export const MOVEMENT_FACT_INSTRUCTIONS = {
   // SRD 5.2.1 "Moving around Other Creatures" and "Halfling Nimbleness".
   creatureSpaceTraversal:
-    "When a movement hole's factRequests has creatureSpaceTraversal and the route crosses the space of a creature in its occupantIds, add value.creatureSpaceTraversal {kind: occupiedCreatureSpaceTraversal, occupiedSpaces: one {occupantId, positionId} for each such creature, destination: {kind: unoccupiedSpace, positionId}}. That creature's space is Difficult Terrain unless the creature is Tiny or the mover's ally: give the path a segment for the feet inside with difficultTerrain tableTerrain. The route can't end in another creature's space. Leave it out when the route crosses none of them.",
+    "factRequests creatureSpaceTraversal: if the route crosses the space of a creature in occupantIds, value.creatureSpaceTraversal is {kind: occupiedCreatureSpaceTraversal, occupiedSpaces: one {occupantId, positionId} for each such creature, destination: {kind: unoccupiedSpace, positionId}}. That space is Difficult Terrain (tableTerrain) unless the creature is Tiny or the mover's ally. The route can't end in another creature's space.",
   // SRD 5.2.1 "Level 9: Acrobatic Movement".
   acrobaticMovement:
-    "When a movement hole's factRequests has acrobaticMovement and the route goes along a wall or across a liquid by that feature, add value.acrobaticMovement {kind: acrobaticMovement, paths: those of the request's paths that the route uses, withoutFallingDuringMovement: true}. Leave it out for any other route.",
+    "factRequests acrobaticMovement: if the route goes along a wall or across a liquid by that feature, value.acrobaticMovement is {kind: acrobaticMovement, paths: those of the request's paths that the route uses, withoutFallingDuringMovement: true}.",
   // SRD 5.2.1 "Difficult Terrain" and the spells that make it.
   areaDifficultTerrain:
-    "When a movement hole's factRequests has areaDifficultTerrain, its sources are the spell areas whose ground is Difficult Terrain now. If the route crosses any of them, give the path a segment for the feet inside with difficultTerrain areaDifficultTerrain, and add value.areaDifficultTerrain {kind: areaDifficultTerrain, sources: a copy of each source that it crosses}. A copied areaMovementDistanceDamage source also needs damageDistanceFeet, the feet moved inside that area. Leave the fact out when the route crosses none of them.",
+    "factRequests areaDifficultTerrain: its sources are the spell areas whose ground is Difficult Terrain now. If the route crosses any, value.areaDifficultTerrain is {kind: areaDifficultTerrain, sources: a copy of each source that it crosses}. A copied areaMovementDistanceDamage source also needs damageDistanceFeet, the feet moved inside that area.",
   // SRD 5.2.1 "Gust of Wind".
   directionalPersistentAreaMovement:
-    "When a movement hole's factRequests has directionalPersistentAreaMovement and the route moves closer to the caster inside one of its areas (a Line of wind), give the path a segment for those feet with movesCloserThroughDirectionalArea true, and add value.directionalPersistentAreaMovement, a copy of that entry of areas. Leave it out for any other route.",
+    "factRequests directionalPersistentAreaMovement: if the route moves closer to the caster inside one of its areas (a Line of wind), give those feet a path segment with movesCloserThroughDirectionalArea true, and value.directionalPersistentAreaMovement is a copy of that entry of areas.",
   // SRD 5.2.1 "Levitate": the target moves "as if it were climbing", whoever cast it.
   controlledVerticalSuspensionMovement:
-    "When a movement hole's factRequests has controlledVerticalSuspensionMovement, the mover levitates and moves only by pushing or pulling against a fixed object or surface within its reach. Every path segment has activity climbing, and value.controlledVerticalSuspensionMovement is {kind: controlledVerticalSuspensionMovement, effectRef, sourceCombatantId and sourceProcedureRef copied from the request, fixedObjectOrSurfaceWithinReach: true}. When the climb takes the mover up or down, add altitudeChange {direction: up or down, distanceFeet: at most maxAltitudeChangeFeet, and no more than the feet climbed}. With no such object or surface within reach it can't move.",
+    "factRequests controlledVerticalSuspensionMovement: the mover levitates and moves only by pushing or pulling against a fixed object or surface within its reach; with none it can't move. Every path segment has activity climbing, and value.controlledVerticalSuspensionMovement is {kind: controlledVerticalSuspensionMovement, effectRef, sourceCombatantId and sourceProcedureRef copied from the request, fixedObjectOrSurfaceWithinReach: true}. When the climb takes the mover up or down, add altitudeChange {direction: up or down, distanceFeet: at most maxAltitudeChangeFeet, and no more than the feet climbed}.",
   // SRD 5.2.1 "Jump" and "Long Jump".
   fixedCostMovementReplacement:
-    "When a movement hole's factRequests has fixedCostMovementReplacement, this is a jump of up to maxDistanceFeet that costs movementCostFeet: value.fixedCostMovementReplacement is {kind: fixedCostMovementReplacement, landing: {kind: legalLanding, difficultTerrainAcrobatics}}, where difficultTerrainAcrobatics is notRequired, or, when the jump lands in Difficult Terrain, passed or failed for the jumper's DC 10 Dexterity (Acrobatics) check.",
+    "factRequests fixedCostMovementReplacement: this is a jump of up to maxDistanceFeet that costs movementCostFeet. value.fixedCostMovementReplacement is {kind: fixedCostMovementReplacement, landing: {kind: legalLanding, difficultTerrainAcrobatics}}, where difficultTerrainAcrobatics is notRequired, or, when the jump lands in Difficult Terrain, passed or failed for the jumper's DC 10 Dexterity (Acrobatics) check.",
   // SRD 5.2.1 "Compulsion".
   directedMove:
-    "When a movement hole's factRequests has directedMove, a spell makes the mover go in the direction that its caster chose, by the safest route: value.directedMove is {kind: directedMoveSafestRouteInDirection, directionId copied from the request}.",
+    "factRequests directedMove: a spell makes the mover go in the direction that its caster chose, by the safest route. value.directedMove is {kind: directedMoveSafestRouteInDirection, directionId copied from the request}.",
 } as const satisfies Record<MovementFactRequestKind, string>;
 
 /** Two ways to make one attack are two choices with the same name (issue #1218). */
@@ -84,6 +84,18 @@ export const OPPORTUNITY_ATTACK_DECISION_INSTRUCTION = `An Opportunity Attack de
 /** SRD 5.2.1 "Retaliation" and "Hellish Rebuke". */
 export const DAMAGE_TAKEN_REACTION_INSTRUCTION =
   "When hole.damageTakenReactionRequests is present, each entry names a creature that could take a Reaction to this damage, such as Retaliation or Hellish Rebuke. For each reactorId that this answer targets, or that is in its area, if damageSourceId is within rangeFeet of it, include one damageSourceWithinReactionRange fact {reactorId, damageSourceId, sourceProcedureRef, rangeFeet, reactorCanSeeSource}; reactorCanSeeSource says whether the reactor sees it when the damage lands, which an attacker unseen for its attack roll can be, and an entry with requiresVisibleSource needs it to be true. Without the fact that Reaction isn't offered.";
+
+/** SRD 5.2.1 "Fire Bolt". */
+export const OBJECT_IGNITION_INSTRUCTION =
+  "When requiresObjectIgnition is true, include one spellObjectIgnition fact {casterId, objectId, sourceProcedureRef, disposition: {kind: flammableUnattended, notFlammable or wornOrCarried}}.";
+
+/** SRD 5.2.1 "Warding Bond". */
+export const LINKED_EFFECT_INSTRUCTION =
+  "linkedEffectFactRequests (Warding Bond) needs both facts, each a copy with the target's targetId: the first if the two wear the pair of platinum rings, the second with distanceFeet, the feet between them, instead of maxDistanceFeet. A hole with linkedEffectSeparation reports that the two are farther apart than maxDistanceFeet: copy it with distanceFeet in the same way. If they aren't, cancel the act.";
+
+/** SRD 5.2.1 "Counterspell". */
+export const SPELL_CAST_REACTION_INSTRUCTION =
+  "Each entry of spellCastReactionRequests names a creature that could take a Reaction to the spell being cast, such as Counterspell. For each entry whose reactorId is within rangeFeet of casterId, include a copy with reactorCanSeeCaster instead of requiresVisibleCaster; if that is true, the reactor has to see the caster. Without the fact that Reaction isn't offered. Send spatialFacts [] when nobody is near enough. If the hole is open beside others, answer it first, or nobody can react.";
 
 /** SRD 5.2.1 "Heat Metal". */
 export const OBJECT_CONTACT_INSTRUCTION =
@@ -109,13 +121,17 @@ export const NO_TARGET_INSTRUCTION =
 export const IMPOSSIBLE_READIED_SPELL_INSTRUCTION =
   "When endsReactionIfImpossible is true in hole.spellTargetSpatialFactRequest or hole.spellObjectTargetSpatialFactRequest, a readied spell is being released: report the chosen target's distanceFeet and cover as they are now. A distance beyond rangeFeet, or cover total, is a valid answer: it ends the release with no effect, the Reaction stays unspent, the spell stays readied with its Concentration, and the battle goes on. If the caster chooses another target instead, name that one. When a spellTargetAllocation says it and no creature can be a target, the answer is value.allocations [] with spatialFacts []: it ends the release the same way.";
 
+/** Spells for willing creatures only, such as Resistance and Haste (SRD 5.2.1). */
+export const KNOWN_WILLING_INSTRUCTION =
+  "When a hole has requiresKnownWillingTarget, requiresKnownWillingTargets or asksWhetherTargetIsWilling, ask whether each chosen target except the caster is willing, and if it is, include one spellTargetKnownWilling fact {casterId, targetId, sourceProcedureRef}. Without it the first two refuse the target, and with the last it makes a saving throw.";
+
 /** A feature's targets, each with a fact of the table (SRD 5.2.1 "Bardic Inspiration", "Preserve Life", "Grapple", "Cleave", "Horde Breaker", "Deflect Attacks", "Grappler"). */
 export const CHOSEN_TARGET_FACT_INSTRUCTION =
-  "When a hole has targetSpatialFactRequest, include one spatialFacts entry for each chosen target that the table confirms: a copy of that request with the target's targetId added (carriedCreatureId for a creature that a Monk carries: it is willing, Large or smaller and within 5 feet; objectId for the metal object of Heat Metal; secondTargetId for the second target of Cleave or Horde Breaker, which is within 5 feet of the first and, for Horde Breaker, not attacked by the attacker this turn; when the request is an attackTargetDistance, a creature has moved since the hit: add distanceFeet, the distance between the two now, even out of reach). Without it the fill is refused. When the hole has targetHearingFactRequest too, the target must see or hear the user: if it hears the user, add a copy of that request with the same targetId; if it only sees the user, state the table's sightFacts on the first entry when distance, cover, the sight line, light or obscurement could stop that.";
+  "When a hole has targetSpatialFactRequest, include one spatialFacts entry for each chosen target that the table confirms: a copy of that request with the target's targetId added. Without it the fill is refused. Some add another field instead of targetId: carriedCreatureId for a creature that a Monk carries (willing, Large or smaller and within 5 feet), secondTargetId for the second target of Cleave or Horde Breaker (within 5 feet of the first and, for Horde Breaker, not attacked by the attacker this turn), objectId for an object, and target, a copy of value, for Dispel Magic. An attackTargetDistance request comes when a creature has moved since the hit: add distanceFeet too, the distance between the two now, even out of reach. Spiritual Weapon's target adds forcePositionId, the positionId that you gave the force, and any cover from the force. Light's object adds size and wornOrCarried, {kind: nobody} or {kind: caster}, instead of maxSize, the largest size. When the hole has targetHearingFactRequest too, the target must see or hear the user: if it hears the user, add a copy of that request with the same targetId; if it only sees the user, state the table's sightFacts on the first entry when distance, cover, the sight line, light or obscurement could stop that.";
 
 /** SRD 5.2.1 classes.md:6835, "Superior Hunter's Prey". */
 export const SECONDARY_DAMAGE_TARGET_INSTRUCTION =
-  "When hole.visibleSecondaryDamageTargetRequest is present, include one visibleSecondaryDamageTarget fact {observerId, originalTargetId, sourceProcedureRef, targetId, distanceFromOriginalTargetFeet}: copy the first three from the request, targetId is the chosen creature, and distanceFromOriginalTargetFeet is its distance from originalTargetId, at most rangeFromOriginalTargetFeet. observerId must see the creature: add sightFacts when distance, cover, the sight line, light or obscurement could stop that.";
+  "When a hole has visibleSecondaryDamageTargetRequest, include one copy of it with the chosen targetId and with distanceFromOriginalTargetFeet, that creature's distance from originalTargetId, instead of rangeFromOriginalTargetFeet, the most it can be. observerId must see the creature: add sightFacts when distance, cover, the sight line, light or obscurement could stop that.";
 
 /** Command, Dissonant Whispers, Fear and Turn Undead (ASSUMPTIONS A96, A116, A181). */
 export const COMPELLED_ROUTE_INSTRUCTION =

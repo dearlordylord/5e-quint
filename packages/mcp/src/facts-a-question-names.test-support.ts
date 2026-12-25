@@ -21,31 +21,6 @@ type Gap = {
  */
 const KNOWN_GAPS: readonly Gap[] = [
   {
-    fact: "ongoingSpellTargetWithinRange",
-    question: "Ongoing spell target",
-    why: "The target of Dispel Magic is refused without it (#1319).",
-  },
-  {
-    fact: "spatialMeleeSpellAttackProxyTargetWithinReach",
-    question: "Spell target",
-    why: "The target of Spiritual Weapon is refused without it (#1319).",
-  },
-  {
-    fact: "spellDistantObjectLightTarget",
-    question: "Spell object target",
-    why: "The object of Light is refused without it (#1319).",
-  },
-  {
-    fact: "spellTargetKnownWilling",
-    question: "Spell target",
-    why: "The target of Haste or Resistance is refused without it (#1357).",
-  },
-  {
-    fact: "spellCasterWithinReactionRange",
-    question: "Spell-cast Reaction facts",
-    why: "Counterspell isn't offered without it, and the question names only the spell that is cast.",
-  },
-  {
     fact: "casterSightFacts",
     question: "Spell area",
     why: "The space of Guardian of Faith or Black Tentacles is refused without it, and only the argument schema asks for it.",
@@ -66,6 +41,7 @@ const RequestsSchema = Schema.Struct({
           Schema.Struct({ field: Schema.optionalKey(Schema.String) }),
         ),
       ),
+      projectileDeflectingEffectRefs: Present,
       forcedMovementRider: Present,
       straightMovementRiderMinimumFeet: Present,
       acceptsObjectTarget: Present,
@@ -76,12 +52,21 @@ const RequestsSchema = Schema.Struct({
     Schema.Struct({
       requiresEnemyProximityQualification: Present,
       requiresKnownWillingTarget: Present,
+      asksWhetherTargetIsWilling: Present,
       requiresSpiritDecision: Present,
+      requiresExactDistance: Present,
+      endsReactionIfImpossible: Present,
     }),
   ),
   requiresKnownWillingTargets: Present,
+  spellAttackFactRequests: Schema.optionalKey(
+    Schema.Array(Schema.Struct({ field: Schema.optionalKey(Schema.String) })),
+  ),
   spellObjectTargetSpatialFactRequest: Schema.optionalKey(
-    Schema.Struct({ requiresEnemyProximityQualification: Present }),
+    Schema.Struct({
+      requiresEnemyProximityQualification: Present,
+      requiresObjectIgnition: Present,
+    }),
   ),
   spellLeapTargetSpatialFactRequest: Present,
   pushRequest: Present,
@@ -111,9 +96,11 @@ const factsOfAttack = ({ attack }: Requests): readonly (string | false)[] =>
         "attackTargetDistance",
         attack.targetConstraint.kind === "rangedRange" &&
           "rangedAttackEnemyProximity",
-        attack.factRequests?.some(
-          ({ field }) => field === "targetSightFacts",
-        ) === true && "attackTargetDistance.targetSightFacts",
+        ...(attack.factRequests ?? []).map(
+          ({ field }) => field !== undefined && `attackTargetDistance.${field}`,
+        ),
+        attack.projectileDeflectingEffectRefs !== undefined &&
+          "attackTargetDistance.projectileDeflectedBy",
         attack.forcedMovementRider !== undefined && "attackForcedMovement",
         attack.straightMovementRiderMinimumFeet !== undefined &&
           "attackerMovedStraightTowardTarget",
@@ -129,11 +116,21 @@ const factsOfSpell = ({
   target !== undefined && "spellTarget",
   object !== undefined && "spellObjectTarget",
   object !== undefined && "spellObjectTargetSight",
+  object?.requiresObjectIgnition === true && "spellObjectIgnition",
   (target ?? object)?.requiresEnemyProximityQualification === true &&
     "rangedAttackEnemyProximity",
   (target?.requiresKnownWillingTarget ?? asked.requiresKnownWillingTargets) ===
     true && "spellTargetKnownWilling",
+  target?.asksWhetherTargetIsWilling === true && "spellTargetKnownWilling",
   target?.requiresSpiritDecision === true && "spellTargetSpiritDecision",
+  ...(asked.spellAttackFactRequests ?? []).map(
+    ({ field }) => field !== undefined && `spellTarget.${field}`,
+  ),
+  target?.requiresExactDistance === true && "spellTarget.distanceFeet",
+  // Where the target stands now can end the release of a readied spell.
+  ...(target?.endsReactionIfImpossible === true
+    ? ["spellTarget.distanceFeet", "spellTarget.cover"]
+    : []),
   asked.spellLeapTargetSpatialFactRequest !== undefined &&
     "spellLeapTargetWithinRange",
   asked.pushRequest !== undefined && "attackForcedMovement",
@@ -209,15 +206,21 @@ const WalkSchema = Schema.Struct({
   ),
 });
 
+/** What a fact about a target can add, and its question asks for on its own. */
+const FIELDS_OF_A_TARGET: Readonly<Record<string, readonly string[]>> = {
+  attackTargetDistance: ["targetSightFacts", "projectileDeflectedBy"],
+  spellTarget: ["targetSightFacts", "distanceFeet", "cover", "attackerCover"],
+};
+
 /** The facts of an answer, each by its kind, and by a field that is asked for on its own. */
 function saidIn(hole: Json, fill: Json): readonly string[] {
   const { spatialFacts = [], relationshipFacts = [] } =
     Schema.decodeUnknownSync(FillSchema)(fill);
   const facts = [...spatialFacts, ...relationshipFacts].flatMap((fact) => [
     String(fact.kind),
-    ...("targetSightFacts" in fact
-      ? [`${String(fact.kind)}.targetSightFacts`]
-      : []),
+    ...(FIELDS_OF_A_TARGET[String(fact.kind)] ?? [])
+      .filter((field) => field in fact)
+      .map((field) => `${String(fact.kind)}.${field}`),
     ...("sightFacts" in fact ? ["sightFacts"] : []),
   ]);
   if (Schema.is(PointSchema)(fill)) return [...facts, "casterSightFacts"];

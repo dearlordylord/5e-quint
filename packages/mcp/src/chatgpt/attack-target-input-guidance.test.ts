@@ -57,12 +57,11 @@ import { jsonContentPayload } from "../tool-content.ts";
 import { CHATGPT_EXECUTION_TOOLS } from "./tool-surface.ts";
 import {
   ALLY_BESIDE_TARGET_INSTRUCTION,
-  ATTACKER_SIGHT_INSTRUCTION,
+  ATTACK_SIGHT_INSTRUCTION,
   FORCED_MOVEMENT_INSTRUCTION,
   NO_TARGET_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
-  TARGET_SIGHT_INSTRUCTION,
 } from "../battle-table-fact-instructions.ts";
 import { battleInputGuidance } from "./battle-input-guidance.ts";
 import { chatGptBattleGuidance } from "../../test-support/chatgpt-battle-guidance.ts";
@@ -551,8 +550,7 @@ test.each([
       attackSubject(session.state, attackName),
     );
 
-    expect(instructions).toContain(ATTACKER_SIGHT_INSTRUCTION);
-    expect(instructions).toContain(TARGET_SIGHT_INSTRUCTION);
+    expect(instructions).toContain(ATTACK_SIGHT_INSTRUCTION);
     expect(instructions.includes(ALLY_BESIDE_TARGET_INSTRUCTION)).toBe(
       packTactics,
     );

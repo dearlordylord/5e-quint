@@ -2,7 +2,10 @@ import type { BattleFrightenedSourceSightWitness } from "../battle-state-executi
 import type { CoverType, MovementFeet } from "@dnd/shared/types";
 import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import { projectileDeflectionRequest } from "./projectile-deflection.ts";
-import { attackTargetFactRequests } from "./attack-target-fact-requests.ts";
+import {
+  attackTargetFactRequests,
+  targetCanSenseCaster,
+} from "./attack-target-fact-requests.ts";
 import { factAnswersRequest } from "./chosen-target-fact.ts";
 import { combatantSenses } from "./observer-senses.ts";
 import {
@@ -2154,7 +2157,11 @@ function spellAttackObserverSenses(
       spatial?.targetSightFacts,
     );
   return (
-    spellBlindsightCoverIssue(attackerSenses, targetSenses, spatial) ??
+    spellBlindsightCoverIssue(
+      attackerSenses,
+      targetCanSenseCaster(state, attackerId, targetId) ? targetSenses : [],
+      spatial,
+    ) ??
     attackObserverSenses(
       state,
       { attackerId, targetId, attackerSenses, targetSenses },

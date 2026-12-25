@@ -28,6 +28,7 @@ import { paladinLevelPathScenario } from "../../character-creation-runtime/src/p
 import { unitLibrary as creationUnitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import {
   attacksFrom,
+  castsAt,
   declines,
   hits,
   misses,
@@ -155,30 +156,6 @@ const heroFails =
         }
       : undefined;
 
-const SpellTargetSchema = Schema.Struct({
-  spellTargetSpatialFactRequest: Schema.Struct({
-    sourceProcedureRef: Schema.String,
-  }),
-});
-
-/** The caster's spell on the hero, who is willing. */
-const heroIsWilling: Answer = (hole) =>
-  hole.kind === "targetChoice" && hole.attack === undefined
-    ? {
-        value: HERO,
-        spatialFacts: ["spellTarget", "spellTargetKnownWilling"].map(
-          (kind) => ({
-            kind,
-            casterId: CASTER,
-            targetId: HERO,
-            sourceProcedureRef:
-              Schema.decodeUnknownSync(SpellTargetSchema)(hole)
-                .spellTargetSpatialFactRequest.sourceProcedureRef,
-          }),
-        ),
-      }
-    : undefined;
-
 const wizardWith = (spell: string) => () =>
   levelFiveWizardBuild({ preparedSpells: [unitId(spell)] });
 
@@ -213,7 +190,7 @@ const BEFORE = {
   Haste: {
     build: wizardWith("haste"),
     unitLibrary,
-    answers: [heroIsWilling],
+    answers: [castsAt(HERO)],
   },
 } as const;
 type Before = keyof typeof BEFORE;

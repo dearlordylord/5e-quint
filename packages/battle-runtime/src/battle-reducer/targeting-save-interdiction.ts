@@ -10,9 +10,11 @@ import type {
   BattleAttackRollRelationshipFact,
   BattleCreatureState,
   BattleFill,
+  BattleForceTargetFactRequest,
   BattleHoleId,
   BattleTargetingSaveInterdictionFailedOutcome,
   BattleTargetingSaveInterdictionOutcomeHole,
+  BattleTargetChoiceHole,
   BattleSpellLeapTargetSpatialFactRequest,
   BattleSpellTargetSpatialFactRequest,
   BattleState,
@@ -273,6 +275,8 @@ type TargetingSaveInterdictionInput = {
   readonly fills: readonly BattleFill[];
   readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
   readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
+  readonly targetSpatialFactRequest?: BattleForceTargetFactRequest;
+  readonly spellAttackFactRequests?: BattleTargetChoiceHole["spellAttackFactRequests"];
 };
 
 export function targetingSaveInterdictionCheck(
@@ -310,6 +314,14 @@ export function targetingSaveInterdictionCheck(
       : {
           spellTargetSpatialFactRequest: input.spellTargetSpatialFactRequest,
         }),
+    ...optionalProperty(
+      "targetSpatialFactRequest",
+      input.targetSpatialFactRequest,
+    ),
+    ...optionalProperty(
+      "spellAttackFactRequests",
+      input.spellAttackFactRequests,
+    ),
     ...(input.spellLeapTargetSpatialFactRequest === undefined
       ? {}
       : {
@@ -464,6 +476,8 @@ type TargetingSaveInterdictionOutcomeHoleInput = {
   readonly effect: BoundTargetingSaveInterdictionEffect;
   readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
   readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
+  readonly targetSpatialFactRequest?: BattleForceTargetFactRequest;
+  readonly spellAttackFactRequests?: BattleTargetChoiceHole["spellAttackFactRequests"];
 };
 
 function targetingSaveInterdictionOutcomeHole(
@@ -537,6 +551,14 @@ function targetingSaveInterdictionOutcomeHole(
               spellTargetSpatialFactRequest:
                 input.spellTargetSpatialFactRequest,
             }),
+        ...optionalProperty(
+          "targetSpatialFactRequest",
+          input.targetSpatialFactRequest,
+        ),
+        ...optionalProperty(
+          "spellAttackFactRequests",
+          input.spellAttackFactRequests,
+        ),
         ...(input.spellLeapTargetSpatialFactRequest === undefined
           ? {}
           : {

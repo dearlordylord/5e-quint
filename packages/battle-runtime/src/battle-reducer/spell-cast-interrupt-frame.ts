@@ -1,7 +1,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.metamagic-cast-governor-quickened
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.REACTION_CASTING_TIME BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY BATTLE.FEATURE.METAMAGIC_QUICKENED_CAST_GOVERNOR
 import type {
-  BattleSpellCastReactionFactsHole,
   BattleSpellCastReactionFact,
   BattleInterruptedProcedure,
   BattleInterruptCheckpointInput,
@@ -13,12 +12,6 @@ import type {
 import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import {
-  ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
-  ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_INSTANCE,
-  SPELL_CAST_REACTION_FACTS_HOLE_ID,
-  SPELL_CAST_REACTION_FACTS_HOLE_INSTANCE,
-} from "./battle-runtime-protocol.ts";
-import {
   SUBTLE_METAMAGIC_EFFECT_KIND,
   subtleSpellComponentProjectionFact,
   type SubtleSpellSuppressedComponentFact,
@@ -26,45 +19,6 @@ import {
 import { spellInvocationCastLevel } from "./spells-effective-level.ts";
 import { statBlockLongCastingTime } from "./long-casting-readiness.ts";
 import { Option } from "effect";
-
-export function spellCastReactionFactsHole(input: {
-  readonly casterId: CombatantId;
-  readonly invocation: BattleExecutableSpellInvocation;
-  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
-}): BattleSpellCastReactionFactsHole {
-  return {
-    kind: "targetSpatialFacts",
-    holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
-    holeInstanceKey: SPELL_CAST_REACTION_FACTS_HOLE_INSTANCE,
-    label: "Spell-cast Reaction facts",
-    spellBeingCast: {
-      casterId: input.casterId,
-      sourceProcedureRef: input.invocation.sourceProcedureRef,
-      castLevel: spellInvocationCastLevel(input.invocation),
-      components: spellComponents(
-        input.invocation,
-        input.metamagicApplications,
-      ),
-    },
-    requiresTableSpatialFact: true,
-  };
-}
-
-/**
- * The table's facts for the Reaction window on a spell cast as an attack hits,
- * asked under their own hole so that the facts for the casting that made the
- * attack (True Strike's) never stand in for them.
- */
-export function attackHitSpellCastReactionFactsHole(input: {
-  readonly casterId: CombatantId;
-  readonly invocation: BattleExecutableSpellInvocation;
-}): BattleSpellCastReactionFactsHole {
-  return {
-    ...spellCastReactionFactsHole(input),
-    holeId: ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
-    holeInstanceKey: ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_INSTANCE,
-  };
-}
 
 type SpellCastInterruptFrameInput = {
   readonly casterId: CombatantId;

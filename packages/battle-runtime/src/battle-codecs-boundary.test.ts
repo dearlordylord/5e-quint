@@ -56,6 +56,7 @@ import {
   attackRollFill,
   battleStateWithAllocatedEffectOccurrencesForTest,
   battleProcedureExecutionRefForTest,
+  altitudeRangeRequestForTest,
   battleEffectExecutionRefForTest,
   battleCheckpointFrontierEnvelope,
   battleFrontierInterruptDecisionForState,
@@ -1289,10 +1290,11 @@ const savingThrowCases: readonly CodecCase[] = [
     hole("linkedDefenseResistanceDamageShareSeparation", {
       kind: "targetSpatialFacts",
       linkedEffectSeparation: {
-        sourceCombatantId: wizardId,
+        kind: "linkedEffectCreaturesDistance",
+        casterId: wizardId,
         targetId: skeletonId,
         sourceProcedureRef: fixture.sourceProcedureRef,
-        rangeFeet: 30,
+        maxDistanceFeet: 30,
       },
       requiresTableSpatialFact: true,
     }),
@@ -2725,7 +2727,12 @@ describe("battle codec execution-reference boundaries", () => {
       targetId: skeletonId,
       maxDistanceFeet: 20,
       directions: ["up", "down"],
-      requiresTargetWithinRangeFact: true,
+      targetRangeFactRequest: altitudeRangeRequestForTest({
+        effectRef: fixture.levitateEffectRef,
+        sourceCombatantId: wizardId,
+        sourceProcedureRef: fixture.sourceProcedureRef,
+        targetId: skeletonId,
+      }),
     });
     expect(
       Result.isSuccess(
@@ -2769,6 +2776,12 @@ describe("battle codec execution-reference boundaries", () => {
       areaId: battleAreaId("area:codec-antimagic-field"),
       sourceCombatantId: wizardId,
     };
+    const targetSpatialFactRequest = {
+      kind: "ongoingSpellTargetWithinRange" as const,
+      casterId: wizardId,
+      sourceProcedureRef: fixture.sourceProcedureRef,
+      rangeFeet: movementFeet(120),
+    };
     const targetHole = hole("ongoingSpellTargetChoice", {
       kind: "ongoingSpellTargetChoice",
       label: "Ongoing spell target",
@@ -2776,6 +2789,7 @@ describe("battle codec execution-reference boundaries", () => {
       casterId: wizardId,
       procedureRef: fixture.sourceProcedureRef,
       rangeFeet: 120,
+      targetSpatialFactRequest,
       choices: [{ kind: "magicalEffect", effect: aura }],
     });
     const envelope = replaceActHole(
@@ -2801,6 +2815,7 @@ describe("battle codec execution-reference boundaries", () => {
           casterId: wizardId,
           procedureRef: fixture.sourceProcedureRef,
           rangeFeet: 120,
+          targetSpatialFactRequest,
           choices: [{ kind: "magicalEffect", effect: auraWithoutEffectRef }],
         }),
       ),

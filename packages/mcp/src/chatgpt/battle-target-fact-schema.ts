@@ -10,6 +10,7 @@ import {
   jsonSchemaHasKind as hasKind,
 } from "../json-schema-sharing.ts";
 import type { McpOutputSchema } from "../schema-codec.ts";
+import { targetAnswerKinds } from "./target-answer-kinds.ts";
 import { distanceLimit, spellTargetDistance } from "./target-distance.ts";
 
 /** Pins each named fact field of a target fact schema to one value. */
@@ -82,7 +83,7 @@ function exactlyOneScopedFact(
         readonly procedureRef: string;
       }
     | {
-        readonly kind: "spellObjectTargetSight";
+        readonly kind: "spellObjectTargetSight" | "spellObjectIgnition";
         readonly casterId: string;
         readonly sourceProcedureRef: string;
       },
@@ -124,6 +125,7 @@ type CreatureTargetSpatialRequest = Pick<
   | "attack"
   | "spellTargetSpatialFactRequest"
   | "spellLeapTargetSpatialFactRequest"
+  | "linkedEffectFactRequests"
 >;
 type RangedTargetHole =
   | Extract<
@@ -259,7 +261,7 @@ export function targetSpatialConstraints(
             },
           ],
         });
-        for (const kind of targetAnswerKinds(request, targetId))
+        for (const kind of targetAnswerKinds(hole, targetId))
           requiredFacts.push(fact(kind, { kind, ...aboutTarget }));
         if (leap !== undefined)
           requiredFacts.push(
@@ -290,24 +292,6 @@ export function targetSpatialConstraints(
       };
     }),
   };
-}
-
-type TargetChoiceHole = Extract<BattleHole, { readonly kind: "targetChoice" }>;
-
-/** What the table must answer for the target itself. */
-function targetAnswerKinds(
-  request: NonNullable<TargetChoiceHole["spellTargetSpatialFactRequest"]>,
-  targetId: TargetChoiceHole["choices"][number],
-) {
-  return [
-    ...(request.requiresKnownWillingTarget === true &&
-    targetId !== request.casterId
-      ? ["spellTargetKnownWilling"]
-      : []),
-    ...(request.requiresSpiritDecision === true
-      ? ["spellTargetSpiritDecision"]
-      : []),
-  ];
 }
 
 function rangedSpellFactKinds(hole: RangedTargetHole) {
@@ -404,6 +388,14 @@ export function rangedSpellTargetSchema(
               kind: "spellObjectTargetSight",
               ...spellProcedureScope,
             }),
+            ...("requiresObjectIgnition" in request
+              ? [
+                  exactlyOneScopedFact(facts, definitions, {
+                    kind: "spellObjectIgnition",
+                    ...spellProcedureScope,
+                  }),
+                ]
+              : []),
           ]
         : []),
     ],
