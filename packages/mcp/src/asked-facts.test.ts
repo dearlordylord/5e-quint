@@ -68,6 +68,25 @@ describe("a play's answer", () => {
     );
   });
 
+  it("volunteers a fact that it says and that its question doesn't name", () => {
+    const answer = says("attackTargetDistance");
+    expect(
+      answering(ATTACK, volunteering("attackTargetDistance", answer)),
+    ).toThrow("it is no exception any more");
+    expect(answering(ATTACK, volunteering("spellTarget", answer))).toThrow(
+      "doesn't volunteer spellTarget",
+    );
+  });
+
+  it("says the caster's view of a point only where that gap is known", () => {
+    const answer: Answer = () => ({ value: { casterSightFacts: {} } });
+    const area = { kind: "spellAreaChoice", holeId: "area" };
+    expect(answering({ ...area, label: "Spell area" }, answer)).not.toThrow();
+    expect(answering({ ...area, label: "Area save" }, answer)).toThrow(
+      "doesn't ask for casterSightFacts",
+    );
+  });
+
   it("says the fact of a known gap at the question with the gap, and at no other", () => {
     const placed = says("cleaveSecondTargetWithin5FeetOfFirstTarget");
     expect(answering(CLEAVE, placed)).not.toThrow();
@@ -83,7 +102,7 @@ describe("a play's answer", () => {
     };
     expect(
       answering(repaired, says("cleaveSecondTargetWithin5FeetOfFirstTarget")),
-    ).toThrow("take it off the known gaps");
+    ).toThrow("it is no exception any more");
   });
 
   it("reports the reach that a walk leaves, and neither an attack nor sight", () => {
