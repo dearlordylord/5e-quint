@@ -7,6 +7,7 @@ import {
   tellsOfNamedTarget,
 } from "./battle-action-cancellation.ts";
 import { attackBurstProgressIssue } from "./battle-reducer/attack-burst-progress.ts";
+import { isPersistentAreaReportSubject } from "./battle-reducer/persistent-area-reports.ts";
 import type { BattleActiveEffect } from "./active-effect/types.ts";
 import {
   heldChargeActivationAsks,
@@ -302,7 +303,7 @@ function actionCancellation(
         if (parent !== null)
           return { kind: "unavailable", reason: "nestedProcedure" };
         if (!isChosenAct(pending.subject))
-          return { kind: "unavailable", reason: "runtimeProcedure" };
+          return unansweredAreaReportCancellation(pending);
         if (
           pending.frontier.kind !== "ordinaryHoles" ||
           pending.checkpointOwnership.tag !== "ordinaryFrontier"
@@ -325,6 +326,23 @@ function actionCancellation(
     ),
     Match.exhaustive,
   );
+}
+
+/**
+ * A standing area's report that nobody has answered yet can be withdrawn:
+ * nothing happened, and the list offers it again. So a refused first answer
+ * doesn't keep the table from reporting another creature in the area.
+ */
+function unansweredAreaReportCancellation(
+  pending: BattlePendingTransactionData,
+): BattleActionCancellation {
+  return isPersistentAreaReportSubject(pending.subject) &&
+    pending.fills.length === 0 &&
+    pending.frontier.kind === "ordinaryHoles" &&
+    pending.checkpointOwnership.tag === "ordinaryFrontier" &&
+    pending.baseSession === pending.currentSession
+    ? { kind: "available" }
+    : { kind: "unavailable", reason: "runtimeProcedure" };
 }
 
 type BattlePendingTransactionData = {
