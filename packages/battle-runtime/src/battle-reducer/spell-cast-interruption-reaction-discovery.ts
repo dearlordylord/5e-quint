@@ -15,6 +15,7 @@ import {
 } from "./battle-runtime-protocol.ts";
 import { factAnswersRequest } from "./chosen-target-fact.ts";
 import { combatantCanTakeReactions } from "./creature-state-execution.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
 import {
   combatantHasSpellSlotUseThisTurn,
   spellHasAvailableSpend,
@@ -41,6 +42,10 @@ export function spellCastInterruptionReactionCapableReactors(
       if (
         combatant.origin.kind !== "character" ||
         !combatantCanTakeReactions(state, combatant) ||
+        combatantInsideActiveMagicSuppressionEmanation(
+          state,
+          combatant.combatantId,
+        ) ||
         combatantHasSpellSlotUseThisTurn(
           state.currentTurnResources,
           combatant.combatantId,
