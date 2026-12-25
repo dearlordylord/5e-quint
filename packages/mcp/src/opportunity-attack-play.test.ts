@@ -9,18 +9,23 @@
 // turn, and the Ogre walks 10 feet away on its turn. Each time the movement
 // question names the creature whose reach the walk can leave, and the tools
 // offer that creature its Opportunity Attack with each of its melee attacks.
+// SRD 5.2.1 equipment.md, "Reach": "A Reach weapon adds 5 feet to your reach
+// when you attack with it, as well as when determining your reach for
+// Opportunity Attacks with it." So a creature can have two reaches.
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
-import { initialProgressionFill } from "../test-support/creation-hole-ids.ts";
 import {
   OPPORTUNITY_ATTACK_DECISION_INSTRUCTION,
   OPPORTUNITY_ATTACK_REACH_INSTRUCTION,
+  SAME_NAME_ATTACKS_INSTRUCTION,
 } from "./battle-table-fact-instructions.ts";
 import { fillBattleHoleInputSchema } from "./battle-tool-input.ts";
+import { createsCharacter } from "./character-over-tools.test-support.ts";
 import { workflowGuide } from "./workflow-guide.ts";
 import {
   declines,
   hits,
+  rolls,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
 import type { Played } from "./damage-reaction-played.test-support.ts";
@@ -33,114 +38,48 @@ import {
   reactionIsAvailable,
 } from "./damage-reaction-table.test-support.ts";
 
-const FIGHTER = "fighter";
+const CHARACTER = "character";
 const OGRE = "ogre";
+const DEVIL = "devil";
+/** Both characters have Dexterity 13 (+1) and wear no armor. */
+const ARMOR_CLASS = 11;
 
-const ChoicesSchema = Schema.Struct({
-  operation: Schema.Struct({
-    result: Schema.Struct({
-      creationInputs: Schema.Array(
-        Schema.Struct({ holeId: Schema.String, fillSchema: Schema.Unknown }),
-      ),
-    }),
-  }),
-});
-const OptionsSchema = Schema.Struct({
-  properties: Schema.Struct({
-    optionIds: Schema.Struct({
-      minItems: Schema.Number,
-      items: Schema.Union([
-        Schema.Struct({ enum: Schema.Array(Schema.String) }),
-        Schema.Struct({
-          anyOf: Schema.Array(
-            Schema.Struct({ enum: Schema.Array(Schema.String) }),
-          ),
-        }),
-      ]),
-    }),
-  }),
-});
-const FinalizedSchema = Schema.Struct({
-  operation: Schema.Struct({
-    result: Schema.Struct({
-      finalization: Schema.Struct({ tag: Schema.Literal("ready") }),
-    }),
-  }),
-});
+/** A Human Soldier Fighter 1 with Strength 17 (+3), a Longsword and 11 Hit Points. */
+const createsFighter = (table: Table) =>
+  createsCharacter(table, {
+    name: CHARACTER,
+    classPath: ["class_fighter"],
+    abilityScores: { str: 15, dex: 13, con: 12, int: 8, wis: 14, cha: 10 },
+    options: [
+      "background_soldier",
+      "species_human",
+      "two_and_one:str:con",
+      "option_c",
+      "weapon_longsword",
+    ],
+  });
 
-/**
- * The Fighter's picks: the starting gold, spent on a Longsword. Each other
- * question takes its first options.
- */
-const FIGHTER_PICKS: Readonly<Record<string, readonly string[]>> = {
-  class_equipment_choice: ["option_c"],
-  equipment_purchase: ["weapon_longsword"],
-  background_ability_score_increase: ["two_and_one:str:con"],
-};
+/** A Human Soldier Wizard 1 who has prepared Shield. */
+const createsWizard = (table: Table) =>
+  createsCharacter(table, {
+    name: CHARACTER,
+    classPath: ["class_wizard"],
+    abilityScores: { str: 8, dex: 13, con: 14, int: 15, wis: 12, cha: 10 },
+    options: [
+      "background_soldier",
+      "species_human",
+      "two_and_one:str:con",
+      "option_b",
+      "shield",
+    ],
+  });
 
-/** A Human Soldier Fighter 1 with Strength 17 (+3) and 11 Hit Points. */
-async function createsFighter(table: Table): Promise<void> {
-  const draftId = "draft:fighter";
-  await table.call("create_character_draft", { draftId });
-  let fills: readonly Json[] = [
-    initialProgressionFill(["class_fighter"]),
-    {
-      kind: "choice",
-      holeId: "cc:draft:draft.background",
-      optionIds: ["background_soldier"],
-    },
-    {
-      kind: "choice",
-      holeId: "cc:draft:draft.species",
-      optionIds: ["species_human"],
-    },
-    {
-      kind: "abilityScores",
-      holeId: "cc:draft:draft.abilityScoreGeneration",
-      method: "standardArray",
-      value: { str: 15, dex: 13, con: 12, int: 8, wis: 14, cha: 10 },
-    },
-    {
-      kind: "choice",
-      holeId: "cc:draft:draft.languages",
-      optionIds: ["Dwarvish", "Goblin"],
-    },
-    {
-      kind: "choice",
-      holeId: "cc:draft:draft.alignment",
-      optionIds: ["lawful_good"],
-    },
-  ];
-  for (let revision = 0; fills.length > 0; revision += 1) {
-    const { refused, text, json } = await table.call(
-      "apply_character_creation_choices",
-      { draftId, expectedRevision: revision, fills },
-    );
-    if (refused) throw new Error(text);
-    fills = Schema.decodeUnknownSync(ChoicesSchema)(
-      json,
-    ).operation.result.creationInputs.map(({ holeId, fillSchema }) => {
-      const { optionIds } =
-        Schema.decodeUnknownSync(OptionsSchema)(fillSchema).properties;
-      const options =
-        "enum" in optionIds.items
-          ? optionIds.items.enum
-          : optionIds.items.anyOf.flatMap((member) => member.enum);
-      const pick = Object.entries(FIGHTER_PICKS).find(([key]) =>
-        holeId.endsWith(key),
-      )?.[1];
-      return {
-        kind: "choice",
-        holeId,
-        optionIds: pick ?? options.slice(0, optionIds.minItems),
-      };
-    });
-  }
-  const { json } = await table.call("finalize_character", { draftId });
-  Schema.decodeUnknownSync(FinalizedSchema)(json);
-}
-
-async function startsBattle(table: Table): Promise<void> {
+/** The character's turn is first, then each creature's. */
+async function startsBattle(
+  table: Table,
+  characterId: string,
+  creatures: Readonly<Record<string, string>> = { [OGRE]: "stat_block_ogre" },
+): Promise<void> {
   const { refused, text } = await table.call("start_battle", {
     battleId: "battle:opportunity-attack",
     initiativeMode: "direct",
@@ -148,19 +87,19 @@ async function startsBattle(table: Table): Promise<void> {
     initialCombatants: [
       {
         kind: "characterSession",
-        characterId: "character:draft%3Afighter",
-        combatantId: FIGHTER,
+        characterId,
+        combatantId: CHARACTER,
         initiative: 20,
         ammunitionStocks: [],
       },
-      {
+      ...Object.entries(creatures).map(([combatantId, statBlockId], index) => ({
         kind: "statBlock",
-        statBlockId: "stat_block_ogre",
-        combatantId: OGRE,
-        initiative: 10,
+        statBlockId,
+        combatantId,
+        initiative: 10 - index,
         ammunitionStocks: [],
         admissionSource: { kind: "encounterParticipant" },
-      },
+      })),
     ],
   });
   if (refused) throw new Error(text);
@@ -170,16 +109,16 @@ const isMove = ({ label }: { readonly label: string }) => label === "Move";
 
 const ReactorsSchema = Schema.Struct({
   opportunityAttackReactors: Schema.Array(
-    Schema.Struct({ reactorId: Schema.String, reachFeet: Schema.Number }),
+    Schema.Struct({
+      reactorId: Schema.String,
+      reachesFeet: Schema.Array(Schema.Number),
+    }),
   ),
 });
 
-/**
- * Walks 10 feet straight away. The two creatures stand 5 feet apart, so the
- * walk leaves the reach of each creature the question names.
- */
-const walksAway =
-  (questions: Json[], distanceFeet = 5): Answer =>
+/** Walks 10 feet, and the table reports these reaches as left. */
+const walks =
+  (questions: Json[], left: (hole: Json) => readonly Json[]): Answer =>
   (hole) => {
     if (hole.kind !== "movement") return undefined;
     questions.push(hole);
@@ -195,15 +134,24 @@ const walksAway =
             draggedGrappledTargetIds: [],
           },
         ],
-        provokedOpportunityAttacks: Schema.decodeUnknownSync(ReactorsSchema)(
-          hole,
-        ).opportunityAttackReactors.map(({ reactorId }) => ({
-          reactorId,
-          distanceFeet,
-        })),
+        provokedOpportunityAttacks: left(hole),
       },
     };
   };
+
+/** Walks straight away from beside each creature: it leaves every reach the question names. */
+const walksAway = (questions: Json[], ruling: Json = {}): Answer =>
+  walks(questions, (hole) =>
+    Schema.decodeUnknownSync(ReactorsSchema)(
+      hole,
+    ).opportunityAttackReactors.flatMap(({ reactorId, reachesFeet }) =>
+      reachesFeet.map((distanceFeet) => ({
+        reactorId,
+        distanceFeet,
+        ...ruling,
+      })),
+    ),
+  );
 
 const ordinaryDamage: Answer = (hole) =>
   hole.kind === "attackDamageDisposition"
@@ -320,6 +268,39 @@ async function takesWith(
   );
 }
 
+/** The creature lets its Opportunity Attack pass. */
+async function letsPass(
+  table: Table,
+  surface: (typeof SURFACES)[number],
+  offered: Played,
+  responderId: string,
+): Promise<Played> {
+  const { decisionHole, replaySubject } =
+    offered.operation.result.envelope.frontier;
+  const fill = {
+    kind: "interruptDecision",
+    holeId: decisionHole?.holeId,
+    value: { kind: "decline", responderId },
+  };
+  return table.settle(
+    surface === "chatgpt"
+      ? await table.played("decline_reaction", { fill })
+      : await table.answer(replaySubject, fill),
+    [],
+  );
+}
+
+const EMPTY_AFTER_DISENGAGE =
+  "always when the hole has no opportunityAttackReactors";
+
+const MovementGuidanceSchema = Schema.Struct({
+  chatGptBattleOperations: Schema.Struct({
+    movementInputs: Schema.Tuple([
+      Schema.Struct({ instructions: Schema.Array(Schema.String) }),
+    ]),
+  }),
+});
+
 const InstructionsSchema = Schema.Struct({
   chatGptBattleOperations: Schema.Struct({
     inputs: Schema.Tuple([
@@ -332,8 +313,11 @@ describe.each(SURFACES)(
   "an Opportunity Attack on the %s surface",
   (surface) => {
     it("is explained by describe_mcp_workflow and the fill_battle_hole input", () => {
-      expect(JSON.stringify(workflowGuide(surface))).toContain(
-        "opportunityAttackReactors",
+      const guide = JSON.stringify(workflowGuide(surface));
+      expect(guide).toContain(OPPORTUNITY_ATTACK_REACH_INSTRUCTION);
+      expect(guide).toContain(SAME_NAME_ATTACKS_INSTRUCTION);
+      expect(OPPORTUNITY_ATTACK_REACH_INSTRUCTION).toContain(
+        "Leave out a creature that wouldn't attack the mover, such as its ally",
       );
       expect(JSON.stringify(fillBattleHoleInputSchema)).toContain(
         OPPORTUNITY_ATTACK_REACH_INSTRUCTION,
@@ -345,8 +329,7 @@ describe.each(SURFACES)(
 
     it("is offered on each walk out of reach, from the act to the end of the battle", async () => {
       await Table.open(surface, async (table) => {
-        await createsFighter(table);
-        await startsBattle(table);
+        await startsBattle(table, await createsFighter(table));
 
         // The Fighter walks away from the Ogre, which hits it with its Greatclub.
         const questions: Json[] = [];
@@ -365,8 +348,8 @@ describe.each(SURFACES)(
         }
         expect(questions).toMatchObject([
           {
-            actorId: FIGHTER,
-            opportunityAttackReactors: [{ reactorId: OGRE, reachFeet: 5 }],
+            actorId: CHARACTER,
+            opportunityAttackReactors: [{ reactorId: OGRE, reachesFeet: [5] }],
           },
         ]);
         const ogreOffer = await offer(table);
@@ -386,7 +369,7 @@ describe.each(SURFACES)(
           ordinaryDamage,
         ]);
         expect(hit.operation.result.envelope.frontier.kind).toBe("acts");
-        expect(hitPointsOf(hit, FIGHTER)).toBe(11 - 8);
+        expect(hitPointsOf(hit, CHARACTER)).toBe(11 - 8);
         expect(reactionIsAvailable(hit, OGRE)).toBe(false);
         await table.endTurn();
 
@@ -394,7 +377,9 @@ describe.each(SURFACES)(
         await table.act(isMove, [walksAway(questions)]);
         expect(questions[1]).toMatchObject({
           actorId: OGRE,
-          opportunityAttackReactors: [{ reactorId: FIGHTER, reachFeet: 5 }],
+          opportunityAttackReactors: [
+            { reactorId: CHARACTER, reachesFeet: [5] },
+          ],
         });
         const fighterOffer = await offer(table);
         expect(attackNames(fighterOffer)).toEqual([
@@ -410,16 +395,130 @@ describe.each(SURFACES)(
         ]);
         expect(struck.operation.result.envelope.frontier.kind).toBe("acts");
         expect(hitPointsOf(struck, OGRE)).toBe(68 - 5);
-        expect(reactionIsAvailable(struck, FIGHTER)).toBe(false);
+        expect(reactionIsAvailable(struck, CHARACTER)).toBe(false);
 
+        await table.goesOn();
+      });
+    });
+
+    it("asks each creature of a walk past two reaches, with Shield in the middle", async () => {
+      await Table.open(surface, async (table) => {
+        await startsBattle(table, await createsWizard(table), {
+          [DEVIL]: "stat_block_bearded_devil",
+          [OGRE]: "stat_block_ogre",
+        });
+        const questions: Json[] = [];
+        const offered = await table.act(isMove, [walksAway(questions)]);
+        // The Bearded Devil's Infernal Glaive reaches 10 feet.
+        expect(questions).toMatchObject([
+          {
+            opportunityAttackReactors: [
+              { reactorId: DEVIL, reachesFeet: [5, 10] },
+              { reactorId: OGRE, reachesFeet: [5] },
+            ],
+          },
+        ]);
+        expect(attackNames(await offer(table))).toEqual([
+          "Beard",
+          "Unarmed Strike",
+          "Infernal Glaive",
+          "Greatclub",
+          "Javelin",
+        ]);
+
+        const passed = await letsPass(table, surface, offered, DEVIL);
+        expect(
+          passed.operation.result.envelope.frontier.decisionHole,
+        ).toMatchObject({
+          trigger: "opportunityAttack",
+          eligibleResponders: [OGRE],
+        });
+        // Shield's +5 to the Armor Class turns the Ogre's hit into a miss.
+        const hit = await takesWith(table, surface, "Greatclub", [
+          rolls(ARMOR_CLASS),
+        ]);
+        const missed = await table.react(hit, "castTriggeredReactionSpell", []);
+        expect(missed.operation.result.envelope.frontier.kind).toBe("acts");
+        expect(hitPointsOf(missed, CHARACTER)).toBe(8);
+        expect(reactionIsAvailable(missed, CHARACTER)).toBe(false);
+        expect(reactionIsAvailable(missed, DEVIL)).toBe(true);
+        expect(reactionIsAvailable(missed, OGRE)).toBe(false);
+        await table.goesOn();
+      });
+    });
+
+    it("offers a mover that steps back 5 feet no attack with a 10-foot reach, and tells equal names apart", async () => {
+      await Table.open(surface, async (table) => {
+        await startsBattle(table, await createsFighter(table), {
+          [DEVIL]: "stat_block_bearded_devil",
+        });
+        await table.act(isMove, [
+          walks([], () => [{ reactorId: DEVIL, distanceFeet: 5 }]),
+        ]);
+        const offered = await offer(table);
+        expect(attackNames(offered)).toEqual(["Beard", "Unarmed Strike"]);
+        const damageSelections =
+          offered.operation.result.envelope.frontier.choices
+            .filter(({ presentation }) => presentation.name === "Beard")
+            .map(({ choice }) =>
+              JSON.stringify(choice.subject.statBlockDamageSelection),
+            );
+        expect(damageSelections).toHaveLength(2);
+        expect(new Set(damageSelections).size).toBe(2);
+        await takesWith(table, surface, "Unarmed Strike", [rolls(5)]);
+        await table.goesOn();
+      });
+    });
+
+    it("counts the mover's cover, and a roll that equals its Armor Class misses", async () => {
+      await Table.open(surface, async (table) => {
+        await startsBattle(table, await createsFighter(table));
+        await table.act(isMove, [walksAway([], { cover: "half" })]);
+        const missed = await takesWith(table, surface, "Greatclub", [
+          rolls(ARMOR_CLASS),
+        ]);
+        expect(missed.operation.result.envelope.frontier.kind).toBe("acts");
+        expect(hitPointsOf(missed, CHARACTER)).toBe(11);
+        expect(reactionIsAvailable(missed, OGRE)).toBe(false);
+        await table.goesOn();
+      });
+    });
+
+    it("names nobody after Disengage, and the tools say that the answer is []", async () => {
+      await Table.open(surface, async (table) => {
+        await startsBattle(table, await createsFighter(table));
+        await table.act(
+          ({ label, summary }) => `${label} ${summary}`.includes("Disengage"),
+          [],
+        );
+        const questions: Json[] = [];
+        const nobody = walks(questions, () => []);
+        if (surface === "chatgpt") {
+          const [ready] = (await table.acts()).find(isMove)?.readyCalls ?? [];
+          if (ready === undefined) throw new Error("Move has no call.");
+          const asked = await table.played(ready.tool, ready.arguments);
+          const { json } = await table.call("read_battle_state", {});
+          expect(
+            Schema.decodeUnknownSync(MovementGuidanceSchema)(
+              json,
+            ).chatGptBattleOperations.movementInputs[0].instructions.join(" "),
+          ).toContain(EMPTY_AFTER_DISENGAGE);
+          await table.settle(asked, [nobody]);
+        } else {
+          expect(OPPORTUNITY_ATTACK_REACH_INSTRUCTION).toContain(
+            EMPTY_AFTER_DISENGAGE,
+          );
+          await table.act(isMove, [nobody]);
+        }
+        expect(questions).toHaveLength(1);
+        expect(questions[0]).not.toHaveProperty("opportunityAttackReactors");
         await table.goesOn();
       });
     });
 
     it("refuses a distance out of reach, and the creature may let its attack pass", async () => {
       await Table.open(surface, async (table) => {
-        await createsFighter(table);
-        await startsBattle(table);
+        await startsBattle(table, await createsFighter(table));
 
         const move = (await table.acts()).find(isMove);
         const [ready] = move?.readyCalls ?? [];
@@ -434,7 +533,7 @@ describe.each(SURFACES)(
         const walk = (distanceFeet: number) => ({
           kind: hole.kind,
           holeId: hole.holeId,
-          ...walksAway([], distanceFeet)(hole),
+          ...walksAway([], { distanceFeet })(hole),
         });
 
         // 10 feet is out of the Ogre's 5-foot reach.
@@ -452,27 +551,15 @@ describe.each(SURFACES)(
           await table.answer(replaySubject, walk(5)),
           [],
         );
-        const { decisionHole } = offered.operation.result.envelope.frontier;
-        expect(decisionHole).toMatchObject({
+        expect(
+          offered.operation.result.envelope.frontier.decisionHole,
+        ).toMatchObject({
           trigger: "opportunityAttack",
           eligibleResponders: [OGRE],
         });
-        const fill = {
-          kind: "interruptDecision",
-          holeId: decisionHole?.holeId,
-          value: { kind: "decline", responderId: OGRE },
-        };
-        const passed = await table.settle(
-          surface === "chatgpt"
-            ? await table.played("decline_reaction", { fill })
-            : await table.answer(
-                offered.operation.result.envelope.frontier.replaySubject,
-                fill,
-              ),
-          [],
-        );
+        const passed = await letsPass(table, surface, offered, OGRE);
         expect(passed.operation.result.envelope.frontier.kind).toBe("acts");
-        expect(hitPointsOf(passed, FIGHTER)).toBe(11);
+        expect(hitPointsOf(passed, CHARACTER)).toBe(11);
         expect(reactionIsAvailable(passed, OGRE)).toBe(true);
 
         await table.goesOn();
