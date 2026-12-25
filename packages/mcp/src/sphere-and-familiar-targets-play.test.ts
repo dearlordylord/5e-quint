@@ -374,7 +374,11 @@ describe.each(SURFACES)(
           [
             {
               value: ALLY,
-              spatialFacts: [{ ...touch(ALLY), cover: "total" }, willing],
+              spatialFacts: [
+                // refused-fact: the ally stands behind Total Cover.
+                { ...touch(ALLY), cover: "total" },
+                willing,
+              ],
             },
             "Spell target must be a combatant within the selected spell's supported range.",
           ],
