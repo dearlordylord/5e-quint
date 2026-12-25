@@ -1,18 +1,12 @@
 import { ElapsedTimeTicksSchema } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { Schema } from "effect";
+import { exactSchema } from "../exact-schema.ts";
 import { CombatantId } from "../identity.ts";
 import type {
   BattleActiveEffectExpiration,
   DurationBattleActiveEffectExpiration,
 } from "./expiration.ts";
 import { BattleRoundSchema } from "./round-codec.ts";
-
-function exactSchema<Expected>() {
-  return <Encoded, Actual extends Expected>(
-    schema: Schema.Codec<Actual, Encoded, never, never> &
-      ([Expected] extends [Actual] ? unknown : never),
-  ): Schema.Codec<Actual, Encoded, never, never> => schema;
-}
 
 export const BattleActiveEffectExpirationSchema =
   exactSchema<BattleActiveEffectExpiration>()(

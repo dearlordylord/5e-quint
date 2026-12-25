@@ -68,10 +68,10 @@ import {
   CREATURE_TYPES,
   HEROIC_INSPIRATION_AVAILABLE,
   NO_HEROIC_INSPIRATION,
+  ActionRestrictionSchema,
   STANDARD_ACTION_KINDS,
   StatBlockId,
   UnitId,
-  type StandardActionKind,
 } from "@dnd/shared/game-facts";
 import {
   CONDITIONS as ALL_CONDITIONS,
@@ -8455,40 +8455,6 @@ const BattleCreatureZeroHpLifecycleSnapshotSchema = Schema.Union([
   }),
 ]);
 
-const ACTION_RESTRICTION_ACTIONS_WITHOUT_ATTACK_LIMIT = [
-  "dash",
-  "disengage",
-  "hide",
-  "utilize",
-] as const satisfies ReadonlyArray<StandardActionKind>;
-
-const BattleActionRestrictionSchema = Schema.Union([
-  Schema.Struct({ kind: Schema.Literal("none") }),
-  Schema.Struct({
-    kind: Schema.Literal("exclude"),
-    actions: Schema.NonEmptyArray(Schema.Literals(STANDARD_ACTION_KINDS)),
-  }),
-  Schema.Struct({
-    kind: Schema.Literal("allow_only"),
-    actions: Schema.NonEmptyArray(
-      Schema.Union([
-        Schema.Struct({
-          action: Schema.Literal("attack"),
-          attackLimit: Schema.Struct({
-            kind: Schema.Literal("attack_count"),
-            count: Schema.Literal(1),
-          }),
-        }),
-        Schema.Struct({
-          action: Schema.Literals(
-            ACTION_RESTRICTION_ACTIONS_WITHOUT_ATTACK_LIMIT,
-          ),
-        }),
-      ]),
-    ),
-  }),
-]);
-
 type SnapshotEncoded<T> =
   T extends Brand.Brand<string>
     ? SnapshotEncoded<Brand.Brand.Unbranded<T>>
@@ -8532,7 +8498,7 @@ export const RuntimeActionResourceSchema = Schema.Union([
     sourceOwnerId: CreatureId,
     sourceProcedureRef: BattleProcedureExecutionRef,
     sourceUnitId: Schema.optionalKey(Schema.Never),
-    restriction: BattleActionRestrictionSchema,
+    restriction: ActionRestrictionSchema,
   }),
   Schema.Struct({
     kind: Schema.Literal("action"),
@@ -8577,7 +8543,7 @@ export const RuntimeActionResourceSchema = Schema.Union([
     sourceOwnerId: CreatureId,
     sourceProcedureRef: BattleProcedureExecutionRef,
     sourceUnitId: Schema.optionalKey(Schema.Never),
-    restriction: BattleActionRestrictionSchema,
+    restriction: ActionRestrictionSchema,
     remainingAttacks: Schema.Literals(BATTLE_ATTACK_ACTION_ADDITIONAL_ATTACKS),
     firedLoadingWeaponObjectIds: Schema.Array(BattleObjectId).pipe(
       Schema.check(Schema.isUnique()),
