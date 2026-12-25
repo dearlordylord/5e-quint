@@ -369,18 +369,22 @@ const CastReactionsSchema = Schema.Struct({
   ),
 });
 
-/** Whoever could react to the casting is near enough and sees it. */
-export const seesTheCasting: Answer = (hole) =>
-  Schema.is(CastReactionsSchema)(hole)
-    ? {
-        spatialFacts: hole.spellCastReactionRequests.map(
-          ({ requiresVisibleCaster: _asked, ...fact }) => ({
-            ...fact,
-            reactorCanSeeCaster: true,
-          }),
-        ),
-      }
-    : undefined;
+/** Whoever could react to the casting is near enough, and sees it or not. */
+const isNearTheCasting =
+  (reactorCanSeeCaster: boolean): Answer =>
+  (hole) =>
+    Schema.is(CastReactionsSchema)(hole)
+      ? {
+          spatialFacts: hole.spellCastReactionRequests.map(
+            ({ requiresVisibleCaster: _asked, ...fact }) => ({
+              ...fact,
+              reactorCanSeeCaster,
+            }),
+          ),
+        }
+      : undefined;
+export const seesTheCasting = isNearTheCasting(true);
+export const doesNotSeeTheCasting = isNearTheCasting(false);
 
 /** Answers a question of this kind with the value and its facts. */
 export const says =

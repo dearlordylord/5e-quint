@@ -14,6 +14,7 @@ import {
   bonds,
   casterAndOgre,
   clericWithWardingBond,
+  doesNotSeeTheCasting,
   ogreAndTwoSorcerers,
   PALADIN,
   paladinSorcererAndOgre,
@@ -32,6 +33,7 @@ import {
   rolls,
   rollsSpellDamage,
   rollsTwos,
+  sendsDartsAt,
 } from "./damage-reaction-answers.test-support.ts";
 import { battleOf, ogre } from "./damage-reaction-battle.test-support.ts";
 import { PreparedAnswers } from "./damage-reaction-prepared-answers.test-support.ts";
@@ -333,6 +335,27 @@ describe.each(SURFACES)(
           ]);
           expect(offeredCommands(cast)).toContain("castTriggeredReactionSpell");
           await table.passes(cast, []);
+          await table.goesOn();
+        });
+      },
+    );
+
+    // .references/srd-5.2.1/spells.md:4909 (Shield): "which you take when you are
+    // hit by an attack roll or targeted by the _Magic Missile_ spell".
+    it.skipIf(surface === "chatgpt")(
+      "offers no Reaction to Magic Missile to who neither sees it cast nor is its target",
+      async () => {
+        await Table.play(surface, ogreAndTwoSorcerers(), async (table) => {
+          await table.endTurn();
+          const before = await table.played("read_battle_state", {});
+          const cast = await table.act(casts("Magic Missile"), [
+            doesNotSeeTheCasting,
+            sendsDartsAt(OGRE),
+            rollsSpellDamage(2, 2, 2),
+          ]);
+          expect(
+            Number(hitPointsOf(before, OGRE)) - Number(hitPointsOf(cast, OGRE)),
+          ).toBe(9);
           await table.goesOn();
         });
       },

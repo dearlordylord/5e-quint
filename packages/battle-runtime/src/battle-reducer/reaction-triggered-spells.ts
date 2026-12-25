@@ -217,7 +217,11 @@ export function triggeredReactionSpellMatchesTrigger(
   reactorId: CombatantId,
 ): boolean {
   if (invocation.procedure === "triggeredArmorDefense") {
-    return triggeredArmorDefenseSpellMatchesTrigger(invocation, frame);
+    return triggeredArmorDefenseSpellMatchesTrigger(
+      invocation,
+      frame,
+      reactorId,
+    );
   }
   if (invocation.procedure === "saveGatedDamage") {
     return afterDamageRetaliationReactionSpellMatchesTrigger(
