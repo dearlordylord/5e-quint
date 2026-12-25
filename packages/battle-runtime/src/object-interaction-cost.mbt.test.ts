@@ -5,15 +5,10 @@ import { spendAction } from "@dnd/shared-algebras/action-economy-algebra";
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanField,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   quintField,
   quintStateRecord,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
@@ -30,6 +25,11 @@ import { objectInteractionRulingHole } from "./battle-reducer/object-interaction
 import type { CombatantId } from "./identity.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import { battleStateWithGroundObjects, resolveBattleSubject } from "./index.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const LAST_CHARGES = ["none", "free", "utilize", "refused"] as const;
 type LastCharge = (typeof LAST_CHARGES)[number];
@@ -204,7 +204,7 @@ describe("Object interaction cost MBT", () => {
   it(
     "charges the free interaction, then the Utilize action, across turns",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-object-interaction.mbt.qnt",
@@ -212,10 +212,7 @@ describe("Object interaction cost MBT", () => {
         init: "init",
         step: "step",
         driver: createObjectInteractionDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(8),
+        maxSteps: 8,
         stateCheck: objectInteractionStateCheck,
       });
     },
