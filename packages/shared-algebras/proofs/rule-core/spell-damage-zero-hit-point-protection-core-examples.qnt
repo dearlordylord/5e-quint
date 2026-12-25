@@ -122,4 +122,81 @@ module spellDamageZeroHitPointProtectionCoreExamples {
       )
     )
   )
+
+  // spells.md:1667, Death Ward; playing-the-game.md:1255 (Temporary Hit Points
+  // first), 1221 (Massive Damage), 1203 (Knocking Out a Creature).
+  pure val threeHitPoints: CreatureVitals = { kind: PlayerCharacter, hitPoints: 3, hitPointMaximum: 20, temporaryHitPoints: 2, dead: false, unconscious: false }
+
+  run test_ward_waits_while_temporary_hit_points_absorb_all = {
+    val projected = applyResolvedDamageToPositiveHitPoints(threeHitPoints, 2)
+    all {
+      assert(projected == {
+        vitals: { kind: PlayerCharacter, hitPoints: 3, hitPointMaximum: 20, temporaryHitPoints: 0, dead: false, unconscious: false },
+        damageToHitPoints: 0,
+        remainingDamageAtZero: 0,
+      }),
+      assert(resolveSpellDamageZeroHitPointProtection(threeHitPoints, projected, true, false)
+        == WardNotIntercepted),
+    }
+  }
+
+  run test_ward_waits_for_damage_that_leaves_a_hit_point = {
+    val projected = applyResolvedDamageToPositiveHitPoints(threeHitPoints, 4)
+    all {
+      assert(projected == {
+        vitals: { kind: PlayerCharacter, hitPoints: 1, hitPointMaximum: 20, temporaryHitPoints: 0, dead: false, unconscious: false },
+        damageToHitPoints: 2,
+        remainingDamageAtZero: 0,
+      }),
+      assert(resolveSpellDamageZeroHitPointProtection(threeHitPoints, projected, true, false)
+        == WardNotIntercepted),
+    }
+  }
+
+  run test_ward_keeps_one_hit_point_at_exactly_zero = {
+    val projected = applyResolvedDamageToPositiveHitPoints(threeHitPoints, 5)
+    all {
+      assert(projected == {
+        vitals: { kind: PlayerCharacter, hitPoints: 0, hitPointMaximum: 20, temporaryHitPoints: 0, dead: false, unconscious: true },
+        damageToHitPoints: 3,
+        remainingDamageAtZero: 0,
+      }),
+      assert(resolveSpellDamageZeroHitPointProtection(threeHitPoints, projected, true, false)
+        == WardIntercepted({
+          vitals: { kind: PlayerCharacter, hitPoints: 1, hitPointMaximum: 20, temporaryHitPoints: 0, dead: false, unconscious: false },
+          wardConsumed: true,
+          reducedToZeroHitPoints: false,
+        })),
+    }
+  }
+
+  run test_ward_keeps_one_hit_point_against_massive_damage = {
+    val projected = applyResolvedDamageToPositiveHitPoints(threeHitPoints, 25)
+    all {
+      assert(projected == {
+        vitals: { kind: PlayerCharacter, hitPoints: 0, hitPointMaximum: 20, temporaryHitPoints: 0, dead: true, unconscious: false },
+        damageToHitPoints: 23,
+        remainingDamageAtZero: 20,
+      }),
+      assert(resolveSpellDamageZeroHitPointProtection(threeHitPoints, projected, true, false)
+        == WardIntercepted({
+          vitals: { kind: PlayerCharacter, hitPoints: 1, hitPointMaximum: 20, temporaryHitPoints: 0, dead: false, unconscious: false },
+          wardConsumed: true,
+          reducedToZeroHitPoints: false,
+        })),
+    }
+  }
+
+  run test_ward_stays_when_the_attacker_knocks_out = {
+    val projected = applyResolvedDamageToPositiveHitPoints(threeHitPoints, 5)
+    all {
+      assert(projected == {
+        vitals: { kind: PlayerCharacter, hitPoints: 0, hitPointMaximum: 20, temporaryHitPoints: 0, dead: false, unconscious: true },
+        damageToHitPoints: 3,
+        remainingDamageAtZero: 0,
+      }),
+      assert(resolveSpellDamageZeroHitPointProtection(threeHitPoints, projected, true, true)
+        == WardNotIntercepted),
+    }
+  }
 }
