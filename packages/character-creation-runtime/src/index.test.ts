@@ -2504,6 +2504,60 @@ describe("character creation hole discovery", () => {
     });
   });
 
+  test("offers each owned weapon once for the weapon slot and closes the slot after one choice", () => {
+    const draft = draftWithSelections({
+      progression: testProgression(
+        unitLibrary,
+        authoredUnitId("class_fighter"),
+        1,
+      ),
+      background: authoredUnitId("background_soldier"),
+      choices: [
+        selectedChoice("class_fighter", "class_equipment_choice", "option_a"),
+        selectedChoice(
+          "background_soldier",
+          "background_equipment_choice",
+          "option_b",
+        ),
+      ],
+      equipment: { selectedUnitIds: [authoredUnitId("weapon_quarterstaff")] },
+    });
+    const weaponHoleIds = (holes: readonly CreationHole[]) =>
+      holes
+        .filter(
+          (hole) =>
+            hole.source.tag === "loadout" && hole.source.slot === "weapon",
+        )
+        .map((hole) => hole.holeId)
+        .sort();
+
+    expect(
+      weaponHoleIds(discoverCreationHoles({ draft, unitLibrary })),
+    ).toEqual(
+      [
+        testLoadoutHoleId("weapon_javelin", "weapon"),
+        testLoadoutHoleId("weapon_quarterstaff", "weapon"),
+      ].sort(),
+    );
+
+    const equipped = requireAcceptedBatch(
+      fillCreationHoles({
+        draft,
+        unitLibrary,
+        expectedRevision: draft.revision,
+        fills: [
+          choiceFill(
+            testLoadoutHoleId("weapon_quarterstaff", "weapon"),
+            "wielded_one_handed",
+          ),
+        ],
+      }),
+    );
+    expect(
+      weaponHoleIds(discoverCreationHoles({ draft: equipped, unitLibrary })),
+    ).toEqual([]);
+  });
+
   test("opens Flail loadout when the Skeleton-pressure bludgeoning weapon is purchased", () => {
     const holes = discoverCreationHoles({
       draft: draftWithSelections({
