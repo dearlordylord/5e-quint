@@ -2,7 +2,8 @@
 import { battleId, combatantId } from "@dnd/battle-runtime";
 import type { CharacterSheet } from "@dnd/character-sheet-runtime";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
-import { classLevel } from "@dnd/shared/types";
+import { Hp, classLevel } from "@dnd/shared/types";
+import { battleRuntimeSessionForTest } from "../../battle-runtime/src/battle-runtime-session.test-support.ts";
 import { spellBattle } from "../../battle-runtime/src/unit-profile-admission-spell-battle.test-support.ts";
 import { spellRecord } from "../../battle-runtime/src/unit-profile-admission-spell-record.test-support.ts";
 import { bardLevelPathScenario } from "../../character-creation-runtime/src/bard-level-path-scenario.test-support.ts";
@@ -72,6 +73,29 @@ export const battleOf = (
     hasCreationHistory(sheet) ? [sheet] : [],
   ),
 });
+
+/** The battle with this creature down to so many Hit Points. */
+export function withHitPoints(
+  { session, sheets }: Battle,
+  id: string,
+  hitPoints: number,
+): Battle {
+  const creature = session.state.combatants.get(combatantId(id));
+  if (creature === undefined) throw new Error(`${id} isn't in the battle.`);
+  return {
+    session: battleRuntimeSessionForTest({
+      ...session,
+      state: {
+        ...session.state,
+        combatants: new Map(session.state.combatants).set(
+          combatantId(id),
+          Object.assign({ ...creature }, { hp: Hp(hitPoints) }),
+        ),
+      },
+    }),
+    sheets,
+  };
+}
 
 /** The path of a character who bought a Longsword. */
 export const buyingLongsword = (scenario: ClassLevelPathScenario) => ({

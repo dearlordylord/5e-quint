@@ -3674,3 +3674,51 @@ the number. `.references/srd-5.2.1/playing-the-game.md:1156`: "it's possible to
 deal 0 damage but not negative damage." Battle doesn't track a held Holy Symbol.
 
 [Divine Spark](packages/battle-runtime/src/battle-reducer/restore-or-save-damage.ts).
+
+## A190: What has begun goes on after its creature drops to 0 Hit Points
+
+**Assumption:** A spell that is cast goes on after its caster drops to 0 Hit
+Points or dies in the middle of it, by its own spell or by a Reaction. The rays
+of Scorching Ray and the beams of Eldritch Blast that are left still strike the
+targets named for them, and Chromatic Orb still leaps. The table names the
+creature that the orb leaps to, as it does for a conscious caster, or says that
+none is in range. Only Concentration ends: a spell that needs it, whose caster
+dropped to a Reaction to the casting, does what it does at once, and its lasting
+effect ends right away.
+
+A weapon attack that has hit goes on in the same way. What the creature would
+begin after that is lost: its next attack, the rest of a Multiattack, a Bonus
+Action, and the extra attack of Cleave or Horde Breaker, unless that attack is
+already rolled for. The creature's turn then ends as usual, and its Death Saving
+Throws start on its next turn.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md:4720`, "Scorching Ray":
+"You hurl three fiery rays. You can hurl them at one target within range or at
+several. Make a ranged spell attack for each ray." `spells.md:2055` and `:2057`,
+"Eldritch Blast": "You hurl a beam of crackling energy." "The spell creates two
+beams at level 5". `spells.md:979`, "Chromatic Orb": "the orb leaps to a
+different target of your choice within 30 feet of the target." The rays, the
+beams and the orb are there once the spell is cast, and the action is taken.
+`rules-glossary.md:927`, "Incapacitated": "You can't take any action, Bonus
+Action, or Reaction." `:929`: "Your Concentration is broken." "Unconscious"
+(`:1507` to `:1517`) adds Prone, a Speed of 0 and "You're unaware of your
+surroundings", and says nothing of a spell that is cast either.
+
+The other reading is that the rest of the spell is lost, because each ray is an
+attack that the caster makes, and an Unconscious creature can neither attack nor
+choose where the orb leaps. No rule says so. An attack roll of a spell isn't an
+action of its own, and the orb's leap isn't optional, so somebody has to say
+where it goes. That reading would also make the outcome depend on the order in
+which the rays are rolled, though the spell is "Instantaneous": its "magic
+appears only for a moment" (`spells.md:216`).
+
+Cleave is different. With it "you can make a melee attack roll with the weapon
+against a second creature" (`equipment.md:98`), and Horde Breaker's "another
+attack with the same weapon" (`classes.md:6823`) is the same: each begins
+another attack, and an Unconscious creature drops "whatever you're holding".
+
+A Reaction readied for the casting comes "right after the trigger finishes"
+(`rules-glossary.md:1206`), so the spell is cast by then too.
+
+[Admission](packages/battle-runtime/src/battle-reducer/dispatcher.ts) ·
+[Extra attacks](packages/battle-runtime/src/battle-reducer/attack-main.ts).

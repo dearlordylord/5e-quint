@@ -317,6 +317,13 @@ export const castsSpell =
   ({ summary }: { readonly summary: string }) =>
     summary.startsWith(`Use ${spell}.`);
 
+/** The spell's second act: a level 5 caster has slots of levels 1 to 3. */
+export const withLevelTwoSlot = (spell: string) => {
+  let slotLevel = 0;
+  return (act: { readonly summary: string }) =>
+    castsSpell(spell)(act) && ++slotLevel === 2;
+};
+
 export const choosesFire: Answer = (hole) =>
   hole.kind === "damageTypeChoice" ? { value: "fire" } : undefined;
 
