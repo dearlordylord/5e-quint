@@ -87,9 +87,8 @@ others, so none of them makes another redundant.
   ([forest of slices](docs/adr/0001-forest-of-qnt-slices.md)) against the
   runtime. This is the bridge that carries what is proven about a spec over to
   the code, as far as the traces reach.
-- **The Lean battle core** (an [open PR](https://github.com/dearlordylord/5e-quint/pull/1434),
-  not on master) asks about whole battles: many features combined, and
-  laws that hold over them. It is a second implementation of the battle rules,
+- **The Lean battle core** ([formal/lean-battle-core](formal/lean-battle-core/README.md))
+  asks about whole battles: many features combined, and laws that hold over them. It is a second implementation of the battle rules,
   compared with the TypeScript engine. It doesn't cover character creation,
   sheets or the MCP dialogue. It is meant to run nightly or by hand, not on each
   PR, because new authored content can break its translation.
