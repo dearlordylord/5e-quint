@@ -5,7 +5,7 @@ let divineIntervention =
       , className = "cleric"
       , acquiredAtLevel = 10
       , provenance =
-          { kind = "srd-5.2.1", section = "classes.md:2247-2251" }
+          { kind = "srd-5.2.1", section = "classes.md#Level 10: Divine Intervention" }
 
       , mechanics =
           { family = "activation"

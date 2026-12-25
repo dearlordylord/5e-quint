@@ -23,7 +23,7 @@ let otherworldlyPresence =
         }
       , name = "Otherworldly Presence"
       , provenance =
-        { kind = "srd-5.2.1", section = "character-origins.md#Tiefling" }
+        { kind = "srd-5.2.1", section = "character-origins.md:374" }
       , species = "tiefling"
       }
 

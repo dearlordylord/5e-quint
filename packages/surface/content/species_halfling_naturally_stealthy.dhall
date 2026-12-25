@@ -12,7 +12,7 @@ let naturallyStealthy =
       , name = "Naturally Stealthy"
       , provenance =
         { kind = "srd-5.2.1"
-        , section = "character-origins.md#Halfling"
+        , section = "character-origins.md:293"
         }
       , species = "halfling"
       }

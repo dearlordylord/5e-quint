@@ -5,7 +5,7 @@
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "b8570ecb0615e65bb10ad53f2bdd88dde62b02af642706d0d3441b07dba5b3bc",
+      "inputSha256": "faf0292eb50784c54c7e44afe2d4ffd44427dae3a17b2b49a3fc0298d418b90a",
       "expected": {
         "tag": "accepted"
       }
@@ -409,7 +409,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "b2e18b8b55e13bed9349c2ce8b9d557f2176a7792f1b4b14e7845fe9ee972e68",
+      "inputSha256": "ff95363df225af27871605310237b44a0c3e5f8897a7acac5a3d129b71cfaf05",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2917,7 +2917,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.options[].characterLevelGrants[].grants[].spellId",
-      "inputSha256": "a161195611165920f5b5df168d16ac7e93807591a3178f0278348445133a3dba",
+      "inputSha256": "4950ed04cff5ed8b6e0d0e30c54901c7dee7e1dae6e65f1a0bdbc42a61249f1c",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -3031,7 +3031,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.options[].mechanics.grants[].spellId",
-      "inputSha256": "a161195611165920f5b5df168d16ac7e93807591a3178f0278348445133a3dba",
+      "inputSha256": "4950ed04cff5ed8b6e0d0e30c54901c7dee7e1dae6e65f1a0bdbc42a61249f1c",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -3278,7 +3278,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.trigger.sourceUnitId",
-      "inputSha256": "c7f69edcb3af2746278bb0cebd3997580c5b52bf083d765df4feddc13bb779a5",
+      "inputSha256": "c983713284ebcdf968f92556ce1e9ed27e64696cee76bd00592a42635c3062a3",
       "expected": {
         "tag": "rejected",
         "issues": [
