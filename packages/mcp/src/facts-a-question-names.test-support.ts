@@ -36,11 +36,6 @@ const KNOWN_GAPS: readonly {
     why: "The target of Deflect Attacks is refused without it (#1319).",
   },
   {
-    fact: "spatialMeleeSpellAttackProxyTargetWithinReach",
-    question: "Spell target",
-    why: "The target of Spiritual Weapon is refused without it (#1319).",
-  },
-  {
     fact: "spellDistantObjectLightTarget",
     question: "Spell object target",
     why: "The object of Light is refused without it (#1319).",

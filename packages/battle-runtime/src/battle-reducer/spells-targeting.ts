@@ -182,12 +182,20 @@ function spellTargetFactRequest(
   invocation: BattleExecutableSpellInvocation,
 ): Pick<
   BattleTargetChoiceHole,
-  "spellTargetSpatialFactRequest" | "acceptsNotTaken"
+  | "spellTargetSpatialFactRequest"
+  | "targetSpatialFactRequest"
+  | "acceptsNotTaken"
 > {
   if (invocation.procedure === "spatialMeleeSpellAttackProxy") {
     // SRD 5.2.1 "Spiritual Weapon": "you can immediately make one melee spell
     // attack against one creature within 5 feet of the force".
-    return { acceptsNotTaken: true };
+    return {
+      acceptsNotTaken: true,
+      targetSpatialFactRequest: spatialMeleeSpellAttackProxyTargetFactRequest(
+        actorId,
+        invocation,
+      ),
+    };
   }
   if (invocation.procedure === "fallingCreatureMitigationReaction") return {};
   const { spellTargetSpatialFactRequest: request } =
@@ -1155,7 +1163,6 @@ export function spellTargetSpatialFactMatches(
       fact,
       actorId,
       targetId,
-      sourceProcedureRef,
       invocation,
       options,
     );
@@ -1213,27 +1220,48 @@ function spellTargetFactMatchesProcedureRange(
   );
 }
 
+type SpatialMeleeSpellAttackProxyInvocation = Extract<
+  BattleExecutableSpellInvocation,
+  { readonly procedure: "spatialMeleeSpellAttackProxy" }
+>;
+
+/**
+ * What the table has to confirm of the force's target. The fact adds the
+ * target and the position that the table gave the force.
+ */
+function spatialMeleeSpellAttackProxyTargetFactRequest(
+  casterId: CombatantId,
+  invocation: SpatialMeleeSpellAttackProxyInvocation,
+) {
+  return {
+    kind: "spatialMeleeSpellAttackProxyTargetWithinReach" as const,
+    casterId,
+    sourceProcedureRef: invocation.sourceProcedureRef,
+    reachFeet: invocation.forceReachFeet,
+  };
+}
+
 function spatialMeleeSpellAttackProxyTargetFactMatches(
   fact: BattleTargetSpatialFact,
   actorId: CombatantId,
   targetId: CombatantId,
-  sourceProcedureRef: BattleProcedureExecutionRef,
-  invocation: Extract<
-    BattleExecutableSpellInvocation,
-    { readonly procedure: "spatialMeleeSpellAttackProxy" }
-  >,
+  invocation: SpatialMeleeSpellAttackProxyInvocation,
   options: SpellTargetLegalityOptions,
 ): boolean {
   const forcePositionId = options.spatialMeleeSpellAttackProxyPositionId;
+  const request = spatialMeleeSpellAttackProxyTargetFactRequest(
+    actorId,
+    invocation,
+  );
   return (
-    fact.kind === "spatialMeleeSpellAttackProxyTargetWithinReach" &&
-    fact.casterId === actorId &&
+    fact.kind === request.kind &&
+    fact.casterId === request.casterId &&
     fact.targetId === targetId &&
-    fact.sourceProcedureRef === sourceProcedureRef &&
+    fact.sourceProcedureRef === request.sourceProcedureRef &&
     directTargetCover(fact.cover) !== null &&
     (forcePositionId === undefined ||
       fact.forcePositionId === forcePositionId) &&
-    fact.reachFeet === invocation.forceReachFeet
+    fact.reachFeet === request.reachFeet
   );
 }
 

@@ -3143,7 +3143,12 @@ function chosenTargetFactsForTest(
   Extract<BattleFill, { readonly kind: "targetChoice" }>["spatialFacts"]
 > {
   const request = hole.targetSpatialFactRequest;
-  if (request === undefined) return [];
+  // Where the table put a spell's force isn't known here.
+  if (
+    request === undefined ||
+    request.kind === "spatialMeleeSpellAttackProxyTargetWithinReach"
+  )
+    return [];
   return request.kind === "heightenedStepOfTheWindCarryEligible"
     ? [{ ...request, carriedCreatureId: targetId }]
     : [{ ...request, targetId }];

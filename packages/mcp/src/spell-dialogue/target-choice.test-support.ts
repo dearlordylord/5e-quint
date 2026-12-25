@@ -4,7 +4,6 @@ import type {
   BattleTargetSpatialFact,
   CombatantId,
 } from "@dnd/battle-runtime";
-import { movementFeet } from "@dnd/shared/types";
 import {
   beyond,
   CASTER,
@@ -142,17 +141,13 @@ const outOfLeap = (
 /** A target of something that was put in a place, such as a spectral weapon. */
 function byReach(
   question: Choice,
-  sourceProcedureRef: NonNullable<Choice["procedureRef"]>,
+  request: Extract<
+    NonNullable<Choice["targetSpatialFactRequest"]>,
+    { readonly kind: "spatialMeleeSpellAttackProxyTargetWithinReach" }
+  >,
 ): Targeted {
   const reach = (target: CombatantId) =>
-    ({
-      kind: "spatialMeleeSpellAttackProxyTargetWithinReach",
-      casterId: CASTER,
-      targetId: target,
-      sourceProcedureRef,
-      forcePositionId: POSITION_ID,
-      reachFeet: movementFeet(5),
-    }) as const;
+    ({ ...request, targetId: target, forcePositionId: POSITION_ID }) as const;
   return {
     fits: (target) => [chosen(question, target, [reach(target)])],
     ruledOut: (target) => [
@@ -171,8 +166,11 @@ function targeted(question: Choice): Targeted {
   if (question.attack !== undefined) return byAttack(question, question.attack);
   if (question.spellTargetSpatialFactRequest !== undefined)
     return bySpell(question, question.spellTargetSpatialFactRequest);
-  if (question.procedureRef !== undefined)
-    return byReach(question, question.procedureRef);
+  if (
+    question.targetSpatialFactRequest?.kind ===
+    "spatialMeleeSpellAttackProxyTargetWithinReach"
+  )
+    return byReach(question, question.targetSpatialFactRequest);
   return byName(question);
 }
 

@@ -3647,6 +3647,12 @@ const BattleHolePayloadMembers = [
           rangeFeet: MovementFeet,
         }),
         Schema.Struct({
+          kind: Schema.Literal("spatialMeleeSpellAttackProxyTargetWithinReach"),
+          casterId: CombatantId,
+          sourceProcedureRef: BattleProcedureExecutionRef,
+          reachFeet: MovementFeet,
+        }),
+        Schema.Struct({
           kind: Schema.Literal("grappleTargetWithinReach"),
           grapplerId: CombatantId,
         }),
@@ -9990,7 +9996,18 @@ function serializedBattleHoleExecutionReferences(
             ? [
                 source(
                   request.sourceProcedureRef,
-                  "bardId" in request ? request.bardId : request.actorId,
+                  Match.value(request).pipe(
+                    Match.when({ bardId: Match.any }, ({ bardId }) => bardId),
+                    Match.when(
+                      { casterId: Match.any },
+                      ({ casterId }) => casterId,
+                    ),
+                    Match.when(
+                      { actorId: Match.any },
+                      ({ actorId }) => actorId,
+                    ),
+                    Match.exhaustive,
+                  ),
                 ),
               ]
             : [],

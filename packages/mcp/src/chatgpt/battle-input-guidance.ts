@@ -181,6 +181,8 @@ function chosenTargetFactInstructions(hole: BattleHole): readonly string[] {
             "it is within rangeFeet; target is a copy of value",
           spellManufacturedMetalObjectTarget: () =>
             "it is a manufactured metal object that the caster can see within rangeFeet; objectId is its id",
+          spatialMeleeSpellAttackProxyTargetWithinReach: () =>
+            "it is within reachFeet of the force; forcePositionId is the positionId that you gave the force, and cover is measured from there",
           grappleTargetWithinReach: () => "it is within reach",
           shoveTargetWithinReach: () => "it is within reach",
           stagedConditionShakeAwakeActorWithin5Feet: () =>
