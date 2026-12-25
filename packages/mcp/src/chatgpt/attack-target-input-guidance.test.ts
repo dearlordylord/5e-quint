@@ -44,6 +44,10 @@ import {
   windWallUnitId,
 } from "../../../battle-runtime/src/wind-wall.test-support.ts";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
+import {
+  holeId,
+  holeInstanceKey,
+} from "@dnd/shared-algebras/runtime-hole-algebra";
 import { weaponMasteryCleaveTargetHole } from "../../../battle-runtime/src/battle-reducer/attack-roll.ts";
 import { attackActionOptionsForActor } from "../../../battle-runtime/src/battle-reducer/attack-damage-apply.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
@@ -724,5 +728,29 @@ test("a chosen Cleave's target question says how to answer that there is no targ
   expect(validate(second()).valid).toBe(false);
   expect(validate(second({ ...placed, secondTargetId: goblinId })).valid).toBe(
     false,
+  );
+});
+
+// SRD 5.2.1 classes.md:5180 (Deflect Attacks): "choose a creature you can see
+// within 5 feet of yourself if the attack was a melee attack or a creature you
+// can see within 60 feet of yourself that isn't behind Total Cover if the attack
+// was a ranged attack."
+test.each([
+  ["meleeRedirectTargetWithin5Feet", "it is within 5 feet of sourceId"],
+  [
+    "rangedRedirectTargetWithin60FeetWithoutTotalCover",
+    "it is within 60 feet of sourceId and not behind Total Cover from it",
+  ],
+] as const)("%s says from whom its distance counts", (kind, confirmed) => {
+  const [guidance] = battleInputGuidance({
+    kind: "targetChoice",
+    holeId: holeId("redirect-target"),
+    holeInstanceKey: holeInstanceKey("redirect-target"),
+    label: "Redirect target",
+    choices: [goblinId],
+    targetSpatialFactRequest: { kind, sourceId: fighterId },
+  });
+  expect(guidance?.instructions.join(" ")).toContain(
+    `confirming that ${confirmed}.`,
   );
 });
