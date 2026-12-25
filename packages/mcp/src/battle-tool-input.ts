@@ -54,6 +54,7 @@ import {
   SPELL_LEAP_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
+  SECONDARY_DAMAGE_TARGET_INSTRUCTION,
   TARGET_SIGHT_INSTRUCTION,
 } from "./battle-table-fact-instructions.ts";
 import { CancelBattleActionArgsSchema } from "./battle-action-selection-id.ts";
@@ -128,6 +129,7 @@ export const fillBattleHoleInputSchema = mcpObjectJsonSchemaWithCopiedObjects(
       NO_TARGET_INSTRUCTION,
       "Copy a hole's helperReachRequest or attachedMonsterReachRequest into spatialFacts when the table confirms it; without it the fill is refused.",
       CHOSEN_TARGET_FACT_INSTRUCTION,
+      SECONDARY_DAMAGE_TARGET_INSTRUCTION,
       OPPORTUNITY_ATTACK_REACH_INSTRUCTION,
       OPPORTUNITY_ATTACK_DECISION_INSTRUCTION,
       STOPPED_WALK_INSTRUCTION,

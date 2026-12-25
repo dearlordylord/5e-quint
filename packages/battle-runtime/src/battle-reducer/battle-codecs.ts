@@ -964,6 +964,8 @@ const BattleTargetSightRequestSchema = Schema.Struct({
   sightFactsRequiredFor: Schema.Array(CombatantId),
 });
 const VisibleSecondaryDamageTargetRequest = Schema.Struct({
+  kind: Schema.Literal("visibleSecondaryDamageTarget"),
+  sourceProcedureRef: BattleProcedureExecutionRef,
   observerId: CombatantId,
   originalTargetId: CombatantId,
   rangeFromOriginalTargetFeet: MovementFeet,
@@ -1980,13 +1982,10 @@ type FieldWithoutSchema<All extends { readonly kind: string }, Known> = {
 function exhaustiveBattleHoleSchema<S extends Schema.Schema<BattleHole>>(
   schema: S,
   allBattleHolesAreRepresented: (hole: BattleHole) => S["Type"],
-  // Superior Hunter's Prey and Holy Aura still ask with these.
+  // Holy Aura still asks with these.
   otherFieldsAreRepresented: (
     field: FieldWithoutSchema<BattleHole, S["Type"]>,
-  ) =>
-    | "unitFeatureDecision.participants"
-    | "savingThrowOutcome.auraRef"
-    | "savingThrowOutcome.auraOriginId",
+  ) => "savingThrowOutcome.auraRef" | "savingThrowOutcome.auraOriginId",
 ): S {
   void allBattleHolesAreRepresented;
   void otherFieldsAreRepresented;
@@ -9994,6 +9993,14 @@ function serializedBattleHoleExecutionReferences(
           ? []
           : [owned(value.attack.selection.procedureRef, value.attack.actorId)]),
         ...deflectingAreaReferences(value.attack),
+        ...(value.visibleSecondaryDamageTargetRequest === undefined
+          ? []
+          : [
+              source(
+                value.visibleSecondaryDamageTargetRequest.sourceProcedureRef,
+                value.visibleSecondaryDamageTargetRequest.observerId,
+              ),
+            ]),
         ...[
           value.targetSpatialFactRequest,
           value.targetHearingFactRequest,

@@ -22,6 +22,14 @@ function spatialFactRequest(hole: BattleHole) {
     return { request: hole.noLeapTargetRequest, count: exactly(1) };
   if ("attachedMonsterReachRequest" in hole)
     return { request: hole.attachedMonsterReachRequest, count: exactly(1) };
+  if (
+    hole.kind === "targetChoice" &&
+    hole.visibleSecondaryDamageTargetRequest !== undefined
+  ) {
+    const { rangeFromOriginalTargetFeet: _limit, ...request } =
+      hole.visibleSecondaryDamageTargetRequest;
+    return { request, count: { minItems: 1 } };
+  }
   if (hole.kind === "abilityCheck")
     return { request: hole.helperReachRequest, count: exactly(1) };
 
@@ -93,6 +101,5 @@ export function requestedSpatialFacts(
  * Reaction facts go beside the target's own fact.
  */
 const asksForDamageReactionFacts = (hole: BattleHole): boolean =>
-  "targetSpatialFactRequest" in hole &&
   "damageTakenReactionRequests" in hole &&
   hole.damageTakenReactionRequests !== undefined;

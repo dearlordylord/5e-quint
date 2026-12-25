@@ -1,6 +1,9 @@
 // What the table answers to the facts that an attack's target question names.
 import { Schema } from "effect";
-import { attacksFrom } from "./damage-reaction-answers.test-support.ts";
+import {
+  attacksFrom,
+  reportsAsAsked,
+} from "./damage-reaction-answers.test-support.ts";
 import type { Answer, Json } from "./damage-reaction-table.test-support.ts";
 
 /** How things stand around the target, which the table tells only if asked. */
@@ -101,3 +104,33 @@ export const redirectsAt =
           spatialFacts: [{ ...hole.targetSpatialFactRequest, targetId }],
         }
       : undefined;
+
+const MarkedTargetSchema = Schema.Struct({
+  visibleSecondaryDamageTargetRequest: Schema.Record(
+    Schema.String,
+    Schema.Unknown,
+  ),
+  damageTakenReactionRequests: Schema.optionalKey(Schema.Unknown),
+});
+
+/** Gives the mark's extra damage to a creature this far from the marked one. */
+export const alsoHurts =
+  (targetId: string, distanceFeet: number): Answer =>
+  (hole) => {
+    if (!Schema.is(MarkedTargetSchema)(hole)) return undefined;
+    const { rangeFromOriginalTargetFeet: _limit, ...request } =
+      hole.visibleSecondaryDamageTargetRequest;
+    return {
+      value: targetId,
+      spatialFacts: [
+        {
+          ...request,
+          targetId,
+          distanceFromOriginalTargetFeet: distanceFeet,
+        },
+        ...(hole.damageTakenReactionRequests === undefined
+          ? []
+          : reportsAsAsked(hole)),
+      ],
+    };
+  };

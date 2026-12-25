@@ -2,8 +2,10 @@
 // creature a target, and for who sees whom, as every attack does. The table
 // answers only what is asked.
 import { describe, expect, it } from "vitest";
+import { ranger } from "../../character-battle-runtime/src/ranger-hunter-sdk.test-support.ts";
 import {
   type Around,
+  alsoHurts,
   attacks,
   attacksSecond,
   redirectsAt,
@@ -15,26 +17,44 @@ import {
 } from "./attack-sequence-battle.test-support.ts";
 import {
   attacksFrom,
+  castsAt,
   declines,
   failsSave,
   hits,
   keepsListedOrder,
   noting,
+  rollsSpellDamage,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
 import {
+  barbarian,
+  battleOf,
+  ogre,
+} from "./damage-reaction-battle.test-support.ts";
+import {
   type Answer,
+  BARBARIAN,
   type Json,
   MONK,
   OGRE,
   SECOND_OGRE,
   SURFACES,
   Table,
+  casts,
   hitPointsOf,
   ifAsked,
+  offeredCommands,
 } from "./damage-reaction-table.test-support.ts";
 
 const OGRE_HIT_POINTS = 68;
+
+/** A Hunter 11, on its turn before those of an Ogre and a Berserker 10. */
+const hunterOgreAndBerserker = () =>
+  battleOf({
+    battleIdText: "battle:marked",
+    characters: [ranger("escape_the_horde", 11), barbarian(5)],
+    monsters: [ogre(OGRE, 10)],
+  });
 
 const uses =
   (label: string): Answer =>
@@ -158,4 +178,33 @@ describe.each(SURFACES)("a second target on the %s surface", (surface) => {
       });
     },
   );
+
+  // classes.md:6835 (Superior Hunter's Prey): "Once per turn when you deal damage
+  // to a creature marked by your Hunter's Mark, you can also deal that spell's
+  // extra damage to a different creature that you can see within 30 feet of the
+  // first creature." classes.md:365 (Retaliation): "When you take damage from a
+  // creature that is within 5 feet of you, you can take a Reaction".
+  it("of a mark's extra damage is hurt 30 feet from the marked creature, and reacts", async () => {
+    await Table.play(surface, hunterOgreAndBerserker(), async (table) => {
+      const marked = await table.act(casts("Hunter's Mark"), [castsAt(OGRE)]);
+      const hurt = await table.act(
+        ({ summary }) => summary.includes("with Longsword"),
+        [
+          attacks(OGRE, {}),
+          hits,
+          uses("Deal the mark’s extra damage to another creature?"),
+          alsoHurts(BARBARIAN, 30),
+          rollsSpellDamage(2),
+          rollsTwos,
+          declines,
+        ],
+      );
+      expect(hitPointsOf(hurt, BARBARIAN)).toBe(
+        Number(hitPointsOf(marked, BARBARIAN)) - 2,
+      );
+      expect(offeredCommands(hurt)).toContain("retaliationAttack");
+      await table.passes(hurt, []);
+      await table.goesOn();
+    });
+  });
 });

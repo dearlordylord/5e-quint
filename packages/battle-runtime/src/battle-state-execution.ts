@@ -6585,6 +6585,14 @@ export type BattleChosenTargetFactRequest<
  * answers with one `frightenedSourceSight` fact for each. On an attack roll, a source
  * that is the target is already placed by the attack's own facts.
  */
+/**
+ * What the table says of a second creature that takes a mark's extra damage: the
+ * same fact, with its `targetId` and its distance from the marked creature.
+ */
+export type BattleSecondaryDamageTargetRequest = Omit<
+  BattleChosenTargetFactRequest<"visibleSecondaryDamageTarget">,
+  "distanceFromOriginalTargetFeet"
+> & { readonly rangeFromOriginalTargetFeet: MovementFeet };
 export type BattleTargetChoiceHole = Extract<
   RuntimeHole & { readonly label: string },
   { readonly kind: "targetChoice" }
@@ -6630,11 +6638,7 @@ export type BattleTargetChoiceHole = Extract<
     readonly targetHearingFactRequest?: BattleChosenTargetFactRequest<"bardicInspirationTargetCanHear">;
     /** The attack is optional: `notTaken` says that none is made. */
     readonly acceptsNotTaken?: true;
-    readonly visibleSecondaryDamageTargetRequest?: {
-      readonly observerId: CombatantId;
-      readonly originalTargetId: CombatantId;
-      readonly rangeFromOriginalTargetFeet: MovementFeet;
-    };
+    readonly visibleSecondaryDamageTargetRequest?: BattleSecondaryDamageTargetRequest;
     readonly attack?: BattleAttackTargetRequest & {
       readonly acceptsObjectTarget?: true;
       /**
@@ -9525,11 +9529,6 @@ export type BattleUnitFeatureDecisionHole = {
   readonly holeId: BattleHoleId;
   readonly kind: "unitFeatureDecision";
   readonly label: string;
-  /** Omitted when the decision owner does not project resolved participants. */
-  readonly participants?: {
-    readonly actorId: CombatantId;
-    readonly targetIds: ReadonlyNonEmptyArray<CombatantId>;
-  };
   readonly choices:
     | readonly ["use", "decline"]
     | typeof BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES

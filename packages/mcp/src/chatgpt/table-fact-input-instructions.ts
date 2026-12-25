@@ -18,6 +18,7 @@ import {
   OBJECT_CONTACT_INSTRUCTION,
   OPPORTUNITY_ATTACK_REACH_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
+  SECONDARY_DAMAGE_TARGET_INSTRUCTION,
   SPELL_LEAP_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
@@ -74,6 +75,12 @@ const FACT_INSTRUCTIONS: readonly {
     applies: (hole) =>
       hole.kind === "targetChoice" && hole.pushRequest !== undefined,
     instruction: PUSH_REQUEST_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      hole.kind === "targetChoice" &&
+      hole.visibleSecondaryDamageTargetRequest !== undefined,
+    instruction: SECONDARY_DAMAGE_TARGET_INSTRUCTION,
   },
   { applies: battleHoleAcceptsNotTaken, instruction: NOT_TAKEN_INSTRUCTION },
   { applies: targetQuestionAcceptsDecline, instruction: NO_TARGET_INSTRUCTION },
