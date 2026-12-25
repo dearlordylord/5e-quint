@@ -601,6 +601,27 @@ module spellProcedureProfilesExamples {
     }
   }
 
+  run test_successful_save_halves_or_prevents_spell_damage = {
+    val half = resolveSpellSaveDamageBranch({
+      damageType: FireDamage,
+      successPolicy: SpellHalfDamageOnSuccessfulSave,
+      failedSaveProjections: Set(),
+      savingThrowFailed: false,
+      damageRoll: 9,
+    })
+    val none = resolveSpellSaveDamageBranch({
+      damageType: AcidDamage,
+      successPolicy: SpellNoDamageOnSuccessfulSave,
+      failedSaveProjections: Set(),
+      savingThrowFailed: false,
+      damageRoll: 6,
+    })
+    all {
+      assert(half.damageAmount == 4),
+      assert(none.damageAmount == 0),
+    }
+  }
+
   run test_acid_splash_accepts_caller_supplied_area_target_count = {
     val invocation = resolveSpellInvocation(initialSpellcastingProcedureState, {
       profile: AcidSplashSpellProfile,

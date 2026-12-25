@@ -2,10 +2,7 @@
 // Delete a line when the gate reports it stale. Do not add lines.
 
 // "<obligation> <witness>"
-const LEGACY_ENGINE_LESS_WITNESSES = [
-  "BATTLE.COMPOSITION.REDUCER_ROUTE_CONNECTOR packages/battle-runtime/src/exact-damage-details-route.mbt.test.ts",
-  "BATTLE.SPELL.LINKED_EFFECT_DAMAGE_SHARING packages/battle-runtime/src/warding-bond-damage-sharing.mbt.test.ts",
-];
+const LEGACY_ENGINE_LESS_WITNESSES = [];
 
 // "<obligation> <witness> <qntSpecPath>"
 const LEGACY_DISCONNECTED_QNT_WITNESSES = [
