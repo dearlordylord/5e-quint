@@ -1,7 +1,7 @@
 // A Druid 2 / Monk 6 in Wolf form, whose Unarmed Strike has a choice of damage
 // type with Empowered Strikes.
 import { statBlockId } from "@dnd/shared/game-facts";
-import { classLevel } from "@dnd/shared/types";
+import { attackBonus, classLevel } from "@dnd/shared/types";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { battleActDruidWildShapePresentation } from "./battle-act-composition.ts";
 import {
@@ -55,8 +55,12 @@ type FormStatBlock = Parameters<typeof statBlockId>[0];
 export function druidMonkBattle({
   form,
   martialArts,
-  unarmedStrike = testUnarmedStrikeDieAttack(),
+  unarmedStrike = {
+    ...testUnarmedStrikeDieAttack(),
+    attackBonus: attackBonus(6),
+  },
   selectedLoadout = {},
+  attack,
 }: {
   readonly form: FormStatBlock;
   readonly martialArts: boolean;
@@ -64,6 +68,7 @@ export function druidMonkBattle({
   readonly selectedLoadout?: Parameters<
     typeof characterSeed
   >[0]["selectedLoadout"];
+  readonly attack?: Parameters<typeof characterSeed>[0]["attack"];
 }) {
   const martialArtsUnit = unitLibrary.requireUnit("monk_martial_arts");
   return startBattleSessionRight({
@@ -77,6 +82,7 @@ export function druidMonkBattle({
           assertStatBlockForTest(statBlockCatalog, statBlockId(form)),
         ],
         unarmedStrike,
+        ...(attack === undefined ? {} : { attack }),
         ...(martialArts
           ? {
               selectedLoadout,
@@ -111,7 +117,13 @@ export function assumeWolfForm(
 export function assumeForm(
   session: ReturnType<typeof druidMonkBattle>,
   form: FormStatBlock,
-  disposition: "merges" | "worn" = "merges",
+  {
+    worn = [],
+    formLimbs = "cannotHandleObjects",
+  }: {
+    readonly worn?: readonly string[];
+    readonly formLimbs?: "canHandleObjects" | "cannotHandleObjects";
+  } = {},
 ): BattleState {
   const wildShape = discoverBattleActs(session).find(
     (act) =>
@@ -144,15 +156,15 @@ export function assumeForm(
               kind: "wildShapeEquipmentDisposition",
               holeId: equipment.holeId,
               value: {
-                formLimbs: { kind: "cannotHandleObjects" },
+                formLimbs: { kind: formLimbs },
                 choices: equipment.candidates.map((item) =>
-                  disposition === "worn"
+                  worn.includes(item.kind)
                     ? {
                         item,
-                        disposition,
+                        disposition: "worn" as const,
                         practicality: { kind: "practicalToWear" as const },
                       }
-                    : { item, disposition },
+                    : { item, disposition: "merges" as const },
                 ),
               },
             },

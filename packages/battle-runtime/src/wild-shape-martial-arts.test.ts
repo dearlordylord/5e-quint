@@ -3,7 +3,7 @@
 // classes.md:5141-5143 (Martial Arts): "You can roll 1d6 in place of the normal
 // damage of your Unarmed Strike or Monk weapons." "You can use your Dexterity
 // modifier instead of your Strength modifier for the attack and damage rolls of
-// your Unarmed Strikes and Monk weapons." ASSUMPTIONS.md A197.
+// your Unarmed Strikes and Monk weapons." ASSUMPTIONS.md A198.
 import { describe, expect, test } from "vitest";
 import {
   type BoundSupportedAttackActionOption,
@@ -19,14 +19,17 @@ import { battleObjectId } from "./identity.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { readiedAttackOption } from "./battle-reducer/ready.ts";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
-import { classLevel } from "@dnd/shared/types";
+import { attackBonus, classLevel } from "@dnd/shared/types";
+import { abilityModifier } from "@dnd/shared-algebras/armor-class-algebra";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import {
+  battleEffectExecutionRefForTest,
   battleId,
   battleResolutionHolesForTest,
   characterBattleFeatureInitForTest,
   characterSeed,
   discoverBattleActCandidates,
+  elapsedTimeTicks,
   endTurn,
   fighterId,
   goblinId,
@@ -38,6 +41,9 @@ import {
   statBlockCatalog,
   statBlockCreatureInit,
   supportedBattleUnitRef,
+  testLongswordAttack,
+  testQuarterstaffAttack,
+  testUnarmedStrikeDamageAttack,
   testUnarmedStrikeDieAttack,
   unitLibrary,
 } from "./battle-runtime.test-support.ts";
@@ -102,7 +108,7 @@ const D4 = {
 
 describe("a Druid 2 / Monk 6 in a Wild Shape form", () => {
   // animals.md:5822 (Spider): Str 2 (-4), Dex 14 (+2), CR 0, PB +2. The
-  // character's own strike uses a Str of 8 and a +5 attack bonus (the seed's).
+  // character's own strike adds +3 Strength and its PB +3 (level 8).
   test("strikes with the Spider's Dexterity, its Proficiency Bonus and the Martial Arts die", () => {
     const strikes = attacksInForm(inForm("stat_block_spider", true)).filter(
       ({ procedure }) => procedure === "unarmedStrike",
@@ -180,14 +186,14 @@ const PRIMAL_STRIKE_CLASS_LEVELS = [
   { className: "monk", level: 1 },
 ] as const;
 
-/** A Druid 7 / Monk 1 who chose Primal Strike, in Spider form. */
-function primalStrikeMonkInSpiderForm(): BattleState {
+/** A Druid 7 / Monk 1 who chose Primal Strike and knows the Spider form. */
+function primalStrikeMonkBattle() {
   const primalStrike = chosenElementalFury(
     "primal_strike",
     PRIMAL_STRIKE_CLASS_LEVELS,
   );
   const martialArts = unitLibrary.requireUnit("monk_martial_arts");
-  const session = startBattleSessionRight({
+  return startBattleSessionRight({
     battleId: battleId("wild-shape-martial-arts-primal-strike"),
     combatants: [
       characterSeed({
@@ -216,8 +222,10 @@ function primalStrikeMonkInSpiderForm(): BattleState {
       statBlockCreatureInit({ initiative: 10 }),
     ],
   });
-  return assumeForm(session, "stat_block_spider");
 }
+
+const primalStrikeMonkInSpiderForm = (): BattleState =>
+  assumeForm(primalStrikeMonkBattle(), "stat_block_spider");
 
 /** The questions a hit with the character's attack asks next. */
 function questionsAfterHit(state: BattleState, monksStrike: boolean) {
@@ -245,7 +253,7 @@ function questionsAfterHit(state: BattleState, monksStrike: boolean) {
 
 // classes.md:3612 (Primal Strike): "when you hit a creature with an attack roll
 // using a weapon or a Beast form's attack in Wild Shape". The Monk's strike is
-// the character's own Unarmed Strike, not the form's attack (A197).
+// the character's own Unarmed Strike, not the form's attack (A198).
 describe("Primal Strike in a Wild Shape form with Martial Arts", () => {
   test("is offered at a hit with the Spider's Bite", () => {
     expect(questionsAfterHit(primalStrikeMonkInSpiderForm(), false)).toContain(
@@ -310,7 +318,7 @@ function leavesForm(state: BattleState): BattleState {
 
 // rules-glossary.md (Ready): the readied action is taken when its trigger
 // occurs. The Monk's Unarmed Strike is the same strike in and out of the form
-// (A197), so it is released with the numbers the character has then. A182 still
+// (A198), so it is released with the numbers the character has then. A182 still
 // holds for the form's own attacks.
 describe("a readied Unarmed Strike when the form starts or ends", () => {
   test("readied before the Spider form, it strikes with the Spider's Dexterity", () => {
@@ -363,7 +371,7 @@ describe("a readied Unarmed Strike when the form starts or ends", () => {
     );
     expect(released && strikeNumbers(released)).toMatchObject({
       attackAbility: "str",
-      attackBonus: 5,
+      attackBonus: 6,
     });
   });
 });
@@ -374,33 +382,270 @@ const LEATHER_ARMOR = {
     unitId: unitId("armor_leather"),
   },
 };
+const SHIELD = {
+  shield: {
+    itemId: battleObjectId("shield:equipment_shield"),
+    unitId: unitId("equipment_shield"),
+  },
+};
+const QUARTERSTAFF = testQuarterstaffAttack();
+const LONGSWORD = testLongswordAttack();
+const holds = (
+  attack: typeof QUARTERSTAFF,
+  weapon: "weapon_quarterstaff" | "weapon_longsword",
+) => ({
+  weapon: {
+    itemId: attack.weaponObjectId,
+    unitId: unitId(weapon),
+    grip: "one_handed" as const,
+  },
+});
 
-// classes.md:5130 (Martial Arts): "while you are unarmed or wielding only Monk
-// weapons and you aren't wearing armor or wielding a Shield". classes.md, Wild
-// Shape: "Equipment that merges with the form has no effect while you're in
-// that form."
-test.each([
-  { disposition: "merges", expected: "unarmedStrike" },
-  { disposition: "worn", expected: "statBlockAttack" },
-] as const)(
-  "Leather Armor that $disposition with the Spider form gives an Unarmed Strike of kind $expected",
-  ({ disposition, expected }) => {
-    const state = assumeForm(
-      druidMonkBattle({
-        form: "stat_block_spider",
-        martialArts: true,
-        selectedLoadout: LEATHER_ARMOR,
+/** The strike of a character whose gear turned Martial Arts off at the start. */
+const STRIKE_WITHOUT_DIE = {
+  ...testUnarmedStrikeDamageAttack(),
+  attackBonus: attackBonus(6),
+};
+
+type Gear = Pick<
+  Parameters<typeof druidMonkBattle>[0],
+  "attack" | "selectedLoadout" | "unarmedStrike"
+>;
+
+/** The Druid Monk with this gear in Spider form, whose limbs may hold a weapon. */
+const inSpiderFormWith = (gear: Gear, worn: readonly string[]): BattleState =>
+  assumeForm(
+    druidMonkBattle({ form: "stat_block_spider", martialArts: true, ...gear }),
+    "stat_block_spider",
+    { worn, formLimbs: "canHandleObjects" },
+  );
+
+const bonusStrikes = (state: BattleState) =>
+  martialArtsBonusUnarmedStrikeActionOptionsForActor(state, fighterId);
+
+// classes.md:5134 (Martial Arts): "while you are unarmed or wielding only Monk
+// weapons and you aren't wearing armor or wielding a Shield". classes.md:3584
+// (Wild Shape): "Equipment that merges with the form has no effect while you're
+// in that form." A Monk 6's die is a d8 (Monk Features table).
+describe("the gear of a Monk in Spider form", () => {
+  const GEAR = [
+    { gear: "Leather Armor", selectedLoadout: LEATHER_ARMOR, worn: ["armor"] },
+    { gear: "a Shield", selectedLoadout: SHIELD, worn: ["shield"] },
+    {
+      gear: "a Longsword",
+      selectedLoadout: holds(LONGSWORD, "weapon_longsword"),
+      attack: LONGSWORD,
+      worn: ["mainWeapon"],
+    },
+  ] as const;
+
+  test.each(GEAR)(
+    "$gear that merged leaves the strike and the bonus strike Martial Arts",
+    ({ gear: _gear, worn: _worn, ...gear }) => {
+      const state = inSpiderFormWith(
+        { ...gear, unarmedStrike: STRIKE_WITHOUT_DIE },
+        [],
+      );
+      const withDie = {
+        attackAbility: "dex",
+        attackBonus: 4,
+        damageAbilityModifier: 2,
+        damage: { ...D4, dieSize: 8 },
+      };
+      expect(strikeNumbers(ownStrike(state))).toEqual(withDie);
+      expect(bonusStrikes(state).map(strikeNumbers)).toEqual([withDie]);
+    },
+  );
+
+  // Str 2 (-4) and PB +2. An Unarmed Strike deals "1 plus your Strength
+  // modifier" (rules-glossary.md, "Unarmed Strike"). It is still the Monk's own
+  // strike, which Flurry of Blows and Stunning Strike name without a word about
+  // armor (classes.md:5159 and "Stunning Strike").
+  test.each(GEAR)(
+    "$gear that the form uses leaves it an Unarmed Strike without Martial Arts",
+    ({ gear: _gear, worn, ...gear }) => {
+      const state = inSpiderFormWith(gear, worn);
+      expect(strikeNumbers(ownStrike(state))).toEqual({
+        attackAbility: "str",
+        attackBonus: -2,
+        damageAbilityModifier: -4,
+        damage: { kind: "base", damageType: "bludgeoning", flat: 1 },
+      });
+      expect(bonusStrikes(state)).toEqual([]);
+    },
+  );
+
+  test("a Quarterstaff that the form wields, a Monk weapon, keeps Martial Arts on", () => {
+    const state = inSpiderFormWith(
+      {
+        attack: QUARTERSTAFF,
+        selectedLoadout: holds(QUARTERSTAFF, "weapon_quarterstaff"),
+      },
+      ["mainWeapon"],
+    );
+    expect(strikeNumbers(ownStrike(state))).toMatchObject({
+      attackAbility: "dex",
+      damage: D4,
+    });
+    expect(bonusStrikes(state)).toHaveLength(1);
+  });
+
+  // The Quarterstaff's 1d6 becomes the Martial Arts die, and Dexterity replaces
+  // Strength (classes.md:5141 and 5143).
+  test.each([
+    {
+      armor: "merged",
+      worn: ["mainWeapon"],
+      expected: [{ ability: "dex", modifier: 2, dieSize: 8 }],
+    },
+    {
+      armor: "is worn",
+      worn: ["armor", "mainWeapon"],
+      expected: [{ ability: "str", modifier: -4, dieSize: 6 }],
+    },
+  ])(
+    "a Quarterstaff that the form wields while Leather Armor $armor hits with $expected",
+    ({ worn, expected }) => {
+      const state = inSpiderFormWith(
+        {
+          attack: QUARTERSTAFF,
+          selectedLoadout: {
+            ...LEATHER_ARMOR,
+            ...holds(QUARTERSTAFF, "weapon_quarterstaff"),
+          },
+        },
+        worn,
+      );
+      expect(
+        attackActionOptionsForActor(state, fighterId).flatMap((attack) =>
+          attack.kind === "weapon" && attack.weapon.damage.kind === "dice"
+            ? [
+                {
+                  ability: attack.ability,
+                  modifier: Number(attack.abilityModifier),
+                  dieSize: attack.weapon.damage.dieSize,
+                },
+              ]
+            : [],
+        ),
+      ).toEqual(expected);
+    },
+  );
+});
+
+describe("a readied attack keeps its choices when the form starts", () => {
+  const releasedInSpiderForm = (
+    session: ReturnType<typeof druidMonkBattle>,
+    attack: BoundSupportedAttackActionOption,
+    worn: readonly string[] = [],
+  ) => {
+    const shaped = assumeForm(
+      battleRuntimeSessionForTest({
+        ...session,
+        state: readies(session.state, attack),
       }),
       "stat_block_spider",
-      disposition,
+      { worn, formLimbs: "canHandleObjects" },
     );
+    return readiedAttackOption(
+      requireResolved(endTurn({ state: shaped, actorId: fighterId })).state,
+      fighterId,
+      goblinId,
+      attack.procedureRef,
+    );
+  };
+
+  test("a Force strike is released as Force", () => {
+    const session = druidMonkBattle({
+      form: "stat_block_spider",
+      martialArts: true,
+      unarmedStrike: {
+        ...testUnarmedStrikeDieAttack(),
+        alternateDamageType: "force",
+      },
+    });
+    const force = attackActionOptionsForActor(session.state, fighterId).find(
+      (attack) =>
+        attack.kind === "unarmedStrike" &&
+        attackExecutionSelectionForOption(attack).attackDamageType === "force",
+    );
+    if (force === undefined) throw new Error("Expected the Force strike.");
+    const released = releasedInSpiderForm(session, force);
     expect(
-      attacksInForm(state)
-        .filter(({ procedure }) => procedure === "unarmedStrike")
-        .map(({ kind }) => kind),
-    ).toEqual([expected]);
+      released && attackExecutionSelectionForOption(released),
+    ).toMatchObject({ attackAbility: "dex", attackDamageType: "force" });
+  });
+
+  test("a Quarterstaff readied with Strength is released with the Spider's Dexterity", () => {
+    const session = druidMonkBattle({
+      form: "stat_block_spider",
+      martialArts: true,
+      attack: QUARTERSTAFF,
+      selectedLoadout: holds(QUARTERSTAFF, "weapon_quarterstaff"),
+    });
+    const staff = attackActionOptionsForActor(session.state, fighterId).find(
+      ({ kind }) => kind === "weapon",
+    );
+    if (staff === undefined) throw new Error("Expected the Quarterstaff.");
+    expect(attackExecutionSelectionForOption(staff).attackAbility).toBe("str");
+    const released = releasedInSpiderForm(session, staff, ["mainWeapon"]);
     expect(
-      martialArtsBonusUnarmedStrikeActionOptionsForActor(state, fighterId),
-    ).toHaveLength(expected === "unarmedStrike" ? 1 : 0);
-  },
-);
+      released && attackExecutionSelectionForOption(released).attackAbility,
+    ).toBe("dex");
+  });
+});
+
+// spells.md, "Alter Self", Natural Weapons: "you use your spellcasting ability
+// modifier for the attack and damage rolls". The form keeps the character's
+// Wisdom (classes.md:3580), so the strike's numbers stay.
+test("the natural weapons of Alter Self keep their numbers in the Spider form", () => {
+  const session = druidMonkBattle({
+    form: "stat_block_spider",
+    martialArts: true,
+  });
+  const actor = session.state.combatants.get(fighterId);
+  if (!isCharacterBattleCreatureState(actor)) {
+    throw new Error("Expected the Druid Monk.");
+  }
+  const state = assumeForm(
+    battleRuntimeSessionForTest({
+      ...session,
+      state: {
+        ...session.state,
+        combatants: new Map(session.state.combatants).set(fighterId, {
+          ...actor,
+          activeEffects: [
+            {
+              kind: "selfTransformation",
+              effectRef: battleEffectExecutionRefForTest("natural-weapons"),
+              sourceProcedureRef: actor.origin.unarmedStrike.procedureRef,
+              sourceCombatantId: fighterId,
+              mode: "naturalWeapons",
+              naturalWeaponDamageType: "slashing",
+              naturalWeaponFacts: {
+                damage: {
+                  dice: 1,
+                  dieSize: 6,
+                  damageTypeChoices: ["slashing"],
+                },
+                spellcastingAbilityModifier: abilityModifier(3),
+                attackBonus: attackBonus(6),
+              },
+              expiresAt: {
+                kind: "duration",
+                durationTicks: elapsedTimeTicks(600),
+              },
+            },
+          ],
+        }),
+      },
+    }),
+    "stat_block_spider",
+  );
+  expect(strikeNumbers(ownStrike(state))).toMatchObject({
+    attackAbility: "spellcasting",
+    attackBonus: 6,
+    damageAbilityModifier: 3,
+    damage: { kind: "procedureReplacement", dieSize: 6 },
+  });
+});
