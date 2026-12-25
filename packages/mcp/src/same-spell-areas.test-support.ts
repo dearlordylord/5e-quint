@@ -20,19 +20,61 @@ const character = (name: string, initiative: number) => ({
   ammunitionStocks: [],
 });
 
+export const FIRST_CLERIC = "first-cleric";
+export const SECOND_CLERIC = "second-cleric";
+
+/** The table makes two Clerics with Spirit Guardians, and starts their battle. */
+export async function twoClericsAndOgre(table: Table): Promise<void> {
+  for (const name of [FIRST_CLERIC, SECOND_CLERIC])
+    await createsCaster(table, "cleric", {
+      name,
+      alsoPrefers: ["spirit_guardians"],
+    });
+  await startsBattle(table, [
+    character(FIRST_CLERIC, 20),
+    character(SECOND_CLERIC, 15),
+  ]);
+}
+
+/** The spirits stay with their caster, spare nobody and look angelic. */
+export const guards = (areaId: string): readonly Answer[] => [
+  (hole) =>
+    hole.kind === "damageTypeChoice" ? { value: "radiant" } : undefined,
+  (hole) =>
+    hole.kind === "spellAreaChoice"
+      ? {
+          value: {
+            kind: "casterDesignatedSelfEmanationArea",
+            areaId,
+            unaffectedCreatureIds: [],
+          },
+        }
+      : undefined,
+];
+
 /** The table makes the casters, and starts the battle with an Ogre last. */
 export async function twoDruidsWizardAndOgre(table: Table): Promise<void> {
   await createsCaster(table, "druid", { name: FIRST_DRUID });
   await createsCaster(table, "druid", { name: SECOND_DRUID });
   await createsCaster(table, "wizard", { alsoPrefers: ["shield"] });
+  await startsBattle(table, [
+    character(FIRST_DRUID, 20),
+    character(SECOND_DRUID, 15),
+    character(WIZARD, 12),
+  ]);
+}
+
+/** These characters against an Ogre, which acts last. */
+async function startsBattle(
+  table: Table,
+  characters: readonly ReturnType<typeof character>[],
+): Promise<void> {
   const { refused, text } = await table.call("start_battle", {
     battleId: "battle:same-spell-areas",
     initiativeMode: "direct",
     companionAdmissions: [],
     initialCombatants: [
-      character(FIRST_DRUID, 20),
-      character(SECOND_DRUID, 15),
-      character(WIZARD, 12),
+      ...characters,
       {
         kind: "statBlock",
         statBlockId: "stat_block_ogre",

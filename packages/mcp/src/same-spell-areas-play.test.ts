@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import {
   attacksFrom,
   failsSave,
+  losesConcentration,
   rolls,
   rollsSpellDamage,
 } from "./damage-reaction-answers.test-support.ts";
@@ -24,10 +25,13 @@ import {
 } from "./damage-reaction-table.test-support.ts";
 import type { Surface } from "./surface-connection.test-support.ts";
 import {
+  FIRST_CLERIC,
   WIZARD,
   chatGptReport,
+  guards,
   regularEntry,
   swarms,
+  twoClericsAndOgre,
   twoDruidsWizardAndOgre,
 } from "./same-spell-areas.test-support.ts";
 
@@ -274,6 +278,42 @@ it("refuses each wrong answer of which swarms hold the Ogre, and the battle goes
       cancellation.arguments,
     );
     expect(cancelled.refused, cancelled.text).toBe(false);
+    await table.goesOn();
+  });
+});
+
+// spells.md:5158 (Spirit Guardians): "Protective spirits flit around you in a
+// 15-foot Emanation": its own caster is never in it.
+it("asks a creature about the other spirits, but not a Cleric about its own", async () => {
+  await Table.open("chatgpt", async (table) => {
+    await twoClericsAndOgre(table);
+    const spirits = ({ label }: { readonly label: string }) =>
+      label === "Spirit Guardians";
+    await table.act(spirits, guards("first-spirits"));
+    await table.endTurn();
+    await table.act(spirits, guards("second-spirits"));
+    const entersSecond = (creature: string) =>
+      chatGptReport(
+        table,
+        `${creature} Enters Spirit Guardians`,
+        "second-spirits",
+      );
+
+    const ogre = await entersSecond(OGRE);
+    expect(ogre.kind).toBe("tableFactsRequired");
+    expect(ogre.otherCastings?.map(({ areaId }) => areaId)).toEqual([
+      "first-spirits",
+    ]);
+    const cleric = await entersSecond(FIRST_CLERIC);
+    expect(cleric.kind).toBe("ready");
+    await table.act(
+      ({ label, summary }) =>
+        label === `${FIRST_CLERIC} Enters Spirit Guardians` &&
+        summary.includes("(second-spirits)"),
+      [failsSave(FIRST_CLERIC), rollsSpellDamage(2, 2, 2), losesConcentration],
+    );
+    // The first spirits are gone, so nothing is left to ask about.
+    expect((await entersSecond(OGRE)).kind).toBe("ready");
     await table.goesOn();
   });
 });

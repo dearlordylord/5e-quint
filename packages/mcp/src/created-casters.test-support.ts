@@ -75,7 +75,7 @@ function picks(
   return { kind: "choice", holeId, optionIds: picked };
 }
 
-/** A Druid 9 of the Circle of the Land, a Wizard 9 or a Wizard 1. */
+/** A Druid 9 of the Circle of the Land, a Cleric 9, a Wizard 9 or a Wizard 1. */
 export const CASTERS = {
   druid: {
     progression: [
@@ -87,6 +87,14 @@ export const CASTERS = {
       druidCircleLand: { land: "polar" },
       druidWildShapeKnownFormStatBlockIds: druidLevelEightKnownFormStatBlockIds,
     },
+  },
+  cleric: {
+    progression: [
+      "class_cleric",
+      ...Array<string>(8).fill("class_cleric"),
+    ] as const,
+    picks: {},
+    finalization: {},
   },
   wizard9: {
     progression: [
