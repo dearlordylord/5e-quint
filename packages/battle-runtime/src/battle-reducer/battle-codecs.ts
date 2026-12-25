@@ -11324,13 +11324,7 @@ function serializedSubjectHolesMatchSelectedOccurrence(
       ? [reference.effectRef]
       : [],
   );
-  if (selectedOccurrenceRefs.length === 0) return true;
-  if (
-    selectedOccurrenceRefs.length === 1 &&
-    holes.length === 1 &&
-    holes.every(asksOfWalk) &&
-    isWalkOfAnEffect(subject)
-  )
+  if (selectedOccurrenceRefs.length === 0 || asksOfEffectWalk(subject, holes))
     return true;
   const holeOccurrenceRefs = holes.flatMap((hole) =>
     serializedBattleHoleExecutionReferences(hole).flatMap((reference) =>
@@ -11379,14 +11373,22 @@ const isWalkOfAnEffect = (subject: EncodedBattleSubject): boolean =>
   );
 
 /**
- * Whether the question is for the walk's route, or for what an area on that
- * route does to the mover. It refers to that area and not to the walk's effect.
+ * Whether such an act asks for its route, or for what an area on that route
+ * does to the mover. The question refers to that area and not to the effect.
  */
-const asksOfWalk = (hole: EncodedBattleHole): boolean =>
-  hole.kind === "movement" ||
-  hole.kind === "concentrationSavingThrow" ||
-  hole.kind === "attackDamageDisposition" ||
-  "areaMovementDistanceDamage" in hole;
+const asksOfEffectWalk = (
+  subject: EncodedBattleSubject,
+  holes: readonly EncodedBattleHole[],
+): boolean =>
+  isWalkOfAnEffect(subject) &&
+  holes.length === 1 &&
+  holes.every(
+    (hole) =>
+      hole.kind === "movement" ||
+      hole.kind === "concentrationSavingThrow" ||
+      hole.kind === "attackDamageDisposition" ||
+      "areaMovementDistanceDamage" in hole,
+  );
 
 function isOnlyAbilityCheckHole(
   holes: readonly EncodedBattleHole[],

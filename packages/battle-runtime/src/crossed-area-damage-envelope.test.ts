@@ -29,6 +29,7 @@ import type {
 import type { BattleSubject } from "./battle-subjects.ts";
 import { battleAreaId, type CombatantId } from "./identity.ts";
 import { endTurn } from "./index.ts";
+import { LANDS_ON_ROUGH_GROUND } from "./movement-question-facts.test-support.ts";
 import {
   commandUnitId,
   jumpUnitId,
@@ -183,18 +184,25 @@ const flees: Answer = (hole) => {
   return crossesSpikes(hole, distanceFeet, { compelledFlee });
 };
 
-const jumps: Answer = (hole) =>
-  hole.kind === "movement"
-    ? crossesSpikes(hole, 30, {
-        fixedCostMovementReplacement: {
-          kind: "fixedCostMovementReplacement",
-          landing: {
-            kind: "legalLanding",
-            difficultTerrainAcrobatics: "passed",
-          },
-        },
-      })
-    : isHurt(hole);
+const jumps: Answer = (hole) => {
+  if (hole.kind !== "movement") return isHurt(hole);
+  const landing = hole.factRequests.find(
+    (request) => request.kind === "fixedCostMovementReplacement",
+  );
+  if (landing === undefined) throw new Error("Expected the jump's request.");
+  const {
+    required: _required,
+    movementCostFeet: _cost,
+    maxDistanceFeet,
+    ...jump
+  } = landing;
+  return crossesSpikes(hole, Number(maxDistanceFeet), {
+    fixedCostMovementReplacement: {
+      ...jump,
+      landing: LANDS_ON_ROUGH_GROUND,
+    },
+  });
+};
 
 const orderedToFlee: Answer = (hole) => {
   if (hole.kind === "spellTargetList")
