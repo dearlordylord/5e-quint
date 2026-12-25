@@ -459,7 +459,6 @@ function tableIsCompared(source) {
       const actual = expression.expression;
       return (
         ts.isCallExpression(actual) &&
-        actual.expression.getText() === "expect" &&
         !readsOrStatesExpected(actual) &&
         expected !== undefined &&
         readsOrStatesExpected(expected)

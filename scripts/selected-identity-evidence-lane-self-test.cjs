@@ -96,6 +96,12 @@ const computed = [
     "resolve",
   ],
   [table("supportRuntimeRow()"), "resolve"],
+  [
+    table("wrap(runtimeRow())", "const wrap = (row) => ({ ...row });"),
+    "resolve",
+  ],
+  [table("{ hp: Hp() }"), "Hp"],
+  [table("{ hp: MAXIMUM.plus(5) }"), "MAXIMUM.plus"],
   [table("{ ids: ['a'].map((id) => resolve({ id })) }"), "resolve"],
   [witness(rows("resolve({ hp: 6 })")), "resolve"],
   [witness("supportWitness"), "resolve"],
@@ -188,6 +194,13 @@ function assertExpectations() {
     assert.equal(reasons.length, 1, matcher);
     assert.match(reasons[0], /^never compares/, matcher);
   }
+  const selfCompared = reasonsFor(
+    table("{ hp: 5 }").replace(
+      "expect(runtimeRow()",
+      "expect(sequence.expected",
+    ),
+  );
+  assert.match(selfCompared.join(), /^never compares/);
   const unpinned = reasonsFor(
     witness(rows("{ hp: 5 }", "initialProjection: resolve({ hp: 6 })")),
   );
