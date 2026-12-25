@@ -212,7 +212,7 @@ describe.each(SURFACES)("Divine Sense on the %s surface", (surface) => {
       ).toEqual([]);
 
       const sensed = await senses(table, surface);
-      // The Goblin and the Wizard are Humanoids.
+      // The Goblin is a Fey, and the Wizard is a Humanoid.
       expect(sensed.creatures).toEqual([
         { combatantId: GHOUL, creatureType: "undead" },
         { combatantId: LEMURE, creatureType: "fiend" },
@@ -221,6 +221,9 @@ describe.each(SURFACES)("Divine Sense on the %s surface", (surface) => {
       expect(sensed.radiusFeet).toBe(60);
       expect(sensed.tableDecides).toContain("within 60 feet");
       expect(sensed.tableDecides).toContain("consecrated or desecrated");
+      expect(sensed.tableDecides).toContain(
+        "comes within 60 feet later, such as one that joins the battle there",
+      );
       expect(await divineSenseLasts(table)).toBe(true);
 
       // The Bonus Action is spent: it isn't offered again, and taking it again

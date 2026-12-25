@@ -292,7 +292,7 @@ function divineSensePayload(
   return {
     divineSense: {
       ...divineSense,
-      tableDecides: `The table says which of these creatures are within ${radiusFeet} feet, and which consecrated or desecrated places or objects are within ${radiusFeet} feet. The Paladin knows where each one is and its creature type, but doesn't see it.`,
+      tableDecides: `The table says which of these creatures are within ${radiusFeet} feet, and which consecrated or desecrated places or objects are within ${radiusFeet} feet. The Paladin knows where each creature within ${radiusFeet} feet is and its creature type. That doesn't let it see one that it can't see otherwise. While Divine Sense lasts, it also learns this of each creature of these types that comes within ${radiusFeet} feet later, such as one that joins the battle there. The table tells it, and it spends no other use.`,
     },
   };
 }
