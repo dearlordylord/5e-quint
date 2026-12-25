@@ -21,6 +21,7 @@ import {
 import {
   AWAY,
   casterAgainst,
+  direWolfBites,
   goes,
   holdsNothing,
   isTurned,
@@ -198,6 +199,38 @@ describe.each(SURFACES)("nowhere to go on the %s surface", (surface) => {
           await turnsTheGhoul(table);
           const stayed = await table.act(flees, [notTaken("movement")]);
           expect(currentActorOf(stayed)).toBe(CASTER);
+          await table.goesOn();
+        },
+      );
+    });
+
+    // "This effect ends early on the creature if it takes any damage", and the
+    // Dire Wolf's Bite knocks it Prone (ASSUMPTIONS.md A96, A160).
+    it("leaves an Undead whom an Opportunity Attack frees and knocks down where it is, on its own turn", async () => {
+      await Table.play(
+        surface,
+        casterAgainst("Cleric", "ghoul", "dire_wolf"),
+        async (table) => {
+          await turnsTheGhoul(table);
+          table.failOnUnaskedAnswers();
+          table.opensEveryGame();
+          const offered = await table.act(flees, [
+            goes(30, {
+              compelledFlee: AWAY,
+              provokedOpportunityAttacks: [direWolfBites()],
+            }),
+          ]);
+          const bitten = await table.react(offered, "opportunityAttack", [
+            hits,
+            rollsTwos,
+          ]);
+          expect(hitPointsOf(bitten, MONSTER)).toBeLessThan(
+            hitPointsOf(offered, MONSTER) ?? 0,
+          );
+          expect(currentActorOf(bitten)).toBe(MONSTER);
+          const labels = (await table.acts()).map(({ label }) => label);
+          expect(labels).toContain("End Turn");
+          expect(labels.filter((label) => label.includes("Flee"))).toEqual([]);
           await table.goesOn();
         },
       );

@@ -52,7 +52,7 @@ import {
   interruptCheckpointFrame,
   stateWithRevisedActiveInterrupt,
   interruptChoices,
-  interruptedProcedureSupportsAttackDamageChanges,
+  interruptedProcedureReplaysItsAct,
   spendOpportunityAttackReaction,
   spendReaction,
 } from "./interrupt-execution.ts";
@@ -1292,7 +1292,7 @@ const frameAfterAttackDamageReduction: ReactionModifierFrameChange<
   "attackDamageReduction"
 > = ({ frame, reactorId, choice, reduction }) =>
   frame.trigger !== "attackHit" ||
-  !interruptedProcedureSupportsAttackDamageChanges(frame.continuation)
+  !interruptedProcedureReplaysItsAct(frame.continuation)
     ? frame
     : {
         ...frame,

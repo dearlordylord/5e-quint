@@ -51,7 +51,7 @@ const CASTERS = {
   Wizard: learning(wizardLevelPathScenario, "cloudkill", "wall_of_force"),
 };
 
-type Monster = "ogre" | "ghoul";
+type Monster = "ogre" | "ghoul" | "dire_wolf";
 
 const casterAmong = (
   caster: keyof typeof CASTERS,
@@ -87,21 +87,24 @@ export const casterAgainst = (
     monsters.map((name, index) => [name, 10 - index] as const),
   );
 
-/** How the second Ogre attacks a creature that leaves its reach. */
-export const secondOgreAttacks = () => ({
+/** How the second monster attacks a creature that leaves its reach. */
+const secondMonsterAttacks = (name: Monster, attack: string) => ({
   reactorId: SECOND_MONSTER,
   distanceFeet: 5,
   ...attackExecutionSelectionForSubjectForTest(
     attackSubject(
       casterAmong("Cleric", [
-        ["ogre", 10],
-        ["ogre", 30],
+        [name, 10],
+        [name, 30],
       ]).session,
       combatantId(SECOND_MONSTER),
-      "Greatclub",
+      attack,
     ),
   ),
 });
+export const secondOgreAttacks = () =>
+  secondMonsterAttacks("ogre", "Greatclub");
+export const direWolfBites = () => secondMonsterAttacks("dire_wolf", "Bite");
 
 /** The answer that the asked move or attack isn't taken. */
 export const notTaken =

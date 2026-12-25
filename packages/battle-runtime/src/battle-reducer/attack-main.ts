@@ -6080,8 +6080,7 @@ function makeFollowUpAttack(
     };
   }
   /* v8 ignore stop -- @preserve */
-  if (followUpAttackIsLost(input, fillSet, procedure))
-    return { tag: "ok", state: input.state };
+  if (followUpAttackIsLost(input)) return { tag: "ok", state: input.state };
   const followUp = { ...input, fillSet };
   const prepared = prepareFollowUpAttack(followUp, procedure);
   return prepared.tag === "prepared"
@@ -6091,20 +6090,19 @@ function makeFollowUpAttack(
 
 /**
  * A follow-up attack is an attack of its own: an attacker that can't act any
- * more once its turn comes doesn't make it, though one already rolled for goes
- * on (ASSUMPTIONS.md A190).
+ * more once its turn comes doesn't make it, whatever was answered ahead. One
+ * that a Reaction to it interrupted has begun and goes on (ASSUMPTIONS.md A190).
  */
-function followUpAttackIsLost(
-  { state, subject }: BattleAttackContinuationResolutionInput,
-  fills: ParsedAttackFillSet,
-  procedure: FollowUpAttackProcedure,
-): boolean {
-  const attackRoll =
-    procedure === "weaponMasteryCleave"
-      ? fills.weaponMasteryCleaveAttackRoll
-      : fills.huntersPreyHordeBreakerAttackRoll;
+function followUpAttackIsLost({
+  state,
+  subject,
+  handledInterruptTrigger,
+}: BattleAttackContinuationResolutionInput): boolean {
   const attacker = state.combatants.get(battleAttackHostParticipantId(subject));
-  return attackRoll === undefined && !combatantCanTakeActions(state, attacker);
+  return (
+    handledInterruptTrigger === undefined &&
+    !combatantCanTakeActions(state, attacker)
+  );
 }
 
 function prepareFollowUpAttack(

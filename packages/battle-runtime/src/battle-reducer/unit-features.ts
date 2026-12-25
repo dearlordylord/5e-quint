@@ -106,10 +106,8 @@ import {
   magicalEffectTargetsInterdictionMessage,
 } from "./magic-suppression-magical-effect-interdiction.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
-import {
-  openClassFeatureExtraAttackResource,
-  spendAttackActionResource,
-} from "./attack-resolution.ts";
+import { spendAttackActionResource } from "./attack-action-resource.ts";
+import { openClassFeatureExtraAttackResource } from "./attack-resolution.ts";
 import { spellSaveDcForCaster } from "./spell-save-dc.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import {
