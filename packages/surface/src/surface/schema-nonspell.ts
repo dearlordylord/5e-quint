@@ -2361,6 +2361,43 @@ export const SacredWeaponMechanicsSchema: SacredWeaponMechanicsCodec =
   Schema.Struct(sacredWeaponMechanicsFields);
 
 /**
+ * Divine Sense: a Bonus Action and a Channel Divinity use tell the Paladin
+ * where Celestials, Fiends and Undead within 60 feet are, and their creature
+ * type, for 10 minutes or until it has the Incapacitated condition. It also
+ * detects consecrated and desecrated places.
+ */
+const divineSenseMechanicsFields = codecFields({
+  family: Schema.Literal("divine_sense"),
+  activationCost: Schema.Struct({ kind: Schema.Literal("bonus_action") }),
+  spends: Schema.Struct({
+    resourceUnitId: surfaceExactDependency(
+      "paladin_channel_divinity",
+      "resource-link",
+    ),
+    amount: Schema.Literal(1),
+  }),
+  duration: Schema.Struct({
+    unit: Schema.Literal("minute"),
+    amount: Schema.Literal(10),
+    endsOn: Schema.Tuple([Schema.Literal("incapacitated")]),
+  }),
+  sense: Schema.Struct({
+    creatureTypes: Schema.Tuple([
+      Schema.Literal("celestial"),
+      Schema.Literal("fiend"),
+      Schema.Literal("undead"),
+    ]),
+    radiusFeet: Schema.Literal(60),
+    places: Schema.Literal("consecrated_or_desecrated"),
+  }),
+});
+type DivineSenseMechanicsCodec = Schema.Struct<
+  typeof divineSenseMechanicsFields
+>;
+export const DivineSenseMechanicsSchema: DivineSenseMechanicsCodec =
+  Schema.Struct(divineSenseMechanicsFields);
+
+/**
  * Another attack with the same weapon against a different creature near the
  * first target: Cleave ("a melee attack roll with the weapon against a second
  * creature within 5 feet of the first that is also within your reach") and
@@ -3033,6 +3070,7 @@ const classFeatureMechanicsMembers = codecMembers(
   SelfRestorationMechanicsSchema,
   SupremeSneakMechanicsSchema,
   SacredWeaponMechanicsSchema,
+  DivineSenseMechanicsSchema,
   HuntersPreyMechanicsSchema,
   MarkedCreatureDefensesDisclosureMechanicsSchema,
   MarkedDamageSecondaryTargetMechanicsSchema,
@@ -3194,6 +3232,7 @@ const paladinClassFeatureMechanicsMembers = codecMembers(
   ClassGeneralFeatureMechanicsSchema,
   MagicActionSaveGatedConditionMechanicsSchema,
   SacredWeaponMechanicsSchema,
+  DivineSenseMechanicsSchema,
   EmanationAuraMechanicsSchema,
   FeatureAugmentMechanicsSchema,
 );

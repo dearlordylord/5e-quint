@@ -3177,6 +3177,19 @@ export type BattleResolvedMovement = {
   readonly fixedCostMovementReplacement?: BattleFixedCostMovementReplacementFact;
   readonly controlledVerticalSuspensionMovement?: BattleControlledVerticalSuspensionMovementFact;
 };
+/**
+ * What Divine Sense tells its user: every creature of its types in the
+ * battle, with its creature type. The runtime keeps no positions, so the table
+ * says which of them are within the radius.
+ */
+export type BattleDivineSenseOutcome = {
+  readonly radiusFeet: MovementFeet;
+  readonly creatures: readonly {
+    readonly combatantId: CombatantId;
+    readonly creatureType: CreatureType;
+  }[];
+};
+
 export type BattleMovementOutcome = Omit<
   BattleResolvedMovement,
   "carriedCreaturePlacement"
@@ -11532,6 +11545,7 @@ export type BattleResolutionResult =
       readonly shovePushes?: readonly BattleShovePushOutcome[];
       readonly teleports?: readonly BattleTeleportOutcome[];
       readonly movements?: readonly BattleMovementOutcome[];
+      readonly divineSense?: BattleDivineSenseOutcome;
     }
   | {
       readonly tag: "needsHoles";

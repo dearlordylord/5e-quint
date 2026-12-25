@@ -143,6 +143,7 @@ export type BattleRuntimeResolutionResult =
       readonly shovePushes?: ResolvedBattleResult["shovePushes"];
       readonly teleports?: ResolvedBattleResult["teleports"];
       readonly movements?: ResolvedBattleResult["movements"];
+      readonly divineSense?: ResolvedBattleResult["divineSense"];
     }
   | {
       readonly tag: "needsHoles";

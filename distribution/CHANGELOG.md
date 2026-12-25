@@ -70,6 +70,12 @@
   included, and it chooses one or lets it pass. The `fill_battle_hole` input, the
   ChatGPT movement input and `describe_mcp_workflow` explain both steps
   (ASSUMPTIONS A194).
+- A Paladin 3 can use Divine Sense in a battle, for a Bonus Action and one use
+  of Channel Divinity. The reply (`divineSense`) names each Celestial, Fiend and
+  Undead in the battle with its creature type; the table says which are within
+  60 feet, and which consecrated or desecrated places are. It lasts 10 minutes
+  and ends when the Paladin has the Incapacitated condition. Over ChatGPT the
+  tool is `sense_creature_types` (ASSUMPTIONS A195).
 - Fixed: a battle couldn't be ended, and a character couldn't be taken out of it,
   while anything still lasted, such as Mage Armor, Aid, Rage, Innate Sorcery or a
   Petrified character. `end_battle` and `removeCombatant` now work whenever no

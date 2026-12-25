@@ -456,7 +456,7 @@
       "module/binding:resolveMagicActionAreaSaveDamageHealingUnitFeature": 13,
       "module/binding:resolveMagicActionHealingPoolUnitFeature": 9,
       "module/binding:resolveMagicActionSaveGatedConditionUnitFeature": 10,
-      "module/binding:resolveUnitFeature": 15,
+      "module/binding:resolveUnitFeature": 14,
       "module/binding:resolveUnitFeatureHeldWeaponActivation": 10,
       "module/binding:validateAttackActionAreaSaveDamageReplacementSavingThrows": 14,
       "module/binding:validateMagicActionAreaSaveDamageHealing": 10,

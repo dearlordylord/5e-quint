@@ -193,3 +193,4 @@ _Read when working on:_ Weapons, hands, grip, swaps, ammo, Light/Nick, Combining
 - [A188](docs/assumptions/spells-items-weapons-and-classes.md#a188-divine-spark-asks-for-the-effect-and-damage-type-before-the-roll-and-doesnt-check-the-holy-symbol): Divine Spark asks for the effect and damage type before the roll, and doesn't check the Holy Symbol
 - [A191](docs/assumptions/spells-items-weapons-and-classes.md#a191-agonizing-blast-adds-nothing-when-the-charisma-modifier-is-below-0): Agonizing Blast adds nothing when the Charisma modifier is below 0
 - [A193](docs/assumptions/spells-items-weapons-and-classes.md#a193-repelling-blast-pushes-at-the-hit-before-the-beams-damage): Repelling Blast pushes at the hit, before the beam's damage
+- [A195](docs/assumptions/spells-items-weapons-and-classes.md#a195-divine-sense-names-the-creatures-and-the-table-says-which-are-within-60-feet): Divine Sense names the creatures, and the table says which are within 60 feet

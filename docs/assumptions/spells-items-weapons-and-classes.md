@@ -309,3 +309,11 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 - **True Strike:** a hit with its weapon attack doesn't offer the push yet; character creation offers the invocation for True Strike and says so.
 
 **Rules basis / gap:** `classes.md`, "Repelling Blast" says "When you hit a Large or smaller creature with that cantrip, you can push the creature up to 10 feet straight away from you." The hit and its damage happen together, and the text doesn't order the push against the damage. A spell's attack offers no order of its uses against its damage, as a weapon's does (A88), so the push comes first. The rules don't say whether a hit with True Strike's weapon is a hit "with that cantrip".
+
+## A195: Divine Sense names the creatures, and the table says which are within 60 feet
+
+**Assumption:** When a Paladin uses Divine Sense, the reply names each living Celestial, Fiend and Undead in the battle with its creature type, and the table says which of them, and which consecrated or desecrated places and objects, are within 60 feet. A creature that is away from the battle, such as a Banished one, isn't named. For the rest of the 10 minutes the table tells the player of creatures of these types that arrive or come within 60 feet. Using it again while it lasts spends another use, names the creatures anew and starts the 10 minutes over. Every character counts as a Humanoid, as each SRD species is.
+
+Knowing where a creature is isn't seeing it: no sight rule changes, and an attack roll against an Invisible Fiend still has Disadvantage. The effect ends when the Paladin has the Incapacitated condition, and doesn't return when the condition ends.
+
+**Rules basis / gap:** `classes.md`, "Level 3: Channel Divinity" ("Divine Sense") gives the location and the creature type "of any creature of those types within 60 feet of yourself" for 10 minutes or until Incapacitated. The model keeps no positions, so the distance is the table's. The rule doesn't say what a second use does while the first lasts. `rules-glossary.md`, "Dead" says that the spirit of a dead creature has left the body, so a dead creature isn't named. `playing-the-game.md`, "Unseen Attackers and Targets" asks who is seen, not whose location is known.

@@ -663,6 +663,7 @@ export {
   BattleObjectDamageOutcomeSchema,
   BattleObjectIgnitionOutcomeSchema,
   BattleShovePushOutcomeSchema,
+  BattleDivineSenseOutcomeSchema,
   BattleSnapshotSchema,
   BattlePresentedSnapshotSchema,
   StatBlockExecutionSnapshotSchema,
