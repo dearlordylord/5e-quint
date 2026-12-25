@@ -307,6 +307,34 @@ describe.each(SURFACES)("on the %s surface", (surface) => {
     },
   );
 
+  // The walk gave the distance, so an answer without it is whole.
+  it("a wrong copy in an Opportunity Attack's answer without a distance is refused as that", async () => {
+    await Table.play(surface, casterAndOgre("class_warlock"), async (table) => {
+      const isHit =
+        (rangeFeet: number): Answer =>
+        (hole) =>
+          hole.kind === "targetChoice"
+            ? {
+                value: CASTER,
+                spatialFacts: reportsAsAsked(hole).map((fact) => ({
+                  ...fact,
+                  rangeFeet,
+                })),
+              }
+            : undefined;
+      const left = await table.act(isMove, [walksAwayFrom(OGRE)]);
+      await expect(
+        table.react(left, "opportunityAttack", [isHit(30)]),
+      ).rejects.toThrow("copies none of the entries");
+      const struck = await table.settle(
+        await table.played("read_battle_state", {}),
+        [isHit(60), hits, rollsTwos],
+      );
+      await rebukes(table, struck, OGRE);
+      await table.goesOn();
+    });
+  });
+
   it("an Opportunity Attack by an unseen Ogre can't be answered", async () => {
     await Table.play(surface, casterAndOgre("class_warlock"), async (table) => {
       const left = await table.act(isMove, [walksAwayFrom(OGRE)]);
