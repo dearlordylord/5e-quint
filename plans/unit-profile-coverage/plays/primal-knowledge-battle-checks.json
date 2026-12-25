@@ -1,0 +1,23 @@
+{
+  "testPath": "packages/mcp/src/primal-knowledge-battle-checks.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "barbarian_rage",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "shield",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

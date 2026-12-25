@@ -34,6 +34,7 @@ import {
   hitPointsOf,
   reactionIsAvailable,
 } from "./damage-reaction-table.test-support.ts";
+import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
 const CLERIC = "cleric";
 const WARLOCK = "warlock";
@@ -652,6 +653,13 @@ describe.each(SURFACES)("Divine Spark on the %s surface", (surface) => {
       ]);
       expect(hitPointsOf(rebuked, CLERIC)).toBe(13);
       expect(reactionIsAvailable(rebuked, WARLOCK)).toBe(false);
+      table.actPlayed("hellish_rebuke", [
+        "spell.reaction-hellish-rebuke",
+        "spell.invocation-damage-save-or-attack",
+      ]);
+      // The question about Resistance's target doesn't ask whether it is
+      // willing, and the cast is refused without that fact.
+      table.volunteered("resistance");
       await table.endTurn();
       await table.endTurn();
 
@@ -705,3 +713,5 @@ describe.each(SURFACES)("Divine Spark on the %s surface", (surface) => {
     });
   }, 120_000);
 });
+
+playsGoOnRecord(import.meta.filename);

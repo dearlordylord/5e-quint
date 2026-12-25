@@ -1000,7 +1000,12 @@ function buildMbtParityEvidenceLayer({ kernelIndexes, obligationIds }) {
   });
 }
 
-function buildMcpScenarioEvidenceLayer(scopeId, mcpScenarioEvidence) {
+function buildMcpScenarioEvidenceLayer({
+  levelReport,
+  mcpScenarioEvidence,
+  scopeId,
+  unitMatrix,
+}) {
   const requiredFlows = (mcpScenarioEvidence.requiredFlows ?? []).filter(
     (flow) => flow.scopeIds.includes(scopeId),
   );
@@ -1027,11 +1032,23 @@ function buildMcpScenarioEvidenceLayer(scopeId, mcpScenarioEvidence) {
       flowId: flow.flowId,
       followUpTaskId: flow.followUpTaskIdsByScope[scopeId],
     }));
+  // One scenario stands for a whole flow. It says nothing about the records
+  // that the scope supports, so each of them needs a play of its own.
+  const supportedIds = supportedUnitIds(levelReport);
+  const unplayedUnitIds = unitMatrix.units
+    .filter(
+      ({ unitId, tablePlays }) =>
+        supportedIds.has(unitId) && tablePlays?.status !== "played",
+    )
+    .map(({ unitId }) => unitId)
+    .sort();
+  const blockingCount = missingEvidenceRows.length + unplayedUnitIds.length;
   return stable({
     auditDecision,
     id: layerId.mcpScenarioEvidence,
-    status: statusFor(missingEvidenceRows.length),
-    blockingCount: missingEvidenceRows.length,
+    status: statusFor(blockingCount),
+    blockingCount,
+    unplayedUnitIds,
     evidence: {
       check: {
         command: `pnpm --filter ${mcpScenarioEvidence.check.packageName} ${mcpScenarioEvidence.check.script}`,
@@ -1041,6 +1058,10 @@ function buildMcpScenarioEvidenceLayer(scopeId, mcpScenarioEvidence) {
       scenarioEvidenceFlows: countCoverage(
         requiredFlows.length - missingEvidenceRows.length,
         requiredFlows.length,
+      ),
+      playedUnits: countCoverage(
+        supportedIds.size - unplayedUnitIds.length,
+        supportedIds.size,
       ),
       source: mcpScenarioEvidenceSourcePath,
       witnessKind: mcpScenarioWitnessKind,
@@ -1350,6 +1371,7 @@ function buildScopeGate({
   mcpScenarioEvidence,
   rulesKernelMatrix,
   scopeId,
+  unitMatrix,
 }) {
   const obligationIds = scopedObligationIds(levelReport);
   const kernelIndexes = buildKernelIndexes(rulesKernelMatrix);
@@ -1357,7 +1379,12 @@ function buildScopeGate({
     buildSupportCompletenessLayer(levelReport),
     buildQntGeneratorReadinessLayer({ kernelIndexes, obligationIds }),
     buildMbtParityEvidenceLayer({ kernelIndexes, obligationIds }),
-    buildMcpScenarioEvidenceLayer(scopeId, mcpScenarioEvidence),
+    buildMcpScenarioEvidenceLayer({
+      levelReport,
+      mcpScenarioEvidence,
+      scopeId,
+      unitMatrix,
+    }),
   ];
   const blockedLayers = layers.filter((layer) => layer.status !== passStatus);
   return stable({
@@ -1407,6 +1434,7 @@ function buildUltraGoldenGate({
       mcpScenarioEvidence,
       rulesKernelMatrix,
       scopeId,
+      unitMatrix,
     }),
   );
   const blockedScopes = scopes.filter((scope) => scope.status !== passStatus);
@@ -1698,6 +1726,7 @@ function renderLevel12UltraGoldenSummary({
       layerLabel: "MCP scenario evidence",
       detail: [
         `scenario flows ${renderCountCoverage(mcpScenarioLayer.evidence.scenarioEvidenceFlows)}`,
+        `records played ${renderCountCoverage(mcpScenarioLayer.evidence.playedUnits)}`,
         `check ${mcpScenarioLayer.evidence.check.command}`,
       ].join("; "),
     }),
@@ -1786,6 +1815,17 @@ function renderUltraGoldenGate(gate) {
     "| --- | --- | --- | --- |",
     ...gate.scopes.flatMap((scope) =>
       scope.layers.map((layer) => renderLayerRow(scope, layer)),
+    ),
+    "",
+    "## Records Played By The Table",
+    "",
+    "Counted since the plays are on record (`plays/`). A scope that this blocks lacks recorded plays; that doesn't mean that something stopped working.",
+    "",
+    "| Scope | Supported records played |",
+    "| --- | ---: |",
+    ...gate.scopes.map(
+      (scope) =>
+        `| ${scope.scopeId} | ${renderCountCoverage(findLayer(scope, layerId.mcpScenarioEvidence).evidence.playedUnits)} |`,
     ),
     "",
     "## MCP Scenario Evidence",

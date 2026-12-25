@@ -20,6 +20,7 @@ const {
   buildMatrix,
   renderReport,
 } = require("./unit-profile-coverage-report.cjs");
+const { checkTablePlays } = require("./table-plays.cjs");
 const {
   buildLevel1FullSupport,
   buildLevel12FullSupport,
@@ -303,6 +304,12 @@ function main() {
   );
   issues.push(...validateSrdUnitInventory(srdUnitInventory, unitClaims));
   issues.push(...validateMcpScenarioEvidence(mcpScenarioEvidence, { root }));
+  // The plays join claims with their profiles, so both have to be valid first.
+  const tablePlays =
+    issues.length === 0
+      ? checkTablePlays({ root, unitClaims, profiles, write })
+      : { rows: [], issues: [] };
+  issues.push(...tablePlays.issues);
   if (issues.length > 0) {
     for (const issue of issues)
       console.error(`unit-profile-coverage: ${issue}`);
@@ -318,6 +325,7 @@ function main() {
       profiles,
       unitClaims,
       unitEvidence,
+      tablePlays: tablePlays.rows,
       taskClaims,
       rulesKernelObligations,
       rulesKernelProfileObligations,

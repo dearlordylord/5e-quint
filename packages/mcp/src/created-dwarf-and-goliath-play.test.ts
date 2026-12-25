@@ -15,6 +15,7 @@ import {
   characterIdOf,
   tableOn,
 } from "./created-character-table.test-support.ts";
+import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
 const DWARF_DRAFT = "draft:played-dwarf";
 const GOLIATH_DRAFT = "draft:played-goliath";
@@ -201,3 +202,5 @@ describe.each(SURFACES)("on the %s surface", (surface) => {
     }
   });
 });
+
+playsGoOnRecord(import.meta.filename);

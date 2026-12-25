@@ -64,6 +64,55 @@ through the production catalog/support boundary (or the Classic policy fixture
 boundary); identity replay must use production entrypoints and compare
 QCORE-observable projections. QNT parity remains a separate claim.
 
+### Played by the table
+
+A supported claim also needs a play, as
+[CONTRIBUTING.md](../../CONTRIBUTING.md#when-a-capability-is-ready) defines it.
+`plays/` holds what the tests in `packages/mcp` played. The tests write these
+files, so don't edit them. Vitest compares them with each run.
+
+- **An act** names its record in the tools' own answer. It counts once the act is
+  over and `end_battle` has succeeded, in a battle that `start_battle` began. A
+  spell that is only readied doesn't count.
+- **A record without an act**, such as a Resistance or a Reaction that only
+  changes a roll or damage, shows as a difference: the test plays the same thing
+  with the record's effect and without it, and hands both outcomes to `shows`.
+- **A game that a test prepared past the tools**, with a ready battle or sheet,
+  counts for nothing. `Table.deal` tells the recorder so. A test with a client of
+  its own has to call `prepared`.
+- **An act that needed a volunteered fact** isn't played. The test says so with
+  `volunteered`.
+- **Every profile of the claim needs a play** where it has its consequence: in
+  battle, on the sheet, or in both when a battle reads it from the sheet.
+  `placesOf` in `scripts/table-plays.cjs` decides which. Where a claim has several
+  profiles in one place, the test names those that were played, with `actPlayed`
+  for an act and `profileIds` for a difference.
+- **Both tool surfaces** have to play it.
+
+A review has to read what the recorder can't know:
+
+- whether an act did what the rule says, and whether the table volunteered a
+  fact: a spell that was countered counts too
+- the record and the profiles that a test names by hand
+- the mechanics inside one profile: one use of Monk's Focus settles its profile,
+  though the feature has three
+- a played `profile-subset-supported` claim that grows to the whole record: the
+  check asks for no new play
+
+To put a test file's plays on record, end it with
+`playsGoOnRecord(import.meta.filename)` and run
+`pnpm exec vitest run src/<file>.test.ts -u` in `packages/mcp`.
+
+`plays-owed.json` has one line for each part of a claim that lacks a play. No play
+on record doesn't mean that the part fails: a test may play it and not record it.
+The list only shrinks, since the check compares it with the merge base. A profile
+that joins a claim is new and needs a play, and so does an owed subset claim that
+grows to the whole record. After a play is on record,
+`node scripts/unit-profile-coverage-check.cjs --write` takes its lines off.
+
+Scenarios in `mcp-scenario-evidence.json` cover flows. They don't stand for a
+record, so the ultra-golden gate counts both.
+
 Profile-subset claims may also classify selected-identity expectations for
 their deferred mechanics. Use the validator's deferred-mechanics not-applicable disposition only when the deferred mechanics are closed at a non-runtime,
 table-owned, later-level, or other explicit boundary that has no production

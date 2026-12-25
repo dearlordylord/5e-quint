@@ -19,6 +19,7 @@ import {
   characterIdOf,
   tableOn,
 } from "./created-character-table.test-support.ts";
+import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
 const BARBARIAN_DRAFT = "draft:limited-use-barbarian";
 const WIZARD_DRAFT = "draft:limited-use-wizard";
@@ -199,3 +200,5 @@ describe.each(SURFACES)("a limited use on the %s surface", (surface) => {
     }
   }, 120_000);
 });
+
+playsGoOnRecord(import.meta.filename);
