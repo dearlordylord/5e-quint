@@ -15,6 +15,7 @@ import {
   battleProcedureExecutionRefForTest,
   battleResolutionHolesForTest,
   characterAttackSubjectForTest,
+  movementFill,
   supportedBattleUnitRef,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
@@ -22,6 +23,7 @@ import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
 import { BattleSnapshotSchema } from "./battle-reducer/battle-codecs.ts";
 import { breakBattleConcentration } from "./battle-reducer/damage-apply.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
+import { crossesSpaceOf } from "./movement-question-facts.test-support.ts";
 import { statBlockWithCreatureType } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import type {
   BattleFill,
@@ -343,6 +345,27 @@ describe("A creature in the demiplane", () => {
       reason: "invalidFill",
       message: AWAY_TARGET,
     });
+  });
+
+  test("leaves no space behind that another creature could cross", () => {
+    const state = banish();
+    const subject = {
+      tag: "runtimeCommand",
+      actorId: spellCasterId,
+      command: "move",
+    } as const;
+    const walk = requireResultHole(
+      resolveBattleSubject({ state, subject, fills: [] }),
+      "movement",
+    );
+    expect(walk.factRequests).toEqual([]);
+    expect(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [movementFill(walk, crossesSpaceOf(spellTargetId))],
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
   });
 
   test("has a turn, on which it can only end the turn", () => {

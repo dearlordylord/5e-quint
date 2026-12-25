@@ -12,6 +12,7 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
+import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
 import { boundControlledVerticalSuspensionEffect } from "./controlled-vertical-suspension.ts";
 import {
@@ -163,6 +164,7 @@ function crossableOccupantIds(
 /**
  * Whether the mover may cross the occupant's space: that of an Incapacitated
  * creature, and with a feature such as Halfling Nimbleness that of a larger one.
+ * A creature in Banishment's demiplane is Incapacitated and takes up no space.
  */
 export function mayCrossCreatureSpace(
   state: BattleState,
@@ -170,12 +172,13 @@ export function mayCrossCreatureSpace(
   occupant: BattleCreatureState,
 ): boolean {
   return (
-    isIncapacitated(combatantConditions(state, occupant)) ||
-    (creatureSpaceMovementPermissionProfileForCombatant(mover) !== null &&
-      creatureSizeIsLargerThanSelf(
-        combatantEffectiveSize(state, mover),
-        combatantEffectiveSize(state, occupant),
-      ))
+    !combatantIsAwayFromBattlefield(occupant) &&
+    (isIncapacitated(combatantConditions(state, occupant)) ||
+      (creatureSpaceMovementPermissionProfileForCombatant(mover) !== null &&
+        creatureSizeIsLargerThanSelf(
+          combatantEffectiveSize(state, mover),
+          combatantEffectiveSize(state, occupant),
+        )))
   );
 }
 

@@ -231,7 +231,10 @@ function namesProcedure(
       };
     case "controlledVerticalSuspensionMovement":
       return { ...request, sourceProcedureRef };
-    default:
+    case "creatureSpaceTraversal":
+    case "acrobaticMovement":
+    case "fixedCostMovementReplacement":
+    case "directedMove":
       return request;
   }
 }

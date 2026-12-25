@@ -298,9 +298,9 @@ function controlledVerticalSuspensionMovementEffectMismatchMessage(
 /**
  * SRD 5.2.1 Levitate: the target "can move only by pushing or pulling against
  * a fixed object or surface within reach ..., which allows it to move as if it
- * were climbing", and its altitude can change by up to the spell's limit. So
- * every segment of its path is climbing, and the altitude change is part of
- * that path.
+ * were climbing". So every segment of its path is climbing. Whoever cast the
+ * spell, the mover can climb up or down: the altitude change is part of that
+ * path, up to the spell's limit.
  */
 function validateMatchedControlledVerticalSuspensionMovementFact(
   input: {
