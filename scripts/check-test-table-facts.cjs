@@ -17,13 +17,39 @@ const FACT_TYPES_PATH = `${ENGINE_SOURCE}battle-state-execution.ts`;
 const BASELINE_PATH = "scripts/check-test-table-facts.baseline.json";
 const RESOLVERS = new Set(["resolveBattleSubject", "resolveBattleInterrupt"]);
 const EXCEPTION_MARKER = "refused-fact";
+const FACT_LISTS = new Set(["spatialFacts", "relationshipFacts"]);
+// One kind from each of several fact types. A moved or renamed type would
+// otherwise stop counting its facts without a word.
+const KNOWN_KINDS = [
+  "attackTargetDistance",
+  "attackRollTargetIsEnemy",
+  "areaDifficultTerrain",
+  "legalLanding",
+];
+const ASSERTION_MATCHERS = new Set([
+  "toEqual",
+  "toStrictEqual",
+  "toMatchObject",
+  "toContainEqual",
+  "toHaveProperty",
+  "toHaveBeenCalledWith",
+  "toHaveBeenLastCalledWith",
+  "objectContaining",
+  "arrayContaining",
+]);
 const RULES = {
   handWrittenFacts: "table facts written by hand",
   directEngineImports: "direct imports of the engine's resolver",
 };
-const ADVICE =
-  "Let test support answer the engine's question instead of stating the fact or calling the engine yourself. " +
-  `Only a test that expects a wrong fact to be refused may write it, under a "// ${EXCEPTION_MARKER}: <reason>" line directly above the object.`;
+const ADVICE = [
+  "Do not write the fact or call the engine's resolver yourself. " +
+    "Take the act from what the engine offers, as attackSubject does in packages/character-battle-runtime/src/sdk-integration.test-support.ts " +
+    "(resolvedRuntimeSubject there resolves it), and answer only what the engine asks, as reportsAsAsked does in " +
+    "packages/mcp/src/damage-reaction-answers.test-support.ts. If no helper answers your question yet, add one to test support that reads the question. " +
+    'See CONTRIBUTING.md: a play "volunteers no fact that they don\'t ask for".',
+  `Only a test that expects a wrong fact to be refused may write it, under a "// ${EXCEPTION_MARKER}: <reason>" line directly above the object.`,
+  `Renamed a file? Rename its entry in ${BASELINE_PATH}.`,
+].join("\n");
 
 function parse(fileName, source) {
   return ts.createSourceFile(
@@ -124,6 +150,59 @@ function factShapes(source) {
   return shapes;
 }
 
+/** The fact shapes, unless a fact type this guard relies on has gone. */
+function requiredFactShapes(source) {
+  const shapes = factShapes(source);
+  const missing = KNOWN_KINDS.filter((kind) => !shapes.has(kind));
+  assert.equal(
+    missing.length,
+    0,
+    `No fact type in ${FACT_TYPES_PATH} declares: ${missing.join(", ")}. ` +
+      "Was a type renamed or moved? Point this guard at it; do not shrink the list.",
+  );
+  return shapes;
+}
+
+/** The object literals that are themselves elements of a fact list's value. */
+function listEntries(node) {
+  if (ts.isObjectLiteralExpression(node)) return [node];
+  if (ts.isArrayLiteralExpression(node)) {
+    return node.elements.flatMap(listEntries);
+  }
+  if (
+    ts.isSpreadElement(node) ||
+    ts.isParenthesizedExpression(node) ||
+    ts.isAsExpression(node) ||
+    ts.isSatisfiesExpression(node) ||
+    ts.isNonNullExpression(node)
+  ) {
+    return listEntries(node.expression);
+  }
+  if (ts.isConditionalExpression(node)) {
+    return [...listEntries(node.whenTrue), ...listEntries(node.whenFalse)];
+  }
+  if (ts.isBinaryExpression(node)) {
+    return [...listEntries(node.left), ...listEntries(node.right)];
+  }
+  return [];
+}
+
+/** Whether the node is part of what an assertion expects. */
+function isExpectedValue(node) {
+  for (let child = node; child.parent !== undefined; child = child.parent) {
+    const parent = child.parent;
+    if (
+      ts.isCallExpression(parent) &&
+      ts.isPropertyAccessExpression(parent.expression) &&
+      ASSERTION_MATCHERS.has(parent.expression.name.text) &&
+      parent.arguments.includes(child)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /** The string values an initializer such as `"a" as const` can have. */
 function stringValues(node) {
   if (ts.isStringLiteralLike(node)) return [node.text];
@@ -179,46 +258,30 @@ function isEngineSpecifier(relativePath, specifier) {
   return target.startsWith(ENGINE_SOURCE) && !target.includes(".test-support");
 }
 
-/** The resolvers a statement takes from the engine, as values. */
+/** The resolvers a file imports from the engine, as values. */
 function importedResolvers(relativePath, sourceFile) {
-  const found = [];
-  const namespaces = new Set();
-  for (const statement of sourceFile.statements) {
-    const isImport = ts.isImportDeclaration(statement);
+  return sourceFile.statements.flatMap((statement) => {
     if (
-      !(isImport || ts.isExportDeclaration(statement)) ||
-      statement.moduleSpecifier === undefined ||
+      !ts.isImportDeclaration(statement) ||
       !isEngineSpecifier(relativePath, statement.moduleSpecifier.text)
     ) {
-      continue;
+      return [];
     }
-    const clause = isImport ? statement.importClause : statement;
-    if (clause === undefined || clause.isTypeOnly) continue;
-    const bindings = isImport ? clause.namedBindings : clause.exportClause;
-    if (bindings === undefined) continue;
-    if (ts.isNamespaceImport(bindings)) {
-      namespaces.add(bindings.name.text);
-    } else if (ts.isNamedImports(bindings) || ts.isNamedExports(bindings)) {
-      found.push(
-        ...bindings.elements.filter(
-          (element) =>
-            !element.isTypeOnly &&
-            RESOLVERS.has((element.propertyName ?? element.name).text),
-        ),
-      );
-    }
-  }
-  visit(sourceFile, (node) => {
+    const clause = statement.importClause;
+    const bindings = clause?.namedBindings;
     if (
-      ts.isPropertyAccessExpression(node) &&
-      ts.isIdentifier(node.expression) &&
-      namespaces.has(node.expression.text) &&
-      RESOLVERS.has(node.name.text)
+      clause?.isTypeOnly ||
+      bindings === undefined ||
+      !ts.isNamedImports(bindings)
     ) {
-      found.push(node);
+      return [];
     }
+    return bindings.elements.filter(
+      (element) =>
+        !element.isTypeOnly &&
+        RESOLVERS.has((element.propertyName ?? element.name).text),
+    );
   });
-  return found;
 }
 
 function inspect(relativePath, source, shapes) {
@@ -228,13 +291,30 @@ function inspect(relativePath, source, shapes) {
     sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line;
   const usedExceptions = new Set();
   const handWrittenFacts = [];
+  const entries = new Set();
+  const facts = new Set();
+  const isInsideFact = (node) =>
+    node.parent !== undefined &&
+    (facts.has(node.parent) || isInsideFact(node.parent));
+  // Parents are visited first, so a list's entries and an enclosing fact are
+  // known by the time a literal is judged.
   visit(sourceFile, (node) => {
     if (
+      (ts.isPropertyAssignment(node) || ts.isVariableDeclaration(node)) &&
+      node.initializer !== undefined &&
+      FACT_LISTS.has(propertyName(node.name))
+    ) {
+      for (const entry of listEntries(node.initializer)) entries.add(entry);
+    }
+    if (
       !ts.isObjectLiteralExpression(node) ||
-      !isHandWrittenFact(node, shapes)
+      !(entries.has(node) || isHandWrittenFact(node, shapes)) ||
+      isExpectedValue(node) ||
+      isInsideFact(node)
     ) {
       return;
     }
+    facts.add(node);
     const exception = exceptionAbove(lines, lineOf(node));
     if (exception === undefined) handWrittenFacts.push(lineOf(node) + 1);
     else usedExceptions.add(exception);
@@ -246,7 +326,8 @@ function inspect(relativePath, source, shapes) {
     }
     if (!usedExceptions.has(index)) {
       return [
-        `${relativePath}:${index + 1}: this exception covers no table fact; remove it.`,
+        `${relativePath}:${index + 1}: this exception covers no table fact. ` +
+          `It belongs on the line directly above the fact's opening "{"; move it there or remove it.`,
       ];
     }
     return reason.test(text)
@@ -261,6 +342,7 @@ function inspect(relativePath, source, shapes) {
       (node) => lineOf(node) + 1,
     ),
     badExceptions,
+    exceptions: usedExceptions.size,
   };
 }
 
@@ -301,6 +383,32 @@ function shrunk(baseline, lineNumbers) {
   );
 }
 
+/** What the check prints. The advice is only for something newly written. */
+function report(baseline, { lineNumbers, badExceptions, exceptions }) {
+  const failures = [
+    ...baselineFailures(baseline, lineNumbers),
+    ...badExceptions,
+  ];
+  if (failures.length === 0) {
+    return {
+      passed: true,
+      text: `Test table facts: nothing new. ${EXCEPTION_MARKER} exceptions: ${exceptions}.`,
+    };
+  }
+  const added = Object.keys(RULES).some((rule) =>
+    Object.entries(lineNumbers[rule]).some(
+      ([file, lines]) => lines.length > (baseline[rule]?.[file] ?? 0),
+    ),
+  );
+  return {
+    passed: false,
+    text: [
+      ...failures,
+      ...(added || badExceptions.length > 0 ? ["", ADVICE] : []),
+    ].join("\n"),
+  };
+}
+
 function testFiles(directory) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const absolutePath = path.join(directory, entry.name);
@@ -317,12 +425,12 @@ function testFiles(directory) {
 }
 
 function scan() {
-  const shapes = factShapes(
+  const shapes = requiredFactShapes(
     fs.readFileSync(path.join(ROOT, FACT_TYPES_PATH), "utf8"),
   );
-  assert.ok(shapes.size > 0, `No fact types found in ${FACT_TYPES_PATH}.`);
   const lineNumbers = { handWrittenFacts: {}, directEngineImports: {} };
   const badExceptions = [];
+  let exceptions = 0;
   for (const absolutePath of PACKAGES.flatMap((name) =>
     testFiles(path.join(ROOT, "packages", name)),
   )) {
@@ -332,8 +440,9 @@ function scan() {
       if (result[rule].length > 0) lineNumbers[rule][file] = result[rule];
     }
     badExceptions.push(...result.badExceptions);
+    exceptions += result.exceptions;
   }
-  return { lineNumbers, badExceptions };
+  return { lineNumbers, badExceptions, exceptions };
 }
 
 function runSelfTest() {
@@ -347,6 +456,18 @@ function runSelfTest() {
   `);
   assert.deepEqual([...shapes.keys()], ["distance", "cover", "landing"]);
 
+  // A renamed type takes its kind with it.
+  const types = (distanceName) =>
+    KNOWN_KINDS.map(
+      (kind, index) =>
+        `type ${index === 0 ? distanceName : `T${index}Fact`} = { readonly kind: "${kind}" };`,
+    ).join("\n");
+  assert.equal(requiredFactShapes(types("T0Fact")).size, KNOWN_KINDS.length);
+  assert.throws(
+    () => requiredFactShapes(types("T0Report")),
+    /attackTargetDistance/,
+  );
+
   const file = "packages/mcp/src/a.test.ts";
   const facts = (source) => inspect(file, source, shapes).handWrittenFacts;
   assert.deepEqual(
@@ -358,6 +479,39 @@ function runSelfTest() {
   // A question, a filter or a hole that shares the kind is not a fact.
   assert.deepEqual(facts('const a = { kind: "distance", targetId };'), []);
   assert.deepEqual(facts('const a = { kind: "targetChoice" };'), []);
+
+  // Every element of a fact list is a fact, however it is written.
+  for (const list of ["spatialFacts", "relationshipFacts"]) {
+    assert.deepEqual(
+      facts(`fill({ ${list}: [{ ...near, feet: 5 }, { kind: reach }, {}] });`),
+      [1, 1, 1],
+    );
+  }
+  assert.deepEqual(
+    facts(
+      "const spatialFacts = far ? [] : ([...(near ? [{ ...a }] : []), { ...b } as const] satisfies F);",
+    ),
+    [1, 1],
+  );
+  assert.deepEqual(
+    facts(
+      'fill({ spatialFacts: [{ kind: "cover", by: { kind: "cover" }, at: { x } }] });',
+    ),
+    [1],
+  );
+
+  // What an assertion expects is not a fact the test tells the engine.
+  assert.deepEqual(
+    facts(
+      [
+        'expect(r).toMatchObject({ kind: "cover" });',
+        "expect(r).toEqual({ spatialFacts: [{ targetId }] });",
+        'expect(r).toContainEqual(expect.objectContaining({ kind: "cover" }));',
+        'expect(resolve({ spatialFacts: [{ kind: "cover" }] })).toEqual(x);',
+      ].join("\n"),
+    ),
+    [4],
+  );
 
   const excepted = inspect(
     file,
@@ -374,8 +528,9 @@ function runSelfTest() {
   assert.match(
     inspect(file, "// refused-fact: nothing here.\nconst a = 1;", shapes)
       .badExceptions[0],
-    /covers no table fact/,
+    /covers no table fact.*directly above the fact's opening "\{"/,
   );
+  assert.equal(excepted.exceptions, 1);
 
   const imports = (source, from = file) =>
     inspect(from, source, shapes).directEngineImports.length;
@@ -389,12 +544,6 @@ function runSelfTest() {
     imports(
       'import { resolveBattleSubject } from "../index.ts";',
       "packages/battle-runtime/src/battle-reducer/a.test.ts",
-    ),
-    1,
-  );
-  assert.equal(
-    imports(
-      'import * as engine from "@dnd/battle-runtime";\nengine.resolveBattleSubject(input);',
     ),
     1,
   );
@@ -433,6 +582,18 @@ function runSelfTest() {
     shrunk(baseline, found({ a: [1, 2, 3], new: [1] })).handWrittenFacts,
     { a: 2 },
   );
+
+  const said = (counts) =>
+    report(baseline, {
+      lineNumbers: found(counts),
+      badExceptions: [],
+      exceptions: 3,
+    });
+  const added = said({ a: [1, 2, 3], gone: [3] }).text;
+  assert.match(added, /attackSubject .*reportsAsAsked /);
+  assert.match(added, /Renamed a file\? Rename its entry/);
+  assert.doesNotMatch(said({ a: [1], gone: [3] }).text, /attackSubject/);
+  assert.match(said({ a: [1, 2], gone: [3] }).text, /exceptions: 3\./);
 }
 
 function main(args) {
@@ -441,17 +602,16 @@ function main(args) {
   assert.equal(unknown.length, 0, `Unknown arguments: ${unknown.join(" ")}`);
   const baselinePath = path.join(ROOT, BASELINE_PATH);
   let baseline = JSON.parse(fs.readFileSync(baselinePath, "utf8"));
-  const { lineNumbers, badExceptions } = scan();
+  const scanned = scan();
   if (args.includes("--shrink")) {
-    baseline = shrunk(baseline, lineNumbers);
+    baseline = shrunk(baseline, scanned.lineNumbers);
     fs.writeFileSync(baselinePath, `${JSON.stringify(baseline, null, 2)}\n`);
   }
-  const failures = [
-    ...baselineFailures(baseline, lineNumbers),
-    ...badExceptions,
-  ];
-  if (failures.length > 0) {
-    console.error([...failures, "", ADVICE].join("\n"));
+  const { passed, text } = report(baseline, scanned);
+  if (passed) {
+    console.log(text);
+  } else {
+    console.error(text);
     process.exitCode = 1;
   }
 }
