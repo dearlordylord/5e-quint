@@ -1,5 +1,4 @@
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
-import { battleProcedureExecutionRefForTest } from "./battle-runtime.test-support.ts";
 import { characterSpellProcedure } from "./character-execution-admission.ts";
 import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L1D2-SORCERER-INNATE-SORCERY sorcerer_innate_sorcery
@@ -38,7 +37,6 @@ import {
   type AvailableBattleAct,
   type BattleCreatureInit,
   type CharacterBattleCombatantInit,
-  type BattleFill,
   type BattleHole,
   type BattleReducerRouteEvent,
   type BattleResolutionResult,
@@ -48,6 +46,8 @@ import {
 } from "./index.ts";
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
+import { spellTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import { battleActsWithReducerRouteEvents } from "./battle-act-composition.ts";
 
 type InnateSorcerySpellAttackRollMode = "none" | "advantage" | "disadvantage";
 type InnateSorcerySelectedIdentityLastResult =
@@ -263,7 +263,7 @@ function observeInnateSorcerySpellAttackRoute(
   const attackRollResult = resolveBattleSubject({
     state: activated.state,
     subject: spellAct.subject,
-    fills: [spellTargetFill(target)],
+    fills: [spellTargetFill(target, rayOfFrostUnitId, sorcererId, targetId)],
   });
   requireHole(attackRollResult, "attackRoll");
   return [
@@ -317,7 +317,9 @@ function spellAttackRollModeForRayOfFrost(
       const result = resolveBattleSubject({
         state,
         subject,
-        fills: [spellTargetFill(target, invocation.sourceProcedureRef)],
+        fills: [
+          spellTargetFill(target, rayOfFrostUnitId, sorcererId, targetId),
+        ],
       });
       return result;
     })(),
@@ -525,7 +527,10 @@ function innateSorceryResource(): NonNullable<
 }
 
 function innateSorceryAct(state: BattleState): UnitFeatureAct {
-  const act = discoverBattleActCandidates(state).find(
+  const act = battleActsWithReducerRouteEvents(
+    state,
+    discoverBattleActCandidates(state),
+  ).find(
     (candidate): candidate is UnitFeatureAct =>
       candidate.subject.tag === "unitFeature" &&
       candidate.subject.actorId === sorcererId &&
@@ -572,7 +577,10 @@ function rayOfFrostActionSpellAct(
     throw new Error("Expected Innate Sorcery character.");
   }
   const execution = sorcerer.origin.execution;
-  const act = discoverBattleActCandidates(state).find(
+  const act = battleActsWithReducerRouteEvents(
+    state,
+    discoverBattleActCandidates(state),
+  ).find(
     (
       candidate,
     ): candidate is AvailableBattleAct & {
@@ -600,27 +608,6 @@ function rayOfFrostActionSpellAct(
     throw new Error("Expected Ray of Frost action Spell act.");
   }
   return act;
-}
-
-function spellTargetFill(
-  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
-  sourceProcedureRef = battleProcedureExecutionRefForTest(
-    String(rayOfFrostUnitId),
-  ),
-): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value: targetId,
-    spatialFacts: [
-      {
-        kind: "spellTarget",
-        casterId: sorcererId,
-        targetId,
-        sourceProcedureRef,
-      },
-    ],
-  };
 }
 
 function innateSorceryUsesRemaining(state: BattleState): number {

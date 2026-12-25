@@ -27,7 +27,6 @@ import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
 import {
   battleReducerStartRouteEvent,
-  endTurn,
   type BattleReducerRouteEvent,
   type BattleReducerRouteOwnerGroup,
   type BattleReducerRouteSubjectFamily,
@@ -342,7 +341,15 @@ function moonbeamHazardCastReplay(): HazardCastReplay {
 function replayFlamingSphereExactDamageRoute(): readonly BattleReducerRouteEvent[] {
   const replay = flamingSphereHazardCastReplay();
   const route = [...replay.route];
-  const targetTurn = endTurn({ state: replay.state, actorId: spellCasterId });
+  const targetTurn = resolveBattleSubject({
+    state: replay.state,
+    subject: {
+      tag: "runtimeCommand",
+      actorId: spellCasterId,
+      command: "endTurn",
+    },
+    fills: [],
+  });
   if (targetTurn.tag !== "resolved") {
     throw new Error("Expected Flaming Sphere caster end turn to resolve.");
   }
@@ -378,7 +385,15 @@ function replayFlamingSphereExactDamageRoute(): readonly BattleReducerRouteEvent
 function replayMoonbeamExactDamageRoute(): readonly BattleReducerRouteEvent[] {
   const replay = moonbeamHazardCastReplay();
   const route = [...replay.route];
-  const targetTurn = endTurn({ state: replay.state, actorId: spellCasterId });
+  const targetTurn = resolveBattleSubject({
+    state: replay.state,
+    subject: {
+      tag: "runtimeCommand",
+      actorId: spellCasterId,
+      command: "endTurn",
+    },
+    fills: [],
+  });
   if (targetTurn.tag !== "resolved") {
     throw new Error("Expected Moonbeam caster end turn to resolve.");
   }
@@ -418,6 +433,8 @@ function expectedFlamingSphereHazardRoute(): readonly BattleReducerRouteEvent[] 
     spatialResolve("targetChoice", [], "battleAreaShape"),
     spatialResolveWithoutFill("battleActiveEffect"),
     spatialResolveWithoutFill("battleConcentration"),
+    // The sphere sheds Bright Light in a 20-foot radius (spells.md:2530).
+    spatialResolveWithoutFill("battleLightProjection"),
     spatialResolveWithoutFill("battleAreaHazard"),
     spatialResolveWithoutFill("battleCreatureSpaceMovement"),
   ];

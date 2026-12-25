@@ -1,4 +1,3 @@
-import { battleProcedureExecutionRefForTest } from "./battle-runtime.test-support.ts";
 import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay healing-stabilization spare_the_dying
 // UNIT-IDENTITY-REPLAY: healing-stabilization spare_the_dying doResolveSpareTheDyingStable
@@ -56,7 +55,6 @@ import {
   startBattle,
   type BattleCreatureInit,
   type CharacterBattleCombatantInit,
-  type BattleFill,
   type BattleHole,
   type BattleResolutionResult,
   type BattleState,
@@ -66,6 +64,8 @@ import {
 import type { BattleActDiscoveryCandidate } from "./battle-state-execution.ts";
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
+import { spellTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import { battleActsWithReducerRouteEvents } from "./battle-act-composition.ts";
 
 type HealingStabilizationProjection = {
   readonly targetHp: number;
@@ -164,7 +164,9 @@ defineSelectedIdentityReplayAndQntReplay({
             const result = resolveBattleSubject({
               state,
               subject: act.subject,
-              fills: [spellTargetFill(target, targetId)],
+              fills: [
+                spellTargetFill(target, "spare_the_dying", casterId, targetId),
+              ],
             });
             return projectHealingStabilizationState(
               recordResolvedState(result),
@@ -367,7 +369,10 @@ function srdSpellRecord(spellId: "spare_the_dying"): SpellRecord {
 }
 
 function spareTheDyingAct(state: BattleState): ActionSpellAct {
-  const act = discoverBattleActCandidates(state).find(
+  const act = battleActsWithReducerRouteEvents(
+    state,
+    discoverBattleActCandidates(state),
+  ).find(
     (candidate): candidate is ActionSpellAct =>
       candidate.subject.tag === "actionSpell",
   );
@@ -399,7 +404,7 @@ function observeSpareTheDyingResolvedRoute(): ZeroHitPointStabilizationRouteProj
   const result = resolveBattleSubject({
     state,
     subject: act.subject,
-    fills: [spellTargetFill(target, targetId)],
+    fills: [spellTargetFill(target, "spare_the_dying", casterId, targetId)],
   });
   return {
     ...projectZeroHitPointStabilizationRouteState(
@@ -422,27 +427,6 @@ function routeEventsOf(
     throw new Error(`Expected ${label} route events.`);
   }
   return source.routeEvents;
-}
-
-function spellTargetFill(
-  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
-  selectedTargetId: CombatantId,
-): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value: selectedTargetId,
-    spatialFacts: [
-      {
-        kind: "spellTarget",
-        casterId,
-        targetId: selectedTargetId,
-        sourceProcedureRef: battleProcedureExecutionRefForTest(
-          String("spare_the_dying"),
-        ),
-      },
-    ],
-  };
 }
 
 function requireHole<K extends BattleHole["kind"]>(

@@ -35,6 +35,7 @@ import {
   battleAttackProcedureExecutionRef,
 } from "./identity.ts";
 import { Result } from "effect";
+import { crossesSpaceOf } from "./movement-question-facts.test-support.ts";
 
 type HalflingNimblenessLastResult =
   | "init"
@@ -126,7 +127,10 @@ it("observes selected Halfling Nimbleness qRoute through public reducer events",
   );
   expect(opportunityAttackTraversal.result).toMatchObject({
     tag: "needsHoles",
-    holes: [{ kind: "interruptDecision", trigger: "opportunityAttack" }],
+    frontier: {
+      kind: "interruptDecision",
+      decisionHole: { kind: "interruptDecision", trigger: "opportunityAttack" },
+    },
   });
   expect(
     opportunityAttackTraversal.route.some(
@@ -265,7 +269,7 @@ defineSelectedIdentityReplayAndQntReplay({
                 ),
               },
               expectedMessage:
-                "Creature-space traversal requires a selected occupied-creature-space movement permission profile.",
+                "Creature-space traversal requires an Incapacitated occupant or a selected occupied-creature-space movement permission profile.",
               lastResult: "rejectMissingProfile",
               rejectedField: "missingProfileRejected",
             }),
@@ -335,7 +339,9 @@ function halflingNimblenessBattle(input: {
         displayName: "Nimble Mover",
         initiative: 20,
         size: "small",
-        unitFeatures: [characterBattleFeatureInitForTest(unit)],
+        unitFeatures: input.selected
+          ? [characterBattleFeatureInitForTest(unit)]
+          : [],
         characterUnitRefs: input.selected ? [unitRef.success] : [],
       }),
       characterSeed({
@@ -435,19 +441,27 @@ function resolveMovement(
       movementFill(hole, {
         distanceFeet: 10,
         provokedOpportunityAttacks: [],
-        creatureSpaceTraversal: {
-          kind: "occupiedCreatureSpaceTraversal",
-          occupiedSpaces: [
-            {
-              occupantId: blockerId,
-              positionId: occupiedPositionId,
-            },
-          ],
-          destination: input.destination,
-        },
+        creatureSpaceTraversal: walkAcrossBlocker(input.destination),
       }),
     ],
   });
+}
+
+/** The table's report of a walk through the blocker's space. */
+function walkAcrossBlocker(
+  destination: Parameters<typeof resolveMovement>[1]["destination"],
+) {
+  const crossing = crossesSpaceOf(blockerId).creatureSpaceTraversal;
+  if (crossing === undefined) {
+    throw new Error("Expected a creature-space crossing.");
+  }
+  return {
+    ...crossing,
+    occupiedSpaces: [
+      { occupantId: blockerId, positionId: occupiedPositionId },
+    ] as const,
+    destination,
+  };
 }
 
 function observeAcceptedMovementRoute(
@@ -515,16 +529,7 @@ function observeMovementRouteResult(
       movementFill(hole, {
         distanceFeet: input.distanceFeet ?? 10,
         provokedOpportunityAttacks: input.provokedOpportunityAttacks ?? [],
-        creatureSpaceTraversal: {
-          kind: "occupiedCreatureSpaceTraversal",
-          occupiedSpaces: [
-            {
-              occupantId: blockerId,
-              positionId: occupiedPositionId,
-            },
-          ],
-          destination: input.destination,
-        },
+        creatureSpaceTraversal: walkAcrossBlocker(input.destination),
       }),
     ],
   });
