@@ -17,7 +17,7 @@ import { Match, Result } from "effect";
 import type { BattleReducerRouteEvents } from "./battle-reducer/reducer-route-protocol.ts";
 import { battleReducerRouteForResolution } from "./battle-reducer/reducer-route.ts";
 import {
-  completeBattleResolution,
+  completeContinuedBattleSubject,
   discoverBattleActCandidates,
   endTurn,
   openCreatureFallsInterruptWindow,
@@ -1136,7 +1136,12 @@ function resolveSubjectMechanicalContinuation(input: {
           state: d20TestRerolls.state,
           fills: effectInput.fills,
         });
-  return completeBattleResolution(result);
+  return completeContinuedBattleSubject({
+    inputState: input.input.state,
+    result,
+    subject: phase.subject,
+    battleObserverSenses: input.input.battleObserverSenses,
+  });
 }
 
 function interruptRouteOptionsForSubjectResolution(input: {
