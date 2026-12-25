@@ -4,7 +4,7 @@
     "plans/rules-kernel-coverage/qnt-owner-roles.jsonl"
   ],
   "provenance": {
-    "registryCommit": "1c4de4df13a05fae88d41f4518ab1c02813226d4",
+    "registryCommit": "831ae69e1d4c9ec4f0922cc9c41f0ea626c7cd89",
     "generator": {
       "path": "scripts/spell-lifecycle-owner-manifest.cjs",
       "sha256": "ba903bab8bc134d711ea81052abfbf0c0ec78df56db45a273c909adbdda6d15f"
@@ -12,11 +12,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "006870a5d9ca23ed6d2c0fcdb384bfaef9ccaaaf594d0f8023ce6afdf422ee84"
+        "sha256": "717774bc050295018485be12f48b6183dad0538cd737ef1e8c552f1515fd8711"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "ebee48f93889ac25c26966770e50d6bc294bc30817a6a10935aeaef522f4fa92"
+        "sha256": "eeaadc87aa673b1c8385626e448a54349f7c9de1b0f8145913d8a08f2b324c9b"
       }
     ]
   },
@@ -812,7 +812,7 @@
     "packages/battle-runtime/src/ray-of-enfeeblement-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/reaction-casting-time.mbt.test.ts",
     "packages/battle-runtime/src/roll-modifier-active-effects.mbt.test.ts",
-    "packages/battle-runtime/src/rolled-turn-behavior.mbt.test.ts",
+    "packages/battle-runtime/src/rolled-turn-behavior.test.ts",
     "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
     "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
     "packages/battle-runtime/src/scalar-buff-active-effects.mbt.test.ts",
@@ -822,9 +822,9 @@
     "packages/battle-runtime/src/sleet-storm-area-hazard.mbt.test.ts",
     "packages/battle-runtime/src/slow-active-penalties.mbt.test.ts",
     "packages/battle-runtime/src/spell-created-held-object-lifecycle.mbt.test.ts",
-    "packages/battle-runtime/src/spell-curse.mbt.test.ts",
-    "packages/battle-runtime/src/spell-damage-zero-hit-point-protection.mbt.test.ts",
-    "packages/battle-runtime/src/spell-maximized-healing.mbt.test.ts",
+    "packages/battle-runtime/src/spell-curse.test.ts",
+    "packages/battle-runtime/src/spell-damage-zero-hit-point-protection.test.ts",
+    "packages/battle-runtime/src/spell-maximized-healing.test.ts",
     "packages/battle-runtime/src/spike-growth-movement-hazard.mbt.test.ts",
     "packages/battle-runtime/src/stat-block-persistent-area.test.ts",
     "packages/battle-runtime/src/thaumaturgy-booming-voice.test.ts",
@@ -927,12 +927,8 @@
     "packages/battle-runtime/battle-runtime-warding-bond-damage-sharing.mbt.qnt",
     "packages/battle-runtime/battle-runtime-weapon-hosted-attack-and-riders.mbt.qnt",
     "packages/battle-runtime/battle-runtime-web-restraint-hazard.mbt.qnt",
-    "packages/battle-runtime/rolled-turn-behavior.mbt.qnt",
     "packages/battle-runtime/rule-core-reactions.mbt.qnt",
-    "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-    "packages/battle-runtime/spell-curse.mbt.qnt",
-    "packages/battle-runtime/spell-damage-zero-hit-point-protection.mbt.qnt",
-    "packages/battle-runtime/spell-maximized-healing.mbt.qnt"
+    "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt"
   ],
   "qntOwnerAccounting": {
     "unit": "Unique qntOwners resolved through qnt-owner-roles.jsonl; semantic-core is the only QNT authority class.",
@@ -1177,7 +1173,7 @@
     "obligationCount": 78,
     "sourceOrPure": 313,
     "parityOrFixture": 135,
-    "qntFixtureSpec": 50,
+    "qntFixtureSpec": 46,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {
