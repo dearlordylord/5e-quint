@@ -126,21 +126,33 @@ function healingPoolTouchApplied(
   state: BattleState,
   touch: HealingPoolTouchFill["value"],
 ): BattleState {
-  const target = state.combatants.get(touch.targetId);
+  const cleansed = healingPoolTouchConditionsEnded(state, touch);
+  const target = cleansed.combatants.get(touch.targetId);
   /* v8 ignore start -- @preserve -- The target was checked to be in the battle above. */
   if (target === undefined) return state;
   /* v8 ignore stop -- @preserve */
-  const healed: BattleState = {
-    ...state,
-    combatants: new Map(state.combatants).set(
+  return {
+    ...cleansed,
+    combatants: new Map(cleansed.combatants).set(
       touch.targetId,
-      applyHpHealing(state, target, Number(touch.hitPoints)),
+      applyHpHealing(cleansed, target, Number(touch.hitPoints)),
     ),
   };
+}
+
+/**
+ * The battle once the touch has ended its conditions, before it heals. The
+ * player whose turn it is orders the two (rules-glossary.md, "Simultaneous
+ * Effects"), so a Poisoned that stops healing ends first (Bearded Devil).
+ */
+function healingPoolTouchConditionsEnded(
+  state: BattleState,
+  touch: HealingPoolTouchFill["value"],
+): BattleState {
   return touch.removeConditions.reduce(
     (current, condition) =>
       battleAfterConditionRemoval(current, touch.targetId, condition),
-    healed,
+    state,
   );
 }
 
@@ -197,7 +209,7 @@ function healingPoolTouchIssue(input: {
   const issue = touchAmountIssue({
     state: input.state,
     target: target.creature,
-    hitPoints: Number(input.fill.value.hitPoints),
+    touch: input.fill.value,
     points,
     pointsRemaining: input.pointsRemaining,
     removals: removals.removals,
@@ -276,7 +288,7 @@ function conditionRemovalsAsked(
 function touchAmountIssue(input: {
   readonly state: BattleState;
   readonly target: BattleCreatureState;
-  readonly hitPoints: number;
+  readonly touch: HealingPoolTouchFill["value"];
   readonly points: number;
   readonly pointsRemaining: number;
   readonly removals: readonly ConditionRemoval[];
@@ -286,10 +298,11 @@ function touchAmountIssue(input: {
       `This touch costs ${input.points} points, and the pool of healing has ${input.pointsRemaining} Hit Points left.`,
     );
   }
+  const cleansed = healingPoolTouchConditionsEnded(input.state, input.touch);
   const hitPointsIssue = restoredHitPointsIssue(
-    input.state,
-    input.target,
-    input.hitPoints,
+    cleansed,
+    cleansed.combatants.get(input.touch.targetId) ?? input.target,
+    Number(input.touch.hitPoints),
   );
   if (hitPointsIssue !== null) return hitPointsIssue;
   const conditions = combatantConditions(input.state, input.target);

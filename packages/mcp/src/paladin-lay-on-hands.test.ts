@@ -52,8 +52,8 @@ const characterIdOf = (draft: string) =>
 const HealingPoolTouchHoleSchema = Schema.Struct({
   kind: Schema.Literal("healingPoolTouch"),
   holeId: Schema.String,
+  targetSpatialFactRequest: JsonSchema,
   healingPool: Schema.Struct({
-    sourceProcedureRef: Schema.String,
     rangeFeet: Schema.Number,
     pointsRemaining: Schema.Number,
     conditionRemovals: Schema.Array(
@@ -159,10 +159,8 @@ function touch(hole: HealingPoolTouchHole, answer: Touch): Json {
         ? []
         : [
             {
-              kind: "unitFeatureTargetWithinRange",
-              actorId: PALADIN,
+              ...hole.targetSpatialFactRequest,
               targetId: answer.targetId,
-              sourceProcedureRef: hole.healingPool.sourceProcedureRef,
               rangeFeet: answer.withinFeet,
             },
           ],

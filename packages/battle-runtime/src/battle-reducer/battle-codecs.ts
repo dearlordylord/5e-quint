@@ -3858,6 +3858,9 @@ const BattleHolePayloadMembers = [
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("healingPoolTouch"),
     requiresTableSpatialFact: Schema.Literal(true),
+    targetSpatialFactRequest: Schema.Struct(
+      UnitFeatureTargetWithinRangeFactRequestFields,
+    ),
     healingPool: Schema.Struct({
       sourceCombatantId: CombatantId,
       sourceProcedureRef: BattleProcedureExecutionRef,
@@ -10090,6 +10093,10 @@ function serializedBattleHoleExecutionReferences(
         source(
           value.healingPool.sourceProcedureRef,
           value.healingPool.sourceCombatantId,
+        ),
+        source(
+          value.targetSpatialFactRequest.sourceProcedureRef,
+          value.targetSpatialFactRequest.actorId,
         ),
       ],
       ongoingSpellTargetChoice: (value) => [

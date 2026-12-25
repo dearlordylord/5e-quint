@@ -9558,8 +9558,9 @@ export type BattleHealingPoolTouchHole = {
   readonly holeId: BattleHoleId;
   readonly kind: "healingPoolTouch";
   readonly label: string;
-  /** Another creature needs the table's word that it is within reach. */
   readonly requiresTableSpatialFact: true;
+  /** Another creature needs the table's word that it is within reach. */
+  readonly targetSpatialFactRequest: BattleChosenTargetFactRequest<"unitFeatureTargetWithinRange">;
   readonly healingPool: {
     readonly sourceCombatantId: CombatantId;
     readonly sourceProcedureRef: BattleProcedureExecutionRef;

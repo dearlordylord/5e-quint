@@ -21,7 +21,6 @@ import {
   discoverBattleActs,
   fighterId,
   goblinId,
-  movementFeet,
   requireResolved,
   resolveBattleSubject,
   resolveBattleSubjectUncheckedForTest,
@@ -129,13 +128,7 @@ function touchFill(
       removeConditions: [...(input.removeConditions ?? [])],
     },
     spatialFacts: [
-      {
-        kind: "unitFeatureTargetWithinRange",
-        actorId: fighterId,
-        targetId: input.targetId,
-        sourceProcedureRef: hole.healingPool.sourceProcedureRef,
-        rangeFeet: movementFeet(5),
-      },
+      { ...hole.targetSpatialFactRequest, targetId: input.targetId },
     ],
   };
 }
@@ -278,6 +271,62 @@ describe("battle runtime: Lay On Hands", () => {
         ]),
       ),
     ).toContain("can't regain Hit Points");
+  });
+
+  test("ends the Poisoned that stops healing, then heals, in one touch", () => {
+    // monsters-A-Z.md:1333 (Bearded Devil, Beard): "Until this poison ends, the
+    // target can't regain Hit Points." rules-glossary.md:1297: the player whose
+    // turn it is orders what happens at the same time.
+    const session = layOnHandsBattle();
+    const ally = session.state.combatants.get(wizardId);
+    if (ally === undefined) throw new Error("Expected the ally.");
+    const { effect, owner } = allocateBattleEffectOccurrenceForCreature({
+      owner: ally,
+      effect: {
+        kind: "condition",
+        conditions: ["poisoned"],
+        end: { kind: "expiry" },
+        turnStartDamage: null,
+        turnRestriction: null,
+        preventsHitPointRegain: true,
+        sourceProcedureRef:
+          layOnHandsAct(session).hole.healingPool.sourceProcedureRef,
+        sourceCombatantId: goblinId,
+        speed: null,
+        expiresAt: {
+          kind: "endOfTurn",
+          combatantId: goblinId,
+          round: Round(1),
+        },
+      },
+    });
+    const poisoned = battleRuntimeSessionForTest({
+      context: session.context,
+      state: {
+        ...session.state,
+        combatants: new Map(session.state.combatants).set(wizardId, {
+          ...owner,
+          activeEffects: [effect],
+        }),
+      },
+    });
+    expect(
+      refusal(
+        touch(poisoned, [
+          touchFill(poisoned, { targetId: wizardId, hitPoints: 3 }),
+        ]),
+      ),
+    ).toContain("can't regain Hit Points");
+    const healed = requireResolved(
+      touch(poisoned, [
+        touchFill(poisoned, {
+          targetId: wizardId,
+          hitPoints: 3,
+          removeConditions: ["poisoned"],
+        }),
+      ]),
+    );
+    expect(hpOf(healed, wizardId)).toBe(7);
   });
 
   test("refuses a touch that costs too much, heals too much or ends a condition it can't", () => {

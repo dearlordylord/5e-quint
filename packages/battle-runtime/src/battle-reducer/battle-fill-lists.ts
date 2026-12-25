@@ -52,6 +52,7 @@ export const BATTLE_FILL_LISTS: ReadonlyMap<string, BattleFillListMeaning> =
       // Left out, the thrown Gear isn't reported yet. Empty, none was dropped.
       "heldObjectFacts.droppedThrownGear": "set",
       "heldObjectFacts.objectIds": "set",
+      "healingPoolTouch.removeConditions": "set",
       "hitPointHealingDistribution.allocations": "set",
       // A new light gets its identity from its position.
       "movableLightPlacement.lights": "order",

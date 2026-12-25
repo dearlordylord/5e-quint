@@ -901,6 +901,12 @@ export function healingPoolTouchHole(
     holeInstanceKey: holeInstanceKey(healingPoolTouchProtocolId(procedureRef)),
     label: "Lay On Hands",
     requiresTableSpatialFact: true,
+    targetSpatialFactRequest: {
+      kind: "unitFeatureTargetWithinRange",
+      actorId,
+      sourceProcedureRef: procedureRef,
+      rangeFeet: unitFeature.rangeFeet,
+    },
     healingPool: {
       sourceCombatantId: actorId,
       sourceProcedureRef: procedureRef,

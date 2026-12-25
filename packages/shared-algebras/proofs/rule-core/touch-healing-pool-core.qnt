@@ -24,6 +24,7 @@ module touchHealingPoolCore {
     isSelf: bool,
     distanceFeet: int,
     missingHitPoints: int,
+    /** Once the conditions that the answer names have ended. */
     canRegainHitPoints: bool,
     conditions: Set[str],
   }

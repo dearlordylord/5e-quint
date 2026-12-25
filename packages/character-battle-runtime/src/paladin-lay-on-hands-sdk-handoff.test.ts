@@ -28,7 +28,7 @@ import {
 } from "@dnd/character-sheet-runtime";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
-import { Hp, movementFeet, resourceCount } from "@dnd/shared/types";
+import { Hp, resourceCount } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import { settleCharacterSheetFromBattle } from "./index.ts";
 import { requireResultSuccess } from "./result.test-support.ts";
@@ -184,15 +184,7 @@ function touchFill(
     },
     spatialFacts:
       input.withinTouch === true
-        ? [
-            {
-              kind: "unitFeatureTargetWithinRange",
-              actorId: paladinId,
-              targetId: input.targetId,
-              sourceProcedureRef: hole.healingPool.sourceProcedureRef,
-              rangeFeet: movementFeet(5),
-            },
-          ]
+        ? [{ ...hole.targetSpatialFactRequest, targetId: input.targetId }]
         : [],
   };
 }
