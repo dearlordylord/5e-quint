@@ -256,6 +256,7 @@ describe("Sanctuary targeting interdiction", () => {
                           objectId: "synthetic-object",
                           rangeFeet: 30,
                           requiresObjectWithinRange: true,
+                          requestsHoldingOrWearing: true as const,
                         },
                         choices: [],
                         requiresTableSpatialFact: true as const,

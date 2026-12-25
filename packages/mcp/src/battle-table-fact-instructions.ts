@@ -34,6 +34,14 @@ export const STOPPED_WALK_INSTRUCTION =
 export const DAMAGE_TAKEN_REACTION_INSTRUCTION =
   "When hole.damageTakenReactionRequests is present, each entry names a creature that could take a Reaction to this damage, such as Retaliation or Hellish Rebuke. For each reactorId that this answer targets, or that is in its area, if damageSourceId is within rangeFeet of it, include one damageSourceWithinReactionRange fact {reactorId, damageSourceId, sourceProcedureRef, rangeFeet, reactorCanSeeSource}; reactorCanSeeSource says whether the reactor sees it when the damage lands, which an attacker unseen for its attack roll can be, and an entry with requiresVisibleSource needs it to be true. Without the fact that Reaction isn't offered.";
 
+/** SRD 5.2.1 "Heat Metal". */
+export const OBJECT_CONTACT_INSTRUCTION =
+  "When a hole has objectContact, value.targetIds lists every creature in physical contact with objectId, or none. Each fact copies sourceCombatantId, sourceProcedureRef and objectId from objectContact. Send one spellObjectPhysicalContact with targetId for each creature. requestsHoldingOrWearing: for each of them that holds or wears the object, add one spellObjectHoldingOrWearing with targetId and relation (holding or wearing); without it that creature only takes the damage and makes no save to keep hold of the object. If requiresObjectWithinRange is true, add one spellObjectWithinSpellRange with rangeFeet.";
+
+/** SRD 5.2.1 "Dark One's Blessing", and conditions that end when the target takes damage from an ally. */
+export const DAMAGE_RELATIONSHIP_INSTRUCTION =
+  "For a damageRelationshipDecisions hole, answers has one {questionId, answer: true or false} for each question. enemyZeroHitPointTemporaryHitPoints (such as Dark One's Blessing): the damage drops targetId to 0 Hit Points; true if targetId is an enemy of beneficiaryId and, when the question has targetWithinFeetOfBeneficiary, within that many feet of it now. targetDamagedByCasterOrAlly: true if damageSourceId is an ally of effectSourceId.";
+
 /** A Reaction attack that waits while its target is pushed (SRD 5.2.1 "Retaliation"). */
 export const IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION =
   "When hole.attack.endsReactionIfImpossible is true, this is a Reaction attack and its target may have moved since, for example by a push that came with the damage: report the true distance and cover as they are now. A distance out of the attack's reach or range, or cover total, is a valid answer: it ends the Reaction with no attack, the Reaction stays unspent, and the battle goes on.";
@@ -52,7 +60,7 @@ export const IMPOSSIBLE_READIED_SPELL_INSTRUCTION =
 
 /** A feature's targets, each with a fact of the table (SRD 5.2.1 "Bardic Inspiration", "Preserve Life", "Grapple"). */
 export const CHOSEN_TARGET_FACT_INSTRUCTION =
-  "When a hole has targetSpatialFactRequest, include one spatialFacts entry for each chosen target that the table confirms: a copy of that request with the target's targetId added (carriedCreatureId for a creature that a Monk carries: it is willing, Large or smaller and within 5 feet). Without it the fill is refused. When the hole has targetHearingFactRequest too, the target must see or hear the user: if it hears the user, add a copy of that request with the same targetId; if it only sees the user, state the table's sightFacts on the first entry when distance, cover, the sight line, light or obscurement could stop that.";
+  "When a hole has targetSpatialFactRequest, include one spatialFacts entry for each chosen target that the table confirms: a copy of that request with the target's targetId added (carriedCreatureId for a creature that a Monk carries: it is willing, Large or smaller and within 5 feet; objectId for the metal object of Heat Metal). Without it the fill is refused. When the hole has targetHearingFactRequest too, the target must see or hear the user: if it hears the user, add a copy of that request with the same targetId; if it only sees the user, state the table's sightFacts on the first entry when distance, cover, the sight line, light or obscurement could stop that.";
 
 /** Command, Dissonant Whispers, Fear and Turn Undead (ASSUMPTIONS A96, A116, A181). */
 export const COMPELLED_ROUTE_INSTRUCTION =

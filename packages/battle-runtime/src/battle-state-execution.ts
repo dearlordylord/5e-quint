@@ -2790,14 +2790,6 @@ export type BattleTargetSpatialFact =
       readonly reactorCanSeeSource: boolean;
     }
   | {
-      readonly kind: "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange";
-      readonly beneficiaryId: CombatantId;
-      readonly damageSourceId: CombatantId;
-      readonly targetId: CombatantId;
-      readonly sourceProcedureRef: BattleProcedureExecutionRef;
-      readonly rangeFeet: MovementFeet;
-    }
-  | {
       readonly kind: "magicActionHealingPoolTargetWithinRange";
       readonly actorId: CombatantId;
       readonly targetId: CombatantId;
@@ -2992,10 +2984,16 @@ export type BattleDamageRelationshipQuestionFacts =
       readonly effectSourceId: CombatantId;
     }
   | {
+      /** Whether the target is the beneficiary's enemy. */
       readonly kind: "enemyZeroHitPointTemporaryHitPoints";
       readonly beneficiaryId: CombatantId;
       readonly targetId: CombatantId;
       readonly procedureRef: BattleProcedureExecutionRef;
+      /**
+       * Present when another creature dropped the target: the answer is yes only
+       * if the target is also within this many feet of the beneficiary.
+       */
+      readonly targetWithinFeetOfBeneficiary?: MovementFeet;
     };
 export type BattleDamageRelationshipQuestion =
   BattleDamageRelationshipQuestionFacts & {
@@ -3009,7 +3007,7 @@ export type BattleDamageRelationshipDecisionFacts =
   | (Extract<
       BattleDamageRelationshipQuestionFacts,
       { readonly kind: "enemyZeroHitPointTemporaryHitPoints" }
-    > & { readonly targetIsEnemy: boolean });
+    > & { readonly qualifies: boolean });
 export type BattleDamageRelationshipDecision =
   | Extract<
       BattleDamageRelationshipDecisionFacts,
@@ -3020,9 +3018,9 @@ export type BattleDamageRelationshipDecision =
       { readonly kind: "enemyZeroHitPointTemporaryHitPoints" }
     > &
       (
-        | { readonly targetIsEnemy: false }
+        | { readonly qualifies: false }
         | {
-            readonly targetIsEnemy: true;
+            readonly qualifies: true;
             readonly temporaryHitPointReceipt: {
               readonly tag: "settled";
               readonly choice: BattleTemporaryHitPointChoice;
@@ -6394,7 +6392,6 @@ export const RANGED_SPELL_ATTACK_TARGET_SPATIAL_FACT_KINDS = [
   "spellLeapTargetWithinRange",
   "spellTargetKnownWilling",
   "damageSourceWithinReactionRange",
-  "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange",
   "attackAttackerCannotSeeTarget",
   "attackTargetCannotSeeAttacker",
 ] as const satisfies readonly BattleTargetSpatialFact["kind"][];
@@ -6536,7 +6533,7 @@ export type BattleChosenTargetFactRequest<
 > = Kind extends unknown
   ? Omit<
       Extract<BattleTargetSpatialFact, { readonly kind: Kind }>,
-      "targetId" | "carriedCreatureId" | "sightFacts"
+      "targetId" | "carriedCreatureId" | "objectId" | "sightFacts"
     >
   : never;
 /**
@@ -6630,6 +6627,8 @@ export type BattleObjectTargetChoiceHole = {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly requiresTableSpatialFact: true;
   readonly spellObjectTargetSpatialFactRequest?: BattleSpellObjectTargetSpatialFactRequest;
+  /** Heat Metal's object. */
+  readonly targetSpatialFactRequest?: BattleChosenTargetFactRequest<"spellManufacturedMetalObjectTarget">;
 };
 export type BattleObjectContactTargetSpatialFact = Extract<
   BattleTargetSpatialFact,
@@ -6651,6 +6650,12 @@ export type BattleObjectContactTargetsHole = {
     readonly objectId: BattleObjectId;
     readonly rangeFeet: MovementFeet;
     readonly requiresObjectWithinRange: boolean;
+    /**
+     * The table says which of the chosen creatures hold or wear the object, each
+     * in a spellObjectHoldingOrWearing fact. A creature without one only touches
+     * it: it takes the damage and nothing makes it drop the object.
+     */
+    readonly requestsHoldingOrWearing: true;
   };
   readonly choices: readonly CombatantId[];
   readonly requiresTableSpatialFact: true;

@@ -119,21 +119,6 @@ function selectedDarkOnesBlessingUnit() {
   return { unit, unitRef: admitted.success };
 }
 
-function darkOnesBlessingRangeFact(
-  sourceProcedureRef: ReturnType<
-    typeof requireCharacterUnitProcedureRefForTest
-  >,
-) {
-  return {
-    kind: "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange" as const,
-    beneficiaryId: fighterId,
-    damageSourceId: fighterId,
-    targetId: skeletonId,
-    sourceProcedureRef,
-    rangeFeet: movementFeet(10),
-  };
-}
-
 function huntersPreyProcedureRef(session: BattleRuntimeSession) {
   return requireCharacterUnitProcedureRefForTest(
     session,
@@ -895,11 +880,6 @@ describe("battle runtime: Hunter's Prey", () => {
     });
     const state = session.state;
     const subject = fighterAttackSubject(state, "Longsword");
-    const blessingProcedureRef = requireCharacterUnitProcedureRefForTest(
-      session,
-      fighterId,
-      String(blessingUnit.id),
-    );
     const primaryTarget = attackInitialTargetHole(state, subject);
     const primaryRoll = attackRollHoleAfterTarget(
       state,
@@ -951,7 +931,6 @@ describe("battle runtime: Hunter's Prey", () => {
         originalTargetId: goblinId,
         secondTargetId: skeletonId,
       },
-      darkOnesBlessingRangeFact(blessingProcedureRef),
     ]);
     const hordeRoll = requireHole(
       resolveBattleSubject({

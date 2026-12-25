@@ -2,7 +2,7 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.enemy-zero-hit-point-temporary-hit-points
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3PUTB-02 warlock_dark_ones_blessing
 // UNIT-IDENTITY-REPLAY: L3PUTB-02 warlock_dark_ones_blessing doSelfKill doNearbyOtherKill doRejectOutOfRangeOtherKill doRejectNonEnemyKill doMinimumTemporaryHitPoints doTemporaryHitPointReplacement doGainLowerTemporaryHitPoints
-import { classLevel, Hp, movementFeet } from "@dnd/shared/types";
+import { classLevel, Hp } from "@dnd/shared/types";
 
 import {
   characterBattleFeatureInitForTest,
@@ -17,10 +17,7 @@ import {
   type CombatantId,
   unitLibrary,
 } from "./battle-runtime.test-support.ts";
-import type {
-  BattleDamageRelationshipDecision,
-  BattleTargetSpatialFact,
-} from "./battle-state-execution.ts";
+import type { BattleDamageRelationshipDecision } from "./battle-state-execution.ts";
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
 import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { enemyZeroHitPointTemporaryHitPointsProcedures } from "./battle-reducer/enemy-zero-hit-point-temporary-hit-points.ts";
@@ -114,9 +111,6 @@ defineSelectedIdentityReplayAndQntReplay({
                 targetId: enemyId,
                 warlockCha: 16,
                 warlockLevel: 3,
-                spatialRelationships: [
-                  { damageSourceId: allyId, targetId: enemyId },
-                ],
               }),
               enemyId,
               "nearbyOtherKill",
@@ -129,6 +123,7 @@ defineSelectedIdentityReplayAndQntReplay({
               damageEnemyToZero({
                 damageSourceId: allyId,
                 targetId: enemyId,
+                qualifies: false,
                 warlockCha: 16,
                 warlockLevel: 3,
               }),
@@ -143,12 +138,9 @@ defineSelectedIdentityReplayAndQntReplay({
               damageEnemyToZero({
                 damageSourceId: allyId,
                 targetId: otherEnemyId,
-                targetIsEnemy: false,
+                qualifies: false,
                 warlockCha: 16,
                 warlockLevel: 3,
-                spatialRelationships: [
-                  { damageSourceId: allyId, targetId: otherEnemyId },
-                ],
               }),
               otherEnemyId,
               "nonEnemyRejected",
@@ -234,12 +226,9 @@ function damageEnemyToZero(input: {
   readonly warlockCha: number;
   readonly warlockLevel: number;
   readonly warlockTempHp?: number;
-  readonly targetIsEnemy?: boolean;
+  /** The target is the Warlock's enemy, and near enough to it. */
+  readonly qualifies?: boolean;
   readonly receipt?: "keepExisting" | "replaceWithGranted";
-  readonly spatialRelationships?: readonly {
-    readonly damageSourceId: CombatantId;
-    readonly targetId: CombatantId;
-  }[];
 }): BattleState {
   const state = darkOnesBlessingBattle(input);
   const target = state.combatants.get(input.targetId);
@@ -254,14 +243,7 @@ function damageEnemyToZero(input: {
     damageTypes: ["slashing"],
     deathFailuresAtZeroHp: 1,
     damageSourceId: input.damageSourceId,
-    spatialFacts: (input.spatialRelationships ?? []).map((relationship) =>
-      darkOnesBlessingRangeFact(
-        state,
-        relationship.damageSourceId,
-        relationship.targetId,
-      ),
-    ),
-    ...(input.targetIsEnemy === false
+    ...(input.qualifies === false
       ? {}
       : {
           relationshipDecisions: [
@@ -324,22 +306,6 @@ function darkOnesBlessingBattle(input: {
   });
 }
 
-function darkOnesBlessingRangeFact(
-  state: BattleState,
-  damageSourceId: CombatantId,
-  targetId: CombatantId,
-): BattleTargetSpatialFact {
-  const sourceProcedureRef = darkOnesBlessingProcedureRef(state);
-  return {
-    kind: "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange",
-    beneficiaryId: warlockId,
-    damageSourceId,
-    targetId,
-    sourceProcedureRef,
-    rangeFeet: movementFeet(10),
-  };
-}
-
 function darkOnesBlessingEnemyDecision(
   state: BattleState,
   targetId: CombatantId,
@@ -347,7 +313,7 @@ function darkOnesBlessingEnemyDecision(
   BattleDamageRelationshipDecision,
   {
     readonly kind: "enemyZeroHitPointTemporaryHitPoints";
-    readonly targetIsEnemy: true;
+    readonly qualifies: true;
   }
 > {
   return {
@@ -355,7 +321,7 @@ function darkOnesBlessingEnemyDecision(
     beneficiaryId: warlockId,
     targetId,
     procedureRef: darkOnesBlessingProcedureRef(state),
-    targetIsEnemy: true,
+    qualifies: true,
     temporaryHitPointReceipt: { tag: "settled", choice: "replaceWithGranted" },
   };
 }

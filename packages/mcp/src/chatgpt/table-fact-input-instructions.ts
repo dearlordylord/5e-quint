@@ -7,12 +7,14 @@ import {
   ALLY_BESIDE_TARGET_INSTRUCTION,
   ATTACKER_SIGHT_INSTRUCTION,
   COMPELLED_ROUTE_INSTRUCTION,
+  DAMAGE_RELATIONSHIP_INSTRUCTION,
   DAMAGE_TAKEN_REACTION_INSTRUCTION,
   FORCED_MOVEMENT_INSTRUCTION,
   IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
   IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
   NOT_TAKEN_INSTRUCTION,
   NO_TARGET_INSTRUCTION,
+  OBJECT_CONTACT_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
   SPELL_LEAP_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
@@ -47,6 +49,14 @@ const FACT_INSTRUCTIONS: readonly {
       "damageTakenReactionRequests" in hole &&
       hole.damageTakenReactionRequests !== undefined,
     instruction: DAMAGE_TAKEN_REACTION_INSTRUCTION,
+  },
+  {
+    applies: (hole) => hole.kind === "objectContactTargets",
+    instruction: OBJECT_CONTACT_INSTRUCTION,
+  },
+  {
+    applies: (hole) => hole.kind === "damageRelationshipDecisions",
+    instruction: DAMAGE_RELATIONSHIP_INSTRUCTION,
   },
   {
     applies: (hole) =>
