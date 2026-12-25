@@ -5,8 +5,10 @@
 // functions of its file. An export under another name counts as well.
 //
 // Not followed: an entry point in an engine module that is not named below, a
-// function that a helper returns, and fills whose type is imported under a name
-// that does not end in Fill, Fills or ResolutionInput.
+// function that a helper returns under a type of its own, and fills whose type is
+// imported under a name that does not end in Fill, Fills, Facts or ResolutionInput.
+// Nor are fills hidden in a type parameter, as in withHitOrder, or an entry point
+// whose result type has another name, as resolveFlySpeedGrantEndFallCleanup's has.
 
 const path = require("node:path");
 const assert = require("node:assert/strict");
@@ -21,7 +23,8 @@ const ENTRY_MODULES = [
   `${ENGINE_SOURCE}battle-session-execution.ts`,
   `${ENGINE_SOURCE}battle-execution-composition.ts`,
 ];
-// A moved or renamed entry point would otherwise stop counting without a word.
+// All of them: one that is moved or renamed would otherwise stop counting, and the
+// check would advise --shrink.
 const KNOWN_ENTRY_POINTS = [
   "resolveBattleSubject",
   "resolveBattleInterrupt",
@@ -32,8 +35,20 @@ const KNOWN_ENTRY_POINTS = [
   "resolveBattleRuntimeInterrupt",
   "endBattleRuntimeTurn",
   "endBattleRuntimeTurnWithTableD20TestCircumstances",
+  "openCreatureFallsRuntimeInterruptWindow",
+  "resolveAdmittedBattleSubject",
+  "completeContinuedBattleSubject",
+  "resolveBattleInterruptForRuntimeSession",
+  "resolveAdmittedCompanionReappearanceSubject",
+  "deliverTouchSpellThroughSpawnedCompanion",
+  "shareSpawnedCompanionSenses",
+  "openCreatureFallsInterruptWindow",
+  "resolveReplayContinuationFromState",
 ];
-const TAKES_FILLS = /\b(?:\w*Fills?|fills?|\w*ResolutionInput)\b/;
+const TAKES_FILLS = /\b(?:\w*Fills?|fills?|[A-Z]\w*Facts|\w*ResolutionInput)\b/;
+// The input of a resolver, but not one property of it, such as [0]["actorId"].
+const RESOLVER_INPUT =
+  /Parameters<\s*typeof (\w+)\s*>(?!\s*\[\s*\d+\s*\]\s*\[)/g;
 
 function visit(node, visitor) {
   visitor(node);
@@ -227,12 +242,21 @@ function resolverIndex({
     return found;
   }
 
-  /** Whether a parameter's type names fills, itself or through a local type. */
+  /**
+   * Whether the type of a parameter names fills, itself or through a local type.
+   * The parameters of a function that the helper returns count as its own.
+   */
   function takesFills(file, node) {
     const { types } = namesOf(file);
-    const text = node.parameters
-      .map(({ type }) => type?.getText() ?? "")
-      .join(" ");
+    const parameters = [...node.parameters];
+    if (node.type !== undefined) {
+      visit(node.type, (child) => {
+        if (ts.isFunctionTypeNode(child)) {
+          parameters.push(...child.parameters);
+        }
+      });
+    }
+    const text = parameters.map(({ type }) => type?.getText() ?? "").join(" ");
     const texts = [
       text,
       ...[...text.matchAll(/\w+/g)].map(([word]) => types.get(word) ?? ""),
@@ -240,8 +264,8 @@ function resolverIndex({
     return texts.some(
       (candidate) =>
         TAKES_FILLS.test(candidate) ||
-        [...candidate.matchAll(/Parameters<\s*typeof (\w+)/g)].some(
-          ([, name]) => localReaches(file, name),
+        [...candidate.matchAll(RESOLVER_INPUT)].some(([, name]) =>
+          localReaches(file, name),
         ),
     );
   }
@@ -343,10 +367,15 @@ function runSelfTest(parse) {
     requiredEntryPoints([parse(engine, known.join("\n"))]).size,
     KNOWN_ENTRY_POINTS.length,
   );
-  assert.throws(
-    () => requiredEntryPoints([parse(engine, known.slice(1).join("\n"))]),
-    /resolveBattleSubject\. Was an entry point renamed/,
-  );
+  for (const [index, name] of KNOWN_ENTRY_POINTS.entries()) {
+    assert.throws(
+      () =>
+        requiredEntryPoints([
+          parse(engine, known.toSpliced(index, 1).join("\n")),
+        ]),
+      new RegExp(`: ${name}\\. Was an entry point renamed`),
+    );
+  }
 
   const support = {
     base: `
@@ -363,6 +392,17 @@ function runSelfTest(parse) {
       export * from "./base.test-support.ts";
       export const alias = unchecked;
       export function endTurn(fills: Fills) { return settle(fills); }`,
+    shapes: `
+      import { resolveBattleSubject, endTurn } from "./index.ts";
+      export function recorder(state: State): { readonly submit: (fills: readonly BattleFill[]) => void } {
+        return { submit: (fills) => { resolveBattleSubject({ state, fills }); } };
+      }
+      export function reporter(state: State): { readonly fills: Fills; readonly next: () => Fills } {
+        return resolveBattleSubject({ state, fills: [] });
+      }
+      export function trigger(state: State, facts?: SightFacts) { return resolveBattleSubject({ state, facts }); }
+      export function ready(input: { readonly actorId: Parameters<typeof endTurn>[0]["actorId"] }) { return endTurn(input); }
+      export function whole(input: Parameters<typeof endTurn>[0]) { return endTurn(input); }`,
     honest: `export const settle = (fills: Fills) => settleBattleRuntimeTransaction(fills);`,
   };
   const engineModules = {
@@ -393,6 +433,10 @@ function runSelfTest(parse) {
   assert.deepEqual(
     [...index.exposed(`${ENGINE_SOURCE}again.test-support.ts`)].sort(),
     ["alias", ...reached, "unchecked"],
+  );
+  assert.deepEqual(
+    [...index.exposed(`${ENGINE_SOURCE}shapes.test-support.ts`)].sort(),
+    ["recorder", "trigger", "whole"],
   );
 
   const count = (source, name) => {
