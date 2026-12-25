@@ -20,8 +20,8 @@ roll results, and Table facts through discovered choices and inputs.
 
 ## License
 
-Code is licensed under [Apache 2.0](LICENSE). SRD 5.2.1 content is available
-under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); see
+Code is licensed under [Apache 2.0](LICENSE). SRD 5.2.1 content,
+with one sentence completed from SRD 5.1, is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); see
 [NOTICE](NOTICE) for repository attribution and the
 [working Markdown corpus attribution](.references/srd-5.2.1/attribution.md) for its SRD
 attribution, Downfallx conversion credit, and source provenance.
