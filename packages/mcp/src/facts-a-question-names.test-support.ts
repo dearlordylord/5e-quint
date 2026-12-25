@@ -76,7 +76,7 @@ const KNOWN_GAPS: readonly {
   {
     fact: "casterSightFacts",
     question: "Spell area",
-    why: "The space of Guardian of Faith is refused without it, and only the argument schema asks for it.",
+    why: "The space of Guardian of Faith or Black Tentacles is refused without it, and only the argument schema asks for it.",
   },
 ];
 

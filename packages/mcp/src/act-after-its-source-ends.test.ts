@@ -198,7 +198,7 @@ const FROM_CONCENTRATION: readonly ActFromAnEffect[] = [
     battle: () => beside(druid(DRUID_SPELLS)),
     before: (table) => table.act(castsSpell("Flame Blade"), []),
     takes: ({ summary }) => summary.includes("Flame Blade attack"),
-    untilHit: [atTheOgre, hits],
+    untilHit: [castsAt(OGRE), hits],
     rollsDamage: rollsSpellDamage(2, 2, 2),
     damage: 6,
   },
@@ -376,9 +376,7 @@ describe.each(SURFACES)(
         ),
         async (table) => {
           await untilTurnOf(table, SORCERER);
-          await table.act(castsSpell("Haste"), [
-            castsAt(SORCERER, undefined, { distanceFeet: 0 }),
-          ]);
+          await table.act(castsSpell("Haste"), [castsAt(SORCERER)]);
           await table.endTurn();
           await untilTurnOf(table, SORCERER);
           table.opensEveryGame();
@@ -417,9 +415,7 @@ describe.each(SURFACES)(
           withHitPoints(beside(wizard("haste")), WIZARD, bolt.hitPoints),
           async (table) => {
             await untilTurnOf(table, WIZARD);
-            await table.act(castsSpell("Haste"), [
-              castsAt(WIZARD, undefined, { distanceFeet: 0 }),
-            ]);
+            await table.act(castsSpell("Haste"), [castsAt(WIZARD)]);
             await readiesFireBolt(table, "an attack hit");
             await untilTurnOf(table, WIZARD);
             // The Magic action, which leaves only Haste's. An Evoker's cantrip
