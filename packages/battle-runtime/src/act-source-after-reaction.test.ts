@@ -29,6 +29,7 @@ import {
   retainBattleRuntimeContinuation,
 } from "./battle-runtime-transaction.ts";
 import {
+  attackExecutionSelectionForSubjectForTest,
   battleId,
   cantripSpellInvocationRef,
   characterAttackSubjectForTest,
@@ -422,6 +423,58 @@ test("Haste's action goes with Haste when its creature drops on its own turn", (
   ).toBe(true);
 });
 
+const castAtNobodyReacting = (
+  session: BattleRuntimeSession,
+  state: BattleState,
+  spellId: string,
+  answers: Omit<Answers, "total"> = {},
+  tag: Parameters<typeof preparedCast>[1] = "actionSpell",
+) =>
+  played({
+    session: battleRuntimeSessionWithState(session, state),
+    acts: [preparedCast(spellId, tag)],
+    answers: { total: 30, ...answers },
+    reactions: "declined",
+    savedAtQuestions: false,
+  }).end;
+
+/** The battle once the ally has cast Haste on the attacker. */
+const hastedByTheAlly = (...prepared: readonly string[]) => {
+  const tough: Seed = { currentHp: HIT_POINTS, maxHp: HIT_POINTS };
+  const session = startBattleSessionRight({
+    battleId: battleId("act-source-after-reaction"),
+    combatants: [
+      characterSeed({ ...tough, ...caster(...prepared), initiative: 20 }),
+      characterSeed({
+        ...tough,
+        combatantId: targetId,
+        initiative: 10,
+      }),
+      characterSeed({
+        ...tough,
+        ...caster(),
+        attack: null,
+        combatantId: secondTargetId,
+        initiative: 25,
+      }),
+      characterSeed({
+        ...tough,
+        ...caster("haste", "counterspell"),
+        attack: null,
+        combatantId: allyId,
+        initiative: 30,
+      }),
+    ],
+  });
+  const hasted = castAtNobodyReacting(session, session.state, "haste", {
+    own: (question) =>
+      question.kind === "targetChoice"
+        ? knownWillingSpellTargetFill(question, "", allyId, attackerId)
+        : undefined,
+  });
+  return { session, hasted };
+};
+
 describe("An attack begun with Haste's action", () => {
   const longsword: Act = ({ state }) =>
     characterAttackSubjectForTest(state, attackerId, "Longsword");
@@ -437,19 +490,6 @@ describe("An attack begun with Haste's action", () => {
       answers: { total: 30, own },
       reactions,
       savedAtQuestions: true,
-    }).end;
-  const castAtNobodyReacting = (
-    session: BattleRuntimeSession,
-    state: BattleState,
-    spellId: string,
-    answers: Omit<Answers, "total"> = {},
-  ) =>
-    played({
-      session: battleRuntimeSessionWithState(session, state),
-      acts: [preparedCast(spellId, "actionSpell")],
-      answers: { total: 30, ...answers },
-      reactions: "declined",
-      savedAtQuestions: false,
     }).end;
 
   test.each(
@@ -495,39 +535,7 @@ describe("An attack begun with Haste's action", () => {
   );
 
   test("finishes though the ally who cast Haste loses Concentration", () => {
-    const tough: Seed = { currentHp: HIT_POINTS, maxHp: HIT_POINTS };
-    const session = startBattleSessionRight({
-      battleId: battleId("act-source-after-reaction"),
-      combatants: [
-        characterSeed({ ...tough, ...caster(), initiative: 20 }),
-        characterSeed({
-          ...tough,
-          attack: null,
-          combatantId: targetId,
-          initiative: 10,
-        }),
-        characterSeed({
-          ...tough,
-          ...caster(),
-          attack: null,
-          combatantId: secondTargetId,
-          initiative: 25,
-        }),
-        characterSeed({
-          ...tough,
-          ...caster("haste", "counterspell"),
-          attack: null,
-          combatantId: allyId,
-          initiative: 30,
-        }),
-      ],
-    });
-    const hasted = castAtNobodyReacting(session, session.state, "haste", {
-      own: (question) =>
-        question.kind === "targetChoice"
-          ? knownWillingSpellTargetFill(question, "", allyId, attackerId)
-          : undefined,
-    });
+    const { session, hasted } = hastedByTheAlly();
     const readied = resolveReadySpellForTest({
       state: untilTurnOf(hasted, secondTargetId),
       actorId: secondTargetId,
@@ -557,6 +565,93 @@ describe("An attack begun with Haste's action", () => {
     expect(nextTurn(end).interruptStack).toEqual([]);
   });
 });
+
+test.each([
+  {
+    on: "a Readied spell",
+    begins: (session: BattleRuntimeSession, state: BattleState) =>
+      requireResolved(
+        resolveReadySpellForTest({
+          state,
+          actorId: attackerId,
+          procedureRef: requireCharacterSpellProcedureRefForTest(
+            session,
+            attackerId,
+            cantripSpellInvocationRef("ray_of_frost", "spellAttackDamage"),
+          ),
+          trigger: "saveFailed",
+        }),
+      ).state,
+  },
+  {
+    on: "a spell of its own",
+    begins: (session: BattleRuntimeSession, state: BattleState) =>
+      castAtNobodyReacting(
+        session,
+        state,
+        "flame_blade",
+        {},
+        "bonusActionSpell",
+      ),
+  },
+])(
+  "The ally's Haste stays on a creature that drops on its own turn, concentrating on $on",
+  ({ begins }) => {
+    const { session, hasted } = hastedByTheAlly("flame_blade");
+    const start = withHitPoints(
+      begins(session, untilTurnOf(hasted, attackerId)),
+      1,
+    );
+    const { end } = played({
+      session: battleRuntimeSessionWithState(session, start),
+      acts: [
+        () => ({ tag: "runtimeCommand", actorId: attackerId, command: "move" }),
+      ],
+      answers: {
+        total: 30,
+        own: (question) =>
+          question.kind === "movement"
+            ? movementFill(question, {
+                distanceFeet: 5,
+                provokedOpportunityAttacks: [
+                  {
+                    reactorId: targetId,
+                    distanceFeet: movementFeet(5),
+                    ...attackExecutionSelectionForSubjectForTest(
+                      characterAttackSubjectForTest(
+                        start,
+                        targetId,
+                        "Longsword",
+                      ),
+                    ),
+                  },
+                ],
+              })
+            : undefined,
+      },
+      reactions: "taken",
+      savedAtQuestions: true,
+    });
+    const attacker = end.combatants.get(attackerId);
+    expect(hitPointsOf(end, attackerId)).toBe(0);
+    expect(attacker?.concentration).toBeNull();
+    expect(end.combatants.get(allyId)?.concentration).not.toBeNull();
+    expect(attacker?.activeEffects.map(({ kind }) => kind)).toContain(
+      "spellGrantedActionResource",
+    );
+    const saved = Result.getOrThrow(
+      retainBattleRuntimeContinuation(
+        battleRuntimeSessionWithState(session, end),
+        null,
+      ),
+    );
+    expect(
+      Result.isSuccess(
+        restoreBattleRuntimeContinuation(structuredClone(saved)),
+      ),
+    ).toBe(true);
+  },
+);
 
 test("Vampiric Touch that wakes its caster doesn't give them back their Concentration", () => {
   const session = battleOf(caster("vampiric_touch"));

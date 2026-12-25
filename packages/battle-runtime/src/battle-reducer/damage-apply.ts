@@ -2548,28 +2548,18 @@ function applyInstantDeath(
   );
 }
 
+/** The creature once its own Concentration is broken, not anybody else's. */
 function withoutConcentration(
   combatant: BattleCreatureState,
 ): BattleCreatureState {
-  if (combatant.concentration === null) {
-    return combatant;
-  }
-  const concentration = combatant.concentration;
+  const { combatantId, concentration } = combatant;
+  if (concentration === null) return combatant;
   return {
     ...combatant,
     concentration: null,
     activeEffects: combatant.activeEffects.filter(
       (effect) =>
-        !("expiresAt" in effect && effect.expiresAt.kind === "concentration") &&
-        !nonConcentrationEffectFromBrokenSpellConcentration(
-          effect,
-          combatant.combatantId,
-          concentration,
-        ) &&
-        (effect.kind !== "spellBaseArmorClass" ||
-          !effect.earlyEnds.some(
-            (earlyEnd) => earlyEnd.kind === "concentrationBroken",
-          )),
+        !concentrationBrokenEffectFrom(effect, combatantId, concentration),
     ),
   };
 }
