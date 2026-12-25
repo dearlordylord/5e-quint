@@ -549,20 +549,6 @@
           "stepAction": "step"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
           "kind": "contract-test",
           "ownerPath": "packages/character-battle-runtime/src/barbarian-level7-sdk-handoff.test.ts"
         },
@@ -2585,11 +2571,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/condition-removal-protection-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-condition-removal-protection-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/condition-removal-protection-selected-identity.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -7204,11 +7187,8 @@
           "ownerPath": "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts"
         },
         {
-          "deterministicReplayRationale": "A finite actual marked-target query observes current static and temporary resistance and immunity facts before and after effect expiry. The semantic core owns eligibility and union of current facts; canonical damage and condition owners supply effective active state.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/marked-creature-defenses.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-marked-creature-defenses.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/marked-creature-defenses-selected-identity.test.ts"
         }
       ],
       "profiles": ["table-caller.marked-creature-defenses"],
@@ -7241,11 +7221,8 @@
           "ownerPath": "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts"
         },
         {
-          "deterministicReplayRationale": "The literal driver replays the finite grant, eligibility, and lifecycle cases for this source-owned projection. The reusable semantic core owns legality; random traces would repeat these closed boundary facts.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/attack-roll-defense.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-attack-roll-defense.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/attack-roll-defense-selected-identity.test.ts"
         }
       ],
       "profiles": ["unit-feature.attack-roll-defense"],
@@ -18697,12 +18674,6 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "Literal driver with no behavioral imports; finite runtime/QNT parity projection.",
-      "obligationIds": [],
-      "ownerPath": "packages/battle-runtime/battle-runtime-attack-roll-defense.mbt.qnt",
-      "role": "mbt-fixture"
-    },
-    {
       "evidence": "Typed feature facts and completed Short Rest admit replacement of one prepared level 1+ spell by another level 1+ spell in the canonical source spellbook. The same prepared selection is rewritten; spellbook and Spell Slots are retained.",
       "obligationIds": ["SHEET.SPELL_ACCESS.SHORT_REST_PREPARED_REPLACEMENT"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/prepared-spell-rest-replacement.qnt",
@@ -18790,12 +18761,6 @@
       "evidence": "Literal driver with no behavioral imports; finite runtime/QNT parity projection.",
       "obligationIds": [],
       "ownerPath": "packages/character-creation-runtime/character-creation-wizard-spellcasting-gains.mbt.qnt",
-      "role": "mbt-fixture"
-    },
-    {
-      "evidence": "Literal current-defense and expiry query parity fixture with no semantic imports.",
-      "obligationIds": [],
-      "ownerPath": "packages/battle-runtime/battle-runtime-marked-creature-defenses.mbt.qnt",
       "role": "mbt-fixture"
     },
     {
@@ -28880,8 +28845,7 @@
       ],
       "obligationId": "BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE",
       "proofOnly": [
-        "packages/battle-runtime/battle-runtime-attack-roll-defense-tests.qnt",
-        "packages/battle-runtime/battle-runtime-marked-creature-defenses.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-attack-roll-defense-tests.qnt"
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/marked-creature-disclosure-core.qnt"
@@ -28905,8 +28869,7 @@
       ],
       "obligationId": "BATTLE.FEATURE.ATTACK_ROLL_DEFENSE",
       "proofOnly": [
-        "packages/battle-runtime/battle-runtime-attack-roll-defense-tests.qnt",
-        "packages/battle-runtime/battle-runtime-attack-roll-defense.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-attack-roll-defense-tests.qnt"
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/attack-roll-defense-core.qnt"
