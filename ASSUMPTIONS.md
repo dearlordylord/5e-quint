@@ -1188,8 +1188,11 @@ Command doesn't lift the Frightened condition ("Can't Approach. You can't
 willingly move closer to the source of fear"), and following an order is
 willing movement. The rules don't say whether the movement needs the
 conditions: "for that duration" can mean their duration or the minute alone.
-The model needs at least one of them: a creature with neither could still act,
-and the rules don't say how the forced move would fit with its other acts.
+The model treats the movement instruction as independent of the conditions for
+that duration: Condition Immunity prevents each condition, while the failed
+save's move-away obligation—and ending the turn after that move—still applies
+until the minute expires, the target takes damage, or the Cleric becomes
+Incapacitated or dies.
 
 [Move-away resolution](packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts).
 
