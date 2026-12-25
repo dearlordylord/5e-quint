@@ -25,8 +25,7 @@ another broad run can repeat or worsen the same resource failure.
 Call `runMbt` from `@dnd/shared/mbt-runner` in a model-based test. It replays
 traces from Quint's Rust evaluator and keeps compiled specs in `.quint-cache/`,
 one cache for each worktree. `pnpm mbt:warm-cache` compiles the specs before the
-tests need them. When a run fails, `runMbt` prints a line that repeats it with
-the same traces. These variables set what a run explores:
+tests need them. These variables set what a run explores:
 
 - `MBT_TRACES`: the traces to replay, 4 by default.
 - `MBT_MAX_SAMPLES`: the runs to simulate, of which the longest become traces. By
@@ -35,8 +34,17 @@ the same traces. These variables set what a run explores:
 - `QUINT_SEED`: the seed, new for each run by default.
 - `MBT_BACKEND=typescript`: Quint's TypeScript simulator, without the cache.
 
-Files that still call `run` from quint-connect replay 1 trace by default and
-read only some of these variables.
+When a run fails, `runMbt` prints a line that repeats it with the same traces.
+The line does not take the MBT lock. Run it from the repository root, after this
+prefix:
+
+```sh
+. scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-mbt-lock.sh env PRINTED_LINE
+```
+
+Files that still call `run` from quint-connect replay 1 trace by default, except
+`feat-grant-occurrences` (5) and `find-familiar-ritual` (12). They read only some
+of these variables.
 
 CI runs only the model-based files that run in
 [hit-order-mbt.yml](../../.github/workflows/hit-order-mbt.yml). Whoever changes a
