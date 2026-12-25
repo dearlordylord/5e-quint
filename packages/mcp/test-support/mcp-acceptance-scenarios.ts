@@ -3785,6 +3785,16 @@ export async function createAndFinalizeIteratively(
   draftId: string,
   preferences: CreationPreferences,
 ) {
+  await fillCreationIteratively(client, draftId, preferences);
+  return callTool(client, "finalize_character", { draftId });
+}
+
+/** Creates a draft and fills each hole the tools return, until none is left. */
+export async function fillCreationIteratively(
+  client: Client,
+  draftId: string,
+  preferences: CreationPreferences,
+): Promise<void> {
   const created = await callTool(client, "create_character_draft", { draftId });
   let current = await callTool(client, "apply_character_creation_choices", {
     draftId,
@@ -3797,9 +3807,7 @@ export async function createAndFinalizeIteratively(
     const holes = await callTool(client, "get_character_creation_choices", {
       draftId,
     });
-    if (holeIds(holes).length === 0) {
-      return callTool(client, "finalize_character", { draftId });
-    }
+    if (holeIds(holes).length === 0) return;
     current = await callTool(client, "apply_character_creation_choices", {
       draftId,
       expectedRevision: returnedDraftRevision(holes),
