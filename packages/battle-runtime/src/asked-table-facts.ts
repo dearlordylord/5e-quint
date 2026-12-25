@@ -4,6 +4,7 @@
 //
 // Every field of every question, of its requests and of its facts stands in a
 // table here, so a new one doesn't compile until it says what it asks for.
+import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import type {
   BattleFill,
   BattleHole,
@@ -14,6 +15,7 @@ import type {
   BattleProcedureRelationshipFact,
   BattleTargetSpatialFact,
 } from "./battle-state-execution.ts";
+import { factAnswersRequest } from "./battle-reducer/chosen-target-fact.ts";
 import { COMPANION_TOUCH_DELIVERY_TARGET_LABEL } from "./companion-subjects.ts";
 import type { BattleAttackExecutionSelection } from "./battle-subjects.ts";
 
@@ -494,22 +496,31 @@ const FACTS_BY_FIELD: FactsByField<BattleHole> = {
 export const tableFactsAskedBy = (hole: BattleHole): ReadonlySet<string> =>
   new Set(factsByField(hole, FACTS_BY_FIELD));
 
-function factsWithin({
-  spatialFacts,
-  relationshipFacts,
-  reactionReductionRangeFacts,
-}: {
+type FactLists = {
   readonly kind: string;
   readonly spatialFacts?: readonly TableFact[];
   readonly relationshipFacts?: readonly TableFact[];
   readonly reactionReductionRangeFacts?: readonly TableFact[];
-}): Facts {
-  return [
-    ...(spatialFacts ?? []),
-    ...(relationshipFacts ?? []),
-    ...(reactionReductionRangeFacts ?? []),
-  ].flatMap((fact) => [fact.kind, ...detailsOf(fact)]);
-}
+};
+
+const factsOfLists = ({
+  spatialFacts,
+  relationshipFacts,
+  reactionReductionRangeFacts,
+}: FactLists): readonly TableFact[] => [
+  ...(spatialFacts ?? []),
+  ...(relationshipFacts ?? []),
+  ...(reactionReductionRangeFacts ?? []),
+];
+
+/** The facts in the lists of an answer, and of the new target that it names. */
+const factsIn = (fill: BattleFill): readonly TableFact[] => [
+  ...factsOfLists(fill),
+  ...(fill.kind === "targetingSaveInterdictionOutcome" &&
+  fill.value.failedOutcome?.kind === "newTarget"
+    ? factsOfLists(fill.value.failedOutcome)
+    : []),
+];
 
 function detailsOf(fact: TableFact): Facts {
   const details: Readonly<Partial<Record<string, AskedTableFact>>> =
@@ -526,11 +537,7 @@ export function tableFactsSaidBy(fill: BattleFill): Facts {
   if (fill.kind === "movement")
     return partsOfWalk(fill.value).flatMap(factsOfWalkPart);
   return [
-    ...factsWithin(fill),
-    ...(fill.kind === "targetingSaveInterdictionOutcome" &&
-    fill.value.failedOutcome?.kind === "newTarget"
-      ? factsWithin(fill.value.failedOutcome)
-      : []),
+    ...factsIn(fill).flatMap((fact) => [fact.kind, ...detailsOf(fact)]),
     ...(saysWhatCasterSees(fill) ? (["casterSightFacts"] as const) : []),
   ];
 }
@@ -585,6 +592,49 @@ function unaskedReport(
 }
 const OPPORTUNITY_ATTACK_DETAILS: readonly BattleOpportunityAttackFactRequest["field"][] =
   ["cover", "moverSightFacts"];
+
+/**
+ * What the table reports of a possible Reaction copies one of the question's
+ * entries. A wrong copy would count, without a word, as nobody near enough.
+ */
+function reportOfNoEntry(
+  hole: BattleHole,
+  fill: BattleFill,
+  standing: BattleFill | undefined,
+): string | undefined {
+  const entries = [
+    ...("spellCastReactionRequests" in hole
+      ? hole.spellCastReactionRequests.map(
+          ({ requiresVisibleCaster: _asked, ...entry }) => entry,
+        )
+      : []),
+    ...("damageTakenReactionRequests" in hole
+      ? (hole.damageTakenReactionRequests ?? []).map(
+          ({ requiresVisibleSource: _asked, ...entry }) => entry,
+        )
+      : []),
+  ];
+  const known = new Set(
+    standing === undefined ? [] : reactionReports(standing).map(factKey),
+  );
+  const unknown = reactionReports(fill).find(
+    (report) =>
+      !known.has(factKey(report)) &&
+      !entries.some((entry) => factAnswersRequest(report, entry)),
+  );
+  return unknown === undefined
+    ? undefined
+    : `a ${unknown.kind} fact that copies none of its entries`;
+}
+
+const factKey = (fact: TableFact): string => canonicalStructuralKey(fact);
+
+const reactionReports = (fill: BattleFill) =>
+  factsIn(fill).filter(
+    (fact) =>
+      fact.kind === "spellCasterWithinReactionRange" ||
+      fact.kind === "damageSourceWithinReactionRange",
+  );
 
 /**
  * Facts that the engine still needs and that their question can't name yet. An
@@ -660,6 +710,7 @@ export function unaskedTableFactIssue(
   ]);
   const unasked =
     tableFactsSaidBy(fill).find((fact) => !asked.has(fact)) ??
+    reportOfNoEntry(hole, fill, standing) ??
     (hole.kind === "movement" && fill.kind === "movement"
       ? unaskedReport(hole.opportunityAttackReactors, fill.value)
       : undefined);

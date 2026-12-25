@@ -15,6 +15,7 @@ import {
   movementFill,
   startBattleSessionRight,
   statBlockCreatureInit,
+  wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import {
   restoreBattleRuntimeContinuation,
@@ -29,6 +30,7 @@ import type { CombatantId } from "./identity.ts";
 import { spawnedCompanionTouchDeliveryTargetHoles } from "./companion-subjects.ts";
 import {
   cureWoundsUnitId,
+  fireBoltUnitId,
   massCureWoundsUnitId,
   sacredFlameUnitId,
   spellCasterId,
@@ -263,6 +265,74 @@ test("a spell without an attack roll asks for its target's cover, and not for th
     resolution: {
       message: expect.stringContaining("spellTarget.distanceFeet"),
     },
+  });
+});
+
+// SRD 5.2.1 spells.md, "Counterspell": "a creature within 60 feet of yourself".
+describe("an answer about who could cast Counterspell", () => {
+  const session = spellBattle({
+    cantrips: [spellRecord(fireBoltUnitId)],
+    targetClassLevels: [{ className: "wizard", level: 7 }],
+    targetSpellcasting: wizardSpellcasting({
+      preparedSpells: [spellRecord("counterspell")],
+      spellSlots: [
+        { spellLevel: 3, count: 1 },
+        { spellLevel: 4, count: 1 },
+      ],
+    }),
+  });
+  const { subject, initialHoles } = spellAct({
+    session,
+    spellId: fireBoltUnitId,
+  });
+  const hole = initialHoles.find(
+    (candidate) => "spellCastReactionRequests" in candidate,
+  );
+  if (hole === undefined || !("spellCastReactionRequests" in hole))
+    throw new Error("Expected the question before the Reactions to a casting.");
+  // One for each of the two Spell Slots.
+  const [entry, other] = hole.spellCastReactionRequests.map(
+    ({ requiresVisibleCaster: _asked, ...asked }) => ({
+      ...asked,
+      reactorCanSeeCaster: true,
+    }),
+  );
+  if (entry === undefined || other === undefined)
+    throw new Error("Expected two entries.");
+  const answers = (...spatialFacts: readonly Fact[]) =>
+    settleBattleRuntimeTransaction({
+      session,
+      transaction: null,
+      operation: {
+        kind: "ordinarySubject",
+        subject,
+        fills: [
+          { kind: "targetSpatialFacts", holeId: hole.holeId, spatialFacts },
+        ],
+      },
+    });
+
+  test.each([
+    ["another range", { rangeFeet: movementFeet(90) }],
+    ["a creature that can't cast it", { reactorId: spellCasterId }],
+    [
+      "another creature's procedure",
+      { sourceProcedureRef: subject.procedureRef },
+    ],
+  ])("is refused with %s, and the question stays open", (_what, wrong) => {
+    const refused = answers({ ...entry, ...wrong });
+    expect(refused).toMatchObject({
+      tag: "invalid",
+      resolution: {
+        message:
+          'The question "Spell-cast Reaction facts" doesn\'t ask for a spellCasterWithinReactionRange fact that copies none of its entries. Answer it without that.',
+      },
+    });
+  });
+
+  test("may copy each entry, some of them or none", () => {
+    for (const facts of [[entry, other], [entry], [other], []])
+      expect(answers(...facts).tag).toBe("needsHoles");
   });
 });
 
