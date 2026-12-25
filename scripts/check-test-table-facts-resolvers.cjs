@@ -9,6 +9,8 @@
 // imported under a name that does not end in Fill, Fills, Facts or ResolutionInput.
 // Nor are fills hidden in a type parameter, as in withHitOrder, or an entry point
 // whose result type has another name, as resolveFlySpeedGrantEndFallCleanup's has.
+// Nor are an exported object or class that holds such a function, a helper in a file
+// without one of the two test suffixes, and `await import()`.
 
 const path = require("node:path");
 const assert = require("node:assert/strict");
