@@ -52,6 +52,7 @@ import {
   settleBattleRuntimeTransaction,
   type BattleRuntimeTransactionResult,
 } from "./battle-runtime-transaction.ts";
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import { battleTablePositionId } from "./identity.ts";
 import {
   discoverBattleActCandidates,
@@ -89,6 +90,13 @@ type SessionSeed = Parameters<
 >[0]["combatants"][number];
 
 const secondMonsterId = combatantId("second-monster");
+
+const RAMS_FROM_20_FEET = {
+  kind: "attackerMovedStraightTowardTarget",
+  attackerId: goblinId,
+  targetId: fighterId,
+  movedFeet: movementFeet(20),
+} as const;
 
 /** A fighter, on whose turn the others make their Reaction attacks. */
 const sessionWith = (...others: readonly SessionSeed[]) =>
@@ -411,19 +419,7 @@ describe("a Reaction attack answered one question at a time", () => {
 
   test.each([
     ["states no straight move", [], 1 + 3, false],
-    [
-      "states one of 20 feet",
-      [
-        {
-          kind: "attackerMovedStraightTowardTarget",
-          attackerId: goblinId,
-          targetId: fighterId,
-          movedFeet: movementFeet(20),
-        },
-      ],
-      1 + 1 + 3,
-      true,
-    ],
+    ["states one of 20 feet", [RAMS_FROM_20_FEET], 1 + 1 + 3, true],
   ] as const)(
     "an Elk's Ram isn't asked for a straight move: the table %s",
     (_what, facts, damage, prone) => {
@@ -438,15 +434,7 @@ describe("a Reaction attack answered one question at a time", () => {
               {
                 kind: "targetSpatialFacts",
                 holeId: ATTACK_TARGET_HOLE_ID,
-                spatialFacts: [
-                  attackTargetDistanceSpatialFact(
-                    goblinId,
-                    fighterId,
-                    attack,
-                    movementFeet(5),
-                  ),
-                  ...facts,
-                ],
+                spatialFacts: [...facts],
               },
             ],
       );
@@ -457,6 +445,58 @@ describe("a Reaction attack answered one question at a time", () => {
       expect(host.hit(asked).tag).toBe("settled");
       expect(hpLost(session.state, host.state())).toBe(damage);
       expect(combatantHasCondition(host.state(), "prone")).toBe(prone);
+    },
+  );
+
+  // spells.md, "Hellish Rebuke": "taking damage from a creature that you can see
+  // within 60 feet of yourself".
+  test.each([
+    ["says the move again", [RAMS_FROM_20_FEET]],
+    ["leaves the move out", []],
+    [
+      "gives another length",
+      [{ ...RAMS_FROM_20_FEET, movedFeet: movementFeet(25) }],
+    ],
+  ] as const)(
+    "one whose straight move came with the decision still asks whether its target can answer the damage, and the answer %s",
+    (_what, moves) => {
+      const session = startBattleSessionRight({
+        battleId: battleId("ram-against-rebuke"),
+        combatants: [
+          characterSeed({
+            initiative: 10,
+            currentHp: 200,
+            maxHp: 200,
+            spellcasting: wizardSpellcasting({
+              cantrips: [],
+              preparedSpells: [spellRecord("hellish_rebuke")],
+              spellSlots: [{ spellLevel: 1, count: 1 }],
+            }),
+          }),
+          monsterAfter("elk"),
+        ],
+      });
+      const host = table(session);
+      const attack = monsterAttack(session.state, "Ram");
+      const asked = host.takeOpportunity(host.walkAway([[goblinId, attack]]), [
+        {
+          kind: "targetSpatialFacts",
+          holeId: ATTACK_TARGET_HOLE_ID,
+          spatialFacts: [RAMS_FROM_20_FEET],
+        },
+      ]);
+      const target = transactionHoleForTest(asked, "targetChoice");
+      host.reload();
+      const struck = host.hit(asked, [
+        ...moves,
+        ...damageSourceFactsAsAsked(target, {
+          nearSourceId: goblinId,
+          reactorIds: [fighterId],
+          reactorSeesSource: true,
+        }),
+      ]);
+      expect(hpLost(session.state, host.state())).toBe(1 + 1 + 3);
+      expect(host.isOffered(struck)).toBe(true);
     },
   );
 
@@ -687,7 +727,6 @@ describe("a push by an Opportunity Attack is reported once", () => {
     attacker: () => monsterAfter("tough_boss"),
     attack: (state: BattleState) => ({
       selection: monsterAttack(state, "Warhammer"),
-      choiceFills: [],
     }),
     facts: [
       {
@@ -704,19 +743,7 @@ describe("a push by an Opportunity Attack is reported once", () => {
       const selection = attackExecutionSelectionForSubjectForTest(
         characterAttackSubjectForTest(state, goblinId, "Warhammer"),
       );
-      const choices: BattleFill = {
-        kind: "targetSpatialFacts",
-        holeId: ATTACK_TARGET_HOLE_ID,
-        spatialFacts: [
-          attackTargetDistanceSpatialFact(
-            goblinId,
-            fighterId,
-            selection,
-            movementFeet(5),
-          ),
-        ],
-      };
-      return { selection, choiceFills: [choices] };
+      return { selection };
     },
     facts: byToughBoss.facts,
   };
@@ -727,12 +754,9 @@ describe("a push by an Opportunity Attack is reported once", () => {
   ])("%s", (_name, by) => {
     const struck = (session: BattleRuntimeSession, movement?: Movement) => {
       const host = table(session);
-      const { selection, choiceFills } = by.attack(session.state);
+      const { selection } = by.attack(session.state);
       const pushed = host.hit(
-        host.takeOpportunity(
-          host.walkAway([[goblinId, selection]], movement),
-          choiceFills,
-        ),
+        host.takeOpportunity(host.walkAway([[goblinId, selection]], movement)),
         by.facts,
       );
       return { host, pushed };
@@ -797,14 +821,15 @@ describe("a Hydra struck by Lightning Blade", () => {
         ).state
       : state;
     const host = table(battleRuntimeSessionWithState(session, damaged));
-    return host.isOffered(
-      host.walkAway([[goblinId, monsterAttack(damaged, "Bite")]]),
-    );
+    return () => host.walkAway([[goblinId, monsterAttack(damaged, "Bite")]]);
   };
 
   test("makes no Opportunity Attack with any head", () => {
-    expect(heads(false)).toBe(true);
-    expect(heads(true)).toBe(false);
+    expect(heads(false)()).toMatchObject({
+      resolution: { envelope: { frontier: { kind: "interruptDecision" } } },
+    });
+    // The walk's question doesn't name it, and takes no report on it.
+    expect(heads(true)).toThrow(`an Opportunity Attack of ${goblinId}`);
   });
 });
 
@@ -1021,12 +1046,17 @@ describe("a wrong fact about a push or a straight move is refused with the targe
               kind: "targetSpatialFacts",
               holeId: ATTACK_TARGET_HOLE_ID,
               spatialFacts: [
-                attackTargetDistanceSpatialFact(
-                  goblinId,
-                  fighterId,
-                  attack,
-                  movementFeet(5),
-                ),
+                // An attack whose hit moves its target asks for both.
+                ...(facts.some(({ kind }) => kind === "attackForcedMovement")
+                  ? [
+                      attackTargetDistanceSpatialFact(
+                        goblinId,
+                        fighterId,
+                        attack,
+                        movementFeet(5),
+                      ),
+                    ]
+                  : []),
                 ...facts,
               ],
             },

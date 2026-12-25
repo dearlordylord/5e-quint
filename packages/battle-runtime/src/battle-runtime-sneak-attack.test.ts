@@ -36,6 +36,7 @@ import {
   discoverBattleActs,
   resolveBattleSubject,
 } from "./battle-runtime.test-support.ts";
+import { outOfSightForTest } from "./target-out-of-sight.test-support.ts";
 import type { BattleState } from "./battle-runtime.test-support.ts";
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state.ts";
 import { triggeredUseFollowUp } from "./battle-reducer/triggered-use-stage.ts";
@@ -635,19 +636,7 @@ describe("battle runtime: Sneak Attack", () => {
         state,
         subject,
         fills: [
-          attackTargetFill(
-            target,
-            fighterId,
-            goblinId,
-            attackExecutionSelectionForSubjectForTest(subject),
-            [
-              {
-                kind: "attackAttackerCannotSeeTarget",
-                attackerId: fighterId,
-                targetId: goblinId,
-              },
-            ],
-          ),
+          outOfSightForTest(attackTargetFill(target, fighterId, goblinId)),
         ],
       }),
       "attackRoll",
@@ -685,23 +674,14 @@ describe("battle runtime: Sneak Attack", () => {
         state,
         subject,
         fills: [
-          attackTargetFill(
-            target,
-            fighterId,
-            goblinId,
-            attackExecutionSelectionForSubjectForTest(subject),
-            [
-              {
-                kind: "attackAttackerCannotSeeTarget",
-                attackerId: fighterId,
-                targetId: goblinId,
-              },
+          outOfSightForTest(
+            attackTargetFill(target, fighterId, goblinId, undefined, [
               {
                 kind: "attackTargetCannotSeeAttacker",
                 attackerId: fighterId,
                 targetId: goblinId,
               },
-            ],
+            ]),
           ),
         ],
       }),
@@ -737,24 +717,15 @@ describe("battle runtime: Sneak Attack", () => {
       fighterId,
     );
     const target = attackInitialTargetHole(state, subject);
-    const targetFillWithSight = attackTargetFill(
-      target,
-      fighterId,
-      goblinId,
-      attackExecutionSelectionForSubjectForTest(subject),
-      [
-        {
-          kind: "attackAttackerCannotSeeTarget",
-          attackerId: fighterId,
-          targetId: goblinId,
-        },
+    const targetFillWithSight = outOfSightForTest(
+      attackTargetFill(target, fighterId, goblinId, undefined, [
         {
           kind: "attackTargetCannotSeeAttacker",
           attackerId: fighterId,
           targetId: goblinId,
         },
         allyBesideTargetFactForTest(target, goblinId, allyId),
-      ],
+      ]),
     );
     const roll = requireHole(
       resolveBattleSubject({

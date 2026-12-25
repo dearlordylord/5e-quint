@@ -1592,7 +1592,7 @@ export function unitFeatureProcedureExecution(
             dice: variant.dice,
             damageType: variant.damageType,
           })),
-          Match.when({ optional: false }, (variant) => ({
+          Match.when({ hitLimit: "firstTargetHitThisTurn" }, (variant) => ({
             kind: variant.kind,
             optional: variant.optional,
             usageLimit: variant.usageLimit,
@@ -1601,6 +1601,16 @@ export function unitFeatureProcedureExecution(
             hitLimit: variant.hitLimit,
             classLevel: variant.classLevel,
             dice: variant.dice,
+          })),
+          Match.when({ hitLimit: "everyHit" }, (variant) => ({
+            kind: variant.kind,
+            optional: variant.optional,
+            usageLimit: variant.usageLimit,
+            trigger: variant.trigger,
+            hitLimit: variant.hitLimit,
+            classLevel: variant.classLevel,
+            dice: variant.dice,
+            damageType: variant.damageType,
           })),
           Match.exhaustive,
         ),

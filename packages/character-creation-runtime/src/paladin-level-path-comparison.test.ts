@@ -1,3 +1,4 @@
+import { unitId } from "@dnd/shared/game-facts";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
@@ -8,7 +9,7 @@ import {
   expectClassLevelPathsAgree,
   expectInvalidDecisionRejected,
 } from "./class-level-path-comparison.test-support.ts";
-import type { CharacterBuild } from "./index.ts";
+import { characterBuildUnitRefs, type CharacterBuild } from "./index.ts";
 import {
   paladinLevelPathScenario as paladin,
   paladinPreparedSpells as preparedSpells,
@@ -21,9 +22,27 @@ const alwaysPrepared = (build: CharacterBuild) =>
   );
 const levelNineOathSpells = ["beacon_of_hope", "dispel_magic"];
 
-describe("Paladin of Devotion 9 and 10: direct creation matches advancing from 8", () => {
+describe("Paladin of Devotion 9 to 11: direct creation matches advancing from 8", () => {
   test("both paths agree with each other and the class table, before and after retain/restore", () => {
-    expectClassLevelPathsAgree(paladin, unitLibrary);
+    expectClassLevelPathsAgree(paladin, unitLibrary, 11);
+  });
+
+  test("Radiant Strikes comes at 11 on both paths, not at 10", () => {
+    const ten = createClassLevelPathBuild(paladin, unitLibrary, 10);
+    const eleven = Result.getOrThrow(
+      advanceClassLevelPathBuild(paladin, unitLibrary, ten, 11),
+    );
+    const radiantStrikes = { unitId: unitId("paladin_radiant_strikes") };
+    expect(characterBuildUnitRefs(ten, unitLibrary)).not.toContainEqual(
+      radiantStrikes,
+    );
+    for (const build of [
+      eleven,
+      createClassLevelPathBuild(paladin, unitLibrary, 11),
+    ])
+      expect(characterBuildUnitRefs(build, unitLibrary)).toContainEqual(
+        radiantStrikes,
+      );
   });
 
   test("Beacon of Hope and Dispel Magic are always prepared from 9 on both paths, not at 8", () => {

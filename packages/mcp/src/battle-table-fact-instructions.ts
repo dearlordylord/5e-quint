@@ -24,6 +24,22 @@ export const PROJECTILE_DEFLECTION_INSTRUCTION =
 export const ALLY_BESIDE_TARGET_INSTRUCTION =
   "When hole.attack.factRequests names attackerAllyWithin5FeetOfTarget, the attacker's Sneak Attack or Pack Tactics can turn on an ally beside the target: for each ally of the attacker within 5 feet of the chosen target, include one attackerAllyWithin5FeetOfTarget fact {attackerId: hole.attack.actorId, targetId, allyId}. The attacker and the target don't count, and the engine checks Incapacitated. Without the fact no ally is there.";
 
+/** SRD 5.2.1 "Cover" and "Blindsight", for an attack that isn't a spell's. */
+export const ATTACK_COVER_INSTRUCTION =
+  "Where hole.attack.factRequests names cover, add cover (half, threeQuarters or total) to the target's attackTargetDistance fact if the target has any from the attacker; without it the target has none. Where it names attackerCover and the target has Blindsight, add attackerCover in the same way if the attacker has any cover from the target.";
+
+/** SRD 5.2.1 "Cover", for a spell without an attack roll. */
+export const SPELL_COVER_INSTRUCTION =
+  "When spellTargetSpatialFactRequest.asksForCover is true, add cover (half, threeQuarters or total) to a chosen target's spellTarget fact if the target has any from the caster. Total Cover rules the target out.";
+
+/** SRD 5.2.1 "Pass without Trace". */
+export const CASTER_AMONG_TARGETS_INSTRUCTION =
+  "When a spellTargetList hole has requiresCasterAmongTargets, the spell always covers its caster: value.targetIds includes spellTargetSpatialFactRequest.casterId, with a spellTarget fact of its own.";
+
+/** SRD 5.2.1 "Call Lightning", "Black Tentacles", "Guardian of Faith" and "Conjure Animals". */
+export const CASTER_SIGHT_INSTRUCTION =
+  "When a spellAreaChoice hole has requiresCasterSight, the caster must see the point or the space that it picks: value.casterSightFacts is the caster's view of it, {distanceFeet, cover, hasSightLine, illumination}, with obscuredBy when something there stops sight.";
+
 /** SRD 5.2.1 "Unseen Attackers and Targets", for an attack and a spell's attack. */
 export const ATTACK_SIGHT_INSTRUCTION =
   "Sight on an attack. Where hole.attack.factRequests or hole.spellAttackFactRequests names targetSightFacts, and light, obscurement or the sight line could keep the attacker or caster from seeing the chosen target, add targetSightFacts {hasSightLine, illumination, obscuredBy} and distanceFeet to its attackTargetDistance or spellTarget fact: an attacker that can't see its target has Disadvantage. Where it names attackTargetCannotSeeAttacker and the target can't see the attacker by any of its senses, include one attackTargetCannotSeeAttacker fact {attackerId: hole.attack.actorId or the caster, targetId}: the attack has Advantage, and a rangedAttackEnemyProximity entry for that target then says enemyCanSeeAttacker false. Without these facts the two see each other, unless their conditions say otherwise.";
@@ -87,7 +103,7 @@ export const OPPORTUNITY_ATTACK_DECISION_INSTRUCTION = `An Opportunity Attack de
 
 /** SRD 5.2.1 "Retaliation" and "Hellish Rebuke". */
 export const DAMAGE_TAKEN_REACTION_INSTRUCTION =
-  "When hole.damageTakenReactionRequests is present, each entry names a creature that could take a Reaction to this damage, such as Retaliation or Hellish Rebuke. For each reactorId that this answer targets, or that is in its area, if damageSourceId is within rangeFeet of it, include one damageSourceWithinReactionRange fact {reactorId, damageSourceId, sourceProcedureRef, rangeFeet, reactorCanSeeSource}; reactorCanSeeSource says whether the reactor sees it when the damage lands, which an attacker unseen for its attack roll can be, and an entry with requiresVisibleSource needs it to be true. Without the fact that Reaction isn't offered.";
+  "When hole.damageTakenReactionRequests is present, each entry names a creature that could take a Reaction to this damage, such as Retaliation or Hellish Rebuke. For each reactorId that this answer targets, or that is in its area, and for the attacker's own entry when the answer targets damageSourceId, whose spell deals damage back, if damageSourceId is within rangeFeet of it, include one damageSourceWithinReactionRange fact {reactorId, damageSourceId, sourceProcedureRef, rangeFeet, reactorCanSeeSource}; reactorCanSeeSource says whether the reactor sees it when the damage lands, which an attacker unseen for its attack roll can be, and an entry with requiresVisibleSource needs it to be true. Without the fact that Reaction isn't offered.";
 
 /** SRD 5.2.1 "Fire Bolt". */
 export const OBJECT_IGNITION_INSTRUCTION =
@@ -100,6 +116,10 @@ export const LINKED_EFFECT_INSTRUCTION =
 /** SRD 5.2.1 "Counterspell". */
 export const SPELL_CAST_REACTION_INSTRUCTION =
   "Each entry of spellCastReactionRequests names a creature that could take a Reaction to the spell being cast, such as Counterspell. For each entry whose reactorId is within rangeFeet of casterId, include a copy with reactorCanSeeCaster instead of requiresVisibleCaster; if that is true, the reactor has to see the caster. Without the fact that Reaction isn't offered. Send spatialFacts [] when nobody is near enough. If the hole is open beside others, answer it first, or nobody can react.";
+
+/** SRD 5.2.1 "Feather Fall", when a spell or feature that let a creature fly ends. */
+export const GRANTED_FLIGHT_END_INSTRUCTION =
+  "For a grantedFlightEndDisposition hole, value is {kind: notAloft} if the creature was on the ground, {kind: canStopFall, reason: hovering or otherMeans} if the table confirms that it can stop the fall, or {kind: cannotStopFall, reactionSpellTargetFacts}. Each entry of the hole's fallingCreatureReactionRequests names a creature that could take a Reaction to the fall, such as Feather Fall: for each one that falls itself or sees the falling creature within rangeFeet, reactionSpellTargetFacts has one {kind, reactorId, sourceProcedureRef, witness}, where witness is {kind: reactorFalls} for the one that falls and otherwise {kind: visibleCreatureFalls, fallingCreatureId, distanceFeet}. Without the fact that Reaction isn't offered. Send [] when there is none.";
 
 /** SRD 5.2.1 "Heat Metal". */
 export const OBJECT_CONTACT_INSTRUCTION =
@@ -145,7 +165,7 @@ export const COMPELLED_ROUTE_INSTRUCTION =
 export const NOT_TAKEN_INSTRUCTION =
   "When hole.acceptsNotTaken is true, {kind: notTaken, holeId} is an answer too. For a movement it says that the creature has nowhere to go (a wall, a corner, already beside the creature it approaches) and stays where it is; one that can go part of the way moves that far instead. For a targetChoice it says that the spell makes no attack, because no creature is within reach or its caster doesn't want one.";
 
-/** What fill_battle_hole says about a walk. */
+/** What fill_battle_hole says about a walk, and about a flight that ends. */
 export const WALK_INSTRUCTIONS: readonly string[] = [
   OPPORTUNITY_ATTACK_REACH_INSTRUCTION,
   OPPORTUNITY_ATTACK_DECISION_INSTRUCTION,
@@ -153,4 +173,5 @@ export const WALK_INSTRUCTIONS: readonly string[] = [
   MOVEMENT_TERRAIN_INSTRUCTION,
   ...Object.values(MOVEMENT_FACT_INSTRUCTIONS),
   COMPELLED_ROUTE_INSTRUCTION,
+  GRANTED_FLIGHT_END_INSTRUCTION,
 ];

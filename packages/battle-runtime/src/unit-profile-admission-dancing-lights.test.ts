@@ -30,8 +30,8 @@ import {
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   bonusSpellAct,
-  knownWillingSpellTargetFill,
   spellAct,
+  spellTargetFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
   decodeSpellRecordForTest,
@@ -637,7 +637,7 @@ describe("SRDINV32A deterministic Dancing Lights admission", () => {
       state: baseSession.state,
       subject: longstriderAct.subject,
       fills: [
-        knownWillingSpellTargetFill(
+        spellTargetFill(
           longstriderTarget,
           longstriderUnitId,
           spellCasterId,

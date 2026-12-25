@@ -153,6 +153,7 @@ import { retainedStoredFormForPresentCompanion } from "../companion-stored-form.
 import { spawnedCompanionDisappearedAtZeroHitPointsState } from "../companion-state.ts";
 import type { ZeroHpLifecycle } from "../zero-hp-lifecycle.ts";
 import { removeCombatantsFromBattle } from "./combatant-removal.ts";
+import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
 import {
   appliedHitPointMaximumIncreaseAmount,
   effectiveHitPointMaximum,
@@ -1539,11 +1540,35 @@ export function battleAfterStatBlockAttackTimedConditions(
   );
 }
 
+/**
+ * Whether dealing the rider spends it for the turn. Radiant Strikes has no
+ * use limit: it deals its damage with every hit.
+ */
+function attackDamageRiderSpentForTurn(
+  state: BattleState,
+  rider: AttackDamageRider,
+): boolean {
+  const attacker = state.combatants.get(rider.attackerId);
+  const procedure = isCharacterBattleCreatureState(attacker)
+    ? attacker.origin.execution.procedureBindings.find(
+        ({ procedureRef }) => procedureRef === rider.procedureRef,
+      )?.procedure
+    : undefined;
+  return (
+    procedure?.kind !== "unitFeature" ||
+    procedure.execution.kind !== "attackDamageRider" ||
+    procedure.execution.usageLimit !== "none"
+  );
+}
+
 export function recordAttackDamageUnitsUsed(
   state: BattleState,
-  attackDamageRiders: readonly AttackDamageRider[],
+  dealtAttackDamageRiders: readonly AttackDamageRider[],
   weaponDamageDiceRollChoices: readonly WeaponDamageDiceRollChoiceUsage[] = [],
 ): BattleState {
+  const attackDamageRiders = dealtAttackDamageRiders.filter((rider) =>
+    attackDamageRiderSpentForTurn(state, rider),
+  );
   if (
     attackDamageRiders.length === 0 &&
     weaponDamageDiceRollChoices.length === 0

@@ -79,6 +79,15 @@ export function handleFillBattleHoleToolCall(
   );
 }
 
+/** An Opportunity Attack has its distance from the walk, and the others from their answer. */
+const hasItsDistance = (
+  subject: BattleSubject,
+  { spatialFacts = [] }: Extract<BattleFill, { readonly kind: "targetChoice" }>,
+): boolean =>
+  (subject.tag === "runtimeCommand" &&
+    subject.command === "opportunityAttack") ||
+  spatialFacts.some(({ kind }) => kind === "attackTargetDistance");
+
 function attackTargetGuidedInvalidResult(
   result: BattleRuntimeTransactionResult,
   subject: BattleSubject,
@@ -88,8 +97,7 @@ function attackTargetGuidedInvalidResult(
     result.tag !== "invalid" ||
     result.resolution.reason !== "invalidFill" ||
     fill.kind !== "targetChoice" ||
-    fill.spatialFacts?.some((fact) => fact.kind === "attackTargetDistance") ===
-      true
+    hasItsDistance(subject, fill)
   ) {
     return result;
   }

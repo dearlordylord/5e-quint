@@ -4,8 +4,8 @@
 --   The Paladin has a shared Channel Divinity resource pool, starts with
 --   Divine Sense as one effect option, gains other Paladin Channel Divinity
 --   options from later features, regains one expended use on a Short Rest and
---   all expended uses on a Long Rest. The Paladin level 11 use increase is
---   deferred to later-level progression work.
+--   all expended uses on a Long Rest. "You gain an additional use when you
+--   reach Paladin level 11."
 --
 -- Divine Sense detection knowledge stays option-owned/table-owned; this
 -- container owns only the shared Paladin resource and option menu facts.
@@ -20,7 +20,12 @@ let channelDivinity =
         { family = "resource_container"
         , resource =
           { kind = "use_count"
-          , cap = { kind = "fixed", uses = 2 }
+          , cap =
+            { kind = "threshold_tiers"
+            , axis = "class"
+            , base = 2
+            , tiers = [ { atLevel = 11, value = 3 } ]
+            }
           }
         , resetCadence =
           { kind = "partial_short_full_long", shortRestRefill = 1 }

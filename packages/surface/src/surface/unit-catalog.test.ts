@@ -9016,8 +9016,10 @@ describe("SRD Unit catalog boundary", () => {
         },
         resource: {
           cap: {
-            kind: "fixed",
-            uses: 2,
+            kind: "threshold_tiers",
+            axis: "class",
+            base: 2,
+            tiers: [{ atLevel: 11, value: 3 }],
           },
           kind: "use_count",
         },

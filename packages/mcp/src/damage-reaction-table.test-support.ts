@@ -30,7 +30,6 @@ import {
 
 export {
   ifAsked,
-  volunteering,
   type Answer,
   type Json,
 } from "./damage-reaction-prepared-answers.test-support.ts";
@@ -461,6 +460,11 @@ export class Table {
     answers: readonly Answer[],
   ): Promise<Played> {
     return this.settle(await declines(this, this.#surface, offered), answers);
+  }
+
+  /** This creature doesn't take the Reaction that is offered. */
+  declinesFor(offered: Played, responderId: string): Promise<Played> {
+    return declines(this, this.#surface, offered, responderId);
   }
 
   async endTurn(): Promise<void> {

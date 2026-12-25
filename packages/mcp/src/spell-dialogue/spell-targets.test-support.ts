@@ -109,7 +109,15 @@ function fitting(question: List, target: CombatantId): BattleFill {
       : {}),
     ...askedSight(question.targetSightRequest, target),
   };
-  const fill = listed(question, [target], listFacts(question, target, ruling));
+  const targets =
+    question.requiresCasterAmongTargets === true && target !== CASTER
+      ? [CASTER, target]
+      : [target];
+  const fill = listed(
+    question,
+    targets,
+    targets.flatMap((id) => listFacts(question, id, ruling)),
+  );
   const asked = question.relationshipFactRequest;
   return asked === undefined || fill.kind !== "spellTargetList"
     ? fill
@@ -247,7 +255,7 @@ export const weaponItem = (
         value: {
           kind: "nonmagicalWeaponItem",
           holderCombatantId: CASTER,
-          itemId: battleObjectId("club"),
+          itemId: battleObjectId("main:weapon_longsword"),
         },
       },
     ],

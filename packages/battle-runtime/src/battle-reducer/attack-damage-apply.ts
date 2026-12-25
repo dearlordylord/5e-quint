@@ -226,7 +226,15 @@ export function attackDamageHole(
       holeInstanceKey: holeInstanceKey(
         `battle:attack:damage-result:${expression}`,
       ),
-      label: `${name} damage (${expression})`,
+      label: `${name} damage (${weaponAttackDamageExpression(
+        attack,
+        critical,
+        attackRoll,
+        attackDamageRiders,
+        spellWeaponDamageRiders,
+        spellTargetDamageRiders,
+        ongoingDamageModifier,
+      )})`,
       attack: unboundAttackActionOption(attack),
       critical,
       damageDice: attackDamageDiceRequest({

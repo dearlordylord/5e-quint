@@ -236,6 +236,9 @@ const WINDOWS = {
   damage: { by: targetId, choices: "afterDamage: castTriggeredReactionSpell" },
 } as const;
 
+/** Asked of a casting only when somebody could react to it. */
+const CASTING_FACTS = "targetSpatialFacts: Spell-cast Reaction facts";
+
 type ActionCase = {
   readonly action: string;
   readonly attacker: Seed | { readonly slug: string };
@@ -246,8 +249,8 @@ type ActionCase = {
   readonly windows?: readonly Window[];
   /** Whether its damage reaches both the target and the creature beside it. */
   readonly hitsBoth?: true;
-  /** Whether it casts a spell on the way, and so asks who could react to it. */
-  readonly castsAtHit?: true;
+  /** The question that it asks only when somebody could react to it. */
+  readonly asksOfReactions?: string;
   /** What the target of the attack has besides its Reaction. */
   readonly target?: Seed;
   readonly prepared?: Change;
@@ -275,13 +278,6 @@ const withStatBlockAttacks = (...names: readonly string[]): Play["acts"] =>
 const casting = (spellId: string): Play["acts"] => [
   (session) => spellAct({ session, spellId }).subject,
 ];
-
-/**
- * Only the hit's. Neither Cleave's second target nor an Opportunity Attack is
- * asked with the facts that Hellish Rebuke needs, so the damage opens none
- * (#1338).
- */
-const HIT_WINDOW: readonly Window[] = ["hit"];
 
 /** The other creature's Help gives the first attack roll alone Advantage. */
 const helped: Change = (state) => ({
@@ -380,7 +376,7 @@ const ACTIONS: readonly ActionCase[] = [
     },
     acts: withWeapon("Longsword"),
     windows: ["hit", "cast", "damage"],
-    castsAtHit: true,
+    asksOfReactions: CASTING_FACTS,
   },
   {
     action: "a Cleave past the target",
@@ -396,7 +392,6 @@ const ACTIONS: readonly ActionCase[] = [
     representative: true,
     attacker: cleaver,
     acts: withWeapon("Greataxe"),
-    windows: HIT_WINDOW,
     besideAnother: true,
     answers: { firstTarget: secondTargetId },
   },
@@ -412,7 +407,6 @@ const ACTIONS: readonly ActionCase[] = [
     attacker: cleaver,
     acts: withWeapon("Greataxe"),
     target: multiattackDefense,
-    windows: HIT_WINDOW,
     besideAnother: true,
     answers: { firstTarget: secondTargetId },
   },
@@ -443,7 +437,7 @@ const ACTIONS: readonly ActionCase[] = [
       () => ({ tag: "runtimeCommand", actorId: targetId, command: "move" }),
     ],
     onTargetsTurn: true,
-    windows: HIT_WINDOW,
+    asksOfReactions: "targetChoice: Attack target",
   },
   {
     action: "a Brown Bear's Multiattack",
@@ -736,8 +730,6 @@ const inMelee = ({ ranged, onTargetsTurn }: ActionCase) =>
 /** Counterspell is offered for nothing but Shield. */
 const castsNothing = ({ attacker }: ActionCase) =>
   !("spellcasting" in attacker);
-/** Asked of a casting only when somebody could react to it. */
-const CASTING_FACTS = "targetSpatialFacts: Spell-cast Reaction facts";
 const spellSave = "savingThrowOutcome: Spell Saving Throw outcome";
 
 const cleavesIntoTarget = ({ castsSpell, answers }: ActionCase) =>
@@ -888,11 +880,6 @@ const REACTIONS: readonly ReactionCase[] = [
   {
     reaction: "Hellish Rebuke",
     target: spellcaster({ prepared: ["hellish_rebuke"] }),
-    wrongAgainst: {
-      issue: "#1338",
-      action: cleavesIntoTarget,
-      offered: false,
-    },
     total: THROUGH,
     offered: [targetId],
     spellSaver: attackerId,
@@ -1103,9 +1090,9 @@ describe.each([
         .toEqual(windows.map(({ choices }) => choices));
     expect
       .soft(
-        action.castsAtHit
-          ? without(declined.asked, [CASTING_FACTS])
-          : declined.asked,
+        action.asksOfReactions === undefined
+          ? declined.asked
+          : without(declined.asked, [action.asksOfReactions]),
       )
       .toEqual(spent.asked);
     // The action is what its name says, and not a plain hit in every play.

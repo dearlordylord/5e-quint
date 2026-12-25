@@ -2,6 +2,16 @@
 
 ## 0.2.0 — unreleased
 
+- Breaking: a table fact that the open question doesn't ask for is refused by its
+  name, and the question stays open. A field that is asked for on its own counts
+  too, such as `cover`, `distanceFeet` or `targetSightFacts`. In an answer about
+  Counterspell, Hellish Rebuke or Retaliation each fact has to copy one of the
+  question's entries. Answers in a saved game aren't checked again.
+- Added: an attack's `factRequests` has `attackTargetDistance` with the fields
+  `cover` and `attackerCover`. A spell's `spellTargetSpatialFactRequest` has
+  `asksForCover`, also for the new target after Sanctuary. `spellAreaChoice` has
+  `requiresCasterSight`, and `spellTargetList` has `requiresCasterAmongTargets`
+  (Pass without Trace) and `targetSpatialFactRequest` (Feather Fall).
 - Breaking: some spell questions name their fact by new fields. The question that
   ends a Warding Bond has `casterId` and `maxDistanceFeet` in
   `linkedEffectSeparation`, instead of `sourceCombatantId` and `rangeFeet`.

@@ -24,8 +24,15 @@
     },
     "resource": {
       "cap": {
-        "kind": "fixed",
-        "uses": 2
+        "axis": "class",
+        "base": 2,
+        "kind": "threshold_tiers",
+        "tiers": [
+          {
+            "atLevel": 11,
+            "value": 3
+          }
+        ]
       },
       "kind": "use_count"
     }

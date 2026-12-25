@@ -7,7 +7,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-conjure-woodland-beings-moving-emanation
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
 import { attackRequiresObjectFlammability } from "./burning.ts";
-import { damageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
+import { attackDamageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
 import { attackTargetFactRequests } from "./attack-target-fact-requests.ts";
 import { attackerHoldsLetAttackTarget } from "./attacker-holds.ts";
 import { hitGrantedAttackTargetLimit } from "./stat-block-hit-granted-attack.ts";
@@ -139,7 +139,7 @@ import {
 } from "./movement-speed.ts";
 import { attackTargetConstraint } from "./statblock-attacks.ts";
 import {
-  attackDamageRidersApplyOnlyToFirstTarget,
+  attackDamageRidersAllApplyToObjects,
   attackRollMissToHitReplacementHolePayloadForAttacker,
   eligibleAttackDamageDieFloorProcedureRefs,
   ATTACK_ACTION_GRANT,
@@ -531,10 +531,10 @@ export function attackTargetHole(
       ...attackTargetFactRequests(state, actorId, attack, choices),
     },
     choices,
-    ...damageTakenReactionRequestsField(state, {
-      damageSourceId: actorId,
-      damagedIds: choices,
-      distanceIsAsked: true,
+    ...attackDamageTakenReactionRequestsField(state, {
+      attackerId: actorId,
+      targetIds: choices,
+      isMelee: attackTargetConstraint(attack).kind === "meleeReach",
     }),
   };
 }
@@ -616,7 +616,7 @@ export function ordinaryObjectAttackOptionIsSupported(
           option,
           option.procedureRef,
         ).length === 0 &&
-        attackDamageRidersApplyOnlyToFirstTarget(actor.origin) &&
+        attackDamageRidersAllApplyToObjects(actor.origin) &&
         attackRollMissToHitReplacementHolePayloadForAttacker(actor)
           .missToHitReplacements === undefined
       );

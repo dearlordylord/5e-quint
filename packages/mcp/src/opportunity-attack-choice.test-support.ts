@@ -4,6 +4,7 @@ import { Schema } from "effect";
 import type { Played } from "./damage-reaction-played.test-support.ts";
 import type {
   Answer,
+  Json,
   SURFACES,
   Table,
 } from "./damage-reaction-table.test-support.ts";
@@ -67,13 +68,15 @@ const SelectionSchema = Schema.Struct({
 
 /**
  * The reactor takes its Opportunity Attack with the first offered attack of
- * this name, and the table answers what follows.
+ * this name, and the table answers what follows. Only a regular host can send
+ * `fills` with the decision.
  */
 export async function takesWith(
   table: Table,
   surface: (typeof SURFACES)[number],
   name: string,
   answers: readonly Answer[],
+  fills: readonly Json[] = [],
 ): Promise<Played> {
   const offered = await offer(table);
   const { decisionHole, choices } = offered.operation.result.envelope.frontier;
@@ -111,7 +114,7 @@ export async function takesWith(
       value: {
         kind: "resolve",
         responderId: reactorId,
-        choice: { kind: "opportunityAttack", selection, fills: [] },
+        choice: { kind: "opportunityAttack", selection, fills },
       },
     }),
     answers,

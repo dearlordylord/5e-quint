@@ -1419,9 +1419,14 @@ export function resolveSaveGateDamageSpellAct(input: {
   }
   /* v8 ignore stop -- @preserve */
   if (input.invocation.targeting.kind === "singleCombatant") {
+    const targetHole = spellTargetHole(
+      input.input.state,
+      input.actorId,
+      input.invocation,
+    );
     if (input.fillSet.targetId === undefined) {
       return needsHolesResult(input.input.state, input.input.subject, [
-        spellTargetHole(input.input.state, input.actorId, input.invocation),
+        targetHole,
       ]);
     }
     const target = input.input.state.combatants.get(input.fillSet.targetId);
@@ -1456,6 +1461,14 @@ export function resolveSaveGateDamageSpellAct(input: {
         input.invocation,
       ).choices,
       replacementTargetKind: "nonAttack",
+      ...optionalProperty(
+        "spellTargetSpatialFactRequest",
+        targetHole.spellTargetSpatialFactRequest,
+      ),
+      ...optionalProperty(
+        "damageTakenReactionRequests",
+        targetHole.damageTakenReactionRequests,
+      ),
       fills: input.input.fills,
     });
     if (interdictionCheck.tag === "needsHoles") {

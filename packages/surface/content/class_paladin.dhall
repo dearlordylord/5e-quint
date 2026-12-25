@@ -16,6 +16,7 @@
   , { level = 8, unitId = "paladin_ability_score_improvement_l4" }
   , { level = 9, unitId = "paladin_abjure_foes" }
   , { level = 10, unitId = "paladin_aura_of_courage" }
+  , { level = 11, unitId = "paladin_radiant_strikes" }
   , { level = 18, unitId = "paladin_aura_expansion" }
   ]
 , hitPointDie = 10
@@ -156,6 +157,15 @@
         [ { count = 4, spellLevel = 1 }
         , { count = 3, spellLevel = 2 }
         , { count = 2, spellLevel = 3 }
+        ]
+      }
+    , { atLevel = 11
+      , cantripCount = 0
+      , preparedSpellCount = 10
+      , spellSlots =
+        [ { count = 4, spellLevel = 1 }
+        , { count = 3, spellLevel = 2 }
+        , { count = 3, spellLevel = 3 }
         ]
       }
     ]

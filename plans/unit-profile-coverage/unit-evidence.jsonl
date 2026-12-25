@@ -643,6 +643,8 @@
 {"evidence":{"ownerPath":"packages/battle-runtime/src/barbarian-retaliation.test.ts","tag":"deterministic-admission-projection","taskId":"L110D-01-BARBARIAN-RETALIATION"},"unitId":"barbarian_retaliation"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/passive-defenses.test.ts","tag":"deterministic-admission-projection","taskId":"L110D-09-MONK-PALADIN-WIZARD-LEVEL10-SHEET"},"unitId":"monk_self_restoration"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/passive-defenses.test.ts","tag":"deterministic-admission-projection","taskId":"L110D-09-MONK-PALADIN-WIZARD-LEVEL10-SHEET"},"unitId":"paladin_aura_of_courage"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/battle-runtime-radiant-strikes.test.ts","tag":"deterministic-admission-projection","taskId":"GH1229-PALADIN-RADIANT-STRIKES"},"unitId":"paladin_radiant_strikes"}
+{"evidence":{"ownerPath":"packages/character-battle-runtime/src/paladin-nine-to-eleven-created-sdk.test.ts","tag":"deterministic-admission-projection","taskId":"GH1229-PALADIN-RADIANT-STRIKES"},"unitId":"paladin_radiant_strikes"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/passive-defenses.test.ts","tag":"deterministic-admission-projection","taskId":"L110D-09-MONK-PALADIN-WIZARD-LEVEL10-SHEET"},"unitId":"wizard_empowered_evocation"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/battle-runtime-class-action-features.test.ts","tag":"deterministic-admission-projection","taskId":"FACTORY-549"},"unitId":"fighter_tactical_shift"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"FACTORY-549"},"unitId":"fighter_tactical_shift"}

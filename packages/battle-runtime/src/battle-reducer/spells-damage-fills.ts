@@ -2573,7 +2573,9 @@ type PreparedSlotSpellDamageContext = ResolvedSpellDamageContext;
 export function applyPreparedSlotSpellDamage(
   state: BattleState,
   targetId: CombatantId,
-  damage: DamageTaken,
+  damage: DamageTaken & {
+    readonly spellDamageReductionConsumption?: SpellDamageReductionConsumption;
+  },
   context: PreparedSlotSpellDamageContext,
 ): BattleState {
   const target = state.combatants.get(targetId);
@@ -2585,7 +2587,10 @@ export function applyPreparedSlotSpellDamage(
     {
       ...damage,
       targetId,
-      spellDamageReductionConsumption: { kind: "none" },
+      spellDamageReductionConsumption:
+        damage.spellDamageReductionConsumption ?? {
+          kind: "none",
+        },
     },
     false,
     context,
