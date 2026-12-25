@@ -6,7 +6,6 @@ import {
   unitId,
 } from "@dnd/shared/game-facts";
 import { Result } from "effect";
-import { opportunityAttackExecutionCandidates } from "../../battle-runtime/src/battle-reducer/movement-speed.ts";
 import {
   characterSheet,
   monsterBattleInput,
@@ -48,7 +47,6 @@ import {
 import {
   type Answer,
   BARBARIAN,
-  type Battle,
   DRAGONBORN,
   FIGHTER,
   MONK,
@@ -248,30 +246,15 @@ export const flyCasterAndTwoOgres = () =>
     ),
   );
 
-/** Flies 10 feet out of these creatures' reach, which each of them can answer. */
+/** Flies 10 feet out of these creatures' reach. */
 export const fliesAwayFrom =
-  (
-    { session }: Battle,
-    moverId: string,
-    ...reactorIds: readonly string[]
-  ): Answer =>
+  (...reactorIds: readonly string[]): Answer =>
   (hole) =>
     hole.kind === "movement"
       ? {
           value: tenFeet(
             "fly",
-            reactorIds.flatMap((reactorId) => {
-              const [attack] = opportunityAttackExecutionCandidates(
-                session.state,
-                combatantId(reactorId),
-                combatantId(moverId),
-                undefined,
-                "fly",
-              );
-              return attack === undefined
-                ? []
-                : [{ reactorId, distanceFeet: 5, ...attack.selection }];
-            }),
+            reactorIds.map((reactorId) => ({ reactorId, distanceFeet: 5 })),
           ),
         }
       : undefined;

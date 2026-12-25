@@ -14,11 +14,7 @@ import {
   srdStatBlock,
   unitLibrary,
 } from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
-import {
-  attacksFrom,
-  declines,
-  hits,
-} from "./damage-reaction-answers.test-support.ts";
+import { attacksFrom, hits } from "./damage-reaction-answers.test-support.ts";
 import { battleOf } from "./damage-reaction-battle.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
@@ -27,7 +23,9 @@ import {
   type Json,
   SURFACES,
   Table,
+  offeredCommands,
 } from "./damage-reaction-table.test-support.ts";
+import { takesWith } from "./opportunity-attack-choice.test-support.ts";
 
 const DWARF = "dwarf";
 const SKELETON = "skeleton";
@@ -66,10 +64,6 @@ const hpOf = (played: Awaited<ReturnType<Table["played"]>>, id: string) =>
   played.operation.result.envelope.checkpoint.combatants.find(
     ({ combatantId: candidate }) => candidate === id,
   )?.hp;
-
-const AttackSelectionSchema = Schema.Struct({
-  attack: Schema.Struct({ selection: JsonSchema }),
-});
 
 const walk =
   (provokedOpportunityAttacks: readonly Json[]): Answer =>
@@ -127,13 +121,6 @@ const dealsOrdinaryDamage: Answer = (hole) =>
     ? { value: { kind: "ordinaryDamage" } }
     : undefined;
 
-/** The selection of the first attack target question among `questions`. */
-function attackSelection(questions: readonly Json[]): Json {
-  const question = questions.find(({ kind }) => kind === "targetChoice");
-  return Schema.decodeUnknownSync(AttackSelectionSchema)(question).attack
-    .selection;
-}
-
 // .references/srd-5.2.1/character-origins.md:176-178 (Stonecunning): "As a
 // Bonus Action, you gain Tremorsense with a range of 60 feet for 10 minutes.
 // [...] You can use this Bonus Action a number of times equal to your
@@ -161,9 +148,9 @@ describe.each(SURFACES)("Stonecunning on the %s surface", (surface) => {
         expect(afterUse).not.toContain("Stonecunning");
         expect(afterUse).not.toContain("Second Wind");
 
-        const strike = [attacksFrom(SKELETON, 5), hits, declines];
+        const strike = [attacksFrom(SKELETON, 5), hits];
         await expect(
-          table.act(unarmed, [attacksFrom(SKELETON, 10), hits]),
+          table.act(unarmed, [attacksFrom(SKELETON, 10)]),
         ).rejects.toThrow(
           "Attack target is outside the selected attack's supported target constraint.",
         );
@@ -177,33 +164,18 @@ describe.each(SURFACES)("Stonecunning on the %s surface", (surface) => {
           "Stonecunning",
         );
 
-        const questions: Json[] = [];
-        const struck = await table.act(unarmed, [
-          (hole) => {
-            questions.push(hole);
-            return undefined;
-          },
-          ...strike,
-          dealsOrdinaryDamage,
-        ]);
+        const struck = await table.act(unarmed, strike);
         const firstHp = hpOf(struck, SKELETON) ?? 13;
         expect(firstHp).toBeLessThan(13);
         await table.endTurn();
 
         const provoked = await table.act(
           ({ label }) => label === "Move",
-          [
-            walk([
-              {
-                reactorId: DWARF,
-                distanceFeet: 5,
-                ...attackSelection(questions),
-              },
-            ]),
-          ],
+          [walk([{ reactorId: DWARF, distanceFeet: 5 }])],
         );
-        const answered = await table.react(provoked, "opportunityAttack", [
-          ...strike,
+        expect(offeredCommands(provoked)).toContain("opportunityAttack");
+        const answered = await takesWith(table, surface, "Unarmed Strike", [
+          hits,
           dealsOrdinaryDamage,
         ]);
         let skeletonHp = hpOf(answered, SKELETON) ?? firstHp;

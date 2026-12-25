@@ -32,7 +32,6 @@ import { BattleActionCancellationGuidanceSchema } from "./battle-action-cancella
 import {
   attacksFrom,
   castsAt,
-  declines,
   keepsConcentration,
   noting,
   rollsSpellDamage,
@@ -233,7 +232,7 @@ describe.each(SURFACES)("an Evoker's battle on the %s surface", (surface) => {
       // The Skeleton's 14 hits the Evoker; with Shield it misses.
       const hit = await table.act(
         ({ summary }) => summary.includes("with Shortsword"),
-        [attacksFrom(EVOKER, 5), attackRolls(14), declines],
+        [attacksFrom(EVOKER, 5), attackRolls(14)],
       );
       expect(offeredCommands(hit)).toContain("castTriggeredReactionSpell");
       const shielded = await table.react(hit, "castTriggeredReactionSpell", []);
@@ -269,7 +268,7 @@ describe.each(SURFACES)("an Evoker's battle on the %s surface", (surface) => {
           }),
         ]),
       ).rejects.toThrow(
-        `${ALLY} automatically succeeds on this saving throw; its outcome is a success without a roll.`,
+        `${ALLY} automatically succeeds on this saving throw: give a success without a roll. Whoever plays it can also choose a failure without a roll.`,
       );
       const lineSave = asked(allyQuestions, "savingThrowOutcome");
       expect(lineSave.targetAutomaticSuccesses).toEqual([ALLY]);
@@ -449,7 +448,7 @@ describe.each(SURFACES)("an Evoker's battle on the %s surface", (surface) => {
           castsAt(SKELETON, () => [], { distanceFeet: 5 }),
           protects([SKELETON]),
           succeedsWithoutRoll(SKELETON),
-          ...isHurt,
+          rollsTwos,
         ]);
         expect(questions.slice(0, 3).map(({ kind }) => kind)).toEqual([
           "targetChoice",

@@ -1,5 +1,6 @@
 // A host that plays a battle in which creatures react to damage, through an MCP
 // client on either surface.
+import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { type BattleRuntimeSession } from "@dnd/battle-runtime";
 import type { CharacterSheet } from "@dnd/character-sheet-runtime";
 import { Result, Schema } from "effect";
@@ -13,8 +14,11 @@ import {
   type Played,
 } from "./damage-reaction-played.test-support.ts";
 import { PlaySessionIdSchema } from "./play-session.ts";
-import { passesOnce } from "./reaction-pass.test-support.ts";
-import { expectSavedShape } from "./saved-game-shape.test-support.ts";
+import { declines, isPassable } from "./reaction-pass.test-support.ts";
+import {
+  expectSavedGameOpens,
+  expectSavedShape,
+} from "./saved-game-shape.test-support.ts";
 import { inSavedPlayDirectory } from "./saved-play-directory.test-support.ts";
 import { connected, type Surface } from "./surface-connection.test-support.ts";
 import type { Difference } from "./table-plays.test-support.ts";
@@ -26,6 +30,7 @@ import {
 
 export {
   ifAsked,
+  volunteering,
   type Answer,
   type Json,
 } from "./damage-reaction-prepared-answers.test-support.ts";
@@ -68,9 +73,9 @@ export class Table {
   readonly #databasePath: string | undefined;
   #connection: Awaited<ReturnType<typeof connected>>;
   #playSessionId = "";
+  #opensEveryGame = false;
   /** What a regular host is playing, which it names with each answer. */
   #subject: Json | undefined;
-  #failsOnUnaskedAnswers = false;
 
   private constructor(
     surface: Surface,
@@ -132,14 +137,6 @@ export class Table {
     )(json).playSessionId;
   }
 
-  /**
-   * From now on, an answer that a play prepared and no question asks for fails
-   * the play. New plays call this first.
-   */
-  failOnUnaskedAnswers(): void {
-    this.#failsOnUnaskedAnswers = true;
-  }
-
   /** Puts a battle on the table, with the sheets of its characters. */
   async deal({ session, sheets }: Battle): Promise<void> {
     this.#connection.plays.prepared();
@@ -173,6 +170,22 @@ export class Table {
     };
   }
 
+  /** The client, and the play session its calls go to. */
+  get connection(): {
+    readonly client: Client;
+    readonly playSessionId: string;
+  } {
+    return {
+      client: this.#connection.client,
+      playSessionId: this.#playSessionId,
+    };
+  }
+
+  /** From here on, the game that each call leads to has to open again. */
+  opensEveryGame(): void {
+    this.#opensEveryGame = true;
+  }
+
   async call(name: string, args: Json) {
     const result = Schema.decodeUnknownSync(
       Schema.Struct({
@@ -191,6 +204,8 @@ export class Table {
     // A server that saves each call's game checks it itself.
     if (this.#playSessionId !== "" && this.#databasePath === undefined)
       await this.#run((root) => expectSavedShape(root, name));
+    if (this.#opensEveryGame)
+      await this.#run((root) => expectSavedGameOpens(root, name));
     const [{ text }] = result.content;
     const json: unknown = JSON.parse(text);
     const refused = result.isError === true;
@@ -291,17 +306,22 @@ export class Table {
     return this.#settle(started, new PreparedAnswers(answers));
   }
 
+  /** Fails if something that the play prepared to say wasn't asked. */
   async #settle(started: Played, prepared: PreparedAnswers): Promise<Played> {
+    const played = await this.#answers(started, prepared);
+    prepared.expectAllAsked();
+    return played;
+  }
+
+  /** Answers the questions until the act is resolved or a Reaction is offered. */
+  async #answers(started: Played, prepared: PreparedAnswers): Promise<Played> {
     let played = started;
     let lastStep = "";
     for (;;) {
       const { envelope, result } = played.operation.result;
       const { frontier } = envelope;
       if (result?.tag === "invalid") throw new Error(JSON.stringify(result));
-      if (frontier.kind !== "holes") {
-        if (this.#failsOnUnaskedAnswers) prepared.expectAllAsked();
-        return played;
-      }
+      if (frontier.kind !== "holes") return played;
       const fill = prepared.to(frontier.holes ?? []);
       const step = JSON.stringify([frontier.holes, fill]);
       if (step === lastStep) throw new Error(`Asked again after ${step}`);
@@ -416,14 +436,23 @@ export class Table {
    * follows, until another creature is offered its Opportunity Attack.
    */
   async passes(offered: Played, answers: readonly Answer[]): Promise<Played> {
-    const { decisionHole } = offered.operation.result.envelope.frontier;
-    if (
-      decisionHole === undefined ||
-      decisionHole.trigger === "opportunityAttack"
-    )
-      return offered;
-    const passed = await passesOnce(this, this.#surface, offered, answers);
-    return this.passes(passed, answers);
+    const prepared = new PreparedAnswers(answers);
+    let played = offered;
+    while (isPassable(played))
+      played = await this.#answers(
+        await declines(this, this.#surface, played),
+        prepared,
+      );
+    prepared.expectAllAsked();
+    return played;
+  }
+
+  /** Nobody takes the one Reaction that is offered, and the table answers what follows. */
+  async passesOnce(
+    offered: Played,
+    answers: readonly Answer[],
+  ): Promise<Played> {
+    return this.settle(await declines(this, this.#surface, offered), answers);
   }
 
   async endTurn(): Promise<void> {

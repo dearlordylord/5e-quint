@@ -58,7 +58,10 @@ const rollsIn =
 const dodges: Match = ({ label }) => label === "Dodge";
 
 /** The roll that is open now is refused in every mode but its own, and stays open. */
-async function takesOnlyDisadvantage(table: Table) {
+async function takesOnlyDisadvantage(
+  table: Table,
+  afterTheMiss: readonly Answer[] = [],
+) {
   const open = await table.played("read_battle_state", {});
   const { holes } = open.operation.result.envelope.frontier;
   expect(holes).toMatchObject([
@@ -71,15 +74,9 @@ async function takesOnlyDisadvantage(table: Table) {
     const kept = await table.played("read_battle_state", {});
     expect(kept.operation.result.envelope.frontier.holes).toEqual(holes);
   }
-  // The Evoker's Potent Cantrip deals half on a miss, and Ice Knife bursts.
   const missed = await table.settle(open, [
     rollsIn("disadvantage", 5),
-    declines,
-    failsSave(HUNTED, {
-      originAnchorId: HUNTED,
-      affectedTargetIds: [HUNTED],
-    }),
-    rollsSpellDamage(2, 2),
+    ...afterTheMiss,
   ]);
   expect(missed.operation.result.result?.tag).toBe("resolved");
 }
@@ -93,12 +90,28 @@ async function asksForRoll(
   await expect(table.act(act, answers)).rejects.toThrow("Nobody answers");
 }
 
-const SPELLS = [
-  ["Fire Bolt", "wizard"],
-  ["Scorching Ray", "wizard"],
-  ["Ice Knife", "wizard"],
-  ["Chromatic Orb", "sorcerer"],
-] as const;
+/** Each spell, its caster, and what the table answers after its miss. */
+const SPELLS: readonly (readonly [
+  string,
+  "wizard" | "sorcerer",
+  readonly Answer[],
+])[] = [
+  // The Evoker's Potent Cantrip deals half on a miss.
+  ["Fire Bolt", "wizard", [rollsSpellDamage(2, 2)]],
+  ["Scorching Ray", "wizard", []],
+  [
+    "Ice Knife",
+    "wizard",
+    [
+      failsSave(HUNTED, {
+        originAnchorId: HUNTED,
+        affectedTargetIds: [HUNTED],
+      }),
+      rollsSpellDamage(2, 2),
+    ],
+  ],
+  ["Chromatic Orb", "sorcerer", []],
+];
 
 const hitsOnce = (): Answer => {
   let hit = false;
@@ -177,19 +190,22 @@ const readiesAttack: Answer = (hole) =>
 describe.each(SURFACES)(
   "an attack roll at a dodging target on the %s surface",
   (surface) => {
-    it.each(SPELLS)("%s takes only Disadvantage", async (spell, caster) => {
-      const battle = battleAmong(["hunter", caster]);
-      await Table.play(surface, battle, async (table) => {
-        await table.act(dodges, []);
-        await table.endTurn();
-        await asksForRoll(table, castsSpell(spell), [
-          choosesFire,
-          castsAt(HUNTED, undefined, { distanceFeet: 30 }),
-        ]);
-        await takesOnlyDisadvantage(table);
-        await table.goesOn();
-      });
-    });
+    it.each(SPELLS)(
+      "%s takes only Disadvantage",
+      async (spell, caster, afterTheMiss) => {
+        const battle = battleAmong(["hunter", caster]);
+        await Table.play(surface, battle, async (table) => {
+          await table.act(dodges, []);
+          await table.endTurn();
+          await asksForRoll(table, castsSpell(spell), [
+            ...(spell === "Chromatic Orb" ? [choosesFire] : []),
+            castsAt(HUNTED, undefined, { distanceFeet: 30 }),
+          ]);
+          await takesOnlyDisadvantage(table, afterTheMiss);
+          await table.goesOn();
+        });
+      },
+    );
 
     it.each(FOLLOW_UPS)(
       "$use takes only Disadvantage",

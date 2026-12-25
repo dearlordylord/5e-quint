@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import {
   attacksFrom,
   declines,
-  keepsListedOrder,
   noting,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
@@ -185,7 +184,8 @@ describe.each(SURFACES)(
       table: Table,
       answers: {
         readonly attack: Decision;
-        readonly damage: Answer;
+        /** Left out where no reroll of the damage may be offered. */
+        readonly damage?: Answer;
         readonly save: Readonly<Record<Reroll, Decision>>;
       },
     ) => {
@@ -210,8 +210,7 @@ describe.each(SURFACES)(
           redirectsAtTheFighter,
           failsItsSave(answers.save),
           rollsRedirect,
-          answers.damage,
-          keepsListedOrder,
+          ...(answers.damage === undefined ? [] : [answers.damage]),
           rollsTwos,
           declines,
         ],
@@ -262,7 +261,6 @@ describe.each(SURFACES)(
       await Table.play(surface, inspiredFighterAndMonk(), async (table) => {
         const { questions, inspiration } = await exchange(table, {
           attack: { naturalD20: 15 },
-          damage: rerollsDamage,
           save: {
             heroicInspirationRerolls: { naturalD20: 4 },
             failedSavingThrowRerolls: "decline",

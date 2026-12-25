@@ -115,6 +115,7 @@ const MIXED_SURFACE_EXECUTION_SAFE_SYMBOLS = new Map([
       "ArmorCategory",
       "ArmorTrainingCategory",
       "Attachment",
+      "ChargePoolResource",
       "ClassName",
       "CastingTime",
       "CreatureAttackRollMechanics",

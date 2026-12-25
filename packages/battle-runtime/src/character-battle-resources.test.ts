@@ -635,14 +635,17 @@ describe("character battle resource projections", () => {
 
     expect(
       characterBattleResourceSupportedForUnit(
-        unitLibrary.requireUnit("paladin_lay_on_hands"),
-      ),
-    ).toBe(false);
-    expect(
-      characterBattleResourceSupportedForUnit(
         unitLibrary.requireUnit("ranger_tireless"),
       ),
     ).toBe(false);
+  });
+
+  test("admits the Lay On Hands pool of healing, counted in points", () => {
+    expect(
+      characterBattleResourceSupportedForUnit(
+        unitLibrary.requireUnit("paladin_lay_on_hands"),
+      ),
+    ).toBe(true);
   });
 
   test("keeps metamagic state absent until its owned resource is admitted", () => {

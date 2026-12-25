@@ -144,7 +144,6 @@ describe.each(SURFACES)("Dark One's Blessing on the %s surface", (surface) => {
     async (_where, distanceFeet, isBlessed) => {
       const battle = casterWarlockAndRat("class_sorcerer");
       await Table.play(surface, battle, async (table) => {
-        table.failOnUnaskedAnswers();
         const questions: Json[] = [];
         const dropped = await table.act(castsSpell("Fire Bolt"), [
           noting(questions),
@@ -182,7 +181,6 @@ describe.each(SURFACES)("Dark One's Blessing on the %s surface", (surface) => {
     async (_how, className, spell, answers) => {
       const battle = casterWarlockAndRat(className);
       await Table.play(surface, battle, async (table) => {
-        table.failOnUnaskedAnswers();
         await table.act(castsSpell(spell), [...answers, ratIsFrom(5)]);
         expect(await temporaryHitPointsOfWarlock(table)).toBe(BLESSING);
         await table.goesOn();
@@ -193,7 +191,6 @@ describe.each(SURFACES)("Dark One's Blessing on the %s surface", (surface) => {
   it("when somebody else drops an enemy nearby with a weapon attack", async () => {
     const battle = casterWarlockAndRat("class_druid");
     await Table.play(surface, battle, async (table) => {
-      table.failOnUnaskedAnswers();
       await table.act(
         ({ summary }) => summary.includes("with Dagger"),
         [
@@ -213,7 +210,6 @@ describe.each(SURFACES)("Dark One's Blessing on the %s surface", (surface) => {
   it("when a monster drops an enemy nearby", async () => {
     const battle = casterWarlockAndRat("class_sorcerer");
     await Table.play(surface, battle, async (table) => {
-      table.failOnUnaskedAnswers();
       await table.endTurn();
       await table.endTurn();
       await table.act(casts("Greatclub"), [
@@ -231,7 +227,6 @@ describe.each(SURFACES)("Dark One's Blessing on the %s surface", (surface) => {
   it("when the game is saved and opened again on the question", async () => {
     const battle = casterWarlockAndRat("class_sorcerer");
     await Table.playSaved(surface, battle, async (table) => {
-      table.failOnUnaskedAnswers();
       await expect(
         table.act(castsSpell("Fire Bolt"), firesAtRat),
       ).rejects.toThrow("Nobody answers");
@@ -246,7 +241,6 @@ describe.each(SURFACES)("Dark One's Blessing on the %s surface", (surface) => {
   it("asks no distance when the Warlock drops the enemy", async () => {
     const battle = casterWarlockAndRat("class_sorcerer");
     await Table.play(surface, battle, async (table) => {
-      table.failOnUnaskedAnswers();
       await table.endTurn();
       const questions: Json[] = [];
       await table.act(castsSpell("Poison Spray"), [
@@ -268,7 +262,6 @@ describe.each(SURFACES)("Dark One's Blessing on the %s surface", (surface) => {
   it("refuses a question answered twice, and the battle goes on", async () => {
     const battle = casterWarlockAndRat("class_sorcerer");
     await Table.play(surface, battle, async (table) => {
-      table.failOnUnaskedAnswers();
       const open = await refuses(
         table,
         table.act(castsSpell("Fire Bolt"), [...firesAtRat, answersTwice]),

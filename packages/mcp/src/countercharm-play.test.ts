@@ -30,7 +30,6 @@ import {
 import {
   attacksFrom,
   castsAt,
-  declines,
   noting,
   rollsSpellDamage,
 } from "./damage-reaction-answers.test-support.ts";
@@ -507,7 +506,7 @@ describe.each(SURFACES)("Countercharm on the %s surface", (surface) => {
       // The Skeleton's 14 hits the Wizard; with Shield it misses.
       const hit = await table.act(
         ({ summary }) => summary.includes("with Shortsword"),
-        [attacksFrom(WIZARD, 5), attackRolls(14), declines],
+        [attacksFrom(WIZARD, 5), attackRolls(14)],
       );
       expect(offeredCommands(hit)).toContain("castTriggeredReactionSpell");
       const shielded = await table.react(hit, "castTriggeredReactionSpell", []);

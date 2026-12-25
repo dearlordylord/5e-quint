@@ -13,7 +13,7 @@ import {
   initialProgressionFill,
   unitHoleId,
 } from "../test-support/creation-hole-ids.ts";
-import { castsAt, failsSave } from "./damage-reaction-answers.test-support.ts";
+import { failsSave } from "./damage-reaction-answers.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
@@ -292,7 +292,7 @@ describe.each(SURFACES)("a Warlock 10 created on the %s surface", (surface) => {
       const held = await table.act(
         ({ label, summary }) =>
           label === "Hold Monster" && !summary.startsWith("Ready"),
-        [castsAt(OGRE, undefined, IN_RANGE), holdsTheOgre, failsSave(OGRE)],
+        [holdsTheOgre, failsSave(OGRE)],
       );
       expect(held.operation.result.result?.tag).toBe("resolved");
       expect(hitPointsOf(held, OGRE)).toBe(hitPointsOf(started, OGRE));

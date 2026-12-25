@@ -37,8 +37,11 @@ import {
 } from "@dnd/shared/types";
 import { characterBattleLevel } from "../character-class-level.ts";
 import type { DiceExpr } from "@dnd/surface/surface/types";
+import type { CharacterUnitProcedureSource } from "../character-execution-vocabulary.ts";
 import {
+  characterBattleResourceIsPointPool,
   resourceHasUsesRemaining,
+  type CharacterBattlePointPoolResourceState,
   type CharacterBattleResourceState,
 } from "../character-battle-resource-execution.ts";
 import {
@@ -88,6 +91,7 @@ import type {
   BattleActDiscoveryCandidate,
   BattleCreatureState,
   BattleWildShapeEquipmentDispositionHole,
+  BattleHealingPoolTouchHole,
   BattleHitPointHealingPoolDistributionHole,
   BattleHoleId,
   BattleState,
@@ -248,6 +252,7 @@ export function supportedUnitFeatureActs(
     ...resourceActs,
     ...attackActionAreaSaveDamageReplacementActs(state, actor),
     ...magicActionHealingPoolActs(state, actor),
+    ...touchHealingPoolActs(state, actor),
     ...magicActionAreaSaveDamageHealingActs(state, actor),
     ...magicActionSaveGatedConditionActs(state, actor, battleObserverSenses),
     ...magicActionRestoreOrSaveDamageActs(state, actor, battleObserverSenses),
@@ -294,6 +299,65 @@ function attackActionAreaSaveDamageReplacementActs(
         : [];
     },
   );
+}
+
+/** A Bonus Action touch from a pool of healing that has points left (Lay On Hands). */
+function touchHealingPoolActs(
+  state: BattleState,
+  actor: CharacterBattleCreatureState,
+): readonly BattleActDiscoveryCandidate[] {
+  if (
+    !canSpendBonusAction(state.currentTurnResources) ||
+    healingPoolTouchChoices(state).length === 0
+  ) {
+    return [];
+  }
+  return actor.origin.execution.procedureBindings.flatMap(
+    (binding): readonly BattleActDiscoveryCandidate[] => {
+      const { procedure, procedureRef } = binding;
+      if (
+        procedure.kind !== "unitFeature" ||
+        procedure.execution.kind !== "touchHealingPool"
+      ) {
+        return [];
+      }
+      const resource = touchHealingPoolResource(actor, procedure.source);
+      return resource === undefined || resource.pointsRemaining <= 0
+        ? []
+        : [
+            {
+              subject: {
+                tag: "unitFeature" as const,
+                actorId: actor.combatantId,
+                procedureRef,
+              },
+              initialHoles: [
+                healingPoolTouchHole(
+                  state,
+                  actor.combatantId,
+                  resource,
+                  procedureRef,
+                  procedure.execution,
+                ),
+              ],
+            },
+          ];
+    },
+  );
+}
+
+/** The points the pool of healing that pays for a touch counts. */
+function touchHealingPoolResource(
+  actor: CharacterBattleCreatureState,
+  source: CharacterUnitProcedureSource,
+): CharacterBattlePointPoolResourceState | undefined {
+  if (source.kind !== "resourcePool") return undefined;
+  const resource = actor.origin.resources.find(
+    (candidate) => candidate.resourcePoolRef === source.resourcePoolRef,
+  );
+  return resource !== undefined && characterBattleResourceIsPointPool(resource)
+    ? resource
+    : undefined;
 }
 
 function magicActionHealingPoolActs(
@@ -813,6 +877,57 @@ function bardicInspirationGrantTargetProtocolId(
   procedureRef: BattleProcedureExecutionRef,
 ): string {
   return `battle:unit-feature:${procedureRef}:target`;
+}
+
+/** Every creature on the battlefield that can still regain Hit Points, the Paladin too. */
+export function healingPoolTouchChoices(
+  state: BattleState,
+): readonly CombatantId[] {
+  return combatantsOnBattlefield(state)
+    .filter((combatant) => !zeroHpLifecycleIsTerminal(combatant))
+    .map(({ combatantId }) => combatantId);
+}
+
+export function healingPoolTouchHole(
+  state: BattleState,
+  actorId: CombatantId,
+  resource: CharacterBattlePointPoolResourceState,
+  procedureRef: BattleProcedureExecutionRef,
+  unitFeature: MechanicalUnitFeature<"touchHealingPool">,
+): BattleHealingPoolTouchHole {
+  return {
+    kind: "healingPoolTouch",
+    holeId: healingPoolTouchHoleId(procedureRef),
+    holeInstanceKey: holeInstanceKey(healingPoolTouchProtocolId(procedureRef)),
+    label: "Lay On Hands",
+    requiresTableSpatialFact: true,
+    targetSpatialFactRequest: {
+      kind: "unitFeatureTargetWithinRange",
+      actorId,
+      sourceProcedureRef: procedureRef,
+      rangeFeet: unitFeature.rangeFeet,
+    },
+    healingPool: {
+      sourceCombatantId: actorId,
+      sourceProcedureRef: procedureRef,
+      rangeFeet: unitFeature.rangeFeet,
+      pointsRemaining: resource.pointsRemaining,
+      conditionRemovals: unitFeature.conditionRemovals,
+    },
+    choices: healingPoolTouchChoices(state),
+  };
+}
+
+export function healingPoolTouchHoleId(
+  procedureRef: BattleProcedureExecutionRef,
+): BattleHoleId {
+  return holeId(healingPoolTouchProtocolId(procedureRef));
+}
+
+function healingPoolTouchProtocolId(
+  procedureRef: BattleProcedureExecutionRef,
+): string {
+  return `battle:unit-feature:${procedureRef}:healing-pool-touch`;
 }
 
 export function magicActionHealingPoolDistributionHole(

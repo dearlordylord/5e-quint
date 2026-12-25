@@ -153,14 +153,15 @@ describe.each(SURFACES)(
         surface,
         casterAgainst("sorcerer", [WARLOCK, WIZARD]),
         async (table) => {
-          const shielded = await table.act(
-            castsSpell("Chromatic Orb"),
-            orbHits(WIZARD),
-          );
+          const shielded = await table.act(castsSpell("Chromatic Orb"), [
+            choosesFire,
+            castsAt(WIZARD, undefined, { distanceFeet: 60 }),
+            hits,
+          ]);
           const cast = await table.react(
             shielded,
             "castTriggeredReactionSpell",
-            [hits, rollsSpellDamage(4, 4, 7), leapsToNobody],
+            [rollsSpellDamage(4, 4, 7), leapsToNobody],
           );
           expect(hitPointsOf(cast, WIZARD)).toBe(
             (hitPointsOf(shielded, WIZARD) ?? 0) - 15,

@@ -1,0 +1,33 @@
+{
+  "testPath": "packages/mcp/src/paladin-lay-on-hands.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "paladin_lay_on_hands",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "paladin_lay_on_hands",
+      "place": "sheet",
+      "profileIds": [
+        "character-sheet.healing-resource-action"
+      ],
+      "withRecord": [
+        {
+          "tag": "layOnHandsHealingPool",
+          "expended": 1
+        }
+      ],
+      "withoutRecord": [],
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

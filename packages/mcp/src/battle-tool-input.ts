@@ -57,6 +57,7 @@ import {
   TARGET_SIGHT_INSTRUCTION,
 } from "./battle-table-fact-instructions.ts";
 import { CancelBattleActionArgsSchema } from "./battle-action-selection-id.ts";
+import { AUTOMATIC_SUCCESS_FILL_INSTRUCTION } from "./automatic-save-success-instructions.ts";
 
 const CombatantIdTextSchema = Schema.Trimmed.check(Schema.isNonEmpty()).pipe(
   Schema.annotate({
@@ -120,6 +121,7 @@ export const fillBattleHoleInputSchema = mcpObjectJsonSchemaWithCopiedObjects(
       ATTACKER_SIGHT_INSTRUCTION,
       TARGET_SIGHT_INSTRUCTION,
       DAMAGE_TAKEN_REACTION_INSTRUCTION,
+      AUTOMATIC_SUCCESS_FILL_INSTRUCTION,
       OBJECT_CONTACT_INSTRUCTION,
       DAMAGE_RELATIONSHIP_INSTRUCTION,
       IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,

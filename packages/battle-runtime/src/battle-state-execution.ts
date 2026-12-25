@@ -5940,7 +5940,28 @@ export type BattleFrightenedSourceSightHole = {
   readonly sourceIds: readonly CombatantId[];
 };
 
+/** The effect that an act comes from, as it was when a Reaction window opened. */
+export type BattleActSource = {
+  /** The creature that has the effect. */
+  readonly holderId: CombatantId;
+  readonly effect: BattleActiveEffect;
+  /** What the holder concentrated on, which the next Vampiric Touch needs. */
+  readonly concentration: BattleConcentration | null;
+};
+
+/** An action that a spell effect adds to a turn, as Haste does. */
+export type BattleSpellEffectAction = Extract<
+  RuntimeActionResource,
+  { readonly source: "spellEffect" }
+>;
+
 export type BattleAcceptedSubjectReplayEvidence = {
+  /** The attack that a Reaction window interrupted, whatever has ended since. */
+  readonly acceptedAttack?: BoundSupportedAttackActionOption;
+  /** The effect that the interrupted act comes from, though it may have ended. */
+  readonly acceptedActSource?: BattleActSource;
+  /** The action from a spell effect that pays for the interrupted attack. */
+  readonly acceptedEffectAction?: BattleSpellEffectAction;
   readonly acceptedAttackBurstAttack?: {
     readonly sourceProcedureRef: BattleProcedureExecutionRef;
     readonly resource: Extract<
@@ -9548,6 +9569,31 @@ export type BattleHitPointHealingPoolDistributionHole = {
   readonly targetSpatialFactRequest: BattleChosenTargetFactRequest<"magicActionHealingPoolTargetWithinRange">;
   readonly choices: readonly CombatantId[];
 };
+/**
+ * A touch that spends points from a pool of healing (Lay On Hands): the one
+ * creature touched, the Hit Points it regains and the conditions it ends. A
+ * condition's points restore no Hit Points.
+ */
+export type BattleHealingPoolTouchHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "healingPoolTouch";
+  readonly label: string;
+  readonly requiresTableSpatialFact: true;
+  /** Another creature needs the table's word that it is within reach. */
+  readonly targetSpatialFactRequest: BattleChosenTargetFactRequest<"unitFeatureTargetWithinRange">;
+  readonly healingPool: {
+    readonly sourceCombatantId: CombatantId;
+    readonly sourceProcedureRef: BattleProcedureExecutionRef;
+    readonly rangeFeet: MovementFeet;
+    readonly pointsRemaining: ResourceCount;
+    readonly conditionRemovals: readonly {
+      readonly condition: Condition;
+      readonly points: ResourceCount;
+    }[];
+  };
+  readonly choices: readonly CombatantId[];
+};
 export type BattleDeathSavingThrowHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -10382,6 +10428,7 @@ export type BattleHole =
   | BattleHeroicInspirationDamageDieDecisionHole
   | BattleHeroicInspirationDamageDieReplacementHole
   | BattleHitPointHealingPoolDistributionHole
+  | BattleHealingPoolTouchHole
   | BattleDeathSavingThrowHole
   | BattleStatBlockRechargeRollHole
   | BattleConcentrationSavingThrowHole
@@ -10774,6 +10821,17 @@ export type BattleFill =
       readonly holeId: BattleHoleId;
       readonly value: {
         readonly allocations: readonly BattleHitPointHealingPoolAllocation[];
+      };
+      readonly spatialFacts: readonly BattleTargetSpatialFact[];
+    }
+  | {
+      readonly kind: "healingPoolTouch";
+      readonly holeId: BattleHoleId;
+      readonly value: {
+        readonly targetId: CombatantId;
+        /** The Hit Points the creature regains, not its new total. */
+        readonly hitPoints: Hp;
+        readonly removeConditions: readonly Condition[];
       };
       readonly spatialFacts: readonly BattleTargetSpatialFact[];
     }

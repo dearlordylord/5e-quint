@@ -94,7 +94,6 @@ async function ogreMeetsShield(table: Table) {
 describe.each(SURFACES)("Heat Metal on the %s surface", (surface) => {
   const play = (game: (table: Table) => Promise<void>) =>
     Table.play(surface, druidSorcererAndOgre(), async (table) => {
-      table.failOnUnaskedAnswers();
       await game(table);
     });
 

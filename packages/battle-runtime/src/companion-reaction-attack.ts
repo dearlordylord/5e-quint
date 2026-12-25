@@ -18,10 +18,8 @@ import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import { spendReaction } from "./battle-reducer/interrupt-execution.ts";
 import { invalidResult } from "./battle-reducer/result-helpers.ts";
 import { resolveSelectedAttackProcedure } from "./battle-reducer/attack-main.ts";
-import {
-  openClassFeatureExtraAttackResource,
-  spendAttackActionResource,
-} from "./battle-reducer/attack-resolution.ts";
+import { spendAttackActionResource } from "./battle-reducer/attack-action-resource.ts";
+import { openClassFeatureExtraAttackResource } from "./battle-reducer/attack-resolution.ts";
 import {
   spendStatBlockAttackResources,
   statBlockAttackActionOptions,

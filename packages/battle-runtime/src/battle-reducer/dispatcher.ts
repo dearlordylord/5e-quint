@@ -11,7 +11,10 @@ import {
 } from "./away-from-battlefield.ts";
 import { castResultWithSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import { answersWeaponAttackDamageRollHole } from "./attack-damage-apply.ts";
-import { breakConcentrationIfCombatantIsIncapacitated } from "./damage-apply.ts";
+import {
+  breakBattleConcentration,
+  combatantIsIncapacitated,
+} from "./damage-apply.ts";
 import { resolveHeldPotion } from "./held-potion.ts";
 import { resolveHeldItemChargeActivation } from "./held-item-charge-activation.ts";
 import type { BattleObserverSenses } from "../battle-state-execution.ts";
@@ -74,7 +77,7 @@ export {
   interruptCheckpointFrame,
   interruptChoices,
   interruptWindowProgress,
-  interruptedProcedureSupportsAttackDamageChanges,
+  interruptedProcedureReplaysItsAct,
   maybeOpenInterruptWindow,
   maybeOpenSpellCastInterruptWindowWithTriggeredSpellChoices,
   openAfterDamageSequenceInterruptWindow,
@@ -532,6 +535,7 @@ export function resolveAdmittedReplayContinuationSubject(
   battleObserverSenses?: BattleObserverSenses,
 ): BattleResolutionResult {
   return withoutConcentrationOfIncapacitated(
+    admitted.input.state,
     resolveBattleSubjectInternal(
       {
         ...admitted.input,
@@ -554,18 +558,26 @@ export function resolveAdmittedReplayContinuationSubject(
 
 /**
  * A spell that goes on after its caster dropped (ASSUMPTIONS.md A190) can start
- * Concentration that the caster no longer holds. It ends once the spell is
- * done, not before a window that the spell replays from.
+ * Concentration that the drop has broken, even if the spell then wakes the
+ * caster. It ends once the spell is done, not before a window that the spell
+ * replays from.
  */
 function withoutConcentrationOfIncapacitated(
+  resumedFrom: BattleState,
   result: BattleResolutionResult,
 ): BattleResolutionResult {
   if (result.tag === "invalid" || !interruptedProcedureIsDone(result))
     return result;
-  const state = [...result.state.combatants.keys()].reduce(
-    breakConcentrationIfCombatantIsIncapacitated,
-    result.state,
-  );
+  const state = [...result.state.combatants.values()]
+    .filter(
+      ({ combatantId, concentration }) =>
+        concentration !== null &&
+        [resumedFrom, result.state].some((battle) =>
+          combatantIsIncapacitated(battle, combatantId),
+        ),
+    )
+    .map(({ combatantId }) => combatantId)
+    .reduce(breakBattleConcentration, result.state);
   return state === result.state
     ? result
     : { ...result, state, snapshot: snapshotBattle(state) };

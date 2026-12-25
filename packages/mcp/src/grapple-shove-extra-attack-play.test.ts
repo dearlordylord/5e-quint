@@ -13,11 +13,7 @@ import {
 import { createClassLevelPathBuild } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
 import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import { wizardLevelPathScenario } from "../../character-creation-runtime/src/wizard-level-path-scenario.test-support.ts";
-import {
-  attacksFrom,
-  declines,
-  misses,
-} from "./damage-reaction-answers.test-support.ts";
+import { attacksFrom, misses } from "./damage-reaction-answers.test-support.ts";
 import {
   type Answer,
   type Battle,
@@ -194,7 +190,6 @@ describe.each(SURFACES)("a Fighter 5's battle on the %s surface", (surface) => {
       const struck = await table.act(withLongsword, [
         attacksFrom(SKELETON, 5),
         misses,
-        declines,
       ]);
       expect(struck.operation.result.result?.tag).toBe("resolved");
       // The Shove and the Longsword are the two attacks of the action.
@@ -205,7 +200,7 @@ describe.each(SURFACES)("a Fighter 5's battle on the %s surface", (surface) => {
       // The Skeleton's 14 hits the Wizard's AC; with Shield it misses.
       const hit = await table.act(
         ({ summary }) => summary.includes("with Shortsword"),
-        [attacksFrom(WIZARD, 5), missesThroughShield, declines],
+        [attacksFrom(WIZARD, 5), missesThroughShield],
       );
       expect(offeredCommands(hit)).toContain("castTriggeredReactionSpell");
       const shielded = await table.react(hit, "castTriggeredReactionSpell", []);
@@ -220,11 +215,7 @@ describe.each(SURFACES)("a Fighter 5's battle on the %s surface", (surface) => {
       expect(grappled.operation.result.result?.tag).toBe("resolved");
       // The Grapple stowed the Longsword to free a hand.
       expect(await attackSummaries(table)).toContain(UNARMED_STRIKE);
-      await table.act(withUnarmedStrike, [
-        attacksFrom(SKELETON, 5),
-        misses,
-        declines,
-      ]);
+      await table.act(withUnarmedStrike, [attacksFrom(SKELETON, 5), misses]);
       expect(await attackSummaries(table)).toEqual([]);
       await table.goesOn();
     });

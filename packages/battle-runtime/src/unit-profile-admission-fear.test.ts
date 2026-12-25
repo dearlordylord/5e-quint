@@ -829,6 +829,27 @@ describe("Fear's flight through an Opportunity Attack", () => {
     expect(runtimeCommands(fled)).not.toContain("executeCompelledFlee");
   });
 
+  test("a creature left too slow by an attack that also ends the spell stays where it is", () => {
+    const { interrupted, reaction } = fleePastAlly();
+    const { state } = resolved(
+      resolveBattleInterrupt({
+        state: breakBattleConcentration(
+          withActiveEffect(interrupted, spellTargetId, SLOWED),
+          spellCasterId,
+        ),
+        fill: interruptDecisionFill(reaction, {
+          kind: "decline",
+          responderId: allyId,
+        }),
+      }),
+    );
+
+    expect(state.interruptStack).toEqual([]);
+    expect(requireCombatant(state, spellTargetId).movementSpentFeet).toBe(0);
+    expect(runtimeCommands(state)).toContain("endTurn");
+    expect(runtimeCommands(state)).not.toContain("executeCompelledFlee");
+  });
+
   test("a flight goes on when the spell ends during the attack", () => {
     const { interrupted, reaction } = fleePastAlly();
     const { state } = resolved(

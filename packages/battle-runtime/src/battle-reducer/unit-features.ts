@@ -106,10 +106,8 @@ import {
   magicalEffectTargetsInterdictionMessage,
 } from "./magic-suppression-magical-effect-interdiction.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
-import {
-  openClassFeatureExtraAttackResource,
-  spendAttackActionResource,
-} from "./attack-resolution.ts";
+import { spendAttackActionResource } from "./attack-action-resource.ts";
+import { openClassFeatureExtraAttackResource } from "./attack-resolution.ts";
 import { spellSaveDcForCaster } from "./spell-save-dc.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import {
@@ -203,6 +201,7 @@ import {
 } from "./unit-feature-discovery.ts";
 import { resolveBonusActionHealingMovement } from "./bonus-action-healing-movement.ts";
 import { resolvePaladinDivineSenseUnitFeature } from "./paladin-divine-sense.ts";
+import { resolveTouchHealingPoolUnitFeature } from "./touch-healing-pool.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
 import { creatureChoiceSightIssue } from "./visible-creature-choice.ts";
 import type {
@@ -277,40 +276,11 @@ export function resolveUnitFeature(
       : undefined;
 
   const unitFeature = procedure.execution;
-  if (resource !== undefined) {
-    if (unitFeature.kind === "extraActionGrant") {
-      return resolveExtraActionGrantUnitFeature(
-        input,
-        actor,
-        resource,
-        unitFeature,
-      );
-    }
-    if (unitFeature.kind === "selfBonusActionHealing") {
-      return resolveSelfBonusActionHealingUnitFeature(
-        input,
-        actor,
-        resource,
-        unitFeature,
-      );
-    }
-    if (unitFeature.kind === "ongoingFeature") {
-      return resolveOngoingFeatureUnitFeature(
-        input,
-        actor,
-        resource,
-        unitFeature,
-      );
-    }
-    if (unitFeature.kind === "bardicInspirationGrant") {
-      return resolveBardicInspirationGrantUnitFeature(
-        input,
-        actor,
-        resource,
-        unitFeature,
-      );
-    }
-  }
+  const resourceOwned =
+    resource === undefined
+      ? null
+      : resolveResourceOwnedUnitFeature(input, actor, resource, unitFeature);
+  if (resourceOwned !== null) return resourceOwned;
 
   const actorOnlyResult = resolveActorOnlyUnitFeature(
     input,
@@ -363,6 +333,55 @@ export function resolveUnitFeature(
     "staleSubject",
     "Unit feature is no longer available for the current actor.",
   );
+}
+
+/** A feature that its own resource pays for, or null for any other feature. */
+function resolveResourceOwnedUnitFeature(
+  input: AdmittedUnitFeatureBattleResolutionInput,
+  actor: CharacterBattleCreatureState,
+  resource: CharacterBattleResourceState,
+  unitFeature: AdmittedUnitFeatureBattleResolutionInput["unitFeatureAdmission"]["procedure"]["execution"],
+): BattleResolutionResult | null {
+  if (unitFeature.kind === "extraActionGrant") {
+    return resolveExtraActionGrantUnitFeature(
+      input,
+      actor,
+      resource,
+      unitFeature,
+    );
+  }
+  if (unitFeature.kind === "selfBonusActionHealing") {
+    return resolveSelfBonusActionHealingUnitFeature(
+      input,
+      actor,
+      resource,
+      unitFeature,
+    );
+  }
+  if (unitFeature.kind === "ongoingFeature") {
+    return resolveOngoingFeatureUnitFeature(
+      input,
+      actor,
+      resource,
+      unitFeature,
+    );
+  }
+  if (unitFeature.kind === "touchHealingPool") {
+    return resolveTouchHealingPoolUnitFeature(
+      input,
+      actor,
+      resource,
+      unitFeature,
+    );
+  }
+  return unitFeature.kind === "bardicInspirationGrant"
+    ? resolveBardicInspirationGrantUnitFeature(
+        input,
+        actor,
+        resource,
+        unitFeature,
+      )
+    : null;
 }
 
 export function resolveUnitFeatureHeldWeaponActivation(

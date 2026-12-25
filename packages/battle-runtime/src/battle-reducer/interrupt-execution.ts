@@ -1,5 +1,6 @@
 import { continueWithObjectOutcomes } from "./retained-object-outcomes.ts";
 import { battleStateBeforeHitStands } from "./attack-roll-defense.ts";
+import { interruptedActEvidence } from "./act-source.ts";
 import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import { appendObjectOutcomeAccumulation } from "./object-outcome-accumulation.ts";
 import {
@@ -126,7 +127,16 @@ export function openBattleInterruptWindow(input: {
     interruptStack: [
       ...input.state.interruptStack,
       interruptCheckpointFrame(
-        checkpointWithAcceptedSubjectReplayEvidence(input.state, input.frame),
+        checkpointWithAcceptedSubjectReplayEvidence(
+          input.state,
+          input.frame,
+          interruptedProcedureReplaysItsAct(input.frame.continuation)
+            ? interruptedActEvidence(
+                input.state,
+                input.frame.continuation.subject,
+              )
+            : {},
+        ),
       ),
     ],
   };
@@ -687,7 +697,7 @@ export function attackDamageContinuationRepeatSaveFrame(
   };
 }
 
-export function interruptedProcedureSupportsAttackDamageChanges(
+export function interruptedProcedureReplaysItsAct(
   procedure: BattleInterruptedProcedure,
 ): procedure is Extract<
   BattleInterruptedProcedure,

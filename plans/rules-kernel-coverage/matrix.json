@@ -21,14 +21,14 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 256,
+    "total": 258,
     "bySubject": {
-      "battle-hole-family": 132,
-      "battle-fill-kind": 77,
+      "battle-hole-family": 133,
+      "battle-fill-kind": 78,
       "battle-subject-kind": 47
     },
     "byClassification": {
-      "semantic-frontier": 189,
+      "semantic-frontier": 191,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 67,
       "unsupported-dead-branch": 0
@@ -632,7 +632,8 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core.qnt",
-        "packages/battle-runtime/battle-runtime-paladin-divine-sense.qnt"
+        "packages/battle-runtime/battle-runtime-paladin-divine-sense.qnt",
+        "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -11203,6 +11204,18 @@
     {
       "classification": "semantic-frontier",
       "coveredByObligationIds": [
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+        "BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "healingPoolTouch",
+      "id": "BattleHealingPoolTouchHole",
+      "reason": "Healing pool touch holes collect the one creature a supported Unit feature touches, the Hit Points it regains and the conditions it ends. The touch range of another creature stays caller/table spatial evidence, while the reducer-owned semantics refuse more points than the pool has, more Hit Points than the creature is missing and a condition it doesn't have, then spend the points and the Bonus Action. The protocol ordering obligation owns the touch frontier before resolution.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
         "BATTLE.ABILITY_CHECK.CHOICE_AND_SEARCH_HOLES",
         "BATTLE.SPELL.ROLL_MODIFIER_ACTIVE_EFFECTS"
       ],
@@ -11676,6 +11689,18 @@
       "followUpTaskIds": [],
       "id": "hitPointHealingDistribution",
       "reason": "Hit Point healing distribution fills choose target allocations for a supported Unit feature healing pool. Target selection and allocation amounts change reducer legality and resulting Hit Point state; non-self range facts carried with the fill stay caller/table spatial evidence. The protocol ordering obligation owns the distribution fill as the feature healing-pool frontier before allocation resolution.",
+      "subject": "battle-fill-kind"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+        "BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING"
+      ],
+      "fillKind": "healingPoolTouch",
+      "followUpTaskIds": [],
+      "id": "healingPoolTouch",
+      "reason": "Healing pool touch fills name the creature touched, the Hit Points it regains and the conditions it ends for a supported Unit feature healing pool. They change reducer legality, the pool's points and the creature's Hit Points and conditions; the range fact carried with the fill stays caller/table spatial evidence. The protocol ordering obligation owns the touch fill as the feature frontier before resolution.",
       "subject": "battle-fill-kind"
     },
     {
@@ -14671,6 +14696,10 @@
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "profileId": "unit-feature.ongoing-feature-sense-grant"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "profileId": "unit-feature.touch-healing-pool"
     },
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
@@ -20019,6 +20048,24 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt is the covered obligation QNT owner carrying a touch healing pool's size of five times the class level, its Bonus Action touch of self or a creature within 5 feet, the 5-point Poisoned removal that restores no Hit Points, its refusals, and a Long Rest refill, without importing authored Unit catalog rows.",
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt",
+      "profileScopes": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "profileId": "unit-feature.touch-healing-pool"
+        }
+      ],
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core-examples.qnt is assessed generator-readiness proofOnly example evidence for a touch healing pool.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -22806,6 +22853,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/triggered-armor-defense.qnt",
       "role": "semantic-core"
     },
@@ -23969,6 +24026,16 @@
       ]
     },
     {
+      "profileId": "unit-feature.touch-healing-pool",
+      "qntOwners": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt",
+          "role": "semantic-core"
+        }
+      ]
+    },
+    {
       "profileId": "unit-feature.unarmed-strike-damage-type-choice",
       "qntOwners": [
         {
@@ -24509,7 +24576,8 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core-examples.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core-examples.qnt"
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt",
@@ -24556,7 +24624,8 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -31802,6 +31871,7 @@
     "unit-feature.spell-slot-healing-caster-recovery",
     "unit-feature.spell-slot-healing-modifier",
     "unit-feature.stunning-strike",
+    "unit-feature.touch-healing-pool",
     "unit-feature.unarmed-strike-damage-type-choice",
     "unit-feature.weapon-critical-range-19",
     "unit-feature.weapon-damage-dice-roll-choice",

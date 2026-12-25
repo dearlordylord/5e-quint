@@ -23,7 +23,6 @@ import {
 } from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
 import {
   attacksFrom,
-  declines,
   misses,
   noting,
 } from "./damage-reaction-answers.test-support.ts";
@@ -142,7 +141,6 @@ async function swings(table: Table, questions: Json[]): Promise<void> {
     noting(questions),
     attacksFrom(OGRE, 5),
     misses,
-    declines,
   ]);
   expect(swung.operation.result.result?.tag).toBe("resolved");
 }
@@ -198,7 +196,6 @@ const ogreAttacksWizard: readonly Answer[] = [
     hole.kind === "attackRoll"
       ? { value: { total: 14, d20TestRoll: { tag: "single", naturalD20: 8 } } }
       : undefined,
-  declines,
 ];
 
 /** The Paladin's turn after Sacred Weapon: the acts that can follow. */

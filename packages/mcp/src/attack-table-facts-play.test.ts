@@ -227,6 +227,13 @@ const addsNoCunningStrike: Answer = (hole) =>
     ? { value: { kind: "decline" } }
     : undefined;
 
+/** The Rogue's hit, with Sneak Attack if it applies, and no other use. */
+const afterTheHit = (sneaks: boolean): readonly Answer[] => [
+  ...(sneaks ? [inTurn(takesUse), addsNoCunningStrike] : []),
+  rollsTwos,
+  declines,
+];
+
 const ReadyHoleSchema = Schema.Struct({
   kind: Schema.Literal("readyDeclaration"),
   responseChoices: Schema.Array(Schema.Record(Schema.String, Schema.Unknown)),
@@ -277,24 +284,18 @@ describe.each(SURFACES)(
       async (_where, allies, sneaks) => {
         await Table.play(surface, rogueWizardAndOgre(), async (table) => {
           const questions: Json[] = [];
-          const answers = [
+          const offered = await table.act(withWeapon("Shortsword"), [
             noting(questions),
             attacks(CASTER, { allies }),
             hits,
-            ...(sneaks ? [inTurn(takesUse)] : []),
-            addsNoCunningStrike,
-            keepsListedOrder,
-            rollsTwos,
-            declines,
-          ];
-          const offered = await table.act(withWeapon("Shortsword"), answers);
+          ]);
           expect(offeredCommands(offered)).toContain(
             "castTriggeredReactionSpell",
           );
           const shielded = await table.react(
             offered,
             "castTriggeredReactionSpell",
-            answers,
+            [noting(questions), ...afterTheHit(sneaks)],
           );
           expect(shielded.operation.result.result?.tag).toBe("resolved");
           expect(rollModeIn(questions)).toBeUndefined();
@@ -438,14 +439,9 @@ describe.each(SURFACES)(
           noting(questions),
           attacks(CASTER, around),
           hits,
-          rollsTwos,
-          declines,
         ]);
         expect(rollModeIn(questions)).toBe(rollMode);
-        await table.react(offered, "castTriggeredReactionSpell", [
-          rollsTwos,
-          declines,
-        ]);
+        await table.react(offered, "castTriggeredReactionSpell", [rollsTwos]);
         await table.goesOn();
       });
     });
@@ -512,7 +508,6 @@ describe.each(SURFACES)(
             noting(questions),
             attacks(CASTER, { targetSeesAttacker }),
             misses,
-            declines,
           ]);
           rollModes.push(rollModeIn(questions));
         }
@@ -562,25 +557,15 @@ describe.each(SURFACES)(
             [],
           );
           const questions: Json[] = [];
-          const answers = [
+          const struck = await table.react(offered, "releaseReadiedAttack", [
             noting(questions),
             attacks(CASTER, { allies }),
             hits,
-            ...(sneaks ? [inTurn(takesUse)] : []),
-            addsNoCunningStrike,
-            keepsListedOrder,
-            rollsTwos,
-            declines,
-          ];
-          const struck = await table.react(
-            offered,
-            "releaseReadiedAttack",
-            answers,
-          );
+          ]);
           const shielded = await table.react(
             struck,
             "castTriggeredReactionSpell",
-            answers,
+            [noting(questions), ...afterTheHit(sneaks)],
           );
           expect(
             questions.some(({ kind }) => kind === "cunningStrikeOption"),
