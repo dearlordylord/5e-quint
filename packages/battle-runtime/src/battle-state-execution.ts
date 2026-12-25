@@ -10421,7 +10421,8 @@ type BattleTargetingSaveInterdictionOutcomeHoleBase = {
   readonly automaticSuccess?: true;
   /** The terms that reach the triggering creature's saving throw. */
   readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
-} & BattleSavingThrowAfterRollHoleOptions;
+} & BattleDamageTakenReactionRequests &
+  BattleSavingThrowAfterRollHoleOptions;
 export type BattleTargetingSaveInterdictionOutcomeHole =
   BattleTargetingSaveInterdictionOutcomeHoleBase &
     (

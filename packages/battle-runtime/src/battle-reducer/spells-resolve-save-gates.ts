@@ -1465,6 +1465,10 @@ export function resolveSaveGateDamageSpellAct(input: {
         "spellTargetSpatialFactRequest",
         targetHole.spellTargetSpatialFactRequest,
       ),
+      ...optionalProperty(
+        "damageTakenReactionRequests",
+        targetHole.damageTakenReactionRequests,
+      ),
       fills: input.input.fills,
     });
     if (interdictionCheck.tag === "needsHoles") {

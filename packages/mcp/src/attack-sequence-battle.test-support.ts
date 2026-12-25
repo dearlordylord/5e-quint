@@ -79,26 +79,24 @@ function holdingInBothHands(build: Builder, weapon: string): Builder {
   };
 }
 
-/** A Barbarian 10 with a Greataxe and its mastery, before these Ogres. */
+/** A Barbarian 10 with a Greataxe and its mastery. */
+export const greataxeBarbarian = () =>
+  characterSheet({
+    characterIdText: "character:barbarian",
+    combatantId: combatantId(BARBARIAN),
+    build: holdingInBothHands(
+      createClassLevelPathBuild(barbarianLevelPathScenario, unitLibrary, 10),
+      "weapon_greataxe",
+    ),
+    initiative: 20,
+    unitLibrary,
+  });
+
+/** The Barbarian with a Greataxe, before these Ogres. */
 export const greataxeBarbarianAndOgres = (...ogres: readonly string[]) =>
   battleOf({
     battleIdText: "battle:cleave",
-    characters: [
-      characterSheet({
-        characterIdText: "character:barbarian",
-        combatantId: combatantId(BARBARIAN),
-        build: holdingInBothHands(
-          createClassLevelPathBuild(
-            barbarianLevelPathScenario,
-            unitLibrary,
-            10,
-          ),
-          "weapon_greataxe",
-        ),
-        initiative: 20,
-        unitLibrary,
-      }),
-    ],
+    characters: [greataxeBarbarian()],
     monsters: ogres.map((id, index) => ogre(id, 10 - index)),
   });
 

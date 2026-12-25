@@ -21,6 +21,7 @@ import type {
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { battleCreatureWithSpellActiveEffects } from "../active-effect/lifecycle.ts";
+import { newTargetDamageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
 import { battleStateAfterDirectConditionTargetActionEarlyEndForActor } from "./direct-condition-lifecycle.ts";
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./attack-roll.ts";
 import { withThrownWeaponLandingFrom } from "./thrown-weapon-attack.ts";
@@ -277,6 +278,8 @@ type TargetingSaveInterdictionInput = {
   readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
   readonly targetSpatialFactRequest?: BattleForceTargetFactRequest;
   readonly spellAttackFactRequests?: BattleTargetChoiceHole["spellAttackFactRequests"];
+  /** Those of the question for the first target. */
+  readonly damageTakenReactionRequests?: BattleTargetChoiceHole["damageTakenReactionRequests"];
 };
 
 export function targetingSaveInterdictionCheck(
@@ -321,6 +324,10 @@ export function targetingSaveInterdictionCheck(
     ...optionalProperty(
       "spellAttackFactRequests",
       input.spellAttackFactRequests,
+    ),
+    ...optionalProperty(
+      "damageTakenReactionRequests",
+      input.damageTakenReactionRequests,
     ),
     ...(input.spellLeapTargetSpatialFactRequest === undefined
       ? {}
@@ -470,6 +477,8 @@ type TargetingSaveInterdictionOutcomeHoleInput = {
   readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
   readonly targetSpatialFactRequest?: BattleForceTargetFactRequest;
   readonly spellAttackFactRequests?: BattleTargetChoiceHole["spellAttackFactRequests"];
+  /** Those of the question for the first target. */
+  readonly damageTakenReactionRequests?: BattleTargetChoiceHole["damageTakenReactionRequests"];
 };
 
 function targetingSaveInterdictionOutcomeHole(
@@ -509,6 +518,7 @@ function targetingSaveInterdictionOutcomeHole(
     input.replacementTargetKind,
   ].join(":");
   const roller = input.state.combatants.get(input.triggeringCombatantId);
+  const choices = replacementTargetChoices(input);
   const base = {
     kind: "targetingSaveInterdictionOutcome" as const,
     holeId: holeId(holeKey),
@@ -522,7 +532,12 @@ function targetingSaveInterdictionOutcomeHole(
     triggeringTargetEventId: input.triggeringTargetEventId,
     ability: input.effect.save.ability,
     dc: input.effect.save.dc,
-    choices: replacementTargetChoices(input),
+    choices,
+    ...newTargetDamageTakenReactionRequestsField(
+      input.damageTakenReactionRequests,
+      input.triggeringCombatantId,
+      choices,
+    ),
     ...interdictionSaveRollFields(
       input.state,
       roller,

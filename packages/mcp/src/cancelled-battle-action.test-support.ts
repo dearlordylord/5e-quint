@@ -105,7 +105,7 @@ const CASTERS = {
 } as const;
 type CasterClass = keyof typeof CASTERS;
 
-function casterSheet(
+export function casterSheet(
   className: CasterClass,
   id: typeof CASTER | typeof SECOND_CASTER | typeof THIRD_CASTER,
   initiative: number,
@@ -213,6 +213,25 @@ export const threeSorcerers = (): Battle => {
     monsters: [],
   });
 };
+
+/** A Warlock of level 5 with Fly, a Sorcerer with Feather Fall, and an Ogre. */
+export const flyingWarlockSorcererAndOgre = (): Battle =>
+  battleOf({
+    battleIdText: "battle:fly-ends",
+    characters: [
+      casterSheet("class_warlock", CASTER, 20, [
+        "fly",
+        ...CASTERS.class_warlock.prepared.slice(0, 5),
+      ]),
+      casterSheet("class_sorcerer", SECOND_CASTER, 15, [
+        "feather_fall",
+        ...CASTERS.class_sorcerer.prepared.filter(
+          (spell) => spell !== "counterspell",
+        ),
+      ]),
+    ],
+    monsters: [ogre(OGRE, 5)],
+  });
 
 /** An Ogre on its turn, before two Sorcerers with Shield and Counterspell. */
 export const ogreAndTwoSorcerers = (): Battle =>

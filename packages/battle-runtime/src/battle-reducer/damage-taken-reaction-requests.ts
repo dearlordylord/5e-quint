@@ -5,6 +5,7 @@ import type {
   BattleDamageTakenReactionRequest,
   BattleExecutableSpellInvocation,
   BattleState,
+  BattleTargetChoiceHole,
 } from "../battle-state-execution.ts";
 import type { CharacterProcedureBinding } from "../character-execution-vocabulary.ts";
 import type { DamageTakenReactionTrigger } from "../damage-taken-reaction-trigger.ts";
@@ -135,23 +136,50 @@ export function attackDamageTakenReactionRequestsField(
     readonly isMelee: boolean;
   },
 ): ReturnType<typeof damageTakenReactionRequestsField> {
-  const { attackerId, targetIds, isMelee } = input;
+  return damageTakenReactionRequestsField(
+    state,
+    ...possibleAttackDamage(state, { ...input, distanceIsAsked: true }),
+  );
+}
+
+function possibleAttackDamage(
+  state: BattleState,
+  {
+    attackerId,
+    targetIds,
+    isMelee,
+    distanceIsAsked,
+  }: Parameters<typeof attackDamageTakenReactionRequestsField>[1] &
+    Pick<PossibleDamage, "distanceIsAsked">,
+): readonly PossibleDamage[] {
   const dealsDamageBack = (id: CombatantId) =>
     state.combatants
       .get(id)
       ?.activeEffects.some(({ kind }) => kind === "meleeHitRetaliatoryDamage");
-  return damageTakenReactionRequestsField(
-    state,
-    {
-      damageSourceId: attackerId,
-      damagedIds: targetIds,
-      distanceIsAsked: true,
-    },
+  return [
+    { damageSourceId: attackerId, damagedIds: targetIds, distanceIsAsked },
     ...(isMelee ? targetIds.filter(dealsDamageBack) : []).map((targetId) => ({
       damageSourceId: targetId,
       damagedIds: [attackerId],
-      distanceIsAsked: true,
+      distanceIsAsked,
     })),
+  ];
+}
+
+/**
+ * The requests for an attack or a spell that takes another target: those of the
+ * first question for the creatures that can still be chosen.
+ */
+export function newTargetDamageTakenReactionRequestsField(
+  requests: BattleTargetChoiceHole["damageTakenReactionRequests"],
+  attackerId: CombatantId,
+  targetIds: readonly CombatantId[],
+): ReturnType<typeof damageTakenReactionRequestsField> {
+  return nonEmptyArrayProperty(
+    "damageTakenReactionRequests",
+    (requests ?? []).filter(({ reactorId, damageSourceId }) =>
+      targetIds.includes(reactorId === attackerId ? damageSourceId : reactorId),
+    ),
   );
 }
 
@@ -181,10 +209,16 @@ export function spellDamageTakenReactionRequestsField(
   },
 ): ReturnType<typeof damageTakenReactionRequestsField> {
   return DAMAGING_SPELL_PROCEDURES.has(input.invocation.procedure)
-    ? damageTakenReactionRequestsField(state, {
-        damageSourceId: input.casterId,
-        damagedIds: input.targetIds,
-        distanceIsAsked: input.distanceIsAsked,
-      })
+    ? damageTakenReactionRequestsField(
+        state,
+        ...possibleAttackDamage(state, {
+          attackerId: input.casterId,
+          targetIds: input.targetIds,
+          isMelee:
+            "attackKind" in input.invocation &&
+            input.invocation.attackKind === "melee_spell_attack",
+          distanceIsAsked: input.distanceIsAsked,
+        }),
+      )
     : {};
 }

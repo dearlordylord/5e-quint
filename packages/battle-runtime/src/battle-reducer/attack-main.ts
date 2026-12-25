@@ -2080,6 +2080,10 @@ function resolveSelectedAttackBeforeDamage<
     state: input.state,
     attack: attackRequest,
     targetChoices: selectedAttackTargetHole(input, attackerId, attack).choices,
+    ...optionalProperty(
+      "damageTakenReactionRequests",
+      originalTargetHole.damageTakenReactionRequests,
+    ),
     triggeringProcedureRef: input.subject.procedureRef,
     triggeringCombatantId: attackerId,
     wardedCombatantId: target.combatantId,

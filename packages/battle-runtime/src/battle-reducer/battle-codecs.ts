@@ -5521,6 +5521,7 @@ const BattleHolePayloadMembers = [
     {
       ...BattleHoleBaseFieldsSchema,
       kind: Schema.Literal("targetingSaveInterdictionOutcome"),
+      ...BattleDamageTakenReactionRequestsFields,
       sourceProcedureRef: BattleProcedureExecutionRef,
       triggeringProcedureRef: BattleProcedureExecutionRef,
       sourceCombatantId: CombatantId,
@@ -5563,6 +5564,7 @@ const BattleHolePayloadMembers = [
     {
       ...BattleHoleBaseFieldsSchema,
       kind: Schema.Literal("targetingSaveInterdictionOutcome"),
+      ...BattleDamageTakenReactionRequestsFields,
       sourceProcedureRef: BattleProcedureExecutionRef,
       triggeringProcedureRef: BattleProcedureExecutionRef,
       sourceCombatantId: CombatantId,

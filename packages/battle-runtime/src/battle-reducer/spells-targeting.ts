@@ -266,7 +266,8 @@ export function spellTargetHole(
 type InterdictionRequestField =
   | "spellTargetSpatialFactRequest"
   | "spellLeapTargetSpatialFactRequest"
-  | "spellAttackFactRequests";
+  | "spellAttackFactRequests"
+  | "damageTakenReactionRequests";
 
 /** What the question for a warded target's replacement asks as the first one did, and the creatures it offers. */
 export const spellTargetInterdictionRequests = (
@@ -292,6 +293,10 @@ export const spellTargetInterdictionRequests = (
     hole.spellLeapTargetSpatialFactRequest,
   ),
   ...optionalProperty("spellAttackFactRequests", hole.spellAttackFactRequests),
+  ...optionalProperty(
+    "damageTakenReactionRequests",
+    hole.damageTakenReactionRequests,
+  ),
 });
 
 export function spellTargetRequiresAttackRollRelationshipFact(

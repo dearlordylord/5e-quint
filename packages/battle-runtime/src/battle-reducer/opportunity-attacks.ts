@@ -122,6 +122,7 @@ import {
 } from "./interrupt-execution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { attackTargetHole, revealHidden } from "./hole-helpers.ts";
+import { damageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import {
@@ -177,6 +178,7 @@ import type {
 } from "../battle-state-execution.ts";
 import {
   ATTACK_ROLL_HOLE_ID,
+  ATTACK_TARGET_HOLE_ID,
   type AttackFillSet,
 } from "./battle-runtime-protocol.ts";
 import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
@@ -682,8 +684,8 @@ function prepareRolledReactionAttack(
 
 /**
  * The trigger gives an Opportunity Attack its distance, so its target hole is
- * asked only when the roll turns on something more: where the source of a
- * Frightened reactor's fear is.
+ * asked only when something more counts: here, where the source of a Frightened
+ * reactor's fear is.
  */
 function reactionAttackUnsettledRollModeResult(
   context: ReactionAttackCommandContext,
@@ -815,8 +817,17 @@ function reactionAttackFills(
   subject: OpportunityAttackResolutionInput["subject"],
   fills: OpportunityAttackResolutionInput["fills"],
 ): OpportunityAttackResolutionInput["fills"] {
-  return subject.command === "releaseReadiedAttack"
-    ? readiedReleaseFills(subject, fills)
+  if (subject.command === "releaseReadiedAttack")
+    return readiedReleaseFills(subject, fills);
+  // The answer about the target says again what came with the decision.
+  return fills.some(
+    ({ kind, holeId }) =>
+      kind === "targetChoice" && holeId === ATTACK_TARGET_HOLE_ID,
+  )
+    ? fills.filter(
+        ({ kind, holeId }) =>
+          kind !== "targetSpatialFacts" || holeId !== ATTACK_TARGET_HOLE_ID,
+      )
     : fills;
 }
 
@@ -924,7 +935,7 @@ function reactionAttackTargetSpatialFacts(input: {
     return { tag: "invalid", message: suppliedFactIssue };
   }
   const facts = reactionAttackDistanceFacts(input, suppliedDistanceFeet);
-  if (facts === undefined) return missingReactionAttackDistance(input.fillSet);
+  if (facts === undefined) return missingReactionAttackDistance(input);
   const deflectionIssue = attackDeflectionIssue(
     input.state,
     input.subject.reactorId,
@@ -966,16 +977,21 @@ function reactionAttackTargetSpatialFacts(input: {
 
 /**
  * A fixed-target reaction attack with no distance, or one whose hit moves its
- * target: with no target input yet it asks for its target's facts, and any
- * other input lacks the distance fact.
+ * target or can be answered by it: with no target input yet it asks for its
+ * target's facts, and any other input lacks the distance fact.
  */
-function missingReactionAttackDistance(
-  fillSet: ResolvedAttackFillSet,
-):
+function missingReactionAttackDistance({
+  subject,
+  fillSet,
+}: Pick<
+  Parameters<typeof reactionAttackTargetSpatialFacts>[0],
+  "subject" | "fillSet"
+>):
   | { readonly tag: "needsTargetFacts" }
   | { readonly tag: "invalid"; readonly message: string } {
   return fillSet.targetId === undefined &&
-    fillSet.targetSpatialFacts.length === 0
+    (fillSet.targetSpatialFacts.length === 0 ||
+      !reactionAttackAsksForDistance(subject))
     ? { tag: "needsTargetFacts" }
     : {
         tag: "invalid",
@@ -996,8 +1012,10 @@ function fixedReactionAttackTargetHole(
   attack: BoundSupportedAttackActionOption,
 ): ReturnType<typeof attackTargetHole> {
   const hole = attackTargetHole(state, subject.reactorId, attack);
+  const { damageTakenReactionRequests: _ofEveryTarget, ...ownHole } = hole;
   return {
-    ...hole,
+    ...ownHole,
+    ...reactionAttackDamageTakenReactionRequestsField(state, subject),
     attack: {
       ...hole.attack,
       ...(reactionAttackAsksForDistance(subject)
@@ -1006,6 +1024,21 @@ function fixedReactionAttackTargetHole(
     },
     choices: [subject.targetId],
   };
+}
+
+/**
+ * What the table says of the target's Reactions to the attack's damage. The
+ * attacker has spent its own Reaction on the attack.
+ */
+function reactionAttackDamageTakenReactionRequestsField(
+  state: BattleState,
+  { reactorId, targetId }: OpportunityAttackResolutionInput["subject"],
+): ReturnType<typeof damageTakenReactionRequestsField> {
+  return damageTakenReactionRequestsField(state, {
+    damageSourceId: reactorId,
+    damagedIds: [targetId],
+    distanceIsAsked: true,
+  });
 }
 
 function reactionAttackDistanceFact(input: {
@@ -2555,10 +2588,25 @@ function reactionAttackDistanceFacts(
     subject: input.subject,
     attack: input.attack,
   });
-  return distanceFact === undefined || movedTargetFactsAreMissing(input)
+  return distanceFact === undefined ||
+    movedTargetFactsAreMissing(input) ||
+    targetReactionFactsAreMissing(input)
     ? undefined
     : [...input.fillSet.targetSpatialFacts, distanceFact];
 }
+
+/** The target could react to the damage, and the table hasn't been asked how near and in sight the attacker is. */
+const targetReactionFactsAreMissing = ({
+  state,
+  subject,
+  fillSet,
+}: Pick<
+  Parameters<typeof reactionAttackTargetSpatialFacts>[0],
+  "state" | "subject" | "fillSet"
+>): boolean =>
+  fillSet.targetId === undefined &&
+  reactionAttackDamageTakenReactionRequestsField(state, subject)
+    .damageTakenReactionRequests !== undefined;
 
 /** The attack pushes or pulls on a hit, and the table hasn't said where to. */
 function movedTargetFactsAreMissing({
