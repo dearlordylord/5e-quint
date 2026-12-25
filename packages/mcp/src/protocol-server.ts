@@ -138,9 +138,9 @@ const ADVERTISED = new WeakMap<
 
 /** What servers in one process advertise, built once for the same definitions. */
 function advertisedToolDefinitions(
-  ...[definitions, transport, toolSurface]: Required<
-    Parameters<typeof buildAdvertisedToolDefinitions>
-  >
+  definitions: readonly ProtocolToolDefinition[],
+  transport: "hosted" | "localProcess",
+  toolSurface: McpToolSurface,
 ): readonly ProtocolToolDefinition[] {
   const known =
     ADVERTISED.get(definitions) ??
