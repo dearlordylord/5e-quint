@@ -164,13 +164,15 @@ function judge(
       world: ({ fits, ruledOut, offered }) => {
         const refusals: string[] = [];
         let next: Reached | undefined;
+        // Each creature that the question offers can be the one, with the facts
+        // that it asks for. Elsewhere one of the table's guesses has to fit.
+        const offersEach = "choices" in question;
         for (const fill of fits) {
           const result = answer(at.position, fill);
-          if (Result.isSuccess(result)) {
-            next = reachedBy(at, fill, result.success, false);
-            break;
-          }
-          refusals.push(`${inShort(fill)}: ${result.failure}`);
+          if (Result.isFailure(result))
+            refusals.push(`${inShort(fill)}: ${result.failure}`);
+          else next ??= reachedBy(at, fill, result.success, false);
+          if (next !== undefined && !offersEach) break;
         }
         return {
           findings: [
@@ -179,7 +181,11 @@ function judge(
               : [found("no way out if nobody is there")]),
             ...(next === undefined
               ? [found("takes no answer", refusals.join(" | "))]
-              : []),
+              : offersEach
+                ? refusals.map((refusal) =>
+                    found("refuses an answer that can be true", refusal),
+                  )
+                : []),
             ...offered.flatMap((fill) => {
               const result = answer(at.position, fill);
               return Result.isFailure(result)

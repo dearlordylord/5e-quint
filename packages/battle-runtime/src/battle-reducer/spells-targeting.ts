@@ -189,9 +189,19 @@ function spellTargetFactRequest(
     // attack against one creature within 5 feet of the force".
     return { acceptsNotTaken: true };
   }
-  return invocation.procedure === "fallingCreatureMitigationReaction"
+  if (invocation.procedure === "fallingCreatureMitigationReaction") return {};
+  const { spellTargetSpatialFactRequest: request } =
+    ordinarySpellTargetSpatialFactRequest(actorId, invocation);
+  return request === undefined
     ? {}
-    : ordinarySpellTargetSpatialFactRequest(actorId, invocation);
+    : {
+        spellTargetSpatialFactRequest: {
+          ...request,
+          ...(spellInvocationRequiresKnownWillingTarget(invocation)
+            ? { requiresKnownWillingTarget: true as const }
+            : {}),
+        },
+      };
 }
 
 export function spellTargetHole(
@@ -1065,6 +1075,21 @@ export function spellTargetIsLegal(
   ...args: Parameters<typeof spellTargetAdmission>
 ): boolean {
   return spellTargetAdmission(...args) !== null;
+}
+
+/**
+ * Why a target that {@link spellTargetAdmission} refuses is refused: its answer
+ * doesn't say that it is willing, or else what the spell's procedure says.
+ */
+export function spellTargetRefusal(
+  otherwise: string,
+  ...args: Parameters<typeof spellTargetAdmission>
+): string {
+  const [, , , invocation] = args;
+  return spellInvocationRequiresKnownWillingTarget(invocation) &&
+    spellTargetSatisfiesNonDispositionRequirements(...args)
+    ? "Spell target must be willing: its answer needs a spellTargetKnownWilling fact."
+    : otherwise;
 }
 
 function spellTargetNonDispositionAdmission(

@@ -73,6 +73,10 @@ export const NO_TARGET_INSTRUCTION =
 export const IMPOSSIBLE_READIED_SPELL_INSTRUCTION =
   "When endsReactionIfImpossible is true in hole.spellTargetSpatialFactRequest or hole.spellObjectTargetSpatialFactRequest, a readied spell is being released: report the chosen target's distanceFeet and cover as they are now. A distance beyond rangeFeet, or cover total, is a valid answer: it ends the release with no effect, the Reaction stays unspent, the spell stays readied with its Concentration, and the battle goes on. If the caster chooses another target instead, name that one. When a spellTargetAllocation says it and no creature can be a target, the answer is value.allocations [] with spatialFacts []: it ends the release the same way.";
 
+/** Spells for willing creatures only, such as Resistance and Haste (SRD 5.2.1). */
+export const KNOWN_WILLING_INSTRUCTION =
+  "When hole.spellTargetSpatialFactRequest.requiresKnownWillingTarget or hole.requiresKnownWillingTargets is true, the spell takes only a willing creature: for each chosen target except the caster, ask whether it is willing, and if it is, include one spellTargetKnownWilling fact {casterId, targetId, sourceProcedureRef}. Without it that target is refused.";
+
 /** A feature's targets, each with a fact of the table (SRD 5.2.1 "Bardic Inspiration", "Preserve Life", "Grapple"). */
 export const CHOSEN_TARGET_FACT_INSTRUCTION =
   "When a hole has targetSpatialFactRequest, include one spatialFacts entry for each chosen target that the table confirms: a copy of that request with the target's targetId added (carriedCreatureId for a creature that a Monk carries: it is willing, Large or smaller and within 5 feet; objectId for the metal object of Heat Metal). Without it the fill is refused. When the hole has targetHearingFactRequest too, the target must see or hear the user: if it hears the user, add a copy of that request with the same targetId; if it only sees the user, state the table's sightFacts on the first entry when distance, cover, the sight line, light or obscurement could stop that.";

@@ -83,12 +83,13 @@ const SpellTargetHoleSchema = Schema.Struct({
     casterId: Schema.String,
     sourceProcedureRef: Schema.String,
     requiresEnemyProximityQualification: Schema.optionalKey(Schema.Boolean),
+    requiresKnownWillingTarget: Schema.optionalKey(Schema.Boolean),
   }),
 });
 
 /**
- * Chooses a spell's target within its range, or where `place` puts it, and
- * reports what `reports` says.
+ * Chooses a spell's target within its range, or where `place` puts it. A
+ * creature that has to be willing is, if the question asks. Reports what `reports` says.
  */
 export const castsAt =
   (
@@ -102,16 +103,11 @@ export const castsAt =
     const { casterId, sourceProcedureRef, ...asked } = Schema.decodeUnknownSync(
       SpellTargetHoleSchema,
     )(hole).spellTargetSpatialFactRequest;
+    const chosen = { casterId, targetId, sourceProcedureRef };
     return {
       value: targetId,
       spatialFacts: [
-        {
-          kind: "spellTarget",
-          casterId,
-          targetId,
-          sourceProcedureRef,
-          ...place,
-        },
+        { kind: "spellTarget", ...chosen, ...place },
         ...(asked.requiresEnemyProximityQualification === true
           ? [
               {
@@ -121,6 +117,9 @@ export const castsAt =
                 enemies: [],
               },
             ]
+          : []),
+        ...(asked.requiresKnownWillingTarget === true && targetId !== casterId
+          ? [{ kind: "spellTargetKnownWilling", ...chosen }]
           : []),
         ...reports(hole),
       ],

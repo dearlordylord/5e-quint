@@ -19,7 +19,8 @@ export type Handling =
     }
   /**
    * Somebody or something has to be there. `fits` are answers for when it is,
-   * the engine has to take one. `ruledOut` are answers for when it isn't: too
+   * the engine has to take one, and each one where the question lists its
+   * choices. `ruledOut` are answers for when it isn't: too
    * far, behind Total Cover, no room. `offered` are those of them that the
    * question itself offers, so the engine has to take every one.
    */

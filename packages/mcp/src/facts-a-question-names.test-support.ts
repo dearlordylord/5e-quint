@@ -51,11 +51,6 @@ const KNOWN_GAPS: readonly {
     why: "The object of Light is refused without it (#1319).",
   },
   {
-    fact: "spellTargetKnownWilling",
-    question: "Spell target",
-    why: "The target of Haste or Resistance is refused without it (#1357).",
-  },
-  {
     fact: "spellCasterWithinReactionRange",
     question: "Spell-cast Reaction facts",
     why: "Counterspell isn't offered without it, and the question names only the spell that is cast.",

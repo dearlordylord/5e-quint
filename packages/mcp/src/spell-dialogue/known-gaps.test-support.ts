@@ -42,6 +42,13 @@ const KNOWN_GAPS: Readonly<Record<string, readonly Gap[]>> = {
       why: "Nobody holds a weapon in this battle.",
     },
   ],
+  pass_without_trace: [
+    {
+      question: "spellTargetList: Spell targets",
+      why: "The spell always covers its caster, and the question doesn't say so.",
+      also: "refuses an answer that can be true",
+    },
+  ],
   sleep: [
     {
       question:

@@ -13,6 +13,7 @@ import {
   PUSH_REQUEST_INSTRUCTION,
   IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
   IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
+  KNOWN_WILLING_INSTRUCTION,
   NOT_TAKEN_INSTRUCTION,
   NO_TARGET_INSTRUCTION,
   OBJECT_CONTACT_INSTRUCTION,
@@ -64,6 +65,15 @@ const FACT_INSTRUCTIONS: readonly {
     applies: (hole) =>
       spellTargetRequest(hole)?.endsReactionIfImpossible === true,
     instruction: IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      (hole.kind === "targetChoice" &&
+        hole.spellTargetSpatialFactRequest?.requiresKnownWillingTarget ===
+          true) ||
+      (hole.kind === "spellTargetList" &&
+        hole.requiresKnownWillingTargets === true),
+    instruction: KNOWN_WILLING_INSTRUCTION,
   },
   {
     applies: (hole) =>
