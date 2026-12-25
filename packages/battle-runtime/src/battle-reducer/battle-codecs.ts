@@ -4019,6 +4019,16 @@ const BattleHolePayloadMembers = [
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("grantedFlightEndDisposition"),
     targetId: CombatantId,
+    fallingCreatureReactionRequests: Schema.optionalKey(
+      Schema.NonEmptyArray(
+        Schema.Struct({
+          kind: Schema.Literal("fallingCreatureMitigationTrigger"),
+          reactorId: CombatantId,
+          sourceProcedureRef: BattleProcedureExecutionRef,
+          rangeFeet: MovementFeet,
+        }),
+      ),
+    ),
   }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,

@@ -3,8 +3,13 @@
 import { movementFeet } from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
-import { tableFactsAskedBy, UNNAMED_FACTS } from "./asked-table-facts.ts";
 import {
+  tableFactsAskedBy,
+  unaskedTableFactIssue,
+  UNNAMED_FACTS,
+} from "./asked-table-facts.ts";
+import {
+  attackRollFill,
   attackTargetFill,
   battleId,
   characterSeed,
@@ -35,9 +40,14 @@ import {
   sacredFlameUnitId,
   spellCasterId,
   spellTargetId,
+  spikeGrowthAreaId,
+  spikeGrowthUnitId,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
+  abilityChoiceFill,
+  bonusSpellAct,
+  POINT_IN_PLAIN_VIEW,
   spellAct,
   spellTargetFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
@@ -105,7 +115,16 @@ function holesOf({
 }
 
 const answer = (
-  { resolution, transaction }: Pick<Open, "resolution" | "transaction">,
+  {
+    resolution,
+    transaction,
+  }: Pick<
+    Extract<
+      BattleRuntimeTransactionResult,
+      { readonly tag: "needsHoles" | "invalid" }
+    >,
+    "resolution" | "transaction"
+  >,
   subject: BattleSubject,
   ...fills: readonly BattleFill[]
 ) =>
@@ -227,6 +246,162 @@ describe("an answer with a fact that its question doesn't ask for", () => {
   });
 });
 
+describe("an answer among several of one operation", () => {
+  const settle = (
+    subject: BattleSubject,
+    start: Pick<Open, "resolution" | "transaction"> | null,
+    ...fills: readonly BattleFill[]
+  ) =>
+    settleBattleRuntimeTransaction({
+      session: start?.resolution.session ?? fight(),
+      transaction: start?.transaction ?? null,
+      operation: { kind: "ordinarySubject", subject, fills },
+    });
+
+  test.each(["not begun yet", "begun"])(
+    "with an unasked fact, before a wrong one, leaves the act open that is %s",
+    (act) => {
+      const { open, subject } = attacking();
+      const aimed = needsAnswer(answer(open, subject, hitsGoblin(open)));
+      const hit = attackRollFill(findHole(holesOf(aimed), "attackRoll"), {
+        total: 25,
+        naturalD20: 15,
+      });
+      const refused = settle(
+        subject,
+        act === "begun" ? open : null,
+        hitsGoblin(open, aFactNobodyAskedFor),
+        { kind: "damageTypeChoice", holeId: hit.holeId, value: "fire" },
+      );
+      expect(refused).toMatchObject({
+        tag: "invalid",
+        resolution: {
+          message: expect.stringContaining("helpAttackTargetWithin5Feet"),
+        },
+      });
+      if (refused.tag !== "invalid") return;
+      expect(holesOf(refused)).toEqual(holesOf(open));
+      const again = needsAnswer(answer(refused, subject, hitsGoblin(open)));
+      expect(holesOf(needsAnswer(answer(again, subject, hit)))).toMatchObject([
+        { kind: "rolledDice" },
+      ]);
+    },
+  );
+
+  test("is refused for an unasked fact of its own, after one that is right", () => {
+    const session = spellBattle({
+      preparedSpells: [spellRecord("hex")],
+      spellSlots: [{ spellLevel: 1, count: 1 }],
+    });
+    const { subject, initialHoles } = bonusSpellAct({
+      session,
+      spellId: "hex",
+    });
+    const target = spellTargetFill(
+      findHole(initialHoles, "targetChoice"),
+      "hex",
+      spellCasterId,
+      spellTargetId,
+    );
+    const casts = (...more: readonly Fact[]) =>
+      settleBattleRuntimeTransaction({
+        session,
+        transaction: null,
+        operation: {
+          kind: "ordinarySubject",
+          subject,
+          fills: [
+            abilityChoiceFill(findHole(initialHoles, "abilityChoice"), "str"),
+            {
+              ...target,
+              spatialFacts: [...(target.spatialFacts ?? []), ...more],
+            },
+          ],
+        },
+      });
+    expect(casts().tag).toBe("settled");
+    expect(casts(aFactNobodyAskedFor)).toMatchObject({
+      tag: "invalid",
+      resolution: {
+        message: expect.stringContaining("helpAttackTargetWithin5Feet"),
+      },
+    });
+  });
+});
+
+describe("a question that asks for a part of the facts", () => {
+  test("takes of each creature's Opportunity Attack only what its own entry names", () => {
+    const { open } = begun(() => ({
+      tag: "runtimeCommand",
+      actorId: fighterId,
+      command: "move",
+    }));
+    const hole = findHole(holesOf(open), "movement");
+    const [reactor] = hole.opportunityAttackReactors;
+    if (reactor === undefined) throw new Error("Expected the Goblin.");
+    const {
+      distanceFeet: _asked,
+      cover: _given,
+      ...sight
+    } = POINT_IN_PLAIN_VIEW;
+    for (const [field, other, report] of [
+      ["cover", "moverSightFacts", { cover: "half" }],
+      ["moverSightFacts", "cover", { moverSightFacts: sight }],
+    ] as const) {
+      const fill = movementFill(hole, {
+        distanceFeet: 10,
+        provokedOpportunityAttacks: [
+          { reactorId: goblinId, distanceFeet: movementFeet(5), ...report },
+        ],
+      });
+      const issueWhen = (
+        factRequests: (typeof reactor)["factRequests"],
+      ): string | null =>
+        unaskedTableFactIssue(
+          {
+            ...hole,
+            opportunityAttackReactors: [{ ...reactor, factRequests }],
+          },
+          fill,
+          undefined,
+        );
+      expect(issueWhen([{ field }])).toBeNull();
+      expect(issueWhen([{ field: other }])).toContain(
+        `${field} of ${goblinId}'s Opportunity Attack`,
+      );
+    }
+  });
+
+  test("takes the caster's view of a point only if it asks for that", () => {
+    const session = spellBattle({
+      preparedSpells: [spellRecord(spikeGrowthUnitId)],
+      spellSlots: [{ spellLevel: 2, count: 1 }],
+    });
+    const { initialHoles } = spellAct({ session, spellId: spikeGrowthUnitId });
+    const hole = findHole(initialHoles, "spellAreaChoice");
+    const { requiresCasterSight: _asked, ...unasking } = hole;
+    const fill: BattleFill = {
+      kind: "spellAreaChoice",
+      holeId: hole.holeId,
+      value: {
+        kind: "unanchoredPointOriginGroundSquareArea",
+        areaId: spikeGrowthAreaId,
+        casterSightFacts: POINT_IN_PLAIN_VIEW,
+      },
+    };
+    expect(
+      unaskedTableFactIssue(
+        { ...hole, requiresCasterSight: true },
+        fill,
+        undefined,
+      ),
+    ).toBeNull();
+    expect(unaskedTableFactIssue(unasking, fill, undefined)).toContain(
+      "casterSightFacts",
+    );
+  });
+});
+
 // SRD 5.2.1 spells.md, "Sacred Flame": "The target gains no benefit from Half
 // Cover or Three-Quarters Cover for this save." Total Cover still counts.
 test("a spell without an attack roll asks for its target's cover, and not for the distance", () => {
@@ -333,7 +508,7 @@ describe.each([
         transaction: null,
         resolution: {
           message:
-            'The question "Spell-cast Reaction facts" doesn\'t ask for a spellCasterWithinReactionRange fact that copies none of its entries. Answer it without that.',
+            'A spellCasterWithinReactionRange fact copies none of the entries of the question "Spell-cast Reaction facts". Copy the entry of the creature that it is about.',
         },
       });
       if (refused.tag === "defect") throw new Error("Expected a refusal.");

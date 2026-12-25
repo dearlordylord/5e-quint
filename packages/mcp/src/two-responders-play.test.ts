@@ -16,7 +16,11 @@ import {
   THIRD_CASTER,
   threeSorcerers,
 } from "./cancelled-battle-action.test-support.ts";
-import { failsSave } from "./damage-reaction-answers.test-support.ts";
+import {
+  failsSave,
+  rollsSpellDamage,
+  sendsDartsAt,
+} from "./damage-reaction-answers.test-support.ts";
 import {
   JsonSchema,
   type Played,
@@ -39,24 +43,26 @@ const RESPONDERS = [
   [THIRD_CASTER, SECOND_CASTER],
 ] as const;
 
-/** This creature casts its Reaction spell, and answers each question listed with it. */
-async function castsReaction(
-  table: Table,
+/** The Reaction spells that the creature is offered, with their questions. */
+const spellsOf = (offered: Played, responderId: string) =>
+  (offered.operation.result.envelope.frontier.choices ?? []).flatMap(
+    ({ choice }) =>
+      choice?.subject?.command === REACTION_SPELL &&
+      choice.subject.reactorId === responderId
+        ? [choice]
+        : [],
+  );
+type OfferedSpell = ReturnType<typeof spellsOf>[number];
+
+/** The decision to cast it, which answers each question listed with it. */
+function castingOf(
   offered: Played,
-  subject: Json | undefined,
   responderId: string,
   answers: readonly Answer[],
-): Promise<Played> {
-  const { decisionHole, choices, replaySubject } =
-    offered.operation.result.envelope.frontier;
-  const choice = choices
-    ?.map((offer) => offer.choice)
-    .find(
-      (candidate) =>
-        candidate?.subject?.command === REACTION_SPELL &&
-        candidate.subject.reactorId === responderId,
-    );
+  choice: OfferedSpell | undefined = spellsOf(offered, responderId)[0],
+): Json {
   if (choice === undefined) throw new Error(`${responderId} isn't offered it.`);
+  const { decisionHole } = offered.operation.result.envelope.frontier;
   const fills = (choice.initialHoles ?? []).flatMap((hole) =>
     answers.flatMap((answer) => {
       const fill = answer(hole);
@@ -67,7 +73,7 @@ async function castsReaction(
   );
   expect(fills).toHaveLength(answers.length);
   const procedureRef = choice.subject?.procedureRef;
-  return table.answer(replaySubject ?? subject, {
+  return {
     kind: "interruptDecision",
     holeId: decisionHole?.holeId,
     value: {
@@ -75,8 +81,18 @@ async function castsReaction(
       responderId,
       choice: { kind: REACTION_SPELL, procedureRef, fills },
     },
-  });
+  };
 }
+
+/** The entries of the question listed with another creature's casting. */
+const copiesQuestionOf =
+  (offered: Played, responderId: string): Answer =>
+  (hole) =>
+    seesTheCasting(hole) &&
+    spellsOf(offered, responderId)
+      .flatMap(({ initialHoles = [] }) => initialHoles)
+      .map(seesTheCasting)
+      .find((fill) => fill !== undefined);
 
 const responderOffered = (played: Played) =>
   played.operation.result.envelope.frontier.decisionHole?.eligibleResponders;
@@ -86,18 +102,54 @@ it.each(RESPONDERS)(
   async (responder, other) => {
     await Table.play("regular", threeSorcerers(), async (table) => {
       const offered = await table.act(casts("Use Blur."), [seesTheCasting]);
-      const countered = await castsReaction(
-        table,
-        offered,
+      const { text } = await table.tries(
+        castingOf(offered, responder, [copiesQuestionOf(offered, other)]),
+      );
+      expect(text).toContain("copies none of the entries");
+      const countered = await table.answer(
         undefined,
-        responder,
-        [seesTheCasting],
+        castingOf(offered, responder, [seesTheCasting]),
       );
       expect(offeredCommands(countered)).toContain(REACTION_SPELL);
       expect(responderOffered(countered)).toEqual([other]);
       const done = await table.passes(countered, [ifAsked(failsSave(CASTER))]);
       expect(reactionIsAvailable(done, responder)).toBe(false);
       expect(reactionIsAvailable(done, other)).toBe(true);
+      await table.goesOn();
+    });
+  },
+);
+
+// spells.md, "Shield": "you are hit by an attack roll or targeted by the Magic
+// Missile spell".
+it.each(["Shield", "Counterspell"])(
+  "one creature could cast Shield or Counterspell, casts %s, and another could counter that",
+  async (spell) => {
+    await Table.play("regular", threeSorcerers(), async (table) => {
+      const offered = await table.act(casts("Magic Missile"), [
+        seesTheCasting,
+        sendsDartsAt(SECOND_CASTER),
+      ]);
+      const isCounterspell = ({ initialHoles = [] }: OfferedSpell) =>
+        initialHoles.some(({ kind }) => kind === "savingThrowOutcome");
+      const cast = await table.answer(
+        undefined,
+        castingOf(
+          offered,
+          SECOND_CASTER,
+          [seesTheCasting],
+          spellsOf(offered, SECOND_CASTER).find(
+            (choice) => isCounterspell(choice) === (spell === "Counterspell"),
+          ),
+        ),
+      );
+      expect(offeredCommands(cast)).toContain(REACTION_SPELL);
+      expect(responderOffered(cast)).toContain(THIRD_CASTER);
+      const done = await table.passes(cast, [
+        ifAsked(failsSave(CASTER)),
+        ifAsked(rollsSpellDamage(1, 1, 1)),
+      ]);
+      expect(reactionIsAvailable(done, SECOND_CASTER)).toBe(false);
       await table.goesOn();
     });
   },
@@ -155,10 +207,10 @@ it.each(RESPONDERS)(
           },
         })),
       });
-      const cast = await castsReaction(table, offered, subject, responder, [
-        seesTheCasting,
-        slowsTheFaller,
-      ]);
+      const cast = await table.answer(
+        subject,
+        castingOf(offered, responder, [seesTheCasting, slowsTheFaller]),
+      );
       expect(offeredCommands(cast)).toContain(REACTION_SPELL);
       expect(responderOffered(cast)).toContain(other);
       const done = await table.passes(cast, []);

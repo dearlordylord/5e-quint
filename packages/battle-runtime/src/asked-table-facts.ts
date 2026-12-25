@@ -2,10 +2,13 @@
 // and which facts an answer says. The engine refuses a fact that its question
 // didn't ask for: a volunteered one hides that a question forgot to ask.
 //
-// Every field of every question, of its requests and of its facts stands in a
-// table here, so a new one doesn't compile until it says what it asks for.
+// A table here holds every field of a question and what a fact can go without,
+// the fields of a request that can ask for more than one fact, and the lists of
+// facts in an answer. A new one doesn't compile until it stands there. A request
+// for one fact is read by its kind.
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import type {
+  BattleFallingCreatureMitigationTriggerFact,
   BattleFill,
   BattleHole,
   BattleMovementFillValue,
@@ -21,6 +24,7 @@ import type { BattleAttackExecutionSelection } from "./battle-subjects.ts";
 
 type TableFact =
   | BattleTargetSpatialFact
+  | BattleFallingCreatureMitigationTriggerFact
   | BattleOngoingSpellTargetWithinRangeFact
   | BattleProcedureRelationshipFact;
 type FactKind = TableFact["kind"];
@@ -63,47 +67,47 @@ type Facts = readonly AskedTableFact[];
 
 const FACT_DETAILS: {
   readonly [Kind in DetailedFactKind]: Readonly<
-    Record<FactDetailOf<Kind>, `${Kind}.${FactDetailOf<Kind>}`>
+    Record<FactDetailOf<Kind>, true>
   >;
 } = {
   attackObjectTarget: {
-    projectileDeflectedBy: "attackObjectTarget.projectileDeflectedBy",
-    flammability: "attackObjectTarget.flammability",
+    projectileDeflectedBy: true,
+    flammability: true,
   },
   attackTargetDistance: {
-    cover: "attackTargetDistance.cover",
-    attackerCover: "attackTargetDistance.attackerCover",
-    targetSightFacts: "attackTargetDistance.targetSightFacts",
-    projectileDeflectedBy: "attackTargetDistance.projectileDeflectedBy",
+    cover: true,
+    attackerCover: true,
+    targetSightFacts: true,
+    projectileDeflectedBy: true,
   },
   spellTarget: {
-    distanceFeet: "spellTarget.distanceFeet",
-    cover: "spellTarget.cover",
-    attackerCover: "spellTarget.attackerCover",
-    targetSightFacts: "spellTarget.targetSightFacts",
+    distanceFeet: true,
+    cover: true,
+    attackerCover: true,
+    targetSightFacts: true,
   },
   unitFeatureVisibleTargetWithinRange: {
-    sightFacts: "unitFeatureVisibleTargetWithinRange.sightFacts",
+    sightFacts: true,
   },
   visibleSecondaryDamageTarget: {
-    sightFacts: "visibleSecondaryDamageTarget.sightFacts",
+    sightFacts: true,
   },
   spawnedCompanionTouchSpellTarget: {
-    cover: "spawnedCompanionTouchSpellTarget.cover",
+    cover: true,
   },
   spatialMeleeSpellAttackProxyTargetWithinReach: {
-    cover: "spatialMeleeSpellAttackProxyTargetWithinReach.cover",
+    cover: true,
   },
-  spellObjectTarget: { cover: "spellObjectTarget.cover" },
-  spellLeapTargetWithinRange: { cover: "spellLeapTargetWithinRange.cover" },
+  spellObjectTarget: { cover: true },
+  spellLeapTargetWithinRange: { cover: true },
   meleeRedirectTargetWithin5Feet: {
-    sightFacts: "meleeRedirectTargetWithin5Feet.sightFacts",
+    sightFacts: true,
   },
   rangedRedirectTargetWithin60FeetWithoutTotalCover: {
-    sightFacts: "rangedRedirectTargetWithin60FeetWithoutTotalCover.sightFacts",
+    sightFacts: true,
   },
   bardicInspirationTargetWithinRange: {
-    sightFacts: "bardicInspirationTargetWithinRange.sightFacts",
+    sightFacts: true,
   },
 };
 
@@ -134,8 +138,6 @@ const askForNothing = <const Field extends string>(
   ) as Readonly<Record<Field, "nothing">>;
 
 const kindOf = ({ kind }: { readonly kind: FactKind }): Facts => [kind];
-const kindsOf = (requests: readonly { readonly kind: FactKind }[]): Facts =>
-  requests.map(({ kind }) => kind);
 /** A request that names a part of a fact asks for the fact with that part. */
 const kindsAndFieldsOf = (
   requests: readonly (
@@ -153,8 +155,8 @@ const kindsAndFieldsOf = (
   requests.flatMap((request): Facts => {
     if (request.field === undefined) return [request.kind];
     return request.kind === "spellTarget"
-      ? [request.kind, FACT_DETAILS.spellTarget[request.field]]
-      : [request.kind, FACT_DETAILS.attackTargetDistance[request.field]];
+      ? [request.kind, `${request.kind}.${request.field}`]
+      : [request.kind, `${request.kind}.${request.field}`];
   });
 
 type RequestOf<Field extends KeyOf<BattleHole>> = FieldOf<BattleHole, Field>;
@@ -226,6 +228,15 @@ const OBJECT_CONTACT_FACTS: FactsByField<RequestOf<"objectContact">> = {
     required ? ["spellObjectWithinSpellRange"] : [],
   requestsHoldingOrWearing: () => ["spellObjectHoldingOrWearing"],
 };
+
+const SPELL_LEAP_FACTS: FactsByField<
+  RequestOf<"spellLeapTargetSpatialFactRequest">
+> = askForNothing("previousTargetId", "rangeFeet");
+const PUSH_FACTS: FactsByField<RequestOf<"pushRequest">> = askForNothing(
+  "pusherId",
+  "targetId",
+  "upToFeet",
+);
 
 const EVERY_WALK: Facts = [
   "movement.speedKind",
@@ -419,9 +430,10 @@ const FACTS_BY_FIELD: FactsByField<BattleHole> = {
   requiresKnownWillingTargets: () => ["spellTargetKnownWilling"],
   requiresCasterSight: () => ["casterSightFacts"],
   spellAttackFactRequests: kindsAndFieldsOf,
-  spellLeapTargetSpatialFactRequest: () => [
+  spellLeapTargetSpatialFactRequest: (request) => [
     "spellLeapTargetWithinRange",
     "spellLeapTargetWithinRange.cover",
+    ...factsByField(request, SPELL_LEAP_FACTS),
   ],
   noLeapTargetRequest: kindOf,
   spellObjectTargetSpatialFactRequest: (request) => [
@@ -435,7 +447,7 @@ const FACTS_BY_FIELD: FactsByField<BattleHole> = {
   ],
   targetSpatialFactRequest: ({ kind }) =>
     kind === "spatialMeleeSpellAttackProxyTargetWithinReach"
-      ? [kind, FACT_DETAILS[kind].cover]
+      ? [kind, `${kind}.cover`]
       : [kind],
   // A spell's list of creatures has no fact of its own for the sight of them.
   targetSightRequest: (_request, { kind }) =>
@@ -455,10 +467,13 @@ const FACTS_BY_FIELD: FactsByField<BattleHole> = {
   targetHearingFactRequest: kindOf,
   visibleSecondaryDamageTargetRequest: ({ kind }) => [
     kind,
-    FACT_DETAILS[kind].sightFacts,
+    `${kind}.sightFacts`,
   ],
-  pushRequest: () => ["attackForcedMovement"],
-  linkedEffectFactRequests: kindsOf,
+  pushRequest: (request) => [
+    "attackForcedMovement",
+    ...factsByField(request, PUSH_FACTS),
+  ],
+  linkedEffectFactRequests: kindsAndFieldsOf,
   linkedEffectSeparation: kindOf,
   attachedMonsterReachRequest: kindOf,
   sphereFactRequest: kindOf,
@@ -467,8 +482,9 @@ const FACTS_BY_FIELD: FactsByField<BattleHole> = {
   targetRangeFactRequest: kindOf,
   helperReachRequest: kindOf,
   relationshipFactRequest: kindOf,
-  damageTakenReactionRequests: kindsOf,
-  spellCastReactionRequests: kindsOf,
+  damageTakenReactionRequests: kindsAndFieldsOf,
+  spellCastReactionRequests: kindsAndFieldsOf,
+  fallingCreatureReactionRequests: kindsAndFieldsOf,
   reactionReductionRangeFactRequests: () => [
     "reactionRollOrDamageReductionTargetWithinRange",
   ],
@@ -496,39 +512,50 @@ const FACTS_BY_FIELD: FactsByField<BattleHole> = {
 export const tableFactsAskedBy = (hole: BattleHole): ReadonlySet<string> =>
   new Set(factsByField(hole, FACTS_BY_FIELD));
 
-type FactLists = {
-  readonly kind: string;
-  readonly spatialFacts?: readonly TableFact[];
-  readonly relationshipFacts?: readonly TableFact[];
-  readonly reactionReductionRangeFacts?: readonly TableFact[];
+/** Every field of an answer that is a list of facts. */
+type FactListField = {
+  [Key in KeyOf<BattleFill>]: [FieldOf<BattleFill, Key>] extends [never]
+    ? never
+    : FieldOf<BattleFill, Key> extends readonly TableFact[]
+      ? Key
+      : never;
+}[KeyOf<BattleFill>];
+const FACT_LISTS: Readonly<Record<FactListField, true>> = {
+  spatialFacts: true,
+  relationshipFacts: true,
+  reactionReductionRangeFacts: true,
+};
+type FactLists = { readonly kind: string } & {
+  readonly [Field in FactListField]?: readonly TableFact[];
 };
 
-const factsOfLists = ({
-  spatialFacts,
-  relationshipFacts,
-  reactionReductionRangeFacts,
-}: FactLists): readonly TableFact[] => [
-  ...(spatialFacts ?? []),
-  ...(relationshipFacts ?? []),
-  ...(reactionReductionRangeFacts ?? []),
-];
+const factsOfLists = (lists: FactLists): readonly TableFact[] =>
+  (Object.keys(FACT_LISTS) as FactListField[]).flatMap(
+    (field) => lists[field] ?? [],
+  );
 
-/** The facts in the lists of an answer, and of the new target that it names. */
+/** The facts in the lists of an answer, of the new target and of the fall that it names. */
 const factsIn = (fill: BattleFill): readonly TableFact[] => [
   ...factsOfLists(fill),
   ...(fill.kind === "targetingSaveInterdictionOutcome" &&
   fill.value.failedOutcome?.kind === "newTarget"
     ? factsOfLists(fill.value.failedOutcome)
     : []),
+  ...(fill.kind === "grantedFlightEndDisposition" &&
+  fill.value.kind === "cannotStopFall"
+    ? fill.value.reactionSpellTargetFacts
+    : []),
 ];
 
 function detailsOf(fact: TableFact): Facts {
-  const details: Readonly<Partial<Record<string, AskedTableFact>>> =
+  const details: Readonly<Partial<Record<string, true>>> =
     fact.kind in FACT_DETAILS
       ? FACT_DETAILS[fact.kind as DetailedFactKind]
       : {};
   return Object.entries(fact).flatMap(([field, value]) =>
-    value === undefined || details[field] === undefined ? [] : details[field],
+    value === undefined || details[field] === undefined
+      ? []
+      : [`${fact.kind}.${field}` as AskedTableFact],
   );
 }
 
@@ -613,6 +640,11 @@ function reportOfNoEntry(
           ({ requiresVisibleSource: _asked, ...entry }) => entry,
         )
       : []),
+    ...("fallingCreatureReactionRequests" in hole
+      ? (hole.fallingCreatureReactionRequests ?? []).map(
+          ({ rangeFeet: _asked, ...entry }) => entry,
+        )
+      : []),
   ];
   const known = new Set(
     standing === undefined ? [] : reactionReports(standing).map(factKey),
@@ -624,7 +656,7 @@ function reportOfNoEntry(
   );
   return unknown === undefined
     ? undefined
-    : `a ${unknown.kind} fact that copies none of its entries`;
+    : `A ${unknown.kind} fact copies none of the entries of the question "${hole.label}". Copy the entry of the creature that it is about.`;
 }
 
 const factKey = (fact: TableFact): string => canonicalStructuralKey(fact);
@@ -633,7 +665,8 @@ const reactionReports = (fill: BattleFill) =>
   factsIn(fill).filter(
     (fact) =>
       fact.kind === "spellCasterWithinReactionRange" ||
-      fact.kind === "damageSourceWithinReactionRange",
+      fact.kind === "damageSourceWithinReactionRange" ||
+      fact.kind === "fallingCreatureMitigationTrigger",
   );
 
 /**
@@ -710,11 +743,10 @@ export function unaskedTableFactIssue(
   ]);
   const unasked =
     tableFactsSaidBy(fill).find((fact) => !asked.has(fact)) ??
-    reportOfNoEntry(hole, fill, standing) ??
     (hole.kind === "movement" && fill.kind === "movement"
       ? unaskedReport(hole.opportunityAttackReactors, fill.value)
       : undefined);
   return unasked === undefined
-    ? null
+    ? (reportOfNoEntry(hole, fill, standing) ?? null)
     : `The question "${hole.label}" doesn't ask for ${unasked}. Answer it without that.`;
 }

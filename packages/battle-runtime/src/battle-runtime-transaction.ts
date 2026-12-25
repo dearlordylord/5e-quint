@@ -3210,7 +3210,6 @@ function resolveOperation(
   input: OperationToResolve,
 ): BattleRuntimeResolutionResult {
   const resolution = resolveOperationAnswers(input);
-  if (resolution.tag === "invalid") return resolution;
   if (sendsAnswerAheadOfRoll(input, resolution))
     return invalidTransactionRetryResolution(input.session, input.transaction, {
       reason: "invalidFill",
@@ -3218,22 +3217,32 @@ function resolveOperation(
     });
   return input.isReplay === true
     ? resolution
-    : (unaskedFactRefusal(input) ?? resolution);
+    : (unaskedFactRefusal(input, resolution) ?? resolution);
 }
 
 /**
  * Refuses an operation that says a fact of the table which its question, as it
- * was asked, doesn't ask for. The question stays open. A saved game is replayed
- * without this check: its answers were taken before.
+ * was asked, doesn't ask for. The question stays open. An answer that is wrong
+ * in another way keeps its own refusal, and only those before it are checked. A
+ * saved game is replayed without this check: its answers were taken before.
  */
 function unaskedFactRefusal(
   input: OperationToResolve,
+  resolution: BattleRuntimeResolutionResult,
 ): InvalidResolution | null {
   for (const [index, fill] of answersOf(input.operation).entries()) {
     if (tableFactsSaidBy(fill).length === 0) continue;
     const asked = questionsForAnswer(input, index);
     // After a Reaction window that the answers before it open, nobody has asked yet.
     if (asked === null) return null;
+    if (
+      resolution.tag === "invalid" &&
+      resolveOperationAnswers({
+        ...input,
+        operation: operationUpToAnswer(input.operation, index + 1),
+      }).tag === "invalid"
+    )
+      return null;
     const message = unaskedFactIssue(input, asked.holes, fill);
     if (message !== null)
       return {
@@ -4702,12 +4711,17 @@ function pendingFrontierResubmissionIssue(
     );
     return (
       previous !== undefined &&
+      !isTargetAfterItsFacts(previous, fill) &&
       !battleResubmittedFillKeepsAcceptedFill(previous, fill)
     );
   })
     ? PENDING_FRONTIER_RESUBMISSION_CHANGED_MESSAGE
     : null;
 }
+
+/** The facts that came with a Reaction's decision leave its question for the target open. */
+const isTargetAfterItsFacts = (previous: BattleFill, fill: BattleFill) =>
+  previous.kind === "targetSpatialFacts" && fill.kind === "targetChoice";
 
 function nonEmpty<T>(
   values: readonly T[],

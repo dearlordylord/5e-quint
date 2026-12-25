@@ -33,6 +33,7 @@ import {
   requestedGrappleOutcomeValue,
   requestedSavingThrowValue,
 } from "./battle-saving-throw-input-schema.ts";
+import { GRANTED_FLIGHT_END_INSTRUCTION } from "../battle-table-fact-instructions.ts";
 import { battleAreaInputInstructions } from "./battle-area-input-instructions.ts";
 import { d20RollModifierInstructions } from "./d20-roll-modifier-input-instructions.ts";
 import {
@@ -128,9 +129,7 @@ function contextualInputInstructions(
         ]
       : []),
     ...(hole.kind === "grantedFlightEndDisposition"
-      ? [
-          "Use notAloft if the creature was on the ground, or canStopFall with the reason if the table confirms it can stop the fall. For cannotStopFall, include reactionSpellTargetFacts, using [] if there are no eligible Reaction targets.",
-        ]
+      ? [GRANTED_FLIGHT_END_INSTRUCTION]
       : []),
     ...(isAllocatedSpellDamageRollHole(hole)
       ? [

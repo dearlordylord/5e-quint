@@ -109,7 +109,7 @@ it("a wrong copy of Counterspell's range is refused on the regular surface, and 
     const orb: Parameters<Table["act"]>[0] = ({ label, summary }) =>
       label === "Chromatic Orb" && !summary.startsWith("Ready");
     await expect(table.act(orb, [wrongRange])).rejects.toThrow(
-      "copies none of its entries",
+      "copies none of the entries",
     );
     // The act isn't begun, and offers its questions again.
     const offered = await table.act(orb, [

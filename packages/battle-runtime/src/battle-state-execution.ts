@@ -10482,6 +10482,15 @@ export type BattleGrantedFlightEndDispositionHole = {
   readonly kind: "grantedFlightEndDisposition";
   readonly label: string;
   readonly targetId: CombatantId;
+  /**
+   * What the table has to report before a creature may react to the fall
+   * (Feather Fall), if it is the one that falls, or sees it within `rangeFeet`.
+   */
+  readonly fallingCreatureReactionRequests?: ReadonlyNonEmptyArray<
+    Omit<BattleFallingCreatureMitigationTriggerFact, "witness"> & {
+      readonly rangeFeet: MovementFeet;
+    }
+  >;
 };
 export type BattleWildShapeEquipmentDispositionHole = {
   readonly holeInstanceKey: HoleInstanceKey;
