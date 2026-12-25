@@ -103,8 +103,17 @@ const computed = [
   [table("{ hp: Hp() }"), "Hp"],
   [table("{ hp: MAXIMUM.plus(5) }"), "MAXIMUM.plus"],
   [table("{ ids: ['a'].map((id) => resolve({ id })) }"), "resolve"],
+  [table("['a'].map(runtimeRow)[0]"), "resolve"],
+  [table("['a'].map(resolve)[0]"), "resolve"],
   [witness(rows("resolve({ hp: 6 })")), "resolve"],
   [witness("supportWitness"), "resolve"],
+  [
+    witness(
+      '{ initialProjection: { hp: 5 }, units: ["u"].map(unitOf) }',
+      "const unitOf = (unitId) => ({ unitId, procedures: [{ projectionAfter: resolve({ unitId }) }] });",
+    ),
+    "resolve",
+  ],
   [
     witness(
       '{ initialProjection: { hp: 5 }, units: [{ unitId: "u", procedures: [row(resolve({ hp: 6 }))] }] }',

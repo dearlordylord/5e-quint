@@ -42,6 +42,7 @@ const valueMethods = new Set([
   "toReversed",
   "toSorted",
 ]);
+const callbackMethods = new Set(["filter", "flatMap", "map", "toSorted"]);
 const valueGlobals = new Set([
   "Array",
   "BigInt",
@@ -299,6 +300,15 @@ function createReader(readText) {
     );
   }
 
+  // What the callbacks of a call such as `rows.map(...)` return, inline or named.
+  const callbackResults = (call, bindings) =>
+    call.arguments.flatMap((argument) => {
+      const callback = resolve(argument, bindings);
+      return callback.kind === "value" && isCallable(callback.node)
+        ? returnedExpressions(callback.node)
+        : [];
+    });
+
   const isRawLiteral = (expression, bindings) => {
     const { kind, node, partial } = resolve(expression, bindings);
     return (
@@ -352,13 +362,20 @@ function createReader(readText) {
       }
       return undefined;
     };
-    const callbacks = call.arguments
-      .filter(isCallable)
-      .flatMap(returnedExpressions);
     const method = memberName(call.expression);
     if (valueMethods.has(method)) {
+      const importedCallback = callbackMethods.has(method)
+        ? call.arguments.find(
+            (argument) => resolve(argument, bindings).kind === "external",
+          )
+        : undefined;
+      if (importedCallback !== undefined) return importedCallback.getText();
       return firstOf(
-        [call.expression.expression, ...call.arguments, ...callbacks],
+        [
+          call.expression.expression,
+          ...call.arguments,
+          ...callbackResults(call, bindings),
+        ],
         bindings,
       );
     }
@@ -421,10 +438,8 @@ function createReader(readText) {
           }
           return;
         }
-        for (const callback of node.arguments.filter(isCallable)) {
-          for (const returned of returnedExpressions(callback)) {
-            visit(returned, bindings);
-          }
+        for (const returned of callbackResults(node, bindings)) {
+          visit(returned, bindings);
         }
       }
       ts.forEachChild(node, (child) => visit(child, bindings));
