@@ -185,10 +185,7 @@ export function resolveLinkedDefenseResistanceDamageShareSeparationCommand(
       candidate.kind === "linkedDefenseResistanceDamageShare" &&
       spellActiveEffectExecutionRef(candidate) === input.subject.effectRef,
   );
-  if (
-    effect === undefined ||
-    effect.sourceCombatantId !== input.subject.actorId
-  ) {
+  if (effect === undefined) {
     return invalidResult(
       input.state,
       "staleSubject",

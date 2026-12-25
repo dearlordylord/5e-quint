@@ -444,7 +444,7 @@
     },
     "packages/battle-runtime/src/battle-reducer/unit-feature-discovery.ts": {
       "module/binding:sacredWeaponHeldMeleeWeapons": 13,
-      "module/binding:supportedUnitFeatureActs/call:actor.origin.execution.procedureBindings.flatMap:argument-0": 24
+      "module/binding:supportedUnitFeatureActs/call:actor.origin.execution.procedureBindings.flatMap:argument-0": 23
     },
     "packages/battle-runtime/src/battle-reducer/unit-features.ts": {
       "module/binding:attackActionAreaSaveDamageReplacementFills": 9,

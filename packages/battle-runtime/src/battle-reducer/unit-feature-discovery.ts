@@ -10,7 +10,7 @@ import {
   combatantIdsOnBattlefield,
   combatantsOnBattlefield,
 } from "./away-from-battlefield.ts";
-import { Match } from "effect";
+import { Match, Result } from "effect";
 import { canOpenAttackAction } from "./attack-action-start.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import {
@@ -21,6 +21,7 @@ import {
 import {
   canSpendAction,
   canSpendBonusAction,
+  grantUnitActionResource,
 } from "@dnd/shared-algebras/action-economy-algebra";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import type { HoleInstanceKey } from "@dnd/shared-algebras/runtime-hole-algebra";
@@ -121,6 +122,30 @@ export type MechanicalUnitFeature<
   Kind extends UnitFeatureProcedureExecution["kind"],
 > = Extract<UnitFeatureProcedureExecution, { readonly kind: Kind }>;
 
+/** Action Surge is offered only where its action can be granted this turn. */
+function extraActionCanBeGranted(
+  state: BattleState,
+  input: {
+    readonly actorId: CombatantId;
+    readonly procedureRef: BattleProcedureExecutionRef;
+    readonly resource: CharacterBattleResourceState;
+    readonly unitFeature: MechanicalUnitFeature<"extraActionGrant">;
+  },
+): boolean {
+  return (
+    resourceHasUsesRemaining(input.resource) &&
+    !input.resource.usedThisTurn &&
+    Result.isSuccess(
+      grantUnitActionResource(
+        state.currentTurnResources,
+        input.actorId,
+        input.procedureRef,
+        input.unitFeature.restriction,
+      ),
+    )
+  );
+}
+
 export function supportedUnitFeatureActs(
   state: BattleState,
   actorId: CombatantId,
@@ -154,8 +179,12 @@ export function supportedUnitFeatureActs(
         if (resource === undefined) return [];
         if (
           unitFeature?.kind === "extraActionGrant" &&
-          resourceHasUsesRemaining(resource) &&
-          !resource.usedThisTurn
+          extraActionCanBeGranted(state, {
+            actorId,
+            procedureRef,
+            resource,
+            unitFeature,
+          })
         ) {
           return [
             {
