@@ -27,6 +27,8 @@ import {
   testUnitChoiceSourceKey,
 } from "./supported-progression-fill.test-support.ts";
 
+// KERNEL-COVERAGE: parity-witness CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-creation.skill-expertise-choice
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-AUTHOR-BARD-EXPERTISE bard_expertise
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L3MCHAR-02-BARD-EXPERTISE-L9-CLOSURE bard_expertise
 

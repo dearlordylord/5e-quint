@@ -1963,6 +1963,7 @@ function runSelfTest(root) {
   if (choiceClosureIssues.length > 0) {
     fail(`Choice closure self-test failed: ${choiceClosureIssues.join("; ")}`);
   }
+  require("./selected-identity-evidence-lane-self-test.cjs").runSelfTest();
   assertMiningSourceCompleteness(root);
   assertMiningAuditClassAccess(root);
   const levelTwoBands = characterLevelBands(2);

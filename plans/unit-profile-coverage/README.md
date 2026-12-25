@@ -128,6 +128,18 @@ does not satisfy the replay witness for the supported runtime portion of the
 Unit; it only prevents the closed deferred portion from being mistaken for a
 missing witness.
 
+A `selected-identity-replay` owner is an ordinary test that default `pnpm test`
+runs. The [lane check](../../scripts/selected-identity-evidence-lane.cjs) asks
+Vitest which files that is, and rejects a disabled test. The owner writes its
+expected values out as literals, test constants or test helpers that return them,
+because a value that comes from the function under test always matches. The
+[expectation check](../../scripts/selected-identity-expectations.cjs) rejects an
+expected or initial value that code computes, and a replay table whose expected
+values no `toEqual` or `toStrictEqual` reads; its first comment states its limits.
+Some owners are still
+`.mbt.test.ts` files with a Quint replay. The check accepts them until
+[#1440](https://github.com/dearlordylord/5e-quint/issues/1440) moves the last one.
+
 ## Classic Non-SRD Authoring Lane
 
 The standing identity and expression policy is

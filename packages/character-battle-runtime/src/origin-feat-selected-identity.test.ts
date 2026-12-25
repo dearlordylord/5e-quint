@@ -5,7 +5,6 @@ import {
   statBlockId as authoredStatBlockId,
   unitId as authoredUnitId,
 } from "@dnd/shared/game-facts";
-import * as path from "node:path";
 
 import {
   abilityScoreAssignment,
@@ -47,7 +46,6 @@ import {
   buildUnitCatalog,
   srdUnitCollection,
 } from "@dnd/surface/surface/unit-catalog";
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -65,7 +63,6 @@ const ALERT_UNIT_ID = "alert";
 const CRIMINAL_BACKGROUND_UNIT_ID = "background_criminal";
 
 type OriginFeatSelectedIdentityResult =
-  | "init"
   | "criminal-alert-origin-feat"
   | "alert-initiative-handoff";
 type OriginFeatSelectedIdentityProjection = {
@@ -74,28 +71,24 @@ type OriginFeatSelectedIdentityProjection = {
   readonly backgroundUnitId: typeof CRIMINAL_BACKGROUND_UNIT_ID | "none";
   readonly initiativeScore: number;
 };
-type OriginFeatSelectedIdentityDriverAction = Exclude<
-  keyof typeof originFeatSelectedIdentityDriverSchema,
-  "init" | "step"
->;
+type OriginFeatSelectedIdentityAction =
+  keyof typeof originFeatSelectedIdentityActions;
 type SelectedUnitIdentityReplaySequence = {
   readonly name: string;
-  readonly actions: readonly OriginFeatSelectedIdentityDriverAction[];
+  readonly actions: readonly OriginFeatSelectedIdentityAction[];
   readonly expected: OriginFeatSelectedIdentityProjection;
 };
 type SelectedUnitIdentityReplay = {
   readonly taskId: "B7-FEAT-IDENTITY-BATCH";
   readonly unitId: typeof ALERT_UNIT_ID;
-  readonly actions: readonly OriginFeatSelectedIdentityDriverAction[];
+  readonly actions: readonly OriginFeatSelectedIdentityAction[];
   readonly sequences: readonly SelectedUnitIdentityReplaySequence[];
 };
 
-const originFeatSelectedIdentityDriverSchema = {
-  init: {},
-  doFinalizeCriminalAlertOriginFeat: {},
-  doProjectAlertInitiativeHandoff: {},
-  step: {},
-} as const;
+const originFeatSelectedIdentityActions = {
+  doFinalizeCriminalAlertOriginFeat: criminalAlertOriginFeatProjection,
+  doProjectAlertInitiativeHandoff: alertInitiativeHandoffProjection,
+};
 
 const unitCatalogResult = buildUnitCatalog({
   collections: [srdUnitCollection],
@@ -121,7 +114,12 @@ const selectedUnitIdentityReplays = [
       {
         name: "selected-criminal-background-retains-alert-origin-feat",
         actions: ["doFinalizeCriminalAlertOriginFeat"],
-        expected: criminalAlertOriginFeatProjection(),
+        expected: {
+          outcome: "criminal-alert-origin-feat",
+          originFeatUnitId: "alert",
+          backgroundUnitId: "background_criminal",
+          initiativeScore: 0,
+        },
       },
       {
         name: "selected-alert-origin-feat-projects-initiative-handoff",
@@ -129,42 +127,30 @@ const selectedUnitIdentityReplays = [
           "doFinalizeCriminalAlertOriginFeat",
           "doProjectAlertInitiativeHandoff",
         ],
-        expected: alertInitiativeHandoffProjection(),
+        expected: {
+          outcome: "alert-initiative-handoff",
+          originFeatUnitId: "alert",
+          backgroundUnitId: "background_criminal",
+          initiativeScore: 16,
+        },
       },
     ],
   },
 ] as const satisfies ReadonlyArray<SelectedUnitIdentityReplay>;
 
-const originFeatSelectedIdentityStateCheck = stateCheck(
-  normalizeOriginFeatSelectedIdentityQuintState,
-  compareOriginFeatSelectedIdentityState,
-);
-
 describe("Character Battle origin feat selected identity replay", () => {
-  it("replays selected Unit identities deterministically", async () => {
+  it("replays selected Unit identities deterministically", () => {
     for (const replay of selectedUnitIdentityReplays) {
-      const replayedActions = new Set<OriginFeatSelectedIdentityDriverAction>();
+      const replayedActions = new Set<OriginFeatSelectedIdentityAction>();
 
       for (const sequence of replay.sequences) {
-        const driver = createOriginFeatSelectedIdentityDriver()();
+        let runtime: OriginFeatSelectedIdentityProjection | undefined;
 
         for (const actionName of sequence.actions) {
           replayedActions.add(actionName);
-          const action = driver.actions[actionName];
-          if (action === undefined) {
-            throw new Error(
-              `Missing origin feat selected identity driver action ${actionName}.`,
-            );
-          }
-          await action.handler({});
+          runtime = originFeatSelectedIdentityActions[actionName]();
         }
 
-        const runtime = driver.getState?.();
-        if (runtime === undefined) {
-          throw new Error(
-            "Origin feat selected identity driver must expose getState.",
-          );
-        }
         expect(runtime, `${replay.unitId}:${sequence.name}`).toEqual(
           sequence.expected,
         );
@@ -286,54 +272,7 @@ describe("Character Battle origin feat selected identity replay", () => {
       },
     ]);
   });
-
-  it("replays Character Battle origin feat selected identity parity", async () => {
-    await run({
-      spec: path.resolve(
-        import.meta.dirname,
-        "../character-battle-origin-feat-selected-identity.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createOriginFeatSelectedIdentityDriver(),
-      backend: "typescript",
-      nTraces: Number(process.env["MBT_TRACES"] ?? 1),
-      maxSteps: Number(process.env["MBT_STEPS"] ?? 2),
-      stateCheck: originFeatSelectedIdentityStateCheck,
-    });
-  }, 120_000);
 });
-
-function createOriginFeatSelectedIdentityDriver() {
-  return defineDriver(originFeatSelectedIdentityDriverSchema, () => {
-    let projection = initialProjection();
-
-    function reset(): void {
-      projection = initialProjection();
-    }
-
-    return {
-      init: reset,
-      doFinalizeCriminalAlertOriginFeat: () => {
-        projection = criminalAlertOriginFeatProjection();
-      },
-      doProjectAlertInitiativeHandoff: () => {
-        projection = alertInitiativeHandoffProjection();
-      },
-      step: () => {},
-      getState: () => projection,
-    };
-  });
-}
-
-function initialProjection(): OriginFeatSelectedIdentityProjection {
-  return {
-    outcome: "init",
-    originFeatUnitId: "none",
-    backgroundUnitId: "none",
-    initiativeScore: 0,
-  };
-}
 
 function criminalAlertOriginFeatProjection(): OriginFeatSelectedIdentityProjection {
   const build = finalizedFighterBuildForBackground({
@@ -346,16 +285,17 @@ function criminalAlertOriginFeatProjection(): OriginFeatSelectedIdentityProjecti
   const unitRefIds = characterBuildUnitRefs(build, unitLibrary).map(
     (ref) => ref.unitId,
   );
-  if (!unitRefIds.includes(authoredUnitId(ALERT_UNIT_ID))) {
-    throw new Error(
-      "Expected finalized Criminal background build to retain Alert.",
-    );
-  }
 
   return {
     outcome: "criminal-alert-origin-feat",
-    originFeatUnitId: ALERT_UNIT_ID,
-    backgroundUnitId: CRIMINAL_BACKGROUND_UNIT_ID,
+    originFeatUnitId: unitRefIds.includes(authoredUnitId(ALERT_UNIT_ID))
+      ? ALERT_UNIT_ID
+      : "none",
+    backgroundUnitId: unitRefIds.includes(
+      authoredUnitId(CRIMINAL_BACKGROUND_UNIT_ID),
+    )
+      ? CRIMINAL_BACKGROUND_UNIT_ID
+      : "none",
     initiativeScore: 0,
   };
 }
@@ -740,99 +680,4 @@ function loadoutHoleId(
     equipmentUnitId: parsedEquipmentUnitId.success,
     slot,
   });
-}
-
-function normalizeOriginFeatSelectedIdentityQuintState(
-  raw: unknown,
-): OriginFeatSelectedIdentityProjection {
-  const state = recordField(quintStateRecord(raw), "qState");
-  return {
-    outcome: outcomeField(state["outcome"]),
-    originFeatUnitId: originFeatUnitIdField(state["originFeatUnitId"]),
-    backgroundUnitId: backgroundUnitIdField(state["backgroundUnitId"]),
-    initiativeScore: numberFromQuintInt(
-      state["initiativeScore"],
-      "qState.initiativeScore",
-    ),
-  };
-}
-
-function compareOriginFeatSelectedIdentityState(
-  runtime: OriginFeatSelectedIdentityProjection,
-  quint: OriginFeatSelectedIdentityProjection,
-): boolean {
-  try {
-    expect(runtime).toEqual(quint);
-  } catch (error) {
-    if (error instanceof Error) throw new Error(error.message);
-    throw error;
-  }
-  return true;
-}
-
-function originFeatUnitIdField(
-  raw: unknown,
-): OriginFeatSelectedIdentityProjection["originFeatUnitId"] {
-  if (raw === "none" || raw === ALERT_UNIT_ID) return raw;
-  throw new Error(`Unknown origin feat Unit id ${String(raw)}.`);
-}
-
-function backgroundUnitIdField(
-  raw: unknown,
-): OriginFeatSelectedIdentityProjection["backgroundUnitId"] {
-  if (raw === "none" || raw === CRIMINAL_BACKGROUND_UNIT_ID) return raw;
-  throw new Error(`Unknown origin feat background Unit id ${String(raw)}.`);
-}
-
-const qntOutcomeByVariant = {
-  CharacterBattleOriginFeatSelectedIdentityInit: "init",
-  CharacterBattleOriginFeatSelectedIdentityCriminalAlertOriginFeat:
-    "criminal-alert-origin-feat",
-  CharacterBattleOriginFeatSelectedIdentityAlertInitiativeHandoff:
-    "alert-initiative-handoff",
-} as const;
-
-function outcomeField(
-  raw: unknown,
-): (typeof qntOutcomeByVariant)[keyof typeof qntOutcomeByVariant] {
-  const tag = nullaryVariantTag(raw, "qState.outcome");
-  const outcome = Object.entries(qntOutcomeByVariant).find(
-    ([variant]) => variant === tag,
-  )?.[1];
-  if (outcome !== undefined) return outcome;
-  throw new Error(`Unknown Quint outcome variant ${tag}.`);
-}
-
-function nullaryVariantTag(raw: unknown, field: string): string {
-  if (typeof raw === "string") return raw;
-  if (raw !== null && typeof raw === "object" && "tag" in raw) {
-    const record = Object.fromEntries(Object.entries(raw));
-    const tag = record["tag"];
-    if (typeof tag === "string") return tag;
-  }
-  throw new Error(`Expected Quint variant field ${field}.`);
-}
-
-function quintStateRecord(raw: unknown): Readonly<Record<string, unknown>> {
-  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
-    throw new Error("Expected Quint origin feat selected identity state.");
-  }
-  return Object.fromEntries(Object.entries(raw));
-}
-
-function recordField(
-  raw: Readonly<Record<string, unknown>>,
-  field: string,
-): Readonly<Record<string, unknown>> {
-  const value = raw[field];
-  if (value === null || typeof value !== "object" || Array.isArray(value)) {
-    throw new Error(`Expected Quint record field ${field}.`);
-  }
-  return Object.fromEntries(Object.entries(value));
-}
-
-function numberFromQuintInt(raw: unknown, field: string): number {
-  if (typeof raw === "number") return raw;
-  if (typeof raw === "bigint") return Number(raw);
-  throw new Error(`Expected Quint integer field ${field}.`);
 }

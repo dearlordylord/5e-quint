@@ -10736,8 +10736,8 @@
     },
     "rulesKernelCoveredProfileJoin": {
       "denominator": 154,
-      "numerator": 142,
-      "percent": "92.2%"
+      "numerator": 143,
+      "percent": "92.9%"
     },
     "rulesKernelProfileJoin": {
       "denominator": 154,
@@ -10746,8 +10746,8 @@
     },
     "rulesKernelSupportedUnitCoverage": {
       "denominator": 222,
-      "numerator": 178,
-      "percent": "80.2%"
+      "numerator": 183,
+      "percent": "82.4%"
     },
     "strictFinalSupport": {
       "denominator": 399,
@@ -15626,8 +15626,8 @@
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
         "denominator": 222,
-        "numerator": 178,
-        "percent": "80.2%"
+        "numerator": 183,
+        "percent": "82.4%"
       }
     },
     "units": [
@@ -16352,10 +16352,10 @@
         "unitId": "bard_cutting_words"
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "profiles": [
           {
-            "joinStatus": "mapped-open",
+            "joinStatus": "covered",
             "obligations": [
               {
                 "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
@@ -16366,7 +16366,9 @@
             ],
             "profileId": "character-creation.skill-expertise-choice",
             "profileKind": "character-creation",
-            "qntOwners": []
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+            ]
           }
         ],
         "unitId": "bard_expertise"
@@ -20299,10 +20301,10 @@
         "unitId": "ranger_defensive_tactics"
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "profiles": [
           {
-            "joinStatus": "mapped-open",
+            "joinStatus": "covered",
             "obligations": [
               {
                 "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
@@ -20313,16 +20315,18 @@
             ],
             "profileId": "character-creation.skill-expertise-choice",
             "profileKind": "character-creation",
-            "qntOwners": []
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+            ]
           }
         ],
         "unitId": "ranger_deft_explorer"
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "profiles": [
           {
-            "joinStatus": "mapped-open",
+            "joinStatus": "covered",
             "obligations": [
               {
                 "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
@@ -20333,7 +20337,9 @@
             ],
             "profileId": "character-creation.skill-expertise-choice",
             "profileKind": "character-creation",
-            "qntOwners": []
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+            ]
           }
         ],
         "unitId": "ranger_expertise"
@@ -20809,10 +20815,10 @@
         "unitId": "rogue_evasion"
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "profiles": [
           {
-            "joinStatus": "mapped-open",
+            "joinStatus": "covered",
             "obligations": [
               {
                 "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
@@ -20823,7 +20829,9 @@
             ],
             "profileId": "character-creation.skill-expertise-choice",
             "profileKind": "character-creation",
-            "qntOwners": []
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+            ]
           }
         ],
         "unitId": "rogue_expertise"
@@ -22145,10 +22153,10 @@
         "unitId": "wizard_ritual_adept"
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "profiles": [
           {
-            "joinStatus": "mapped-open",
+            "joinStatus": "covered",
             "obligations": [
               {
                 "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
@@ -22159,7 +22167,9 @@
             ],
             "profileId": "character-creation.skill-expertise-choice",
             "profileKind": "character-creation",
-            "qntOwners": []
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+            ]
           }
         ],
         "unitId": "wizard_scholar"

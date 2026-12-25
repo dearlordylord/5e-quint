@@ -13958,7 +13958,7 @@
         ],
         "unitEvidenceOwnerPaths": [
           "packages/character-battle-runtime/src/paladin-lay-on-hands-sdk-handoff.test.ts",
-          "packages/character-sheet-runtime/src/healing-resource-selected-identity.mbt.test.ts",
+          "packages/character-sheet-runtime/src/healing-resource-selected-identity.test.ts",
           "packages/character-sheet-runtime/src/healing-rest-benefit.test.ts"
         ]
       },
@@ -14095,7 +14095,7 @@
         "unitEvidenceOwnerPaths": [
           "packages/character-creation-runtime/src/index.test.ts",
           "packages/character-creation-runtime/src/rogue-expertise-level6.test.ts",
-          "packages/character-creation-runtime/src/rogue-expertise-selected-identity.mbt.test.ts"
+          "packages/character-creation-runtime/src/rogue-expertise-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
