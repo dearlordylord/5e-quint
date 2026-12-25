@@ -553,6 +553,55 @@ describe.each(SURFACES)(
       },
     );
 
+    // .references/srd-5.2.1/classes.md:7041 (Sneak Attack): "Once per turn", so
+    // an attack readied on the Rogue's own turn can use it on the Wizard's.
+    it.each([
+      ["an ally at 5 feet", [OGRE], true],
+      ["no ally there", [], false],
+    ] as const)(
+      "a readied Sneak Attack with %s, past the Wizard's Shield",
+      async (_where, allies, sneaks) => {
+        await Table.play(surface, rogueWizardAndOgre(), async (table) => {
+          await table.act(({ label }) => label === "Ready", [readiesAttack]);
+          await table.endTurn();
+          const offered = await table.act(
+            ({ label }) => label === "Report Ready Trigger",
+            [],
+          );
+          const questions: Json[] = [];
+          const answers = [
+            noting(questions),
+            attacks(CASTER, { allies }),
+            hits,
+            ...(sneaks ? [inTurn(takesUse)] : []),
+            addsNoCunningStrike,
+            keepsListedOrder,
+            rollsTwos,
+            declines,
+          ];
+          const struck = await table.react(
+            offered,
+            "releaseReadiedAttack",
+            answers,
+          );
+          const shielded = await table.react(
+            struck,
+            "castTriggeredReactionSpell",
+            answers,
+          );
+          expect(
+            questions.some(({ kind }) => kind === "cunningStrikeOption"),
+          ).toBe(sneaks);
+          // Five Sneak Attack dice, each a 2.
+          const lost =
+            Number(hitPointsOf(struck, CASTER)) -
+            Number(hitPointsOf(shielded, CASTER));
+          expect(lost).toBe(sneaks ? 2 + 4 + 5 * 2 : 2 + 4);
+          await table.goesOn();
+        });
+      },
+    );
+
     // No question names the fact that makes a second target eligible, so a table
     // that answers only what is asked can't name one: it declines.
     it("Horde Breaker's second target is asked for its own sight, and declined", async () => {

@@ -15,6 +15,8 @@
 - Fixed: an Invisible attacker had Advantage against a target whose Blindsight
   reaches it, unless the table named the attacker's cover. And a target that
   takes the Dodge action no longer hinders an attacker that it can't see.
+- Fixed: Sneak Attack from an ally beside the target never came up on a readied
+  attack, even when the table named the ally.
 
 - Fixed: a saved game couldn't be opened again once a spell with Transmuted,
   Extended or Subtle Spell waited for another creature's Reaction, or while a
