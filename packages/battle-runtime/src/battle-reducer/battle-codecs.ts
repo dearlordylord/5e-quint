@@ -538,7 +538,10 @@ const BattleMovementHoleCommonSchema = {
   frightenedSourceIds: Schema.optionalKey(Schema.NonEmptyArray(CombatantId)),
   opportunityAttackReactors: Schema.optionalKey(
     Schema.NonEmptyArray(
-      Schema.Struct({ reactorId: CombatantId, reachFeet: MovementFeet }),
+      Schema.Struct({
+        reactorId: CombatantId,
+        reachesFeet: Schema.NonEmptyArray(MovementFeet),
+      }),
     ),
   ),
   compelledRoute: Schema.optionalKey(

@@ -219,6 +219,9 @@ describe("ongoing feature activation movement commands", () => {
   });
   test("ordinary Opportunity Attacks interrupt committed activation movement", () => {
     const fixture = movementFixture();
+    expect(fixture.movement).toMatchObject({
+      opportunityAttackReactors: [{ reactorId: skeletonId, reachesFeet: [5] }],
+    });
     const attack = opportunityAttackExecutionCandidates(
       fixture.state,
       skeletonId,

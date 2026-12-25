@@ -9905,8 +9905,8 @@ type BattleMovementHoleCommon = {
   readonly frightenedSourceIds?: ReadonlyNonEmptyArray<CombatantId>;
   /**
    * The creatures that could make an Opportunity Attack against the mover,
-   * each with the reach of its farthest melee attack. The movement's
-   * `provokedOpportunityAttacks` names each one whose reach the route leaves.
+   * each with the reaches of its melee attacks, shortest first. The movement's
+   * `provokedOpportunityAttacks` has an entry for each reach the route leaves.
    */
   readonly opportunityAttackReactors?: ReadonlyNonEmptyArray<BattleOpportunityAttackReactor>;
   /** The route that an effect makes the mover take, toward or away from its source. */
@@ -9916,7 +9916,7 @@ type BattleMovementHoleCommon = {
 };
 export type BattleOpportunityAttackReactor = {
   readonly reactorId: CombatantId;
-  readonly reachFeet: MovementFeet;
+  readonly reachesFeet: ReadonlyNonEmptyArray<MovementFeet>;
 };
 export type BattleCompelledRouteRequest = {
   readonly sourceId: CombatantId;

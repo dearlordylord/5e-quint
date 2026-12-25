@@ -62,10 +62,9 @@ export function activeStepOfTheWindCarry(
 
 export function ordinaryMoveHole(
   state: BattleState,
-  actorId: CombatantId,
-): Extract<BattleMovementHole, { readonly brutalStrikeForcefulBlow?: never }> {
-  const hole = movementHole(state, actorId);
-  const carry = activeStepOfTheWindCarry(state, actorId);
+  hole: ReturnType<typeof movementHole>,
+): ReturnType<typeof movementHole> {
+  const carry = activeStepOfTheWindCarry(state, hole.actorId);
   if (carry === undefined) return hole;
   return {
     ...hole,

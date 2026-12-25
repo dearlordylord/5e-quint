@@ -3293,14 +3293,14 @@ has no immediate effect when cast in this way."
 **Assumption:** A Monk with Empowered Strikes chooses Force or the normal damage
 type together with the attack, before the attack roll. Discovery offers one
 Unarmed Strike for each type. A Retaliation offers one attack for each type, and
-so does an Opportunity Attack when the table reports the Monk's threat with
-each. A readied strike names its type when it is readied. On the Monk's own turn
-this costs nothing: no roll or answer between the declaration and the damage
-tells the player more about the target's defenses. The type is also chosen for
-an attack that then misses. A readied strike does lose something. Its type is
-fixed before the trigger, when the player may not know which creature will be
-hit, so a strike readied as Bludgeoning can't turn to Force against a creature
-with Resistance to Bludgeoning.
+so does an Opportunity Attack (A194). A readied strike names its type when it is
+readied. On the Monk's own turn this costs nothing: no roll or answer between
+the declaration and the damage tells the player more about the target's
+defenses. The type is also chosen for an attack that then misses. A readied
+strike does lose something. Its type is fixed before the trigger, when the
+player may not know which creature will be hit, so a strike readied as
+Bludgeoning can't turn to Force against a creature with Resistance to
+Bludgeoning.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md:5204`, "Empowered
 Strikes": "Whenever you deal damage with your Unarmed Strike, it can deal your
@@ -3723,15 +3723,17 @@ A Reaction readied for the casting comes "right after the trigger finishes"
 [Admission](packages/battle-runtime/src/battle-reducer/dispatcher.ts) ·
 [Extra attacks](packages/battle-runtime/src/battle-reducer/attack-main.ts).
 
-## A189: The movement question names each creature that could make an Opportunity Attack, and the table names whose reach the walk leaves
+## A194: The movement question names each creature that could make an Opportunity Attack, and the table names the reaches the walk leaves
 
 **Assumption:** The battle keeps no map, so the movement question names every
 creature that could make an Opportunity Attack against the mover: it is another
 creature, it has its Reaction, it can see the mover somewhere, it has a melee
-attack, and the mover hasn't taken the Disengage action. The table lists in
-`provokedOpportunityAttacks` each of these whose reach the walk leaves, with the
-distance right before the mover leaves it, and leaves out one from which the
-mover has Total Cover.
+attack, and the mover hasn't taken the Disengage action. It gives every reach
+that these attacks have. The table lists in `provokedOpportunityAttacks` each of
+these reaches that the walk leaves, with the distance right before the mover
+leaves it. A walk can leave two reaches of one creature. The table leaves out a
+creature that wouldn't attack the mover, such as its ally, because the battle
+doesn't know the sides, and one from which the mover has Total Cover.
 
 The list doesn't check the speed the walk uses, so it still names a creature for
 a mover that provokes no Opportunity Attack when it flies (Flyby). The battle
@@ -3739,17 +3741,24 @@ checks that, and the sight the table states for the walk, when the walk is
 answered, and then it offers nothing.
 
 A report that names no attack is offered to the creature with each melee attack
-that reaches the reported distance, and it chooses one or lets it pass. A report
-for which none of them reach, or with Total Cover, is refused. An attack that is
-"Melee or Ranged" is offered only as a melee attack. A Stat Block's natural
-attacks count as weapons. A report for a creature with no melee attack it can
-make is accepted and offers nothing.
+whose reach the mover leaves there, and it chooses one or lets it pass. That
+reach is the shortest one that covers the reported distance: a mover that steps
+back from 5 feet is still within a reach of 10 feet, so it provokes no attack
+with a Glaive. With two reports the creature chooses among the attacks of both.
+A report for which none of them reach, or with Total Cover, is refused, and so
+is the same reach reported twice. An attack that is "Melee or Ranged" is offered
+only as a melee attack. A Stat Block's natural attacks count as weapons. A
+report for a creature with no melee attack it can make is accepted and offers
+nothing.
 
 **Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md:1121`,
 "Opportunity Attacks": "You can make an Opportunity Attack when a creature that
 you can see leaves your reach using its action, its Bonus Action, its Reaction,
 or one of its speeds. To make the Opportunity Attack, take a Reaction to make one
 melee attack with a weapon or an Unarmed Strike against the provoking creature."
+`.references/srd-5.2.1/equipment.md:82`, "Reach": "A Reach weapon adds 5 feet to
+your reach when you attack with it, as well as when determining your reach for
+Opportunity Attacks with it." So each attack has its own reach.
 `.references/srd-5.2.1/rules-glossary.md:750`, "Disengage": "your movement
 doesn't provoke Opportunity Attacks for the rest of the current turn." The rules
 don't say which of its melee attacks the creature uses, so it chooses. They don't

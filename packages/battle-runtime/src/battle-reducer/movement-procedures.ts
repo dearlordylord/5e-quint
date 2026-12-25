@@ -226,7 +226,10 @@ function resolveMoveCommand(
   }
   if (input.fills.length === 0) {
     return needsHolesResult(input.state, input.subject, [
-      ordinaryMoveHole(input.state, input.subject.actorId),
+      ordinaryMoveHole(
+        input.state,
+        movementHole(input.state, input.subject.actorId),
+      ),
     ]);
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -930,7 +933,8 @@ function validateMovementOpportunityThreats(
     if (seen.has(threatKey)) {
       return {
         tag: "invalid",
-        message: "Movement Opportunity Attack threat repeats an attack option.",
+        message:
+          "Movement Opportunity Attack threats repeat an attack: name each reach of a creature that the route leaves once.",
       };
     }
     /* v8 ignore stop -- @preserve */

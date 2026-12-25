@@ -17,6 +17,7 @@ import type {
   BattleResolutionResult,
   BattleState,
 } from "./battle-state-execution.ts";
+import { readiedMovementHole } from "./battle-reducer/movement-holes.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import {
   attackExecutionSelectionForSubjectForTest,
@@ -44,7 +45,7 @@ import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 
 const ogreId = combatantId("combatant:ogre");
 
-const fighterTurn = (): BattleState =>
+const fighterTurn = (opponent = "stat_block_ogre"): BattleState =>
   startBattleRight({
     battleId: battleId("battle:opportunity-attack-reactor-choice"),
     combatants: [
@@ -53,7 +54,7 @@ const fighterTurn = (): BattleState =>
         combatantId: ogreId,
         statBlock: assertStatBlockForTest(
           statBlockCatalog,
-          statBlockId("stat_block_ogre"),
+          statBlockId(opponent),
         ),
         initiative: 10,
       }),
@@ -175,13 +176,19 @@ function walk(
 describe("the movement question names who could make an Opportunity Attack", () => {
   test("a Fighter's walk names the Ogre and the reach of its melee attacks", () => {
     expect(reactors(moveHole(fighterTurn(), fighterId))).toEqual([
-      { reactorId: ogreId, reachFeet: 5 },
+      { reactorId: ogreId, reachesFeet: [5] },
     ]);
   });
 
   test("the Ogre's walk names the Fighter", () => {
     expect(reactors(moveHole(ogreTurn(), ogreId))).toEqual([
-      { reactorId: fighterId, reachFeet: 5 },
+      { reactorId: fighterId, reachesFeet: [5] },
+    ]);
+  });
+
+  test("a readied walk's question names the Ogre too", () => {
+    expect(reactors(readiedMovementHole(fighterTurn(), fighterId))).toEqual([
+      { reactorId: ogreId, reachesFeet: [5] },
     ]);
   });
 
@@ -220,6 +227,66 @@ describe("the movement question names who could make an Opportunity Attack", () 
     expect(
       moveHole(blinded(fighterTurn(), ogreId), fighterId),
     ).not.toHaveProperty("opportunityAttackReactors");
+  });
+});
+
+// SRD 5.2.1 monsters-A-Z.md, "Bearded Devil": "Beard. ... reach 5 ft." and
+// "Infernal Glaive. ... reach 10 ft." An Unarmed Strike reaches 5 feet.
+describe("a creature whose attacks have two reaches", () => {
+  const besideDevil = () => fighterTurn("stat_block_bearded_devil");
+  const attacksOffered = (...leftAtFeet: readonly number[]) => {
+    const state = besideDevil();
+    const attacks = statBlockProcedurePresentationsForStateForTest(
+      state,
+      ogreId,
+    ).flatMap((presentation) =>
+      presentation.kind === "attack" ? [presentation] : [],
+    );
+    const result = walk(
+      state,
+      fighterId,
+      leftAtFeet.map((distanceFeet) => ({
+        reactorId: ogreId,
+        distanceFeet: movementFeet(distanceFeet),
+      })),
+    );
+    return [
+      ...new Set(
+        offered(result).map(
+          ({ procedureRef }) =>
+            attacks.find((attack) => attack.procedureRef === procedureRef)
+              ?.name,
+        ),
+      ),
+    ];
+  };
+
+  test("the question gives both reaches", () => {
+    expect(reactors(moveHole(besideDevil(), fighterId))).toEqual([
+      { reactorId: ogreId, reachesFeet: [5, 10] },
+    ]);
+  });
+
+  test("a mover that leaves the shorter reach is still in the Glaive's", () => {
+    expect(attacksOffered(5)).toEqual(["Beard", "Unarmed Strike"]);
+  });
+
+  test("a mover that leaves the longer reach meets the Glaive", () => {
+    expect(attacksOffered(10)).toEqual(["Infernal Glaive"]);
+  });
+
+  test("a mover that leaves both reaches can meet each attack", () => {
+    expect(attacksOffered(5, 10)).toEqual([
+      "Beard",
+      "Unarmed Strike",
+      "Infernal Glaive",
+    ]);
+  });
+
+  test("the same reach reported twice is refused", () => {
+    expect(() => attacksOffered(5, 5)).toThrow(
+      "name each reach of a creature that the route leaves once",
+    );
   });
 });
 
@@ -284,13 +351,13 @@ describe("the reactor chooses its attack when it takes the Reaction", () => {
     });
   });
 
-  test("a creature named twice is refused", () => {
+  test("a creature with one reach named twice is refused", () => {
     const threat = { reactorId: ogreId, distanceFeet: movementFeet(5) };
     expect(walk(fighterTurn(), fighterId, [threat, threat])).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
       message:
-        "Movement Opportunity Attack threats name the same creature twice.",
+        "Movement Opportunity Attack threats repeat an attack: name each reach of a creature that the route leaves once.",
     });
   });
 

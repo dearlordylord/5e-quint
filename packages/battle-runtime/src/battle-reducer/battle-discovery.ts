@@ -149,7 +149,6 @@ import {
 } from "./hole-helpers.ts";
 import {
   combatantCanMoveInState,
-  movementHoleHasRemainingBudget,
   representedMovementSpeedKinds,
 } from "./movement-speed.ts";
 import {
@@ -2309,19 +2308,18 @@ export function movementActs(
   state: BattleState,
   actorId: CombatantId,
 ): readonly BattleActDiscoveryCandidate[] {
-  const movementHoleForActor = movementHole(state, actorId);
   if (
     !combatantCanMoveInState(state, actorId) ||
-    !canSpendMovement(state.currentTurnResources) ||
-    !movementHoleHasRemainingBudget(movementHoleForActor)
+    !canSpendMovement(state.currentTurnResources)
   ) {
     return [];
   }
+  const movementHoleForActor = movementHole(state, actorId);
 
   return [
     {
       subject: { tag: "runtimeCommand", actorId, command: "move" },
-      initialHoles: [ordinaryMoveHole(state, actorId)],
+      initialHoles: [ordinaryMoveHole(state, movementHoleForActor)],
     },
     ...fixedCostMovementReplacementActs(state, actorId, movementHoleForActor),
   ];

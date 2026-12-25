@@ -5,13 +5,9 @@
 // an Unarmed Strike against the provoking creature."
 // The runtime keeps no positions. The movement question names the creatures
 // that could make one, and the table says whose reach the route leaves
-// (ASSUMPTIONS A189).
+// (ASSUMPTIONS A194).
 import { isReadonlyArrayNonEmpty } from "effect/Array";
 import { movementFeet } from "@dnd/shared/types";
-import {
-  attackExecutionSelectionForOption,
-  attackExecutionSelectionKey,
-} from "../battle-action-options.ts";
 import type {
   BattleMovementHole,
   BattleOpportunityAttackReactor,
@@ -21,11 +17,10 @@ import type {
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { optionalProperty } from "../optional-property.ts";
-import { attackActionOptionsForActor } from "./attack-damage-apply.ts";
 import { attackTargetIsLegal } from "./attack-spatial.ts";
 import {
   opportunityAttackExecutionCandidates,
-  opportunityAttackOptionForReactor,
+  opportunityAttackOptionsForReactor,
 } from "./movement-speed.ts";
 
 function opportunityAttackReactor(
@@ -33,14 +28,18 @@ function opportunityAttackReactor(
   reactorId: CombatantId,
   moverId: CombatantId,
 ): readonly BattleOpportunityAttackReactor[] {
-  const reaches = opportunityAttackExecutionCandidates(
-    state,
-    reactorId,
-    moverId,
-  ).map(({ reachFeet }) => Number(reachFeet));
-  return reaches.length === 0
-    ? []
-    : [{ reactorId, reachFeet: movementFeet(Math.max(...reaches)) }];
+  const reachesFeet = [
+    ...new Set(
+      opportunityAttackExecutionCandidates(state, reactorId, moverId).map(
+        ({ reachFeet }) => Number(reachFeet),
+      ),
+    ),
+  ]
+    .sort((shorter, longer) => shorter - longer)
+    .map(movementFeet);
+  return isReadonlyArrayNonEmpty(reachesFeet)
+    ? [{ reactorId, reachesFeet }]
+    : [];
 }
 
 /** What a movement question tells the table about Opportunity Attacks. */
@@ -63,38 +62,11 @@ type ReportedThreats =
     }
   | { readonly tag: "invalid"; readonly message: string };
 
-/** The reactor's melee attacks that could make its Opportunity Attack. */
-function opportunityAttackSelections(
-  state: BattleState,
-  reactorId: CombatantId,
-  moverId: CombatantId,
-) {
-  const selections = attackActionOptionsForActor(state, reactorId).flatMap(
-    (option) => {
-      const selection = attackExecutionSelectionForOption(option);
-      const attack = opportunityAttackOptionForReactor(
-        state,
-        reactorId,
-        moverId,
-        selection,
-      );
-      return attack === undefined ? [] : [{ attack, selection }];
-    },
-  );
-  return selections.filter(
-    ({ selection }, index) =>
-      selections.findIndex(
-        (other) =>
-          attackExecutionSelectionKey(other.selection) ===
-          attackExecutionSelectionKey(selection),
-      ) === index,
-  );
-}
-
 /**
  * The threats of a report that names no attack: one for each melee attack of
- * the reactor's that reaches the mover at the reported distance, so the
- * reactor chooses among them when it takes the Reaction.
+ * the reactor's whose reach the mover leaves at the reported distance, so the
+ * reactor chooses among them when it takes the Reaction. That reach is the
+ * shortest one that covers the distance. The mover is still within a longer one.
  */
 function threatsForReport(
   state: BattleState,
@@ -104,7 +76,11 @@ function threatsForReport(
     BattleOpportunityAttackThreat
   >,
 ): ReportedThreats {
-  const attacks = opportunityAttackSelections(state, report.reactorId, moverId);
+  const attacks = opportunityAttackOptionsForReactor(
+    state,
+    report.reactorId,
+    moverId,
+  );
   const reaching = attacks.filter(({ attack, selection }) =>
     attackTargetIsLegal(state, report.reactorId, moverId, attack, [
       {
@@ -117,6 +93,9 @@ function threatsForReport(
       },
     ]),
   );
+  const reachLeftFeet = Math.min(
+    ...reaching.map(({ reachFeet }) => Number(reachFeet)),
+  );
   return attacks.length > 0 && reaching.length === 0
     ? {
         tag: "invalid",
@@ -125,22 +104,10 @@ function threatsForReport(
       }
     : {
         tag: "ok",
-        threats: reaching.map(({ selection }) => ({ ...report, ...selection })),
+        threats: reaching
+          .filter(({ reachFeet }) => Number(reachFeet) === reachLeftFeet)
+          .map(({ selection }) => ({ ...report, ...selection })),
       };
-}
-
-function reactorReportIssue(
-  state: BattleState,
-  moverId: CombatantId,
-  reports: readonly BattleOpportunityAttackThreatReport[],
-  report: BattleOpportunityAttackThreatReport,
-): string | null {
-  if (report.reactorId === moverId || !state.combatants.has(report.reactorId))
-    return "Movement Opportunity Attack threat must name another creature in the battle.";
-  return reports.filter(({ reactorId }) => reactorId === report.reactorId)
-    .length > 1
-    ? "Movement Opportunity Attack threats name the same creature twice."
-    : null;
 }
 
 /**
@@ -158,8 +125,12 @@ export function opportunityAttackThreatsForReports(
       threats.push(report);
       continue;
     }
-    const issue = reactorReportIssue(state, moverId, reports, report);
-    if (issue !== null) return { tag: "invalid", message: issue };
+    if (report.reactorId === moverId || !state.combatants.has(report.reactorId))
+      return {
+        tag: "invalid",
+        message:
+          "Movement Opportunity Attack threat must name another creature in the battle.",
+      };
     const reported = threatsForReport(state, moverId, report);
     if (reported.tag === "invalid") return reported;
     threats.push(...reported.threats);

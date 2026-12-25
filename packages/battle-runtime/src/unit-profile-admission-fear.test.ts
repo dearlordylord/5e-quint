@@ -752,7 +752,7 @@ describe("Fear's flight through an Opportunity Attack", () => {
     const hole = requireHole(fleeAct(state).initialHoles, "movement");
     expect(hole.opportunityAttackReactors).toContainEqual({
       reactorId: allyId,
-      reachFeet: movementFeet(5),
+      reachesFeet: [movementFeet(5)],
     });
     const fled = flee(state, ROUTE_FEET, [
       { reactorId: allyId, distanceFeet: movementFeet(5) },
