@@ -5561,7 +5561,11 @@ export type AttackDamageRider = {
  * damage has a settled type, or a type its owner chooses as they deal it.
  */
 export type OfferedAttackDamageRider =
-  | (AttackDamageRider & { readonly damageTypeOptions?: never })
+  | (AttackDamageRider & {
+      readonly damageTypeOptions?: never;
+      /** What the decision on an optional rider says it adds, if not just damage. */
+      readonly useLabel?: string;
+    })
   | DamageTypeChoiceAttackDamageRider;
 /**
  * An optional damage rider whose extra damage takes the type its owner
@@ -5575,6 +5579,7 @@ export type DamageTypeChoiceAttackDamageRider = Omit<
   readonly optional: true;
   readonly damage: Omit<AttackDamageRider["damage"], "damageType">;
   readonly damageTypeOptions: DamageTypeOptions;
+  readonly useLabel?: never;
 };
 export type SpellWeaponDamageRider = Extract<
   BattleActiveEffect,

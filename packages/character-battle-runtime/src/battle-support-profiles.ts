@@ -302,15 +302,30 @@ function withBattleSupportProfiles(
   if (Result.isFailure(battleUnitRef)) {
     return battleSupportProfileIssue(battleUnitRef.failure.message);
   }
-  const resourceAdmission = characterBattleResourceAdmission(
-    battleUnitRef.success.unit,
-  );
+  const resourceAdmission = battleRunsChosenBenefit(battleUnitRef.success)
+    ? characterBattleResourceAdmission(battleUnitRef.success.unit)
+    : Result.succeed({ tag: "notBattleOwned" as const });
   return Result.isFailure(resourceAdmission)
     ? Result.fail(resourceAdmission.failure)
     : Result.succeed({
         battleUnitRef: battleUnitRef.success,
         battleResourceAdmission: resourceAdmission.success,
       });
+}
+
+/**
+ * A choice of benefits gives the battle its uses only when the battle runs the
+ * chosen one; otherwise the sheet keeps them.
+ */
+function battleRunsChosenBenefit({
+  unit,
+  supportProfiles,
+}: AuthoredBattleUnitRef): boolean {
+  return (
+    unit.kind !== "species_trait" ||
+    unit.mechanics.family !== "species_ancestry_benefit_choice" ||
+    supportProfiles.length > 0
+  );
 }
 
 function characterBattleResourceAdmission(
@@ -412,6 +427,17 @@ export function characterFeatureDamageResistances(input: {
   );
 }
 
+/** The species lineage or the Giant Ancestry benefit the build chose. */
+function chosenSpeciesSourceFacts(
+  facts: CharacterBuildProjection["speciesChoiceFacts"],
+): BattleUnitSupportProfileSourceFacts | undefined {
+  if (facts?.speciesLineage !== undefined)
+    return { speciesLineageId: facts.speciesLineage.lineageId };
+  if (facts?.giantAncestry !== undefined)
+    return { giantAncestryBenefitId: facts.giantAncestry.benefitId };
+  return undefined;
+}
+
 function speciesChoiceSourceFactsForBuild(
   build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
@@ -419,10 +445,8 @@ function speciesChoiceSourceFactsForBuild(
   BattleUnitSupportProfileSourceFacts | undefined,
   BattleSupportProfileIssue
 > {
-  const speciesLineage = build.speciesChoiceFacts?.speciesLineage;
-  if (speciesLineage !== undefined) {
-    return Result.succeed({ speciesLineageId: speciesLineage.lineageId });
-  }
+  const chosen = chosenSpeciesSourceFacts(build.speciesChoiceFacts);
+  if (chosen !== undefined) return Result.succeed(chosen);
   const draconicAncestry = build.speciesChoiceFacts?.draconicAncestry;
   if (draconicAncestry === undefined) return Result.succeed(undefined);
 

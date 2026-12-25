@@ -5129,6 +5129,19 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitContinuation,
     ),
+    giantAncestryAfterHit: account(
+      "continuation",
+      "giantAncestryAfterHit",
+      at(
+        "packages/battle-runtime/src/battle-reducer/giant-ancestry-after-hit.ts",
+        "giantAncestryDamageRiders",
+      ),
+      REASONS.unitContinuation,
+      at(
+        "packages/battle-runtime/src/battle-reducer/hills-tumble.ts",
+        "hillsTumbleDamageDealtEntry",
+      ),
+    ),
     huntersPrey: account(
       "continuation",
       "huntersPrey",

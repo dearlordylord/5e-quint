@@ -1529,6 +1529,10 @@ function speciesTraitBattleResourceForUnit(
   unit: UnitRecord,
 ): CharacterBattleResourceExecutionFacts | null {
   if (unit.kind !== "species_trait") return null;
+  // A chosen Giant Ancestry benefit spends the trait's uses.
+  if (unit.mechanics.family === "species_ancestry_benefit_choice") {
+    return unit.mechanics.resource;
+  }
   if (unit.mechanics.family !== "activation") return null;
   if (!speciesTraitHasBattleResourceProfile(unit)) return null;
   const resource = unit.mechanics.resource;

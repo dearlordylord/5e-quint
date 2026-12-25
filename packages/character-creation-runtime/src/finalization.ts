@@ -3923,7 +3923,10 @@ function classFeatureLanguageChoiceOptions(
 }
 
 export function characterBuildResources(
-  build: Pick<CharacterBuild, "progression" | "features" | "species">,
+  build: Pick<
+    CharacterBuild,
+    "progression" | "features" | "species" | "speciesChoiceFacts"
+  >,
   unitLibrary: UnitCatalog,
   supportProfile: CharacterCreationSupportProfile = CHARACTER_CREATION_SUPPORT_PROFILE,
 ): readonly CharacterBuildResource[] {
@@ -3933,7 +3936,11 @@ export function characterBuildResources(
   ]).flatMap((unitId) => {
     const unit = unitLibrary.getUnit(unitId);
     return Option.isSome(unit)
-      ? characterBuildResourcesForUnit(unit.value, supportProfile)
+      ? characterBuildResourcesForUnit(
+          unit.value,
+          supportProfile,
+          build.speciesChoiceFacts,
+        )
       : [];
   });
 }
@@ -6924,10 +6931,12 @@ export function isMulticlassProficiencyChoiceKey(
 function characterBuildResourcesForUnit(
   unit: UnitRecord,
   supportProfile: CharacterCreationSupportProfile,
+  speciesChoiceFacts: CharacterBuild["speciesChoiceFacts"],
 ): readonly CharacterBuildResource[] {
   const supportedResource = supportedCharacterBuildResourceForUnit(
     unit,
     supportProfile,
+    speciesChoiceFacts,
   );
   if (supportedResource !== undefined) return [supportedResource];
   const zeroHitPointReplacement = zeroHitPointReplacementUnitProfile(unit);
@@ -6939,11 +6948,16 @@ function characterBuildResourcesForUnit(
 function supportedCharacterBuildResourceForUnit(
   unit: UnitRecord,
   supportProfile: CharacterCreationSupportProfile,
+  speciesChoiceFacts: CharacterBuild["speciesChoiceFacts"],
 ): CharacterBuildResource | undefined {
   const projection = projectCharacterCreationFeature(unit);
   if (projection.tag !== "readable") return undefined;
   if (projection.value.kind === "species_trait") {
-    return speciesTraitBuildResource(unit.id, projection.value.facts);
+    return speciesTraitBuildResource(
+      unit.id,
+      projection.value.facts,
+      speciesChoiceFacts,
+    );
   }
   if (projection.value.kind !== "class_feature") return undefined;
   const mechanics = projection.value.facts.mechanics;
@@ -6967,8 +6981,17 @@ function supportedCharacterBuildResourceForUnit(
 function speciesTraitBuildResource(
   unitId: UnitRecord["id"],
   { mechanics }: CharacterCreationSpeciesTraitFacts,
+  speciesChoiceFacts: CharacterBuild["speciesChoiceFacts"],
 ): CharacterBuildResource | undefined {
-  // Nothing can spend a chosen benefit's uses yet, so the build has none.
+  if (mechanics.family === "species_ancestry_benefit_choice") {
+    // The build counts a chosen benefit's uses once a battle can spend them.
+    const benefitId = speciesChoiceFacts?.giantAncestry?.benefitId;
+    return mechanics.options.some(
+      (option) => option.id === benefitId && "afterHit" in option,
+    )
+      ? { unitId, resource: mechanics.resource }
+      : undefined;
+  }
   return mechanics.family === "activation" && mechanics.resource !== undefined
     ? { unitId, resource: mechanics.resource }
     : undefined;

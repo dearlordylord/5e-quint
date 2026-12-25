@@ -98,6 +98,7 @@ import {
   FRENZY_DAMAGE_TYPE_HOLE_ID,
   FRENZY_DAMAGE_TYPE_HOLE_INSTANCE,
 } from "./battle-runtime-protocol.ts";
+import { giantAncestryDamageRiders } from "./giant-ancestry-after-hit.ts";
 
 const byTag = Match.discriminator("tag");
 
@@ -1185,6 +1186,7 @@ export function eligibleAttackDamageRiders(
       attack,
       grantedBy,
     }),
+    ...giantAncestryDamageRiders(state, attackerId),
   ];
 }
 

@@ -89,6 +89,19 @@ export type WeaponMasteryCappedSpeedModifier = {
 };
 
 /**
+ * Frost's Chill's reduction, until the start of the Goliath's next turn. Its
+ * reductions are of one feature, so together they don't exceed one of them.
+ */
+export type FrostsChillSpeedModifier = {
+  readonly change: SpeedModifierChangeOf<"delta">;
+  readonly overlap: {
+    readonly kind: "reductionCap";
+    readonly feature: "frostsChill";
+  };
+  readonly expiresAt: ExpirationOf<"startOfTurn">;
+};
+
+/**
  * Hamstring Blow's reduction, until the start of its source's next turn. Only
  * the most recent applies.
  */
@@ -143,6 +156,7 @@ export type SteadyAimSpeedModifier = {
  */
 export type FeatureSpeedModifier =
   | WeaponMasteryCappedSpeedModifier
+  | FrostsChillSpeedModifier
   | HamstringBlowSpeedModifier
   | StunningStrikeSpeedModifier
   | StatBlockAttackSpeedModifier
@@ -168,7 +182,10 @@ export type SpeedReductionCapFeature = Extract<
   { readonly overlap: { readonly kind: "reductionCap" } }
 >["overlap"]["feature"];
 
-/** Slow: "the Speed reduction doesn't exceed 10 feet". */
+/**
+ * Slow: "the Speed reduction doesn't exceed 10 feet". Frost's Chill: "reduce
+ * its Speed by 10 feet".
+ */
 export const SPEED_REDUCTION_CAP_FEET: Readonly<
   Record<SpeedReductionCapFeature, MovementFeet>
-> = { weaponMasterySlow: movementFeet(10) };
+> = { weaponMasterySlow: movementFeet(10), frostsChill: movementFeet(10) };

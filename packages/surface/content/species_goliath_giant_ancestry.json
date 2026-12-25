@@ -10,14 +10,48 @@
         "id": "clouds_jaunt"
       },
       {
+        "afterHit": {
+          "damage": {
+            "damageType": "fire",
+            "dice": {
+              "dice": 1,
+              "dieSize": 10
+            }
+          },
+          "trigger": "attack_roll_hit_dealing_damage"
+        },
         "displayName": "Fire's Burn",
         "id": "fires_burn"
       },
       {
+        "afterHit": {
+          "damage": {
+            "damageType": "cold",
+            "dice": {
+              "dice": 1,
+              "dieSize": 6
+            }
+          },
+          "speed": {
+            "change": {
+              "feet": 10,
+              "kind": "reduce"
+            },
+            "expires": "start_of_your_next_turn"
+          },
+          "trigger": "attack_roll_hit_dealing_damage"
+        },
         "displayName": "Frost's Chill",
         "id": "frosts_chill"
       },
       {
+        "afterHit": {
+          "condition": {
+            "condition": "prone",
+            "targetSizeAtMost": "large"
+          },
+          "trigger": "attack_roll_hit_dealing_damage"
+        },
         "displayName": "Hill's Tumble",
         "id": "hills_tumble"
       },

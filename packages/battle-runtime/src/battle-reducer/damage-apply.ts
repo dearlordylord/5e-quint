@@ -1477,13 +1477,20 @@ export function finishAttackDamageApplication(
   input: AttackDamageApplication,
   afterDamage: BattleState,
 ): BattleState {
+  const riders = input.attackDamageRiders.map((rider) => ({
+    ...rider,
+    attackerId: input.attackerId,
+  }));
   return normalizeBattleGrapples(
     recordAttackDamageUnitsUsed(
-      battleAfterHitRidersWithDamage(input, afterDamage),
-      input.attackDamageRiders.map((rider) => ({
-        ...rider,
+      stateAfterFrostsChill({
+        state: battleAfterHitRidersWithDamage(input, afterDamage),
         attackerId: input.attackerId,
-      })),
+        targetId: input.targetId,
+        riders,
+        damageAmount: Number(input.damageAmount),
+      }),
+      riders,
       input.weaponDamageDiceRollChoice === undefined
         ? []
         : [
@@ -1575,10 +1582,14 @@ export function recordAttackDamageUnitsUsed(
   ) {
     return state;
   }
+  const spent = stateWithGiantAncestryDamageUsesSpent(
+    state,
+    attackDamageRiders,
+  );
   return {
-    ...state,
+    ...spent,
     currentTurnResources: {
-      ...state.currentTurnResources,
+      ...spent.currentTurnResources,
       attackDamageRidersUsedThisTurn: [
         ...state.currentTurnResources.attackDamageRidersUsedThisTurn,
         ...attackDamageRiders.map((rider) => ({
@@ -1961,6 +1972,10 @@ function applyDamageToZeroHitPointCreature(
 }
 
 import type { HpDamageProjection } from "./battle-runtime-protocol.ts";
+import {
+  stateAfterFrostsChill,
+  stateWithGiantAncestryDamageUsesSpent,
+} from "./giant-ancestry-after-hit.ts";
 
 export function hpDamageProjection(
   combatant: BattleCreatureState,

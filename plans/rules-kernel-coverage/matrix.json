@@ -625,7 +625,8 @@
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core.qnt",
         "packages/battle-runtime/battle-runtime-paladin-divine-sense.qnt",
-        "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -14722,6 +14723,10 @@
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "profileId": "unit-feature.magic-action-restore-or-save-damage"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "profileId": "unit-feature.giant-ancestry-after-hit"
     }
   ],
   "qntOwnerRoles": [
@@ -20054,6 +20059,24 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/skill-expertise-choice-tests.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt is the covered obligation QNT owner carrying the Giant Ancestry benefits after a hit: uses equal to the Proficiency Bonus and a Long Rest refill, Fire's Burn and Frost's Chill dice on a hit with an attack roll, Chill's 10-foot Speed reduction that needs damage and doesn't add up, and Hill's Tumble Prone on a Large or smaller target once damage is dealt, without importing authored Unit catalog rows.",
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt",
+      "profileScopes": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "profileId": "unit-feature.giant-ancestry-after-hit"
+        }
+      ],
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core-examples.qnt is assessed generator-readiness proofOnly example evidence for the Giant Ancestry benefits after a hit.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -21700,6 +21723,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/frightened-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -23604,6 +23637,16 @@
       ]
     },
     {
+      "profileId": "unit-feature.giant-ancestry-after-hit",
+      "qntOwners": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt",
+          "role": "semantic-core"
+        }
+      ]
+    },
+    {
       "profileId": "unit-feature.grappler",
       "qntOwners": [
         {
@@ -24525,7 +24568,8 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core-examples.qnt",
-        "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core-examples.qnt"
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt",
@@ -24573,7 +24617,8 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -31792,6 +31837,7 @@
     "unit-feature.feature-failed-save-damage-roll",
     "unit-feature.fighter-tactical-master",
     "unit-feature.first-attack-roll-reckless-advantage",
+    "unit-feature.giant-ancestry-after-hit",
     "unit-feature.grappler",
     "unit-feature.hide-action-obscurement-permission",
     "unit-feature.hunters-prey",
