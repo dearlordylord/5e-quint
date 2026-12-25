@@ -30,7 +30,10 @@ import {
   type BattleLifecycleToolInput,
 } from "./battle-lifecycle-tool-input.ts";
 
-import { attackTargetDistanceBranchMessage } from "./attack-target-distance-message.ts";
+import {
+  attackTargetDistanceBranchMessage,
+  withOnlyAttackTargetDistance,
+} from "./attack-target-distance-message.ts";
 import {
   ALLY_BESIDE_TARGET_INSTRUCTION,
   ATTACKER_SIGHT_INSTRUCTION,
@@ -334,7 +337,13 @@ function decodeFillBattleHoleArgs(
     battleToolNames.fillBattleHole,
   );
   if (Result.isFailure(record)) {
-    const branchMessage = attackTargetDistanceBranchMessage(args);
+    // Where the distance alone passes, another fact is wrong: its own message
+    // names it.
+    const branchMessage = Schema.is(FillBattleHoleArgsSchema)(
+      withOnlyAttackTargetDistance(args),
+    )
+      ? undefined
+      : attackTargetDistanceBranchMessage(args);
     return Result.fail(
       branchMessage === undefined
         ? record.failure

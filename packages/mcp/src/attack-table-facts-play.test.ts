@@ -646,6 +646,42 @@ describe.each(SURFACES)(
       },
     );
 
+    it("refuses a no said in a field that the fact doesn't have, and names it", async () => {
+      await Table.play(surface, ogreAndWizard(), async (table) => {
+        const questions: Json[] = [];
+        const saysNo: Answer = (hole) => {
+          const fill = attacks(CASTER, { targetSeesAttacker: false })(hole);
+          if (fill === undefined) return undefined;
+          const { spatialFacts } = Schema.decodeUnknownSync(FactsSchema)(fill);
+          const [distance, denied] = spatialFacts;
+          return {
+            ...fill,
+            spatialFacts: [
+              distance,
+              // refused-fact: the fact has no field that says no
+              { ...denied, value: false },
+            ],
+          };
+        };
+        await expect(
+          table.act(withWeapon("Greatclub"), [noting(questions), saysNo]),
+        ).rejects.toThrow(/spatialFacts\W+1\W+value/u);
+        const [asked] = questions;
+        if (asked === undefined) throw new Error("Nothing was asked.");
+        const { kind, holeId } = asked;
+        await table.settle(
+          await table.answer(undefined, {
+            kind,
+            holeId,
+            ...attacks(CASTER, { targetSeesAttacker: true })(asked),
+          }),
+          [noting(questions), misses],
+        );
+        expect(rollModeIn(questions)).toBeUndefined();
+        await table.goesOn();
+      });
+    });
+
     it.each<
       readonly [
         string,
