@@ -29,12 +29,6 @@ const KNOWN_GAPS: Readonly<Record<string, readonly Gap[]>> = {
       also: "refuses an answer that can be true",
     },
   ],
-  warding_bond: [
-    {
-      question: "targetChoice: Spell target",
-      why: "The engine wants to know about the rings and the distance and doesn't ask.",
-    },
-  ],
 };
 
 const isKnown = (spellId: string, { problem, question }: Finding): boolean =>

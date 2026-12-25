@@ -13,6 +13,7 @@ import {
 import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import {
   casterAndOgre,
+  clericWithWardingBond,
   ogreAndTwoSorcerers,
   PALADIN,
   paladinSorcererAndOgre,
@@ -32,6 +33,7 @@ import {
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
 import { battleOf, ogre } from "./damage-reaction-battle.test-support.ts";
+import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import { PreparedAnswers } from "./damage-reaction-prepared-answers.test-support.ts";
 import { lightsUp } from "./heated-object-answers.test-support.ts";
 import {
@@ -174,6 +176,27 @@ const burnsIfAsked =
     };
   };
 
+const BondSchema = Schema.Struct({
+  linkedEffectFactRequests: Schema.Tuple([
+    JsonSchema,
+    Schema.StructWithRest(Schema.Struct({ maxDistanceFeet: Schema.Number }), [
+      JsonSchema,
+    ]),
+  ]),
+});
+/** The two wear the rings and stand side by side. */
+const bonds =
+  (targetId: string): Answer =>
+  (hole) =>
+    castsAt(targetId, () => {
+      const [worn, { maxDistanceFeet: _limit, ...apart }] =
+        Schema.decodeUnknownSync(BondSchema)(hole).linkedEffectFactRequests;
+      return [
+        { ...worn, targetId },
+        { ...apart, targetId, distanceFeet: 5 },
+      ];
+    })(hole);
+
 describe.each(SURFACES)(
   "the facts of a spell's target on the %s surface",
   (surface) => {
@@ -193,6 +216,32 @@ describe.each(SURFACES)(
         const cast = await table.settle(
           await table.played("read_battle_state", {}),
           [hastes],
+        );
+        expect(cast.operation.result.result?.tag).toBe("resolved");
+        await table.goesOn();
+      });
+    });
+
+    // .references/srd-5.2.1/spells.md:5877 and 5880 (Warding Bond): "a pair of
+    // platinum rings worth 50+ GP each, which you and the target must wear";
+    // "You touch another creature that is willing".
+    it("asks about the rings and the distance of Warding Bond", async () => {
+      await Table.play(surface, clericWithWardingBond(), async (table) => {
+        const question = await questionOf(table, "Warding Bond");
+        for (const kind of [
+          "linkedEffectPairedWornComponents",
+          "linkedEffectCreaturesDistance",
+        ])
+          expect(
+            await refusalOf(
+              table,
+              question,
+              without(kind, bonds(SECOND_CASTER))(question),
+            ),
+          ).toMatch(/platinum rings|linkedEffect/u);
+        const cast = await table.settle(
+          await table.played("read_battle_state", {}),
+          [bonds(SECOND_CASTER)],
         );
         expect(cast.operation.result.result?.tag).toBe("resolved");
         await table.goesOn();

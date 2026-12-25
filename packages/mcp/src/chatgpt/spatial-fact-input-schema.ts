@@ -22,6 +22,10 @@ function spatialFactRequest(hole: BattleHole) {
     return { request: hole.noLeapTargetRequest, count: exactly(1) };
   if ("attachedMonsterReachRequest" in hole)
     return { request: hole.attachedMonsterReachRequest, count: exactly(1) };
+  if ("linkedEffectSeparation" in hole) {
+    const { rangeFeet: _limit, ...request } = hole.linkedEffectSeparation;
+    return { request, count: exactly(1) };
+  }
   if ("targetRangeFactRequest" in hole)
     return { request: hole.targetRangeFactRequest, count: exactly(1) };
   if (hole.kind === "abilityCheck")

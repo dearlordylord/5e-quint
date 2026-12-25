@@ -91,6 +91,7 @@ function bySpell(
     chosen(question, target, [
       ...spellFacts(request, target, facts),
       ...leapFact(question, target, {}),
+      ...bondFacts(question, target),
     ]);
   return {
     fits: (target) => [
@@ -112,6 +113,20 @@ function bySpell(
     ],
   };
 }
+
+/** The two wear the rings and stand as far apart as they may. */
+const bondFacts = (
+  { linkedEffectFactRequests }: Choice,
+  targetId: CombatantId,
+): readonly BattleTargetSpatialFact[] => {
+  if (linkedEffectFactRequests === undefined) return [];
+  const [worn, { maxDistanceFeet: distanceFeet, ...apart }] =
+    linkedEffectFactRequests;
+  return [
+    { ...worn, targetId },
+    { ...apart, targetId, distanceFeet },
+  ];
+};
 
 const unwilling = (
   question: Choice,

@@ -3702,6 +3702,21 @@ const BattleHolePayloadMembers = [
         sourceProcedureRef: BattleProcedureExecutionRef,
       }),
     ),
+    linkedEffectFactRequests: Schema.optionalKey(
+      Schema.Tuple([
+        Schema.Struct({
+          kind: Schema.Literal("linkedEffectPairedWornComponents"),
+          casterId: CombatantId,
+          sourceProcedureRef: BattleProcedureExecutionRef,
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("linkedEffectCreaturesDistance"),
+          casterId: CombatantId,
+          sourceProcedureRef: BattleProcedureExecutionRef,
+          maxDistanceFeet: MovementFeet,
+        }),
+      ]),
+    ),
     acceptsNotTaken: Schema.optionalKey(Schema.Literal(true)),
     visibleSecondaryDamageTargetRequest: Schema.optionalKey(
       VisibleSecondaryDamageTargetRequest,
@@ -3776,7 +3791,8 @@ const BattleHolePayloadMembers = [
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("targetSpatialFacts"),
     linkedEffectSeparation: Schema.Struct({
-      sourceCombatantId: CombatantId,
+      kind: Schema.Literal("linkedEffectCreaturesDistance"),
+      casterId: CombatantId,
       targetId: CombatantId,
       sourceProcedureRef: BattleProcedureExecutionRef,
       rangeFeet: MovementFeet,
@@ -10106,7 +10122,7 @@ function serializedBattleHoleExecutionReferences(
           Match.when({ linkedEffectSeparation: Match.any }, (hole) => [
             source(
               hole.linkedEffectSeparation.sourceProcedureRef,
-              hole.linkedEffectSeparation.sourceCombatantId,
+              hole.linkedEffectSeparation.casterId,
             ),
           ]),
           Match.when({ spellBeingCast: Match.any }, (hole) => [

@@ -124,6 +124,7 @@ type CreatureTargetSpatialRequest = Pick<
   | "attack"
   | "spellTargetSpatialFactRequest"
   | "spellLeapTargetSpatialFactRequest"
+  | "linkedEffectFactRequests"
 >;
 type RangedTargetHole =
   | Extract<
@@ -260,6 +261,8 @@ export function targetSpatialConstraints(
           ],
         });
         for (const kind of targetAnswerKinds(request, targetId))
+          requiredFacts.push(fact(kind, { kind, ...aboutTarget }));
+        for (const { kind } of hole.linkedEffectFactRequests ?? [])
           requiredFacts.push(fact(kind, { kind, ...aboutTarget }));
         if (leap !== undefined)
           requiredFacts.push(

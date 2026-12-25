@@ -14,6 +14,7 @@ import {
   IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
   IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
   KNOWN_WILLING_INSTRUCTION,
+  LINKED_EFFECT_INSTRUCTION,
   NOT_TAKEN_INSTRUCTION,
   NO_TARGET_INSTRUCTION,
   OBJECT_CONTACT_INSTRUCTION,
@@ -61,6 +62,13 @@ const FACT_INSTRUCTIONS: readonly {
       "spellAttackFactRequests" in hole &&
       hole.spellAttackFactRequests !== undefined,
     instruction: SPELL_ATTACK_FACTS_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      "linkedEffectSeparation" in hole ||
+      (hole.kind === "targetChoice" &&
+        hole.linkedEffectFactRequests !== undefined),
+    instruction: LINKED_EFFECT_INSTRUCTION,
   },
   {
     applies: (hole) => "spellCastReactionRequests" in hole,

@@ -22,6 +22,7 @@ import {
   type DirectTargetCover,
 } from "@dnd/shared-algebras/cover-algebra";
 import { spellAttackHasSiphoningRepeat } from "../creature-spell-procedure.ts";
+import { linkedDefenseCastFactRequests } from "./linked-defense-damage-share.ts";
 import { spellDamageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
 import { SIZES, type MovementFeet, type Size } from "@dnd/shared/types";
 import { Match, Result } from "effect";
@@ -225,6 +226,14 @@ export function spellTargetHole(
     requiresTableSpatialFact: true,
     ...spellTargetFactRequest(actorId, invocation),
     ...spellAttackFactRequests(state, actorId, invocation, choices),
+    ...(invocation.procedure === "linkedDefenseResistanceDamageShare"
+      ? {
+          linkedEffectFactRequests: linkedDefenseCastFactRequests(
+            actorId,
+            invocation,
+          ),
+        }
+      : {}),
     ...spellDamageTakenReactionRequestsField(state, {
       casterId: actorId,
       invocation,

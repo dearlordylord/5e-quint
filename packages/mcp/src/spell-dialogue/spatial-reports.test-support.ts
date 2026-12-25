@@ -1,6 +1,11 @@
 // The table's answers to a question about distances and reach alone.
 import type { BattleFill, BattleTargetSpatialFact } from "@dnd/battle-runtime";
-import { anything, NEAR_FEET, type Asked } from "./facts.test-support.ts";
+import {
+  anything,
+  beyond,
+  NEAR_FEET,
+  type Asked,
+} from "./facts.test-support.ts";
 import type { Handling } from "./handling.test-support.ts";
 
 type Spatial = Asked<"targetSpatialFacts">;
@@ -9,17 +14,8 @@ type Spatial = Asked<"targetSpatialFacts">;
 function reported(question: Spatial): readonly BattleTargetSpatialFact[] {
   if ("noLeapTargetRequest" in question) return [question.noLeapTargetRequest];
   if ("linkedEffectSeparation" in question) {
-    const { sourceCombatantId, targetId, sourceProcedureRef, rangeFeet } =
-      question.linkedEffectSeparation;
-    return [
-      {
-        kind: "linkedEffectCreaturesDistance",
-        casterId: sourceCombatantId,
-        targetId,
-        sourceProcedureRef,
-        distanceFeet: rangeFeet,
-      },
-    ];
+    const { rangeFeet, ...asked } = question.linkedEffectSeparation;
+    return [{ ...asked, distanceFeet: beyond(rangeFeet) }];
   }
   return requested(question);
 }

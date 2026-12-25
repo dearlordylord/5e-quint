@@ -57,6 +57,10 @@ export const DAMAGE_TAKEN_REACTION_INSTRUCTION =
 export const OBJECT_IGNITION_INSTRUCTION =
   "When hole.spellObjectTargetSpatialFactRequest.requiresObjectIgnition is true, a hit can set the object on fire: include one spellObjectIgnition fact {casterId, objectId, sourceProcedureRef, disposition}, where disposition is {kind: flammableUnattended}, {kind: notFlammable} or {kind: wornOrCarried}. Without it the fill is refused.";
 
+/** SRD 5.2.1 "Warding Bond". */
+export const LINKED_EFFECT_INSTRUCTION =
+  "When a hole has linkedEffectFactRequests (Warding Bond), include a copy of both requests with the chosen target's targetId: linkedEffectPairedWornComponents if the caster and the target wear the pair of platinum rings, and linkedEffectCreaturesDistance with distanceFeet, the feet between the two, instead of maxDistanceFeet, which limits it. Without either of them the target is refused. A hole with linkedEffectSeparation reports that the two are too far apart, which ends the spell: answer with a copy of it with distanceFeet, the feet between them, instead of rangeFeet. At rangeFeet or less the report is refused, and the act can be cancelled.";
+
 /** SRD 5.2.1 "Counterspell". */
 export const SPELL_CAST_REACTION_INSTRUCTION =
   "When a hole has spellCastReactionRequests, a spell is being cast and each entry names a creature that could take a Reaction to it, such as Counterspell. For each entry whose reactorId is within rangeFeet of casterId, include one spellCasterWithinReactionRange fact {reactorId, casterId, sourceProcedureRef, rangeFeet, reactorCanSeeCaster}; an entry with requiresVisibleCaster needs reactorCanSeeCaster to be true. A creature can have several entries, one for each way to cast it: answer them all. Without the fact that Reaction isn't offered. Send spatialFacts [] when nobody is near enough.";

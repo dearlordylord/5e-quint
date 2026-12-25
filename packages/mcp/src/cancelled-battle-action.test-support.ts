@@ -107,9 +107,10 @@ function casterSheet(
   className: CasterClass,
   id: typeof CASTER | typeof SECOND_CASTER,
   initiative: number,
+  prepared: readonly string[] = CASTERS[className].prepared,
 ) {
   const classId = classUnitId(unitId(className));
-  const { cantrips, prepared } = CASTERS[className];
+  const { cantrips } = CASTERS[className];
   const finalized = finalizeCharacterDraft({
     draft: completeSupportedProgressionDraft({
       draftId: `draft:${id}`,
@@ -229,6 +230,20 @@ export const clericAndSorcerer = (): Battle =>
     characters: [
       casterSheet("class_cleric", CASTER, 20),
       casterSheet("class_sorcerer", SECOND_CASTER, 10),
+    ],
+    monsters: [],
+  });
+
+/** A Cleric of level 5 with Warding Bond on its turn, then a Druid. */
+export const clericWithWardingBond = (): Battle =>
+  battleOf({
+    battleIdText: "battle:warding-bond",
+    characters: [
+      casterSheet("class_cleric", CASTER, 20, [
+        "warding_bond",
+        ...CASTERS.class_cleric.prepared.slice(1),
+      ]),
+      casterSheet("class_druid", SECOND_CASTER, 10),
     ],
     monsters: [],
   });

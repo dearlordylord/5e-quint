@@ -6495,6 +6495,14 @@ export type BattleSpellAttackFactRequest =
       readonly kind: "attackTargetCannotSeeAttacker";
       readonly attackerId: CombatantId;
     };
+/** The second fact adds the target's `distanceFeet`, at most `maxDistanceFeet`. */
+export type BattleLinkedEffectFactRequests = readonly [
+  BattleChosenTargetFactRequest<"linkedEffectPairedWornComponents">,
+  Omit<
+    BattleChosenTargetFactRequest<"linkedEffectCreaturesDistance">,
+    "distanceFeet"
+  > & { readonly maxDistanceFeet: MovementFeet },
+];
 export type BattlePushRequest = {
   readonly pusherId: CombatantId;
   readonly targetId: CombatantId;
@@ -6659,6 +6667,8 @@ export type BattleTargetChoiceHole = Extract<
      * `targetSightRequest` for sight or hearing without `sightFacts`.
      */
     readonly targetHearingFactRequest?: BattleChosenTargetFactRequest<"bardicInspirationTargetCanHear">;
+    /** The bond of Warding Bond: the fill needs both facts about the target. */
+    readonly linkedEffectFactRequests?: BattleLinkedEffectFactRequests;
     /** The attack is optional: `notTaken` says that none is made. */
     readonly acceptsNotTaken?: true;
     readonly visibleSecondaryDamageTargetRequest?: {
@@ -6971,12 +6981,14 @@ export type BattleLinkedEffectSeparationFactsHole = {
   readonly holeId: BattleHoleId;
   readonly kind: "targetSpatialFacts";
   readonly label: string;
-  readonly linkedEffectSeparation: {
-    readonly sourceCombatantId: CombatantId;
-    readonly targetId: CombatantId;
-    readonly sourceProcedureRef: BattleProcedureExecutionRef;
-    readonly rangeFeet: MovementFeet;
-  };
+  /** The fact adds `distanceFeet`: more than `rangeFeet` ends the bond. */
+  readonly linkedEffectSeparation: Omit<
+    Extract<
+      BattleTargetSpatialFact,
+      { readonly kind: "linkedEffectCreaturesDistance" }
+    >,
+    "distanceFeet"
+  > & { readonly rangeFeet: MovementFeet };
   readonly requiresTableSpatialFact: true;
 };
 /**

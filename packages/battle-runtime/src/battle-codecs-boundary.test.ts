@@ -1289,7 +1289,8 @@ const savingThrowCases: readonly CodecCase[] = [
     hole("linkedDefenseResistanceDamageShareSeparation", {
       kind: "targetSpatialFacts",
       linkedEffectSeparation: {
-        sourceCombatantId: wizardId,
+        kind: "linkedEffectCreaturesDistance",
+        casterId: wizardId,
         targetId: skeletonId,
         sourceProcedureRef: fixture.sourceProcedureRef,
         rangeFeet: 30,
