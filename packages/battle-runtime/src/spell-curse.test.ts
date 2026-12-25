@@ -127,8 +127,7 @@ function observeCurses(index: number, session: BattleRuntimeSession) {
 }
 
 defineSelectedIdentityReplayWitness({
-  describeLabel:
-    "Bestow Curse's curses and durations agree with the Quint core",
+  describeLabel: "Bestow Curse's curses and durations match the rule",
   taskId: "SPELLS-L3-BESTOW-CURSE",
   initialProjection: initial,
   expectedInitialProjection: {
