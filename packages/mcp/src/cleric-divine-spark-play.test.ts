@@ -638,9 +638,6 @@ describe.each(SURFACES)("Divine Spark on the %s surface", (surface) => {
         "spell.reaction-hellish-rebuke",
         "spell.invocation-damage-save-or-attack",
       ]);
-      // The question about Resistance's target doesn't ask whether it is
-      // willing, and the cast is refused without that fact.
-      table.volunteered("resistance");
       await table.endTurn();
       await table.endTurn();
 
