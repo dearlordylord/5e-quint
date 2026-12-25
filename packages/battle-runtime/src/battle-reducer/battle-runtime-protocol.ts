@@ -252,6 +252,13 @@ export type AttackFillSet =
       readonly damageRoll: BattleRolledDiceFill | undefined;
       readonly duplicateHitInterceptionRoll: BattleRolledDiceFill | undefined;
       readonly spellDamageReductionRoll: BattleRolledDiceFill | undefined;
+      /**
+       * A second Resistance die: the one of the creature that Deflect Attacks
+       * redirects the damage to, when the attack's target used its own.
+       */
+      readonly attackDamageReductionRedirectReductionRoll:
+        | BattleRolledDiceFill
+        | undefined;
       readonly sourceDamageRollPenaltyRolls: readonly BattleRolledDiceFill[];
       readonly attackDamageReductionRedirectDamageType:
         | Extract<BattleFill, { readonly kind: "damageTypeChoice" }>
