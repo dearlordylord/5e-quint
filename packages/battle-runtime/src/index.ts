@@ -157,6 +157,8 @@ export {
 } from "./battle-trace-contract.ts";
 
 export { objectInvisibleBenefitDenied } from "./battle-reducer/attack-roll.ts";
+export { sameSpellAreaRivals } from "./battle-reducer/same-spell-area-overlap.ts";
+export { SameSpellAreaMembershipSchema } from "./battle-subjects.ts";
 
 export {
   BattleActPresentationSchema,
