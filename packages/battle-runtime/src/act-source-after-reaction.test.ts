@@ -1,8 +1,8 @@
 // A Reaction ends what an act comes from: the spell or the form behind it. The
 // act goes on (ASSUMPTIONS.md A190), and its creature doesn't have the source
 // back. The battle is saved and loaded at every question.
-import { statBlockId } from "@dnd/shared/game-facts";
-import { Hp, movementFeet } from "@dnd/shared/types";
+import { statBlockId, unitId } from "@dnd/shared/game-facts";
+import { Hp, classLevel, movementFeet } from "@dnd/shared/types";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
@@ -29,15 +29,18 @@ import {
   retainBattleRuntimeContinuation,
 } from "./battle-runtime-transaction.ts";
 import {
+  attackDamageDispositionFill,
   attackExecutionSelectionForSubjectForTest,
   battleAreaId,
   battleId,
   cantripSpellInvocationRef,
   characterAttackSubjectForTest,
+  characterBattleFeatureInitForTest,
   characterSeed,
   concentrationSavingThrowFill,
   damageRollFillWithGroups,
   endTurn,
+  monksFocusResource,
   movementFill,
   requireCharacterSpellProcedureRefForTest,
   requireHole,
@@ -47,9 +50,16 @@ import {
   savingThrowOutcomeFill as creaturesSavingThrowFill,
   startBattleSessionRight,
   statBlockCatalog,
+  supportedBattleUnitRef,
+  testDaggerAttack,
+  testLongswordAttack,
+  testShortswordAttack,
+  testUnarmedStrikeDamageAttack,
+  testUnarmedStrikeDieAttack,
   unitLibrary,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import { battleObjectId } from "./identity.ts";
 import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
 import {
   type BattleFill,
@@ -147,6 +157,52 @@ function expectNothingLeftOf(state: BattleState) {
   expect(attacker?.activeEffects.map(({ kind }) => kind)).toEqual([
     "speedModifier",
   ]);
+}
+
+/** The attacker assumes its form, which wields its weapons or merges with them. */
+function inForm(
+  session: BattleRuntimeSession,
+  state: BattleState,
+  weapons: "wielded" | "merged" = "merged",
+): BattleState {
+  const subject = actWhere(
+    (candidate) =>
+      candidate.tag === "druidWildShape" && candidate.action === "assumeForm",
+  )(battleRuntimeSessionWithState(session, state));
+  const asked = resolveBattleSubject({ state, subject, fills: [] });
+  if (asked.tag === "resolved") return asked.state;
+  const disposition = requireHole(asked, "wildShapeEquipmentDisposition");
+  const wields = (kind: string) =>
+    weapons === "wielded" && kind.endsWith("Weapon");
+  return requireResolved(
+    resolveBattleSubject({
+      state,
+      subject,
+      fills: [
+        {
+          kind: "wildShapeEquipmentDisposition",
+          holeId: disposition.holeId,
+          value: {
+            formLimbs: {
+              kind:
+                weapons === "wielded"
+                  ? "canHandleObjects"
+                  : "cannotHandleObjects",
+            },
+            choices: disposition.candidates.map((item) =>
+              wields(item.kind)
+                ? {
+                    item,
+                    disposition: "worn" as const,
+                    practicality: { kind: "practicalToWear" as const },
+                  }
+                : { item, disposition: "merges" as const },
+            ),
+          },
+        },
+      ],
+    }),
+  ).state;
 }
 
 /** The attacker's turn, once the ally has readied its ray in this round. */
@@ -544,32 +600,7 @@ describe("An act whose source a Reaction ends", () => {
 
   const asWolf = (session: BattleRuntimeSession): BattleState => {
     const state = rayReadied(session, "attackHit", session.state);
-    const subject = actWhere(
-      (candidate) =>
-        candidate.tag === "druidWildShape" && candidate.action === "assumeForm",
-    )(battleRuntimeSessionWithState(session, state));
-    const disposition = requireHole(
-      resolveBattleSubject({ state, subject, fills: [] }),
-      "wildShapeEquipmentDisposition",
-    );
-    const assumed = resolveBattleSubject({
-      state,
-      subject,
-      fills: [
-        {
-          kind: "wildShapeEquipmentDisposition",
-          holeId: disposition.holeId,
-          value: {
-            formLimbs: { kind: "cannotHandleObjects" },
-            choices: disposition.candidates.map((item) => ({
-              item,
-              disposition: "merges" as const,
-            })),
-          },
-        },
-      ],
-    });
-    return withHitPoints(requireResolved(assumed).state, 1);
+    return withHitPoints(inForm(session, state), 1);
   };
   const biteOf = (state: BattleState) => {
     const [bite] = attackActionOptionsForActor(state, attackerId);
@@ -630,6 +661,208 @@ describe("An act whose source a Reaction ends", () => {
     expect(hitPointsOf(end, targetId)).toBe(HIT_POINTS - 5);
     expect(nextTurn(end).interruptStack).toEqual([]);
   });
+});
+
+// ASSUMPTIONS.md A198: in a form a Monk strikes with the form's Strength or
+// Dexterity. This one strikes with its own Strength (+3) out of the form, and
+// with the Dexterity (+2) of the Spider and the Baboon in it.
+describe("An attack of a Monk whose Wild Shape form a Reaction ends", () => {
+  const martialArts = unitLibrary.requireUnit("monk_martial_arts");
+  const monkDruid = (
+    form: "stat_block_spider" | "stat_block_baboon",
+    gear: Seed = {},
+  ): Seed => ({
+    classLevels: [
+      { className: "druid", level: 2 },
+      { className: "monk", level: 6 },
+    ],
+    resources: [
+      { unit: unitLibrary.requireUnit("druid_wild_shape") },
+      monksFocusResource({ usesRemaining: 2 }),
+    ],
+    druidWildShapeAvailableForms: [
+      assertStatBlockForTest(statBlockCatalog, statBlockId(form)),
+    ],
+    attack: null,
+    unarmedStrike: testUnarmedStrikeDieAttack(),
+    selectedLoadout: {},
+    unitFeatures: [
+      characterBattleFeatureInitForTest(martialArts, [
+        { className: "monk", level: classLevel(6) },
+      ]),
+    ],
+    characterUnitRefs: [supportedBattleUnitRef(martialArts)],
+    ...gear,
+  });
+  // The Shield merges with the form, and comes back when the form ends.
+  const shield: Seed = {
+    unarmedStrike: testUnarmedStrikeDamageAttack(),
+    selectedLoadout: {
+      shield: {
+        itemId: battleObjectId("shield:equipment_shield"),
+        unitId: unitId("equipment_shield"),
+      },
+    },
+  };
+  const shortsword = testShortswordAttack();
+  const dagger = testDaggerAttack();
+  const twoWeapons: Seed = {
+    attack: shortsword,
+    offHandAttack: dagger,
+    selectedLoadout: {
+      weapon: {
+        itemId: shortsword.weaponObjectId,
+        unitId: unitId("weapon_shortsword"),
+        grip: "one_handed",
+      },
+      offHandWeapon: {
+        itemId: dagger.weaponObjectId,
+        unitId: unitId("weapon_dagger"),
+      },
+    },
+  };
+  const unarmedStrike: Act = ({ state }) => {
+    const strike = attackActionOptionsForActor(state, attackerId).find(
+      ({ kind }) => kind === "unarmedStrike",
+    );
+    if (strike === undefined) throw new Error("Expected the Unarmed Strike.");
+    return {
+      tag: "action",
+      actorId: attackerId,
+      action: "attack",
+      ...attackExecutionSelectionForOption(strike),
+    };
+  };
+  const bonusStrike = actWhere(
+    (subject) =>
+      subject.tag === "bonusAction" &&
+      subject.action === "martialArtsUnarmedStrike",
+  );
+  const flurry = [
+    actWhere(
+      (subject) =>
+        subject.tag === "monkFocusOption" && subject.option === "flurryOfBlows",
+    ),
+    actWhere((subject) => subject.tag === "monkFocusFlurryOfBlowsStrike"),
+  ];
+  const shortswordThenDagger = [
+    actWhere(
+      (subject) =>
+        subject.tag === "action" &&
+        subject.action === "attack" &&
+        subject.attackDamageType === "piercing",
+    ),
+    actWhere(
+      (subject) =>
+        subject.tag === "bonusAction" && subject.action === "offHandAttack",
+    ),
+  ];
+
+  const attacks: readonly {
+    readonly attack: string;
+    readonly form?: Parameters<typeof monkDruid>[0];
+    readonly gear?: Seed;
+    readonly weapons?: Parameters<typeof inForm>[2];
+    readonly acts: readonly Act[];
+    readonly firstTotal?: number;
+  }[] = [
+    { attack: "Unarmed Strike", acts: [unarmedStrike] },
+    { attack: "Bonus Unarmed Strike", acts: [bonusStrike] },
+    {
+      attack: "Bonus Unarmed Strike, though its Shield comes back",
+      gear: shield,
+      acts: [bonusStrike],
+    },
+    { attack: "strike of Flurry of Blows", acts: flurry },
+    {
+      attack: "extra attack with a Light weapon",
+      form: "stat_block_baboon",
+      gear: twoWeapons,
+      weapons: "wielded",
+      acts: shortswordThenDagger,
+      // The Shortsword misses, so the Reaction comes to the Dagger.
+      firstTotal: 2,
+    },
+  ];
+  // classes.md (Wild Shape): the form lasts "until you ... have the
+  // Incapacitated condition, or die", also at 1 Hit Point.
+  const retaliation = unitLibrary.requireUnit("barbarian_retaliation");
+  const ends: readonly {
+    readonly how: string;
+    readonly target: Seed;
+    readonly reactor: CombatantId;
+    readonly declines?: CombatantId;
+    readonly left: number;
+  }[] = [
+    { how: "drops at the hit", target: {}, reactor: allyId, left: 0 },
+    {
+      how: "is knocked out after the damage",
+      target: {
+        attack: testLongswordAttack(),
+        unitFeatures: [
+          characterBattleFeatureInitForTest(retaliation, [
+            { className: "barbarian", level: classLevel(10) },
+          ]),
+        ],
+        characterUnitRefs: [supportedBattleUnitRef(retaliation)],
+      },
+      reactor: targetId,
+      declines: allyId,
+      left: 1,
+    },
+  ];
+  const knocksOut = (question: BattleHole): BattleFill | undefined =>
+    question.kind === "attackDamageDisposition"
+      ? attackDamageDispositionFill(question, { kind: "knockOut" })
+      : undefined;
+
+  test.each(
+    ends.flatMap((end) => attacks.map((attack) => ({ ...attack, ...end }))),
+  )(
+    "is still the form's when its Monk $how: its $attack",
+    ({
+      form = "stat_block_spider",
+      gear,
+      weapons,
+      acts,
+      firstTotal,
+      target,
+      reactor,
+      declines,
+      left,
+    }) => {
+      const session = battleOf(monkDruid(form, gear), target);
+      const shaped = inForm(
+        session,
+        untilTurnOf(session.state, attackerId),
+        weapons,
+      );
+      // The form took this turn's Bonus Action.
+      const start = withHitPoints(
+        rayReadied(session, "attackHit", nextTurn(shaped)),
+        1,
+      );
+      const playedWith = (reactions: "taken" | "declined") =>
+        played({
+          session: battleRuntimeSessionWithState(session, start),
+          acts,
+          answers: { total: 30, firstTotal, own: knocksOut },
+          reactions,
+          declines,
+          savedAtQuestions: true,
+        });
+      const unreacted = playedWith("declined");
+      const { end, offered } = playedWith("taken");
+      expect(offered).toContain(reactor);
+      expect(hitPointsOf(end, attackerId)).toBe(left);
+      expect(conditionsOf(end, attackerId)).toContain("unconscious");
+      expect(hitPointsOf(end, targetId)).toBeLessThan(HIT_POINTS);
+      expect(hitPointsOf(end, targetId)).toBe(
+        hitPointsOf(unreacted.end, targetId),
+      );
+      expect(nextTurn(end).interruptStack).toEqual([]);
+    },
+  );
 });
 
 test("Haste's action goes with Haste when its creature drops on its own turn", () => {

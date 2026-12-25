@@ -561,6 +561,7 @@ export function attackActionOptionForSubject(
     subject.actorId,
   );
   return (
+    subjectContinuationPhaseFor(state, subject).acceptedAttack ??
     attackActionOptions(state, subject.actorId, wasAlreadyFired).find(
       (attack) =>
         boundAttackExecutionSelectionMatchesOption(subject, attack) &&
@@ -570,7 +571,7 @@ export function attackActionOptionForSubject(
             subject.actorId,
             attack,
           )),
-    ) ?? subjectContinuationPhaseFor(state, subject).acceptedAttack
+    )
   );
 }
 
