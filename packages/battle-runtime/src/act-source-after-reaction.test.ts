@@ -166,15 +166,19 @@ function rayReadied(
   return untilTurnOf(requireResolved(ready).state, attackerId);
 }
 
-const actWhere =
-  (matches: (subject: BattleSubject) => boolean): Act =>
+const actThat =
+  (
+    matches: (act: ReturnType<typeof discoverBattleActs>[number]) => boolean,
+  ): Act =>
   (session) => {
-    const act = discoverBattleActs(session).find(({ subject }) =>
-      matches(subject),
-    );
+    const act = discoverBattleActs(session).find(matches);
     if (act === undefined) throw new Error("Expected this act.");
     return act.subject;
   };
+const actWhere = (matches: (subject: BattleSubject) => boolean): Act =>
+  actThat(({ subject }) => matches(subject));
+const actAsking = (matches: (question: BattleHole) => boolean): Act =>
+  actThat(({ initialHoles }) => initialHoles.some(matches));
 const preparedCast =
   (spellId: string, tag: "actionSpell" | "bonusActionSpell"): Act =>
   (session) => {
@@ -250,6 +254,18 @@ const ACTS: readonly ActFromAnEffect[] = [
     takes: actWhere(
       (subject) =>
         subject.tag === "actionSpell" && subject.mode.tag === "repeatSiphon",
+    ),
+  },
+  {
+    act: "a later attack with Spiritual Weapon",
+    spell: "spiritual_weapon",
+    cast: "bonusActionSpell",
+    later: true,
+    trigger: "attackHit",
+    takes: actAsking(
+      (hole) =>
+        hole.kind === "spatialMeleeSpellAttackProxyPosition" &&
+        hole.mode === "reposition",
     ),
   },
   {
