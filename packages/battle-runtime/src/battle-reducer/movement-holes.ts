@@ -60,7 +60,8 @@ export function activeStepOfTheWindCarry(
   );
 }
 
-export function ordinaryMoveHole(
+/** The Move's question also names the creature that a Step of the Wind carries along. */
+export function withCarriedCreature(
   state: BattleState,
   hole: ReturnType<typeof movementHole>,
 ): ReturnType<typeof movementHole> {

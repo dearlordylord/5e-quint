@@ -227,7 +227,7 @@ import {
   selfDetachableAttachments,
 } from "./detach-monster-policy.ts";
 import { standFromProneCostFeet } from "./stand-from-prone-policy.ts";
-import { movementHole, ordinaryMoveHole } from "./movement-holes.ts";
+import { movementHole, withCarriedCreature } from "./movement-holes.ts";
 import { readiedSpellInitialHoles } from "./readied-initial-holes.ts";
 import { characterSpellProcedure } from "../character-execution-queries.ts";
 import {
@@ -2319,7 +2319,7 @@ export function movementActs(
   return [
     {
       subject: { tag: "runtimeCommand", actorId, command: "move" },
-      initialHoles: [ordinaryMoveHole(state, movementHoleForActor)],
+      initialHoles: [withCarriedCreature(state, movementHoleForActor)],
     },
     ...fixedCostMovementReplacementActs(state, actorId, movementHoleForActor),
   ];

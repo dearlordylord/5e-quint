@@ -119,7 +119,7 @@ import {
 import {
   activeStepOfTheWindCarry,
   movementHole,
-  ordinaryMoveHole,
+  withCarriedCreature,
 } from "./movement-holes.ts";
 import {
   battleMovementPathCostFeet,
@@ -226,7 +226,7 @@ function resolveMoveCommand(
   }
   if (input.fills.length === 0) {
     return needsHolesResult(input.state, input.subject, [
-      ordinaryMoveHole(
+      withCarriedCreature(
         input.state,
         movementHole(input.state, input.subject.actorId),
       ),
