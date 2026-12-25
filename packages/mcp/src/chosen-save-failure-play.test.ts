@@ -102,7 +102,6 @@ describe.each(SURFACES)(
   (surface) => {
     it("fails Sacred Flame's and Sanctuary's saves by what the tools say, through Shield", async () => {
       await Table.play(surface, clericSorcererAndRakshasa(), async (table) => {
-        table.failOnUnaskedAnswers();
         // Sacred Flame asks for the Rakshasa's save, which it succeeds without
         // rolling unless it chooses to fail.
         const flame = await leavesOpen(table, casts("Sacred Flame"), [

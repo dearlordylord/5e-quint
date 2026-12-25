@@ -88,7 +88,14 @@ describe.each(SURFACES)(
                   label.includes(option) ===
                   options.some((chosen) => chosen === option),
               ),
-            [protectsWizard, heightensOgre, catchesBoth, rollsThrees],
+            [
+              protectsWizard,
+              ...(options.some((option) => option === "Heightened Spell")
+                ? [heightensOgre]
+                : []),
+              catchesBoth,
+              rollsThrees,
+            ],
           );
           expect(cone.operation.result.result?.tag).toBe("resolved");
           expect(hitPointsOf(cone, WIZARD)).toBe(hitPointsOf(start, WIZARD));

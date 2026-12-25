@@ -3,7 +3,6 @@ import {
   castsAt,
   failsSave,
   hits,
-  keepsConcentration,
   noting,
   rollsSpellDamage,
   rollsTwos,
@@ -21,7 +20,6 @@ import {
 import {
   AWAY,
   casterAgainst,
-  direWolfBites,
   goes,
   holdsNothing,
   isTurned,
@@ -32,7 +30,6 @@ import {
   placesForce,
   reportsWind,
   SECOND_MONSTER,
-  secondOgreAttacks,
   staysFrightened,
 } from "./nowhere-to-go-battle.test-support.ts";
 
@@ -114,7 +111,9 @@ describe.each(SURFACES)("nowhere to go on the %s surface", (surface) => {
           const offered = await table.act(flees, [
             goes(10, {
               compelledFlee: { ...AWAY, canGoNoFarther: true },
-              provokedOpportunityAttacks: [secondOgreAttacks()],
+              provokedOpportunityAttacks: [
+                { reactorId: SECOND_MONSTER, distanceFeet: 5 },
+              ],
             }),
           ]);
           expect(offeredCommands(offered)).toContain("opportunityAttack");
@@ -212,12 +211,13 @@ describe.each(SURFACES)("nowhere to go on the %s surface", (surface) => {
         casterAgainst("Cleric", "ghoul", "dire_wolf"),
         async (table) => {
           await turnsTheGhoul(table);
-          table.failOnUnaskedAnswers();
           table.opensEveryGame();
           const offered = await table.act(flees, [
             goes(30, {
               compelledFlee: AWAY,
-              provokedOpportunityAttacks: [direWolfBites()],
+              provokedOpportunityAttacks: [
+                { reactorId: SECOND_MONSTER, distanceFeet: 5 },
+              ],
             }),
           ]);
           const bitten = await table.react(offered, "opportunityAttack", [
@@ -328,7 +328,7 @@ describe.each(SURFACES)("nowhere to go on the %s surface", (surface) => {
       casterAgainst("Wizard", "ogre"),
       async (table) => {
         const disperses = labelled("Disperse Cloudkill");
-        await table.act(labelled("Cloudkill"), [placesFog, keepsConcentration]);
+        await table.act(labelled("Cloudkill"), [placesFog]);
         await table.act(disperses, [reportsWind("notStrong")]);
         expect((await table.acts()).some(disperses)).toBe(true);
         await table.act(disperses, [reportsWind("strong")]);

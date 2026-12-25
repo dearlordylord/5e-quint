@@ -10,7 +10,6 @@ import {
   failsSave,
   hits,
   inTurn,
-  keepsConcentration,
   rollsSpellDamage,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
@@ -78,8 +77,6 @@ describe.each(SURFACES)(
           const offered = await table.act(casts("Greatclub"), [
             attacksFrom(CASTER, 5),
             hits,
-            rollsTwos,
-            keepsConcentration,
           ]);
           expect(offeredCommands(offered)).toContain("releaseReadiedSpell");
           const open = await refuses(
@@ -94,7 +91,6 @@ describe.each(SURFACES)(
             failsSave(OGRE, fireballAt(OGRE)),
             rollsSpellDamage(2, 2, 2, 2, 2, 2, 2, 2),
             rollsTwos,
-            keepsConcentration,
           ]);
           expect(hitPointsOf(released, OGRE)).toBe(68 - 16);
           await table.goesOn();

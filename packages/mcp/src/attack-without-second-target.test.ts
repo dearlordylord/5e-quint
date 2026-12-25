@@ -39,7 +39,7 @@ const findsNobody: Answer = (hole) =>
     ? { kind: "unitFeatureDecision", value: "decline" }
     : undefined;
 
-const struck = [hits, keepsListedOrder, rollsTwos, declines];
+const struck = [hits, rollsTwos, declines];
 
 const labels = (questions: readonly Json[]) =>
   questions.map(({ label }) => label);
@@ -53,17 +53,20 @@ describe.each(SURFACES)("a second attack on the %s surface", (surface) => {
       use: "Use Cleave",
       weapon: "with Greataxe",
       battle: greataxeBarbarianAndOgres,
+      alsoAsked: [],
     },
     {
       use: "Use Horde Breaker",
       weapon: "with Longsword",
       battle: hordeBreakerRangerAndOgres,
+      // The Ranger's hit has several uses, and it puts them in order.
+      alsoAsked: [keepsListedOrder],
     },
-  ])("$use", ({ use, weapon, battle }) => {
+  ])("$use", ({ use, weapon, battle, alsoAsked }) => {
     const strike = (table: Table, answers: readonly Answer[]) =>
       table.act(
         ({ summary }) => summary.includes(weapon),
-        [...answers, attacksFrom(OGRE, 5), ...struck],
+        [...answers, attacksFrom(OGRE, 5), ...struck, ...alsoAsked],
       );
 
     it("isn't offered with nobody else in the battle", async () => {
@@ -81,7 +84,12 @@ describe.each(SURFACES)("a second attack on the %s surface", (surface) => {
       await Table.play(surface, wounded, async (table) => {
         const killed = await table.act(
           ({ summary }) => summary.includes(weapon),
-          [attacksFrom(SECOND_OGRE, 5), ...struck, dealsOrdinaryDamage],
+          [
+            attacksFrom(SECOND_OGRE, 5),
+            ...struck,
+            ...alsoAsked,
+            dealsOrdinaryDamage,
+          ],
         );
         expect(hitPointsOf(killed, SECOND_OGRE)).toBe(0);
         const questions: Json[] = [];
@@ -122,7 +130,7 @@ describe.each(SURFACES)("a second attack on the %s surface", (surface) => {
             holeId: target?.holeId,
             value: "decline",
           }),
-          struck,
+          [],
         );
         await table.goesOn();
       });

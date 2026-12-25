@@ -13,7 +13,9 @@ import {
   type Json,
   SURFACES,
   Table,
+  offeredCommands,
 } from "./damage-reaction-table.test-support.ts";
+import { takesWith } from "./opportunity-attack-choice.test-support.ts";
 import {
   MONK,
   dealsDamageFirst,
@@ -74,15 +76,11 @@ describe.each(SURFACES)(
           "Take the Attack action with Unarmed Strike (force).",
         ]);
 
-        const strike = [
-          attacksFrom(SKELETON, 5),
-          hits,
-          dealsDamageFirst,
-          rollsTwos,
-          declines,
-        ];
+        // The Martial Arts die is asked for before Stunning Strike is offered.
+        const hit = [hits, dealsDamageFirst, rollsTwos, declines];
+        const strike = [attacksFrom(SKELETON, 5), ...hit];
         await expect(
-          table.act(strikes("force"), [attacksFrom(SKELETON, 10), hits]),
+          table.act(strikes("force"), [attacksFrom(SKELETON, 10)]),
         ).rejects.toThrow(
           "Attack target is outside the selected attack's supported target constraint.",
         );
@@ -107,20 +105,14 @@ describe.each(SURFACES)(
 
         const provoked = await table.act(
           ({ label }) => label === "Move",
-          [
-            walk([
-              {
-                reactorId: MONK,
-                distanceFeet: 5,
-                ...attackSelection(questions),
-              },
-            ]),
-          ],
+          [walk([{ reactorId: MONK, distanceFeet: 5 }])],
         );
-        const answered = await table.react(
-          provoked,
-          "opportunityAttack",
-          strike,
+        expect(offeredCommands(provoked)).toContain("opportunityAttack");
+        const answered = await takesWith(
+          table,
+          surface,
+          "Unarmed Strike (force)",
+          hit,
         );
         expect(hpOf(answered, SKELETON)).toBe(1);
         await table.endTurn();

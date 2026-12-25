@@ -3,7 +3,6 @@ import {
   attacksFrom,
   hits,
   inTurn,
-  keepsConcentration,
   leapsTo,
   leapsToNobody,
   rollsSpellDamage,
@@ -30,8 +29,12 @@ describe.each(SURFACES)(
   "a readied Chromatic Orb on the %s surface",
   (surface) => {
     it.each([
-      ["ends", leapsToNobody, 0],
-      ["leaps on in", leapsTo(SECOND_OGRE, 30), 6],
+      ["ends", () => [leapsToNobody], 0],
+      [
+        "leaps on in",
+        () => [leapsTo(SECOND_OGRE, 30), inTurn(rollsSpellDamage(1, 2, 3))],
+        6,
+      ],
     ] as const)(
       "%s the release of a readied orb, which spends the Reaction",
       async (_what, leap, leapDamage) => {
@@ -48,14 +51,12 @@ describe.each(SURFACES)(
             const offered = await table.act(
               ({ label, summary }) =>
                 `${label} ${summary}`.includes("Greatclub"),
-              [attacksFrom(CASTER, 5), hits, rollsTwos, keepsConcentration],
+              [attacksFrom(CASTER, 5), hits],
             );
             const released = await table.react(offered, "releaseReadiedSpell", [
               ...orbHits(OGRE),
-              leap,
-              inTurn(rollsSpellDamage(1, 2, 3)),
+              ...leap(),
               rollsTwos,
-              keepsConcentration,
             ]);
             expect(hitPointsOf(released, OGRE)).toBe(68 - 15);
             expect(hitPointsOf(released, SECOND_OGRE)).toBe(68 - leapDamage);

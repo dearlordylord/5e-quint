@@ -32,7 +32,6 @@ import {
 } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
 import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import {
-  attackExecutionSelectionForSubjectForTest,
   characterBattleFeatureInitForTest,
   characterSeed,
   startBattleSessionRight,
@@ -41,7 +40,6 @@ import {
   testCharacterWeaponAttackForUnit,
 } from "../../battle-runtime/src/battle-runtime.test-support.ts";
 import {
-  attackSubject,
   battleSessionFromSheets,
   characterSheet,
   monsterBattleInput,
@@ -327,16 +325,6 @@ export function berserkerAndCaster(
   });
 }
 
-/** How the ogre attacks with its Greatclub, on its own turn or as a Reaction. */
-const greatclubSelection = () =>
-  attackExecutionSelectionForSubjectForTest(
-    attackSubject(
-      berserkerAndOgre("ogre").session,
-      combatantId(OGRE),
-      "Greatclub",
-    ),
-  );
-
 export const tenFeet = (
   speedKind: "walk" | "fly",
   threats: readonly Json[],
@@ -354,14 +342,12 @@ export const tenFeet = (
   provokedOpportunityAttacks: threats,
 });
 
-/** Walks 10 feet out of the creature's reach, which its Greatclub can answer. */
+/** Walks 10 feet out of the creature's reach. */
 export const walksAwayFrom =
   (reactorId: string): Answer =>
   (hole) =>
     hole.kind === "movement"
       ? {
-          value: tenFeet("walk", [
-            { reactorId, distanceFeet: 5, ...greatclubSelection() },
-          ]),
+          value: tenFeet("walk", [{ reactorId, distanceFeet: 5 }]),
         }
       : undefined;

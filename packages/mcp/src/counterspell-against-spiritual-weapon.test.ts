@@ -66,8 +66,6 @@ describe("Counterspell against a Spiritual Weapon that makes no attack", () => {
     await Table.play("regular", battle, async (table) => {
       const offered = await forceAppears(table, battle);
       await table.react(offered, "castTriggeredReactionSpell", [
-        ({ kind }) =>
-          kind === "targetSpatialFacts" ? { spatialFacts: [] } : undefined,
         saves(succeeded),
       ]);
       expect(await concentrates(table)).toBe(succeeded);

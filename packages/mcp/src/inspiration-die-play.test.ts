@@ -8,10 +8,8 @@ import {
 import {
   attacksFrom,
   castsAt,
-  declines,
   noting,
   rollsSpellDamage,
-  rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
 import {
   type Answer,
@@ -135,19 +133,16 @@ describe.each(SURFACES)("a Bard's Inspiration on the %s surface", (surface) => {
         }),
       ]);
       await table.endTurn();
-      const answers = [
+      const hit = await table.act(castsSpell("Fire Bolt"), [
         castsAt(OGRE, undefined, { distanceFeet: 30 }),
         rollsWithDie(9, 10),
-        rollsSpellDamage(4, 4),
-        declines,
-      ];
-      const hit = await table.act(castsSpell("Fire Bolt"), answers);
+      ]);
       const missed = await table.reduces(
         hit,
         "attackRollReduction",
         BARD,
         [10],
-        answers,
+        [rollsSpellDamage(4, 4)],
       );
       isResolved(missed);
       // The Evoker's Potent Cantrip still deals half of a missed cantrip.
@@ -163,16 +158,13 @@ describe.each(SURFACES)("a Bard's Inspiration on the %s surface", (surface) => {
     await Table.play(surface, battle, async (table) => {
       await table.act(givesDie, [choosesAsAsked(MONK)]);
       await table.endTurn();
-      const answers = [
+      const hit = await table.act(casts("Unarmed Strike"), [
         attacksFrom(SORCERER, 5),
         rollsWithDie(11, 7),
-        rollsTwos,
-        declines,
-      ];
-      const hit = await table.act(casts("Unarmed Strike"), answers);
+      ]);
       const turnedAway = await table.passes(
-        await table.react(hit, "castTriggeredReactionSpell", answers),
-        answers,
+        await table.react(hit, "castTriggeredReactionSpell", []),
+        [],
       );
       isResolved(turnedAway);
       expect(hitPointsOf(turnedAway, SORCERER)).toBe(

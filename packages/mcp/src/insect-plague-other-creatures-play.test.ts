@@ -388,7 +388,6 @@ describe.each(SURFACES)(
       "$spell damages the Ogre in it as it appears",
       async ({ spell, caster, area, damage }) => {
         await Table.open(surface, async (table) => {
-          table.failOnUnaskedAnswers();
           await createsCaster(table, caster);
           await startsBattle(table, caster);
           await table.act(({ label }) => label === spell, [placed(area)]);
@@ -418,7 +417,6 @@ describe.each(SURFACES)(
       "%s asks for the Ogre in its area in the casting's own save",
       async (spell, caster, areaId, condition) => {
         await Table.open(surface, async (table) => {
-          table.failOnUnaskedAnswers();
           await createsCaster(table, caster);
           await startsBattle(table, caster);
           const area = { originAnchorId: caster, affectedTargetIds: [OGRE] };
