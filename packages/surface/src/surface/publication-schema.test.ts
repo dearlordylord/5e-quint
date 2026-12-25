@@ -104,6 +104,27 @@ describe("committed SRD Surface publication", () => {
     ).toEqual([]);
   });
 
+  test("starts the rules text of each spell and magic item with its own heading", () => {
+    const aggregate = Schema.decodeUnknownSync(
+      PublishedSrdSurfaceSchema,
+      STRICT_OBJECT_PARSE_OPTIONS,
+    )(readPublishedAggregate());
+    const headed = aggregate.units.filter(({ provenance }) =>
+      /^(?:spells|magic-items)\.md#[^;]+$/.test(provenance.section),
+    );
+
+    expect(headed.length).toBeGreaterThan(0);
+    expect(
+      headed
+        .filter(
+          ({ provenance, rulesExcerpt }) =>
+            rulesExcerpt.split("\n", 1)[0]?.replace(/^#+ /, "") !==
+            provenance.section.split("#")[1],
+        )
+        .map(({ id, rulesExcerpt }) => [id, rulesExcerpt.split("\n", 1)[0]]),
+    ).toEqual([]);
+  });
+
   test("specializes and decodes every canonical concrete UnitRecord member", () => {
     const aggregate = Schema.decodeUnknownSync(
       PublishedSrdSurfaceSchema,
