@@ -135,7 +135,9 @@ function defineSelectedIdentityReplayWitnessCore<P extends ProjectionRecord>(
           witness.expectedInitialProjection,
         );
       }
+      expect(witness.units, "selected Units").not.toHaveLength(0);
       for (const unit of witness.units) {
+        expect(unit.procedures, unit.unitId).not.toHaveLength(0);
         const replayed = new Set<string>();
         for (const procedure of unit.procedures) {
           const driver = createSelectedIdentityDriver(witness);
