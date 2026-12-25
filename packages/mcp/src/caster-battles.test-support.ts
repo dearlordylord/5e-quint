@@ -7,6 +7,7 @@ import {
   THIRD_CASTER,
 } from "./cancelled-battle-action.test-support.ts";
 import {
+  castsAtWilling,
   hits,
   losesConcentration,
   rollsTwos,
@@ -24,6 +25,7 @@ import {
   type Answer,
   type Battle,
   CASTER,
+  casts,
   OGRE,
   type Table,
 } from "./damage-reaction-table.test-support.ts";
@@ -76,6 +78,22 @@ export const flyingWarlockSorcererAndOgre = (): Battle =>
     ],
     monsters: [ogre(OGRE, 5)],
   });
+
+/** A Warlock of level 5 with Fly, and two Sorcerers with Feather Fall and this spell. */
+export function flyingWarlockAndTwoSorcerers(
+  spell: "counterspell" | "levitate",
+): Battle {
+  const prepared = [spell, "feather_fall", "blur", ...MORE_SPELLS];
+  return battleOf({
+    battleIdText: "battle:two-see-the-fall",
+    characters: [
+      flyingWarlock(),
+      casterSheet("class_sorcerer", SECOND_CASTER, 15, prepared),
+      casterSheet("class_sorcerer", THIRD_CASTER, 10, prepared),
+    ],
+    monsters: [],
+  });
+}
 
 const FlightEndsSchema = Schema.Struct({
   kind: Schema.Literal("grantedFlightEndDisposition"),
@@ -140,6 +158,19 @@ export async function fallsWhenFlyEnds(table: Table): Promise<Played> {
     rollsTwos,
     losesConcentration,
   ]);
+  return table.act(() => true, [fallsInSight]);
+}
+
+/** The Warlock flies, and then ends its Concentration in the air. */
+export async function fallsWhenItEndsFly(
+  table: Table,
+  ...whoSeesTheCasting: readonly Answer[]
+): Promise<Played> {
+  await table.act(casts("Use Fly."), [
+    castsAtWilling(CASTER),
+    ...whoSeesTheCasting,
+  ]);
+  await table.act(casts("End Concentration"), []);
   return table.act(() => true, [fallsInSight]);
 }
 

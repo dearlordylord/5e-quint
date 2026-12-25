@@ -462,6 +462,11 @@ export class Table {
     return this.settle(await declines(this, this.#surface, offered), answers);
   }
 
+  /** This creature doesn't take the Reaction that is offered. */
+  declinesFor(offered: Played, responderId: string): Promise<Played> {
+    return declines(this, this.#surface, offered, responderId);
+  }
+
   async endTurn(): Promise<void> {
     await this.act(({ label }) => label === "End Turn", []);
   }
