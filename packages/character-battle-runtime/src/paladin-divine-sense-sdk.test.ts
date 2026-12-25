@@ -247,6 +247,17 @@ describe("Divine Sense", () => {
     ]);
   });
 
+  test("a creature on another plane isn't sensed", () => {
+    const banished = withCreature(battle(), lemureId, (lemure) => ({
+      ...lemure,
+      onAnotherPlane: true,
+    }));
+    expect(sense(banished).divineSense?.creatures).toEqual([
+      { combatantId: couatlId, creatureType: "celestial" },
+      { combatantId: zombieId, creatureType: "undead" },
+    ]);
+  });
+
   test("using it again a round later spends a use and starts the 10 minutes over", () => {
     const tenMinutes = 10 * ELAPSED_TIME_TICKS_PER_MINUTE;
     const timeLeft = (session: BattleRuntimeSession) =>
