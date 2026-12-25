@@ -50,7 +50,7 @@
 {"evidence":{"ownerPath":"packages/battle-runtime/src/level1-damage-spell-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"level1-damage-spell-selected-identity"},"unitId":"vicious_mockery"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-savage-attacker-and-mycelium-step.test.ts","tag":"deterministic-admission-projection","taskId":"QMBT21"},"unitId":"mycelium_step"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/rule-core-features.mbt.test.ts","tag":"selected-identity-replay","taskId":"L1H-MYCELIUM-STEP"},"unitId":"mycelium_step"}
-{"evidence":{"ownerPath":"packages/battle-runtime/src/mycelium-step-feature-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"L1D2-MYCELIUM-STEP"},"unitId":"mycelium_step"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/mycelium-step-feature-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"L1D2-MYCELIUM-STEP"},"unitId":"mycelium_step"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-passive-defense-and-archery.test.ts","tag":"deterministic-admission-projection","taskId":"QMBT18"},"unitId":"defense"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/rule-core-features.mbt.test.ts","tag":"selected-identity-replay","taskId":"passive-and-zero-hp-features"},"unitId":"defense"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-passive-defense-and-archery.test.ts","tag":"deterministic-admission-projection","taskId":"QMBT27"},"unitId":"feat_archery"}
@@ -92,7 +92,7 @@
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts","tag":"deterministic-admission-projection","taskId":"QMBT59"},"unitId":"monk_deflect_attacks"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/rule-core-features.mbt.test.ts","tag":"selected-identity-replay","taskId":"reaction-interruption"},"unitId":"monk_deflect_attacks"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts","tag":"deterministic-admission-projection","taskId":"L14G-03A-MONK-SLOW-FALL-RUNTIME"},"unitId":"monk_slow_fall"}
-{"evidence":{"ownerPath":"packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"L14G-03A-MONK-SLOW-FALL-RUNTIME"},"unitId":"monk_slow_fall"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/slow-fall-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"L14G-03A-MONK-SLOW-FALL-RUNTIME"},"unitId":"monk_slow_fall"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts","tag":"deterministic-admission-projection","taskId":"QMBT62"},"unitId":"fighter_tactical_mind"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/rule-core-features.mbt.test.ts","tag":"selected-identity-replay","taskId":"L1H-FIGHTER-TACTICAL-MIND"},"unitId":"fighter_tactical_mind"}
 {"evidence":{"ownerPath":"packages/character-battle-runtime/src/fighter-indomitable-sdk-handoff.test.ts","tag":"selected-identity-replay","taskId":"L19D-04-FIGHTER-INDOMITABLE"},"unitId":"fighter_indomitable"}
@@ -359,7 +359,7 @@
 {"evidence":{"ownerPath":"packages/character-battle-runtime/src/index.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV91B"},"unitId":"mastery_cleave"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/weapon-mastery-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"weapon-mastery-properties"},"unitId":"mastery_cleave"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/thaumaturgy-booming-voice.test.ts","tag":"deterministic-admission-projection","taskId":"L1D2-THAUMATURGY-BOOMING-VOICE"},"unitId":"thaumaturgy"}
-{"evidence":{"ownerPath":"packages/battle-runtime/src/thaumaturgy-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"L1D2-THAUMATURGY-BOOMING-VOICE"},"unitId":"thaumaturgy"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/thaumaturgy-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"L1D2-THAUMATURGY-BOOMING-VOICE"},"unitId":"thaumaturgy"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-danger-sense.test.ts","tag":"deterministic-admission-projection","taskId":"L12G-CLASS-BARBARIAN-DANGER-SENSE"},"unitId":"barbarian_danger_sense"}
 {"evidence":{"ownerPath":"packages/character-creation-runtime/src/bard-expertise.test.ts","tag":"deterministic-admission-projection","taskId":"L12G-AUTHOR-BARD-EXPERTISE"},"unitId":"bard_expertise"}
 {"evidence":{"ownerPath":"packages/character-creation-runtime/src/bard-expertise.test.ts","tag":"deterministic-admission-projection","taskId":"L3MCHAR-02-BARD-EXPERTISE-L9-CLOSURE"},"unitId":"bard_expertise"}
@@ -494,8 +494,8 @@
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts","tag":"deterministic-admission-projection","taskId":"L5-A12-MONK-STUNNING-STRIKE-BATTLE-RUNTIME"},"unitId":"monk_stunning_strike"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/stunning-strike-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"L5-A12-MONK-STUNNING-STRIKE-BATTLE-RUNTIME"},"unitId":"monk_stunning_strike"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-level3-attack-movement-features.test.ts","tag":"deterministic-admission-projection","taskId":"L13UG-A18"},"unitId":"paladin_sacred_weapon"}
-{"evidence":{"ownerPath":"packages/battle-runtime/src/paladin-sacred-weapon-activation.mbt.test.ts","tag":"selected-identity-replay","taskId":"L3CF-03-PALADIN-SACRED-WEAPON-ACTIVATION"},"unitId":"paladin_sacred_weapon"}
-{"evidence":{"ownerPath":"packages/battle-runtime/src/paladin-sacred-weapon-activation.mbt.test.ts","tag":"selected-identity-replay","taskId":"L3CF-04-PALADIN-SACRED-WEAPON-ATTACK-DAMAGE-LIGHT"},"unitId":"paladin_sacred_weapon"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/paladin-sacred-weapon-activation-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"L3CF-03-PALADIN-SACRED-WEAPON-ACTIVATION"},"unitId":"paladin_sacred_weapon"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/paladin-sacred-weapon-activation-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"L3CF-04-PALADIN-SACRED-WEAPON-ATTACK-DAMAGE-LIGHT"},"unitId":"paladin_sacred_weapon"}
 {"evidence":{"ownerPath":"packages/character-battle-runtime/src/paladin-divine-sense-sdk.test.ts","tag":"deterministic-admission-projection","taskId":"L3-1258-PALADIN-DIVINE-SENSE"},"unitId":"paladin_divine_sense"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-level3-attack-movement-features.test.ts","tag":"deterministic-admission-projection","taskId":"L13UG-A18"},"unitId":"ranger_hunters_prey"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/hunters-prey-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"L3PUTB-07-RANGER-HUNTERS-PREY-RUNTIME"},"unitId":"ranger_hunters_prey"}
@@ -645,7 +645,7 @@
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/passive-defenses.test.ts","tag":"deterministic-admission-projection","taskId":"L110D-09-MONK-PALADIN-WIZARD-LEVEL10-SHEET"},"unitId":"paladin_aura_of_courage"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/passive-defenses.test.ts","tag":"deterministic-admission-projection","taskId":"L110D-09-MONK-PALADIN-WIZARD-LEVEL10-SHEET"},"unitId":"wizard_empowered_evocation"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/battle-runtime-class-action-features.test.ts","tag":"deterministic-admission-projection","taskId":"FACTORY-549"},"unitId":"fighter_tactical_shift"}
-{"evidence":{"ownerPath":"packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"FACTORY-549"},"unitId":"fighter_tactical_shift"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/tactical-shift-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"FACTORY-549"},"unitId":"fighter_tactical_shift"}
 {"evidence":{"ownerPath":"packages/character-battle-runtime/src/repeated-feat-sdk-handoff.test.ts","tag":"deterministic-admission-projection","taskId":"FEATURE-566"},"unitId":"fighter_additional_fighting_style"}
 {"evidence":{"ownerPath":"packages/character-battle-runtime/src/bard-feature-sdk.test.ts","tag":"deterministic-admission-projection","taskId":"FEATURE-567"},"unitId":"bard_bonus_proficiencies"}
 {"evidence":{"ownerPath":"packages/character-battle-runtime/src/bard-feature-sdk.test.ts","tag":"deterministic-admission-projection","taskId":"FEATURE-558"},"unitId":"bard_font_of_inspiration"}

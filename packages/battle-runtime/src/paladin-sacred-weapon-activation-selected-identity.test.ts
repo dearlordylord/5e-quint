@@ -2,10 +2,9 @@
 // UNIT-IDENTITY-REPLAY: L3CF-03-PALADIN-SACRED-WEAPON-ACTIVATION paladin_sacred_weapon doActivateSacredWeapon doRejectSacredWeaponNoResource doRejectSacredWeaponRangedWeapon doRecastSacredWeapon
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3CF-04-PALADIN-SACRED-WEAPON-ATTACK-DAMAGE-LIGHT paladin_sacred_weapon
 // UNIT-IDENTITY-REPLAY: L3CF-04-PALADIN-SACRED-WEAPON-ATTACK-DAMAGE-LIGHT paladin_sacred_weapon doProjectSacredWeaponAttackDamageAndLight doDismissSacredWeapon doEndSacredWeaponWhenNotCarryingWeapon
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.paladin-sacred-weapon
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.paladin-sacred-weapon
 import { normalizeEarlyEndedOngoingFeatures } from "./battle-reducer/creature-state.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { resolveBattleSubject } from "./unit-profile-admission.test-support.ts";
 import { paladinSacredWeaponUnitId } from "./unit-profile-admission-catalog.test-support.ts";
 import {
@@ -18,38 +17,18 @@ import {
   withMainWeaponItemId,
 } from "./paladin-sacred-weapon-activation.test-support.ts";
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Paladin Sacred Weapon selected identity replay",
   taskId: "L3CF-03-PALADIN-SACRED-WEAPON-ACTIVATION",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-paladin-sacred-weapon-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: {
-      Init: "init",
-      Activated: "activated",
-      NoResource: "noResource",
-      RangedWeapon: "rangedWeapon",
-      Recast: "recast",
-      AttackEffects: "attackEffects",
-      Dismissed: "dismissed",
-      NotCarryingWeapon: "notCarryingWeapon",
-    },
-  },
-  projectionSchema: {
-    activationOffered: "bool",
-    channelDivinityUsesRemaining: "int",
-    boundWeaponItemId: "str",
-    activeEffectCount: "int",
-    rejected: "bool",
-    lastResult: "variant",
-  },
   initialProjection: {
+    activationOffered: false,
+    channelDivinityUsesRemaining: 2,
+    boundWeaponItemId: "none",
+    activeEffectCount: 0,
+    rejected: false,
+    lastResult: "init",
+  },
+  expectedInitialProjection: {
     activationOffered: false,
     channelDivinityUsesRemaining: 2,
     boundWeaponItemId: "none",
@@ -62,6 +41,14 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: paladinSacredWeaponUnitId,
       procedures: [
         {
+          projectionAfter: {
+            activationOffered: false,
+            channelDivinityUsesRemaining: 1,
+            boundWeaponItemId: "main:weapon_longsword",
+            activeEffectCount: 1,
+            rejected: false,
+            lastResult: "activated",
+          },
           actionName: "doActivateSacredWeapon",
           discover: () => {
             const state = sacredWeaponBattle({});
@@ -72,6 +59,14 @@ defineSelectedIdentityReplayAndQntReplay({
           },
         },
         {
+          projectionAfter: {
+            activationOffered: false,
+            channelDivinityUsesRemaining: 0,
+            boundWeaponItemId: "none",
+            activeEffectCount: 0,
+            rejected: true,
+            lastResult: "noResource",
+          },
           actionName: "doRejectSacredWeaponNoResource",
           discover: () =>
             sacredWeaponProjection(
@@ -80,6 +75,14 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            activationOffered: false,
+            channelDivinityUsesRemaining: 2,
+            boundWeaponItemId: "none",
+            activeEffectCount: 0,
+            rejected: true,
+            lastResult: "rangedWeapon",
+          },
           actionName: "doRejectSacredWeaponRangedWeapon",
           discover: () =>
             sacredWeaponProjection(
@@ -91,6 +94,14 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            activationOffered: false,
+            channelDivinityUsesRemaining: 0,
+            boundWeaponItemId: "second:weapon_longsword",
+            activeEffectCount: 1,
+            rejected: false,
+            lastResult: "recast",
+          },
           actionName: "doRecastSacredWeapon",
           discover: () => {
             const state = sacredWeaponBattle({});
@@ -112,6 +123,14 @@ defineSelectedIdentityReplayAndQntReplay({
           },
         },
         {
+          projectionAfter: {
+            activationOffered: false,
+            channelDivinityUsesRemaining: 1,
+            boundWeaponItemId: "main:weapon_longsword",
+            activeEffectCount: 1,
+            rejected: false,
+            lastResult: "attackEffects",
+          },
           actionName: "doProjectSacredWeaponAttackDamageAndLight",
           discover: () => {
             const state = sacredWeaponBattle({});
@@ -122,6 +141,14 @@ defineSelectedIdentityReplayAndQntReplay({
           },
         },
         {
+          projectionAfter: {
+            activationOffered: false,
+            channelDivinityUsesRemaining: 1,
+            boundWeaponItemId: "none",
+            activeEffectCount: 0,
+            rejected: false,
+            lastResult: "dismissed",
+          },
           actionName: "doDismissSacredWeapon",
           discover: () => {
             const state = sacredWeaponBattle({});
@@ -145,6 +172,14 @@ defineSelectedIdentityReplayAndQntReplay({
           },
         },
         {
+          projectionAfter: {
+            activationOffered: false,
+            channelDivinityUsesRemaining: 1,
+            boundWeaponItemId: "none",
+            activeEffectCount: 0,
+            rejected: false,
+            lastResult: "notCarryingWeapon",
+          },
           actionName: "doEndSacredWeaponWhenNotCarryingWeapon",
           discover: () => {
             const state = sacredWeaponBattle({});
