@@ -826,8 +826,10 @@ function ordinarySpellTargetSpatialFactRequest(
           sourceProcedureRef: invocation.sourceProcedureRef,
           rangeFeet,
           visibility:
-            "visibility" in invocation &&
-            invocation.visibility === "caster_can_see"
+            ("visibility" in invocation &&
+              invocation.visibility === "caster_can_see") ||
+            invocation.procedure === "compositeTargetBuffWithAftermath" ||
+            spellSavesOnlyUnwillingTargets(invocation)
               ? ("requiresSight" as const)
               : ("notSpecifiedByProcedure" as const),
           ...(spellAttackRequiresExactDistance(invocation)

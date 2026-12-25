@@ -352,7 +352,7 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
 
   // .references/srd-5.2.1/spells.md:3490: "you can take a Magic action to move
   // the target, which must remain within the spell's range."
-  // .references/srd-5.2.1/spells.md:5880 (Warding Bond): "The spell ends if you
+  // .references/srd-5.2.1/spells.md:5882 (Warding Bond): "The spell ends if you
   // drop to 0 Hit Points or if you and the target become separated by more than
   // 60 feet." Within 60 feet the act has no true answer.
   it("the end of a Warding Bond is cancelled when the two are within 60 feet", async () => {

@@ -165,3 +165,18 @@ test("a saved question about a spell's attack names a procedure of the caster", 
     }),
   ).toThrow();
 });
+
+// .references/srd-5.2.1/spells.md:3081, 2102 and 3488: "that you can see".
+test.each(["haste", "enlarge_reduce", "levitate"])(
+  "%s says that its caster must see the target",
+  (spellId) => {
+    const session = spellBattle({
+      preparedSpells: [spellRecord(spellId)],
+      spellSlots: [{ spellLevel: 3, count: 1 }],
+    });
+    const { initialHoles } = spellAct({ session, spellId, slotLevel: 3 });
+    expect(
+      requireHole(initialHoles, "targetChoice").spellTargetSpatialFactRequest,
+    ).toMatchObject({ visibility: "requiresSight" });
+  },
+);
