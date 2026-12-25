@@ -129,6 +129,28 @@ type ActFromAnEffect = {
   readonly damage: number;
 };
 
+const DRUID_SPELLS = [
+  "flame_blade",
+  "cure_wounds",
+  "entangle",
+  "faerie_fire",
+  "healing_word",
+  "thunderwave",
+  "moonbeam",
+  "barkskin",
+] as const;
+
+const moonbeamFar: Answer = (hole) =>
+  hole.kind === "spellAreaChoice"
+    ? {
+        value: {
+          kind: "anchoredPointOriginCylinderArea",
+          areaId: "moonbeam",
+          originAnchor: { kind: "tableSelectedPoint" },
+        },
+      }
+    : undefined;
+
 const BITE: ActFromAnEffect = {
   act: "a Wolf's Bite, from Wild Shape",
   creature: DRUID,
@@ -145,19 +167,7 @@ const FROM_CONCENTRATION: readonly ActFromAnEffect[] = [
   {
     act: "an attack with Flame Blade",
     creature: DRUID,
-    battle: () =>
-      beside(
-        druid([
-          "flame_blade",
-          "cure_wounds",
-          "entangle",
-          "faerie_fire",
-          "healing_word",
-          "thunderwave",
-          "moonbeam",
-          "barkskin",
-        ]),
-      ),
+    battle: () => beside(druid(DRUID_SPELLS)),
     before: (table) => table.act(castsSpell("Flame Blade"), []),
     takes: ({ summary }) => summary.includes("Flame Blade attack"),
     answers: [atTheOgre, hits, rollsSpellDamage(2, 2, 2)],
@@ -244,6 +254,36 @@ describe.each(SURFACES)(
         );
       },
     );
+
+    // spells.md, Moonbeam: "On a failed save, a creature takes 2d10 Radiant
+    // damage".
+    it("burns a creature that failed its save, though the Moonbeam has ended", async () => {
+      await Table.play(
+        surface,
+        withHitPoints(beside(druid(DRUID_SPELLS)), DRUID, 20),
+        async (table) => {
+          await readiesFireBolt(table, "a failed save");
+          await untilTurnOf(table, DRUID);
+          await table.act(castsSpell("Moonbeam"), [moonbeamFar]);
+          await table.endTurn();
+          await untilTurnOf(table, OGRE);
+          table.opensEveryGame();
+          const burns = [failsSave(OGRE), rollsSpellDamage(4, 5)];
+          const offered = await table.act(
+            ({ summary }) => summary.includes("Moonbeam"),
+            burns,
+          );
+          const done = await releasedAt(table, offered, DRUID, [1, 1], burns);
+          expect(lostBetween(offered, done, OGRE)).toBe(9);
+          expect(
+            (await table.acts()).filter(({ summary }) =>
+              summary.includes("Moonbeam"),
+            ),
+          ).toEqual([]);
+          await table.goesOn();
+        },
+      );
+    });
 
     // spells.md, Haste: "Until the spell ends, the target ... gains an
     // additional action on each of its turns."

@@ -25,6 +25,8 @@ import { optionalProperty } from "../optional-property.ts";
 import { attackActionOptionForSubject } from "./attack-damage-apply.ts";
 import { spendAttackActionResource } from "./attack-action-resource.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
+import { battleWithCreature } from "./battle-with-creature.ts";
+import { breakBattleConcentration } from "./damage-apply.ts";
 import { reactionAttackOption } from "./reaction-attack-option.ts";
 import { spellInvocationCasterPrerequisiteIsMet } from "./spells-discovery.ts";
 import { subjectContinuationPhaseFor } from "./subject-continuation-phase.ts";
@@ -273,30 +275,27 @@ function resolveWithActSource(
   return { ...result, state: left, snapshot: snapshotBattle(left) };
 }
 
-/** Without the source again, and with the holder's Concentration from before. */
+/**
+ * With the source ended again, and with it what the act left that lasts as long
+ * as it: Web's Restrained goes, Sleet Storm's Prone stays.
+ */
 function battleWithoutActSource(
   state: BattleState,
   { holderId, effect }: BattleActSource,
   { concentration }: BattleCreatureState,
 ): BattleState {
-  const holder = state.combatants.get(holderId);
+  const left =
+    concentration === null ? breakBattleConcentration(state, holderId) : state;
+  const holder = left.combatants.get(holderId);
   return holder === undefined
-    ? state
-    : battleWithCreature(state, {
-        ...battleCreatureWithSpellActiveEffects(
+    ? left
+    : battleWithCreature(
+        left,
+        battleCreatureWithSpellActiveEffects(
           holder,
           holder.activeEffects.filter(
             ({ effectRef }) => effectRef !== effect.effectRef,
           ),
         ),
-        concentration: holder.concentration && concentration,
-      });
+      );
 }
-
-const battleWithCreature = (
-  state: BattleState,
-  creature: BattleCreatureState,
-): BattleState => ({
-  ...state,
-  combatants: new Map(state.combatants).set(creature.combatantId, creature),
-});

@@ -48,6 +48,7 @@ import {
   unitLibrary,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
 import {
   type BattleFill,
   type BattleHole,
@@ -60,8 +61,11 @@ import {
   flamingSphereAreaFill,
   flamingSphereRamMovementFill,
   knownWillingSpellTargetFill,
+  moonbeamAreaFill,
   savingThrowOutcomeFill,
+  sleetStormAreaFill,
   spellTargetFill,
+  webAreaFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
@@ -125,6 +129,14 @@ function withHitPoints(state: BattleState, hitPoints: number): BattleState {
     ),
   };
 }
+
+const conditionsOf = (state: BattleState, id: CombatantId) =>
+  Object.entries(optionalCombatantConditions(state.combatants.get(id)) ?? {})
+    .filter(([, holds]) => holds === true)
+    .map(([condition]) => condition);
+
+const sumOf = (dice: readonly number[]) =>
+  dice.reduce((sum, die) => sum + die, 0);
 
 /** Concentrates on nothing and has nothing but the ray's slowness on it. */
 function expectNothingLeftOf(state: BattleState) {
@@ -195,6 +207,21 @@ const inSphere = (question: BattleHole): BattleFill | undefined => {
     ? damageRollFillWithGroups(question, [[3, 4, 5]])
     : undefined;
 };
+
+const castAtNobodyReacting = (
+  session: BattleRuntimeSession,
+  state: BattleState,
+  spellId: string,
+  answers: Omit<Answers, "total"> = {},
+  tag: Parameters<typeof preparedCast>[1] = "actionSpell",
+) =>
+  played({
+    session: battleRuntimeSessionWithState(session, state),
+    acts: [preparedCast(spellId, tag)],
+    answers: { total: 30, ...answers },
+    reactions: "declined",
+    savedAtQuestions: false,
+  }).end;
 
 type ActFromAnEffect = {
   readonly act: string;
@@ -294,6 +321,81 @@ describe("An act whose source a Reaction ends", () => {
       expect(hitPointsOf(end, targetId)).toBe(hitPointsOf(unreacted, targetId));
       expectNothingLeftOf(end);
       expect(() => takes(at(end))).toThrow();
+      expect(nextTurn(end).interruptStack).toEqual([]);
+    },
+  );
+
+  // Web's Restrained lasts "while in the webs", Sleet Storm's Prone doesn't.
+  test.each([
+    {
+      spell: "web",
+      area: webAreaFill,
+      command: "persistentAreaSaveConditionEscapeSave",
+      dice: [],
+      conditions: [],
+    },
+    {
+      spell: "sleet_storm",
+      area: sleetStormAreaFill,
+      command: "persistentAreaSaveCompositeSave",
+      dice: [],
+      conditions: ["prone"],
+    },
+    {
+      spell: "flaming_sphere",
+      area: flamingSphereAreaFill,
+      command: "movableZoneSave",
+      // The level 3 slot adds a die to 2d6 here, and to 2d10 below.
+      dice: [3, 4, 5],
+      conditions: [],
+    },
+    {
+      spell: "moonbeam",
+      area: moonbeamAreaFill,
+      command: "movableZoneSave",
+      dice: [3, 4, 5],
+      conditions: [],
+    },
+  ] as const)(
+    "is a save in the area of $spell, whose lasting part ends with it",
+    ({ spell, area, command, dice, conditions }) => {
+      const session = battleOf(caster(spell));
+      const cast = castAtNobodyReacting(
+        session,
+        rayReadied(session, "saveFailed", session.state),
+        spell,
+        {
+          own: (question) =>
+            question.kind === "spellAreaChoice" ? area(question) : undefined,
+        },
+      );
+      const start = nextTurn(cast);
+      const { end, offered } = played({
+        session: battleRuntimeSessionWithState(session, start),
+        acts: [
+          actWhere(
+            (subject) =>
+              subject.tag === "runtimeCommand" &&
+              subject.command === command &&
+              subject.actorId === targetId,
+          ),
+        ],
+        answers: {
+          total: 30,
+          own: (question) =>
+            question.kind === "rolledDice" && !/\dd\d/.test(question.label)
+              ? damageRollFillWithGroups(question, [dice])
+              : concentrates(false)(question),
+        },
+        reactions: "taken",
+        savedAtQuestions: true,
+      });
+      expect(offered).toEqual([allyId]);
+      expectNothingLeftOf(end);
+      expect(hitPointsOf(end, targetId)).toBe(
+        hitPointsOf(start, targetId) - sumOf(dice),
+      );
+      expect(conditionsOf(end, targetId)).toEqual(conditions);
       expect(nextTurn(end).interruptStack).toEqual([]);
     },
   );
@@ -422,21 +524,6 @@ test("Haste's action goes with Haste when its creature drops on its own turn", (
     Result.isSuccess(restoreBattleRuntimeContinuation(structuredClone(saved))),
   ).toBe(true);
 });
-
-const castAtNobodyReacting = (
-  session: BattleRuntimeSession,
-  state: BattleState,
-  spellId: string,
-  answers: Omit<Answers, "total"> = {},
-  tag: Parameters<typeof preparedCast>[1] = "actionSpell",
-) =>
-  played({
-    session: battleRuntimeSessionWithState(session, state),
-    acts: [preparedCast(spellId, tag)],
-    answers: { total: 30, ...answers },
-    reactions: "declined",
-    savedAtQuestions: false,
-  }).end;
 
 /** The battle once the ally has cast Haste on the attacker. */
 const hastedByTheAlly = (...prepared: readonly string[]) => {
