@@ -92,7 +92,11 @@ type SelectedIdentityQntReplayBase<P extends ProjectionRecord> =
   };
 
 export type SelectedIdentityReplayWitness<P extends ProjectionRecord> =
-  SelectedIdentityReplayWitnessBase<P>;
+  SelectedIdentityReplayWitnessBase<P> & {
+    // The initial state, written out. Required when code computes
+    // initialProjection; the lane check enforces it.
+    readonly expectedInitialProjection?: P;
+  };
 
 export type FlatSelectedIdentityQntReplay<S extends ProjectionSchema> =
   SelectedIdentityQntReplayBase<ProjectionOf<S>> & {
@@ -126,6 +130,11 @@ function defineSelectedIdentityReplayWitnessCore<P extends ProjectionRecord>(
 ): void {
   describe(witness.describeLabel, () => {
     it("replays selected Unit identities deterministically", async () => {
+      if (witness.expectedInitialProjection !== undefined) {
+        expect(witness.initialProjection, "initial projection").toEqual(
+          witness.expectedInitialProjection,
+        );
+      }
       for (const unit of witness.units) {
         const replayed = new Set<string>();
         for (const procedure of unit.procedures) {
