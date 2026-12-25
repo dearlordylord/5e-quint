@@ -1,0 +1,38 @@
+grant 0 srd-lich
+grant 0 srd-cloudkill.int
+grant 1 srd-spirit-guardians.wis
+grant 2 srd-ogre
+grant 3 srd-ogre
+srd-cloudkill.int 2
+dice 20
+d20 1
+end
+end
+decline
+end
+decline
+srd-spirit-guardians.wis/radiant
+decline
+end @3:into-srd-cloudkill.int
+decline
+d20 20
+dice 11
+end
+move @3:into-srd-spirit-guardians.wis/radiant
+d20 1
+dice 9
+move @3:in-srd-spirit-guardians.wis/radiant
+move @3:in-srd-spirit-guardians.wis/radiant
+move @3:in-srd-spirit-guardians.wis/radiant
+move @3:in-srd-spirit-guardians.wis/radiant
+move
+move
+move
+move
+move
+end @3:in-srd-spirit-guardians.wis/radiant
+decline
+end @2:in-srd-spirit-guardians.wis/radiant
+d20 20
+dice 9
+decline

@@ -1,0 +1,9 @@
+{
+ "about": "A dying character rolls a death save on its turn.",
+ "roster": [
+  {"id": "goblin", "sheet": "goblin", "init": 25},
+  {"id": "fighter", "sheet": "fighter1", "init": 20, "hp": 1},
+  {"id": "cleric", "sheet": "cleric3", "init": 18}
+ ],
+ "inputs": ["attack fighter", "d20 15", "dice 3", "end", "d20 12", "end", "end", "d20 12", "end"]
+}

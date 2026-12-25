@@ -1,0 +1,8 @@
+{
+  "about": "A countered spell keeps the slot, so another spell with a slot is still possible.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "mage", "sheet": "wizard5", "init": 16, "team": "foes"}
+  ],
+  "inputs": ["guiding-bolt mage", "counterspell", "d20 3", "healing-word cleric", "dice 1 1", "end"]
+}

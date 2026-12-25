@@ -1,0 +1,9 @@
+{
+  "about": "Divine Smite after a hit: a Bonus Action, a slot, 2d8 Radiant, 1d8 more against the undead.",
+  "roster": [
+    {"id": "paladin", "sheet": "paladin1", "init": 25},
+    {"id": "bear", "sheet": "brown_bear", "init": 18},
+    {"id": "skeleton", "sheet": "skeleton", "init": 12}
+  ],
+  "inputs": ["attack bear", "d20 15", "divine-smite", "dice 4 1 2", "end", "end", "end", "attack skeleton", "d20 15", "divine-smite-undead", "dice 1 1 1 1", "end"]
+}

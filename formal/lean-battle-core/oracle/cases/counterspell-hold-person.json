@@ -1,0 +1,9 @@
+{
+  "about": "Hold Person is a spell like any other.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "wizard", "sheet": "wizard5", "init": 16, "team": "foes"}
+  ],
+  "inputs": ["hold-person wizard", "counterspell", "d20 3", "end"],
+  "known": {"finding": "F10", "says": "at input 1 \"hold-person wizard\": TS [asks: save by wizard wis] Lean [asks: reaction by wizard counterspell]"}
+}

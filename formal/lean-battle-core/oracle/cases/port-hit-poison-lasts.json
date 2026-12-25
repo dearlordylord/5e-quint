@@ -1,0 +1,8 @@
+{
+ "about": "Poisoned for the rest of the battle.",
+ "roster": [
+  {"id": "death-dog", "sheet": "srd-death-dog", "init": 25, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party"}
+ ],
+ "inputs": [["bite fighter", "d20 18", "dice 1", "d20 2"], "end", ["attack death-dog", "d20 2 3"], "end", "end", ["attack death-dog", "d20 2 3"], "end"]
+}

@@ -1,0 +1,9 @@
+{
+  "about": "Sneak Attack: 1d6 more at level 1 with Advantage, none without it.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric1", "init": 25},
+    {"id": "rogue", "sheet": "rogue1", "init": 18},
+    {"id": "bear", "sheet": "brown_bear", "init": 12}
+  ],
+  "inputs": ["guiding-bolt bear", "d20 15", "dice 1 1 1 1", "end", "attack bear", "d20 5 12", "sneak-attack", "dice 3 4", "end", "end", "end", "attack bear", "d20 15", "dice 3", "end"]
+}

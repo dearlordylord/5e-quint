@@ -1,0 +1,9 @@
+{
+  "about": "23 damage: DC 11, a total of 10 fails.",
+  "roster": [
+    {"id": "evoker", "sheet": "evoker5", "init": 20, "team": "foes"},
+    {"id": "cleric", "sheet": "cleric3", "init": 25},
+    {"id": "fighter", "sheet": "fighter1", "init": 5}
+  ],
+  "inputs": ["bless cleric", "end", ["fireball cleric", "dice 6 6 6 1 1 1 1 1", "d20 2 +1", "d20 7 +1"], "end"]
+}

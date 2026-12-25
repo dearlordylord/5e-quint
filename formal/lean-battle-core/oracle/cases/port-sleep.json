@@ -1,0 +1,47 @@
+{
+ "about": "Incapacitated, then Unconscious after the second failure, until damage.",
+ "roster": [
+  {
+   "id": "w",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "sleep"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 5,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  [
+   "sleep ogre",
+   "d20 2"
+  ],
+  "end",
+  "greatclub fighter",
+  [
+   "end",
+   "d20 2"
+  ],
+  [
+   "attack ogre",
+   "d20 15 14",
+   "dice 2 3"
+  ],
+  "end"
+ ]
+}

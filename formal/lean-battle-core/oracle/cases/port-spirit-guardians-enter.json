@@ -1,0 +1,45 @@
+{
+ "about": "Whoever steps in saves, once per turn, and inside its Speed is halved.",
+ "roster": [
+  {
+   "id": "cleric",
+   "sheet": "caster-cleric",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "spirit-guardians"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 5,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  "spirit-guardians/radiant",
+  "end",
+  [
+   "move @ogre:into-srd-spirit-guardians.wis/radiant",
+   "d20 2",
+   "dice 1 1 1"
+  ],
+  "move @ogre:in-srd-spirit-guardians.wis/radiant",
+  "end @ogre:in-srd-spirit-guardians.wis/radiant",
+  "end"
+ ],
+ "known": {
+  "finding": "F29",
+  "says": "at input 3 \"move @ogre:into-srd-spirit-guardians.wis/radiant & d20 2 & dice 1 1 1\": TS [turn.movement: 40 -> 35] Lean [turn.movement: 40 -> 15]"
+ }
+}

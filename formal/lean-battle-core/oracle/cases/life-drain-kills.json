@@ -1,0 +1,9 @@
+{
+  "about": "A maximum of 0 kills, also a character that would otherwise be dying.",
+  "roster": [
+    {"id": "specter", "sheet": "specter", "init": 25},
+    {"id": "rogue", "sheet": "rogue1", "init": 18},
+    {"id": "fighter", "sheet": "fighter5", "init": 12}
+  ],
+  "inputs": ["life-drain rogue", "d20 15", "dice 2 4", "end", "end", "end", "life-drain rogue", "d20 15", "dice 2 2", "end"]
+}

@@ -127,11 +127,11 @@ describe("guided class paths", () => {
         },
       ],
     });
-    // Fighter is supported through level 10.
+    // Fighter is supported through level 11.
     const unsupported = submit([
       fighter,
       wizard,
-      ...Array.from({ length: 10 }, () => fighter),
+      ...Array.from({ length: 11 }, () => fighter),
     ]);
     expect(unsupported.draft).toBe(draft);
     expect(unsupported).toMatchObject({

@@ -1,0 +1,83 @@
+{
+ "about": "Found by the fuzzer at seed 764.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "with": {
+    "content": true,
+    "class": "wizard",
+    "level": 11,
+    "abilities": [
+     10,
+     14,
+     14,
+     16,
+     16,
+     16
+    ],
+    "saves": [
+     "int",
+     "wis"
+    ],
+    "ac": 12,
+    "speed": 30,
+    "maxHp": 68,
+    "features": [
+     "empowered-evocation",
+     "potent-cantrip"
+    ],
+    "slots": [
+     4,
+     3,
+     3,
+     3,
+     2,
+     1
+    ],
+    "subclass": "wizard_evoker",
+    "answers": [
+     "spell-damage"
+    ],
+    "weaponUse": "dex",
+    "without": [
+     "stunning-strike",
+     "divine-smite",
+     "deflect-attacks",
+     "uncanny-dodge",
+     "hellish-rebuke",
+     "cutting-words",
+     "cutting-words.damage",
+     "sneak-attack"
+    ],
+    "items": [
+     "wand-of-fireballs"
+    ],
+    "uses": {},
+    "spells": [],
+    "cantrips": []
+   },
+   "init": 25,
+   "team": "party"
+  },
+  {
+   "id": "gargoyle",
+   "sheet": "srd-ogre",
+   "init": 20,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "end",
+  "end",
+  [
+   "wand-of-fireballs.fireball gargoyle",
+   "d20 10 for=gargoyle.dex",
+   "dice 1 1 1 1 1 1 1 1"
+  ]
+ ],
+ "known": {
+  "finding": "F94",
+  "says": "at input 3 \"wand-of-fireballs.fireball gargoyle & d20 10 for=gargoyle.dex & dice 1 1 1 1 1 1 1 1\": TS [gargoyle.hp: 68 -> 60] Lean [gargoyle.hp: 68 -> 57]"
+ }
+}

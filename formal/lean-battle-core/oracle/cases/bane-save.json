@@ -1,0 +1,8 @@
+{
+  "about": "-1d4 on a Dexterity save.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["bane goblin", "d20 5", "end", "end", "sacred-flame goblin", "d20 12 -2", "dice 3", "end"]
+}

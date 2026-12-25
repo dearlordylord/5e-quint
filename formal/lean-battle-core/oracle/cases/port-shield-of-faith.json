@@ -1,0 +1,8 @@
+{
+  "about": "+2 AC with a Bonus Action, as long as the Concentration lasts.",
+  "roster": [
+    {"id": "cleric", "sheet": "caster-cleric", "init": 25, "with": {"spells": ["shield-of-faith"], "cantrips": []}},
+    {"id": "giant", "sheet": "srd-ogre", "init": 5}
+  ],
+  "inputs": ["shield-of-faith cleric", "shield-of-faith cleric", "end", "greatclub cleric", "d20 5", "end", "end", "greatclub cleric", "d20 6", "dice 8 8", "d20 2"]
+}

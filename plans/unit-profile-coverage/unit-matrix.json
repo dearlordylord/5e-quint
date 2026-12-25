@@ -33655,14 +33655,12 @@
           {
             "place": "sheet",
             "profileId": "character-sheet.class-feature-use-count-resource"
-          },
-          {
-            "place": "battle",
-            "profileId": "unit-feature.action-surge-resource"
           }
         ],
-        "status": "owed",
-        "testPaths": []
+        "status": "played-in-part",
+        "testPaths": [
+          "packages/mcp/src/fighter-two-extra-attacks-play.test.ts"
+        ]
       },
       "unitId": "fighter_action_surge"
     },
@@ -33788,14 +33786,11 @@
       "sourceRecordPath": "packages/surface/content/fighter_two_extra_attacks.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "unit-feature.attack-action-attack-count-scaling"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/fighter-two-extra-attacks-play.test.ts"
+        ]
       },
       "unitId": "fighter_two_extra_attacks"
     },
@@ -70321,6 +70316,7 @@
         "missing": [],
         "status": "played",
         "testPaths": [
+          "packages/mcp/src/fighter-two-extra-attacks-play.test.ts",
           "packages/mcp/src/limited-use-outside-battle.test.ts",
           "packages/mcp/src/monk-unarmored-movement-speed.test.ts",
           "packages/mcp/src/primal-knowledge-battle-checks.test.ts",

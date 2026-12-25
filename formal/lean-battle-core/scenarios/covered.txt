@@ -1,0 +1,40 @@
+grant 0 srd-ogre
+grant 1 srd-animated-rug-of-smothering
+grant 2 srd-darkmantle
+grant 3 srd-knight
+end
+attack 1
+d20 2
+end
+attack 0
+d20 10
+dice 1
+end
+srd-animated-rug-of-smothering.wrap 3
+d20 18
+decline
+end
+attack 1
+d20 12
+dice 4
+srd-animated-rug-of-smothering.share
+end
+dice 2
+end
+attack 0
+d20 10 12
+dice 1
+end
+srd-animated-rug-of-smothering.wrap 0
+srd-animated-rug-of-smothering.wrap 3
+end
+srd-darkmantle.take-off
+d20 18
+end
+dice 2
+end
+attack 1
+d20 5
+end
+end
+srd-darkmantle.take-off

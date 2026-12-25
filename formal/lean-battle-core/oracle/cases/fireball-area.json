@@ -1,0 +1,9 @@
+{
+  "about": "One roll of 8d6, half on a success.",
+  "roster": [
+    {"id": "wizard", "sheet": "wizard5", "init": 18},
+    {"id": "fighter", "sheet": "fighter1", "init": 16},
+    {"id": "skeleton", "sheet": "skeleton", "init": 10}
+  ],
+  "inputs": [["fireball fighter skeleton", "dice 1 1 1 1 1 1 1 2", "d20 5", "d20 18"], "end"]
+}

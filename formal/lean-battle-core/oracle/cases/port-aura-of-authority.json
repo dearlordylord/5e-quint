@@ -1,0 +1,8 @@
+{
+ "about": "The hobgoblin and whoever is in its aura save with Advantage, unless it is Incapacitated.",
+ "roster": [
+  {"id": "wizard", "sheet": "caster-wizard", "init": 25, "team": "party", "with": {"spells": ["fireball", "hold-monster"], "cantrips": []}},
+  {"id": "hobgoblin-captain", "sheet": "srd-hobgoblin-captain", "init": 15, "team": "foes"}
+ ],
+ "inputs": [["fireball hobgoblin-captain", "dice 1 1 1 1 1 1 1 1", "d20 2 19"], "end", ["greatsword wizard", "d20 1 2"], "end", ["hold-monster hobgoblin-captain", "d20 1 2"], "end", ["end", "d20 1"], ["fireball hobgoblin-captain", "dice 1 1 1 1 1 1 1 1", "d20 20"], "end"]
+}

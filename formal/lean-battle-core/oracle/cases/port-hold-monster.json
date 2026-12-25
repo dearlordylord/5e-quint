@@ -1,0 +1,9 @@
+{
+  "about": "Paralyzed, any creature. Two targets with a level 6 slot. A hit from near is a Critical Hit.",
+  "roster": [
+    {"id": "wizard", "sheet": "caster-wizard", "init": 25, "with": {"spells": ["hold-monster"], "cantrips": []}},
+    {"id": "giant", "sheet": "srd-ogre", "init": 5},
+    {"id": "wolf", "sheet": "srd-frost-giant", "init": 4}
+  ],
+  "inputs": [["hold-monster/6 giant wolf", "d20 1", "d20 1"], "end", "greatclub wizard", "end", "d20 20", "end", "d20 1", "end"]
+}

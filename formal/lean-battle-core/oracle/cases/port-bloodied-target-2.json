@@ -1,0 +1,8 @@
+{
+ "about": "The beak does more to a Bloodied target: d8.",
+ "roster": [
+  {"id": "blood-hawk", "sheet": "srd-blood-hawk", "init": 25, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party", "hp": 22}
+ ],
+ "inputs": [["beak fighter", "d20 18", "dice 8"], "end", "end"]
+}

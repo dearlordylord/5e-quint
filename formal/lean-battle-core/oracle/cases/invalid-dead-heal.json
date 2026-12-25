@@ -1,0 +1,54 @@
+{
+ "about": "Cure Wounds at a dead goblin: the slot is gone and nothing else happens.",
+ "roster": [
+  {
+   "id": "cleric",
+   "sheet": "caster-cleric",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "cure-wounds"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "goblin",
+   "sheet": "srd-goblin-warrior",
+   "init": 9,
+   "team": "foes",
+   "hp": 1
+  },
+  {
+   "id": "bandit",
+   "sheet": "srd-bandit",
+   "init": 8,
+   "team": "foes"
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 5,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  [
+   "attack goblin",
+   "d20 19",
+   "dice 1"
+  ],
+  "end",
+  "end",
+  "end",
+  [
+   "cure-wounds goblin"
+  ],
+  "end"
+ ],
+ "known": {
+  "finding": "F41",
+  "says": "at input 5 \"cure-wounds goblin\": TS [asks: dice 2d8] Lean [cleric.slot1: 4 -> 3; turn.action: 1 -> 0; asks: command]"
+ }
+}

@@ -1,0 +1,96 @@
+# Random battles in both engines
+
+A battle of 2 to 4 creatures and 5 to 15 commands, made from a seed, is played step by step in the Lean model and in the production engine. Each new
+disagreement is shrunk to a small case. What has been found so far is in [FINDINGS.md](FINDINGS.md).
+
+## Run
+
+```sh
+oracle/fuzz/run.sh 1 300              # these seeds, a few minutes
+oracle/fuzz/run.sh 17                 # one seed again: the same battle, as long as the pool is the same
+FUZZ_KEEP=1 oracle/fuzz/run.sh 1 300  # writes new cases to oracle/fuzz/found/ and not to oracle/fuzz/.work/new/
+node oracle/fuzz/show.mjs <case.json> # a case on one screen
+ORACLE_CASES=oracle/fuzz/found oracle/run.sh --all   # all cases that were kept, against both engines
+ORACLE_CASES=oracle/fuzz/found VERBOSE=1 oracle/run.sh F74  # one of them, with each engine's own words
+```
+
+It needs the engine of `oracle/setup-ts.sh`, or `ORACLE_ENGINE`. One line for each battle, then the new cases, then what the battles had in them, and the
+summary as the last line. The exit status is 0 if nothing is new, and 1 if something is new, if a battle broke or hit its limit of time (90 s; 80 answers for one command), or
+if fewer than 95% of the battles reached their last step with a command besides `end`. Seeds 1 to 300 have 298 of 300, seeds 5001 to 6000 have 993 of 1000. An engine that takes no roster or no command ends far below that. So one seed alone that gets stuck fails too.
+`FUZZ_AGAIN="F74 F75"` writes a small case for each of these too, though they are on record. `FUZZ_JOBS` (3) processes play at once, `FUZZ_SHRINK` (60) is the number of new disagreements that are shrunk, `FUZZ_SHRINK_SECONDS` (60) the time for each.
+
+A line says: seed, steps carried out of steps wanted, how it ended, who fought (`/p` party, `/f` foes), what was found. `won` is a battle that Lean has declared finished,
+`no way on` one in which twelve commands in a row did not work in both engines.
+
+## How it works
+
+| File | |
+|---|---|
+| `pool.py` | The creatures and the commands that each knows. All come from cases in which both engines agree on one rule alone (`ok` in `oracle/bulk.tsv`, `oracle/cases/` without `known`), so a disagreement is one of combination. Characters get several features of their class, a species, spells and items at once |
+| `generate.mjs` | The battle: roster, commands that the engine offers, targets, who stands in which area. A d20 is often a 1, a 20, just enough or one less. Whoever concentrates is hit more often, and casts another such spell more often |
+| `duel.mjs` | One step in both engines. First each line for itself, which compares every question. If that differs, the command and its answers in one block, which compares what came of it |
+| `shrink.mjs` | Leaves out steps, creatures, spells and items, and makes rolls plain, as long as the signature stays |
+| `known.json`, `known.mjs` | The disagreements that are on record, and the conditions on Hit Points that some of them name |
+
+A step is kept only if both engines agree after it. After a disagreement the battle goes on from before that step with another command. So one battle can find
+several things, and one that is known hides no other. The summary counts a battle as `agreed throughout` only if no step differed.
+
+Answers in a block can have a name, which `oracle/run.sh` understands as well: `d20 7 for=ogre.dex` is the saving throw of the ogre, `dice 3 for=ogre` the dart at the ogre,
+`decline shield` declines that one offer. A `?` in front (`?decline counterspell`) is for the engine that asks, and the other one passes it by.
+
+## A new disagreement
+
+1. Look at the case (`show.mjs`), and at both logs: copy it to a directory and run `ORACLE_CASES=<dir> VERBOSE=1 oracle/run.sh --all`.
+2. Try it with a control, a case that differs in one thing. Most first disagreements were faults of the adapter or of the generator.
+3. If it stays, look the rule up in the SRD, and for the engine in the `ASSUMPTIONS.md` and `docs/adr/` of production. Give it a number, a row in `FINDINGS.md`, and keep the case under `found/`
+   with `"known": {"finding": "F74", "says": "<the text of the DIFF line from 'at input'>"}`.
+4. Add the pattern to `known.json`:
+
+```json
+{"finding": "F74", "match": "^(move|leave-reach): TS \\[turn.movement: N -> N\\] Lean", "on": "actor prone", "why": "Crawling costs twice"}
+```
+
+`match` is a regular expression for the signature, which the run prints below each new case: the command and the changed facts, with `X` for every creature and `N` for every number. `on`
+is one for the line `On the table`: the effects that lie on anybody, `actor <effect>`, `by <class>` or `by stat block`, `dead` and `dying`, `sheet <name>`, `said <word>` for the uses
+in this step, `before <command>` for the steps before. The words are in alphabetical order. The first pattern that fits counts. Make both as narrow as the finding: a wide pattern hides new faults.
+
+The signature has no numbers. If the finding is about an amount, `test` names a condition of `known.mjs` as well: who loses how many Hit Points in each engine, against the modifier or the die that the finding is about.
+
+`F` numbers up to F73 are those of `oracle/README.md`. `order` is another order of the questions with the same result, `H` a gap of the adapter, `N2` a refusal by both for reasons of another class,
+`N5` an area that has ended the battle in Lean and goes on to the winners in the engine.
+
+## What it cannot generate
+
+* Summoned creatures. The adapter knows the creatures of the roster only. I did not look into how the engine lets one join a running battle. Lean has `scenarios/summon`.
+* What the engine does not offer: breaths and other saves of stat blocks, legendary actions, Lay on Hands, Font of Magic, and the traits that are text for it. Stat blocks with Regeneration or Berserk are left out, because
+  no turn would end in the same way with them.
+* Places. The adapter has fixed answers for distances, cover and light. Random are only who stands in an Aura of Protection or in the area of Stinking Cloud, Cloudkill, Insect Plague, Flaming Sphere, Gust of Wind and Spirit Guardians, and
+  one caster of each at a time. Moonbeam, Wall of Fire, Wind Wall and Spike Growth are not placed. Auras of stat blocks reach nobody else.
+* Uses that the engines ask about at different times: Abjure Foes, Tactical Master, Horde Breaker, Nick, Potion of Diminution, Magic Weapon and Enlarge/Reduce on a stat block. Also Fly, whose end wants a fact about the fall.
+* Characters with features of their level that have no translation: Monks from level 10, Paladins from level 10 and with an oath from level 7, Rangers from level 13, Druids with a circle from level 10.
+* A Grapple by who has both hands full (production wants a free hand), or of who is held already (F73). Two creatures that could answer one spell with Counterspell: they decline.
+* Reactions of stat blocks that the engine takes for text: Parry, and Shield and Counterspell of the Mage, the Archmage and the Lich. Lean declines them (`unasked.json`).
+
+## What it cannot see
+
+A pattern of `known.json` hides every other fault that looks the same. Where that is left:
+
+* F31: a stat block that is enlarged or reduced may differ by up to 4 Hit Points for a hit, and 8 for a Critical Hit, in the direction of what was cast before in the battle. A fault of that size in its attacks is not seen, and neither are other dice asked for by one engine alone. The die itself cannot be compared, because only Lean asks for it.
+* F94: a spell of Evocation from a wand of an Evoker may differ by the Intelligence modifier, whole or half, for each creature. That it is added to one damage roll only is not checked.
+* F99: Scorching Ray of a Draconic Sorcerer may do the Charisma modifier more for each ray that hits after the first. Not checked is whether that many rays have hit.
+* F98: a stat block with a Potion of Giant Strength may do any amount more in Lean. F83: a missed True Strike of an Evoker may do any damage in Lean. F103: a Rakshasa may take up to twice the damage in the engine.
+* "Lean alone asks for dice": only for a spell with a saving throw, and only if both engines agree about everything after it. Not seen: a save that comes out differently at a creature that is immune to the damage.
+* The patterns without numbers, for effects, movement and offers. F29, F33, F39, F74, F97 and F107 let any number of feet differ in the situation that they name.
+* The order of what is asked inside of a command, wherever the result is the same.
+
+## Does it find faults?
+
+Three planted faults, each alone and with seeds 1 to 300, against 0 new without them:
+
+| Fault | First seed | Smallest case |
+|---|--:|--:|
+| 1 too much on each Wisdom save, in the adapter | 92 | 1 step |
+| In a copy of the engine a second Concentration spell does not end the first | 22 | 2 steps |
+| The adapter asks the saves of several creatures in the opposite order | 79 | 1 step |
+
+A first version of the second fault changed a function of the engine that ordinary castings do not use. The fuzzer rightly found nothing, so a planted fault has to be shown to do something first.

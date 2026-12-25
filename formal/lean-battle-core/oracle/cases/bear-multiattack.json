@@ -1,0 +1,8 @@
+{
+  "about": "A Multiattack is one bite and one claw. The claw knocks Prone.",
+  "roster": [
+    {"id": "bear", "sheet": "brown_bear", "init": 25},
+    {"id": "fighter", "sheet": "fighter5", "init": 18}
+  ],
+  "inputs": ["multiattack", "claw-again fighter", "d20 15", "dice 2", "bite-again fighter", "d20 12 9", "dice 5", "end", "attack bear", "d20 15 4", "dice 3", "end", "end"]
+}

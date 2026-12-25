@@ -1,0 +1,8 @@
+{
+ "about": "Three failed saves and it stays, a save each turn before that.",
+ "roster": [
+  {"id": "c", "sheet": "caster-cleric", "init": 25, "team": "party", "with": {"spells": ["contagion"], "cantrips": []}},
+  {"id": "ogre", "sheet": "srd-ogre", "init": 15, "team": "foes"}
+ ],
+ "inputs": [["contagion/str ogre", "d20 2", "dice 4 4 4 4 4 4 4 4 4 4 4"], "end", ["end", "d20 2"], "end", ["end", "d20 2"], "end", "end", "d20 2", "end"]
+}

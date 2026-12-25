@@ -1,0 +1,21 @@
+grant 1 healing-word
+grant 1 hold-person
+attack 2
+d20 18
+dice 8
+end
+end
+healing-word 0:total-cover
+healing-word 2
+healing-word 0
+end
+end
+end
+hold-person 3
+sacred-flame 3
+end
+end
+end
+healing-word 0
+dice 5
+end

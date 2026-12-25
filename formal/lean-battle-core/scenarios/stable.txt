@@ -1,0 +1,29 @@
+grant 1 bless
+grant 2 burning-hands
+end
+attack 0
+d20 20
+dice 12
+end
+end
+bless 0
+end
+d20 8 +2
+end
+end
+end
+d20 8
+d20 6 +4
+end
+end
+end
+d20 10 +1
+end
+burning-hands 0
+dice 3
+d20 1 +1
+end
+end
+d20 9 +4
+end
+end

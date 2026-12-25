@@ -1,0 +1,45 @@
+{
+ "about": "A force that fights beside the target, and again on later turns for a Bonus Action.",
+ "roster": [
+  {
+   "id": "cleric",
+   "sheet": "caster-cleric",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "spiritual-weapon"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 9,
+   "team": "foes"
+  },
+  {
+   "id": "giant",
+   "sheet": "srd-hill-giant",
+   "init": 8,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "spiritual-weapon ogre",
+   "d20 19",
+   "dice 8"
+  ],
+  "end",
+  "end",
+  "end",
+  [
+   "spiritual-weapon.again ogre",
+   "d20 19",
+   "dice 1"
+  ],
+  "end"
+ ]
+}

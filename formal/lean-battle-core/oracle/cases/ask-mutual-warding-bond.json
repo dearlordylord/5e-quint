@@ -1,0 +1,9 @@
+{
+ "about": "A bonds B, then B bonds A: the second casting ends the first bond (\"It also ends if the spell is cast again on either of the connected creatures\"). B then takes full damage alone. A takes half, and B the same amount once. Nothing goes back and forth.",
+ "roster": [
+  {"id": "a", "sheet": "caster-cleric", "init": 25, "team": "party", "with": {"spells": ["warding-bond"], "cantrips": []}},
+  {"id": "b", "sheet": "caster-cleric", "init": 20, "team": "party", "with": {"spells": ["warding-bond"], "cantrips": []}},
+  {"id": "ogre", "sheet": "srd-ogre", "init": 5, "team": "foes"}
+ ],
+ "inputs": ["warding-bond b", "end", "warding-bond a", "end", ["greatclub b", "d20 19", "dice 4 4"], "end", "end", "end", ["greatclub a", "d20 19", "dice 4 4", "warding-bond.suffer"], "end", "end"]
+}

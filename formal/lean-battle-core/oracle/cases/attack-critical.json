@@ -1,0 +1,9 @@
+{
+  "about": "A 20 hits and doubles the dice, a 1 misses.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter1", "init": 20},
+    {"id": "goblin", "sheet": "goblin", "init": 15},
+    {"id": "skeleton", "sheet": "skeleton", "init": 10}
+  ],
+  "inputs": ["attack skeleton", "d20 20", "dice 1 2", "end", "attack fighter", "d20 1", "end", "attack fighter", "d20 13", "dice 6", "end"]
+}

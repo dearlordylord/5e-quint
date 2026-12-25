@@ -1,0 +1,8 @@
+{
+  "about": "One use until a rest.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter2", "init": 20},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["action-surge", "action-surge", "end", "end", "action-surge", "end"]
+}

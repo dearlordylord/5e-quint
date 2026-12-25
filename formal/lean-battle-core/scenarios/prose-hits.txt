@@ -1,0 +1,19 @@
+grant 0 srd-ogre
+grant 1 srd-ettin
+grant 3 srd-worg
+end
+attack 0
+d20 15
+dice 4
+end
+attack 0
+d20 1 2
+end
+attack #1 0
+d20 15
+dice 9
+end
+attack 3
+d20 2 19
+attack 3
+end

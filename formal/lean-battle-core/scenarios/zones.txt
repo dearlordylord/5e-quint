@@ -1,0 +1,32 @@
+grant 1 moonbeam
+grant 3 spirit-guardians
+end
+spirit-guardians
+end @2:in-spirit-guardians
+end @2:in-spirit-guardians
+d20 15
+dice 5
+moonbeam 2
+dice 4
+d20 1
+end @1:in-spirit-guardians
+d20 19
+dice 3
+d20 18
+move @0:into-moonbeam
+d20 5
+dice 4
+move @0:into-moonbeam
+end @0:in-moonbeam
+end @3:in-moonbeam
+d20 12
+dice 3
+d20 2
+end @2:in-spirit-guardians
+moonbeam-move 0
+d20 3
+dice 20
+end @1:in-moonbeam
+d20 19
+dice 2
+d20 1

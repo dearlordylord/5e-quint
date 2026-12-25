@@ -1,0 +1,9 @@
+{
+  "about": "Dodge does not help an Incapacitated dodger.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "priest", "sheet": "cleric3", "init": 14, "team": "foes"},
+    {"id": "goblin", "sheet": "goblin", "init": 10}
+  ],
+  "inputs": ["dodge", "end", "hold-person cleric", "d20 5", "end", "attack cleric", "d20 3 4", "end"]
+}

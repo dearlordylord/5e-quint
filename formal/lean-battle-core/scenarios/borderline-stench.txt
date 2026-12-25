@@ -1,0 +1,6 @@
+grant 0 srd-ghast
+grant 3 srd-ogre
+grant 1 srd-ogre
+end @3:in-ghast-aura
+d20 7
+attack 0

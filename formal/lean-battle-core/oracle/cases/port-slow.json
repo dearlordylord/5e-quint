@@ -1,0 +1,8 @@
+{
+ "about": "A hit with damage takes 10 feet off the Speed until the attacker's next turn, and two hits take no more.",
+ "roster": [
+  {"id": "fighter", "sheet": "fighter5", "init": 25, "team": "party", "with": {"content": true, "weapon": "club", "mastery": true, "features": ["fighter-extra-attack", "mastery-slow"], "uses": {}, "answers": ["mastery-slow"]}},
+  {"id": "ogre", "sheet": "srd-ogre", "init": 15, "team": "foes"}
+ ],
+ "inputs": ["attack ogre", "d20 15", "dice 2", "mastery-slow", "attack-again ogre", "d20 15", "dice 2", "mastery-slow", "end", "move", "end", "end", "move", "end"]
+}

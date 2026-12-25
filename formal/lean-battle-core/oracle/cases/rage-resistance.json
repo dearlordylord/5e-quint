@@ -1,0 +1,9 @@
+{
+  "about": "+2 damage, half of Slashing taken.",
+  "roster": [
+    {"id": "barbarian", "sheet": "barbarian1", "init": 20},
+    {"id": "goblin", "sheet": "goblin", "init": 15},
+    {"id": "skeleton", "sheet": "skeleton", "init": 10}
+  ],
+  "inputs": ["rage", "attack skeleton", "d20 12", "dice 2", "end", "attack barbarian", "d20 14", "dice 5", "end"]
+}

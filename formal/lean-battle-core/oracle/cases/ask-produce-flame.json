@@ -1,0 +1,42 @@
+{
+ "about": "\"Until the spell ends, you can take a Magic action to hurl fire\": the flame is still there after it was hurled.",
+ "roster": [
+  {
+   "id": "druid",
+   "sheet": "caster-druid",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [],
+    "cantrips": [
+     "produce-flame"
+    ]
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 9,
+   "team": "foes"
+  },
+  {
+   "id": "giant",
+   "sheet": "srd-hill-giant",
+   "init": 8,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "produce-flame",
+  [
+   "produce-flame.again ogre",
+   "d20 19",
+   "dice 1 1 1 1"
+  ],
+  "end"
+ ],
+ "known": {
+  "finding": "F44",
+  "says": "at input 2 \"produce-flame.again ogre & d20 19 & dice 1 1 1 1\": TS [- druid has produce-flame] Lean []"
+ }
+}

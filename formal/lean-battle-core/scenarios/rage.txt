@@ -1,0 +1,46 @@
+grant 0 rage
+grant 0 hunters-mark
+rage
+attack 3
+d20 11
+dice 3
+end
+attack 0
+d20 18
+dice 6
+end
+end
+end
+attack 3
+d20 3
+end
+attack 0
+d20 18
+dice 2
+end
+end
+end
+hunters-mark 2
+attack 2
+d20 20
+dice 2
+end
+attack 0
+d20 1
+end
+end
+attack 0
+d20 18
+dice 1
+end
+end
+attack 0
+d20 18
+dice 1
+end
+end
+end
+extend-rage
+rage
+extend-rage
+end

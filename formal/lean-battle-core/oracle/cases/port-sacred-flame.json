@@ -1,0 +1,8 @@
+{
+  "about": "Sacred Flame with the generated rule: 4d8 at level 17, nothing on a success, an action.",
+  "roster": [
+    {"id": "cleric", "sheet": "caster-cleric", "init": 25, "with": {"spells": [], "cantrips": ["sacred-flame"]}},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 5}
+  ],
+  "inputs": ["sacred-flame ogre", "d20 1", "dice 8 8 8 8", "sacred-flame ogre", "end", "end", "sacred-flame ogre", "d20 20", "end"]
+}

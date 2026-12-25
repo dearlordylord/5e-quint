@@ -1,0 +1,52 @@
+{
+ "about": "Whoever fails the save cannot benefit from being invisible, and attacks against it have Advantage.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-bard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "faerie-fire"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "mage",
+   "sheet": "caster-wizard",
+   "init": 20,
+   "team": "foes",
+   "with": {
+    "spells": [
+     "invisibility"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 10,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  "end",
+  "invisibility mage",
+  "end",
+  "attack mage",
+  "d20 2 3",
+  "end",
+  [
+   "faerie-fire mage",
+   "d20 1"
+  ],
+  "end",
+  "end",
+  "attack mage",
+  "d20 2 3",
+  "end"
+ ]
+}

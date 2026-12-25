@@ -1,0 +1,26 @@
+grant 0 srd-weapon-mace
+grant 1 srd-holy-aura.wis
+grant 1 srd-fire-shield
+grant 2 srd-black-pudding
+grant 3 srd-fire-elemental
+attack 2:corrodes
+d20 18
+dice 3
+dice 5
+end
+attack 0 @1:in-srd-holy-aura.wis
+d20 2
+move @1:into-space-of-fire-elemental
+dice 6
+move @3:underwater
+dice 2
+end @0:in-fire-elemental-aura
+dice 5
+end
+srd-fire-shield/warm
+end
+dice 3
+attack 2:corrodes
+d20 18
+dice 7
+dice 5

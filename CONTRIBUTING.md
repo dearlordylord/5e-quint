@@ -12,6 +12,11 @@ fact that they don't ask for. A capability that needs a direct call, a prepared
 draft or a volunteered fact isn't ready, whatever its model and its runtime
 tests say. No scope is too small for this.
 
+Play doesn't replace model-based testing (MBT), and MBT doesn't replace play.
+Play shows that the table can use the capability. MBT shows that the runtime
+follows its Quint spec. A change to behavior that has a spec needs both.
+[Verification](docs/agents/verification.md) says how to run its MBT files.
+
 ## Before Opening A PR
 
 Each of these would have caught something we had to repair.
