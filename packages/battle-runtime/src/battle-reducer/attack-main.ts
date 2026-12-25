@@ -152,7 +152,6 @@ import {
   applyAvailableSpellDamageReduction,
   applyAvailableSourceDamageRollPenalty,
   attackDamageByTypeEntries,
-  damageAmountByTypeAfterTargetAdjustments,
   damageAmountByTypeEntriesToMap,
   damageAmountByTypeMapEntries,
   fixedAttackDamageByTypeEntries,
@@ -1419,7 +1418,7 @@ function resolveAttackRollStage<
   const rolled = attackRolledStateAfterRoll(stage, settled);
   const duplicate = duplicateHitResult(stage, settled, rolled);
   if (duplicate !== null) return duplicate;
-  const { input, attack, attackerId, target, fillSet, grantedBy } = stage;
+  const { input, attack, target, fillSet, grantedBy } = stage;
   const { attackRolledState } = rolled;
   const { attacker, hit } = settled;
   const offers = hitDamageOffers(stage, settled, attackRolledState);
@@ -1449,14 +1448,7 @@ function resolveAttackRollStage<
     attackRolledState,
     hit,
     settled: record,
-    // A miss deals damage only through Graze, whose fixed amount takes no riders.
-    ...fixedDamageAfterTargetAdjustments(
-      attackRolledState,
-      target,
-      hit
-        ? fixedHitDamageByType(attackRolledState, attackerId, attack, record)
-        : grazeMissDamage.damageByType,
-    ),
+    grazeMissDamage: grazeMissDamage.damageByType,
   };
 }
 
@@ -1820,70 +1812,30 @@ function hitSpellUses(
 }
 
 /**
- * A hit's fixed damage, with the riders the hit took, before the target's
- * adjustments. A hit that offers a spell whose damage joins the attack's has
- * none: the spell's dice would join the damage roll.
+ * A hit's fixed damage before the target's adjustments, or none when the hit
+ * has dice to roll. The riders are those the damage gets once the hit's uses
+ * are settled (a smite's among them once it is cast), not those it was offered.
+ * A hit that smothers its target instead of dealing damage takes no riders.
  */
-function fixedHitDamageByType(
-  state: BattleState,
-  attackerId: CombatantId,
-  attack: BoundSupportedAttackActionOption,
-  hit: BattleAttackRollRecord,
-): readonly DamageAmountByTypeEntry[] | null {
-  if (hit.damageSpellUses.length > 0) return null;
-  return eligibleFixedHitDamage({
-    baseDamage: fixedAttackDamageByTypeEntries(
-      state,
-      state.combatants.get(attackerId),
-      attack,
-      hit.attackRoll,
-    ),
-    attackDamageRiders: hit.damageRiders,
-    spellTargetDamageRiders: hit.spellTargetDamageRiders,
-    spellWeaponDamageRiders: hit.spellWeaponDamageRiders,
-  });
-}
-
-/** Fixed damage by type, and the amount the target takes of it. */
-function fixedDamageAfterTargetAdjustments(
-  state: BattleState,
-  target: BattleCreatureState,
-  byType: readonly DamageAmountByTypeEntry[] | null,
-): Pick<
-  AttackRollStage,
-  "fixedDamageByTypeBeforeTargetAdjustments" | "fixedDamageAmount"
-> {
-  return {
-    fixedDamageByTypeBeforeTargetAdjustments: byType,
-    fixedDamageAmount:
-      byType === null
-        ? null
-        : damageAmountByTypeAfterTargetAdjustments(
-            state,
-            target,
-            damageAmountByTypeEntriesToMap(byType),
-          ),
-  };
-}
-
-/**
- * The hit's fixed damage. The roll settled it, unless the hit then smothers its
- * target instead of dealing damage.
- */
-function fixedDamageOfHit(
-  state: BattleState,
-  attacker: BattleCreatureState,
-  target: BattleCreatureState,
-  attack: BoundSupportedAttackActionOption,
-  rolled: ReturnType<typeof fixedDamageAfterTargetAdjustments>,
-): ReturnType<typeof fixedDamageAfterTargetAdjustments> {
-  return attackSmothersInsteadOfDamage(attack)
-    ? fixedDamageAfterTargetAdjustments(
-        state,
-        target,
-        fixedAttackDamageByTypeEntries(state, attacker, attack),
-      )
-    : rolled;
+function fixedHitDamageByType(input: {
+  readonly state: BattleState;
+  readonly attackerId: CombatantId;
+  readonly attack: BoundSupportedAttackActionOption;
+  readonly attackRoll: BattleAttackRollResult;
+  readonly riders: Omit<
+    Parameters<typeof eligibleFixedHitDamage>[0],
+    "baseDamage"
+  >;
+}): readonly DamageAmountByTypeEntry[] | null {
+  const baseDamage = fixedAttackDamageByTypeEntries(
+    input.state,
+    input.state.combatants.get(input.attackerId),
+    input.attack,
+    input.attackRoll,
+  );
+  return attackSmothersInsteadOfDamage(input.attack)
+    ? baseDamage
+    : eligibleFixedHitDamage({ baseDamage, ...input.riders });
 }
 
 type AttackFillSetAttackRoll = Extract<
@@ -1921,8 +1873,7 @@ type AttackRollStageInput<Attack extends BoundSupportedAttackActionOption> = {
 /**
  * The attack roll's stage as the rest of the attack reads it: the battle the
  * roll left, whether it hit, the roll as it settled (`settled`, which the
- * hit's order keeps once it begins), and the fixed damage of a hit (or of
- * Graze on a miss).
+ * hit's order keeps once it begins), and Graze's fixed damage on a miss.
  */
 type AttackRollStage = {
   readonly tag: "rolled";
@@ -1930,12 +1881,7 @@ type AttackRollStage = {
   readonly attackRolledState: BattleState;
   readonly hit: boolean;
   readonly settled: BattleAttackRollRecord;
-  readonly fixedDamageByTypeBeforeTargetAdjustments:
-    | readonly DamageAmountByTypeEntry[]
-    | null;
-  readonly fixedDamageAmount: ReturnType<
-    typeof damageAmountByTypeAfterTargetAdjustments
-  > | null;
+  readonly grazeMissDamage: readonly DamageAmountByTypeEntry[] | null;
 };
 
 /**
@@ -1947,15 +1893,11 @@ type AttackRollStage = {
  */
 function attackRollStageOfResumedHit({
   input,
-  attack,
   attackerId,
-  target,
   settled,
 }: {
   readonly input: AttackProcedureResolutionInput;
-  readonly attack: BoundSupportedAttackActionOption;
   readonly attackerId: CombatantId;
-  readonly target: BattleCreatureState;
   readonly settled: BattleAttackHitRecord;
 }): AttackRollStage | BattleResolutionResult {
   const attacker = input.state.combatants.get(attackerId);
@@ -1974,11 +1916,7 @@ function attackRollStageOfResumedHit({
     attackRolledState: input.state,
     hit: settled.hit,
     settled,
-    ...fixedDamageAfterTargetAdjustments(
-      input.state,
-      target,
-      fixedHitDamageByType(input.state, attackerId, attack, settled),
-    ),
+    grazeMissDamage: null,
   };
 }
 
@@ -2442,9 +2380,7 @@ function resolveSelectedAttackBeforeDamage<
         })
       : attackRollStageOfResumedHit({
           input,
-          attack,
           attackerId,
-          target,
           settled: input.attackHitOrderProgress.hit,
         });
   if (rollStage.tag !== "rolled") return rollStage;
@@ -2626,18 +2562,21 @@ function resolveSelectedAttackBeforeDamage<
     );
   const shovePushes = [...hitOrderShovePushes, ...hitRiders.shovePushes];
   const damageTarget = requireCurrentAttackParticipant(hitAppliedState, target);
-  const { fixedDamageByTypeBeforeTargetAdjustments, fixedDamageAmount } =
-    fixedDamageOfHit(
-      hitAppliedState,
-      attacker,
-      damageTarget,
-      attack,
-      rollStage,
-    );
-  if (
-    fixedDamageAmount !== null &&
-    fixedDamageByTypeBeforeTargetAdjustments !== null
-  ) {
+  // A miss deals damage only through Graze, whose fixed amount takes no riders.
+  const fixedDamageByTypeBeforeTargetAdjustments = hit
+    ? fixedHitDamageByType({
+        state: attackRolledState,
+        attackerId,
+        attack,
+        attackRoll: effectiveAttackRoll,
+        riders: {
+          attackDamageRiders: hitDamageRiders,
+          spellTargetDamageRiders,
+          spellWeaponDamageRiders,
+        },
+      })
+    : rollStage.grazeMissDamage;
+  if (fixedDamageByTypeBeforeTargetAdjustments !== null) {
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (
       fillSet.damageRoll != null ||
