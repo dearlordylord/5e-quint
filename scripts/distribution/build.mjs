@@ -230,7 +230,7 @@ export async function buildDistribution() {
       }),
     );
     const nativePackage = createRequire(import.meta.url).resolve(
-      "@typescript/native/package.json",
+      "@typescript/native-7.0/package.json",
     );
     const result = spawnSync(
       process.execPath,
