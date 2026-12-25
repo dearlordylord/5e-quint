@@ -1740,6 +1740,15 @@ export type SaveGatedRolledTurnBehaviorSpellProcedureExecution =
     readonly turnBehavior: RolledTurnBehaviorTable;
   };
 
+/**
+ * The push a hit of the cantrip offers a creature of at most this size: up to
+ * this many feet straight away from the caster (Repelling Blast).
+ */
+export type CantripHitPush = {
+  readonly largestTargetSize: Size;
+  readonly upToFeet: PositiveInteger;
+};
+
 export type SpellAttackDamageClassCantripSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: CantripSpellAccess;
@@ -1756,6 +1765,7 @@ export type SpellAttackDamageClassCantripSpellProcedureExecution =
     readonly spellCombiningKey: SpellCombiningKey;
     readonly resource: CantripSpellInvocationResource;
     readonly targeting: SpellAttackDamageTargeting;
+    readonly hitPush?: CantripHitPush;
   };
 
 export type SpellAttackDamagePreparedSpellProcedureExecution =
@@ -1800,6 +1810,7 @@ export type SpellAttackSequenceClassCantripSpellProcedureExecution =
     readonly rangeFeet: MovementFeet;
     readonly resource: CantripSpellInvocationResource;
     readonly targeting: CantripSpellAttackSequenceTargeting;
+    readonly hitPush?: CantripHitPush;
   };
 
 export type SpellAttackSequencePreparedSpellProcedureExecution =

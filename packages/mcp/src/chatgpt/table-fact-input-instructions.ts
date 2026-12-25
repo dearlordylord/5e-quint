@@ -10,6 +10,7 @@ import {
   DAMAGE_RELATIONSHIP_INSTRUCTION,
   DAMAGE_TAKEN_REACTION_INSTRUCTION,
   FORCED_MOVEMENT_INSTRUCTION,
+  PUSH_REQUEST_INSTRUCTION,
   IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
   IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
   NOT_TAKEN_INSTRUCTION,
@@ -67,6 +68,11 @@ const FACT_INSTRUCTIONS: readonly {
     applies: (hole) =>
       "compelledRoute" in hole && hole.compelledRoute !== undefined,
     instruction: COMPELLED_ROUTE_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      hole.kind === "targetChoice" && hole.pushRequest !== undefined,
+    instruction: PUSH_REQUEST_INSTRUCTION,
   },
   { applies: battleHoleAcceptsNotTaken, instruction: NOT_TAKEN_INSTRUCTION },
   { applies: targetQuestionAcceptsDecline, instruction: NO_TARGET_INSTRUCTION },

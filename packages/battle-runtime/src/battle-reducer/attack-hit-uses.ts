@@ -11,6 +11,7 @@ import type {
   BattleHitSpellCastResumePoint,
   BattleHoleId,
   BattleResolutionResult,
+  BattleShovePushOutcome,
   BattleSpellCastReactionFact,
   BattleState,
   BattleTargetSpatialFact,
@@ -31,6 +32,10 @@ import { attackHitEffectSpellUseEntries } from "./attack-hit-effect-spells.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { punchAndGrabHitUseEntry } from "./punch-and-grab.ts";
 import { remarkableAthleteHitUseEntry } from "./remarkable-athlete-critical-movement.ts";
+import {
+  cantripHitPushUseEntry,
+  type CantripHitPushOffer,
+} from "./cantrip-hit-push.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { emanationAuraMeleeHitSaveEntries } from "./emanation-aura-melee-hit-save.ts";
 import { statBlockAttackHitSaveEntry } from "./stat-block-hit-saving-throw.ts";
@@ -621,21 +626,29 @@ type AnyAttackHitUseInput = {
   readonly fills: TriggeredUseFills;
   /** The hit on a creature, if it is a melee attack roll's. */
   readonly meleeHit: MeleeHitOnCreature | null;
+  /** The push the cast cantrip's hit on a creature offers (Repelling Blast). */
+  readonly cantripHitPush?: CantripHitPushOffer;
 };
 
 /**
  * The uses at a hit whose trigger admits any attack roll, not only a weapon
  * attack: Remarkable Athlete ("immediately after you score a Critical Hit"),
- * and the saving throw a spell's aura gives an attacker whose melee attack
- * roll hits one of its members (Holy Aura).
+ * the saving throw a spell's aura gives an attacker whose melee attack roll
+ * hits one of its members (Holy Aura), and the push of a cantrip's hit
+ * (Repelling Blast).
  */
 function anyAttackHitUseEntries(
   input: AnyAttackHitUseInput,
   point: BattleAttackOutcomePoint,
 ): readonly TriggeredUseBodyEntry[] {
   const entry = remarkableAthleteHitUseEntry(input, point);
+  const push =
+    input.cantripHitPush === undefined
+      ? null
+      : cantripHitPushUseEntry({ ...input, push: input.cantripHitPush }, point);
   return [
     ...(entry === null ? [] : [entry]),
+    ...(push === null ? [] : [push]),
     ...(input.meleeHit === null
       ? []
       : emanationAuraMeleeHitSaveEntries(
@@ -787,10 +800,14 @@ function subjectAttackHitUseQuestion(
 export function resolveAnyAttackHitUsesForSubject(
   input: SubjectAttackHitUseInput,
 ):
-  | { readonly tag: "ok"; readonly state: BattleState }
+  | {
+      readonly tag: "ok";
+      readonly state: BattleState;
+      readonly shovePushes: readonly BattleShovePushOutcome[];
+    }
   | SubjectAttackHitUseQuestion {
   const uses = resolveAnyAttackHitUses(input);
   return uses.tag === "ok"
-    ? { tag: "ok", state: uses.state }
+    ? { tag: "ok", state: uses.state, shovePushes: uses.shovePushes }
     : subjectAttackHitUseQuestion(input, uses);
 }

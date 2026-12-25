@@ -127,10 +127,10 @@ export const DEVILS_SIGHT_INVOCATION_OPTION = {
   normalSightInTheDarkRangeFeet: PositiveInteger(120),
 } as const;
 
-// SRD 5.2.1 classes.md:9034-9235. This catalog is character-creation
-// option ownership only; invocation execution remains outside this package.
-export const SRD_ELDRITCH_INVOCATION_OPTIONS = [
-  invocationOption({
+// SRD 5.2.1 classes.md:9042: "You can add your Charisma modifier to that
+// spell's damage rolls."
+export const AGONIZING_BLAST_INVOCATION_OPTION = {
+  ...invocationOption({
     invocationId: "agonizing_blast",
     label: "Agonizing Blast",
     prerequisites: [
@@ -142,6 +142,58 @@ export const SRD_ELDRITCH_INVOCATION_OPTIONS = [
       choice: { kind: "knownWarlockCantrip", cantrip: "deals_damage" },
     },
   }),
+  damageRollAbility: "cha",
+} as const;
+
+// SRD 5.2.1 classes.md:9083: "its range increases by a number of feet equal
+// to 30 times your Warlock level."
+export const ELDRITCH_SPEAR_INVOCATION_OPTION = {
+  ...invocationOption({
+    invocationId: "eldritch_spear",
+    label: "Eldritch Spear",
+    prerequisites: [
+      { kind: "minimumWarlockLevel", level: 2 },
+      { kind: "knownWarlockCantrip", cantrip: "deals_damage" },
+    ],
+    repeatability: {
+      kind: "repeatable",
+      choice: {
+        kind: "knownWarlockCantrip",
+        cantrip: "deals_damage",
+        minimumRangeFeet: 10,
+      },
+    },
+  }),
+  rangeIncreaseFeetPerWarlockLevel: PositiveInteger(30),
+} as const;
+
+// SRD 5.2.1 classes.md:9207: "When you hit a Large or smaller creature with
+// that cantrip, you can push the creature up to 10 feet straight away from
+// you."
+export const REPELLING_BLAST_INVOCATION_OPTION = {
+  ...invocationOption({
+    invocationId: "repelling_blast",
+    label: "Repelling Blast",
+    prerequisites: [
+      { kind: "minimumWarlockLevel", level: 2 },
+      { kind: "knownWarlockCantrip", cantrip: "attack_roll_damage" },
+    ],
+    repeatability: {
+      kind: "repeatable",
+      choice: {
+        kind: "knownWarlockCantrip",
+        cantrip: "attack_roll_damage",
+      },
+    },
+  }),
+  largestPushedSize: "large",
+  pushUpToFeet: PositiveInteger(10),
+} as const;
+
+// SRD 5.2.1 classes.md:9034-9235. This catalog is character-creation
+// option ownership only; invocation execution remains outside this package.
+export const SRD_ELDRITCH_INVOCATION_OPTIONS = [
+  AGONIZING_BLAST_INVOCATION_OPTION,
   ARMOR_OF_SHADOWS_INVOCATION_OPTION,
   invocationOption({
     invocationId: "ascendant_step",
@@ -166,22 +218,7 @@ export const SRD_ELDRITCH_INVOCATION_OPTIONS = [
       knownInvocation(PACT_OF_THE_BLADE_INVOCATION_ID),
     ],
   }),
-  invocationOption({
-    invocationId: "eldritch_spear",
-    label: "Eldritch Spear",
-    prerequisites: [
-      { kind: "minimumWarlockLevel", level: 2 },
-      { kind: "knownWarlockCantrip", cantrip: "deals_damage" },
-    ],
-    repeatability: {
-      kind: "repeatable",
-      choice: {
-        kind: "knownWarlockCantrip",
-        cantrip: "deals_damage",
-        minimumRangeFeet: 10,
-      },
-    },
-  }),
+  ELDRITCH_SPEAR_INVOCATION_OPTION,
   invocationOption({
     invocationId: "fiendish_vigor",
     label: "Fiendish Vigor",
@@ -264,21 +301,7 @@ export const SRD_ELDRITCH_INVOCATION_OPTIONS = [
     invocationId: PACT_OF_THE_TOME_INVOCATION_ID,
     label: "Pact of the Tome",
   }),
-  invocationOption({
-    invocationId: "repelling_blast",
-    label: "Repelling Blast",
-    prerequisites: [
-      { kind: "minimumWarlockLevel", level: 2 },
-      { kind: "knownWarlockCantrip", cantrip: "attack_roll_damage" },
-    ],
-    repeatability: {
-      kind: "repeatable",
-      choice: {
-        kind: "knownWarlockCantrip",
-        cantrip: "attack_roll_damage",
-      },
-    },
-  }),
+  REPELLING_BLAST_INVOCATION_OPTION,
   invocationOption({
     invocationId: THIRSTING_BLADE_INVOCATION_ID,
     label: "Thirsting Blade",

@@ -73,6 +73,7 @@ export const PlayedSchema = Schema.Struct({
         Schema.Struct({
           tag: Schema.String,
           message: Schema.optionalKey(Schema.String),
+          shovePushes: Schema.optionalKey(Schema.Array(JsonSchema)),
         }),
       ),
     }),

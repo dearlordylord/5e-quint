@@ -17,6 +17,8 @@ type HitThatPushes = {
   readonly pushes: readonly BattleShovePushOutcome[];
   /** The creatures the hit's uses moved before its damage. */
   readonly relocatedCreatureIds: Iterable<CombatantId>;
+  /** The distance before the push when no fact states one. */
+  readonly distanceBeforeFeet?: number;
 };
 
 /**
@@ -53,10 +55,11 @@ function distanceBeforePush({
   attackerId,
   targetId,
   facts,
+  distanceBeforeFeet,
 }: HitThatPushes): number | null {
   for (const fact of facts) {
     const distance = reportedDistanceBetween(fact, attackerId, targetId);
     if (distance !== null) return distance;
   }
-  return null;
+  return distanceBeforeFeet ?? null;
 }

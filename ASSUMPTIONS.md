@@ -3674,3 +3674,52 @@ the number. `.references/srd-5.2.1/playing-the-game.md:1156`: "it's possible to
 deal 0 damage but not negative damage." Battle doesn't track a held Holy Symbol.
 
 [Divine Spark](packages/battle-runtime/src/battle-reducer/restore-or-save-damage.ts).
+
+## A185: Agonizing Blast adds nothing when the Charisma modifier is below 0
+
+**Assumption:** Agonizing Blast adds the Warlock's Charisma modifier to the
+cantrip's damage only when the modifier is 0 or more. A Warlock whose Charisma
+modifier is below 0 deals the cantrip's ordinary damage. The bonus is a flat
+number, so a Critical Hit doesn't double it, and each beam of Eldritch Blast
+that hits adds it once.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md:9042`, "Agonizing
+Blast": "You can add your Charisma modifier to that spell's damage rolls." The
+word "can" makes the bonus the Warlock's choice, and no Warlock chooses to lower
+its own damage. The model takes the bonus without a question when it helps and
+leaves it out when it would hurt.
+
+[Cantrip damage bonus](packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/profile.ts).
+
+## A186: Repelling Blast pushes at the hit, before the beam's damage
+
+**Assumption:** A beam or a Chill Touch that hits offers Repelling Blast at the
+hit, before its damage roll. The table says where the push leaves the creature
+(A115), and the damage is dealt after it. A creature that something stops sooner
+is pushed the feet it moved; a blocked push is one where it doesn't move.
+Retaliation's reach sees the creature where the push left it. A Reaction with a
+range, such as Hellish Rebuke, still uses the distance given before the push.
+Chill Touch asks for no distance: the push starts 5 feet from the caster, the
+reach of a creature that touches another. Eldritch Blast's beams are all aimed
+before the first attack roll (A180). So a later beam at a creature an earlier
+beam pushed uses the distance the table gave for it, and its range isn't
+measured again. But the earlier pushes are added to that distance to find
+whether a later push ends a grapple, and to the distance of each listed enemy
+to find whether a later beam has Disadvantage for an enemy within 5 feet.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md:9207`, "Repelling
+Blast": "When you hit a Large or smaller creature with that cantrip, you can
+push the creature up to 10 feet straight away from you."
+`.references/srd-5.2.1/spells.md:2057`, "Eldritch Blast": "You can direct the beams
+at the same target or at different ones. Make a separate attack roll for each
+beam." The hit and its damage happen together, and the text doesn't order the
+push against the damage. A spell's attack offers no order of its uses against
+its damage, as a weapon's does (A88), so the push comes first.
+`.references/srd-5.2.1/rules-glossary.md:1193`, "Reach": "A creature has a
+reach of 5 feet unless a rule says otherwise." `rules-glossary.md:842`
+(Grappled): the condition ends "if the distance between the Grappled target and
+the grappler exceeds the grapple's range." `playing-the-game.md:1084`: "you
+have Disadvantage on the roll if you are within 5 feet of an enemy who can see
+you".
+
+[Repelling Blast](packages/battle-runtime/src/battle-reducer/cantrip-hit-push.ts).

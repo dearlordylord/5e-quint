@@ -269,8 +269,18 @@ export function resolveReleaseReadiedSpellCommand(
     tag: "resolved",
     state: withoutReadied,
     snapshot: snapshotBattle(withoutReadied),
+    ...releasedReports(released),
+  };
+}
+
+/** What the release reports beside its state: objects hit, and pushes. */
+function releasedReports(
+  released: Extract<BattleResolutionResult, { readonly tag: "resolved" }>,
+) {
+  return {
     ...nonEmptyArrayProperty("objectDamages", released.objectDamages ?? []),
     ...nonEmptyArrayProperty("objectIgnitions", released.objectIgnitions ?? []),
+    ...optionalProperty("shovePushes", released.shovePushes),
   };
 }
 
