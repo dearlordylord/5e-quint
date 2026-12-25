@@ -339,7 +339,11 @@ export function resolveReleaseReadiedMovementCommand(
   }
   if (input.fills.length === 0) {
     return needsHolesResult(input.state, input.subject, [
-      readiedMovementHole(input.state, readiedMovementActorId),
+      readiedMovementHole(
+        input.state,
+        readiedMovementActorId,
+        input.battleObserverSenses,
+      ),
     ]);
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */

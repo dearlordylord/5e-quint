@@ -11,6 +11,8 @@ import {
 import { bardLevelPathScenario } from "../../character-creation-runtime/src/bard-level-path-scenario.test-support.ts";
 import { createClassLevelPathBuild } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
 import { clericLevelPathScenario } from "../../character-creation-runtime/src/cleric-level-path-scenario.test-support.ts";
+import { monkLevelPathScenario } from "../../character-creation-runtime/src/monk-level-path-scenario.test-support.ts";
+import { rangerLevelPathScenario } from "../../character-creation-runtime/src/ranger-level-path-scenario.test-support.ts";
 import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import { wizardLevelPathScenario } from "../../character-creation-runtime/src/wizard-level-path-scenario.test-support.ts";
 import { battleOf } from "./damage-reaction-battle.test-support.ts";
@@ -25,7 +27,10 @@ export const SECOND_MONSTER = "second-monster";
 
 /** The scenario with one of the spells gained at level 9 swapped for another. */
 const learning = (
-  scenario: typeof bardLevelPathScenario | typeof wizardLevelPathScenario,
+  scenario:
+    | typeof bardLevelPathScenario
+    | typeof rangerLevelPathScenario
+    | typeof wizardLevelPathScenario,
   learned: string,
   insteadOf: string,
 ) => ({
@@ -47,6 +52,16 @@ const CASTERS = {
   Cleric: clericLevelPathScenario,
   Bard: learning(bardLevelPathScenario, "dissonant_whispers", "major_image"),
   Wizard: learning(wizardLevelPathScenario, "cloudkill", "wall_of_force"),
+  Jumper: learning(wizardLevelPathScenario, "jump", "wall_of_force"),
+  Levitator: learning(wizardLevelPathScenario, "levitate", "wall_of_force"),
+  "Wind caster": learning(
+    wizardLevelPathScenario,
+    "gust_of_wind",
+    "wall_of_force",
+  ),
+  "Spike grower": learning(rangerLevelPathScenario, "spike_growth", "revivify"),
+  Commander: learning(bardLevelPathScenario, "compulsion", "major_image"),
+  Monk: monkLevelPathScenario,
 };
 
 type Monster = "ogre" | "ghoul" | "dire_wolf";
@@ -125,28 +140,34 @@ const TargetListHoleSchema = Schema.Struct({
   }),
 });
 
-/** Gives the monster one of Command's orders, which it can't resist. */
-export const orders =
-  (order: "approach" | "flee"): Answer =>
+/** Chooses the one target of a spell that asks for a list of them. */
+export const touches =
+  (targetId: string): Answer =>
   (hole) => {
-    if (hole.kind === "compelledBehaviorOptionChoice") return { value: order };
     if (hole.kind !== "spellTargetList") return undefined;
     const { casterId, sourceProcedureRef } =
       Schema.decodeUnknownSync(TargetListHoleSchema)(
         hole,
       ).spellTargetSpatialFactRequest;
+    const target = { casterId, targetId, sourceProcedureRef };
     return {
-      value: { targetIds: [MONSTER] },
+      value: { targetIds: [targetId] },
       spatialFacts: [
-        {
-          kind: "spellTarget",
-          casterId,
-          targetId: MONSTER,
-          sourceProcedureRef,
-        },
+        { kind: "spellTarget", ...target },
+        ...(hole.requiresKnownWillingTargets === true
+          ? [{ kind: "spellTargetKnownWilling", ...target }]
+          : []),
       ],
     };
   };
+
+/** Gives the monster one of Command's orders, which it can't resist. */
+export const orders =
+  (order: "approach" | "flee"): Answer =>
+  (hole) =>
+    hole.kind === "compelledBehaviorOptionChoice"
+      ? { value: order }
+      : touches(MONSTER)(hole);
 
 const RangeRequestSchema = Schema.Struct({
   targetSpatialFactRequest: Schema.Record(Schema.String, Schema.Unknown),

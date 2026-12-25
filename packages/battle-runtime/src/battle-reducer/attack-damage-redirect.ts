@@ -34,6 +34,7 @@ import {
   finishAttackDamageApplication,
   resolveSaveGatedConditionDamageRepeatSave,
 } from "./damage-apply.ts";
+import { factAnswersRequest } from "./chosen-target-fact.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
 import {
   resolveDamageRelationshipApplication,
@@ -806,6 +807,10 @@ export function attackDamageReductionZeroDamageRedirectHoles(
         choices,
         acceptsDecline: true,
         requiresTableSpatialFact: true,
+        targetSpatialFactRequest: redirectTargetFactRequest(
+          offer.reactorId,
+          offer.redirect.attackKind,
+        ),
         targetSightRequest: targetSightRequest({
           kind: "actorSeesTarget",
           state,
@@ -918,6 +923,20 @@ export function attackDamageReductionRedirectResource(
   );
 }
 
+/** The fact that places a creature within reach of this kind of attack's redirect. */
+function redirectTargetFactRequest(
+  sourceId: CombatantId,
+  attackKind: BattleAttackKindForRedirect,
+) {
+  return {
+    kind:
+      attackKind === "melee"
+        ? "meleeRedirectTargetWithin5Feet"
+        : "rangedRedirectTargetWithin60FeetWithoutTotalCover",
+    sourceId,
+  } as const;
+}
+
 /** The table's facts that place the target within reach of this kind of attack's redirect. */
 function redirectTargetFacts(
   facts: readonly BattleTargetSpatialFact[],
@@ -925,16 +944,9 @@ function redirectTargetFacts(
   targetId: CombatantId,
   attackKind: BattleAttackKindForRedirect,
 ) {
-  const kind =
-    attackKind === "melee"
-      ? "meleeRedirectTargetWithin5Feet"
-      : "rangedRedirectTargetWithin60FeetWithoutTotalCover";
+  const request = redirectTargetFactRequest(sourceId, attackKind);
   return facts.flatMap((fact) =>
-    (fact.kind === "meleeRedirectTargetWithin5Feet" ||
-      fact.kind === "rangedRedirectTargetWithin60FeetWithoutTotalCover") &&
-    fact.kind === kind &&
-    fact.sourceId === sourceId &&
-    fact.targetId === targetId
+    factAnswersRequest(fact, request) && fact.targetId === targetId
       ? [fact]
       : [],
   );

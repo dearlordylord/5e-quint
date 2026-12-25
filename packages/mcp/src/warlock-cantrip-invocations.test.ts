@@ -217,7 +217,7 @@ const blockedAfter = (distanceFeet: number): Answer =>
 const stopsInPlace = blockedAfter(0);
 
 const ONE_FACT =
-  "Repelling Blast takes one attackForcedMovement fact for its caster and the creature hit.";
+  "Repelling Blast takes one attackForcedMovement fact for its user and the creature hit.";
 
 /** Each wrong answer to the push question, and why it is refused. */
 const WRONG_PUSHES: readonly (readonly [Answer, string])[] = [

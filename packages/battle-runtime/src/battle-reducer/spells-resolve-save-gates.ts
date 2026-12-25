@@ -2755,7 +2755,12 @@ function resolveFailedSaveForcedReactionMovement(input: {
   // The spell sends the target away from its caster, so a target Frightened of
   // the caster owes no fact about it.
   const casterId = input.subject.actorId;
-  const movementHole = readiedMovementHole(input.state, targetId, casterId);
+  const movementHole = readiedMovementHole(
+    input.state,
+    targetId,
+    input.battleObserverSenses,
+    casterId,
+  );
   if (input.movementFill?.kind !== "movement" || !canMove(movementHole)) {
     return resolveForcedReactionMovementWithoutRoute(
       input,

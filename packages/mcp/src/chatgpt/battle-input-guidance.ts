@@ -187,6 +187,16 @@ function chosenTargetFactInstructions(hole: BattleHole): readonly string[] {
             "the acting creature can reach it",
           heightenedStepOfTheWindCarryEligible: () =>
             "it is willing and within 5 feet; carriedCreatureId is its id",
+          cleaveSecondTargetWithin5FeetOfFirstTarget: () =>
+            "it is within 5 feet of the first target; secondTargetId is its id",
+          attackTargetDistance: () =>
+            "distanceFeet is its distance from the attacker now, after the move since the hit; a distance out of reach is an answer too",
+          meleeRedirectTargetWithin5Feet: () =>
+            "it is within 5 feet of sourceId",
+          rangedRedirectTargetWithin60FeetWithoutTotalCover: () =>
+            "it is within 60 feet of sourceId and not behind Total Cover from it",
+          hordeBreakerSecondTargetEligible: () =>
+            "it is within 5 feet of the original target and the attacker hasn't attacked it this turn; secondTargetId is its id",
         }),
       )}.`,
     ];

@@ -1269,6 +1269,12 @@ describe("L19D-07-MONK-ACROBATIC-MOVEMENT deterministic admission", () => {
 
   test("Acrobatic Movement accepts a vertical and liquid path witness on the Monk's turn", () => {
     const state = acrobaticMovementBattle();
+    expect(acrobaticMovementHole(state).factRequests).toEqual([
+      {
+        kind: "acrobaticMovement",
+        paths: ["alongVerticalSurface", "acrossLiquid"],
+      },
+    ]);
     const moved = resolveBattleSubject({
       state,
       subject: {
@@ -1308,6 +1314,7 @@ describe("L19D-07-MONK-ACROBATIC-MOVEMENT deterministic admission", () => {
     const armored = acrobaticMovementBattle({
       armorClass: lightArmorClassState(),
     });
+    expect(acrobaticMovementHole(armored).factRequests).toEqual([]);
     expect(
       resolveBattleSubject({
         state: armored,
@@ -1337,6 +1344,7 @@ describe("L19D-07-MONK-ACROBATIC-MOVEMENT deterministic admission", () => {
       armorClass: shieldArmorClassState(),
       selectedLoadout: shieldLoadout(),
     });
+    expect(acrobaticMovementHole(shielded).factRequests).toEqual([]);
     expect(
       resolveBattleSubject({
         state: shielded,

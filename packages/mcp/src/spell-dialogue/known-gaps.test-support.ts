@@ -23,12 +23,6 @@ const KNOWN_GAPS: Readonly<Record<string, readonly Gap[]>> = {
       why: "The engine wants to know that the creature is in reach and doesn't ask.",
     },
   ],
-  jump: [
-    {
-      question: "movement: Movement",
-      why: "The engine wants to know how the jump lands and doesn't ask.",
-    },
-  ],
   levitate: [
     {
       question:

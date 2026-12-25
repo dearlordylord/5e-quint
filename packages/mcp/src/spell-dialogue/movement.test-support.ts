@@ -40,6 +40,50 @@ function routes(
   );
 }
 
+type FactRequest = Movement["factRequests"][number];
+const NOTHING_CROSSED: Partial<BattleMovementFillValue> = {};
+
+/** The facts that a movement can't do without, as the question's request gives them. */
+const needed = (request: FactRequest): Partial<BattleMovementFillValue> =>
+  Match.value(request).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      creatureSpaceTraversal: () => NOTHING_CROSSED,
+      acrobaticMovement: () => NOTHING_CROSSED,
+      areaDifficultTerrain: () => NOTHING_CROSSED,
+      directionalPersistentAreaMovement: () => NOTHING_CROSSED,
+      fixedCostMovementReplacement: ({ kind }) => ({
+        [kind]: {
+          kind,
+          landing: {
+            kind: "legalLanding" as const,
+            difficultTerrainAcrobatics: "notRequired" as const,
+          },
+        },
+      }),
+      controlledVerticalSuspensionMovement: ({
+        maxAltitudeChangeFeet: _limit,
+        required: _required,
+        ...suspension
+      }) => ({
+        [suspension.kind]: {
+          ...suspension,
+          fixedObjectOrSurfaceWithinReach: true as const,
+        },
+      }),
+      directedMove: ({ kind, directionId }) => ({
+        [kind]: {
+          kind: "directedMoveSafestRouteInDirection" as const,
+          directionId,
+        },
+      }),
+    }),
+  );
+
+const levitates = ({ factRequests }: Movement): boolean =>
+  factRequests.some(
+    ({ kind }) => kind === "controlledVerticalSuspensionMovement",
+  );
+
 function moved(
   question: Movement,
   distanceFeet: MovementFeet,
@@ -54,7 +98,7 @@ function moved(
       path: [
         {
           distanceFeet,
-          activity: "ordinary",
+          activity: levitates(question) ? "climbing" : "ordinary",
           difficultTerrain: "none",
           movesCloserThroughDirectionalArea: false,
           draggedGrappledTargetIds: [],
@@ -68,6 +112,7 @@ function moved(
               (sourceId) => ({ sourceId, movesCloser: false }),
             ),
           }),
+      ...Object.assign({}, ...question.factRequests.map(needed)),
       ...route,
     },
   };

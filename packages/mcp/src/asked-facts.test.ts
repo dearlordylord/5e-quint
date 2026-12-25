@@ -9,11 +9,18 @@ import {
   ifAsked,
   volunteering,
 } from "./damage-reaction-prepared-answers.test-support.ts";
+import { expectOnlyNamedFacts } from "./facts-a-question-names.test-support.ts";
 
-const CLEAVE: Json = {
+/** A question that doesn't name the fact it needs, and the entry for its gap. */
+const FORGETFUL: Json = {
   kind: "targetChoice",
-  holeId: "cleave",
-  label: "Cleave second target",
+  holeId: "second",
+  label: "Second target",
+};
+const GAP = {
+  fact: "secondTargetWithinReach",
+  question: "Second target",
+  why: "The target is refused without it.",
 };
 const ATTACK: Json = {
   kind: "targetChoice",
@@ -21,11 +28,15 @@ const ATTACK: Json = {
   label: "Attack target",
   attack: { targetConstraint: { kind: "meleeReach" } },
 };
+const WALK_REACTORS = [
+  { reactorId: "ogre", reachesFeet: [5], factRequests: [{ field: "cover" }] },
+];
 const WALK: Json = {
   kind: "movement",
   holeId: "walk",
   label: "Movement",
-  opportunityAttackReactors: [{ reactorId: "ogre", reachesFeet: [5] }],
+  opportunityAttackReactors: WALK_REACTORS,
+  factRequests: [],
 };
 
 /** An answer whose facts are only their kinds. */
@@ -88,27 +99,20 @@ describe("a play's answer", () => {
   });
 
   it("says the fact of a known gap at the question with the gap, and at no other", () => {
-    const placed = says("cleaveSecondTargetWithin5FeetOfFirstTarget");
-    expect(answering(CLEAVE, placed)).not.toThrow();
-    expect(answering(ATTACK, placed)).toThrow("doesn't ask for");
-  });
-
-  it("fails with a known gap whose question names the fact now", () => {
-    const repaired = {
-      ...CLEAVE,
-      targetSpatialFactRequest: {
-        kind: "cleaveSecondTargetWithin5FeetOfFirstTarget",
-      },
-    };
+    const fill = says(GAP.fact)(FORGETFUL) ?? {};
+    const saidTo = (hole: Json) => () =>
+      expectOnlyNamedFacts(hole, fill, undefined, [GAP]);
+    expect(saidTo(FORGETFUL)).not.toThrow();
+    expect(saidTo(ATTACK)).toThrow("doesn't ask for");
     expect(
-      answering(repaired, says("cleaveSecondTargetWithin5FeetOfFirstTarget")),
+      saidTo({ ...FORGETFUL, targetSpatialFactRequest: { kind: GAP.fact } }),
     ).toThrow("it is no exception any more");
   });
 
-  it("reports the reach that a walk leaves, and neither an attack nor sight", () => {
-    const threat = { reactorId: "ogre", distanceFeet: 5 };
+  it("reports the reach that a walk leaves with the fields that its question names, and no attack", () => {
+    const threat = { reactorId: "ogre", distanceFeet: 5, cover: "half" };
     expect(answering(WALK, walks(threat))).not.toThrow();
-    const { opportunityAttackReactors: _nobody, ...unopposed } = WALK;
+    const unopposed = { ...WALK, opportunityAttackReactors: [] };
     expect(answering(unopposed, walks(threat))).toThrow(
       "doesn't ask for opportunityAttack.reactorId",
     );
@@ -118,9 +122,33 @@ describe("a play's answer", () => {
     expect(answering(WALK, walks({ ...threat, moverSightFacts: {} }))).toThrow(
       "doesn't ask for opportunityAttack.moverSightFacts",
     );
+    const crossing = walks(threat, { areaDifficultTerrain: {} });
+    expect(answering(WALK, crossing)).toThrow(
+      "doesn't ask for areaDifficultTerrain",
+    );
+    const beset = { ...WALK, factRequests: [{ kind: "areaDifficultTerrain" }] };
+    expect(answering(beset, crossing)).not.toThrow();
+  });
+
+  it("reports of each creature only the fields that its own entry names", () => {
+    const seen = { distanceFeet: 5, moverSightFacts: {} };
+    const besideTroll = {
+      ...WALK,
+      opportunityAttackReactors: [
+        ...WALK_REACTORS,
+        {
+          reactorId: "troll",
+          reachesFeet: [5],
+          factRequests: [{ field: "cover" }, { field: "moverSightFacts" }],
+        },
+      ],
+    };
     expect(
-      answering(WALK, walks(threat, { areaDifficultTerrain: {} })),
-    ).toThrow("doesn't ask for areaDifficultTerrain");
+      answering(besideTroll, walks({ reactorId: "troll", ...seen })),
+    ).not.toThrow();
+    expect(
+      answering(besideTroll, walks({ reactorId: "ogre", ...seen })),
+    ).toThrow("doesn't ask for opportunityAttack.moverSightFacts");
   });
 
   it("fails when no question asked for it, unless it needn't come", () => {
