@@ -26,6 +26,7 @@ import {
   hitPointsOf,
 } from "./damage-reaction-table.test-support.ts";
 import { refuses } from "./impossible-spell-battle.test-support.ts";
+import { takesWith } from "./opportunity-attack-choice.test-support.ts";
 import {
   MONK,
   dealsDamageFirst,
@@ -82,16 +83,6 @@ const damageDice = (questions: readonly Json[]) =>
     .filter(({ kind }) => kind === "rolledDice")
     .map((hole) => Schema.decodeUnknownSync(DamageDiceSchema)(hole).damageDice);
 
-const AttackSelectionSchema = Schema.Struct({
-  attack: Schema.Struct({ selection: JsonSchema }),
-});
-
-function attackSelection(questions: readonly Json[]): Json {
-  const question = questions.find(({ kind }) => kind === "targetChoice");
-  return Schema.decodeUnknownSync(AttackSelectionSchema)(question).attack
-    .selection;
-}
-
 const labels = (questions: readonly Json[]) =>
   questions.map(({ label }) => label);
 
@@ -132,33 +123,36 @@ describe.each(SURFACES)(
           // A strike out of reach is refused, and the act is taken back.
           await refuses(
             table,
-            table.act(strikesWith("force"), [attacksFrom(OGRE, 10), hits]),
+            table.act(strikesWith("force"), [attacksFrom(OGRE, 10)]),
             "Attack target is outside the selected attack's supported target constraint.",
           );
           await cancelsAct(table);
 
           // The Force strike: the d8 question refuses a 9 and two dice.
           const questions: Json[] = [];
-          const before = [
-            noting(questions),
-            attacksFrom(OGRE, 5),
-            hits,
-            dealsDamageFirst,
-            declines,
-          ];
           let open = await refuses(
             table,
-            table.act(strikesWith("force"), [...before, rollsFaces(9)]),
+            table.act(strikesWith("force"), [
+              noting(questions),
+              attacksFrom(OGRE, 5),
+              hits,
+              dealsDamageFirst,
+              rollsFaces(9),
+            ]),
             "filled die roll 9 is outside d8",
             "rolledDice",
           );
           open = await refuses(
             table,
-            table.settle(open, [...before, rollsFaces(2, 2)]),
+            table.settle(open, [rollsFaces(2, 2)]),
             "filled dice count does not match current phase",
             "rolledDice",
           );
-          const struck = await table.settle(open, [...before, rollsFaces(2)]);
+          const struck = await table.settle(open, [
+            noting(questions),
+            rollsFaces(2),
+            declines,
+          ]);
           expect(attackRoll(questions)).toMatchObject({
             attackBonus: 4,
             attack: { kind: "unarmedStrike" },
@@ -175,7 +169,7 @@ describe.each(SURFACES)(
           const bite: Json[] = [];
           const bitten = await table.act(
             ({ summary }) => summary === "Take the Attack action with Bite.",
-            [noting(bite), attacksFrom(OGRE, 5), hits, rollsTwos, declines],
+            [noting(bite), attacksFrom(OGRE, 5), hits, rollsTwos],
           );
           expect(attackRoll(bite).attack.kind).toBe("statBlockAttack");
           expect(damageDice(bite)).toEqual([
@@ -188,24 +182,16 @@ describe.each(SURFACES)(
 
           // The Ogre walks away. A Reaction in the middle: the Spider's
           // Opportunity Attack with its Martial Arts Unarmed Strike.
-          const provoked = await table.act(labelled("Move"), [
-            walk([
-              {
-                reactorId: MONK,
-                distanceFeet: 5,
-                ...attackSelection(questions),
-              },
-            ]),
+          await table.act(labelled("Move"), [
+            walk([{ reactorId: MONK, distanceFeet: 5 }]),
           ]);
           const reaction: Json[] = [];
-          const answered = await table.react(provoked, "opportunityAttack", [
-            noting(reaction),
-            attacksFrom(OGRE, 5),
-            hits,
-            dealsDamageFirst,
-            rollsTwos,
-            declines,
-          ]);
+          const answered = await takesWith(
+            table,
+            surface,
+            "Unarmed Strike (force)",
+            [noting(reaction), hits, dealsDamageFirst, rollsTwos, declines],
+          );
           expect(attackRoll(reaction).attackBonus).toBe(4);
           expect(hpOf(answered, OGRE)).toBe(ogreHp - 4);
           ogreHp -= 4;
@@ -229,28 +215,23 @@ describe.each(SURFACES)(
           // The Stunned Ogre fails the Dexterity save of the Open Hand
           // Technique without a roll, so a rolled failure is refused.
           const first: Json[] = [];
-          const flurryHit = [
-            noting(first),
-            attacksFrom(OGRE, 5),
-            hits,
-            dealsDamageFirst,
-            rollsTwos,
-            takes("Stunning Strike"),
-            takes("Open Hand Technique", "applyConditionOnFailedSave"),
-          ];
           const unrolled = await refuses(
             table,
             table.act(labelled("Flurry of Blows Unarmed Strike (force)"), [
-              ...flurryHit,
+              noting(first),
+              attacksFrom(OGRE, 5),
+              hits,
+              dealsDamageFirst,
+              rollsTwos,
+              takes("Stunning Strike"),
+              takes("Open Hand Technique", "applyConditionOnFailedSave"),
               failsSave(OGRE),
             ]),
             `${OGRE} automatically fails this saving throw; its outcome is a failure without a roll.`,
             "savingThrowOutcome",
           );
           const toppled = await table.settle(unrolled, [
-            ...flurryHit,
             failsWithoutRoll(OGRE),
-            failsSave(OGRE),
           ]);
           expect(labels(first)).toEqual(
             expect.arrayContaining(["Stunning Strike", "Open Hand Technique"]),

@@ -120,7 +120,10 @@ describe.each(SURFACES)(
         await table.act(({ label }) => label === "Move", [walk([])]);
         // A Skeleton has Vulnerability to Bludgeoning damage, and none to Force.
         const finished = await table.act(strikes("bludgeoning"), [
-          ...strike,
+          attacksFrom(SKELETON, 5),
+          hits,
+          dealsDamageFirst,
+          rollsTwos,
           dealsOrdinaryDamage,
         ]);
         expect(hpOf(finished, SKELETON)).toBe(0);

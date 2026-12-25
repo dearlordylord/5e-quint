@@ -21,7 +21,6 @@ import {
 } from "../test-support/mcp-acceptance-scenarios.ts";
 import {
   attacksFrom,
-  declines,
   hits,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
@@ -38,6 +37,7 @@ import {
   Table,
   hitPointsOf,
 } from "./damage-reaction-table.test-support.ts";
+import { takesWith } from "./opportunity-attack-choice.test-support.ts";
 
 type Surface = (typeof SURFACES)[number];
 
@@ -63,10 +63,6 @@ const HealingPoolTouchHoleSchema = Schema.Struct({
   choices: Schema.Array(Schema.String),
 });
 type HealingPoolTouchHole = typeof HealingPoolTouchHoleSchema.Type;
-
-const AttackSelectionSchema = Schema.Struct({
-  attack: Schema.Struct({ selection: JsonSchema }),
-});
 
 const RefusedSchema = Schema.Struct({
   operation: Schema.Struct({
@@ -381,40 +377,25 @@ describe.each(SURFACES)("Lay On Hands on the %s surface", (surface) => {
         await table.endTurn();
 
         // The Merrow bites the Barbarian, who is Poisoned.
-        const questions: Json[] = [];
         const bitten = await table.act(bite, [
-          (hole) => {
-            questions.push(hole);
-            return undefined;
-          },
           attacksFrom(BARBARIAN, 5),
           hits,
           rollsTwos,
-          declines,
         ]);
         expect(await conditionsOf(table, BARBARIAN)).toContain("poisoned");
         const barbarianHp = hitPointsOf(bitten, BARBARIAN) ?? 0;
-        const biteSelection = Schema.decodeUnknownSync(AttackSelectionSchema)(
-          questions.find(({ kind }) => kind === "targetChoice"),
-        ).attack.selection;
         await table.endTurn();
         await table.endTurn();
 
         // Round 2: the Paladin walks away, and the Merrow's Opportunity Attack
         // bites it.
-        const provoked = await table.act(
+        await table.act(
           ({ label }) => label === "Move",
-          [
-            walksAway([
-              { reactorId: MERROW, distanceFeet: 5, ...biteSelection },
-            ]),
-          ],
+          [walksAway([{ reactorId: MERROW, distanceFeet: 5 }])],
         );
-        const struck = await table.react(provoked, "opportunityAttack", [
-          attacksFrom(PALADIN, 5),
+        const struck = await takesWith(table, surface, "Bite", [
           hits,
           rollsTwos,
-          declines,
         ]);
         const paladinHp = hitPointsOf(struck, PALADIN) ?? 0;
         expect(await conditionsOf(table, PALADIN)).toContain("poisoned");
