@@ -2092,7 +2092,11 @@ describe("SRDINV30B deterministic roll modifier Spell Unit admission", () => {
     const damaged = requireCombatant(resolved.state, spellTargetId);
     expect(damaged.hp).toBe(Hp(0));
     expect(damaged.concentration).toBeNull();
-    expect(damaged.activeEffects).toEqual([]);
+    // The caster's Resistance hangs on the caster's Concentration, not on the
+    // target's.
+    expect(damaged.activeEffects).toMatchObject([
+      { kind: "spellDamageReduction", usedThisTurn: true },
+    ]);
   });
 
   test("guidance recast replaces the selected skill modifier and preserves another source", () => {
