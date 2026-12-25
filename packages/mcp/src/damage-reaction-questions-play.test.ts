@@ -10,7 +10,10 @@ import {
   attacksSecond,
   FactsSchema,
 } from "./attack-facts-answers.test-support.ts";
-import { greataxeBarbarian } from "./attack-sequence-battle.test-support.ts";
+import {
+  greataxeBarbarian,
+  hordeBreakerRanger,
+} from "./attack-sequence-battle.test-support.ts";
 import {
   casterAndOgre,
   casterSheet,
@@ -23,6 +26,7 @@ import {
   declines,
   failsSave,
   hits,
+  keepsListedOrder,
   reportsAsAsked,
   rollsSpellDamage,
   rollsTwos,
@@ -35,7 +39,6 @@ import {
 import type { Played } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
-  BARBARIAN,
   type Battle,
   CASTER,
   casts,
@@ -100,6 +103,22 @@ const failsSaveNear =
     return fill && { ...fill, spatialFacts: reportsAsAsked(hole) };
   };
 
+/** The second creature is hit from near, and could answer the damage. */
+const hitsSecondNear =
+  (targetId: string): Answer =>
+  (hole) => {
+    const fill = attacksSecond(targetId)(hole);
+    return (
+      fill && {
+        ...fill,
+        spatialFacts: [
+          ...Schema.decodeUnknownSync(FactsSchema)(fill).spatialFacts,
+          ...reportsAsAsked(hole),
+        ],
+      }
+    );
+  };
+
 const club = ({ summary }: { readonly summary: string }) =>
   summary === "Take the Attack action with Greatclub.";
 const punch = ({ summary }: { readonly summary: string }) =>
@@ -135,13 +154,12 @@ const twoWarlocks = (): Battle =>
     ],
     monsters: [],
   });
-const barbarianOgreAndWarlock = (): Battle =>
+const ogreAndWarlockAgainst = (
+  attacker: ReturnType<typeof casterSheet>,
+): Battle =>
   battleOf({
     battleIdText,
-    characters: [
-      greataxeBarbarian(),
-      casterSheet("class_warlock", SECOND_CASTER, 5),
-    ],
+    characters: [attacker, casterSheet("class_warlock", SECOND_CASTER, 5)],
     monsters: [ogre(OGRE, 10)],
   });
 const sorcererAndWarlock = (): Battle =>
@@ -253,38 +271,36 @@ describe.each(SURFACES)("on the %s surface", (surface) => {
   });
 
   // equipment.md:98 (Cleave): "a second creature within 5 feet of the first".
-  it("a Warlock that Cleave hits second can answer it", async () => {
-    await Table.play(surface, barbarianOgreAndWarlock(), async (table) => {
-      const struck = await table.act(
-        ({ summary }) => summary.includes("with Greataxe"),
-        [
-          ifAsked((hole) =>
-            hole.label === "Use Cleave" ? { value: "use" } : undefined,
-          ),
-          (hole) => {
-            const fill = attacksSecond(SECOND_CASTER)(hole);
-            return (
-              fill && {
-                ...fill,
-                spatialFacts: [
-                  ...Schema.decodeUnknownSync(FactsSchema)(fill).spatialFacts,
-                  ...reportsAsAsked(hole),
-                ],
-              }
-            );
-          },
-          attacksFrom(OGRE, 5),
-          hits,
-          rollsTwos,
-          ifAsked(declines),
-        ],
-      );
-      const answered = await rebukes(table, struck, BARBARIAN);
-      // Its Retaliation against the Warlock.
-      await table.passes(answered, []);
-      await table.goesOn();
-    });
-  });
+  // classes.md:6823 (Horde Breaker): "a different creature that is within 5 feet
+  // of the original target".
+  it.each([
+    { use: "Cleave", weapon: "Greataxe", attacker: greataxeBarbarian },
+    { use: "Horde Breaker", weapon: "Longsword", attacker: hordeBreakerRanger },
+  ])(
+    "a Warlock that $use hits second can answer it",
+    async ({ use, weapon, attacker }) => {
+      const sheet = attacker();
+      await Table.play(surface, ogreAndWarlockAgainst(sheet), async (table) => {
+        const struck = await table.act(
+          ({ summary }) => summary.includes(`with ${weapon}`),
+          [
+            (hole) =>
+              hole.label === `Use ${use}` ? { value: "use" } : undefined,
+            hitsSecondNear(SECOND_CASTER),
+            attacksFrom(OGRE, 5),
+            hits,
+            rollsTwos,
+            ifAsked(keepsListedOrder),
+            ifAsked(declines),
+          ],
+        );
+        const answered = await rebukes(table, struck, sheet.combatantId);
+        // The Barbarian could answer that with Retaliation.
+        await table.passes(answered, []);
+        await table.goesOn();
+      });
+    },
+  );
 
   // spells.md:2472 (Fire Shield): "whenever a creature within 5 feet of you hits
   // you with a melee attack roll". spells.md:964: Chill Touch is a melee spell

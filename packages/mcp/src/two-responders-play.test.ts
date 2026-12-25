@@ -9,19 +9,16 @@
 // isn't asked who could counter it.
 import { expect, it } from "vitest";
 import {
-  doesNotSeeTheCasting,
   SECOND_CASTER,
   seesTheCasting,
   THIRD_CASTER,
 } from "./cancelled-battle-action.test-support.ts";
 import {
-  fallsWhenFlyEnds,
-  flyingWarlockTwoSorcerersAndOgre,
+  reportOfFall,
   slowsTheFaller,
   threeSorcerers,
 } from "./caster-battles.test-support.ts";
 import {
-  castsAtWilling,
   failsSave,
   rollsSpellDamage,
   sendsDartsAt,
@@ -159,15 +156,12 @@ it.each(["Shield", "Counterspell"])(
 it.each(RESPONDERS)(
   "of two who could cast Feather Fall, %s does, and %s could counter that",
   async (responder, other) => {
-    const battle = flyingWarlockTwoSorcerersAndOgre();
+    const battle = threeSorcerers();
     await Table.play("regular", battle, async (table) => {
-      await table.act(casts("Use Fly."), [
-        doesNotSeeTheCasting,
-        castsAtWilling(CASTER),
-      ]);
-      const offered = await fallsWhenFlyEnds(table);
+      const fall = reportOfFall(battle, [SECOND_CASTER, THIRD_CASTER]);
+      const offered = await table.played("resolve_battle_act", fall);
       const cast = await table.answer(
-        undefined,
+        fall.subject,
         castingOf(offered, responder, [seesTheCasting, slowsTheFaller]),
       );
       expect(offeredCommands(cast)).toContain(REACTION_SPELL);

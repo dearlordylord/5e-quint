@@ -1,4 +1,5 @@
 // Battles of several casters who can react to each other, or to a fall.
+import { combatantId } from "@dnd/battle-runtime";
 import { Schema } from "effect";
 import {
   casterSheet,
@@ -76,20 +77,6 @@ export const flyingWarlockSorcererAndOgre = (): Battle =>
     monsters: [ogre(OGRE, 5)],
   });
 
-/** The Warlock and the Ogre, and two Sorcerers with Feather Fall and Counterspell. */
-export const flyingWarlockTwoSorcerersAndOgre = (): Battle => {
-  const prepared = ["counterspell", "feather_fall", "blur", ...MORE_SPELLS];
-  return battleOf({
-    battleIdText: "battle:two-feather-falls",
-    characters: [
-      flyingWarlock(),
-      casterSheet("class_sorcerer", SECOND_CASTER, 15, prepared),
-      casterSheet("class_sorcerer", THIRD_CASTER, 10, prepared),
-    ],
-    monsters: [ogre(OGRE, 5)],
-  });
-};
-
 const FlightEndsSchema = Schema.Struct({
   kind: Schema.Literal("grantedFlightEndDisposition"),
   targetId: Schema.String,
@@ -155,3 +142,37 @@ export async function fallsWhenFlyEnds(table: Table): Promise<Played> {
   ]);
   return table.act(() => true, [fallsInSight]);
 }
+
+/** The creature's own Feather Fall, which a report of a fall names. */
+function featherFallOf({ session }: Battle, id: string): string {
+  const origin = session.state.combatants.get(combatantId(id))?.origin;
+  if (origin?.kind !== "character") throw new Error(`Expected ${id}.`);
+  const binding = origin.execution.procedureBindings.find(({ procedure }) =>
+    JSON.stringify(procedure).includes("fallingCreatureMitigationReaction"),
+  );
+  if (binding === undefined) throw new Error(`${id} has no Feather Fall.`);
+  return binding.procedureRef;
+}
+
+/** The table reports that the first caster falls, in sight of these 30 feet away. */
+export const reportOfFall = (
+  battle: Battle,
+  reactorIds: readonly string[],
+) => ({
+  subject: {
+    tag: "runtimeCommand",
+    actorId: CASTER,
+    command: "creatureFalls",
+    fallingCreatureId: CASTER,
+  },
+  reactionSpellTargetFacts: reactorIds.map((reactorId) => ({
+    kind: "fallingCreatureMitigationTrigger",
+    reactorId,
+    sourceProcedureRef: featherFallOf(battle, reactorId),
+    witness: {
+      kind: "visibleCreatureFalls",
+      fallingCreatureId: CASTER,
+      distanceFeet: 30,
+    },
+  })),
+});

@@ -114,23 +114,25 @@ const hordeBreakerRangerScenario = buyingLongsword({
   },
 });
 
-/** A Ranger 10 with Horde Breaker, before these Ogres. */
+/** A Ranger 10 with Horde Breaker. */
+export const hordeBreakerRanger = () =>
+  characterSheet({
+    characterIdText: "character:ranger",
+    combatantId: combatantId(RANGER),
+    build: createClassLevelPathBuild(
+      hordeBreakerRangerScenario,
+      unitLibrary,
+      10,
+    ),
+    initiative: 20,
+    unitLibrary,
+  });
+
+/** The Ranger with Horde Breaker, before these Ogres. */
 export const hordeBreakerRangerAndOgres = (...ogres: readonly string[]) =>
   battleOf({
     battleIdText: "battle:horde-breaker",
-    characters: [
-      characterSheet({
-        characterIdText: "character:ranger",
-        combatantId: combatantId(RANGER),
-        build: createClassLevelPathBuild(
-          hordeBreakerRangerScenario,
-          unitLibrary,
-          10,
-        ),
-        initiative: 20,
-        unitLibrary,
-      }),
-    ],
+    characters: [hordeBreakerRanger()],
     monsters: ogres.map((id, index) => ogre(id, 10 - index)),
   });
 
