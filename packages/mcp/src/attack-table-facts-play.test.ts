@@ -1,6 +1,6 @@
 // An attack asks the table for what its roll and its hit turn on and the engine
 // can't know: an ally beside the target, and who sees whom. The table answers
-// only what a question asks.
+// only what a question asks; the wrong answers at the end are answers to it too.
 // .references/srd-5.2.1/classes.md:7043 (Sneak Attack): "You don't need
 // Advantage on the attack roll if at least one of your allies is within 5 feet of
 // the target, the ally doesn't have the Incapacitated condition, and you don't
@@ -54,7 +54,6 @@ import {
   FIGHTER,
   type Json,
   OGRE,
-  RANGER,
   SECOND_OGRE,
   SURFACES,
   Table,
@@ -65,6 +64,7 @@ import {
 const ROGUE = "rogue";
 const WOLF = "wolf";
 const BAT = "bat";
+const GOBLIN = "goblin";
 
 const hero = (id: string, build: Builder, initiative: number) =>
   characterSheet({
@@ -156,6 +156,19 @@ const ogreAndBat = () =>
     ],
   });
 
+const goblinAndFighter = () =>
+  battleOf({
+    battleIdText: "battle:attack-facts",
+    characters: [hero(FIGHTER, legalFighterBuild(5), 5)],
+    monsters: [
+      monsterBattleInput(
+        combatantId(GOBLIN),
+        20,
+        srdStatBlock(statBlockId("stat_block_goblin_warrior")),
+      ),
+    ],
+  });
+
 const fighterAndWizard = () =>
   battleOf({
     battleIdText: "battle:attack-facts",
@@ -216,9 +229,9 @@ const FactsSchema = Schema.Struct({
 });
 
 const kindsAsked = ({
-  factRequests = [],
+  factRequests,
 }: (typeof AskingAttackSchema.Type)["attack"]): readonly string[] =>
-  factRequests.map(({ kind }) => kind);
+  factRequests?.map(({ kind }) => kind) ?? [];
 
 /** Attacks the target from 5 feet and tells what its question asks. */
 const attacks =
@@ -540,34 +553,20 @@ describe.each(SURFACES)(
       },
     );
 
-    it("Horde Breaker's second target is asked for its own sight", async () => {
+    // No question names the fact that makes a second target eligible, so a table
+    // that answers only what is asked can't name one: it declines.
+    it("Horde Breaker's second target is asked for its own sight, and declined", async () => {
       const battle = hordeBreakerRangerAndOgres(OGRE, SECOND_OGRE);
       await Table.play(surface, battle, async (table) => {
         const questions: Json[] = [];
-        const strikesUnseen: Answer = (hole) => {
-          const fill = attacks(SECOND_OGRE, { targetSeesAttacker: false })(
-            hole,
-          );
-          if (hole.acceptsDecline !== true || fill === undefined)
-            return undefined;
-          const { spatialFacts } = Schema.decodeUnknownSync(FactsSchema)(fill);
-          return {
-            ...fill,
-            spatialFacts: [
-              ...spatialFacts,
-              {
-                kind: "hordeBreakerSecondTargetEligible",
-                attackerId: RANGER,
-                originalTargetId: OGRE,
-                secondTargetId: SECOND_OGRE,
-                sourceProcedureRef: hole.procedureRef,
-              },
-            ],
-          };
-        };
+        const isSecondTarget = (hole: Json) =>
+          hole.kind === "targetChoice" && hole.acceptsDecline === true;
         await table.act(withWeapon("Longsword"), [
           noting(questions),
-          strikesUnseen,
+          (hole) =>
+            isSecondTarget(hole)
+              ? { kind: "unitFeatureDecision", value: "decline" }
+              : undefined,
           attacks(OGRE, { targetSeesAttacker: true }),
           (hole) =>
             hole.label === "Use Horde Breaker" ? { value: "use" } : undefined,
@@ -576,11 +575,13 @@ describe.each(SURFACES)(
           rollsTwos,
           declines,
         ]);
-        expect(
-          questions
-            .filter(({ kind }) => kind === "attackRoll")
-            .map(({ rollMode }) => rollMode),
-        ).toEqual([undefined, "advantage"]);
+        const { attack } = Schema.decodeUnknownSync(AskingAttackSchema)(
+          questions.find(isSecondTarget),
+        );
+        expect(kindsAsked(attack)).toEqual([
+          "attackTargetDistance",
+          "attackTargetCannotSeeAttacker",
+        ]);
         await table.goesOn();
       });
     });
@@ -651,25 +652,64 @@ describe.each(SURFACES)(
       },
     );
 
-    it("refuses contradictory sight, then cancels and the battle ends", async () => {
-      await Table.play(surface, ogreAndWizard(), async (table) => {
-        const unseenTwice: Answer = (hole) => {
-          const fill = attacks(CASTER, { targetSeesAttacker: false })(hole);
-          if (fill === undefined) return undefined;
-          const { spatialFacts } = Schema.decodeUnknownSync(FactsSchema)(fill);
-          return {
-            ...fill,
-            spatialFacts: [...spatialFacts, ...spatialFacts.slice(-1)],
+    it.each<
+      readonly [
+        string,
+        () => Battle,
+        string,
+        string,
+        (facts: readonly Json[]) => readonly Json[],
+        string,
+      ]
+    >([
+      [
+        "the same sight fact twice",
+        ogreAndWizard,
+        "Greatclub",
+        CASTER,
+        (facts) => [...facts, ...facts.slice(-1)],
+        "Attack sight facts must contain at most one witness",
+      ],
+      [
+        "an enemy that both sees the attacker and can't",
+        goblinAndFighter,
+        "Shortbow",
+        FIGHTER,
+        (facts) =>
+          facts.map((fact) =>
+            fact.kind === "rangedAttackEnemyProximity"
+              ? {
+                  ...fact,
+                  enemies: [
+                    {
+                      enemyId: FIGHTER,
+                      distanceFeet: 5,
+                      enemyCanSeeAttacker: true,
+                    },
+                  ],
+                }
+              : fact,
+          ),
+        "Attack sight facts contradict whether the same enemy can see",
+      ],
+    ])(
+      "refuses %s, then cancels and the battle ends",
+      async (_what, battle, weapon, targetId, wrong, message) => {
+        await Table.play(surface, battle(), async (table) => {
+          const wrongly: Answer = (hole) => {
+            const fill = attacks(targetId, { targetSeesAttacker: false })(hole);
+            if (fill === undefined) return undefined;
+            const { spatialFacts } =
+              Schema.decodeUnknownSync(FactsSchema)(fill);
+            return { ...fill, spatialFacts: wrong(spatialFacts) };
           };
-        };
-        await expect(
-          table.act(withWeapon("Greatclub"), [unseenTwice]),
-        ).rejects.toThrow(
-          "Attack sight facts must contain at most one witness",
-        );
-        await cancels(table);
-        await table.goesOn();
-      });
-    });
+          await expect(
+            table.act(withWeapon(weapon), [wrongly]),
+          ).rejects.toThrow(message);
+          await cancels(table);
+          await table.goesOn();
+        });
+      },
+    );
   },
 );
