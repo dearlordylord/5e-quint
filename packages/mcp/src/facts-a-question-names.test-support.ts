@@ -4,27 +4,19 @@ import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 
 type Json = Readonly<Record<string, unknown>>;
 
+type Gap = {
+  readonly fact: string;
+  /** The question's label. */
+  readonly question: string;
+  readonly why: string;
+};
+
 /**
  * Facts that the engine needs and its question doesn't name. A play may say one
  * of them there and nowhere else. An entry goes when its question names the
  * fact: the play that uses it then fails.
  */
-const KNOWN_GAPS: readonly {
-  readonly fact: string;
-  /** The question's label. */
-  readonly question: string;
-  readonly why: string;
-}[] = [
-  {
-    fact: "cleaveSecondTargetWithin5FeetOfFirstTarget",
-    question: "Cleave second target",
-    why: "The target is refused without it (#1319, #1351).",
-  },
-  {
-    fact: "attackTargetDistance",
-    question: "Cleave second target",
-    why: "The target is refused without it: the question has no attack request (#1351).",
-  },
+const KNOWN_GAPS: readonly Gap[] = [
   {
     fact: "hordeBreakerSecondTargetEligible",
     question: "Horde Breaker second target",
@@ -240,11 +232,12 @@ export function expectOnlyNamedFacts(
   hole: Json,
   fill: Json,
   volunteered: string | undefined,
+  gaps: readonly Gap[] = KNOWN_GAPS,
 ): void {
   const named = namedBy(hole);
   for (const fact of new Set(saidIn(hole, fill))) {
     if (fact === volunteered && !named.has(fact)) continue;
-    const isGap = KNOWN_GAPS.some(
+    const isGap = gaps.some(
       (gap) => gap.fact === fact && gap.question === hole.label,
     );
     if (named.has(fact) === isGap)

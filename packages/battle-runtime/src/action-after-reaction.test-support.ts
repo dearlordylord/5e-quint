@@ -307,7 +307,18 @@ const answerTo = (question: BattleHole, at: Asking): BattleFill => {
   return Match.value(question).pipe(
     Match.discriminators("kind")({
       targetChoice: (hole): BattleFill => {
-        const { attack } = hole;
+        const { attack, targetSpatialFactRequest: near } = hole;
+        if (near?.kind === "cleaveSecondTargetWithin5FeetOfFirstTarget")
+          return targetFill(hole, otherTarget, [
+            attackTargetDistanceSpatialFact(
+              attackerId,
+              otherTarget,
+              attackSelection(at.subject),
+              movementFeet(5),
+            ),
+            { ...near, secondTargetId: otherTarget },
+            ...damageSourceFacts(hole),
+          ]);
         if (attack !== undefined)
           return attackTargetFill(
             hole,
@@ -323,37 +334,19 @@ const answerTo = (question: BattleHole, at: Asking): BattleFill => {
           return hole.spellTargetSpatialFactRequest.casterId === allyId
             ? spellTargetFillForTest(hole, "", allyId, attackerId)
             : spellTargetFill(hole, firstTarget, otherTarget);
-        if (at.subject.tag === "bonusActionSpell") {
-          const weapon = spatialMeleeSpellAttackProxyTargetFill(
-            hole,
-            "",
-            attackerId,
-            firstTarget,
-          );
-          return {
-            ...weapon,
-            spatialFacts: [
-              ...(weapon.spatialFacts ?? []),
-              ...damageSourceFacts(hole),
-            ],
-          };
-        }
-        // Cleave's second target.
-        return targetFill(hole, otherTarget, [
-          attackTargetDistanceSpatialFact(
-            attackerId,
-            otherTarget,
-            attackSelection(at.subject),
-            movementFeet(5),
-          ),
-          {
-            kind: "cleaveSecondTargetWithin5FeetOfFirstTarget",
-            attackerId,
-            firstTargetId: firstTarget,
-            secondTargetId: otherTarget,
-          },
-          ...damageSourceFacts(hole),
-        ]);
+        const weapon = spatialMeleeSpellAttackProxyTargetFill(
+          hole,
+          "",
+          attackerId,
+          firstTarget,
+        );
+        return {
+          ...weapon,
+          spatialFacts: [
+            ...(weapon.spatialFacts ?? []),
+            ...damageSourceFacts(hole),
+          ],
+        };
       },
       concentrationSavingThrow: (hole): BattleFill =>
         concentrationSavingThrowFill(hole, true),

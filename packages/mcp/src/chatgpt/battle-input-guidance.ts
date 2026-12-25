@@ -187,6 +187,8 @@ function chosenTargetFactInstructions(hole: BattleHole): readonly string[] {
             "the acting creature can reach it",
           heightenedStepOfTheWindCarryEligible: () =>
             "it is willing and within 5 feet; carriedCreatureId is its id",
+          cleaveSecondTargetWithin5FeetOfFirstTarget: () =>
+            "it is within 5 feet of the first target; secondTargetId is its id",
         }),
       )}.`,
     ];

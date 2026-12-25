@@ -63,3 +63,25 @@ export const attacks =
       ],
     };
   };
+
+const SecondTargetSchema = Schema.Struct({
+  acceptsDecline: Schema.Literal(true),
+  attack: Schema.Unknown,
+  targetSpatialFactRequest: Schema.Record(Schema.String, Schema.Unknown),
+});
+
+/** Attacks a second creature near the first, as the use that was chosen asks. */
+export const attacksSecond =
+  (secondTargetId: string, around: Around = {}): Answer =>
+  (hole) => {
+    if (!Schema.is(SecondTargetSchema)(hole)) return undefined;
+    const fill = attacks(secondTargetId, around)(hole);
+    if (fill === undefined) return undefined;
+    return {
+      ...fill,
+      spatialFacts: [
+        ...Schema.decodeUnknownSync(FactsSchema)(fill).spatialFacts,
+        { ...hole.targetSpatialFactRequest, secondTargetId },
+      ],
+    };
+  };

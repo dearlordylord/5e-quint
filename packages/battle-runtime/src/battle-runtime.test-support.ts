@@ -3144,8 +3144,10 @@ function chosenTargetFactsForTest(
 > {
   const request = hole.targetSpatialFactRequest;
   if (request === undefined) return [];
-  return request.kind === "heightenedStepOfTheWindCarryEligible"
-    ? [{ ...request, carriedCreatureId: targetId }]
+  if (request.kind === "heightenedStepOfTheWindCarryEligible")
+    return [{ ...request, carriedCreatureId: targetId }];
+  return request.kind === "cleaveSecondTargetWithin5FeetOfFirstTarget"
+    ? [{ ...request, secondTargetId: targetId }]
     : [{ ...request, targetId }];
 }
 

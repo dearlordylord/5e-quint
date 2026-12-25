@@ -22,7 +22,6 @@ import { berserkerAndOgre } from "./damage-reaction-battle.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
-  BARBARIAN,
   type Battle,
   type Json,
   OGRE,
@@ -128,17 +127,14 @@ const uses =
     hole.label === label ? { value: "use" } : undefined;
 
 /** Names the second target, which the table places beside the first. */
-function strikesBoth(placed: (hole: Json) => Json): Answer {
-  let attack: unknown;
-  return (hole) => {
-    if (hole.acceptsDecline === true)
-      return attacksFrom(SECOND_OGRE, 5, () => [
-        { ...placed(hole), secondTargetId: SECOND_OGRE },
-      ])({ ...hole, attack });
-    attack ??= hole.attack;
-    return attacksFrom(OGRE, 5)(hole);
-  };
-}
+const strikesSecond =
+  (placed: (hole: Json) => Json): Answer =>
+  (hole) =>
+    hole.acceptsDecline === true
+      ? attacksFrom(SECOND_OGRE, 5, () => [
+          { ...placed(hole), secondTargetId: SECOND_OGRE },
+        ])(hole)
+      : undefined;
 
 const FOLLOW_UPS: readonly {
   readonly use: string;
@@ -150,11 +146,8 @@ const FOLLOW_UPS: readonly {
     use: "Use Cleave",
     weapon: "with Greataxe",
     battle: greataxeBarbarianAndOgres,
-    placed: () => ({
-      kind: "cleaveSecondTargetWithin5FeetOfFirstTarget",
-      attackerId: BARBARIAN,
-      firstTargetId: OGRE,
-    }),
+    placed: ({ targetSpatialFactRequest }) =>
+      Schema.decodeUnknownSync(JsonSchema)(targetSpatialFactRequest),
   },
   {
     use: "Use Horde Breaker",
@@ -218,7 +211,8 @@ describe.each(SURFACES)(
           await asksForRoll(table, ({ summary }) => summary.includes(weapon), [
             hitsOnce(),
             uses(use),
-            strikesBoth(placed),
+            strikesSecond(placed),
+            attacksFrom(OGRE, 5),
             keepsListedOrder,
             rollsTwos,
             declines,

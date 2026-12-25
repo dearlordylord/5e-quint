@@ -3,6 +3,7 @@ import type { CoverType, MovementFeet } from "@dnd/shared/types";
 import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import { projectileDeflectionRequest } from "./projectile-deflection.ts";
 import { attackTargetFactRequests } from "./attack-target-fact-requests.ts";
+import { factAnswersRequest } from "./chosen-target-fact.ts";
 import { combatantSenses } from "./observer-senses.ts";
 import {
   blindsightPerceivesAt,
@@ -110,6 +111,8 @@ import {
   type BattleActiveEffect,
   type BattleAttackRollHole,
   type BattleAttackRollRelationshipFact,
+  type BattleAttackTargetRequest,
+  type BattleChosenTargetFactRequest,
   type BattleDamageRollHole,
   type BattleAttackRollResult,
   type BattleCreatureState,
@@ -1059,17 +1062,52 @@ export const WEAPON_MASTERY_CLEAVE_DECISION_HOLE: BattleUnitFeatureDecisionHole 
     choices: ["use", "decline"],
   };
 
+/** What a follow-up attack asks about its target, as any attack does. */
+function followUpAttackTargetRequest(
+  state: BattleState,
+  attackerId: CombatantId,
+  attack: BoundCharacterWeaponAttackActionOption,
+  choices: readonly CombatantId[],
+): BattleAttackTargetRequest {
+  return {
+    actorId: attackerId,
+    selection: attackExecutionSelectionForOption(attack),
+    targetConstraint: attackTargetConstraint(attack),
+    ...projectileDeflectionRequest(state, attack),
+    ...attackTargetFactRequests(state, attackerId, attack, choices),
+  };
+}
+
+/** The fact that makes a creature Cleave's second target. */
+function cleaveSecondTargetFactRequest(
+  attackerId: CombatantId,
+  firstTargetId: CombatantId,
+): BattleChosenTargetFactRequest<"cleaveSecondTargetWithin5FeetOfFirstTarget"> {
+  return {
+    kind: "cleaveSecondTargetWithin5FeetOfFirstTarget",
+    attackerId,
+    firstTargetId,
+  };
+}
+
 export function weaponMasteryCleaveTargetHole(
   state: BattleState,
   attackerId: CombatantId,
   firstTargetId: CombatantId,
+  attack: BoundCharacterWeaponAttackActionOption,
 ): BattleTargetChoiceHole {
+  const choices = followUpAttackTargetChoices(state, attackerId, firstTargetId);
   return {
     kind: "targetChoice",
     holeId: WEAPON_MASTERY_CLEAVE_TARGET_HOLE_ID,
     holeInstanceKey: WEAPON_MASTERY_CLEAVE_TARGET_HOLE_INSTANCE,
     label: "Cleave second target",
     requiresTableSpatialFact: true,
+    attack: followUpAttackTargetRequest(state, attackerId, attack, choices),
+    targetSpatialFactRequest: cleaveSecondTargetFactRequest(
+      attackerId,
+      firstTargetId,
+    ),
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(
       state,
       attackerId,
@@ -1082,7 +1120,7 @@ export function weaponMasteryCleaveTargetHole(
           },
         }
       : {}),
-    choices: followUpAttackTargetChoices(state, attackerId, firstTargetId),
+    choices,
     acceptsDecline: true,
   };
 }
@@ -1173,13 +1211,7 @@ export function huntersPreyHordeBreakerTargetHole(
     holeInstanceKey: HUNTERS_PREY_HORDE_BREAKER_TARGET_HOLE_INSTANCE,
     label: "Horde Breaker second target",
     requiresTableSpatialFact: true,
-    attack: {
-      actorId: attackerId,
-      selection: attackExecutionSelectionForOption(attack),
-      targetConstraint: attackTargetConstraint(attack),
-      ...projectileDeflectionRequest(state, attack),
-      ...attackTargetFactRequests(state, attackerId, attack, choices),
-    },
+    attack: followUpAttackTargetRequest(state, attackerId, attack, choices),
     procedureRef: sourceProcedureRef,
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(
       state,
@@ -1531,13 +1563,15 @@ export function weaponMasteryCleaveTargetAdmission(input: {
 }): AdditionalWeaponAttackTargetAdmission | null {
   const secondTarget = input.secondTarget;
   if (secondTarget === undefined) return null;
+  const request = cleaveSecondTargetFactRequest(
+    input.attackerId,
+    input.firstTargetId,
+  );
   if (
     secondTarget.combatantId === input.firstTargetId ||
     !input.targetSpatialFacts.some(
       (fact) =>
-        fact.kind === "cleaveSecondTargetWithin5FeetOfFirstTarget" &&
-        fact.attackerId === input.attackerId &&
-        fact.firstTargetId === input.firstTargetId &&
+        factAnswersRequest(fact, request) &&
         fact.secondTargetId === secondTarget.combatantId,
     )
   )

@@ -689,7 +689,16 @@ test("a chosen Cleave's target question says how to answer that there is no targ
       }),
     ],
   });
-  const hole = weaponMasteryCleaveTargetHole(state, fighterId, goblinId);
+  const longsword = attackActionOptionsForActor(state, fighterId).find(
+    (attack) => attack.kind === "weapon",
+  );
+  if (longsword === undefined) throw new Error("Expected a weapon attack.");
+  const hole = weaponMasteryCleaveTargetHole(
+    state,
+    fighterId,
+    goblinId,
+    longsword,
+  );
   const [guidance] = battleInputGuidance(hole);
   const validate = createDraft2020JsonSchemaValidator().getValidator(
     requireJsonSchema(guidance?.fillSchema, "Cleave target fill"),
@@ -702,4 +711,18 @@ test("a chosen Cleave's target question says how to answer that there is no targ
   expect(validate(decline).valid).toBe(true);
   expect(validate({ ...decline, value: "use" }).valid).toBe(false);
   expect(guidance?.instructions).toContain(NO_TARGET_INSTRUCTION);
+
+  const secondTargetId = combatantId("distant-goblin");
+  const request = hole.targetSpatialFactRequest;
+  if (request?.kind !== "cleaveSecondTargetWithin5FeetOfFirstTarget")
+    throw new Error("Expected what makes a second target.");
+  const placed = { ...request, secondTargetId };
+  const second = (
+    ...facts: NonNullable<Parameters<typeof attackTargetFill>[4]>
+  ) => attackTargetFill(hole, fighterId, secondTargetId, undefined, facts);
+  expect(validate(second(placed)).valid).toBe(true);
+  expect(validate(second()).valid).toBe(false);
+  expect(validate(second({ ...placed, secondTargetId: goblinId })).valid).toBe(
+    false,
+  );
 });

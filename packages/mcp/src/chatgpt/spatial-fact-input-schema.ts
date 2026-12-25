@@ -39,7 +39,7 @@ type SpatialFactRequest = {
 };
 
 /** The fact schemas that answer a request, each field it states pinned. */
-function requestedFactSchema(
+export function requestedFactSchema(
   facts: readonly McpOutputSchema[],
   request: SpatialFactRequest,
   definitions: McpOutputSchema,
@@ -60,6 +60,9 @@ export function requestedSpatialFacts(
   hole: BattleHole,
   definitions: McpOutputSchema,
 ): McpOutputSchema | undefined {
+  // An attack's target schema already has its facts.
+  if (hole.kind === "targetChoice" && hole.attack !== undefined)
+    return undefined;
   const { request, count } = spatialFactRequest(hole);
   if (request === undefined) return undefined;
   const array = resolveLocalSchemaReference(schema, definitions);

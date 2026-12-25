@@ -6572,7 +6572,11 @@ export type BattleChosenTargetFactRequest<
 > = Kind extends unknown
   ? Omit<
       Extract<BattleTargetSpatialFact, { readonly kind: Kind }>,
-      "targetId" | "carriedCreatureId" | "objectId" | "sightFacts"
+      | "targetId"
+      | "secondTargetId"
+      | "carriedCreatureId"
+      | "objectId"
+      | "sightFacts"
     >
   : never;
 /**
@@ -6614,6 +6618,7 @@ export type BattleTargetChoiceHole = Extract<
       | "areaControlShakeAwakePhysicalReachability"
       | "heightenedStepOfTheWindCarryEligible"
       | "unitFeatureVisibleTargetWithinRange"
+      | "cleaveSecondTargetWithin5FeetOfFirstTarget"
     >;
     /**
      * The fact that the target hears the user, which answers a

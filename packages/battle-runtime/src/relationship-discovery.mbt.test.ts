@@ -1,6 +1,7 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.RELATIONSHIP_DISCOVERY
 import { describe, expect, it } from "vitest";
 
+import { attackActionOptionsForActor } from "./battle-reducer/attack-damage-apply.ts";
 import { weaponMasteryCleaveTargetHole } from "./battle-reducer/attack-roll.ts";
 import {
   battleId,
@@ -211,10 +212,15 @@ function helpProjection(state: BattleState): RelationshipDiscoveryProjection {
 }
 
 function cleaveProjection(state: BattleState): RelationshipDiscoveryProjection {
+  const longsword = attackActionOptionsForActor(state, fighterId).find(
+    (attack) => attack.kind === "weapon",
+  );
+  if (longsword === undefined) throw new Error("Expected a weapon attack.");
   const choices = weaponMasteryCleaveTargetHole(
     state,
     fighterId,
     goblinId,
+    longsword,
   ).choices;
   return {
     ...initialProjection(),

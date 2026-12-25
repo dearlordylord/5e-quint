@@ -3665,6 +3665,11 @@ const BattleHolePayloadMembers = [
           kind: Schema.Literal("heightenedStepOfTheWindCarryEligible"),
           carrierId: CombatantId,
         }),
+        Schema.Struct({
+          kind: Schema.Literal("cleaveSecondTargetWithin5FeetOfFirstTarget"),
+          attackerId: CombatantId,
+          firstTargetId: CombatantId,
+        }),
         Schema.Struct(UnitFeatureVisibleTargetFactRequestFields),
       ]),
     ),
