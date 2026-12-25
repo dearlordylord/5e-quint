@@ -47,6 +47,7 @@ import {
   fighterAttackSubject,
   greataxeWeaponMasterySelections,
   grazeWeaponMasterySelections,
+  huntersPreyUnitRef,
   longswordWeaponMasterySelections,
   masteryCleaveUnitRefs,
   masteryGrazeUnitRefs,
@@ -1214,8 +1215,20 @@ describe("A creature that a Reaction drops to 0 Hit Points", () => {
     acts: casting("bless"),
     castsSpell: true,
   };
+  const declinedHordeBreaker: ActionCase = {
+    action: "a declined Horde Breaker",
+    attacker: {
+      classLevels: [{ className: "ranger", level: 3 }],
+      characterUnitRefs: [huntersPreyUnitRef("hordeBreaker")],
+    },
+    acts: withWeapon("Longsword"),
+    besideAnother: true,
+    answers: { decisions: { "Use Horde Breaker": "decline" } },
+  };
   const actionCalled = (name: string): ActionCase => {
-    const found = [...ACTIONS, bless].find(({ action }) => action === name);
+    const found = [...ACTIONS, bless, declinedHordeBreaker].find(
+      ({ action }) => action === name,
+    );
     if (found === undefined) throw new Error(`No action is called ${name}.`);
     return found;
   };
@@ -1243,7 +1256,12 @@ describe("A creature that a Reaction drops to 0 Hit Points", () => {
       spellSaver: attackerId,
     });
     expect(hitPointsOf(end, attackerId)).toBe(0);
-    return { end, asked, unreacted: unreacted.end };
+    return {
+      end,
+      asked,
+      unreacted: unreacted.end,
+      askedUnreacted: unreacted.asked,
+    };
   };
   /** A monster that dies has no turn left to end. */
   const expectTheTurnToEnd = (state: BattleState) => {
@@ -1312,6 +1330,28 @@ describe("A creature that a Reaction drops to 0 Hit Points", () => {
       target: shieldCaster,
     });
     expect(hitPointsOf(end, targetId)).toBeLessThan(200);
+    expect(hitPointsOf(end, targetId)).toBe(hitPointsOf(unreacted, targetId));
+    expectTheTurnToEnd(end);
+  });
+
+  test.each([
+    {
+      reaction: "a spell Readied for its hit",
+      ...rayReadiedForThe("attackHit"),
+    },
+    {
+      reaction: "Hellish Rebuke",
+      target: spellcaster({ prepared: ["hellish_rebuke"] }),
+    },
+  ])("is no longer offered Horde Breaker after $reaction", (reaction) => {
+    const { end, asked, unreacted, askedUnreacted } = playedByTheWeak(
+      "a declined Horde Breaker",
+      reaction,
+    );
+    const offersHordeBreaker = (questions: readonly Question[]) =>
+      questions.some(({ question }) => question.endsWith("Use Horde Breaker"));
+    expect(offersHordeBreaker(askedUnreacted)).toBe(true);
+    expect(offersHordeBreaker(asked)).toBe(false);
     expect(hitPointsOf(end, targetId)).toBe(hitPointsOf(unreacted, targetId));
     expectTheTurnToEnd(end);
   });
