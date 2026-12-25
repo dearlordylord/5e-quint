@@ -1334,6 +1334,32 @@ describe("A creature that a Reaction drops to 0 Hit Points", () => {
     expectTheTurnToEnd(end);
   });
 
+  test("loses a Cleave whose answers all came with the attack", () => {
+    const { acts } = actionCalled("a Cleave past the target");
+    const play: Omit<Play, "reactions"> = {
+      session: battle(actionCalled("a Cleave past the target"), {
+        target: spellcaster({ prepared: ["hellish_rebuke"] }),
+        prepared: withHitPoints(attackerId, () => 1),
+      }),
+      acts,
+      answers: { total: THROUGH, spellSaver: attackerId },
+      savedAtQuestions: false,
+    };
+    const declined = played({ ...play, reactions: "declined" });
+    expect(hitPointsOf(declined.end, secondTargetId)).toBeLessThan(200);
+    const { end } = played({
+      ...play,
+      reactions: "taken",
+      ahead: declined.given,
+    });
+    expect(hitPointsOf(end, attackerId)).toBe(0);
+    expect(hitPointsOf(end, targetId)).toBe(
+      hitPointsOf(declined.end, targetId),
+    );
+    expect(hitPointsOf(end, secondTargetId)).toBe(200);
+    expectTheTurnToEnd(end);
+  });
+
   test.each([
     {
       reaction: "a spell Readied for its hit",
