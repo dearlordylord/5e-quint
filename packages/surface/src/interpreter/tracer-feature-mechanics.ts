@@ -499,6 +499,20 @@ export function traceClassFeatureMechanics(
         });
         return [sacredWeaponId];
       },
+      divine_sense: (m) => {
+        const divineSenseId = ids("divine-sense");
+        nodes.push({
+          id: divineSenseId,
+          category: "procedure",
+          atomKind: "divine_sense",
+          label:
+            `divine_sense\n${m.activationCost.kind}\n` +
+            `spend ${m.spends.amount} ${m.spends.resourceUnitId}\n` +
+            `${m.sense.creatureTypes.join(",")} within ${m.sense.radiusFeet} ft\n` +
+            `${m.duration.amount} ${m.duration.unit}`,
+        });
+        return [divineSenseId];
+      },
       hunters_prey: (m) => {
         const preyId = ids("hunters-prey");
         nodes.push({

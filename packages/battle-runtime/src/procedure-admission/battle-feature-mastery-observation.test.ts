@@ -99,6 +99,7 @@ const EXPECTED_OBSERVED_ROOT_IDS = [
   "paladin_aura_of_courage",
   "paladin_aura_of_devotion",
   "paladin_aura_of_protection",
+  "paladin_divine_sense",
   "paladin_extra_attack",
   "paladin_sacred_weapon",
   "ranger_extra_attack",

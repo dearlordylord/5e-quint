@@ -2012,6 +2012,26 @@ export function unitFeatureProcedureExecution(
               },
             };
       },
+      paladinDivineSense: (value) => {
+        const resourcePoolRef = context.resourcePoolRefsByUnitId.get(
+          value.divineSense.spends.resourceUnitId,
+        );
+        return resourcePoolRef === undefined
+          ? undefined
+          : {
+              kind: value.kind,
+              divineSense: {
+                activationCost: value.divineSense.activationCost,
+                spends: {
+                  resourcePoolRef,
+                  amount: value.divineSense.spends.amount,
+                },
+                duration: value.divineSense.duration,
+                creatureTypes: value.divineSense.creatureTypes,
+                radiusFeet: value.divineSense.radiusFeet,
+              },
+            };
+      },
       rogueSteadyAim: (value) => ({
         kind: value.kind,
         steadyAim: value.steadyAim,
@@ -2502,6 +2522,26 @@ export function unitSupportProcedureExecution(
                 attackRollBonus: value.sacredWeapon.attackRollBonus,
                 hitDamageTypeChoice: value.sacredWeapon.hitDamageTypeChoice,
                 light: value.sacredWeapon.light,
+              },
+            };
+      },
+      paladinDivineSense: (value) => {
+        const resourcePoolRef = context.resourcePoolRefsByUnitId.get(
+          value.divineSense.spends.resourceUnitId,
+        );
+        return resourcePoolRef === undefined
+          ? undefined
+          : {
+              kind: value.kind,
+              divineSense: {
+                activationCost: value.divineSense.activationCost,
+                spends: {
+                  resourcePoolRef,
+                  amount: value.divineSense.spends.amount,
+                },
+                duration: value.divineSense.duration,
+                creatureTypes: value.divineSense.creatureTypes,
+                radiusFeet: value.divineSense.radiusFeet,
               },
             };
       },

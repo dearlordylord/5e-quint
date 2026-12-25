@@ -119,6 +119,7 @@ export const CHATGPT_BATTLE_EXECUTION_TOOLS = {
   resolve_spell_save: defineChatGptBattleTool("resolve_spell_save"),
   return_companion: defineChatGptBattleTool("return_companion"),
   revert_beast_form: defineChatGptBattleTool("revert_beast_form"),
+  sense_creature_types: defineChatGptBattleTool("sense_creature_types"),
   share_companion_senses: defineChatGptBattleTool("share_companion_senses"),
   steady_aim: defineChatGptBattleTool("steady_aim"),
   sustain_ongoing_feature: defineChatGptBattleTool("sustain_ongoing_feature"),

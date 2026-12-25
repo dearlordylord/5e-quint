@@ -1,6 +1,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ability-check-ability-substitution
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.failed-saving-throw-reaction-reroll
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.paladin-divine-sense
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.unarmed-strike-damage-type-choice
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura-member-grant
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.feature-failed-save-damage-roll
@@ -308,6 +309,7 @@ export const REMARKABLE_ATHLETE_SUPPORT_PROFILE = "remarkableAthlete";
 export const OPEN_HAND_TECHNIQUE_SUPPORT_PROFILE = "openHandTechnique";
 export const STUNNING_STRIKE_SUPPORT_PROFILE = "stunningStrike";
 export const PALADIN_SACRED_WEAPON_SUPPORT_PROFILE = "paladinSacredWeapon";
+export const PALADIN_DIVINE_SENSE_SUPPORT_PROFILE = "paladinDivineSense";
 export const ROGUE_STEADY_AIM_SUPPORT_PROFILE = "rogueSteadyAim";
 export const POTENT_CANTRIP_SUPPORT_PROFILE = "potentCantrip";
 export const CLASS_CANTRIP_DAMAGE_MODIFIER_SUPPORT_PROFILE =
@@ -412,6 +414,7 @@ export const BATTLE_UNIT_SUPPORT_PROFILES = [
   CUNNING_STRIKE_SUPPORT_PROFILE,
   CUNNING_STRIKE_OPTION_GRANT_SUPPORT_PROFILE,
   PALADIN_SACRED_WEAPON_SUPPORT_PROFILE,
+  PALADIN_DIVINE_SENSE_SUPPORT_PROFILE,
   HUNTERS_PREY_SUPPORT_PROFILE,
   ROGUE_STEADY_AIM_SUPPORT_PROFILE,
   POTENT_CANTRIP_SUPPORT_PROFILE,
@@ -1053,6 +1056,11 @@ type PaladinSacredWeaponUnit = AuthoredUnitMechanicsFamilyMember<
   "sacred_weapon"
 >;
 type PaladinSacredWeaponMechanics = PaladinSacredWeaponUnit["mechanics"];
+type PaladinDivineSenseUnit = AuthoredUnitMechanicsFamilyMember<
+  AuthoredUnitSource,
+  "divine_sense"
+>;
+type PaladinDivineSenseMechanics = PaladinDivineSenseUnit["mechanics"];
 type RogueSteadyAimUnit = AuthoredUnitMechanicsFamilyMember<
   AuthoredUnitSource,
   "steady_aim"
@@ -1163,6 +1171,25 @@ export type PaladinSacredWeaponProfile = {
 export type BattlePaladinSacredWeaponSupportProfile = {
   readonly kind: typeof PALADIN_SACRED_WEAPON_SUPPORT_PROFILE;
   readonly sacredWeapon: PaladinSacredWeaponProfile;
+};
+/** Divine Sense: who of the named creature types the Paladin senses, and for how long. */
+export type PaladinDivineSenseProfile = {
+  readonly activationCost: { readonly kind: "bonusAction" };
+  readonly spends: {
+    readonly resourceUnitId: PaladinDivineSenseMechanics["spends"]["resourceUnitId"];
+    readonly amount: 1;
+  };
+  readonly duration: {
+    readonly amount: 10;
+    readonly unit: "minute";
+    readonly endsOn: readonly ["incapacitated"];
+  };
+  readonly creatureTypes: PaladinDivineSenseMechanics["sense"]["creatureTypes"];
+  readonly radiusFeet: MovementFeet;
+};
+export type BattlePaladinDivineSenseSupportProfile = {
+  readonly kind: typeof PALADIN_DIVINE_SENSE_SUPPORT_PROFILE;
+  readonly divineSense: PaladinDivineSenseProfile;
 };
 export type HuntersPreyWoundedTargetWeaponDamageProfile = {
   readonly kind: "woundedTargetWeaponDamage";
@@ -1439,6 +1466,7 @@ export type BattleUnitSupportProfile =
   | BattleCunningStrikeSupportProfile
   | BattleCunningStrikeOptionGrantSupportProfile
   | BattlePaladinSacredWeaponSupportProfile
+  | BattlePaladinDivineSenseSupportProfile
   | BattleHuntersPreySupportProfile
   | BattleAttackRollDefenseSupportProfile
   | BattleRogueSteadyAimSupportProfile
@@ -1499,6 +1527,7 @@ export type BattleUnitSupportProfile =
       | "cunningStrike"
       | "cunningStrikeOptionGrant"
       | "paladinSacredWeapon"
+      | "paladinDivineSense"
       | "huntersPrey"
       | "attackRollDefense"
       | "rogueSteadyAim"
@@ -2502,6 +2531,12 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
     supportProfiles.push(paladinSacredWeaponSupport);
   }
 
+  supportProfiles.push(
+    ...presentSupportProfiles(
+      battlePaladinDivineSenseSupportForUnit(input.unit),
+    ),
+  );
+
   if (huntersPreyAdmission.tag === "unsupported") {
     return battleUnitSupportProfileIssue(
       `Unsupported battle Hunter's Prey Unit hook: ${input.unit.id}.`,
@@ -3411,6 +3446,10 @@ export type SupportedUnitFeatureFacts =
       readonly sacredWeapon: PaladinSacredWeaponProfile;
     }
   | {
+      readonly kind: "paladinDivineSense";
+      readonly divineSense: PaladinDivineSenseProfile;
+    }
+  | {
       readonly kind: "rogueSteadyAim";
       readonly steadyAim: RogueSteadyAimProfile;
     }
@@ -3493,6 +3532,8 @@ export type BattleRetaliationReactionAttackSupport =
   | null;
 export type BattlePaladinSacredWeaponSupport =
   BattlePaladinSacredWeaponSupportProfile | null;
+export type BattlePaladinDivineSenseSupport =
+  BattlePaladinDivineSenseSupportProfile | null;
 export type BattleHuntersPreySupport =
   | BattleHuntersPreySupportProfile
   | BattleAttackRollDefenseSupportProfile
@@ -4579,6 +4620,18 @@ export function battlePaladinSacredWeaponSupportForUnit(
   return {
     kind: PALADIN_SACRED_WEAPON_SUPPORT_PROFILE,
     sacredWeapon: profile.sacredWeapon,
+  };
+}
+
+export function battlePaladinDivineSenseSupportForUnit(
+  unit: AuthoredUnitSource,
+): BattlePaladinDivineSenseSupport {
+  if (!isPaladinDivineSenseUnit(unit)) {
+    return null;
+  }
+  return {
+    kind: PALADIN_DIVINE_SENSE_SUPPORT_PROFILE,
+    divineSense: paladinDivineSenseProfileForAdmittedUnit(unit).divineSense,
   };
 }
 
@@ -7155,10 +7208,19 @@ export function parseSupportedUnitFeatureProfile(
     stunningStrikeProfileForUnit(unit) ??
     cunningStrikeProfileForUnit(unit, classLevels) ??
     cunningStrikeOptionGrantProfileForUnit(unit) ??
-    paladinSacredWeaponProfileForUnit(unit) ??
+    paladinChannelDivinityProfileForUnit(unit) ??
     rogueSteadyAimProfileForUnit(unit) ??
     cantripFeatureProfileForUnit(unit) ??
     grapplerProfileForUnit(unit)
+  );
+}
+
+function paladinChannelDivinityProfileForUnit(
+  unit: AuthoredUnitSource,
+): SupportedUnitFeatureProfile | null {
+  return (
+    paladinSacredWeaponProfileForUnit(unit) ??
+    paladinDivineSenseProfileForUnit(unit)
   );
 }
 
@@ -7905,6 +7967,48 @@ function paladinSacredWeaponProfileForUnit(
 ): PaladinSacredWeaponSupportedUnitFeatureProfile | null {
   return isPaladinSacredWeaponUnit(unit)
     ? paladinSacredWeaponProfileForAdmittedUnit(unit)
+    : null;
+}
+
+type PaladinDivineSenseSupportedUnitFeatureProfile = Extract<
+  SupportedUnitFeatureProfile,
+  { readonly kind: "paladinDivineSense" }
+>;
+
+function isPaladinDivineSenseUnit(
+  unit: AuthoredUnitSource,
+): unit is PaladinDivineSenseUnit {
+  return (
+    unit.kind === "class_feature" && unit.mechanics.family === "divine_sense"
+  );
+}
+
+function paladinDivineSenseProfileForAdmittedUnit(
+  unit: PaladinDivineSenseUnit,
+): PaladinDivineSenseSupportedUnitFeatureProfile {
+  const { spends, duration, sense } = unit.mechanics;
+  return {
+    kind: "paladinDivineSense",
+    unit,
+    divineSense: {
+      activationCost: { kind: "bonusAction" },
+      spends: { resourceUnitId: spends.resourceUnitId, amount: spends.amount },
+      duration: {
+        unit: duration.unit,
+        amount: duration.amount,
+        endsOn: duration.endsOn,
+      },
+      creatureTypes: sense.creatureTypes,
+      radiusFeet: movementFeet(sense.radiusFeet),
+    },
+  };
+}
+
+function paladinDivineSenseProfileForUnit(
+  unit: AuthoredUnitSource,
+): PaladinDivineSenseSupportedUnitFeatureProfile | null {
+  return isPaladinDivineSenseUnit(unit)
+    ? paladinDivineSenseProfileForAdmittedUnit(unit)
     : null;
 }
 

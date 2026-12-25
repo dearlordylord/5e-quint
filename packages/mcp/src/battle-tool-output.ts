@@ -7,6 +7,7 @@ import {
   BattleObjectIgnitionOutcomeSchema,
   BattleDroppedObjectOutcomeSchema,
   BattleShovePushOutcomeSchema,
+  BattleDivineSenseOutcomeSchema,
   BATTLE_INVALID_REASON_CODES,
   BattlePresentedCheckpointFrontierEnvelopeSchema,
   CombatantId,
@@ -50,6 +51,12 @@ const BattleResolutionResolvedResultSchema = Schema.Struct({
     Schema.Array(BattleDroppedObjectOutcomeSchema),
   ),
   shovePushes: Schema.optionalKey(Schema.Array(BattleShovePushOutcomeSchema)),
+  divineSense: Schema.optionalKey(
+    Schema.Struct({
+      ...BattleDivineSenseOutcomeSchema.fields,
+      tableDecides: Schema.String,
+    }),
+  ),
   carriedCreaturePlacements: Schema.optionalKey(
     Schema.NonEmptyArray(
       Schema.Struct({

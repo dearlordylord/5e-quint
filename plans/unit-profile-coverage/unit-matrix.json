@@ -119,13 +119,13 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 598,
-      "numerator": 507,
+      "denominator": 599,
+      "numerator": 508,
       "percent": "84.8%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 686,
-      "numerator": 594,
+      "denominator": 687,
+      "numerator": 595,
       "percent": "86.6%"
     },
     "classicNonSrdExpressionGate": {
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 595
+      "value": 596
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 318,
@@ -143,28 +143,28 @@
       "percent": "82.4%"
     },
     "profileClassificationCoverage": {
-      "denominator": 595,
-      "numerator": 595,
+      "denominator": 596,
+      "numerator": 596,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 243,
-      "numerator": 238,
-      "percent": "97.9%"
+      "denominator": 244,
+      "numerator": 239,
+      "percent": "98%"
     },
     "qntProofCoverage": {
-      "denominator": 243,
-      "numerator": 232,
+      "denominator": 244,
+      "numerator": 233,
       "percent": "95.5%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 289,
-      "numerator": 264,
-      "percent": "91.3%"
+      "denominator": 290,
+      "numerator": 265,
+      "percent": "91.4%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 289,
-      "numerator": 287,
+      "denominator": 290,
+      "numerator": 288,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,14 +173,14 @@
       "percent": "85%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 243,
-      "numerator": 238,
-      "percent": "97.9%"
+      "denominator": 244,
+      "numerator": 239,
+      "percent": "98%"
     },
     "runtimeParityCoverage": {
-      "denominator": 243,
-      "numerator": 238,
-      "percent": "97.9%"
+      "denominator": 244,
+      "numerator": 239,
+      "percent": "98%"
     },
     "selectedIdentityReplayCoverage": {
       "denominator": 275,
@@ -188,9 +188,9 @@
       "percent": "77.5%"
     },
     "supportedProfileCoverage": {
-      "denominator": 508,
+      "denominator": 509,
       "numerator": 318,
-      "percent": "62.6%"
+      "percent": "62.5%"
     }
   },
   "profiles": [
@@ -6004,6 +6004,37 @@
       ]
     },
     {
+      "id": "unit-feature.paladin-divine-sense",
+      "profileKind": "resource",
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-paladin-divine-sense.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/battle-reducer/paladin-divine-sense.ts",
+        "packages/battle-runtime/src/battle-reducer/creature-state-execution.ts"
+      ],
+      "sourceBoundary": "Battle Unit admission consumes the authored Surface divine_sense shape and the referenced Paladin Channel Divinity resource. Battle discovery offers Divine Sense while a Bonus Action and a Channel Divinity use remain; resolution spends both, adds a 10-minute active effect that ends when its owner has the Incapacitated condition, and names each Celestial, Fiend and Undead combatant with its creature type. The runtime keeps no positions or consecrated places, so the table says which named creatures and places are within 60 feet. Knowing a location changes no sight rule.",
+      "taskRefs": [
+        "L3-1258-PALADIN-DIVINE-SENSE"
+      ],
+      "title": "Unit feature spends a Bonus Action and a Channel Divinity use to name the Celestials, Fiends and Undead in the battle until 10 minutes pass or its owner is Incapacitated",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/battle-runtime/battle-runtime-paladin-divine-sense.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/paladin-divine-sense-sdk.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/mcp/src/divine-sense-play.test.ts"
+        }
+      ]
+    },
+    {
       "id": "unit-feature.hunters-prey",
       "profileKind": "battle-procedure",
       "qntOwners": [
@@ -10938,13 +10969,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 289,
-        "numerator": 264,
-        "percent": "91.3%"
+        "denominator": 290,
+        "numerator": 265,
+        "percent": "91.4%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 289,
-        "numerator": 287,
+        "denominator": 290,
+        "numerator": 288,
         "percent": "99.3%"
       }
     },
@@ -13967,6 +13998,22 @@
         "profileKind": "resource",
         "qntOwners": [
           "packages/battle-runtime/battle-runtime-paladin-sacred-weapon-activation.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+          }
+        ],
+        "profileId": "unit-feature.paladin-divine-sense",
+        "profileKind": "resource",
+        "qntOwners": [
+          "packages/battle-runtime/battle-runtime-paladin-divine-sense.qnt"
         ]
       },
       {
@@ -29145,6 +29192,22 @@
     },
     {
       "claimKind": "qnt-proof",
+      "note": "Focused Divine Sense QNT witness covers the Bonus Action and Channel Divinity spend, the missing-use and missing-Bonus-Action rejection, the named creature types, and the end on the Incapacitated condition.",
+      "profileIds": [
+        "unit-feature.paladin-divine-sense"
+      ],
+      "taskId": "L3-1258-PALADIN-DIVINE-SENSE"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Focused SDK and MCP play tests cover Divine Sense discovery with a Bonus Action and a Channel Divinity use, the spend of both, the named Celestials, Fiends and Undead with their creature types, the 10-minute duration, the end on the Incapacitated condition, Disadvantage kept against an Invisible Fiend, and the spent use on the sheet after end_battle.",
+      "profileIds": [
+        "unit-feature.paladin-divine-sense"
+      ],
+      "taskId": "L3-1258-PALADIN-DIVINE-SENSE"
+    },
+    {
+      "claimKind": "qnt-proof",
       "note": "Focused battle-runtime QNT facts and MBT parity cover level-3 Enhance Ability with two targets carrying distinct Ability Check Advantage choices.",
       "profileIds": [
         "spell.invocation-roll-modifier"
@@ -32188,12 +32251,12 @@
         "unsupportedOrOtherUnits": 72
       },
       {
-        "executableUnitDenominator": 154,
-        "installedUnitDenominator": 154,
+        "executableUnitDenominator": 155,
+        "installedUnitDenominator": 155,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 233,
-        "profileSubsetSupportedUnits": 17,
+        "profileFactDenominator": 234,
+        "profileSubsetSupportedUnits": 18,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 108,
         "selectedIdentityReplayGapUnits": 6,
@@ -45543,6 +45606,95 @@
       ],
       "sourceRecordPath": "packages/surface/content/paladin_channel_divinity.json",
       "unitId": "paladin_channel_divinity"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime Divine Sense owner plus table spatial-fact owner",
+          "reason": "The runtime owns admission, the Bonus Action and Channel Divinity spend, the creature-type filter, the 10-minute effect and its end on Incapacitated. The runtime keeps no positions, so the table says which named creatures are within 60 feet."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "table place and object owner",
+              "reason": "A battle holds no consecrated or desecrated places or objects, so the reply tells the table to say which are within 60 feet (ASSUMPTIONS A189)."
+            },
+            "mechanic": "detecting consecrated or desecrated places and objects within 60 feet, as with Hallow"
+          }
+        ],
+        "profileIds": [
+          "unit-feature.paladin-divine-sense"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime Divine Sense owner",
+          "reason": "Divine Sense support is admitted from typed Surface feature mechanics. Focused SDK and MCP play tests bind the authored SRD Unit identity to the executable profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "The Paladin class grants Divine Sense as a level-3 class feature Unit, one of the Paladin Channel Divinity options",
+          "Battle Unit admission consumes the authored Surface divine_sense mechanics with a Bonus Action cost and a referenced Paladin Channel Divinity spend, without authored-identity dispatch",
+          "Battle runtime offers Divine Sense only while the character can take a Bonus Action and has a Channel Divinity use",
+          "Divine Sense spends the Bonus Action and one Channel Divinity use and adds a 10-minute active effect; using it again starts the 10 minutes over",
+          "The reply names each living Celestial, Fiend and Undead in the battle with its creature type, and leaves out dead creatures and creatures away from the battle",
+          "The active effect ends when its owner has the Incapacitated condition, and the condition ending does not bring it back"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/paladin-divine-sense-sdk.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "L3-1258-PALADIN-DIVINE-SENSE"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.paladin-divine-sense",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-paladin-divine-sense.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-reducer/paladin-divine-sense.ts",
+            "packages/battle-runtime/src/battle-reducer/creature-state-execution.ts"
+          ],
+          "sourceBoundary": "Battle Unit admission consumes the authored Surface divine_sense shape and the referenced Paladin Channel Divinity resource. Battle discovery offers Divine Sense while a Bonus Action and a Channel Divinity use remain; resolution spends both, adds a 10-minute active effect that ends when its owner has the Incapacitated condition, and names each Celestial, Fiend and Undead combatant with its creature type. The runtime keeps no positions or consecrated places, so the table says which named creatures and places are within 60 feet. Knowing a location changes no sight rule.",
+          "taskRefs": [
+            "L3-1258-PALADIN-DIVINE-SENSE"
+          ],
+          "title": "Unit feature spends a Bonus Action and a Channel Divinity use to name the Celestials, Fiends and Undead in the battle until 10 minutes pass or its owner is Incapacitated",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-paladin-divine-sense.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/paladin-divine-sense-sdk.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/divine-sense-play.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/paladin_divine_sense.json",
+      "unitId": "paladin_divine_sense"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

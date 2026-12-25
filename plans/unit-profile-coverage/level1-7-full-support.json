@@ -19540,8 +19540,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 7",
         "metrics": {
-          "denominator": 93,
-          "numerator": 93,
+          "denominator": 94,
+          "numerator": 94,
           "percent": "100%"
         },
         "rows": [
@@ -20053,6 +20053,15 @@
             "kind": "class_feature",
             "ownerUnitId": "class_paladin",
             "ready": true,
+            "relation": "class.featureGrants.level-3",
+            "sourceRecordPath": "packages/surface/content/paladin_divine_sense.json",
+            "status": "installed",
+            "unitId": "paladin_divine_sense"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_paladin",
+            "ready": true,
             "relation": "class.featureGrants.level-4",
             "sourceRecordPath": "packages/surface/content/paladin_ability_score_improvement_l4.json",
             "status": "installed",
@@ -20384,7 +20393,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 93
+          "installed": 94
         }
       },
       {
@@ -20680,8 +20689,8 @@
       }
     ],
     "metrics": {
-      "denominator": 171,
-      "numerator": 171,
+      "denominator": 172,
+      "numerator": 172,
       "percent": "100%"
     },
     "openBlockerCount": 0

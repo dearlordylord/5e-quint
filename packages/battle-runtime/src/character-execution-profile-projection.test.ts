@@ -117,6 +117,7 @@ const SHARED_EMPTY_CONTEXT_PROJECTION_FAILURES = [
   { unitId: unitId("rogue_cunning_strike"), kind: "cunningStrike" },
   { unitId: unitId("rogue_supreme_sneak"), kind: "cunningStrikeOptionGrant" },
   { unitId: unitId("paladin_sacred_weapon"), kind: "paladinSacredWeapon" },
+  { unitId: unitId("paladin_divine_sense"), kind: "paladinDivineSense" },
   {
     unitId: unitId("paladin_abjure_foes"),
     kind: "magicActionSaveGatedCondition",

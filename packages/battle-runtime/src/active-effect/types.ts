@@ -894,6 +894,14 @@ export type BattleActiveEffect = (
         { readonly kind: "duration" }
       >;
     })
+  | (BattleUnitFeatureEffectBase & {
+      /** Divine Sense; it ends early when its owner has the Incapacitated condition. */
+      readonly kind: "paladinDivineSense";
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "duration" }
+      >;
+    })
   | (BattleActiveEffectSource &
       BattleReplayAddressableEffect &
       SpeedModifier & {
@@ -1634,6 +1642,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "opportunityAttackDenied",
   "reactionsDenied",
   "paladinSacredWeapon",
+  "paladinDivineSense",
   "possession",
   "targetingSaveInterdiction",
   "savingThrowRollMode",

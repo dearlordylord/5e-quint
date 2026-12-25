@@ -1669,6 +1669,16 @@ export const BattleShovePushOutcomeSchema = Schema.Struct({
   disposition: BattleForcedMovementDispositionSchema,
 });
 
+export const BattleDivineSenseOutcomeSchema = Schema.Struct({
+  radiusFeet: MovementFeet,
+  creatures: Schema.Array(
+    Schema.Struct({
+      combatantId: CombatantId,
+      creatureType: Schema.Literals(CREATURE_TYPES),
+    }),
+  ),
+});
+
 const BattleSavingThrowRollModeProjectionSchema = Schema.Struct({
   targetId: CombatantId,
   rollMode: Schema.Literals(ATTACK_ROLL_MODES),

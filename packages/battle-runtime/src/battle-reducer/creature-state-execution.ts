@@ -1,5 +1,6 @@
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-LEGENDARY-ACTION-LIFECYCLE-001
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.legendary-action-lifecycle
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.paladin-divine-sense
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.LEGENDARY_ACTION_LIFECYCLE
 // Authored-free creature-state queries and transitions used by battle execution.
 // Creature initialization, support-profile admission, and presentation joins stay
@@ -94,7 +95,11 @@ export function normalizeEarlyEndedOngoingFeatures(
       activeOngoingFeatureOccurrencesForCombatant(state, combatant);
     const activeEffects = activeEffectsWithoutSourceDisabledConditionEffects(
       state,
-      activeEffectsWithoutDetachedBoundHeldWeaponEffects(state, combatant),
+      activeEffectsWithoutIncapacitatedOwnerEffects(
+        state,
+        combatant,
+        activeEffectsWithoutDetachedBoundHeldWeaponEffects(state, combatant),
+      ),
     );
     if (
       activeOngoingFeatureOccurrences.size !==
@@ -112,6 +117,18 @@ export function normalizeEarlyEndedOngoingFeatures(
     }
   }
   return changed ? { ...state, combatants } : state;
+}
+
+/** Drops Divine Sense once its owner has the Incapacitated condition. */
+function activeEffectsWithoutIncapacitatedOwnerEffects(
+  state: BattleState,
+  owner: BattleCreatureState,
+  activeEffects: BattleCreatureState["activeEffects"],
+): BattleCreatureState["activeEffects"] {
+  return activeEffects.some(({ kind }) => kind === "paladinDivineSense") &&
+    hasCondition(combatantConditions(state, owner), "incapacitated")
+    ? activeEffects.filter(({ kind }) => kind !== "paladinDivineSense")
+    : activeEffects;
 }
 
 /**
@@ -349,6 +366,7 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   opportunityAttackDenied: nonSpatialActiveEffectOccurrence,
   reactionsDenied: nonSpatialActiveEffectOccurrence,
   paladinSacredWeapon: nonSpatialActiveEffectOccurrence,
+  paladinDivineSense: nonSpatialActiveEffectOccurrence,
   possession: nonSpatialActiveEffectOccurrence,
   targetingSaveInterdiction: nonSpatialActiveEffectOccurrence,
   savingThrowRollMode: nonSpatialActiveEffectOccurrence,

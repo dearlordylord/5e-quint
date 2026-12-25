@@ -1684,6 +1684,25 @@ export const PaladinSacredWeaponProcedureExecutionSchema = Schema.Struct({
   }),
 });
 
+export const PaladinDivineSenseProcedureExecutionSchema = Schema.Struct({
+  kind: Schema.Literal("paladinDivineSense"),
+  divineSense: Schema.Struct({
+    activationCost: Schema.Struct({ kind: Schema.Literal("bonusAction") }),
+    spends: MechanicalSingleResourceSpendSchema,
+    duration: Schema.Struct({
+      amount: Schema.Literal(10),
+      unit: Schema.Literal("minute"),
+      endsOn: Schema.Tuple([Schema.Literal("incapacitated")]),
+    }),
+    creatureTypes: Schema.Tuple([
+      Schema.Literal("celestial"),
+      Schema.Literal("fiend"),
+      Schema.Literal("undead"),
+    ]),
+    radiusFeet: MovementFeet,
+  }),
+});
+
 export const UnitSupportProcedureExecutionSchema = Schema.Union([
   LiteralUnitSupportProcedureExecutionSchema,
   Schema.Struct({
@@ -1791,6 +1810,7 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
   CunningStrikeProcedureExecutionSchema,
   CunningStrikeOptionGrantProcedureExecutionSchema,
   PaladinSacredWeaponProcedureExecutionSchema,
+  PaladinDivineSenseProcedureExecutionSchema,
   WeaponMasteryProcedureExecutionSchema,
   WeaponDamageDiceRollChoiceSupportProcedureExecutionSchema,
 ]);
@@ -1839,6 +1859,7 @@ export const UnitFeatureProcedureExecutionSchema = Schema.Union([
   OpenHandTechniqueProcedureExecutionSchema,
   StunningStrikeProcedureExecutionSchema,
   PaladinSacredWeaponProcedureExecutionSchema,
+  PaladinDivineSenseProcedureExecutionSchema,
   RogueSteadyAimProcedureExecutionSchema,
   PotentCantripProcedureExecutionSchema,
   ClassCantripDamageModifierProcedureExecutionSchema,

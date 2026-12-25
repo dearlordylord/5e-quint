@@ -66,6 +66,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   ),
   ongoingFeature: tool("sustain_ongoing_feature"),
   openHandTechnique: boundContinuation(),
+  paladinDivineSense: tool("sense_creature_types"),
   paladinSacredWeapon: tools("imbue_held_weapon", "dismiss_weapon_imbuement"),
   passiveAbilityCheckRollMode: internal(),
   passiveArmorClassBonus: internal(),
@@ -149,6 +150,7 @@ const SHARED_UNIT_PROCEDURE_EXPOSURE = {
     UNIT_PROCEDURE_EXPOSURE["magicActionSaveGatedCondition"],
   monkFocusBattleOptions: UNIT_PROCEDURE_EXPOSURE["monkFocusBattleOptions"],
   openHandTechnique: UNIT_PROCEDURE_EXPOSURE["openHandTechnique"],
+  paladinDivineSense: UNIT_PROCEDURE_EXPOSURE["paladinDivineSense"],
   paladinSacredWeapon: UNIT_PROCEDURE_EXPOSURE["paladinSacredWeapon"],
   passiveAbilityCheckRollMode:
     UNIT_PROCEDURE_EXPOSURE["passiveAbilityCheckRollMode"],

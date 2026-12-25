@@ -12,6 +12,12 @@
 - A call whose game couldn't be opened again is refused with the reason
   `gameWouldNotReopen`, and the saved game stays as it was before the call.
 - Opening a saved game, and checking that one can be opened again, is faster.
+- A Paladin 3 can use Divine Sense in a battle, for a Bonus Action and one use
+  of Channel Divinity. The reply (`divineSense`) names each Celestial, Fiend and
+  Undead in the battle with its creature type; the table says which are within
+  60 feet, and which consecrated or desecrated places are. It lasts 10 minutes
+  and ends when the Paladin has the Incapacitated condition. Over ChatGPT the
+  tool is `sense_creature_types` (ASSUMPTIONS A189).
 - Fixed: a battle couldn't be ended, and a character couldn't be taken out of it,
   while anything still lasted, such as Mage Armor, Aid, Rage, Innate Sorcery or a
   Petrified character. `end_battle` and `removeCombatant` now work whenever no
