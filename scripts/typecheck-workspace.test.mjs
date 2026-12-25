@@ -16,6 +16,7 @@ const config = (options) => ({
 const core = {
   name: "core",
   directory: "packages/core",
+  script: "tsc --noEmit",
   config: config({ ...compilerOptions, noUnusedLocals: false }),
 };
 const app = {
@@ -53,6 +54,28 @@ test("a package whose tsconfig.json is not plain is rejected", () => {
       /core: tsconfig\.json must hold only .*take packages\/core out of/u,
     );
   }
+});
+test("a package whose typecheck script does more than tsc is rejected", () => {
+  for (const script of [
+    "pnpm run check:codec && tsc --noEmit",
+    "tsc --noEmit && node check.mjs",
+    "tsc --noEmit -p tsconfig.strict.json",
+    undefined,
+  ])
+    assert.throws(
+      () => typecheckPlan(shared, [{ ...core, script }]),
+      /core: `pnpm typecheck` does not call this package's "typecheck" script/u,
+    );
+});
+test("mcp keeps the one extra check that the shared run repeats", () => {
+  const mcp = { ...core, name: "@dnd/mcp" };
+  const script =
+    "pnpm run check:continuation-codec && tsc --noEmit --singleThreaded";
+  assert.deepEqual(typecheckPlan(shared, [{ ...mcp, script }]), { alone: [] });
+  assert.throws(
+    () => typecheckPlan(shared, [{ ...mcp, script: `${script} && true` }]),
+    /@dnd\/mcp: `pnpm typecheck` does not call/u,
+  );
 });
 test("browser globals cannot enter the shared program", () => {
   assert.deepEqual(

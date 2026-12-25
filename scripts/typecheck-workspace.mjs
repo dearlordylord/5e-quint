@@ -43,6 +43,18 @@ function assertPlainConfig({ name, directory, config }) {
   );
 }
 
+// The shared run calls no package script; of their extras it repeats only this.
+const EXTRA_CHECKS = { "@dnd/mcp": "pnpm run check:continuation-codec && " };
+
+function assertPlainScript({ name, directory, script }) {
+  const extra = EXTRA_CHECKS[name] ?? "";
+  const plain = `${extra}tsc --noEmit`;
+  assert(
+    [plain, `${plain} --singleThreaded`].includes(script),
+    `${name}: \`pnpm typecheck\` does not call this package's "typecheck" script, so it must be "${plain}". Run anything more from scripts/typecheck-workspace.mjs, or take ${directory} out of ${CONFIG} so that it is checked alone.`,
+  );
+}
+
 /** Splits the workspace into the shared program and packages checked alone. */
 export function typecheckPlan(shared, packages) {
   const included = new Set(
@@ -56,6 +68,7 @@ export function typecheckPlan(shared, packages) {
     included.has(directory),
   )) {
     assertPlainConfig(pkg);
+    assertPlainScript(pkg);
     assert.deepEqual(
       weakenedOptions(shared.compilerOptions, pkg.config.compilerOptions),
       [],
@@ -84,12 +97,17 @@ function main() {
   const shared = readConfig(resolve(ROOT, CONFIG));
   const packages = workspaceProjectPaths(ROOT)
     .filter((path) => path !== ROOT)
-    .map((path) => ({
-      name: JSON.parse(readFileSync(resolve(path, "package.json"), "utf8"))
-        .name,
-      directory: relative(ROOT, path),
-      config: readConfig(resolve(path, "tsconfig.json")),
-    }));
+    .map((path) => {
+      const manifest = JSON.parse(
+        readFileSync(resolve(path, "package.json"), "utf8"),
+      );
+      return {
+        name: manifest.name,
+        script: manifest.scripts?.typecheck,
+        directory: relative(ROOT, path),
+        config: readConfig(resolve(path, "tsconfig.json")),
+      };
+    });
   const { alone } = typecheckPlan(shared, packages);
   const passed = [
     run("pnpm", ["--filter", "@dnd/mcp", "run", "check:continuation-codec"]),
