@@ -111,12 +111,14 @@ export function expectClassLevelSheetsAgree(
   } = {},
 ): void {
   const {
-    comparedThrough = 10,
+    comparedThrough = scenario.table[11] === undefined ? 10 : 11,
     resourceMaximums = {},
     sheetInputs = {},
   } = expected;
   let advanced = createClassLevelPathBuild(scenario, unitLibrary, 8);
-  for (const level of ([9, 10] as const).filter((l) => l <= comparedThrough)) {
+  for (const level of ([9, 10, 11] as const).filter(
+    (l) => l <= comparedThrough,
+  )) {
     advanced = requireSuccess(
       advanceClassLevelPathBuild(scenario, unitLibrary, advanced, level),
     );

@@ -46,7 +46,7 @@ test("initial creation replay rejects a class path past the supported frontier o
     hitPointRule: { tag: "fixedHigherLevelGain" },
   } as const;
 
-  for (const gains of [10, 20]) {
+  for (const gains of [11, 20]) {
     expect(
       finalize({
         ...creation,

@@ -24,7 +24,10 @@ another broad run can repeat or worsen the same resource failure.
 
 CI runs only the three model-based files that run in
 [hit-order-mbt.yml](../../.github/workflows/hit-order-mbt.yml). Whoever changes a
-model or its driver runs that model's file and says in the PR which files ran.
+model, its driver or the runtime behavior it checks runs that model's file and
+says in the PR which files ran. Some files already fail on master
+([#1443](https://github.com/dearlordylord/5e-quint/issues/1443)): compare a failure
+with the base before you change a driver or an expectation.
 
 A result qualifies the inputs and scope it actually exercised. Before reusing it,
 compare source, generated artifacts, configuration, dependencies, and any external
