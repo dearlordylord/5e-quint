@@ -1,3 +1,4 @@
+import { expectActsDecode } from "./movement-question-facts.test-support.ts";
 import {
   applyCondition,
   testBattleCreatureStateWithConditions,
@@ -689,6 +690,7 @@ describe("L12G deterministic Levitate creature admission", () => {
     const movementHole = requireHole(moveAct.initialHoles, "movement");
 
     const levitated = requireLevitatedEffect(targetTurn.state);
+    expectActsDecode(targetTurn.state);
     expect(movementHole.factRequests).toEqual([
       {
         kind: "controlledVerticalSuspensionMovement",

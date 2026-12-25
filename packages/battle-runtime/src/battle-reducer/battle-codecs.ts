@@ -11242,10 +11242,13 @@ function serializedSubjectHolesMatchSelectedOccurrence(
       : [],
   );
   if (selectedOccurrenceRefs.length === 0) return true;
+  // A movement's references are the areas its route can cross, not its act's.
   const holeOccurrenceRefs = holes.flatMap((hole) =>
-    serializedBattleHoleExecutionReferences(hole).flatMap((reference) =>
-      reference.kind === "effectOccurrence" ? [reference.ref] : [],
-    ),
+    hole.kind === "movement"
+      ? []
+      : serializedBattleHoleExecutionReferences(hole).flatMap((reference) =>
+          reference.kind === "effectOccurrence" ? [reference.ref] : [],
+        ),
   );
   return (
     selectedOccurrenceRefs.length === 1 &&
@@ -11375,6 +11378,10 @@ function selectedOccurrenceSubjectAllowsReferenceFreeHoles(
         command: "executeDirectedMove",
         route: "safestRoute",
       },
+      () => holes.length === 1 && holes[0]?.kind === "movement",
+    ),
+    Match.when(
+      { tag: "runtimeCommand", command: "fixedCostMovementReplacement" },
       () => holes.length === 1 && holes[0]?.kind === "movement",
     ),
     Match.orElse(() => false),

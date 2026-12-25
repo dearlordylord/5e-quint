@@ -1,3 +1,4 @@
+import { expectActsDecode } from "./movement-question-facts.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPELLS-L4-COMPULSION compulsion
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-directed-movement
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.DIRECTED_MOVEMENT
@@ -455,6 +456,7 @@ describe("a creature's directed move", () => {
   });
 
   test("asks for the repeat save where the creature ends up", () => {
+    expectActsDecode(directedTurn());
     const request = directedMove(directedTurn())();
     const save = requireResultHole(request, "savingThrowOutcome");
 

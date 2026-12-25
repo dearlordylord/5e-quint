@@ -1,3 +1,4 @@
+import { expectActsDecode } from "./movement-question-facts.test-support.ts";
 import { expectRouteKeepsFromFrightenedSource } from "./frightened.test-support.ts";
 import { expectRouteReadsReactorSenses } from "./opportunity-attack-sight.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -637,6 +638,7 @@ describe("SRDINV53 Jump movement replacement interactions", () => {
     ]);
 
     const jumpAct = fixedCostMovementReplacementAct(cast.state);
+    expectActsDecode(cast.state);
     const movement = requireHole(jumpAct.initialHoles, "movement");
     const landingRequest = {
       kind: "fixedCostMovementReplacement",
