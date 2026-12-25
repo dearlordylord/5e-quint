@@ -22,6 +22,7 @@
 import { battleStateAfterDodgeAction } from "./dodge-action.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.critical-hit-suppression-template
+import { spendAttackActionResource } from "./attack-action-resource.ts";
 import { recordLoadingWeaponFireInAttackAction } from "./loading-weapon.ts";
 import {
   combatantConditions,
@@ -33,10 +34,7 @@ import {
   resolveAttackWithWeaponChange,
 } from "./attack-weapon-change.ts";
 import { nonEmptyArrayProperty } from "../optional-property.ts";
-import type {
-  ActionEconomyState,
-  RuntimeActionResource,
-} from "@dnd/shared-algebras/action-economy-algebra";
+import type { RuntimeActionResource } from "@dnd/shared-algebras/action-economy-algebra";
 import { criticalHitsOnWearerApply } from "@dnd/shared-algebras/armor-magic-algebra";
 import {
   applyCondition,
@@ -45,9 +43,6 @@ import {
 
 import {
   actionResourceAllowsAdditionalAttacks,
-  actionResourceAllows,
-  canSpendAction,
-  spendActionResourceAtIndex,
   spendAction,
   spendActivationResource,
   spendMatchingActionResource,
@@ -2655,41 +2650,6 @@ export function attackUsesWeaponOrUnarmedStrikeCriticalRange(
     Match.when({ kind: "statBlockAttack" }, () => false),
     Match.exhaustive,
   );
-}
-
-export function compatibleAttackActionResource(
-  resources: readonly RuntimeActionResource[],
-): { readonly resource: RuntimeActionResource; readonly index: number } | null {
-  const compatible = resources
-    .map((resource, index) => ({ resource, index }))
-    .filter(({ resource }) => actionResourceAllows(resource, "attack"));
-  const extraAttack = compatible.find(
-    ({ resource }) => resource.source === "classFeatureExtraAttack",
-  );
-  if (extraAttack !== undefined) return extraAttack;
-  const restricted = compatible.find(
-    ({ resource }) => resource.source !== "turn",
-  );
-  return restricted ?? compatible[0] ?? null;
-}
-
-export function spendAttackActionResource<T extends ActionEconomyState>(
-  state: T,
-): Result.Result<
-  { readonly state: T; readonly spentResource: RuntimeActionResource },
-  "no action resource available"
-> {
-  if (!canSpendAction(state, "attack")) {
-    return Result.fail("no action resource available");
-  }
-  const actionResource = compatibleAttackActionResource(state.actionResources);
-  if (actionResource === null) {
-    return Result.fail("no action resource available");
-  }
-  return Result.succeed({
-    state: spendActionResourceAtIndex(state, actionResource.index),
-    spentResource: actionResource.resource,
-  });
 }
 
 export function classFeatureExtraAttackForActor(
