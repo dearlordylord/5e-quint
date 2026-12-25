@@ -153,7 +153,10 @@ const decides =
   (hole) =>
     isDecision(hole, label) ? { value } : undefined;
 /** Savage Attacker, of the Soldier background, isn't used. */
-const noSavageAttacker = decides("Use with this hit's damage roll", "decline");
+const noSavageAttacker = decides(
+  "Use Savage Attacker with this hit's damage roll",
+  "decline",
+);
 
 const decisionsIn = (questions: readonly Json[]) =>
   questions
