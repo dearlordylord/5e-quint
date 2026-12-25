@@ -62,8 +62,11 @@ const heatsAgain: Parameters<Table["act"]>[0] = ({
   initialHoles?.[0]?.kind === "objectContactTargets" ||
   readyCalls?.[0]?.tool === "repeat_spell_contact_damage";
 
+/** Without the question who could counter a cast, which nobody answers here. */
 const kindsOf = (questions: readonly Json[]) =>
-  questions.map(({ kind }) => kind);
+  questions
+    .map(({ kind }) => kind)
+    .filter((kind) => kind !== "targetSpatialFacts");
 
 /** The Sorcerer attacks the Druid. How it rolls is what its question says. */
 async function rollModeOfFireBolt(table: Table) {
