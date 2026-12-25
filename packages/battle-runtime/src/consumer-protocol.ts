@@ -184,7 +184,6 @@ export {
   battleUnitRefWithSupportProfiles,
   martialArtsAttackProjectionProfileForUnit,
   parseSupportedUnitFeatureProfile,
-  passiveArmorClassBonusProfileForUnit,
   passiveDamageResistanceProfileForUnit,
   unarmedStrikeAlternateDamageTypeForUnit,
   type BattleUnitSupportProfileSourceFacts,

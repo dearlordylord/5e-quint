@@ -656,6 +656,7 @@ export {
   ActiveOngoingFeatureOccurrenceSnapshotSchema,
   BattleCarriedCreaturePlacementOutcomeSchema,
   BattleDroppedObjectOutcomeSchema,
+  type BattleFillCodec,
   BattleFillSchema,
   BattleHoleSchema,
   BattleOrdinaryHoleSchema,
@@ -1020,7 +1021,6 @@ export {
   type BattleZeroHitPointReplacementSupport,
   type D20TestFeatureDieProfile,
   type InitiativeProficiencyAndSwapProfile,
-  type PassiveArmorClassBonusProfile,
   type PassiveAbilityCheckRollModeProfile,
   type PassiveDamageResistanceProfile,
   type AttackRollMissToHitReplacementProfile,
@@ -1033,6 +1033,7 @@ export {
   type StunningStrikeProfile,
   type WeaponDamageDiceRollChoiceProfile,
 } from "./unit-feature-support.ts";
+export type { PassiveArmorClassBonusProfile } from "@dnd/surface/surface/passive-armor-class-bonus";
 
 export {
   activeDruidWildShapeEffect,

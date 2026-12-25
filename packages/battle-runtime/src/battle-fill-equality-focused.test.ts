@@ -9,7 +9,6 @@ import { describe, expect, test } from "vitest";
 import {
   battleContinuationFillEquals,
   battleFillPrefixAccumulated,
-  type BattleContinuationComparableFill,
 } from "./battle-reducer/battle-fill-equality.ts";
 import { ordinaryMovementPath } from "./battle-reducer/movement-path.ts";
 import { reconstructReplayContinuationFills } from "./battle-reducer/replay-continuation.ts";
@@ -114,14 +113,8 @@ describe("battle fill equality focused boundary", () => {
   test("preserves ordered hole prefixes for retries and rejection checks", () => {
     const first = targetChoiceFill("first", targetId);
     const second = targetChoiceFill("second", targetId);
-    const ordered = [
-      first,
-      second,
-    ] satisfies readonly BattleContinuationComparableFill[];
-    const reversed = [
-      second,
-      first,
-    ] satisfies readonly BattleContinuationComparableFill[];
+    const ordered = [first, second] satisfies readonly BattleFill[];
+    const reversed = [second, first] satisfies readonly BattleFill[];
 
     expect(battleContinuationFillEquals(first, { ...first })).toBe(true);
     expect(battleFillPrefixAccumulated([first], ordered)).toBe(true);
@@ -188,7 +181,7 @@ describe("battle fill equality focused boundary", () => {
         targetId: combatantId(target),
         targetIsEnemy,
       }) as const;
-    const withFacts: BattleContinuationComparableFill = {
+    const withFacts: BattleFill = {
       kind: "grappleOutcome",
       holeId: holeId("grapple"),
       value: { succeeded: false },

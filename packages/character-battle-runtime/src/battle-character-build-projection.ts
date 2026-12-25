@@ -30,7 +30,6 @@ import {
   type BattleStateInitIssue,
   martialArtsAttackProjectionProfileForUnit,
   unarmedStrikeAlternateDamageTypeForUnit,
-  passiveArmorClassBonusProfileForUnit,
   spellBattleSupport,
   bindCharacterWeaponExecutionWeapon,
   admitVersatileMeleeDamage,
@@ -83,7 +82,6 @@ import {
   type CharacterBuildSpellcastingSource,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import {
-  characterSheetArmorClassState,
   druidCircleLandPreparedSpellAccessForBuild,
   type CharacterSheetDruidCircleLand,
   characterSheetSelectedEquipmentFacts,
@@ -92,11 +90,7 @@ import {
   type CharacterSheetArmorClassBaseChoice,
   type CharacterSheetResourceExpenditure,
 } from "@dnd/character-sheet-runtime/battle-init-protocol";
-import {
-  armorClassDelta,
-  type ArmorClassBaseSource,
-  type ArmorClassState,
-} from "@dnd/shared-algebras/armor-class-algebra";
+import type { ArmorClassBaseSource } from "@dnd/shared-algebras/armor-class-algebra";
 import { traverseValidation } from "@dnd/shared/validation";
 import { isMonkWeapon } from "@dnd/shared-algebras/martial-arts-algebra";
 import { weaponMatchesProficiency } from "@dnd/shared-algebras/weapon-proficiency-algebra";
@@ -515,30 +509,6 @@ export function battleCreatureInitIssueMessage(
     : issue.message;
 }
 
-export function characterArmorClassState(input: {
-  readonly build: CharacterBuildProjection;
-  readonly unitLibrary: UnitCatalog;
-  readonly baseChoice?: CharacterSheetArmorClassBaseChoice;
-}): Result.Result<ArmorClassState, BattleCreatureInitIssue> {
-  const state = characterSheetArmorClassState(input);
-  if (Result.isFailure(state))
-    return battleCreatureInitIssue(state.failure.message);
-  const bonuses = [...state.success.bonuses];
-  for (const featureUnitId of characterBuildFeatureUnitIds(
-    input.build,
-    input.unitLibrary,
-  )) {
-    const unit = getRequiredUnit(input.unitLibrary, featureUnitId);
-    if (Result.isFailure(unit)) {
-      return battleCreatureInitIssue(
-        battleCreatureInitIssueMessage(unit.failure),
-      );
-    }
-    bonuses.push(...armorDefenseBonus(unit.success));
-  }
-  return Result.succeed({ ...state.success, bonuses });
-}
-
 export function characterUnarmoredArmorClassBases(input: {
   readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
@@ -582,22 +552,6 @@ export function characterUnarmoredArmorClassBases(input: {
         shielded: shielded.success,
         unshielded: unshielded.success,
       });
-}
-
-function armorDefenseBonus(
-  unit: Parameters<typeof passiveArmorClassBonusProfileForUnit>[0],
-): ArmorClassState["bonuses"] {
-  const profile = passiveArmorClassBonusProfileForUnit(unit);
-  return profile === null
-    ? []
-    : [
-        {
-          kind: "wearing_armor",
-          bonus: armorClassDelta(profile.bonus),
-          categories: profile.condition.categories,
-          sourceUnitId: unit.id,
-        },
-      ];
 }
 
 export type CharacterBattleWeaponAttackInitProjection = {

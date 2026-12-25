@@ -24,6 +24,10 @@ import type {
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura unit-feature.emanation-aura-radius
 import { d20TestFeatureDieOwnUse } from "@dnd/surface/surface/mechanics-admission";
+import {
+  passiveArmorClassBonusProfileForUnit,
+  type PassiveArmorClassBonusProfile,
+} from "@dnd/surface/surface/passive-armor-class-bonus";
 import { optionalProperty } from "./optional-property.ts";
 import { Match, Result, Schema } from "effect";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
@@ -3099,14 +3103,6 @@ export type ReactionReductionResourceDie = {
   readonly spends: ReactionReductionResourceSpend;
 };
 
-export type PassiveArmorClassBonusProfile = {
-  readonly bonus: 1;
-  readonly condition: {
-    readonly kind: "wearingArmor";
-    readonly categories: readonly ["light", "medium", "heavy"];
-  };
-};
-
 export type PassiveSpeedKindGrantsProfile = {
   readonly speed?: PassiveSpeedBonusProfile;
   readonly grants: PassiveSpeedKindGrantProfiles;
@@ -5667,37 +5663,6 @@ function isBattleAttackActionAdditionalAttacks(
   return BATTLE_ATTACK_ACTION_ADDITIONAL_ATTACKS.some(
     (supported) => supported === additionalAttacks,
   );
-}
-
-export function passiveArmorClassBonusProfileForUnit(
-  unit: AuthoredUnitSource,
-): PassiveArmorClassBonusProfile | null {
-  if (unit.kind !== "feat" || unit.mechanics.family !== "passive") {
-    return null;
-  }
-  const [effect, ...extraEffects] = unit.mechanics.grants;
-  if (
-    effect?.kind !== "modify_ac" ||
-    extraEffects.length > 0 ||
-    unit.mechanics.condition?.kind !== "wearing_armor" ||
-    !sameStringSet(unit.mechanics.condition.categories, [
-      "light",
-      "medium",
-      "heavy",
-    ])
-  ) {
-    return null;
-  }
-  const bonus = fixedDiceDeltaValue(effect.delta);
-  return bonus === 1
-    ? {
-        bonus: 1,
-        condition: {
-          kind: "wearingArmor",
-          categories: ["light", "medium", "heavy"],
-        },
-      }
-    : null;
 }
 
 export function passiveRangedAttackRollBonusProfileForUnit(

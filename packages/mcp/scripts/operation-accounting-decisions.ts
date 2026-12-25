@@ -4609,8 +4609,8 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "passiveArmorClassBonus",
       at(
-        "packages/character-battle-runtime/src/battle-character-build-projection.ts",
-        "armorDefenseBonus",
+        "packages/character-sheet-runtime/src/armor-class.ts",
+        "selectedFeatBonuses",
       ),
       REASONS.unitFact,
     ),
@@ -5235,8 +5235,8 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "passiveArmorClassBonus",
       at(
-        "packages/character-battle-runtime/src/battle-character-build-projection.ts",
-        "armorDefenseBonus",
+        "packages/character-sheet-runtime/src/armor-class.ts",
+        "selectedFeatBonuses",
       ),
       REASONS.unitFact,
     ),
