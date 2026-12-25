@@ -108,8 +108,7 @@ export const SAVING_THROW_ROLL_REQUIRED_MESSAGE =
  * Why a saving throw fill's outcomes don't answer the targets its hole says
  * succeed without rolling, or null. Such a target rolls nothing: its outcome is
  * a success without a roll, or a failure it chose without one (ASSUMPTIONS.md
- * A153). The cast's own check refuses a chosen failure from a creature that
- * the caster protects (A164).
+ * A153, A164).
  */
 function savingThrowOutcomeAutomaticSuccessIssue(input: {
   readonly fill: SavingThrowOutcomeFill;
@@ -121,13 +120,18 @@ function savingThrowOutcomeAutomaticSuccessIssue(input: {
       succeedingTargetIds.has(candidate.targetId) &&
       candidate.withoutRoll !== true,
   );
-  return outcome === undefined
-    ? null
-    : `${automaticSuccessRequiredMessage(outcome.targetId)} If no Careful Spell or Sculpt Spells protects it, its player can also choose a failure without a roll.`;
+  if (outcome === undefined) return null;
+  // Sleep has the creatures it exempts left out of the outcomes.
+  const exemption =
+    "areaInput" in input.hole &&
+    input.hole.areaInput?.kind === "stagedConditionAreaMembership"
+      ? " If it does not sleep or has Immunity to the Exhaustion condition, leave it out of the outcomes instead."
+      : "";
+  return `${automaticSuccessRequiredMessage(outcome.targetId)}${exemption}`;
 }
 
 function automaticSuccessRequiredMessage(rollerId: CombatantId): string {
-  return `${rollerId} automatically succeeds on this saving throw: give a success without a roll.`;
+  return `${rollerId} automatically succeeds on this saving throw: give a success without a roll. Whoever plays it can also choose a failure without a roll.`;
 }
 
 /**
@@ -149,7 +153,7 @@ export function targetingSaveInterdictionRollIssue(
     });
   return outcome.withoutRoll === true
     ? null
-    : `${automaticSuccessRequiredMessage(hole.triggeringCombatantId)} Its player can also choose a failure without a roll.`;
+    : automaticSuccessRequiredMessage(hole.triggeringCombatantId);
 }
 
 /**

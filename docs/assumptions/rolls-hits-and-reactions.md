@@ -156,8 +156,9 @@ trait above general rules while keeping voluntary failure intact.
 at (including upcasting); the caster may choose none. Protected creatures
 auto-succeed without rolling (overriding condition auto-failures per A75) and
 take no damage where success halves it; overlap with Careful Spell protects
-once. Creatures in an Antimagic Field cannot be chosen. A creature protected at
-the cast can't choose to fail that save.
+once. Creatures in an Antimagic Field cannot be chosen. A protected creature may
+still voluntarily choose to fail, as under A153, and then takes the effect of a
+failed save.
 
 Only creatures the caster can see under A106 with the caster's own senses (such
 as Darkvision) may be chosen: creatures unseen in any placement (such as

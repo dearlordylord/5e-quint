@@ -226,7 +226,7 @@ describe("Greater Magic Resistance on saving throws", () => {
     ).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
-      message: `${goblinId} automatically succeeds on this saving throw: give a success without a roll. If no Careful Spell or Sculpt Spells protects it, its player can also choose a failure without a roll.`,
+      message: `${goblinId} automatically succeeds on this saving throw: give a success without a roll. Whoever plays it can also choose a failure without a roll.`,
     });
     expect(
       acidSplash(base.state, {
@@ -285,7 +285,7 @@ describe("Greater Magic Resistance on saving throws", () => {
       }),
     ).toMatchObject({
       tag: "invalid",
-      message: `${goblinId} automatically succeeds on this saving throw: give a success without a roll. If no Careful Spell or Sculpt Spells protects it, its player can also choose a failure without a roll.`,
+      message: `${goblinId} automatically succeeds on this saving throw: give a success without a roll. Whoever plays it can also choose a failure without a roll. If it does not sleep or has Immunity to the Exhaustion condition, leave it out of the outcomes instead.`,
     });
   });
 

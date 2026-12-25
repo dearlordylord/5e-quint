@@ -34,12 +34,8 @@ import { connected } from "./surface-connection.test-support.ts";
 type Played = Awaited<ReturnType<Table["played"]>>;
 
 const CHOICE_TEXT =
-  "can choose to fail: for that failure, give succeeded false and withoutRoll true, with no d20TestRoll";
-const PROTECTED_TEXT =
-  "A creature that the caster's Careful Spell or Sculpt Spells protects in this act must succeed.";
-const REFUSED = `${RAKSHASA} automatically succeeds on this saving throw: give a success without a roll.`;
-const SAVE_REFUSAL = `${REFUSED} If no Careful Spell or Sculpt Spells protects it, its player can also choose a failure without a roll.`;
-const WARD_REFUSAL = `${REFUSED} Its player can also choose a failure without a roll.`;
+  "Whoever plays it can choose to fail: give succeeded false and withoutRoll true";
+const REFUSED = `${RAKSHASA} automatically succeeds on this saving throw: give a success without a roll. Whoever plays it can also choose a failure without a roll.`;
 
 const InstructionsSchema = Schema.Struct({
   chatGptBattleOperations: Schema.Struct({
@@ -116,7 +112,6 @@ describe.each(SURFACES)(
         expect(save.targetAutomaticSuccesses).toEqual([RAKSHASA]);
         const saveText = await textOf(table, surface);
         expect(saveText).toContain(CHOICE_TEXT);
-        expect(saveText).toContain(PROTECTED_TEXT);
 
         // A rolled failure is refused, and the refusal gives both answers.
         const rolled = await table.tries({
@@ -132,7 +127,7 @@ describe.each(SURFACES)(
             ],
           },
         });
-        expect(rolled.text).toContain(SAVE_REFUSAL);
+        expect(rolled.text).toContain(REFUSED);
 
         // It chooses to fail, and the radiance burns it.
         const before = hitPointsOf(flame, RAKSHASA);
@@ -169,9 +164,9 @@ describe.each(SURFACES)(
           automaticSuccess: true,
         });
         const wardText = await textOf(table, surface);
-        expect(wardText).toContain(`${CHOICE_TEXT}, and`);
+        expect(wardText).toContain(`${CHOICE_TEXT}, with`);
         expect(wardText).toMatch(
-          /and (its failedOutcome|failedOutcome for the save against a ward)/u,
+          /with (its failedOutcome|failedOutcome when the hole has automaticSuccess)/u,
         );
         const rolledWard = await table.tries({
           kind: "targetingSaveInterdictionOutcome",
@@ -182,7 +177,7 @@ describe.each(SURFACES)(
             failedOutcome: { kind: "loseAttackOrSpell" },
           },
         });
-        expect(rolledWard.text).toContain(WARD_REFUSAL);
+        expect(rolledWard.text).toContain(REFUSED);
 
         // It chooses to fail and turns on the Sorcerer, whose Shield stops it.
         const hit = await table.settle(aimed, [
