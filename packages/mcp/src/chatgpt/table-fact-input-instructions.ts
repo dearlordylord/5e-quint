@@ -96,18 +96,31 @@ const ATTACK_TARGET_FACT_INSTRUCTIONS = [
   ["straightMovementRiderMinimumFeet", STRAIGHT_MOVEMENT_INSTRUCTION],
   ["forcedMovementRider", FORCED_MOVEMENT_INSTRUCTION],
   ["projectileDeflectingEffectRefs", PROJECTILE_DEFLECTION_INSTRUCTION],
-  ["allyWithin5FeetOfTargetMatters", ALLY_BESIDE_TARGET_INSTRUCTION],
-  ["attackerSightOfTargetMatters", ATTACKER_SIGHT_INSTRUCTION],
-  ["targetSightOfAttackerMatters", TARGET_SIGHT_INSTRUCTION],
   ["endsReactionIfImpossible", IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION],
 ] as const satisfies readonly (readonly [keyof AttackTargetRequest, string])[];
+
+type FactRequestKind = NonNullable<
+  AttackTargetRequest["factRequests"]
+>[number]["kind"];
+
+/** How the table answers each fact that the question names by its kind. */
+const REQUESTED_FACT_INSTRUCTIONS = {
+  attackerAllyWithin5FeetOfTarget: ALLY_BESIDE_TARGET_INSTRUCTION,
+  attackTargetDistance: ATTACKER_SIGHT_INSTRUCTION,
+  attackTargetCannotSeeAttacker: TARGET_SIGHT_INSTRUCTION,
+} as const satisfies Record<FactRequestKind, string>;
 
 function attackTargetInstructions(
   attack: AttackTargetRequest | undefined,
 ): readonly string[] {
-  return ATTACK_TARGET_FACT_INSTRUCTIONS.flatMap(([field, instruction]) =>
-    attack?.[field] === undefined ? [] : [instruction],
-  );
+  return [
+    ...ATTACK_TARGET_FACT_INSTRUCTIONS.flatMap(([field, instruction]) =>
+      attack?.[field] === undefined ? [] : [instruction],
+    ),
+    ...(attack?.factRequests ?? []).map(
+      ({ kind }) => REQUESTED_FACT_INSTRUCTIONS[kind],
+    ),
+  ];
 }
 
 function helperReachInstructions(

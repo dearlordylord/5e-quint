@@ -4,21 +4,16 @@
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type { SupportedAttackActionOption } from "../battle-action-options.ts";
 import type {
+  BattleAttackTargetFactRequest,
   BattleAttackTargetRequest,
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
+import { nonEmptyArrayProperty } from "../optional-property.ts";
 import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
 import { resolveCombatantSight } from "./observer-senses.ts";
 import { attackTurnsOnAllyBesideTarget } from "./statblock-attacks.ts";
-
-type AttackTargetFactRequests = Pick<
-  BattleAttackTargetRequest,
-  | "allyWithin5FeetOfTargetMatters"
-  | "attackerSightOfTargetMatters"
-  | "targetSightOfAttackerMatters"
->;
 
 /** The facts that could change this attack against one of its targets. */
 export function attackTargetFactRequests(
@@ -26,21 +21,29 @@ export function attackTargetFactRequests(
   attackerId: CombatantId,
   attack: SupportedAttackActionOption,
   targetIds: readonly CombatantId[],
-): AttackTargetFactRequests {
-  return {
-    ...(attackTurnsOnAllyBesideTarget(state, attackerId, attack) &&
+): Pick<BattleAttackTargetRequest, "factRequests"> {
+  const asksForAlly =
+    attackTurnsOnAllyBesideTarget(state, attackerId, attack) &&
     targetIds.some((targetId) =>
       someoneCouldStandBeside(state, attackerId, targetId),
-    )
-      ? { allyWithin5FeetOfTargetMatters: true as const }
-      : {}),
+    );
+  const requests: readonly BattleAttackTargetFactRequest[] = [
+    ...(asksForAlly
+      ? [{ kind: "attackerAllyWithin5FeetOfTarget" as const }]
+      : []),
     ...(targetIds.some((targetId) => couldSee(state, attackerId, targetId))
-      ? { attackerSightOfTargetMatters: true as const }
-      : {}),
+      ? [
+          {
+            kind: "attackTargetDistance" as const,
+            field: "targetSightFacts" as const,
+          },
+        ]
+      : []),
     ...(targetIds.some((targetId) => couldSee(state, targetId, attackerId))
-      ? { targetSightOfAttackerMatters: true as const }
-      : {}),
-  };
+      ? [{ kind: "attackTargetCannotSeeAttacker" as const }]
+      : []),
+  ];
+  return nonEmptyArrayProperty("factRequests", requests);
 }
 
 /** Someone else is in the battle who isn't Incapacitated. */

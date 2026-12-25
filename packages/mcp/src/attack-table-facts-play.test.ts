@@ -206,14 +206,19 @@ type Around = {
 const AskingAttackSchema = Schema.Struct({
   attack: Schema.Struct({
     actorId: Schema.String,
-    allyWithin5FeetOfTargetMatters: Schema.optionalKey(Schema.Literal(true)),
-    attackerSightOfTargetMatters: Schema.optionalKey(Schema.Literal(true)),
-    targetSightOfAttackerMatters: Schema.optionalKey(Schema.Literal(true)),
+    factRequests: Schema.optionalKey(
+      Schema.NonEmptyArray(Schema.Struct({ kind: Schema.String })),
+    ),
   }),
 });
 const FactsSchema = Schema.Struct({
   spatialFacts: Schema.Array(Schema.Record(Schema.String, Schema.Unknown)),
 });
+
+const kindsAsked = ({
+  factRequests = [],
+}: (typeof AskingAttackSchema.Type)["attack"]): readonly string[] =>
+  factRequests.map(({ kind }) => kind);
 
 /** Attacks the target from 5 feet and tells what its question asks. */
 const attacks =
@@ -223,6 +228,7 @@ const attacks =
     if (fill === undefined) return undefined;
     const { attack } = Schema.decodeUnknownSync(AskingAttackSchema)(hole);
     const { actorId: attackerId } = attack;
+    const asked = kindsAsked(attack);
     const [distance, ...others] =
       Schema.decodeUnknownSync(FactsSchema)(fill).spatialFacts;
     return {
@@ -230,12 +236,12 @@ const attacks =
       spatialFacts: [
         {
           ...distance,
-          ...(attack.attackerSightOfTargetMatters && around.sightLine
+          ...(asked.includes("attackTargetDistance") && around.sightLine
             ? { targetSightFacts: around.sightLine }
             : {}),
         },
         ...others,
-        ...(attack.allyWithin5FeetOfTargetMatters
+        ...(asked.includes("attackerAllyWithin5FeetOfTarget")
           ? (around.allies ?? []).map((allyId) => ({
               kind: "attackerAllyWithin5FeetOfTarget",
               attackerId,
@@ -243,7 +249,7 @@ const attacks =
               allyId,
             }))
           : []),
-        ...(attack.targetSightOfAttackerMatters &&
+        ...(asked.includes("attackTargetCannotSeeAttacker") &&
         around.targetSeesAttacker === false
           ? [{ kind: "attackTargetCannotSeeAttacker", attackerId, targetId }]
           : []),
@@ -382,9 +388,10 @@ describe.each(SURFACES)(
           attacks(CASTER, {}),
           misses,
         ]);
-        expect(attackAskedIn(questions)).not.toHaveProperty(
-          "allyWithin5FeetOfTargetMatters",
-        );
+        expect(kindsAsked(attackAskedIn(questions))).toEqual([
+          "attackTargetDistance",
+          "attackTargetCannotSeeAttacker",
+        ]);
         await table.goesOn();
       });
     });
