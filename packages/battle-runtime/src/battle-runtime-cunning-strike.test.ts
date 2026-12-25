@@ -1,5 +1,6 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.weapon-mastery-vex
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WEAPON_MASTERY_VEX
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import { battleStateWithMagicResistanceForTest } from "./magic-resistance.test-support.ts";
 import { expectRouteKeepsFromFrightenedSource } from "./frightened.test-support.ts";
 import { Result } from "effect";
@@ -1952,7 +1953,7 @@ function cunningStrikeDamagePreview(input: CunningStrikeBattleInput = {}): {
       state,
       subject,
       fills: [
-        cunningStrikeTargetFill(session, target, input),
+        cunningStrikeTargetFill(target, input),
         attackRollFill(roll, attackRoll),
         takeSneakAttack,
       ],
@@ -1998,7 +1999,7 @@ function cunningStrikeDamageWindow(
     option,
   } = cunningStrikeDamagePreview(input);
   const prefixFills = [
-    cunningStrikeTargetFill(session, target, input),
+    cunningStrikeTargetFill(target, input),
     attackRollFill(roll, attackRoll),
     takeSneakAttack,
   ];
@@ -3095,7 +3096,6 @@ test.each([
 );
 
 function cunningStrikeTargetFill(
-  session: BattleRuntimeSession,
   hole: BattleHole,
   input: CunningStrikeBattleInput,
 ): BattleFill {
@@ -3103,25 +3103,17 @@ function cunningStrikeTargetFill(
   if (!input.withHellishRebukeTarget || fill.kind !== "targetChoice")
     return fill;
   const spatialFacts = fill.spatialFacts;
-  if (spatialFacts === undefined) {
+  if (spatialFacts === undefined || hole.kind !== "targetChoice") {
     throw new Error("Expected the Cunning Strike target's spatial facts.");
   }
   return {
     ...fill,
     spatialFacts: [
       ...spatialFacts,
-      {
-        kind: "damageSourceWithinReactionRange",
-        reactorId: goblinId,
-        damageSourceId: fighterId,
-        sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
-          session,
-          goblinId,
-          spellSlotInvocationRef("hellish_rebuke", 1, "saveGatedDamage"),
-        ),
-        rangeFeet: movementFeet(60),
-        reactorCanSeeSource: true,
-      },
+      ...damageSourceFactsAsAsked(hole, {
+        nearSourceId: fighterId,
+        reactorSeesSource: true,
+      }),
     ],
   };
 }

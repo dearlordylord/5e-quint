@@ -21,7 +21,6 @@ import {
   requireResolved,
   resolveBattleInterrupt,
   resolveBattleSubject,
-  retaliationDamageSourceFactForTest,
   startBattleRight,
   unitLibrary,
 } from "./battle-runtime.test-support.ts";
@@ -275,13 +274,7 @@ describe("battle runtime: a Reaction to the damage of a hit after a straight mov
     const damaged = rolledAttack({
       state,
       attackName: "Ram",
-      facts: [
-        movedStraight(20),
-        retaliationDamageSourceFactForTest(state, {
-          reactorId: fighterId,
-          damageSourceId: goblinId,
-        }),
-      ],
+      facts: [movedStraight(20)],
       notation: "static",
     }).result;
     if (damaged.tag !== "needsHoles") throw new Error("Expected a Reaction.");

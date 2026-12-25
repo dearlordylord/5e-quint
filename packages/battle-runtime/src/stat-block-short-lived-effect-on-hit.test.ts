@@ -11,6 +11,7 @@ import { armorClass } from "@dnd/shared-algebras/armor-class-algebra";
 import { Hp, movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import { attackExecutionSelectionForOption } from "./battle-action-options.ts";
 import { attackActionOptionsForActor } from "./battle-reducer/attack-damage-apply.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
@@ -29,7 +30,6 @@ import {
   goblinId,
   interruptDecisionFill,
   movementFill,
-  requireCharacterSpellProcedureRefForTest,
   requireHole,
   requireResolved,
   resolveBattleInterrupt,
@@ -41,7 +41,6 @@ import {
 import {
   discoverBattleActCandidates,
   snapshotBattle,
-  spellSlotInvocationRef,
   type BattleActiveEffect,
   type BattleFill,
   type BattleState,
@@ -374,18 +373,13 @@ describe("battle runtime: a hit keeps its target from taking Reactions", () => {
         attackName,
         notation: "static",
         facts: [
-          {
-            kind: "damageSourceWithinReactionRange",
-            reactorId: fighterId,
-            damageSourceId: goblinId,
-            sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
-              rebuking,
-              fighterId,
-              spellSlotInvocationRef("hellish_rebuke", 2, "saveGatedDamage"),
-            ),
-            rangeFeet: movementFeet(60),
-            reactorCanSeeSource: true,
-          },
+          ...damageSourceFactsAsAsked(
+            attackTargetHole(rebuking.state, attackName),
+            {
+              nearSourceId: goblinId,
+              reactorSeesSource: true,
+            },
+          ),
         ],
       }).result.tag;
 

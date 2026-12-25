@@ -147,10 +147,6 @@ export function beginReaction(
           attackExecutionSelectionForSubjectForTest(subject),
           movementFeet(5),
         ),
-        retaliationDamageSourceFactForTest(state, {
-          reactorId: fighterId,
-          damageSourceId: goblinId,
-        }),
       ]);
       const roll = requireHole(
         resolveBattleSubject({ state, subject, fills: [targeted] }),

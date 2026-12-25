@@ -1,3 +1,4 @@
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { describe, expect, test } from "vitest";
 import { decodeCreatureImmunityDeclarationSync } from "@dnd/surface/surface/schema";
@@ -22,7 +23,6 @@ import {
   discoverBattleActs,
   endTurn,
   findHole,
-  movementFeet,
   requireCharacterSpellProcedureRefForTest,
   requireHole,
   resolveBattleInterrupt,
@@ -463,11 +463,6 @@ function attackAgainstReactionCaster(input: {
     { readonly tag: "action"; readonly action: "attack" }
   >;
 } {
-  const spellProcedureRef = requireCharacterSpellProcedureRefForTest(
-    input.session,
-    input.reactorId,
-    spellSlotInvocationRef(input.spellId, input.slotLevel, "saveGatedDamage"),
-  );
   const act = discoverBattleActs(input.session).find(
     (candidate): candidate is AttackAct =>
       candidate.subject.tag === "action" &&
@@ -486,14 +481,10 @@ function attackAgainstReactionCaster(input: {
     ...baseTarget,
     spatialFacts: [
       ...(baseTarget.spatialFacts ?? []),
-      {
-        kind: "damageSourceWithinReactionRange" as const,
-        reactorId: input.reactorId,
-        damageSourceId: input.attackerId,
-        sourceProcedureRef: spellProcedureRef,
-        rangeFeet: movementFeet(60),
-        reactorCanSeeSource: true,
-      },
+      ...damageSourceFactsAsAsked(targetHole, {
+        nearSourceId: input.attackerId,
+        reactorSeesSource: true,
+      }),
     ],
   } satisfies Extract<BattleFill, { readonly kind: "targetChoice" }>;
   const attackRollHole = requireHole(

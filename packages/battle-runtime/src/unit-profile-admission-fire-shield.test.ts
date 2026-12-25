@@ -15,6 +15,7 @@ import type {
 } from "@dnd/surface/surface/types";
 import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import {
   battleRuntimeSessionWithState,
   type BattleRuntimeSession,
@@ -1365,7 +1366,6 @@ describe("Fire Shield", () => {
         },
       });
       const state = turnOf(castFireShield(session, "fire"), attackerId);
-      const rebuke = requireRebukeProcedureRef(state, casterId);
       const { subject } = statBlockAttackAct(
         battleRuntimeSessionForTest({ ...session, state }),
         attackerId,
@@ -1376,14 +1376,10 @@ describe("Fire Shield", () => {
           ? rollFill(hole)
           : hole.kind === "targetChoice"
             ? attackTargetFill(hole, attackerId, casterId, [
-                {
-                  kind: "damageSourceWithinReactionRange",
-                  reactorId: casterId,
-                  damageSourceId: attackerId,
-                  sourceProcedureRef: rebuke,
-                  rangeFeet: movementFeet(60),
-                  reactorCanSeeSource: true,
-                },
+                ...damageSourceFactsAsAsked(hole, {
+                  nearSourceId: attackerId,
+                  reactorSeesSource: true,
+                }),
               ])
             : undefined,
       );
