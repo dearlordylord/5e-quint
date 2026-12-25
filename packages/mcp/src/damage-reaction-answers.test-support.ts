@@ -126,7 +126,16 @@ export const castsAt =
     };
   };
 
-/** The target fails the save, with Advantage where the question lists it. */
+const DECLINED_REROLLS: Json = {
+  d20TestRerolls: [
+    { kind: "decline", effectKind: "failed_saving_throw_reaction_reroll" },
+  ],
+};
+
+/**
+ * The target fails the save, with Advantage where the question lists it. A
+ * Bard who could have the save rolled again (Countercharm) declines.
+ */
 export const failsSave =
   (targetId: string, area?: Json): Answer =>
   (hole) =>
@@ -146,6 +155,9 @@ export const failsSave =
                       rollMode: "advantage",
                     }
                   : { tag: "single", naturalD20: 2 },
+                ...(Array.isArray(hole.failedSavingThrowReactionRerolls)
+                  ? DECLINED_REROLLS
+                  : {}),
               },
             ],
           },
