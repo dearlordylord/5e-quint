@@ -18,6 +18,8 @@ import {
   CLASS_CANTRIP_CHOICE_KEY,
   CLASS_PREPARED_SPELL_CHOICE_KEY,
 } from "../../character-creation-runtime/src/phase1-manifest.ts";
+import { createClassLevelPathBuild } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
+import { paladinLevelPathScenario } from "../../character-creation-runtime/src/paladin-level-path-scenario.test-support.ts";
 import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import {
   completeSupportedProgressionDraft,
@@ -196,6 +198,27 @@ export const clericAndSorcerer = (): Battle =>
       casterSheet("class_sorcerer", SECOND_CASTER, 10),
     ],
     monsters: [],
+  });
+
+/** A Paladin of level 9, then a Sorcerer with Counterspell, and an Ogre. */
+export const paladinSorcererAndOgre = (): Battle =>
+  battleOf({
+    battleIdText: "battle:unarmed-smite",
+    characters: [
+      characterSheet({
+        characterIdText: `character:${CASTER}`,
+        combatantId: combatantId(CASTER),
+        build: createClassLevelPathBuild(
+          paladinLevelPathScenario,
+          unitLibrary,
+          9,
+        ),
+        initiative: 20,
+        unitLibrary,
+      }),
+      casterSheet("class_sorcerer", SECOND_CASTER, 10),
+    ],
+    monsters: [ogre(OGRE, 5)],
   });
 
 /** A Druid of level 5, then a Sorcerer with Shield, and an Ogre. */

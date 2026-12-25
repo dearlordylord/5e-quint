@@ -49,6 +49,16 @@ export type Battle = {
   readonly sheets: readonly CharacterSheet[];
 };
 
+/** No answer satisfies a question for a damage roll without dice. */
+function expectDiceToRoll(holes: readonly Json[]): void {
+  const withoutDice = holes.filter(Schema.is(NoDiceToRollSchema));
+  expect(withoutDice, "asks to roll no dice").toEqual([]);
+}
+
+const NoDiceToRollSchema = Schema.Struct({
+  damageDice: Schema.Struct({ groups: Schema.Tuple([]) }),
+});
+
 /** The tool with which a ChatGPT host takes a Reaction that lowers this. */
 const REDUCTION_TOOLS = {
   attackDamageReduction: "reduce_attack_damage",
@@ -302,6 +312,7 @@ export class Table {
         if (this.#failsOnUnaskedAnswers) prepared.expectAllAsked();
         return played;
       }
+      expectDiceToRoll(frontier.holes ?? []);
       const fill = prepared.to(frontier.holes ?? []);
       const step = JSON.stringify([frontier.holes, fill]);
       if (step === lastStep) throw new Error(`Asked again after ${step}`);
