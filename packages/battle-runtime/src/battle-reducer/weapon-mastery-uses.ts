@@ -28,7 +28,10 @@ import {
   weaponMasteryPushCanMoveTarget,
 } from "./attack-roll.ts";
 import { endGrapplesAfterStraightAwayPush } from "./creature-state-leaves.ts";
-import { distanceBeforePush } from "./distance-after-push.ts";
+import {
+  distanceBeforePush,
+  LEAST_DISTANCE_BETWEEN_CREATURES_FEET,
+} from "./distance-after-push.ts";
 import { CREATURE_ATTACK_TARGET } from "./statblock-attacks.ts";
 import { straightAwayPushAnswer } from "./straight-away-push.ts";
 import {
@@ -157,7 +160,7 @@ export function weaponMasteryHitUseEntries(
  * where the creatures stand then: "you can push the creature up to 10 feet
  * straight away from yourself if it is Large or smaller" (SRD 5.2.1
  * equipment.md:104). A push out of a grapple's range ends it. When a use before
- * it moved a creature, only the feet of this push are sure to lie between them.
+ * it moved a creature, the distance stated for the attack no longer holds.
  */
 function pushUseEntry(
   input: WeaponMasteryHitUseInput,
@@ -171,12 +174,11 @@ function pushUseEntry(
     "targetChoice",
   );
   const { combatantId: targetId } = input.target;
-  const distanceBeforeFeet =
-    distanceBeforePush({
-      attackerId: input.attacker.combatantId,
-      targetId,
-      facts: input.targetSpatialFacts,
-    }) ?? 0;
+  const distanceAtHit = distanceBeforePush({
+    attackerId: input.attacker.combatantId,
+    targetId,
+    facts: input.targetSpatialFacts,
+  });
   return triggeredUseEntry(push, (_choice, earlier) => ({
     followUps: [step],
     run: (state) =>
@@ -194,6 +196,9 @@ function pushUseEntry(
         );
         if (answer.tag !== "stated") return answer;
         const { disposition } = answer;
+        const distanceBeforeFeet =
+          (earlier.relocatedCreatureIds.size > 0 ? undefined : distanceAtHit) ??
+          LEAST_DISTANCE_BETWEEN_CREATURES_FEET;
         return {
           tag: "ok",
           state:
@@ -202,11 +207,7 @@ function pushUseEntry(
                   state,
                   attacker.combatantId,
                   targetId,
-                  movementFeet(
-                    (earlier.relocatedCreatureIds.size > 0
-                      ? 0
-                      : distanceBeforeFeet) + disposition.distanceFeet,
-                  ),
+                  movementFeet(distanceBeforeFeet + disposition.distanceFeet),
                 )
               : state,
           shovePushes: [{ targetId, disposition }],

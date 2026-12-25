@@ -9,6 +9,9 @@ import type {
 import type { CombatantId } from "../identity.ts";
 import { reportedDistanceBetween } from "./damage-taken-reaction-trigger-match.ts";
 
+/** Where nobody stated how far apart two creatures are, they are beside each other. */
+export const LEAST_DISTANCE_BETWEEN_CREATURES_FEET = 5;
+
 type HitThatPushes = {
   readonly attackerId: CombatantId;
   readonly targetId: CombatantId;
