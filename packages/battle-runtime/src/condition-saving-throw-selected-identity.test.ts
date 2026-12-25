@@ -13,6 +13,9 @@ import {
 // UNIT-IDENTITY-REPLAY: condition-saving-throw-lifecycle hold_person doResolveHoldPersonFailedSavingThrow doResolveHoldPersonRepeatSavingThrowSuccess
 // UNIT-IDENTITY-REPLAY: condition-saving-throw-lifecycle hypnotic_pattern doResolveHypnoticPatternFailedSavingThrow
 // UNIT-IDENTITY-REPLAY: condition-saving-throw-lifecycle sleep doResolveSleepRepeatSavingThrowFailure
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-condition-save
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-hideous-laughter-repeat-save-lifecycle
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-hypnotic-pattern-control
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE
 import { Result } from "effect";
 import { expect, it } from "vitest";
@@ -57,8 +60,7 @@ import {
   type CombatantId,
 } from "./index.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import {
   spellConditionChoiceFill,
   spellTargetListFill,
@@ -173,39 +175,54 @@ it("observes selected condition-saving-throw qRoute through public reducer event
   );
 });
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Condition Saving Throw selected identity replay",
   taskId: "condition-saving-throw-lifecycle",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-condition-saving-throw-selected-identity.mbt.qnt",
+  initialProjection: projectConditionSavingThrowSelectedIdentityState(
+    conditionSpellBattle(srdSpellRecord("hypnotic_pattern"), "wizard").state,
+    "init",
   ),
-  projectionSchema: {
-    targetCharmed: "bool",
-    targetBlinded: "bool",
-    targetDeafened: "bool",
-    targetRestrained: "bool",
-    targetParalyzed: "bool",
-    targetIncapacitated: "bool",
-    targetUnconscious: "bool",
-    targetProne: "bool",
-    casterConcentrating: "bool",
-    actionAvailable: "bool",
-    targetWalkSpeedFeet: "int",
-    firstLevelSlotsExpended: "int",
-    secondLevelSlotsExpended: "int",
-    thirdLevelSlotsExpended: "int",
-    fifthLevelSlotsExpended: "int",
-    lastResult: "str",
+  expectedInitialProjection: {
+    targetCharmed: false,
+    targetBlinded: false,
+    targetDeafened: false,
+    targetRestrained: false,
+    targetParalyzed: false,
+    targetIncapacitated: false,
+    targetUnconscious: false,
+    targetProne: false,
+    casterConcentrating: false,
+    actionAvailable: true,
+    targetWalkSpeedFeet: 30,
+    firstLevelSlotsExpended: 0,
+    secondLevelSlotsExpended: 0,
+    thirdLevelSlotsExpended: 0,
+    fifthLevelSlotsExpended: 0,
+    lastResult: "init",
   },
-  quintStateField: "qState",
-  witnessProtocolField: "protocol",
-  initialProjection: expectedProjection(),
   units: [
     {
       unitId: "blindness_deafness",
       procedures: [
         {
+          projectionAfter: {
+            targetCharmed: false,
+            targetBlinded: true,
+            targetDeafened: false,
+            targetRestrained: false,
+            targetParalyzed: false,
+            targetIncapacitated: false,
+            targetUnconscious: false,
+            targetProne: false,
+            casterConcentrating: false,
+            actionAvailable: false,
+            targetWalkSpeedFeet: 30,
+            firstLevelSlotsExpended: 0,
+            secondLevelSlotsExpended: 1,
+            thirdLevelSlotsExpended: 0,
+            fifthLevelSlotsExpended: 0,
+            lastResult: "resolved",
+          },
           actionName: "doResolveBlindnessDeafnessBlindedSavingThrow",
           discover: () =>
             resolvedProjection(
@@ -213,6 +230,24 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            targetCharmed: false,
+            targetBlinded: false,
+            targetDeafened: true,
+            targetRestrained: false,
+            targetParalyzed: false,
+            targetIncapacitated: false,
+            targetUnconscious: false,
+            targetProne: false,
+            casterConcentrating: false,
+            actionAvailable: false,
+            targetWalkSpeedFeet: 30,
+            firstLevelSlotsExpended: 0,
+            secondLevelSlotsExpended: 1,
+            thirdLevelSlotsExpended: 0,
+            fifthLevelSlotsExpended: 0,
+            lastResult: "resolved",
+          },
           actionName: "doResolveBlindnessDeafnessDeafenedSavingThrow",
           discover: () =>
             resolvedProjection(
@@ -225,6 +260,24 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "color_spray",
       procedures: [
         {
+          projectionAfter: {
+            targetCharmed: false,
+            targetBlinded: true,
+            targetDeafened: false,
+            targetRestrained: false,
+            targetParalyzed: false,
+            targetIncapacitated: false,
+            targetUnconscious: false,
+            targetProne: false,
+            casterConcentrating: false,
+            actionAvailable: false,
+            targetWalkSpeedFeet: 30,
+            firstLevelSlotsExpended: 1,
+            secondLevelSlotsExpended: 0,
+            thirdLevelSlotsExpended: 0,
+            fifthLevelSlotsExpended: 0,
+            lastResult: "resolved",
+          },
           actionName: "doResolveColorSprayFailedSavingThrow",
           discover: () =>
             resolvedProjection(
@@ -240,6 +293,24 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "entangle",
       procedures: [
         {
+          projectionAfter: {
+            targetCharmed: false,
+            targetBlinded: false,
+            targetDeafened: false,
+            targetRestrained: true,
+            targetParalyzed: false,
+            targetIncapacitated: false,
+            targetUnconscious: false,
+            targetProne: false,
+            casterConcentrating: true,
+            actionAvailable: false,
+            targetWalkSpeedFeet: 0,
+            firstLevelSlotsExpended: 1,
+            secondLevelSlotsExpended: 0,
+            thirdLevelSlotsExpended: 0,
+            fifthLevelSlotsExpended: 0,
+            lastResult: "resolved",
+          },
           actionName: "doResolveEntangleFailedSavingThrow",
           discover: () =>
             resolvedProjection(
@@ -255,6 +326,24 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "hideous_laughter",
       procedures: [
         {
+          projectionAfter: {
+            targetCharmed: false,
+            targetBlinded: false,
+            targetDeafened: false,
+            targetRestrained: false,
+            targetParalyzed: false,
+            targetIncapacitated: false,
+            targetUnconscious: false,
+            targetProne: false,
+            casterConcentrating: false,
+            actionAvailable: true,
+            targetWalkSpeedFeet: 30,
+            firstLevelSlotsExpended: 1,
+            secondLevelSlotsExpended: 0,
+            thirdLevelSlotsExpended: 0,
+            fifthLevelSlotsExpended: 0,
+            lastResult: "resolved",
+          },
           actionName: "doResolveStagedConditionRepeatSavingThrowSuccess",
           discover: () =>
             resolvedProjection(
@@ -267,11 +356,47 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "hold_monster",
       procedures: [
         {
+          projectionAfter: {
+            targetCharmed: false,
+            targetBlinded: false,
+            targetDeafened: false,
+            targetRestrained: false,
+            targetParalyzed: true,
+            targetIncapacitated: true,
+            targetUnconscious: false,
+            targetProne: false,
+            casterConcentrating: true,
+            actionAvailable: false,
+            targetWalkSpeedFeet: 0,
+            firstLevelSlotsExpended: 0,
+            secondLevelSlotsExpended: 0,
+            thirdLevelSlotsExpended: 0,
+            fifthLevelSlotsExpended: 1,
+            lastResult: "resolved",
+          },
           actionName: "doResolveHoldMonsterFailedSavingThrow",
           discover: () =>
             resolvedProjection(resolveHoldMonsterFailedSavingThrow()),
         },
         {
+          projectionAfter: {
+            targetCharmed: false,
+            targetBlinded: false,
+            targetDeafened: false,
+            targetRestrained: false,
+            targetParalyzed: false,
+            targetIncapacitated: false,
+            targetUnconscious: false,
+            targetProne: false,
+            casterConcentrating: false,
+            actionAvailable: true,
+            targetWalkSpeedFeet: 30,
+            firstLevelSlotsExpended: 0,
+            secondLevelSlotsExpended: 0,
+            thirdLevelSlotsExpended: 0,
+            fifthLevelSlotsExpended: 1,
+            lastResult: "resolved",
+          },
           actionName: "doResolveHoldMonsterRepeatSavingThrowSuccess",
           discover: () =>
             resolvedProjection(resolveHoldMonsterRepeatSavingThrowSuccess()),
@@ -282,11 +407,47 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "hold_person",
       procedures: [
         {
+          projectionAfter: {
+            targetCharmed: false,
+            targetBlinded: false,
+            targetDeafened: false,
+            targetRestrained: false,
+            targetParalyzed: true,
+            targetIncapacitated: true,
+            targetUnconscious: false,
+            targetProne: false,
+            casterConcentrating: true,
+            actionAvailable: false,
+            targetWalkSpeedFeet: 0,
+            firstLevelSlotsExpended: 0,
+            secondLevelSlotsExpended: 1,
+            thirdLevelSlotsExpended: 0,
+            fifthLevelSlotsExpended: 0,
+            lastResult: "resolved",
+          },
           actionName: "doResolveHoldPersonFailedSavingThrow",
           discover: () =>
             resolvedProjection(resolveHoldPersonFailedSavingThrow()),
         },
         {
+          projectionAfter: {
+            targetCharmed: false,
+            targetBlinded: false,
+            targetDeafened: false,
+            targetRestrained: false,
+            targetParalyzed: false,
+            targetIncapacitated: false,
+            targetUnconscious: false,
+            targetProne: false,
+            casterConcentrating: false,
+            actionAvailable: true,
+            targetWalkSpeedFeet: 30,
+            firstLevelSlotsExpended: 0,
+            secondLevelSlotsExpended: 1,
+            thirdLevelSlotsExpended: 0,
+            fifthLevelSlotsExpended: 0,
+            lastResult: "resolved",
+          },
           actionName: "doResolveHoldPersonRepeatSavingThrowSuccess",
           discover: () =>
             resolvedProjection(resolveHoldPersonRepeatSavingThrowSuccess()),
@@ -297,6 +458,24 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "hypnotic_pattern",
       procedures: [
         {
+          projectionAfter: {
+            targetCharmed: true,
+            targetBlinded: false,
+            targetDeafened: false,
+            targetRestrained: false,
+            targetParalyzed: false,
+            targetIncapacitated: true,
+            targetUnconscious: false,
+            targetProne: false,
+            casterConcentrating: true,
+            actionAvailable: false,
+            targetWalkSpeedFeet: 0,
+            firstLevelSlotsExpended: 0,
+            secondLevelSlotsExpended: 0,
+            thirdLevelSlotsExpended: 1,
+            fifthLevelSlotsExpended: 0,
+            lastResult: "resolved",
+          },
           actionName: "doResolveHypnoticPatternFailedSavingThrow",
           discover: () =>
             resolvedProjection(resolveHypnoticPatternFailedSavingThrow()),
@@ -307,6 +486,24 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "sleep",
       procedures: [
         {
+          projectionAfter: {
+            targetCharmed: false,
+            targetBlinded: false,
+            targetDeafened: false,
+            targetRestrained: false,
+            targetParalyzed: false,
+            targetIncapacitated: true,
+            targetUnconscious: true,
+            targetProne: true,
+            casterConcentrating: true,
+            actionAvailable: true,
+            targetWalkSpeedFeet: 0,
+            firstLevelSlotsExpended: 1,
+            secondLevelSlotsExpended: 0,
+            thirdLevelSlotsExpended: 0,
+            fifthLevelSlotsExpended: 0,
+            lastResult: "resolved",
+          },
           actionName: "doResolveSleepRepeatSavingThrowFailure",
           discover: () =>
             resolvedProjection(resolveSleepRepeatSavingThrowFailure()),
@@ -1218,30 +1415,6 @@ function requireResolvedResult(
     throw new Error(`Expected resolved result, got ${result.tag}.`);
   }
   return result;
-}
-
-function expectedProjection(
-  overrides: Partial<ConditionSavingThrowSelectedIdentityProjection> = {},
-): ConditionSavingThrowSelectedIdentityProjection {
-  return {
-    targetCharmed: false,
-    targetBlinded: false,
-    targetDeafened: false,
-    targetRestrained: false,
-    targetParalyzed: false,
-    targetIncapacitated: false,
-    targetUnconscious: false,
-    targetProne: false,
-    casterConcentrating: false,
-    actionAvailable: true,
-    targetWalkSpeedFeet: 30,
-    firstLevelSlotsExpended: 0,
-    secondLevelSlotsExpended: 0,
-    thirdLevelSlotsExpended: 0,
-    fifthLevelSlotsExpended: 0,
-    lastResult: "init",
-    ...overrides,
-  };
 }
 
 function srdSpellRecord(unitId: ConditionSavingThrowSpellUnitId): SpellRecord {

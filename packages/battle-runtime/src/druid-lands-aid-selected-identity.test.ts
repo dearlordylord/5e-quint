@@ -5,7 +5,7 @@ import {
   unitId as parseSharedUnitId,
 } from "@dnd/shared/game-facts";
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.magic-action-area-save-damage-healing
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.magic-action-area-save-damage-healing
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3PUTB-08-DRUID-LANDS-AID-RUNTIME druid_lands_aid
 // UNIT-IDENTITY-REPLAY: L3PUTB-08-DRUID-LANDS-AID-RUNTIME druid_lands_aid doResolveAreaSaveDamageHealing doResolveAreaSaveDamageHealingLevel10 doResolveAreaSaveDamageHealingLevel14 doRejectMissingResource doRejectMissingAreaMembership doRejectDuplicateSaveFill doRejectInvalidHealingTarget doRejectInvalidDamageRoll doRejectInvalidHealingRoll
 import { DieRollResult } from "@dnd/shared/types";
@@ -23,8 +23,7 @@ import {
   characterSeed,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 import {
   druidLandsAidUnitId,
@@ -58,17 +57,6 @@ type LandsAidLastResult =
   | "rejectInvalidDamageRoll"
   | "rejectInvalidHealingRoll";
 
-const DRUID_LANDS_AID_SCENARIO_OUTCOME_BY_TAG = {
-  Init: "init",
-  Resolved: "resolved",
-  RejectMissingResource: "rejectMissingResource",
-  RejectMissingAreaMembership: "rejectMissingAreaMembership",
-  RejectDuplicateSaveFill: "rejectDuplicateSaveFill",
-  RejectInvalidHealingTarget: "rejectInvalidHealingTarget",
-  RejectInvalidDamageRoll: "rejectInvalidDamageRoll",
-  RejectInvalidHealingRoll: "rejectInvalidHealingRoll",
-} as const;
-
 type LandsAidProjection = {
   readonly targetHp: number;
   readonly secondTargetHp: number;
@@ -84,34 +72,31 @@ const wildShapeUnit = unitLibrary.requireUnit(druidWildShapeUnitId);
 const secondTargetId = combatantId("lands-aid-selected-second-target");
 const healingTargetId = combatantId("lands-aid-selected-healing-target");
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Druid Land's Aid selected identity replay",
   taskId: "L3PUTB-08-DRUID-LANDS-AID-RUNTIME",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-druid-lands-aid.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: DRUID_LANDS_AID_SCENARIO_OUTCOME_BY_TAG,
+  initialProjection: projectBattleState(landsAidBattle(), "init"),
+  expectedInitialProjection: {
+    targetHp: 20,
+    secondTargetHp: 20,
+    healingTargetHp: 5,
+    wildShapeUsesRemaining: 2,
+    actionResourcesRemaining: 1,
+    lastResult: "init",
   },
-  projectionSchema: {
-    targetHp: "int",
-    secondTargetHp: "int",
-    healingTargetHp: "int",
-    wildShapeUsesRemaining: "int",
-    actionResourcesRemaining: "int",
-    lastResult: "variant",
-  },
-  initialProjection: expectedProjection(),
   units: [
     {
       unitId: druidLandsAidUnitId,
       procedures: [
         {
+          projectionAfter: {
+            targetHp: 12,
+            secondTargetHp: 16,
+            healingTargetHp: 12,
+            wildShapeUsesRemaining: 1,
+            actionResourcesRemaining: 0,
+            lastResult: "resolved",
+          },
           actionName: "doResolveAreaSaveDamageHealing",
           discover: () =>
             projectBattleState(
@@ -143,6 +128,14 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            targetHp: 8,
+            secondTargetHp: 14,
+            healingTargetHp: 17,
+            wildShapeUsesRemaining: 1,
+            actionResourcesRemaining: 0,
+            lastResult: "resolved",
+          },
           actionName: "doResolveAreaSaveDamageHealingLevel10",
           discover: () =>
             projectBattleState(
@@ -174,6 +167,14 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            targetHp: 4,
+            secondTargetHp: 12,
+            healingTargetHp: 20,
+            wildShapeUsesRemaining: 1,
+            actionResourcesRemaining: 0,
+            lastResult: "resolved",
+          },
           actionName: "doResolveAreaSaveDamageHealingLevel14",
           discover: () =>
             projectBattleState(
@@ -205,6 +206,14 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            targetHp: 20,
+            secondTargetHp: 20,
+            healingTargetHp: 5,
+            wildShapeUsesRemaining: 0,
+            actionResourcesRemaining: 1,
+            lastResult: "rejectMissingResource",
+          },
           actionName: "doRejectMissingResource",
           discover: () => {
             const state = landsAidBattle({ wildShapeUsesRemaining: 0 });
@@ -223,6 +232,14 @@ defineSelectedIdentityReplayAndQntReplay({
           },
         },
         {
+          projectionAfter: {
+            targetHp: 20,
+            secondTargetHp: 20,
+            healingTargetHp: 5,
+            wildShapeUsesRemaining: 2,
+            actionResourcesRemaining: 1,
+            lastResult: "rejectMissingAreaMembership",
+          },
           actionName: "doRejectMissingAreaMembership",
           discover: () => {
             const state = landsAidBattle();
@@ -245,6 +262,14 @@ defineSelectedIdentityReplayAndQntReplay({
           },
         },
         {
+          projectionAfter: {
+            targetHp: 20,
+            secondTargetHp: 20,
+            healingTargetHp: 5,
+            wildShapeUsesRemaining: 2,
+            actionResourcesRemaining: 1,
+            lastResult: "rejectDuplicateSaveFill",
+          },
           actionName: "doRejectDuplicateSaveFill",
           discover: () => {
             const state = landsAidBattle();
@@ -272,6 +297,14 @@ defineSelectedIdentityReplayAndQntReplay({
           },
         },
         {
+          projectionAfter: {
+            targetHp: 20,
+            secondTargetHp: 20,
+            healingTargetHp: 5,
+            wildShapeUsesRemaining: 2,
+            actionResourcesRemaining: 1,
+            lastResult: "rejectInvalidHealingTarget",
+          },
           actionName: "doRejectInvalidHealingTarget",
           discover: () => {
             const state = landsAidBattle();
@@ -294,6 +327,14 @@ defineSelectedIdentityReplayAndQntReplay({
           },
         },
         {
+          projectionAfter: {
+            targetHp: 20,
+            secondTargetHp: 20,
+            healingTargetHp: 5,
+            wildShapeUsesRemaining: 2,
+            actionResourcesRemaining: 1,
+            lastResult: "rejectInvalidDamageRoll",
+          },
           actionName: "doRejectInvalidDamageRoll",
           discover: () => {
             const state = landsAidBattle();
@@ -316,6 +357,14 @@ defineSelectedIdentityReplayAndQntReplay({
           },
         },
         {
+          projectionAfter: {
+            targetHp: 20,
+            secondTargetHp: 20,
+            healingTargetHp: 5,
+            wildShapeUsesRemaining: 2,
+            actionResourcesRemaining: 1,
+            lastResult: "rejectInvalidHealingRoll",
+          },
           actionName: "doRejectInvalidHealingRoll",
           discover: () => {
             const state = landsAidBattle();
@@ -341,20 +390,6 @@ defineSelectedIdentityReplayAndQntReplay({
     },
   ],
 });
-
-function expectedProjection(
-  overrides: Partial<LandsAidProjection> = {},
-): LandsAidProjection {
-  return {
-    targetHp: 20,
-    secondTargetHp: 20,
-    healingTargetHp: 5,
-    wildShapeUsesRemaining: 2,
-    actionResourcesRemaining: 1,
-    lastResult: "init",
-    ...overrides,
-  };
-}
 
 function projectBattleState(
   state: BattleState,
