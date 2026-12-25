@@ -437,7 +437,7 @@ origin for remote spell forces. Resolving after the attack avoids nesting
 Concentration saves, 0 Hit Points, or Reactions inside the triggering attack,
 and Spiritual Weapon specifies that the caster makes the attack.
 
-## A199: Fire Shield's damage is damage from the shielded creature
+## A200: Fire Shield's damage is damage from the shielded creature
 
 **Assumption:** The damage that Fire Shield deals to an attacker counts as
 damage from the creature that the shield protects. An attacker that takes it can

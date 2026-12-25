@@ -41,7 +41,7 @@ _Read when working on:_ D20 rerolls, added dice, saving throws, Magic/Legendary 
 - [A155](docs/assumptions/rolls-hits-and-reactions.md#a155-the-table-says-which-shots-wind-wall-deflects-and-a-deflected-shot-rolls-to-hit-and-misses): The table says which shots Wind Wall deflects, and a deflected shot rolls to hit and misses
 - [A165](docs/assumptions/rolls-hits-and-reactions.md#a165-the-damage-type-of-an-empowered-strike-is-chosen-when-the-attack-is-declared): The damage type of an Empowered Strike is chosen when the attack is declared
 - [A190](docs/assumptions/rolls-hits-and-reactions.md#a190-what-has-begun-goes-on-after-its-creature-drops-to-0-hit-points): What has begun goes on after its creature drops to 0 Hit Points
-- [A199](docs/assumptions/rolls-hits-and-reactions.md#a199-fire-shields-damage-is-damage-from-the-shielded-creature): Fire Shield's damage is damage from the shielded creature
+- [A200](docs/assumptions/rolls-hits-and-reactions.md#a200-fire-shields-damage-is-damage-from-the-shielded-creature): Fire Shield's damage is damage from the shielded creature
 
 ### Stat Block Attacks and On-Hit Effects
 
