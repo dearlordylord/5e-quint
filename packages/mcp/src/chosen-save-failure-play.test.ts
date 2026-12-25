@@ -37,9 +37,9 @@ const CHOICE_TEXT =
   "can choose to fail: for that failure, give succeeded false and withoutRoll true, with no d20TestRoll";
 const PROTECTED_TEXT =
   "A creature that the caster's Careful Spell or Sculpt Spells protects in this act must succeed.";
-const REFUSED = `${RAKSHASA} automatically succeeds on this saving throw; its outcome is a success without a roll, or a failure without a roll if its player chooses to fail`;
-const SAVE_REFUSAL = `${REFUSED} and the caster's Careful Spell or Sculpt Spells doesn't protect it.`;
-const WARD_REFUSAL = `${REFUSED}.`;
+const REFUSED = `${RAKSHASA} automatically succeeds on this saving throw: give a success without a roll.`;
+const SAVE_REFUSAL = `${REFUSED} If no Careful Spell or Sculpt Spells protects it, its player can also choose a failure without a roll.`;
+const WARD_REFUSAL = `${REFUSED} Its player can also choose a failure without a roll.`;
 
 const InstructionsSchema = Schema.Struct({
   chatGptBattleOperations: Schema.Struct({
@@ -104,7 +104,7 @@ const rollsFourteen: Answer = (hole) =>
 describe.each(SURFACES)(
   "a Rakshasa that chooses to fail on the %s surface",
   (surface) => {
-    it("fails Sacred Flame's and Sanctuary's saves by what the tools say, through Shield, until the battle ends", async () => {
+    it("fails Sacred Flame's and Sanctuary's saves by what the tools say, through Shield", async () => {
       await Table.play(surface, clericSorcererAndRakshasa(), async (table) => {
         table.failOnUnaskedAnswers();
         // Sacred Flame asks for the Rakshasa's save, which it succeeds without
@@ -136,6 +136,7 @@ describe.each(SURFACES)(
 
         // It chooses to fail, and the radiance burns it.
         const before = hitPointsOf(flame, RAKSHASA);
+        if (typeof before !== "number") throw new Error("No Hit Points.");
         const burnt = await table.settle(
           await table.answer(undefined, {
             kind: "savingThrowOutcome",
@@ -149,7 +150,6 @@ describe.each(SURFACES)(
           [rollsSpellDamage(4, 4)],
         );
         expect(burnt.operation.result.result?.tag).toBe("resolved");
-        if (typeof before !== "number") throw new Error("No Hit Points.");
         expect(hitPointsOf(burnt, RAKSHASA)).toBe(before - 8);
 
         // The Cleric wards itself, and the Sorcerer passes.

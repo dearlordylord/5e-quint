@@ -101,7 +101,7 @@ describe("Saving throw cover guidance", () => {
 
   it("tells the table to submit an automatic success, or a failure its player chooses, without rolling", () => {
     const instruction =
-      "Each target in targetAutomaticSuccesses succeeds on this saving throw without rolling: give its outcome succeeded true and withoutRoll true, with no d20TestRoll. A creature that the caster's Careful Spell or Sculpt Spells protects in this act must succeed. The player of any other such target can choose to fail: for that failure, give succeeded false and withoutRoll true, with no d20TestRoll.";
+      "Each target in targetAutomaticSuccesses succeeds on this saving throw without rolling: give its outcome succeeded true and withoutRoll true, with no d20TestRoll. A creature that the caster's Careful Spell or Sculpt Spells protects in this act must succeed. Whoever plays any other such target can choose to fail: for that failure, give succeeded false and withoutRoll true, with no d20TestRoll.";
     expect(
       guidanceFor({
         ...saveHole,
@@ -130,7 +130,7 @@ describe("Saving throw cover guidance", () => {
     const advantage =
       "The creature in triggeringCombatantId makes this saving throw with the advantage roll mode.";
     const automaticSuccess =
-      "The creature in triggeringCombatantId succeeds on this saving throw without rolling: give its outcome succeeded true and withoutRoll true, with no d20TestRoll. Its player can choose to fail: for that failure, give succeeded false and withoutRoll true, with no d20TestRoll, and its failedOutcome.";
+      "The creature in triggeringCombatantId succeeds on this saving throw without rolling: give its outcome succeeded true and withoutRoll true, with no d20TestRoll. Whoever plays it can choose to fail: for that failure, give succeeded false and withoutRoll true, with no d20TestRoll, and its failedOutcome.";
     const ordinary = guidanceFor(wardHole).instructions;
     expect(ordinary).not.toContain(advantage);
     expect(ordinary).not.toContain(automaticSuccess);
@@ -150,7 +150,7 @@ describe("Saving throw cover guidance", () => {
       targetAutomaticSuccesses: [combatantId(targetId)],
     });
     expect(instructions).toContain(
-      "Each selected creature listed in targetAutomaticSuccesses succeeds without rolling. Keep it in affectedTargetIds. If it does not sleep or has Immunity to the Exhaustion condition, omit it from outcomes. Otherwise give its outcome succeeded true and withoutRoll true, with no d20TestRoll. A creature that the caster's Careful Spell or Sculpt Spells protects in this act must succeed. The player of any other such creature can choose to fail: for that failure, give succeeded false and withoutRoll true, with no d20TestRoll.",
+      "Each selected creature listed in targetAutomaticSuccesses succeeds without rolling. Keep it in affectedTargetIds. If it does not sleep or has Immunity to the Exhaustion condition, omit it from outcomes. Otherwise give its outcome succeeded true and withoutRoll true, with no d20TestRoll. A creature that the caster's Careful Spell or Sculpt Spells protects in this act must succeed. Whoever plays any other such creature can choose to fail: for that failure, give succeeded false and withoutRoll true, with no d20TestRoll.",
     );
   });
 

@@ -1,8 +1,8 @@
 // Battles of casters whose act can turn out to be impossible, and what the
 // table answers to their questions.
 import { combatantId } from "@dnd/battle-runtime";
-import { Schema } from "effect";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
+import { Schema } from "effect";
 import { spellSlotInvocationRef } from "../../battle-runtime/src/battle-subjects.ts";
 import { requireCharacterSpellProcedureRefForTest } from "../../battle-runtime/src/battle-runtime.test-support.ts";
 import {

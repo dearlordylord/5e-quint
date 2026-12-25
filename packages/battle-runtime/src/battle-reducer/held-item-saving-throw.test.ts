@@ -400,7 +400,7 @@ describe("a Wand of Paralysis", () => {
         },
       ]),
     ).toBe(
-      `${id} automatically succeeds on this saving throw; its outcome is a success without a roll, or a failure without a roll if its player chooses to fail and the caster's Careful Spell or Sculpt Spells doesn't protect it.`,
+      `${id} automatically succeeds on this saving throw: give a success without a roll. If no Careful Spell or Sculpt Spells protects it, its player can also choose a failure without a roll.`,
     );
     expect(isParalyzed(afterRay(session, true, { at: id }), id)).toBe(false);
 

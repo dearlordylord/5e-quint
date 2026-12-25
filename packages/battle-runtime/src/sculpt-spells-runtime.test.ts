@@ -278,7 +278,7 @@ describe("Sculpt Spells runtime", () => {
     });
     expect(awaitingDamage).toMatchObject({
       tag: "invalid",
-      message: `${fighterId} automatically succeeds on this saving throw; its outcome is a success without a roll, or a failure without a roll if its player chooses to fail and the caster's Careful Spell or Sculpt Spells doesn't protect it.`,
+      message: `${fighterId} automatically succeeds on this saving throw: give a success without a roll. If no Careful Spell or Sculpt Spells protects it, its player can also choose a failure without a roll.`,
     });
   });
 
