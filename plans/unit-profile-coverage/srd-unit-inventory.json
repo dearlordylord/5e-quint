@@ -498,10 +498,10 @@
       "non-runtime": 12
     },
     "levelElevenClassRowsByDisposition": {
-      "class-progression-follow-up-required": 5,
+      "class-progression-follow-up-required": 4,
       "catalog-installed-owner-evidence-required": 1,
-      "non-runtime": 12,
-      "catalog-installed-owner-evidence-present": 1
+      "catalog-installed-owner-evidence-present": 2,
+      "non-runtime": 12
     },
     "levelTwelveClassRowsByDisposition": {
       "class-progression-follow-up-required": 10,
@@ -546,9 +546,9 @@
       "character-creation or progression mechanic": 12
     },
     "allRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 767,
+      "catalog-installed-owner-evidence-present": 768,
       "non-runtime": 240,
-      "class-progression-follow-up-required": 79,
+      "class-progression-follow-up-required": 78,
       "catalog-installed-owner-evidence-required": 5,
       "catalog-only/dead-for-now": 266,
       "missing-authored-runtime-closed": 9,
@@ -12501,18 +12501,29 @@
         "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
-        "state": "missing-authored-record"
+        "state": "authored-record-present",
+        "unitId": "paladin_radiant_strikes",
+        "sourceRecordPath": "packages/surface/content/paladin_radiant_strikes.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "paladin_radiant_strikes"
       },
-      "finalDisposition": "class-progression-follow-up-required",
-      "followUpPlan": {
-        "kind": "unassigned"
-      },
-      "ownerEvidence": [],
-      "battleReadinessStatus": "owner-evidence-required"
+      "unitProfileDisposition": "supported-profile",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit paladin_radiant_strikes is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "battle-runtime",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; GH1229-PALADIN-RADIANT-STRIKES at packages/character-battle-runtime/src/paladin-nine-to-eleven-created-sdk.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:level-11:class-feature-grant:rogue_improved_cunning_strike",

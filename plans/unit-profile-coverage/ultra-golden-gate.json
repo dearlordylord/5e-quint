@@ -86,8 +86,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 41,
-              "numerator": 41
+              "denominator": 42,
+              "numerator": 42
             },
             "qntCoveredObligations": {
               "denominator": 48,
@@ -108,9 +108,9 @@
             },
             "witnessKinds": {
               "contract-test": 21,
-              "deterministic-qnt-replay": 5,
-              "focused-mbt": 59,
-              "runtime-test": 20
+              "deterministic-qnt-replay": 36,
+              "focused-mbt": 26,
+              "runtime-test": 24
             }
           },
           "id": "mbt-parity-evidence",
@@ -118,7 +118,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 77,
+          "blockingCount": 76,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -127,7 +127,7 @@
             },
             "playedUnits": {
               "denominator": 80,
-              "numerator": 3
+              "numerator": 4
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -427,7 +427,6 @@
             "ranger_weapon_mastery",
             "ray_of_frost",
             "ray_of_sickness",
-            "resistance",
             "rogue_expertise",
             "rogue_sneak_attack",
             "rogue_weapon_mastery",
@@ -550,8 +549,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 42,
-              "numerator": 42
+              "denominator": 43,
+              "numerator": 43
             },
             "qntCoveredObligations": {
               "denominator": 51,
@@ -572,9 +571,9 @@
             },
             "witnessKinds": {
               "contract-test": 21,
-              "deterministic-qnt-replay": 8,
-              "focused-mbt": 59,
-              "runtime-test": 20
+              "deterministic-qnt-replay": 39,
+              "focused-mbt": 26,
+              "runtime-test": 24
             }
           },
           "id": "mbt-parity-evidence",
@@ -582,7 +581,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 93,
+          "blockingCount": 92,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -591,7 +590,7 @@
             },
             "playedUnits": {
               "denominator": 96,
-              "numerator": 3
+              "numerator": 4
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -904,7 +903,6 @@
             "ranger_weapon_mastery",
             "ray_of_frost",
             "ray_of_sickness",
-            "resistance",
             "rogue_cunning_action",
             "rogue_expertise",
             "rogue_sneak_attack",
@@ -1033,8 +1031,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 67,
-              "numerator": 67
+              "denominator": 68,
+              "numerator": 68
             },
             "qntCoveredObligations": {
               "denominator": 78,
@@ -1055,9 +1053,9 @@
             },
             "witnessKinds": {
               "contract-test": 23,
-              "deterministic-qnt-replay": 14,
-              "focused-mbt": 83,
-              "runtime-test": 49
+              "deterministic-qnt-replay": 44,
+              "focused-mbt": 49,
+              "runtime-test": 55
             }
           },
           "id": "mbt-parity-evidence",
@@ -1077,7 +1075,7 @@
             ],
             "scopeId": "level-1-3"
           },
-          "blockingCount": 145,
+          "blockingCount": 144,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1086,7 +1084,7 @@
             },
             "playedUnits": {
               "denominator": 148,
-              "numerator": 3
+              "numerator": 4
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1261,7 +1259,6 @@
             "ray_of_enfeeblement",
             "ray_of_frost",
             "ray_of_sickness",
-            "resistance",
             "rogue_cunning_action",
             "rogue_expertise",
             "rogue_second_story_work",
@@ -1432,8 +1429,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 68,
-              "numerator": 68
+              "denominator": 69,
+              "numerator": 69
             },
             "qntCoveredObligations": {
               "denominator": 79,
@@ -1454,9 +1451,9 @@
             },
             "witnessKinds": {
               "contract-test": 23,
-              "deterministic-qnt-replay": 15,
-              "focused-mbt": 83,
-              "runtime-test": 51
+              "deterministic-qnt-replay": 45,
+              "focused-mbt": 49,
+              "runtime-test": 57
             }
           },
           "id": "mbt-parity-evidence",
@@ -1476,7 +1473,7 @@
             ],
             "scopeId": "level-1-4"
           },
-          "blockingCount": 158,
+          "blockingCount": 157,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1485,7 +1482,7 @@
             },
             "playedUnits": {
               "denominator": 161,
-              "numerator": 3
+              "numerator": 4
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1669,7 +1666,6 @@
             "ray_of_enfeeblement",
             "ray_of_frost",
             "ray_of_sickness",
-            "resistance",
             "rogue_ability_score_improvement_l4",
             "rogue_cunning_action",
             "rogue_expertise",
@@ -1845,8 +1841,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 78,
-              "numerator": 78
+              "denominator": 79,
+              "numerator": 79
             },
             "qntCoveredObligations": {
               "denominator": 89,
@@ -1867,9 +1863,9 @@
             },
             "witnessKinds": {
               "contract-test": 25,
-              "deterministic-qnt-replay": 18,
-              "focused-mbt": 86,
-              "runtime-test": 60
+              "deterministic-qnt-replay": 49,
+              "focused-mbt": 51,
+              "runtime-test": 66
             }
           },
           "id": "mbt-parity-evidence",
@@ -1889,7 +1885,7 @@
             ],
             "scopeId": "level-1-5"
           },
-          "blockingCount": 184,
+          "blockingCount": 183,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1898,7 +1894,7 @@
             },
             "playedUnits": {
               "denominator": 187,
-              "numerator": 3
+              "numerator": 4
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2102,7 +2098,6 @@
             "ray_of_enfeeblement",
             "ray_of_frost",
             "ray_of_sickness",
-            "resistance",
             "rogue_ability_score_improvement_l4",
             "rogue_cunning_action",
             "rogue_cunning_strike",
@@ -2294,8 +2289,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 84,
-              "numerator": 84
+              "denominator": 85,
+              "numerator": 85
             },
             "qntCoveredObligations": {
               "denominator": 95,
@@ -2316,9 +2311,9 @@
             },
             "witnessKinds": {
               "contract-test": 32,
-              "deterministic-qnt-replay": 19,
-              "focused-mbt": 86,
-              "runtime-test": 62
+              "deterministic-qnt-replay": 50,
+              "focused-mbt": 51,
+              "runtime-test": 68
             }
           },
           "id": "mbt-parity-evidence",
@@ -2338,7 +2333,7 @@
             ],
             "scopeId": "level-1-6"
           },
-          "blockingCount": 193,
+          "blockingCount": 192,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2347,7 +2342,7 @@
             },
             "playedUnits": {
               "denominator": 196,
-              "numerator": 3
+              "numerator": 4
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2559,7 +2554,6 @@
             "ray_of_enfeeblement",
             "ray_of_frost",
             "ray_of_sickness",
-            "resistance",
             "rogue_ability_score_improvement_l4",
             "rogue_cunning_action",
             "rogue_cunning_strike",
@@ -2758,8 +2752,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 88,
-              "numerator": 88
+              "denominator": 89,
+              "numerator": 89
             },
             "qntCoveredObligations": {
               "denominator": 99,
@@ -2780,9 +2774,9 @@
             },
             "witnessKinds": {
               "contract-test": 35,
-              "deterministic-qnt-replay": 20,
-              "focused-mbt": 86,
-              "runtime-test": 64
+              "deterministic-qnt-replay": 50,
+              "focused-mbt": 51,
+              "runtime-test": 71
             }
           },
           "id": "mbt-parity-evidence",
@@ -2802,7 +2796,7 @@
             ],
             "scopeId": "level-1-7"
           },
-          "blockingCount": 203,
+          "blockingCount": 202,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2811,7 +2805,7 @@
             },
             "playedUnits": {
               "denominator": 206,
-              "numerator": 3
+              "numerator": 4
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3031,7 +3025,6 @@
             "ray_of_enfeeblement",
             "ray_of_frost",
             "ray_of_sickness",
-            "resistance",
             "rogue_ability_score_improvement_l4",
             "rogue_cunning_action",
             "rogue_cunning_strike",
@@ -3236,8 +3229,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 88,
-              "numerator": 88
+              "denominator": 89,
+              "numerator": 89
             },
             "qntCoveredObligations": {
               "denominator": 99,
@@ -3258,9 +3251,9 @@
             },
             "witnessKinds": {
               "contract-test": 35,
-              "deterministic-qnt-replay": 20,
-              "focused-mbt": 86,
-              "runtime-test": 64
+              "deterministic-qnt-replay": 50,
+              "focused-mbt": 51,
+              "runtime-test": 71
             }
           },
           "id": "mbt-parity-evidence",
@@ -3280,7 +3273,7 @@
             ],
             "scopeId": "level-1-8"
           },
-          "blockingCount": 204,
+          "blockingCount": 203,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3289,7 +3282,7 @@
             },
             "playedUnits": {
               "denominator": 207,
-              "numerator": 3
+              "numerator": 4
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3510,7 +3503,6 @@
             "ray_of_enfeeblement",
             "ray_of_frost",
             "ray_of_sickness",
-            "resistance",
             "rogue_ability_score_improvement_l4",
             "rogue_cunning_action",
             "rogue_cunning_strike",
@@ -3715,8 +3707,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 88,
-              "numerator": 88
+              "denominator": 89,
+              "numerator": 89
             },
             "qntCoveredObligations": {
               "denominator": 99,
@@ -3737,9 +3729,9 @@
             },
             "witnessKinds": {
               "contract-test": 35,
-              "deterministic-qnt-replay": 20,
-              "focused-mbt": 86,
-              "runtime-test": 64
+              "deterministic-qnt-replay": 50,
+              "focused-mbt": 51,
+              "runtime-test": 71
             }
           },
           "id": "mbt-parity-evidence",
@@ -3747,7 +3739,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 213,
+          "blockingCount": 212,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3756,7 +3748,7 @@
             },
             "playedUnits": {
               "denominator": 217,
-              "numerator": 4
+              "numerator": 5
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3985,7 +3977,6 @@
             "ray_of_enfeeblement",
             "ray_of_frost",
             "ray_of_sickness",
-            "resistance",
             "rogue_ability_score_improvement_l4",
             "rogue_cunning_action",
             "rogue_cunning_strike",
@@ -4191,8 +4182,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 89,
-              "numerator": 89
+              "denominator": 90,
+              "numerator": 90
             },
             "qntCoveredObligations": {
               "denominator": 100,
@@ -4213,9 +4204,9 @@
             },
             "witnessKinds": {
               "contract-test": 35,
-              "deterministic-qnt-replay": 20,
-              "focused-mbt": 86,
-              "runtime-test": 66
+              "deterministic-qnt-replay": 50,
+              "focused-mbt": 51,
+              "runtime-test": 73
             }
           },
           "id": "mbt-parity-evidence",
@@ -4223,7 +4214,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 223,
+          "blockingCount": 222,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -4232,7 +4223,7 @@
             },
             "playedUnits": {
               "denominator": 228,
-              "numerator": 5
+              "numerator": 6
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -4469,7 +4460,6 @@
             "ray_of_enfeeblement",
             "ray_of_frost",
             "ray_of_sickness",
-            "resistance",
             "rogue_ability_score_improvement_l10",
             "rogue_ability_score_improvement_l4",
             "rogue_cunning_action",

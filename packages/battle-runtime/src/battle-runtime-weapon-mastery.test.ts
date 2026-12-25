@@ -3740,9 +3740,7 @@ describe("battle runtime: Weapon Mastery", () => {
                           procedureRef: selection.procedureRef,
                           fills: [distance],
                         }
-                      : opportunityAttackProcedureSelectionForTest(choice, [
-                          distance,
-                        ]),
+                      : opportunityAttackProcedureSelectionForTest(choice, []),
                 }),
               });
               // The attack goes on as the subject the transaction now owns.

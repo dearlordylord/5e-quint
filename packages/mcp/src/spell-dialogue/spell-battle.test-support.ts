@@ -3,6 +3,7 @@ import { combatantId, type BattleRuntimeSession } from "@dnd/battle-runtime";
 import { statBlockId } from "@dnd/shared/game-facts";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { SpellRecord } from "@dnd/surface/surface/types";
+import { zeroAbilityWeaponAttack } from "../../../battle-runtime/src/unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "../../../battle-runtime/src/unit-profile-admission-spell-battle.test-support.ts";
 import { srdStatBlock } from "../../../character-battle-runtime/src/sdk-integration.test-support.ts";
 import { createMcpApplicationServices } from "../composition-root.ts";
@@ -20,6 +21,9 @@ const SPELL_SLOTS = ([1, 2, 3, 4, 5, 6, 7, 8, 9] as const).map(
 /** Enough that no spell here fells anybody. */
 const HIT_POINTS = 150;
 
+/** The one spell here that touches a held weapon. */
+const HELD_WEAPON_SPELL = "magic_weapon";
+
 /** A Wizard 17 who knows this one spell, two bystanders, an Ogre and a Wolf. */
 const battleWith = (spell: SpellRecord): BattleRuntimeSession =>
   spellBattle({
@@ -28,6 +32,9 @@ const battleWith = (spell: SpellRecord): BattleRuntimeSession =>
     ...(spell.mechanics.level === 0
       ? { cantrips: [spell] }
       : { preparedSpells: [spell] }),
+    ...(spell.id === HELD_WEAPON_SPELL
+      ? { attack: zeroAbilityWeaponAttack("weapon_longsword") }
+      : {}),
     spellSlots: SPELL_SLOTS,
     casterHp: HIT_POINTS,
     casterMaxHp: HIT_POINTS,

@@ -427,7 +427,6 @@
   "ray_of_sickness spell.invocation-damage-save-or-attack battle",
   "ray_of_sickness spell.readied-action-time-spell battle",
   "reincarnate character-sheet.restoration-death-spell-session sheet subset",
-  "resistance spell.invocation-damage-reduction battle",
   "revivify spell.invocation-revive-dead-creature battle subset",
   "rogue_ability_score_improvement_l10 character-creation.class-feature-feat-choice sheet",
   "rogue_ability_score_improvement_l4 character-creation.class-feature-feat-choice sheet",

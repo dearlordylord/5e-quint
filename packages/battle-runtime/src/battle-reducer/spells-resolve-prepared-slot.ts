@@ -4,6 +4,7 @@ import { spellCastingTimeResourceForSpellCast } from "./spells-resolve-resources
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 
 import type { SpellCurseDamageRider } from "../active-effect/types.ts";
+import { optionalProperty } from "../optional-property.ts";
 import {
   resolveSpellDamageRollWithCurses,
   spellCurseDamageRidersForTargets,
@@ -186,6 +187,12 @@ export function resolvePreparedSlotSpellAct(input: {
       triggeringTargetEventId: allocationHole.holeId,
       targetChoices: allocationHole.choices,
       replacementTargetKind: "nonAttack",
+      spellTargetSpatialFactRequest:
+        allocationHole.spellTargetSpatialFactRequest,
+      ...optionalProperty(
+        "damageTakenReactionRequests",
+        allocationHole.damageTakenReactionRequests,
+      ),
       fills: input.input.fills,
     });
     if (interdictionCheck.tag === "notWarded") {

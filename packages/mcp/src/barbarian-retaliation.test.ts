@@ -36,7 +36,6 @@ import {
   WARLOCK,
   casts,
   offeredCommands,
-  volunteering,
 } from "./damage-reaction-table.test-support.ts";
 
 // .references/srd-5.2.1/classes.md:365 (Retaliation): "When you take damage
@@ -250,12 +249,7 @@ describe.each(SURFACES)("Retaliation on the %s surface", (surface) => {
       await expect(
         table.act(
           ({ summary }) => summary.includes("with Javelin as a ranged attack"),
-          [
-            volunteering(
-              "damageSourceWithinReactionRange",
-              attacksFrom(BARBARIAN, 10, near),
-            ),
-          ],
+          [attacksFrom(BARBARIAN, 10, near)],
         ),
       ).rejects.toThrow(
         "ogre is reported 10 feet from barbarian, so it can't be within 5 feet",

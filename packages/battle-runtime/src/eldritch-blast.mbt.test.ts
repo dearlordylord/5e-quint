@@ -1,6 +1,7 @@
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleProcedureExecutionRefForSpellHoleForTest } from "./battle-runtime.test-support.ts";
 import { sameBattleSubject } from "./battle-subjects.ts";
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.INDEPENDENT_ATTACK_SEQUENCE
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-independent-attack-sequence
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";

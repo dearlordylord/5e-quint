@@ -165,6 +165,7 @@ import {
   requireCharacterSpellProcedureRefForTest,
   requireCharacterUnitProcedureRefForTest,
 } from "./battle-runtime.test-support.ts";
+import { outOfSightForTest } from "./target-out-of-sight.test-support.ts";
 
 function requireRecklessAttackProcedureRef(state: BattleState) {
   const actor = state.combatants.get(fighterId);
@@ -2850,27 +2851,24 @@ describe("battle runtime: class action features", () => {
         state: activated,
         subject,
         fills: [
-          targetFill(target, goblinId, [
-            {
-              kind: "spellTarget",
-              casterId: fighterId,
-              targetId: goblinId,
-              sourceProcedureRef: battleProcedureExecutionRefForTest(
-                String("ray_of_frost"),
-              ),
-              distanceFeet: movementFeet(30),
-            },
-            {
-              kind: "attackAttackerCannotSeeTarget",
-              attackerId: fighterId,
-              targetId: goblinId,
-            },
-            {
-              kind: "attackTargetCannotSeeAttacker",
-              attackerId: fighterId,
-              targetId: goblinId,
-            },
-          ]),
+          outOfSightForTest(
+            targetFill(target, goblinId, [
+              {
+                kind: "spellTarget",
+                casterId: fighterId,
+                targetId: goblinId,
+                sourceProcedureRef: battleProcedureExecutionRefForTest(
+                  String("ray_of_frost"),
+                ),
+                distanceFeet: movementFeet(30),
+              },
+              {
+                kind: "attackTargetCannotSeeAttacker",
+                attackerId: fighterId,
+                targetId: goblinId,
+              },
+            ]),
+          ),
         ],
       }),
       "attackRoll",

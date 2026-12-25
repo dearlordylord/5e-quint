@@ -1,0 +1,43 @@
+{
+  "testPath": "packages/mcp/src/radiant-strikes-play.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "shield",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "paladin_radiant_strikes",
+      "place": "battle",
+      "withRecord": {
+        "groups": [
+          {
+            "dice": 1,
+            "dieSize": 6
+          },
+          {
+            "dice": 1,
+            "dieSize": 8
+          }
+        ]
+      },
+      "withoutRecord": {
+        "groups": [
+          {
+            "dice": 1,
+            "dieSize": 6
+          }
+        ]
+      },
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

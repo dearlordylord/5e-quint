@@ -1,35 +1,6 @@
-// Answers about a spell's targets, and about where Deflect Attacks sends damage,
-// that state a fact the question doesn't name yet.
+// Answers about a spell's targets, and about where Deflect Attacks sends damage.
 import { Schema } from "effect";
-import { castsAt } from "./damage-reaction-answers.test-support.ts";
-import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import type { Answer } from "./damage-reaction-table.test-support.ts";
-
-const SpellTargetFillSchema = Schema.Struct({
-  spatialFacts: Schema.NonEmptyArray(JsonSchema),
-});
-
-/**
- * Casts the spell at a willing creature. The question doesn't ask whether the
- * creature is willing (#1357), so a play that uses this says so with
- * `volunteered`.
- */
-export const castsAtWilling =
-  (targetId: string): Answer =>
-  (hole) => {
-    const fill = castsAt(targetId)(hole);
-    if (fill === undefined) return undefined;
-    const [spellTarget] = Schema.decodeUnknownSync(SpellTargetFillSchema)(
-      fill,
-    ).spatialFacts;
-    return {
-      ...fill,
-      spatialFacts: [
-        spellTarget,
-        { ...spellTarget, kind: "spellTargetKnownWilling" },
-      ],
-    };
-  };
 
 const SpellTargetListSchema = Schema.Struct({
   kind: Schema.Literal("spellTargetList"),

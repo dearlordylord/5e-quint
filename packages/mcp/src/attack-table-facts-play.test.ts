@@ -36,7 +36,7 @@ import {
   AskingAttackSchema,
   FactsSchema,
   attacks,
-  kindsAsked,
+  factsAsked,
 } from "./attack-facts-answers.test-support.ts";
 import { hordeBreakerRangerAndOgres } from "./attack-sequence-battle.test-support.ts";
 import {
@@ -351,8 +351,10 @@ describe.each(SURFACES)(
           attacks(CASTER, {}),
           misses,
         ]);
-        expect(kindsAsked(attackAskedIn(questions))).toEqual([
-          "attackTargetDistance",
+        expect(factsAsked(attackAskedIn(questions))).toEqual([
+          "cover",
+          "targetSightFacts",
+          "attackerCover",
           "attackTargetCannotSeeAttacker",
         ]);
         await table.goesOn();
@@ -393,7 +395,7 @@ describe.each(SURFACES)(
             misses,
           ]);
           expect(
-            kindsAsked(attackAskedIn(questions)).includes(
+            factsAsked(attackAskedIn(questions)).includes(
               "attackerAllyWithin5FeetOfTarget",
             ),
           ).toBe(asksForAlly);
@@ -603,8 +605,9 @@ describe.each(SURFACES)(
         const { attack } = Schema.decodeUnknownSync(AskingAttackSchema)(
           questions.find(isSecondTarget),
         );
-        expect(kindsAsked(attack)).toEqual([
-          "attackTargetDistance",
+        expect(factsAsked(attack)).toEqual([
+          "cover",
+          "targetSightFacts",
           "attackTargetCannotSeeAttacker",
         ]);
         await table.goesOn();

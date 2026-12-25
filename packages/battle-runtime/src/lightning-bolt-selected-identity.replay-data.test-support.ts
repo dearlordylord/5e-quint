@@ -19,6 +19,7 @@ export const lightningBoltSelectedIdentityReplay = {
   describeLabel: "Lightning Bolt selected identity replay",
   taskId: "B24-LIGHTNING-BOLT-IDENTITY-WITNESS",
   initialProjection: { lastResult: "init" },
+  expectedInitialProjection: { lastResult: "init" },
   units: [
     {
       unitId: lightningBoltUnitId,

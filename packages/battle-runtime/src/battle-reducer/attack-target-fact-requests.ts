@@ -12,6 +12,7 @@ import type {
   BattleTargetChoiceHole,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
 import { nonEmptyArrayProperty } from "../optional-property.ts";
 import {
   combatantCanTakeActions,
@@ -40,11 +41,20 @@ export function attackTargetFactRequests(
     ...(asksForAlly
       ? [{ kind: "attackerAllyWithin5FeetOfTarget" as const }]
       : []),
+    { kind: "attackTargetDistance", field: "cover" },
     ...(targetIds.some((targetId) => couldSee(state, attackerId, targetId))
       ? [
           {
             kind: "attackTargetDistance" as const,
             field: "targetSightFacts" as const,
+          },
+        ]
+      : []),
+    ...(targetIds.some((targetId) => couldHaveBlindsight(state, targetId))
+      ? [
+          {
+            kind: "attackTargetDistance" as const,
+            field: "attackerCover" as const,
           },
         ]
       : []),
@@ -126,17 +136,27 @@ export function targetCanSenseCaster(
   return targetId !== casterId && targetsNotDead(state, [targetId]).length > 0;
 }
 
-/** The battle state doesn't have the senses that a character's traits grant. */
-function couldHaveBlindsight(state: BattleState, id: CombatantId): boolean {
+/**
+ * The special senses that a creature could have. The battle state doesn't know
+ * those that a character's traits grant, so a character could have them.
+ */
+const possibleSenses: BattleObserverSenses = (state, id) => {
   const combatant = state.combatants.get(id);
-  return (
-    combatant !== undefined &&
-    (combatant.origin.kind === "character" ||
-      combatantStateSenses(state, combatant).some(
-        ({ kind }) => kind === "blindsight",
-      ))
-  );
-}
+  if (combatant === undefined) return [];
+  const known = combatantStateSenses(state, combatant);
+  return combatant.origin.kind === "character"
+    ? [
+        ...known,
+        { kind: "blindsight", rangeFeet: ANY_RANGE_FEET },
+        { kind: "truesight", rangeFeet: ANY_RANGE_FEET },
+      ]
+    : known;
+};
+/** Without a place of the target, only the sense itself counts. */
+const ANY_RANGE_FEET = 5;
+
+const couldHaveBlindsight = (state: BattleState, id: CombatantId): boolean =>
+  possibleSenses(state, id).some(({ kind }) => kind === "blindsight");
 
 /** Nothing about an attack on a dead creature turns on these facts. */
 const targetsNotDead = (
@@ -163,9 +183,9 @@ function someoneCouldStandBeside(
 }
 
 /**
- * Whether the table's facts can still decide the observer's sight. An observer
- * who is Blinded, or whose target is hidden from it, already doesn't see, and
- * the roll counts that without them.
+ * Whether the table's facts can still decide the observer's sight. A monster
+ * that is Blinded, or whose target is hidden from it, already doesn't see unless
+ * it has a sense for that, and the roll counts that without them.
  */
 function couldSee(
   state: BattleState,
@@ -177,7 +197,7 @@ function couldSee(
       state,
       observerId,
       targetId,
-      battleObserverSenses: undefined,
+      battleObserverSenses: possibleSenses,
       spatial: undefined,
     }).tag !== "doesNotSee"
   );

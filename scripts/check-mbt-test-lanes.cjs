@@ -54,6 +54,10 @@ const FORBIDDEN_SELECTED_IDENTITY_VOCABULARY = [
   },
 ];
 
+// #1440 migration only: the "selected-identity QNT replay owners" groups accept
+// one-step selected-identity files that still run through Quint. Delete a
+// package's group with its last such file, then delete
+// requiresSelectedIdentityQntReplay and acceptedGroupFileShape.
 const ACCEPTED_MBT_GROUPS = {
   "@dnd/battle-runtime": [
     {
@@ -103,7 +107,6 @@ const ACCEPTED_MBT_GROUPS = {
         "src/death-saving-throw.mbt.test.ts",
         "src/dragonborn-breath-weapon-runtime.mbt.test.ts",
         "src/eldritch-blast.mbt.test.ts",
-        "src/paladin-sacred-weapon-activation.mbt.test.ts",
         "src/reducer-spine-contract.mbt.test.ts",
         "src/rogue-steady-aim.mbt.test.ts",
         "src/sleep-repeat-save.mbt.test.ts",
@@ -347,6 +350,29 @@ function selectedIdentityQntProjectionFailures(packages) {
   }
 
   return failures;
+}
+
+function defaultLaneSelectedIdentityQuintFailures(packages) {
+  return packages.flatMap((pkg) =>
+    listFiles(
+      pkg.root,
+      (filePath) =>
+        filePath.endsWith(".test.ts") && !filePath.endsWith(MBT_TEST_SUFFIX),
+    )
+      .filter((filePath) => {
+        const text = fs.readFileSync(filePath, "utf8");
+        return (
+          /^\/\/ UNIT-IDENTITY-REPLAY:/m.test(text) &&
+          /\.mbt\.qnt"|defineSelectedIdentity(?:QntReplay|ReplayAndQntReplay)\s*\(/.test(
+            text,
+          )
+        );
+      })
+      .map(
+        (filePath) =>
+          `${pkg.name}: ${toPackagePath(pkg, filePath)} owns selected identity replay evidence in the default test lane, so it must state its expected values instead of running a Quint spec.`,
+      ),
+  );
 }
 
 function listVitestConfigs(pkg) {
@@ -630,6 +656,7 @@ function runTestLaneHygiene() {
     ...selectedIdentityVocabularyFailures(),
     ...qntReplaySupportFailures(packages),
     ...selectedIdentityQntProjectionFailures(packages),
+    ...defaultLaneSelectedIdentityQuintFailures(packages),
   ];
 
   console.log("Default test lane hygiene:");

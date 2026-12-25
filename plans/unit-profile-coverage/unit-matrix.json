@@ -119,13 +119,13 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 600,
-      "numerator": 509,
-      "percent": "84.8%"
+      "denominator": 601,
+      "numerator": 510,
+      "percent": "84.9%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 688,
-      "numerator": 596,
+      "denominator": 689,
+      "numerator": 597,
       "percent": "86.6%"
     },
     "classicNonSrdExpressionGate": {
@@ -135,16 +135,16 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 597
+      "value": 598
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 318,
-      "numerator": 262,
+      "denominator": 319,
+      "numerator": 263,
       "percent": "82.4%"
     },
     "profileClassificationCoverage": {
-      "denominator": 597,
-      "numerator": 597,
+      "denominator": 598,
+      "numerator": 598,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -159,8 +159,8 @@
     },
     "rulesKernelCoveredProfileCoverage": {
       "denominator": 292,
-      "numerator": 267,
-      "percent": "91.4%"
+      "numerator": 268,
+      "percent": "91.8%"
     },
     "rulesKernelProfileJoinCoverage": {
       "denominator": 292,
@@ -168,9 +168,9 @@
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 307,
-      "numerator": 261,
-      "percent": "85%"
+      "denominator": 308,
+      "numerator": 267,
+      "percent": "86.7%"
     },
     "runtimeMappingCoverage": {
       "denominator": 246,
@@ -188,8 +188,8 @@
       "percent": "77.5%"
     },
     "supportedProfileCoverage": {
-      "denominator": 510,
-      "numerator": 318,
+      "denominator": 511,
+      "numerator": 319,
       "percent": "62.4%"
     }
   },
@@ -1533,8 +1533,8 @@
           "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.test.ts"
         }
       ]
     },
@@ -1626,8 +1626,8 @@
           "ownerPath": "packages/character-battle-runtime/src/level5-sdk-tracer-bullets.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.test.ts"
         }
       ]
     },
@@ -1879,8 +1879,8 @@
           "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/mage-armor-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/mage-armor-selected-identity.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -3781,7 +3781,9 @@
     {
       "id": "character-creation.skill-expertise-choice",
       "profileKind": "character-creation",
-      "qntOwners": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+      ],
       "runtimeOwners": [
         "packages/character-creation-runtime/src/index.ts"
       ],
@@ -3792,8 +3794,28 @@
       "title": "Character Creation finalizes skill Expertise choices into build proficiency levels",
       "verificationOwners": [
         {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/skill-expertise-choice-tests.qnt"
+        },
+        {
           "kind": "runtime-test",
           "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/bard-expertise.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/ranger-expertise-level9.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/wizard-scholar.test.ts"
         }
       ]
     },
@@ -4308,6 +4330,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-roll-modifier-and-resistance-spells.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/condition-removal-protection-selected-identity.test.ts"
         }
       ]
     },
@@ -4473,6 +4499,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-save-condition-spells.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/condition-removal-protection-selected-identity.test.ts"
         }
       ]
     },
@@ -5991,8 +6021,8 @@
           "ownerPath": "packages/battle-runtime/src/paladin-sacred-weapon-activation.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/paladin-sacred-weapon-activation.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/paladin-sacred-weapon-activation-selected-identity.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -8477,8 +8507,8 @@
           "ownerPath": "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/marked-creature-defenses.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/marked-creature-defenses-selected-identity.test.ts"
         }
       ]
     },
@@ -8510,8 +8540,8 @@
           "ownerPath": "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/attack-roll-defense.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/attack-roll-defense-selected-identity.test.ts"
         }
       ]
     },
@@ -11037,8 +11067,8 @@
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
         "denominator": 292,
-        "numerator": 267,
-        "percent": "91.4%"
+        "numerator": 268,
+        "percent": "91.8%"
       },
       "rulesKernelProfileJoinCoverage": {
         "denominator": 292,
@@ -12993,7 +13023,7 @@
         "qntOwners": []
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "obligations": [
           {
             "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
@@ -13004,7 +13034,9 @@
         ],
         "profileId": "character-creation.skill-expertise-choice",
         "profileKind": "character-creation",
-        "qntOwners": []
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+        ]
       },
       {
         "joinStatus": "mapped-open",
@@ -16116,9 +16148,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 307,
-          "numerator": 261,
-          "percent": "85%"
+          "denominator": 308,
+          "numerator": 267,
+          "percent": "86.7%"
         }
       },
       "units": [
@@ -16865,10 +16897,10 @@
           "unitId": "bard_cutting_words"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
@@ -16879,7 +16911,9 @@
               ],
               "profileId": "character-creation.skill-expertise-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+              ]
             }
           ],
           "unitId": "bard_expertise"
@@ -22404,6 +22438,29 @@
                   "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
                 }
               ],
+              "profileId": "unit-feature.attack-damage-rider",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "paladin_radiant_strikes"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+                }
+              ],
               "profileId": "unit-feature.paladin-sacred-weapon",
               "profileKind": "resource",
               "qntOwners": [
@@ -22748,10 +22805,10 @@
           "unitId": "ranger_defensive_tactics"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
@@ -22762,16 +22819,18 @@
               ],
               "profileId": "character-creation.skill-expertise-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+              ]
             }
           ],
           "unitId": "ranger_deft_explorer"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
@@ -22782,7 +22841,9 @@
               ],
               "profileId": "character-creation.skill-expertise-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+              ]
             }
           ],
           "unitId": "ranger_expertise"
@@ -23302,10 +23363,10 @@
           "unitId": "rogue_evasion"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
@@ -23316,7 +23377,9 @@
               ],
               "profileId": "character-creation.skill-expertise-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+              ]
             }
           ],
           "unitId": "rogue_expertise"
@@ -24947,10 +25010,10 @@
           "unitId": "wizard_ritual_adept"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
@@ -24961,7 +25024,9 @@
               ],
               "profileId": "character-creation.skill-expertise-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+              ]
             }
           ],
           "unitId": "wizard_scholar"
@@ -32338,6 +32403,13 @@
         "unit-feature.touch-healing-pool"
       ],
       "taskId": "PALADIN-LAY-ON-HANDS-BATTLE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "profileIds": [
+        "character-creation.skill-expertise-choice"
+      ],
+      "taskId": "AT-L1-03S"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -32398,17 +32470,17 @@
         "unsupportedOrOtherUnits": 72
       },
       {
-        "executableUnitDenominator": 156,
-        "installedUnitDenominator": 156,
+        "executableUnitDenominator": 157,
+        "installedUnitDenominator": 157,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 236,
+        "profileFactDenominator": 237,
         "profileSubsetSupportedUnits": 19,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 108,
         "selectedIdentityReplayGapUnits": 6,
         "selectedIdentityReplayWitnessUnits": 102,
-        "supportedProfileUnits": 135,
+        "supportedProfileUnits": 136,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -33878,7 +33950,7 @@
           "taskId": "FACTORY-549"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "FACTORY-549"
         }
@@ -33917,8 +33989,8 @@
               "ownerPath": "packages/character-battle-runtime/src/level5-sdk-tracer-bullets.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.test.ts"
             }
           ]
         }
@@ -35995,7 +36067,7 @@
           "taskId": "SRDINV72B"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/bardic-inspiration-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/bardic-inspiration-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1D2-BARDIC-INSPIRATION-SCALING"
         }
@@ -36581,8 +36653,8 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.test.ts"
             }
           ]
         }
@@ -36646,7 +36718,9 @@
         {
           "id": "character-creation.skill-expertise-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -36657,8 +36731,28 @@
           "title": "Character Creation finalizes skill Expertise choices into build proficiency levels",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/skill-expertise-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/bard-expertise.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/ranger-expertise-level9.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/wizard-scholar.test.ts"
             }
           ]
         }
@@ -39467,7 +39561,7 @@
           "taskId": "SRDINV73A"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/monk-martial-arts-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/monk-martial-arts-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1D2-MONK-MARTIAL-ARTS-SCALING"
         }
@@ -40699,7 +40793,7 @@
           "taskId": "L14G-03A-MONK-SLOW-FALL-RUNTIME"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L14G-03A-MONK-SLOW-FALL-RUNTIME"
         }
@@ -40761,8 +40855,8 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.test.ts"
             }
           ]
         }
@@ -41517,7 +41611,9 @@
         {
           "id": "character-creation.skill-expertise-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -41528,8 +41624,28 @@
           "title": "Character Creation finalizes skill Expertise choices into build proficiency levels",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/skill-expertise-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/bard-expertise.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/ranger-expertise-level9.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/wizard-scholar.test.ts"
             }
           ]
         }
@@ -41590,7 +41706,9 @@
         {
           "id": "character-creation.skill-expertise-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -41601,8 +41719,28 @@
           "title": "Character Creation finalizes skill Expertise choices into build proficiency levels",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/skill-expertise-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/bard-expertise.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/ranger-expertise-level9.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/wizard-scholar.test.ts"
             }
           ]
         }
@@ -42515,8 +42653,8 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.test.ts"
             }
           ]
         }
@@ -42566,7 +42704,7 @@
           "taskId": "L1C-ROGUE-EXPERTISE-LEVEL-6-GRANT"
         },
         {
-          "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1D2-ROGUE-EXPERTISE"
         }
@@ -42577,7 +42715,9 @@
         {
           "id": "character-creation.skill-expertise-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -42588,8 +42728,28 @@
           "title": "Character Creation finalizes skill Expertise choices into build proficiency levels",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/skill-expertise-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/bard-expertise.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/ranger-expertise-level9.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/wizard-scholar.test.ts"
             }
           ]
         }
@@ -45945,7 +46105,9 @@
         {
           "id": "character-creation.skill-expertise-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -45956,8 +46118,28 @@
           "title": "Character Creation finalizes skill Expertise choices into build proficiency levels",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/skill-expertise-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/bard-expertise.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/ranger-expertise-level9.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/wizard-scholar.test.ts"
             }
           ]
         }
@@ -47039,7 +47221,7 @@
           "taskId": "L12G-FOLLOWUP-ALERT-INITIATIVE-RUNTIME"
         },
         {
-          "ownerPath": "packages/character-battle-runtime/src/origin-feat-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-battle-runtime/src/origin-feat-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B7-FEAT-IDENTITY-BATCH"
         }
@@ -47643,17 +47825,6 @@
         "status": "installed"
       },
       "claim": {
-        "deferredMechanics": [
-          {
-            "battleReadinessClosure": {
-              "firstTriggerCharacterLevel": 11,
-              "kind": "later-level-only",
-              "owner": "future Paladin later-level resource scaling owner",
-              "reason": "Task L13UG-A17 promotes only the level-3 two-use resource facts; the remaining Channel Divinity use increase first occurs at Paladin level 11."
-            },
-            "mechanic": "Paladin level 11 Channel Divinity use scaling to three uses."
-          }
-        ],
         "profileIds": [
           "character-creation.class-feature-resource-projection"
         ],
@@ -47665,10 +47836,11 @@
         },
         "supportedMechanics": [
           "Paladin Channel Divinity is installed as a level-3 Surface class-feature grant on class_paladin",
-          "Surface resource_container represents the shared Channel Divinity use-count pool with a fixed level-3 cap of 2 uses",
+          "Surface resource_container represents the shared Channel Divinity use-count pool with a cap of 2 uses from Paladin level 3 and 3 uses from Paladin level 11",
           "Surface resetCadence represents regaining one expended use on a Short Rest and all expended uses on a Long Rest",
           "Surface optionSet records Divine Sense as the initial resource-use option and records that option saving throws use this class's Spellcasting spell save DC",
-          "Character Creation admits supported Paladin level-3 progression and projects the Channel Divinity resource into CharacterBuild resources without duplicating class progression, Divine Sense option execution state, or class table facts"
+          "Character Creation admits supported Paladin level-3 progression and projects the Channel Divinity resource into CharacterBuild resources without duplicating class progression, Divine Sense option execution state, or class table facts",
+          "Character Creation and level advancement project three Channel Divinity uses for a Paladin 11 and two for a Paladin 10"
         ],
         "tag": "supported-profile"
       },
@@ -47813,6 +47985,7 @@
         "missing": [],
         "status": "played",
         "testPaths": [
+          "packages/mcp/src/channel-divinity-uses-play.test.ts",
           "packages/mcp/src/divine-sense-created-play.test.ts"
         ]
       },
@@ -47842,7 +48015,7 @@
           "taskId": "SRDINV91B"
         },
         {
-          "ownerPath": "packages/character-sheet-runtime/src/healing-resource-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-sheet-runtime/src/healing-resource-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "healing-stabilization"
         },
@@ -48226,12 +48399,12 @@
           "taskId": "L13UG-A18"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/paladin-sacred-weapon-activation.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/paladin-sacred-weapon-activation-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3CF-03-PALADIN-SACRED-WEAPON-ACTIVATION"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/paladin-sacred-weapon-activation.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/paladin-sacred-weapon-activation-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3CF-04-PALADIN-SACRED-WEAPON-ATTACK-DAMAGE-LIGHT"
         }
@@ -48273,8 +48446,8 @@
               "ownerPath": "packages/battle-runtime/src/paladin-sacred-weapon-activation.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/paladin-sacred-weapon-activation.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/paladin-sacred-weapon-activation-selected-identity.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -48909,6 +49082,92 @@
         "status": "installed"
       },
       "claim": {
+        "profileIds": [
+          "unit-feature.attack-damage-rider"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime Radiant Strikes attack damage rider owner",
+          "reason": "Radiant Strikes support is admitted from typed Surface feature mechanics. Focused runtime, SDK and MCP play tests bind the authored SRD Unit identity to the executable rider profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "The Paladin class grants Radiant Strikes as a level-11 class feature Unit",
+          "Battle Unit admission consumes the authored Surface on-hit mechanics, a mandatory every-hit rider for Melee weapon and Unarmed Strike hits with fixed Radiant damage, without authored-identity dispatch",
+          "Every hit with a Melee weapon or an Unarmed Strike adds 1d8 Radiant damage to the damage roll, also on a thrown Melee weapon, an Opportunity Attack and an object target; a Critical Hit doubles the d8",
+          "A Ranged weapon and a spell attack get no Radiant Strikes damage, and the rider is not spent for the turn"
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-radiant-strikes.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH1229-PALADIN-RADIANT-STRIKES"
+        },
+        {
+          "ownerPath": "packages/character-battle-runtime/src/paladin-nine-to-eleven-created-sdk.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH1229-PALADIN-RADIANT-STRIKES"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.attack-damage-rider",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-state-execution.ts"
+          ],
+          "taskRefs": [
+            "QCORE9",
+            "QMBT4",
+            "U581-582"
+          ],
+          "title": "Unit feature contributes an attack damage rider",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-primal-strike.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/paladin_radiant_strikes.json",
+      "tablePlays": {
+        "isSubset": false,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/radiant-strikes-play.test.ts"
+        ]
+      },
+      "unitId": "paladin_radiant_strikes"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
           "owner": "unit-feature.emanation-aura",
@@ -49386,7 +49645,7 @@
           "taskId": "FEATURE-568"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/marked-creature-defenses.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/marked-creature-defenses-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "FEATURE-568"
         }
@@ -49424,8 +49683,8 @@
               "ownerPath": "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/marked-creature-defenses.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/marked-creature-defenses-selected-identity.test.ts"
             }
           ]
         }
@@ -49467,7 +49726,7 @@
           "taskId": "FEATURE-585"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/attack-roll-defense.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/attack-roll-defense-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "FEATURE-585"
         }
@@ -49503,8 +49762,8 @@
               "ownerPath": "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/attack-roll-defense.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/attack-roll-defense-selected-identity.test.ts"
             }
           ]
         }
@@ -57467,7 +57726,7 @@
           "taskId": "L12G-MISSING-CALM-EMOTIONS"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level2-control-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-control-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B10-LEVEL2-CONTROL-SPELL-IDENTITY-BATCH"
         }
@@ -57553,7 +57812,7 @@
           "taskId": "SRDINV89A"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/attack-spell-shape-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/attack-spell-shape-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "attack-spell-shape"
         }
@@ -59512,7 +59771,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/level2-control-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-control-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B10-LEVEL2-CONTROL-SPELL-IDENTITY-BATCH"
         },
@@ -60946,7 +61205,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/level2-control-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-control-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B10-LEVEL2-CONTROL-SPELL-IDENTITY-BATCH"
         },
@@ -61360,7 +61619,7 @@
           "taskId": "SRDINV84A"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/attack-spell-shape-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/attack-spell-shape-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "attack-spell-shape"
         }
@@ -61928,7 +62187,7 @@
           "taskId": "SRDINV84I5"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/find-familiar-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/find-familiar-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B22-FIND-FAMILIAR-IDENTITY-WITNESS"
         }
@@ -62662,7 +62921,7 @@
           "taskId": "SRDINV28D"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/attack-spell-shape-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/attack-spell-shape-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "attack-spell-shape"
         }
@@ -62824,7 +63083,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/level2-control-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-control-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B10-LEVEL2-CONTROL-SPELL-IDENTITY-BATCH"
         },
@@ -63611,7 +63870,7 @@
           "taskId": "SRDINV28B"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/attack-spell-shape-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/attack-spell-shape-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "attack-spell-shape"
         }
@@ -63854,7 +64113,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/level2-control-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-control-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B10-LEVEL2-CONTROL-SPELL-IDENTITY-BATCH"
         },
@@ -64182,7 +64441,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/level2-control-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-control-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B10-LEVEL2-CONTROL-SPELL-IDENTITY-BATCH"
         },
@@ -64276,7 +64535,7 @@
           "taskId": "L12G-SPELL-LESSER-RESTORATION"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/condition-removal-protection-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/condition-removal-protection-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "RKBC-SPELL-DIRECT-CONDITION-REMOVAL-PARITY"
         }
@@ -64306,6 +64565,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-save-condition-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/condition-removal-protection-selected-identity.test.ts"
             }
           ]
         }
@@ -66220,7 +66483,7 @@
           "taskId": "L12G-SPELL-PROTECTION-FROM-POISON"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/condition-removal-protection-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/condition-removal-protection-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "RKBC-SPELL-DIRECT-CONDITION-REMOVAL-PARITY"
         }
@@ -66250,6 +66513,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-roll-modifier-and-resistance-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/condition-removal-protection-selected-identity.test.ts"
             }
           ]
         }
@@ -67094,14 +67361,11 @@
       "sourceRecordPath": "packages/surface/content/resistance.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-damage-reduction"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/cleric-divine-spark-play.test.ts"
+        ]
       },
       "unitId": "resistance"
     },
@@ -67810,7 +68074,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/level2-control-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-control-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B10-LEVEL2-CONTROL-SPELL-IDENTITY-BATCH"
         },
@@ -68074,7 +68338,7 @@
           "taskId": "SRDINV28D"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/attack-spell-shape-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/attack-spell-shape-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "attack-spell-shape"
         }
@@ -68750,7 +69014,7 @@
           "taskId": "L1D2-THAUMATURGY-BOOMING-VOICE"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/thaumaturgy-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/thaumaturgy-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1D2-THAUMATURGY-BOOMING-VOICE"
         }
@@ -69206,7 +69470,7 @@
           "taskId": "QMBT14"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/mage-armor-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/mage-armor-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1H-MAGE-ARMOR"
         }
@@ -69242,8 +69506,8 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/mage-armor-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/mage-armor-selected-identity.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -70323,7 +70587,8 @@
           "packages/mcp/src/limited-use-outside-battle.test.ts",
           "packages/mcp/src/monk-unarmored-movement-speed.test.ts",
           "packages/mcp/src/primal-knowledge-battle-checks.test.ts",
-          "packages/mcp/src/prone-after-battle-play.test.ts"
+          "packages/mcp/src/prone-after-battle-play.test.ts",
+          "packages/mcp/src/radiant-strikes-play.test.ts"
         ]
       },
       "unitId": "shield"
@@ -71732,7 +71997,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/level2-control-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-control-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B10-LEVEL2-CONTROL-SPELL-IDENTITY-BATCH"
         },
@@ -72587,7 +72852,7 @@
           "taskId": "SRDINV37"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level2-control-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-control-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B10-LEVEL2-CONTROL-SPELL-IDENTITY-BATCH"
         }
@@ -73301,7 +73566,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/level2-control-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-control-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B10-LEVEL2-CONTROL-SPELL-IDENTITY-BATCH"
         },
@@ -80131,7 +80396,7 @@
           "taskId": "L1H-MYCELIUM-STEP"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/mycelium-step-feature-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/mycelium-step-feature-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1D2-MYCELIUM-STEP"
         }

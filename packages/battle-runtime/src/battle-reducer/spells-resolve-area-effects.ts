@@ -983,7 +983,12 @@ export function resolveStationaryPersistentAreaAreaHazardSpellAct(input: {
   /* v8 ignore stop -- @preserve */
   if (input.fillSet.areaChoice === undefined) {
     return needsHolesResult(input.input.state, input.input.subject, [
-      spellAreaChoiceHole(input.invocation),
+      spellAreaChoiceHole(
+        input.invocation,
+        input.releaseResource?.kind === "storedGlyphSpellRelease"
+          ? "triggeredGlyph"
+          : "caster",
+      ),
     ]);
   }
   const areaChoice = input.fillSet.areaChoice;

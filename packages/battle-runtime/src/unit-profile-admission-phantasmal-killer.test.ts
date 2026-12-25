@@ -52,6 +52,10 @@ import {
   unitLibrary,
   zeroAbilityWeaponAttack,
 } from "./unit-profile-admission.test-support.ts";
+import {
+  requireSpellDamageReductionHole,
+  withResistanceEffect,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 
 const EFFECT_KIND = "attackAndAbilityCheckRollModeEndTurnSave";
 const DIE_ROLL = 5;
@@ -727,3 +731,71 @@ test.each([
     expect(hasEffect(afterSuccess)).toBe(true);
   },
 );
+
+describe("Phantasmal Killer's damage against the Resistance cantrip", () => {
+  test.each([
+    { name: "End Turn", monk: false },
+    { name: "End Turn ordered with Self-Restoration", monk: true },
+  ])("$name asks for the die and takes it off", ({ monk }) => {
+    const { state: hit } = targetTurnAfterFailedCast(
+      battle(
+        monk
+          ? {
+              targetClassLevels: [{ className: "monk", level: 10 }],
+              targetConditions: ["frightened"],
+              targetUnitRefs: [
+                {
+                  unit: unitLibrary.requireUnit("monk_self_restoration"),
+                  supportProfiles: ["selfRestorationAtTurnEnd"],
+                },
+              ],
+            }
+          : {},
+      ),
+    );
+    const state = withResistanceEffect(hit, spellTargetId, "psychic", false);
+    const fills: BattleFill[] = [];
+    const finish = () => endTargetTurn(state, ...fills);
+    if (monk) {
+      const ordering = requireResultHole(finish(), "endTurnOccurrenceOrder");
+      fills.push({
+        kind: "endTurnOccurrenceOrder",
+        holeId: ordering.holeId,
+        value: {
+          occurrenceIds: [
+            ordering.occurrences[0].occurrenceId,
+            ordering.occurrences[1].occurrenceId,
+          ],
+        },
+      });
+    }
+    let asked = 0;
+    for (let step = 0; step < 6; step += 1) {
+      const result = finish();
+      if (result.tag !== "needsHoles" || result.frontier.kind !== "holes")
+        break;
+      const hole = result.frontier.holes[0];
+      if (hole.kind === "savingThrowOutcome") {
+        fills.push(saveFill(hole, false));
+      } else if (hole.kind === "selfRestorationChoice") {
+        fills.push({
+          kind: "selfRestorationChoice",
+          holeId: hole.holeId,
+          value: { kind: "remove", condition: "frightened" },
+        });
+      } else if (hole.kind === "rolledDice" && "spellDamageReduction" in hole) {
+        asked += 1;
+        const die = requireSpellDamageReductionHole(result.frontier.holes);
+        fills.push(damageRollFillWithGroups(die, [[3]]));
+      } else if (hole.kind === "rolledDice") {
+        fills.push(damageFill(hole, 4));
+      }
+    }
+    expect(asked).toBe(1);
+    // The roll of 20, less 3.
+    const before = Number(requireCombatant(state, spellTargetId).hp);
+    expect(Number(requireCombatant(resolved(finish()), spellTargetId).hp)).toBe(
+      before - 17,
+    );
+  });
+});

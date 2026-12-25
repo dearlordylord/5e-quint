@@ -1426,31 +1426,6 @@ describe("recoverable Play Session protocol", () => {
           "Expected Shield to expose Counterspell trigger facts.",
         );
       }
-      const procedureRefRecord = JSON.parse(firstChoice.procedureRef);
-      if (!isJsonObject(procedureRefRecord)) {
-        throw new Error("Expected a structured procedure reference.");
-      }
-      const scopeRefRecord = JSON.parse(
-        stringField(procedureRefRecord, "scopeRef"),
-      );
-      if (!isJsonObject(scopeRefRecord)) {
-        throw new Error("Expected a structured procedure scope reference.");
-      }
-      const secondProcedureRefCandidates = Array.from(
-        { length: 9 },
-        (_, scopeOrdinal) =>
-          Array.from({ length: 32 }, (_, procedureOrdinal) =>
-            JSON.stringify({
-              scopeRef: JSON.stringify({
-                ...scopeRefRecord,
-                combatantId: "multi-shield-two",
-                ordinal: scopeOrdinal,
-              }),
-              kind: "procedure",
-              ordinal: procedureOrdinal,
-            }),
-          ),
-      ).flat();
       const firstFill = {
         ...firstChoice.fill,
         value: {
@@ -1461,16 +1436,12 @@ describe("recoverable Play Session protocol", () => {
               {
                 kind: "targetSpatialFacts" as const,
                 holeId: stringField(factsHole, "holeId"),
-                spatialFacts: secondProcedureRefCandidates.map(
-                  (sourceProcedureRef) => ({
-                    kind: "spellCasterWithinReactionRange" as const,
-                    reactorId: "multi-shield-two",
-                    casterId: "multi-shield-one",
-                    sourceProcedureRef,
-                    rangeFeet: 60,
+                spatialFacts: arrayField(factsHole, "spellCastReactionRequests")
+                  .filter(isJsonObject)
+                  .map(({ requiresVisibleCaster: _asked, ...entry }) => ({
+                    ...entry,
                     reactorCanSeeCaster: true,
-                  }),
-                ),
+                  })),
               },
             ],
           },

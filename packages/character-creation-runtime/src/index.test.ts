@@ -6270,8 +6270,10 @@ describe("character creation finalization", () => {
       resource: {
         kind: "use_count",
         cap: {
-          kind: "fixed",
-          uses: 2,
+          kind: "threshold_tiers",
+          axis: "class",
+          base: 2,
+          tiers: [{ atLevel: 11, value: 3 }],
         },
       },
     });

@@ -2,6 +2,11 @@
 
 module battleRuntimeEldritchBlastMbt {
   import battleRuntimeWitnessProtocol.* from "./battle-runtime-witness-protocol"
+  import spellIndependentAttackSequenceCore.* from "../shared-algebras/proofs/rule-core/spell-independent-attack-sequence-core"
+
+  // The replay's caster is a level 5 character.
+  pure val beamCount: int =
+    spellAttackSequenceAttackCount(EldritchBlastBeamSequenceProfile, 5)
 
   type Hole =
     | TargetChoice
@@ -47,15 +52,35 @@ module battleRuntimeEldritchBlastMbt {
     ),
   }
 
+  // One beam with its target already named, as its rolls come in.
+  pure def beamStep(attackRolls: int, hits: int, damageRolls: int): SpellAttackSequenceStep =
+    spellAttackSequenceStep(EldritchBlastBeamSequenceProfile, true, 1, 1, attackRolls, hits, damageRolls)
+
+  // The beams resolve one after another; the last one spends the action.
+  pure def afterBeamStep(
+    state: EldritchBlastWitnessState,
+    step: SpellAttackSequenceStep,
+  ): EldritchBlastWitnessState =
+    match step {
+      | SpellAttackSequenceNeedsDamageRoll =>
+          { ...state, protocol: witnessNeedsHoles(Set(SpellDamageRoll)) }
+      | SpellAttackSequenceComplete =>
+          if (state.qResolvedBeams + 1 == beamCount)
+            eldritchBlastState(false, state.qTargetHp, beamCount, witnessResolved(TargetChoice))
+          else
+            eldritchBlastState(
+              state.qActionAvailable,
+              state.qTargetHp,
+              state.qResolvedBeams + 1,
+              witnessNeedsHoles(Set(AttackRoll))
+            )
+      | _ => { ...state, protocol: witnessNeedsHoles(Set(AttackRoll)) }
+    }
+
   action doFillTwoCreatureTargets = all {
     qActionAvailable,
     openHoles == Set(TargetChoice, ObjectTargetChoice),
-    qState' = eldritchBlastState(
-      qActionAvailable,
-      qTargetHp,
-      qResolvedBeams,
-      witnessNeedsHoles(Set(AttackRoll))
-    ),
+    qState' = afterBeamStep(qState, beamStep(0, 0, 0)),
   }
 
   // The second beam's target is out of the range of 120 feet: it is refused as
@@ -74,72 +99,42 @@ module battleRuntimeEldritchBlastMbt {
     qActionAvailable,
     qResolvedBeams == 0,
     openHoles == Set(AttackRoll),
-    qState' = eldritchBlastState(
-      qActionAvailable,
-      qTargetHp,
-      1,
-      witnessNeedsHoles(Set(AttackRoll))
-    ),
+    qState' = afterBeamStep(qState, beamStep(1, 0, 0)),
   }
 
   action doFillFirstAttackHit = all {
     qActionAvailable,
     qResolvedBeams == 0,
     openHoles == Set(AttackRoll),
-    qState' = eldritchBlastState(
-      qActionAvailable,
-      qTargetHp,
-      qResolvedBeams,
-      witnessNeedsHoles(Set(SpellDamageRoll))
-    ),
+    qState' = afterBeamStep(qState, beamStep(1, 1, 0)),
   }
 
   action doFillFirstDamageLow = all {
     qActionAvailable,
     qResolvedBeams == 0,
     openHoles == Set(SpellDamageRoll),
-    qState' = eldritchBlastState(
-      qActionAvailable,
-      9,
-      1,
-      witnessNeedsHoles(Set(AttackRoll))
-    ),
+    qState' = afterBeamStep({ ...qState, qTargetHp: qTargetHp - 4 }, beamStep(1, 1, 1)),
   }
 
   action doFillSecondAttackMiss = all {
     qActionAvailable,
     qResolvedBeams == 1,
     openHoles == Set(AttackRoll),
-    qState' = eldritchBlastState(
-      false,
-      qTargetHp,
-      2,
-      witnessResolved(TargetChoice)
-    ),
+    qState' = afterBeamStep(qState, beamStep(1, 0, 0)),
   }
 
   action doFillSecondAttackHit = all {
     qActionAvailable,
     qResolvedBeams == 1,
     openHoles == Set(AttackRoll),
-    qState' = eldritchBlastState(
-      qActionAvailable,
-      qTargetHp,
-      qResolvedBeams,
-      witnessNeedsHoles(Set(SpellDamageRoll))
-    ),
+    qState' = afterBeamStep(qState, beamStep(1, 1, 0)),
   }
 
   action doFillSecondDamageLow = all {
     qActionAvailable,
     qResolvedBeams == 1,
     openHoles == Set(SpellDamageRoll),
-    qState' = eldritchBlastState(
-      false,
-      qTargetHp - 4,
-      2,
-      witnessResolved(TargetChoice)
-    ),
+    qState' = afterBeamStep({ ...qState, qTargetHp: qTargetHp - 4 }, beamStep(1, 1, 1)),
   }
 
   action doRejectStaleAfterResolved = all {

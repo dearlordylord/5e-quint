@@ -37,6 +37,8 @@ import {
   testUnitChoiceSourceKey,
 } from "./supported-progression-fill.test-support.ts";
 
+// KERNEL-COVERAGE: parity-witness CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-creation.skill-expertise-choice
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L19C-02-RANGER-EXPERTISE-GENERIC-OWNER ranger_expertise ranger_ability_score_improvement_l8
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L19C-02-RANGER-EXPERTISE-GENERIC-OWNER ranger_expertise ranger_ability_score_improvement_l8
 // UNIT-IDENTITY-REPLAY: L19C-02-RANGER-EXPERTISE-GENERIC-OWNER ranger_expertise doSelectRangerLevel9Expertise

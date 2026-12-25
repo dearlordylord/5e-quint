@@ -53,14 +53,14 @@
       "spell-level": 878
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 762,
+      "accepted": 763,
       "accepted-no-battle-effect": 473,
       "battle-runtime-required": 82,
-      "owner-evidence-required": 124
+      "owner-evidence-required": 123
     },
     "rowsByCatalogAdmission": {
-      "installed": 1205,
-      "not-installed": 236
+      "installed": 1206,
+      "not-installed": 235
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 292,
@@ -75,10 +75,10 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 63,
-      "catalog-installed-owner-evidence-present": 766,
+      "catalog-installed-owner-evidence-present": 767,
       "catalog-installed-owner-evidence-required": 4,
       "catalog-only/dead-for-now": 256,
-      "class-progression-follow-up-required": 57,
+      "class-progression-follow-up-required": 56,
       "missing-authored-record": 82,
       "missing-authored-runtime-closed": 9,
       "non-runtime": 204
@@ -127,9 +127,9 @@
       "subclass-spell-access": 5
     },
     "rowsByUnitProfileDisposition": {
-      "not-recorded": 213,
+      "not-recorded": 212,
       "profile-subset-supported": 231,
-      "supported-profile": 405,
+      "supported-profile": 406,
       "unsupported-profile": 592
     }
   },
@@ -8683,22 +8683,25 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/paladin_radiant_strikes.json",
+          "state": "authored-record-present",
+          "unitId": "paladin_radiant_strikes"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "owner-evidence-required"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "paladin_radiant_strikes"
         },
-        "finalDisposition": "class-progression-follow-up-required",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "state": "not-recorded"
+          "disposition": "supported-profile",
+          "state": "recorded"
         }
       }
     },

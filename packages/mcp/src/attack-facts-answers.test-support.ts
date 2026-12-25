@@ -17,7 +17,12 @@ export const AskingAttackSchema = Schema.Struct({
   attack: Schema.Struct({
     actorId: Schema.String,
     factRequests: Schema.optionalKey(
-      Schema.NonEmptyArray(Schema.Struct({ kind: Schema.String })),
+      Schema.NonEmptyArray(
+        Schema.Struct({
+          kind: Schema.String,
+          field: Schema.optionalKey(Schema.String),
+        }),
+      ),
     ),
   }),
 });
@@ -25,10 +30,11 @@ export const FactsSchema = Schema.Struct({
   spatialFacts: Schema.Array(Schema.Record(Schema.String, Schema.Unknown)),
 });
 
-export const kindsAsked = ({
+/** Each fact by its kind, or by the field of the target's distance that is asked. */
+export const factsAsked = ({
   factRequests,
 }: (typeof AskingAttackSchema.Type)["attack"]): readonly string[] =>
-  factRequests?.map(({ kind }) => kind) ?? [];
+  factRequests?.map(({ kind, field }) => field ?? kind) ?? [];
 
 /** Attacks the target from 5 feet and tells what its question asks. */
 export const attacks =
@@ -38,7 +44,7 @@ export const attacks =
     if (fill === undefined) return undefined;
     const { attack } = Schema.decodeUnknownSync(AskingAttackSchema)(hole);
     const { actorId: attackerId } = attack;
-    const asked = kindsAsked(attack);
+    const asked = factsAsked(attack);
     const [distance, ...others] =
       Schema.decodeUnknownSync(FactsSchema)(fill).spatialFacts;
     return {
@@ -46,7 +52,7 @@ export const attacks =
       spatialFacts: [
         {
           ...distance,
-          ...(asked.includes("attackTargetDistance") && around.sightLine
+          ...(asked.includes("targetSightFacts") && around.sightLine
             ? { targetSightFacts: around.sightLine }
             : {}),
         },

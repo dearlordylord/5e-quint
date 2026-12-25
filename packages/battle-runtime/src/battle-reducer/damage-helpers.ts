@@ -759,12 +759,15 @@ export function spellDamageReductionRollForTarget(
   rolls: readonly Extract<BattleFill, { readonly kind: "rolledDice" }>[],
   target: BattleCreatureState,
   damageByType: ReadonlyMap<DamageType, number>,
+  rollHoleForReduction: (
+    reduction: SpellDamageReductionRoll,
+  ) => BattleSpellDamageReductionRollHole = spellDamageReductionRollHole,
 ): Extract<BattleFill, { readonly kind: "rolledDice" }> | undefined {
   const reduction = availableSpellDamageReduction(target, damageByType);
   if (reduction === null) {
     return undefined;
   }
-  const expectedHoleId = spellDamageReductionRollHole(reduction).holeId;
+  const expectedHoleId = rollHoleForReduction(reduction).holeId;
   return rolls.find((roll) => roll.holeId === expectedHoleId);
 }
 
@@ -837,11 +840,24 @@ export function applySpellDamageReductionFromRolls(
   target: BattleCreatureState,
   damageByType: ReadonlyMap<DamageType, number>,
   rolls: readonly Extract<BattleFill, { readonly kind: "rolledDice" }>[],
+  rollHoleForReduction?: (
+    reduction: SpellDamageReductionRoll,
+  ) => BattleSpellDamageReductionRollHole,
 ) {
-  const roll = spellDamageReductionRollForTarget(rolls, target, damageByType);
+  const roll = spellDamageReductionRollForTarget(
+    rolls,
+    target,
+    damageByType,
+    rollHoleForReduction,
+  );
   return {
     roll,
-    result: applyAvailableSpellDamageReduction(target, damageByType, roll),
+    result: applyAvailableSpellDamageReduction(
+      target,
+      damageByType,
+      roll,
+      rollHoleForReduction,
+    ),
   };
 }
 

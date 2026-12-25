@@ -1392,6 +1392,11 @@ function reactionLoweredContinuation(
   );
 }
 
+type BattleInterruptResolveDecision = Extract<
+  BattleInterruptDecision,
+  { readonly kind: "resolve" }
+>;
+
 type AdmittedInterruptChoice =
   | {
       readonly tag: "modifier";
@@ -1413,19 +1418,22 @@ type AdmittedInterruptChoice =
       >;
     };
 
+/** The offered choice that the decision takes. */
+export const interruptChoiceTaken = (
+  choices: readonly BattleInterruptProcedureChoice[],
+  { responderId, choice }: BattleInterruptResolveDecision,
+): BattleInterruptProcedureChoice | undefined =>
+  choices.find(
+    (candidate) =>
+      interruptChoiceResponderId(candidate) === responderId &&
+      sameInterruptProcedureChoice(candidate, responderId, choice),
+  );
+
 function admittedInterruptChoice(
   frame: BattleInterruptCheckpoint,
-  decision: Extract<BattleInterruptDecision, { readonly kind: "resolve" }>,
+  decision: BattleInterruptResolveDecision,
 ): AdmittedInterruptChoice | null {
-  const choice = frame.choices.find(
-    (candidate) =>
-      interruptChoiceResponderId(candidate) === decision.responderId &&
-      sameInterruptProcedureChoice(
-        candidate,
-        decision.responderId,
-        decision.choice,
-      ),
-  );
+  const choice = interruptChoiceTaken(frame.choices, decision);
   if (choice === undefined) {
     return null;
   }
