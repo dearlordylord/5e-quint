@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   attacksFrom,
   castsAt,
+  dealsOrdinaryDamage,
   declines,
   hits,
   misses,
@@ -32,11 +33,6 @@ import {
 
 const takesFlight = (table: Table) =>
   table.act(({ label }) => label.includes("Draconic Flight"), []);
-
-const dealsOrdinaryDamage: Answer = (hole) =>
-  hole.kind === "attackDamageDisposition"
-    ? { value: { kind: "ordinaryDamage" } }
-    : undefined;
 
 const losesConcentration: Answer = (hole) =>
   hole.kind === "concentrationSavingThrow"
