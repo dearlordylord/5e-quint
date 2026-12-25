@@ -32,7 +32,9 @@ boundary. Keep protected examples and non-public source evidence private.
 
 ## Content Scope And Licensing
 
-Public shipped content is SRD 5.2.1. A future non-SRD collection needs its own
+Public shipped content is SRD 5.2.1. The one exception is the end of the
+Telekinesis spell's last sentence: SRD 5.2.1 breaks off there, so it is completed
+from SRD 5.1 (CC BY 4.0) and marked in place. A future non-SRD collection needs its own
 provenance and distribution policy. Public non-SRD mechanics examples must use
 visibly synthetic identity and structured mechanics; do not copy official names,
 source citations, page references, prose, lore, examples, artwork or identity
