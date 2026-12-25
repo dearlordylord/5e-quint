@@ -2,7 +2,7 @@ import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L1H-MAGE-ARMOR mage_armor
 // UNIT-IDENTITY-REPLAY: L1H-MAGE-ARMOR mage_armor doDiscoverMageArmorUnarmoredSelfTarget doRejectMageArmorArmoredTarget doResolveMageArmorBaseArmorClassProjection doExpireMageArmorDuration
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-persistent-armor-effect
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-persistent-armor-effect
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -30,11 +30,9 @@ import {
   type ArmorClassContribution,
 } from "./battle-reducer/armor-class-collector.ts";
 import { tickDurationEffects } from "./battle-reducer/turn-boundary-lifecycle.ts";
-import {
-  mbtSpecPath,
-  spellBaseArmorClassEffectRouteProjection,
-} from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { spellBaseArmorClassEffectRouteProjection } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import { knownWillingSpellTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import {
   battleId,
   battleReducerStartRouteEvent,
@@ -50,13 +48,11 @@ import {
   type BattleCreatureInit,
   type CharacterBattleCombatantInit,
   type BattleCreatureState,
-  type BattleFill,
   type BattleHole,
   type BattleReducerRouteEvent,
   type BattleResolutionResult,
   type BattleRuntimeSession,
   type BattleState,
-  type BattleProcedureExecutionRef,
   type BattleSubject,
   type CombatantId,
 } from "./index.ts";
@@ -115,61 +111,88 @@ if (unitCatalogResult.tag !== "ok") {
 }
 const unitLibrary = unitCatalogResult.catalog;
 
-const MAGE_ARMOR_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG = {
-  Init: "init",
-  Discovered: "discovered",
-  ArmoredRejected: "armoredRejected",
-  Resolved: "resolved",
-  DurationExpired: "durationExpired",
-} as const satisfies Readonly<
-  Record<string, MageArmorSelectedIdentityLastResult>
->;
-
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Mage Armor selected identity replay",
   taskId: "L1H-MAGE-ARMOR",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-mage-armor-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: MAGE_ARMOR_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG,
-  },
-  projectionSchema: {
-    selfTargetAdmitted: "bool",
-    armoredTargetRejected: "bool",
-    mageArmorEffectPresent: "bool",
-    storedArmorBaseStillUnarmored: "bool",
-    projectedBaseIsMageArmor: "bool",
-    armorClass: "int",
-    mageArmorDurationTicks: "int",
-    level1SlotsExpended: "int",
-    actionAvailable: "bool",
-    lastResult: "variant",
-  },
   initialProjection: expectedProjection(),
+  expectedInitialProjection: {
+    selfTargetAdmitted: true,
+    armoredTargetRejected: false,
+    mageArmorEffectPresent: false,
+    storedArmorBaseStillUnarmored: true,
+    projectedBaseIsMageArmor: false,
+    armorClass: 12,
+    mageArmorDurationTicks: 0,
+    level1SlotsExpended: 0,
+    actionAvailable: true,
+    lastResult: "init",
+  },
   units: [
     {
       unitId: mageArmorUnitId,
       procedures: [
         {
+          projectionAfter: {
+            selfTargetAdmitted: true,
+            armoredTargetRejected: false,
+            mageArmorEffectPresent: false,
+            storedArmorBaseStillUnarmored: true,
+            projectedBaseIsMageArmor: false,
+            armorClass: 12,
+            mageArmorDurationTicks: 0,
+            level1SlotsExpended: 0,
+            actionAvailable: true,
+            lastResult: "discovered",
+          },
           actionName: "doDiscoverMageArmorUnarmoredSelfTarget",
           discover: () => projectInitialBattle("discovered"),
         },
         {
+          projectionAfter: {
+            selfTargetAdmitted: true,
+            armoredTargetRejected: true,
+            mageArmorEffectPresent: false,
+            storedArmorBaseStillUnarmored: true,
+            projectedBaseIsMageArmor: false,
+            armorClass: 12,
+            mageArmorDurationTicks: 0,
+            level1SlotsExpended: 0,
+            actionAvailable: true,
+            lastResult: "armoredRejected",
+          },
           actionName: "doRejectMageArmorArmoredTarget",
           discover: projectArmoredTargetRejection,
         },
         {
+          projectionAfter: {
+            selfTargetAdmitted: true,
+            armoredTargetRejected: false,
+            mageArmorEffectPresent: true,
+            storedArmorBaseStillUnarmored: true,
+            projectedBaseIsMageArmor: true,
+            armorClass: 15,
+            mageArmorDurationTicks: 4800,
+            level1SlotsExpended: 1,
+            actionAvailable: false,
+            lastResult: "resolved",
+          },
           actionName: "doResolveMageArmorBaseArmorClassProjection",
           discover: () =>
             projectResolvedBattle(resolveMageArmorSelf(), "resolved"),
         },
         {
+          projectionAfter: {
+            selfTargetAdmitted: true,
+            armoredTargetRejected: false,
+            mageArmorEffectPresent: false,
+            storedArmorBaseStillUnarmored: true,
+            projectedBaseIsMageArmor: false,
+            armorClass: 12,
+            mageArmorDurationTicks: 0,
+            level1SlotsExpended: 1,
+            actionAvailable: false,
+            lastResult: "durationExpired",
+          },
           actionName: "doExpireMageArmorDuration",
           discover: projectExpiredDurationBattle,
         },
@@ -209,7 +232,9 @@ function replayMageArmorBaseArmorClassProjectionRoute(): readonly BattleReducerR
   const result = resolveBattleSubject({
     state,
     subject: act.subject,
-    fills: [spellTargetChoiceFill(target, casterId, act.subject.procedureRef)],
+    fills: [
+      knownWillingSpellTargetFill(target, "mage_armor", casterId, casterId),
+    ],
   });
   requireResolved(result);
   return [
@@ -228,7 +253,12 @@ function replayMageArmorArmoredTargetRejectionRoute(): readonly BattleReducerRou
     state,
     subject: act.subject,
     fills: [
-      spellTargetChoiceFill(target, armoredTargetId, act.subject.procedureRef),
+      knownWillingSpellTargetFill(
+        target,
+        "mage_armor",
+        casterId,
+        armoredTargetId,
+      ),
     ],
   });
   if (result.tag !== "invalid" || result.reason !== "invalidFill") {
@@ -317,7 +347,12 @@ function projectArmoredTargetRejection(): MageArmorSelectedIdentityProjection {
     state,
     subject: act.subject,
     fills: [
-      spellTargetChoiceFill(target, armoredTargetId, act.subject.procedureRef),
+      knownWillingSpellTargetFill(
+        target,
+        "mage_armor",
+        casterId,
+        armoredTargetId,
+      ),
     ],
   });
   return {
@@ -394,7 +429,7 @@ function resolveMageArmorSelf(): ResolvedBattleResult {
       state,
       subject: act.subject,
       fills: [
-        spellTargetChoiceFill(target, casterId, act.subject.procedureRef),
+        knownWillingSpellTargetFill(target, "mage_armor", casterId, casterId),
       ],
     }),
   );
@@ -575,32 +610,6 @@ function targetChoiceHole(
     throw new Error("Expected Mage Armor target choice hole.");
   }
   return hole;
-}
-
-function spellTargetChoiceFill(
-  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
-  targetId: CombatantId,
-  sourceProcedureRef: BattleProcedureExecutionRef,
-): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value: targetId,
-    spatialFacts: [
-      {
-        kind: "spellTarget",
-        casterId,
-        targetId,
-        sourceProcedureRef,
-      },
-      {
-        kind: "spellTargetKnownWilling",
-        casterId,
-        targetId,
-        sourceProcedureRef,
-      },
-    ],
-  };
 }
 
 function unarmoredDexArmorClass(): ArmorClassState {

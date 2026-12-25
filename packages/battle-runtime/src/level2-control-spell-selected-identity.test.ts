@@ -9,6 +9,9 @@ import {
   resolveBattleSubject,
   requireCharacterSpellProcedureRefForTest,
 } from "./battle-runtime.test-support.ts";
+import type { SpellRecord } from "@dnd/surface/surface/types";
+import { describe, expect, it } from "vitest";
+
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay B10-LEVEL2-CONTROL-SPELL-IDENTITY-BATCH calm_emotions charm_person darkness enthrall gust_of_wind invisibility levitate see_invisibility spike_growth web
 // UNIT-IDENTITY-REPLAY: B10-LEVEL2-CONTROL-SPELL-IDENTITY-BATCH calm_emotions doDiscoverCalmEmotionsConditionImmunity
 // UNIT-IDENTITY-REPLAY: B10-LEVEL2-CONTROL-SPELL-IDENTITY-BATCH charm_person doDiscoverCharmPersonSaveGatedCondition
@@ -20,20 +23,13 @@ import {
 // UNIT-IDENTITY-REPLAY: B10-LEVEL2-CONTROL-SPELL-IDENTITY-BATCH see_invisibility doDiscoverSeeInvisibilityObserverSight
 // UNIT-IDENTITY-REPLAY: B10-LEVEL2-CONTROL-SPELL-IDENTITY-BATCH spike_growth doDiscoverSpikeGrowthMovementHazard
 // UNIT-IDENTITY-REPLAY: B10-LEVEL2-CONTROL-SPELL-IDENTITY-BATCH web doDiscoverWebRestraintHazard
-import { movementFeet } from "@dnd/shared/types";
-import type { SpellRecord } from "@dnd/surface/surface/types";
-import { describe, expect, it } from "vitest";
-
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { movementHazardTerrainAsAsked } from "./unit-profile-admission-spell-fill.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import type { BattleActDiscoveryCandidate } from "./battle-state-execution.ts";
 import {
   battleReducerStartRouteEvent,
   discoverBattleActCandidates,
   endTurn,
-  type BattleActiveEffect,
-  type BattleFill,
-  type BattleHole,
   type BattleReducerRouteEvent,
   type BattleReducerRouteOwnerGroup,
   type BattleReducerRouteSubjectFamily,
@@ -107,147 +103,150 @@ type SelectedLevel2ControlSpellInvocation = {
   readonly result: Exclude<Level2ControlSpellSelectedIdentityResult, "init">;
 };
 
-const LEVEL2_CONTROL_SPELL_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG = {
-  Init: "init",
-  CalmEmotionsConditionImmunity: "calmEmotionsConditionImmunity",
-  CharmPersonSaveGatedCondition: "charmPersonSaveGatedCondition",
-  DarknessPointOrigin: "darknessPointOrigin",
-  EnthrallPerceptionPenalty: "enthrallPerceptionPenalty",
-  GustOfWindLine: "directionalPersistentArea",
-  InvisibilityDirectCondition: "invisibilityDirectCondition",
-  LevitateCreature: "levitateCreature",
-  SeeInvisibilityObserverSight: "seeInvisibilityObserverSight",
-  SpikeGrowthMovementHazard: "areaMovementDistanceDamage",
-  WebRestraintHazard: "persistentAreaSaveConditionEscape",
-} as const satisfies Readonly<
-  Record<string, Level2ControlSpellSelectedIdentityResult>
->;
-
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Level 2 control spell selected identity replay",
   taskId: "B10-LEVEL2-CONTROL-SPELL-IDENTITY-BATCH",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-level2-control-spell-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: LEVEL2_CONTROL_SPELL_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG,
-  },
-  projectionSchema: { lastResult: "variant" },
   initialProjection: expectedProjection("init"),
+  expectedInitialProjection: { lastResult: "init" },
   units: [
     {
       unitId: calmEmotionsUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverCalmEmotionsConditionImmunity", {
-          spellId: calmEmotionsUnitId,
-          slotLevel: 2,
-          procedure: "saveGatedConditionImmunity",
-          result: "calmEmotionsConditionImmunity",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverCalmEmotionsConditionImmunity", {
+            spellId: calmEmotionsUnitId,
+            slotLevel: 2,
+            procedure: "saveGatedConditionImmunity",
+            result: "calmEmotionsConditionImmunity",
+          }),
+          projectionAfter: { lastResult: "calmEmotionsConditionImmunity" },
+        },
       ],
     },
     {
       unitId: charmPersonUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverCharmPersonSaveGatedCondition", {
-          spellId: charmPersonUnitId,
-          slotLevel: 2,
-          procedure: "saveGatedCondition",
-          result: "charmPersonSaveGatedCondition",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverCharmPersonSaveGatedCondition", {
+            spellId: charmPersonUnitId,
+            slotLevel: 2,
+            procedure: "saveGatedCondition",
+            result: "charmPersonSaveGatedCondition",
+          }),
+          projectionAfter: { lastResult: "charmPersonSaveGatedCondition" },
+        },
       ],
     },
     {
       unitId: darknessUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverDarknessPointOrigin", {
-          spellId: darknessUnitId,
-          slotLevel: 2,
-          procedure: "magicalDarknessPointOrigin",
-          result: "darknessPointOrigin",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverDarknessPointOrigin", {
+            spellId: darknessUnitId,
+            slotLevel: 2,
+            procedure: "magicalDarknessPointOrigin",
+            result: "darknessPointOrigin",
+          }),
+          projectionAfter: { lastResult: "darknessPointOrigin" },
+        },
       ],
     },
     {
       unitId: enthrallUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverEnthrallPerceptionPenalty", {
-          spellId: enthrallUnitId,
-          slotLevel: 2,
-          procedure: "rollModifier",
-          result: "enthrallPerceptionPenalty",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverEnthrallPerceptionPenalty", {
+            spellId: enthrallUnitId,
+            slotLevel: 2,
+            procedure: "rollModifier",
+            result: "enthrallPerceptionPenalty",
+          }),
+          projectionAfter: { lastResult: "enthrallPerceptionPenalty" },
+        },
       ],
     },
     {
       unitId: gustOfWindUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverGustOfWindLine", {
-          spellId: gustOfWindUnitId,
-          slotLevel: 2,
-          procedure: "directionalPersistentArea",
-          result: "directionalPersistentArea",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverGustOfWindLine", {
+            spellId: gustOfWindUnitId,
+            slotLevel: 2,
+            procedure: "directionalPersistentArea",
+            result: "directionalPersistentArea",
+          }),
+          projectionAfter: { lastResult: "directionalPersistentArea" },
+        },
       ],
     },
     {
       unitId: invisibilityUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverInvisibilityDirectCondition", {
-          spellId: invisibilityUnitId,
-          slotLevel: 2,
-          procedure: "directCondition",
-          result: "invisibilityDirectCondition",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverInvisibilityDirectCondition", {
+            spellId: invisibilityUnitId,
+            slotLevel: 2,
+            procedure: "directCondition",
+            result: "invisibilityDirectCondition",
+          }),
+          projectionAfter: { lastResult: "invisibilityDirectCondition" },
+        },
       ],
     },
     {
       unitId: levitateUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverLevitateCreature", {
-          spellId: levitateUnitId,
-          slotLevel: 2,
-          procedure: "controlledVerticalSuspension",
-          result: "levitateCreature",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverLevitateCreature", {
+            spellId: levitateUnitId,
+            slotLevel: 2,
+            procedure: "controlledVerticalSuspension",
+            result: "levitateCreature",
+          }),
+          projectionAfter: { lastResult: "levitateCreature" },
+        },
       ],
     },
     {
       unitId: seeInvisibilityUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverSeeInvisibilityObserverSight", {
-          spellId: seeInvisibilityUnitId,
-          slotLevel: 2,
-          procedure: "seeInvisibleObserverSight",
-          result: "seeInvisibilityObserverSight",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverSeeInvisibilityObserverSight", {
+            spellId: seeInvisibilityUnitId,
+            slotLevel: 2,
+            procedure: "seeInvisibleObserverSight",
+            result: "seeInvisibilityObserverSight",
+          }),
+          projectionAfter: { lastResult: "seeInvisibilityObserverSight" },
+        },
       ],
     },
     {
       unitId: spikeGrowthUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverSpikeGrowthMovementHazard", {
-          spellId: spikeGrowthUnitId,
-          slotLevel: 2,
-          procedure: "areaMovementDistanceDamage",
-          result: "areaMovementDistanceDamage",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverSpikeGrowthMovementHazard", {
+            spellId: spikeGrowthUnitId,
+            slotLevel: 2,
+            procedure: "areaMovementDistanceDamage",
+            result: "areaMovementDistanceDamage",
+          }),
+          projectionAfter: { lastResult: "areaMovementDistanceDamage" },
+        },
       ],
     },
     {
       unitId: webUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverWebRestraintHazard", {
-          spellId: webUnitId,
-          slotLevel: 2,
-          procedure: "persistentAreaSaveConditionEscape",
-          result: "persistentAreaSaveConditionEscape",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverWebRestraintHazard", {
+            spellId: webUnitId,
+            slotLevel: 2,
+            procedure: "persistentAreaSaveConditionEscape",
+            result: "persistentAreaSaveConditionEscape",
+          }),
+          projectionAfter: { lastResult: "persistentAreaSaveConditionEscape" },
+        },
       ],
     },
   ],
@@ -287,13 +286,23 @@ function replaySpikeGrowthMovementHazardRoute(): readonly BattleReducerRouteEven
     throw new Error("Expected Spike Growth caster End Turn to resolve.");
   }
   const move = moveAct(targetTurn.state);
-  const spikeGrowthEffect = requireSpikeGrowthHazardEffect(targetTurn.state);
   route.push(...routeEventsOfSubject(move, "Spike Growth movement discovery"));
   const movement = requireHole(move.initialHoles, "movement");
+  const crossing = movementFill(movement, {
+    path: testMovementPath(
+      { distanceFeet: 5, difficultTerrain: "areaDifficultTerrain" },
+      { distanceFeet: 5 },
+    ),
+    provokedOpportunityAttacks: [],
+    areaDifficultTerrain: movementHazardTerrainAsAsked(movement, {
+      areaId: spikeGrowthAreaId,
+      damageDistanceFeet: 5,
+    }),
+  });
   const needsDamage = resolveBattleSubject({
     state: targetTurn.state,
     subject: move.subject,
-    fills: [spikeGrowthMovementFill(movement, spikeGrowthEffect)],
+    fills: [crossing],
   });
   route.push(...routeEventsOfSubject(needsDamage, "Spike Growth movement"));
   if (needsDamage.tag !== "needsHoles") {
@@ -306,10 +315,7 @@ function replaySpikeGrowthMovementHazardRoute(): readonly BattleReducerRouteEven
   const damaged = resolveBattleSubject({
     state: targetTurn.state,
     subject: move.subject,
-    fills: [
-      spikeGrowthMovementFill(movement, spikeGrowthEffect),
-      damageRollFillWithGroups(damage, [[3, 4]]),
-    ],
+    fills: [crossing, damageRollFillWithGroups(damage, [[3, 4]])],
   });
   route.push(...routeEventsOfSubject(damaged, "Spike Growth damage"));
   if (damaged.tag !== "resolved") {
@@ -457,52 +463,6 @@ function moveAct(state: BattleState): BattleActDiscoveryCandidate & {
     throw new Error("Expected Move act.");
   }
   return act;
-}
-
-function spikeGrowthMovementFill(
-  hole: Extract<BattleHole, { readonly kind: "movement" }>,
-  effect: Extract<
-    BattleActiveEffect,
-    { readonly kind: "areaMovementDistanceDamage" }
-  >,
-): Extract<BattleFill, { readonly kind: "movement" }> {
-  return movementFill(hole, {
-    path: testMovementPath(
-      { distanceFeet: 5, difficultTerrain: "areaDifficultTerrain" },
-      { distanceFeet: 5 },
-    ),
-    provokedOpportunityAttacks: [],
-    areaDifficultTerrain: {
-      kind: "areaDifficultTerrain",
-      sources: [
-        {
-          kind: "areaMovementDistanceDamage",
-          effectRef: effect.effectRef,
-          sourceCombatantId: spellCasterId,
-          sourceProcedureRef: effect.sourceProcedureRef,
-          areaId: spikeGrowthAreaId,
-          damageDistanceFeet: movementFeet(5),
-        },
-      ],
-    },
-  });
-}
-
-function requireSpikeGrowthHazardEffect(
-  state: BattleState,
-): Extract<
-  BattleActiveEffect,
-  { readonly kind: "areaMovementDistanceDamage" }
-> {
-  const effect = state.combatants
-    .get(spellCasterId)
-    ?.activeEffects.find(
-      (candidate) => candidate.kind === "areaMovementDistanceDamage",
-    );
-  if (effect === undefined) {
-    throw new Error("Expected active Spike Growth hazard.");
-  }
-  return effect;
 }
 
 function expectedSpikeGrowthMovementHazardRoute(): readonly BattleReducerRouteEvent[] {
