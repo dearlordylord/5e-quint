@@ -6,38 +6,20 @@ import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 
 type Json = Readonly<Record<string, unknown>>;
 
+type Gap = {
+  readonly fact: string;
+  /** The question's label. */
+  readonly question: string;
+  readonly why: string;
+};
+
 /**
  * Facts that the engine needs and its question doesn't name. A play may say one
  * of them there and nowhere else. An entry goes when its question names the
  * fact: the play that uses it then fails. If the question names it by a new
  * field instead of its kind, add that field to RequestsSchema and `namedBy`.
  */
-const KNOWN_GAPS: readonly {
-  readonly fact: string;
-  /** The question's label. */
-  readonly question: string;
-  readonly why: string;
-}[] = [
-  {
-    fact: "cleaveSecondTargetWithin5FeetOfFirstTarget",
-    question: "Cleave second target",
-    why: "The target is refused without it (#1319, #1351).",
-  },
-  {
-    fact: "attackTargetDistance",
-    question: "Cleave second target",
-    why: "The target is refused without it: the question has no attack request (#1351).",
-  },
-  {
-    fact: "hordeBreakerSecondTargetEligible",
-    question: "Horde Breaker second target",
-    why: "The target is refused without it (#1351).",
-  },
-  {
-    fact: "meleeRedirectTargetWithin5Feet",
-    question: "Attack damage reduction redirect target",
-    why: "The target of Deflect Attacks is refused without it (#1319).",
-  },
+const KNOWN_GAPS: readonly Gap[] = [
   {
     fact: "ongoingSpellTargetWithinRange",
     question: "Ongoing spell target",
@@ -62,11 +44,6 @@ const KNOWN_GAPS: readonly {
     fact: "spellCasterWithinReactionRange",
     question: "Spell-cast Reaction facts",
     why: "Counterspell isn't offered without it, and the question names only the spell that is cast.",
-  },
-  {
-    fact: "weaponMasteryPushDisposition",
-    question: "Attack target",
-    why: "The hit is refused without it once the attacker uses Push, and no question asks where the target ends.",
   },
   {
     fact: "opportunityAttack.cover",
@@ -253,6 +230,7 @@ export function expectOnlyNamedFacts(
   hole: Json,
   fill: Json,
   volunteered: string | undefined,
+  gaps: readonly Gap[] = KNOWN_GAPS,
 ): void {
   const named = namedBy(hole);
   const said = new Set(saidIn(hole, fill));
@@ -261,9 +239,7 @@ export function expectOnlyNamedFacts(
   for (const fact of said) {
     const isException =
       fact === volunteered ||
-      KNOWN_GAPS.some(
-        (gap) => gap.fact === fact && gap.question === hole.label,
-      );
+      gaps.some((gap) => gap.fact === fact && gap.question === hole.label);
     if (named.has(fact) === isException)
       throw new Error(
         isException

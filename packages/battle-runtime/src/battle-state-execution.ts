@@ -5,6 +5,7 @@ import type { BattleDeferredMarkedSecondaryDamage } from "./battle-reducer/marke
 import type {
   BoundSupportedAttackActionOption,
   StatBlockAttackForcedMovementRider,
+  CharacterAttackExecutionSelection,
 } from "./battle-action-options.ts";
 import type { WeaponBonusTemplateMagic } from "./character-weapon-execution-schema.ts";
 import type { AuthoredSpellInvocationCastingFacts } from "./procedure-execution/spell-invocation-casting-facts.ts";
@@ -250,7 +251,6 @@ import type {
   BoundCharacterWeaponAttackActionOption,
   BattleTraitLight,
   BoundAttackExecutionSelection,
-  CharacterAttackExecutionSelection,
   StatBlockAttackGrappleHold,
   SupportedAttackActionOption,
 } from "./battle-action-options.ts";
@@ -2405,12 +2405,6 @@ export type BattleTargetSpatialFact =
       readonly firstTargetId: CombatantId;
       readonly secondTargetId: CombatantId;
     }
-  | ({
-      readonly kind: "weaponMasteryPushDisposition";
-      readonly attackerId: CombatantId;
-      readonly targetId: CombatantId;
-      readonly disposition: BattleShovePushDisposition;
-    } & CharacterAttackExecutionSelection)
   | ({
       readonly kind: "attackTargetDistance";
       readonly actorId: CombatantId;
@@ -6593,7 +6587,11 @@ export type BattleChosenTargetFactRequest<
 > = Kind extends unknown
   ? Omit<
       Extract<BattleTargetSpatialFact, { readonly kind: Kind }>,
-      "targetId" | "carriedCreatureId" | "objectId" | "sightFacts"
+      | "targetId"
+      | "secondTargetId"
+      | "carriedCreatureId"
+      | "objectId"
+      | "sightFacts"
     >
   : never;
 /**
@@ -6602,6 +6600,26 @@ export type BattleChosenTargetFactRequest<
  * answers with one `frightenedSourceSight` fact for each. On an attack roll, a source
  * that is the target is already placed by the attack's own facts.
  */
+/**
+ * How far an Unarmed Strike's target is now, once a creature has moved since the
+ * hit (Punch and Grab): the attack's own distance fact, with the `targetId` and
+ * the `distanceFeet`, which may be out of reach.
+ */
+export type BattleUnarmedStrikeDistanceRequest = {
+  readonly kind: "attackTargetDistance";
+  readonly actorId: CombatantId;
+} & Pick<
+  CharacterAttackExecutionSelection,
+  "procedureRef" | "attackAbility" | "attackDamageType"
+>;
+/**
+ * What the table says of a second creature that takes a mark's extra damage: the
+ * same fact, with its `targetId` and its distance from the marked creature.
+ */
+export type BattleSecondaryDamageTargetRequest = Omit<
+  BattleChosenTargetFactRequest<"visibleSecondaryDamageTarget">,
+  "distanceFromOriginalTargetFeet"
+> & { readonly rangeFromOriginalTargetFeet: MovementFeet };
 export type BattleTargetChoiceHole = Extract<
   RuntimeHole & { readonly label: string },
   { readonly kind: "targetChoice" }
@@ -6621,21 +6639,27 @@ export type BattleTargetChoiceHole = Extract<
     readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
     /**
      * A chosen push of the target straight away from `pusherId` (Repelling
-     * Blast): the fill states where the target ends in one
+     * Blast, the Push mastery property): the fill states where the target ends in one
      * attackForcedMovement fact, pushed at most `upToFeet`, or blocked.
      */
     readonly pushRequest?: BattlePushRequest;
     readonly targetSightRequest?: BattleTargetSightRequest;
     /** Present when the target needs a fact of the table that no other request names. */
-    readonly targetSpatialFactRequest?: BattleChosenTargetFactRequest<
-      | "bardicInspirationTargetWithinRange"
-      | "grappleTargetWithinReach"
-      | "shoveTargetWithinReach"
-      | "stagedConditionShakeAwakeActorWithin5Feet"
-      | "areaControlShakeAwakePhysicalReachability"
-      | "heightenedStepOfTheWindCarryEligible"
-      | "unitFeatureVisibleTargetWithinRange"
-    >;
+    readonly targetSpatialFactRequest?:
+      | BattleUnarmedStrikeDistanceRequest
+      | BattleChosenTargetFactRequest<
+          | "bardicInspirationTargetWithinRange"
+          | "grappleTargetWithinReach"
+          | "shoveTargetWithinReach"
+          | "stagedConditionShakeAwakeActorWithin5Feet"
+          | "areaControlShakeAwakePhysicalReachability"
+          | "heightenedStepOfTheWindCarryEligible"
+          | "unitFeatureVisibleTargetWithinRange"
+          | "cleaveSecondTargetWithin5FeetOfFirstTarget"
+          | "hordeBreakerSecondTargetEligible"
+          | "meleeRedirectTargetWithin5Feet"
+          | "rangedRedirectTargetWithin60FeetWithoutTotalCover"
+        >;
     /**
      * The fact that the target hears the user, which answers a
      * `targetSightRequest` for sight or hearing without `sightFacts`.
@@ -6643,11 +6667,7 @@ export type BattleTargetChoiceHole = Extract<
     readonly targetHearingFactRequest?: BattleChosenTargetFactRequest<"bardicInspirationTargetCanHear">;
     /** The attack is optional: `notTaken` says that none is made. */
     readonly acceptsNotTaken?: true;
-    readonly visibleSecondaryDamageTargetRequest?: {
-      readonly observerId: CombatantId;
-      readonly originalTargetId: CombatantId;
-      readonly rangeFromOriginalTargetFeet: MovementFeet;
-    };
+    readonly visibleSecondaryDamageTargetRequest?: BattleSecondaryDamageTargetRequest;
     readonly attack?: BattleAttackTargetRequest & {
       readonly acceptsObjectTarget?: true;
       /**
@@ -9538,11 +9558,6 @@ export type BattleUnitFeatureDecisionHole = {
   readonly holeId: BattleHoleId;
   readonly kind: "unitFeatureDecision";
   readonly label: string;
-  /** Omitted when the decision owner does not project resolved participants. */
-  readonly participants?: {
-    readonly actorId: CombatantId;
-    readonly targetIds: ReadonlyNonEmptyArray<CombatantId>;
-  };
   readonly choices:
     | readonly ["use", "decline"]
     | typeof BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES

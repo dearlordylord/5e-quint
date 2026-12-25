@@ -964,6 +964,8 @@ const BattleTargetSightRequestSchema = Schema.Struct({
   sightFactsRequiredFor: Schema.Array(CombatantId),
 });
 const VisibleSecondaryDamageTargetRequest = Schema.Struct({
+  kind: Schema.Literal("visibleSecondaryDamageTarget"),
+  sourceProcedureRef: BattleProcedureExecutionRef,
   observerId: CombatantId,
   originalTargetId: CombatantId,
   rangeFromOriginalTargetFeet: MovementFeet,
@@ -1016,19 +1018,6 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     attackerId: CombatantId,
     firstTargetId: CombatantId,
     secondTargetId: CombatantId,
-  }),
-  Schema.Struct({
-    kind: Schema.Literal("weaponMasteryPushDisposition"),
-    attackerId: CombatantId,
-    targetId: CombatantId,
-    procedureRef: BattleAttackProcedureExecutionRef,
-    attackAbility: BattleAttackExecutionAbilitySchema,
-    attackDamageType: DamageTypeSchema,
-    weaponDelivery: Schema.optionalKey(WeaponAttackDeliverySchema),
-    ammunitionMagicBonus: Schema.optionalKey(WeaponMagicBonusSchema),
-    attackName: Schema.optionalKey(Schema.Never),
-    statBlockDamageSelection: Schema.optionalKey(Schema.Never),
-    disposition: BattleImmediateAreaPushDispositionSchema,
   }),
   Schema.Union([
     Schema.Struct({
@@ -1980,13 +1969,10 @@ type FieldWithoutSchema<All extends { readonly kind: string }, Known> = {
 function exhaustiveBattleHoleSchema<S extends Schema.Schema<BattleHole>>(
   schema: S,
   allBattleHolesAreRepresented: (hole: BattleHole) => S["Type"],
-  // Superior Hunter's Prey and Holy Aura still ask with these.
+  // Holy Aura still asks with these.
   otherFieldsAreRepresented: (
     field: FieldWithoutSchema<BattleHole, S["Type"]>,
-  ) =>
-    | "unitFeatureDecision.participants"
-    | "savingThrowOutcome.auraRef"
-    | "savingThrowOutcome.auraOriginId",
+  ) => "savingThrowOutcome.auraRef" | "savingThrowOutcome.auraOriginId",
 ): S {
   void allBattleHolesAreRepresented;
   void otherFieldsAreRepresented;
@@ -3664,6 +3650,31 @@ const BattleHolePayloadMembers = [
         Schema.Struct({
           kind: Schema.Literal("heightenedStepOfTheWindCarryEligible"),
           carrierId: CombatantId,
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("cleaveSecondTargetWithin5FeetOfFirstTarget"),
+          attackerId: CombatantId,
+          firstTargetId: CombatantId,
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("attackTargetDistance"),
+          actorId: CombatantId,
+          procedureRef: BattleAttackProcedureExecutionRef,
+          attackAbility: BattleAttackExecutionAbilitySchema,
+          attackDamageType: DamageTypeSchema,
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("hordeBreakerSecondTargetEligible"),
+          attackerId: CombatantId,
+          sourceProcedureRef: BattleProcedureExecutionRef,
+          originalTargetId: CombatantId,
+        }),
+        Schema.Struct({
+          kind: Schema.Literals([
+            "meleeRedirectTargetWithin5Feet",
+            "rangedRedirectTargetWithin60FeetWithoutTotalCover",
+          ]),
+          sourceId: CombatantId,
         }),
         Schema.Struct(UnitFeatureVisibleTargetFactRequestFields),
       ]),
@@ -10007,6 +10018,22 @@ function serializedBattleHoleExecutionReferences(
           ? []
           : [owned(value.attack.selection.procedureRef, value.attack.actorId)]),
         ...deflectingAreaReferences(value.attack),
+        ...(value.targetSpatialFactRequest?.kind === "attackTargetDistance"
+          ? [
+              owned(
+                value.targetSpatialFactRequest.procedureRef,
+                value.targetSpatialFactRequest.actorId,
+              ),
+            ]
+          : []),
+        ...(value.visibleSecondaryDamageTargetRequest === undefined
+          ? []
+          : [
+              source(
+                value.visibleSecondaryDamageTargetRequest.sourceProcedureRef,
+                value.visibleSecondaryDamageTargetRequest.observerId,
+              ),
+            ]),
         ...[
           value.targetSpatialFactRequest,
           value.targetHearingFactRequest,
@@ -10015,7 +10042,17 @@ function serializedBattleHoleExecutionReferences(
             ? [
                 source(
                   request.sourceProcedureRef,
-                  "bardId" in request ? request.bardId : request.actorId,
+                  Match.value(request).pipe(
+                    Match.when(
+                      { bardId: Match.string },
+                      ({ bardId }) => bardId,
+                    ),
+                    Match.when(
+                      { attackerId: Match.string },
+                      ({ attackerId }) => attackerId,
+                    ),
+                    Match.orElse(({ actorId }) => actorId),
+                  ),
                 ),
               ]
             : [],

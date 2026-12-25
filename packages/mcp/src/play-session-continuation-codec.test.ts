@@ -29,6 +29,7 @@ import {
   goblinId,
   interruptDecisionFill,
   monkDeflectAttacksFocusResource,
+  pushedTargetFill,
   reactionModifierChoice,
   reactionModifierReductionRollFill,
   reactionModifierUnitRefWithProfile,
@@ -564,6 +565,12 @@ describe("canonical Play Session continuation codec", () => {
           triggeredUseDecisionFill(
             requireHole(resolve(prefix), "triggeredUseDecision"),
             "use",
+          ),
+        );
+        prefix.push(
+          pushedTargetFill(
+            requireHole(resolve(prefix), "targetChoice"),
+            pushDisposition,
           ),
         );
       }

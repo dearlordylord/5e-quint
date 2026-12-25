@@ -5,12 +5,9 @@ import type {
   BattleAfterDamageEvent,
   BattleAttackOutcomePoint,
   BattleShovePushOutcome,
-  BattleForcedMovementDisposition,
   BattleState,
-  BattleTargetChoiceHole,
   BattleTargetSpatialFact,
   TriggeredUseFills,
-  TriggeredUseFollowUpFill,
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import type { CantripHitPush } from "../procedure-execution/spell-procedure-execution.ts";
@@ -21,11 +18,11 @@ import {
   distanceBeforePush,
 } from "./distance-after-push.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
+import { straightAwayPushAnswer } from "./straight-away-push.ts";
 import {
   offeredTriggeredUse,
   triggeredUseEntry,
   triggeredUseFollowUp,
-  triggeredUseFollowUpFill,
   withCombatantAtPoint,
   type TriggeredUseBodyEntry,
   type TriggeredUseBodyResult,
@@ -33,6 +30,7 @@ import {
 } from "./triggered-use-stage.ts";
 
 const PUSH_STEP = "cantripHitPush";
+const REPELLING_BLAST = "Repelling Blast";
 
 /** The push a hit of the cast cantrip offers, as admission found it. */
 export type CantripHitPushOffer = CantripHitPush & {
@@ -140,7 +138,7 @@ export function cantripHitPushUseEntry(
       useRef: push.useRef,
       actorId: input.actorId,
       actsOn: [push.targetId],
-      label: "Repelling Blast",
+      label: REPELLING_BLAST,
     }),
     () => ({
       followUps: [step],
@@ -160,14 +158,13 @@ function pushedTarget(input: {
   readonly step: TriggeredUseFollowUp<"targetChoice">;
 }): TriggeredUseBodyResult {
   const { push, step } = input;
-  const fill = triggeredUseFollowUpFill(input.fills, step);
-  if (fill === undefined) {
-    return { tag: "needsHoles", holes: [pushHole(input.actorId, push, step)] };
-  }
-  const disposition = statedPush(input.actorId, push, fill);
-  if (typeof disposition === "string") {
-    return { tag: "invalid", message: disposition };
-  }
+  const answer = straightAwayPushAnswer(
+    { ...push, name: REPELLING_BLAST, pusherId: input.actorId },
+    input.fills,
+    step,
+  );
+  if (answer.tag !== "stated") return answer;
+  const { disposition } = answer;
   const state =
     disposition.kind === "pushed"
       ? endGrapplesAfterStraightAwayPush(
@@ -183,63 +180,4 @@ function pushedTarget(input: {
     shovePushes: [{ targetId: push.targetId, disposition }],
     movedCreatureIds: [],
   };
-}
-
-function pushHole(
-  actorId: CombatantId,
-  push: CantripHitPushOffer,
-  step: TriggeredUseFollowUp<"targetChoice">,
-): BattleTargetChoiceHole {
-  return {
-    kind: "targetChoice",
-    holeId: step.holeId,
-    holeInstanceKey: step.holeInstanceKey,
-    label: "Repelling Blast, where does the target end after the push?",
-    choices: [push.targetId],
-    procedureRef: push.useRef,
-    requiresTableSpatialFact: true,
-    pushRequest: {
-      pusherId: actorId,
-      targetId: push.targetId,
-      upToFeet: movementFeet(push.upToFeet),
-    },
-  };
-}
-
-/** The push the fill states, or why it isn't one this use can make. */
-function statedPush(
-  actorId: CombatantId,
-  push: CantripHitPushOffer,
-  fill: Extract<TriggeredUseFollowUpFill, { readonly kind: "targetChoice" }>,
-): BattleForcedMovementDisposition | string {
-  const fact = pushFact(actorId, push, fill);
-  if (fact === undefined) {
-    return "Repelling Blast takes one attackForcedMovement fact for its caster and the creature hit.";
-  }
-  const { disposition } = fact;
-  if (disposition.kind === "pulled") {
-    return "Repelling Blast pushes the creature straight away; it can't pull it.";
-  }
-  if (disposition.distanceFeet > push.upToFeet) {
-    return `Repelling Blast pushes the creature at most ${push.upToFeet} feet.`;
-  }
-  return disposition.kind === "blocked" && disposition.distanceFeet > 0
-    ? "Repelling Blast: a creature that something stops sooner is pushed the feet it moved; blocked is for a creature that doesn't move."
-    : disposition;
-}
-
-/** The fill's one forced-movement fact for this caster and target, if so. */
-function pushFact(
-  actorId: CombatantId,
-  push: CantripHitPushOffer,
-  fill: Extract<TriggeredUseFollowUpFill, { readonly kind: "targetChoice" }>,
-) {
-  const [fact, ...others] = fill.spatialFacts ?? [];
-  return fill.value === push.targetId &&
-    others.length === 0 &&
-    fact?.kind === "attackForcedMovement" &&
-    fact.attackerId === actorId &&
-    fact.targetId === push.targetId
-    ? fact
-    : undefined;
 }

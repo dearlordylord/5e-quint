@@ -7200,6 +7200,7 @@ function prepareWeaponMasteryCleaveAttack(
           input.state,
           input.subject.actorId,
           input.firstTargetId,
+          cleaveAttack,
         ),
       ]),
     };

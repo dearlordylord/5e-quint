@@ -13,6 +13,7 @@ import {
   battleUnitRefWithSupportProfiles,
 } from "./unit-feature-support.ts";
 import {
+  pushedTargetFill,
   attackDamageDispositionFill,
   attackDamageHoleAfterHit,
   attackDamageUseHoleAfterHit,
@@ -1192,15 +1193,6 @@ describe("battle runtime: Hunter's Prey", () => {
       fighterId,
       goblinId,
       attackExecutionSelectionForSubjectForTest(subject),
-      [
-        {
-          kind: "weaponMasteryPushDisposition" as const,
-          attackerId: fighterId,
-          targetId: goblinId,
-          ...attackExecutionSelectionForSubjectForTest(subject),
-          disposition: pushDisposition,
-        },
-      ],
     );
     const replacement = unitFeatureDecisionFill(
       requireHole(
@@ -1231,7 +1223,17 @@ describe("battle runtime: Hunter's Prey", () => {
       ),
       "use",
     );
-    const pushed = [...hit, order, usePush];
+    const used = [...hit, order, usePush];
+    const pushed = [
+      ...used,
+      pushedTargetFill(
+        requireHole(
+          resolveBattleSubject({ state, subject, fills: used }),
+          "targetChoice",
+        ),
+        pushDisposition,
+      ),
+    ];
     const damaged = [
       ...pushed,
       damageRollFillWithGroups(

@@ -10,7 +10,7 @@ export const STRAIGHT_MOVEMENT_INSTRUCTION =
 export const FORCED_MOVEMENT_INSTRUCTION =
   "When hole.attack.forcedMovementRider is present, a hit pushes or pulls the target: include one attackForcedMovement fact {attackerId, targetId, disposition}, where disposition is {kind: pushed (awayFromAttacker) or pulled (towardAttacker), distanceFeet, destinationId, provokesOpportunityAttacks: false}, or {kind: blocked, distanceFeet, reason, provokesOpportunityAttacks: false} when nothing lets the target move; without it a hit leaves the target where it is, and a miss ignores it.";
 
-/** SRD 5.2.1 classes.md:9207, "Repelling Blast". */
+/** SRD 5.2.1 classes.md:9207, "Repelling Blast", and equipment.md:104, "Push". */
 export const PUSH_REQUEST_INSTRUCTION =
   "When hole.pushRequest is present, the use pushes targetId straight away from pusherId: include one attackForcedMovement fact {attackerId: pusherId, targetId, disposition}, where disposition is {kind: pushed, distanceFeet (at most upToFeet; the feet it moved when something stops it sooner), destinationId, provokesOpportunityAttacks: false}, or {kind: blocked, distanceFeet: 0, reason, provokesOpportunityAttacks: false} when nothing lets the creature move.";
 
@@ -65,7 +65,7 @@ export const IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION =
 export const SPELL_LEAP_INSTRUCTION =
   "When a hole has spellLeapTargetSpatialFactRequest, the spell leaps to a creature within that request's rangeFeet of previousTargetId and not behind Total Cover from it; the spellTarget fact's distanceFeet is still the caster's exact distance, and here it can exceed the spell's rangeFeet. The caster can name itself. If no other creature can be leapt to, answer the hole with noLeapTargetRequest beside it instead: copy that object as the only spatialFacts entry. The spell then ends and keeps what it did.";
 
-/** Cleave, Horde Breaker and Deflect Attacks' redirect (SRD 5.2.1) once their use is chosen. */
+/** Cleave, Horde Breaker, Superior Hunter's Prey and Deflect Attacks' redirect (SRD 5.2.1) once their use is chosen. */
 export const NO_TARGET_INSTRUCTION =
   "When hole.acceptsDecline is true, this is the target of a use that was already chosen. If no creature can be the target, for example because the others are too far away, answer with the fill {kind: unitFeatureDecision, holeId: this hole's holeId, value: decline} instead of a target: the use counts as declined, nothing is spent, and the battle goes on.";
 
@@ -73,9 +73,13 @@ export const NO_TARGET_INSTRUCTION =
 export const IMPOSSIBLE_READIED_SPELL_INSTRUCTION =
   "When endsReactionIfImpossible is true in hole.spellTargetSpatialFactRequest or hole.spellObjectTargetSpatialFactRequest, a readied spell is being released: report the chosen target's distanceFeet and cover as they are now. A distance beyond rangeFeet, or cover total, is a valid answer: it ends the release with no effect, the Reaction stays unspent, the spell stays readied with its Concentration, and the battle goes on. If the caster chooses another target instead, name that one. When a spellTargetAllocation says it and no creature can be a target, the answer is value.allocations [] with spatialFacts []: it ends the release the same way.";
 
-/** A feature's targets, each with a fact of the table (SRD 5.2.1 "Bardic Inspiration", "Preserve Life", "Grapple"). */
+/** A feature's targets, each with a fact of the table (SRD 5.2.1 "Bardic Inspiration", "Preserve Life", "Grapple", "Cleave", "Horde Breaker", "Deflect Attacks", "Grappler"). */
 export const CHOSEN_TARGET_FACT_INSTRUCTION =
-  "When a hole has targetSpatialFactRequest, include one spatialFacts entry for each chosen target that the table confirms: a copy of that request with the target's targetId added (carriedCreatureId for a creature that a Monk carries: it is willing, Large or smaller and within 5 feet; objectId for the metal object of Heat Metal). Without it the fill is refused. When the hole has targetHearingFactRequest too, the target must see or hear the user: if it hears the user, add a copy of that request with the same targetId; if it only sees the user, state the table's sightFacts on the first entry when distance, cover, the sight line, light or obscurement could stop that.";
+  "When a hole has targetSpatialFactRequest, include one spatialFacts entry for each chosen target that the table confirms: a copy of that request with the target's targetId added (carriedCreatureId for a creature that a Monk carries: it is willing, Large or smaller and within 5 feet; objectId for the metal object of Heat Metal; secondTargetId for the second target of Cleave or Horde Breaker, which is within 5 feet of the first and, for Horde Breaker, not attacked by the attacker this turn; when the request is an attackTargetDistance, a creature has moved since the hit: add distanceFeet, the distance between the two now, even out of reach). Without it the fill is refused. When the hole has targetHearingFactRequest too, the target must see or hear the user: if it hears the user, add a copy of that request with the same targetId; if it only sees the user, state the table's sightFacts on the first entry when distance, cover, the sight line, light or obscurement could stop that.";
+
+/** SRD 5.2.1 classes.md:6835, "Superior Hunter's Prey". */
+export const SECONDARY_DAMAGE_TARGET_INSTRUCTION =
+  "When hole.visibleSecondaryDamageTargetRequest is present, include one visibleSecondaryDamageTarget fact {observerId, originalTargetId, sourceProcedureRef, targetId, distanceFromOriginalTargetFeet}: copy the first three from the request, targetId is the chosen creature, and distanceFromOriginalTargetFeet is its distance from originalTargetId, at most rangeFromOriginalTargetFeet. observerId must see the creature: add sightFacts when distance, cover, the sight line, light or obscurement could stop that.";
 
 /** Command, Dissonant Whispers, Fear and Turn Undead (ASSUMPTIONS A96, A116, A181). */
 export const COMPELLED_ROUTE_INSTRUCTION =
