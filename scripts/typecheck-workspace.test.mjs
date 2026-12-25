@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { typecheckPlan, weakenedOptions } from "./typecheck-workspace.mjs";
+import {
+  memoryLimit,
+  typecheckPlan,
+  weakenedOptions,
+} from "./typecheck-workspace.mjs";
 
 const compilerOptions = {
   strict: true,
@@ -97,4 +101,14 @@ test("partial or unknown package includes are rejected", () => {
     assert.throws(() =>
       typecheckPlan({ include: [pattern], compilerOptions }, [core]),
     );
+});
+test("an explicit memory limit wins over the shared program's default", () => {
+  const lockDefault = {
+    GOMEMLIMIT: "3GiB",
+    DND_LOCK_DEFAULT_GOMEMLIMIT: "3GiB",
+  };
+  assert.equal(memoryLimit({}), "6GiB");
+  assert.equal(memoryLimit(lockDefault), "6GiB");
+  assert.equal(memoryLimit({ ...lockDefault, GOMEMLIMIT: "8GiB" }), "8GiB");
+  assert.equal(memoryLimit({ GOMEMLIMIT: "3GiB" }), "3GiB");
 });

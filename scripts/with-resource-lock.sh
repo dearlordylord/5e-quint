@@ -149,8 +149,11 @@ export DND_RESOURCE_LOCK_KIND="$lock_kind"
 
 # Native TypeScript uses Go; Node heap flags alone do not bound its memory.
 # GOMEMLIMIT is a GC target, not a hard RSS limit. Explicit operator settings
-# remain available for checks that need a larger host.
-export GOMEMLIMIT="${GOMEMLIMIT:-3GiB}"
+# remain available for checks that need a larger host. A check that needs more
+# than the default can tell it from an explicit value by the second variable.
+if [[ -z "${GOMEMLIMIT:-}" ]]; then
+  export GOMEMLIMIT=3GiB DND_LOCK_DEFAULT_GOMEMLIMIT=3GiB
+fi
 export GOMAXPROCS="${GOMAXPROCS:-2}"
 export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=3072}"
 

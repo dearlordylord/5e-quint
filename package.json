@@ -104,7 +104,7 @@
     "check:verification-platform": "node scripts/linux-verification/integration.mjs",
     "check:affected-typecheck": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh node scripts/affected-typecheck.integration.mjs",
     "typecheck:affected": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh node scripts/affected-typecheck.mjs",
-    "typecheck": "export GOMEMLIMIT=\"${GOMEMLIMIT:-6GiB}\" && . scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm run typecheck:turbo",
+    "typecheck": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm run typecheck:turbo",
     "typecheck:turbo": "scripts/assert-resource-lock.sh broad && node scripts/typecheck-workspace.mjs",
     "test": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm run test:turbo",
     "test:turbo": "scripts/assert-resource-lock.sh broad && turbo test --concurrency=1 -- --maxWorkers=1",

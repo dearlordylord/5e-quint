@@ -12,6 +12,13 @@ const CONFIG = "tsconfig.workspace.json";
 // These change where modules resolve or what is written, not what is an error.
 const NEUTRAL_OPTIONS = new Set(["paths", "resolveJsonModule"]);
 
+/** The shared program keeps over 4 GiB live, more than the lock's default. */
+export function memoryLimit({ GOMEMLIMIT, DND_LOCK_DEFAULT_GOMEMLIMIT }) {
+  return !GOMEMLIMIT || GOMEMLIMIT === DND_LOCK_DEFAULT_GOMEMLIMIT
+    ? "6GiB"
+    : GOMEMLIMIT;
+}
+
 function readConfig(path) {
   const { config, error } = ts.readConfigFile(path, (file) =>
     readFileSync(file, "utf8"),
@@ -94,6 +101,7 @@ function run(command, args) {
 }
 
 function main() {
+  process.env.GOMEMLIMIT = memoryLimit(process.env);
   const shared = readConfig(resolve(ROOT, CONFIG));
   const packages = workspaceProjectPaths(ROOT)
     .filter((path) => path !== ROOT)
