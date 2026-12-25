@@ -9794,6 +9794,8 @@ function serializedBattleHoleExecutionReferences(
       Match.exhaustive,
     );
   };
+  // The areas, the wind and Levitate can come from any creature's spell, not
+  // only from the act that the movement belongs to.
   const movementFactRequestReferences = (
     request: Extract<
       EncodedBattleHole,
@@ -9809,7 +9811,7 @@ function serializedBattleHoleExecutionReferences(
         directedMove: () => [],
         areaDifficultTerrain: ({ sources }) =>
           sources.flatMap((area) => [
-            source(area.sourceProcedureRef, area.sourceCombatantId),
+            owned(area.sourceProcedureRef, area.sourceCombatantId),
             boundOccurrence(
               area.effectRef,
               activeEffect(area.kind, { kind: "area", areaId: area.areaId }),
@@ -9818,7 +9820,7 @@ function serializedBattleHoleExecutionReferences(
           ]),
         directionalPersistentAreaMovement: ({ areas }) =>
           areas.flatMap((area) => [
-            source(area.sourceProcedureRef, area.sourceCombatantId),
+            owned(area.sourceProcedureRef, area.sourceCombatantId),
             boundOccurrence(
               area.effectRef,
               activeEffect("directionalPersistentArea", {
@@ -9830,7 +9832,7 @@ function serializedBattleHoleExecutionReferences(
             ),
           ]),
         controlledVerticalSuspensionMovement: (suspension) => [
-          source(suspension.sourceProcedureRef, suspension.sourceCombatantId),
+          owned(suspension.sourceProcedureRef, suspension.sourceCombatantId),
           boundOccurrence(
             suspension.effectRef,
             activeEffect("controlledVerticalSuspension"),
