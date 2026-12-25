@@ -7,13 +7,16 @@
 //
 // Only the regular surface: a ChatGPT host takes a Reaction without answers, and
 // isn't asked who could counter it.
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
+  doesNotSeeTheCasting,
   SECOND_CASTER,
   seesTheCasting,
   THIRD_CASTER,
 } from "./cancelled-battle-action.test-support.ts";
 import {
+  fallsWhenItEndsFly,
+  flyingWarlockAndTwoSorcerers,
   reportOfFall,
   slowsTheFaller,
   threeSorcerers,
@@ -31,7 +34,9 @@ import {
   ifAsked,
   offeredCommands,
   reactionIsAvailable,
+  respondersOffered,
   type Answer,
+  type Battle,
   type Json,
 } from "./damage-reaction-table.test-support.ts";
 
@@ -92,9 +97,6 @@ const copiesQuestionOf =
       .map(seesTheCasting)
       .find((fill) => fill !== undefined);
 
-const responderOffered = (played: Played) =>
-  played.operation.result.envelope.frontier.decisionHole?.eligibleResponders;
-
 it.each(RESPONDERS)(
   "of two who could cast Counterspell, %s does, and %s could counter that",
   async (responder, other) => {
@@ -109,7 +111,7 @@ it.each(RESPONDERS)(
         castingOf(offered, responder, [seesTheCasting]),
       );
       expect(offeredCommands(countered)).toContain(REACTION_SPELL);
-      expect(responderOffered(countered)).toEqual([other]);
+      expect(respondersOffered(countered)).toEqual([other]);
       const done = await table.passes(countered, [ifAsked(failsSave(CASTER))]);
       expect(reactionIsAvailable(done, responder)).toBe(false);
       expect(reactionIsAvailable(done, other)).toBe(true);
@@ -142,7 +144,7 @@ it.each(["Shield", "Counterspell"])(
         ),
       );
       expect(offeredCommands(cast)).toContain(REACTION_SPELL);
-      expect(responderOffered(cast)).toContain(THIRD_CASTER);
+      expect(respondersOffered(cast)).toContain(THIRD_CASTER);
       const done = await table.passes(cast, [
         ifAsked(failsSave(CASTER)),
         ifAsked(rollsSpellDamage(1, 1, 1)),
@@ -153,22 +155,37 @@ it.each(["Shield", "Counterspell"])(
   },
 );
 
-it.each(RESPONDERS)(
-  "of two who could cast Feather Fall, %s does, and %s could counter that",
-  async (responder, other) => {
-    const battle = threeSorcerers();
-    await Table.play("regular", battle, async (table) => {
-      const fall = reportOfFall(battle, [SECOND_CASTER, THIRD_CASTER]);
-      const offered = await table.played("resolve_battle_act", fall);
-      const cast = await table.answer(
-        fall.subject,
-        castingOf(offered, responder, [seesTheCasting, slowsTheFaller]),
-      );
-      expect(offeredCommands(cast)).toContain(REACTION_SPELL);
-      expect(responderOffered(cast)).toContain(other);
-      const done = await table.passes(cast, []);
-      expect(reactionIsAvailable(done, responder)).toBe(false);
-      await table.goesOn();
-    });
+const THE_FALL = {
+  "that the table reports": async (table: Table, battle: Battle) => {
+    const fall = reportOfFall(battle, [SECOND_CASTER, THIRD_CASTER]);
+    const offered = await table.played("resolve_battle_act", fall);
+    return { offered, subject: fall.subject };
   },
-);
+  "at the end of Fly": async (table: Table) => {
+    const offered = await fallsWhenItEndsFly(table, doesNotSeeTheCasting);
+    return { offered, subject: undefined };
+  },
+} as const;
+const FALLS = ["that the table reports", "at the end of Fly"] as const;
+
+describe.each(FALLS)("a fall %s", (kind) => {
+  it.each(RESPONDERS)(
+    "of two who could cast Feather Fall, %s does, and %s could counter that",
+    async (responder, other) => {
+      const battle = flyingWarlockAndTwoSorcerers("counterspell");
+      await Table.play("regular", battle, async (table) => {
+        const { offered, subject } = await THE_FALL[kind](table, battle);
+        const cast = await table.answer(
+          subject,
+          castingOf(offered, responder, [seesTheCasting, slowsTheFaller]),
+        );
+        expect(offeredCommands(cast)).toContain(REACTION_SPELL);
+        expect(respondersOffered(cast)).toContain(other);
+        const done = await table.passes(cast, []);
+        expect(reactionIsAvailable(done, responder)).toBe(false);
+        expect(reactionIsAvailable(done, other)).toBe(true);
+        await table.goesOn();
+      });
+    },
+  );
+});

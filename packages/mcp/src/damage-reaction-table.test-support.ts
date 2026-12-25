@@ -462,6 +462,11 @@ export class Table {
     return this.settle(await declines(this, this.#surface, offered), answers);
   }
 
+  /** This creature doesn't take the Reaction that is offered. */
+  declinesFor(offered: Played, responderId: string): Promise<Played> {
+    return declines(this, this.#surface, offered, responderId);
+  }
+
   async endTurn(): Promise<void> {
     await this.act(({ label }) => label === "End Turn", []);
   }
@@ -485,6 +490,10 @@ export const reactionIsAvailable = (played: Played, id: string) =>
   played.operation.result.envelope.checkpoint.combatants.find(
     ({ combatantId: candidate }) => candidate === id,
   )?.reactionAvailable;
+
+/** Who can still take the Reaction that is offered. */
+export const respondersOffered = (played: Played) =>
+  played.operation.result.envelope.frontier.decisionHole?.eligibleResponders;
 
 /** The creature's Hit Points. */
 export const hitPointsOf = (played: Played, id: string) =>

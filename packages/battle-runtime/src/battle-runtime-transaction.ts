@@ -4024,12 +4024,7 @@ function settleCompletionCursor(input: {
   }
   return Match.value(data.completion).pipe(
     Match.when({ kind: "standaloneClose" }, () =>
-      settleStandaloneCompletion({
-        resolution: input.resolution,
-        transaction: data.transaction,
-        data,
-        ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
-      }),
+      settleStandaloneCompletion({ resolution: input.resolution, data }),
     ),
     Match.when({ kind: "replaySubject" }, () =>
       transactionOwnsInactiveInterruptDecision(data, input.resolution)
@@ -4053,28 +4048,23 @@ function settleCompletionCursor(input: {
   );
 }
 
+/**
+ * A subject that is done once its Reaction window is open: it is never resolved
+ * again. While its window waits for another creature, it stays the window's owner.
+ */
 function settleStandaloneCompletion(input: {
   readonly resolution: ResolvedResolution;
-  readonly transaction: BattlePendingTransaction;
   readonly data: BattlePendingTransactionData;
-  readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
 }): CompletionCursorStep {
+  if (transactionOwnsInactiveInterruptDecision(input.data, input.resolution)) {
+    return completionStepForRefresh({
+      resolution: input.resolution,
+      parent: input.data,
+    });
+  }
   const currentFrame = currentInterruptCheckpoint(
     input.resolution.session.state,
   );
-  if (
-    currentFrame !== null &&
-    input.data.checkpointOwnership.tag === "interruptFrontier" &&
-    interruptCheckpointIdentity(currentFrame) ===
-      input.data.checkpointOwnership.checkpoint
-  ) {
-    return resumeCompletionCursor({
-      resolution: input.resolution,
-      data: input.data,
-      parent: null,
-      ...optionalProperty("statBlockCatalog", input.statBlockCatalog),
-    });
-  }
   if (currentFrame === null) return { tag: "stop" };
   const currentFrontier = interruptDecisionFrontier(
     input.resolution.session.state,

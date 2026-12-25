@@ -11,11 +11,12 @@ export const isPassable = (played: Played): boolean => {
   );
 };
 
-/** Nobody takes the Reaction that is offered. */
+/** This creature, by default the first of them, doesn't take the Reaction that is offered. */
 export async function declines(
   table: Table,
   surface: Surface,
   offered: Played,
+  responderId?: string,
 ): Promise<Played> {
   const { decisionHole, replaySubject } =
     offered.operation.result.envelope.frontier;
@@ -23,7 +24,10 @@ export async function declines(
   const fill = {
     kind: "interruptDecision",
     holeId: decisionHole.holeId,
-    value: { kind: "decline", responderId: decisionHole.eligibleResponders[0] },
+    value: {
+      kind: "decline",
+      responderId: responderId ?? decisionHole.eligibleResponders[0],
+    },
   };
   return surface === "chatgpt"
     ? table.played("decline_reaction", { fill })
