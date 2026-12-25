@@ -17,10 +17,19 @@ import { expectSavedShape } from "./saved-game-shape.test-support.ts";
 import { inSavedPlayDirectory } from "./saved-play-directory.test-support.ts";
 import { connected, type Surface } from "./surface-connection.test-support.ts";
 import type { Difference } from "./table-plays.test-support.ts";
+import {
+  PreparedAnswers,
+  type Answer,
+  type Json,
+} from "./damage-reaction-prepared-answers.test-support.ts";
+
+export {
+  ifAsked,
+  type Answer,
+  type Json,
+} from "./damage-reaction-prepared-answers.test-support.ts";
 
 export { SURFACES } from "./surface-connection.test-support.ts";
-export type Json = Readonly<Record<string, unknown>>;
-
 export const BARBARIAN = "barbarian";
 export const OGRE = "ogre";
 export const SECOND_OGRE = "second-ogre";
@@ -32,17 +41,6 @@ export const DRAGONBORN = "dragonborn";
 
 export const CASTER = "caster";
 export const WARLOCK = "warlock";
-
-/** What the table answers to a question, or nothing if it isn't asked that. */
-export type Answer = {
-  (hole: Json): Json | undefined;
-  /** Whether it still waits for its question. By default, until it is used once. */
-  readonly isWaiting?: () => boolean;
-};
-
-/** An answer to a question that needn't come. */
-export const ifAsked = (answer: Answer): Answer =>
-  Object.assign((hole: Json) => answer(hole), { isWaiting: () => false });
 
 /** A battle, and the saved sheets its characters return to when it ends. */
 export type Battle = {
@@ -452,40 +450,6 @@ export class Table {
 }
 
 /** The answers a play prepared, and which of them a question asked for. */
-class PreparedAnswers {
-  readonly #answers: readonly Answer[];
-  readonly #used = new Set<Answer>();
-  readonly #asked: unknown[] = [];
-
-  constructor(answers: readonly Answer[]) {
-    this.#answers = answers;
-  }
-
-  to(holes: readonly Json[]): Json {
-    for (const hole of holes) {
-      for (const answer of this.#answers) {
-        const fill = answer(hole);
-        if (fill !== undefined) {
-          this.#used.add(answer);
-          this.#asked.push(hole.kind);
-          return { kind: hole.kind, holeId: hole.holeId, ...fill };
-        }
-      }
-    }
-    throw new Error(`Nobody answers ${JSON.stringify(holes)}`);
-  }
-
-  expectAllAsked(): void {
-    const unasked = this.#answers.flatMap((answer, index) =>
-      (answer.isWaiting?.() ?? !this.#used.has(answer)) ? [index + 1] : [],
-    );
-    if (unasked.length > 0)
-      throw new Error(
-        `Nobody asked for answer ${unasked.join(", ")} of ${this.#answers.length}, only for ${this.#asked.join(", ")}`,
-      );
-  }
-}
-
 export const casts =
   (spell: string) =>
   ({ label, summary }: typeof ActSchema.Type): boolean =>
