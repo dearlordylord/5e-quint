@@ -30,6 +30,7 @@
         "label": "MCP scenario evidence"
       }
     ],
+    "playedUnits": "Counted since the plays are on record (`plays/`). A scope that this blocks lacks recorded plays; that doesn't mean that something stopped working.",
     "witnessKinds": [
       "contract-test",
       "deterministic-qnt-replay",

@@ -36,6 +36,10 @@ const layerId = Object.freeze({
   mcpScenarioEvidence: "mcp-scenario-evidence",
 });
 
+/** Every scope turned to blocked when this count began, so both reports say why. */
+const PLAYED_UNITS_NOTE =
+  "Counted since the plays are on record (`plays/`). A scope that this blocks lacks recorded plays; that doesn't mean that something stopped working.";
+
 const layerDefinitions = [
   {
     id: layerId.supportCompleteness,
@@ -1482,6 +1486,7 @@ function buildUltraGoldenGate({
     },
     definition: {
       layers: layerDefinitions,
+      playedUnits: PLAYED_UNITS_NOTE,
       witnessKinds: Array.from(ultraGoldenWitnessKinds).sort(),
     },
     status: blockedScopes.length === 0 ? passStatus : blockedStatus,
@@ -1819,7 +1824,7 @@ function renderUltraGoldenGate(gate) {
     "",
     "## Records Played By The Table",
     "",
-    "Counted since the plays are on record (`plays/`). A scope that this blocks lacks recorded plays; that doesn't mean that something stopped working.",
+    PLAYED_UNITS_NOTE,
     "",
     "| Scope | Supported records played |",
     "| --- | ---: |",
