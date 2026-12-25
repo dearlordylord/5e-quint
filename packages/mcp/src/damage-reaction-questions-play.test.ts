@@ -5,7 +5,14 @@
 //
 // .references/srd-5.2.1/spells.md:3129, "Hellish Rebuke": "taking damage from a
 // creature that you can see within 60 feet of yourself".
+import { combatantId } from "@dnd/battle-runtime";
+import { statBlockId } from "@dnd/shared/game-facts";
 import { describe, expect, it } from "vitest";
+import { collectedArmorClass } from "../../battle-runtime/src/battle-reducer/armor-class-collector.ts";
+import {
+  monsterBattleInput,
+  srdStatBlock,
+} from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
 import {
   attacksSecond,
   FactsSchema,
@@ -27,7 +34,10 @@ import {
   failsSave,
   hits,
   keepsListedOrder,
+  misses,
+  noting,
   reportsAsAsked,
+  rolls,
   rollsSpellDamage,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
@@ -47,16 +57,20 @@ import {
   type Json,
   OGRE,
   offeredCommands,
+  reactionIsAvailable,
   SURFACES,
   Table,
 } from "./damage-reaction-table.test-support.ts";
 import { choosesFire } from "./impossible-spell-battle.test-support.ts";
 import { SORCERER, sorcerer } from "./lasting-effects-battle.test-support.ts";
 import { touches } from "./nowhere-to-go-battle.test-support.ts";
+import { takesWith } from "./opportunity-attack-choice.test-support.ts";
 import { Schema } from "effect";
 
 const REBUKE = "castTriggeredReactionSpell";
 const REBUKE_DAMAGE = 8;
+const HALF_COVER = 2;
+const WOLF = "wolf";
 const rollsRebuke = rollsSpellDamage(2, 2, 2, 2);
 
 /** The Warlock takes the Hellish Rebuke that it is offered, and this creature is burned. */
@@ -154,6 +168,19 @@ const twoWarlocks = (): Battle =>
     ],
     monsters: [],
   });
+const warlockWolfAndOgre = (): Battle =>
+  battleOf({
+    battleIdText,
+    characters: [casterSheet("class_warlock", CASTER, 20)],
+    monsters: [
+      monsterBattleInput(
+        combatantId(WOLF),
+        10,
+        srdStatBlock(statBlockId("stat_block_wolf")),
+      ),
+      ogre(OGRE, 5),
+    ],
+  });
 const ogreAndWarlockAgainst = (
   attacker: Parameters<typeof battleOf>[0]["characters"][number],
 ): Battle =>
@@ -168,6 +195,12 @@ const sorcererAndWarlock = (): Battle =>
     characters: [sorcerer(), casterSheet("class_warlock", SECOND_CASTER, 10)],
     monsters: [],
   });
+
+function armorClassIn({ session: { state } }: Battle, id: string): number {
+  const creature = state.combatants.get(combatantId(id));
+  if (creature === undefined) throw new Error(`${id} isn't in the battle.`);
+  return Number(collectedArmorClass(state, creature));
+}
 
 /** Ends turns until it is the Cleric's, whose own spell at an enemy ends the ward. */
 async function endsWard(table: Table): Promise<void> {
@@ -239,6 +272,39 @@ describe.each(SURFACES)("on the %s surface", (surface) => {
       await table.goesOn();
     });
   });
+
+  // playing-the-game.md, "Cover": Half Cover gives a "+2 bonus to AC".
+  it.each([
+    { bonus: HALF_COVER - 1, hit: false },
+    { bonus: HALF_COVER, hit: true },
+  ])(
+    "an Opportunity Attack counts the cover that the walk reported, and isn't told it again: AC + $bonus",
+    async ({ bonus, hit }) => {
+      const battle = casterAndOgre("class_warlock");
+      const total = armorClassIn(battle, CASTER) + bonus;
+      await Table.play(surface, battle, async (table) => {
+        await table.act(isMove, [walksAwayFrom(OGRE, { cover: "half" })]);
+        const place = { distanceFeet: 5, cover: "half" };
+        await expect(
+          takesWith(table, surface, "Greatclub", [
+            attacksFrom(CASTER, place, reportsAsAsked),
+          ]),
+        ).rejects.toThrow("doesn't ask for attackTargetDistance.cover");
+        const done = await table.settle(
+          await table.played("read_battle_state", {}),
+          [
+            attacksFrom(CASTER, 5, reportsAsAsked),
+            rolls(total),
+            ...(hit ? [rollsTwos] : []),
+          ],
+        );
+        expect(offeredCommands(done)).toEqual(hit ? [REBUKE] : []);
+        if (hit) await rebukes(table, done, OGRE);
+        expect(reactionIsAvailable(done, OGRE)).toBe(false);
+        await table.goesOn();
+      });
+    },
+  );
 
   it("an Opportunity Attack by an unseen Ogre can't be answered", async () => {
     await Table.play(surface, casterAndOgre("class_warlock"), async (table) => {
@@ -336,5 +402,40 @@ describe.each(SURFACES)("on the %s surface", (surface) => {
       await rebukes(table, burned, SORCERER);
       await table.goesOn();
     });
+  });
+});
+
+// animals.md:1287 (Pack Tactics): "at least one of the wolf's allies is within 5
+// feet of the creature". ChatGPT sends no facts with the decision.
+it("an ally that came with the decision to attack counts on the regular surface, though the later answer leaves it out", async () => {
+  await Table.play("regular", warlockWolfAndOgre(), async (table) => {
+    await table.act(isMove, [walksAwayFrom(WOLF)]);
+    const questions: Json[] = [];
+    const missed = await takesWith(
+      table,
+      "regular",
+      "Bite",
+      [noting(questions), attacksFrom(CASTER, 5, reportsAsAsked), misses],
+      [
+        {
+          kind: "targetSpatialFacts",
+          holeId: "battle:attack:target",
+          spatialFacts: [
+            {
+              kind: "attackerAllyWithin5FeetOfTarget",
+              attackerId: WOLF,
+              targetId: CASTER,
+              allyId: OGRE,
+            },
+          ],
+        },
+      ],
+    );
+    expect(questions).toMatchObject([
+      { kind: "targetChoice" },
+      { kind: "attackRoll", rollMode: "advantage" },
+    ]);
+    expect(offeredCommands(missed)).toEqual([]);
+    await table.goesOn();
   });
 });

@@ -4684,12 +4684,14 @@ function pendingFrontierRetainedPrefix(
 ): readonly BattleFill[] {
   if (frontier.kind !== "ordinaryHoles") return accepted;
   const askedHoleIds = new Set(frontier.holes.map((hole) => hole.holeId));
-  const answeredHoleIds = new Set(
-    submitted
-      .map((fill) => fill.holeId)
-      .filter((holeId) => askedHoleIds.has(holeId)),
+  const answers = submitted.filter(({ holeId }) => askedHoleIds.has(holeId));
+  return accepted.filter(
+    (fill) =>
+      !answers.some(
+        (answer) =>
+          answer.holeId === fill.holeId && !isTargetAfterItsFacts(fill, answer),
+      ),
   );
-  return accepted.filter((fill) => !answeredHoleIds.has(fill.holeId));
 }
 
 export const PENDING_FRONTIER_RESUBMISSION_CHANGED_MESSAGE =
@@ -4725,7 +4727,10 @@ function pendingFrontierResubmissionIssue(
     : null;
 }
 
-/** The facts that came with a Reaction's decision leave its question for the target open. */
+/**
+ * The facts that came with a Reaction's decision leave its question for the
+ * target open, and stand beside its answer.
+ */
 const isTargetAfterItsFacts = (previous: BattleFill, fill: BattleFill) =>
   previous.kind === "targetSpatialFacts" && fill.kind === "targetChoice";
 

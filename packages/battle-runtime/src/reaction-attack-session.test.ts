@@ -450,44 +450,55 @@ describe("a Reaction attack answered one question at a time", () => {
 
   // spells.md, "Hellish Rebuke": "taking damage from a creature that you can see
   // within 60 feet of yourself".
-  test("one whose straight move came with the decision still asks whether its target can answer the damage", () => {
-    const session = startBattleSessionRight({
-      battleId: battleId("ram-against-rebuke"),
-      combatants: [
-        characterSeed({
-          initiative: 10,
-          currentHp: 200,
-          maxHp: 200,
-          spellcasting: wizardSpellcasting({
-            cantrips: [],
-            preparedSpells: [spellRecord("hellish_rebuke")],
-            spellSlots: [{ spellLevel: 1, count: 1 }],
+  test.each([
+    ["says the move again", [RAMS_FROM_20_FEET]],
+    ["leaves the move out", []],
+    [
+      "gives another length",
+      [{ ...RAMS_FROM_20_FEET, movedFeet: movementFeet(25) }],
+    ],
+  ] as const)(
+    "one whose straight move came with the decision still asks whether its target can answer the damage, and the answer %s",
+    (_what, moves) => {
+      const session = startBattleSessionRight({
+        battleId: battleId("ram-against-rebuke"),
+        combatants: [
+          characterSeed({
+            initiative: 10,
+            currentHp: 200,
+            maxHp: 200,
+            spellcasting: wizardSpellcasting({
+              cantrips: [],
+              preparedSpells: [spellRecord("hellish_rebuke")],
+              spellSlots: [{ spellLevel: 1, count: 1 }],
+            }),
           }),
+          monsterAfter("elk"),
+        ],
+      });
+      const host = table(session);
+      const attack = monsterAttack(session.state, "Ram");
+      const asked = host.takeOpportunity(host.walkAway([[goblinId, attack]]), [
+        {
+          kind: "targetSpatialFacts",
+          holeId: ATTACK_TARGET_HOLE_ID,
+          spatialFacts: [RAMS_FROM_20_FEET],
+        },
+      ]);
+      const target = transactionHoleForTest(asked, "targetChoice");
+      host.reload();
+      const struck = host.hit(asked, [
+        ...moves,
+        ...damageSourceFactsAsAsked(target, {
+          nearSourceId: goblinId,
+          reactorIds: [fighterId],
+          reactorSeesSource: true,
         }),
-        monsterAfter("elk"),
-      ],
-    });
-    const host = table(session);
-    const attack = monsterAttack(session.state, "Ram");
-    const asked = host.takeOpportunity(host.walkAway([[goblinId, attack]]), [
-      {
-        kind: "targetSpatialFacts",
-        holeId: ATTACK_TARGET_HOLE_ID,
-        spatialFacts: [RAMS_FROM_20_FEET],
-      },
-    ]);
-    const target = transactionHoleForTest(asked, "targetChoice");
-    const struck = host.hit(asked, [
-      RAMS_FROM_20_FEET,
-      ...damageSourceFactsAsAsked(target, {
-        nearSourceId: goblinId,
-        reactorIds: [fighterId],
-        reactorSeesSource: true,
-      }),
-    ]);
-    expect(hpLost(session.state, host.state())).toBe(1 + 1 + 3);
-    expect(host.isOffered(struck)).toBe(true);
-  });
+      ]);
+      expect(hpLost(session.state, host.state())).toBe(1 + 1 + 3);
+      expect(host.isOffered(struck)).toBe(true);
+    },
+  );
 
   test("a hydra makes one with each head on one trigger", () => {
     const session = sessionWith(monsterAfter("hydra"));
