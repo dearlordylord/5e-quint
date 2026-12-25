@@ -5,7 +5,7 @@ import {
 import { Match } from "effect";
 import {
   ALLY_BESIDE_TARGET_INSTRUCTION,
-  ATTACKER_SIGHT_INSTRUCTION,
+  ATTACK_SIGHT_INSTRUCTION,
   COMPELLED_ROUTE_INSTRUCTION,
   DAMAGE_RELATIONSHIP_INSTRUCTION,
   DAMAGE_TAKEN_REACTION_INSTRUCTION,
@@ -29,7 +29,6 @@ import {
   SPELL_LEAP_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
-  TARGET_SIGHT_INSTRUCTION,
 } from "../battle-table-fact-instructions.ts";
 import type { AttackTargetRequest } from "./battle-target-fact-schema.ts";
 
@@ -59,6 +58,10 @@ const FACT_INSTRUCTIONS: readonly {
       "damageTakenReactionRequests" in hole &&
       hole.damageTakenReactionRequests !== undefined,
     instruction: DAMAGE_TAKEN_REACTION_INSTRUCTION,
+  },
+  {
+    applies: asksWhoSeesWhom,
+    instruction: ATTACK_SIGHT_INSTRUCTION,
   },
   {
     applies: (hole) =>
@@ -178,16 +181,24 @@ const ATTACK_TARGET_FACT_INSTRUCTIONS = [
   ["endsReactionIfImpossible", IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION],
 ] as const satisfies readonly (readonly [keyof AttackTargetRequest, string])[];
 
-type FactRequestKind = NonNullable<
-  AttackTargetRequest["factRequests"]
->[number]["kind"];
-
-/** How the table answers each fact that the question names by its kind. */
-const REQUESTED_FACT_INSTRUCTIONS = {
-  attackerAllyWithin5FeetOfTarget: ALLY_BESIDE_TARGET_INSTRUCTION,
-  attackTargetDistance: ATTACKER_SIGHT_INSTRUCTION,
-  attackTargetCannotSeeAttacker: TARGET_SIGHT_INSTRUCTION,
-} as const satisfies Record<FactRequestKind, string>;
+/** Whether an attack or a spell's attack asks who sees whom. */
+function asksWhoSeesWhom(hole: BattleHole): boolean {
+  const requests = [
+    ...("attack" in hole &&
+    hole.attack !== undefined &&
+    "factRequests" in hole.attack
+      ? (hole.attack.factRequests ?? [])
+      : []),
+    ...("spellAttackFactRequests" in hole
+      ? (hole.spellAttackFactRequests ?? [])
+      : []),
+  ];
+  return requests.some(
+    (request) =>
+      request.kind === "attackTargetCannotSeeAttacker" ||
+      ("field" in request && request.field === "targetSightFacts"),
+  );
+}
 
 function attackTargetInstructions(
   attack: AttackTargetRequest | undefined,
@@ -196,9 +207,11 @@ function attackTargetInstructions(
     ...ATTACK_TARGET_FACT_INSTRUCTIONS.flatMap(([field, instruction]) =>
       attack?.[field] === undefined ? [] : [instruction],
     ),
-    ...(attack?.factRequests ?? []).map(
-      ({ kind }) => REQUESTED_FACT_INSTRUCTIONS[kind],
-    ),
+    ...(attack?.factRequests?.some(
+      ({ kind }) => kind === "attackerAllyWithin5FeetOfTarget",
+    ) === true
+      ? [ALLY_BESIDE_TARGET_INSTRUCTION]
+      : []),
   ];
 }
 
