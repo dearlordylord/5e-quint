@@ -50,6 +50,8 @@ export type CharacterWishes = {
   readonly abilityScores: Json;
   /** Taken where a question offers them; its own first options fill what's missing. */
   readonly options: readonly string[];
+  /** The options of the one question whose hole id ends with the key. */
+  readonly byQuestion?: Readonly<Record<string, readonly string[]>>;
   readonly finalize?: Json;
 };
 
@@ -64,6 +66,10 @@ function answered(question: Question, wishes: CharacterWishes): Json {
       value: wishes.abilityScores,
     };
   }
+  const asked = Object.entries(wishes.byQuestion ?? {}).find(([key]) =>
+    holeId.endsWith(key),
+  )?.[1];
+  if (asked !== undefined) return { kind: "choice", holeId, optionIds: asked };
   const offered = options.map(({ optionId }) => optionId);
   const most = cardinality?.count ?? cardinality?.max;
   const wished = wishes.options

@@ -234,45 +234,10 @@ const qntRegistryExemptions = [
   },
   {
     ownerPath:
-      "packages/battle-runtime/battle-runtime-next-attack-roll-mode-route-facts.qnt",
-    category: "leaf-type-vocabulary",
-    evidence:
-      "Generic next-Attack-Roll mode route fact vocabulary leaf imported by the focused route connector without owning reducer semantics.",
-  },
-  {
-    ownerPath:
-      "packages/battle-runtime/battle-runtime-opportunity-attack-denial-route-facts.qnt",
-    category: "leaf-type-vocabulary",
-    evidence:
-      "Generic reaction-interdiction route fact vocabulary leaf imported by the focused route connector without owning reducer semantics.",
-  },
-  {
-    ownerPath:
-      "packages/battle-runtime/battle-runtime-condition-rider-route-facts.qnt",
-    category: "leaf-type-vocabulary",
-    evidence:
-      "Generic condition-rider route fact vocabulary leaf imported by the focused route connector without owning reducer semantics.",
-  },
-  {
-    ownerPath:
       "packages/battle-runtime/battle-runtime-marked-damage-immunity-route-facts.qnt",
     category: "leaf-type-vocabulary",
     evidence:
       "Generic marked-damage and condition-immunity route fact vocabulary leaf imported by the focused route connector without owning reducer semantics.",
-  },
-  {
-    ownerPath:
-      "packages/battle-runtime/battle-runtime-object-light-rider-route-facts.qnt",
-    category: "leaf-type-vocabulary",
-    evidence:
-      "Generic object/light route fact vocabulary leaf imported by the focused route connector without owning reducer semantics.",
-  },
-  {
-    ownerPath:
-      "packages/battle-runtime/battle-runtime-mixed-target-outcome-route-facts.qnt",
-    category: "leaf-type-vocabulary",
-    evidence:
-      "Generic mixed-target outcome route fact vocabulary leaf imported by the focused route connector without owning reducer semantics.",
   },
   {
     ownerPath:

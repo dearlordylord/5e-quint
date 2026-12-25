@@ -437,6 +437,24 @@ origin for remote spell forces. Resolving after the attack avoids nesting
 Concentration saves, 0 Hit Points, or Reactions inside the triggering attack,
 and Spiritual Weapon specifies that the caster makes the attack.
 
+## A200: Fire Shield's damage is damage from the shielded creature
+
+**Assumption:** The damage that Fire Shield deals to an attacker counts as
+damage from the creature that the shield protects. An attacker that takes it can
+answer with a Reaction to damage from a creature, such as Hellish Rebuke or
+Retaliation, if the Reaction's other conditions hold.
+
+That creature is also the spell's caster, because the spell's range is Self.
+When the spell comes from a Ring of Spell Storing, the wearer counts as its
+caster, whoever stored it.
+
+**Rules basis / gap:** `spells.md`, "Hellish Rebuke", and `classes.md`,
+"Retaliation", are triggered by "taking damage from a creature" and "damage from
+a creature". `spells.md`, "Fire Shield", says that "the shield erupts with
+flame" and that the attacker takes damage "from a warm shield", and doesn't say
+whether that is damage from the creature. `spells.md`, "Range", and
+`magic-items.md`, "Ring of Spell Storing", settle who the caster is.
+
 ## A155: The table says which shots Wind Wall deflects, and a deflected shot rolls to hit and misses
 
 **Assumption:** The table determines whether a target is behind Wind Wall and
