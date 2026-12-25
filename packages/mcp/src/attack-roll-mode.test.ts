@@ -171,7 +171,7 @@ describe.each(SURFACES)(
           await table.act(dodges, []);
           await table.endTurn();
           await asksForRoll(table, castsSpell(spell), [
-            choosesFire,
+            ...(spell === "Chromatic Orb" ? [choosesFire] : []),
             castsAt(HUNTED, undefined, { distanceFeet: 30 }),
           ]);
           await takesOnlyDisadvantage(table, afterTheMiss);
