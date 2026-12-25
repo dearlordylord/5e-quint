@@ -100,6 +100,8 @@ export type {
   BattleObjectDamageDisposition,
   BattleObjectDamageOutcome,
   BattleOpportunityAttackThreat,
+  BattleOpportunityAttackThreatReport,
+  BattleOpportunityAttackReactor,
   BattleCreatureSpaceTraversalMovementFact,
   BattleMovementPath,
   BattleMovementPathSegment,

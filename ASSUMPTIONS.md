@@ -3723,6 +3723,42 @@ A Reaction readied for the casting comes "right after the trigger finishes"
 [Admission](packages/battle-runtime/src/battle-reducer/dispatcher.ts) ·
 [Extra attacks](packages/battle-runtime/src/battle-reducer/attack-main.ts).
 
+## A189: The movement question names each creature that could make an Opportunity Attack, and the table names whose reach the walk leaves
+
+**Assumption:** The battle keeps no map, so the movement question names every
+creature that could make an Opportunity Attack against the mover: it is another
+creature, it has its Reaction, it can see the mover somewhere, it has a melee
+attack, and the mover hasn't taken the Disengage action. The table lists in
+`provokedOpportunityAttacks` each of these whose reach the walk leaves, with the
+distance right before the mover leaves it, and leaves out one from which the
+mover has Total Cover.
+
+The list doesn't check the speed the walk uses, so it still names a creature for
+a mover that provokes no Opportunity Attack when it flies (Flyby). The battle
+checks that, and the sight the table states for the walk, when the walk is
+answered, and then it offers nothing.
+
+A report that names no attack is offered to the creature with each melee attack
+that reaches the reported distance, and it chooses one or lets it pass. A report
+for which none of them reach, or with Total Cover, is refused. An attack that is
+"Melee or Ranged" is offered only as a melee attack. A Stat Block's natural
+attacks count as weapons. A report for a creature with no melee attack it can
+make is accepted and offers nothing.
+
+**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md:1121`,
+"Opportunity Attacks": "You can make an Opportunity Attack when a creature that
+you can see leaves your reach using its action, its Bonus Action, its Reaction,
+or one of its speeds. To make the Opportunity Attack, take a Reaction to make one
+melee attack with a weapon or an Unarmed Strike against the provoking creature."
+`.references/srd-5.2.1/rules-glossary.md:750`, "Disengage": "your movement
+doesn't provoke Opportunity Attacks for the rest of the current turn." The rules
+don't say which of its melee attacks the creature uses, so it chooses. They don't
+say whether a monster's natural attack, such as a Bite, is a weapon; the model
+takes it as one.
+
+[Question](packages/battle-runtime/src/battle-reducer/opportunity-attack-reactors.ts) ·
+[Instructions](packages/mcp/src/battle-table-fact-instructions.ts).
+
 ## A196: Cover that the table doesn't name for an attacker is none
 
 **Assumption:** When the table reports an attack and says nothing of cover on the

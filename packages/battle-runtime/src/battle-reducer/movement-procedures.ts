@@ -49,6 +49,7 @@ import type {
   BattleMovementFillValue,
   BattleMovementFillValueCommon,
   BattleOpportunityAttackThreat,
+  BattleOpportunityAttackThreatReport,
   BattleResolutionInput,
   BattleResolutionInputForSubject,
   BattleResolutionResult,
@@ -97,6 +98,7 @@ import { checkSharedDamageDispositions } from "./shared-damage-disposition.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import { rolledDiceFillForHole } from "./fill-hole-protocol.ts";
 import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
+import { opportunityAttackThreatsForReports } from "./opportunity-attack-reactors.ts";
 import { validateControlledVerticalSuspensionMovementFact } from "./controlled-vertical-suspension.ts";
 import { stateWithLaterSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import {
@@ -771,7 +773,7 @@ export function parseBattleMovement(
     };
   }
   /* v8 ignore stop -- @preserve */
-  const threats = validateMovementOpportunityThreats(
+  const threats = movementOpportunityThreats(
     state,
     moverId,
     fill.value.provokedOpportunityAttacks,
@@ -850,6 +852,18 @@ function movementFrightenedIssue(
         facts: value.frightenedSourceApproaches,
         fleesFromId: limit.fleesFromId,
       });
+}
+
+/** The table's reports as threats, each checked against the battle. */
+function movementOpportunityThreats(
+  state: BattleState,
+  moverId: CombatantId,
+  reports: readonly BattleOpportunityAttackThreatReport[],
+): ReturnType<typeof validateMovementOpportunityThreats> {
+  const reported = opportunityAttackThreatsForReports(state, moverId, reports);
+  return reported.tag === "invalid"
+    ? reported
+    : validateMovementOpportunityThreats(state, moverId, reported.threats);
 }
 
 function validateMovementOpportunityThreats(

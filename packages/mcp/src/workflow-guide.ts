@@ -1,5 +1,6 @@
 import { workflowInputExamples } from "./workflow-input-examples.ts";
 import { Match } from "effect";
+import { OPPORTUNITY_ATTACK_DECISION_INSTRUCTION } from "./battle-table-fact-instructions.ts";
 import type { McpToolSurface } from "./mcp-tool-surface.ts";
 
 export function workflowGuide(toolSurface: McpToolSurface) {
@@ -10,6 +11,7 @@ export function workflowGuide(toolSurface: McpToolSurface) {
     fillOperation,
     resolveOperation,
     battleInputLocation,
+    opportunityAttackDecision,
   } = workflowTools(toolSurface);
   return {
     lifecycle: [
@@ -28,6 +30,7 @@ export function workflowGuide(toolSurface: McpToolSurface) {
       toolSurface === "chatgpt"
         ? "Select an Act through its readyCalls entry with copied arguments, even when it has initialHoles. The returned pending transaction owns that operation; supply one ordinary fact at a time through provide_battle_input with fill and no subject. For an attack target hole, copy actorId and the complete branch-specific selection from hole.attack into the attackTargetDistance fact."
         : `If an act has initialHoles, call ${fillOperation} with the typed subject and one typed fill at a time, reusing the same subject until result.tag is resolved. For an attack target hole, copy actorId from hole.attack.actorId and copy the complete branch-specific selection from hole.attack.selection into the attackTargetDistance fact.`,
+      `A movement hole's opportunityAttackReactors names each creature that could make an Opportunity Attack against the mover. Ask the table whose reach the walk leaves, and list each such creature in value.provokedOpportunityAttacks as {reactorId, distanceFeet} with no attack. When that creature can still make one, the battle asks it in an Opportunity Attack decision which of its melee attacks it makes, or whether it lets the attack pass. ${opportunityAttackDecision}`,
       "Ranged Spell Attacks use one canonical spell range, not separate normal/long bands: provide the exact caster-to-target distance and keep it at or below the returned rangeFeet. When requiresEnemyProximityQualification is true, supply one rangedAttackEnemyProximity fact with attackerId set to casterId and procedureRef set to sourceProcedureRef. A ranged weapon or Stat Block attack, whose hole.attack.targetConstraint.kind is rangedRange, needs the same fact with attackerId and procedureRef copied from hole.attack.actorId and hole.attack.selection.procedureRef. Its enemies array records each contextual enemy with enemyId, exact distanceFeet, and enemyCanSeeAttacker, independently of the selected target; the engine checks Incapacitated. Use enemies: [] only after checking that no enemies qualify.",
       "For a saving-throw area request, use its returned areaInput requirement to choose the value.area branch. Supply every requested table fact. An explicitly empty object-facts array answers that no objects are being reported in the area; an omitted array is not that answer.",
       toolSurface === "chatgpt"
@@ -123,6 +126,8 @@ function workflowTools(surface: McpToolSurface) {
       fillOperation: "provide_battle_input, with fill and without subject",
       resolveOperation:
         "the owning named tool from chatGptBattleOperations, omitting fill",
+      opportunityAttackDecision:
+        "Each envelope.frontier.choices entry names its attack in presentation.name; take it with the readyCalls entry whose choice.selection matches that choice's subject, which tells apart two attacks of the same name by attackAbility and attackDamageType, or pass with decline_reaction.",
     })),
     Match.when("regular", () => ({
       characterMutation: "apply_character_session_operation",
@@ -132,6 +137,7 @@ function workflowTools(surface: McpToolSurface) {
         "envelope.frontier.holes and their areaInput requirements",
       fillOperation: "fill_battle_hole",
       resolveOperation: "resolve_battle_act",
+      opportunityAttackDecision: OPPORTUNITY_ATTACK_DECISION_INSTRUCTION,
     })),
     Match.exhaustive,
   );
