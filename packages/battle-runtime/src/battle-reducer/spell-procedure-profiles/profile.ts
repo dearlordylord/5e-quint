@@ -320,6 +320,7 @@ export function classCantripRangeIncreasedSpell<
   return {
     ...spell,
     mechanics,
+    authoredRange: spell.mechanics.range,
     spellDefinitionRuleFacts: { ...spell.spellDefinitionRuleFacts, range },
   };
 }

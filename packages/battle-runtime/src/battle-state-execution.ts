@@ -258,6 +258,8 @@ import type { BattlePendingProcedure } from "./battle-pending-procedure.ts";
 
 export type BattleSpellAdmissionSource = SpellAdmissionIdentity & {
   readonly mechanics: SpellMechanics;
+  /** The record's own range, when the caster's features increased it. */
+  readonly authoredRange?: SpellMechanics["range"];
   /** Projected exactly once while authored spell admission is still in scope. */
   readonly spellDefinitionRuleFacts: SpellDefinitionRuleFacts;
   readonly castingSource: SpellCastingSource;
@@ -275,7 +277,7 @@ export type BattleSpellAdmissionSource = SpellAdmissionIdentity & {
  */
 export type BattleSpellExecutionSource = Omit<
   BattleSpellAdmissionSource,
-  "mechanics"
+  "mechanics" | "authoredRange"
 >;
 
 /**
@@ -285,8 +287,12 @@ export type BattleSpellExecutionSource = Omit<
  */
 export function battleSpellExecutionSourceFromAdmission<
   S extends BattleSpellAdmissionSource,
->(source: S): Omit<S, "mechanics"> {
-  const { mechanics: _mechanics, ...executionSource } = source;
+>(source: S): Omit<S, "mechanics" | "authoredRange"> {
+  const {
+    mechanics: _mechanics,
+    authoredRange: _authoredRange,
+    ...executionSource
+  } = source;
   return executionSource;
 }
 import type {

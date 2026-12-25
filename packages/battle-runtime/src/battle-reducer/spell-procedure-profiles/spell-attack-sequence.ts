@@ -390,30 +390,11 @@ function spellAttackSequenceRangeIsCanonical(
 ): boolean {
   return (
     mechanics.range.kind === "point" &&
-    typeof mechanics.range.feet === "number" &&
-    spellAttackSequenceRangeFeetIsCanonical(
-      mechanics.level,
-      mechanics.range.feet,
-    ) &&
+    mechanics.range.feet === 120 &&
     spellMechanicsObjectHasOnlyKeys(
       mechanics.range,
       SPELL_ATTACK_SEQUENCE_RANGE_FIELDS,
     )
-  );
-}
-
-/**
- * A range of 120 feet. A cantrip's can be more by 30 feet per Warlock level
- * (Eldritch Spear, SRD 5.2.1 classes.md:9083).
- */
-function spellAttackSequenceRangeFeetIsCanonical(
-  level: number,
-  feet: number,
-): boolean {
-  const increaseFeet = feet - 120;
-  return (
-    increaseFeet === 0 ||
-    (level === 0 && increaseFeet > 0 && increaseFeet % 30 === 0)
   );
 }
 
@@ -453,9 +434,8 @@ function spellAttackSequenceLevel(
 }
 
 function spellAttackSequenceHeaderEnvelopeIsCanonical(
-  mechanics: SpellMechanics,
+  mechanics: SpellAttackSequenceMechanics,
 ): boolean {
-  if (mechanics.family !== "activation") return false;
   return (
     spellAttackSequenceLevel(mechanics.level) !== null &&
     mechanics.school === "evocation" &&
@@ -482,8 +462,9 @@ function spellAttackSequencePhaseHasMultiAttackTargeting(
   );
 }
 
-function spellAttackSequenceIsRepresented(mechanics: SpellMechanics): boolean {
-  if (mechanics.family !== "activation") return false;
+function spellAttackSequenceIsRepresented(
+  mechanics: SpellAttackSequenceMechanics,
+): boolean {
   const canonicalHeaderEnvelope =
     spellAttackSequenceHeaderEnvelopeIsCanonical(mechanics);
   const level = spellAttackSequenceLevel(mechanics.level);
@@ -1155,6 +1136,16 @@ function spellAttackSequenceTargetInspection(
   };
 }
 
+/** The record with its own range, which a feature can have increased (Eldritch Spear). */
+function authoredActivationMechanics({
+  mechanics,
+  authoredRange,
+}: SpellMechanicsAdmissionSource): SpellAttackSequenceMechanics | undefined {
+  return mechanics.family === "activation"
+    ? { ...mechanics, range: authoredRange ?? mechanics.range }
+    : undefined;
+}
+
 function admitSpellAttackSequenceMechanics(
   source: SpellMechanicsAdmissionSource,
 ): SpellProcedureMechanicsInspection<
@@ -1163,13 +1154,10 @@ function admitSpellAttackSequenceMechanics(
   SpellAttackSequenceInvocation,
   ReturnType<typeof spellAttackSequenceIssueResult>
 > {
-  if (!spellAttackSequenceIsRepresented(source.mechanics)) {
+  const mechanics = authoredActivationMechanics(source);
+  if (mechanics === undefined || !spellAttackSequenceIsRepresented(mechanics)) {
     return { tag: "notRepresented" };
   }
-  if (source.mechanics.family !== "activation") {
-    return { tag: "notRepresented" };
-  }
-  const mechanics = source.mechanics;
   const level = spellAttackSequenceLevel(mechanics.level);
   const { phaseIndex, inspectedPhaseIndex, attackPhase } =
     spellAttackSequencePhaseInspection(mechanics);

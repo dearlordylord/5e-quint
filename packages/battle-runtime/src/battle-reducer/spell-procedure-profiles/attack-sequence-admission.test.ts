@@ -5,6 +5,7 @@ import {
   spellActivationAttachmentPath,
   spellActivationEffectPath,
   spellActivationPhasePath,
+  spellMechanicsHeaderPath,
 } from "@dnd/surface/surface/spell-mechanics-path";
 import { spellRecord } from "../../unit-profile-admission-spell-record.test-support.ts";
 import { spellAttackSequenceProfile } from "./spell-attack-sequence.ts";
@@ -15,6 +16,42 @@ import {
 } from "./ongoing-spell-procedure-admission.test-support.js";
 
 describe("Spell attack-sequence procedure admission", () => {
+  // SRD 5.2.1 spells.md, "Eldritch Blast": "Range: 120 feet".
+  test.each([
+    ["admits 120 feet that a caster's features increased to 270", 120, 270],
+    ["refuses a record of 150 feet", 150, undefined],
+    ["refuses a record of 90 feet that was increased to 120", 90, 120],
+  ] as const)("%s", (_case, authoredFeet, increasedFeet) => {
+    const base = spellRecord("eldritch_blast");
+    if (base.mechanics.family !== "activation") {
+      throw new Error("Expected activation mechanics.");
+    }
+    const point = (feet: number) => ({
+      kind: "point" as const,
+      feet: DistanceFeet.make(feet),
+    });
+    const source = mechanicsSourceWithBaseDefinitionFacts(base, {
+      ...base.mechanics,
+      range: point(increasedFeet ?? authoredFeet),
+    });
+    const result = spellAttackSequenceProfile.admitMechanics(
+      increasedFeet === undefined
+        ? source
+        : { ...source, authoredRange: point(authoredFeet) },
+    );
+    expect(result.tag).toBe(authoredFeet === 120 ? "supported" : "unsupported");
+    expect(result.tag === "unsupported" ? issuesOf(result) : []).toEqual(
+      authoredFeet === 120
+        ? []
+        : [
+            {
+              failedFact: "range",
+              mechanicsPath: spellMechanicsHeaderPath("range"),
+            },
+          ],
+    );
+  });
+
   test("retains Eldritch Blast ownership after attachment deletion", () => {
     const base = spellRecord("eldritch_blast");
     if (base.mechanics.family !== "activation") {
