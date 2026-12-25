@@ -1,5 +1,7 @@
 import { BattleActKeySchema } from "./battle-act-selection.ts";
 import {
+  BattleAreaId,
+  BattleEffectExecutionRef,
   BattleHoleIdSchema,
   BattleSubjectSchema,
   BattleInterruptProcedureChoiceSchema,
@@ -84,6 +86,15 @@ export const ChatGptBattleGuidanceSchema = Schema.Union([
           requiredArguments: Schema.Tuple([
             Schema.Literals(REPORTED_TABLE_FACT_NAMES),
           ]),
+          /** The castings that sameSpellAreaMembership speaks to, one entry each. */
+          otherCastings: Schema.optionalKey(
+            Schema.Array(
+              Schema.Struct({
+                areaId: BattleAreaId,
+                effectRef: BattleEffectExecutionRef,
+              }),
+            ),
+          ),
         }),
         Schema.Struct({
           kind: Schema.Literal("unavailable"),

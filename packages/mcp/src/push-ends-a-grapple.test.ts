@@ -25,6 +25,7 @@ import {
   battleOf,
   longswordFighterScenario,
   tacticalMasterAndBerserker,
+  tenFeet,
 } from "./damage-reaction-battle.test-support.ts";
 import type { Played } from "./damage-reaction-played.test-support.ts";
 import {
@@ -114,10 +115,16 @@ const PushedHoleSchema = Schema.Struct({
 });
 
 /** The Fighter hits a creature 5 feet away and pushes it so many feet. */
-const pushes = (table: Table, targetId: string, distanceFeet: number) =>
+const pushes = (
+  table: Table,
+  targetId: string,
+  distanceFeet: number,
+  ...first: readonly Answer[]
+) =>
   table.act(
     ({ summary }) => summary.includes("with Longsword"),
     [
+      ...first,
       attacksFrom(targetId, 5),
       (hole) =>
         hole.label === "Tactical Master mastery replacement"
@@ -138,12 +145,27 @@ const pushes = (table: Table, targetId: string, distanceFeet: number) =>
               ],
             }
           : undefined,
-      hits,
+      ifAsked(hits),
       keepsListedOrder,
       rollsTwos,
       ifAsked(declines),
     ],
   );
+
+const critically: Answer = (hole) =>
+  hole.kind === "attackRoll"
+    ? {
+        value: { total: 28, d20TestRoll: { tag: "single", naturalD20: 20 } },
+      }
+    : undefined;
+
+/** The Fighter walks around the creature it holds, and stays beside it. */
+const walksAround: readonly Answer[] = [
+  (hole) =>
+    hole.label === "Remarkable Athlete" ? { value: "use" } : undefined,
+  (hole) =>
+    hole.kind === "movement" ? { value: tenFeet("walk", []) } : undefined,
+];
 
 const creature = (played: Played, id: string) =>
   played.operation.result.envelope.checkpoint.combatants.find(
@@ -192,6 +214,24 @@ describe.each(SURFACES)("a push in a grapple on the %s surface", (surface) => {
         expect(after?.movement.speedFeet).toBe(0);
         await table.goesOn();
       });
+    });
+  });
+
+  // classes.md:4874 (Remarkable Athlete): "immediately after you score a Critical
+  // Hit, you can move up to half your Speed without provoking Opportunity Attacks."
+  it("ends the grapple of a pusher who moved after the hit", async () => {
+    await Table.play(surface, tacticalMasterAndBerserker(), async (table) => {
+      await fighterGrapples(table);
+      const struck = await pushes(
+        table,
+        BARBARIAN,
+        5,
+        critically,
+        ...walksAround,
+      );
+      const after = creature(await table.passes(struck, []), BARBARIAN);
+      expect(after?.conditions).not.toContain("grappled");
+      await table.goesOn();
     });
   });
 });

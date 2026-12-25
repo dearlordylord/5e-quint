@@ -40,3 +40,9 @@ export const crossesSpaceOf = (
     },
   },
 });
+
+/** The jumper lands in Difficult Terrain and keeps its feet. */
+export const LANDS_ON_ROUGH_GROUND = {
+  kind: "legalLanding",
+  difficultTerrainAcrobatics: "passed",
+} as const;

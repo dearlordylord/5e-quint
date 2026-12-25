@@ -7,6 +7,7 @@ import {
   ALLY_BESIDE_TARGET_INSTRUCTION,
   ATTACK_COVER_INSTRUCTION,
   ATTACK_SIGHT_INSTRUCTION,
+  CARRIED_CREATURE_INSTRUCTION,
   CASTER_AMONG_TARGETS_INSTRUCTION,
   CASTER_SIGHT_INSTRUCTION,
   COMPELLED_ROUTE_INSTRUCTION,
@@ -195,6 +196,9 @@ function movementFactInstructions(
   hole: Extract<BattleHole, { readonly kind: "movement" }>,
 ): readonly string[] {
   return [
+    ...(hole.carriedCreature === undefined
+      ? []
+      : [CARRIED_CREATURE_INSTRUCTION]),
     ...(hole.opportunityAttackReactors.length === 0
       ? []
       : [OPPORTUNITY_ATTACK_REACH_INSTRUCTION]),

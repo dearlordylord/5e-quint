@@ -268,15 +268,17 @@ type InterdictionRequestField =
   | "spellLeapTargetSpatialFactRequest"
   | "spellAttackFactRequests";
 
-/** What the question for a warded target's replacement asks as the first one did. */
+/** What the question for a warded target's replacement asks as the first one did, and the creatures it offers. */
 export const spellTargetInterdictionRequests = (
   hole: Pick<
     BattleTargetChoiceHole,
-    InterdictionRequestField | "targetSpatialFactRequest"
+    InterdictionRequestField | "targetSpatialFactRequest" | "choices"
   >,
 ): Pick<BattleTargetChoiceHole, InterdictionRequestField> & {
   readonly targetSpatialFactRequest?: BattleForceTargetFactRequest;
+  readonly targetChoices: readonly CombatantId[];
 } => ({
+  targetChoices: hole.choices,
   ...(hole.targetSpatialFactRequest?.kind ===
   "spatialMeleeSpellAttackProxyTargetWithinReach"
     ? { targetSpatialFactRequest: hole.targetSpatialFactRequest }
@@ -831,6 +833,14 @@ function spellTargetListFactRequest(
     : ordinarySpellTargetSpatialFactRequest(actorId, invocation);
 }
 
+/** The spells whose text says that their caster can see the target. */
+const spellTargetMustBeSeen = (
+  invocation: BattleExecutableSpellInvocation,
+): boolean =>
+  ("visibility" in invocation && invocation.visibility === "caster_can_see") ||
+  invocation.procedure === "compositeTargetBuffWithAftermath" ||
+  spellSavesOnlyUnwillingTargets(invocation);
+
 function ordinarySpellTargetSpatialFactRequest(
   actorId: CombatantId,
   invocation: BattleExecutableSpellInvocation,
@@ -846,13 +856,9 @@ function ordinarySpellTargetSpatialFactRequest(
           casterId: actorId,
           sourceProcedureRef: invocation.sourceProcedureRef,
           rangeFeet,
-          visibility:
-            ("visibility" in invocation &&
-              invocation.visibility === "caster_can_see") ||
-            invocation.procedure === "compositeTargetBuffWithAftermath" ||
-            spellSavesOnlyUnwillingTargets(invocation)
-              ? ("requiresSight" as const)
-              : ("notSpecifiedByProcedure" as const),
+          visibility: spellTargetMustBeSeen(invocation)
+            ? ("requiresSight" as const)
+            : ("notSpecifiedByProcedure" as const),
           ...("attackKind" in invocation
             ? {}
             : { asksForCover: true as const }),

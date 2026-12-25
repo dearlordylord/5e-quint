@@ -704,7 +704,6 @@ export function resolveChainedSpellAttackDamageAct(
 
       const fills = fillsWithMovedTarget({
         fills: input.input.fills,
-        outcomeFill: interdictionCheck.outcomeFill,
         originalFill: originalTargetFill,
         movedFill: replacementTargetFill,
       });

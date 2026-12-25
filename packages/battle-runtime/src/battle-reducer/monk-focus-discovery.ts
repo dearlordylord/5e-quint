@@ -3,7 +3,9 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
+import { SIZES } from "@dnd/shared/types";
 import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
+import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import type { DamageType, DiceExpr } from "@dnd/surface/surface/types";
 import { canSpendBonusAction } from "@dnd/shared-algebras/action-economy-algebra";
 import type { BoundCharacterUnarmedStrikeActionOption } from "../battle-action-options.ts";
@@ -11,6 +13,7 @@ import type {
   BattleActDiscoveryCandidate,
   BattleState,
   BattleTargetChoiceHole,
+  BattleUnitFeatureDecisionHole,
   BattleTurnResources,
   BattleUnitFeatureRollHole,
   CharacterBattleCreatureState,
@@ -132,9 +135,7 @@ function monkFocusOptionActs(
           mode: "focusDisengageDash",
           speedKind,
         },
-        initialHoles: monkHasHeightenedFocus(actor)
-          ? [heightenedStepOfTheWindCarryHole(state, focus)]
-          : [],
+        initialHoles: [],
       });
     }
   }
@@ -225,6 +226,23 @@ function diceExprLabel(expr: DiceExpr): string {
   return `${expr.dice}d${expr.dieSize}${flat}`;
 }
 
+/**
+ * Whether the Monk carries a willing creature with Heightened Focus. "You can
+ * choose" (classes.md, Heightened Focus): declining takes the step alone.
+ */
+export function heightenedStepOfTheWindCarryDecisionHole(
+  focus: MonkFocusResourceFact,
+): BattleUnitFeatureDecisionHole {
+  const protocolId = `battle:monk-focus:heightened-step-of-the-wind-carry-decision:${focus.procedureRef}:${focus.actor.combatantId}`;
+  return {
+    kind: "unitFeatureDecision",
+    holeId: holeId(protocolId),
+    holeInstanceKey: holeInstanceKey(protocolId),
+    label: "Carry a willing creature with Step of the Wind",
+    choices: ["use", "decline"],
+  };
+}
+
 export function heightenedStepOfTheWindCarryHole(
   state: BattleState,
   focus: MonkFocusResourceFact,
@@ -241,9 +259,25 @@ export function heightenedStepOfTheWindCarryHole(
       carrierId: focus.actor.combatantId,
     },
     choices: combatantIdsOnBattlefield(state).filter(
-      (combatantId) => combatantId !== focus.actor.combatantId,
+      (combatantId) =>
+        combatantId !== focus.actor.combatantId &&
+        creatureSizeAtMostLarge(state, combatantId),
     ),
+    acceptsDecline: true,
   };
+}
+
+/** Heightened Focus carries "a willing creature ... that is Large or smaller". */
+function creatureSizeAtMostLarge(
+  state: BattleState,
+  combatantId: CombatantId,
+): boolean {
+  const combatant = state.combatants.get(combatantId);
+  return (
+    combatant !== undefined &&
+    SIZES.indexOf(combatantEffectiveSize(state, combatant)) <=
+      SIZES.indexOf("large")
+  );
 }
 
 export function isMonkFocusFlurryOfBlowsActionResource(

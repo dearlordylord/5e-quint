@@ -184,6 +184,7 @@ export function resolvePreparedSlotSpellAct(input: {
       triggeringCombatantId: input.actorId,
       wardedCombatantId: allocation.targetId,
       triggeringTargetEventId: allocationHole.holeId,
+      targetChoices: allocationHole.choices,
       replacementTargetKind: "nonAttack",
       spellTargetSpatialFactRequest:
         allocationHole.spellTargetSpatialFactRequest,
@@ -281,7 +282,6 @@ export function resolvePreparedSlotSpellAct(input: {
     ];
     const fills = fillsWithMovedTarget({
       fills: input.input.fills,
-      outcomeFill: interdictionCheck.outcomeFill,
       originalFill: originalAllocationFill,
       movedFill: {
         ...originalAllocationFill,

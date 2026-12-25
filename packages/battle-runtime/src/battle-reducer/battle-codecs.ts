@@ -11505,14 +11505,12 @@ function serializedSubjectHolesMatchSelectedOccurrence(
       ? [reference.effectRef]
       : [],
   );
-  if (selectedOccurrenceRefs.length === 0) return true;
-  // A movement's references are the areas its route can cross, not its act's.
+  if (selectedOccurrenceRefs.length === 0 || asksOfEffectWalk(subject, holes))
+    return true;
   const holeOccurrenceRefs = holes.flatMap((hole) =>
-    hole.kind === "movement"
-      ? []
-      : serializedBattleHoleExecutionReferences(hole).flatMap((reference) =>
-          reference.kind === "effectOccurrence" ? [reference.ref] : [],
-        ),
+    serializedBattleHoleExecutionReferences(hole).flatMap((reference) =>
+      reference.kind === "effectOccurrence" ? [reference.ref] : [],
+    ),
   );
   return (
     selectedOccurrenceRefs.length === 1 &&
@@ -11529,6 +11527,49 @@ function serializedSubjectHolesMatchSelectedOccurrence(
           ))
   );
 }
+
+/** Whether the act is the route of a jump or of a walk that a spell compels. */
+const isWalkOfAnEffect = (subject: EncodedBattleSubject): boolean =>
+  Match.value(subject).pipe(
+    Match.when(
+      {
+        tag: "runtimeCommand",
+        command: Match.is(
+          "executeCompelledApproach",
+          "executeCompelledFlee",
+          "fixedCostMovementReplacement",
+        ),
+      },
+      () => true,
+    ),
+    Match.when(
+      {
+        tag: "runtimeCommand",
+        command: "executeDirectedMove",
+        route: "safestRoute",
+      },
+      () => true,
+    ),
+    Match.orElse(() => false),
+  );
+
+/**
+ * Whether such an act asks for its route, or for what an area on that route
+ * does to the mover. The question refers to that area and not to the effect.
+ */
+const asksOfEffectWalk = (
+  subject: EncodedBattleSubject,
+  holes: readonly EncodedBattleHole[],
+): boolean =>
+  isWalkOfAnEffect(subject) &&
+  holes.length === 1 &&
+  holes.every(
+    (hole) =>
+      hole.kind === "movement" ||
+      hole.kind === "concentrationSavingThrow" ||
+      hole.kind === "attackDamageDisposition" ||
+      "areaMovementDistanceDamage" in hole,
+  );
 
 function isOnlyAbilityCheckHole(
   holes: readonly EncodedBattleHole[],
@@ -11627,26 +11668,12 @@ function selectedOccurrenceSubjectAllowsReferenceFreeHoles(
     Match.when(
       { tag: "runtimeCommand", command: "executeCompelledApproach" },
       ({ actorId }) =>
-        (holes.length === 1 && holes[0]?.kind === "movement") ||
         compelledEndTurnSaveHoleMatchesActor(holes, actorId, pendingProcedure),
     ),
     Match.when(
       { tag: "runtimeCommand", command: "executeCompelledFlee" },
       ({ actorId }) =>
-        (holes.length === 1 && holes[0]?.kind === "movement") ||
         compelledEndTurnSaveHoleMatchesActor(holes, actorId, pendingProcedure),
-    ),
-    Match.when(
-      {
-        tag: "runtimeCommand",
-        command: "executeDirectedMove",
-        route: "safestRoute",
-      },
-      () => holes.length === 1 && holes[0]?.kind === "movement",
-    ),
-    Match.when(
-      { tag: "runtimeCommand", command: "fixedCostMovementReplacement" },
-      () => holes.length === 1 && holes[0]?.kind === "movement",
     ),
     Match.orElse(() => false),
   );

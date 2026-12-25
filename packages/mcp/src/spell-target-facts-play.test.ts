@@ -14,12 +14,14 @@ import {
   bonds,
   casterAndOgre,
   clericWithWardingBond,
+  doesNotSeeTheCasting,
   ogreAndTwoSorcerers,
   PALADIN,
   paladinSorcererAndOgre,
   says,
   SECOND_CASTER,
   seesTheCasting,
+  twoSorcerers,
 } from "./cancelled-battle-action.test-support.ts";
 import {
   attacksFrom,
@@ -31,6 +33,7 @@ import {
   rolls,
   rollsSpellDamage,
   rollsTwos,
+  sendsDartsAt,
 } from "./damage-reaction-answers.test-support.ts";
 import { battleOf, ogre } from "./damage-reaction-battle.test-support.ts";
 import { PreparedAnswers } from "./damage-reaction-prepared-answers.test-support.ts";
@@ -46,6 +49,7 @@ import {
   Table,
   casts,
   hitPointsOf,
+  offeredCommands,
 } from "./damage-reaction-table.test-support.ts";
 
 /** A Wizard 5 with this spell on its turn, a Fighter 5 and an Ogre. */
@@ -313,6 +317,45 @@ describe.each(SURFACES)(
             Number(hitPointsOf(hit, SECOND_CASTER)) -
               Number(hitPointsOf(over, SECOND_CASTER)),
           ).toBe(loses);
+          await table.goesOn();
+        });
+      },
+    );
+
+    // .references/srd-5.2.1/spells.md:1492 (Counterspell). The answer about the
+    // object finishes the cast of Light, so nobody could react after it. ChatGPT
+    // doesn't ask who could react to an ordinary cast (#1277).
+    it.skipIf(surface === "chatgpt")(
+      "asks who could react to a cast before it asks for the target",
+      async () => {
+        await Table.play(surface, twoSorcerers(), async (table) => {
+          const cast = await table.act(casts("Light"), [
+            lightsUp("stone"),
+            seesTheCasting,
+          ]);
+          expect(offeredCommands(cast)).toContain("castTriggeredReactionSpell");
+          await table.passes(cast, []);
+          await table.goesOn();
+        });
+      },
+    );
+
+    // .references/srd-5.2.1/spells.md:4909 (Shield): "which you take when you are
+    // hit by an attack roll or targeted by the _Magic Missile_ spell".
+    it.skipIf(surface === "chatgpt")(
+      "offers no Reaction to Magic Missile to who neither sees it cast nor is its target",
+      async () => {
+        await Table.play(surface, ogreAndTwoSorcerers(), async (table) => {
+          await table.endTurn();
+          const before = await table.played("read_battle_state", {});
+          const cast = await table.act(casts("Magic Missile"), [
+            doesNotSeeTheCasting,
+            sendsDartsAt(OGRE),
+            rollsSpellDamage(2, 2, 2),
+          ]);
+          expect(
+            Number(hitPointsOf(before, OGRE)) - Number(hitPointsOf(cast, OGRE)),
+          ).toBe(9);
           await table.goesOn();
         });
       },

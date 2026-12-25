@@ -3081,7 +3081,6 @@ function resolveSpellActInternal(
           ...input,
           fills: fillsWithMovedTarget({
             fills: input.fills,
-            outcomeFill: interdictionCheck.outcomeFill,
             originalFill: originalTargetFill,
             movedFill: replacementTargetFill,
           }),

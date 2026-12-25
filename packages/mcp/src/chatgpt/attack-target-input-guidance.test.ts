@@ -22,6 +22,7 @@ import {
   fighterId,
   goblinAttackSubject,
   goblinId,
+  pushedTargetFill,
   requireResolved,
   spellRecord,
   startBattleSessionRight,
@@ -727,6 +728,44 @@ test("a chosen Cleave's target question says how to answer that there is no targ
   expect(validate(second({ ...placed, secondTargetId: goblinId })).valid).toBe(
     false,
   );
+});
+
+// SRD 5.2.1 equipment.md:104 (Push): "you can push the creature up to 10 feet
+// straight away from yourself if it is Large or smaller."
+test("a push's question takes no answer without where its target ends", () => {
+  const question = {
+    kind: "targetChoice",
+    holeId: holeId("push"),
+    holeInstanceKey: holeInstanceKey("push"),
+    label: "Push, where does the target end after the push?",
+    choices: [goblinId],
+    pushRequest: {
+      pusherId: fighterId,
+      targetId: goblinId,
+      upToFeet: movementFeet(10),
+    },
+  } as const;
+  const [guidance] = battleInputGuidance(question);
+  const validate = createDraft2020JsonSchemaValidator().getValidator(
+    requireJsonSchema(guidance?.fillSchema, "push fill"),
+  );
+  const disposition = {
+    kind: "pushed",
+    distanceFeet: movementFeet(10),
+    destinationId: battleTablePositionId("pushed-away"),
+    provokesOpportunityAttacks: false,
+  } as const;
+  const pushed = pushedTargetFill(question, disposition);
+  const pushedByAnother = pushedTargetFill(
+    {
+      ...question,
+      pushRequest: { ...question.pushRequest, pusherId: goblinId },
+    },
+    disposition,
+  );
+  expect(validate(pushed).valid).toBe(true);
+  expect(validate({ ...pushed, spatialFacts: [] }).valid).toBe(false);
+  expect(validate(pushedByAnother).valid).toBe(false);
 });
 
 // SRD 5.2.1 classes.md:5180 (Deflect Attacks): "choose a creature you can see

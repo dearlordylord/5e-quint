@@ -65,6 +65,11 @@ export function attackTargetFactRequests(
   return nonEmptyArrayProperty("factRequests", requests);
 }
 
+type SpellTargetField = Extract<
+  BattleSpellAttackFactRequest,
+  { readonly kind: "spellTarget" }
+>["field"];
+
 /** The facts that could change this spell's attack roll against one of its targets. */
 export function spellAttackFactRequests(
   state: BattleState,
@@ -85,29 +90,31 @@ export function spellAttackFactRequests(
     casterId,
     sourceProcedureRef: invocation.sourceProcedureRef,
   };
+  const requestIf = (
+    asks: boolean,
+    field: SpellTargetField,
+  ): readonly BattleSpellAttackFactRequest[] =>
+    asks ? [{ ...spellTarget, field }] : [];
   const requests: readonly BattleSpellAttackFactRequest[] = [
-    ...(invocation.attackKind === "melee_spell_attack"
-      ? [{ ...spellTarget, field: "distanceFeet" as const }]
-      : []),
-    ...(targetIds.some((targetId) => couldSee(state, casterId, targetId))
-      ? [{ ...spellTarget, field: "targetSightFacts" as const }]
-      : []),
-    ...(coverIsFromCaster || needsCover
-      ? [
-          {
-            ...spellTarget,
-            field: "cover" as const,
-            ...(needsCover ? { required: true as const } : {}),
-          },
-        ]
-      : []),
-    ...(choices.some(
-      (targetId) =>
-        targetCanSenseCaster(state, casterId, targetId) &&
-        couldHaveBlindsight(state, targetId),
-    )
-      ? [{ ...spellTarget, field: "attackerCover" as const }]
-      : []),
+    ...requestIf(
+      invocation.attackKind === "melee_spell_attack",
+      "distanceFeet",
+    ),
+    ...requestIf(
+      targetIds.some((targetId) => couldSee(state, casterId, targetId)),
+      "targetSightFacts",
+    ),
+    ...(needsCover
+      ? [{ ...spellTarget, field: "cover" as const, required: true as const }]
+      : requestIf(coverIsFromCaster, "cover")),
+    ...requestIf(
+      choices.some(
+        (targetId) =>
+          targetCanSenseCaster(state, casterId, targetId) &&
+          couldHaveBlindsight(state, targetId),
+      ),
+      "attackerCover",
+    ),
     ...(targetIds.some((targetId) => couldSee(state, targetId, casterId))
       ? [
           {

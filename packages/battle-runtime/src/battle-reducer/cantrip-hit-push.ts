@@ -16,6 +16,7 @@ import { endGrapplesAfterStraightAwayPush } from "./creature-state-leaves.ts";
 import {
   distanceAfterPushField,
   distanceBeforePush,
+  LEAST_DISTANCE_BETWEEN_CREATURES_FEET,
 } from "./distance-after-push.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import { straightAwayPushAnswer } from "./straight-away-push.ts";
@@ -37,19 +38,16 @@ export type CantripHitPushOffer = CantripHitPush & {
   /** The cast's procedure, whose use the push is. */
   readonly useRef: BattleProcedureExecutionRef;
   readonly targetId: CombatantId;
-  /** The caster's distance to the target when the cantrip hits it. */
+  /**
+   * The caster's distance to the target when the cantrip hits it. Chill Touch
+   * asks for none.
+   */
   readonly distanceBeforeFeet: number;
 };
 
 /** What a hit that can push nobody passes on: a hit on a duplicate. */
 export type NoPush = { readonly cantripHitPush?: never };
 export const NO_PUSH: NoPush = {};
-
-/**
- * The distance before the push when the cantrip asks for none: Chill Touch
- * touches its target, and 5 feet is the least distance between two creatures.
- */
-const TOUCHED_TARGET_DISTANCE_FEET = 5;
 
 /** The push the cast's invocation offers at its hit on this creature, if any. */
 export function cantripHitPushOfferFor(input: {
@@ -73,7 +71,7 @@ export function cantripHitPushOfferFor(input: {
           attackerId: input.casterId,
           targetId: input.targetId,
           facts: input.targetSpatialFacts,
-        }) ?? TOUCHED_TARGET_DISTANCE_FEET,
+        }) ?? LEAST_DISTANCE_BETWEEN_CREATURES_FEET,
     },
   };
 }
@@ -97,7 +95,7 @@ export function distanceAfterCantripPushes(input: {
       ({ disposition }) => disposition.kind !== "blocked",
     ),
     relocatedCreatureIds: [],
-    distanceBeforeFeet: TOUCHED_TARGET_DISTANCE_FEET,
+    distanceBeforeFeet: LEAST_DISTANCE_BETWEEN_CREATURES_FEET,
   });
 }
 

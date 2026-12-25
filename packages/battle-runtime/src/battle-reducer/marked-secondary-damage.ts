@@ -345,13 +345,7 @@ function selectMarkedSecondaryTarget(input: {
     }),
   } as const satisfies BattleOrdinaryHole;
   if (selected === undefined) return { tag: "needsHoles", holes: [targetHole] };
-  if (
-    selected.kind === "unitFeatureDecision" &&
-    selected.holeId === targetHole.holeId &&
-    selected.value === "decline" &&
-    remaining.length === 0
-  )
-    return { tag: "pass" };
+  if (findsNoSecondaryTarget(fills, targetHole.holeId)) return { tag: "pass" };
   if (
     selected.kind !== "targetChoice" ||
     selected.holeId !== targetHole.holeId ||
@@ -379,6 +373,19 @@ function selectMarkedSecondaryTarget(input: {
     reactionSpellTargetFacts: placed.reactionSpellTargetFacts,
     fills: remaining,
   });
+}
+
+/** Whether the table says that nobody can be the target, which ends the use unspent. */
+function findsNoSecondaryTarget(
+  [selected, ...remaining]: readonly BattleFill[],
+  targetHoleId: BattleHoleId,
+): boolean {
+  return (
+    selected?.kind === "unitFeatureDecision" &&
+    selected.holeId === targetHoleId &&
+    selected.value === "decline" &&
+    remaining.length === 0
+  );
 }
 
 /** The chosen creature, when the table places it within range and the Hunter sees it. */

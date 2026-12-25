@@ -528,6 +528,28 @@ export function resolveAdmittedBattleSubject(
   });
 }
 
+/**
+ * The result of a subject that went on by itself. If it was a Reaction, what it
+ * interrupted goes on as well.
+ */
+export function resolveContinuedSubjectCompletion(input: {
+  readonly result: BattleResolutionResult;
+  readonly subject: BattleSubject;
+  readonly executionRegistry: SpellProcedureExecutionRegistry;
+  readonly attackResolvers: BattleAttackRouteResolvers;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
+}): BattleResolutionResult {
+  return completeResolvedActiveInterruptForSubject(
+    input.result,
+    interruptLifecycleExecution(
+      input.executionRegistry,
+      input.attackResolvers,
+      input.battleObserverSenses,
+    ),
+    input.subject,
+  );
+}
+
 export function resolveAdmittedReplayContinuationSubject(
   admitted: AdmittedReplayContinuationSubject,
   executionRegistry: SpellProcedureExecutionRegistry,

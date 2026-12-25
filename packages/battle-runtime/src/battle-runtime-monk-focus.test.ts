@@ -54,6 +54,9 @@ import {
   type BattleState,
   type BattleSubject,
   wizardSpellcasting,
+  heightenedStepOfTheWindCarryFillsForTest,
+  statBlockRecord,
+  unitFeatureDecisionFill,
 } from "./battle-runtime.test-support.ts";
 import { spellSlotInvocationRef } from "./index.ts";
 import {
@@ -431,29 +434,14 @@ describe("battle runtime: Monk's Focus battle options", () => {
     if (act === undefined) {
       throw new Error("Expected Heightened Focus Step of the Wind act.");
     }
-    const carryHole = act.initialHoles.find(
-      (hole) =>
-        hole.kind === "targetChoice" &&
-        "label" in hole &&
-        hole.label.includes("carried creature"),
-    );
-    if (carryHole === undefined) {
-      throw new Error("Expected carried creature target choice.");
-    }
-
     const resolved = requireResolved(
       resolveBattleSubject({
         state,
         subject: act.subject,
-        fills: [
-          targetFill(carryHole, goblinId, [
-            {
-              kind: "heightenedStepOfTheWindCarryEligible",
-              carrierId: fighterId,
-              carriedCreatureId: goblinId,
-            },
-          ]),
-        ],
+        fills: heightenedStepOfTheWindCarryFillsForTest(
+          { state, subject: act.subject },
+          goblinId,
+        ),
       }),
     );
 
@@ -599,39 +587,209 @@ describe("battle runtime: Monk's Focus battle options", () => {
     expect(reaction).toMatchObject({ eligibleResponders: [goblinId] });
   });
 
-  test("Heightened Focus Step of the Wind rejects carry without eligibility facts", () => {
-    const state = monkFocusBattle({ usesRemaining: 10, classLevel: 10 });
-    const act = discoverBattleActCandidates(state).find(
-      (candidate) =>
-        candidate.subject.tag === "monkFocusOption" &&
-        candidate.subject.option === "stepOfTheWind" &&
-        candidate.subject.mode === "focusDisengageDash" &&
-        candidate.subject.speedKind === "walk",
-    );
-    if (act === undefined) {
-      throw new Error("Expected Heightened Focus Step of the Wind act.");
-    }
-    const carryHole = act.initialHoles.find(
-      (hole) =>
-        hole.kind === "targetChoice" &&
-        "label" in hole &&
-        hole.label.includes("carried creature"),
-    );
-    if (carryHole === undefined) {
-      throw new Error("Expected carried creature target choice.");
-    }
+  describe("Heightened Focus Step of the Wind's carry", () => {
+    const carryInput = () => {
+      const state = monkFocusBattle({ usesRemaining: 10, classLevel: 10 });
+      const subject = monkFocusSubject(
+        state,
+        (candidate) =>
+          candidate.tag === "monkFocusOption" &&
+          candidate.option === "stepOfTheWind" &&
+          candidate.mode === "focusDisengageDash" &&
+          candidate.speedKind === "walk",
+      );
+      return { state, subject };
+    };
+    const decision = (
+      input: ReturnType<typeof carryInput>,
+      value: Extract<
+        BattleFill,
+        { readonly kind: "unitFeatureDecision" }
+      >["value"],
+    ): BattleFill =>
+      unitFeatureDecisionFill(
+        requireHole(
+          resolveBattleSubject({ ...input, fills: [] }),
+          "unitFeatureDecision",
+        ),
+        value,
+      );
 
-    const result = resolveBattleSubject({
-      state,
-      subject: act.subject,
-      fills: [targetFill(carryHole, goblinId, [])],
+    test("asks first whether the Monk carries anybody", () => {
+      const input = carryInput();
+      expect(
+        requireHole(
+          resolveBattleSubject({ ...input, fills: [] }),
+          "unitFeatureDecision",
+        ),
+      ).toMatchObject({
+        label: "Carry a willing creature with Step of the Wind",
+        choices: ["use", "decline"],
+      });
     });
 
-    expect(result).toMatchObject({
-      tag: "invalid",
-      reason: "invalidFill",
+    test("declined, it carries nobody and spends one Focus Point", () => {
+      const input = carryInput();
+      const resolved = requireResolved(
+        resolveBattleSubject({
+          ...input,
+          fills: [decision(input, "decline")],
+        }),
+      );
+      expect(
+        resolved.snapshot.turn.heightenedStepOfTheWindCarriedCreatures,
+      ).toEqual([]);
+      expect(resolved.snapshot.turn.disengaged).toBe(true);
+      expect(monkFocusUsesRemaining(resolved.snapshot)).toBe(9);
     });
-    expect(monkFocusUsesRemaining(result.snapshot)).toBe(10);
+
+    const carriedGoblin = (
+      input: ReturnType<typeof carryInput>,
+    ): readonly BattleFill[] => [
+      targetFill(
+        requireHole(
+          resolveBattleSubject({ ...input, fills: [decision(input, "use")] }),
+          "targetChoice",
+        ),
+        goblinId,
+      ),
+    ];
+
+    test.each([
+      ["a word the decision does not offer", "push", () => []],
+      ["a creature after declining", "decline", carriedGoblin],
+    ] as const)("refuses %s", (_case, value, creature) => {
+      const input = carryInput();
+      const result = resolveBattleSubject({
+        ...input,
+        fills: [decision(input, value), ...creature(input)],
+      });
+      expect(result).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+      expect(monkFocusUsesRemaining(result.snapshot)).toBe(10);
+    });
+
+    test('says "use" and finds nobody near: it takes the step alone', () => {
+      const input = carryInput();
+      const used = decision(input, "use");
+      const carry = requireHole(
+        resolveBattleSubject({ ...input, fills: [used] }),
+        "targetChoice",
+      );
+      expect(carry.acceptsDecline).toBe(true);
+      const resolved = requireResolved(
+        resolveBattleSubject({
+          ...input,
+          fills: [
+            used,
+            {
+              kind: "unitFeatureDecision",
+              holeId: carry.holeId,
+              value: "decline",
+            },
+          ],
+        }),
+      );
+      expect(
+        resolved.snapshot.turn.heightenedStepOfTheWindCarriedCreatures,
+      ).toEqual([]);
+      expect(monkFocusUsesRemaining(resolved.snapshot)).toBe(9);
+    });
+
+    test("is not asked by the free step, which spends no Focus Point", () => {
+      const state = monkFocusBattle({ usesRemaining: 10, classLevel: 10 });
+      const subject = monkFocusSubject(
+        state,
+        (candidate) =>
+          candidate.tag === "monkFocusOption" &&
+          candidate.option === "stepOfTheWind" &&
+          candidate.mode === "freeDash" &&
+          candidate.speedKind === "walk",
+      );
+      const resolved = requireResolved(
+        resolveBattleSubject({ state, subject, fills: [] }),
+      );
+      expect(
+        resolved.snapshot.turn.heightenedStepOfTheWindCarriedCreatures,
+      ).toEqual([]);
+      expect(monkFocusUsesRemaining(resolved.snapshot)).toBe(10);
+    });
+
+    test("offers only creatures that are Large or smaller, and refuses a Huge one", () => {
+      const allyId = combatantId("carry-ally");
+      const largeId = combatantId("carry-large");
+      const goblin = statBlockRecord();
+      const hugeGoblin = {
+        ...goblin,
+        statBlock: { ...goblin.statBlock, size: "huge" as const },
+      };
+      const state = startBattleRight({
+        battleId: battleId("heightened-step-huge-creature"),
+        combatants: [
+          characterSeed({
+            combatantId: fighterId,
+            initiative: 20,
+            classLevels: [{ className: "monk", level: 10 }],
+            resources: [monksFocusResource({ usesRemaining: 10 })],
+          }),
+          characterSeed({ combatantId: allyId, initiative: 15 }),
+          statBlockCreatureInit({
+            initiative: 10,
+            statBlock: hugeGoblin,
+          }),
+          statBlockCreatureInit({
+            combatantId: largeId,
+            initiative: 5,
+            statBlock: {
+              ...goblin,
+              statBlock: { ...goblin.statBlock, size: "large" },
+            },
+          }),
+        ],
+      });
+      const input = {
+        state,
+        subject: monkFocusSubject(
+          state,
+          (candidate) =>
+            candidate.tag === "monkFocusOption" &&
+            candidate.option === "stepOfTheWind" &&
+            candidate.mode === "focusDisengageDash" &&
+            candidate.speedKind === "walk",
+        ),
+      };
+      const used = decision(input, "use");
+      const carry = requireHole(
+        resolveBattleSubject({ ...input, fills: [used] }),
+        "targetChoice",
+      );
+      expect(carry.choices).toEqual([allyId, largeId]);
+      const result = resolveBattleSubject({
+        ...input,
+        fills: [used, targetFill(carry, goblinId)],
+      });
+      expect(result).toMatchObject({
+        tag: "invalid",
+        reason: "invalidFill",
+        message:
+          "Heightened Focus Step of the Wind carries another creature that is Large or smaller.",
+      });
+      expect(monkFocusUsesRemaining(result.snapshot)).toBe(10);
+    });
+
+    test("refuses a carried creature without the table fact that it is willing and near", () => {
+      const input = carryInput();
+      const used = decision(input, "use");
+      const carry = requireHole(
+        resolveBattleSubject({ ...input, fills: [used] }),
+        "targetChoice",
+      );
+      const result = resolveBattleSubject({
+        ...input,
+        fills: [used, targetFill(carry, goblinId, [])],
+      });
+      expect(result).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+      expect(monkFocusUsesRemaining(result.snapshot)).toBe(10);
+    });
   });
 
   test("Step of the Wind Focus jump distance multiplier resets at turn handoff", () => {

@@ -42,7 +42,7 @@ export const CASTER_SIGHT_INSTRUCTION =
 
 /** SRD 5.2.1 "Unseen Attackers and Targets", for an attack and a spell's attack. */
 export const ATTACK_SIGHT_INSTRUCTION =
-  "Sight on an attack. Where hole.attack.factRequests or hole.spellAttackFactRequests names targetSightFacts, and light, obscurement or the sight line could keep the attacker or caster from seeing the chosen target, add targetSightFacts {hasSightLine, illumination, obscuredBy} and distanceFeet to its attackTargetDistance or spellTarget fact: an attacker that can't see its target has Disadvantage. Where it names attackTargetCannotSeeAttacker and the target can't see the attacker by any of its senses, include one attackTargetCannotSeeAttacker fact {attackerId, targetId}: the attack has Advantage, and a rangedAttackEnemyProximity entry for that target then says enemyCanSeeAttacker false. Without these facts the two see each other, unless their conditions say otherwise.";
+  "Sight on an attack. Where hole.attack.factRequests or hole.spellAttackFactRequests names targetSightFacts, and light, obscurement or the sight line could keep the attacker or caster from seeing the chosen target, add targetSightFacts {hasSightLine, illumination, obscuredBy} and distanceFeet to its attackTargetDistance or spellTarget fact: an attacker that can't see its target has Disadvantage. Where it names attackTargetCannotSeeAttacker and the target can't see the attacker by any of its senses, include one attackTargetCannotSeeAttacker fact {attackerId: hole.attack.actorId or the caster, targetId}: the attack has Advantage, and a rangedAttackEnemyProximity entry for that target then says enemyCanSeeAttacker false. Without these facts the two see each other, unless their conditions say otherwise.";
 
 /** SRD 5.2.1 "Unseen Attackers and Targets" and "Prone", for a spell's attack. */
 export const SPELL_ATTACK_FACTS_INSTRUCTION =
@@ -52,13 +52,17 @@ export const SPELL_ATTACK_FACTS_INSTRUCTION =
 export const STOPPED_WALK_INSTRUCTION =
   "When a Reaction's hit knocks a walking mover Prone or makes its Speed 0, it stops where it was hit, and the walk spends no movement.";
 
+/** SRD 5.2.1 "Heightened Focus": the Monk moves the creature with it. */
+export const CARRIED_CREATURE_INSTRUCTION =
+  "When a movement hole has carriedCreature, the mover takes that creature with it: add value.carriedCreaturePlacement {combatantId and sourceProcedureRef: copied from carriedCreature, destinationId: the table's name for the place where the creature ends, areaCrossing: none, or {kind: movementDistanceDamage, sources} when it is carried through an area that damages by distance, such as Spike Growth}. Without it the walk is refused. The creature's own movement provokes no Opportunity Attack.";
+
 /** SRD 5.2.1 "Opportunity Attacks": the table says whose reach a route leaves. */
 export const OPPORTUNITY_ATTACK_REACH_INSTRUCTION =
   "Each entry of a movement hole's opportunityAttackReactors names a creature that could make an Opportunity Attack against the mover, and reachesFeet lists the reaches of its melee attacks. For each of these reaches that the route leaves, add one {reactorId, distanceFeet} to value.provokedOpportunityAttacks, where distanceFeet is the distance between the two right before the mover leaves that reach. A walk of 10 feet or more straight away from beside a creature with reachesFeet [5, 10] leaves both: add one entry with distanceFeet 5 and one with 10, or its longer attacks aren't offered. Leave out a creature that wouldn't attack the mover, such as its ally, and one from which the mover has Total Cover. The reactor's factRequests names the fields to add when they apply: cover when the table rules that the mover has Half or Three-Quarters Cover from it, and moverSightFacts {hasSightLine, illumination, obscuredBy} when the line or the light could keep it from seeing the mover, or always when that request says required. Name no attack: when that creature can still make one, the battle offers it its Opportunity Attack with each melee attack whose reach is left, and it chooses one or lets it pass. Send [] when that leaves nothing to list, and always when opportunityAttackReactors is empty, for example after the mover's Disengage.";
 
 /** SRD 5.2.1 "Difficult Terrain", which isn't cumulative. */
 export const MOVEMENT_TERRAIN_INSTRUCTION =
-  "A movement's path has a segment of its own for the feet in Difficult Terrain, which cost 1 extra foot each. Its difficultTerrain is areaDifficultTerrain inside an area that the areaDifficultTerrain request names, and tableTerrain in any other Difficult Terrain: rubble, undergrowth, another creature's space, the ground of a spell that no request names, such as Entangle or Ice Storm. Anywhere else it is none. Each kind in the hole's factRequests is a field of value; leave out those that have nothing to do with the route.";
+  "A movement's path has a segment of its own for the feet in Difficult Terrain, which cost 1 extra foot each. Its difficultTerrain is areaDifficultTerrain inside an area that the areaDifficultTerrain request names, and tableTerrain in any other Difficult Terrain: rubble, undergrowth, the space of a creature that is neither Tiny nor the mover's ally, the ground of a spell that no request names, such as Entangle or Ice Storm. Anywhere else it is none. Each kind in the hole's factRequests is a field of value; leave out those that have nothing to do with the route.";
 
 type MovementFactRequestKind = Extract<
   BattleHole,
@@ -129,9 +133,9 @@ export const IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION =
 export const SPELL_LEAP_INSTRUCTION =
   "When a hole has spellLeapTargetSpatialFactRequest, the spell leaps to a creature within that request's rangeFeet of previousTargetId and not behind Total Cover from it; the spellTarget fact's distanceFeet is still the caster's exact distance, and here it can exceed the spell's rangeFeet. The caster can name itself. If no other creature can be leapt to, answer the hole with noLeapTargetRequest beside it instead: copy that object as the only spatialFacts entry. The spell then ends and keeps what it did.";
 
-/** Cleave, Horde Breaker, Superior Hunter's Prey and Deflect Attacks' redirect (SRD 5.2.1) once their use is chosen. */
+/** Cleave, Horde Breaker, Superior Hunter's Prey, Deflect Attacks' redirect and the creature a Monk carries (SRD 5.2.1) once their use is chosen. */
 export const NO_TARGET_INSTRUCTION =
-  "When hole.acceptsDecline is true, this is the target of a use that was already chosen. If no creature can be the target, for example because the others are too far away, answer with the fill {kind: unitFeatureDecision, holeId: this hole's holeId, value: decline} instead of a target: the use counts as declined, nothing is spent, and the battle goes on.";
+  "When hole.acceptsDecline is true, this is the target of a use that was already chosen. If no creature can be the target, for example because the others are too far away, answer with the fill {kind: unitFeatureDecision, holeId: this hole's holeId, value: decline} instead of a target: the use counts as declined, nothing is spent on it, and the battle goes on.";
 
 /** A readied spell whose target the table places at its release (SRD 5.2.1 "Ready [Action]"). */
 export const IMPOSSIBLE_READIED_SPELL_INSTRUCTION =
@@ -156,3 +160,13 @@ export const COMPELLED_ROUTE_INSTRUCTION =
 /** A move that has nowhere to go, or an attack that a spell only allows. */
 export const NOT_TAKEN_INSTRUCTION =
   "When hole.acceptsNotTaken is true, {kind: notTaken, holeId} is an answer too. For a movement it says that the creature has nowhere to go (a wall, a corner, already beside the creature it approaches) and stays where it is; one that can go part of the way moves that far instead. For a targetChoice it says that the spell makes no attack, because no creature is within reach or its caster doesn't want one.";
+
+/** What fill_battle_hole says about a walk. */
+export const WALK_INSTRUCTIONS: readonly string[] = [
+  OPPORTUNITY_ATTACK_REACH_INSTRUCTION,
+  OPPORTUNITY_ATTACK_DECISION_INSTRUCTION,
+  STOPPED_WALK_INSTRUCTION,
+  MOVEMENT_TERRAIN_INSTRUCTION,
+  ...Object.values(MOVEMENT_FACT_INSTRUCTIONS),
+  COMPELLED_ROUTE_INSTRUCTION,
+];

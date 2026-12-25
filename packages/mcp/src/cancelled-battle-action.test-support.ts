@@ -249,6 +249,27 @@ export const clericWithWardingBond = (): Battle =>
     monsters: [],
   });
 
+/** A Paladin of level 9 as the caster, a Sorcerer with Counterspell, and an Ogre. */
+export const casterPaladinSorcererAndOgre = (): Battle =>
+  battleOf({
+    battleIdText: "battle:unarmed-smite",
+    characters: [
+      characterSheet({
+        characterIdText: `character:${CASTER}`,
+        combatantId: combatantId(CASTER),
+        build: createClassLevelPathBuild(
+          paladinLevelPathScenario,
+          unitLibrary,
+          9,
+        ),
+        initiative: 20,
+        unitLibrary,
+      }),
+      casterSheet("class_sorcerer", SECOND_CASTER, 10),
+    ],
+    monsters: [ogre(OGRE, 5)],
+  });
+
 /** A Druid of level 5, then a Sorcerer with Shield, and an Ogre. */
 export const druidSorcererAndOgre = (): Battle =>
   battleOf({
@@ -369,18 +390,22 @@ const CastReactionsSchema = Schema.Struct({
   ),
 });
 
-/** Whoever could react to the casting is near enough and sees it. */
-export const seesTheCasting: Answer = (hole) =>
-  Schema.is(CastReactionsSchema)(hole)
-    ? {
-        spatialFacts: hole.spellCastReactionRequests.map(
-          ({ requiresVisibleCaster: _asked, ...fact }) => ({
-            ...fact,
-            reactorCanSeeCaster: true,
-          }),
-        ),
-      }
-    : undefined;
+/** Whoever could react to the casting is near enough, and sees it or not. */
+const isNearTheCasting =
+  (reactorCanSeeCaster: boolean): Answer =>
+  (hole) =>
+    Schema.is(CastReactionsSchema)(hole)
+      ? {
+          spatialFacts: hole.spellCastReactionRequests.map(
+            ({ requiresVisibleCaster: _asked, ...fact }) => ({
+              ...fact,
+              reactorCanSeeCaster,
+            }),
+          ),
+        }
+      : undefined;
+export const seesTheCasting = isNearTheCasting(true);
+export const doesNotSeeTheCasting = isNearTheCasting(false);
 
 /** Answers a question of this kind with the value and its facts. */
 export const says =

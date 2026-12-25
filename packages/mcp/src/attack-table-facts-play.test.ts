@@ -582,8 +582,6 @@ describe.each(SURFACES)(
       },
     );
 
-    // No question names the fact that makes a second target eligible, so a table
-    // that answers only what is asked can't name one: it declines.
     it("Horde Breaker's second target is asked for its own sight, and declined", async () => {
       const battle = hordeBreakerRangerAndOgres(OGRE, SECOND_OGRE);
       await Table.play(surface, battle, async (table) => {
