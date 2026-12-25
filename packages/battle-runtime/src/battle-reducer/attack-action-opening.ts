@@ -16,9 +16,9 @@ import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { canOpenAttackAction } from "./attack-action-start.ts";
 import {
   extraAttackOfAttackAction,
-  spendAttackActionResource,
   turnResourcesWithAttacksLeft,
 } from "./attack-resolution.ts";
+import { spendAttackActionResource } from "./attack-action-resource.ts";
 
 /**
  * The turn after the creature starts an Attack action without attacking: the

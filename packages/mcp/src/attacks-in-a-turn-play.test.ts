@@ -306,12 +306,7 @@ const resists: Answer = (hole) =>
       }
     : undefined;
 
-const strikes: readonly Answer[] = [
-  casterIsOutOfSight,
-  attacksFrom(SKELETON, 5),
-  misses,
-  declines,
-];
+const strikes: readonly Answer[] = [attacksFrom(SKELETON, 5), misses];
 
 type Act = Awaited<ReturnType<Table["acts"]>>[number];
 const labelled =
@@ -372,16 +367,28 @@ const DEEDS = {
 >;
 type Deed = keyof typeof DEEDS;
 
-const does = (table: Table, deed: Deed) =>
-  table.act(DEEDS[deed].match, DEEDS[deed].answers);
+/** Abjure Foes frightens the hero, so its attack rolls turn on the caster's sight. */
+const does = (table: Table, deed: Deed, before: Before) => {
+  const { match, answers } = DEEDS[deed];
+  return table.act(
+    match,
+    before === "Abjure Foes" && answers === strikes
+      ? [casterIsOutOfSight, ...answers]
+      : answers,
+  );
+};
 const offers = async (table: Table, deed: Deed) =>
   (await table.acts()).some(DEEDS[deed].match);
 
 /** Plays the hero's turn, then every attack still offered; the attacks made. */
-async function attacksMade(table: Table, deeds: readonly Deed[]) {
+async function attacksMade(
+  table: Table,
+  before: Before,
+  deeds: readonly Deed[],
+) {
   let made = 0;
   for (const deed of deeds) {
-    await does(table, deed);
+    await does(table, deed, before);
     made += DEEDS[deed].attacks;
   }
   for (const deed of [
@@ -393,7 +400,7 @@ async function attacksMade(table: Table, deeds: readonly Deed[]) {
     "shove",
   ] as const) {
     while (await offers(table, deed)) {
-      await does(table, deed);
+      await does(table, deed, before);
       made += DEEDS[deed].attacks;
       if (made > 9) throw new Error("The attacks never end.");
     }
@@ -410,8 +417,8 @@ async function reachesHeroTurn(table: Table, before: Before) {
 }
 
 /** The hero's turn ends, still under Slow if it was, and then the battle. */
-async function endsBattle(table: Table) {
-  await table.act(labelled("End Turn"), [heroFails()]);
+async function endsBattle(table: Table, before: Before) {
+  await table.act(labelled("End Turn"), before === "Slow" ? [heroFails()] : []);
   const ended = await table.call("end_battle", {});
   expect(ended.refused, ended.text).toBe(false);
 }
@@ -477,8 +484,8 @@ describe.each(SURFACES)("a turn on the %s surface", (surface) => {
     async (hero, before, expected, deeds) => {
       await Table.play(surface, battle(hero, before), async (table) => {
         await reachesHeroTurn(table, before);
-        expect(await attacksMade(table, deeds)).toBe(expected);
-        await endsBattle(table);
+        expect(await attacksMade(table, before, deeds)).toBe(expected);
+        await endsBattle(table, before);
       });
     },
   );
@@ -489,12 +496,12 @@ describe.each(SURFACES)("a turn on the %s surface", (surface) => {
       battle("Fighter 5", "Abjure Foes"),
       async (table) => {
         await reachesHeroTurn(table, "Abjure Foes");
-        await does(table, "longsword");
+        await does(table, "longsword", "Abjure Foes");
         const labels = (await table.acts()).map(({ label }) => label);
         for (const other of ["Move", "Second Wind", "Dodge", "Dash"])
           expect(labels).not.toContain(other);
         expect(labels).toContain("Attack");
-        await endsBattle(table);
+        await endsBattle(table, "Abjure Foes");
       },
     );
   });
@@ -504,8 +511,8 @@ describe.each(SURFACES)("a turn on the %s surface", (surface) => {
   // part of this action. You do so either before or after the attack."
   it("draws the stowed Longsword for the second attack, which hits", async () => {
     await Table.play(surface, battle("Fighter 5", "nothing"), async (table) => {
-      await does(table, "longsword");
-      await does(table, "stow");
+      await does(table, "longsword", "nothing");
+      await does(table, "stow", "nothing");
       const struck = await table.act(DEEDS.longsword.match, [
         attacksFrom(SKELETON, 5),
         hits,
@@ -513,7 +520,7 @@ describe.each(SURFACES)("a turn on the %s surface", (surface) => {
         declines,
       ]);
       expect(hitPointsOf(struck, SKELETON)).toBeLessThan(13);
-      await endsBattle(table);
+      await endsBattle(table, "nothing");
     });
   });
 
@@ -523,12 +530,12 @@ describe.each(SURFACES)("a turn on the %s surface", (surface) => {
       surface,
       battle("Paladin 5 / Fighter 2", "nothing"),
       async (table) => {
-        await does(table, "grapple");
-        await does(table, "surge");
+        await does(table, "grapple", "nothing");
+        await does(table, "surge", "nothing");
         expect(await offers(table, "sacred")).toBe(false);
-        await does(table, "longsword");
+        await does(table, "longsword", "nothing");
         expect(await offers(table, "sacred")).toBe(true);
-        await endsBattle(table);
+        await endsBattle(table, "nothing");
       },
     );
   });

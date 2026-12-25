@@ -6,12 +6,7 @@
 import * as Result from "effect/Result";
 import { spendActivationResource } from "@dnd/shared-algebras/action-economy-algebra";
 
-import {
-  boundAttackExecutionSelectionMatchesOption,
-  type BoundSupportedAttackActionOption,
-  type CharacterAttackExecutionSelection,
-  type SupportedAttackActionOption,
-} from "../battle-action-options.ts";
+import type { BoundSupportedAttackActionOption } from "../battle-action-options.ts";
 import { spendAmmunitionForAcceptedAttack } from "../battle-ammunition.ts";
 import type {
   AttackActionOffHandAttackBattleResolutionInput,
@@ -22,13 +17,8 @@ import type {
   OffHandAttackBattleResolutionInput,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import {
-  martialArtsBonusUnarmedStrikeActionOptionsForActor,
-  offHandAttackActionOptionsForActor,
-  offHandAttackNickProcedureRef,
-  offHandAttackPrerequisiteMet,
-} from "./attack-damage-apply.ts";
 import { resolveSelectedAttackProcedure } from "./attack-main.ts";
+import { extraAttackOption } from "./extra-attack-option.ts";
 import { clearPendingAttackRollMissToHitReplacementSelection } from "./statblock-attacks.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { normalizeBattleGrapples } from "./creature-state-leaves.ts";
@@ -40,13 +30,6 @@ export function resolveOffHandAttack(
   return resolveBonusActionAttack(input, {
     unavailableMessage:
       "Light Property Bonus Action Attack requires a prior Attack action attack with a different Light weapon.",
-    attackForInput: (state, actorId, selection) =>
-      offHandAttackActionOptionsForActor(state, actorId).find((attack) =>
-        boundAttackExecutionSelectionMatchesOption(selection, attack),
-      ),
-    prerequisiteMet: (state, actorId, attack) =>
-      attack.kind === "weapon" &&
-      offHandAttackPrerequisiteMet(state, actorId, attack),
     spendsOffHandExtraAttack: true,
   });
 }
@@ -60,17 +43,8 @@ export function resolveOffHandAttack(
 export function resolveAttackActionOffHandAttack(
   input: AttackActionOffHandAttackBattleResolutionInput,
 ): BattleResolutionResult {
-  const actorId = input.subject.actorId;
-  const attack = offHandAttackActionOptionsForActor(input.state, actorId).find(
-    (option) =>
-      boundAttackExecutionSelectionMatchesOption(input.subject, option),
-  );
-  if (
-    attack === undefined ||
-    attack.kind !== "weapon" ||
-    !offHandAttackPrerequisiteMet(input.state, actorId, attack) ||
-    offHandAttackNickProcedureRef(input.state, actorId, attack) === undefined
-  ) {
+  const attack = extraAttackOption(input.state, input.subject);
+  if (attack === undefined) {
     return invalidResult(
       input.state,
       "unsupportedActOption",
@@ -152,12 +126,6 @@ export function resolveMartialArtsBonusUnarmedStrike(
   return resolveBonusActionAttack(input, {
     unavailableMessage:
       "Martial Arts Bonus Unarmed Strike requires Martial Arts support, an unarmored, unshielded Monk loadout and an offered damage type.",
-    attackForInput: (state, actorId, selection) =>
-      martialArtsBonusUnarmedStrikeActionOptionsForActor(state, actorId).find(
-        (attack) =>
-          boundAttackExecutionSelectionMatchesOption(selection, attack),
-      ),
-    prerequisiteMet: () => true,
     spendsOffHandExtraAttack: false,
   });
 }
@@ -168,16 +136,6 @@ type BonusActionAttackBattleResolutionInput =
 
 type BonusActionAttackConfig = {
   readonly unavailableMessage: string;
-  readonly attackForInput: (
-    state: BattleState,
-    actorId: CombatantId,
-    selection: CharacterAttackExecutionSelection,
-  ) => BoundSupportedAttackActionOption | undefined;
-  readonly prerequisiteMet: (
-    state: BattleState,
-    actorId: CombatantId,
-    attack: SupportedAttackActionOption,
-  ) => boolean;
   /**
    * Whether the attack is the Light property's extra attack, the turn's one,
    * which the Martial Arts Bonus Unarmed Strike is not.
@@ -194,15 +152,8 @@ function resolveBonusActionAttack(
   input: BonusActionAttackBattleResolutionInput,
   config: BonusActionAttackConfig,
 ): BattleResolutionResult {
-  const attack = config.attackForInput(
-    input.state,
-    input.subject.actorId,
-    input.subject,
-  );
-  if (
-    attack === undefined ||
-    !config.prerequisiteMet(input.state, input.subject.actorId, attack)
-  ) {
+  const attack = extraAttackOption(input.state, input.subject);
+  if (attack === undefined) {
     return invalidResult(
       input.state,
       "unsupportedActOption",

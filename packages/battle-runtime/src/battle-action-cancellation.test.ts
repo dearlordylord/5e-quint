@@ -339,7 +339,6 @@ function questionOf<Kind extends BattleHole["kind"]>(
 
 const AVAILABLE = { kind: "available" };
 const OUTCOME_STANDS = { kind: "unavailable", reason: "acceptedOutcome" };
-const NOT_CHOSEN = { kind: "unavailable", reason: "runtimeProcedure" };
 
 /** The target's turn, in the area of a spell the caster concentrates on. */
 function targetsTurnInArea(
@@ -426,11 +425,25 @@ describe("what the table has seen happen can't be cancelled", () => {
   });
 });
 
-describe("what a creature's player didn't choose can't be cancelled", () => {
-  test("the save of a creature that ends its turn in an area", () => {
+describe("a report of a creature in a standing area can be withdrawn until it is answered", () => {
+  // .references/srd-5.2.1/spells.md, "Moonbeam": "A creature also makes this
+  // save when [...] it enters the spell's area or ends its turn there."
+  test("the save of a creature that ends its turn in Moonbeam", () => {
     const session = targetsTurnInArea(moonbeamUnitId, moonbeamAreaFill);
     const { subject } = moonbeamEndTurnSaveAct(session);
-    expect(cancellationsOf(session, subject, [])).toEqual([NOT_CHOSEN]);
+    expect(
+      cancellationsOf(session, subject, [
+        (holes) => ({
+          kind: "savingThrowOutcome",
+          holeId: questionOf(holes, "savingThrowOutcome").holeId,
+          value: {
+            outcomes: [
+              { targetId: spellTargetId, succeeded: false, withoutRoll: true },
+            ],
+          },
+        }),
+      ]),
+    ).toEqual([AVAILABLE, OUTCOME_STANDS]);
   });
 });
 

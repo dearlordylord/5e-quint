@@ -100,6 +100,7 @@ export const tableHandling = (
       helpAttackEnemyDecision: notAskedHere,
       heroicInspirationDamageDieDecision: notAskedHere,
       heroicInspirationDamageDieReplacement: notAskedHere,
+      healingPoolTouch: notAskedHere,
       hitPointHealingDistribution: notAskedHere,
       objectDropResolution: notAskedHere,
       objectInteractionRuling: notAskedHere,

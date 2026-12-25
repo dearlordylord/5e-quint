@@ -16,7 +16,7 @@ import type {
 } from "@dnd/shared/game-facts";
 // RAW-COVERAGE: runtime-owner RAW-QCORE9-UNIT-FEATURE-PROFILES-001
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.bonus-action-healing-movement-rider
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.alternate-action-cost unit-feature.ongoing-feature-fly-speed-grant unit-feature.ongoing-feature-sense-grant unit-feature.ongoing-feature-size-change unit-feature.action-surge-resource unit-feature.acrobatic-movement unit-feature.attack-action-area-save-damage-replacement unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-damage-die-floor unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bardic-inspiration-grant unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-delegated-standard-actions unit-feature.bonus-action-ongoing-rage unit-feature.brutal-strike unit-feature.creature-space-movement-permission unit-feature.cunning-strike unit-feature.druid-wild-shape-known-form unit-feature.enemy-zero-hit-point-temporary-hit-points unit-feature.d20-test-feature-die unit-feature.failed-saving-throw-reroll unit-feature.first-attack-roll-reckless-advantage unit-feature.grappler unit-feature.hide-action-obscurement-permission unit-feature.hunters-prey unit-feature.initiative-proficiency-and-swap unit-feature.innate-sorcery-activation unit-feature.light-extra-attack-damage-ability-modifier unit-feature.magic-action-area-save-damage-healing unit-feature.magic-action-healing-pool unit-feature.magic-action-save-gated-condition unit-feature.martial-arts-attack-projection unit-feature.monk-focus-battle-options unit-feature.open-hand-technique unit-feature.paladin-sacred-weapon unit-feature.passive-ability-check-roll-mode unit-feature.passive-armor-class-bonus unit-feature.passive-damage-resistance unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-saving-throw-roll-mode unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.potent-cantrip unit-feature.reaction-roll-or-damage-reduction unit-feature.retaliation-reaction-attack unit-feature.remarkable-athlete unit-feature.rogue-steady-aim unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.spell-slot-healing-modifier unit-feature.stunning-strike unit-feature.weapon-critical-range-19 unit-feature.weapon-damage-dice-roll-choice unit-feature.weapon-mastery-sap unit-feature.weapon-mastery-topple unit-feature.weapon-mastery-cleave unit-feature.weapon-mastery-push unit-feature.weapon-mastery-slow unit-feature.fighter-tactical-master unit-feature.zero-hit-point-replacement unit-feature.class-cantrip-damage-modifier
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.alternate-action-cost unit-feature.ongoing-feature-fly-speed-grant unit-feature.ongoing-feature-sense-grant unit-feature.ongoing-feature-size-change unit-feature.action-surge-resource unit-feature.acrobatic-movement unit-feature.attack-action-area-save-damage-replacement unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-damage-die-floor unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bardic-inspiration-grant unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-delegated-standard-actions unit-feature.bonus-action-ongoing-rage unit-feature.brutal-strike unit-feature.creature-space-movement-permission unit-feature.cunning-strike unit-feature.druid-wild-shape-known-form unit-feature.enemy-zero-hit-point-temporary-hit-points unit-feature.d20-test-feature-die unit-feature.failed-saving-throw-reroll unit-feature.first-attack-roll-reckless-advantage unit-feature.grappler unit-feature.hide-action-obscurement-permission unit-feature.hunters-prey unit-feature.initiative-proficiency-and-swap unit-feature.innate-sorcery-activation unit-feature.light-extra-attack-damage-ability-modifier unit-feature.magic-action-area-save-damage-healing unit-feature.magic-action-healing-pool unit-feature.magic-action-save-gated-condition unit-feature.martial-arts-attack-projection unit-feature.monk-focus-battle-options unit-feature.open-hand-technique unit-feature.paladin-sacred-weapon unit-feature.passive-ability-check-roll-mode unit-feature.passive-armor-class-bonus unit-feature.passive-damage-resistance unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-saving-throw-roll-mode unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.potent-cantrip unit-feature.reaction-roll-or-damage-reduction unit-feature.retaliation-reaction-attack unit-feature.remarkable-athlete unit-feature.rogue-steady-aim unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.touch-healing-pool unit-feature.spell-slot-healing-modifier unit-feature.stunning-strike unit-feature.weapon-critical-range-19 unit-feature.weapon-damage-dice-roll-choice unit-feature.weapon-mastery-sap unit-feature.weapon-mastery-topple unit-feature.weapon-mastery-cleave unit-feature.weapon-mastery-push unit-feature.weapon-mastery-slow unit-feature.fighter-tactical-master unit-feature.zero-hit-point-replacement unit-feature.class-cantrip-damage-modifier
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.cunning-strike-option-grant
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-graze
@@ -66,12 +66,14 @@ import {
   classLevel,
   movementDeltaFeet,
   movementFeet,
+  resourceCount,
   type Condition,
   type DamageType,
   type DamageDieSize,
   type MovementDeltaFeet,
   type MovementFeet,
   type ReadonlyNonEmptyArray,
+  type ResourceCount,
 } from "@dnd/shared/types";
 import { damageTakenReactionTrigger } from "./damage-taken-reaction-trigger-admission.ts";
 import type { DamageTakenReactionTrigger } from "./damage-taken-reaction-trigger.ts";
@@ -82,6 +84,7 @@ import type {
   ActivatedAbilityMechanics,
   AttackDamageRiderMechanics,
   ActionRestriction,
+  AreaDirectEffectAtom,
   AreaShapeSpec,
   ClassCantripDamageAbilityModifierMechanics,
   ClassName,
@@ -3380,6 +3383,11 @@ export type SupportedUnitFeatureFacts =
       readonly martialArts: MartialArtsAttackProjectionProfile;
     }
   | {
+      readonly kind: "touchHealingPool";
+      readonly rangeFeet: MovementFeet;
+      readonly conditionRemovals: readonly TouchHealingPoolConditionRemoval[];
+    }
+  | {
       readonly kind: "bardicInspirationGrant";
       readonly rangeFeet: MovementFeet;
       readonly dieSize: DamageDieSize;
@@ -3484,6 +3492,12 @@ export type SupportedUnitFeatureFacts =
 
 export type SupportedUnitFeatureProfile = SupportedUnitFeatureFacts & {
   readonly unit: AuthoredUnitSource;
+};
+
+/** A condition a touch from a pool of healing ends, and the points it costs. */
+export type TouchHealingPoolConditionRemoval = {
+  readonly condition: Condition;
+  readonly points: ResourceCount;
 };
 
 export type BattleAttackDamageRiderSupport =
@@ -7172,7 +7186,7 @@ export function parseSupportedUnitFeatureProfile(
 ): SupportedUnitFeatureProfile | null {
   return (
     parseExtraActionGrantUnitFeatureProfile(unit) ??
-    parseSelfBonusActionHealingUnitFeatureProfile(unit, classLevels) ??
+    parseBonusActionHealingUnitFeatureProfile(unit, classLevels) ??
     parseOngoingFeatureUnitFeatureProfile(unit, classLevels) ??
     parseAttackDamageRiderUnitFeatureProfile(unit, classLevels) ??
     parseSaveDamageReplacementUnitFeatureProfile(unit, classLevels) ??
@@ -8744,6 +8758,116 @@ function thresholdTierNumberAtClassLevel(
   );
 }
 
+// SRD 5.2.1 Lay On Hands (classes.md:5621-5625): a Bonus Action touch that
+// restores Hit Points from a pool of healing, or spends points from it to end
+// a condition. A touch is made "within their reach" (spells.md:185), and "A
+// creature has a reach of 5 feet unless a rule says otherwise"
+// (rules-glossary.md:1193).
+const TOUCH_RANGE_FEET = 5;
+
+type ClassFeatureActivationMechanics = MechanicsFamilyMember<
+  ClassFeatureUnit["mechanics"],
+  "activation"
+>;
+
+export function touchHealingPoolProfileForUnit(
+  unit: AuthoredUnitSource,
+): Extract<
+  SupportedUnitFeatureProfile,
+  { readonly kind: "touchHealingPool" }
+> | null {
+  const effects = touchHealingPoolEffects(unit);
+  if (effects === null) return null;
+  const [healing, ...removals] = effects;
+  if (healing === undefined || !healsWithThePointsSpent(healing)) return null;
+  const conditionRemovals = touchHealingPoolConditionRemovals(removals);
+  return conditionRemovals === null
+    ? null
+    : {
+        kind: "touchHealingPool",
+        unit,
+        rangeFeet: movementFeet(TOUCH_RANGE_FEET),
+        conditionRemovals,
+      };
+}
+
+/** The effects of a class feature's Bonus Action touch paid from a charge pool per class level. */
+function touchHealingPoolEffects(
+  unit: AuthoredUnitSource,
+): readonly AreaDirectEffectAtom[] | null {
+  if (unit.kind !== "class_feature" || unit.mechanics.family !== "activation") {
+    return null;
+  }
+  return touchHealingPoolActivation(unit.mechanics)
+    ? directHolePhaseEffects(unit.mechanics.phases)
+    : null;
+}
+
+function touchHealingPoolActivation(
+  mechanics: ClassFeatureActivationMechanics,
+): boolean {
+  return (
+    mechanics.activationCost.kind === "bonus_action" &&
+    mechanics.range?.kind === "touch" &&
+    mechanics.resetCadence?.kind === "long_rest" &&
+    chargePoolPerClassLevel(mechanics.resource)
+  );
+}
+
+function chargePoolPerClassLevel(
+  resource: ClassFeatureActivationMechanics["resource"],
+): boolean {
+  return (
+    resource?.kind === "charge_pool" &&
+    resource.cap.kind === "linear_per_level" &&
+    resource.cap.axis === "class"
+  );
+}
+
+function directHolePhaseEffects(
+  phases: ClassFeatureActivationMechanics["phases"],
+): readonly AreaDirectEffectAtom[] | null {
+  const [phase, ...otherPhases] = phases;
+  if (
+    otherPhases.length > 0 ||
+    phase?.kind !== "direct" ||
+    phase.attachment.kind !== "hole"
+  ) {
+    return null;
+  }
+  return phase.effects ?? null;
+}
+
+function healsWithThePointsSpent(effect: AreaDirectEffectAtom): boolean {
+  return (
+    effect.kind === "heal_hp" &&
+    effect.target === "target_creature" &&
+    effect.amount.kind === "resource_spent"
+  );
+}
+
+/** Each condition the touch can end and its pool cost, or null if another effect follows the healing. */
+function touchHealingPoolConditionRemovals(
+  effects: readonly AreaDirectEffectAtom[],
+): TouchHealingPoolConditionRemoval[] | null {
+  const conditionRemovals: TouchHealingPoolConditionRemoval[] = [];
+  for (const effect of effects) {
+    if (
+      effect.kind !== "remove_condition" ||
+      typeof effect.condition !== "string" ||
+      effect.condition === "exhaustion" ||
+      effect.poolCost === undefined
+    ) {
+      return null;
+    }
+    conditionRemovals.push({
+      condition: effect.condition,
+      points: resourceCount(effect.poolCost),
+    });
+  }
+  return conditionRemovals;
+}
+
 function parseBardicInspirationGrantUnitFeatureProfile(
   unit: AuthoredUnitSource,
   classLevels: readonly CharacterBattleClassLevel[],
@@ -9029,6 +9153,20 @@ export function battleRetaliationReactionAttackSupportForUnit(
       },
     },
   };
+}
+
+/** A Bonus Action that heals the user (Second Wind) or a creature it touches (Lay On Hands). */
+function parseBonusActionHealingUnitFeatureProfile(
+  unit: AuthoredUnitSource,
+  classLevels: readonly CharacterBattleClassLevel[],
+): Extract<
+  SupportedUnitFeatureProfile,
+  { readonly kind: "selfBonusActionHealing" | "touchHealingPool" }
+> | null {
+  return (
+    parseSelfBonusActionHealingUnitFeatureProfile(unit, classLevels) ??
+    touchHealingPoolProfileForUnit(unit)
+  );
 }
 
 function parseSelfBonusActionHealingUnitFeatureProfile(

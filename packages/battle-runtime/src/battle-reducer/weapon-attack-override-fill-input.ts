@@ -74,6 +74,7 @@ function classifyWeaponAttackOverrideFill(
       heroicInspirationDamageDieReplacement: ordinaryFillIsInvalid,
       unitFeatureDecision: ordinaryFillIsInvalid,
       hitPointHealingDistribution: ordinaryFillIsInvalid,
+      healingPoolTouch: ordinaryFillIsInvalid,
       compelledDropPosition: ordinaryFillIsInvalid,
       notTaken: ordinaryFillIsInvalid,
       heldObjectFacts: ordinaryFillIsInvalid,

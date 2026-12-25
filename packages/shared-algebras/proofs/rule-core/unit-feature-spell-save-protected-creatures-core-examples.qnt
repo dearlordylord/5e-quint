@@ -30,10 +30,19 @@ module unitFeatureSpellSaveProtectedCreaturesCoreExamples {
     val chosen = ["ally"]
     all {
       assert(protectedChoiceLegal(sculptSpells, burningHandsAtLevelOne, chosen)),
-      assert(saveSucceeds(chosen, "ally", false)),
-      assert(damageTaken(burningHandsAtLevelOne, chosen, "ally", false, 9) == 0),
-      assert(damageTaken(burningHandsAtLevelOne, chosen, "skeleton", true, 9) == 4),
-      assert(damageTaken(burningHandsAtLevelOne, chosen, "second skeleton", false, 9) == 9),
+      assert(saveSucceeds(chosen, "ally", RolledFailure)),
+      assert(damageTaken(burningHandsAtLevelOne, chosen, "ally", RolledFailure, 9) == 0),
+      assert(damageTaken(burningHandsAtLevelOne, chosen, "skeleton", RolledSuccess, 9) == 4),
+      assert(damageTaken(burningHandsAtLevelOne, chosen, "second skeleton", RolledFailure, 9) == 9),
+    }
+  }
+
+  run test_protected_creature_may_choose_to_fail = {
+    val chosen = ["ally"]
+    all {
+      assert(not(saveSucceeds(chosen, "ally", ChosenFailure))),
+      assert(damageTaken(burningHandsAtLevelOne, chosen, "ally", ChosenFailure, 9) == 9),
+      assert(damageTaken(burningHandsAtLevelOne, chosen, "skeleton", ChosenFailure, 9) == 9),
     }
   }
 

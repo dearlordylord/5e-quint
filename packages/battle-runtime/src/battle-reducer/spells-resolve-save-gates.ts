@@ -4084,23 +4084,20 @@ function validateProtectedCreatureOutcomes(input: {
   readonly allowedTargetIds: ReadonlySet<CombatantId>;
   readonly metamagicSelections: SaveMetamagicSelections;
 }): string | null {
-  const successesWithoutRoll = new Set(
+  const withoutRoll = new Set(
     input.outcomes
-      .filter((outcome) => outcome.succeeded && outcome.withoutRoll === true)
+      .filter((outcome) => outcome.withoutRoll === true)
       .map((outcome) => outcome.targetId),
   );
   // The choice came before the area: a creature outside it needed no
   // protection, and the cast goes on (ASSUMPTIONS A164).
-  const everyAffectedProtectedCreatureSucceeds = saveProtectedTargetIds(
-    input.metamagicSelections,
-  ).every(
+  const rolling = saveProtectedTargetIds(input.metamagicSelections).find(
     (targetId) =>
-      !input.allowedTargetIds.has(targetId) ||
-      successesWithoutRoll.has(targetId),
+      input.allowedTargetIds.has(targetId) && !withoutRoll.has(targetId),
   );
-  return everyAffectedProtectedCreatureSucceeds
+  return rolling === undefined
     ? null
-    : "Each protected creature the spell affects must succeed on the saving throw without rolling.";
+    : `The caster's Careful Spell or Sculpt Spells protects ${rolling}, which succeeds on the saving throw without rolling: give its outcome withoutRoll true.`;
 }
 
 function saveGatedDamageSpellCastTargetIds(

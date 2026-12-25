@@ -246,6 +246,7 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
         projectHoleWithoutPresentationLabel(value),
       hitPointHealingDistribution: (value) =>
         projectHoleWithoutPresentationLabel(value),
+      healingPoolTouch: (value) => projectHoleWithoutPresentationLabel(value),
       interruptDecision: (value) => projectHoleWithoutPresentationLabel(value),
       movement: (value) => projectHoleWithoutPresentationLabel(value),
       movableLightPlacement: (value) =>

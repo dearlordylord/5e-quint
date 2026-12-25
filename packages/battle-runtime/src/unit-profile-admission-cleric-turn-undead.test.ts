@@ -46,6 +46,7 @@ import {
   testCharacterD20Statistics,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import type {
   BattleActiveEffect,
   BattleFill,
@@ -83,7 +84,9 @@ import {
   difficultyClass,
   discoverBattleActCandidates,
   discoverBattleActs,
+  elapsedTimeTicks,
   endTurn,
+  movementDeltaFeet,
   movementFeet,
   resolveBattleInterrupt,
   resolveBattleSubject,
@@ -764,6 +767,19 @@ describe("Turned Undead move away from the Cleric on their turns", () => {
     );
   });
 
+  test("lets an Undead that the Opportunity Attack leaves too slow stay and keep its turn", () => {
+    const afterHit = fleeIntoOpportunityAttackHit(
+      turnedZombieTurn(),
+      30,
+      slowedZombie,
+    );
+
+    expect(turned(afterHit, zombieId)).toBe(false);
+    expect(afterHit.interruptStack).toEqual([]);
+    expect(snapshotBattle(afterHit).currentActorId).toBe(zombieId);
+    expect(requireCombatant(afterHit, zombieId).movementSpentFeet).toBe(0);
+  });
+
   test("lets a turned Undead start a turn that follows a death", () => {
     const session = turnUndeadBattle([
       characterCreature({
@@ -1100,6 +1116,7 @@ describe("Turned Undead move away from the Cleric on their turns", () => {
 function fleeIntoOpportunityAttackHit(
   zombieTurn: BattleState,
   distanceFeet: number,
+  hitLeaves: (state: BattleState) => BattleState = (state) => state,
 ): BattleState {
   const flee = requireFleeAct(zombieTurn);
   const fled = resolveBattleSubject({
@@ -1149,7 +1166,7 @@ function fleeIntoOpportunityAttackHit(
     throw new Error("Expected the Opportunity Attack roll.");
   }
   const hit = resolveBattleSubject({
-    state: attack.state,
+    state: hitLeaves(attack.state),
     subject: choice.subject,
     fills: [
       attackRollFill(requireResultHole(attack, "attackRoll"), {
@@ -1159,6 +1176,31 @@ function fleeIntoOpportunityAttackHit(
     ],
   });
   return recordResolvedState(hit);
+}
+
+/** As the Slow mastery of the weapon that hits it does. */
+function slowedZombie(state: BattleState): BattleState {
+  const zombie = requireCombatant(state, zombieId);
+  const slowed = {
+    kind: "speedModifier",
+    change: { kind: "delta", deltaFeet: movementDeltaFeet(-10) },
+    overlap: {
+      kind: "sameSpell",
+      spellCombiningKey: SpellCombiningKeySchema.make("turn-undead-slowed"),
+    },
+    effectRef: battleEffectExecutionRefForTest("turn-undead-slowed"),
+    sourceProcedureRef:
+      battleProcedureExecutionRefForTest("turn-undead-slowed"),
+    sourceCombatantId: allyId,
+    expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(1) },
+  } as const satisfies BattleActiveEffect;
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(zombieId, {
+      ...zombie,
+      activeEffects: [...zombie.activeEffects, slowed],
+    }),
+  };
 }
 
 function requireCompelledAct(

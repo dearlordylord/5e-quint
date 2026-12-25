@@ -21,7 +21,6 @@ import {
   SURFACES,
   Table,
 } from "./damage-reaction-table.test-support.ts";
-import { passesOnce } from "./reaction-pass.test-support.ts";
 import type { Surface } from "./surface-connection.test-support.ts";
 
 const OGRE_HIT_POINTS = 68;
@@ -58,7 +57,6 @@ async function damageOf(
   const battle = paladinSorcererAndOgre();
   let lost = Number.NaN;
   await Table.play(surface, battle, async (table) => {
-    table.failOnUnaskedAnswers();
     await strike(table, battle);
     const seen = await table.played("read_battle_state", {});
     lost = OGRE_HIT_POINTS - (hitPointsOf(seen, OGRE) ?? Number.NaN);
@@ -126,7 +124,7 @@ describe.each(SURFACES)("a Paladin's Unarmed Strike on %s", (surface) => {
           offered.operation.result.envelope.frontier.decisionHole
             ?.eligibleResponders,
         ).toEqual([SECOND_CASTER]);
-        await passesOnce(table, surface, offered, [rollsTwos]);
+        await table.passesOnce(offered, [rollsTwos]);
       });
       expect(dealt).toBe(STRIKE + dice);
     },

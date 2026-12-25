@@ -14,6 +14,7 @@ import {
   CharacterSheetRetainedCompanionId,
 } from "@dnd/character-sheet-runtime";
 import { UnitId } from "@dnd/shared/game-facts";
+import { DRUID_CIRCLE_LAND_CHOICES } from "@dnd/surface/surface/types";
 import { CONDITIONS, DAMAGE_TYPES } from "@dnd/shared/types";
 import { Result, Schema } from "effect";
 
@@ -235,6 +236,15 @@ export const CharacterSessionOperationResultSchema = Schema.Union([
 export const CharacterSessionSheetProjectionSchema = Schema.Struct({
   equippedWeaponBattleBlockers: EquippedWeaponBattleBlockersSchema,
   classSpellBattleSupport: CharacterBattleSpellSupportSchema,
+  druidCircleLand: Schema.optionalKey(
+    Schema.Struct({
+      land: Schema.Literals(DRUID_CIRCLE_LAND_CHOICES),
+      spellIds: Schema.Array(UnitId),
+    }).annotate({
+      description:
+        "The Circle of the Land Druid's land and the Circle Spells it has prepared at its Druid level. The land can change when a Long Rest finishes.",
+    }),
+  ),
   benefitsLeftToTable: Schema.optionalKey(BenefitsLeftToTableSchema),
   currentHp: NonNegativeIntegerSchema,
   companion: Schema.Union([

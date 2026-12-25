@@ -110,10 +110,8 @@ describe.each(SURFACES)(
             [walksAwayFrom(OGRE)],
           );
           const hit = await table.react(provoked, "opportunityAttack", [
-            attacksFrom(BARBARIAN, 5),
             hits,
             rollsTwos,
-            declines,
           ]);
           const ended = await table.react(hit, "retaliationAttack", [
             attacksFrom(OGRE, 10),
@@ -197,7 +195,7 @@ describe.each(SURFACES)("a hit that pushes, on the %s surface", (surface) => {
   const satyrKicks = (table: Table, feet: number) =>
     table.act(
       ({ summary }) => summary.includes("with Hooves"),
-      [attacksFrom(BARBARIAN, 5, satyrPushes(feet)), hits, rollsTwos, declines],
+      [attacksFrom(BARBARIAN, 5, satyrPushes(feet)), hits, rollsTwos],
     );
 
   it("offers no Retaliation from 15 feet after the Satyr's Hooves", async () => {
@@ -230,7 +228,6 @@ describe.each(SURFACES)("a hit that pushes, on the %s surface", (surface) => {
         attacksFrom(SATYR, 10),
         hits,
         rollsTwos,
-        declines,
       ]);
       expect(reactionIsAvailable(struck, BARBARIAN)).toBe(false);
       await table.endTurn();

@@ -1399,25 +1399,15 @@ function characterBattleResourceInit(
   druidWildShapeFacts: CharacterBuildDruidWildShapeFacts | undefined,
   battleResource: CharacterBattleResourceExecutionFacts,
 ): Result.Result<CharacterBattleResourceInit, BattleCreatureInitIssue> {
-  if (battleResource.kind === "point_pool") {
-    const persistedPointsRemaining = characterBattlePersistedPointsRemaining(
-      build,
-      unit,
-      unitLibrary,
-      resourceExpenditures,
-      classLevels,
-      battleResource,
-    );
-    if (Result.isFailure(persistedPointsRemaining)) {
-      return Result.fail(persistedPointsRemaining.failure);
-    }
-    return Result.succeed({
-      unit,
-      ...(persistedPointsRemaining.success === undefined
-        ? {}
-        : { pointsRemaining: persistedPointsRemaining.success }),
-    });
-  }
+  const pointCountInit = characterBattlePointCountResourceInit(
+    build,
+    unit,
+    unitLibrary,
+    resourceExpenditures,
+    classLevels,
+    battleResource,
+  );
+  if (pointCountInit !== null) return pointCountInit;
   const persistedUsesRemaining = characterBattlePersistedUsesRemaining(
     build,
     unit,
@@ -1487,6 +1477,85 @@ function characterBattlePersistedPointsRemaining(
   if (expended > maxPoints) {
     return battleCreatureInitIssue(
       "Class feature point-pool expenditure exceeds its battle resource cap.",
+    );
+  }
+  return Result.succeed(Number(maxPoints) - Number(expended));
+}
+
+/** The points left in a resource the battle counts in points, or null for any other resource. */
+function characterBattlePointCountResourceInit(
+  build: CharacterBuildProjection,
+  unit: Extract<
+    UnitRecord,
+    { readonly kind: "class_feature" | "species_trait" }
+  >,
+  unitLibrary: UnitCatalog,
+  resourceExpenditures: readonly CharacterSheetResourceExpenditure[],
+  classLevels: CharacterBattleClassLevels,
+  battleResource: CharacterBattleResourceExecutionFacts,
+): Result.Result<CharacterBattleResourceInit, BattleCreatureInitIssue> | null {
+  if (battleResource.kind === "charge_pool") {
+    return Result.map(
+      characterBattlePersistedHealingPoolPoints(
+        unit,
+        resourceExpenditures,
+        classLevels,
+        battleResource,
+      ),
+      (pointsRemaining) => ({ unit, pointsRemaining }),
+    );
+  }
+  if (battleResource.kind !== "point_pool") return null;
+  return Result.map(
+    characterBattlePersistedPointsRemaining(
+      build,
+      unit,
+      unitLibrary,
+      resourceExpenditures,
+      classLevels,
+      battleResource,
+    ),
+    (pointsRemaining) =>
+      pointsRemaining === undefined ? { unit } : { unit, pointsRemaining },
+  );
+}
+
+/** The points left in the pool of healing (Lay On Hands) that the sheet records. */
+function characterBattlePersistedHealingPoolPoints(
+  unit: Extract<
+    UnitRecord,
+    { readonly kind: "class_feature" | "species_trait" }
+  >,
+  resourceExpenditures: readonly CharacterSheetResourceExpenditure[],
+  classLevels: CharacterBattleClassLevels,
+  battleResource: CharacterBattleResourceExecutionFacts,
+): Result.Result<number, BattleCreatureInitIssue> {
+  if (
+    unit.kind === "class_feature" &&
+    !classLevels.some((level) => level.className === unit.className)
+  ) {
+    return battleCreatureInitIssue(
+      `A pool of healing requires a ${unit.className} class level.`,
+    );
+  }
+  const maxPoints = characterBattleResourceMaxPointsForExecutionFacts({
+    unit,
+    resource: battleResource,
+    classLevels,
+  });
+  /* v8 ignore next 5 -- @preserve -- The one caller passes a charge pool, which counts points, and every cap kind of a point count has a value at every level. */
+  if (maxPoints === undefined) {
+    return battleCreatureInitIssue(
+      "A pool of healing requires a finite battle resource cap.",
+    );
+  }
+  const expended =
+    resourceExpenditures.find(
+      (expenditure) => expenditure.tag === "layOnHandsHealingPool",
+    )?.expended ?? resourceCount(0);
+  if (expended > maxPoints) {
+    return battleCreatureInitIssue(
+      "The pool of healing's expenditure exceeds its battle resource cap.",
     );
   }
   return Result.succeed(Number(maxPoints) - Number(expended));

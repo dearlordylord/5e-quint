@@ -241,7 +241,6 @@ const strikes = (table: Table, attack: string, targetId: string) =>
     attacksFrom(targetId, 5, seenBy(targetId)),
     hits,
     rollsFours,
-    failsSave(targetId),
   ]);
 
 const hitPointsNow = async (table: Table, id: string): Promise<number> => {

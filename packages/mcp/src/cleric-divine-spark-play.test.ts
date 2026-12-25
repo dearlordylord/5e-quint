@@ -18,7 +18,6 @@ import { initialProgressionFill } from "../test-support/creation-hole-ids.ts";
 import {
   attacksFrom,
   castsAt,
-  declines,
   failsSave,
   keepsConcentration,
   noting,
@@ -666,13 +665,7 @@ describe.each(SURFACES)("Divine Spark on the %s surface", (surface) => {
       // The Ogre drops the Warlock, and Divine Spark heals it: 4 + 3 = 7.
       const clubbed = await table.act(
         ({ summary }) => summary.includes("Greatclub"),
-        [
-          attacksFrom(WARLOCK, 5),
-          ogreHits,
-          ogreRollsEights,
-          ordinaryDamage,
-          declines,
-        ],
+        [attacksFrom(WARLOCK, 5), ogreHits, ogreRollsEights, ordinaryDamage],
       );
       expect(hitPointsOf(clubbed, WARLOCK)).toBe(0);
       await table.endTurn();

@@ -19,9 +19,7 @@ import {
 } from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
 import {
   attacksFrom,
-  declines,
   hits,
-  noting,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
@@ -37,6 +35,7 @@ import {
   offeredCommands,
   reactionIsAvailable,
 } from "./damage-reaction-table.test-support.ts";
+import { takesWith } from "./opportunity-attack-choice.test-support.ts";
 
 const DRUID = "druid";
 
@@ -180,8 +179,9 @@ const walksAway =
         }
       : undefined;
 
-/** The end of a hit: no rider, and twos on every die. */
-const plainly: readonly Answer[] = [hits, declines, rollsTwos];
+/** The end of a hit: twos on every die, and an Unarmed Strike has none. */
+const hitsWith = (attack: string): readonly Answer[] =>
+  attack === "Unarmed Strike" ? [hits] : [hits, rollsTwos];
 
 const assumes = (table: Table, form: Form) =>
   table.act(({ label }) => label === `Wild Shape: ${form}`, [mergesEquipment]);
@@ -196,7 +196,7 @@ const reportsTrigger = (table: Table) =>
   table.act(casts("Report Ready Trigger"), []);
 
 const ogreAttacks = (table: Table) =>
-  table.act(casts("Greatclub"), [attacksFrom(DRUID, 5), ...plainly]);
+  table.act(casts("Greatclub"), [attacksFrom(DRUID, 5), hits, rollsTwos]);
 
 const ogreWalksAway = (table: Table, threats?: readonly Json[]) =>
   table.act(({ label }) => label === "Move", [walksAway(threats)]);
@@ -233,7 +233,7 @@ describe.each(SURFACES)(
           await table.reopen();
           const released = await table.react(offered, "releaseReadiedAttack", [
             attacksFrom(OGRE, 5),
-            ...plainly,
+            ...hitsWith(attack),
           ]);
           expect(ogreLost(offered, released)).toBe(damage);
           expect(reactionIsAvailable(released, DRUID)).toBe(false);
@@ -252,7 +252,8 @@ describe.each(SURFACES)(
         const offered = await reportsTrigger(table);
         const released = await table.react(offered, "releaseReadiedAttack", [
           attacksFrom(OGRE, 15),
-          ...plainly,
+          hits,
+          rollsTwos,
         ]);
         expect(ogreLost(offered, released)).toBe(7);
         await druidLeavesFormAndBattleEnds(table);
@@ -312,26 +313,24 @@ describe.each(SURFACES)(
       async (attack, damage) => {
         await Table.playSaved(surface, druidAndOgre(), async (table) => {
           await assumes(table, "Wolf");
-          const questions: Json[] = [];
           await table.act(casts(`Attack action with ${attack}`), [
-            noting(questions),
             attacksFrom(OGRE, 5),
-            ...plainly,
+            ...hitsWith(attack),
           ]);
           await table.endTurn();
           const provoked = await ogreWalksAway(table, [
-            {
-              reactorId: DRUID,
-              distanceFeet: 5,
-              ...attackSelection(questions),
-            },
+            { reactorId: DRUID, distanceFeet: 5 },
           ]);
-          expect(offeredCommands(provoked)).toEqual(["opportunityAttack"]);
+          expect([...new Set(offeredCommands(provoked))]).toEqual([
+            "opportunityAttack",
+          ]);
           await table.reopen();
-          const struck = await table.react(provoked, "opportunityAttack", [
-            attacksFrom(OGRE, 5),
-            ...plainly,
-          ]);
+          const struck = await takesWith(
+            table,
+            surface,
+            attack,
+            hitsWith(attack),
+          );
           expect(ogreLost(provoked, struck)).toBe(damage);
           expect(reactionIsAvailable(struck, DRUID)).toBe(false);
           await druidLeavesFormAndBattleEnds(table);
@@ -340,14 +339,3 @@ describe.each(SURFACES)(
     );
   },
 );
-
-const AttackQuestionSchema = Schema.Struct({
-  attack: Schema.Struct({ selection: JsonSchema }),
-});
-
-/** How the attack's own question names it. */
-function attackSelection(questions: readonly Json[]): Json {
-  const question = questions.find(Schema.is(AttackQuestionSchema));
-  if (question === undefined) throw new Error("No attack was asked about.");
-  return question.attack.selection;
-}

@@ -18779,6 +18779,11 @@ function projectHole(hole: BattleHole): readonly MbtHole[] {
       "Battle runtime MBT does not model Hit Point healing distribution holes.",
     );
   }
+  if (hole.kind === "healingPoolTouch") {
+    throw new Error(
+      "Battle runtime MBT does not model healing pool touch holes.",
+    );
+  }
   if (hole.kind === "wildShapeEquipmentDisposition") {
     throw new Error(
       "Generic battle runtime MBT leaves Wild Shape equipment disposition holes to focused Wild Shape equipment witnesses.",

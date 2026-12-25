@@ -2,7 +2,7 @@ import type { BattleActiveEffectSource } from "./active-effect/source.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./battle-reducer/persistent-area-save-damage-binding.ts";
 import { retainedAttunementIssue } from "./attunement-end.ts";
 import {
-  isChosenAct,
+  isCancellableAct,
   isOutcomeAnswer,
   tellsOfNamedTarget,
 } from "./battle-action-cancellation.ts";
@@ -301,7 +301,7 @@ function actionCancellation(
       ({ parent }): BattleActionCancellation => {
         if (parent !== null)
           return { kind: "unavailable", reason: "nestedProcedure" };
-        if (!isChosenAct(pending.subject))
+        if (!isCancellableAct(pending.subject))
           return { kind: "unavailable", reason: "runtimeProcedure" };
         if (
           pending.frontier.kind !== "ordinaryHoles" ||

@@ -77,7 +77,7 @@ export const CHATGPT_MAGIC_TOOLS = {
   heal_from_resource_pool: {
     family: "features",
     description:
-      "Use when a combatant heals a creature using its available healing pool. Start that healing feature and request the target and amount required by the battle.",
+      "Use when a combatant heals a creature using its available healing pool, or spends that pool to end a condition where the feature allows it. Start that healing feature and request the target, the amount and any condition to end required by the battle.",
   },
   heal_or_damage_creature: {
     family: "features",
