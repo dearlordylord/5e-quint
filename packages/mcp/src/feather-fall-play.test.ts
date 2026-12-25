@@ -6,10 +6,8 @@
 // it is still aloft unless it can stop the fall."
 import { Schema } from "effect";
 import { expect, it } from "vitest";
-import {
-  flyingWarlockSorcererAndOgre,
-  SECOND_CASTER,
-} from "./cancelled-battle-action.test-support.ts";
+import { SECOND_CASTER } from "./cancelled-battle-action.test-support.ts";
+import { flyingWarlockSorcererAndOgre } from "./caster-battles.test-support.ts";
 import {
   castsAtWilling,
   hits,

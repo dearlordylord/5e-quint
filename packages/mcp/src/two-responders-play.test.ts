@@ -14,8 +14,8 @@ import {
   SECOND_CASTER,
   seesTheCasting,
   THIRD_CASTER,
-  threeSorcerers,
 } from "./cancelled-battle-action.test-support.ts";
+import { threeSorcerers } from "./caster-battles.test-support.ts";
 import {
   failsSave,
   rollsSpellDamage,

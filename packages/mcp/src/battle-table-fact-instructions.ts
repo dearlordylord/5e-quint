@@ -165,7 +165,7 @@ export const COMPELLED_ROUTE_INSTRUCTION =
 export const NOT_TAKEN_INSTRUCTION =
   "When hole.acceptsNotTaken is true, {kind: notTaken, holeId} is an answer too. For a movement it says that the creature has nowhere to go (a wall, a corner, already beside the creature it approaches) and stays where it is; one that can go part of the way moves that far instead. For a targetChoice it says that the spell makes no attack, because no creature is within reach or its caster doesn't want one.";
 
-/** What fill_battle_hole says about a walk. */
+/** What fill_battle_hole says about a walk, and about a flight that ends. */
 export const WALK_INSTRUCTIONS: readonly string[] = [
   OPPORTUNITY_ATTACK_REACH_INSTRUCTION,
   OPPORTUNITY_ATTACK_DECISION_INSTRUCTION,
@@ -173,4 +173,5 @@ export const WALK_INSTRUCTIONS: readonly string[] = [
   MOVEMENT_TERRAIN_INSTRUCTION,
   ...Object.values(MOVEMENT_FACT_INSTRUCTIONS),
   COMPELLED_ROUTE_INSTRUCTION,
+  GRANTED_FLIGHT_END_INSTRUCTION,
 ];
