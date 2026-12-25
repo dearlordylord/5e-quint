@@ -143,11 +143,14 @@ const labels = async (table: Table) =>
 
 const BONUS_STRIKE = "Martial Arts Bonus Unarmed Strike";
 
-/** An attack that hits the Ogre, with twos on every die, and what it asked. */
+/** Twos on every die, and none of the uses that the hit offers. */
+const ROLLS_AND_DECLINES = [dealsDamageFirst, rollsTwos, declines];
+
+/** An attack that hits the Ogre, and what it asked. */
 async function strikesOgre(
   table: Table,
   match: Parameters<Table["act"]>[0],
-  answers: readonly Answer[] = [],
+  onHit: readonly Answer[] = ROLLS_AND_DECLINES,
 ) {
   const before = hitPointsOf(await table.played("read_battle_state", {}), OGRE);
   const questions: Json[] = [];
@@ -155,10 +158,7 @@ async function strikesOgre(
     noting(questions),
     attacksFrom(OGRE, 5),
     hits,
-    dealsDamageFirst,
-    rollsTwos,
-    ...answers,
-    declines,
+    ...onHit,
   ]);
   return { ...asked(questions), damage: lost(before, played) };
 }
@@ -277,6 +277,7 @@ describe.each(SURFACES)(
         };
         expect(
           await strikesOgre(table, attacksWith("Unarmed Strike"), [
+            dealsDamageFirst,
             takes("Stunning Strike"),
             failsSave(OGRE),
           ]),
@@ -289,8 +290,12 @@ describe.each(SURFACES)(
         await table.act(labelled("Monk's Focus: Flurry of Blows"), []);
         const flurry = labelled("Flurry of Blows Unarmed Strike");
         const open = { ...strike, uses: expect.arrayContaining(strike.uses) };
-        expect(await strikesOgre(table, flurry)).toEqual(open);
-        expect(await strikesOgre(table, flurry)).toEqual(open);
+        expect(
+          await strikesOgre(table, flurry, [dealsDamageFirst, declines]),
+        ).toEqual(open);
+        expect(
+          await strikesOgre(table, flurry, [dealsDamageFirst, declines]),
+        ).toEqual(open);
         await leavesFormAndEnds(table);
       });
     }, 180_000);
@@ -321,14 +326,9 @@ describe.each(SURFACES)(
         await table.act(labelled("Wild Shape: Wolf"), [uses()]);
         await table.endTurn();
         // The Monk keeps its Reaction for the strike, so it deflects nothing.
-        const blow = [rollsTwos, declines];
         await table.passes(
-          await table.act(casts("Greatclub"), [
-            attacksFrom(MONK, 5),
-            hits,
-            ...blow,
-          ]),
-          blow,
+          await table.act(casts("Greatclub"), [attacksFrom(MONK, 5), hits]),
+          [rollsTwos],
         );
         await table.reopen();
         const offered = await table.act(casts("Report Ready Trigger"), []);
@@ -339,9 +339,7 @@ describe.each(SURFACES)(
           noting(questions),
           attacksFrom(OGRE, 5),
           hits,
-          dealsDamageFirst,
-          rollsTwos,
-          declines,
+          ...ROLLS_AND_DECLINES,
         ]);
         expect(asked(questions)).toMatchObject({
           attackBonus: 4,
@@ -369,15 +367,23 @@ describe.each(SURFACES)(
         await table.endTurn();
         await table.endTurn();
         expect(
-          await strikesOgre(table, labelled(BONUS_STRIKE), [addsFire]),
+          await strikesOgre(table, labelled(BONUS_STRIKE), [
+            rollsTwos,
+            addsFire,
+          ]),
         ).toMatchObject({
           attackBonus: 4,
           damageDice: ["1d6", "1d8"],
           damage: 6,
         });
-        expect(await strikesOgre(table, attacksWith("Unarmed Strike"))).toEqual(
-          { attackBonus: 4, damageDice: ["1d6"], uses: [], damage: 4 },
-        );
+        expect(
+          await strikesOgre(table, attacksWith("Unarmed Strike"), [rollsTwos]),
+        ).toEqual({
+          attackBonus: 4,
+          damageDice: ["1d6"],
+          uses: [],
+          damage: 4,
+        });
         await leavesFormAndEnds(table);
       });
     }, 180_000);

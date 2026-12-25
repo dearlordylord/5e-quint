@@ -10,7 +10,6 @@ import {
   attacksFrom,
   castsAt,
   dealsOrdinaryDamage,
-  declines,
   failsSave,
   hits,
   inTurn,
@@ -95,25 +94,51 @@ async function readiesFireBolt(table: Table, trigger: string) {
   await table.endTurn();
 }
 
+/** What the readied Fire Bolt does to the creature whose act it interrupts. */
+type Bolt = {
+  readonly how: string;
+  readonly hitPoints: number;
+  readonly dice: readonly number[];
+  readonly struck: readonly Answer[];
+};
+const DROPS: Bolt = {
+  how: "drops",
+  hitPoints: 1,
+  dice: [10, 10],
+  struck: [losesConcentration, dealsOrdinaryDamage],
+};
+const DROPS_WITHOUT_CONCENTRATION: Bolt = {
+  ...DROPS,
+  struck: [dealsOrdinaryDamage],
+};
+const ONLY_LOSES_CONCENTRATION: Bolt = {
+  how: "only loses Concentration",
+  hitPoints: 20,
+  dice: [1, 1],
+  struck: [losesConcentration],
+};
+
 /** The readied Fire Bolt strikes this creature, and then the act goes on. */
 const releasedAt = (
   table: Table,
   offered: Played,
   targetId: string,
-  dice: readonly number[],
-  act: readonly Answer[],
+  { dice, struck }: Bolt,
+  rest: readonly Answer[],
 ) =>
   table.react(offered, "releaseReadiedSpell", [
-    inTurn(castsAt(targetId, undefined, { distanceFeet: 30 })),
-    inTurn(hits),
+    castsAt(targetId, undefined, { distanceFeet: 30 }),
+    hits,
     inTurn(rollsSpellDamage(...dice)),
-    losesConcentration,
-    dealsOrdinaryDamage,
-    ...act,
+    ...struck,
+    ...rest,
   ]);
 
 const lostBetween = (before: Played, after: Played, id: string) =>
   (hitPointsOf(before, id) ?? 0) - (hitPointsOf(after, id) ?? 0);
+
+const savesFromDeath: Answer = (hole) =>
+  hole.kind === "deathSavingThrow" ? { value: 12 } : undefined;
 
 const atTheOgre = castsAt(OGRE, undefined, { distanceFeet: 5 });
 
@@ -125,7 +150,9 @@ type ActFromAnEffect = {
   readonly earlier?: (table: Table) => Promise<unknown>;
   readonly before?: (table: Table) => Promise<unknown>;
   readonly takes: Parameters<Table["act"]>[0];
-  readonly answers: readonly Answer[];
+  /** Until its hit, which releases the Fire Bolt. */
+  readonly untilHit: readonly Answer[];
+  readonly rollsDamage: Answer;
   readonly damage: number;
 };
 
@@ -158,7 +185,8 @@ const BITE: ActFromAnEffect = {
   before: (table) =>
     table.act(({ label }) => label === "Wild Shape: Wolf", [mergesEquipment]),
   takes: ({ summary }) => summary.includes("Attack action with Bite"),
-  answers: [attacksFrom(OGRE, 5), hits, declines, rollsTwos],
+  untilHit: [attacksFrom(OGRE, 5), hits],
+  rollsDamage: rollsTwos,
   // 1d6 + 2
   damage: 4,
 };
@@ -170,7 +198,8 @@ const FROM_CONCENTRATION: readonly ActFromAnEffect[] = [
     battle: () => beside(druid(DRUID_SPELLS)),
     before: (table) => table.act(castsSpell("Flame Blade"), []),
     takes: ({ summary }) => summary.includes("Flame Blade attack"),
-    answers: [atTheOgre, hits, rollsSpellDamage(2, 2, 2)],
+    untilHit: [atTheOgre, hits],
+    rollsDamage: rollsSpellDamage(2, 2, 2),
     damage: 6,
   },
   {
@@ -187,7 +216,8 @@ const FROM_CONCENTRATION: readonly ActFromAnEffect[] = [
     takes: (act) =>
       act.summary.includes("Vampiric Touch") &&
       !castsSpell("Vampiric Touch")(act),
-    answers: [atTheOgre, hits, rollsSpellDamage(2, 2, 2)],
+    untilHit: [atTheOgre, hits],
+    rollsDamage: rollsSpellDamage(2, 2, 2),
     damage: 6,
   },
 ];
@@ -199,32 +229,27 @@ describe.each(SURFACES)(
   "an act whose source ends at its hit on the %s surface",
   (surface) => {
     it.each([
-      { ...BITE, how: "drops", hitPoints: 1, bolt: [10, 10] },
+      { ...BITE, bolt: DROPS_WITHOUT_CONCENTRATION },
       ...FROM_CONCENTRATION.flatMap((act) => [
-        { ...act, how: "drops", hitPoints: 1, bolt: [10, 10] },
-        {
-          ...act,
-          how: "only loses Concentration",
-          hitPoints: 20,
-          bolt: [1, 1],
-        },
+        { ...act, bolt: DROPS },
+        { ...act, bolt: ONLY_LOSES_CONCENTRATION },
       ]),
     ])(
-      "is $act, though its creature $how",
+      "is $act, though its creature $bolt.how",
       async ({
         creature,
         battle,
         earlier,
         before,
         takes,
-        answers,
+        untilHit,
+        rollsDamage,
         damage,
-        hitPoints,
         bolt,
       }) => {
         await Table.play(
           surface,
-          withHitPoints(battle(), creature, hitPoints),
+          withHitPoints(battle(), creature, bolt.hitPoints),
           async (table) => {
             if (earlier !== undefined) {
               await untilTurnOf(table, creature);
@@ -234,14 +259,10 @@ describe.each(SURFACES)(
             await untilTurnOf(table, creature);
             await before?.(table);
             table.opensEveryGame();
-            const offered = await table.act(takes, answers);
-            const done = await releasedAt(
-              table,
-              offered,
-              creature,
-              bolt,
-              answers,
-            );
+            const offered = await table.act(takes, untilHit);
+            const done = await releasedAt(table, offered, creature, bolt, [
+              rollsDamage,
+            ]);
             expect(lostBetween(offered, done, OGRE)).toBe(damage);
             expect(done.operation.result.envelope.frontier.kind).toBe("acts");
             expect(
@@ -268,12 +289,17 @@ describe.each(SURFACES)(
           await table.endTurn();
           await untilTurnOf(table, OGRE);
           table.opensEveryGame();
-          const burns = [failsSave(OGRE), rollsSpellDamage(4, 5)];
           const offered = await table.act(
             ({ summary }) => summary.includes("Moonbeam"),
-            burns,
+            [failsSave(OGRE)],
           );
-          const done = await releasedAt(table, offered, DRUID, [1, 1], burns);
+          const done = await releasedAt(
+            table,
+            offered,
+            DRUID,
+            ONLY_LOSES_CONCENTRATION,
+            [rollsSpellDamage(4, 5)],
+          );
           expect(lostBetween(offered, done, OGRE)).toBe(9);
           expect(
             (await table.acts()).filter(({ summary }) =>
@@ -288,14 +314,14 @@ describe.each(SURFACES)(
     // rules-glossary.md (Ready): "hold its energy, which you release with your
     // Reaction when the trigger occurs".
     it.each([
-      { how: "drops", hitPoints: 1, bolt: [10, 10] },
-      { how: "only loses Concentration", hitPoints: 20, bolt: [1, 1] },
+      { bolt: DROPS, itsNextTurn: [savesFromDeath] },
+      { bolt: ONLY_LOSES_CONCENTRATION, itsNextTurn: [] },
     ])(
-      "is the release of a Readied Acid Splash, though its Sorcerer $how",
-      async ({ hitPoints, bolt }) => {
+      "is the release of a Readied Acid Splash, though its Sorcerer $bolt.how",
+      async ({ bolt, itsNextTurn }) => {
         await Table.play(
           surface,
-          withHitPoints(beside(wizard()), SORCERER, hitPoints),
+          withHitPoints(beside(wizard()), SORCERER, bolt.hitPoints),
           async (table) => {
             await table.act(
               ({ summary }) =>
@@ -310,36 +336,23 @@ describe.each(SURFACES)(
             );
             await table.endTurn();
             table.opensEveryGame();
-            const strike = [attacksFrom(WIZARD, 5), hits, rollsTwos];
-            const splash = [
+            const struck = await table.act(
+              ({ summary }) => summary.includes("Attack action with"),
+              [attacksFrom(WIZARD, 5), hits],
+            );
+            const splashed = await table.react(struck, "releaseReadiedSpell", [
               failsSave(OGRE, {
                 originAnchorId: OGRE,
                 affectedTargetIds: [OGRE],
               }),
-              rollsSpellDamage(2, 2),
-            ];
-            const struck = await table.act(
-              ({ summary }) => summary.includes("Attack action with"),
-              strike,
-            );
-            const splashed = await table.react(
-              struck,
-              "releaseReadiedSpell",
-              splash,
-            );
+            ]);
             const done = await releasedAt(table, splashed, SORCERER, bolt, [
-              ...splash,
-              ...strike,
+              rollsSpellDamage(2, 2),
+              rollsTwos,
             ]);
             expect(lostBetween(struck, done, OGRE)).toBe(4);
             expect(lostBetween(struck, done, WIZARD)).toBeGreaterThan(0);
-            await table.act(
-              ({ label }) => label === "End Turn",
-              [
-                (hole) =>
-                  hole.kind === "deathSavingThrow" ? { value: 12 } : undefined,
-              ],
-            );
+            await table.act(({ label }) => label === "End Turn", itsNextTurn);
             const ended = await table.call("end_battle", {});
             expect(ended.refused, ended.text).toBe(false);
           },
@@ -396,15 +409,12 @@ describe.each(SURFACES)(
 
     // The same spell: "That action can be used to take only the Attack (one
     // attack only), Dash, Disengage, Hide, or Utilize action."
-    it.each([
-      { how: "drops", hitPoints: 1, bolt: [10, 10] },
-      { how: "only loses Concentration", hitPoints: 20, bolt: [1, 1] },
-    ])(
+    it.each([DROPS, ONLY_LOSES_CONCENTRATION])(
       "finishes an attack with Haste's action, though its Wizard $how",
-      async ({ hitPoints, bolt }) => {
+      async (bolt) => {
         await Table.play(
           surface,
-          withHitPoints(beside(wizard("haste")), WIZARD, hitPoints),
+          withHitPoints(beside(wizard("haste")), WIZARD, bolt.hitPoints),
           async (table) => {
             await untilTurnOf(table, WIZARD);
             await table.act(castsSpell("Haste"), [
@@ -420,12 +430,13 @@ describe.each(SURFACES)(
               rollsSpellDamage(1, 1),
             ]);
             table.opensEveryGame();
-            const strike = [attacksFrom(OGRE, 5), hits, rollsTwos];
             const offered = await table.act(
               ({ summary }) => summary.includes("Attack action with"),
-              strike,
+              [attacksFrom(OGRE, 5), hits],
             );
-            const done = await releasedAt(table, offered, WIZARD, bolt, strike);
+            const done = await releasedAt(table, offered, WIZARD, bolt, [
+              rollsTwos,
+            ]);
             expect(lostBetween(offered, done, OGRE)).toBeGreaterThan(0);
             expect(done.operation.result.envelope.frontier.kind).toBe("acts");
             expect(
@@ -447,15 +458,16 @@ describe.each(SURFACES)(
         async (table) => {
           await readiesFireBolt(table, "a spell cast");
           await untilTurnOf(table, WIZARD);
-          const touch = [atTheOgre, hits, rollsSpellDamage(2, 2, 2)];
           table.opensEveryGame();
-          const offered = await table.act(castsSpell("Vampiric Touch"), touch);
+          const offered = await table.act(castsSpell("Vampiric Touch"), [
+            atTheOgre,
+          ]);
           const cast = await releasedAt(
             table,
             offered,
             WIZARD,
-            [10, 10],
-            touch,
+            DROPS_WITHOUT_CONCENTRATION,
+            [hits, rollsSpellDamage(2, 2, 2)],
           );
           expect(lostBetween(offered, cast, OGRE)).toBe(6);
           expect(hitPointsOf(cast, WIZARD)).toBe(3);
