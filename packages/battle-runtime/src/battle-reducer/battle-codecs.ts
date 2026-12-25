@@ -3596,6 +3596,7 @@ const SpellAttackFactRequestsSchema = Schema.NonEmptyArray(
         "cover",
         "attackerCover",
       ]),
+      required: Schema.optionalKey(Schema.Literal(true)),
       casterId: CombatantId,
       sourceProcedureRef: BattleProcedureExecutionRef,
     }),

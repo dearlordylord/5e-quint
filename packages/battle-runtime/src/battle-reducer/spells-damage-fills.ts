@@ -673,6 +673,7 @@ export function chainedSpellTargetHole(input: {
       input.actorId,
       input.invocation,
       choices,
+      { leaps: input.stepIndex > 0 },
     ),
     ...(input.stepIndex === 0
       ? {}

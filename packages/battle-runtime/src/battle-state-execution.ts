@@ -6470,7 +6470,8 @@ type BattleDamageTakenReactionRequests = {
 };
 /**
  * A fact that can change a spell's attack roll against the chosen target and
- * that the engine doesn't know. Without it the answer says no.
+ * that the engine doesn't know. Without it nothing gets in the way: nobody has
+ * cover, and the two see each other as far as their conditions let them.
  */
 export type BattleSpellAttackFactRequest =
   | {
@@ -6478,16 +6479,17 @@ export type BattleSpellAttackFactRequest =
        * The `spellTarget` fact takes this field. A melee spell attack asks how
        * far the caster is, because a Prone, Paralyzed or Unconscious target
        * turns on 5 feet. Where the line, light or obscurement can keep the
-       * caster from seeing the target, the fact also takes them, with the
-       * distance. The caster's Blindsight needs the target's cover, and the
-       * target's Blindsight the caster's, even if it is none.
+       * caster from seeing the target, the fact also takes them. The target's
+       * cover raises its Armor Class, and Total Cover refuses it. A target with
+       * Blindsight needs the caster's cover from it, even if it is none.
        */
       readonly kind: "spellTarget";
-      readonly field:
-        | "distanceFeet"
-        | "targetSightFacts"
-        | "cover"
-        | "attackerCover";
+      readonly field: keyof Pick<
+        Extract<BattleTargetSpatialFact, { readonly kind: "spellTarget" }>,
+        "distanceFeet" | "targetSightFacts" | "cover" | "attackerCover"
+      >;
+      /** The caster could have Blindsight: the fact needs its cover, even none. */
+      readonly required?: true;
       readonly casterId: CombatantId;
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
     }

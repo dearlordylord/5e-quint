@@ -61,8 +61,14 @@ export function spellAttackFactRequests(
   casterId: CombatantId,
   invocation: BattleExecutableSpellInvocation,
   choices: readonly CombatantId[],
+  { leaps = false }: { readonly leaps?: boolean } = {},
 ): Pick<BattleTargetChoiceHole, "spellAttackFactRequests"> {
-  if (!("attackKind" in invocation)) return {};
+  if (!("attackKind" in invocation) || choices.length === 0) return {};
+  // A leap's cover counts from the previous target, and that of Spiritual
+  // Weapon's target from the force: each has a fact of its own for it.
+  const coverIsFromCaster =
+    !leaps && invocation.procedure !== "spatialMeleeSpellAttackProxy";
+  const needsCover = couldHaveBlindsight(state, casterId);
   const targetIds = targetsNotDead(state, choices);
   const spellTarget = {
     kind: "spellTarget" as const,
@@ -70,18 +76,25 @@ export function spellAttackFactRequests(
     sourceProcedureRef: invocation.sourceProcedureRef,
   };
   const requests: readonly BattleSpellAttackFactRequest[] = [
-    ...(invocation.attackKind === "melee_spell_attack" && targetIds.length > 0
+    ...(invocation.attackKind === "melee_spell_attack"
       ? [{ ...spellTarget, field: "distanceFeet" as const }]
       : []),
     ...(targetIds.some((targetId) => couldSee(state, casterId, targetId))
       ? [{ ...spellTarget, field: "targetSightFacts" as const }]
       : []),
-    ...(targetIds.length > 0 && couldHaveBlindsight(state, casterId)
-      ? [{ ...spellTarget, field: "cover" as const }]
+    ...(coverIsFromCaster || needsCover
+      ? [
+          {
+            ...spellTarget,
+            field: "cover" as const,
+            ...(needsCover ? { required: true as const } : {}),
+          },
+        ]
       : []),
-    ...(targetIds.some(
+    ...(choices.some(
       (targetId) =>
-        targetId !== casterId && couldHaveBlindsight(state, targetId),
+        targetCanSenseCaster(state, casterId, targetId) &&
+        couldHaveBlindsight(state, targetId),
     )
       ? [{ ...spellTarget, field: "attackerCover" as const }]
       : []),
@@ -95,6 +108,15 @@ export function spellAttackFactRequests(
       : []),
   ];
   return nonEmptyArrayProperty("spellAttackFactRequests", requests);
+}
+
+/** A dead target senses nobody, and the caster needs no sense for itself. */
+export function targetCanSenseCaster(
+  state: BattleState,
+  casterId: CombatantId,
+  targetId: CombatantId,
+): boolean {
+  return targetId !== casterId && targetsNotDead(state, [targetId]).length > 0;
 }
 
 /** The battle state doesn't have the senses that a character's traits grant. */
