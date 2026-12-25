@@ -13,6 +13,7 @@ import {
   type Played,
 } from "./damage-reaction-played.test-support.ts";
 import { PlaySessionIdSchema } from "./play-session.ts";
+import { passesOnce } from "./reaction-pass.test-support.ts";
 import { expectSavedShape } from "./saved-game-shape.test-support.ts";
 import { inSavedPlayDirectory } from "./saved-play-directory.test-support.ts";
 import { connected, type Surface } from "./surface-connection.test-support.ts";
@@ -417,26 +418,14 @@ export class Table {
    * follows, until another creature is offered its Opportunity Attack.
    */
   async passes(offered: Played, answers: readonly Answer[]): Promise<Played> {
-    const { decisionHole, replaySubject } =
-      offered.operation.result.envelope.frontier;
+    const { decisionHole } = offered.operation.result.envelope.frontier;
     if (
       decisionHole === undefined ||
       decisionHole.trigger === "opportunityAttack"
     )
       return offered;
-    const fill = {
-      kind: "interruptDecision",
-      holeId: decisionHole.holeId,
-      value: {
-        kind: "decline",
-        responderId: decisionHole.eligibleResponders[0],
-      },
-    };
-    const declined =
-      this.#surface === "chatgpt"
-        ? await this.played("decline_reaction", { fill })
-        : await this.answer(replaySubject, fill);
-    return this.passes(await this.settle(declined, answers), answers);
+    const passed = await passesOnce(this, this.#surface, offered, answers);
+    return this.passes(passed, answers);
   }
 
   async endTurn(): Promise<void> {

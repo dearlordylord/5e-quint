@@ -1,6 +1,6 @@
-// How far apart a hit leaves its attacker and target when it pushed the target
-// before its damage: a Reaction to that damage attacks across this distance.
-import { movementFeet } from "@dnd/shared/types";
+// How far apart pushes straight away leave an attacker and its target: for the
+// rest of the hit, for a Reaction to its damage and for the cast's next attack.
+import { movementFeet, type MovementFeet } from "@dnd/shared/types";
 import type {
   BattleAfterDamageEvent,
   BattleShovePushOutcome,
@@ -30,8 +30,8 @@ export function distanceAfterPushField(
   hit: HitThatPushes,
 ): Pick<BattleAfterDamageEvent, "distanceAfterPushFeet"> {
   const pushedFeet = feetPushedStraightAway(hit);
-  const beforeFeet = distanceBeforePush(hit);
-  return pushedFeet === null || beforeFeet === null
+  const beforeFeet = distanceBeforePush(hit) ?? hit.distanceBeforeFeet;
+  return pushedFeet === null || beforeFeet === undefined
     ? {}
     : { distanceAfterPushFeet: movementFeet(beforeFeet + pushedFeet) };
 }
@@ -47,19 +47,52 @@ function feetPushedStraightAway({
   return attackerStayed &&
     moves.length > 0 &&
     moves.every(({ disposition }) => disposition.kind === "pushed")
-    ? moves.reduce((sum, { disposition }) => sum + disposition.distanceFeet, 0)
+    ? feetPushedAway(targetId, moves)
     : null;
 }
 
-function distanceBeforePush({
+/** The feet these pushes moved this creature straight away. */
+export function feetPushedAway(
+  targetId: CombatantId,
+  pushes: readonly BattleShovePushOutcome[],
+): number {
+  return pushes.reduce(
+    (sum, push) =>
+      push.targetId === targetId && push.disposition.kind === "pushed"
+        ? sum + push.disposition.distanceFeet
+        : sum,
+    0,
+  );
+}
+
+/** The distance the attack's facts report, if any does. */
+export function distanceBeforePush({
   attackerId,
   targetId,
   facts,
-  distanceBeforeFeet,
-}: HitThatPushes): number | null {
+}: Pick<HitThatPushes, "attackerId" | "targetId" | "facts">):
+  | MovementFeet
+  | undefined {
   for (const fact of facts) {
     const distance = reportedDistanceBetween(fact, attackerId, targetId);
     if (distance !== null) return distance;
   }
-  return distanceBeforeFeet ?? null;
+  return undefined;
+}
+
+/** A spell's facts about its target, from where these pushes left the target. */
+export function spellTargetFactsAfterPushes(
+  facts: readonly BattleTargetSpatialFact[],
+  targetId: CombatantId,
+  pushes: readonly BattleShovePushOutcome[],
+): readonly BattleTargetSpatialFact[] {
+  const pushedFeet = feetPushedAway(targetId, pushes);
+  if (pushedFeet === 0) return facts;
+  return facts.map((fact) =>
+    fact.kind === "spellTarget" &&
+    fact.targetId === targetId &&
+    fact.distanceFeet !== undefined
+      ? { ...fact, distanceFeet: movementFeet(fact.distanceFeet + pushedFeet) }
+      : fact,
+  );
 }

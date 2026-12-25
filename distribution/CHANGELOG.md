@@ -94,8 +94,9 @@
   Blast offers a triggered use at each hit on a Large or smaller creature. A
   chosen use asks a `targetChoice` hole with `pushRequest`, which takes one
   `attackForcedMovement` fact: a push of up to 10 feet, or a blocked one of 0
-  feet. A later beam counts the earlier pushes for a grapple and for an enemy
-  within 5 feet. The resolved result reports it in `shovePushes`, also after a
+  feet. A later beam goes by where the earlier pushes left the creature: for a
+  Prone, Paralyzed or Unconscious target, for a grapple and for an enemy within 5
+  feet. Only its range isn't measured again. The resolved result reports it in `shovePushes`, also after a
   Reaction such as Shield and from a readied cantrip's release. The push comes
   before the beam's damage (ASSUMPTIONS A193).
 - A character can spend a use of Rage, Innate Sorcery, Adrenaline Rush, Draconic

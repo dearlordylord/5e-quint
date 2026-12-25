@@ -41,6 +41,7 @@ import {
   type BattleResolutionResult,
   type BattleShovePushOutcome,
   type BattleSpellAttackSequenceProgress,
+  type BattleTargetSpatialFact,
   type BattleSpellDamageReductionRollHole,
   type BonusActionSpellBattleResolutionInput,
   type SpellDamageReductionRoll,
@@ -92,11 +93,14 @@ import { invalidResult } from "./result-helpers.ts";
 import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
 import {
   cantripHitPushOfferFor,
-  feetPushedAway,
   distanceAfterCantripPushes,
   NO_PUSH,
   type NoPush,
 } from "./cantrip-hit-push.ts";
+import {
+  feetPushedAway,
+  spellTargetFactsAfterPushes,
+} from "./distance-after-push.ts";
 import {
   spellAttackMeleeHit,
   type MeleeHitOnCreature,
@@ -850,7 +854,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   const admission = admittedSequenceCreatureTarget(input);
   if ("tag" in admission)
     return invalidResult(input.input.state, "invalidFill", admission.message);
-  const { target, cover } = admission;
+  const { target, cover, targetSpatialFacts } = admission;
   const originalTargetHole = spellAttackSequencePartTargetHole(
     input.state,
     input.actorId,
@@ -1059,7 +1063,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     attackerId: input.actorId,
     target,
     invocation: input.invocation,
-    targetSpatialFacts: input.target.spatialFacts,
+    targetSpatialFacts,
   });
   const paidState = battleStateAfterAttackRollAfterRollUses(
     input.state,
@@ -1111,8 +1115,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     invocation: input.invocation,
     casterId: input.actorId,
     targetId: target.combatantId,
-    targetSpatialFacts: input.target.spatialFacts,
-    earlierPushes: shovePushesOf(input.beforePart),
+    targetSpatialFacts,
   });
   const resolveHitUses = (
     state: typeof attackRolledState,
@@ -1242,7 +1245,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       attackKind: input.invocation.attackKind,
       casterId: input.actorId,
       targetId: target.combatantId,
-      targetSpatialFacts: input.target.spatialFacts,
+      targetSpatialFacts,
     }),
     critical,
     targetPush,
@@ -2079,9 +2082,16 @@ function spellAttackSequencePartDamageDispositionHoleKey(
 type SequencePartTargeting = Pick<
   Parameters<typeof resolveSpellAttackSequencePart>[0],
   "state" | "input" | "actorId" | "invocation" | "partIndex"
->;
+> & {
+  /** Absent while the targets are named: no attack has pushed anyone yet. */
+  readonly beforePart?: BattleSpellAttackSequenceProgress;
+};
 
-/** The creature an attack is made against and the roll for it, or why neither. */
+/**
+ * The creature an attack is made against and the roll for it, or why neither.
+ * Its range was measured when it was named. The roll and the hit go by where
+ * the cast's earlier pushes left it (ASSUMPTIONS.md A193).
+ */
 function admittedSequenceCreatureTarget(
   part: SequencePartTargeting &
     Pick<
@@ -2092,6 +2102,7 @@ function admittedSequenceCreatureTarget(
   | {
       readonly target: BattleCreatureState;
       readonly cover: DirectTargetCover;
+      readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
       readonly requiredRollMode: AttackRollMode | undefined;
     }
   | SpatialQualificationIssue {
@@ -2109,19 +2120,24 @@ function admittedSequenceCreatureTarget(
       tag: "invalid",
       message: `Spell ${spellAttackSequencePartName()} target must be a combatant within the selected spell's supported range.`,
     };
+  const targetSpatialFacts = spellTargetFactsAfterPushes(
+    spatialFacts,
+    targetId,
+    shovePushesOf(part.beforePart),
+  );
   const requiredRollMode = requiredSpellAttackRollMode(
     part.state,
     part.actorId,
     target,
     part.invocation,
-    spatialFacts,
+    targetSpatialFacts,
     enemyProximity,
     part.input.battleObserverSenses,
     spellAttackSequencePartAttackRollHoleId(part.invocation, part.partIndex),
   );
   return typeof requiredRollMode === "object"
     ? requiredRollMode
-    : { target, cover: admission.cover, requiredRollMode };
+    : { target, cover: admission.cover, targetSpatialFacts, requiredRollMode };
 }
 
 /** The object an attack is made against and the roll for it, or why neither. */

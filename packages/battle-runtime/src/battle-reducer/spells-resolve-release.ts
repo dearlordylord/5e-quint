@@ -1452,7 +1452,6 @@ function resolveTargetedSpellAttackAfterRoll(
       casterId: input.input.subject.actorId,
       targetId: input.target.combatantId,
       targetSpatialFacts: input.fillSet.targetSpatialFacts,
-      earlierPushes: [],
     }),
   });
   if (hitUses.tag === "result") {

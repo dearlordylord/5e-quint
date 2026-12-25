@@ -3701,11 +3701,13 @@ Retaliation's reach sees the creature where the push left it. A Reaction with a
 range, such as Hellish Rebuke, still uses the distance given before the push.
 Chill Touch asks for no distance: the push starts 5 feet from the caster, the
 reach of a creature that touches another. Eldritch Blast's beams are all aimed
-before the first attack roll (A180). So a later beam at a creature an earlier
-beam pushed uses the distance the table gave for it, and its range isn't
-measured again. But the earlier pushes are added to that distance to find
-whether a later push ends a grapple, and to the distance of each listed enemy
-to find whether a later beam has Disadvantage for an enemy within 5 feet.
+before the first attack roll (A180). So the range of a later beam at a creature
+an earlier beam pushed isn't measured again, and the cover the table gave for it
+stays. Everything else about that beam goes by where the creature is now. The
+earlier pushes are added to its distance for a Prone target, for the automatic
+Critical Hit within 5 feet of a Paralyzed or Unconscious one, and to find whether
+a later push ends a grapple. They are also added to the distance of each listed
+enemy to find whether a later beam has Disadvantage for an enemy within 5 feet.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md:9207`, "Repelling
 Blast": "When you hit a Large or smaller creature with that cantrip, you can
@@ -3718,8 +3720,11 @@ its damage, as a weapon's does (A88), so the push comes first.
 `.references/srd-5.2.1/rules-glossary.md:1193`, "Reach": "A creature has a
 reach of 5 feet unless a rule says otherwise." `rules-glossary.md:842`
 (Grappled): the condition ends "if the distance between the Grappled target and
-the grappler exceeds the grapple's range." `playing-the-game.md:1084`: "you
-have Disadvantage on the roll if you are within 5 feet of an enemy who can see
-you".
+the grappler exceeds the grapple's range." `rules-glossary.md:1189` (Prone): "An
+attack roll against you has Advantage if the attacker is within 5 feet of you.
+Otherwise, that attack roll has Disadvantage." `rules-glossary.md:1135`
+(Paralyzed): "Any attack roll that hits you is a Critical Hit if the attacker is
+within 5 feet of you." `playing-the-game.md:1084`: "you have Disadvantage on the
+roll if you are within 5 feet of an enemy who can see you".
 
 [Repelling Blast](packages/battle-runtime/src/battle-reducer/cantrip-hit-push.ts).

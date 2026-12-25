@@ -3330,7 +3330,6 @@ function resolveSpellActInternal(
       casterId: subject.actorId,
       targetId: target.combatantId,
       targetSpatialFacts: fillSet.targetSpatialFacts,
-      earlierPushes: [],
     });
     const resolveHitUses = (
       state: typeof attackRolledStateBeforeHitContinuations,

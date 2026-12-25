@@ -19,7 +19,10 @@ import {
   creationChoiceOptionId,
   finalizeCharacterDraft,
 } from "../../character-creation-runtime/src/index.ts";
-import { CLASS_CANTRIP_CHOICE_KEY } from "../../character-creation-runtime/src/phase1-manifest.ts";
+import {
+  CLASS_CANTRIP_CHOICE_KEY,
+  CLASS_PREPARED_SPELL_CHOICE_KEY,
+} from "../../character-creation-runtime/src/phase1-manifest.ts";
 import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import {
   completeSupportedProgressionDraft,
@@ -30,7 +33,9 @@ import { shieldedHunter } from "./attack-roll-after-reaction-battle.test-support
 import {
   attacksFrom,
   castsAt,
+  failsSave,
   hits,
+  inTurn,
   keepsConcentration,
   noting,
   reportsAsAsked,
@@ -58,7 +63,13 @@ import {
   offeredCommands,
   reactionIsAvailable,
 } from "./damage-reaction-table.test-support.ts";
-import { castsSpell, refuses } from "./impossible-spell-battle.test-support.ts";
+import {
+  castsSpell,
+  refuses,
+  sorcerer,
+} from "./impossible-spell-battle.test-support.ts";
+import { besideEnemy, forcedMovement } from "./push-answers.test-support.ts";
+import { passesOnce } from "./reaction-pass.test-support.ts";
 
 const HUNTED = "hunted";
 const GIANT = "giant";
@@ -81,7 +92,16 @@ const ON_CHILL_TOUCH = [
   "armor_of_shadows",
 ];
 
-/** A Warlock 5 with these Eldritch Invocations. */
+/** Repelling Blast on both attack cantrips. */
+const REPELLING_TWICE = [
+  "repelling_blast:eldritch_blast",
+  "repelling_blast:chill_touch",
+  "eldritch_mind",
+  "devils_sight",
+  "armor_of_shadows",
+];
+
+/** A Warlock 5 with these Eldritch Invocations, who prepared Hold Person. */
 function warlock(invocations: readonly string[]) {
   const finalized = finalizeCharacterDraft({
     unitLibrary,
@@ -104,11 +124,13 @@ function warlock(invocations: readonly string[]) {
       fixtureOptionIds: (source) =>
         source.choiceKey === ELDRITCH_INVOCATIONS_CHOICE_KEY
           ? invocations.map(creationChoiceOptionId)
-          : source.choiceKey === CLASS_CANTRIP_CHOICE_KEY
-            ? ["eldritch_blast", "chill_touch", "mage_hand"].map(
-                creationChoiceOptionId,
-              )
-            : manifestFixtureOptionIds(source),
+          : source.choiceKey === CLASS_PREPARED_SPELL_CHOICE_KEY
+            ? PREPARED.map(creationChoiceOptionId)
+            : source.choiceKey === CLASS_CANTRIP_CHOICE_KEY
+              ? ["eldritch_blast", "chill_touch", "mage_hand"].map(
+                  creationChoiceOptionId,
+                )
+              : manifestFixtureOptionIds(source),
     }),
   });
   if (finalized.tag !== "ready") throw new Error("Expected a legal Warlock.");
@@ -163,15 +185,6 @@ const answersPush =
       ? shape(request)
       : undefined;
   };
-
-/** The table's word on where the push left the creature. */
-const forcedMovement = (request: Json, disposition: Json, rest: Json = {}) => ({
-  kind: "attackForcedMovement",
-  attackerId: request.pusherId,
-  targetId: request.targetId,
-  disposition,
-  ...rest,
-});
 
 const pushedBy = (distanceFeet: number, kind = "pushed") => ({
   kind,
@@ -258,6 +271,7 @@ const WRONG_PUSHES: readonly (readonly [Answer, string])[] = [
         ? {
             value: request.targetId,
             spatialFacts: [
+              // refused-fact: a push is no spell target.
               {
                 kind: "spellTarget",
                 casterId: request.pusherId,
@@ -271,6 +285,15 @@ const WRONG_PUSHES: readonly (readonly [Answer, string])[] = [
     },
     ONE_FACT,
   ],
+];
+
+const PREPARED = [
+  "hold_person",
+  "hellish_rebuke",
+  "hex",
+  "charm_person",
+  "misty_step",
+  "invisibility",
 ];
 
 const isJson = (value: unknown): value is Json =>
@@ -314,18 +337,41 @@ const aims =
 const CHARISMA_MODIFIER = 2;
 
 /** The Warlock, on its turn, beside a Berserker 10. */
-const berserkerAndWarlock = () =>
+const berserkerAndWarlock = (invocations = ON_CHILL_TOUCH) =>
   battleOf({
     battleIdText: "battle:repelled-berserker",
     characters: [
       characterSheet({
         characterIdText: `character:${WARLOCK}`,
         combatantId: combatantId(WARLOCK),
-        build: warlock(ON_CHILL_TOUCH),
+        build: warlock(invocations),
         initiative: 20,
         unitLibrary,
       }),
       barbarian(1),
+    ],
+    monsters: [],
+  });
+
+/** The Warlock's turn, then a Sorcerer 5's who prepared Mirror Image. */
+const warlockAndSorcerer = () =>
+  battleOf({
+    battleIdText: "battle:repelled-duplicate",
+    characters: [
+      characterSheet({
+        characterIdText: `character:${WARLOCK}`,
+        combatantId: combatantId(WARLOCK),
+        build: warlock(REPELLING_TWICE),
+        initiative: 20,
+        unitLibrary,
+      }),
+      characterSheet({
+        characterIdText: `character:${CASTER}`,
+        combatantId: combatantId(CASTER),
+        build: sorcerer(undefined, ["mirror_image"]),
+        initiative: 10,
+        unitLibrary,
+      }),
     ],
     monsters: [],
   });
@@ -453,6 +499,164 @@ describe.each(SURFACES)("Warlock invocations on the %s surface", (surface) => {
     });
   }, 180_000);
 
+  // rules-glossary.md, "Prone": "An attack roll against you has Advantage if
+  // the attacker is within 5 feet of you. Otherwise, that attack roll
+  // has Disadvantage."
+  it("a beam at a Prone creature that an earlier beam pushed away has Disadvantage", async () => {
+    await Table.play(surface, battle(ON_ELDRITCH_BLAST), async (table) => {
+      table.failOnUnaskedAnswers();
+      await table.endTurn();
+      await table.endTurn();
+      await table.act(({ label }) => label === "Drop Prone", []);
+      await table.endTurn();
+      await table.endTurn();
+      const questions: Json[] = [];
+      const blasted = await table.act(castsSpell("Eldritch Blast"), [
+        noting(questions),
+        usesRepellingBlast,
+        pushes(10),
+        besideEnemy(OGRE, castsAt(OGRE, undefined, { distanceFeet: 5 })),
+        hits,
+        rollsSpellDamage(6),
+      ]);
+      // The Ogre beside the Warlock gives the first beam Disadvantage too.
+      expect(
+        asked(questions, "attackRoll").map(({ rollMode }) => rollMode),
+      ).toEqual(["normal", "disadvantage"]);
+      expect(blasted.operation.result.result?.shovePushes).toHaveLength(2);
+      await table.goesOn();
+    });
+  }, 180_000);
+
+  // rules-glossary.md, "Paralyzed": "Any attack roll that hits you is a
+  // Critical Hit if the attacker is within 5 feet of you."
+  it.each([
+    ["an ordinary hit once an earlier beam pushed it", "use", [true, false], 2],
+    ["a Critical Hit when it wasn't pushed", "decline", [true, true], 0],
+  ] as const)(
+    "a beam at a Paralyzed creature is %s",
+    async (_case, value, criticals, pushCount) => {
+      await Table.play(surface, battle(ON_ELDRITCH_BLAST), async (table) => {
+        table.failOnUnaskedAnswers();
+        const isHeld: Answer = (hole) =>
+          hole.kind === "spellTargetList"
+            ? {
+                ...castsAt(HUNTED)({ ...hole, kind: "targetChoice" }),
+                value: { targetIds: [HUNTED] },
+              }
+            : failsSave(HUNTED)(hole);
+        await table.act(castsSpell("Hold Person"), [isHeld]);
+        await table.endTurn();
+        await table.act(({ label }) => label === "End Turn", [isHeld]);
+        await table.endTurn();
+        await table.endTurn();
+        const questions: Json[] = [];
+        const blasted = await table.act(castsSpell("Eldritch Blast"), [
+          noting(questions),
+          (hole) =>
+            hole.kind === "triggeredUseDecision" ? { value } : undefined,
+          ...(value === "use" ? [pushes(10)] : []),
+          castsAt(HUNTED, undefined, { distanceFeet: 5 }),
+          hits,
+          (hole) =>
+            hole.kind === "rolledDice"
+              ? { value: [{ results: hole.critical === true ? [6, 6] : [6] }] }
+              : undefined,
+        ]);
+        expect(
+          asked(questions, "rolledDice").map(({ critical }) => critical),
+        ).toEqual(criticals);
+        expect(blasted.operation.result.result?.shovePushes ?? []).toHaveLength(
+          pushCount,
+        );
+        await table.goesOn();
+      });
+    },
+    180_000,
+  );
+
+  it("Shield stops the second beam at a creature that the first beam pushed", async () => {
+    await Table.play(surface, battle(ON_ELDRITCH_BLAST), async (table) => {
+      table.failOnUnaskedAnswers();
+      const before = await table.played("read_battle_state", {});
+      const questions: Json[] = [];
+      const onFirst = await table.act(castsSpell("Eldritch Blast"), [
+        noting(questions),
+        castsAt(HUNTED, undefined, { distanceFeet: 30 }),
+        rolls(15),
+      ]);
+      const onSecond = await passesOnce(table, surface, onFirst, [
+        noting(questions),
+        usesRepellingBlast,
+        pushes(10),
+        rolls(15),
+        rollsSpellDamage(6),
+      ]);
+      const blasted = await table.react(
+        onSecond,
+        "castTriggeredReactionSpell",
+        [noting(questions)],
+      );
+      expect(blasted.operation.result.result?.tag).toBe("resolved");
+      expect(asked(questions, "triggeredUseDecision")).toHaveLength(1);
+      expect(blasted.operation.result.result?.shovePushes).toEqual([
+        { targetId: HUNTED, disposition: pushedBy(10) },
+      ]);
+      expect(hitPointsOf(blasted, HUNTED)).toBe(
+        Number(hitPointsOf(before, HUNTED)) - 6 - CHARISMA_MODIFIER,
+      );
+      await table.goesOn();
+    });
+  }, 180_000);
+
+  // spells.md, "Mirror Image": "If any of the d6s rolls a 3 or higher, one of
+  // the duplicates is hit instead of you, and the duplicate is destroyed."
+  it("a hit on a Mirror Image duplicate pushes nobody", async () => {
+    await Table.play(surface, warlockAndSorcerer(), async (table) => {
+      table.failOnUnaskedAnswers();
+      await table.endTurn();
+      await table.act(castsSpell("Mirror Image"), []);
+      await table.endTurn();
+      const questions: Json[] = [];
+      const pushOffers = () =>
+        asked(questions, "triggeredUseDecision").map(({ label }) => label);
+      const mirrored = (...faces: readonly number[]): Answer =>
+        inTurn((hole) =>
+          hole.duplicateHitInterceptionRoll === undefined
+            ? undefined
+            : { value: [{ results: faces }] },
+        );
+
+      // The first beam hits a duplicate, the second the Sorcerer.
+      const blasted = await table.act(castsSpell("Eldritch Blast"), [
+        noting(questions),
+        mirrored(3, 1, 1),
+        mirrored(1, 1),
+        usesRepellingBlast,
+        pushes(10),
+        castsAt(CASTER, undefined, { distanceFeet: 30 }),
+        hits,
+        rollsSpellDamage(1),
+      ]);
+      expect(pushOffers()).toEqual(["Repelling Blast"]);
+      expect(blasted.operation.result.result?.shovePushes).toHaveLength(1);
+      await table.endTurn();
+      await table.endTurn();
+
+      questions.length = 0;
+      const touched = await table.act(castsSpell("Chill Touch"), [
+        noting(questions),
+        mirrored(3, 1),
+        castsAt(CASTER),
+        hits,
+      ]);
+      expect(pushOffers()).toEqual([]);
+      expect(touched.operation.result.result?.tag).toBe("resolved");
+      expect(touched.operation.result.result?.shovePushes ?? []).toEqual([]);
+      await table.goesOn();
+    });
+  }, 180_000);
+
   it("Chill Touch adds Charisma and pushes the Ogre it hits", async () => {
     await Table.play(surface, battle(ON_CHILL_TOUCH), async (table) => {
       const questions: Json[] = [];
@@ -511,6 +715,28 @@ describe.each(SURFACES)("Warlock invocations on the %s surface", (surface) => {
     },
     180_000,
   );
+
+  // The Reactions to a cast's damage come after its last beam.
+  it("Retaliation sees where the first beam's push left the Berserker, though a wall stops the second", async () => {
+    await Table.play(
+      surface,
+      berserkerAndWarlock(ON_ELDRITCH_BLAST),
+      async (table) => {
+        const blasted = await table.act(castsSpell("Eldritch Blast"), [
+          inTurn(pushes(5), stopsInPlace),
+          usesRepellingBlast,
+          aims(0, BARBARIAN, 5),
+          aims(1, BARBARIAN, 5),
+          rolls(20),
+          rollsSpellDamage(3),
+        ]);
+        expect(offeredCommands(blasted)).toEqual([]);
+        expect(blasted.operation.result.result?.tag).toBe("resolved");
+        expect(blasted.operation.result.result?.shovePushes).toHaveLength(2);
+        await table.goesOn();
+      },
+    );
+  }, 180_000);
 
   it("a readied Chill Touch pushes the Ogre it hits", async () => {
     await Table.play(

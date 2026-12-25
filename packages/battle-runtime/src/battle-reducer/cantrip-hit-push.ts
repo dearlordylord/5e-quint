@@ -16,8 +16,10 @@ import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import type { CantripHitPush } from "../procedure-execution/spell-procedure-execution.ts";
 import { creatureSizeIsAtMost } from "../statblock-attack-hit-condition-support.ts";
 import { endGrapplesAfterStraightAwayPush } from "./creature-state-leaves.ts";
-import { reportedDistanceBetween } from "./damage-taken-reaction-trigger-match.ts";
-import { distanceAfterPushField } from "./distance-after-push.ts";
+import {
+  distanceAfterPushField,
+  distanceBeforePush,
+} from "./distance-after-push.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import {
   offeredTriggeredUse,
@@ -37,7 +39,7 @@ export type CantripHitPushOffer = CantripHitPush & {
   /** The cast's procedure, whose use the push is. */
   readonly useRef: BattleProcedureExecutionRef;
   readonly targetId: CombatantId;
-  /** The caster's distance to the target, as the table gave it for the attack. */
+  /** The caster's distance to the target when the cantrip hits it. */
   readonly distanceBeforeFeet: number;
 };
 
@@ -46,43 +48,12 @@ export type NoPush = { readonly cantripHitPush?: never };
 export const NO_PUSH: NoPush = {};
 
 /**
- * The caster's distance to the target before the push. A cantrip that asks for
- * no distance, such as Chill Touch, touches its target: 5 feet, the least
- * distance between two creatures.
+ * The distance before the push when the cantrip asks for none: Chill Touch
+ * touches its target, and 5 feet is the least distance between two creatures.
  */
-function distanceBeforePushFeet(
-  casterId: CombatantId,
-  targetId: CombatantId,
-  facts: readonly BattleTargetSpatialFact[],
-): number {
-  for (const fact of facts) {
-    const distance = reportedDistanceBetween(fact, casterId, targetId);
-    if (distance !== null) return distance;
-  }
-  return TOUCHED_TARGET_DISTANCE_FEET;
-}
-
 const TOUCHED_TARGET_DISTANCE_FEET = 5;
 
-/** How far the cast's earlier beams pushed this creature straight away. */
-export function feetPushedAway(
-  targetId: CombatantId,
-  pushes: readonly BattleShovePushOutcome[],
-): number {
-  return pushes.reduce(
-    (sum, push) =>
-      push.targetId === targetId && push.disposition.kind === "pushed"
-        ? sum + push.disposition.distanceFeet
-        : sum,
-    0,
-  );
-}
-
-/**
- * The push the cast's invocation offers at its hit on this creature, if any.
- * The distance before it adds the cast's earlier pushes of the creature
- * (ASSUMPTIONS.md A193).
- */
+/** The push the cast's invocation offers at its hit on this creature, if any. */
 export function cantripHitPushOfferFor(input: {
   readonly invocation: {
     readonly sourceProcedureRef: BattleProcedureExecutionRef;
@@ -91,7 +62,6 @@ export function cantripHitPushOfferFor(input: {
   readonly casterId: CombatantId;
   readonly targetId: CombatantId;
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
-  readonly earlierPushes: readonly BattleShovePushOutcome[];
 }): { readonly cantripHitPush?: CantripHitPushOffer } {
   const { hitPush, sourceProcedureRef } = input.invocation;
   if (hitPush === undefined) return {};
@@ -101,11 +71,11 @@ export function cantripHitPushOfferFor(input: {
       targetId: input.targetId,
       ...hitPush,
       distanceBeforeFeet:
-        distanceBeforePushFeet(
-          input.casterId,
-          input.targetId,
-          input.targetSpatialFacts,
-        ) + feetPushedAway(input.targetId, input.earlierPushes),
+        distanceBeforePush({
+          attackerId: input.casterId,
+          targetId: input.targetId,
+          facts: input.targetSpatialFacts,
+        }) ?? TOUCHED_TARGET_DISTANCE_FEET,
     },
   };
 }
@@ -129,11 +99,7 @@ export function distanceAfterCantripPushes(input: {
       ({ disposition }) => disposition.kind !== "blocked",
     ),
     relocatedCreatureIds: [],
-    distanceBeforeFeet: distanceBeforePushFeet(
-      input.casterId,
-      input.damagedId,
-      input.facts,
-    ),
+    distanceBeforeFeet: TOUCHED_TARGET_DISTANCE_FEET,
   });
 }
 

@@ -8,15 +8,12 @@
 // battle through the public route.
 import {
   battleActSpellPresentation,
-  battleTablePositionId,
   cantripSpellInvocationRef,
   combatantId,
   discoverBattleActs,
-  resolveBattleSubject,
   type AvailableBattleAct,
   type BattleFill,
   type BattleHole,
-  type BattleResolutionResult,
   type BattleRuntimeSession,
   type BattleState,
   type CantripSpellProcedure,
@@ -34,12 +31,12 @@ import {
   completeSupportedProgressionDraft,
   manifestFixtureOptionIds,
 } from "@dnd/character-creation-runtime/test-support";
+import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { difficultyClass, movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import {
   attackRollFill,
-  battleProcedureExecutionRefForHole,
   battleSessionFromSheets,
   characterSheet,
   damageRollFillWithGroups,
@@ -49,6 +46,14 @@ import {
   srdStatBlock,
   unitLibrary,
 } from "./sdk-integration.test-support.ts";
+import {
+  castWith,
+  play,
+  pushFill,
+  targetFill,
+  type CastAct,
+  type TargetChoiceHole,
+} from "./cantrip-cast-answers.test-support.ts";
 import { CLASS_CANTRIP_CHOICE_KEY } from "../../character-creation-runtime/src/phase1-manifest.ts";
 
 const warlockId = combatantId("warlock");
@@ -59,14 +64,6 @@ const CHILL_TOUCH = unitId("chill_touch");
 const POISON_SPRAY = unitId("poison_spray");
 const WARLOCK = classUnitId(unitId("class_warlock"));
 const SORCERER = classUnitId(unitId("class_sorcerer"));
-
-type TargetChoiceHole = Extract<BattleHole, { readonly kind: "targetChoice" }>;
-type CastAct = AvailableBattleAct & {
-  readonly subject: Extract<
-    AvailableBattleAct["subject"],
-    { readonly tag: "actionSpell" }
-  >;
-};
 
 function warlockProgression(
   levels: readonly (typeof WARLOCK | typeof SORCERER)[],
@@ -190,66 +187,6 @@ function targetHoles(act: CastAct): readonly TargetChoiceHole[] {
   );
 }
 
-function targetFill(
-  hole: TargetChoiceHole,
-  targetId: CombatantId,
-  distanceFeet = 30,
-): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  const procedureRef = battleProcedureExecutionRefForHole(hole);
-  const request = hole.spellTargetSpatialFactRequest;
-  return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value: targetId,
-    spatialFacts: [
-      {
-        kind: "spellTarget",
-        casterId: warlockId,
-        targetId,
-        sourceProcedureRef: procedureRef,
-        ...(request?.requiresExactDistance === true
-          ? { distanceFeet: movementFeet(distanceFeet) }
-          : {}),
-      },
-      ...(request?.requiresEnemyProximityQualification === true
-        ? [
-            {
-              kind: "rangedAttackEnemyProximity" as const,
-              attackerId: warlockId,
-              procedureRef,
-              enemies: [],
-            },
-          ]
-        : []),
-    ],
-  };
-}
-
-function pushFill(
-  hole: TargetChoiceHole,
-  targetId: CombatantId,
-  distanceFeet: number,
-): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value: targetId,
-    spatialFacts: [
-      {
-        kind: "attackForcedMovement",
-        attackerId: warlockId,
-        targetId,
-        disposition: {
-          kind: "pushed",
-          distanceFeet: movementFeet(distanceFeet),
-          destinationId: battleTablePositionId("repelled"),
-          provokesOpportunityAttacks: false,
-        },
-      },
-    ],
-  };
-}
-
 /** The target answer, with the Ogre beside the Warlock and seeing it. */
 function besideTheOgre(
   fill: Extract<BattleFill, { readonly kind: "targetChoice" }>,
@@ -275,29 +212,6 @@ function besideTheOgre(
 
 function hitPoints(state: BattleState, id: CombatantId): number {
   return Number(requireCombatant(state, id).hp);
-}
-
-/** Answers each question of a cast in turn with the next answer that fits. */
-function play(
-  state: BattleState,
-  act: CastAct,
-  answer: (hole: BattleHole, fills: readonly BattleFill[]) => BattleFill,
-): Extract<BattleResolutionResult, { readonly tag: "resolved" }> {
-  const fills: BattleFill[] = [];
-  for (let step = 0; step < 40; step++) {
-    const result = resolveBattleSubject({ state, subject: act.subject, fills });
-    if (result.tag === "resolved") return result;
-    if (result.tag !== "needsHoles")
-      throw new Error(`Cast stopped: ${JSON.stringify(result)}`);
-    const holes =
-      result.frontier.kind === "holes"
-        ? result.frontier.holes
-        : [result.frontier.decisionHole];
-    const [hole] = holes;
-    if (hole === undefined) throw new Error("No question asked.");
-    fills.push(answer(hole, fills));
-  }
-  throw new Error("The cast asked too many questions.");
 }
 
 /** Charisma 15 from the standard array, which no other choice raises. */
@@ -424,11 +338,11 @@ describe("Eldritch Spear", () => {
     for (const beam of beams)
       expect(beam.spellTargetSpatialFactRequest?.rangeFeet).toBe(270);
     const at = (feet: number) =>
-      resolveBattleSubject({
-        state: session.state,
-        subject: act.subject,
-        fills: beams.map((beam) => targetFill(beam, ogreId, feet)),
-      });
+      castWith(
+        session.state,
+        act,
+        beams.map((beam) => targetFill(beam, ogreId, feet)),
+      );
     expect(requireHole(at(270), "attackRoll")).toBeDefined();
     expect(at(275).tag).toBe("invalid");
     expect(ranges(session, POISON_SPRAY, "spellAttackDamage")).toEqual([30]);
@@ -617,6 +531,51 @@ describe("Repelling Blast", () => {
     });
     expect(rollModes[0]).toBe("disadvantage");
     expect(rollModes[1]).not.toBe("disadvantage");
+  });
+
+  // rules-glossary.md:1135 (Paralyzed): "Any attack roll that hits you is a
+  // Critical Hit if the attacker is within 5 feet of you."
+  test("a Paralyzed creature that the first beam pushed away takes no automatic Critical Hit from the second", () => {
+    const session = battleWith(createdWarlock(repelling));
+    const ogre = requireCombatant(session.state, ogreId);
+    if (ogre.positiveHpUnconscious !== null) throw new Error("Knocked out.");
+    const paralyzed: BattleState = {
+      ...session.state,
+      combatants: new Map(session.state.combatants).set(ogreId, {
+        ...ogre,
+        standaloneConditions: applyCondition(
+          ogre.standaloneConditions,
+          "paralyzed",
+        ),
+      }),
+    };
+    const act = castAct(session, ELDRITCH_BLAST, "spellAttackSequence");
+    const beams = targetHoles(act).length;
+    const criticals: unknown[] = [];
+    play(paralyzed, act, (hole, fills) => {
+      if (hole.kind === "targetChoice" && fills.length < beams)
+        return targetFill(hole, ogreId, 5);
+      if (hole.kind === "attackRoll")
+        return attackRollFill(hole, {
+          total: 25,
+          naturalD20: 15,
+          ...(hole.rollMode === undefined ? {} : { rollMode: hole.rollMode }),
+        });
+      if (hole.kind === "triggeredUseDecision")
+        return {
+          kind: "triggeredUseDecision",
+          holeId: hole.holeId,
+          value: "use",
+        };
+      if (hole.kind === "targetChoice") return pushFill(hole, ogreId, 10);
+      if (hole.kind === "rolledDice") {
+        const critical = "critical" in hole && hole.critical;
+        criticals.push(critical);
+        return damageRollFillWithGroups(hole, critical ? [[1], [1]] : [[1]]);
+      }
+      throw new Error(`Unexpected question ${hole.kind}.`);
+    });
+    expect(criticals).toEqual([true, false]);
   });
 
   test("refuses a push of more than 10 feet", () => {
