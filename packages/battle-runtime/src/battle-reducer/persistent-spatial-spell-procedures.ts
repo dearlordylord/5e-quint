@@ -4,7 +4,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-grease-ground-hazard spell.invocation-web-restraint-hazard spell.invocation-sleet-storm-area-hazard spell.invocation-insect-plague-area-hazard spell.invocation-cloudkill-area-hazard spell.invocation-gust-of-wind-line spell.invocation-flaming-sphere-hazard-ram spell.invocation-moonbeam-movable-zone
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.GREASE_GROUND_HAZARD_LIFECYCLE BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE BATTLE.SPELL.CLOUDKILL_AREA_HAZARD_LIFECYCLE BATTLE.SPELL.GUST_OF_WIND_LINE_LIFECYCLE BATTLE.SPELL.FLAMING_SPHERE_HAZARD_LIFECYCLE BATTLE.SPELL.MOONBEAM_MOVABLE_ZONE_LIFECYCLE
 
-import type { DamageTaken } from "./damage-helpers.ts";
 import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import {
   savingThrowTargetModifiers,
@@ -137,12 +136,17 @@ import {
   type MovablePersistentAreaEffect,
   type PersistentAreaSaveConditionEscapeEffect,
 } from "./persistent-spatial-spell-discovery.ts";
+import { isSpellDamageReductionRollFill } from "./damage-helpers.ts";
 import { stateWithLaterSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import {
   laterSpellDamage,
+  laterSpellDamageReductionStep,
+  type LaterSpellDamageReductionStep,
   type LaterSpellDamageRoll,
   laterSpellDamageRollHole,
   laterSpellDamageRollIssue,
+  type LoweredDamageTaken,
+  spellDamageReductionRolls,
 } from "./later-spell-damage.ts";
 import {
   boundDirectionalPersistentAreaEffect,
@@ -1696,6 +1700,109 @@ function spatialAreaDamageRoll(
   return { source: effect, damage: effect.damage, targetIds: [targetId] };
 }
 
+type SpatialAreaDamage = {
+  readonly state: BattleState;
+  readonly target: BattleCreatureState;
+  readonly effect: RamMovablePersistentAreaEffect | MovablePersistentAreaEffect;
+  readonly damageFill: Extract<BattleFill, { readonly kind: "rolledDice" }>;
+  readonly saveSucceeded: boolean;
+};
+
+/** A moved area's damage roll, halved on a save. */
+function spatialAreaLaterDamage(input: SpatialAreaDamage) {
+  return {
+    state: input.state,
+    target: input.target,
+    damageRoll: spatialAreaDamageRoll(input.effect, input.target.combatantId),
+    fill: input.damageFill,
+    afterSave: (rolledDamage: number) =>
+      damageAfterHalfDamageSave({
+        state: input.state,
+        target: input.target,
+        ability: input.effect.save.ability,
+        savingThrowSucceeded: input.saveSucceeded,
+        rolledDamage,
+      }),
+  };
+}
+
+/**
+ * The damage a moved area deals the creature: less the die of its Resistance
+ * spell, when one of the answers is that die.
+ */
+function spatialAreaAdjustedDamage(
+  input: SpatialAreaDamage & { readonly fills: readonly BattleFill[] },
+): LoweredDamageTaken {
+  return laterSpellDamage({
+    ...spatialAreaLaterDamage(input),
+    reductionRolls: spellDamageReductionRolls(input.fills),
+  });
+}
+
+/**
+ * Why a moved area's damage dice are wrong, or the die of the creature's
+ * Resistance spell to ask before the damage (spells.md:4632). When the die is
+ * answered, its question is given back. When no End Turn takes the other
+ * answers, a die that no question asked for is refused.
+ */
+function checkSpatialAreaDamage(
+  resolution: {
+    readonly subject: BattleSubject;
+    readonly fills: readonly BattleFill[];
+  },
+  damage: SpatialAreaDamage,
+  refusesOtherDice: boolean,
+):
+  | { readonly tag: "result"; readonly result: BattleResolutionResult }
+  | {
+      readonly tag: "ok";
+      readonly reductionHoleIds: ReadonlySet<BattleHole["holeId"]>;
+    } {
+  const later = spatialAreaLaterDamage(damage);
+  const issue = laterSpellDamageRollIssue(
+    damage.state,
+    later.damageRoll,
+    damage.damageFill,
+  );
+  if (issue !== null)
+    return {
+      tag: "result",
+      result: invalidResult(damage.state, "invalidFill", issue),
+    };
+  const step = laterSpellDamageReductionStep({
+    ...later,
+    fills: resolution.fills,
+  });
+  if (step.tag === "needsHole")
+    return {
+      tag: "result",
+      result: needsSpatialProcedureHole({
+        state: damage.state,
+        subject: resolution.subject,
+        hole: step.hole,
+      }),
+    };
+  if (step.tag === "invalid")
+    return {
+      tag: "result",
+      result: invalidResult(damage.state, "invalidFill", step.issue),
+    };
+  const reductionHoleIds = new Set(step.holes.map((hole) => hole.holeId));
+  return refusesOtherDice &&
+    spellDamageReductionRolls(resolution.fills).some(
+      (die) => !reductionHoleIds.has(die.holeId),
+    )
+    ? {
+        tag: "result",
+        result: invalidResult(
+          damage.state,
+          "invalidFill",
+          "Movable zone save received a fill for an unrelated hole.",
+        ),
+      }
+    : { tag: "ok", reductionHoleIds };
+}
+
 function ramMovablePersistentAreaDamageRollHole(
   state: BattleState,
   targetId: CombatantId,
@@ -1741,35 +1848,13 @@ function validateRamMovablePersistentAreaSavingThrowOutcome(
   return "Movable zone saving throw outcome must match the triggering target.";
 }
 
-function ramMovablePersistentAreaAdjustedDamage(input: {
-  readonly state: BattleState;
-  readonly target: BattleCreatureState;
-  readonly effect: RamMovablePersistentAreaEffect;
-  readonly damageFill: Extract<BattleFill, { readonly kind: "rolledDice" }>;
-  readonly saveSucceeded: boolean;
-}): DamageTaken {
-  return laterSpellDamage({
-    state: input.state,
-    target: input.target,
-    damageRoll: spatialAreaDamageRoll(input.effect, input.target.combatantId),
-    fill: input.damageFill,
-    afterSave: (rolledDamage) =>
-      damageAfterHalfDamageSave({
-        state: input.state,
-        target: input.target,
-        ability: input.effect.save.ability,
-        savingThrowSucceeded: input.saveSucceeded,
-        rolledDamage,
-      }),
-  });
-}
-
 function applyRamMovablePersistentAreaDamage(input: {
   readonly state: BattleState;
   readonly target: BattleCreatureState;
   readonly effect: RamMovablePersistentAreaEffect;
   readonly damageFill: Extract<BattleFill, { readonly kind: "rolledDice" }>;
   readonly saveSucceeded: boolean;
+  readonly fills: readonly BattleFill[];
   readonly concentration: DamageConcentrationAnswers;
   readonly damageRepeatSave: Extract<
     SaveGatedConditionDamageRepeatSaveContext,
@@ -1779,13 +1864,7 @@ function applyRamMovablePersistentAreaDamage(input: {
   const damaged = applyPreparedSlotSpellDamage(
     input.state,
     input.target.combatantId,
-    ramMovablePersistentAreaAdjustedDamage({
-      state: input.state,
-      target: input.target,
-      effect: input.effect,
-      damageFill: input.damageFill,
-      saveSucceeded: input.saveSucceeded,
-    }),
+    spatialAreaAdjustedDamage(input),
     {
       saveGatedConditionDamageRepeatSave: input.damageRepeatSave,
       damageSourceId: input.effect.sourceCombatantId,
@@ -1888,26 +1967,19 @@ function resolveRamMovablePersistentAreaSaveDamage(input: {
       hole: input.damageHole,
     });
   }
-  const damageValidation = laterSpellDamageRollIssue(
-    input.resolution.state,
-    spatialAreaDamageRoll(input.effect, input.target.combatantId),
+  const damage = {
+    state: input.resolution.state,
+    target: input.target,
+    effect: input.effect,
     damageFill,
-  );
-  if (damageValidation !== null) {
-    return invalidResult(
-      input.resolution.state,
-      "invalidFill",
-      damageValidation,
-    );
-  }
-  const { damageAmount: adjustedDamage } =
-    ramMovablePersistentAreaAdjustedDamage({
-      state: input.resolution.state,
-      target: input.target,
-      effect: input.effect,
-      damageFill,
-      saveSucceeded: input.saveOutcome.succeeded,
-    });
+    saveSucceeded: input.saveOutcome.succeeded,
+  };
+  const checked = checkSpatialAreaDamage(input.resolution, damage, false);
+  if (checked.tag === "result") return checked.result;
+  const { damageAmount: adjustedDamage } = spatialAreaAdjustedDamage({
+    ...damage,
+    fills: input.resolution.fills,
+  });
   const concentration = resolvePersistentAreaConcentration({
     resolution: input.resolution,
     target: input.target,
@@ -1945,15 +2017,13 @@ function resolveRamMovablePersistentAreaSaveDamage(input: {
       damageRepeatSave.missingHoles,
     );
   }
-  const repeatSaveHoleIds = new Set(
-    damageRepeatSave.holes.map((hole) => hole.holeId),
-  );
+  const repeatSaveHoleIds = new Set([
+    ...damageRepeatSave.holes.map((hole) => hole.holeId),
+    ...checked.reductionHoleIds,
+  ]);
   const damaged = applyRamMovablePersistentAreaDamage({
-    state: input.resolution.state,
-    target: input.target,
-    effect: input.effect,
-    damageFill,
-    saveSucceeded: input.saveOutcome.succeeded,
+    ...damage,
+    fills: input.resolution.fills,
     concentration: concentration.answers,
     damageRepeatSave: damageRepeatSave.context,
   });
@@ -2260,6 +2330,8 @@ type RamMovablePersistentAreaDamagePreparation =
       readonly damageFill:
         | Extract<BattleFill, { readonly kind: "rolledDice" }>
         | undefined;
+      /** The die of the creature's Resistance spell (spells.md:4632). */
+      readonly reduction: LaterSpellDamageReductionStep;
       /** Absent until the damage is rolled. */
       readonly concentration?: Exclude<
         ReturnType<typeof damageLifecycleConcentrationAnswers>,
@@ -2291,6 +2363,7 @@ function prepareRamMovablePersistentAreaDamage(input: {
     { readonly kind: "concentrationSavingThrow" }
   >[];
   readonly hasAdditionalSavingThrowFill: boolean;
+  readonly fills: readonly BattleFill[];
 }): RamMovablePersistentAreaDamagePreparation {
   const damageFill = rolledDiceFillForHole(input.damageFills, input.damageHole);
   if (damageFill === undefined) {
@@ -2305,6 +2378,7 @@ function prepareRamMovablePersistentAreaDamage(input: {
       : {
           tag: "prepared",
           damageFill: undefined,
+          reduction: { tag: "none", holes: [] },
         };
   }
   const validation = laterSpellDamageRollIssue(
@@ -2313,16 +2387,20 @@ function prepareRamMovablePersistentAreaDamage(input: {
     damageFill,
   );
   if (validation !== null) return { tag: "invalid", message: validation };
+  const damage = {
+    state: input.state,
+    target: input.target,
+    effect: input.effect,
+    damageFill,
+    saveSucceeded: input.saveOutcome.succeeded,
+    fills: input.fills,
+  };
+  const reduction = ramMovablePersistentAreaReduction(damage);
+  if (reduction.tag === "invalid") return reduction;
   const concentration = damageLifecycleConcentrationAnswers({
     state: input.state,
     target: input.target,
-    damageAmount: ramMovablePersistentAreaAdjustedDamage({
-      state: input.state,
-      target: input.target,
-      effect: input.effect,
-      damageFill,
-      saveSucceeded: input.saveOutcome.succeeded,
-    }).damageAmount,
+    damageAmount: spatialAreaAdjustedDamage(damage).damageAmount,
     fills: input.concentrationFills,
   });
   if (concentration.tag === "duplicateFill") {
@@ -2335,11 +2413,34 @@ function prepareRamMovablePersistentAreaDamage(input: {
     input.concentrationFills,
     concentration.holeIds,
   )
-    ? { tag: "prepared", damageFill, concentration }
+    ? { tag: "prepared", damageFill, reduction: reduction.step, concentration }
     : {
         tag: "invalid",
         message: "Movable zone ram received a fill for an unrelated hole.",
       };
+}
+
+/**
+ * The die of the creature's Resistance spell against a ram (spells.md:4632). A
+ * die sent when none is asked is refused.
+ */
+function ramMovablePersistentAreaReduction(
+  damage: SpatialAreaDamage & { readonly fills: readonly BattleFill[] },
+):
+  | { readonly tag: "invalid"; readonly message: string }
+  | { readonly tag: "ok"; readonly step: LaterSpellDamageReductionStep } {
+  const step = laterSpellDamageReductionStep({
+    ...spatialAreaLaterDamage(damage),
+    fills: damage.fills,
+  });
+  if (step.tag === "invalid") return { tag: "invalid", message: step.issue };
+  return step.tag === "none" &&
+    spellDamageReductionRolls(damage.fills).length > 0
+    ? {
+        tag: "invalid",
+        message: "Movable zone ram received a fill for an unrelated hole.",
+      }
+    : { tag: "ok", step };
 }
 
 function resolvePreparedRamMovablePersistentAreaDamage(input: {
@@ -2352,14 +2453,15 @@ function resolvePreparedRamMovablePersistentAreaDamage(input: {
   readonly concentration: DamageConcentrationAnswers;
   readonly saveOutcome: BattleSavingThrowOutcome;
 }): BattleResolutionResult {
-  const { damageAmount: adjustedDamage } =
-    ramMovablePersistentAreaAdjustedDamage({
-      state: input.resolution.state,
-      target: input.target,
-      effect: input.effect,
-      damageFill: input.damageFill,
-      saveSucceeded: input.saveOutcome.succeeded,
-    });
+  const damage = {
+    state: input.resolution.state,
+    target: input.target,
+    effect: input.effect,
+    damageFill: input.damageFill,
+    saveSucceeded: input.saveOutcome.succeeded,
+    fills: input.resolution.fills,
+  };
+  const { damageAmount: adjustedDamage } = spatialAreaAdjustedDamage(damage);
   const damageRepeatSave = resolveSaveGatedConditionDamageRepeatSave({
     state: input.resolution.state,
     target: input.target,
@@ -2407,11 +2509,7 @@ function resolvePreparedRamMovablePersistentAreaDamage(input: {
     );
   }
   const damaged = applyRamMovablePersistentAreaDamage({
-    state: input.resolution.state,
-    target: input.target,
-    effect: input.effect,
-    damageFill: input.damageFill,
-    saveSucceeded: input.saveOutcome.succeeded,
+    ...damage,
     concentration: input.concentration,
     damageRepeatSave: damageRepeatSave.context,
   });
@@ -2460,10 +2558,15 @@ function resolveRamMovablePersistentAreaRamAfterSavingThrow(input: {
       replayParentPosition: input.resolution.replayParentPosition,
     });
   if (saveFailedReactionWindow !== null) return saveFailedReactionWindow;
-  const { damageFill, concentration } = input.damagePreparation;
+  const { damageFill, concentration, reduction } = input.damagePreparation;
   if (damageFill === undefined || concentration === undefined) {
     return needsHolesResult(input.resolution.state, input.resolution.subject, [
       input.damageHole,
+    ]);
+  }
+  if (reduction.tag === "needsHole") {
+    return needsHolesResult(input.resolution.state, input.resolution.subject, [
+      reduction.hole,
     ]);
   }
   if (concentration.tag === "needsHoles") {
@@ -2587,6 +2690,7 @@ function resolveRamMovablePersistentAreaMovementAndSave(input: {
           fill.holeId !== input.saveHole.holeId,
       ),
       saveOutcome,
+      fills: input.resolution.fills,
     }),
   });
 }
@@ -2651,7 +2755,7 @@ function resolveRamMovablePersistentAreaRamCommand(
   );
   const damageFills = input.fills.filter(
     (fill): fill is Extract<BattleFill, { readonly kind: "rolledDice" }> =>
-      fill.kind === "rolledDice",
+      fill.kind === "rolledDice" && !isSpellDamageReductionRollFill(fill),
   );
   const concentrationFills = input.fills.filter(
     (
@@ -2750,35 +2854,13 @@ function validateMovablePersistentAreaSavingThrowOutcome(
   return "Movable zone saving throw outcome must match the triggering target.";
 }
 
-function movablePersistentAreaAdjustedDamage(input: {
-  readonly state: BattleState;
-  readonly target: BattleCreatureState;
-  readonly effect: MovablePersistentAreaEffect;
-  readonly damageFill: Extract<BattleFill, { readonly kind: "rolledDice" }>;
-  readonly saveSucceeded: boolean;
-}): DamageTaken {
-  return laterSpellDamage({
-    state: input.state,
-    target: input.target,
-    damageRoll: spatialAreaDamageRoll(input.effect, input.target.combatantId),
-    fill: input.damageFill,
-    afterSave: (rolledDamage) =>
-      damageAfterHalfDamageSave({
-        state: input.state,
-        target: input.target,
-        ability: input.effect.save.ability,
-        savingThrowSucceeded: input.saveSucceeded,
-        rolledDamage,
-      }),
-  });
-}
-
 function applyMovablePersistentAreaDamage(input: {
   readonly state: BattleState;
   readonly target: BattleCreatureState;
   readonly effect: MovablePersistentAreaEffect;
   readonly damageFill: Extract<BattleFill, { readonly kind: "rolledDice" }>;
   readonly saveSucceeded: boolean;
+  readonly fills: readonly BattleFill[];
   readonly concentration: DamageConcentrationAnswers;
   readonly damageRepeatSave: Extract<
     SaveGatedConditionDamageRepeatSaveContext,
@@ -2788,13 +2870,7 @@ function applyMovablePersistentAreaDamage(input: {
   const damaged = applyPreparedSlotSpellDamage(
     input.state,
     input.target.combatantId,
-    movablePersistentAreaAdjustedDamage({
-      state: input.state,
-      target: input.target,
-      effect: input.effect,
-      damageFill: input.damageFill,
-      saveSucceeded: input.saveSucceeded,
-    }),
+    spatialAreaAdjustedDamage(input),
     {
       saveGatedConditionDamageRepeatSave: input.damageRepeatSave,
       damageSourceId: input.effect.sourceCombatantId,
@@ -2941,6 +3017,7 @@ function finishMovablePersistentAreaSave(input: {
     effect: input.effect,
     damageFill: input.damageFill,
     saveSucceeded: input.saveOutcome.succeeded,
+    fills: input.resolution.fills,
     concentration: input.concentration,
     damageRepeatSave: input.damageRepeatSave.context,
   });
@@ -2995,24 +3072,25 @@ function resolveMovablePersistentAreaSaveDamage(input: {
       hole: input.damageHole,
     });
   }
-  const damageValidation = laterSpellDamageRollIssue(
-    input.resolution.state,
-    spatialAreaDamageRoll(input.effect, input.target.combatantId),
-    damageFill,
+  const checked = checkSpatialAreaDamage(
+    input.resolution,
+    {
+      state: input.resolution.state,
+      target: input.target,
+      effect: input.effect,
+      damageFill,
+      saveSucceeded: input.saveOutcome.succeeded,
+    },
+    !input.isEndTurn,
   );
-  if (damageValidation !== null) {
-    return invalidResult(
-      input.resolution.state,
-      "invalidFill",
-      damageValidation,
-    );
-  }
-  const { damageAmount: adjustedDamage } = movablePersistentAreaAdjustedDamage({
+  if (checked.tag === "result") return checked.result;
+  const { damageAmount: adjustedDamage } = spatialAreaAdjustedDamage({
     state: input.resolution.state,
     target: input.target,
     effect: input.effect,
     damageFill,
     saveSucceeded: input.saveOutcome.succeeded,
+    fills: input.resolution.fills,
   });
   const concentration = resolvePersistentAreaConcentration({
     resolution: input.resolution,
@@ -3074,7 +3152,9 @@ function resolveMovablePersistentAreaSaveDamage(input: {
     concentration: concentration.answers,
     damageRepeatSave,
     endTurnFills: input.candidateEndTurnFills.filter(
-      (fill) => !repeatSaveHoleIds.has(fill.holeId),
+      (fill) =>
+        !repeatSaveHoleIds.has(fill.holeId) &&
+        !checked.reductionHoleIds.has(fill.holeId),
     ),
   });
 }
