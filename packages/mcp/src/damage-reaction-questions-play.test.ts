@@ -422,7 +422,10 @@ it("an ally that came with the decision to attack counts on the regular surface,
     };
     await bites([]);
     const [target = {}] = questions;
-    for (const _turn of [CASTER, WOLF, OGRE]) await table.endTurn();
+    // The Warlock's turn, the Wolf's and the Ogre's.
+    await table.endTurn();
+    await table.endTurn();
+    await table.endTurn();
     const { spatialFacts } = Schema.decodeUnknownSync(FactsSchema)(
       attacks(CASTER, { allies: [OGRE] })(target),
     );
