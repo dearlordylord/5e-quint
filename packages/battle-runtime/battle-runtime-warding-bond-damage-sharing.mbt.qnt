@@ -1,78 +1,120 @@
 // -*- mode: Bluespec; -*-
 
+// Replays the Warding Bond damage-sharing core against production battles.
+//
+// The source may cast the spell on the ward before the first step. After that
+// only a rival caster casts it, on the ward, the source or a bystander.
+//
+// Intentionally out of scope: a caster whose bond is active casting the spell
+// on a third creature.
+
 module battleRuntimeWardingBondDamageSharingMbt {
   import battleRuntimeWardingBondDamageSharing.* from "./battle-runtime-warding-bond-damage-sharing"
 
   var qSourceHitPoints: int
+  var qRivalHitPoints: int
   var qWardHitPoints: int
-  var qBondPresent: bool
-  var qSourceTookSharedDamage: bool
+  var qSourceBondPresent: bool
+  var qRivalBondPresent: bool
+  // Scenario bound only: a third failed Death Saving Throw would kill the ward.
+  var qHitsOnDownedWard: int
 
-  pure def currentWardingBondDamageSharingState: WardingBondDamageSharingState = {
+  pure val CONNECTION_RANGE_FEET = 60
+  pure val POISON_SPRAY_DIE = 12
+
+  def sourceBond: WardingBondDamageSharingState = {
     sourceHitPoints: qSourceHitPoints,
     wardHitPoints: qWardHitPoints,
-    bondPresent: qBondPresent,
-    sourceTookSharedDamage: qSourceTookSharedDamage,
+    bondPresent: qSourceBondPresent,
+    sourceTookSharedDamage: false,
   }
 
-  action recordNextState(nextState: WardingBondDamageSharingState): bool = all {
-    qSourceHitPoints' = nextState.sourceHitPoints,
-    qWardHitPoints' = nextState.wardHitPoints,
-    qBondPresent' = nextState.bondPresent,
-    qSourceTookSharedDamage' = nextState.sourceTookSharedDamage,
+  def rivalBond: WardingBondDamageSharingState = {
+    sourceHitPoints: qRivalHitPoints,
+    wardHitPoints: qWardHitPoints,
+    bondPresent: qRivalBondPresent,
+    sourceTookSharedDamage: false,
   }
 
   action init = {
     nondet sourceHitPoints = 0.to(12).oneOf()
+    nondet rivalHitPoints = 1.to(12).oneOf()
     nondet wardHitPoints = 0.to(12).oneOf()
     nondet bondPresent = Set(true, false).oneOf()
+    val initial = wardingBondDamageSharingInitialState(
+      sourceHitPoints,
+      wardHitPoints,
+      bondPresent,
+    )
     all {
       not(bondPresent) or sourceHitPoints > 0,
-      recordNextState(wardingBondDamageSharingInitialState(
-        sourceHitPoints,
-        wardHitPoints,
-        bondPresent,
-      )),
+      qSourceHitPoints' = initial.sourceHitPoints,
+      qRivalHitPoints' = rivalHitPoints,
+      qWardHitPoints' = initial.wardHitPoints,
+      qSourceBondPresent' = initial.bondPresent,
+      qRivalBondPresent' = false,
+      qHitsOnDownedWard' = 0,
     }
   }
 
-  action doSharedDamage = {
-    nondet incomingDamage = 0.to(24).oneOf()
+  // An incoming damage of 0 is an attack that misses.
+  action doDamageWard = {
+    nondet incomingDamage = 0.to(POISON_SPRAY_DIE).oneOf()
+    val fill = { incomingDamage: incomingDamage }
+    val hitsDownedWard = qWardHitPoints == 0 and incomingDamage > 0
+    val fromSource = resolveWardingBondSharedDamage(sourceBond, fill)
+    val fromRival = resolveWardingBondSharedDamage(rivalBond, fill)
     all {
-      recordNextState(resolveWardingBondSharedDamage(
-        currentWardingBondDamageSharingState,
-        {
-          incomingDamage: incomingDamage,
-        },
-      )),
+      not(hitsDownedWard) or qHitsOnDownedWard < 2,
+      qSourceHitPoints' = fromSource.sourceHitPoints,
+      qRivalHitPoints' = fromRival.sourceHitPoints,
+      qWardHitPoints' =
+        if (qRivalBondPresent) fromRival.wardHitPoints else fromSource.wardHitPoints,
+      qSourceBondPresent' = fromSource.bondPresent,
+      qRivalBondPresent' = fromRival.bondPresent,
+      qHitsOnDownedWard' = qHitsOnDownedWard + (if (hitsDownedWard) 1 else 0),
     }
   }
 
-  action doSeparationCleanup = {
-    nondet separatedBeyondSixtyFeet = Set(true, false).oneOf()
+  action doMeasureDistance = {
+    nondet distanceFeet = Set(5, 60, 61, 120).oneOf()
+    val separated = distanceFeet > CONNECTION_RANGE_FEET
     all {
-      recordNextState(resolveWardingBondCleanup(
-        currentWardingBondDamageSharingState,
-        separatedBeyondSixtyFeet,
-        false,
-      )),
+      qSourceBondPresent' =
+        resolveWardingBondCleanup(sourceBond, separated, false).bondPresent,
+      qRivalBondPresent' =
+        resolveWardingBondCleanup(rivalBond, separated, false).bondPresent,
+      qSourceHitPoints' = qSourceHitPoints,
+      qRivalHitPoints' = qRivalHitPoints,
+      qWardHitPoints' = qWardHitPoints,
+      qHitsOnDownedWard' = qHitsOnDownedWard,
     }
   }
 
-  action doRecastCleanup = {
-    nondet recastOnConnectedCreature = Set(true, false).oneOf()
+  action doRivalCast = {
+    nondet target = Set("ward", "source", "bystander").oneOf()
+    val onConnectedCreature = target != "bystander"
     all {
-      recordNextState(resolveWardingBondCleanup(
-        currentWardingBondDamageSharingState,
-        false,
-        recastOnConnectedCreature,
-      )),
+      qRivalHitPoints > 0,
+      not(qRivalBondPresent) or target == "ward",
+      qSourceBondPresent' =
+        resolveWardingBondCleanup(sourceBond, false, onConnectedCreature).bondPresent,
+      qRivalBondPresent' =
+        wardingBondDamageSharingInitialState(
+          qRivalHitPoints,
+          qWardHitPoints,
+          target == "ward",
+        ).bondPresent,
+      qSourceHitPoints' = qSourceHitPoints,
+      qRivalHitPoints' = qRivalHitPoints,
+      qWardHitPoints' = qWardHitPoints,
+      qHitsOnDownedWard' = qHitsOnDownedWard,
     }
   }
 
   action step = any {
-    doSharedDamage,
-    doSeparationCleanup,
-    doRecastCleanup,
+    doDamageWard,
+    doMeasureDistance,
+    doRivalCast,
   }
 }
