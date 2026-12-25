@@ -3,8 +3,8 @@
   "metrics": {
     "obligationJoinRows": {
       "denominator": 194,
-      "numerator": 194,
-      "percent": "100%"
+      "numerator": 190,
+      "percent": "97.9%"
     },
     "rulesKernelProfiles": {
       "denominator": 75,
@@ -18,21 +18,134 @@
     },
     "uniqueCoveredObligations": {
       "denominator": 51,
-      "numerator": 51,
-      "percent": "100%"
+      "numerator": 50,
+      "percent": "98%"
     },
     "uniqueParityWitnessedObligations": {
       "denominator": 51,
-      "numerator": 51,
-      "percent": "100%"
+      "numerator": 50,
+      "percent": "98%"
     },
     "uniqueQntOwnedObligations": {
       "denominator": 51,
-      "numerator": 51,
-      "percent": "100%"
+      "numerator": 50,
+      "percent": "98%"
     }
   },
-  "openGapRows": [],
+  "openGapRows": [
+    {
+      "gaps": [
+        {
+          "detail": "Rules-kernel obligation status is needs-qnt-owner.",
+          "kind": "obligation-not-covered"
+        },
+        {
+          "detail": "Rules-kernel obligation has no QNT owner path.",
+          "kind": "missing-qnt-owner"
+        },
+        {
+          "detail": "Rules-kernel obligation has no parity witness.",
+          "kind": "missing-parity-witness"
+        }
+      ],
+      "joinStatus": "mapped-open",
+      "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+      "obligationStatus": "needs-qnt-owner",
+      "obligationTitle": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state",
+      "parityWitnesses": [],
+      "parityWitnessScope": "rules-kernel-obligation",
+      "profileId": "character-creation.skill-expertise-choice",
+      "profileKind": "character-creation",
+      "qntOwners": [],
+      "runtime": "character-creation",
+      "tag": "obligation-evidence",
+      "unitId": "bard_expertise"
+    },
+    {
+      "gaps": [
+        {
+          "detail": "Rules-kernel obligation status is needs-qnt-owner.",
+          "kind": "obligation-not-covered"
+        },
+        {
+          "detail": "Rules-kernel obligation has no QNT owner path.",
+          "kind": "missing-qnt-owner"
+        },
+        {
+          "detail": "Rules-kernel obligation has no parity witness.",
+          "kind": "missing-parity-witness"
+        }
+      ],
+      "joinStatus": "mapped-open",
+      "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+      "obligationStatus": "needs-qnt-owner",
+      "obligationTitle": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state",
+      "parityWitnesses": [],
+      "parityWitnessScope": "rules-kernel-obligation",
+      "profileId": "character-creation.skill-expertise-choice",
+      "profileKind": "character-creation",
+      "qntOwners": [],
+      "runtime": "character-creation",
+      "tag": "obligation-evidence",
+      "unitId": "ranger_deft_explorer"
+    },
+    {
+      "gaps": [
+        {
+          "detail": "Rules-kernel obligation status is needs-qnt-owner.",
+          "kind": "obligation-not-covered"
+        },
+        {
+          "detail": "Rules-kernel obligation has no QNT owner path.",
+          "kind": "missing-qnt-owner"
+        },
+        {
+          "detail": "Rules-kernel obligation has no parity witness.",
+          "kind": "missing-parity-witness"
+        }
+      ],
+      "joinStatus": "mapped-open",
+      "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+      "obligationStatus": "needs-qnt-owner",
+      "obligationTitle": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state",
+      "parityWitnesses": [],
+      "parityWitnessScope": "rules-kernel-obligation",
+      "profileId": "character-creation.skill-expertise-choice",
+      "profileKind": "character-creation",
+      "qntOwners": [],
+      "runtime": "character-creation",
+      "tag": "obligation-evidence",
+      "unitId": "rogue_expertise"
+    },
+    {
+      "gaps": [
+        {
+          "detail": "Rules-kernel obligation status is needs-qnt-owner.",
+          "kind": "obligation-not-covered"
+        },
+        {
+          "detail": "Rules-kernel obligation has no QNT owner path.",
+          "kind": "missing-qnt-owner"
+        },
+        {
+          "detail": "Rules-kernel obligation has no parity witness.",
+          "kind": "missing-parity-witness"
+        }
+      ],
+      "joinStatus": "mapped-open",
+      "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+      "obligationStatus": "needs-qnt-owner",
+      "obligationTitle": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state",
+      "parityWitnesses": [],
+      "parityWitnessScope": "rules-kernel-obligation",
+      "profileId": "character-creation.skill-expertise-choice",
+      "profileKind": "character-creation",
+      "qntOwners": [],
+      "runtime": "character-creation",
+      "tag": "obligation-evidence",
+      "unitId": "wizard_scholar"
+    }
+  ],
   "rows": [
     {
       "gaps": [],
@@ -1207,29 +1320,29 @@
       "unitId": "bard_bardic_inspiration"
     },
     {
-      "gaps": [],
-      "joinStatus": "mapped-open",
-      "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
-      "obligationStatus": "covered",
-      "obligationTitle": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state",
-      "parityWitnesses": [
+      "gaps": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "detail": "Rules-kernel obligation status is needs-qnt-owner.",
+          "kind": "obligation-not-covered"
+        },
+        {
+          "detail": "Rules-kernel obligation has no QNT owner path.",
+          "kind": "missing-qnt-owner"
+        },
+        {
+          "detail": "Rules-kernel obligation has no parity witness.",
+          "kind": "missing-parity-witness"
         }
       ],
+      "joinStatus": "mapped-open",
+      "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+      "obligationStatus": "needs-qnt-owner",
+      "obligationTitle": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state",
+      "parityWitnesses": [],
       "parityWitnessScope": "rules-kernel-obligation",
       "profileId": "character-creation.skill-expertise-choice",
       "profileKind": "character-creation",
-      "qntOwners": [
-        {
-          "ownerPath": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
-        }
-      ],
+      "qntOwners": [],
       "runtime": "character-creation",
       "tag": "obligation-evidence",
       "unitId": "bard_expertise"
@@ -8122,29 +8235,29 @@
       "unitId": "protection_from_evil_and_good"
     },
     {
-      "gaps": [],
-      "joinStatus": "mapped-open",
-      "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
-      "obligationStatus": "covered",
-      "obligationTitle": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state",
-      "parityWitnesses": [
+      "gaps": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "detail": "Rules-kernel obligation status is needs-qnt-owner.",
+          "kind": "obligation-not-covered"
+        },
+        {
+          "detail": "Rules-kernel obligation has no QNT owner path.",
+          "kind": "missing-qnt-owner"
+        },
+        {
+          "detail": "Rules-kernel obligation has no parity witness.",
+          "kind": "missing-parity-witness"
         }
       ],
+      "joinStatus": "mapped-open",
+      "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+      "obligationStatus": "needs-qnt-owner",
+      "obligationTitle": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state",
+      "parityWitnesses": [],
       "parityWitnessScope": "rules-kernel-obligation",
       "profileId": "character-creation.skill-expertise-choice",
       "profileKind": "character-creation",
-      "qntOwners": [
-        {
-          "ownerPath": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
-        }
-      ],
+      "qntOwners": [],
       "runtime": "character-creation",
       "tag": "obligation-evidence",
       "unitId": "ranger_deft_explorer"
@@ -9087,29 +9200,29 @@
       "unitId": "rogue_cunning_action"
     },
     {
-      "gaps": [],
-      "joinStatus": "mapped-open",
-      "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
-      "obligationStatus": "covered",
-      "obligationTitle": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state",
-      "parityWitnesses": [
+      "gaps": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "detail": "Rules-kernel obligation status is needs-qnt-owner.",
+          "kind": "obligation-not-covered"
+        },
+        {
+          "detail": "Rules-kernel obligation has no QNT owner path.",
+          "kind": "missing-qnt-owner"
+        },
+        {
+          "detail": "Rules-kernel obligation has no parity witness.",
+          "kind": "missing-parity-witness"
         }
       ],
+      "joinStatus": "mapped-open",
+      "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+      "obligationStatus": "needs-qnt-owner",
+      "obligationTitle": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state",
+      "parityWitnesses": [],
       "parityWitnessScope": "rules-kernel-obligation",
       "profileId": "character-creation.skill-expertise-choice",
       "profileKind": "character-creation",
-      "qntOwners": [
-        {
-          "ownerPath": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
-        }
-      ],
+      "qntOwners": [],
       "runtime": "character-creation",
       "tag": "obligation-evidence",
       "unitId": "rogue_expertise"
@@ -11537,29 +11650,29 @@
       "unitId": "wizard_ritual_adept"
     },
     {
-      "gaps": [],
-      "joinStatus": "mapped-open",
-      "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
-      "obligationStatus": "covered",
-      "obligationTitle": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state",
-      "parityWitnesses": [
+      "gaps": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "detail": "Rules-kernel obligation status is needs-qnt-owner.",
+          "kind": "obligation-not-covered"
+        },
+        {
+          "detail": "Rules-kernel obligation has no QNT owner path.",
+          "kind": "missing-qnt-owner"
+        },
+        {
+          "detail": "Rules-kernel obligation has no parity witness.",
+          "kind": "missing-parity-witness"
         }
       ],
+      "joinStatus": "mapped-open",
+      "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+      "obligationStatus": "needs-qnt-owner",
+      "obligationTitle": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state",
+      "parityWitnesses": [],
       "parityWitnessScope": "rules-kernel-obligation",
       "profileId": "character-creation.skill-expertise-choice",
       "profileKind": "character-creation",
-      "qntOwners": [
-        {
-          "ownerPath": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
-        }
-      ],
+      "qntOwners": [],
       "runtime": "character-creation",
       "tag": "obligation-evidence",
       "unitId": "wizard_scholar"

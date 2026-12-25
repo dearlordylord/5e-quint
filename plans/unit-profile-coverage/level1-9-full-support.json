@@ -16080,7 +16080,7 @@
               {
                 "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
                 "runtime": "character-creation",
-                "status": "covered",
+                "status": "needs-qnt-owner",
                 "title": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state"
               }
             ],
@@ -19938,7 +19938,7 @@
               {
                 "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
                 "runtime": "character-creation",
-                "status": "covered",
+                "status": "needs-qnt-owner",
                 "title": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state"
               }
             ],
@@ -19958,7 +19958,7 @@
               {
                 "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
                 "runtime": "character-creation",
-                "status": "covered",
+                "status": "needs-qnt-owner",
                 "title": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state"
               }
             ],
@@ -20428,7 +20428,7 @@
               {
                 "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
                 "runtime": "character-creation",
-                "status": "covered",
+                "status": "needs-qnt-owner",
                 "title": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state"
               }
             ],
@@ -21741,7 +21741,7 @@
               {
                 "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
                 "runtime": "character-creation",
-                "status": "covered",
+                "status": "needs-qnt-owner",
                 "title": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state"
               }
             ],

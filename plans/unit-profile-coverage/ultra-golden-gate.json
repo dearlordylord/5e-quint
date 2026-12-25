@@ -43,7 +43,7 @@
   "scopes": [
     {
       "layerResult": {
-        "completeLayers": 3,
+        "completeLayers": 1,
         "totalLayers": 4
       },
       "layers": [
@@ -83,7 +83,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 0,
+          "blockingCount": 1,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
               "denominator": 41,
@@ -91,31 +91,41 @@
             },
             "qntCoveredObligations": {
               "denominator": 48,
-              "numerator": 48
+              "numerator": 47
             }
           },
           "generatorBlockingRows": [],
           "id": "qnt-generator-readiness",
-          "missingOrOpenObligations": [],
-          "status": "pass"
+          "missingOrOpenObligations": [
+            {
+              "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+              "status": "needs-qnt-owner"
+            }
+          ],
+          "status": "blocked"
         },
         {
-          "blockingCount": 0,
+          "blockingCount": 1,
           "evidence": {
             "parityWitnessedObligations": {
               "denominator": 48,
-              "numerator": 48
+              "numerator": 47
             },
             "witnessKinds": {
               "contract-test": 21,
-              "deterministic-qnt-replay": 39,
+              "deterministic-qnt-replay": 38,
               "focused-mbt": 26,
               "runtime-test": 20
             }
           },
           "id": "mbt-parity-evidence",
-          "missingWitnessRows": [],
-          "status": "pass"
+          "missingWitnessRows": [
+            {
+              "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+              "witnessKinds": []
+            }
+          ],
+          "status": "blocked"
         },
         {
           "blockingCount": 77,
@@ -507,7 +517,7 @@
     },
     {
       "layerResult": {
-        "completeLayers": 3,
+        "completeLayers": 1,
         "totalLayers": 4
       },
       "layers": [
@@ -547,7 +557,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 0,
+          "blockingCount": 1,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
               "denominator": 42,
@@ -555,31 +565,41 @@
             },
             "qntCoveredObligations": {
               "denominator": 51,
-              "numerator": 51
+              "numerator": 50
             }
           },
           "generatorBlockingRows": [],
           "id": "qnt-generator-readiness",
-          "missingOrOpenObligations": [],
-          "status": "pass"
+          "missingOrOpenObligations": [
+            {
+              "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+              "status": "needs-qnt-owner"
+            }
+          ],
+          "status": "blocked"
         },
         {
-          "blockingCount": 0,
+          "blockingCount": 1,
           "evidence": {
             "parityWitnessedObligations": {
               "denominator": 51,
-              "numerator": 51
+              "numerator": 50
             },
             "witnessKinds": {
               "contract-test": 21,
-              "deterministic-qnt-replay": 42,
+              "deterministic-qnt-replay": 41,
               "focused-mbt": 26,
               "runtime-test": 20
             }
           },
           "id": "mbt-parity-evidence",
-          "missingWitnessRows": [],
-          "status": "pass"
+          "missingWitnessRows": [
+            {
+              "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+              "witnessKinds": []
+            }
+          ],
+          "status": "blocked"
         },
         {
           "blockingCount": 93,
@@ -990,7 +1010,7 @@
     },
     {
       "layerResult": {
-        "completeLayers": 3,
+        "completeLayers": 1,
         "totalLayers": 4
       },
       "layers": [
@@ -1030,7 +1050,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 0,
+          "blockingCount": 1,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
               "denominator": 67,
@@ -1038,31 +1058,41 @@
             },
             "qntCoveredObligations": {
               "denominator": 78,
-              "numerator": 78
+              "numerator": 77
             }
           },
           "generatorBlockingRows": [],
           "id": "qnt-generator-readiness",
-          "missingOrOpenObligations": [],
-          "status": "pass"
+          "missingOrOpenObligations": [
+            {
+              "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+              "status": "needs-qnt-owner"
+            }
+          ],
+          "status": "blocked"
         },
         {
-          "blockingCount": 0,
+          "blockingCount": 1,
           "evidence": {
             "parityWitnessedObligations": {
               "denominator": 78,
-              "numerator": 78
+              "numerator": 77
             },
             "witnessKinds": {
               "contract-test": 23,
-              "deterministic-qnt-replay": 49,
+              "deterministic-qnt-replay": 48,
               "focused-mbt": 49,
               "runtime-test": 49
             }
           },
           "id": "mbt-parity-evidence",
-          "missingWitnessRows": [],
-          "status": "pass"
+          "missingWitnessRows": [
+            {
+              "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+              "witnessKinds": []
+            }
+          ],
+          "status": "blocked"
         },
         {
           "auditDecision": {
@@ -1389,7 +1419,7 @@
     },
     {
       "layerResult": {
-        "completeLayers": 3,
+        "completeLayers": 1,
         "totalLayers": 4
       },
       "layers": [
@@ -1429,7 +1459,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 0,
+          "blockingCount": 1,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
               "denominator": 68,
@@ -1437,31 +1467,41 @@
             },
             "qntCoveredObligations": {
               "denominator": 79,
-              "numerator": 79
+              "numerator": 78
             }
           },
           "generatorBlockingRows": [],
           "id": "qnt-generator-readiness",
-          "missingOrOpenObligations": [],
-          "status": "pass"
+          "missingOrOpenObligations": [
+            {
+              "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+              "status": "needs-qnt-owner"
+            }
+          ],
+          "status": "blocked"
         },
         {
-          "blockingCount": 0,
+          "blockingCount": 1,
           "evidence": {
             "parityWitnessedObligations": {
               "denominator": 79,
-              "numerator": 79
+              "numerator": 78
             },
             "witnessKinds": {
               "contract-test": 23,
-              "deterministic-qnt-replay": 50,
+              "deterministic-qnt-replay": 49,
               "focused-mbt": 49,
               "runtime-test": 51
             }
           },
           "id": "mbt-parity-evidence",
-          "missingWitnessRows": [],
-          "status": "pass"
+          "missingWitnessRows": [
+            {
+              "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+              "witnessKinds": []
+            }
+          ],
+          "status": "blocked"
         },
         {
           "auditDecision": {
@@ -1802,7 +1842,7 @@
     },
     {
       "layerResult": {
-        "completeLayers": 3,
+        "completeLayers": 1,
         "totalLayers": 4
       },
       "layers": [
@@ -1842,7 +1882,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 0,
+          "blockingCount": 1,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
               "denominator": 78,
@@ -1850,31 +1890,41 @@
             },
             "qntCoveredObligations": {
               "denominator": 89,
-              "numerator": 89
+              "numerator": 88
             }
           },
           "generatorBlockingRows": [],
           "id": "qnt-generator-readiness",
-          "missingOrOpenObligations": [],
-          "status": "pass"
+          "missingOrOpenObligations": [
+            {
+              "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+              "status": "needs-qnt-owner"
+            }
+          ],
+          "status": "blocked"
         },
         {
-          "blockingCount": 0,
+          "blockingCount": 1,
           "evidence": {
             "parityWitnessedObligations": {
               "denominator": 89,
-              "numerator": 89
+              "numerator": 88
             },
             "witnessKinds": {
               "contract-test": 25,
-              "deterministic-qnt-replay": 54,
+              "deterministic-qnt-replay": 53,
               "focused-mbt": 51,
               "runtime-test": 60
             }
           },
           "id": "mbt-parity-evidence",
-          "missingWitnessRows": [],
-          "status": "pass"
+          "missingWitnessRows": [
+            {
+              "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+              "witnessKinds": []
+            }
+          ],
+          "status": "blocked"
         },
         {
           "auditDecision": {
@@ -2251,7 +2301,7 @@
     },
     {
       "layerResult": {
-        "completeLayers": 3,
+        "completeLayers": 1,
         "totalLayers": 4
       },
       "layers": [
@@ -2291,7 +2341,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 0,
+          "blockingCount": 1,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
               "denominator": 84,
@@ -2299,31 +2349,41 @@
             },
             "qntCoveredObligations": {
               "denominator": 95,
-              "numerator": 95
+              "numerator": 94
             }
           },
           "generatorBlockingRows": [],
           "id": "qnt-generator-readiness",
-          "missingOrOpenObligations": [],
-          "status": "pass"
+          "missingOrOpenObligations": [
+            {
+              "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+              "status": "needs-qnt-owner"
+            }
+          ],
+          "status": "blocked"
         },
         {
-          "blockingCount": 0,
+          "blockingCount": 1,
           "evidence": {
             "parityWitnessedObligations": {
               "denominator": 95,
-              "numerator": 95
+              "numerator": 94
             },
             "witnessKinds": {
               "contract-test": 32,
-              "deterministic-qnt-replay": 55,
+              "deterministic-qnt-replay": 54,
               "focused-mbt": 51,
               "runtime-test": 62
             }
           },
           "id": "mbt-parity-evidence",
-          "missingWitnessRows": [],
-          "status": "pass"
+          "missingWitnessRows": [
+            {
+              "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+              "witnessKinds": []
+            }
+          ],
+          "status": "blocked"
         },
         {
           "auditDecision": {
@@ -2715,7 +2775,7 @@
     },
     {
       "layerResult": {
-        "completeLayers": 3,
+        "completeLayers": 1,
         "totalLayers": 4
       },
       "layers": [
@@ -2755,7 +2815,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 0,
+          "blockingCount": 1,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
               "denominator": 88,
@@ -2763,31 +2823,41 @@
             },
             "qntCoveredObligations": {
               "denominator": 99,
-              "numerator": 99
+              "numerator": 98
             }
           },
           "generatorBlockingRows": [],
           "id": "qnt-generator-readiness",
-          "missingOrOpenObligations": [],
-          "status": "pass"
+          "missingOrOpenObligations": [
+            {
+              "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+              "status": "needs-qnt-owner"
+            }
+          ],
+          "status": "blocked"
         },
         {
-          "blockingCount": 0,
+          "blockingCount": 1,
           "evidence": {
             "parityWitnessedObligations": {
               "denominator": 99,
-              "numerator": 99
+              "numerator": 98
             },
             "witnessKinds": {
               "contract-test": 35,
-              "deterministic-qnt-replay": 56,
+              "deterministic-qnt-replay": 55,
               "focused-mbt": 51,
               "runtime-test": 64
             }
           },
           "id": "mbt-parity-evidence",
-          "missingWitnessRows": [],
-          "status": "pass"
+          "missingWitnessRows": [
+            {
+              "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+              "witnessKinds": []
+            }
+          ],
+          "status": "blocked"
         },
         {
           "auditDecision": {
@@ -3193,7 +3263,7 @@
     },
     {
       "layerResult": {
-        "completeLayers": 3,
+        "completeLayers": 1,
         "totalLayers": 4
       },
       "layers": [
@@ -3233,7 +3303,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 0,
+          "blockingCount": 1,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
               "denominator": 88,
@@ -3241,31 +3311,41 @@
             },
             "qntCoveredObligations": {
               "denominator": 99,
-              "numerator": 99
+              "numerator": 98
             }
           },
           "generatorBlockingRows": [],
           "id": "qnt-generator-readiness",
-          "missingOrOpenObligations": [],
-          "status": "pass"
+          "missingOrOpenObligations": [
+            {
+              "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+              "status": "needs-qnt-owner"
+            }
+          ],
+          "status": "blocked"
         },
         {
-          "blockingCount": 0,
+          "blockingCount": 1,
           "evidence": {
             "parityWitnessedObligations": {
               "denominator": 99,
-              "numerator": 99
+              "numerator": 98
             },
             "witnessKinds": {
               "contract-test": 35,
-              "deterministic-qnt-replay": 56,
+              "deterministic-qnt-replay": 55,
               "focused-mbt": 51,
               "runtime-test": 64
             }
           },
           "id": "mbt-parity-evidence",
-          "missingWitnessRows": [],
-          "status": "pass"
+          "missingWitnessRows": [
+            {
+              "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+              "witnessKinds": []
+            }
+          ],
+          "status": "blocked"
         },
         {
           "auditDecision": {
@@ -3672,7 +3752,7 @@
     },
     {
       "layerResult": {
-        "completeLayers": 3,
+        "completeLayers": 1,
         "totalLayers": 4
       },
       "layers": [
@@ -3712,7 +3792,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 0,
+          "blockingCount": 1,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
               "denominator": 88,
@@ -3720,31 +3800,41 @@
             },
             "qntCoveredObligations": {
               "denominator": 99,
-              "numerator": 99
+              "numerator": 98
             }
           },
           "generatorBlockingRows": [],
           "id": "qnt-generator-readiness",
-          "missingOrOpenObligations": [],
-          "status": "pass"
+          "missingOrOpenObligations": [
+            {
+              "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+              "status": "needs-qnt-owner"
+            }
+          ],
+          "status": "blocked"
         },
         {
-          "blockingCount": 0,
+          "blockingCount": 1,
           "evidence": {
             "parityWitnessedObligations": {
               "denominator": 99,
-              "numerator": 99
+              "numerator": 98
             },
             "witnessKinds": {
               "contract-test": 35,
-              "deterministic-qnt-replay": 56,
+              "deterministic-qnt-replay": 55,
               "focused-mbt": 51,
               "runtime-test": 64
             }
           },
           "id": "mbt-parity-evidence",
-          "missingWitnessRows": [],
-          "status": "pass"
+          "missingWitnessRows": [
+            {
+              "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+              "witnessKinds": []
+            }
+          ],
+          "status": "blocked"
         },
         {
           "blockingCount": 213,
@@ -4148,7 +4238,7 @@
     },
     {
       "layerResult": {
-        "completeLayers": 3,
+        "completeLayers": 1,
         "totalLayers": 4
       },
       "layers": [
@@ -4188,7 +4278,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 0,
+          "blockingCount": 1,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
               "denominator": 89,
@@ -4196,31 +4286,41 @@
             },
             "qntCoveredObligations": {
               "denominator": 100,
-              "numerator": 100
+              "numerator": 99
             }
           },
           "generatorBlockingRows": [],
           "id": "qnt-generator-readiness",
-          "missingOrOpenObligations": [],
-          "status": "pass"
+          "missingOrOpenObligations": [
+            {
+              "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+              "status": "needs-qnt-owner"
+            }
+          ],
+          "status": "blocked"
         },
         {
-          "blockingCount": 0,
+          "blockingCount": 1,
           "evidence": {
             "parityWitnessedObligations": {
               "denominator": 100,
-              "numerator": 100
+              "numerator": 99
             },
             "witnessKinds": {
               "contract-test": 35,
-              "deterministic-qnt-replay": 56,
+              "deterministic-qnt-replay": 55,
               "focused-mbt": 51,
               "runtime-test": 66
             }
           },
           "id": "mbt-parity-evidence",
-          "missingWitnessRows": [],
-          "status": "pass"
+          "missingWitnessRows": [
+            {
+              "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+              "witnessKinds": []
+            }
+          ],
+          "status": "blocked"
         },
         {
           "blockingCount": 223,

@@ -1,8 +1,8 @@
 {
   "summary": {
     "total": 289,
-    "covered": 274,
-    "open": 8,
+    "covered": 273,
+    "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
@@ -12,8 +12,8 @@
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 274,
-      "needs-qnt-owner": 5,
+      "covered": 273,
+      "needs-qnt-owner": 6,
       "needs-parity-witness": 3,
       "needs-surface-evidence": 0,
       "boundary-only": 5,
@@ -3904,24 +3904,15 @@
     {
       "id": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
       "kind": "state-transition",
-      "parityWitnesses": [
-        {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt",
-          "stepAction": "step"
-        }
-      ],
+      "parityWitnesses": [],
       "profiles": ["character-creation.skill-expertise-choice"],
-      "qntOwners": [
-        "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt"
-      ],
+      "qntOwners": [],
+      "reason": "No Quint module models Expertise choices: the only QNT owner was a table of constant outcomes for two Rogue builds, with no rule in it. The Rogue Expertise selected-identity test and the character-creation runtime tests check the finalized proficiency levels; a formal model of the choice and a replay against it are still open.",
       "runtime": "character-creation",
       "runtimeOwners": [
         "packages/character-creation-runtime/src/finalization.ts"
       ],
-      "status": "covered",
+      "status": "needs-qnt-owner",
       "surfaceEvidence": [
         ".references/srd-5.2.1/character-creation.md#Gaining a Level",
         ".references/srd-5.2.1/rules-glossary.md#Expertise",
@@ -15601,12 +15592,6 @@
         "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION"
       ],
       "ownerPath": "packages/character-creation-runtime/character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
-      "role": "selected-identity-trace"
-    },
-    {
-      "evidence": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt is a selected-identity replay owner; it proves concrete selected catalog identity reaches runtime behavior rather than supplying reusable generator input.",
-      "obligationIds": ["CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION"],
-      "ownerPath": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt",
       "role": "selected-identity-trace"
     },
     {

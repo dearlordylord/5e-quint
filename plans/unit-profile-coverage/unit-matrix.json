@@ -12998,7 +12998,7 @@
           {
             "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
             "runtime": "character-creation",
-            "status": "covered",
+            "status": "needs-qnt-owner",
             "title": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state"
           }
         ],
@@ -16873,7 +16873,7 @@
                 {
                   "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
                   "runtime": "character-creation",
-                  "status": "covered",
+                  "status": "needs-qnt-owner",
                   "title": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state"
                 }
               ],
@@ -22756,7 +22756,7 @@
                 {
                   "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
                   "runtime": "character-creation",
-                  "status": "covered",
+                  "status": "needs-qnt-owner",
                   "title": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state"
                 }
               ],
@@ -22776,7 +22776,7 @@
                 {
                   "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
                   "runtime": "character-creation",
-                  "status": "covered",
+                  "status": "needs-qnt-owner",
                   "title": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state"
                 }
               ],
@@ -23310,7 +23310,7 @@
                 {
                   "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
                   "runtime": "character-creation",
-                  "status": "covered",
+                  "status": "needs-qnt-owner",
                   "title": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state"
                 }
               ],
@@ -24955,7 +24955,7 @@
                 {
                   "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
                   "runtime": "character-creation",
-                  "status": "covered",
+                  "status": "needs-qnt-owner",
                   "title": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state"
                 }
               ],
@@ -42571,7 +42571,7 @@
           "taskId": "L1C-ROGUE-EXPERTISE-LEVEL-6-GRANT"
         },
         {
-          "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1D2-ROGUE-EXPERTISE"
         }
@@ -47044,7 +47044,7 @@
           "taskId": "L12G-FOLLOWUP-ALERT-INITIATIVE-RUNTIME"
         },
         {
-          "ownerPath": "packages/character-battle-runtime/src/origin-feat-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-battle-runtime/src/origin-feat-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B7-FEAT-IDENTITY-BATCH"
         }
@@ -47847,7 +47847,7 @@
           "taskId": "SRDINV91B"
         },
         {
-          "ownerPath": "packages/character-sheet-runtime/src/healing-resource-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-sheet-runtime/src/healing-resource-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "healing-stabilization"
         },

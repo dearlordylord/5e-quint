@@ -1,10 +1,7 @@
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L1D2-ROGUE-EXPERTISE rogue_expertise
 // UNIT-IDENTITY-REPLAY: L1D2-ROGUE-EXPERTISE rogue_expertise doSelectLevelOneOwnedSkillExpertise doSelectLevelSixAdditionalOwnedSkillExpertise
-// KERNEL-COVERAGE: parity-witness CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import * as path from "node:path";
 
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
 import type { AbilityScoreAssignment as RawAbilityScoreAssignment } from "@dnd/shared-algebras/ability-score-algebra";
 import {
   buildUnitCatalog,
@@ -17,7 +14,6 @@ import {
 } from "@dnd/surface/surface/types";
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
-import { z } from "zod";
 
 import { parseCharacterProgressionShape } from "./character-progression-algebra.ts";
 import {
@@ -82,7 +78,7 @@ type RogueExpertiseProjectionInput = {
 };
 type RogueExpertiseFacts = {
   readonly selectedExpertiseChoiceCount: number;
-  readonly buildExpertiseCount: number;
+  readonly buildExpertise: readonly Skill[];
   readonly ownedSkillProficiencyCount: number;
   readonly rogueExpertiseUnitRefPresent: boolean;
   readonly totalLevel: number;
@@ -90,77 +86,36 @@ type RogueExpertiseFacts = {
 type PreferredOptionIdsBySource = Readonly<
   Record<string, readonly CreationChoiceOptionId[]>
 >;
-type RogueExpertiseSelectedIdentityDriverAction = Exclude<
-  keyof typeof rogueExpertiseSelectedIdentityDriverSchema,
-  "init" | "step"
->;
+type RogueExpertiseSelectedIdentityAction =
+  keyof typeof rogueExpertiseSelectedIdentityActions;
+type RogueExpertiseSelectedIdentityProjection = {
+  readonly outcome: RogueExpertiseResult;
+  readonly selectedExpertiseChoiceCount: number;
+  readonly buildExpertiseCount: number;
+  readonly ownedSkillProficiencyCount: number;
+  readonly rogueExpertiseUnitRefPresent: boolean;
+  readonly acrobaticsExpertisePresent: boolean;
+  readonly perceptionExpertisePresent: boolean;
+  readonly sleightOfHandExpertisePresent: boolean;
+  readonly stealthExpertisePresent: boolean;
+  readonly totalLevel: number;
+};
 type SelectedUnitIdentityReplaySequence = {
   readonly name: string;
-  readonly actions: readonly RogueExpertiseSelectedIdentityDriverAction[];
+  readonly actions: readonly RogueExpertiseSelectedIdentityAction[];
   readonly expected: RogueExpertiseSelectedIdentityProjection;
 };
 type SelectedUnitIdentityReplay = {
   readonly taskId: "L1D2-ROGUE-EXPERTISE";
   readonly unitId: typeof ROGUE_EXPERTISE_UNIT_ID;
-  readonly actions: readonly RogueExpertiseSelectedIdentityDriverAction[];
+  readonly actions: readonly RogueExpertiseSelectedIdentityAction[];
   readonly sequences: readonly SelectedUnitIdentityReplaySequence[];
 };
 
-const rogueExpertiseSelectedIdentityDriverSchema = {
-  init: {},
-  doSelectLevelOneOwnedSkillExpertise: {},
-  doSelectLevelSixAdditionalOwnedSkillExpertise: {},
-  step: {},
-} as const;
-
-const expertisePresenceSchema = {
-  rogueExpertiseUnitRefPresent: z.literal(true),
-  sleightOfHandExpertisePresent: z.literal(true),
-  stealthExpertisePresent: z.literal(true),
-} as const;
-const rogueExpertiseSelectedIdentityProjectionSchema = z.discriminatedUnion(
-  "outcome",
-  [
-    z.object({
-      outcome: z.literal("init"),
-      selectedExpertiseUnitId: z.literal("none"),
-      selectedExpertiseChoiceCount: z.literal(0),
-      buildExpertiseCount: z.literal(0),
-      ownedSkillProficiencyCount: z.literal(0),
-      rogueExpertiseUnitRefPresent: z.literal(false),
-      acrobaticsExpertisePresent: z.literal(false),
-      perceptionExpertisePresent: z.literal(false),
-      sleightOfHandExpertisePresent: z.literal(false),
-      stealthExpertisePresent: z.literal(false),
-      totalLevel: z.literal(1),
-    }),
-    z.object({
-      outcome: z.literal("levelOne"),
-      selectedExpertiseUnitId: z.literal(ROGUE_EXPERTISE_UNIT_ID),
-      selectedExpertiseChoiceCount: z.literal(2),
-      buildExpertiseCount: z.literal(2),
-      ownedSkillProficiencyCount: z.literal(6),
-      ...expertisePresenceSchema,
-      acrobaticsExpertisePresent: z.literal(false),
-      perceptionExpertisePresent: z.literal(false),
-      totalLevel: z.literal(1),
-    }),
-    z.object({
-      outcome: z.literal("levelSix"),
-      selectedExpertiseUnitId: z.literal(ROGUE_EXPERTISE_UNIT_ID),
-      selectedExpertiseChoiceCount: z.literal(4),
-      buildExpertiseCount: z.literal(4),
-      ownedSkillProficiencyCount: z.literal(6),
-      ...expertisePresenceSchema,
-      acrobaticsExpertisePresent: z.literal(true),
-      perceptionExpertisePresent: z.literal(true),
-      totalLevel: z.literal(6),
-    }),
-  ],
-);
-type RogueExpertiseSelectedIdentityProjection = z.infer<
-  typeof rogueExpertiseSelectedIdentityProjectionSchema
->;
+const rogueExpertiseSelectedIdentityActions = {
+  doSelectLevelOneOwnedSkillExpertise: levelOneExpertiseProjection,
+  doSelectLevelSixAdditionalOwnedSkillExpertise: levelSixExpertiseProjection,
+};
 
 const unitCatalogResult = buildUnitCatalog({
   collections: [srdUnitCollection],
@@ -184,87 +139,52 @@ const selectedUnitIdentityReplays = [
       {
         name: "rogue-one-finalizes-two-owned-skill-expertise-choices",
         actions: ["doSelectLevelOneOwnedSkillExpertise"],
-        expected: levelOneExpertiseProjection(),
+        expected: {
+          outcome: "levelOne",
+          selectedExpertiseChoiceCount: 2,
+          buildExpertiseCount: 2,
+          ownedSkillProficiencyCount: 6,
+          rogueExpertiseUnitRefPresent: true,
+          acrobaticsExpertisePresent: false,
+          perceptionExpertisePresent: false,
+          sleightOfHandExpertisePresent: true,
+          stealthExpertisePresent: true,
+          totalLevel: 1,
+        },
       },
       {
         name: "rogue-six-finalizes-four-owned-skill-expertise-choices",
         actions: ["doSelectLevelSixAdditionalOwnedSkillExpertise"],
-        expected: levelSixExpertiseProjection(),
+        expected: {
+          outcome: "levelSix",
+          selectedExpertiseChoiceCount: 4,
+          buildExpertiseCount: 4,
+          ownedSkillProficiencyCount: 6,
+          rogueExpertiseUnitRefPresent: true,
+          acrobaticsExpertisePresent: true,
+          perceptionExpertisePresent: true,
+          sleightOfHandExpertisePresent: true,
+          stealthExpertisePresent: true,
+          totalLevel: 6,
+        },
       },
     ],
   },
 ] as const satisfies ReadonlyArray<SelectedUnitIdentityReplay>;
 
-const quintStateSchema = z.object({
-  outcome: z.unknown().transform(outcomeField),
-  selectedExpertiseUnitId: z.union([
-    z.literal("none"),
-    z.literal(ROGUE_EXPERTISE_UNIT_ID),
-  ]),
-  selectedExpertiseChoiceCount: z.bigint(),
-  buildExpertiseCount: z.bigint(),
-  ownedSkillProficiencyCount: z.bigint(),
-  rogueExpertiseUnitRefPresent: z.boolean(),
-  acrobaticsExpertisePresent: z.boolean(),
-  perceptionExpertisePresent: z.boolean(),
-  sleightOfHandExpertisePresent: z.boolean(),
-  stealthExpertisePresent: z.boolean(),
-  totalLevel: z.bigint(),
-});
-
-const qntOutcomeByVariant = {
-  CharacterCreationRogueExpertiseSelectedIdentityInit: "init",
-  CharacterCreationRogueExpertiseSelectedIdentityLevelOne: "levelOne",
-  CharacterCreationRogueExpertiseSelectedIdentityLevelSix: "levelSix",
-} as const;
-
-function outcomeField(
-  raw: unknown,
-): (typeof qntOutcomeByVariant)[keyof typeof qntOutcomeByVariant] {
-  const tag = nullaryVariantTag(raw, "qState.outcome");
-  const outcome = Object.entries(qntOutcomeByVariant).find(
-    ([variant]) => variant === tag,
-  )?.[1];
-  if (outcome !== undefined) return outcome;
-  throw new Error(`Unknown Quint outcome variant ${tag}.`);
-}
-
-function nullaryVariantTag(raw: unknown, field: string): string {
-  if (typeof raw === "string") return raw;
-  if (raw !== null && typeof raw === "object" && "tag" in raw) {
-    const record = Object.fromEntries(Object.entries(raw));
-    const tag = record["tag"];
-    if (typeof tag === "string") return tag;
-  }
-  throw new Error(`Expected Quint variant field ${field}.`);
-}
-
 describe("Character Creation Rogue Expertise selected identity replay", () => {
-  it("replays selected Unit identities deterministically", async () => {
+  it("replays selected Unit identities deterministically", () => {
     for (const replay of selectedUnitIdentityReplays) {
-      const replayedActions =
-        new Set<RogueExpertiseSelectedIdentityDriverAction>();
+      const replayedActions = new Set<RogueExpertiseSelectedIdentityAction>();
 
       for (const sequence of replay.sequences) {
-        const driver = createRogueExpertiseSelectedIdentityDriver()();
+        let runtime: RogueExpertiseSelectedIdentityProjection | undefined;
 
         for (const actionName of sequence.actions) {
           replayedActions.add(actionName);
-          const action = driver.actions[actionName];
-          if (action === undefined) {
-            throw new Error(
-              `Missing Character Creation Rogue Expertise selected identity driver action ${actionName}.`,
-            );
-          }
-          await action.handler({});
+          runtime = rogueExpertiseSelectedIdentityActions[actionName]();
         }
 
-        const runtime = driver.getState?.();
-        if (runtime === undefined) {
-          throw new Error(
-            "Character Creation Rogue Expertise selected identity driver must expose getState.",
-          );
-        }
         expect(runtime, `${replay.unitId}:${sequence.name}`).toEqual(
           sequence.expected,
         );
@@ -273,65 +193,7 @@ describe("Character Creation Rogue Expertise selected identity replay", () => {
       expect(replayedActions).toEqual(new Set(replay.actions));
     }
   });
-
-  it("replays Character Creation Rogue Expertise selected identity parity", async () => {
-    await run({
-      spec: path.resolve(
-        import.meta.dirname,
-        "../character-creation-rogue-expertise-selected-identity.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createRogueExpertiseSelectedIdentityDriver(),
-      backend: "typescript",
-      nTraces: Number(process.env["MBT_TRACES"] ?? 1),
-      maxSteps: Number(process.env["MBT_STEPS"] ?? 1),
-      stateCheck: rogueExpertiseSelectedIdentityStateCheck,
-    });
-  }, 120_000);
 });
-
-function createRogueExpertiseSelectedIdentityDriver() {
-  return defineDriver(rogueExpertiseSelectedIdentityDriverSchema, () => {
-    let projection: RogueExpertiseSelectedIdentityProjection =
-      initialProjection();
-
-    function reset(): void {
-      projection = initialProjection();
-    }
-
-    return {
-      init: reset,
-      doSelectLevelOneOwnedSkillExpertise: () => {
-        projection = levelOneExpertiseProjection();
-      },
-      doSelectLevelSixAdditionalOwnedSkillExpertise: () => {
-        projection = levelSixExpertiseProjection();
-      },
-      step: () => {},
-      getState: () => projection,
-    };
-  });
-}
-
-function initialProjection(): Extract<
-  RogueExpertiseSelectedIdentityProjection,
-  { readonly outcome: "init" }
-> {
-  return {
-    outcome: "init",
-    selectedExpertiseUnitId: "none",
-    selectedExpertiseChoiceCount: 0,
-    buildExpertiseCount: 0,
-    ownedSkillProficiencyCount: 0,
-    rogueExpertiseUnitRefPresent: false,
-    acrobaticsExpertisePresent: false,
-    perceptionExpertisePresent: false,
-    sleightOfHandExpertisePresent: false,
-    stealthExpertisePresent: false,
-    totalLevel: 1,
-  };
-}
 
 function levelOneExpertiseProjection(): RogueExpertiseSelectedIdentityProjection {
   return rogueExpertiseProjection({
@@ -369,22 +231,19 @@ function rogueExpertiseProjection(
     build: finalized.build,
     input,
   });
-  return rogueExpertiseSelectedIdentityProjectionSchema.parse({
+  return {
     outcome: input.outcome,
-    selectedExpertiseUnitId: ROGUE_EXPERTISE_UNIT_ID,
     selectedExpertiseChoiceCount: facts.selectedExpertiseChoiceCount,
-    buildExpertiseCount: facts.buildExpertiseCount,
+    buildExpertiseCount: facts.buildExpertise.length,
     ownedSkillProficiencyCount: facts.ownedSkillProficiencyCount,
     rogueExpertiseUnitRefPresent: facts.rogueExpertiseUnitRefPresent,
-    acrobaticsExpertisePresent:
-      input.selectedExpertiseSkills.includes("acrobatics"),
-    perceptionExpertisePresent:
-      input.selectedExpertiseSkills.includes("perception"),
+    acrobaticsExpertisePresent: facts.buildExpertise.includes("acrobatics"),
+    perceptionExpertisePresent: facts.buildExpertise.includes("perception"),
     sleightOfHandExpertisePresent:
-      input.selectedExpertiseSkills.includes("sleight_of_hand"),
-    stealthExpertisePresent: input.selectedExpertiseSkills.includes("stealth"),
+      facts.buildExpertise.includes("sleight_of_hand"),
+    stealthExpertisePresent: facts.buildExpertise.includes("stealth"),
     totalLevel: facts.totalLevel,
-  });
+  };
 }
 
 function completeRogueDraft(
@@ -639,7 +498,7 @@ function rogueExpertiseFacts(input: {
   );
   return {
     selectedExpertiseChoiceCount: selectedExpertiseSkills.length,
-    buildExpertiseCount: proficiencies.expertise.length,
+    buildExpertise: proficiencies.expertise,
     ownedSkillProficiencyCount: proficiencies.skills.length,
     rogueExpertiseUnitRefPresent: unitRefIds.includes(
       authoredUnitId(ROGUE_EXPERTISE_UNIT_ID),
@@ -749,47 +608,3 @@ function expectRight<T, E>(result: Result.Result<T, E>): T {
 
   return result.success;
 }
-
-function qStateValue(raw: unknown): unknown {
-  if (
-    raw !== null &&
-    typeof raw === "object" &&
-    !Array.isArray(raw) &&
-    "qState" in raw
-  ) {
-    return Object.fromEntries(Object.entries(raw))["qState"];
-  }
-  throw new Error("Expected Quint qState record.");
-}
-
-function normalizeQuintState(
-  raw: unknown,
-): RogueExpertiseSelectedIdentityProjection {
-  const parsed = quintStateSchema.parse(qStateValue(raw));
-  return rogueExpertiseSelectedIdentityProjectionSchema.parse({
-    outcome: parsed.outcome,
-    selectedExpertiseUnitId: parsed.selectedExpertiseUnitId,
-    selectedExpertiseChoiceCount: Number(parsed.selectedExpertiseChoiceCount),
-    buildExpertiseCount: Number(parsed.buildExpertiseCount),
-    ownedSkillProficiencyCount: Number(parsed.ownedSkillProficiencyCount),
-    rogueExpertiseUnitRefPresent: parsed.rogueExpertiseUnitRefPresent,
-    acrobaticsExpertisePresent: parsed.acrobaticsExpertisePresent,
-    perceptionExpertisePresent: parsed.perceptionExpertisePresent,
-    sleightOfHandExpertisePresent: parsed.sleightOfHandExpertisePresent,
-    stealthExpertisePresent: parsed.stealthExpertisePresent,
-    totalLevel: Number(parsed.totalLevel),
-  });
-}
-
-function compareProjection(
-  spec: RogueExpertiseSelectedIdentityProjection,
-  impl: RogueExpertiseSelectedIdentityProjection,
-): boolean {
-  expect(impl).toEqual(spec);
-  return true;
-}
-
-const rogueExpertiseSelectedIdentityStateCheck = stateCheck(
-  normalizeQuintState,
-  compareProjection,
-);
