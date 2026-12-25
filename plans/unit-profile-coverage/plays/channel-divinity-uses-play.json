@@ -1,0 +1,14 @@
+{
+  "testPath": "packages/mcp/src/channel-divinity-uses-play.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "paladin_divine_sense",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}
