@@ -524,6 +524,9 @@ export function damageAmountByTypeMapEntries(
   }));
 }
 
+export const LOWERING_DIE_MISMATCH =
+  "A die that lowers the damage doesn't match its question.";
+
 const SPELL_DAMAGE_REDUCTION_ROLL_HOLE_PREFIX =
   "battle:spell-damage-reduction-roll";
 const SOURCE_DAMAGE_ROLL_PENALTY_ROLL_HOLE_PREFIX =

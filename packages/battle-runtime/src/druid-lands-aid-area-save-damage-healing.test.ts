@@ -3,7 +3,11 @@ import {
   battlePendingActionCancellationForSession,
 } from "./battle-runtime-transaction.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import {
+  battleProcedureExecutionRefForTest,
+  battleResolutionHolesForTest,
+} from "./battle-runtime.test-support.ts";
+import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import { withMaximizedHealing } from "./beacon-of-hope.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import {
@@ -182,6 +186,88 @@ describe("Druid Land's Aid area save damage and healing", () => {
     expect(currentHp(resolved, healingTargetId)).toBe(12);
     expect(wildShapeUsesRemaining(resolved)).toBe(1);
     expect(resolved.currentTurnResources.actionResources).toHaveLength(0);
+  });
+
+  // spells.md, "Resistance": "When the creature takes damage of the chosen
+  // type before the spell ends, the creature reduces the total damage taken by
+  // 1d4." "Ray of Enfeeblement": "it also subtracts 1d8 from all its damage
+  // rolls".
+  test("asks for the Druid's Ray of Enfeeblement die once, and a Resistance die for each creature it protects", () => {
+    const state = [spellTargetId, secondTargetId].reduce(
+      (warded, ownerId) =>
+        withEffect(warded, ownerId, {
+          ...CAST_BY_HEALER,
+          kind: "spellDamageReduction",
+          amount: { dice: 1, dieSize: 4 },
+          damageType: "necrotic",
+          usedThisTurn: false,
+        }),
+      withEffect(landsAidBattle({ healingTargetHp: 5 }), spellCasterId, {
+        ...CAST_BY_HEALER,
+        kind: "sourceDamageRollPenalty",
+        amount: { dice: 1, dieSize: 8 },
+      }),
+    );
+    const play = {
+      outcomes: [
+        { targetId: spellTargetId, succeeded: false, withoutRoll: true },
+        { targetId: secondTargetId, succeeded: true, withoutRoll: true },
+      ],
+      areaTargetIds: [spellTargetId, secondTargetId, healingTargetId],
+      healingTargetId,
+      damageRolls: [4, 4],
+      healingRolls: [3, 4],
+    } as const;
+    const asked = (dice: readonly BattleFill[]) => {
+      const result = resolveLandsAid(state, play, dice);
+      if (result.tag !== "needsHoles") throw new Error(result.tag);
+      return battleResolutionHolesForTest(result).map((hole) => {
+        if (hole.kind !== "rolledDice") throw new Error(hole.kind);
+        return hole;
+      });
+    };
+
+    const [penalty, ...others] = asked([]);
+    if (penalty === undefined) throw new Error("Expected the Ray's die.");
+    expect(others).toEqual([]);
+    expect(penalty).toMatchObject({
+      label: "Source damage roll penalty (1d8)",
+    });
+    const ray = rolledDiceFill(penalty, [3]);
+    const reductions = asked([ray]);
+    expect(reductions.map(({ label }) => label)).toEqual([
+      "Resistance damage reduction (1d4)",
+      "Resistance damage reduction (1d4)",
+    ]);
+    const [failed, saved] = reductions;
+    if (failed === undefined || saved === undefined)
+      throw new Error("Expected two Resistance dice.");
+    const dice = [ray, rolledDiceFill(failed, [2]), rolledDiceFill(saved, [1])];
+
+    for (const wrong of [
+      [...dice, ray],
+      [...dice, rolledDiceFill(failed, [2])],
+      [ray, rolledDiceFill(failed, [5]), rolledDiceFill(saved, [1])],
+      [rolledDiceFill(penalty, [9]), ...dice.slice(1)],
+    ]) {
+      expect(resolveLandsAid(state, play, wrong)).toMatchObject({
+        tag: "invalid",
+        message: "A die that lowers the damage doesn't match its question.",
+      });
+    }
+    // 8 less 3 is 5: the failed save takes 5 less 2, the successful one 2
+    // less 1.
+    const resolved = recordResolvedState(resolveLandsAid(state, play, dice));
+    expect(currentHp(resolved, spellTargetId)).toBe(17);
+    expect(currentHp(resolved, secondTargetId)).toBe(19);
+    expect(currentHp(resolved, healingTargetId)).toBe(12);
+    for (const ownerId of [spellTargetId, secondTargetId]) {
+      expect(
+        resolved.combatants
+          .get(ownerId)
+          ?.activeEffects.find(({ kind }) => kind === "spellDamageReduction"),
+      ).toMatchObject({ usedThisTurn: true });
+    }
   });
 
   test("heals the most its dice can roll when the creature's healing is maximized", () => {
@@ -663,6 +749,24 @@ describe("Druid Land's Aid area save damage and healing", () => {
   });
 });
 
+type CastEffect = Parameters<
+  typeof battleStateWithAllocatedEffectForTest
+>[0]["effect"];
+/** An effect the healed creature's spell put on a creature. */
+const CAST_BY_HEALER = {
+  sourceProcedureRef: battleProcedureExecutionRefForTest("ally-spell"),
+  sourceCombatantId: healingTargetId,
+  expiresAt: { kind: "concentration", combatantId: healingTargetId },
+} as const;
+
+function withEffect(
+  state: BattleState,
+  ownerId: CombatantId,
+  effect: CastEffect,
+): BattleState {
+  return battleStateWithAllocatedEffectForTest({ state, ownerId, effect });
+}
+
 function landsAidBattle(
   input: Parameters<typeof landsAidSession>[0] = {},
 ): BattleState {
@@ -798,6 +902,7 @@ function resolveLandsAid(
     readonly damageRolls: readonly number[];
     readonly healingRolls: readonly number[];
   },
+  dice: readonly BattleFill[] = [],
 ): BattleResolutionResult {
   const act = landsAidAct(state);
   const {
@@ -815,6 +920,7 @@ function resolveLandsAid(
       rolledDiceFill(damage, input.damageRolls),
       targetChoiceFill(target, input.healingTargetId),
       rolledDiceFill(healing, input.healingRolls),
+      ...dice,
     ],
   });
 }

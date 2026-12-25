@@ -51,6 +51,7 @@ import { classLevel, damageAmount } from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 import type { BattleFill, BattleSubject } from "./consumer-protocol.ts";
+import { BattleHoleIdSchema } from "./identity.ts";
 import type { BattleReactionModifierChoice } from "./battle-state-execution.ts";
 import {
   reactionModifierReductionRoll,
@@ -417,6 +418,124 @@ describe("battle runtime: Deflect Attacks", () => {
           resource.resourcePoolRef === redirectResourcePoolRef(choice),
       )?.usesRemaining,
     ).toBe(2);
+  });
+
+  // spells.md, "Resistance": "When the creature takes damage of the chosen
+  // type before the spell ends, the creature reduces the total damage taken by
+  // 1d4." "Ray of Enfeeblement": "it also subtracts 1d8 from all its damage
+  // rolls".
+  test("Deflect Attacks lowers the redirected damage by the Monk's Ray of Enfeeblement die and the target's Resistance die", () => {
+    const { attack, attackFills, subject } = loweredRedirect({
+      monkResists: false,
+      deflectRoll: 10,
+    });
+    const awaitingRedirect = attack([]);
+    if (awaitingRedirect.tag !== "needsHoles") {
+      throw new Error("Expected Deflect Attacks redirect holes.");
+    }
+    const { target, failedSave, damage } = meleeRedirectInputs(
+      awaitingRedirect,
+      subject,
+      attackFills,
+    );
+    const resolve = (dice: readonly BattleFill[]) =>
+      attack([
+        target,
+        failedSave,
+        damageRollFillWithGroups(damage, [[5, 5]]),
+        ...dice,
+      ]);
+    const asked = (dice: readonly BattleFill[]) => {
+      const result = resolve(dice);
+      if (result.tag !== "needsHoles") throw new Error(result.tag);
+      return requireHole(result, "rolledDice");
+    };
+
+    const penalty = asked([]);
+    expect(penalty.label).toBe("Source damage roll penalty (1d8)");
+    const ray = damageRollFillWithGroups(penalty, [[2]]);
+    const reduction = asked([ray]);
+    expect(reduction.label).toBe("Resistance damage reduction (1d4)");
+    for (const wrong of [
+      [ray, ray, damageRollFillWithGroups(reduction, [[3]])],
+      [ray, damageRollFillWithGroups(reduction, [[5]])],
+    ]) {
+      expect(resolve(wrong)).toMatchObject({ tag: "invalid" });
+    }
+    const resolved = resolve([ray, damageRollFillWithGroups(reduction, [[3]])]);
+
+    if (resolved.tag !== "resolved") throw new Error("Expected resolved.");
+    // 5 + 5 less 2 is 8, less 3 is 5, and the Skeleton resists Slashing: 2.
+    expect(resolved.state.combatants.get(skeletonId)?.hp).toBe(Hp(11));
+    expect(
+      resolved.state.combatants
+        .get(skeletonId)
+        ?.activeEffects.find(({ kind }) => kind === "spellDamageReduction"),
+    ).toMatchObject({ usedThisTurn: true });
+  });
+
+  test("Deflect Attacks takes the Monk's and the target's Resistance dice by their questions, in either order", () => {
+    const { attack, attackFills, subject } = loweredRedirect({
+      monkResists: true,
+      deflectRoll: 1,
+    });
+    const struck = attack([]);
+    if (struck.tag !== "needsHoles") throw new Error(struck.tag);
+    const monkQuestion = requireHole(struck, "rolledDice");
+    expect(monkQuestion.label).toBe("Resistance damage reduction (1d4)");
+    // The Monk's die takes the rest of the damage away, so it can redirect.
+    const monkDie = damageRollFillWithGroups(monkQuestion, [[4]]);
+    const awaitingRedirect = attack([monkDie]);
+    if (awaitingRedirect.tag !== "needsHoles") {
+      throw new Error("Expected Deflect Attacks redirect holes.");
+    }
+    const { target, failedSave, damage } = meleeRedirectInputs(
+      awaitingRedirect,
+      subject,
+      [...attackFills, monkDie],
+    );
+    const redirected = (dice: readonly BattleFill[]) =>
+      attack([
+        target,
+        failedSave,
+        damageRollFillWithGroups(damage, [[5, 5]]),
+        ...dice,
+      ]);
+    const asked = (dice: readonly BattleFill[]) => {
+      const result = redirected(dice);
+      if (result.tag !== "needsHoles") throw new Error(result.tag);
+      return requireHole(result, "rolledDice");
+    };
+    const ray = damageRollFillWithGroups(asked([monkDie]), [[2]]);
+    const skeletonQuestion = asked([monkDie, ray]);
+    expect(skeletonQuestion.label).toBe("Resistance damage reduction (1d4)");
+    const skeletonDie = damageRollFillWithGroups(skeletonQuestion, [[3]]);
+
+    const stray = {
+      ...monkDie,
+      holeId: BattleHoleIdSchema.make(`${monkDie.holeId}:stray`),
+    };
+    expect(redirected([stray, ray, skeletonDie])).toMatchObject({
+      tag: "invalid",
+    });
+    for (const dice of [
+      [monkDie, ray, skeletonDie],
+      [skeletonDie, ray, monkDie],
+    ]) {
+      const resolved = redirected(dice);
+      if (resolved.tag !== "resolved") throw new Error(resolved.tag);
+      const monk = resolved.state.combatants.get(fighterId);
+      const skeleton = resolved.state.combatants.get(skeletonId);
+      // 5 + 5 less 2 is 8, less 3 is 5, and the Skeleton resists Slashing: 2.
+      expect(skeleton?.hp).toBe(Hp(11));
+      for (const warded of [monk, skeleton]) {
+        expect(
+          warded?.activeEffects.find(
+            ({ kind }) => kind === "spellDamageReduction",
+          ),
+        ).toMatchObject({ usedThisTurn: true });
+      }
+    }
   });
 
   test("positive redirected damage requires and resolves a condition damage repeat save", () => {
@@ -929,6 +1048,117 @@ describe("battle runtime: Deflect Attacks", () => {
     });
   });
 });
+
+/**
+ * A Goblin's Scimitar hits a Monk under Ray of Enfeeblement, who takes its
+ * Deflect Attacks Reaction and redirects the damage at a Skeleton warded by
+ * Resistance against Slashing. The Monk may be warded too.
+ */
+function loweredRedirect(options: {
+  readonly monkResists: boolean;
+  readonly deflectRoll: number;
+}) {
+  const unit = unitLibrary.requireUnit("monk_deflect_attacks");
+  const cast = {
+    sourceProcedureRef: battleProcedureExecutionRefForTest("other-spell"),
+    sourceCombatantId: goblinId,
+    expiresAt: { kind: "concentration", combatantId: goblinId },
+  } as const;
+  const warded = {
+    ...cast,
+    kind: "spellDamageReduction",
+    amount: { dice: 1, dieSize: 4 },
+    damageType: "slashing",
+    usedThisTurn: false,
+  } as const;
+  const base = startBattleRight({
+    battleId: battleId("battle-deflect-attacks-redirect-lowered"),
+    combatants: [
+      statBlockCreatureInit({ initiative: 20 }),
+      resistantSkeletonCreatureInit({ initiative: 15 }),
+      characterSeed({
+        combatantId: fighterId,
+        displayName: "Monk",
+        initiative: 10,
+        classLevels: [{ className: "monk", level: 3 }],
+        attack: null,
+        resources: [monkDeflectAttacksFocusResource()],
+        unitFeatures: [
+          characterBattleFeatureInitForTest(unit, [
+            { className: "monk", level: classLevel(3) },
+          ]),
+        ],
+        characterUnitRefs: [
+          reactionModifierUnitRefWithProfile(
+            unit.id,
+            ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_SUPPORT_PROFILE,
+          ),
+        ],
+      }),
+    ],
+  });
+  const enfeebled = battleStateWithAllocatedEffectForTest({
+    state: base,
+    ownerId: fighterId,
+    effect: {
+      ...cast,
+      kind: "sourceDamageRollPenalty",
+      amount: { dice: 1, dieSize: 8 },
+    },
+  });
+  const state = battleStateWithAllocatedEffectForTest({
+    state: options.monkResists
+      ? battleStateWithAllocatedEffectForTest({
+          state: enfeebled,
+          ownerId: fighterId,
+          effect: warded,
+        })
+      : enfeebled,
+    ownerId: skeletonId,
+    effect: warded,
+  });
+  const setup = goblinScimitarHitReactionSetup(state);
+  if (setup.result.tag !== "needsHoles") {
+    throw new Error("Expected Deflect Attacks Reaction window.");
+  }
+  const choice = reactionModifierChoice(
+    battleFrontierInterruptDecisionForState(setup.result.state)!.choices,
+    unit.id,
+    "attackDamageReduction",
+  );
+  const afterReaction = resolveBattleInterrupt({
+    state: setup.result.state,
+    fill: interruptDecisionFill(
+      findHole(battleResolutionHolesForTest(setup.result), "interruptDecision"),
+      {
+        kind: "resolve",
+        responderId: fighterId,
+        choice: {
+          kind: "reactionRollOrDamageReduction",
+          procedureRef: choice.modifier.procedureRef,
+          modifierKind: "attackDamageReduction",
+          fills: [
+            reactionModifierReductionRollFill(choice, options.deflectRoll),
+          ],
+        },
+      },
+    ),
+  });
+  if (afterReaction.tag !== "needsHoles") {
+    throw new Error("Expected attack damage roll.");
+  }
+  const attackFills = [
+    ...setup.prefixFills,
+    damageRollFill(requireHole(afterReaction, "rolledDice"), 6),
+  ];
+  const attack = (fills: readonly BattleFill[]) =>
+    resolveBattleSubject({
+      state: afterReaction.state,
+      subject: setup.subject,
+      fills: [...attackFills, ...fills],
+    });
+  return { attack, attackFills, subject: setup.subject };
+}
 
 function meleeRedirectInputs(
   decision: Extract<

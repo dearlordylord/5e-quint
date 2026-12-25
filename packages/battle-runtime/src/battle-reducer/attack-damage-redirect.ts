@@ -3,7 +3,16 @@
 // RAW-COVERAGE: runtime-owner RAW-QCORE7-MOVEMENT-GRAPPLE-001 RAW-PTG-REACTIONS-002 RAW-PTG-REACTIONS-004 RAW-PTG-REACTIONS-005 RAW-PTG-REACTIONS-006 RAW-QCORE9-UNIT-FEATURE-PROFILES-001 RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.action-surge-resource unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-ongoing-rage unit-feature.d20-test-feature-die unit-feature.first-attack-roll-reckless-advantage unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.reaction-roll-or-damage-reduction unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.weapon-damage-dice-roll-choice unit-feature.zero-hit-point-replacement spell.creature-type-protection-and-charm spell.invocation-attack-roll-advantage-save spell.invocation-chained-attack-damage spell.invocation-damage-reduction spell.invocation-damage-save-or-attack spell.invocation-condition-save spell.hit-point-restoration spell.invocation-marked-damage-rider spell.invocation-roll-modifier spell.invocation-weapon-damage-rider spell.reaction-shield spell.readied-action-time-spell spell.scalar-buff
 
-import { damageTakenByTarget, type DamageTaken } from "./damage-helpers.ts";
+import {
+  applyAvailableSourceDamageRollPenalty,
+  applyAvailableSpellDamageReduction,
+  damageTakenByTarget,
+  LOWERING_DIE_MISMATCH,
+  sourceDamageRollPenaltyRollFillMatchesDamageRoll,
+  sourceDamageRollPenaltyRollForDamageRoll,
+  spellDamageReductionRollForTarget,
+  type DamageTaken,
+} from "./damage-helpers.ts";
 import {
   AGAINST_NONMAGICAL_EFFECT,
   savingThrowTargetModifiers,
@@ -125,6 +134,91 @@ function realizedRedirectDamage(
   return types.size === 1
     ? { kind: "single", damageType: first }
     : { kind: "mixed", choices: [...types] };
+}
+
+/**
+ * The dice that lower the redirected damage: Ray of Enfeeblement on the
+ * creature that redirects it, and Resistance on the creature it hits.
+ */
+export type RedirectLoweringDice = {
+  readonly penalty: readonly BattleRolledDiceFill[];
+  readonly reduction: BattleRolledDiceFill | undefined;
+};
+
+const unaskedLoweringDie = {
+  tag: "invalid",
+  message: LOWERING_DIE_MISMATCH,
+} as const;
+
+function loweringDiceSent({ penalty, reduction }: RedirectLoweringDice) {
+  return penalty.length > 0 || reduction !== undefined;
+}
+
+/** A Monk who doesn't redirect the damage deals none, so no die lowers it. */
+function declinedRedirect(input: {
+  readonly state: BattleState;
+  readonly redirectLoweringDice: RedirectLoweringDice;
+}) {
+  return loweringDiceSent(input.redirectLoweringDice)
+    ? unaskedLoweringDie
+    : {
+        tag: "ok" as const,
+        state: input.state,
+        damageRepeatSaveHoleIds: [],
+      };
+}
+
+/** Dice that lower the damage come only with the redirected damage. */
+function refusingEarlyLoweringDice(
+  selection: RedirectSelectionResult,
+  dice: RedirectLoweringDice,
+): RedirectSelectionResult {
+  return (selection.tag === "pending" || selection.tag === "saved") &&
+    loweringDiceSent(dice)
+    ? unaskedLoweringDie
+    : selection;
+}
+
+/** The Ray of Enfeeblement dice the table rolled for the redirected damage. */
+export function redirectSourceDamageRollPenaltyRolls(
+  rolls: readonly BattleRolledDiceFill[],
+): readonly BattleRolledDiceFill[] {
+  return rolls.filter((roll) =>
+    sourceDamageRollPenaltyRollFillMatchesDamageRoll(
+      roll,
+      ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID,
+    ),
+  );
+}
+
+/**
+ * The Resistance dice of the attack's target and of the creature Deflect
+ * Attacks redirects the damage to. Each die is known by its question. Two dice
+ * that neither answer the target's question are both sent on, so that one of
+ * them is refused.
+ */
+export function attackAndRedirectSpellDamageReductionRolls(input: {
+  readonly target: BattleCreatureState;
+  readonly damageByType: ReadonlyMap<DamageType, number>;
+  readonly first: BattleRolledDiceFill | undefined;
+  readonly second: BattleRolledDiceFill | undefined;
+  readonly redirectTargetChosen: boolean;
+}): {
+  readonly target: BattleRolledDiceFill | undefined;
+  readonly redirect: BattleRolledDiceFill | undefined;
+} {
+  const { first, second } = input;
+  if (!input.redirectTargetChosen) return { target: first, redirect: second };
+  const dice = [first, second].flatMap((die) =>
+    die === undefined ? [] : [die],
+  );
+  const target = spellDamageReductionRollForTarget(
+    dice,
+    input.target,
+    input.damageByType,
+  );
+  const others = dice.filter((die) => die !== target);
+  return { target: target ?? others[1], redirect: others[0] };
 }
 
 type RedirectSelectionResult =
@@ -406,6 +500,7 @@ export function resolveAttackDamageReductionZeroDamageRedirectAfterReduction(inp
   readonly redirectDamage:
     | Extract<BattleFill, { readonly kind: "rolledDice" }>
     | undefined;
+  readonly redirectLoweringDice: RedirectLoweringDice;
   readonly saveGatedConditionWithRepeatDamageRepeatSaves: readonly Extract<
     BattleFill,
     { readonly kind: "savingThrowOutcome" }
@@ -474,9 +569,7 @@ export function resolveAttackDamageReductionZeroDamageRedirectAfterReduction(inp
   const offer = offers[0];
   const election = attackDamageReductionRedirectElection(input);
   if (election.tag === "invalid") return election;
-  if (election.tag === "declined") {
-    return { tag: "ok", state: input.state, damageRepeatSaveHoleIds: [] };
-  }
+  if (election.tag === "declined") return declinedRedirect(input);
   const relationshipFacts =
     input.redirectSave === undefined || input.redirectTarget === undefined
       ? []
@@ -500,7 +593,7 @@ export function resolveAttackDamageReductionZeroDamageRedirectAfterReduction(inp
   }
   /* v8 ignore stop -- @preserve */
   const realizedDamage = realizedRedirectDamage(input.originalDamageEvent);
-  const selection =
+  const selection = refusingEarlyLoweringDice(
     election.tag === "pending"
       ? election
       : attackDamageReductionZeroDamageRedirectSelection({
@@ -513,7 +606,9 @@ export function resolveAttackDamageReductionZeroDamageRedirectAfterReduction(inp
           save: input.redirectSave,
           damage: input.redirectDamage,
           damageType: input.redirectDamageType,
-        });
+        }),
+    input.redirectLoweringDice,
+  );
   if ("message" in selection) {
     return selection;
   }
@@ -575,7 +670,8 @@ function redirectInputWithoutOffer(
     input.redirectTarget,
     input.redirectSave,
     input.redirectDamage,
-  ].some((fill) => fill !== undefined)
+  ].some((fill) => fill !== undefined) ||
+    loweringDiceSent(input.redirectLoweringDice)
     ? {
         tag: "invalid",
         message:
@@ -635,12 +731,16 @@ function resolveFailedAttackDamageReductionRedirect(input: {
   const { offer, resourceSpent, selection } = input;
   const redirectTarget = resourceSpent.combatants.get(selection.targetId);
   if (redirectTarget === undefined) {
-    return { tag: "ok", state: resourceSpent, damageRepeatSaveHoleIds: [] };
+    return loweringDiceSent(input.input.redirectLoweringDice)
+      ? unaskedLoweringDie
+      : { tag: "ok", state: resourceSpent, damageRepeatSaveHoleIds: [] };
   }
-  const redirectedDamage = damageTakenByTarget(
-    resourceSpent,
-    redirectTarget,
-    new Map([
+  const lowered = loweredRedirectDamage({
+    state: resourceSpent,
+    reactorId: offer.reactorId,
+    target: redirectTarget,
+    dice: input.input.redirectLoweringDice,
+    damageByType: new Map([
       [
         selection.damageType,
         Math.max(
@@ -650,12 +750,27 @@ function resolveFailedAttackDamageReductionRedirect(input: {
         ),
       ],
     ]),
-  );
+  });
+  if (lowered.tag === "invalid") return unaskedLoweringDie;
+  if (lowered.tag === "needsHoles") {
+    return {
+      tag: "needsHoles",
+      state: input.input.state,
+      holes: lowered.holes,
+    };
+  }
+  const state = {
+    ...resourceSpent,
+    combatants: new Map(resourceSpent.combatants).set(
+      selection.targetId,
+      lowered.target,
+    ),
+  };
   return applyAcceptedAttackDamageReductionRedirect({
-    state: resourceSpent,
-    target: redirectTarget,
+    state,
+    target: lowered.target,
     targetId: selection.targetId,
-    damage: redirectedDamage,
+    damage: damageTakenByTarget(state, lowered.target, lowered.damageByType),
     damageSourceId: offer.reactorId,
     fills: input.input.saveGatedConditionWithRepeatDamageRepeatSaves,
     spatialFacts: input.input.redirectTarget?.spatialFacts ?? [],
@@ -663,6 +778,42 @@ function resolveFailedAttackDamageReductionRedirect(input: {
       ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID,
     ),
   });
+}
+
+/**
+ * The redirected damage less the die of Ray of Enfeeblement on the creature
+ * that redirects it, then less the die of Resistance on the creature it hits.
+ */
+function loweredRedirectDamage(input: {
+  readonly state: BattleState;
+  readonly reactorId: CombatantId;
+  readonly target: BattleCreatureState;
+  readonly dice: RedirectLoweringDice;
+  readonly damageByType: ReadonlyMap<DamageType, number>;
+}): ReturnType<typeof applyAvailableSpellDamageReduction> {
+  const reactor = input.state.combatants.get(input.reactorId);
+  const holeId = ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID;
+  const penaltyRoll = sourceDamageRollPenaltyRollForDamageRoll(
+    input.dice.penalty,
+    reactor,
+    input.damageByType,
+    holeId,
+  );
+  if (input.dice.penalty.some((die) => die !== penaltyRoll)) {
+    return { tag: "invalid" };
+  }
+  const penalized = applyAvailableSourceDamageRollPenalty(
+    reactor,
+    input.damageByType,
+    holeId,
+    penaltyRoll,
+  );
+  if (penalized.tag !== "ok") return penalized;
+  return applyAvailableSpellDamageReduction(
+    input.target,
+    penalized.damageByType,
+    input.dice.reduction,
+  );
 }
 
 function applyAcceptedAttackDamageReductionRedirect(input: {
