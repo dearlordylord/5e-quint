@@ -19,7 +19,6 @@ import { combatantCanTakeReactions } from "./battle-reducer/creature-state-execu
 import { spellInvocationIsSpellcasting } from "./battle-reducer/spell-turn-resources.ts";
 import { characterSpellProcedure } from "./character-execution-queries.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
-import { optionalProperty } from "./optional-property.ts";
 import { spawnedCompanionEntryForOwner } from "./spawned-companion-state.ts";
 import { allocateBattleEffectExecutionRefForCreature } from "./effect-execution-ref.ts";
 import type {
@@ -462,18 +461,24 @@ function spawnedCompanionTouchDeliveryFills(input: {
       continue;
     }
     deliveryTargetFactSeen = true;
+    // An attack asks for the caster's distance and sight too; the target's
+    // cover is the one from the familiar.
+    const casterFact = facts.find((fact) => fact.kind === "spellTarget");
     fills.push({
       ...fill,
       spatialFacts: [
         ...facts.filter(
-          (fact) => fact.kind !== "spawnedCompanionTouchSpellTarget",
+          (fact) =>
+            fact !== casterFact &&
+            fact.kind !== "spawnedCompanionTouchSpellTarget",
         ),
         {
+          ...casterFact,
           kind: "spellTarget",
           casterId: input.ownerId,
           targetId: fill.value,
           sourceProcedureRef: input.sourceProcedureRef,
-          ...optionalProperty("cover", deliveryFact.cover),
+          cover: deliveryFact.cover ?? "none",
         },
       ],
     });

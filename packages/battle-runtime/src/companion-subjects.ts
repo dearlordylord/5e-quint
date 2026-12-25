@@ -18,7 +18,10 @@ import type {
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { CombatantId } from "./identity.ts";
 import type { MovementFeet } from "@dnd/shared/types";
-import { optionalProperty } from "./optional-property.ts";
+import {
+  nonEmptyArrayProperty,
+  optionalProperty,
+} from "./optional-property.ts";
 
 export const COMPANION_TOUCH_DELIVERY_TARGET_LABEL =
   "Familiar touch delivery target";
@@ -41,9 +44,18 @@ export function spawnedCompanionTouchDeliveryTargetHoles(
 ): readonly BattleHole[] {
   return holes.map((hole) => {
     if (hole.kind !== "targetChoice") return hole;
-    const { spellTargetSpatialFactRequest, ...rest } = hole;
+    const { spellTargetSpatialFactRequest, spellAttackFactRequests, ...rest } =
+      hole;
     return {
       ...rest,
+      // The familiar's fact says the target's cover.
+      ...nonEmptyArrayProperty(
+        "spellAttackFactRequests",
+        (spellAttackFactRequests ?? []).filter(
+          (request) =>
+            request.kind !== "spellTarget" || request.field !== "cover",
+        ),
+      ),
       label: COMPANION_TOUCH_DELIVERY_TARGET_LABEL,
       requiresTableSpatialFact: true,
       ...(spellTargetSpatialFactRequest === undefined
