@@ -10,7 +10,6 @@ import { createsCharacter } from "./character-over-tools.test-support.ts";
 import {
   attacksFrom,
   castsAt,
-  declines,
   hits,
   inTurn,
   rollsSpellDamage,
@@ -145,8 +144,10 @@ describe.each(SURFACES)(
           for (const label of before) await table.act(labelled(label), []);
 
           // The Wolf (Str 14, Dex 15): 1d6 + 2. The Monk's own Dexterity is 17.
-          const strikes = [attacksFrom(OGRE, 5), hits, rollsTwos, declines];
-          const offered = await table.act(labelled(strike), strikes);
+          const offered = await table.act(labelled(strike), [
+            attacksFrom(OGRE, 5),
+            hits,
+          ]);
           expect(offeredCommands(offered)).toEqual(["releaseReadiedSpell"]);
           table.opensEveryGame();
           await table.reopen();
@@ -154,7 +155,7 @@ describe.each(SURFACES)(
             inTurn(castsAt(MONK, undefined, { distanceFeet: 30 })),
             inTurn(hits),
             inTurn(rollsSpellDamage(10)),
-            ...strikes,
+            rollsTwos,
           ]);
           expect(hitPointsOf(done, MONK)).toBe(0);
           expect(
