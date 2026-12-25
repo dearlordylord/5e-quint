@@ -81,13 +81,14 @@ others, so none of them makes another redundant.
 
 - **Quint proofs** ask whether a formal spec is consistent with itself. They
   don't run TypeScript. The [QNT proofs workflow](.github/workflows/qnt-proofs.yml)
-  runs them.
+  runs most of them.
 - **Quint model-based testing (MBT)** asks whether production TypeScript does
   what the spec does. It replays traces of one small slice of the rules
   ([forest of slices](docs/adr/0001-forest-of-qnt-slices.md)) against the
   runtime. This is the bridge that carries what is proven about a spec over to
   the code, as far as the traces reach.
-- **The Lean battle core** asks about whole battles: many features combined, and
+- **The Lean battle core** (a [draft PR](https://github.com/dearlordylord/5e-quint/pull/1434),
+  not on master) asks about whole battles: many features combined, and
   laws that hold over them. It is a second implementation of the battle rules,
   compared with the TypeScript engine. It doesn't cover character creation,
   sheets or the MCP dialogue. It is meant to run nightly or by hand, not on each
@@ -108,14 +109,12 @@ This is the target, not yet the state:
 - CI runs only the MBT files that the
   [hit-order workflow](.github/workflows/hit-order-mbt.yml) names. Package tests
   and coverage skip `*.mbt.test.ts`, so a green PR doesn't show conformance.
-  Run the MBT files that your change touches.
+  [Verification](docs/agents/verification.md) says which files to run yourself.
 - Many existing drivers don't meet the rules above.
-- The Lean core is a [draft PR](https://github.com/dearlordylord/5e-quint/pull/1434)
-  and isn't on master.
 - The [closure gate](scripts/check-mbt-driver-closure.cjs) limits what a driver
   may import, to keep traces fast, and can push a driver to copy values instead
-  of importing their owner. A wider limit is planned but not in force: the script
-  is the limit today.
+  of importing their owner. If a repair doesn't fit the limit, say so in the PR
+  instead of adding a copy.
 
 [The MBT epic](https://github.com/dearlordylord/5e-quint/issues/1435) tracks the
 gap. [Battle proof checks](packages/battle-runtime/README.md#quint-mbt-and-raw-parity)
