@@ -249,8 +249,8 @@ export const clericWithWardingBond = (): Battle =>
     monsters: [],
   });
 
-/** A Paladin of level 9, then a Sorcerer with Counterspell, and an Ogre. */
-export const paladinSorcererAndOgre = (): Battle =>
+/** A Paladin of level 9 as the caster, a Sorcerer with Counterspell, and an Ogre. */
+export const casterPaladinSorcererAndOgre = (): Battle =>
   battleOf({
     battleIdText: "battle:unarmed-smite",
     characters: [

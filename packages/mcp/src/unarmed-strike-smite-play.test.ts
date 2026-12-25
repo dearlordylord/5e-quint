@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  paladinSorcererAndOgre,
+  casterPaladinSorcererAndOgre,
   says,
   SECOND_CASTER,
   seesTheCasting,
@@ -49,15 +49,11 @@ const strikes = (table: Table, ...answers: readonly Answer[]) =>
 /** Plays the Paladin's turn up to `end_battle`; returns what the Ogre lost. */
 async function damageOf(
   surface: Surface,
-  strike: (
-    table: Table,
-    battle: ReturnType<typeof paladinSorcererAndOgre>,
-  ) => Promise<unknown>,
+  strike: (table: Table) => Promise<unknown>,
 ): Promise<number> {
-  const battle = paladinSorcererAndOgre();
   let lost = Number.NaN;
-  await Table.play(surface, battle, async (table) => {
-    await strike(table, battle);
+  await Table.play(surface, casterPaladinSorcererAndOgre(), async (table) => {
+    await strike(table);
     const seen = await table.played("read_battle_state", {});
     lost = OGRE_HIT_POINTS - (hitPointsOf(seen, OGRE) ?? Number.NaN);
     await table.goesOn();
@@ -82,13 +78,8 @@ describe.each(SURFACES)("a Paladin's Unarmed Strike on %s", (surface) => {
   });
 
   it("deals its fixed damage when Counterspell stops the smite", async () => {
-    const dealt = await damageOf(surface, async (table, battle) => {
-      const offered = await strikes(
-        table,
-        hits,
-        smitesOnce(),
-        seesTheCasting(battle),
-      );
+    const dealt = await damageOf(surface, async (table) => {
+      const offered = await strikes(table, hits, smitesOnce(), seesTheCasting);
       expect(offeredCommands(offered)).toContain("castTriggeredReactionSpell");
       await table.react(offered, "castTriggeredReactionSpell", [
         says("savingThrowOutcome", {
@@ -113,12 +104,12 @@ describe.each(SURFACES)("a Paladin's Unarmed Strike on %s", (surface) => {
   ])(
     "adds the dice of a smite cast on a %s to its fixed damage",
     async (_how, roll, dice) => {
-      const dealt = await damageOf(surface, async (table, battle) => {
+      const dealt = await damageOf(surface, async (table) => {
         const offered = await strikes(
           table,
           roll,
           smitesOnce(),
-          seesTheCasting(battle),
+          seesTheCasting,
         );
         expect(
           offered.operation.result.envelope.frontier.decisionHole
