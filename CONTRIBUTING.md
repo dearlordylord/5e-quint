@@ -27,8 +27,8 @@ Each of these would have caught something we had to repair.
 - Every "that you can see" and "within ... feet" of the rule has a test, and
   every number in a new record has its SRD line.
 - With the feature switched off, the new tests fail.
-- The touched packages pass on today's master, `pnpm check:complexity` passes,
-  and `distribution/CHANGELOG.md` has a line.
+- The touched packages pass on today's master, and `pnpm check:complexity`
+  passes.
 - Every touched package passes its typecheck, tests included, for example
   `pnpm --filter @dnd/battle-runtime typecheck`.
 - Independent agents that wrote none of the PR have reviewed it, one against the
