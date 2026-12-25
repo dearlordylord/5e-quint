@@ -6,6 +6,12 @@
 // The one way up is --refresh. It is for the integrator, who lands several
 // branches together whose tests were written before they met this check; an
 // author who is refused changes the test instead.
+//
+// An MBT driver calls the resolver through test support, and a fact moved to test
+// support left the count. So MBT and test support files are read in every package,
+// and there the resolver counts from whatever module it is imported. The test
+// support of packages/mcp is left out: no MBT file uses it, and it answers through
+// the tools, where the engine itself refuses a fact that nobody asked for.
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -13,7 +19,9 @@ const assert = require("node:assert/strict");
 const ts = require("typescript");
 
 const ROOT = path.resolve(__dirname, "..");
-const PACKAGES = ["battle-runtime", "character-battle-runtime", "mcp"];
+const TEST_PACKAGES = ["battle-runtime", "character-battle-runtime", "mcp"];
+const MBT_SUFFIX = ".mbt.test.ts";
+const SUPPORT_SUFFIX = ".test-support.ts";
 const ENGINE_PACKAGE = "@dnd/battle-runtime";
 const ENGINE_SOURCE = "packages/battle-runtime/src/";
 const FACT_TYPES_PATH = `${ENGINE_SOURCE}battle-state-execution.ts`;
@@ -53,15 +61,17 @@ const ASSERTION_MATCHERS = new Set([
 ]);
 const RULES = {
   handWrittenFacts: "table facts written by hand",
-  directEngineImports: "direct imports of the engine's resolver",
+  directEngineImports: "imports of the engine's resolver",
 };
 const ADVICE = [
   "Do not write the fact or call the engine's resolver yourself. " +
     "Take the act from what the engine offers, as attackSubject does in packages/character-battle-runtime/src/sdk-integration.test-support.ts " +
     "(resolvedRuntimeSubject there resolves it), and answer only what the engine asks, as reportsAsAsked does in " +
     "packages/mcp/src/damage-reaction-answers.test-support.ts. A fact that spreads the hole's request and writes no `kind` after it, " +
-    "such as { ...hole.targetSpatialFactRequest, targetId }, passes. If no helper answers your question yet, add one to test support that reads the question. " +
+    "such as { ...hole.targetSpatialFactRequest, targetId }, passes. If no helper answers your question yet, add one to test support that spreads the question's request. " +
     'See CONTRIBUTING.md: a play "volunteers no fact that they don\'t ask for".',
+  "An MBT driver plays through settleBattleRuntimeTransaction, as packages/battle-runtime/src/blur-attack-roll-defense-lifecycle.mbt.test.ts does: " +
+    "it refuses a fact that nobody asked for, and the resolver doesn't.",
   `Only a test that expects a wrong fact to be refused may write it, under a "// ${EXCEPTION_MARKER}: <reason>" line directly above the object.`,
   `Renamed a file? Rename its entry in ${BASELINE_PATH}.`,
 ].join("\n");
@@ -416,25 +426,43 @@ function isEngineSpecifier(relativePath, specifier) {
   return target.startsWith(ENGINE_SOURCE) && !target.includes(".test-support");
 }
 
-/** The resolvers a file imports from the engine, as values. */
-function importedResolvers(relativePath, sourceFile) {
-  return sourceFile.statements.flatMap((statement) => {
-    if (
-      !ts.isImportDeclaration(statement) ||
-      !isEngineSpecifier(relativePath, statement.moduleSpecifier.text)
-    ) {
-      return [];
-    }
+/** The names that a statement takes from another module, unless only as types. */
+function namesTaken(statement) {
+  if (ts.isImportDeclaration(statement)) {
     const clause = statement.importClause;
     const bindings = clause?.namedBindings;
+    return !clause?.isTypeOnly && bindings && ts.isNamedImports(bindings)
+      ? bindings.elements
+      : [];
+  }
+  const clause = statement.exportClause;
+  return !statement.isTypeOnly && clause && ts.isNamedExports(clause)
+    ? clause.elements
+    : [];
+}
+
+/**
+ * The resolvers a file imports as values, or exports again: from the engine, and
+ * in MBT and test support files from any module.
+ */
+function importedResolvers(relativePath, sourceFile) {
+  const countsAnyModule =
+    relativePath.endsWith(MBT_SUFFIX) || relativePath.endsWith(SUPPORT_SUFFIX);
+  return sourceFile.statements.flatMap((statement) => {
     if (
-      clause?.isTypeOnly ||
-      bindings === undefined ||
-      !ts.isNamedImports(bindings)
+      !ts.isImportDeclaration(statement) &&
+      !ts.isExportDeclaration(statement)
     ) {
       return [];
     }
-    return bindings.elements.filter(
+    const specifier = statement.moduleSpecifier?.text;
+    if (
+      specifier === undefined ||
+      !(countsAnyModule || isEngineSpecifier(relativePath, specifier))
+    ) {
+      return [];
+    }
+    return namesTaken(statement).filter(
       (element) =>
         !element.isTypeOnly &&
         RESOLVERS.has((element.propertyName ?? element.name).text),
@@ -521,10 +549,37 @@ function baselineFailures(baseline, lineNumbers) {
               `${file}: ${lines.length} ${RULES[rule]}, ${allowed} allowed (lines ${lines.join(", ")}).`,
             ]
           : [
-              `${file}: ${lines.length} ${RULES[rule]}, ${allowed} listed. Run "pnpm check:test-table-facts --shrink".`,
+              `${file}: ${lines.length} ${RULES[rule]}, ${allowed} listed. ` +
+                `${lines.length === 0 ? "Delete" : "Lower"} the line "${file}": ${allowed} under "${rule}" in ${BASELINE_PATH}, ` +
+                `or run "pnpm check:test-table-facts --shrink".`,
             ];
       });
   });
+}
+
+/** The list as it is written: one entry per line, sorted by file. */
+function baselineText(baseline) {
+  const sorted = Object.fromEntries(
+    Object.keys(RULES).map((rule) => [
+      rule,
+      Object.fromEntries(
+        Object.entries(baseline[rule] ?? {}).sort(([left], [right]) =>
+          left < right ? -1 : 1,
+        ),
+      ),
+    ]),
+  );
+  return `${JSON.stringify(sorted, null, 2)}\n`;
+}
+
+/** A merge can leave a file listed twice, of which JSON keeps only the last. */
+function layoutFailures(text) {
+  return text === baselineText(JSON.parse(text))
+    ? []
+    : [
+        `${BASELINE_PATH} must hold one line per file, sorted, and no file twice. ` +
+          'Run "pnpm check:test-table-facts --shrink".',
+      ];
 }
 
 /** The listed counts, lowered to the real ones. Never adds or raises one. */
@@ -568,8 +623,10 @@ function refreshed(baseline, lineNumbers) {
 }
 
 /** What the check prints. The advice is only for something newly written. */
-function report(baseline, { lineNumbers, badExceptions, exceptions }) {
+function report(text, { lineNumbers, badExceptions, exceptions }) {
+  const baseline = JSON.parse(text);
   const failures = [
+    ...layoutFailures(text),
     ...baselineFailures(baseline, lineNumbers),
     ...badExceptions,
   ];
@@ -593,19 +650,26 @@ function report(baseline, { lineNumbers, badExceptions, exceptions }) {
   };
 }
 
-function testFiles(directory) {
-  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    const absolutePath = path.join(directory, entry.name);
-    if (entry.isDirectory()) {
-      return entry.name === "node_modules" || entry.name === "dist"
-        ? []
-        : testFiles(absolutePath);
-    }
-    return entry.name.endsWith(".test.ts") &&
-      !entry.name.endsWith(".mbt.test.ts")
-      ? [absolutePath]
-      : [];
-  });
+function isScanned(file) {
+  const packageName = file.split("/")[1];
+  if (file.endsWith(MBT_SUFFIX)) return true;
+  return file.endsWith(SUPPORT_SUFFIX)
+    ? packageName !== "mcp"
+    : file.endsWith(".test.ts") && TEST_PACKAGES.includes(packageName);
+}
+
+function scannedFiles(directory) {
+  return fs
+    .readdirSync(path.join(ROOT, directory), { withFileTypes: true })
+    .flatMap((entry) => {
+      const file = `${directory}/${entry.name}`;
+      if (entry.isDirectory()) {
+        return entry.name === "node_modules" || entry.name === "dist"
+          ? []
+          : scannedFiles(file);
+      }
+      return isScanned(file) ? [file] : [];
+    });
 }
 
 function scan() {
@@ -615,11 +679,9 @@ function scan() {
   const lineNumbers = { handWrittenFacts: {}, directEngineImports: {} };
   const badExceptions = [];
   let exceptions = 0;
-  for (const absolutePath of PACKAGES.flatMap((name) =>
-    testFiles(path.join(ROOT, "packages", name)),
-  )) {
-    const file = path.relative(ROOT, absolutePath).replaceAll("\\", "/");
-    const result = inspect(file, fs.readFileSync(absolutePath, "utf8"), shapes);
+  for (const file of scannedFiles("packages")) {
+    const source = fs.readFileSync(path.join(ROOT, file), "utf8");
+    const result = inspect(file, source, shapes);
     for (const rule of Object.keys(RULES)) {
       if (result[rule].length > 0) lineNumbers[rule][file] = result[rule];
     }
@@ -788,6 +850,49 @@ function runSelfTest() {
     imports('import { resolveBattleSubject } from "./index.ts";'),
     0,
   );
+  assert.equal(
+    imports('export { resolveBattleSubject } from "@dnd/battle-runtime";'),
+    1,
+  );
+  // An MBT driver or its support gets no resolver through test support either.
+  for (const name of ["a.mbt.test.ts", "a.test-support.ts"]) {
+    const driver = `packages/battle-runtime/src/${name}`;
+    const from = '"./battle-runtime.test-support.ts";';
+    assert.equal(
+      imports(`import { resolveBattleSubject as r } from ${from}`, driver),
+      1,
+    );
+    assert.equal(
+      imports(`export { resolveBattleInterrupt as r } from ${from}`, driver),
+      1,
+    );
+    assert.equal(
+      imports(`import type { resolveBattleSubject } from ${from}`, driver),
+      0,
+    );
+    assert.equal(
+      imports(`import { settleBattleRuntimeTransaction } from ${from}`, driver),
+      0,
+    );
+    assert.deepEqual(
+      inspect(driver, 'const a = { kind: "cover" };', shapes).handWrittenFacts,
+      [1],
+    );
+  }
+
+  const scanned = {
+    "packages/battle-runtime/src/a.mbt.test.ts": true,
+    "packages/character-sheet-runtime/src/a.mbt.test.ts": true,
+    "packages/battle-runtime/src/a.test-support.ts": true,
+    "packages/battle-runtime/src/a.qnt-replay.test-support.ts": true,
+    "packages/mcp/src/a.test.ts": true,
+    "packages/mcp/src/a.test-support.ts": false,
+    "packages/character-sheet-runtime/src/a.test.ts": false,
+    "packages/battle-runtime/src/a.ts": false,
+  };
+  for (const [name, expected] of Object.entries(scanned)) {
+    assert.equal(isScanned(name), expected, name);
+  }
 
   const baseline = { handWrittenFacts: { a: 2, gone: 1 } };
   const found = (counts) => ({
@@ -803,7 +908,36 @@ function runSelfTest() {
       .length,
     2,
   );
-  assert.equal(baselineFailures(baseline, found({ a: [1] })).length, 2);
+  // A stale entry names the line to edit and its file.
+  const stale = baselineFailures(baseline, found({ a: [1] }));
+  assert.equal(stale.length, 2);
+  for (const [index, edit] of [
+    'Lower the line "a": 2',
+    'Delete the line "gone": 1',
+  ].entries()) {
+    assert.ok(
+      stale[index].includes(
+        `${edit} under "handWrittenFacts" in ${BASELINE_PATH}, or run`,
+      ),
+    );
+  }
+
+  assert.deepEqual(layoutFailures(baselineText(baseline)), []);
+  assert.equal(
+    baselineText({ handWrittenFacts: { b: 1, a: 2 } }),
+    baselineText({ handWrittenFacts: { a: 2, b: 1 } }),
+  );
+  for (const broken of [
+    baselineText(baseline).replace('"gone"', '"a"'),
+    baselineText(baseline).replace('"gone"', '"Gone"'),
+    JSON.stringify(baseline),
+  ]) {
+    assert.match(
+      layoutFailures(broken)[0],
+      /baseline\.json must hold one line/,
+    );
+  }
+
   assert.deepEqual(
     shrunk(baseline, found({ a: [1, 2, 3], new: [1] })).handWrittenFacts,
     { a: 2 },
@@ -817,7 +951,7 @@ function runSelfTest() {
   assert.match(refresh.text, /by hand: 3 listed before, 4 now\./);
 
   const said = (counts) =>
-    report(baseline, {
+    report(baselineText(baseline), {
       lineNumbers: found(counts),
       badExceptions: [],
       exceptions: 3,
@@ -840,26 +974,25 @@ function main(args) {
     return;
   }
   const baselinePath = path.join(ROOT, BASELINE_PATH);
-  let baseline = JSON.parse(fs.readFileSync(baselinePath, "utf8"));
+  let text = fs.readFileSync(baselinePath, "utf8");
+  const baseline = JSON.parse(text);
   // Throws when a named fact type is gone, before either option writes.
   const scanned = scan();
-  const write = () =>
-    fs.writeFileSync(baselinePath, `${JSON.stringify(baseline, null, 2)}\n`);
-  if (option === "--shrink") {
-    baseline = shrunk(baseline, scanned.lineNumbers);
-    write();
-  }
+  const write = (list) => {
+    text = baselineText(list);
+    fs.writeFileSync(baselinePath, text);
+  };
+  if (option === "--shrink") write(shrunk(baseline, scanned.lineNumbers));
   if (option === "--refresh") {
     const refresh = refreshed(baseline, scanned.lineNumbers);
-    baseline = refresh.list;
-    write();
+    write(refresh.list);
     console.log(refresh.text);
   }
-  const { passed, text } = report(baseline, scanned);
-  if (passed) {
-    console.log(text);
+  const result = report(text, scanned);
+  if (result.passed) {
+    console.log(result.text);
   } else {
-    console.error(text);
+    console.error(result.text);
     process.exitCode = 1;
   }
 }
