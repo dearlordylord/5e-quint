@@ -47826,6 +47826,7 @@
         "missing": [],
         "status": "played",
         "testPaths": [
+          "packages/mcp/src/channel-divinity-uses-play.test.ts",
           "packages/mcp/src/divine-sense-created-play.test.ts"
         ]
       },
