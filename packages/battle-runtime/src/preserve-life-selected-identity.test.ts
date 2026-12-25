@@ -1,8 +1,7 @@
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { expect } from "vitest";
 import { characterBattleFeatureInitForTest } from "./battle-runtime.test-support.ts";
-// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.magic-action-healing-pool
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.magic-action-healing-pool
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3PUTB-04 cleric_preserve_life
 // UNIT-IDENTITY-REPLAY: L3PUTB-04 cleric_preserve_life doDistributeHealing doSelfHealing doRejectNonBloodied doRejectOverPool doRejectOverCap doRejectMissingRange doRejectMissingResource doRejectMissingMagicAction
 import { Hp } from "@dnd/shared/types";
@@ -15,8 +14,7 @@ import {
   type BattleState,
   type CombatantId,
 } from "./index.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 import {
   clericChannelDivinityUnitId,
@@ -66,44 +64,31 @@ const channelDivinityUnit = unitLibrary.requireUnit(
 const preserveLifeUnitRef = requirePreserveLifeUnitRef();
 const secondTargetId = combatantId("preserve-life-selected-second-target");
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Preserve Life selected identity replay",
   taskId: "L3PUTB-04",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-preserve-life.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: {
-      Init: "init",
-      Distributed: "distributed",
-      Self: "self",
-      RejectNonBloodied: "rejectNonBloodied",
-      RejectOverPool: "rejectOverPool",
-      RejectOverCap: "rejectOverCap",
-      RejectMissingRange: "rejectMissingRange",
-      RejectMissingResource: "rejectMissingResource",
-      RejectMissingMagicAction: "rejectMissingMagicAction",
-    },
+  initialProjection: projectBattleState(preserveLifeBattle(), "init"),
+  expectedInitialProjection: {
+    casterHp: 20,
+    targetHp: 2,
+    secondTargetHp: 3,
+    channelDivinityUsesRemaining: 2,
+    actionResourcesRemaining: 1,
+    lastResult: "init",
   },
-  projectionSchema: {
-    casterHp: "int",
-    targetHp: "int",
-    secondTargetHp: "int",
-    channelDivinityUsesRemaining: "int",
-    actionResourcesRemaining: "int",
-    lastResult: "variant",
-  },
-  initialProjection: expectedProjection(),
   units: [
     {
       unitId: clericPreserveLifeUnitId,
       procedures: [
         {
+          projectionAfter: {
+            casterHp: 20,
+            targetHp: 10,
+            secondTargetHp: 10,
+            channelDivinityUsesRemaining: 1,
+            actionResourcesRemaining: 0,
+            lastResult: "distributed",
+          },
           actionName: "doDistributeHealing",
           discover: () =>
             projectBattleState(
@@ -117,6 +102,14 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            casterHp: 10,
+            targetHp: 12,
+            secondTargetHp: 3,
+            channelDivinityUsesRemaining: 1,
+            actionResourcesRemaining: 0,
+            lastResult: "self",
+          },
           actionName: "doSelfHealing",
           discover: () =>
             projectBattleState(
@@ -130,6 +123,14 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            casterHp: 20,
+            targetHp: 11,
+            secondTargetHp: 3,
+            channelDivinityUsesRemaining: 2,
+            actionResourcesRemaining: 1,
+            lastResult: "rejectNonBloodied",
+          },
           actionName: "doRejectNonBloodied",
           discover: () => {
             const state = preserveLifeBattle({ targetHp: 11 });
@@ -142,6 +143,14 @@ defineSelectedIdentityReplayAndQntReplay({
           },
         },
         {
+          projectionAfter: {
+            casterHp: 20,
+            targetHp: 0,
+            secondTargetHp: 0,
+            channelDivinityUsesRemaining: 2,
+            actionResourcesRemaining: 1,
+            lastResult: "rejectOverPool",
+          },
           actionName: "doRejectOverPool",
           discover: () => {
             const state = preserveLifeBattle({
@@ -158,6 +167,14 @@ defineSelectedIdentityReplayAndQntReplay({
           },
         },
         {
+          projectionAfter: {
+            casterHp: 20,
+            targetHp: 2,
+            secondTargetHp: 3,
+            channelDivinityUsesRemaining: 2,
+            actionResourcesRemaining: 1,
+            lastResult: "rejectOverCap",
+          },
           actionName: "doRejectOverCap",
           discover: () => {
             const state = preserveLifeBattle();
@@ -170,6 +187,14 @@ defineSelectedIdentityReplayAndQntReplay({
           },
         },
         {
+          projectionAfter: {
+            casterHp: 20,
+            targetHp: 2,
+            secondTargetHp: 3,
+            channelDivinityUsesRemaining: 2,
+            actionResourcesRemaining: 1,
+            lastResult: "rejectMissingRange",
+          },
           actionName: "doRejectMissingRange",
           discover: () => {
             const state = preserveLifeBattle();
@@ -196,6 +221,14 @@ defineSelectedIdentityReplayAndQntReplay({
           },
         },
         {
+          projectionAfter: {
+            casterHp: 20,
+            targetHp: 2,
+            secondTargetHp: 3,
+            channelDivinityUsesRemaining: 0,
+            actionResourcesRemaining: 1,
+            lastResult: "rejectMissingResource",
+          },
           actionName: "doRejectMissingResource",
           discover: () => {
             const state = preserveLifeBattle({
@@ -217,6 +250,14 @@ defineSelectedIdentityReplayAndQntReplay({
           },
         },
         {
+          projectionAfter: {
+            casterHp: 20,
+            targetHp: 2,
+            secondTargetHp: 3,
+            channelDivinityUsesRemaining: 2,
+            actionResourcesRemaining: 0,
+            lastResult: "rejectMissingMagicAction",
+          },
           actionName: "doRejectMissingMagicAction",
           discover: () => {
             const base = preserveLifeBattle();
@@ -253,20 +294,6 @@ defineSelectedIdentityReplayAndQntReplay({
     },
   ],
 });
-
-function expectedProjection(
-  overrides: Partial<PreserveLifeProjection> = {},
-): PreserveLifeProjection {
-  return {
-    casterHp: 20,
-    targetHp: 2,
-    secondTargetHp: 3,
-    channelDivinityUsesRemaining: 2,
-    actionResourcesRemaining: 1,
-    lastResult: "init",
-    ...overrides,
-  };
-}
 
 function projectBattleState(
   state: BattleState,

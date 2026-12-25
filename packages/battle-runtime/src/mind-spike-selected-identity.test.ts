@@ -2,24 +2,8 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L13UG-A01-MIND-SPIKE-SELECTED-IDENTITY mind_spike
 // UNIT-IDENTITY-REPLAY: L13UG-A01-MIND-SPIKE-SELECTED-IDENTITY mind_spike doResolveMindSpikeFailedSaveConcentrationDuration doResolveMindSpikeSuccessfulSaveHalfDamage
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
-import { type SimpleActionMap, type SimpleDriver } from "@firfi/quint-connect";
 import { describe, expect, it } from "vitest";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
-import {
-  MBT_TEST_TIMEOUT_MS,
-  assertWitnessProtocolConsistentWithScenario,
-  booleanField,
-  decodeWitnessProtocolState,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
-  numberFromQuintInt,
-  quintRecordField,
-  quintStateRecord,
-  quintVariantTag,
-  run,
-  stateCheck,
-} from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { tickDurationEffects } from "./battle-reducer/turn-boundary-lifecycle.ts";
 import type {
   BattleActiveEffect,
@@ -56,28 +40,14 @@ import {
   requireCharacterSpellProcedureRefForTest,
 } from "./battle-runtime.test-support.ts";
 
-type DriverActionName =
-  | "init"
-  | "step"
+type MindSpikeSelectedIdentityAction =
   | "doResolveMindSpikeFailedSaveConcentrationDuration"
   | "doResolveMindSpikeSuccessfulSaveHalfDamage";
-type MindSpikeSelectedIdentityAction = Exclude<
-  DriverActionName,
-  "init" | "step"
->;
 
 type MindSpikeSelectedIdentityResult =
   | "init"
   | "mindSpikeFailedSaveConcentrationDuration"
   | "mindSpikeSuccessfulSaveHalfDamage";
-const MIND_SPIKE_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG: Readonly<
-  Record<string, MindSpikeSelectedIdentityResult>
-> = {
-  Init: "init",
-  MindSpikeFailedSaveConcentrationDuration:
-    "mindSpikeFailedSaveConcentrationDuration",
-  MindSpikeSuccessfulSaveHalfDamage: "mindSpikeSuccessfulSaveHalfDamage",
-};
 type MindSpikeSelectedIdentityProjection = {
   readonly level2SlotsRemaining: number;
   readonly targetHp: number;
@@ -112,23 +82,28 @@ const selectedUnitIdentityReplays = [
       {
         name: "failed-save-wisdom-psychic-damage-concentration-duration-cleanup",
         actions: ["doResolveMindSpikeFailedSaveConcentrationDuration"],
-        expected: expectedProjection({
+        expected: {
           level2SlotsRemaining: 0,
           targetHp: 18,
           casterConcentratingOnMindSpike: true,
           mindSpikeDurationActive: true,
           mindSpikeDurationCleanedUp: true,
+          targetActiveEffectCount: 0,
           lastResult: "mindSpikeFailedSaveConcentrationDuration",
-        }),
+        },
       },
       {
         name: "successful-save-half-damage-without-mind-spike-effect",
         actions: ["doResolveMindSpikeSuccessfulSaveHalfDamage"],
-        expected: expectedProjection({
+        expected: {
           level2SlotsRemaining: 0,
           targetHp: 24,
+          casterConcentratingOnMindSpike: false,
+          mindSpikeDurationActive: false,
+          mindSpikeDurationCleanedUp: false,
+          targetActiveEffectCount: 0,
           lastResult: "mindSpikeSuccessfulSaveHalfDamage",
-        }),
+        },
       },
     ],
   },
@@ -146,6 +121,13 @@ const mindSpikeSelectedIdentityActions = {
 
 describe("Mind Spike selected identity replay", () => {
   it("replays selected Unit identities deterministically", () => {
+    expect(observeBeforeCasting()).toEqual({
+      level2SlotsRemaining: 1,
+      targetHp: 30,
+      casterConcentratingOnMindSpike: false,
+      mindSpikeDurationActive: false,
+      targetActiveEffectCount: 0,
+    });
     for (const replay of selectedUnitIdentityReplays) {
       for (const sequence of replay.sequences) {
         const actionName = singleReplayAction(
@@ -160,65 +142,18 @@ describe("Mind Spike selected identity replay", () => {
       }
     }
   });
-
-  it(
-    "replays deterministic QNT parity",
-    async () => {
-      await run({
-        spec: mbtSpecPath(
-          import.meta.dirname,
-          "battle-runtime-mind-spike-selected-identity.mbt.qnt",
-        ),
-        init: "init",
-        step: "step",
-        driver: createDriver,
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(1),
-        stateCheck: mindSpikeStateCheck,
-      });
-    },
-    MBT_TEST_TIMEOUT_MS,
-  );
 });
 
-const mindSpikeStateCheck = stateCheck(
-  normalizeMindSpikeQuintState,
-  (spec, impl): boolean => {
-    expect(impl).toEqual(spec);
-    return true;
-  },
-);
-
-function createDriver(): SimpleDriver<
-  MindSpikeSelectedIdentityProjection,
-  SimpleActionMap
-> {
-  let projection = expectedProjection();
+function observeBeforeCasting() {
+  const { state } = mindSpikeBattle();
+  const target = requireCombatant(state, spellTargetId);
   return {
-    actions: {
-      init: {
-        picks: {},
-        handler: () => {
-          projection = expectedProjection();
-        },
-      },
-      step: { picks: {}, handler: () => {} },
-      doResolveMindSpikeFailedSaveConcentrationDuration: {
-        picks: {},
-        handler: () => {
-          projection = resolveMindSpikeFailedSaveConcentrationDuration();
-        },
-      },
-      doResolveMindSpikeSuccessfulSaveHalfDamage: {
-        picks: {},
-        handler: () => {
-          projection = resolveMindSpikeSuccessfulSaveHalfDamage();
-        },
-      },
-    },
-    getState: () => projection,
+    level2SlotsRemaining: spellSlotsRemaining(state, 2),
+    targetHp: Number(target.hp),
+    casterConcentratingOnMindSpike:
+      requireCombatant(state, spellCasterId).concentration !== null,
+    mindSpikeDurationActive: hasMindSpikeDurationEffect(state),
+    targetActiveEffectCount: target.activeEffects.length,
   };
 }
 
@@ -499,64 +434,4 @@ function expectedProjection(
     lastResult: "init",
     ...input,
   };
-}
-
-function normalizeMindSpikeQuintState(
-  raw: unknown,
-): MindSpikeSelectedIdentityProjection {
-  const state = quintRecordField(quintStateRecord(raw), "qState");
-  const protocol = decodeWitnessProtocolState({
-    state,
-    protocolField: "protocol",
-    noInvalidReason: "",
-    decodeHole: mindSpikeUnexpectedHole,
-  });
-  if (protocol.holes.length !== 0) {
-    throw new Error("Expected Mind Spike selected identity holes to be empty.");
-  }
-  const lastResult = quintSelectedIdentityResult(state, "qScenarioOutcome");
-  assertWitnessProtocolConsistentWithScenario({
-    label: "Mind Spike selected identity",
-    scenarioOutcome: lastResult,
-    protocol,
-  });
-  return {
-    level2SlotsRemaining: numberFromQuintInt(
-      state["qLevel2SlotsRemaining"],
-      "qLevel2SlotsRemaining",
-    ),
-    targetHp: numberFromQuintInt(state["qTargetHp"], "qTargetHp"),
-    casterConcentratingOnMindSpike: booleanField(
-      state,
-      "qCasterConcentratingOnMindSpike",
-    ),
-    mindSpikeDurationActive: booleanField(state, "qMindSpikeDurationActive"),
-    mindSpikeDurationCleanedUp: booleanField(
-      state,
-      "qMindSpikeDurationCleanedUp",
-    ),
-    targetActiveEffectCount: numberFromQuintInt(
-      state["qTargetActiveEffectCount"],
-      "qTargetActiveEffectCount",
-    ),
-    lastResult,
-  };
-}
-
-function mindSpikeUnexpectedHole(raw: unknown): never {
-  throw new Error(
-    `Mind Spike selected identity witness does not expect holes; received ${String(raw)}.`,
-  );
-}
-
-function quintSelectedIdentityResult(
-  state: Readonly<Record<string, unknown>>,
-  key: string,
-): MindSpikeSelectedIdentityResult {
-  const tag = quintVariantTag(state[key], key);
-  const value = MIND_SPIKE_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG[tag];
-  if (value !== undefined) {
-    return value;
-  }
-  throw new Error(`Expected Mind Spike selected identity result field ${key}.`);
 }

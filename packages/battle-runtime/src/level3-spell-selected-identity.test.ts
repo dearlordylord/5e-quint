@@ -9,8 +9,7 @@ import type { SpellRecord } from "@dnd/surface/surface/types";
 import { expect } from "vitest";
 import { admitGlyphDurableOccurrenceMechanics } from "./battle-reducer/glyph-durable-occurrence.ts";
 import { projectSpellDefinitionRuleFacts } from "./procedure-admission/spell-definition-rule-facts.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import {
   glyphOfWardingUnitId,
   hasteUnitId,
@@ -42,19 +41,6 @@ import type { BattleHole } from "./unit-profile-admission.test-support.ts";
 const LEVEL3_SPELL_SELECTED_IDENTITY_TASK_ID =
   "L5UG-GATE-04-LEVEL15-SELECTED-IDENTITY-WITNESSES";
 
-const LEVEL3_SPELL_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG = {
-  Init: "init",
-  GlyphDurableOccurrence: "glyphDurableOccurrence",
-  GlyphExplosiveRuneRelease: "glyphExplosiveRuneRelease",
-  GlyphStoredSpellRelease: "glyphStoredSpellRelease",
-  HastePositiveEffects: "compositeTargetBuffWithAftermathEffects",
-  ProtectionFromEnergyResistance: "protectionFromEnergyResistance",
-  SleetStormAreaHazard: "persistentAreaSaveComposite",
-  SlowActivePenalties: "saveGatedTurnConstraintBundle",
-} as const satisfies Readonly<
-  Record<string, Level3SpellSelectedIdentityResult>
->;
-
 type Level3SpellSelectedIdentityResult =
   | "init"
   | "glyphDurableOccurrence"
@@ -74,90 +60,102 @@ type Level3ActionSpellUnitId =
   | typeof slowUnitId;
 type Level3ActionSpellProcedure = Parameters<typeof spellSlotInvocationRef>[2];
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Level 3 spell selected identity replay",
   taskId: LEVEL3_SPELL_SELECTED_IDENTITY_TASK_ID,
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-level3-spell-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: LEVEL3_SPELL_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG,
-  },
-  projectionSchema: { lastResult: "variant" },
   initialProjection: expectedProjection("init"),
+  expectedInitialProjection: { lastResult: "init" },
   units: [
     {
       unitId: glyphOfWardingUnitId,
       procedures: [
-        selectedProcedure(
-          "doDiscoverGlyphDurableOccurrence",
-          discoverGlyphDurableOccurrence,
-        ),
-        selectedProcedure(
-          "doDiscoverGlyphExplosiveRuneRelease",
-          discoverGlyphExplosiveRuneRelease,
-        ),
-        selectedProcedure(
-          "doDiscoverGlyphStoredSpellRelease",
-          discoverGlyphStoredSpellRelease,
-        ),
+        {
+          ...selectedProcedure(
+            "doDiscoverGlyphDurableOccurrence",
+            discoverGlyphDurableOccurrence,
+          ),
+          projectionAfter: { lastResult: "glyphDurableOccurrence" },
+        },
+        {
+          ...selectedProcedure(
+            "doDiscoverGlyphExplosiveRuneRelease",
+            discoverGlyphExplosiveRuneRelease,
+          ),
+          projectionAfter: { lastResult: "glyphExplosiveRuneRelease" },
+        },
+        {
+          ...selectedProcedure(
+            "doDiscoverGlyphStoredSpellRelease",
+            discoverGlyphStoredSpellRelease,
+          ),
+          projectionAfter: { lastResult: "glyphStoredSpellRelease" },
+        },
       ],
     },
     {
       unitId: hasteUnitId,
       procedures: [
-        selectedProcedure("doDiscoverHastePositiveEffects", () =>
-          discoverLevel3ActionSpell({
-            spellId: hasteUnitId,
-            procedure: "compositeTargetBuffWithAftermath",
-            result: "compositeTargetBuffWithAftermathEffects",
-            verify: verifyHastePositiveEffects,
-          }),
-        ),
+        {
+          ...selectedProcedure("doDiscoverHastePositiveEffects", () =>
+            discoverLevel3ActionSpell({
+              spellId: hasteUnitId,
+              procedure: "compositeTargetBuffWithAftermath",
+              result: "compositeTargetBuffWithAftermathEffects",
+              verify: verifyHastePositiveEffects,
+            }),
+          ),
+          projectionAfter: {
+            lastResult: "compositeTargetBuffWithAftermathEffects",
+          },
+        },
       ],
     },
     {
       unitId: protectionFromEnergyUnitId,
       procedures: [
-        selectedProcedure("doDiscoverProtectionFromEnergyResistance", () =>
-          discoverLevel3ActionSpell({
-            spellId: protectionFromEnergyUnitId,
-            procedure: "chosenDamageResistance",
-            result: "protectionFromEnergyResistance",
-            verify: verifyProtectionFromEnergyResistance,
-          }),
-        ),
+        {
+          ...selectedProcedure("doDiscoverProtectionFromEnergyResistance", () =>
+            discoverLevel3ActionSpell({
+              spellId: protectionFromEnergyUnitId,
+              procedure: "chosenDamageResistance",
+              result: "protectionFromEnergyResistance",
+              verify: verifyProtectionFromEnergyResistance,
+            }),
+          ),
+          projectionAfter: { lastResult: "protectionFromEnergyResistance" },
+        },
       ],
     },
     {
       unitId: sleetStormUnitId,
       procedures: [
-        selectedProcedure("doDiscoverSleetStormAreaHazard", () =>
-          discoverLevel3ActionSpell({
-            spellId: sleetStormUnitId,
-            procedure: "persistentAreaSaveComposite",
-            result: "persistentAreaSaveComposite",
-            verify: verifySleetStormAreaHazard,
-          }),
-        ),
+        {
+          ...selectedProcedure("doDiscoverSleetStormAreaHazard", () =>
+            discoverLevel3ActionSpell({
+              spellId: sleetStormUnitId,
+              procedure: "persistentAreaSaveComposite",
+              result: "persistentAreaSaveComposite",
+              verify: verifySleetStormAreaHazard,
+            }),
+          ),
+          projectionAfter: { lastResult: "persistentAreaSaveComposite" },
+        },
       ],
     },
     {
       unitId: slowUnitId,
       procedures: [
-        selectedProcedure("doDiscoverSlowActivePenalties", () =>
-          discoverLevel3ActionSpell({
-            spellId: slowUnitId,
-            procedure: "saveGatedTurnConstraintBundle",
-            result: "saveGatedTurnConstraintBundle",
-            verify: verifySlowActivePenalties,
-          }),
-        ),
+        {
+          ...selectedProcedure("doDiscoverSlowActivePenalties", () =>
+            discoverLevel3ActionSpell({
+              spellId: slowUnitId,
+              procedure: "saveGatedTurnConstraintBundle",
+              result: "saveGatedTurnConstraintBundle",
+              verify: verifySlowActivePenalties,
+            }),
+          ),
+          projectionAfter: { lastResult: "saveGatedTurnConstraintBundle" },
+        },
       ],
     },
   ],

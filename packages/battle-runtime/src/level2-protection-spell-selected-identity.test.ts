@@ -14,8 +14,7 @@ import { requireCharacterSpellProcedureRefForTest } from "./battle-runtime.test-
 import type { SpellRecord } from "@dnd/surface/surface/types";
 import { expect } from "vitest";
 
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import type { BattleRuntimeSession } from "./index.ts";
 import {
   aidUnitId,
@@ -90,95 +89,82 @@ const enhanceAbilitySecondTargetId = combatantId(
   "level2-protection-selected-enhance-ability-second-target",
 );
 
-const LEVEL2_PROTECTION_SPELL_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG = {
-  Init: "init",
-  AidHitPointBuff: "aidHitPointBuff",
-  BarkskinArmorClassFloor: "barkskinArmorClassFloor",
-  BlurAttackRollDefense: "perceptionGatedAttackRollDefense",
-  ContinualFlameObjectLight: "continualFlameObjectLight",
-  EnhanceAbilityRollModifier: "enhanceAbilityRollModifier",
-  EnhanceAbilityHigherSlotPerTarget: "enhanceAbilityHigherSlotPerTarget",
-  EnlargeReduceSizeIncrease: "enlargeReduceSizeIncrease",
-  MagicWeaponEnhancement: "weaponAttackDamageEnhancement",
-  MirrorImageHitInterception: "duplicateHitInterception",
-  PassWithoutTraceStealthModifier: "passWithoutTraceStealthModifier",
-  WardingBondLinkedEffect: "linkedDefenseResistanceDamageShareLinkedEffect",
-} as const satisfies Readonly<
-  Record<string, Level2ProtectionSpellSelectedIdentityResult>
->;
-
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Level 2 protection spell selected identity replay",
   taskId: "B12-LEVEL2-PROTECTION-SPELL-IDENTITY-BATCH",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-level2-protection-spell-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult:
-      LEVEL2_PROTECTION_SPELL_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG,
-  },
-  projectionSchema: { lastResult: "variant" },
   initialProjection: expectedProjection("init"),
+  expectedInitialProjection: { lastResult: "init" },
   units: [
     {
       unitId: aidUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverAidHitPointBuff", {
-          spellId: aidUnitId,
-          actionTag: "actionSpell",
-          procedure: "scalarBuff",
-          result: "aidHitPointBuff",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverAidHitPointBuff", {
+            spellId: aidUnitId,
+            actionTag: "actionSpell",
+            procedure: "scalarBuff",
+            result: "aidHitPointBuff",
+          }),
+          projectionAfter: { lastResult: "aidHitPointBuff" },
+        },
       ],
     },
     {
       unitId: barkskinUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverBarkskinArmorClassFloor", {
-          spellId: barkskinUnitId,
-          actionTag: "bonusActionSpell",
-          procedure: "scalarBuff",
-          result: "barkskinArmorClassFloor",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverBarkskinArmorClassFloor", {
+            spellId: barkskinUnitId,
+            actionTag: "bonusActionSpell",
+            procedure: "scalarBuff",
+            result: "barkskinArmorClassFloor",
+          }),
+          projectionAfter: { lastResult: "barkskinArmorClassFloor" },
+        },
       ],
     },
     {
       unitId: blurUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverBlurAttackRollDefense", {
-          spellId: blurUnitId,
-          actionTag: "actionSpell",
-          procedure: "perceptionGatedAttackRollDefense",
-          result: "perceptionGatedAttackRollDefense",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverBlurAttackRollDefense", {
+            spellId: blurUnitId,
+            actionTag: "actionSpell",
+            procedure: "perceptionGatedAttackRollDefense",
+            result: "perceptionGatedAttackRollDefense",
+          }),
+          projectionAfter: { lastResult: "perceptionGatedAttackRollDefense" },
+        },
       ],
     },
     {
       unitId: continualFlameUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverContinualFlameObjectLight", {
-          spellId: continualFlameUnitId,
-          actionTag: "actionSpell",
-          procedure: "objectLight",
-          result: "continualFlameObjectLight",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverContinualFlameObjectLight", {
+            spellId: continualFlameUnitId,
+            actionTag: "actionSpell",
+            procedure: "objectLight",
+            result: "continualFlameObjectLight",
+          }),
+          projectionAfter: { lastResult: "continualFlameObjectLight" },
+        },
       ],
     },
     {
       unitId: enhanceAbilityUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverEnhanceAbilityRollModifier", {
-          spellId: enhanceAbilityUnitId,
-          actionTag: "actionSpell",
-          procedure: "rollModifier",
-          result: "enhanceAbilityRollModifier",
-        }),
         {
+          ...selectedSpellProcedure("doDiscoverEnhanceAbilityRollModifier", {
+            spellId: enhanceAbilityUnitId,
+            actionTag: "actionSpell",
+            procedure: "rollModifier",
+            result: "enhanceAbilityRollModifier",
+          }),
+          projectionAfter: { lastResult: "enhanceAbilityRollModifier" },
+        },
+        {
+          projectionAfter: { lastResult: "enhanceAbilityHigherSlotPerTarget" },
           actionName: "doResolveEnhanceAbilityHigherSlotPerTarget",
           discover: resolveEnhanceAbilityHigherSlotPerTarget,
         },
@@ -187,56 +173,76 @@ defineSelectedIdentityReplayAndQntReplay({
     {
       unitId: enlargeReduceUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverEnlargeReduceSizeIncrease", {
-          spellId: enlargeReduceUnitId,
-          actionTag: "actionSpell",
-          procedure: "creatureSizeIncrease",
-          result: "enlargeReduceSizeIncrease",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverEnlargeReduceSizeIncrease", {
+            spellId: enlargeReduceUnitId,
+            actionTag: "actionSpell",
+            procedure: "creatureSizeIncrease",
+            result: "enlargeReduceSizeIncrease",
+          }),
+          projectionAfter: { lastResult: "enlargeReduceSizeIncrease" },
+        },
       ],
     },
     {
       unitId: magicWeaponUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverMagicWeaponEnhancement", {
-          spellId: magicWeaponUnitId,
-          actionTag: "bonusActionSpell",
-          procedure: "weaponAttackDamageEnhancement",
-          result: "weaponAttackDamageEnhancement",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverMagicWeaponEnhancement", {
+            spellId: magicWeaponUnitId,
+            actionTag: "bonusActionSpell",
+            procedure: "weaponAttackDamageEnhancement",
+            result: "weaponAttackDamageEnhancement",
+          }),
+          projectionAfter: { lastResult: "weaponAttackDamageEnhancement" },
+        },
       ],
     },
     {
       unitId: mirrorImageUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverMirrorImageHitInterception", {
-          spellId: mirrorImageUnitId,
-          actionTag: "actionSpell",
-          procedure: "duplicateHitInterception",
-          result: "duplicateHitInterception",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverMirrorImageHitInterception", {
+            spellId: mirrorImageUnitId,
+            actionTag: "actionSpell",
+            procedure: "duplicateHitInterception",
+            result: "duplicateHitInterception",
+          }),
+          projectionAfter: { lastResult: "duplicateHitInterception" },
+        },
       ],
     },
     {
       unitId: passWithoutTraceUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverPassWithoutTraceStealthModifier", {
-          spellId: passWithoutTraceUnitId,
-          actionTag: "actionSpell",
-          procedure: "rollModifier",
-          result: "passWithoutTraceStealthModifier",
-        }),
+        {
+          ...selectedSpellProcedure(
+            "doDiscoverPassWithoutTraceStealthModifier",
+            {
+              spellId: passWithoutTraceUnitId,
+              actionTag: "actionSpell",
+              procedure: "rollModifier",
+              result: "passWithoutTraceStealthModifier",
+            },
+          ),
+          projectionAfter: { lastResult: "passWithoutTraceStealthModifier" },
+        },
       ],
     },
     {
       unitId: linkedDefenseResistanceDamageShareUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverWardingBondLinkedEffect", {
-          spellId: linkedDefenseResistanceDamageShareUnitId,
-          actionTag: "actionSpell",
-          procedure: "linkedDefenseResistanceDamageShare",
-          result: "linkedDefenseResistanceDamageShareLinkedEffect",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverWardingBondLinkedEffect", {
+            spellId: linkedDefenseResistanceDamageShareUnitId,
+            actionTag: "actionSpell",
+            procedure: "linkedDefenseResistanceDamageShare",
+            result: "linkedDefenseResistanceDamageShareLinkedEffect",
+          }),
+          projectionAfter: {
+            lastResult: "linkedDefenseResistanceDamageShareLinkedEffect",
+          },
+        },
       ],
     },
   ],
