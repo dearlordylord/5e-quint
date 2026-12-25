@@ -14,6 +14,7 @@ import {
   srdStatBlock,
 } from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
 import {
+  attacks,
   attacksSecond,
   FactsSchema,
 } from "./attack-facts-answers.test-support.ts";
@@ -409,33 +410,37 @@ describe.each(SURFACES)("on the %s surface", (surface) => {
 // feet of the creature". ChatGPT sends no facts with the decision.
 it("an ally that came with the decision to attack counts on the regular surface, though the later answer leaves it out", async () => {
   await Table.play("regular", warlockWolfAndOgre(), async (table) => {
-    await table.act(isMove, [walksAwayFrom(WOLF)]);
     const questions: Json[] = [];
-    const missed = await takesWith(
-      table,
-      "regular",
-      "Bite",
-      [noting(questions), attacksFrom(CASTER, 5, reportsAsAsked), misses],
-      [
-        {
-          kind: "targetSpatialFacts",
-          holeId: "battle:attack:target",
-          spatialFacts: [
-            {
-              kind: "attackerAllyWithin5FeetOfTarget",
-              attackerId: WOLF,
-              targetId: CASTER,
-              allyId: OGRE,
-            },
-          ],
-        },
-      ],
+    const bites = async (sentAhead: readonly Json[]) => {
+      await table.act(isMove, [walksAwayFrom(WOLF)]);
+      const answers = [
+        noting(questions),
+        attacksFrom(CASTER, 5, reportsAsAsked),
+        misses,
+      ];
+      await takesWith(table, "regular", "Bite", answers, sentAhead);
+    };
+    await bites([]);
+    const [target = {}] = questions;
+    for (const _turn of [CASTER, WOLF, OGRE]) await table.endTurn();
+    const { spatialFacts } = Schema.decodeUnknownSync(FactsSchema)(
+      attacks(CASTER, { allies: [OGRE] })(target),
     );
+    const { holeId } = target;
+    await bites([
+      {
+        kind: "targetSpatialFacts",
+        holeId,
+        spatialFacts: spatialFacts.filter(({ allyId }) => allyId === OGRE),
+      },
+    ]);
     expect(questions).toMatchObject([
+      { kind: "targetChoice" },
+      { kind: "attackRoll" },
       { kind: "targetChoice" },
       { kind: "attackRoll", rollMode: "advantage" },
     ]);
-    expect(offeredCommands(missed)).toEqual([]);
+    expect(questions[1]).not.toHaveProperty("rollMode", "advantage");
     await table.goesOn();
   });
 });

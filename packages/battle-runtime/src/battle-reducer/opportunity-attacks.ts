@@ -829,12 +829,13 @@ function reactionAttackFills(
   );
   return sentWithDecision?.kind === "targetSpatialFacts" &&
     fills.some(isAttackTargetChoice)
-    ? fills.flatMap((fill) => {
-        if (fill === sentWithDecision) return [];
-        return isAttackTargetChoice(fill)
-          ? [withFactsSentBefore(fill, sentWithDecision.spatialFacts)]
-          : [fill];
-      })
+    ? fills
+        .filter((fill) => fill !== sentWithDecision)
+        .map((fill) =>
+          isAttackTargetChoice(fill)
+            ? withFactsSentBefore(fill, sentWithDecision.spatialFacts)
+            : fill,
+        )
     : fills;
 }
 
