@@ -175,7 +175,10 @@ module battleRuntimeAcidArrowTimingMbt {
   }
 
   action doFillMissInitialDamage = {
+    // Three dice show initialDiePip and the fourth shows lastDiePip, so the
+    // totals include the rounding boundary: 5 halves to 2, 6 halves to 3.
     nondet initialDiePip = Set(1, 4).oneOf()
+    nondet lastDiePip = Set(1, 2, 3, 4).oneOf()
     all {
       qScenario == MissScenario,
       qCurrentTurnRole == casterTurnRole,
@@ -183,7 +186,7 @@ module battleRuntimeAcidArrowTimingMbt {
       recordAcidArrowState(
         MissScenario,
         casterTurnRole,
-        damageAfter(qTargetHp, acidArrowMissDamage(initialDiePip * 4)),
+        damageAfter(qTargetHp, acidArrowMissDamage(initialDiePip * 3 + lastDiePip)),
         false,
         false,
         NoAcidArrowDelayedDamage,

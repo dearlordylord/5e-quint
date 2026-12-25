@@ -22,6 +22,10 @@ Direct Quint or filtered MBT work uses [the MBT lock](../../scripts/with-mbt-loc
 After exit 137, inspect the named process and memory pressure before retrying;
 another broad run can repeat or worsen the same resource failure.
 
+CI runs only the three model-based files that run in
+[hit-order-mbt.yml](../../.github/workflows/hit-order-mbt.yml). Whoever changes a
+model or its driver runs that model's file and says in the PR which files ran.
+
 A result qualifies the inputs and scope it actually exercised. Before reusing it,
 compare source, generated artifacts, configuration, dependencies, and any external
 or session state. An unchanged source file alone does not establish that all those

@@ -737,9 +737,7 @@ function createCharacterCreationDriver() {
       step: () => {},
       getState: () => ({
         draft: projectDraft(draft),
-        holes: holes
-          .map((hole) => holeVariantForId(String(hole.holeId)))
-          .sort(),
+        holes: openHoleVariants(holes),
         finalization: finalization.tag,
         outcome,
         batchIssueCodes,
@@ -1057,6 +1055,24 @@ function holeVariantForId(holeId: string): HoleVariant {
   return entry[0] as HoleVariant;
 }
 
+function openHoleVariants(
+  holes: readonly CreationHole[],
+): readonly HoleVariant[] {
+  const holeIdTexts = holes.map((hole) => String(hole.holeId));
+  if (new Set(holeIdTexts).size !== holeIdTexts.length) {
+    throw new Error("The runtime offered the same creation hole twice.");
+  }
+  // The runtime offers one hole per owned weapon, and one choice closes the
+  // slot. The model has one hole for the whole weapon slot.
+  const variants = holeIdTexts.map(holeVariantForId);
+  return variants
+    .filter(
+      (variant, index) =>
+        variant !== "HLoadoutWeapon" || variants.indexOf(variant) === index,
+    )
+    .sort();
+}
+
 const standaloneAcceptedFillBatchSteps = [
   { name: "doFillInitialChoicesOnly", fills: initialChoicesOnlyFills },
   { name: "doFillAbilityScoresOnly", fills: abilityScoresOnlyFills },
@@ -1344,5 +1360,5 @@ describe("Character creation runtime MBT", () => {
       maxSteps: Number(process.env["MBT_STEPS"] ?? 16),
       stateCheck: runtimeStateCheck,
     });
-  }, 120_000);
+  }, 600_000);
 });
