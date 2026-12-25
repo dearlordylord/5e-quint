@@ -3722,3 +3722,20 @@ A Reaction readied for the casting comes "right after the trigger finishes"
 
 [Admission](packages/battle-runtime/src/battle-reducer/dispatcher.ts) ·
 [Extra attacks](packages/battle-runtime/src/battle-reducer/attack-main.ts).
+
+## A196: Cover that the table doesn't name for an attacker is none
+
+**Assumption:** When the table reports an attack and says nothing of cover on the
+attacker's side, the battle takes it that nothing there hides the attacker from
+the target. It asks no question for it. If the table says that the target can't
+see the attacker, that word stands, and the battle draws no conclusion about
+cover from its silence.
+
+**Rules basis / gap:** `.references/srd-5.2.1/playing-the-game.md:1033`, "Unseen
+Attackers and Targets": "When a creature can't see you, you have Advantage on
+attack rolls against it." The rule asks who sees whom and doesn't say who has to
+state it. Most attacks have no cover on the attacker's side, so a question at
+each of them would only slow the table. An attacker who stands behind something
+that hides them has a reason to say so.
+
+[Who sees whom at an attack](packages/battle-runtime/src/battle-reducer/attack-roll.ts).

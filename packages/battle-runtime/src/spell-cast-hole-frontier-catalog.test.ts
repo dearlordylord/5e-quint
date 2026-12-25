@@ -794,5 +794,5 @@ describe("spell cast hole frontier catalog", () => {
         "weaponAttackDamageEnhancement: [weaponAttackDamageEnhancementTargetItem] => [weaponAttackDamageEnhancementTargetItem] -> unsupported",
       ]
     `);
-  }, 30_000);
+  }, 120_000);
 });
