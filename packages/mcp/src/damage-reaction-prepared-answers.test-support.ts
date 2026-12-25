@@ -1,4 +1,6 @@
 // The answers that a play prepares for the questions it expects.
+import { Schema } from "effect";
+import { expect } from "vitest";
 import { expectOnlyNamedFacts } from "./facts-a-question-names.test-support.ts";
 
 export type Json = Readonly<Record<string, unknown>>;
@@ -20,6 +22,16 @@ export const ifAsked = (answer: Answer): Answer =>
 export const volunteering = (fact: string, answer: Answer): Answer =>
   Object.assign((hole: Json) => answer(hole), { volunteers: fact });
 
+/** No answer satisfies a question for a damage roll without dice. */
+function expectDiceToRoll(holes: readonly Json[]): void {
+  const withoutDice = holes.filter(Schema.is(NoDiceToRollSchema));
+  expect(withoutDice, "asks to roll no dice").toEqual([]);
+}
+
+const NoDiceToRollSchema = Schema.Struct({
+  damageDice: Schema.Struct({ groups: Schema.Tuple([]) }),
+});
+
 export class PreparedAnswers {
   readonly #answers: readonly Answer[];
   readonly #used = new Set<Answer>();
@@ -30,6 +42,7 @@ export class PreparedAnswers {
   }
 
   to(holes: readonly Json[]): Json {
+    expectDiceToRoll(holes);
     for (const hole of holes) {
       for (const answer of this.#answers) {
         const fill = answer(hole);
