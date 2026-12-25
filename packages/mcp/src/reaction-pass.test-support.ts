@@ -3,6 +3,10 @@ import type { Played } from "./damage-reaction-played.test-support.ts";
 import type { Table } from "./damage-reaction-table.test-support.ts";
 import type { Surface } from "./surface-connection.test-support.ts";
 
+/** Who can still take the Reaction that is offered. */
+export const respondersOffered = (played: Played) =>
+  played.operation.result.envelope.frontier.decisionHole?.eligibleResponders;
+
 /** Whether a Reaction is offered, other than an Opportunity Attack. */
 export const isPassable = (played: Played): boolean => {
   const { decisionHole } = played.operation.result.envelope.frontier;

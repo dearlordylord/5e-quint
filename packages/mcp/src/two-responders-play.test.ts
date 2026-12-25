@@ -34,11 +34,11 @@ import {
   ifAsked,
   offeredCommands,
   reactionIsAvailable,
-  respondersOffered,
   type Answer,
   type Battle,
   type Json,
 } from "./damage-reaction-table.test-support.ts";
+import { respondersOffered } from "./reaction-pass.test-support.ts";
 
 const REACTION_SPELL = "castTriggeredReactionSpell";
 const RESPONDERS = [

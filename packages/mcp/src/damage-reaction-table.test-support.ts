@@ -491,10 +491,6 @@ export const reactionIsAvailable = (played: Played, id: string) =>
     ({ combatantId: candidate }) => candidate === id,
   )?.reactionAvailable;
 
-/** Who can still take the Reaction that is offered. */
-export const respondersOffered = (played: Played) =>
-  played.operation.result.envelope.frontier.decisionHole?.eligibleResponders;
-
 /** The creature's Hit Points. */
 export const hitPointsOf = (played: Played, id: string) =>
   played.operation.result.envelope.checkpoint.combatants.find(

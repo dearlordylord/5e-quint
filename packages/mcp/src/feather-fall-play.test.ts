@@ -22,10 +22,10 @@ import {
   casts,
   offeredCommands,
   reactionIsAvailable,
-  respondersOffered,
   SURFACES,
   Table,
 } from "./damage-reaction-table.test-support.ts";
+import { respondersOffered } from "./reaction-pass.test-support.ts";
 
 it.each(SURFACES)(
   "a creature whose Fly ends is slowed by Feather Fall on the %s surface",
