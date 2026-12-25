@@ -125,6 +125,8 @@ function withSetsInOneOrder(value: unknown, holder: string): unknown {
     holder === "fills" && "kind" in value ? String(value.kind) : holder;
   return Object.fromEntries(
     Object.entries(value).flatMap(([field, member]): readonly FieldEntry[] => {
+      // A field that is undefined says what one left out says.
+      if (member === undefined) return [];
       const inOneOrder = withSetsInOneOrder(
         member,
         battleFillListHolder(field, owner),

@@ -277,7 +277,7 @@ test("every list of an answer has a meaning, and every meaning has a list", () =
   expect(new Set(used)).toEqual(new Set(BATTLE_FILL_LISTS.keys()));
 });
 
-describe("a list left out", () => {
+describe("a field left out", () => {
   const sayTheSame = (first: object, second: object) =>
     battleContinuationFillEquals(first as BattleFill, second as BattleFill);
 
@@ -290,6 +290,13 @@ describe("a list left out", () => {
       value: { additionalSpeedSegments: [segment] },
     });
     expect(sayTheSame(move({}), move({ frightenedSourceApproaches: [] }))).toBe(
+      true,
+    );
+  });
+
+  test("says the same as a field that is undefined", () => {
+    const target = { kind: "targetChoice", holeId: "target", value: "goblin" };
+    expect(sayTheSame(target, { ...target, spatialFacts: undefined })).toBe(
       true,
     );
   });
