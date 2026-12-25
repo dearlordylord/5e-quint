@@ -808,6 +808,43 @@ export function unexpectedSourceDamageRollPenaltyRoll(
   return rolls.find((roll) => !expectedHoleIds.has(roll.holeId));
 }
 
+/** Applies the source's penalty die if it is among the rolls, else asks for it. */
+export function applySourceDamageRollPenaltyFromRolls(
+  source: BattleCreatureState | undefined,
+  damageByType: ReadonlyMap<DamageType, number>,
+  damageRollHoleId: SourceDamageRollPenaltyRoll["damageRollHoleId"],
+  rolls: readonly Extract<BattleFill, { readonly kind: "rolledDice" }>[],
+) {
+  const roll = sourceDamageRollPenaltyRollForDamageRoll(
+    rolls,
+    source,
+    damageByType,
+    damageRollHoleId,
+  );
+  return {
+    roll,
+    result: applyAvailableSourceDamageRollPenalty(
+      source,
+      damageByType,
+      damageRollHoleId,
+      roll,
+    ),
+  };
+}
+
+/** Applies the target's Resistance die if it is among the rolls, else asks for it. */
+export function applySpellDamageReductionFromRolls(
+  target: BattleCreatureState,
+  damageByType: ReadonlyMap<DamageType, number>,
+  rolls: readonly Extract<BattleFill, { readonly kind: "rolledDice" }>[],
+) {
+  const roll = spellDamageReductionRollForTarget(rolls, target, damageByType);
+  return {
+    roll,
+    result: applyAvailableSpellDamageReduction(target, damageByType, roll),
+  };
+}
+
 export function applyAvailableSpellDamageReduction(
   target: BattleCreatureState,
   damageByType: ReadonlyMap<DamageType, number>,

@@ -538,6 +538,73 @@ describe("battle runtime: Deflect Attacks", () => {
     }
   });
 
+  test("Deflect Attacks refuses a lowering die that no question asked for", () => {
+    const { attack, attackFills, subject } = loweredRedirect({
+      monkResists: false,
+      deflectRoll: 10,
+    });
+    const awaitingRedirect = attack([]);
+    if (awaitingRedirect.tag !== "needsHoles") {
+      throw new Error("Expected Deflect Attacks redirect holes.");
+    }
+    const { target, save, failedSave, damage } = meleeRedirectInputs(
+      awaitingRedirect,
+      subject,
+      attackFills,
+    );
+    const rolled = damageRollFillWithGroups(damage, [[5, 5]]);
+    const asked = attack([target, failedSave, rolled]);
+    if (asked.tag !== "needsHoles") throw new Error(asked.tag);
+    const ray = damageRollFillWithGroups(requireHole(asked, "rolledDice"), [
+      [2],
+    ]);
+    const decline = unitFeatureDecisionFill(
+      requireHole(awaitingRedirect, "unitFeatureDecision"),
+      "decline",
+    );
+    const saved = savingThrowOutcomeFill(save, [
+      { targetId: skeletonId, succeeded: true, withoutRoll: true },
+    ]);
+    const askedReduction = attack([target, failedSave, rolled, ray]);
+    if (askedReduction.tag !== "needsHoles") {
+      throw new Error(askedReduction.tag);
+    }
+    const reduction = damageRollFillWithGroups(
+      requireHole(askedReduction, "rolledDice"),
+      [[3]],
+    );
+    const mismatch = {
+      tag: "invalid",
+      message: "A die that lowers the damage doesn't match its question.",
+    };
+    // A declined or saved-against redirect deals nothing.
+    expect(attack([decline])).toMatchObject({ tag: "resolved" });
+    expect(attack([decline, ray])).toMatchObject(mismatch);
+    expect(attack([target, saved])).toMatchObject({ tag: "resolved" });
+    expect(attack([target, saved, ray])).toMatchObject(mismatch);
+    // A second Resistance die needs a redirect target.
+    const second = {
+      ...reduction,
+      holeId: BattleHoleIdSchema.make(`${reduction.holeId}:stray`),
+    };
+    expect(attack([reduction, second])).toMatchObject(mismatch);
+    // A second Ray of Enfeeblement die for the same redirected damage.
+    const strayRay = {
+      ...ray,
+      holeId: BattleHoleIdSchema.make(
+        ray.holeId.replace("penalty-roll:", "penalty-roll:stray-"),
+      ),
+    };
+    expect(
+      attack([target, failedSave, rolled, strayRay, ray, reduction]),
+    ).toMatchObject(mismatch);
+    // A reduction that leaves damage offers no redirect.
+    const partly = loweredRedirect({ monkResists: false, deflectRoll: 1 });
+    const kept = loweredRedirect({ monkResists: false, deflectRoll: 1 });
+    expect(partly.attack([]).tag).toBe("resolved");
+    expect(kept.attack([ray])).toMatchObject({ tag: "invalid" });
+  });
+
   test("positive redirected damage requires and resolves a condition damage repeat save", () => {
     const unit = unitLibrary.requireUnit("monk_deflect_attacks");
     const laughterSourceId = combatantId("deflect-attacks-condition-source");

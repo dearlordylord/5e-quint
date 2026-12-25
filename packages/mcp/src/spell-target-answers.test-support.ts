@@ -53,10 +53,7 @@ export const castsAtOnly =
     };
   };
 
-/**
- * Deflect Attacks sends the damage at a creature within 5 feet of the Monk. The
- * question doesn't ask for that distance (#1319).
- */
+/** Deflect Attacks sends the damage at a creature within 5 feet of the Monk. */
 export const redirectsAt =
   (monkId: string, targetId: string): Answer =>
   (hole) =>

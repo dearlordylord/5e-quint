@@ -545,7 +545,6 @@ describe.each(SURFACES)(
               [10],
               [
                 redirects,
-                // The tools don't ask whether the Fighter is within 5 feet (#1319).
                 redirectsAt(MONK, FIGHTER),
                 saves({ [FIGHTER]: false }),
                 rollsFor("Attack damage reduction redirected damage", [2, 2]),

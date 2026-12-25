@@ -4,14 +4,13 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.action-surge-resource unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-ongoing-rage unit-feature.d20-test-feature-die unit-feature.first-attack-roll-reckless-advantage unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.reaction-roll-or-damage-reduction unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.weapon-damage-dice-roll-choice unit-feature.zero-hit-point-replacement spell.creature-type-protection-and-charm spell.invocation-attack-roll-advantage-save spell.invocation-chained-attack-damage spell.invocation-damage-reduction spell.invocation-damage-save-or-attack spell.invocation-condition-save spell.hit-point-restoration spell.invocation-marked-damage-rider spell.invocation-roll-modifier spell.invocation-weapon-damage-rider spell.reaction-shield spell.readied-action-time-spell spell.scalar-buff
 
 import {
-  applyAvailableSourceDamageRollPenalty,
   applyAvailableSpellDamageReduction,
   damageTakenByTarget,
   LOWERING_DIE_MISMATCH,
   sourceDamageRollPenaltyRollFillMatchesDamageRoll,
-  sourceDamageRollPenaltyRollForDamageRoll,
   spellDamageReductionRollForTarget,
   type DamageTaken,
+  applySourceDamageRollPenaltyFromRolls,
 } from "./damage-helpers.ts";
 import {
   AGAINST_NONMAGICAL_EFFECT,
@@ -793,21 +792,16 @@ function loweredRedirectDamage(input: {
 }): ReturnType<typeof applyAvailableSpellDamageReduction> {
   const reactor = input.state.combatants.get(input.reactorId);
   const holeId = ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID;
-  const penaltyRoll = sourceDamageRollPenaltyRollForDamageRoll(
-    input.dice.penalty,
-    reactor,
-    input.damageByType,
-    holeId,
-  );
+  const { roll: penaltyRoll, result: penalized } =
+    applySourceDamageRollPenaltyFromRolls(
+      reactor,
+      input.damageByType,
+      holeId,
+      input.dice.penalty,
+    );
   if (input.dice.penalty.some((die) => die !== penaltyRoll)) {
     return { tag: "invalid" };
   }
-  const penalized = applyAvailableSourceDamageRollPenalty(
-    reactor,
-    input.damageByType,
-    holeId,
-    penaltyRoll,
-  );
   if (penalized.tag !== "ok") return penalized;
   return applyAvailableSpellDamageReduction(
     input.target,

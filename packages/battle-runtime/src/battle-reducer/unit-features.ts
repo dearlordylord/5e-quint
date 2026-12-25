@@ -96,17 +96,16 @@ import {
   settleAttributedCreatureDamage,
 } from "./marked-secondary-damage.ts";
 import {
-  applyAvailableSourceDamageRollPenalty,
   applyAvailableSpellDamageReduction,
   applySpellDamageReductionConsumption,
   damageTakenByTarget,
   isSourceDamageRollPenaltyRollFill,
   isSpellDamageReductionRollFill,
   LOWERING_DIE_MISMATCH,
-  sourceDamageRollPenaltyRollForDamageRoll,
-  spellDamageReductionRollForTarget,
   type DamageTaken,
   type SpellDamageReductionConsumption,
+  applySourceDamageRollPenaltyFromRolls,
+  applySpellDamageReductionFromRolls,
 } from "./damage-helpers.ts";
 import {
   extendSavingThrowOngoingFeatures,
@@ -1084,17 +1083,11 @@ function penalizedAreaDamageRoll(input: UnitFeatureAreaDamageInput):
   if (input.damageTargetIds.length === 0)
     return { tag: "ok", total: input.damageRollTotal, holeIds: [] };
   const rolled = new Map([[input.damageType, input.damageRollTotal]]);
-  const roll = sourceDamageRollPenaltyRollForDamageRoll(
+  const { roll, result: penalized } = applySourceDamageRollPenaltyFromRolls(
+    input.source,
+    rolled,
+    input.damageRollHoleId,
     input.loweringDice,
-    input.source,
-    rolled,
-    input.damageRollHoleId,
-  );
-  const penalized = applyAvailableSourceDamageRollPenalty(
-    input.source,
-    rolled,
-    input.damageRollHoleId,
-    roll,
   );
   if (penalized.tag === "needsHoles") {
     return { tag: "needsHoles", missingHoles: penalized.holes };
@@ -1139,12 +1132,11 @@ function loweredAreaDamage(
     const saved = new Map([
       [input.damageType, savedAreaDamage(input, target, rolledDamage)],
     ]);
-    const roll = spellDamageReductionRollForTarget(
-      input.loweringDice,
+    const { roll, result: reduced } = applySpellDamageReductionFromRolls(
       target,
       saved,
+      input.loweringDice,
     );
-    const reduced = applyAvailableSpellDamageReduction(target, saved, roll);
     if (reduced.tag === "invalid") {
       return { tag: "invalid", message: LOWERING_DIE_MISMATCH };
     }
