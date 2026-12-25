@@ -70,8 +70,8 @@ export function sheetSpellOutput(
     druidCircleLand: sheet.druidCircleLand,
   });
   /* v8 ignore next -- @preserve -- The sheet's land was admitted against its Circle Spells grant when the sheet was built. */
-  if (Result.isFailure(access) || access.success === undefined)
-    return { classSpellBattleSupport };
+  if (Result.isFailure(access)) return { classSpellBattleSupport };
+  if (access.success === undefined) return { classSpellBattleSupport };
   const { land, spellIds } = access.success;
   return { classSpellBattleSupport, druidCircleLand: { land, spellIds } };
 }
