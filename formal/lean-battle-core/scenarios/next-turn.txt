@@ -1,0 +1,22 @@
+grant 3 adult-white-dragon
+grant 0 srd-hill-giant
+end
+freezing-burst 0
+dice 2
+d20 2
+end
+end
+decline
+end
+decline
+move
+end
+decline
+end
+decline
+end
+decline
+end
+decline
+move
+end

@@ -1,0 +1,9 @@
+{
+ "about": "A swarm at half its Hit Points bites with half its dice, and regains none.",
+ "roster": [
+  {"id": "swarm-of-rats", "sheet": "srd-swarm-of-rats", "init": 25, "team": "foes", "hp": 7},
+  {"id": "cleric", "sheet": "caster-cleric", "init": 15, "team": "party", "with": {"spells": ["cure-wounds"], "cantrips": []}}
+ ],
+ "inputs": [["bites cleric", "d20 18", "dice 2"], "end", ["cure-wounds swarm-of-rats", "dice 2 2"], "end"],
+ "known": {"finding": "F51", "says": "at input 3 \"cure-wounds swarm-of-rats & dice 2 2\": TS [swarm-of-rats.hp: 7 -> 14] Lean []"}
+}

@@ -1,0 +1,22 @@
+grant 3 adult-red-dragon
+end
+fire-breath 2
+dice 60
+d20 5
+fire-breath 0
+end
+end
+end
+dice 4
+fire-breath 0
+multiattack
+rend-again 0
+d20 10
+dice 5 4
+end
+end
+d20 12
+dice 5
+fire-breath 1
+dice 40
+d20 19

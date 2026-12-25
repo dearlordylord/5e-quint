@@ -1,0 +1,19 @@
+grant 0 srd-species-goliath-giant-ancestry/frosts-chill
+grant 1 srd-species-goliath-giant-ancestry/stones-endurance
+attack 3
+d20 15
+dice 2
+srd-species-goliath-giant-ancestry.frostsChill
+dice 3
+end
+move
+move
+move
+move
+move
+end
+attack 1
+d20 19
+dice 6
+srd-species-goliath-giant-ancestry.stonesEndurance
+dice 4

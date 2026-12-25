@@ -1,0 +1,28 @@
+{
+ "about": "A miss with Heroic Inspiration at hand, which is not used.",
+ "roster": [
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "inspired": true
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 20,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "attack ogre",
+  "d20 2",
+  "attack-again ogre",
+  "d20 15",
+  "dice 3",
+  "end"
+ ]
+}

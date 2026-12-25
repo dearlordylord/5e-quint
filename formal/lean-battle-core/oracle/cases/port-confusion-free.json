@@ -1,0 +1,53 @@
+{
+ "about": "Confusion: whoever rolls 9 does what it wants. At the end of its turn it saves again.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "confusion"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 5,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  [
+   "confusion ogre",
+   "d20 1"
+  ],
+  [
+   "end",
+   "dice 9"
+  ],
+  [
+   "greatclub fighter",
+   "d20 1"
+  ],
+  [
+   "end",
+   "d20 20"
+  ],
+  "end",
+  "end",
+  [
+   "greatclub fighter",
+   "d20 1"
+  ]
+ ]
+}

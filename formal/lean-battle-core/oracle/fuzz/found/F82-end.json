@@ -1,0 +1,69 @@
+{
+ "about": "Found by the fuzzer at seed 1025, 1270, 1292, 1958, 2123.",
+ "roster": [
+  {
+   "id": "fighter",
+   "sheet": "srd-ogre",
+   "init": 20,
+   "team": "party"
+  },
+  {
+   "id": "warlock",
+   "sheet": "caster-warlock",
+   "with": {
+    "content": true,
+    "class": "warlock",
+    "level": 1,
+    "abilities": [
+     10,
+     14,
+     14,
+     16,
+     16,
+     16
+    ],
+    "saves": [
+     "wis",
+     "cha"
+    ],
+    "ac": 12,
+    "uses": {},
+    "speed": 30,
+    "maxHp": 10,
+    "features": [],
+    "slots": [
+     1
+    ],
+    "weaponUse": "dex",
+    "without": [
+     "stunning-strike",
+     "divine-smite",
+     "deflect-attacks",
+     "uncanny-dodge",
+     "cutting-words",
+     "cutting-words.damage",
+     "sneak-attack"
+    ],
+    "cantrips": [],
+    "spells": [
+     "hideous-laughter"
+    ]
+   },
+   "init": 25,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "hideous-laughter fighter",
+  "d20 10 for=fighter.wis",
+  "end",
+  [
+   "end",
+   "d20 15 for=fighter.wis"
+  ]
+ ],
+ "known": {
+  "finding": "F82",
+  "says": "at input 4 \"end & d20 15 for=fighter.wis\": TS [- fighter has prone] Lean []"
+ }
+}

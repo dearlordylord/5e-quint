@@ -1,0 +1,8 @@
+{
+  "about": "A Huge creature is not knocked Prone.",
+  "roster": [
+    {"id": "bear", "sheet": "srd-brown-bear", "init": 25},
+    {"id": "giant", "sheet": "srd-fire-giant", "init": 5, "team": "party"}
+  ],
+  "inputs": ["claw giant", "d20 15", "dice 2", "bite giant"]
+}

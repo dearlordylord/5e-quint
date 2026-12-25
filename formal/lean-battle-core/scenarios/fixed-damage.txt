@@ -1,0 +1,12 @@
+grant 1 srd-heal
+grant 2 srd-cloud-giant
+grant 3 srd-fire-giant
+end
+attack 2
+d20 20
+dice 48 36
+end
+end
+srd-heal 2
+srd-heal 2
+end

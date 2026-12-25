@@ -1,0 +1,137 @@
+# The Lean model of the battle rules against the engine and the content of the day.
+# Not a required check, and it never runs on a pull request: a red run asks somebody to look and blocks nobody.
+name: Lean battle core
+
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-battle-core-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+    working-directory: formal/lean-battle-core
+
+jobs:
+  drift:
+    # Red when the content is no longer what the committed snapshot describes. See PORT-SWARM.md,
+    # "When the content moves". The other job does not depend on it.
+    name: Content against the committed snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Report the drift
+        run: python3 tools/port/drift.py | tee -a "$GITHUB_STEP_SUMMARY"
+
+  model:
+    name: Build, scenarios, oracle, fuzzer
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      LEAN_NUM_THREADS: "4"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6.0.9
+
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.19.0
+          cache: pnpm
+
+      - name: Install dependencies
+        working-directory: .
+        run: pnpm install --frozen-lockfile --strict-peer-dependencies
+
+      - name: Prepare the pinned Quint evaluator
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/prepare-ci-quint-evaluator.mjs
+
+      - name: Install elan
+        env:
+          ELAN_SHA256: 797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
+          ELAN_VERSION: v4.5.0
+        run: |
+          archive="$RUNNER_TEMP/elan.tar.gz"
+          curl --fail --location --silent --show-error \
+            "https://github.com/leanprover/elan/releases/download/${ELAN_VERSION}/elan-x86_64-unknown-linux-gnu.tar.gz" \
+            --output "$archive"
+          echo "$ELAN_SHA256  $archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --no-modify-path --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Generate the Lean modules from the content
+        run: python3 tools/port/port.py --generate
+
+      - name: Restore the Lean build
+        id: build
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: formal/lean-battle-core/.lake
+          key: lean-battle-core-${{ hashFiles('formal/lean-battle-core/lean-toolchain') }}-${{ hashFiles('formal/lean-battle-core/**/*.lean') }}
+          restore-keys: lean-battle-core-${{ hashFiles('formal/lean-battle-core/lean-toolchain') }}-
+
+      - name: Build and check
+        id: check
+        run: ./check.sh
+
+      # Before the comparisons, so that a disagreement does not cost the next run its cache.
+      - name: Save the Lean build
+        if: steps.build.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: formal/lean-battle-core/.lake
+          key: ${{ steps.build.outputs.cache-primary-key }}
+
+      - name: Replay the scenarios
+        if: ${{ !cancelled() && steps.check.conclusion == 'success' }}
+        run: ./scenarios/run.sh
+
+      - name: Compare with the engine and with Quint
+        if: ${{ !cancelled() && steps.check.conclusion == 'success' }}
+        run: |
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          status=0
+          oracle/run.sh > "$RUNNER_TEMP/oracle.log" || status=$?
+          cat "$RUNNER_TEMP/oracle.log"
+          grep -vE '^ok |on record\]' "$RUNNER_TEMP/oracle.log" >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - name: Fuzz with fixed seeds
+        if: ${{ !cancelled() && steps.check.conclusion == 'success' }}
+        run: |
+          status=0
+          oracle/fuzz/run.sh 1 300 > "$RUNNER_TEMP/fuzz.log" || status=$?
+          cat "$RUNNER_TEMP/fuzz.log"
+          tail -n 1 "$RUNNER_TEMP/fuzz.log" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - name: Keep the logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: lean-battle-core-logs
+          if-no-files-found: ignore
+          include-hidden-files: true
+          path: |
+            formal/lean-battle-core/oracle/.logs
+            formal/lean-battle-core/oracle/fuzz/.work/new

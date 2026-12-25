@@ -1,0 +1,26 @@
+grant 2 burning-hands
+end
+attack 0
+d20 20
+dice 12
+end
+burning-hands 0
+dice 6
+d20 1
+end
+end
+d20 20
+stand-up
+end
+attack 0
+d20 20
+dice 3
+end
+burning-hands 0
+dice 3
+d20 20
+end
+end
+d20 1
+end
+end

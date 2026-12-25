@@ -1,0 +1,9 @@
+{
+  "about": "The Bard takes its d8 off an attack roll that hits somebody else.",
+  "roster": [
+    {"id": "bard", "sheet": "caster-bard", "init": 3, "with": {"content": true, "level": 5, "maxHp": 38, "features": ["cutting-words", "bardic-inspiration"], "uses": {}, "subclass": "bard_college_of_lore", "slots": [4, 3, 2], "spells": [], "cantrips": []}},
+    {"id": "fighter", "sheet": "fighter5", "init": 5, "with": {"content": true, "features": [], "uses": {}}},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 25}
+  ],
+  "inputs": ["greatclub fighter", "d20 12", "cutting-words", "dice 8", "end"]
+}

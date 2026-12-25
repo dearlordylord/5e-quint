@@ -1,0 +1,38 @@
+{
+ "about": "A Potion of Giant Strength counts for a Strength save: 3, and 8 for a score of 27, and 3 for the proficiency meet a DC of 14.",
+ "roster": [
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "content": true,
+    "features": [
+     "extra-attack"
+    ],
+    "uses": {
+     "potion-of-giant-strength-cloud": 1
+    },
+    "items": [
+     "potion-of-giant-strength-cloud"
+    ]
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 20,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "potion-of-giant-strength-cloud fighter",
+  "end",
+  [
+   "grapple fighter",
+   "d20 3 for=fighter.str"
+  ],
+  "end"
+ ]
+}

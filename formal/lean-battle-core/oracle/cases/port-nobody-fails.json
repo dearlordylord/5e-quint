@@ -1,0 +1,9 @@
+{
+  "about": "Everybody makes the save against Bane. Does the caster still concentrate? F22.",
+  "known": {"finding": "F22", "says": "at input 1 \"bane a & d20 20\": TS [+ cleric has concentrating] Lean []"},
+  "roster": [
+    {"id": "cleric", "sheet": "caster-cleric", "init": 25, "with": {"spells": ["bane"], "cantrips": []}},
+    {"id": "a", "sheet": "srd-ogre", "init": 5}
+  ],
+  "inputs": [["bane a", "d20 20"]]
+}

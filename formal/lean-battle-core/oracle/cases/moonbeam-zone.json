@@ -1,0 +1,10 @@
+{
+  "handWritten": "a cast for an empty place is a word of the hand-written module only",
+  "about": "Moonbeam: a save on ending a turn inside and on entering, once per turn. Gone with the Concentration.",
+  "roster": [
+    {"id": "druid", "sheet": "druid3", "init": 25},
+    {"id": "fighter", "sheet": "fighter5", "init": 18, "team": "foes"},
+    {"id": "rogue", "sheet": "rogue5", "init": 12, "team": "foes"}
+  ],
+  "inputs": ["moonbeam-empty", "end", "end @fighter:in-moonbeam", "d20 9", "dice 3 4", "move @rogue:into-moonbeam", "d20 11", "dice 5 6", "move @rogue:into-moonbeam", "end @rogue:in-moonbeam", "end", "attack druid", "d20 15", "dice 8", "d20 2", "end @fighter:in-moonbeam", "end @rogue:in-moonbeam", "end"]
+}

@@ -1,0 +1,24 @@
+attack 3
+d20 11
+dice 8
+second-wind
+dice 4
+attack 2
+end
+attack 1
+d20 13
+dice 3
+end
+attack 0
+d20 1
+end
+sacred-flame 3
+d20 5
+dice 8
+end
+attack 2
+d20 20
+dice 1
+dice 17
+dice 8
+end

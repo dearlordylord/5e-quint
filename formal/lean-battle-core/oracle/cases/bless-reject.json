@@ -1,0 +1,10 @@
+{
+  "about": "At most three targets, one slot per turn, no die out of range.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "fighter", "sheet": "fighter1", "init": 16},
+    {"id": "warlock", "sheet": "warlock1", "init": 15},
+    {"id": "goblin", "sheet": "goblin", "init": 10}
+  ],
+  "inputs": ["bless cleric fighter warlock goblin", "bless fighter", "bless cleric", "end", "end", "end", "attack goblin", "d20 7", "d20 7 +5", "d20 2 +1", "end"]
+}

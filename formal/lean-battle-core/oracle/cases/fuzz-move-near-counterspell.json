@@ -1,0 +1,28 @@
+{
+ "about": "Moving is no spell, whoever knows Counterspell.",
+ "roster": [
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 25,
+   "team": "party"
+  },
+  {
+   "id": "mage",
+   "sheet": "caster-wizard",
+   "init": 20,
+   "team": "foes",
+   "with": {
+    "spells": [
+     "counterspell"
+    ],
+    "cantrips": []
+   }
+  }
+ ],
+ "inputs": [
+  "move",
+  "move",
+  "end"
+ ]
+}

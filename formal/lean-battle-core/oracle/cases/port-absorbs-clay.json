@@ -1,0 +1,50 @@
+{
+ "about": "clay-golem regains what acid-arrow would do to it.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "acid-arrow",
+     "fire-bolt"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "golem",
+   "sheet": "srd-clay-golem",
+   "init": 15,
+   "team": "foes"
+  },
+  {
+   "id": "knight",
+   "sheet": "fighter5",
+   "init": 5,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  [
+   "attack golem",
+   "d20 20",
+   "dice 1 1"
+  ],
+  "end",
+  "end",
+  "end",
+  [
+   "acid-arrow golem",
+   "d20 19",
+   "dice 3 3 3 3"
+  ],
+  "end"
+ ],
+ "known": {
+  "finding": "F26",
+  "says": "at input 5 \"acid-arrow golem & d20 19 & dice 3 3 3 3\": TS [] Lean [golem.hp: 121 -> 123]"
+ }
+}

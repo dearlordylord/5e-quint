@@ -1,0 +1,8 @@
+{
+  "about": "The dodger has Advantage on Dexterity saves.",
+  "roster": [
+    {"id": "goblin", "sheet": "goblin", "init": 25},
+    {"id": "cleric", "sheet": "cleric3", "init": 18}
+  ],
+  "inputs": ["dodge", "end", "sacred-flame goblin", "d20 3 15", "end"]
+}

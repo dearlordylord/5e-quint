@@ -1,0 +1,15 @@
+grant 0 srd-ogre
+grant 2 srd-zombie
+grant 3 srd-ogre
+attack 2
+d20 15
+dice 8
+end
+end
+end
+end
+attack 2
+d20 15
+dice 2
+d20 8
+end

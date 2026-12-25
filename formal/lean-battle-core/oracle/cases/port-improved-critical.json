@@ -1,0 +1,35 @@
+{
+ "about": "A 19 that hits is a Critical Hit, an 18 is not. Against a high Armor Class the 19 has to hit first.",
+ "roster": [
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "content": true,
+    "features": [
+     "improved-critical",
+     "fighter-extra-attack"
+    ],
+    "uses": {},
+    "subclass": "fighter_champion"
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 5,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "attack ogre",
+  "d20 19",
+  "dice 1 1",
+  "attack-again ogre",
+  "d20 18",
+  "dice 1",
+  "end"
+ ]
+}

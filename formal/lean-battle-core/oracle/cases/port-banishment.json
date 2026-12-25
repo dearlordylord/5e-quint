@@ -1,0 +1,48 @@
+{
+ "about": "A banished creature is no target and does nothing. When the Concentration ends it is back.",
+ "roster": [
+  {
+   "id": "w",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "banishment",
+     "fireball"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 5,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  [
+   "banishment ogre",
+   "d20 2"
+  ],
+  "end",
+  "greatclub fighter",
+  "end",
+  "attack ogre",
+  "end",
+  "end",
+  "end",
+  [
+   "attack ogre",
+   "d20 2"
+  ],
+  "end"
+ ]
+}

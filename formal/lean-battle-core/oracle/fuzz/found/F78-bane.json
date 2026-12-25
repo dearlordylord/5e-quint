@@ -1,0 +1,75 @@
+{
+ "about": "Found by the fuzzer at seed 1656, 2057.",
+ "roster": [
+  {
+   "id": "bard",
+   "sheet": "caster-bard",
+   "with": {
+    "content": true,
+    "class": "bard",
+    "level": 6,
+    "abilities": [
+     10,
+     14,
+     14,
+     16,
+     16,
+     16
+    ],
+    "saves": [
+     "dex",
+     "cha"
+    ],
+    "ac": 12,
+    "uses": {},
+    "speed": 30,
+    "maxHp": 45,
+    "features": [
+     "bardic-inspiration"
+    ],
+    "slots": [
+     4,
+     3,
+     3
+    ],
+    "weaponUse": "dex",
+    "without": [
+     "stunning-strike",
+     "divine-smite",
+     "deflect-attacks",
+     "uncanny-dodge",
+     "hellish-rebuke",
+     "cutting-words",
+     "cutting-words.damage",
+     "sneak-attack"
+    ],
+    "cantrips": [],
+    "spells": [
+     "bane"
+    ]
+   },
+   "init": 25,
+   "team": "party"
+  },
+  {
+   "id": "ogrezombie",
+   "sheet": "srd-ogre",
+   "init": 20,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "bane ogrezombie",
+  "d20 10 for=ogrezombie.cha",
+  "end",
+  "end",
+  [
+   "bane ogrezombie",
+   "d20 10 -1 for=ogrezombie.cha"
+  ]
+ ],
+ "known": {
+  "finding": "F78",
+  "says": "at input 5 \"bane ogrezombie & d20 10 -1 for=ogrezombie.cha\": TS [accepted; bard.slot1: 3 -> 2; turn.action: 1 -> 0; asks: command] Lean [rejected: bad-dice; asks: save by ogrezombie cha]"
+ }
+}

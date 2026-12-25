@@ -1,0 +1,8 @@
+{
+ "about": "Death Ward is of level 4, so Dispel Magic from a slot of level 3 needs a check of DC 14 with Intelligence 16: a 10 fails, an 11 is enough.",
+ "roster": [
+  {"id": "cleric", "sheet": "caster-cleric", "init": 25, "team": "party", "with": {"spells": ["death-ward"], "cantrips": []}},
+  {"id": "wizard", "sheet": "caster-wizard", "init": 20, "team": "foes", "with": {"spells": ["dispel-magic"], "cantrips": []}}
+ ],
+ "inputs": ["death-ward cleric", "end", "dispel-magic cleric", "d20 10", "end", "end", "dispel-magic cleric", "d20 11", "end"]
+}

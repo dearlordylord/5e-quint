@@ -1,0 +1,38 @@
+grant 0 srd-lich
+grant 0 srd-enlarge-reduce.int
+grant 0 srd-moonbeam.wis
+grant 1 srd-ogre
+grant 2 srd-ogre
+grant 3 shift
+srd-enlarge-reduce.int/reduce 2
+d20 1
+end
+end
+decline
+attack 1
+d20 15
+dice 4
+dice 16
+end
+decline
+end
+decline
+srd-moonbeam.wis 3
+dice 2
+d20 1
+end
+shift
+end
+decline
+end
+decline
+end
+decline
+end
+end
+decline
+attack 0
+d20 15
+decline
+dice 1
+dice 2

@@ -1,0 +1,9 @@
+{
+  "about": "One more action.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter2", "init": 20},
+    {"id": "goblin", "sheet": "goblin", "init": 15},
+    {"id": "skeleton", "sheet": "skeleton", "init": 10}
+  ],
+  "inputs": ["attack goblin", "d20 12", "dice 1", "action-surge", "attack skeleton", "d20 12", "dice 2", "end"]
+}

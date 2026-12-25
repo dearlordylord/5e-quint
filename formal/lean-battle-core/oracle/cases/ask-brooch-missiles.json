@@ -1,0 +1,53 @@
+{
+ "about": "\"you have Immunity to damage from the Magic Missile spell\"",
+ "roster": [
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "content": true,
+    "features": [
+     "extra-attack"
+    ],
+    "uses": {},
+    "armor": "chain_mail",
+    "abilities": [
+     16,
+     14,
+     14,
+     10,
+     10,
+     10
+    ],
+    "items": [
+     "brooch-of-shielding"
+    ]
+   }
+  },
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 15,
+   "team": "foes",
+   "with": {
+    "spells": [
+     "magic-missile"
+    ],
+    "cantrips": []
+   }
+  }
+ ],
+ "inputs": [
+  "end",
+  [
+   "magic-missile fighter fighter fighter",
+   "dice 4",
+   "dice 4",
+   "dice 4"
+  ],
+  "end"
+ ],
+ "known": {"finding": "F52", "says": "at input 2 \"magic-missile fighter fighter fighter & dice 4 & dice 4 & dice 4\": TS [accepted] Lean [rejected: unexpected-input]"}
+}

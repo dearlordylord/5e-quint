@@ -1,0 +1,8 @@
+{
+ "about": "Restrained, and Petrified if the save at the end of the next turn fails too.",
+ "roster": [
+  {"id": "cockatrice", "sheet": "srd-cockatrice", "init": 25, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party"}
+ ],
+ "inputs": [["petrifying-bite fighter", "d20 18", "dice 2", "d20 1"], "end", ["end", "d20 2"], "end", "end"]
+}

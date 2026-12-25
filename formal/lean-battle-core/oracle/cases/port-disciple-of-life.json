@@ -1,0 +1,8 @@
+{
+  "about": "2 and the level of the slot more for each creature that a spell heals.",
+  "roster": [
+    {"id": "cleric", "sheet": "caster-cleric", "init": 25, "hp": 5, "with": {"level": 3, "maxHp": 24, "slots": [4, 2], "subclass": "cleric_life_domain", "spells": ["cure-wounds"], "cantrips": [], "content": true, "features": ["disciple-of-life"], "uses": {}}},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 5, "team": "foes"}
+  ],
+  "inputs": [["cure-wounds cleric", "dice 1 1"], "end", "end", "end"]
+}

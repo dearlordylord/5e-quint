@@ -1,0 +1,49 @@
+grant 0 rage
+grant 0 reckless-attack
+grant 0 extra-attack
+grant 0 action-surge
+grant 1 bless
+grant 1 healing-word
+grant 1 guiding-bolt
+grant 2 bane
+grant 2 shield
+rage
+reckless-attack 3
+d20 15 4
+dice 1
+attack-again 3
+d20 3 2
+attack-again 3
+action-surge
+action-surge
+dodge
+end
+attack 0
+d20 18
+dice 4
+end
+bane 0 1
+d20 2
+d20 15
+end
+bless 0 1
+healing-word 0
+end
+attack 3
+d20 12 -3
+dice 1
+attack-again 2
+d20 10 +0
+shield
+leave-reach 2
+end
+attack 1
+d20 20
+dice 4
+d20 2 +1
+end
+end
+guiding-bolt 2
+d20 18
+decline
+dice 14

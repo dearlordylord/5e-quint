@@ -1,0 +1,51 @@
+{
+ "about": "An Elf has Advantage on the save against Hypnotic Pattern, not on the one against Hold Person, and on no repeated save of it.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "foes",
+   "with": {
+    "spells": [
+     "hypnotic-pattern",
+     "hold-person"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 5,
+   "team": "party",
+   "with": {
+    "content": true,
+    "species": "elf",
+    "features": [
+     "species-elf-fey-ancestry"
+    ],
+    "uses": {}
+   }
+  }
+ ],
+ "inputs": [
+  [
+   "hypnotic-pattern fighter",
+   "d20 2 20"
+  ],
+  "end",
+  "end",
+  [
+   "hold-person fighter",
+   "d20 2"
+  ],
+  "end",
+  "d20 20",
+  "end"
+ ],
+ "known": {
+  "finding": "F30",
+  "says": "at input 1 \"hypnotic-pattern fighter & d20 2 20\": TS [rejected: bad-roll-shape; asks: save by fighter wis] Lean [accepted; turn.action: 1 -> 0; wizard.slot3: 3 -> 2; asks: command]"
+ }
+}

@@ -1,0 +1,38 @@
+grant 1 srd-ogre
+grant 2 srd-crocodile
+grant 3 srd-tyrannosaurus-rex
+end
+attack 1
+d20 10
+dice 4
+end
+attack 0
+d20 15
+dice 1
+end
+end
+escape
+d20 20
+end
+attack 0
+attack 1 #1
+attack 0 #1
+d20 2
+end
+attack 0
+d20 15
+dice 1
+end
+move
+end
+release 0
+torn-away 0
+move
+end
+attack 0
+release 1
+attack 0
+d20 2
+end
+release 0
+attack 1

@@ -1,0 +1,2088 @@
+case	result	disagreement or reason, 5e-quint 0d4c8409d
+aboleth--more-saves	ok	
+aboleth--saves	ok	
+aboleth--tentacle	ok	
+adamantine-armor	ok	
+adult-black-dragon--acid-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+adult-black-dragon--casts-acid-arrow	ok	
+adult-black-dragon--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+adult-black-dragon--casts-fear	ok	
+adult-black-dragon--casts-vitriolic-sphere	ok	
+adult-black-dragon--more-saves	ok	
+adult-black-dragon--rend	ok	
+adult-black-dragon--saves	ok	
+adult-blue-dragon--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+adult-blue-dragon--casts-invisibility	ok	
+adult-blue-dragon--casts-sending	SKIP	outside-battle: unsupportedProfile
+adult-blue-dragon--lightning-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+adult-blue-dragon--more-saves	ok	
+adult-blue-dragon--rend	ok	
+adult-blue-dragon--saves	ok	
+adult-brass-dragon--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+adult-brass-dragon--casts-detect-thoughts	SKIP	outside-battle: unsupportedProfile
+adult-brass-dragon--casts-scorching-ray	SKIP	outside-battle: missingCasterAttackBonus
+adult-brass-dragon--casts-speak-with-animals	SKIP	outside-battle: unsupportedProfile
+adult-brass-dragon--fire-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+adult-brass-dragon--more-saves	ok	
+adult-brass-dragon--rend	ok	
+adult-brass-dragon--saves	ok	
+adult-bronze-dragon--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+adult-bronze-dragon--casts-detect-thoughts	SKIP	outside-battle: unsupportedProfile
+adult-bronze-dragon--casts-guiding-bolt	ok	
+adult-bronze-dragon--casts-speak-with-animals	SKIP	outside-battle: unsupportedProfile
+adult-bronze-dragon--casts-thaumaturgy	ok	
+adult-bronze-dragon--casts-water-breathing	SKIP	outside-battle: unsupportedProfile
+adult-bronze-dragon--lightning-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+adult-bronze-dragon--more-saves	ok	
+adult-bronze-dragon--rend	ok	
+adult-bronze-dragon--saves	ok	
+adult-copper-dragon--acid-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+adult-copper-dragon--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+adult-copper-dragon--casts-greater-restoration	SKIP	outside-battle: unsupportedProfile
+adult-copper-dragon--casts-major-image	SKIP	outside-battle: unsupportedProfile
+adult-copper-dragon--more-saves	ok	
+adult-copper-dragon--rend	ok	
+adult-copper-dragon--saves	ok	
+adult-gold-dragon--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+adult-gold-dragon--casts-flame-strike	ok	
+adult-gold-dragon--casts-guiding-bolt	ok	
+adult-gold-dragon--casts-zone-of-truth	SKIP	outside-battle: unsupportedProfile
+adult-gold-dragon--fire-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+adult-gold-dragon--more-saves	ok	
+adult-gold-dragon--rend	ok	
+adult-gold-dragon--saves	ok	
+adult-green-dragon--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+adult-green-dragon--more-saves	ok	
+adult-green-dragon--poison-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+adult-green-dragon--rend	ok	
+adult-green-dragon--saves	ok	
+adult-red-dragon--casts-command	ok	
+adult-red-dragon--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+adult-red-dragon--casts-fireball	ok	
+adult-red-dragon--casts-scorching-ray	ok	
+adult-red-dragon--fire-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+adult-red-dragon--more-saves	ok	
+adult-red-dragon--rend	ok	
+adult-red-dragon--saves	ok	
+adult-silver-dragon--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+adult-silver-dragon--casts-hold-monster	ok	
+adult-silver-dragon--casts-ice-knife	ok	
+adult-silver-dragon--casts-ice-storm	ok	
+adult-silver-dragon--casts-zone-of-truth	SKIP	outside-battle: unsupportedProfile
+adult-silver-dragon--cold-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+adult-silver-dragon--more-saves	ok	
+adult-silver-dragon--rend	ok	
+adult-silver-dragon--saves	ok	
+adult-white-dragon--cold-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+adult-white-dragon--more-saves	ok	
+adult-white-dragon--multiattack	ok	
+adult-white-dragon--rend	ok	
+adult-white-dragon--saves	ok	
+air-elemental--more-saves	ok	
+air-elemental--multiattack	ok	
+air-elemental--saves	ok	
+air-elemental--thunderous-slam	ok	
+allosaurus--bite	ok	
+allosaurus--claws	ok	
+allosaurus--claws-charged	ok	
+allosaurus--more-saves	ok	
+allosaurus--saves	ok	
+amulet-of-health	ok	
+ancient-black-dragon--acid-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+ancient-black-dragon--casts-acid-arrow	ok	
+ancient-black-dragon--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+ancient-black-dragon--casts-fear	ok	
+ancient-black-dragon--casts-vitriolic-sphere	ok	
+ancient-black-dragon--more-saves	ok	
+ancient-black-dragon--rend	ok	
+ancient-black-dragon--saves	ok	
+ancient-blue-dragon--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+ancient-blue-dragon--casts-invisibility	ok	
+ancient-blue-dragon--casts-sending	SKIP	outside-battle: unsupportedProfile
+ancient-blue-dragon--lightning-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+ancient-blue-dragon--more-saves	ok	
+ancient-blue-dragon--rend	ok	
+ancient-blue-dragon--saves	ok	
+ancient-brass-dragon--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+ancient-brass-dragon--casts-detect-thoughts	SKIP	outside-battle: unsupportedProfile
+ancient-brass-dragon--casts-scorching-ray	SKIP	outside-battle: missingCasterAttackBonus
+ancient-brass-dragon--casts-speak-with-animals	SKIP	outside-battle: unsupportedProfile
+ancient-brass-dragon--fire-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+ancient-brass-dragon--more-saves	ok	
+ancient-brass-dragon--rend	ok	
+ancient-brass-dragon--saves	ok	
+ancient-bronze-dragon--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+ancient-bronze-dragon--casts-detect-thoughts	SKIP	outside-battle: unsupportedProfile
+ancient-bronze-dragon--casts-guiding-bolt	ok	
+ancient-bronze-dragon--casts-speak-with-animals	SKIP	outside-battle: unsupportedProfile
+ancient-bronze-dragon--casts-thaumaturgy	ok	
+ancient-bronze-dragon--casts-water-breathing	SKIP	outside-battle: unsupportedProfile
+ancient-bronze-dragon--lightning-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+ancient-bronze-dragon--more-saves	ok	
+ancient-bronze-dragon--rend	ok	
+ancient-bronze-dragon--saves	ok	
+ancient-copper-dragon--acid-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+ancient-copper-dragon--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+ancient-copper-dragon--casts-greater-restoration	SKIP	outside-battle: unsupportedProfile
+ancient-copper-dragon--casts-major-image	SKIP	outside-battle: unsupportedProfile
+ancient-copper-dragon--more-saves	ok	
+ancient-copper-dragon--rend	ok	
+ancient-copper-dragon--saves	ok	
+ancient-gold-dragon--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+ancient-gold-dragon--casts-flame-strike	ok	
+ancient-gold-dragon--casts-guiding-bolt	ok	
+ancient-gold-dragon--casts-zone-of-truth	SKIP	outside-battle: unsupportedProfile
+ancient-gold-dragon--fire-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+ancient-gold-dragon--more-saves	ok	
+ancient-gold-dragon--rend	ok	
+ancient-gold-dragon--saves	ok	
+ancient-green-dragon--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+ancient-green-dragon--more-saves	ok	
+ancient-green-dragon--poison-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+ancient-green-dragon--rend	ok	
+ancient-green-dragon--saves	ok	
+ancient-red-dragon--casts-command	ok	
+ancient-red-dragon--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+ancient-red-dragon--casts-fireball	ok	
+ancient-red-dragon--casts-scorching-ray	ok	
+ancient-red-dragon--fire-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+ancient-red-dragon--more-saves	ok	
+ancient-red-dragon--rend	ok	
+ancient-red-dragon--saves	ok	
+ancient-silver-dragon--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+ancient-silver-dragon--casts-hold-monster	ok	
+ancient-silver-dragon--casts-ice-knife	ok	
+ancient-silver-dragon--casts-ice-storm	ok	
+ancient-silver-dragon--casts-zone-of-truth	SKIP	outside-battle: unsupportedProfile
+ancient-silver-dragon--cold-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+ancient-silver-dragon--more-saves	ok	
+ancient-silver-dragon--rend	ok	
+ancient-silver-dragon--saves	ok	
+ancient-white-dragon--cold-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+ancient-white-dragon--more-saves	ok	
+ancient-white-dragon--multiattack	ok	
+ancient-white-dragon--rend	ok	
+ancient-white-dragon--saves	ok	
+animated-armor--more-saves	ok	
+animated-armor--multiattack	ok	
+animated-armor--saves	ok	
+animated-armor--slam	ok	
+animated-flying-sword--more-saves	ok	
+animated-flying-sword--saves	ok	
+animated-flying-sword--slash	ok	
+animated-rug-of-smothering--more-saves	ok	
+animated-rug-of-smothering--saves	ok	
+animated-rug-of-smothering--smother	ok	
+ankheg--acid-spray	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+ankheg--bite	ok	
+ankheg--bite-held	ok	
+ankheg--more-saves	ok	
+ankheg--saves	ok	
+ankylosaurus--more-saves	ok	
+ankylosaurus--multiattack	ok	
+ankylosaurus--saves	ok	
+ankylosaurus--tail	ok	
+ape--fist	ok	
+ape--more-saves	ok	
+ape--multiattack	ok	
+ape--rock	ok	
+ape--saves	ok	
+archelon--bite	ok	
+archelon--more-saves	ok	
+archelon--multiattack	ok	
+archelon--saves	ok	
+archmage--arcane-burst	ok	
+archmage--casts-cone-of-cold	ok	
+archmage--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+archmage--casts-detect-thoughts	SKIP	outside-battle: unsupportedProfile
+archmage--casts-fly	ok	
+archmage--casts-invisibility	ok	
+archmage--casts-light	ok	
+archmage--casts-lightning-bolt	ok	
+archmage--casts-prestidigitation	SKIP	outside-battle: unsupportedProfile
+archmage--more-saves	ok	
+archmage--multiattack	ok	
+archmage--saves	ok	
+armor-1-2-or-3--armor-plus-1	ok	
+armor-1-2-or-3--armor-plus-2	ok	
+armor-1-2-or-3--armor-plus-3	ok	
+armor-breastplate	SKIP	not-in-catalog: Unknown Unit id: armor_breastplate"
+armor-chain-mail	ok	
+armor-chain-shirt	ok	
+armor-half-plate-armor	ok	
+armor-hide-armor	ok	
+armor-leather	ok	
+armor-padded-armor	ok	
+armor-plate	ok	
+armor-ring-mail	ok	
+armor-scale-mail	ok	
+armor-splint-armor	ok	
+armor-studded-leather-armor	ok	
+assassin--light-crossbow	ok	
+assassin--more-saves	ok	
+assassin--multiattack	ok	
+assassin--saves	ok	
+assassin--shortsword	ok	
+awakened-shrub--more-saves	ok	
+awakened-shrub--rake	ok	
+awakened-shrub--saves	ok	
+awakened-tree--more-saves	ok	
+awakened-tree--saves	ok	
+awakened-tree--slam	ok	
+axe-beak--beak	ok	
+axe-beak--more-saves	ok	
+axe-beak--saves	ok	
+azer-sentinel--burning-hammer	ok	
+azer-sentinel--more-saves	ok	
+azer-sentinel--saves	ok	
+baboon--bite	ok	
+baboon--more-saves	ok	
+baboon--saves	ok	
+badger--bite	ok	
+badger--more-saves	ok	
+badger--saves	ok	
+balor--flame-whip	ok	
+balor--lightning-blade	ok	
+balor--more-saves	ok	
+balor--multiattack	ok	
+balor--saves	ok	
+bandit--light-crossbow	ok	
+bandit--more-saves	ok	
+bandit--saves	ok	
+bandit--scimitar	ok	
+bandit-captain--more-saves	ok	
+bandit-captain--multiattack	ok	
+bandit-captain--pistol	ok	
+bandit-captain--saves	ok	
+bandit-captain--scimitar	ok	
+barbarian-brutal-strike--forceful	ok	
+barbarian-brutal-strike--hamstring	ok	
+barbarian-danger-sense--level-2	ok	
+barbarian-danger-sense--level-6	ok	
+barbarian-extra-attack--level-5	ok	
+barbarian-extra-attack--level-9	ok	
+barbarian-fast-movement--level-5	ok	
+barbarian-fast-movement--level-9	ok	
+barbarian-frenzy--rage	ok	
+barbarian-primal-champion--level-20	SKIP	not-in-catalog: barbarian_primal_champion
+barbarian-reckless-attack--both	ok	
+barbarian-retaliation--hit	ok	
+barbarian-unarmored-defense--level-1	ok	
+barbarian-unarmored-defense--level-5	ok	
+barbed-devil--claws	ok	
+barbed-devil--hurl-flame	ok	
+barbed-devil--more-saves	ok	
+barbed-devil--saves	ok	
+barbed-devil--tail	ok	
+bard-bardic-inspiration--level-1	ok	
+bard-bardic-inspiration--level-10	ok	
+bard-bardic-inspiration--level-5	ok	
+bard-cutting-words--level-3	ok	
+bard-cutting-words--level-5	ok	
+bard-font-of-inspiration--level-10	DIFF	[F25] at input 12 "font-of-inspiration/slot-1": TS [rejected: not-available] Lean [accepted; hero.slot1: 4 -> 3]
+bard-font-of-inspiration--level-5	DIFF	[F25] at input 12 "font-of-inspiration/slot-1": TS [rejected: not-available] Lean [accepted; hero.slot1: 4 -> 3]
+basilisk--bite	ok	
+basilisk--more-saves	ok	
+basilisk--saves	ok	
+bat--bite	ok	
+bat--more-saves	ok	
+bat--saves	ok	
+behir--bite	ok	
+behir--lightning-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+behir--more-saves	ok	
+behir--saves	ok	
+berserker--greataxe	ok	
+berserker--greataxe-bloodied	ok	
+berserker--more-saves	ok	
+berserker--saves	ok	
+black-bear--more-saves	ok	
+black-bear--multiattack	ok	
+black-bear--rend	ok	
+black-bear--saves	ok	
+black-dragon-wyrmling--acid-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+black-dragon-wyrmling--more-saves	ok	
+black-dragon-wyrmling--multiattack	ok	
+black-dragon-wyrmling--rend	ok	
+black-dragon-wyrmling--saves	ok	
+black-pudding--more-saves	ok	
+black-pudding--saves	ok	
+blink-dog--bite	ok	
+blink-dog--more-saves	ok	
+blink-dog--saves	ok	
+blood-hawk--beak	ok	
+blood-hawk--beak-bloodied	ok	
+blood-hawk--more-saves	ok	
+blood-hawk--saves	ok	
+blue-dragon-wyrmling--lightning-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+blue-dragon-wyrmling--more-saves	ok	
+blue-dragon-wyrmling--multiattack	ok	
+blue-dragon-wyrmling--rend	ok	
+blue-dragon-wyrmling--saves	ok	
+boar--gore	ok	
+boar--gore-bloodied	ok	
+boar--gore-charged	ok	
+boar--more-saves	ok	
+boar--saves	ok	
+bone-devil--claw	ok	
+bone-devil--infernal-sting	ok	
+bone-devil--more-saves	ok	
+bone-devil--multiattack	ok	
+bone-devil--saves	ok	
+bracers-of-defense	ok	
+brass-dragon-wyrmling--fire-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+brass-dragon-wyrmling--more-saves	ok	
+brass-dragon-wyrmling--rend	ok	
+brass-dragon-wyrmling--saves	ok	
+brazier-of-commanding-fire-elementals	SKIP	not-in-catalog: brazier-of-commanding-fire-elementals
+bronze-dragon-wyrmling--lightning-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+bronze-dragon-wyrmling--more-saves	ok	
+bronze-dragon-wyrmling--multiattack	ok	
+bronze-dragon-wyrmling--rend	ok	
+bronze-dragon-wyrmling--saves	ok	
+brooch-of-shielding	ok	
+brown-bear--bite	ok	
+brown-bear--claw	ok	
+brown-bear--more-saves	ok	
+brown-bear--multiattack	ok	
+brown-bear--saves	ok	
+bugbear-stalker--javelin	ok	
+bugbear-stalker--more-saves	ok	
+bugbear-stalker--morningstar	ok	
+bugbear-stalker--multiattack	ok	
+bugbear-stalker--saves	ok	
+bugbear-warrior--grab	ok	
+bugbear-warrior--light-hammer	ok	
+bugbear-warrior--light-hammer-held	ok	
+bugbear-warrior--more-saves	ok	
+bugbear-warrior--saves	ok	
+bulette--bite	ok	
+bulette--more-saves	ok	
+bulette--multiattack	ok	
+bulette--saves	ok	
+camel--bite	ok	
+camel--more-saves	ok	
+camel--saves	ok	
+cat--more-saves	ok	
+cat--saves	ok	
+cat--scratch	ok	
+censer-of-controlling-air-elementals	SKIP	not-in-catalog: censer-of-controlling-air-elementals
+centaur-trooper--longbow	ok	
+centaur-trooper--more-saves	ok	
+centaur-trooper--multiattack	ok	
+centaur-trooper--pike	ok	
+centaur-trooper--saves	ok	
+chain-devil--chain	ok	
+chain-devil--more-saves	ok	
+chain-devil--saves	ok	
+chime-of-opening	SKIP	not-in-catalog: chime-of-opening
+chimera--bite	ok	
+chimera--claw	ok	
+chimera--fire-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+chimera--more-saves	ok	
+chimera--ram	ok	
+chimera--saves	ok	
+chuul--more-saves	ok	
+chuul--pincer	ok	
+chuul--saves	ok	
+clay-golem--more-saves	ok	
+clay-golem--saves	ok	
+clay-golem--slam	ok	
+cleric-blessed-healer--slots	ok	
+cleric-blessed-strikes--divine-strike-14	ok	
+cleric-blessed-strikes--divine-strike-7	ok	
+cleric-blessed-strikes--potent-14	ok	
+cleric-blessed-strikes--potent-7	ok	
+cleric-disciple-of-life--slots	ok	
+cleric-preserve-life--shares	ok	
+cleric-turn-undead--edge	ok	
+cloak-of-protection	ok	
+cloaker--attach	ok	
+cloaker--more-saves	ok	
+cloaker--multiattack	ok	
+cloaker--saves	ok	
+cloaker--tail	ok	
+cloud-giant--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+cloud-giant--casts-fog-cloud	ok	
+cloud-giant--casts-gaseous-form	SKIP	outside-battle: unsupportedProfile
+cloud-giant--casts-light	ok	
+cloud-giant--more-saves	ok	
+cloud-giant--saves	ok	
+cloud-giant--thundercloud	ok	
+cloud-giant--thunderous-mace	ok	
+cockatrice--more-saves	ok	
+cockatrice--petrifying-bite	ok	
+cockatrice--saves	ok	
+commoner--club	ok	
+commoner--more-saves	ok	
+commoner--saves	ok	
+constrictor-snake--bite	ok	
+constrictor-snake--more-saves	ok	
+constrictor-snake--saves	ok	
+copper-dragon-wyrmling--acid-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+copper-dragon-wyrmling--more-saves	ok	
+copper-dragon-wyrmling--rend	ok	
+copper-dragon-wyrmling--saves	ok	
+couatl--bite	ok	
+couatl--casts-create-food-and-water	SKIP	outside-battle: unsupportedProfile
+couatl--casts-detect-evil-and-good	SKIP	outside-battle: unsupportedProfile
+couatl--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+couatl--casts-detect-thoughts	SKIP	outside-battle: unsupportedProfile
+couatl--casts-greater-restoration	SKIP	outside-battle: unsupportedProfile
+couatl--casts-sleep	ok	
+couatl--more-saves	ok	
+couatl--saves	ok	
+crab--claw	ok	
+crab--more-saves	ok	
+crab--saves	ok	
+crocodile--bite	ok	
+crocodile--more-saves	ok	
+crocodile--saves	ok	
+cultist--more-saves	ok	
+cultist--ritual-sickle	ok	
+cultist--saves	ok	
+cultist-fanatic--casts-command	ok	
+cultist-fanatic--casts-hold-person	ok	
+cultist-fanatic--casts-light	ok	
+cultist-fanatic--casts-thaumaturgy	ok	
+cultist-fanatic--more-saves	ok	
+cultist-fanatic--pact-blade	ok	
+cultist-fanatic--saves	ok	
+darkmantle--crush	ok	
+darkmantle--more-saves	ok	
+darkmantle--saves	ok	
+death-dog--bite	ok	
+death-dog--more-saves	ok	
+death-dog--multiattack	ok	
+death-dog--saves	ok	
+deer--more-saves	ok	
+deer--ram	ok	
+deer--saves	ok	
+defender	SKIP	not-in-catalog: defender
+defense--battery	ok	
+deva--casts-detect-evil-and-good	SKIP	outside-battle: unsupportedProfile
+deva--holy-mace	ok	
+deva--more-saves	ok	
+deva--multiattack	ok	
+deva--saves	ok	
+dire-wolf--bite	ok	
+dire-wolf--more-saves	ok	
+dire-wolf--saves	ok	
+djinni--casts-detect-evil-and-good	SKIP	outside-battle: unsupportedProfile
+djinni--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+djinni--casts-gaseous-form	SKIP	outside-battle: unsupportedProfile
+djinni--casts-invisibility	ok	
+djinni--casts-major-image	SKIP	outside-battle: unsupportedProfile
+djinni--casts-tongues	SKIP	outside-battle: unsupportedProfile
+djinni--more-saves	ok	
+djinni--multiattack	ok	
+djinni--saves	ok	
+djinni--storm-blade	ok	
+djinni--storm-bolt	ok	
+doppelganger--casts-detect-thoughts	SKIP	outside-battle: unsupportedProfile
+doppelganger--more-saves	ok	
+doppelganger--saves	ok	
+doppelganger--slam	ok	
+draft-horse--hooves	ok	
+draft-horse--more-saves	ok	
+draft-horse--saves	ok	
+dragon-turtle--bite	ok	
+dragon-turtle--more-saves	ok	
+dragon-turtle--saves	ok	
+dragon-turtle--tail	ok	
+dretch--more-saves	ok	
+dretch--rend	ok	
+dretch--saves	ok	
+drider--foreleg	ok	
+drider--more-saves	ok	
+drider--multiattack	ok	
+drider--poison-burst	ok	
+drider--saves	ok	
+druid--casts-animal-messenger	SKIP	outside-battle: unsupportedProfile
+druid--casts-entangle	ok	
+druid--casts-longstrider	ok	
+druid--casts-moonbeam	DIFF	[F18] at input 1 "moonbeam target1 target2 & dice 10 10 & d20 7 & d20 8": TS [rejected: unexpected-input] Lean [accepted; target1.hp: 248 -> 228; target2.hp: 248 -> 238]
+druid--casts-speak-with-animals	SKIP	outside-battle: unsupportedProfile
+druid--casts-thunderwave	ok	
+druid--more-saves	ok	
+druid--multiattack	ok	
+druid--saves	ok	
+druid--verdant-wisp	ok	
+druid--vine-staff	ok	
+druid-elemental-fury--potent-15	ok	
+druid-elemental-fury--potent-7	ok	
+druid-elemental-fury--primal-strike-15	ok	
+druid-elemental-fury--primal-strike-7	ok	
+druid-lands-aid--itself	DIFF	[F64] at input 1 "lands-aid ogre ogre2 @hero:healed-by-srd-druid-lands-aid & dice 5 5 & d20 9 & d20 10 & dice 4 4": TS [accepted; hero.hp: 5 -> 13] Lean [rejected: unexpected-input]
+druid-lands-aid--level-10	ok	
+druid-lands-aid--level-3	ok	
+druid-natural-recovery--arid-burning-hands	ok	
+druid-natural-recovery--arid-fireball	ok	
+druid-natural-recovery--polar-fog-cloud	ok	
+druid-natural-recovery--polar-hold-person	ok	
+druid-natural-recovery--temperate-lightning-bolt	ok	
+druid-natural-recovery--temperate-misty-step	ok	
+druid-natural-recovery--tropical-ray-of-sickness	ok	
+druid-natural-recovery--tropical-stinking-cloud	ok	
+druid-wild-resurgence--slot	SKIP	outside-battle: character-fact-and-runtime-detached-split
+dryad--casts-animal-friendship	ok	
+dryad--casts-entangle	ok	
+dryad--casts-pass-without-trace	ok	
+dryad--more-saves	ok	
+dryad--saves	ok	
+dryad--thorn-burst	ok	
+dryad--vine-lash	ok	
+dust-mephit--casts-sleep	ok	
+dust-mephit--claw	ok	
+dust-mephit--more-saves	ok	
+dust-mephit--saves	ok	
+dwarf-dwarven-resilience--poison	ok	
+dwarf-dwarven-toughness--level-1	ok	
+dwarf-dwarven-toughness--level-5	ok	
+eagle--more-saves	ok	
+eagle--saves	ok	
+eagle--talons	ok	
+earth-elemental--more-saves	ok	
+earth-elemental--multiattack	ok	
+earth-elemental--rock-launch	ok	
+earth-elemental--saves	ok	
+earth-elemental--slam	ok	
+efreeti--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+efreeti--casts-gaseous-form	SKIP	outside-battle: unsupportedProfile
+efreeti--casts-invisibility	ok	
+efreeti--casts-major-image	SKIP	outside-battle: unsupportedProfile
+efreeti--casts-tongues	SKIP	outside-battle: unsupportedProfile
+efreeti--casts-wall-of-fire	SKIP	area-not-placed: wall_of_fire
+efreeti--heated-blade	ok	
+efreeti--hurl-flame	ok	
+efreeti--more-saves	ok	
+efreeti--multiattack	ok	
+efreeti--saves	ok	
+elephant--gore	ok	
+elephant--gore-charged	ok	
+elephant--more-saves	ok	
+elephant--multiattack	ok	
+elephant--saves	ok	
+elixir-of-health	ok	
+elixir-of-health--given	ok	
+elk--more-saves	ok	
+elk--ram	ok	
+elk--ram-charged	ok	
+elk--saves	ok	
+equipment-shield	ok	
+erinyes--more-saves	ok	
+erinyes--saves	ok	
+erinyes--withering-sword	ok	
+ettercap--bite	ok	
+ettercap--claw	ok	
+ettercap--more-saves	ok	
+ettercap--multiattack	ok	
+ettercap--saves	ok	
+ettin--battleaxe	ok	
+ettin--more-saves	ok	
+ettin--morningstar	ok	
+ettin--multiattack	ok	
+ettin--saves	ok	
+feat-archery--shortbow	ok	
+feat-boon-of-combat-prowess--miss	ok	
+feat-grappler--holds	ok	
+feat-magic-initiate-cleric--bane	ok	
+feat-magic-initiate-cleric--bless	ok	
+feat-magic-initiate-cleric--cure-wounds	ok	
+feat-magic-initiate-cleric--guiding-bolt	ok	
+feat-magic-initiate-cleric--healing-word	ok	
+feat-magic-initiate-cleric--shield-of-faith	ok	
+feat-magic-initiate-druid--cure-wounds	ok	
+feat-magic-initiate-druid--entangle	ok	
+feat-magic-initiate-druid--faerie-fire	ok	
+feat-magic-initiate-druid--healing-word	ok	
+feat-magic-initiate-druid--longstrider	ok	
+feat-magic-initiate-druid--thunderwave	ok	
+feat-magic-initiate-wizard--burning-hands	ok	
+feat-magic-initiate-wizard--false-life	ok	
+feat-magic-initiate-wizard--longstrider	ok	
+feat-magic-initiate-wizard--mage-armor	ok	
+feat-magic-initiate-wizard--magic-missile	ok	
+feat-magic-initiate-wizard--ray-of-sickness	ok	
+feat-two-weapon-fighting--light-attack	ok	
+fighter-action-surge--twice	ok	
+fighter-extra-attack--level-5	ok	
+fighter-extra-attack--level-9	ok	
+fighter-heroic-warrior--save	ok	
+fighter-improved-critical--nineteen	ok	
+fighter-indomitable--save	ok	
+fighter-remarkable-athlete--grapple	ok	
+fighter-second-wind--level-1	ok	
+fighter-second-wind--level-10	ok	
+fighter-second-wind--level-5	ok	
+fighter-tactical-master--slow	ok	
+fighter-tactical-mind--grapple	DIFF	[F36] at input 4 "escape & d20 8 & tactical-mind & dice 10": TS [rejected: not-available] Lean [accepted; - hero has grappled; turn.movement: 0 -> 30]
+fighter-three-extra-attacks--level-20	ok	
+fighter-two-extra-attacks--level-11	ok	
+fighter-two-extra-attacks--level-15	ok	
+fire-elemental--burn	ok	
+fire-elemental--more-saves	ok	
+fire-elemental--multiattack	ok	
+fire-elemental--saves	ok	
+fire-giant--flame-sword	ok	
+fire-giant--hammer-throw	ok	
+fire-giant--more-saves	ok	
+fire-giant--multiattack	ok	
+fire-giant--saves	ok	
+flesh-golem--more-saves	ok	
+flesh-golem--multiattack	ok	
+flesh-golem--saves	ok	
+flesh-golem--slam	ok	
+flying-snake--bite	ok	
+flying-snake--more-saves	ok	
+flying-snake--saves	ok	
+folding-boat	SKIP	not-in-catalog: folding-boat
+frog--bite	ok	
+frog--more-saves	ok	
+frog--saves	ok	
+frost-giant--frost-axe	ok	
+frost-giant--great-bow	ok	
+frost-giant--more-saves	ok	
+frost-giant--multiattack	ok	
+frost-giant--saves	ok	
+gargoyle--claw	ok	
+gargoyle--more-saves	ok	
+gargoyle--multiattack	ok	
+gargoyle--saves	ok	
+gauntlets-of-ogre-power	ok	
+gem-of-seeing	SKIP	not-in-catalog: gem-of-seeing
+ghast--bite	ok	
+ghast--claw	ok	
+ghast--more-saves	ok	
+ghast--saves	ok	
+ghost--more-saves	ok	
+ghost--multiattack	ok	
+ghost--saves	ok	
+ghost--withering-touch	ok	
+ghoul--bite	ok	
+ghoul--claw	ok	
+ghoul--more-saves	ok	
+ghoul--multiattack	ok	
+ghoul--saves	ok	
+giant-ape--fist	ok	
+giant-ape--more-saves	ok	
+giant-ape--multiattack	ok	
+giant-ape--saves	ok	
+giant-badger--bite	ok	
+giant-badger--more-saves	ok	
+giant-badger--saves	ok	
+giant-bat--bite	ok	
+giant-bat--more-saves	ok	
+giant-bat--saves	ok	
+giant-boar--gore	ok	
+giant-boar--gore-bloodied	ok	
+giant-boar--gore-charged	ok	
+giant-boar--more-saves	ok	
+giant-boar--saves	ok	
+giant-centipede--bite	ok	
+giant-centipede--more-saves	ok	
+giant-centipede--saves	ok	
+giant-constrictor-snake--bite	ok	
+giant-constrictor-snake--more-saves	ok	
+giant-constrictor-snake--saves	ok	
+giant-crab--claw	ok	
+giant-crab--more-saves	ok	
+giant-crab--saves	ok	
+giant-crocodile--bite	ok	
+giant-crocodile--more-saves	ok	
+giant-crocodile--multiattack	ok	
+giant-crocodile--saves	ok	
+giant-crocodile--tail	ok	
+giant-eagle--more-saves	ok	
+giant-eagle--multiattack	ok	
+giant-eagle--rend	ok	
+giant-eagle--saves	ok	
+giant-elk--more-saves	ok	
+giant-elk--ram	ok	
+giant-elk--ram-charged	ok	
+giant-elk--saves	ok	
+giant-fire-beetle--bite	ok	
+giant-fire-beetle--more-saves	ok	
+giant-fire-beetle--saves	ok	
+giant-frog--bite	ok	
+giant-frog--more-saves	ok	
+giant-frog--saves	ok	
+giant-goat--more-saves	ok	
+giant-goat--ram	ok	
+giant-goat--ram-charged	ok	
+giant-goat--saves	ok	
+giant-hyena--bite	ok	
+giant-hyena--more-saves	ok	
+giant-hyena--saves	ok	
+giant-lizard--bite	ok	
+giant-lizard--more-saves	ok	
+giant-lizard--saves	ok	
+giant-octopus--more-saves	ok	
+giant-octopus--saves	ok	
+giant-octopus--tentacles	ok	
+giant-owl--more-saves	ok	
+giant-owl--saves	ok	
+giant-owl--talons	ok	
+giant-rat--bite	ok	
+giant-rat--more-saves	ok	
+giant-rat--saves	ok	
+giant-scorpion--claw	ok	
+giant-scorpion--more-saves	ok	
+giant-scorpion--multiattack	ok	
+giant-scorpion--saves	ok	
+giant-scorpion--sting	ok	
+giant-seahorse--more-saves	ok	
+giant-seahorse--ram	ok	
+giant-seahorse--ram-charged	ok	
+giant-seahorse--saves	ok	
+giant-shark--bite	ok	
+giant-shark--more-saves	ok	
+giant-shark--multiattack	ok	
+giant-shark--saves	ok	
+giant-spider--bite	ok	
+giant-spider--more-saves	ok	
+giant-spider--saves	ok	
+giant-toad--bite	ok	
+giant-toad--more-saves	ok	
+giant-toad--saves	ok	
+giant-venomous-snake--bite	ok	
+giant-venomous-snake--more-saves	ok	
+giant-venomous-snake--saves	ok	
+giant-vulture--gouge	ok	
+giant-vulture--more-saves	ok	
+giant-vulture--saves	ok	
+giant-wasp--more-saves	ok	
+giant-wasp--saves	ok	
+giant-wasp--sting	ok	
+giant-weasel--bite	ok	
+giant-weasel--more-saves	ok	
+giant-weasel--saves	ok	
+giant-wolf-spider--bite	ok	
+giant-wolf-spider--more-saves	ok	
+giant-wolf-spider--saves	ok	
+gibbering-mouther--more-saves	ok	
+gibbering-mouther--saves	ok	
+glabrezu--casts-confusion	DIFF	[F35] at input 2 "end & dice 4": TS [rejected: unexpected-input] Lean [accepted]
+glabrezu--casts-darkness	ok	
+glabrezu--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+glabrezu--casts-dispel-magic	ok	
+glabrezu--casts-fly	ok	
+glabrezu--casts-power-word-stun	SKIP	outside-battle: unsupportedProfile
+glabrezu--more-saves	ok	
+glabrezu--pincer	ok	
+glabrezu--saves	ok	
+gladiator--more-saves	ok	
+gladiator--saves	ok	
+gladiator--spear	ok	
+gnoll-warrior--bone-bow	ok	
+gnoll-warrior--more-saves	ok	
+gnoll-warrior--rend	ok	
+gnoll-warrior--saves	ok	
+goat--more-saves	ok	
+goat--ram	ok	
+goat--ram-charged	ok	
+goat--saves	ok	
+goblin-boss--more-saves	ok	
+goblin-boss--multiattack	ok	
+goblin-boss--saves	ok	
+goblin-boss--scimitar	ok	
+goblin-boss--shortbow	ok	
+goblin-minion--dagger	ok	
+goblin-minion--more-saves	ok	
+goblin-minion--saves	ok	
+goblin-warrior--more-saves	ok	
+goblin-warrior--saves	ok	
+goblin-warrior--scimitar	ok	
+goblin-warrior--shortbow	ok	
+gold-dragon-wyrmling--fire-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+gold-dragon-wyrmling--more-saves	ok	
+gold-dragon-wyrmling--multiattack	ok	
+gold-dragon-wyrmling--rend	ok	
+gold-dragon-wyrmling--saves	ok	
+gorgon--gore	ok	
+gorgon--gore-charged	ok	
+gorgon--more-saves	ok	
+gorgon--saves	ok	
+gray-ooze--more-saves	ok	
+gray-ooze--saves	ok	
+green-dragon-wyrmling--more-saves	ok	
+green-dragon-wyrmling--multiattack	ok	
+green-dragon-wyrmling--poison-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+green-dragon-wyrmling--rend	ok	
+green-dragon-wyrmling--saves	ok	
+green-hag--casts-dancing-lights	SKIP	supported-not-offered: dancing-lights
+green-hag--casts-ray-of-sickness	ok	
+green-hag--claw	ok	
+green-hag--more-saves	ok	
+green-hag--multiattack	ok	
+green-hag--saves	ok	
+grick--beak	ok	
+grick--more-saves	ok	
+grick--multiattack	ok	
+grick--saves	ok	
+grick--tentacles	ok	
+griffon--more-saves	ok	
+griffon--multiattack	ok	
+griffon--rend	ok	
+griffon--saves	ok	
+grimlock--bone-cudgel	ok	
+grimlock--more-saves	ok	
+grimlock--saves	ok	
+guard--more-saves	ok	
+guard--saves	ok	
+guard--spear	ok	
+guard-captain--javelin	ok	
+guard-captain--longsword	ok	
+guard-captain--more-saves	ok	
+guard-captain--multiattack	ok	
+guard-captain--saves	ok	
+guardian-naga--bite	ok	
+guardian-naga--casts-cure-wounds	ok	
+guardian-naga--casts-flame-strike	ok	
+guardian-naga--casts-thaumaturgy	ok	
+guardian-naga--casts-true-seeing	SKIP	outside-battle: unsupportedProfile
+guardian-naga--more-saves	ok	
+guardian-naga--saves	ok	
+half-dragon--claw	ok	
+half-dragon--more-saves	ok	
+half-dragon--multiattack	ok	
+half-dragon--saves	ok	
+harpy--claw	ok	
+harpy--more-saves	ok	
+harpy--saves	ok	
+hawk--more-saves	ok	
+hawk--saves	ok	
+hawk--talons	ok	
+headband-of-intellect	ok	
+hell-hound--bite	ok	
+hell-hound--fire-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+hell-hound--more-saves	ok	
+hell-hound--multiattack	ok	
+hell-hound--saves	ok	
+helm-of-comprehending-languages	SKIP	not-in-catalog: helm-of-comprehending-languages
+hezrou--more-saves	ok	
+hezrou--multiattack	ok	
+hezrou--rend	ok	
+hezrou--saves	ok	
+hill-giant--more-saves	ok	
+hill-giant--multiattack	ok	
+hill-giant--saves	ok	
+hill-giant--trash-lob	ok	
+hill-giant--tree-club	ok	
+hippogriff--more-saves	ok	
+hippogriff--multiattack	ok	
+hippogriff--rend	ok	
+hippogriff--saves	ok	
+hippopotamus--bite	ok	
+hippopotamus--more-saves	ok	
+hippopotamus--multiattack	ok	
+hippopotamus--saves	ok	
+hobgoblin-captain--greatsword	ok	
+hobgoblin-captain--longbow	ok	
+hobgoblin-captain--more-saves	ok	
+hobgoblin-captain--multiattack	ok	
+hobgoblin-captain--saves	ok	
+hobgoblin-warrior--longbow	ok	
+hobgoblin-warrior--longsword	ok	
+hobgoblin-warrior--more-saves	ok	
+hobgoblin-warrior--saves	ok	
+homunculus--bite	ok	
+homunculus--bite-close	ok	
+homunculus--more-saves	ok	
+homunculus--saves	ok	
+horned-devil--hurl-flame	ok	
+horned-devil--more-saves	ok	
+horned-devil--saves	ok	
+horned-devil--searing-fork	ok	
+hunter-shark--bite	ok	
+hunter-shark--more-saves	ok	
+hunter-shark--saves	ok	
+hyena--bite	ok	
+hyena--more-saves	ok	
+hyena--saves	ok	
+ice-devil--more-saves	ok	
+ice-devil--saves	ok	
+ice-devil--tail	ok	
+ice-mephit--casts-fog-cloud	ok	
+ice-mephit--claw	ok	
+ice-mephit--frost-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+ice-mephit--more-saves	ok	
+ice-mephit--saves	ok	
+imp--more-saves	ok	
+imp--saves	ok	
+imp--sting	ok	
+incubus--casts-hypnotic-pattern	ok	
+incubus--more-saves	ok	
+incubus--saves	ok	
+instant-fortress	SKIP	not-in-catalog: instant-fortress
+invisible-stalker--more-saves	ok	
+invisible-stalker--saves	ok	
+invisible-stalker--wind-swipe	DIFF	[news] at input 1 "wind-swipe target": TS [asks: attack-roll by monster against target] Lean [asks: attack-roll by monster against target advantage]
+iron-golem--bladed-arm	ok	
+iron-golem--fiery-bolt	ok	
+iron-golem--more-saves	ok	
+iron-golem--multiattack	ok	
+iron-golem--poison-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+iron-golem--saves	ok	
+jackal--bite	ok	
+jackal--more-saves	ok	
+jackal--saves	ok	
+javelin-of-lightning	SKIP	not-in-catalog: javelin-of-lightning
+killer-whale--bite	ok	
+killer-whale--more-saves	ok	
+killer-whale--saves	ok	
+knight--greatsword	ok	
+knight--heavy-crossbow	ok	
+knight--more-saves	ok	
+knight--multiattack	ok	
+knight--saves	ok	
+kobold-warrior--dagger	ok	
+kobold-warrior--more-saves	ok	
+kobold-warrior--saves	ok	
+kraken--more-saves	ok	
+kraken--saves	ok	
+kraken--tentacle	ok	
+lamia--casts-major-image	SKIP	outside-battle: unsupportedProfile
+lamia--claw	ok	
+lamia--more-saves	ok	
+lamia--saves	ok	
+lemure--more-saves	ok	
+lemure--saves	ok	
+lemure--vile-slime	ok	
+lich--casts-chain-lightning	SKIP	outside-battle: unsupportedProfile
+lich--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+lich--casts-detect-thoughts	SKIP	outside-battle: unsupportedProfile
+lich--casts-dimension-door	SKIP	outside-battle: unsupportedProfile
+lich--casts-dispel-magic	ok	
+lich--casts-fireball	ok	
+lich--casts-invisibility	ok	
+lich--casts-lightning-bolt	ok	
+lich--casts-power-word-kill	SKIP	outside-battle: unsupportedProfile
+lich--casts-prestidigitation	SKIP	outside-battle: unsupportedProfile
+lich--eldritch-burst	ok	
+lich--more-saves	ok	
+lich--multiattack	ok	
+lich--paralyzing-touch	ok	
+lich--saves	ok	
+lion--more-saves	ok	
+lion--rend	ok	
+lion--saves	ok	
+lizard--bite	ok	
+lizard--more-saves	ok	
+lizard--saves	ok	
+mage--arcane-burst	ok	
+mage--casts-cone-of-cold	ok	
+mage--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+mage--casts-fireball	ok	
+mage--casts-fly	ok	
+mage--casts-invisibility	ok	
+mage--casts-light	ok	
+mage--casts-prestidigitation	SKIP	outside-battle: unsupportedProfile
+mage--more-saves	ok	
+mage--multiattack	ok	
+mage--saves	ok	
+magma-mephit--claw	ok	
+magma-mephit--fire-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+magma-mephit--more-saves	ok	
+magma-mephit--saves	ok	
+magmin--more-saves	ok	
+magmin--saves	ok	
+magmin--touch	ok	
+mammoth--gore	ok	
+mammoth--gore-charged	ok	
+mammoth--more-saves	ok	
+mammoth--multiattack	ok	
+mammoth--saves	ok	
+manticore--more-saves	ok	
+manticore--multiattack	ok	
+manticore--rend	ok	
+manticore--saves	ok	
+manticore--tail-spike	ok	
+marilith--more-saves	ok	
+marilith--pact-blade	ok	
+marilith--saves	ok	
+mastery-cleave--greataxe	ok	
+mastery-graze--greatsword	ok	
+mastery-nick--dagger	ok	
+mastery-sap--mace	ok	
+mastery-slow--club	ok	
+mastery-topple--battleaxe	ok	
+mastery-vex--handaxe	ok	
+mastiff--bite	ok	
+mastiff--more-saves	ok	
+mastiff--saves	ok	
+medallion-of-thoughts	SKIP	not-in-catalog: medallion-of-thoughts
+medusa--claw	ok	
+medusa--more-saves	ok	
+medusa--poison-ray	ok	
+medusa--saves	ok	
+medusa--snake-hair	ok	
+merfolk-skirmisher--more-saves	ok	
+merfolk-skirmisher--ocean-spear	ok	
+merfolk-skirmisher--saves	ok	
+merrow--bite	ok	
+merrow--claw	ok	
+merrow--harpoon	ok	
+merrow--more-saves	ok	
+merrow--multiattack	ok	
+merrow--saves	ok	
+mimic--bite	ok	
+mimic--bite-held	ok	
+mimic--more-saves	ok	
+mimic--pseudopod	ok	
+mimic--saves	ok	
+minotaur-of-baphomet--abyssal-glaive	ok	
+minotaur-of-baphomet--gore	ok	
+minotaur-of-baphomet--gore-charged	ok	
+minotaur-of-baphomet--more-saves	ok	
+minotaur-of-baphomet--saves	ok	
+minotaur-skeleton--gore	ok	
+minotaur-skeleton--gore-charged	ok	
+minotaur-skeleton--more-saves	ok	
+minotaur-skeleton--saves	ok	
+minotaur-skeleton--slam	ok	
+monk-body-and-mind--level-20	SKIP	not-in-catalog: monk_body_and_mind
+monk-deflect-attacks--hit	ok	
+monk-evasion--level-11	ok	
+monk-evasion--level-7	ok	
+monk-extra-attack--level-5	ok	
+monk-extra-attack--level-9	ok	
+monk-monks-focus--defense	ok	
+monk-monks-focus--wind	ok	
+monk-self-restoration--charmed	ok	
+monk-stunning-strike--edge	ok	
+monk-unarmored-defense--level-1	ok	
+monk-unarmored-defense--level-5	ok	
+monk-wholeness-of-body--level-11	ok	
+monk-wholeness-of-body--level-6	ok	
+mule--hooves	ok	
+mule--more-saves	ok	
+mule--saves	ok	
+mummy--more-saves	ok	
+mummy--saves	ok	
+mummy-lord--casts-dispel-magic	ok	
+mummy-lord--casts-harm	ok	
+mummy-lord--casts-insect-plague	ok	
+mummy-lord--casts-thaumaturgy	ok	
+mummy-lord--channel-negative-energy	ok	
+mummy-lord--more-saves	ok	
+mummy-lord--saves	ok	
+nalfeshnee--more-saves	ok	
+nalfeshnee--multiattack	ok	
+nalfeshnee--rend	ok	
+nalfeshnee--saves	ok	
+necklace-of-fireballs	SKIP	not-in-catalog: necklace-of-fireballs
+night-hag--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+night-hag--casts-magic-missile	ok	
+night-hag--casts-phantasmal-killer	ok	
+night-hag--claw	ok	
+night-hag--more-saves	ok	
+night-hag--multiattack	ok	
+night-hag--saves	ok	
+nightmare--hooves	ok	
+nightmare--more-saves	ok	
+nightmare--saves	ok	
+noble--more-saves	ok	
+noble--rapier	ok	
+noble--saves	ok	
+ochre-jelly--more-saves	ok	
+ochre-jelly--pseudopod	ok	
+ochre-jelly--saves	ok	
+octopus--more-saves	ok	
+octopus--saves	ok	
+octopus--tentacles	ok	
+ogre--greatclub	ok	
+ogre--javelin	ok	
+ogre--more-saves	ok	
+ogre--saves	ok	
+ogre-zombie--more-saves	ok	
+ogre-zombie--saves	ok	
+ogre-zombie--slam	ok	
+oni--casts-darkness	ok	
+oni--casts-gaseous-form	SKIP	outside-battle: unsupportedProfile
+oni--casts-sleep	ok	
+oni--claw	ok	
+oni--more-saves	ok	
+oni--nightmare-ray	ok	
+oni--saves	DIFF	[F26] at input 12 "end": TS [] Lean [target1.hp: 115 -> 119]
+orc-adrenaline-rush--level-1	ok	
+orc-adrenaline-rush--level-5	ok	
+orc-relentless-endurance--drops	ok	
+otyugh--bite	ok	
+otyugh--more-saves	ok	
+otyugh--multiattack	ok	
+otyugh--saves	ok	
+otyugh--tentacle	ok	
+owl--more-saves	ok	
+owl--saves	ok	
+owl--talons	ok	
+owlbear--more-saves	ok	
+owlbear--multiattack	ok	
+owlbear--rend	ok	
+owlbear--saves	ok	
+paladin-abjure-foes--edge	ok	
+paladin-aura-of-protection--charisma-12	ok	
+paladin-aura-of-protection--charisma-18	ok	
+paladin-extra-attack--level-5	ok	
+paladin-extra-attack--level-9	ok	
+paladin-lay-on-hands--pool	SKIP	harness: unsupported: hole {"kind":"healingPoolTouch","holeId":"battle:unit-feature:{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle:oracle\\\",\\\"combatantId\\\":\\\"hero\\\",\\\"kind\\\":\\\"characterExecution\
+paladin-sacred-weapon--charisma	ok	
+panther--more-saves	ok	
+panther--rend	ok	
+panther--saves	ok	
+pegasus--hooves	ok	
+pegasus--more-saves	ok	
+pegasus--saves	ok	
+periapt-of-proof-against-poison	ok	
+phase-spider--more-saves	ok	
+phase-spider--saves	ok	
+piranha--bite	ok	
+piranha--more-saves	ok	
+piranha--saves	ok	
+pirate--dagger	ok	
+pirate--more-saves	ok	
+pirate--saves	ok	
+pirate-captain--more-saves	ok	
+pirate-captain--multiattack	ok	
+pirate-captain--pistol	ok	
+pirate-captain--rapier	ok	
+pirate-captain--saves	ok	
+pit-fiend--bite	ok	
+pit-fiend--devilish-claw	ok	
+pit-fiend--fiery-mace	ok	
+pit-fiend--more-saves	ok	
+pit-fiend--multiattack	ok	
+pit-fiend--saves	ok	
+planetar--casts-detect-evil-and-good	SKIP	outside-battle: unsupportedProfile
+planetar--more-saves	ok	
+planetar--radiant-sword	ok	
+planetar--saves	ok	
+plesiosaurus--bite	ok	
+plesiosaurus--more-saves	ok	
+plesiosaurus--saves	ok	
+polar-bear--more-saves	ok	
+polar-bear--multiattack	ok	
+polar-bear--rend	ok	
+polar-bear--saves	ok	
+pony--hooves	ok	
+pony--more-saves	ok	
+pony--saves	ok	
+potion-of-animal-friendship	SKIP	not-in-catalog: potion-of-animal-friendship
+potion-of-clairvoyance	SKIP	not-in-catalog: potion-of-clairvoyance
+potion-of-climbing	ok	
+potion-of-climbing--given	ok	
+potion-of-diminution	ok	
+potion-of-diminution--given	ok	
+potion-of-flying	ok	
+potion-of-flying--given	ok	
+potion-of-giant-strength-cloud	ok	
+potion-of-giant-strength-cloud--given	ok	
+potion-of-giant-strength-fire	ok	
+potion-of-giant-strength-fire--given	ok	
+potion-of-giant-strength-frost-or-stone	ok	
+potion-of-giant-strength-frost-or-stone--given	ok	
+potion-of-giant-strength-hill	ok	
+potion-of-giant-strength-hill--given	ok	
+potion-of-giant-strength-storm	ok	
+potion-of-giant-strength-storm--given	ok	
+potion-of-growth	ok	
+potion-of-growth--given	ok	
+potion-of-healing	ok	
+potion-of-healing--given	ok	
+potion-of-healing-greater	ok	
+potion-of-healing-greater--given	ok	
+potion-of-healing-superior	ok	
+potion-of-healing-superior--given	ok	
+potion-of-healing-supreme	ok	
+potion-of-healing-supreme--given	ok	
+potion-of-heroism	ok	
+potion-of-heroism--given	ok	
+potion-of-invisibility	DIFF	[news] at input 2 "attack armor": TS [asks: attack-roll by holder against armor] Lean [asks: attack-roll by holder against armor advantage]
+potion-of-invisibility--given	ok	
+potion-of-invulnerability	ok	
+potion-of-poison	ok	
+potion-of-resistance	ok	
+potion-of-vitality	ok	
+potion-of-vitality--given	ok	
+potion-of-water-breathing	SKIP	not-in-catalog: potion-of-water-breathing
+priest--casts-light	ok	
+priest--casts-spirit-guardians	ok	
+priest--casts-thaumaturgy	ok	
+priest--mace	ok	
+priest--more-saves	ok	
+priest--multiattack	ok	
+priest--radiant-flame	ok	
+priest--saves	ok	
+priest-acolyte--casts-light	ok	
+priest-acolyte--casts-thaumaturgy	ok	
+priest-acolyte--mace	ok	
+priest-acolyte--more-saves	ok	
+priest-acolyte--radiant-flame	ok	
+priest-acolyte--saves	ok	
+pseudodragon--bite	ok	
+pseudodragon--more-saves	ok	
+pseudodragon--multiattack	ok	
+pseudodragon--saves	ok	
+pteranodon--bite	ok	
+pteranodon--more-saves	ok	
+pteranodon--saves	ok	
+purple-worm--bite	ok	
+purple-worm--more-saves	ok	
+purple-worm--multiattack	ok	
+purple-worm--saves	ok	
+purple-worm--tail-stinger	ok	
+quasit--more-saves	ok	
+quasit--rend	ok	
+quasit--saves	ok	
+rakshasa--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+rakshasa--casts-detect-thoughts	SKIP	outside-battle: unsupportedProfile
+rakshasa--casts-fly	ok	
+rakshasa--casts-invisibility	ok	
+rakshasa--casts-major-image	SKIP	outside-battle: unsupportedProfile
+rakshasa--more-saves	DIFF	[F22] at input 1 "entangle target1 target2 & d20 15 & d20 14": TS [+ ranger has concentrating] Lean []
+rakshasa--saves	ok	
+ranger-defensive-tactics--escape-the-horde	ok	
+ranger-defensive-tactics--multiattack-defense	ok	
+ranger-extra-attack--level-5	ok	
+ranger-extra-attack--level-9	ok	
+ranger-favored-enemy--level-1	ok	
+ranger-favored-enemy--level-5	ok	
+ranger-favored-enemy--level-9	ok	
+ranger-hunters-prey--colossus	ok	
+ranger-hunters-prey--horde	ok	
+ranger-roving--level-10	ok	
+ranger-roving--level-6	ok	
+ranger-tireless--uses	SKIP	outside-battle: character-fact-and-runtime-detached-split
+rat--bite	ok	
+rat--more-saves	ok	
+rat--saves	ok	
+raven--beak	ok	
+raven--more-saves	ok	
+raven--saves	ok	
+red-dragon-wyrmling--fire-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+red-dragon-wyrmling--more-saves	ok	
+red-dragon-wyrmling--multiattack	ok	
+red-dragon-wyrmling--rend	ok	
+red-dragon-wyrmling--saves	ok	
+reef-shark--bite	ok	
+reef-shark--more-saves	ok	
+reef-shark--saves	ok	
+remorhaz--bite	ok	
+remorhaz--more-saves	ok	
+remorhaz--saves	ok	
+rhinoceros--gore	ok	
+rhinoceros--gore-charged	ok	
+rhinoceros--more-saves	ok	
+rhinoceros--saves	ok	
+riding-horse--hooves	ok	
+riding-horse--more-saves	ok	
+riding-horse--saves	ok	
+ring-of-invisibility	SKIP	not-in-catalog: ring-of-invisibility
+ring-of-jumping	SKIP	not-in-catalog: ring-of-jumping
+ring-of-protection	ok	
+ring-of-resistance	ok	
+ring-of-swimming	SKIP	not-in-catalog: ring-of-swimming
+ring-of-warmth	SKIP	not-in-catalog: ring-of-warmth
+ring-of-water-walking	SKIP	not-in-catalog: ring-of-water-walking
+robe-of-the-archmagi	SKIP	not-in-catalog: robe-of-the-archmagi
+roc--beak	ok	
+roc--more-saves	ok	
+roc--saves	ok	
+roc--talons	ok	
+rod-of-alertness	SKIP	not-in-catalog: rod-of-alertness
+rod-of-resurrection	SKIP	not-in-catalog: rod-of-resurrection
+rod-of-rulership	SKIP	not-in-catalog: rod-of-rulership
+rogue-cunning-action--both	ok	
+rogue-cunning-strike--poison	ok	
+rogue-cunning-strike--trip	ok	
+rogue-evasion--level-11	ok	
+rogue-evasion--level-7	ok	
+rogue-reliable-talent--grapple	ok	
+rogue-second-story-work--level-3	ok	
+rogue-second-story-work--level-7	ok	
+rogue-slippery-mind--level-15	ok	
+rogue-slippery-mind--level-19	ok	
+rogue-sneak-attack--level-3	ok	
+rogue-sneak-attack--level-5	ok	
+rogue-sneak-attack--level-7	ok	
+rogue-sneak-attack--level-9	ok	
+rogue-steady-aim--uses	ok	
+rogue-uncanny-dodge--hit	ok	
+roper--bite	ok	
+roper--more-saves	ok	
+roper--saves	ok	
+rust-monster--bite	ok	
+rust-monster--more-saves	ok	
+rust-monster--saves	ok	
+saber-toothed-tiger--more-saves	ok	
+saber-toothed-tiger--multiattack	ok	
+saber-toothed-tiger--rend	ok	
+saber-toothed-tiger--saves	ok	
+sahuagin-warrior--claw	ok	
+sahuagin-warrior--more-saves	ok	
+sahuagin-warrior--multiattack	ok	
+sahuagin-warrior--saves	ok	
+salamander--flame-spear	ok	
+salamander--more-saves	ok	
+salamander--saves	ok	
+satyr--hooves	ok	
+satyr--more-saves	ok	
+satyr--saves	ok	
+scorpion--more-saves	ok	
+scorpion--saves	ok	
+scorpion--sting	ok	
+scout--longbow	ok	
+scout--more-saves	ok	
+scout--multiattack	ok	
+scout--saves	ok	
+scout--shortsword	ok	
+sea-hag--claw	ok	
+sea-hag--more-saves	ok	
+sea-hag--saves	ok	
+seahorse--more-saves	ok	
+seahorse--saves	ok	
+sentinel-shield	ok	
+shadow--more-saves	ok	
+shadow--saves	ok	
+shambling-mound--charged-tendril	ok	
+shambling-mound--more-saves	ok	
+shambling-mound--saves	ok	
+shield-1-2-or-3--shield-plus-1	ok	
+shield-1-2-or-3--shield-plus-2	ok	
+shield-1-2-or-3--shield-plus-3	ok	
+shield-guardian--fist	ok	
+shield-guardian--more-saves	ok	
+shield-guardian--multiattack	ok	
+shield-guardian--saves	DIFF	[F26] at input 7 "end": TS [] Lean [target1.hp: 138 -> 142]
+shrieker-fungus--more-saves	ok	
+shrieker-fungus--saves	ok	
+silver-dragon-wyrmling--cold-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+silver-dragon-wyrmling--more-saves	ok	
+silver-dragon-wyrmling--multiattack	ok	
+silver-dragon-wyrmling--rend	ok	
+silver-dragon-wyrmling--saves	ok	
+skeleton--more-saves	ok	
+skeleton--saves	ok	
+skeleton--shortbow	ok	
+skeleton--shortsword	ok	
+slippers-of-spider-climbing	SKIP	not-in-catalog: slippers-of-spider-climbing
+solar--casts-detect-evil-and-good	SKIP	outside-battle: unsupportedProfile
+solar--flying-sword	ok	
+solar--more-saves	ok	
+solar--saves	ok	
+sorcerer-draconic-resilience--level-3	ok	
+sorcerer-draconic-resilience--level-9	ok	
+sorcerer-elemental-affinity--cold	ok	
+sorcerer-elemental-affinity--fire	ok	
+sorcerer-elemental-affinity--lightning	ok	
+sorcerer-font-of-magic--exchange	SKIP	supported-not-offered: font-of-magic/create-1
+sorcerer-innate-sorcery--uses	ok	
+sovereign-glue	SKIP	not-in-catalog: sovereign-glue
+species-dragonborn--battery	ok	
+species-dragonborn-breath-weapon--level-1	ok	
+species-dragonborn-breath-weapon--level-5	ok	
+species-dragonborn-damage-resistance--blue	ok	
+species-dragonborn-damage-resistance--red	ok	
+species-dragonborn-damage-resistance--white	ok	
+species-dragonborn-draconic-flight--wings	ok	
+species-dwarf--battery	ok	
+species-dwarf-stonecunning--senses	ok	
+species-elf--battery	ok	
+species-elf-elven-lineage--drow-darkness	ok	
+species-elf-elven-lineage--drow-faerie-fire	ok	
+species-elf-elven-lineage--high-elf-detect-magic	SKIP	outside-battle: selection-grant-container
+species-elf-elven-lineage--high-elf-misty-step	ok	
+species-elf-elven-lineage--wood-elf-longstrider	ok	
+species-elf-fey-ancestry--save	DIFF	[F30] at input 7 "hypnotic-pattern hero & d20 2 17": TS [rejected: bad-roll-shape; asks: save by hero wis] Lean [accepted; mage.slot3: 3 -> 2; turn.action: 1 -> 0; asks: command]
+species-gnome--battery	ok	
+species-gnome-gnomish-cunning--battery	ok	
+species-gnome-gnomish-lineage--forest-gnome-speak-with-animals	SKIP	outside-battle: selection-grant-container
+species-goliath--battery	ok	
+species-goliath-large-form--grows	ok	
+species-goliath-powerful-build--grapple	ok	
+species-halfling--battery	ok	
+species-halfling-brave--save	ok	
+species-halfling-luck--save	ok	
+species-human--battery	ok	
+species-human-resourceful--save	ok	
+species-orc--battery	ok	
+species-tiefling--battery	ok	
+species-tiefling-fiendish-legacy--abyssal-hold-person	ok	
+species-tiefling-fiendish-legacy--abyssal-ray-of-sickness	ok	
+species-tiefling-fiendish-legacy--chthonic-false-life	ok	
+species-tiefling-fiendish-legacy--infernal-darkness	ok	
+specter--life-drain	ok	
+specter--more-saves	ok	
+specter--saves	ok	
+spell-acid-arrow	ok	
+spell-acid-arrow-slot9	ok	
+spell-acid-splash	ok	
+spell-animal-friendship	ok	
+spell-animal-friendship-slot9	ok	
+spell-animal-messenger	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-animal-messenger-slot9	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-antilife-shell	SKIP	outside-battle: table-spatial-derivation
+spell-antilife-shell-slot9	SKIP	outside-battle: table-spatial-derivation
+spell-arcane-eye	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-arcane-eye-slot9	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-arcane-lock	SKIP	not-in-catalog: arcane_lock
+spell-arcane-lock-slot9	SKIP	not-in-catalog: arcane_lock
+spell-arcane-sword	SKIP	not-in-catalog: Unknown Character Build Unit for battle initialization: arcane_sword."
+spell-arcane-sword-slot9	SKIP	not-in-catalog: Unknown Character Build Unit for battle initialization: arcane_sword."
+spell-arcanists-magic-aura	SKIP	outside-battle: social-knowledge-effect
+spell-arcanists-magic-aura-slot9	SKIP	outside-battle: social-knowledge-effect
+spell-bane	ok	
+spell-bane-slot9	ok	
+spell-banishment	ok	
+spell-banishment-slot9	ok	
+spell-barkskin	ok	
+spell-beacon-of-hope	ok	
+spell-beacon-of-hope-slot9	ok	
+spell-bless	ok	
+spell-bless-slot9	ok	
+spell-blight	ok	
+spell-blight-slot9	ok	
+spell-blindness-deafness	ok	
+spell-blindness-deafness-slot9	ok	
+spell-blink	SKIP	outside-battle: table-spatial-derivation
+spell-blink-slot9	SKIP	outside-battle: table-spatial-derivation
+spell-burning-hands	ok	
+spell-burning-hands-slot9	ok	
+spell-call-lightning	ok	
+spell-call-lightning-slot9	ok	
+spell-calm-emotions	ok	
+spell-calm-emotions-slot9	ok	
+spell-chain-lightning	SKIP	outside-battle: outside-battle-runtime
+spell-chain-lightning-slot9	SKIP	outside-battle: outside-battle-runtime
+spell-chill-touch	ok	
+spell-circle-of-death	SKIP	not-in-catalog: Unknown Character Build Unit for battle initialization: circle_of_death."
+spell-circle-of-death-slot9	SKIP	not-in-catalog: Unknown Character Build Unit for battle initialization: circle_of_death."
+spell-cloudkill	ok	
+spell-cloudkill-slot9	ok	
+spell-color-spray	ok	
+spell-color-spray-slot9	ok	
+spell-command	ok	
+spell-command-slot9	ok	
+spell-comprehend-languages	SKIP	not-in-catalog: comprehend_languages
+spell-comprehend-languages-slot9	SKIP	not-in-catalog: comprehend_languages
+spell-cone-of-cold	ok	
+spell-cone-of-cold-slot9	ok	
+spell-confusion	ok	
+spell-confusion-slot9	ok	
+spell-conjure-animals	ok	
+spell-conjure-minor-elementals	ok	
+spell-conjure-minor-elementals-slot9	ok	
+spell-conjure-woodland-beings	ok	
+spell-contagion	ok	
+spell-contagion-slot9	ok	
+spell-continual-flame	ok	
+spell-continual-flame-slot9	ok	
+spell-create-food-and-water	SKIP	outside-battle: outside-battle-runtime
+spell-create-food-and-water-slot9	SKIP	outside-battle: outside-battle-runtime
+spell-cure-wounds	ok	
+spell-cure-wounds-slot9	ok	
+spell-dancing-lights	ok	
+spell-darkness	ok	
+spell-darkness-slot9	ok	
+spell-darkvision	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-darkvision-slot9	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-daylight	SKIP	outside-battle: outside-battle-runtime
+spell-daylight-slot9	SKIP	outside-battle: outside-battle-runtime
+spell-death-ward	ok	
+spell-death-ward-slot9	ok	
+spell-detect-evil-and-good	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-detect-evil-and-good-slot9	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-detect-magic	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-detect-magic-slot9	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-detect-poison-and-disease	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-detect-poison-and-disease-slot9	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-detect-thoughts	SKIP	outside-battle: social-knowledge-effect
+spell-detect-thoughts-slot9	SKIP	outside-battle: social-knowledge-effect
+spell-dimension-door	SKIP	outside-battle: outside-battle-runtime
+spell-dimension-door-slot9	SKIP	outside-battle: outside-battle-runtime
+spell-dispel-magic	ok	
+spell-dispel-magic-slot9	ok	
+spell-dissonant-whispers	ok	
+spell-dissonant-whispers-slot9	ok	
+spell-divination	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-divination-slot9	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-divine-favor	ok	
+spell-dragons-breath	ok	
+spell-dragons-breath-slot9	ok	
+spell-eldritch-blast	ok	
+spell-enhance-ability	ok	
+spell-enhance-ability-slot9	ok	
+spell-enlarge-reduce	ok	
+spell-enlarge-reduce-slot9	ok	
+spell-entangle	ok	
+spell-enthrall	ok	
+spell-enthrall-slot9	ok	
+spell-expeditious-retreat	ok	
+spell-expeditious-retreat-slot9	ok	
+spell-faerie-fire	ok	
+spell-faerie-fire-slot9	ok	
+spell-false-life	ok	
+spell-false-life-slot9	ok	
+spell-fear	ok	
+spell-fear-slot9	ok	
+spell-find-traps	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-find-traps-slot9	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-finger-of-death	SKIP	outside-battle: companion-control-boundary
+spell-finger-of-death-slot9	SKIP	outside-battle: companion-control-boundary
+spell-fire-bolt	ok	
+spell-fire-shield	ok	
+spell-fire-shield-slot9	ok	
+spell-fire-storm	SKIP	not-in-catalog: Unknown Character Build Unit for battle initialization: fire_storm."
+spell-fire-storm-slot9	SKIP	not-in-catalog: Unknown Character Build Unit for battle initialization: fire_storm."
+spell-fireball	ok	
+spell-fireball-slot9	ok	
+spell-flame-blade	ok	
+spell-flame-blade-slot9	ok	
+spell-flame-strike	ok	
+spell-flame-strike-slot9	ok	
+spell-flaming-sphere	ok	
+spell-flaming-sphere-slot9	ok	
+spell-fly	ok	
+spell-fly-slot9	ok	
+spell-fog-cloud	ok	
+spell-fog-cloud-slot9	ok	
+spell-gaseous-form	SKIP	outside-battle: table-spatial-derivation
+spell-gaseous-form-slot9	SKIP	outside-battle: table-spatial-derivation
+spell-gentle-repose	SKIP	not-in-catalog: gentle_repose
+spell-gentle-repose-slot9	SKIP	not-in-catalog: gentle_repose
+spell-grease	ok	
+spell-grease-slot9	ok	
+spell-greater-invisibility	ok	
+spell-greater-invisibility-slot9	ok	
+spell-greater-restoration	SKIP	outside-battle: outside-battle-runtime
+spell-greater-restoration-slot9	SKIP	outside-battle: outside-battle-runtime
+spell-guidance	ok	
+spell-guiding-bolt	ok	
+spell-guiding-bolt-slot9	ok	
+spell-gust-of-wind	ok	
+spell-gust-of-wind-slot9	ok	
+spell-harm	ok	
+spell-harm-slot9	ok	
+spell-heal	SKIP	not-in-catalog: Unknown Character Build Unit for battle initialization: heal."
+spell-heal-slot9	SKIP	not-in-catalog: Unknown Character Build Unit for battle initialization: heal."
+spell-healing-word	ok	
+spell-healing-word-slot9	ok	
+spell-heroism	ok	
+spell-heroism-slot9	ok	
+spell-hex	SKIP	no-translation: listed as left out: a slot of level 2 or higher
+spell-hideous-laughter	ok	
+spell-hideous-laughter-slot9	ok	
+spell-hold-monster	ok	
+spell-hold-monster-slot9	ok	
+spell-hold-person	ok	
+spell-hold-person-slot9	ok	
+spell-holy-aura	ok	
+spell-holy-aura-slot9	ok	
+spell-hunters-mark	ok	
+spell-hypnotic-pattern	ok	
+spell-hypnotic-pattern-slot9	ok	
+spell-ice-knife	ok	
+spell-ice-knife-slot9	ok	
+spell-ice-storm	ok	
+spell-ice-storm-slot9	ok	
+spell-inflict-wounds	ok	
+spell-inflict-wounds-slot9	ok	
+spell-insect-plague	ok	
+spell-insect-plague-slot9	ok	
+spell-invisibility	ok	
+spell-invisibility-slot9	ok	
+spell-jump	ok	
+spell-jump-slot9	ok	
+spell-knock	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-knock-slot9	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-lesser-restoration	ok	
+spell-lesser-restoration-slot9	ok	
+spell-levitate	ok	
+spell-levitate-slot9	ok	
+spell-light	ok	
+spell-lightning-bolt	ok	
+spell-lightning-bolt-slot9	ok	
+spell-locate-animals-or-plants	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-locate-animals-or-plants-slot9	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-locate-creature	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-locate-creature-slot9	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-locate-object	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-locate-object-slot9	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-longstrider	ok	
+spell-longstrider-slot9	ok	
+spell-mage-armor	ok	
+spell-mage-armor-slot9	ok	
+spell-magic-missile	ok	
+spell-magic-missile-slot9	ok	
+spell-magic-weapon	ok	
+spell-magic-weapon-slot9	ok	
+spell-major-image	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-major-image-slot9	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-mass-cure-wounds	DIFF	[F23] at input 1 "mass-cure-wounds target1 target2 & dice 8 8 8 8 8 & dice 8 8 8 8 8": TS [rejected: unexpected-input] Lean [accepted]
+spell-mass-cure-wounds-slot9	DIFF	[F23] at input 1 "mass-cure-wounds/9 target1 target2 & dice 8 8 8 8 8 8 8 8 8 & dice 8 8 8 8 8 8 8 8 8": TS [rejected: unexpected-input] Lean [accepted]
+spell-mass-healing-word	ok	
+spell-mass-healing-word-slot9	ok	
+spell-mass-suggestion	SKIP	not-in-catalog: Unknown Character Build Unit for battle initialization: mass_suggestion."
+spell-mass-suggestion-slot9	SKIP	not-in-catalog: Unknown Character Build Unit for battle initialization: mass_suggestion."
+spell-maze	SKIP	not-in-catalog: Unknown Character Build Unit for battle initialization: maze."
+spell-maze-slot9	SKIP	not-in-catalog: Unknown Character Build Unit for battle initialization: maze."
+spell-meld-into-stone	SKIP	outside-battle: table-spatial-derivation
+spell-meld-into-stone-slot9	SKIP	outside-battle: table-spatial-derivation
+spell-message	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-meteor-swarm	SKIP	not-in-catalog: Unknown Character Build Unit for battle initialization: meteor_swarm."
+spell-mind-blank	SKIP	not-in-catalog: Unknown Character Build Unit for battle initialization: mind_blank."
+spell-mind-blank-slot9	SKIP	not-in-catalog: Unknown Character Build Unit for battle initialization: mind_blank."
+spell-mirror-image	ok	
+spell-mirror-image-slot9	ok	
+spell-mislead	SKIP	outside-battle: table-perception-exploration
+spell-mislead-slot9	SKIP	outside-battle: table-perception-exploration
+spell-misty-step	ok	
+spell-misty-step-slot9	ok	
+spell-moonbeam	DIFF	[F18] at input 1 "moonbeam target1 target2 & dice 10 10 & d20 11 & d20 12": TS [rejected: unexpected-input] Lean [accepted; target1.hp: 248 -> 228; target2.hp: 248 -> 238]
+spell-moonbeam-slot9	DIFF	[F18] at input 1 "moonbeam/9 target1 target2 & dice 10 10 10 10 10 10 10 10 10 & d20 11 & d20 12": TS [rejected: unexpected-input] Lean [accepted; target1.hp: 248 -> 158; target2.hp: 248 -> 203]
+spell-nondetection	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-nondetection-slot9	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-pass-without-trace	ok	
+spell-phantasmal-killer	ok	
+spell-phantasmal-killer-slot9	ok	
+spell-poison-spray	ok	
+spell-power-word-heal	SKIP	not-in-catalog: Unknown Character Build Unit for battle initialization: power_word_heal."
+spell-power-word-kill	SKIP	outside-battle: outside-battle-runtime
+spell-power-word-stun	SKIP	outside-battle: outside-battle-runtime
+spell-power-word-stun-slot9	SKIP	outside-battle: outside-battle-runtime
+spell-prestidigitation	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-produce-flame	ok	
+spell-protection-from-energy	ok	
+spell-protection-from-energy-slot9	ok	
+spell-protection-from-evil-and-good	ok	
+spell-protection-from-evil-and-good-slot9	ok	
+spell-protection-from-poison	ok	
+spell-protection-from-poison-slot9	ok	
+spell-ray-of-frost	ok	
+spell-ray-of-sickness	ok	
+spell-ray-of-sickness-slot9	ok	
+spell-resistance	ok	
+spell-rope-trick	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-rope-trick-slot9	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-sacred-flame	ok	
+spell-scorching-ray	ok	
+spell-scorching-ray-slot9	ok	
+spell-see-invisibility	ok	
+spell-see-invisibility-slot9	ok	
+spell-seeming	SKIP	outside-battle: table-perception-exploration
+spell-seeming-slot9	SKIP	outside-battle: table-perception-exploration
+spell-sending	SKIP	outside-battle: social-knowledge-effect
+spell-sending-slot9	SKIP	outside-battle: social-knowledge-effect
+spell-sequester	SKIP	not-in-catalog: Unknown Character Build Unit for battle initialization: sequester."
+spell-sequester-slot9	SKIP	not-in-catalog: Unknown Character Build Unit for battle initialization: sequester."
+spell-shield-of-faith	ok	
+spell-shield-of-faith-slot9	ok	
+spell-shocking-grasp	ok	
+spell-silence	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-silence-slot9	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-silent-image	SKIP	not-in-catalog: silent_image
+spell-silent-image-slot9	SKIP	not-in-catalog: silent_image
+spell-sleep	ok	
+spell-sleep-slot9	ok	
+spell-sleet-storm	ok	
+spell-sleet-storm-slot9	ok	
+spell-spare-the-dying	ok	
+spell-speak-with-animals	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-speak-with-animals-slot9	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-speak-with-plants	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-speak-with-plants-slot9	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-spider-climb	ok	
+spell-spider-climb-slot9	ok	
+spell-spike-growth	SKIP	area-not-placed: spike_growth
+spell-spirit-guardians	ok	
+spell-spirit-guardians-slot9	ok	
+spell-spiritual-weapon	DIFF	[F43] at input 1 "spiritual-weapon target1 & d20 20 & dice 8 8": TS [rejected: bad-dice; asks: dice 2d8] Lean [accepted; + caster has concentrating; + caster has spiritual-weapon; caster.slot2: 3 -> 2; target1.hp: 248 -> 229; turn.bonusAction: 1 -> 0; asks: command]
+spell-spiritual-weapon-slot9	DIFF	[F43] at input 1 "spiritual-weapon/9 target1 & d20 20 & dice 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8": TS [rejected: bad-dice; asks: dice 16d8] Lean [accepted; + caster has concentrating; + caster has spiritual-weapon; caster.slot9: 1 -> 0; target1.hp: 248 -> 117; turn.bonusAction: 1 -> 0; asks: command]
+spell-starry-wisp	ok	
+spell-stinking-cloud	ok	
+spell-stinking-cloud-slot9	ok	
+spell-stone-shape	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-stone-shape-slot9	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-stoneskin	ok	
+spell-stoneskin-slot9	ok	
+spell-storm-of-vengeance	SKIP	not-in-catalog: Unknown Character Build Unit for battle initialization: storm_of_vengeance."
+spell-suggestion	SKIP	outside-battle: social-knowledge-effect
+spell-suggestion-slot9	SKIP	outside-battle: social-knowledge-effect
+spell-sunburst	SKIP	not-in-catalog: Unknown Character Build Unit for battle initialization: sunburst."
+spell-sunburst-slot9	SKIP	not-in-catalog: Unknown Character Build Unit for battle initialization: sunburst."
+spell-thaumaturgy	ok	
+spell-thunderwave	ok	
+spell-thunderwave-slot9	ok	
+spell-tongues	SKIP	outside-battle: social-knowledge-effect
+spell-tongues-slot9	SKIP	outside-battle: social-knowledge-effect
+spell-true-seeing	SKIP	outside-battle: table-perception-exploration
+spell-true-seeing-slot9	SKIP	outside-battle: table-perception-exploration
+spell-true-strike	ok	
+spell-vampiric-touch	ok	
+spell-vampiric-touch-slot9	ok	
+spell-vicious-mockery	ok	
+spell-vitriolic-sphere	ok	
+spell-vitriolic-sphere-slot9	ok	
+spell-wall-of-fire	SKIP	area-not-placed: wall_of_fire
+spell-wall-of-fire-slot9	SKIP	area-not-placed: wall_of_fire
+spell-wall-of-force	SKIP	outside-battle: table-spatial-derivation
+spell-wall-of-force-slot9	SKIP	outside-battle: table-spatial-derivation
+spell-wall-of-stone	SKIP	outside-battle: table-spatial-derivation
+spell-wall-of-stone-slot9	SKIP	outside-battle: table-spatial-derivation
+spell-warding-bond	ok	
+spell-warding-bond-slot9	ok	
+spell-water-breathing	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-water-breathing-slot9	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-water-walk	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-water-walk-slot9	SKIP	outside-battle: outside-runtime-presentation-exploration
+spell-weird	SKIP	not-in-catalog: Unknown Character Build Unit for battle initialization: weird."
+spell-wind-wall	SKIP	area-not-placed: wind_wall
+spell-zone-of-truth	SKIP	outside-battle: social-knowledge-effect
+spell-zone-of-truth-slot9	SKIP	outside-battle: social-knowledge-effect
+sphinx-of-lore--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+sphinx-of-lore--casts-dispel-magic	ok	
+sphinx-of-lore--casts-locate-object	SKIP	outside-battle: unsupportedProfile
+sphinx-of-lore--casts-prestidigitation	SKIP	outside-battle: unsupportedProfile
+sphinx-of-lore--casts-tongues	SKIP	outside-battle: unsupportedProfile
+sphinx-of-lore--claw	ok	
+sphinx-of-lore--more-saves	ok	
+sphinx-of-lore--multiattack	ok	
+sphinx-of-lore--saves	ok	
+sphinx-of-valor--casts-detect-evil-and-good	SKIP	outside-battle: unsupportedProfile
+sphinx-of-valor--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+sphinx-of-valor--casts-dispel-magic	ok	
+sphinx-of-valor--casts-greater-restoration	SKIP	outside-battle: unsupportedProfile
+sphinx-of-valor--casts-thaumaturgy	ok	
+sphinx-of-valor--casts-zone-of-truth	SKIP	outside-battle: unsupportedProfile
+sphinx-of-valor--claw	ok	
+sphinx-of-valor--more-saves	ok	
+sphinx-of-valor--saves	ok	
+sphinx-of-wonder--more-saves	ok	
+sphinx-of-wonder--rend	ok	
+sphinx-of-wonder--saves	ok	
+spider--bite	ok	
+spider--more-saves	ok	
+spider--saves	ok	
+spirit-naga--bite	ok	
+spirit-naga--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+spirit-naga--casts-detect-thoughts	SKIP	outside-battle: unsupportedProfile
+spirit-naga--casts-dimension-door	SKIP	outside-battle: unsupportedProfile
+spirit-naga--casts-hold-person	ok	
+spirit-naga--casts-lightning-bolt	ok	
+spirit-naga--casts-water-breathing	SKIP	outside-battle: unsupportedProfile
+spirit-naga--more-saves	ok	
+spirit-naga--multiattack	ok	
+spirit-naga--necrotic-ray	ok	
+spirit-naga--saves	ok	
+sprite--enchanting-bow	ok	
+sprite--more-saves	ok	
+sprite--needle-sword	ok	
+sprite--saves	ok	
+spy--hand-crossbow	ok	
+spy--more-saves	ok	
+spy--saves	ok	
+spy--shortsword	ok	
+staff-of-fire	SKIP	not-in-catalog: staff-of-fire
+staff-of-healing--cure-wounds	ok	
+staff-of-healing--cure-wounds-4	ok	
+staff-of-healing--lesser-restoration	ok	
+staff-of-healing--mass-cure-wounds	DIFF	[F23] at input 1 "staff-of-healing.mass-cure-wounds target1 target2 & dice 8 8 8 8 8 & dice 8 8 8 8 8": TS [rejected: unexpected-input] Lean [accepted]
+staff-of-the-woodlands	SKIP	not-in-catalog: staff-of-the-woodlands
+steam-mephit--claw	ok	
+steam-mephit--more-saves	ok	
+steam-mephit--saves	ok	
+stirge--more-saves	ok	
+stirge--proboscis	ok	
+stirge--saves	ok	
+stone-giant--boulder	ok	
+stone-giant--more-saves	ok	
+stone-giant--multiattack	ok	
+stone-giant--saves	ok	
+stone-giant--stone-club	ok	
+stone-golem--force-bolt	ok	
+stone-golem--more-saves	ok	
+stone-golem--multiattack	ok	
+stone-golem--saves	ok	
+stone-golem--slam	ok	
+stone-of-controlling-earth-elementals	SKIP	not-in-catalog: stone-of-controlling-earth-elementals
+stone-of-good-luck-luckstone	ok	
+storm-giant--casts-detect-magic	SKIP	outside-battle: unsupportedProfile
+storm-giant--casts-light	ok	
+storm-giant--more-saves	ok	
+storm-giant--multiattack	ok	
+storm-giant--saves	ok	
+storm-giant--storm-sword	ok	
+storm-giant--thunderbolt	ok	
+succubus--fiendish-touch	ok	
+succubus--more-saves	ok	
+succubus--saves	ok	
+swarm-of-bats--bites	ok	
+swarm-of-bats--bites-bloodied	ok	
+swarm-of-bats--more-saves	ok	
+swarm-of-bats--saves	ok	
+swarm-of-crawling-claws--more-saves	ok	
+swarm-of-crawling-claws--saves	ok	
+swarm-of-crawling-claws--swarm-of-grasping-hands	ok	
+swarm-of-crawling-claws--swarm-of-grasping-hands-bloodied	ok	
+swarm-of-insects--bites	ok	
+swarm-of-insects--bites-bloodied	ok	
+swarm-of-insects--more-saves	ok	
+swarm-of-insects--saves	ok	
+swarm-of-piranhas--bites	ok	
+swarm-of-piranhas--bites-bloodied	ok	
+swarm-of-piranhas--more-saves	ok	
+swarm-of-piranhas--saves	ok	
+swarm-of-rats--bites	ok	
+swarm-of-rats--bites-bloodied	ok	
+swarm-of-rats--more-saves	ok	
+swarm-of-rats--saves	ok	
+swarm-of-ravens--beaks	ok	
+swarm-of-ravens--beaks-bloodied	ok	
+swarm-of-ravens--more-saves	ok	
+swarm-of-ravens--saves	ok	
+swarm-of-venomous-snakes--bites	ok	
+swarm-of-venomous-snakes--bites-bloodied	ok	
+swarm-of-venomous-snakes--more-saves	ok	
+swarm-of-venomous-snakes--saves	ok	
+tiger--more-saves	ok	
+tiger--rend	ok	
+tiger--saves	ok	
+tough--heavy-crossbow	ok	
+tough--mace	ok	
+tough--more-saves	ok	
+tough--saves	ok	
+tough-boss--heavy-crossbow	ok	
+tough-boss--more-saves	ok	
+tough-boss--multiattack	ok	
+tough-boss--saves	ok	
+tough-boss--warhammer	ok	
+treant--hail-of-bark	ok	
+treant--more-saves	ok	
+treant--multiattack	ok	
+treant--saves	ok	
+treant--slam	ok	
+triceratops--gore	ok	
+triceratops--gore-charged	ok	
+triceratops--more-saves	ok	
+triceratops--multiattack	ok	
+triceratops--saves	ok	
+tyrannosaurus-rex--bite	ok	
+tyrannosaurus-rex--more-saves	ok	
+tyrannosaurus-rex--multiattack	ok	
+tyrannosaurus-rex--saves	ok	
+tyrannosaurus-rex--tail	ok	
+unicorn--hooves	ok	
+unicorn--more-saves	ok	
+unicorn--multiattack	ok	
+unicorn--radiant-horn	ok	
+unicorn--saves	ok	
+vampire-familiar--more-saves	ok	
+vampire-familiar--saves	ok	
+vampire-spawn--claw	ok	
+vampire-spawn--more-saves	ok	
+vampire-spawn--saves	ok	
+venomous-snake--bite	ok	
+venomous-snake--more-saves	ok	
+venomous-snake--saves	ok	
+violet-fungus--more-saves	ok	
+violet-fungus--multiattack	ok	
+violet-fungus--rotting-touch	ok	
+violet-fungus--saves	ok	
+vrock--more-saves	ok	
+vrock--multiattack	ok	
+vrock--saves	ok	
+vrock--shred	ok	
+vulture--beak	ok	
+vulture--more-saves	ok	
+vulture--saves	ok	
+wand-of-fear--fear	ok	
+wand-of-fireballs--fireball	ok	
+wand-of-fireballs--fireball-5	ok	
+wand-of-lightning-bolts--lightning-bolt	ok	
+wand-of-lightning-bolts--lightning-bolt-5	ok	
+wand-of-magic-detection	SKIP	not-in-catalog: wand-of-magic-detection
+wand-of-magic-missiles--magic-missile	ok	
+wand-of-magic-missiles--magic-missile-3	ok	
+wand-of-paralysis	ok	
+warhorse--hooves	ok	
+warhorse--hooves-charged	ok	
+warhorse--more-saves	ok	
+warhorse--saves	ok	
+warhorse-skeleton--hooves	ok	
+warhorse-skeleton--hooves-charged	ok	
+warhorse-skeleton--more-saves	ok	
+warhorse-skeleton--saves	ok	
+warlock-dark-ones-blessing--level-3	ok	
+warlock-dark-ones-blessing--level-9	ok	
+warlock-dark-ones-own-luck--save	ok	
+warlock-fiendish-resilience--cold	ok	
+warlock-fiendish-resilience--fire	ok	
+warlock-fiendish-resilience--lightning	ok	
+warrior-infantry--more-saves	ok	
+warrior-infantry--saves	ok	
+warrior-infantry--spear	ok	
+warrior-veteran--greatsword	ok	
+warrior-veteran--heavy-crossbow	ok	
+warrior-veteran--more-saves	ok	
+warrior-veteran--multiattack	ok	
+warrior-veteran--saves	ok	
+water-elemental--more-saves	ok	
+water-elemental--multiattack	ok	
+water-elemental--saves	ok	
+water-elemental--slam	ok	
+weapon-1-2-or-3--weapon-plus-1	ok	
+weapon-1-2-or-3--weapon-plus-2	ok	
+weapon-1-2-or-3--weapon-plus-3	ok	
+weapon-battleaxe	ok	
+weapon-battleaxe-two-handed	ok	
+weapon-blowgun	ok	
+weapon-club	ok	
+weapon-dagger	ok	
+weapon-dart	ok	
+weapon-flail	ok	
+weapon-glaive	ok	
+weapon-greataxe	ok	
+weapon-greatclub	ok	
+weapon-greatsword	ok	
+weapon-halberd	ok	
+weapon-hand-crossbow	ok	
+weapon-handaxe	ok	
+weapon-heavy-crossbow	ok	
+weapon-javelin	ok	
+weapon-lance	ok	
+weapon-light-crossbow	ok	
+weapon-light-hammer	ok	
+weapon-longbow	ok	
+weapon-longsword	ok	
+weapon-longsword-two-handed	ok	
+weapon-mace	ok	
+weapon-maul	ok	
+weapon-morningstar	ok	
+weapon-musket	ok	
+weapon-pike	ok	
+weapon-pistol	ok	
+weapon-quarterstaff	ok	
+weapon-quarterstaff-two-handed	ok	
+weapon-rapier	ok	
+weapon-scimitar	ok	
+weapon-shortbow	ok	
+weapon-shortsword	ok	
+weapon-sickle	ok	
+weapon-sling	ok	
+weapon-spear	ok	
+weapon-spear-two-handed	ok	
+weapon-trident	ok	
+weapon-trident-two-handed	ok	
+weapon-war-pick	ok	
+weapon-war-pick-two-handed	ok	
+weapon-warhammer	ok	
+weapon-warhammer-two-handed	ok	
+weapon-whip	ok	
+weasel--bite	ok	
+weasel--more-saves	ok	
+weasel--saves	ok	
+werebear--handaxe	ok	
+werebear--more-saves	ok	
+werebear--rend	ok	
+werebear--saves	ok	
+wereboar--javelin	ok	
+wereboar--more-saves	ok	
+wereboar--saves	ok	
+wereboar--tusk	ok	
+wereboar--tusk-charged	ok	
+wererat--hand-crossbow	ok	
+wererat--more-saves	ok	
+wererat--saves	ok	
+wererat--scratch	ok	
+weretiger--longbow	ok	
+weretiger--more-saves	ok	
+weretiger--saves	ok	
+weretiger--scratch	ok	
+werewolf--longbow	ok	
+werewolf--more-saves	ok	
+werewolf--saves	ok	
+werewolf--scratch	ok	
+white-dragon-wyrmling--cold-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+white-dragon-wyrmling--more-saves	ok	
+white-dragon-wyrmling--multiattack	ok	
+white-dragon-wyrmling--rend	ok	
+white-dragon-wyrmling--saves	ok	
+wight--more-saves	ok	
+wight--necrotic-bow	ok	
+wight--necrotic-sword	ok	
+wight--saves	ok	
+will-o-wisp--more-saves	ok	
+will-o-wisp--saves	ok	
+will-o-wisp--shock	ok	
+winter-wolf--bite	ok	
+winter-wolf--cold-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+winter-wolf--more-saves	ok	
+winter-wolf--saves	ok	
+wizard-empowered-evocation--fireball	ok	
+wizard-potent-cantrip--misses	ok	
+wolf--bite	ok	
+wolf--more-saves	ok	
+wolf--saves	ok	
+worg--bite	ok	
+worg--more-saves	ok	
+worg--saves	ok	
+wraith--life-drain	ok	
+wraith--more-saves	ok	
+wraith--saves	ok	
+wyvern--bite	ok	
+wyvern--more-saves	ok	
+wyvern--multiattack	ok	
+wyvern--saves	ok	
+wyvern--sting	ok	
+xorn--bite	ok	
+xorn--claw	ok	
+xorn--more-saves	ok	
+xorn--multiattack	ok	
+xorn--saves	ok	
+young-black-dragon--acid-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+young-black-dragon--more-saves	ok	
+young-black-dragon--multiattack	ok	
+young-black-dragon--rend	ok	
+young-black-dragon--saves	ok	
+young-blue-dragon--lightning-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+young-blue-dragon--more-saves	ok	
+young-blue-dragon--multiattack	ok	
+young-blue-dragon--rend	ok	
+young-blue-dragon--saves	ok	
+young-brass-dragon--fire-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+young-brass-dragon--more-saves	ok	
+young-brass-dragon--rend	ok	
+young-brass-dragon--saves	ok	
+young-bronze-dragon--lightning-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+young-bronze-dragon--more-saves	ok	
+young-bronze-dragon--rend	ok	
+young-bronze-dragon--saves	ok	
+young-copper-dragon--acid-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+young-copper-dragon--more-saves	ok	
+young-copper-dragon--rend	ok	
+young-copper-dragon--saves	ok	
+young-gold-dragon--fire-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+young-gold-dragon--more-saves	ok	
+young-gold-dragon--rend	ok	
+young-gold-dragon--saves	ok	
+young-green-dragon--more-saves	ok	
+young-green-dragon--multiattack	ok	
+young-green-dragon--poison-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+young-green-dragon--rend	ok	
+young-green-dragon--saves	ok	
+young-red-dragon--fire-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+young-red-dragon--more-saves	ok	
+young-red-dragon--multiattack	ok	
+young-red-dragon--rend	ok	
+young-red-dragon--saves	ok	
+young-silver-dragon--cold-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+young-silver-dragon--more-saves	ok	
+young-silver-dragon--rend	ok	
+young-silver-dragon--saves	ok	
+young-white-dragon--cold-breath	SKIP	no-owner-for-action: save: unsupportedProcedureBinding
+young-white-dragon--more-saves	ok	
+young-white-dragon--multiattack	ok	
+young-white-dragon--rend	ok	
+young-white-dragon--saves	ok	
+zombie--more-saves	ok	
+zombie--saves	ok	
+zombie--slam	ok	

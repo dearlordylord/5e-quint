@@ -1,0 +1,16 @@
+ok awaiting=command round=1 actor=0 creatures=12/0/alive,10/0/alive,10/0/alive,13/0/alive
+ok awaiting=reaction:counterspell:2 round=1 actor=0 creatures=12/0/alive,10/0/alive,10/0/alive,13/0/alive
+ok awaiting=command round=1 actor=0 creatures=12/0/alive,10/0/alive,10/0/alive,13/0/alive,30/0/alive
+ok awaiting=command round=1 actor=4 creatures=12/0/alive,10/0/alive,10/0/alive,13/0/alive,30/0/alive
+ok awaiting=command round=1 actor=3 creatures=12/0/alive,10/0/alive,10/0/alive,13/0/alive,30/0/alive
+ok awaiting=attack-roll:3>0 round=1 actor=3 creatures=12/0/alive,10/0/alive,10/0/alive,13/0/alive,30/0/alive
+ok awaiting=damage-roll:0:1d6 round=1 actor=3 creatures=12/0/alive,10/0/alive,10/0/alive,13/0/alive,30/0/alive
+ok awaiting=save-roll:0 round=1 actor=3 creatures=8/0/alive,10/0/alive,10/0/alive,13/0/alive,30/0/alive
+ok awaiting=command round=1 actor=3 creatures=8/0/alive,10/0/alive,10/0/alive,13/0/alive,0/0/dead
+ok awaiting=command round=1 actor=2 creatures=8/0/alive,10/0/alive,10/0/alive,13/0/alive,0/0/dead
+ok awaiting=command round=1 actor=1 creatures=8/0/alive,10/0/alive,10/0/alive,13/0/alive,0/0/dead
+ok awaiting=reaction:counterspell:2 round=1 actor=1 creatures=8/0/alive,10/0/alive,10/0/alive,13/0/alive,0/0/dead
+ok awaiting=save-roll:1 round=1 actor=1 creatures=8/0/alive,10/0/alive,10/0/alive,13/0/alive,0/0/dead
+ok awaiting=command round=1 actor=1 creatures=8/0/alive,10/0/alive,10/0/alive,13/0/alive,0/0/dead
+ok awaiting=command round=2 actor=0 creatures=8/0/alive,10/0/alive,10/0/alive,13/0/alive,0/0/dead
+ok awaiting=command round=2 actor=3 creatures=8/0/alive,10/0/alive,10/0/alive,13/0/alive,0/0/dead

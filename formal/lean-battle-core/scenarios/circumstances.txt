@@ -1,0 +1,41 @@
+grant 0 srd-ogre
+grant 0 warhorse
+grant 1 srd-ogre
+grant 1 hunter-shark
+grant 1 healing-word
+grant 2 owl
+grant 2 doppelganger
+grant 3 srd-ogre
+grant 3 bone-devil
+attack 3:approached
+d20 12
+dice 4 5
+end
+attack 0
+d20 18 18
+dice 9
+end
+attack 1
+d20 2 3
+move by-fly @0:reach-left
+move @0:reach-left
+decline
+end
+attack 3
+d20 2 3
+healing-word 0
+dice 5
+end
+attack 3
+d20 12
+dice 4
+end
+end
+attack 1
+d20 2
+end
+attack 0
+d20 2 2
+healing-word 0
+dice 5
+end

@@ -1,0 +1,8 @@
+{
+ "about": "Prone, and no Concentration.",
+ "roster": [
+  {"id": "wizard", "sheet": "caster-wizard", "init": 25, "team": "party", "with": {"spells": ["sleet-storm"], "cantrips": []}},
+  {"id": "cleric", "sheet": "caster-cleric", "init": 15, "team": "foes", "with": {"spells": ["bless"], "cantrips": []}}
+ ],
+ "inputs": ["sleet-storm", "end", "bless cleric", "end", "end"]
+}

@@ -1,0 +1,52 @@
+{
+ "about": "The target regains nothing until the end of the caster's next turn.",
+ "roster": [
+  {
+   "id": "w",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [],
+    "cantrips": [
+     "chill-touch"
+    ]
+   }
+  },
+  {
+   "id": "c",
+   "sheet": "caster-cleric",
+   "init": 20,
+   "team": "foes",
+   "with": {
+    "spells": [
+     "cure-wounds"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "chill-touch c",
+   "d20 18",
+   "dice 3 3 3 3"
+  ],
+  "end",
+  [
+   "cure-wounds c",
+   "dice 4 5"
+  ],
+  "end",
+  "end",
+  "end",
+  "end",
+  "end"
+ ]
+}

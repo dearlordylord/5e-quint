@@ -1,0 +1,8 @@
+{
+  "about": "The extra damage is Force: a Rage does not resist it.",
+  "roster": [
+    {"id": "barbarian", "sheet": "barbarian1", "init": 20, "team": "foes"},
+    {"id": "ranger", "sheet": "ranger1", "init": 10}
+  ],
+  "inputs": ["rage", "end", "hunters-mark barbarian", "attack barbarian", "d20 12", "dice 5 5", "end"]
+}

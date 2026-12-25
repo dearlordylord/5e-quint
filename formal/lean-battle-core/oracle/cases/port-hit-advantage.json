@@ -1,0 +1,9 @@
+{
+ "about": "The next attack against the target has Advantage, one of them, before the start of the next turn of the worg.",
+ "roster": [
+  {"id": "worg", "sheet": "srd-worg", "init": 25, "team": "foes"},
+  {"id": "ogre", "sheet": "srd-ogre", "init": 15, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 5, "team": "party"}
+ ],
+ "inputs": [["bite fighter", "d20 18", "dice 2"], "end", ["greatclub fighter", "d20 1 2"], "end", "end", ["bite fighter", "d20 18", "dice 2"], "end", "end", "end", ["bite fighter", "d20 2"], "end"]
+}

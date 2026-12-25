@@ -1,0 +1,9 @@
+{
+  "about": "A Dexterity save against Fireball: nothing on a success, half on a failure. A Constitution save is not evaded.",
+  "roster": [
+    {"id": "rogue", "sheet": "rogue5", "init": 5, "with": {"content": true, "level": 7, "maxHp": 52, "features": ["evasion"], "uses": {}}},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 4},
+    {"id": "wizard", "sheet": "caster-wizard", "init": 25, "with": {"spells": ["fireball", "cone-of-cold"], "cantrips": []}, "team": "foes"}
+  ],
+  "inputs": [["fireball rogue ogre", "dice 2 2 2 2 2 2 2 2", "d20 20", "d20 1"], "end", "end", "end", ["fireball rogue ogre", "dice 2 2 2 2 2 2 2 2", "d20 2", "d20 1"], "end", "end", "end", ["cone-of-cold rogue ogre", "dice 2 2 2 2 2 2 2 2", "d20 20", "d20 1"], "end"]
+}

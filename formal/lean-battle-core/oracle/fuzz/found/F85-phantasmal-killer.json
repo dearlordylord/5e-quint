@@ -1,0 +1,47 @@
+{
+ "about": "The end of the turn of who is dying: Phantasmal Killer asks for its save.",
+ "roster": [
+  {
+   "id": "bard",
+   "sheet": "caster-bard",
+   "init": 25,
+   "team": "foes",
+   "with": {
+    "spells": [
+     "phantasmal-killer"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 20,
+   "team": "party",
+   "hp": 3
+  },
+  {
+   "id": "friend",
+   "sheet": "fighter5",
+   "init": 10,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  [
+   "phantasmal-killer fighter",
+   "d20 1 for=fighter.wis",
+   "dice 1 1 1 1"
+  ],
+  [
+   "end",
+   "d20 15",
+   "d20 1 for=fighter.wis",
+   "dice 1 1 1 1"
+  ]
+ ],
+ "known": {
+  "finding": "F85",
+  "says": "at input 2 \"end & d20 15 & d20 1 for=fighter.wis & dice 1 1 1 1\": TS [accepted] Lean [rejected: unexpected-input]"
+ }
+}

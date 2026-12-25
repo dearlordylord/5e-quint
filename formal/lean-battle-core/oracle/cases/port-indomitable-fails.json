@@ -1,0 +1,48 @@
+{
+ "about": "The new roll counts, also if it fails: 2 + 9 + 1 is below 17. Declining keeps the use.",
+ "roster": [
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 5,
+   "with": {
+    "content": true,
+    "level": 9,
+    "maxHp": 76,
+    "features": [
+     "indomitable"
+    ],
+    "uses": {},
+    "answers": [
+     "indomitable"
+    ]
+   }
+  },
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "with": {
+    "spells": [
+     "hold-person"
+    ],
+    "cantrips": []
+   },
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "hold-person fighter",
+  "d20 2",
+  "decline",
+  "end",
+  "end",
+  "d20 3",
+  "indomitable",
+  "d20 5",
+  "end",
+  "end",
+  "d20 20",
+  "end"
+ ]
+}

@@ -1,0 +1,8 @@
+{
+  "about": "The countered caster keeps its slot.",
+  "roster": [
+    {"id": "wizard", "sheet": "wizard5", "init": 18},
+    {"id": "mage", "sheet": "wizard5", "init": 16, "team": "foes"}
+  ],
+  "inputs": [["fireball mage", "counterspell", "d20 3"], "end"]
+}

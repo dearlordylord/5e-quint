@@ -1,0 +1,9 @@
+{
+ "about": "Slow instead of the property of the longsword, for this attack.",
+ "roster": [
+  {"id": "fighter", "sheet": "fighter5", "init": 25, "team": "party", "with": {"level": 9, "maxHp": 76, "content": true, "mastery": true, "tacticalMaster": "slow", "features": ["fighter-extra-attack", "mastery-sap", "mastery-slow", "fighter-tactical-master"], "uses": {}, "answers": ["mastery-slow"]}},
+  {"id": "ogre", "sheet": "srd-ogre", "init": 5, "team": "foes"}
+ ],
+ "inputs": [["attack ogre", "d20 15", "fighter-tactical-master/sap-slow", "dice 2", "mastery-slow"], "end", "move", "end"],
+ "leanDeclines": [31204]
+}

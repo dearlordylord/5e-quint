@@ -1,0 +1,9 @@
+{
+  "about": "2d4 + 3, not above the maximum. The action stays.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "fighter", "sheet": "fighter1", "init": 16, "hp": 5},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["healing-word fighter", "dice 4 4", "dodge", "end"]
+}

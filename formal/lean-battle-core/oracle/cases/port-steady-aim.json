@@ -1,0 +1,33 @@
+{
+ "about": "Advantage on the next attack roll, and no more steps.",
+ "roster": [
+  {
+   "id": "rogue",
+   "sheet": "rogue5",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "content": true,
+    "uses": {},
+    "features": [
+     "steady-aim"
+    ]
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "steady-aim",
+  [
+   "attack ogre",
+   "d20 2 3"
+  ],
+  "move",
+  "end"
+ ]
+}

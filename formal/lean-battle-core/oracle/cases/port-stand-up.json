@@ -1,0 +1,8 @@
+{
+  "about": "Standing up costs half of the Speed.",
+  "roster": [
+    {"id": "bear", "sheet": "srd-brown-bear", "init": 25},
+    {"id": "wolf", "sheet": "srd-giant-hyena", "init": 5, "team": "party"}
+  ],
+  "inputs": ["claw wolf", "d20 15", "dice 1", "end", "stand-up"]
+}

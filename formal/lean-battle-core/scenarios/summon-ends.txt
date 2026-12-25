@@ -1,0 +1,18 @@
+grant 0 summon
+grant 1 summon
+grant 2 counterspell
+summon
+decline
+end
+end
+attack 0
+d20 19
+dice 1
+d20 1
+end
+end
+summon
+counterspell
+d20 1
+end
+end

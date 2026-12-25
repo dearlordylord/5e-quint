@@ -1,0 +1,10 @@
+{
+  "about": "Costs the Bonus Action. The dead cannot be healed.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "goblin", "sheet": "goblin", "init": 15, "hp": 1},
+    {"id": "skeleton", "sheet": "skeleton", "init": 10}
+  ],
+  "inputs": ["healing-word cleric", "dice 1 1", "healing-word cleric", "sacred-flame goblin", "d20 2", "dice 1", "end", "end", "healing-word goblin", "dice 1 1", "end"],
+  "known": {"finding": "F41", "says": "at input 9 \"healing-word goblin\": TS [asks: dice 2d4] Lean [cleric.slot1: 3 -> 2; turn.bonusAction: 1 -> 0; asks: command]"}
+}

@@ -1,0 +1,50 @@
+{
+ "about": "shambling-mound regains what lightning-bolt would do to it.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "lightning-bolt",
+     "fire-bolt"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "golem",
+   "sheet": "srd-shambling-mound",
+   "init": 15,
+   "team": "foes"
+  },
+  {
+   "id": "knight",
+   "sheet": "fighter5",
+   "init": 5,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  [
+   "attack golem",
+   "d20 20",
+   "dice 1 1"
+  ],
+  "end",
+  "end",
+  "end",
+  [
+   "lightning-bolt golem",
+   "dice 3 3 3 3 3 3 3 3",
+   "d20 1"
+  ],
+  "end"
+ ],
+ "known": {
+  "finding": "F26",
+  "says": "at input 5 \"lightning-bolt golem & dice 3 3 3 3 3 3 3 3 & d20 1\": TS [] Lean [golem.hp: 106 -> 110]"
+ }
+}

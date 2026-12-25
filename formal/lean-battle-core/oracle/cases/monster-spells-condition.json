@@ -1,0 +1,8 @@
+{
+  "about": "Hold Person from a spell list: DC 12, also for the repeated save, once a day.",
+  "roster": [
+    {"id": "fanatic", "sheet": "cultist_fanatic", "init": 25},
+    {"id": "fighter", "sheet": "fighter5", "init": 18}
+  ],
+  "inputs": ["fanatic:hold-person fighter", "d20 11", "attack fighter", "end", "end", "d20 11", "fanatic:hold-person fighter", "end", "end", "d20 12", "end"]
+}

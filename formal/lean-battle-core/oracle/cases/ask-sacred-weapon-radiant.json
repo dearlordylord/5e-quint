@@ -1,0 +1,8 @@
+{
+ "about": "Each hit with the weapon does its normal type or Radiant. The engine wants to know it with the attack, Lean after the hit. The shadow takes half of Piercing and double of Radiant.",
+ "roster": [
+  {"id": "paladin", "sheet": "caster-paladin", "init": 25, "team": "party", "with": {"content": true, "subclass": "paladin_oath_of_devotion", "level": 5, "maxHp": 44, "slots": [4, 2], "spells": ["divine-smite"], "cantrips": [], "features": ["sacred-weapon", "extra-attack"], "uses": {}}},
+  {"id": "shadow", "sheet": "srd-shadow", "init": 5, "team": "foes"}
+ ],
+ "inputs": [["sacred-weapon", "attack-again shadow", "d20 5", "decline", "sacred-weapon.radiant", "dice 3"], "end", "end", "end"]
+}

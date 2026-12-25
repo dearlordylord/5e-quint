@@ -1,0 +1,8 @@
+{
+  "about": "Not twice, not without the Bonus Action.",
+  "roster": [
+    {"id": "barbarian", "sheet": "barbarian1", "init": 20},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["extend-rage", "rage", "rage", "end", "end", "rage", "extend-rage", "end"]
+}

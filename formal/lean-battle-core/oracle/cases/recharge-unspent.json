@@ -1,0 +1,8 @@
+{
+  "about": "No die is asked for while the ability is ready. A miss spends it all the same.",
+  "roster": [
+    {"id": "ape", "sheet": "ape", "init": 25},
+    {"id": "fighter", "sheet": "fighter5", "init": 18}
+  ],
+  "inputs": ["multiattack", "fist-again fighter", "d20 15", "dice 3", "fist-again fighter", "d20 2", "end", "end", "rock fighter", "d20 3", "end", "end", "dice 6", "fist fighter", "d20 14", "dice 2", "end"]
+}

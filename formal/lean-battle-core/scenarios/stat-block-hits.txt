@@ -1,0 +1,28 @@
+grant 1 srd-sacred-flame.wis
+grant 2 srd-brown-bear
+grant 3 srd-ape
+leave-reach 2
+opportunity-attack #1
+d20 15
+dice 1
+move
+end
+attack 0 #1
+srd-ape.rock 0:far
+d20 15 14
+dice 2
+srd-ape.rock 0:far
+leave-reach 0
+opportunity-attack
+d20 2 3
+end
+leave-reach 3
+opportunity-attack #1
+opportunity-attack #7
+opportunity-attack #0
+d20 15
+dice 2
+end
+srd-sacred-flame.wis 2:half-cover
+d20 11
+dice 1
