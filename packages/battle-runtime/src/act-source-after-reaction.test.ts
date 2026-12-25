@@ -447,6 +447,7 @@ const hastedByTheAlly = (...prepared: readonly string[]) => {
       characterSeed({ ...tough, ...caster(...prepared), initiative: 20 }),
       characterSeed({
         ...tough,
+        ...caster("haste"),
         combatantId: targetId,
         initiative: 10,
       }),
@@ -534,8 +535,12 @@ describe("An attack begun with Haste's action", () => {
     },
   );
 
-  test("finishes though the ally who cast Haste loses Concentration", () => {
-    const { session, hasted } = hastedByTheAlly();
+  /** The attack that Haste's action pays for, once a readied ray ends the Haste of this caster. */
+  const attackThatLosesHasteOf = (
+    casterId: CombatantId,
+    session: BattleRuntimeSession,
+    hasted: BattleState,
+  ) => {
     const readied = resolveReadySpellForTest({
       state: untilTurnOf(hasted, secondTargetId),
       actorId: secondTargetId,
@@ -554,15 +559,36 @@ describe("An attack begun with Haste's action", () => {
     const end = attacks(session, start, "taken", (question) =>
       question.kind === "targetChoice" &&
       question.spellTargetSpatialFactRequest?.casterId === secondTargetId
-        ? spellTargetFill(question, "", secondTargetId, allyId)
+        ? spellTargetFill(question, "", secondTargetId, casterId)
         : concentrates(false)(question),
     );
-    expect(end.combatants.get(allyId)?.concentration).toBeNull();
+    expect(end.combatants.get(casterId)?.concentration).toBeNull();
     expect(hitPointsOf(end, targetId)).toBeLessThan(
       hitPointsOf(start, targetId),
     );
     expect(end.currentTurnResources.actionResources).toEqual([]);
     expect(nextTurn(end).interruptStack).toEqual([]);
+  };
+
+  test("finishes though the ally who cast Haste loses Concentration", () => {
+    const { session, hasted } = hastedByTheAlly();
+    attackThatLosesHasteOf(allyId, session, hasted);
+  });
+
+  test("takes the one action of two castings, though the later one ends", () => {
+    const { session, hasted } = hastedByTheAlly();
+    const hastedTwice = castAtNobodyReacting(
+      session,
+      untilTurnOf(hasted, targetId),
+      "haste",
+      {
+        own: (question) =>
+          question.kind === "targetChoice"
+            ? knownWillingSpellTargetFill(question, "", targetId, attackerId)
+            : undefined,
+      },
+    );
+    attackThatLosesHasteOf(targetId, session, hastedTwice);
   });
 });
 

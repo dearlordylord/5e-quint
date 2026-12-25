@@ -182,11 +182,28 @@ function resolveWithEffectAction(
     return { ...result, snapshot: snapshotBattle(state) };
   const left = battleWithActionResources(
     result.state,
-    result.state.currentTurnResources.actionResources.filter(
-      (resource) => !isEffectAction(resource, action),
+    withoutEndedEffectAction(
+      result.state.currentTurnResources.actionResources,
+      action,
     ),
   );
   return { ...result, state: left, snapshot: snapshotBattle(left) };
+}
+
+/**
+ * Castings of one spell add one action, so when one ends, another gives the
+ * action in its place. An attack that took the ended one has taken that too.
+ */
+function withoutEndedEffectAction(
+  left: readonly BattleActionResource[],
+  ended: BattleSpellEffectAction,
+): readonly BattleActionResource[] {
+  const taken = !left.some((resource) => isEffectAction(resource, ended));
+  return left.filter((resource) =>
+    taken
+      ? resource.source !== "spellEffect"
+      : !isEffectAction(resource, ended),
+  );
 }
 
 const isEffectAction = (
