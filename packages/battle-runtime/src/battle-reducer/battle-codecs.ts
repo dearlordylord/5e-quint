@@ -9651,6 +9651,14 @@ function serializedBattleHoleExecutionReferences(
     (attack?.projectileDeflectingEffectRefs ?? []).map((ref) =>
       boundOccurrence(ref, activeEffect("persistentAreaSaveDamage")),
     );
+  const spellAttackRequestReferences = (
+    requests: typeof SpellAttackFactRequestsSchema.Type | undefined,
+  ): readonly SerializedExecutionReferenceOwnership[] =>
+    (requests ?? []).flatMap((request) =>
+      request.kind === "spellTarget"
+        ? [source(request.sourceProcedureRef, request.casterId)]
+        : [],
+    );
   const attackOptionReferences = (
     attack: Extract<
       EncodedBattleHole,
@@ -10198,6 +10206,10 @@ function serializedBattleHoleExecutionReferences(
                 value.spellTargetSpatialFactRequest.casterId,
               ),
             ]),
+        ...spellAttackRequestReferences(value.spellAttackFactRequests),
+        ...(value.linkedEffectFactRequests ?? []).map((request) =>
+          source(request.sourceProcedureRef, request.casterId),
+        ),
         ...(value.attack === undefined
           ? []
           : [owned(value.attack.selection.procedureRef, value.attack.actorId)]),
@@ -10548,6 +10560,9 @@ function serializedBattleHoleExecutionReferences(
         ...d20RollModifierTermReferences(value.d20RollModifiers),
         ...(value.replacementTargetKind === "attackRoll"
           ? deflectingAreaReferences(value.attack)
+          : []),
+        ...("spellAttackFactRequests" in value
+          ? spellAttackRequestReferences(value.spellAttackFactRequests)
           : []),
       ],
       abilityCheck: (value) => [

@@ -1,5 +1,6 @@
 // What the question for a spell's target asks of the table, against the check of
-// its answer: what it doesn't ask is never missing.
+// its answer: what it doesn't ask is never missing, and a saved game that names
+// another creature's procedure in it doesn't open.
 import { movementFeet } from "@dnd/shared/types";
 import { expect, test } from "vitest";
 import { spellAttackFactRequests } from "./battle-reducer/attack-target-fact-requests.ts";
@@ -10,11 +11,17 @@ import {
 } from "./battle-runtime-context.ts";
 import {
   applyIsolatedHpDamageForTest,
+  assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest,
+  battleProcedureExecutionRefForTest,
   statBlockRecord,
 } from "./battle-runtime.test-support.ts";
 import { resolveBattleRuntimeSubject } from "./battle-session-execution.ts";
-import type { BattleTargetSpatialFact } from "./battle-state-execution.ts";
+import type {
+  BattleHole,
+  BattleTargetSpatialFact,
+} from "./battle-state-execution.ts";
 import { senseFeature } from "./conjure-woodland-beings-caster-sight.test-support.ts";
+import { snapshotBattle } from "./index.ts";
 import { FIRE_BOLT_ID } from "./spell-attack-rider-modifier.test-support.ts";
 import {
   spellCasterId,
@@ -132,4 +139,29 @@ test("every spell attack asks for the target's cover, and says when it needs eve
   expect(byOgre?.[0]).not.toHaveProperty("required");
   // A leap's cover counts from the previous target, in a fact of its own.
   expect(coverAsked(spellTargetId, spellCasterId, true)).toEqual([]);
+});
+
+test("a saved question about a spell's attack names a procedure of the caster", () => {
+  const session = blindsightBattle();
+  const { subject, initialHoles } = spellAct({
+    session,
+    spellId: FIRE_BOLT_ID,
+  });
+  const hole = requireHole(initialHoles, "targetChoice");
+  const opens = (asked: BattleHole) => () =>
+    assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest({
+      snapshot: snapshotBattle(session.state),
+      subject,
+      holes: [asked],
+    });
+  expect(opens(hole)).not.toThrow();
+  const [first, ...others] = hole.spellAttackFactRequests ?? [];
+  if (first?.kind !== "spellTarget") throw new Error("Expected a request.");
+  const sourceProcedureRef = battleProcedureExecutionRefForTest("elsewhere");
+  expect(
+    opens({
+      ...hole,
+      spellAttackFactRequests: [{ ...first, sourceProcedureRef }, ...others],
+    }),
+  ).toThrow();
 });
