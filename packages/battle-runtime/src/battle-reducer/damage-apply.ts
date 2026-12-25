@@ -855,7 +855,6 @@ export function finishBattleHitPointDamage(
           damageSourceId: input.damageSourceId,
           targetId,
           targetReducedToZeroHitPoints: prepared.targetReducedToZeroHitPoints,
-          spatialFacts: input.spatialFacts ?? [],
           relationshipDecisions: input.relationshipDecisions ?? [],
         })
       : beforeAwards;
@@ -888,7 +887,6 @@ function applyEnemyZeroHitPointTemporaryHitPointsAwards(input: {
   readonly damageSourceId: CombatantId | undefined;
   readonly targetId: CombatantId;
   readonly targetReducedToZeroHitPoints: boolean;
-  readonly spatialFacts: readonly BattleTargetSpatialFact[];
   readonly relationshipDecisions: readonly BattleDamageRelationshipDecision[];
 }): BattleState {
   const awards = enemyZeroHitPointTemporaryHitPointsAwards(input);
@@ -931,11 +929,11 @@ function admittedTemporaryHitPointAwardReceipt(
       BattleDamageRelationshipDecision,
       {
         readonly kind: "enemyZeroHitPointTemporaryHitPoints";
-        readonly targetIsEnemy: true;
+        readonly qualifies: true;
       }
     > =>
       decision.kind === "enemyZeroHitPointTemporaryHitPoints" &&
-      decision.targetIsEnemy &&
+      decision.qualifies &&
       decision.targetId === targetId &&
       decision.beneficiaryId === award.beneficiaryId &&
       decision.procedureRef === award.procedureRef,

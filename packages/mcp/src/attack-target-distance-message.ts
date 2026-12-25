@@ -26,6 +26,17 @@ export function attackTargetDistanceBranchMessage(
   return attackTargetDistanceMessageForSelection(subject);
 }
 
+/** The same arguments with the attack's distance as the fill's only fact. */
+export function withOnlyAttackTargetDistance(args: unknown): unknown {
+  if (!isRecord(args) || !isRecord(args.fill)) return args;
+  const { spatialFacts } = args.fill;
+  if (!Array.isArray(spatialFacts)) return args;
+  return {
+    ...args,
+    fill: { ...args.fill, spatialFacts: spatialFacts.filter(isDistanceFact) },
+  };
+}
+
 export function attackTargetDistanceMessageForSelection(
   selection: BattleAttackExecutionSelection,
 ): string | undefined {
@@ -44,9 +55,11 @@ export function attackTargetDistanceMessageForSelection(
 function isAttackTargetDistanceFill(fill: unknown): boolean {
   if (!isRecord(fill) || fill.kind !== "targetChoice") return false;
   if (!Array.isArray(fill.spatialFacts)) return false;
-  return fill.spatialFacts.some(
-    (fact) => isRecord(fact) && fact.kind === "attackTargetDistance",
-  );
+  return fill.spatialFacts.some(isDistanceFact);
+}
+
+function isDistanceFact(fact: unknown): boolean {
+  return isRecord(fact) && fact.kind === "attackTargetDistance";
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {

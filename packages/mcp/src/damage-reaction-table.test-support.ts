@@ -16,10 +16,20 @@ import { PlaySessionIdSchema } from "./play-session.ts";
 import { expectSavedShape } from "./saved-game-shape.test-support.ts";
 import { inSavedPlayDirectory } from "./saved-play-directory.test-support.ts";
 import { connected, type Surface } from "./surface-connection.test-support.ts";
+import type { Difference } from "./table-plays.test-support.ts";
+import {
+  PreparedAnswers,
+  type Answer,
+  type Json,
+} from "./damage-reaction-prepared-answers.test-support.ts";
+
+export {
+  ifAsked,
+  type Answer,
+  type Json,
+} from "./damage-reaction-prepared-answers.test-support.ts";
 
 export { SURFACES } from "./surface-connection.test-support.ts";
-export type Json = Readonly<Record<string, unknown>>;
-
 export const BARBARIAN = "barbarian";
 export const OGRE = "ogre";
 export const SECOND_OGRE = "second-ogre";
@@ -31,9 +41,6 @@ export const DRAGONBORN = "dragonborn";
 
 export const CASTER = "caster";
 export const WARLOCK = "warlock";
-
-/** What the table answers to a question, or nothing if it isn't asked that. */
-export type Answer = (hole: Json) => Json | undefined;
 
 /** A battle, and the saved sheets its characters return to when it ends. */
 export type Battle = {
@@ -62,6 +69,7 @@ export class Table {
   #playSessionId = "";
   /** What a regular host is playing, which it names with each answer. */
   #subject: Json | undefined;
+  #failsOnUnaskedAnswers = false;
 
   private constructor(
     surface: Surface,
@@ -123,8 +131,17 @@ export class Table {
     )(json).playSessionId;
   }
 
+  /**
+   * From now on, an answer that a play prepared and no question asks for fails
+   * the play. New plays call this first.
+   */
+  failOnUnaskedAnswers(): void {
+    this.#failsOnUnaskedAnswers = true;
+  }
+
   /** Puts a battle on the table, with the sheets of its characters. */
   async deal({ session, sheets }: Battle): Promise<void> {
+    this.#connection.plays.prepared();
     const stored = await this.#run(({ sessionStore }) => {
       for (const sheet of sheets) {
         const { battleId } = session.state;
@@ -148,7 +165,11 @@ export class Table {
   async reopen(): Promise<void> {
     if (this.#databasePath === undefined) throw new Error("Not a saved game.");
     await this.#connection.close();
-    this.#connection = await connected(this.#surface, this.#databasePath);
+    const { plays } = this.#connection;
+    this.#connection = {
+      ...(await connected(this.#surface, this.#databasePath)),
+      plays,
+    };
   }
 
   async call(name: string, args: Json) {
@@ -171,7 +192,24 @@ export class Table {
       await this.#run((root) => expectSavedShape(root, name));
     const [{ text }] = result.content;
     const json: unknown = JSON.parse(text);
-    return { refused: result.isError === true, text, json };
+    const refused = result.isError === true;
+    if (!refused) this.#connection.plays.answered(name, args, json);
+    return { refused, text, json };
+  }
+
+  /** Says which profiles of its claim the record's act has played. */
+  actPlayed(unitId: string, profileIds: readonly string[]): void {
+    this.#connection.plays.actPlayed(unitId, profileIds);
+  }
+
+  /** Says that the record's act needed a fact which no tool had asked for. */
+  volunteered(unitId: string): void {
+    this.#connection.plays.volunteered(unitId);
+  }
+
+  /** Puts a record that has no act of its own on record, by what it changes. */
+  shows(difference: Difference): void {
+    this.#connection.plays.shows(difference);
   }
 
   async played(name: string, args: Json): Promise<Played> {
@@ -229,33 +267,41 @@ export class Table {
         `Not among ${acts.map(({ summary }) => summary).join("; ")}`,
       );
     }
+    const prepared = new PreparedAnswers(answers);
     const [ready] = act.readyCalls ?? [];
     if (this.#surface === "chatgpt") {
       if (ready === undefined) throw new Error(`${act.label} has no call.`);
-      return this.settle(
+      return this.#settle(
         await this.played(ready.tool, ready.arguments),
-        answers,
+        prepared,
       );
     }
     this.#subject = act.subject;
     const { subject, initialHoles = [] } = act;
-    return this.settle(
+    return this.#settle(
       initialHoles.length === 0
         ? await this.played("resolve_battle_act", { subject })
-        : await this.answer(subject, answered(initialHoles, answers)),
-      answers,
+        : await this.answer(subject, prepared.to(initialHoles)),
+      prepared,
     );
   }
 
-  async settle(started: Played, answers: readonly Answer[]): Promise<Played> {
+  settle(started: Played, answers: readonly Answer[]): Promise<Played> {
+    return this.#settle(started, new PreparedAnswers(answers));
+  }
+
+  async #settle(started: Played, prepared: PreparedAnswers): Promise<Played> {
     let played = started;
     let lastStep = "";
     for (;;) {
       const { envelope, result } = played.operation.result;
       const { frontier } = envelope;
       if (result?.tag === "invalid") throw new Error(JSON.stringify(result));
-      if (frontier.kind !== "holes") return played;
-      const fill = answered(frontier.holes ?? [], answers);
+      if (frontier.kind !== "holes") {
+        if (this.#failsOnUnaskedAnswers) prepared.expectAllAsked();
+        return played;
+      }
+      const fill = prepared.to(frontier.holes ?? []);
       const step = JSON.stringify([frontier.holes, fill]);
       if (step === lastStep) throw new Error(`Asked again after ${step}`);
       lastStep = step;
@@ -403,18 +449,7 @@ export class Table {
   }
 }
 
-function answered(holes: readonly Json[], answers: readonly Answer[]): Json {
-  for (const hole of holes) {
-    for (const answer of answers) {
-      const fill = answer(hole);
-      if (fill !== undefined) {
-        return { kind: hole.kind, holeId: hole.holeId, ...fill };
-      }
-    }
-  }
-  throw new Error(`Nobody answers ${JSON.stringify(holes)}`);
-}
-
+/** The answers a play prepared, and which of them a question asked for. */
 export const casts =
   (spell: string) =>
   ({ label, summary }: typeof ActSchema.Type): boolean =>

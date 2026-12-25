@@ -213,19 +213,6 @@ function selectedDarkOnesBlessingUnit() {
   return { unit, unitRef: admitted.success };
 }
 
-function darkOnesBlessingRangeFact(
-  sourceProcedureRef: ReturnType<typeof battleProcedureExecutionRefForTest>,
-) {
-  return {
-    kind: "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange" as const,
-    beneficiaryId: fighterId,
-    damageSourceId: fighterId,
-    targetId: skeletonId,
-    sourceProcedureRef,
-    rangeFeet: movementFeet(10),
-  };
-}
-
 function withWardingBondTargetAndConcentratingCaster(
   state: BattleState,
   targetId: CombatantId,
@@ -5163,7 +5150,6 @@ describe("battle runtime: Weapon Mastery", () => {
         firstTargetId: goblinId,
         secondTargetId: skeletonId,
       },
-      darkOnesBlessingRangeFact(blessingProcedureRef),
     ]);
     const cleaveRoll = requireHole(
       resolveBattleSubject({

@@ -1,7 +1,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.unarmed-strike-damage-type-choice
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
 import { mapReadonlyNonEmptyArray } from "../readonly-non-empty-array.ts";
-import { combatantConditions } from "./combatant-conditions.ts";
 import { explicitThrownWeaponDelivery } from "../weapon-attack-delivery.ts";
 // The mutual import cycle with statblock.ts is tolerated
 // because all imported bindings are function values used only at call time.
@@ -17,7 +16,6 @@ import {
   optionalProperty,
 } from "../optional-property.ts";
 import { attackBonus, movementFeet, type AttackBonus } from "@dnd/shared/types";
-import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type { DamageType, DiceExpr } from "@dnd/surface/surface/types";
 import {
   d20TestRollsEqual,
@@ -76,7 +74,10 @@ import {
   type WeaponDamageDiceRollChoiceFill,
 } from "../battle-state-execution.ts";
 import { type AttackDamageDieFloorChoiceFill } from "./attack-damage-die-floor-choice.ts";
-import { currentActorId } from "./creature-state-leaves.ts";
+import {
+  combatantCanTakeActions,
+  currentActorId,
+} from "./creature-state-leaves.ts";
 import { combatantActiveDruidWildShape } from "./druid-wild-shape-form-state.ts";
 import { spellAttackRange } from "../procedure-execution/spell-attack-kind.ts";
 import type { SpellAttackKind } from "../active-effect/execution-vocabulary.ts";
@@ -983,12 +984,58 @@ export function targetHasAdjacentNonIncapacitatedAlly(
     }
     const ally = state.combatants.get(fact.allyId);
     return (
-      ally !== undefined &&
       fact.allyId !== attackerId &&
       fact.allyId !== targetId &&
-      !isIncapacitated(combatantConditions(state, ally))
+      combatantCanTakeActions(state, ally)
     );
   });
+}
+
+/**
+ * Whether an ally beside the target could change what this attack does: Pack
+ * Tactics on its roll, or an unspent Sneak Attack at its hit.
+ */
+export function attackTurnsOnAllyBesideTarget(
+  state: BattleState,
+  attackerId: CombatantId,
+  attack: SupportedAttackActionOption,
+): boolean {
+  if (attack.kind === "statBlockAttack") {
+    return (
+      attack.traitAttackRollModes?.some(
+        ({ predicate }) =>
+          predicate === "nonIncapacitatedAllyWithin5FeetOfTarget",
+      ) ?? false
+    );
+  }
+  const attacker = state.combatants.get(attackerId);
+  if (!isCharacterBattleCreatureState(attacker)) return false;
+  // No such rider's trigger asks which act granted the attack.
+  const facts = attackOutcomeFactsForAttack(
+    state,
+    attackerId,
+    attack,
+    CREATURE_ATTACK_TARGET,
+    ATTACK_ACTION_GRANT,
+  );
+  return attacker.origin.execution.procedureBindings.some(
+    ({ procedure, procedureRef }) =>
+      procedure.kind === "unitFeature" &&
+      procedure.execution.kind === "attackDamageRider" &&
+      !isFirstTargetHitAttackDamageRider(procedure.execution) &&
+      procedure.execution.eligibility ===
+        "advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage" &&
+      attackOutcomeTriggerFires(
+        procedure.execution.trigger,
+        "attackHit",
+        facts,
+      ) &&
+      !state.currentTurnResources.attackDamageRidersUsedThisTurn.some(
+        (usage) =>
+          usage.attackerId === attackerId &&
+          usage.procedureRef === procedureRef,
+      ),
+  );
 }
 
 export function eligibleAttackDamageRiders(

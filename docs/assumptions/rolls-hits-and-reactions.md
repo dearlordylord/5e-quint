@@ -471,6 +471,12 @@ adapt its type to an unknown target's defenses.
 damage time ("Whenever you deal damage"); fixing it at declaration is stricter
 than RAW for Readied strikes and matches Shillelagh and Pact of the Blade.
 
+## A190: What has begun goes on after its creature drops to 0 Hit Points
+
+**Assumption:** A spell that is cast goes on after its caster drops to 0 Hit Points or dies in the middle of it, by its own spell or by a Reaction. The rays of Scorching Ray and the beams of Eldritch Blast that are left still strike the targets named for them, and Chromatic Orb still leaps: the table names the creature that the orb leaps to, or says that none is in range. Only Concentration ends: a spell that needs it does what it does at once, and its lasting effect ends right away. A weapon attack that has hit goes on in the same way. What the creature would begin after that is lost: its next attack, the rest of a Multiattack, a Bonus Action, and the extra attack of Cleave or Horde Breaker, unless that attack is already rolled for. The turn then ends as usual, and Death Saving Throws start on the next one.
+
+**Rules basis / gap:** `spells.md`, "Scorching Ray" and "Eldritch Blast" create all their rays and beams in the casting, and "Chromatic Orb" makes the orb leap; `rules-glossary.md`, "Incapacitated" and "Unconscious" stop actions and break Concentration, and say nothing of a spell that is already cast. `playing-the-game.md`, "Making an Attack" starts every attack, also one that is part of a spell, with choosing a target, which would let the caster aim each ray in turn; in the model all rays are aimed before the first roll (A180), so nothing is left to choose. The other reading, that the rest of the spell is lost because each ray is an attack the caster makes, has no text either, and it would make the outcome depend on the order in which the rays are rolled. Cleave (`equipment.md`, "Mastery Properties") and Horde Breaker (`classes.md`, "Level 3: Hunter's Prey") are different: each begins another attack.
+
 ### Stat Block Attacks and On-Hit Effects
 
 ## A110: The table says how far an attacker moved straight at its target

@@ -123,9 +123,6 @@
     "packages/battle-runtime/src/battle-reducer/damage-helpers.ts": {
       "module/binding:applyAvailableSourceDamageRollPenalty": 9
     },
-    "packages/battle-runtime/src/battle-reducer/damage-relationship-decisions.ts": {
-      "module/binding:damageRelationshipQuestions": 13
-    },
     "packages/battle-runtime/src/battle-reducer/dispatcher.ts": {
       "module/binding:resolveBattleSubjectAfterD20TestRerolls/call:iife:argument--1": 60
     },
@@ -557,7 +554,6 @@
       "module/binding:parseSelfBonusActionHealingUnitFeatureProfile": 27,
       "module/binding:parseSupportedUnitFeatureProfile": 42,
       "module/binding:passiveAbilityCheckRollModeProfileForUnit": 25,
-      "module/binding:passiveArmorClassBonusProfileForUnit": 10,
       "module/binding:passiveRangedAttackRollBonusProfileForUnit": 11,
       "module/binding:passiveSavingThrowRollModeProfileForUnit": 37,
       "module/binding:passiveSpeedBonusConditionForEquipmentPredicate": 9,

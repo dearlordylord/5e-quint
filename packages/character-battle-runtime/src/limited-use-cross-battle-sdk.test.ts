@@ -477,7 +477,16 @@ test("the sheet keeps every battle use pool of a class feature, species trait or
       : [unit.id];
   });
 
-  expect(notKept).toEqual(Object.keys(POOLS_THE_SHEET_DOES_NOT_KEEP));
+  expect(
+    notKept,
+    "A battle holds a use pool of each id here that the Character Sheet does not keep. " +
+      "Add the id to CHARACTER_SHEET_USE_COUNT_RESOURCE_UNIT_IDS (counted uses) or " +
+      "CHARACTER_SHEET_POINT_POOL_RESOURCE_UNIT_IDS (points) in " +
+      "packages/character-sheet-runtime/src/sheet-types.ts. If the sheet must not keep it, " +
+      "add it with the reason to POOLS_THE_SHEET_DOES_NOT_KEEP in this file. If a listed id " +
+      "is still here, the Character Build gives no such resource: see characterBuildResources " +
+      "in packages/character-creation-runtime/src/finalization.ts.",
+  ).toEqual(Object.keys(POOLS_THE_SHEET_DOES_NOT_KEEP));
 });
 
 function levelTwentyProgression(className: string) {

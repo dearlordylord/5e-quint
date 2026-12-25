@@ -265,7 +265,6 @@ import {
   type TranslatingPersistentAreaMovementSaveDamageSequenceResult,
 } from "./persistent-area-save-damage.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./persistent-area-save-damage-binding.ts";
-import { isBattleContinuationComparableFill } from "./battle-fill-equality.ts";
 import {
   projectReplayChildResult,
   replayParentContinuationFor,
@@ -1068,10 +1067,7 @@ function validateCompletedStartTurnPrefix(input: {
     const submittedFills = input.fills.filter(
       (fill) => fill.holeId === completedHoleId,
     );
-    if (
-      submittedFills.length !== 1 ||
-      !isBattleContinuationComparableFill(submittedFills[0])
-    ) {
+    if (submittedFills.length !== 1) {
       return {
         tag: "invalid",
         result: invalidResult(

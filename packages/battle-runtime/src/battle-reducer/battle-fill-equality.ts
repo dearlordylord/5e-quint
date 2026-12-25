@@ -1,289 +1,31 @@
 import type {
-  BattleAbilityCheckAddedDieDecision,
-  BattleAttackRollResult,
-  BattleCunningStrikeOptionChoice,
-  BattleD20RollModifierDiceRoll,
-  BattleD20TestDieRerollDecision,
   BattleD20TestOutcome,
-  BattleD20TestOutcomeRerollDecision,
-  BattleD20TestRollRerollDecision,
   BattleFill,
-  BattleMovementFillValueCommon,
-  BattleOpportunityAttackThreat,
-  BattleRolledDiceFill,
-  BattleRolledOutcomeAddedDieDecision,
-  BattleRolledOutcomeD20TestRerollDecision,
   BattleSavingThrowOutcome,
 } from "../battle-state-execution.ts";
-import { FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND } from "../battle-state-execution.ts";
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import { Match } from "effect";
-import { sameMultisetBy } from "../mechanical-equality.ts";
-import { d20TestRollsEqual } from "@dnd/shared-algebras/runtime-hole-algebra";
+import { battleFillKey } from "./battle-fill-lists.ts";
 import {
   d20TestOutcomeThatStands,
   isD20TestOutcome,
 } from "./d20-test-rolls-that-stand.ts";
-import { opportunityAttackThreatEqual } from "./opportunity-attack-equality.ts";
 
-/**
- * The fill kinds with an equality of their own
- * ({@link battleContinuationFillEquals}), such as a list whose order doesn't
- * matter. A completed start-turn prefix may hold only these.
- */
-export const BATTLE_CONTINUATION_COMPARABLE_FILL_KINDS = [
-  "targetChoice",
-  "targetSpatialFacts",
-  "frightenedSourceSight",
-  "attackRoll",
-  "rolledDice",
-  "heroicInspirationDamageDieDecision",
-  "heroicInspirationDamageDieReplacement",
-  "attackDamageDisposition",
-  "concentrationSavingThrow",
-  "savingThrowOutcome",
-  "movement",
-  "persistentAreaSourceTurnTranslation",
-  "endTurnOccurrenceOrder",
-  "selfRestorationChoice",
-  "startTurnOccurrenceOrder",
-  "consumableRecipient",
-  "cantripDamageTemporaryHitPointsRecipient",
-  "temporaryHitPointChoice",
-  "turnStartHeroicInspirationChoice",
-  "toolPossessionFacts",
-  "cunningStrikeOption",
-  "cunningStrikeEndTurnCoverFacts",
-  "deathSavingThrow",
-  "statBlockRechargeRoll",
-  "simultaneousEffectOrder",
-  "triggeredUseDecision",
-  "unitFeatureDecision",
-  "grappleOutcome",
-] as const satisfies ReadonlyArray<BattleFill["kind"]>;
-
-export type BattleContinuationComparableFill = Extract<
-  BattleFill,
-  {
-    readonly kind: (typeof BATTLE_CONTINUATION_COMPARABLE_FILL_KINDS)[number];
-  }
->;
-
-export function isBattleContinuationComparableFill(
-  fill: BattleFill,
-): fill is BattleContinuationComparableFill {
-  return BATTLE_CONTINUATION_COMPARABLE_FILL_KINDS.some(
-    (kind) => kind === fill.kind,
-  );
-}
-
+/** Whether two answers say the same: every field counts ({@link battleFillKey}). */
 export function battleContinuationFillEquals(
-  a: BattleContinuationComparableFill,
-  b: BattleContinuationComparableFill,
+  a: BattleFill,
+  b: BattleFill,
 ): boolean {
-  return Match.value(a).pipe(
-    Match.discriminatorsExhaustive("kind")({
-      targetChoice: (left) =>
-        b.kind === "targetChoice" &&
-        left.holeId === b.holeId &&
-        left.value === b.value,
-      targetSpatialFacts: (left) =>
-        b.kind === "targetSpatialFacts" &&
-        left.holeId === b.holeId &&
-        sameMultisetBy(
-          left.spatialFacts,
-          b.spatialFacts,
-          (leftFact, rightFact) =>
-            canonicalStructuralKey(leftFact) ===
-            canonicalStructuralKey(rightFact),
-        ),
-      frightenedSourceSight: (left) =>
-        b.kind === "frightenedSourceSight" &&
-        left.holeId === b.holeId &&
-        sameMultisetBy(
-          left.value.sourceFacts,
-          b.value.sourceFacts,
-          (leftFact, rightFact) =>
-            canonicalStructuralKey(leftFact) ===
-            canonicalStructuralKey(rightFact),
-        ),
-      attackRoll: (left) =>
-        b.kind === "attackRoll" &&
-        left.holeId === b.holeId &&
-        attackRollResultsEqual(left.value, b.value),
-      rolledDice: (left) =>
-        b.kind === "rolledDice" &&
-        left.holeId === b.holeId &&
-        rolledDiceGroupsEqual(left.value, b.value) &&
-        spellDamageRerollDecisionsEqual(
-          left.spellDamageReroll,
-          b.spellDamageReroll,
-        ) &&
-        spellDamageRollAbilityModifiersEqual(
-          left.spellDamageRollAbilityModifiers,
-          b.spellDamageRollAbilityModifiers,
-        ),
-      heroicInspirationDamageDieDecision: (left) =>
-        b.kind === "heroicInspirationDamageDieDecision" &&
-        left.holeId === b.holeId &&
-        canonicalStructuralKey(left.value) === canonicalStructuralKey(b.value),
-      heroicInspirationDamageDieReplacement: (left) =>
-        b.kind === "heroicInspirationDamageDieReplacement" &&
-        left.holeId === b.holeId &&
-        left.value === b.value,
-      attackDamageDisposition: (left) =>
-        b.kind === "attackDamageDisposition" &&
-        left.holeId === b.holeId &&
-        left.value.kind === b.value.kind &&
-        (left.value.kind !== "zeroHitPointReplacement" ||
-          (b.value.kind === "zeroHitPointReplacement" &&
-            left.value.procedureRef === b.value.procedureRef)),
-      concentrationSavingThrow: (left) =>
-        b.kind === "concentrationSavingThrow" &&
-        left.holeId === b.holeId &&
-        savingThrowRollsAndDecisionsEqual(left.value, b.value),
-      savingThrowOutcome: (left) =>
-        b.kind === "savingThrowOutcome" &&
-        left.holeId === b.holeId &&
-        savingThrowOutcomeValuesEqual(left.value, b.value),
-      movement: (left) =>
-        b.kind === "movement" &&
-        left.holeId === b.holeId &&
-        movementFillValuesEqual(left.value, b.value),
-      persistentAreaSourceTurnTranslation: (left) =>
-        b.kind === "persistentAreaSourceTurnTranslation" &&
-        left.holeId === b.holeId &&
-        arrayValuesEqual(
-          left.value.affectedCombatantIdsInResolutionOrder,
-          b.value.affectedCombatantIdsInResolutionOrder,
-        ) &&
-        sameSpellAreaMembershipKey(left.value.sameSpellAreaMembership) ===
-          sameSpellAreaMembershipKey(b.value.sameSpellAreaMembership),
-      endTurnOccurrenceOrder: (left) =>
-        b.kind === "endTurnOccurrenceOrder" &&
-        left.holeId === b.holeId &&
-        arrayValuesEqual(left.value.occurrenceIds, b.value.occurrenceIds),
-      selfRestorationChoice: (left) =>
-        b.kind === "selfRestorationChoice" &&
-        left.holeId === b.holeId &&
-        (left.value.kind === "decline"
-          ? b.value.kind === "decline"
-          : b.value.kind === "remove" &&
-            left.value.condition === b.value.condition),
-      startTurnOccurrenceOrder: (left) =>
-        b.kind === "startTurnOccurrenceOrder" &&
-        left.holeId === b.holeId &&
-        arrayValuesEqual(left.value.occurrenceIds, b.value.occurrenceIds),
-      consumableRecipient: (left) =>
-        b.kind === "consumableRecipient" &&
-        left.holeId === b.holeId &&
-        canonicalStructuralKey(left.value) === canonicalStructuralKey(b.value),
-      cantripDamageTemporaryHitPointsRecipient: (left) =>
-        b.kind === "cantripDamageTemporaryHitPointsRecipient" &&
-        left.holeId === b.holeId &&
-        canonicalStructuralKey(left.value) === canonicalStructuralKey(b.value),
-      temporaryHitPointChoice: (left) =>
-        b.kind === "temporaryHitPointChoice" &&
-        left.holeId === b.holeId &&
-        left.value === b.value,
-      turnStartHeroicInspirationChoice: (left) =>
-        b.kind === "turnStartHeroicInspirationChoice" &&
-        left.holeId === b.holeId &&
-        left.value === b.value,
-      toolPossessionFacts: (left) =>
-        b.kind === "toolPossessionFacts" &&
-        left.holeId === b.holeId &&
-        arrayValuesEqual(left.value.toolIdsOnPerson, b.value.toolIdsOnPerson),
-      cunningStrikeOption: (left) =>
-        b.kind === "cunningStrikeOption" &&
-        left.holeId === b.holeId &&
-        cunningStrikeOptionChoicesEqual(left.value, b.value),
-      cunningStrikeEndTurnCoverFacts: (left) =>
-        b.kind === "cunningStrikeEndTurnCoverFacts" &&
-        left.holeId === b.holeId &&
-        left.value.cover === b.value.cover,
-      deathSavingThrow: (left) =>
-        b.kind === "deathSavingThrow" &&
-        left.holeId === b.holeId &&
-        left.value === b.value &&
-        d20RollModifierDiceEqual(
-          left.d20RollModifierDice,
-          b.d20RollModifierDice,
-        ) &&
-        rerollDecisionListsEqual(
-          left.d20TestRerolls,
-          b.d20TestRerolls,
-          d20TestDieRerollDecisionsEqual,
-        ) &&
-        rerollDecisionListsEqual(
-          left.d20TestAddedDice,
-          b.d20TestAddedDice,
-          d20TestAddedDieDecisionsEqual,
-        ),
-      simultaneousEffectOrder: (left) =>
-        b.kind === "simultaneousEffectOrder" &&
-        left.holeId === b.holeId &&
-        canonicalStructuralKey(left.value) === canonicalStructuralKey(b.value),
-      triggeredUseDecision: (left) =>
-        b.kind === "triggeredUseDecision" &&
-        left.holeId === b.holeId &&
-        left.value === b.value,
-      unitFeatureDecision: (left) =>
-        b.kind === "unitFeatureDecision" &&
-        left.holeId === b.holeId &&
-        canonicalStructuralKey(left.value) === canonicalStructuralKey(b.value),
-      grappleOutcome: (left) =>
-        b.kind === "grappleOutcome" &&
-        left.holeId === b.holeId &&
-        canonicalStructuralKey(left.value) ===
-          canonicalStructuralKey(b.value) &&
-        sameMultisetBy(
-          left.relationshipFacts ?? [],
-          b.relationshipFacts ?? [],
-          (leftFact, rightFact) =>
-            canonicalStructuralKey(leftFact) ===
-            canonicalStructuralKey(rightFact),
-        ),
-      statBlockRechargeRoll: (left) =>
-        b.kind === "statBlockRechargeRoll" &&
-        left.holeId === b.holeId &&
-        sameMultisetBy(
-          left.value,
-          b.value,
-          (leftResult, rightResult) =>
-            leftResult.target === rightResult.target &&
-            leftResult.roll === rightResult.roll,
-        ),
-    }),
+  return (
+    a.holeId === b.holeId &&
+    a.kind === b.kind &&
+    battleFillKey(a, a.kind) === battleFillKey(b, b.kind)
   );
-}
-
-/**
- * Whether two death saves give the same dice for their roll modifier terms:
- * both give none, or both give the same rolls in the same order. Order counts,
- * as it does when a resubmitted fill is compared with the accepted one.
- */
-function d20RollModifierDiceEqual(
-  left: readonly BattleD20RollModifierDiceRoll[] | undefined,
-  right: readonly BattleD20RollModifierDiceRoll[] | undefined,
-): boolean {
-  return left === undefined || right === undefined
-    ? left === right
-    : left.length === right.length &&
-        left.every((leftRoll, index) => {
-          const rightRoll = right[index];
-          return (
-            rightRoll !== undefined &&
-            leftRoll.sourceCombatantId === rightRoll.sourceCombatantId &&
-            leftRoll.sourceProcedureRef === rightRoll.sourceProcedureRef &&
-            arrayValuesEqual(leftRoll.results, rightRoll.results)
-          );
-        });
 }
 
 export function battleFillPrefixAccumulated(
-  prefix: readonly BattleContinuationComparableFill[],
-  fills: readonly BattleContinuationComparableFill[],
+  prefix: readonly BattleFill[],
+  fills: readonly BattleFill[],
 ): boolean {
   return (
     fills.length >= prefix.length &&
@@ -333,19 +75,13 @@ export function battleResubmittedFillKeepsAcceptedFill(
   accepted: BattleFill,
   resubmitted: BattleFill,
 ): boolean {
-  if (
-    accepted.kind === "frightenedSourceSight" &&
-    resubmitted.kind === "frightenedSourceSight"
-  ) {
-    return battleContinuationFillEquals(accepted, resubmitted);
-  }
   const atAcceptedDecisions = isBattleRerollDecisionFill(resubmitted)
     ? resubmittedFillAtAcceptedDecisions(accepted, resubmitted)
     : resubmitted;
   return (
     atAcceptedDecisions !== null &&
-    canonicalStructuralKey(accepted) ===
-      canonicalStructuralKey(atAcceptedDecisions)
+    battleFillKey(accepted, accepted.kind) ===
+      battleFillKey(atAcceptedDecisions, accepted.kind)
   );
 }
 
@@ -392,12 +128,10 @@ function resubmittedFillAtAcceptedDecisions(
             accepted.kind === "attackRoll"
               ? accepted.value.d20TestRerolls
               : undefined,
-            d20TestRollRerollDecisionsEqual,
           ),
           accepted.kind === "attackRoll"
             ? accepted.value.d20TestAddedDice
             : undefined,
-          d20TestAddedDieDecisionsEqual,
         );
         return value === null ? null : { ...fill, value };
       },
@@ -408,12 +142,10 @@ function resubmittedFillAtAcceptedDecisions(
             accepted.kind === "abilityCheck"
               ? accepted.value.d20TestRerolls
               : undefined,
-            d20TestRollRerollDecisionsEqual,
           ),
           accepted.kind === "abilityCheck"
             ? accepted.value.d20TestAddedDice
             : undefined,
-          d20TestAddedDieDecisionsEqual,
         );
         if (value === null) return null;
         // A check that stands successful is asked again for the range of
@@ -456,12 +188,10 @@ function resubmittedFillAtAcceptedDecisions(
             accepted.kind === "deathSavingThrow"
               ? accepted.d20TestRerolls
               : undefined,
-            d20TestDieRerollDecisionsEqual,
           ),
           accepted.kind === "deathSavingThrow"
             ? accepted.d20TestAddedDice
             : undefined,
-          d20TestAddedDieDecisionsEqual,
         ),
       grappleOutcome: (fill) => {
         // A check to escape brings no decisions.
@@ -522,10 +252,8 @@ function savingThrowOutcomeAtAcceptedDecisions(
         ? undecided
         : { ...undecided, failedSavingThrowSuccess },
       accepted?.d20TestRerolls,
-      rolledOutcomeRerollDecisionsEqual,
     ),
     accepted?.d20TestAddedDice,
-    d20TestAddedDieDecisionsEqual,
   );
 }
 
@@ -628,14 +356,15 @@ function savingThrowWithFailureAtAcceptedDecisions<Failure>(input: {
 function decisionsExtendAccepted<Decision>(
   resubmitted: readonly Decision[] | undefined,
   accepted: readonly Decision[] | undefined,
-  decisionsEqual: (a: Decision, b: Decision) => boolean,
 ): boolean {
   return (
     accepted === undefined ||
     (resubmitted !== undefined &&
       accepted.length <= resubmitted.length &&
-      accepted.every((decision, index) =>
-        decisionsEqual(decision, resubmitted[index]!),
+      accepted.every(
+        (decision, index) =>
+          canonicalStructuralKey(decision) ===
+          canonicalStructuralKey(resubmitted[index]),
       ))
   );
 }
@@ -647,10 +376,8 @@ function valueAtAcceptedRerolls<
 >(
   value: Value,
   accepted: readonly Decision[] | undefined,
-  decisionsEqual: (a: Decision, b: Decision) => boolean,
 ): Omit<Value, "d20TestRerolls"> | null {
-  if (!decisionsExtendAccepted(value.d20TestRerolls, accepted, decisionsEqual))
-    return null;
+  if (!decisionsExtendAccepted(value.d20TestRerolls, accepted)) return null;
   const { d20TestRerolls: _resubmitted, ...withoutRerolls } = value;
   return accepted === undefined
     ? withoutRerolls
@@ -664,387 +391,14 @@ function valueAtAcceptedAddedDice<
 >(
   value: Value | null,
   accepted: readonly Decision[] | undefined,
-  decisionsEqual: (a: Decision, b: Decision) => boolean,
 ): object | null {
   if (
     value === null ||
-    !decisionsExtendAccepted(value.d20TestAddedDice, accepted, decisionsEqual)
+    !decisionsExtendAccepted(value.d20TestAddedDice, accepted)
   )
     return null;
   const { d20TestAddedDice: _resubmitted, ...withoutAddedDice } = value;
   return accepted === undefined
     ? withoutAddedDice
     : { ...withoutAddedDice, d20TestAddedDice: accepted };
-}
-
-type ComparableAttackRollResult = Pick<
-  BattleAttackRollResult,
-  "total" | "d20TestRoll"
-> &
-  Partial<
-    Pick<
-      BattleAttackRollResult,
-      | "activatedOngoingFeatureProcedureRef"
-      | "missToHitReplacementProcedureRef"
-      | "d20TestRerolls"
-      | "d20TestAddedDice"
-    >
-  >;
-
-function attackRollResultsEqual(
-  a: ComparableAttackRollResult,
-  b: ComparableAttackRollResult,
-): boolean {
-  return (
-    a.total === b.total &&
-    d20TestRollsEqual(a.d20TestRoll, b.d20TestRoll) &&
-    a.activatedOngoingFeatureProcedureRef ===
-      b.activatedOngoingFeatureProcedureRef &&
-    a.missToHitReplacementProcedureRef === b.missToHitReplacementProcedureRef &&
-    rerollDecisionListsEqual(
-      a.d20TestRerolls,
-      b.d20TestRerolls,
-      d20TestRollRerollDecisionsEqual,
-    ) &&
-    rerollDecisionListsEqual(
-      a.d20TestAddedDice,
-      b.d20TestAddedDice,
-      d20TestAddedDieDecisionsEqual,
-    )
-  );
-}
-
-function rerollDecisionListsEqual<Decision>(
-  a: readonly Decision[] | undefined,
-  b: readonly Decision[] | undefined,
-  decisionsEqual: (a: Decision, b: Decision) => boolean,
-): boolean {
-  if (a === undefined || b === undefined) {
-    return a === b;
-  }
-  return (
-    a.length === b.length &&
-    a.every((decision, index) => decisionsEqual(decision, b[index]!))
-  );
-}
-
-function d20TestRollRerollDecisionsEqual<EffectKind extends string>(
-  a: BattleD20TestRollRerollDecision<EffectKind>,
-  b: BattleD20TestRollRerollDecision<EffectKind>,
-): boolean {
-  return Match.value(a).pipe(
-    Match.discriminatorsExhaustive("kind")({
-      decline: (left) =>
-        b.kind === "decline" && left.effectKind === b.effectKind,
-      reroll: (left) =>
-        b.kind === "reroll" &&
-        left.effectKind === b.effectKind &&
-        attackRollResultsEqual(left.replacement, b.replacement),
-      rerollRolledDie: (left) =>
-        b.kind === "rerollRolledDie" &&
-        left.effectKind === b.effectKind &&
-        left.replacement.die === b.replacement.die &&
-        attackRollResultsEqual(left.replacement.result, b.replacement.result),
-    }),
-  );
-}
-
-function d20TestOutcomeRerollDecisionsEqual<EffectKind extends string>(
-  a: BattleD20TestOutcomeRerollDecision<EffectKind>,
-  b: BattleD20TestOutcomeRerollDecision<EffectKind>,
-): boolean {
-  return Match.value(a).pipe(
-    Match.discriminatorsExhaustive("kind")({
-      decline: (left) =>
-        b.kind === "decline" && left.effectKind === b.effectKind,
-      reroll: (left) =>
-        b.kind === "reroll" &&
-        left.effectKind === b.effectKind &&
-        left.replacement.succeeded === b.replacement.succeeded &&
-        d20TestRollsEqual(
-          left.replacement.d20TestRoll,
-          b.replacement.d20TestRoll,
-        ),
-      rerollRolledDie: (left) =>
-        b.kind === "rerollRolledDie" &&
-        left.effectKind === b.effectKind &&
-        left.replacement.die === b.replacement.die &&
-        left.replacement.result.succeeded === b.replacement.result.succeeded &&
-        d20TestRollsEqual(
-          left.replacement.result.d20TestRoll,
-          b.replacement.result.d20TestRoll,
-        ),
-    }),
-  );
-}
-
-function rolledOutcomeRerollDecisionsEqual(
-  a: BattleRolledOutcomeD20TestRerollDecision,
-  b: BattleRolledOutcomeD20TestRerollDecision,
-): boolean {
-  if (
-    a.effectKind === FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND ||
-    b.effectKind === FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND
-  ) {
-    return canonicalStructuralKey(a) === canonicalStructuralKey(b);
-  }
-  return d20TestOutcomeRerollDecisionsEqual(a, b);
-}
-
-type ComparableAddedDieDecision =
-  | BattleAbilityCheckAddedDieDecision
-  | BattleRolledOutcomeAddedDieDecision;
-
-function d20TestAddedDieDecisionsEqual(
-  a: ComparableAddedDieDecision,
-  b: ComparableAddedDieDecision,
-): boolean {
-  return canonicalStructuralKey(a) === canonicalStructuralKey(b);
-}
-
-function d20TestDieRerollDecisionsEqual<EffectKind extends string>(
-  a: BattleD20TestDieRerollDecision<EffectKind>,
-  b: BattleD20TestDieRerollDecision<EffectKind>,
-): boolean {
-  return Match.value(a).pipe(
-    Match.discriminatorsExhaustive("kind")({
-      decline: (left) =>
-        b.kind === "decline" && left.effectKind === b.effectKind,
-      reroll: (left) =>
-        b.kind === "reroll" &&
-        left.effectKind === b.effectKind &&
-        left.replacement === b.replacement,
-    }),
-  );
-}
-
-function savingThrowOutcomeValuesEqual(
-  a: Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>["value"],
-  b: Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>["value"],
-): boolean {
-  return (
-    a.outcomes.length === b.outcomes.length &&
-    a.outcomes.every((outcome, index) =>
-      savingThrowOutcomesEqual(outcome, b.outcomes[index]),
-    )
-  );
-}
-
-function savingThrowOutcomesEqual(
-  a: BattleSavingThrowOutcome,
-  b: BattleSavingThrowOutcome | undefined,
-): boolean {
-  return (
-    b !== undefined &&
-    a.targetId === b.targetId &&
-    a.failedByFiveOrMore === b.failedByFiveOrMore &&
-    savingThrowRollsAndDecisionsEqual(a, b)
-  );
-}
-
-/** Whether two answers give a saving throw the same roll, ruling and after-roll decisions. */
-function savingThrowRollsAndDecisionsEqual(
-  a: BattleD20TestOutcome,
-  b: BattleD20TestOutcome,
-): boolean {
-  return (
-    a.succeeded === b.succeeded &&
-    d20TestRollsEqual(a.d20TestRoll, b.d20TestRoll) &&
-    a.withoutRoll === b.withoutRoll &&
-    a.failedSavingThrowSuccess?.kind === b.failedSavingThrowSuccess?.kind &&
-    rerollDecisionListsEqual(
-      a.d20TestRerolls,
-      b.d20TestRerolls,
-      rolledOutcomeRerollDecisionsEqual,
-    ) &&
-    rerollDecisionListsEqual(
-      a.d20TestAddedDice,
-      b.d20TestAddedDice,
-      d20TestAddedDieDecisionsEqual,
-    )
-  );
-}
-
-// The membership facts' key, independent of the order the table lists
-// creatures and castings in: neither order means anything.
-function sameSpellAreaMembershipKey(
-  membership: Extract<
-    BattleFill,
-    { readonly kind: "persistentAreaSourceTurnTranslation" }
-  >["value"]["sameSpellAreaMembership"],
-): string {
-  return canonicalStructuralKey(
-    (membership ?? [])
-      .map(({ combatantId, areas }) => ({
-        combatantId,
-        areas: [...areas].sort((left, right) =>
-          left.effectRef.localeCompare(right.effectRef),
-        ),
-      }))
-      .sort((left, right) => left.combatantId.localeCompare(right.combatantId)),
-  );
-}
-
-function movementFillValuesEqual(
-  a: Extract<BattleFill, { readonly kind: "movement" }>["value"],
-  b: Extract<BattleFill, { readonly kind: "movement" }>["value"],
-): boolean {
-  return (
-    a.speedKind === b.speedKind &&
-    movementPathsEqual(a.path, b.path) &&
-    acrobaticMovementFactsEqual(a.acrobaticMovement, b.acrobaticMovement) &&
-    frightenedSourceApproachesEqual(
-      a.frightenedSourceApproaches,
-      b.frightenedSourceApproaches,
-    ) &&
-    opportunityAttackThreatListsEqual(
-      a.provokedOpportunityAttacks,
-      b.provokedOpportunityAttacks,
-    )
-  );
-}
-
-function frightenedSourceApproachesEqual(
-  a: BattleMovementFillValueCommon["frightenedSourceApproaches"] = [],
-  b: BattleMovementFillValueCommon["frightenedSourceApproaches"] = [],
-): boolean {
-  return sameMultisetBy(
-    a,
-    b,
-    (left, right) =>
-      left.sourceId === right.sourceId &&
-      left.movesCloser === right.movesCloser,
-  );
-}
-
-function movementPathsEqual(
-  a: Extract<BattleFill, { readonly kind: "movement" }>["value"]["path"],
-  b: Extract<BattleFill, { readonly kind: "movement" }>["value"]["path"],
-): boolean {
-  return (
-    a.length === b.length &&
-    a.every((segment, index) => {
-      const other = b[index];
-      return (
-        other !== undefined &&
-        segment.distanceFeet === other.distanceFeet &&
-        segment.activity === other.activity &&
-        segment.difficultTerrain === other.difficultTerrain &&
-        segment.movesCloserThroughDirectionalArea ===
-          other.movesCloserThroughDirectionalArea &&
-        arrayValuesEqual(
-          segment.draggedGrappledTargetIds,
-          other.draggedGrappledTargetIds,
-        )
-      );
-    })
-  );
-}
-
-function acrobaticMovementFactsEqual(
-  a: Extract<
-    BattleFill,
-    { readonly kind: "movement" }
-  >["value"]["acrobaticMovement"],
-  b: Extract<
-    BattleFill,
-    { readonly kind: "movement" }
-  >["value"]["acrobaticMovement"],
-): boolean {
-  if (a === undefined || b === undefined) {
-    return a === b;
-  }
-  return (
-    a.kind === b.kind &&
-    a.withoutFallingDuringMovement === b.withoutFallingDuringMovement &&
-    arrayValuesEqual(a.paths, b.paths)
-  );
-}
-
-function opportunityAttackThreatListsEqual(
-  a: readonly BattleOpportunityAttackThreat[],
-  b: readonly BattleOpportunityAttackThreat[],
-): boolean {
-  if (a.length !== b.length) return false;
-  const unmatched = [...b];
-  return a.every((threat) => {
-    const matchingIndex = unmatched.findIndex((other) =>
-      opportunityAttackThreatEqual(threat, other),
-    );
-    if (matchingIndex === -1) return false;
-    unmatched.splice(matchingIndex, 1);
-    return true;
-  });
-}
-
-function arrayValuesEqual<T>(a: readonly T[], b: readonly T[]): boolean {
-  return a.length === b.length && a.every((value, index) => value === b[index]);
-}
-
-function rolledDiceGroupsEqual(
-  a: BattleRolledDiceFill["value"],
-  b: BattleRolledDiceFill["value"],
-): boolean {
-  return (
-    a.length === b.length &&
-    a.every(
-      (group, index) =>
-        group.results.length === b[index]?.results.length &&
-        group.results.every(
-          (result, resultIndex) => result === b[index]?.results[resultIndex],
-        ),
-    )
-  );
-}
-
-function spellDamageRerollDecisionsEqual(
-  a: BattleRolledDiceFill["spellDamageReroll"],
-  b: BattleRolledDiceFill["spellDamageReroll"],
-): boolean {
-  if (a === undefined || b === undefined) {
-    return a === b;
-  }
-  if (a.kind !== b.kind || a.effectKind !== b.effectKind) {
-    return false;
-  }
-  return sameMultisetBy(
-    a.dice,
-    b.dice,
-    (left, right) =>
-      left.original === right.original &&
-      left.replacement === right.replacement,
-  );
-}
-
-function spellDamageRollAbilityModifiersEqual(
-  a: BattleRolledDiceFill["spellDamageRollAbilityModifiers"],
-  b: BattleRolledDiceFill["spellDamageRollAbilityModifiers"],
-): boolean {
-  if (a === undefined || b === undefined) {
-    return a === b;
-  }
-  return sameMultisetBy(
-    a,
-    b,
-    (left, right) =>
-      left.procedureRef === right.procedureRef &&
-      left.groupIndex === right.groupIndex &&
-      // A rider casting's choice isn't the attacking spell's own.
-      left.riderSourceProcedureRef === right.riderSourceProcedureRef,
-  );
-}
-
-function cunningStrikeOptionChoicesEqual(
-  left: BattleCunningStrikeOptionChoice,
-  right: BattleCunningStrikeOptionChoice,
-): boolean {
-  return Match.value(left).pipe(
-    Match.discriminatorsExhaustive("kind")({
-      decline: () => right.kind === "decline",
-      use: ({ option }) =>
-        right.kind === "use" &&
-        option.procedureRef === right.option.procedureRef &&
-        option.optionId === right.option.optionId,
-    }),
-  );
 }

@@ -68,10 +68,10 @@ import {
   CREATURE_TYPES,
   HEROIC_INSPIRATION_AVAILABLE,
   NO_HEROIC_INSPIRATION,
+  ActionRestrictionSchema,
   STANDARD_ACTION_KINDS,
   StatBlockId,
   UnitId,
-  type StandardActionKind,
 } from "@dnd/shared/game-facts";
 import {
   CONDITIONS as ALL_CONDITIONS,
@@ -96,7 +96,6 @@ import {
   BATTLE_ACTIVE_EFFECT_KINDS,
   type BattleActiveEffect,
 } from "../active-effect/types.ts";
-import type { Ability, DamageType, Skill } from "@dnd/surface/surface/types";
 import {
   CreatureAttackRollMechanicsSchema,
   CreatureRechargeMinimumRollSchema,
@@ -162,7 +161,6 @@ import {
   BATTLE_INTERRUPT_TRIGGERS,
   BATTLE_READIED_SPELL_TRIGGERS,
 } from "../battle-interrupt-triggers.ts";
-import type { ObserverSightLineFacts } from "./observer-sight.ts";
 import {
   WILD_SHAPE_FORM_LIMB_OBJECT_HANDLING_WITNESSES,
   type WildShapeEquipmentObjectRef,
@@ -353,9 +351,6 @@ const BattleCompanionPlacementSchema = Schema.Union([
     positionId: Schema.optionalKey(BattleTablePositionId),
   }),
 ]);
-type BattleCompanionPlacementEncoded = Schema.Codec.Encoded<
-  typeof BattleCompanionPlacementSchema
->;
 const DamageDieIndexSchema = Schema.Number.pipe(
   Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(0)),
   Schema.brand("NonNegativeInteger"),
@@ -415,25 +410,6 @@ const BattleCompanionHitPointsSchema = Schema.Struct({
   currentHp: PositiveHpSchema,
   tempHp: HpSchema,
 });
-
-type WeaponDamageDiceRollChoiceSelection = "first" | "second";
-
-type WeaponDamageDiceRollChoiceFillEncoded = {
-  readonly procedureRef: string;
-  readonly selection: WeaponDamageDiceRollChoiceSelection;
-  readonly candidates: readonly [
-    { readonly results: readonly [number, ...number[]] },
-    { readonly results: readonly [number, ...number[]] },
-  ];
-};
-type AttackDamageDieFloorChoiceFillEncoded = {
-  readonly procedureRef: string;
-  readonly dice: readonly (readonly (typeof ATTACK_DAMAGE_DIE_FLOOR_CHOICE_SELECTIONS)[number][])[];
-};
-type AttackDamageAbilityModifierChoiceFillEncoded = {
-  readonly procedureRef: string;
-  readonly selection: (typeof ATTACK_DAMAGE_ABILITY_MODIFIER_CHOICE_SELECTIONS)[number];
-};
 const AttackDamageDieFloorChoiceSelectionSchema = Schema.Literals(
   ATTACK_DAMAGE_DIE_FLOOR_CHOICE_SELECTIONS,
 );
@@ -647,10 +623,6 @@ const WildShapeEquipmentDispositionChoiceSchema = Schema.Union([
     ]),
   }),
 ]);
-
-type WildShapeEquipmentDispositionChoiceEncoded = Schema.Codec.Encoded<
-  typeof WildShapeEquipmentDispositionChoiceSchema
->;
 
 const WildShapeFormLimbObjectHandlingWitnessSchema = Schema.Struct({
   kind: Schema.Literals(WILD_SHAPE_FORM_LIMB_OBJECT_HANDLING_WITNESSES),
@@ -930,9 +902,6 @@ const BattleAttackObjectTargetSpatialFactSchema = Schema.Struct({
   damageDisposition: BattleObjectDamageDispositionSchema,
   flammability: Schema.optionalKey(BattleObjectFlammabilitySchema),
 });
-type BattleAttackObjectTargetSpatialFactEncoded = Schema.Codec.Encoded<
-  typeof BattleAttackObjectTargetSpatialFactSchema
->;
 
 export const BattleFallingCreatureMitigationTriggerFactSchema = Schema.Struct({
   kind: Schema.Literal("fallingCreatureMitigationTrigger"),
@@ -1374,16 +1343,6 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     targetIds: Schema.Array(CombatantId).check(Schema.isMinLength(1)),
   }),
   Schema.Struct({
-    kind: Schema.Literals([
-      "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange",
-    ]),
-    beneficiaryId: CombatantId,
-    damageSourceId: CombatantId,
-    targetId: CombatantId,
-    sourceProcedureRef: BattleProcedureExecutionRef,
-    rangeFeet: MovementFeet,
-  }),
-  Schema.Struct({
     kind: Schema.Literal("fallingCreatureTargetWithinRange"),
     casterId: CombatantId,
     targetId: CombatantId,
@@ -1467,9 +1426,6 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     secondTargetId: CombatantId,
   }),
 ]);
-type BattleTargetSpatialFactEncoded = Schema.Codec.Encoded<
-  typeof BattleTargetSpatialFactSchema
->;
 const BattleTargetSpatialFactsSchema = Schema.Array(
   BattleTargetSpatialFactSchema,
 );
@@ -1486,6 +1442,7 @@ const BattleDamageRelationshipQuestionSchema = Schema.Union([
     beneficiaryId: CombatantId,
     targetId: CombatantId,
     procedureRef: BattleProcedureExecutionRef,
+    targetWithinFeetOfBeneficiary: Schema.optionalKey(MovementFeet),
   }),
 ]);
 const BattleDamageRelationshipDecisionsSchema = Schema.NonEmptyArray(
@@ -1991,22 +1948,23 @@ const EmptySpellAreaChoicesSchema = Schema.Tuple([]);
 type FieldOfEach<Hole> = Hole extends unknown ? keyof Hole & string : never;
 
 /**
- * The optional fields of a hole kind that its schema doesn't know. An MCP server
- * can't send a hole with one of them.
+ * The optional fields of a hole or fill kind that its schema doesn't know. MCP
+ * can't carry a hole or fill with one of them.
+ * Only top level fields: a forgotten optional field of a nested object passes.
  */
-type HoleFieldWithoutSchema<Known> = {
-  [Kind in BattleHole["kind"]]: `${Kind}.${Exclude<
-    FieldOfEach<Extract<BattleHole, { readonly kind: Kind }>>,
+type FieldWithoutSchema<All extends { readonly kind: string }, Known> = {
+  [Kind in All["kind"]]: `${Kind}.${Exclude<
+    FieldOfEach<Extract<All, { readonly kind: Kind }>>,
     FieldOfEach<Extract<Known, { readonly kind: Kind }>>
   >}`;
-}[BattleHole["kind"]];
+}[All["kind"]];
 
 function exhaustiveBattleHoleSchema<S extends Schema.Schema<BattleHole>>(
   schema: S,
   allBattleHolesAreRepresented: (hole: BattleHole) => S["Type"],
   // Superior Hunter's Prey and Holy Aura still ask with these.
   otherFieldsAreRepresented: (
-    field: HoleFieldWithoutSchema<S["Type"]>,
+    field: FieldWithoutSchema<BattleHole, S["Type"]>,
   ) =>
     | "unitFeatureDecision.participants"
     | "savingThrowOutcome.auraRef"
@@ -2014,6 +1972,26 @@ function exhaustiveBattleHoleSchema<S extends Schema.Schema<BattleHole>>(
 ): S {
   void allBattleHolesAreRepresented;
   void otherFieldsAreRepresented;
+  return schema;
+}
+
+/**
+ * The encoded fill has no brands. The schema alone holds the faces of a d20 to
+ * 1 through 20, the type takes any die result.
+ */
+function exhaustiveBattleFillSchema<
+  S extends Schema.Codec<BattleFill, SnapshotEncoded<BattleFill>>,
+>(
+  schema: S,
+  allBattleFillsAreRepresented: (
+    fill: SnapshotEncoded<BattleFill>,
+  ) => S["Encoded"],
+  allFieldsAreRepresented: (
+    field: FieldWithoutSchema<BattleFill, S["Type"]>,
+  ) => never,
+): S {
+  void allBattleFillsAreRepresented;
+  void allFieldsAreRepresented;
   return schema;
 }
 
@@ -3548,6 +3526,22 @@ const BattleAttackTargetRequestFields = {
   forcedMovementRider: Schema.optionalKey(
     StatBlockAttackForcedMovementRiderSchema,
   ),
+  factRequests: Schema.optionalKey(
+    Schema.NonEmptyArray(
+      Schema.Union([
+        Schema.Struct({
+          kind: Schema.Literal("attackerAllyWithin5FeetOfTarget"),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("attackTargetDistance"),
+          field: Schema.Literal("targetSightFacts"),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("attackTargetCannotSeeAttacker"),
+        }),
+      ]),
+    ),
+  ),
   endsReactionIfImpossible: Schema.optionalKey(Schema.Literal(true)),
 } as const;
 
@@ -3785,6 +3779,15 @@ const BattleHolePayloadMembers = [
         }),
       ]),
     ),
+    targetSpatialFactRequest: Schema.optionalKey(
+      Schema.Struct({
+        kind: Schema.Literal("spellManufacturedMetalObjectTarget"),
+        casterId: CombatantId,
+        sourceProcedureRef: BattleProcedureExecutionRef,
+        rangeFeet: MovementFeet,
+        casterCanSeeObject: Schema.Literal(true),
+      }),
+    ),
   }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
@@ -3844,6 +3847,7 @@ const BattleHolePayloadMembers = [
       objectId: BattleObjectId,
       rangeFeet: MovementFeet,
       requiresObjectWithinRange: Schema.Boolean,
+      requestsHoldingOrWearing: Schema.Literal(true),
     }),
     choices: Schema.Array(CombatantId),
     requiresTableSpatialFact: Schema.Literal(true),
@@ -5820,1308 +5824,6 @@ const BattleNonEmptyRolledDiceGroupSchema = Schema.Struct({
   results: Schema.NonEmptyArray(BattleDieRollResultSchema),
 });
 
-type BattleSpellAreaChoiceEncoded = Schema.Codec.Encoded<
-  typeof BattleSpellAreaChoiceSchema
->;
-
-type BattleD20TestRollEncoded = Schema.Codec.Encoded<
-  typeof BattleD20TestRollSchema
->;
-type BattleD20TestNaturalOneRerollDecisionEncoded = Schema.Codec.Encoded<
-  typeof BattleD20TestNaturalOneRerollDecisionSchema
->;
-type BattleAttackRollD20TestRerollDecisionEncoded =
-  | BattleD20TestNaturalOneRerollDecisionEncoded
-  | Schema.Codec.Encoded<typeof BattleHeroicInspirationRerollDecisionSchema>
-  | Schema.Codec.Encoded<typeof BattleSpellAttackRerollDecisionSchema>;
-type BattleD20TestRolledOutcomeEncoded = Schema.Codec.Encoded<
-  typeof BattleD20TestRolledOutcomeSchema
->;
-type BattleD20TestWithoutRollOutcomeEncoded = Schema.Codec.Encoded<
-  typeof BattleD20TestWithoutRollOutcomeSchema
->;
-type BattleSavingThrowOutcomeEncoded = Schema.Codec.Encoded<
-  typeof BattleSavingThrowOutcomeSchema
->;
-
-type BattleInterruptAttackExecutionSelectionEncoded = Schema.Codec.Encoded<
-  typeof BattleInterruptAttackExecutionSelectionSchema
->;
-
-type BattleDamageRelationshipDecisionEncoded = {
-  readonly questionId: string;
-  readonly answer: boolean;
-};
-type BattleProcedureRelationshipFactEncoded =
-  | {
-      readonly kind: "attackRollTargetIsEnemy";
-      readonly attackerId: string;
-      readonly targetId: string;
-      readonly targetIsEnemy: boolean;
-    }
-  | {
-      readonly kind: "savingThrowTargetIsEnemy";
-      readonly actorId: string;
-      readonly targetId: string;
-      readonly targetIsEnemy: boolean;
-    }
-  | {
-      readonly kind: "spellTargetIsHostileToCaster";
-      readonly casterId: string;
-      readonly targetId: string;
-      readonly sourceProcedureRef: string;
-      readonly targetIsHostileToCaster: boolean;
-    };
-
-type BattleProcedureRelationshipFactsEncoded<
-  Fact extends BattleProcedureRelationshipFactEncoded,
-> = readonly [Fact, ...Fact[]];
-type BattleAttackRollRelationshipFactsEncoded =
-  BattleProcedureRelationshipFactsEncoded<
-    Extract<
-      BattleProcedureRelationshipFactEncoded,
-      { readonly kind: "attackRollTargetIsEnemy" }
-    >
-  >;
-type BattleSavingThrowRelationshipFactsEncoded =
-  BattleProcedureRelationshipFactsEncoded<
-    Extract<
-      BattleProcedureRelationshipFactEncoded,
-      { readonly kind: "savingThrowTargetIsEnemy" }
-    >
-  >;
-type BattleTargetChoiceRelationshipFactsEncoded =
-  BattleProcedureRelationshipFactsEncoded<
-    Exclude<
-      BattleProcedureRelationshipFactEncoded,
-      { readonly kind: "spellTargetIsHostileToCaster" }
-    >
-  >;
-type BattleSpellTargetListRelationshipFactsEncoded =
-  BattleProcedureRelationshipFactsEncoded<
-    Extract<
-      BattleProcedureRelationshipFactEncoded,
-      { readonly kind: "spellTargetIsHostileToCaster" }
-    >
-  >;
-
-type BattleMovementFillValueCommonEncoded = Schema.Codec.Encoded<
-  typeof BattleMovementFillValueCommonSchema
->;
-
-type BattleOrdinaryMovementFillValueEncoded =
-  BattleMovementFillValueCommonEncoded & {
-    readonly compelledApproach?: {
-      readonly kind: "compelledApproachShortestDirectRouteTowardSource";
-      readonly movedWithinFiveFeetOfSource: boolean;
-    };
-    readonly compelledFlee?: {
-      readonly kind: "compelledFleeFastestAvailableRouteAwayFromSource";
-      readonly canGoNoFarther?: true;
-    };
-    readonly directedMove?: {
-      readonly kind: "directedMoveSafestRouteInDirection";
-      readonly directionId: string;
-    };
-    readonly fixedCostMovementReplacement?: {
-      readonly kind: "fixedCostMovementReplacement";
-      readonly landing:
-        | {
-            readonly kind: "legalLanding";
-            readonly difficultTerrainAcrobatics: "notRequired";
-          }
-        | {
-            readonly kind: "legalLanding";
-            readonly difficultTerrainAcrobatics: "passed";
-          }
-        | {
-            readonly kind: "legalLanding";
-            readonly difficultTerrainAcrobatics: "failed";
-          };
-    };
-    readonly controlledVerticalSuspensionMovement?: {
-      readonly kind: "controlledVerticalSuspensionMovement";
-      readonly effectRef: string;
-      readonly sourceCombatantId: string;
-      readonly sourceProcedureRef: string;
-      readonly fixedObjectOrSurfaceWithinReach: true;
-      readonly altitudeChange?: {
-        readonly direction: "up" | "down";
-        readonly distanceFeet: number;
-      };
-    };
-    readonly brutalStrikeForcefulBlow?: never;
-    readonly additionalSpeedSegments?: never;
-  };
-type BattleBrutalStrikeForcefulBlowMovementValueEncoded =
-  BattleMovementFillValueCommonEncoded & {
-    readonly compelledApproach?: never;
-    readonly compelledFlee?: never;
-    readonly directedMove?: never;
-    readonly fixedCostMovementReplacement?: never;
-    readonly controlledVerticalSuspensionMovement?: never;
-    readonly brutalStrikeForcefulBlow: {
-      readonly kind: "brutalStrikeForcefulBlowStraightTowardTarget";
-      readonly targetId: string;
-    };
-    readonly additionalSpeedSegments: readonly BattleMovementFillValueCommonEncoded[];
-  };
-type BattleMovementFillValueEncoded =
-  | BattleOrdinaryMovementFillValueEncoded
-  | BattleBrutalStrikeForcefulBlowMovementValueEncoded;
-
-type BattleReadyResponseEncoded = Schema.Codec.Encoded<
-  typeof BattleReadyResponseSchema
->;
-
-type BattleD20RollModifierDiceRollEncoded = {
-  readonly sourceCombatantId: string;
-  readonly sourceProcedureRef: string;
-  readonly results: readonly [number, ...number[]];
-};
-
-type EncodedSimultaneousEffectRef =
-  | { readonly kind: "triggeredUse"; readonly useRef: string }
-  | { readonly kind: "attackDamage" };
-type BattleFillEncoded =
-  | {
-      readonly kind: "fallDamageLanding";
-      readonly holeId: string;
-      readonly value: Schema.Codec.Encoded<typeof BattleRawFallDamageSchema>;
-    }
-  | {
-      readonly kind: "grantedFlightEndDisposition";
-      readonly holeId: string;
-      readonly value: Schema.Codec.Encoded<
-        typeof GrantedFlightEndFallWitnessSchema
-      >;
-    }
-  | {
-      readonly kind: "readyDeclaration";
-      readonly holeId: string;
-      readonly value: {
-        readonly trigger: string;
-        readonly response: BattleReadyResponseEncoded;
-      };
-    }
-  | {
-      readonly kind: "helpAttackAllyDecision";
-      readonly holeId: string;
-      readonly allyId: string;
-    }
-  | {
-      readonly kind: "helpAttackEnemyDecision";
-      readonly holeId: string;
-      readonly targetEnemyId: string;
-      readonly targetWithinFiveFeetOfHelper: boolean;
-    }
-  | {
-      readonly kind: "helpAbilityCheckDecision";
-      readonly holeId: string;
-      readonly allyId: string;
-      readonly skill: Skill;
-      readonly allyCanBeAssisted: boolean;
-    }
-  | {
-      readonly kind: "targetChoice";
-      readonly holeId: string;
-      readonly value: string;
-      readonly spatialFacts?: readonly BattleTargetSpatialFactEncoded[];
-      readonly relationshipFacts?: BattleTargetChoiceRelationshipFactsEncoded;
-    }
-  | {
-      readonly kind: "damageRelationshipDecisions";
-      readonly holeId: string;
-      readonly answers: readonly [
-        BattleDamageRelationshipDecisionEncoded,
-        ...BattleDamageRelationshipDecisionEncoded[],
-      ];
-    }
-  | {
-      readonly kind: "targetSpatialFacts";
-      readonly holeId: string;
-      readonly spatialFacts: readonly BattleTargetSpatialFactEncoded[];
-    }
-  | {
-      readonly kind: "areaWindStrength";
-      readonly holeId: string;
-      readonly value:
-        | { readonly kind: "strong" }
-        | { readonly kind: "notStrong" };
-    }
-  | {
-      readonly kind: "turnConstraintSomaticSpellFailureOutcome";
-      readonly holeId: string;
-      readonly value: {
-        readonly spellFailed: boolean;
-      };
-    }
-  | {
-      readonly kind: "objectTargetChoice";
-      readonly holeId: string;
-      readonly value: string;
-      readonly spatialFacts: readonly (
-        | BattleAttackObjectTargetSpatialFactEncoded
-        | {
-            readonly kind: "spellObjectTarget";
-            readonly casterId: string;
-            readonly objectId: string;
-            readonly sourceProcedureRef: string;
-            readonly rangeFeet: number;
-            readonly distanceFeet: number;
-            readonly cover?: (typeof RULED_COVER_TYPES)[number];
-            readonly armorClass: number;
-            readonly damageDisposition:
-              | { readonly kind: "hitPoints"; readonly hitPoints: number }
-              | {
-                  readonly kind: "hitPointsWithDamageThreshold";
-                  readonly hitPoints: number;
-                  readonly damageThreshold: number;
-                }
-              | { readonly kind: "tableResolved" };
-          }
-        | {
-            readonly kind: "spellObjectIgnition";
-            readonly casterId: string;
-            readonly objectId: string;
-            readonly sourceProcedureRef: string;
-            readonly disposition:
-              | { readonly kind: "flammableUnattended" }
-              | { readonly kind: "notFlammable" }
-              | { readonly kind: "wornOrCarried" };
-          }
-        | {
-            readonly kind: "spellObjectTargetSight";
-            readonly casterId: string;
-            readonly objectId: string;
-            readonly sourceProcedureRef: string;
-            readonly attackerCanSeeObject: boolean;
-          }
-        | {
-            readonly kind: "rangedAttackEnemyProximity";
-            readonly attackerId: string;
-            readonly procedureRef: string;
-            readonly enemies: readonly {
-              readonly enemyId: string;
-              readonly distanceFeet: number;
-              readonly enemyCanSeeAttacker: boolean;
-            }[];
-          }
-        | {
-            readonly kind: "thrownWeaponLanding";
-            readonly attackerId: string;
-            readonly procedureRef: string;
-            readonly positionId: string;
-          }
-        | {
-            readonly kind: "spellObjectLightTarget";
-            readonly casterId: string;
-            readonly objectId: string;
-            readonly sourceProcedureRef: string;
-            readonly size:
-              | "tiny"
-              | "small"
-              | "medium"
-              | "large"
-              | "huge"
-              | "gargantuan";
-            readonly wornOrCarried:
-              | { readonly kind: "nobody" }
-              | { readonly kind: "caster" }
-              | {
-                  readonly kind: "someoneElse";
-                  readonly relation: "worn" | "carried";
-                };
-          }
-        | {
-            readonly kind: "spellDistantObjectLightTarget";
-            readonly casterId: string;
-            readonly objectId: string;
-            readonly sourceProcedureRef: string;
-            readonly rangeFeet: number;
-            readonly size:
-              | "tiny"
-              | "small"
-              | "medium"
-              | "large"
-              | "huge"
-              | "gargantuan";
-            readonly wornOrCarried:
-              | { readonly kind: "nobody" }
-              | { readonly kind: "caster" }
-              | {
-                  readonly kind: "someoneElse";
-                  readonly relation: "worn" | "carried";
-                };
-          }
-        | {
-            readonly kind: "spellTouchedObjectTarget";
-            readonly casterId: string;
-            readonly objectId: string;
-            readonly sourceProcedureRef: string;
-          }
-        | {
-            readonly kind: "spellDistantTouchedObjectTarget";
-            readonly casterId: string;
-            readonly objectId: string;
-            readonly sourceProcedureRef: string;
-            readonly rangeFeet: number;
-          }
-        | {
-            readonly kind: "spellManufacturedMetalObjectTarget";
-            readonly casterId: string;
-            readonly objectId: string;
-            readonly sourceProcedureRef: string;
-            readonly rangeFeet: number;
-            readonly casterCanSeeObject: true;
-          }
-      )[];
-    }
-  | {
-      readonly kind: "wildShapeEquipmentDisposition";
-      readonly holeId: string;
-      readonly value: {
-        readonly formLimbs: {
-          readonly kind: "canHandleObjects" | "cannotHandleObjects";
-        };
-        readonly choices: readonly WildShapeEquipmentDispositionChoiceEncoded[];
-      };
-    }
-  | {
-      readonly kind: "ongoingSpellTargetChoice";
-      readonly holeId: string;
-      readonly value:
-        | {
-            readonly kind: "combatant";
-            readonly combatantId: string;
-          }
-        | {
-            readonly kind: "object";
-            readonly objectId: string;
-          }
-        | {
-            readonly kind: "magicalEffect";
-            readonly effect:
-              | {
-                  readonly kind: "spellLightEmitter";
-                  readonly effectRef: string;
-                }
-              | {
-                  readonly kind: "spellActiveEffect";
-                  readonly activeEffectKind:
-                    | "spellObjectContactDamage"
-                    | "spatialMeleeSpellAttackProxy"
-                    | "spellDamageZeroHitPointProtection"
-                    | "spellEndTargetState";
-                  readonly effectRef: string;
-                }
-              | {
-                  readonly kind: "magicSuppressionEmanation";
-                  readonly effectRef: string;
-                  readonly areaId: string;
-                  readonly sourceCombatantId: string;
-                };
-          };
-      readonly spatialFacts: readonly {
-        readonly kind: "ongoingSpellTargetWithinRange";
-        readonly casterId: string;
-        readonly sourceProcedureRef: string;
-        readonly target:
-          | {
-              readonly kind: "combatant";
-              readonly combatantId: string;
-            }
-          | {
-              readonly kind: "object";
-              readonly objectId: string;
-            }
-          | {
-              readonly kind: "magicalEffect";
-              readonly effect:
-                | {
-                    readonly kind: "spellLightEmitter";
-                    readonly effectRef: string;
-                  }
-                | {
-                    readonly kind: "spellActiveEffect";
-                    readonly activeEffectKind:
-                      | "spellObjectContactDamage"
-                      | "spatialMeleeSpellAttackProxy"
-                      | "spellDamageZeroHitPointProtection"
-                      | "spellEndTargetState";
-                    readonly effectRef: string;
-                  }
-                | {
-                    readonly kind: "magicSuppressionEmanation";
-                    readonly effectRef: string;
-                    readonly areaId: string;
-                    readonly sourceCombatantId: string;
-                  };
-            };
-        readonly rangeFeet: number;
-      }[];
-    }
-  | {
-      readonly kind: "objectContactTargets";
-      readonly holeId: string;
-      readonly value: {
-        readonly targetIds: readonly string[];
-      };
-      readonly spatialFacts: readonly (
-        | {
-            readonly kind: "spellObjectPhysicalContact";
-            readonly sourceCombatantId: string;
-            readonly sourceProcedureRef: string;
-            readonly objectId: string;
-            readonly targetId: string;
-          }
-        | {
-            readonly kind: "spellObjectWithinSpellRange";
-            readonly sourceCombatantId: string;
-            readonly sourceProcedureRef: string;
-            readonly objectId: string;
-            readonly rangeFeet: number;
-          }
-        | {
-            readonly kind: "spellObjectHoldingOrWearing";
-            readonly sourceCombatantId: string;
-            readonly sourceProcedureRef: string;
-            readonly objectId: string;
-            readonly targetId: string;
-            readonly relation: "holding" | "wearing";
-          }
-      )[];
-    }
-  | {
-      readonly kind: "objectDropResolution";
-      readonly holeId: string;
-      readonly value: {
-        readonly outcomes: readonly (
-          | {
-              readonly targetId: string;
-              readonly capability: { readonly kind: "canDrop" };
-              readonly result: { readonly kind: "dropped" };
-            }
-          | {
-              readonly targetId: string;
-              readonly capability: { readonly kind: "cannotDrop" };
-              readonly result: { readonly kind: "notDropped" };
-            }
-        )[];
-      };
-    }
-  | {
-      readonly kind: "weaponAttackDamageEnhancementTargetItem";
-      readonly holeId: string;
-      readonly value: {
-        readonly kind: "nonmagicalWeaponItem";
-        readonly holderCombatantId: string;
-        readonly itemId: string;
-      };
-    }
-  | {
-      readonly kind: "damageTypeChoice";
-      readonly holeId: string;
-      readonly value: DamageType;
-    }
-  | {
-      readonly kind: "conditionChoice";
-      readonly holeId: string;
-      readonly value: (typeof ALL_CONDITIONS)[number];
-    }
-  | {
-      readonly kind: "spellAreaChoice";
-      readonly holeId: string;
-      readonly value:
-        | {
-            readonly kind: "persistentAreaTraitArea";
-            readonly areaId: string;
-            readonly originAnchor:
-              | { readonly kind: "tableSelectedPoint" }
-              | { readonly kind: "combatant"; readonly combatantId: string };
-          }
-        | {
-            readonly kind: "magicalDarknessArea";
-            readonly areaId: string;
-            readonly originAnchor:
-              | { readonly kind: "tableSelectedPoint" }
-              | { readonly kind: "combatant"; readonly combatantId: string };
-            readonly spellCreatedLightOverlaps: readonly {
-              readonly kind: "spellCreatedLightOverlapsArea";
-              readonly effectRef: string;
-            }[];
-          }
-        | {
-            readonly kind: "casterDesignatedSelfEmanationArea";
-            readonly areaId: string;
-            readonly unaffectedCreatureIds: readonly string[];
-          }
-        | {
-            readonly kind: "selfEmanationArea";
-            readonly areaId: string;
-          }
-        | {
-            readonly kind: "magicSuppressionSelfEmanation";
-            readonly areaId: string;
-            readonly auraMembership: {
-              readonly kind: "magicSuppressionEmanationMembership";
-              readonly originIncluded: boolean;
-              readonly nonOriginCombatantIds: readonly string[];
-            };
-            readonly affectedOngoingSpellEffects: readonly {
-              readonly kind: "magicSuppressionAffectedOngoingSpellEffect";
-              readonly effect:
-                | {
-                    readonly kind: "spellLightEmitter";
-                    readonly effectRef: string;
-                  }
-                | {
-                    readonly kind: "spellActiveEffect";
-                    readonly activeEffectKind:
-                      | "spellObjectContactDamage"
-                      | "spatialMeleeSpellAttackProxy"
-                      | "spellDamageZeroHitPointProtection";
-                    readonly effectRef: string;
-                  };
-              readonly sourceKind: "ordinarySpell" | "artifact" | "deity";
-            }[];
-          }
-        | {
-            readonly kind: "pointOriginCubeArea";
-            readonly areaId: string;
-            readonly originAnchor:
-              | { readonly kind: "tableSelectedPoint" }
-              | { readonly kind: "combatant"; readonly combatantId: string };
-          }
-        | {
-            readonly kind: "unanchoredPointOriginCylinderArea";
-            readonly areaId: string;
-            readonly casterSightFacts: Schema.Codec.Encoded<
-              typeof ObserverSightSpatialFactsSchema
-            >;
-          }
-        | {
-            readonly kind: "unanchoredPointOriginSphereArea";
-            readonly areaId: string;
-          }
-        | {
-            readonly kind: "unoccupiedSpaceOriginEmanationArea";
-            readonly areaId: string;
-            readonly casterSightFacts: Schema.Codec.Encoded<
-              typeof ObserverSightSpatialFactsSchema
-            >;
-          }
-        | {
-            readonly kind: "unanchoredPointOriginGroundSquareArea";
-            readonly areaId: string;
-            readonly casterSightFacts: Schema.Codec.Encoded<
-              typeof ObserverSightSpatialFactsSchema
-            >;
-          }
-        | {
-            readonly kind:
-              | "anchoredPointOriginGroundSquareArea"
-              | "anchoredPointOriginWallArea";
-            readonly areaId: string;
-            readonly originAnchor:
-              | { readonly kind: "tableSelectedPoint" }
-              | { readonly kind: "combatant"; readonly combatantId: string };
-          }
-        | {
-            readonly kind: "pointOriginSphereDiameterArea";
-            readonly areaId: string;
-            readonly originAnchor:
-              | { readonly kind: "tableSelectedPoint" }
-              | { readonly kind: "combatant"; readonly combatantId: string };
-          }
-        | {
-            readonly kind: "anchoredPointOriginSphereArea";
-            readonly areaId: string;
-            readonly originAnchor:
-              | { readonly kind: "tableSelectedPoint" }
-              | { readonly kind: "combatant"; readonly combatantId: string };
-          }
-        | {
-            readonly kind: "anchoredPointOriginCylinderArea";
-            readonly areaId: string;
-            readonly originAnchor:
-              | { readonly kind: "tableSelectedPoint" }
-              | { readonly kind: "combatant"; readonly combatantId: string };
-          }
-        | {
-            readonly kind: "directionalPersistentAreaArea";
-            readonly areaId: string;
-            readonly directionId: string;
-          };
-    }
-  | {
-      readonly kind: "directionalPersistentAreaDirectionChoice";
-      readonly holeId: string;
-      readonly value: {
-        readonly directionId: string;
-      };
-    }
-  | {
-      readonly kind: "directedMoveDirectionChoice";
-      readonly holeId: string;
-      readonly value: {
-        readonly directionId: string;
-      };
-    }
-  | {
-      readonly kind: "movableZoneRamMovement";
-      readonly holeId: string;
-      readonly value: {
-        readonly moveFeet: number;
-      };
-    }
-  | {
-      readonly kind: "movableZoneRepositionMovement";
-      readonly holeId: string;
-      readonly value: {
-        readonly moveFeet: number;
-        readonly casterSightFacts?: Schema.Codec.Encoded<
-          typeof ObserverSightSpatialFactsSchema
-        >;
-      };
-    }
-  | {
-      readonly kind: "endTurnOccurrenceOrder";
-      readonly holeId: string;
-      readonly value: {
-        readonly occurrenceIds: readonly [string, string, ...string[]];
-      };
-    }
-  | {
-      readonly kind: "selfRestorationChoice";
-      readonly holeId: string;
-      readonly value: (typeof SelfRestorationChoiceValueSchema)["Type"];
-    }
-  | {
-      readonly kind: "startTurnOccurrenceOrder";
-      readonly holeId: string;
-      readonly value: {
-        readonly occurrenceIds: readonly [string, string, ...string[]];
-      };
-    }
-  | {
-      readonly kind: "consumableRecipient";
-      readonly holeId: string;
-      readonly value: (typeof ConsumableRecipientValueSchema)["Encoded"];
-    }
-  | {
-      readonly kind: "cantripDamageTemporaryHitPointsRecipient";
-      readonly holeId: string;
-      readonly value: (typeof CantripDamageTemporaryHitPointsRecipientValueSchema)["Encoded"];
-    }
-  | {
-      readonly kind: "temporaryHitPointChoice";
-      readonly holeId: string;
-      readonly value: (typeof BATTLE_TEMPORARY_HIT_POINT_CHOICES)[number];
-    }
-  | {
-      readonly kind: "turnStartHeroicInspirationChoice";
-      readonly holeId: string;
-      readonly value: (typeof BATTLE_TURN_START_HEROIC_INSPIRATION_CHOICES)[number];
-    }
-  | {
-      readonly kind: "triggeredUseDecision";
-      readonly holeId: string;
-      readonly value: (typeof TRIGGERED_USE_CHOICES)[number];
-    }
-  | {
-      readonly kind: "simultaneousEffectOrder";
-      readonly holeId: string;
-      readonly value: {
-        readonly effects: readonly [
-          EncodedSimultaneousEffectRef,
-          EncodedSimultaneousEffectRef,
-          ...EncodedSimultaneousEffectRef[],
-        ];
-      };
-    }
-  | {
-      readonly kind: "cunningStrikeOption";
-      readonly holeId: string;
-      readonly value:
-        | { readonly kind: "decline" }
-        | {
-            readonly kind: "use";
-            readonly option: {
-              readonly procedureRef: string;
-              readonly optionId: (typeof BATTLE_CUNNING_STRIKE_OPTION_SELECTION_IDS)[number];
-            };
-          };
-    }
-  | {
-      readonly kind: "persistentAreaSourceTurnTranslation";
-      readonly holeId: string;
-      readonly value: {
-        readonly affectedCombatantIdsInResolutionOrder: readonly string[];
-        readonly sameSpellAreaMembership?: readonly {
-          readonly combatantId: string;
-          readonly areas: readonly {
-            readonly effectRef: string;
-            readonly holdsSaver: boolean;
-          }[];
-        }[];
-      };
-    }
-  | {
-      readonly kind: "teleportDestination";
-      readonly holeId: string;
-      readonly value: {
-        readonly kind: "unoccupiedVisibleDestination";
-        readonly actorId: string;
-        readonly sourceProcedureRef: string;
-        readonly destinationId: string;
-        readonly distanceFeet: number;
-        readonly magicSuppressionTransit: readonly {
-          readonly kind: "magicSuppressionTransit";
-          readonly areaId: string;
-          readonly sourceCombatantId: string;
-          readonly originInsideAura: boolean;
-          readonly destinationInsideAura: boolean;
-        }[];
-      };
-    }
-  | {
-      readonly kind: "spatialMeleeSpellAttackProxyPosition";
-      readonly holeId: string;
-      readonly value:
-        | {
-            readonly mode: "cast";
-            readonly positionId: string;
-            readonly distanceFromCasterFeet: number;
-          }
-        | {
-            readonly mode: "reposition";
-            readonly positionId: string;
-            readonly moveDistanceFeet: number;
-          };
-    }
-  | {
-      readonly kind: "spellTargetAllocation";
-      readonly holeId: string;
-      readonly value: {
-        readonly allocations: readonly {
-          readonly targetId: string;
-          readonly count: number;
-        }[];
-      };
-      readonly spatialFacts: readonly (
-        | {
-            readonly kind: "spellTarget";
-            readonly casterId: string;
-            readonly targetId: string;
-            readonly sourceProcedureRef: string;
-            readonly distanceFeet?: number;
-            readonly cover?: (typeof COVER_TYPES)[number];
-            readonly attackerCover?: (typeof COVER_TYPES)[number];
-            readonly targetSightFacts?: ObserverSightLineFacts;
-          }
-        | {
-            readonly kind: "damageSourceWithinReactionRange";
-            readonly reactorId: string;
-            readonly damageSourceId: string;
-            readonly sourceProcedureRef: string;
-            readonly rangeFeet: number;
-            readonly reactorCanSeeSource: boolean;
-          }
-      )[];
-    }
-  | {
-      readonly kind: "spellTargetList";
-      readonly holeId: string;
-      readonly value: {
-        readonly targetIds: readonly string[];
-      };
-      readonly spatialFacts: readonly (
-        | {
-            readonly kind: "spellTarget";
-            readonly casterId: string;
-            readonly targetId: string;
-            readonly sourceProcedureRef: string;
-            readonly distanceFeet?: number;
-            readonly cover?: (typeof COVER_TYPES)[number];
-            readonly attackerCover?: (typeof COVER_TYPES)[number];
-            readonly targetSightFacts?: ObserverSightLineFacts;
-          }
-        | {
-            readonly kind: "spellTargetKnownWilling";
-            readonly casterId: string;
-            readonly targetId: string;
-            readonly sourceProcedureRef: string;
-          }
-        | {
-            readonly kind: "spellTargetsInPointOriginSphere";
-            readonly casterId: string;
-            readonly sourceProcedureRef: string;
-            readonly areaId: string;
-            readonly radiusFeet: number;
-            readonly targetIds: readonly string[];
-          }
-        | {
-            readonly kind: "fallingCreatureTargetWithinRange";
-            readonly casterId: string;
-            readonly targetId: string;
-            readonly sourceProcedureRef: string;
-            readonly rangeFeet: number;
-          }
-      )[];
-      readonly relationshipFacts?: BattleSpellTargetListRelationshipFactsEncoded;
-    }
-  | {
-      readonly kind: "attackRoll";
-      readonly holeId: string;
-      readonly value: {
-        readonly total: number;
-        readonly d20TestRoll: BattleD20TestRollEncoded;
-        readonly activatedOngoingFeatureProcedureRef?: string;
-        readonly missToHitReplacementProcedureRef?: string;
-        readonly d20TestRerolls?: readonly [
-          BattleAttackRollD20TestRerollDecisionEncoded,
-          ...BattleAttackRollD20TestRerollDecisionEncoded[],
-        ];
-        readonly d20TestAddedDice?: Schema.Codec.Encoded<
-          typeof BattleAttackRollAddedDieDecisionsSchema
-        >;
-      };
-      readonly relationshipFacts?: BattleAttackRollRelationshipFactsEncoded;
-    }
-  | {
-      readonly kind: "savingThrowOutcome";
-      readonly holeId: string;
-      readonly value:
-        | {
-            readonly area: BattleSpellAreaChoiceEncoded;
-            readonly outcomes: readonly BattleSavingThrowOutcomeEncoded[];
-          }
-        | {
-            readonly area?: never;
-            readonly outcomes: readonly BattleSavingThrowOutcomeEncoded[];
-          };
-      readonly relationshipFacts?: BattleSavingThrowRelationshipFactsEncoded;
-    }
-  | {
-      readonly kind: "skillChoice";
-      readonly holeId: string;
-      readonly value: Skill;
-    }
-  | {
-      readonly kind: "abilityChoice";
-      readonly holeId: string;
-      readonly value: Ability;
-    }
-  | {
-      readonly kind: "targetAbilityChoices";
-      readonly holeId: string;
-      readonly value: {
-        readonly choices: readonly {
-          readonly targetId: string;
-          readonly ability: Ability;
-        }[];
-      };
-    }
-  | {
-      readonly kind: "temporaryAbilityCheckRollModeActiveEffectCount";
-      readonly holeId: string;
-      readonly value: {
-        readonly activeOneMinuteEffectCount: number;
-      };
-    }
-  | {
-      readonly kind: "compelledBehaviorOptionChoice";
-      readonly holeId: string;
-      readonly value: (typeof COMPELLED_BEHAVIOR_OPTIONS)[number];
-    }
-  | {
-      readonly kind: "spellCurseChoice";
-      readonly holeId: string;
-      readonly value: typeof SpellCurseSchema.Encoded;
-    }
-  | {
-      readonly kind: "selfTransformationModeChoice";
-      readonly holeId: string;
-      readonly value: (typeof SELF_TRANSFORMATION_MODE_KINDS)[number];
-    }
-  | {
-      readonly kind: "movableLightPlacement";
-      readonly holeId: string;
-      readonly value:
-        | {
-            readonly mode: "cast";
-            readonly form: "separateLights";
-            readonly lights: readonly {
-              readonly positionId: string;
-              readonly distanceFromCasterFeet: number;
-              readonly nearestSiblingDistanceFeet?: number;
-            }[];
-          }
-        | {
-            readonly mode: "cast";
-            readonly form: "combinedMediumForm";
-            readonly light: {
-              readonly positionId: string;
-              readonly distanceFromCasterFeet: number;
-              readonly nearestSiblingDistanceFeet?: number;
-            };
-          }
-        | {
-            readonly mode: "reposition";
-            readonly form: "separateLights";
-            readonly lights: readonly {
-              readonly lightId: string;
-              readonly positionId: string;
-              readonly distanceFromCasterFeet: number;
-              readonly moveDistanceFeet: number;
-              readonly nearestSiblingDistanceFeet?: number;
-            }[];
-          }
-        | {
-            readonly mode: "reposition";
-            readonly form: "combinedMediumForm";
-            readonly light: {
-              readonly lightId: string;
-              readonly positionId: string;
-              readonly distanceFromCasterFeet: number;
-              readonly moveDistanceFeet: number;
-              readonly nearestSiblingDistanceFeet?: number;
-            };
-          };
-    }
-  | {
-      readonly kind: "heroicInspirationDamageDieDecision";
-      readonly holeId: string;
-      readonly value:
-        | { readonly kind: "keep" }
-        | {
-            readonly kind: "reroll";
-            readonly position: Schema.Codec.Encoded<
-              typeof DamageDiePositionSchema
-            >;
-          };
-    }
-  | {
-      readonly kind: "heroicInspirationDamageDieReplacement";
-      readonly holeId: string;
-      readonly value: Schema.Codec.Encoded<typeof DieRollResultSchema>;
-    }
-  | {
-      readonly kind: "unitFeatureDecision";
-      readonly holeId: string;
-      readonly value:
-        | "use"
-        | (typeof BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES)[number]
-        | (typeof TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES)[number]
-        | (typeof RESTORE_OR_SAVE_DAMAGE_EFFECT_CHOICES)[number];
-    }
-  | {
-      readonly kind: "hitPointHealingDistribution";
-      readonly holeId: string;
-      readonly value: {
-        readonly allocations: readonly {
-          readonly targetId: string;
-          readonly hitPoints: number;
-        }[];
-      };
-      readonly spatialFacts: readonly BattleTargetSpatialFactEncoded[];
-    }
-  | {
-      readonly kind: "frightenedSourceSight";
-      readonly holeId: string;
-      readonly value: {
-        readonly sourceFacts: readonly {
-          readonly sourceId: string;
-          readonly spatial: Schema.Codec.Encoded<
-            typeof ObserverSightSpatialFactsSchema
-          >;
-        }[];
-      };
-    }
-  | {
-      readonly kind: "heldObjectFacts";
-      readonly holeId: string;
-      readonly value: {
-        readonly objectIds: readonly string[];
-        readonly droppedThrownGear?: readonly {
-          readonly objectId: string;
-          readonly resourcePoolRef: string;
-          readonly quantity: number;
-        }[];
-      };
-    }
-  | {
-      readonly kind: "objectInteractionRuling";
-      readonly holeId: string;
-      readonly value: {
-        readonly requiresUtilize: boolean;
-      };
-    }
-  | {
-      readonly kind: "notTaken";
-      readonly holeId: string;
-    }
-  | {
-      readonly kind: "compelledDropPosition";
-      readonly holeId: string;
-      readonly value: {
-        readonly positionId: string;
-      };
-    }
-  | {
-      readonly kind: "weaponDropPosition";
-      readonly holeId: string;
-      readonly value: {
-        readonly positionId: string;
-      };
-    }
-  | {
-      readonly kind: "toolPossessionFacts";
-      readonly holeId: string;
-      readonly value: {
-        readonly toolIdsOnPerson: readonly "poisoners_kit"[];
-      };
-    }
-  | {
-      readonly kind: "cunningStrikeEndTurnCoverFacts";
-      readonly holeId: string;
-      readonly value: {
-        readonly cover: (typeof CUNNING_STRIKE_END_TURN_COVER_DEGREES)[number];
-      };
-    }
-  | {
-      readonly kind: "spawnedCompanionConnection";
-      readonly holeId: string;
-      readonly value: {
-        readonly withinRange: true;
-      };
-    }
-  | {
-      readonly kind: "companionReappearancePlacement";
-      readonly holeId: string;
-      readonly value: BattleCompanionPlacementEncoded;
-    }
-  | {
-      readonly kind: "companionReappearanceInitiative";
-      readonly holeId: string;
-      readonly value: number;
-    }
-  | {
-      readonly kind: "rolledDice";
-      readonly holeId: string;
-      readonly weaponDamageDiceRollChoice?: WeaponDamageDiceRollChoiceFillEncoded;
-      readonly attackDamageDieFloorChoice?: AttackDamageDieFloorChoiceFillEncoded;
-      readonly attackDamageAbilityModifierChoice?: AttackDamageAbilityModifierChoiceFillEncoded;
-      readonly value: readonly [
-        {
-          readonly results: readonly number[];
-        },
-        ...{
-          readonly results: readonly number[];
-        }[],
-      ];
-    }
-  | {
-      readonly kind: "rolledDice";
-      readonly holeId: string;
-      readonly areaMovementDistanceDamage: {
-        readonly targetId: string;
-        readonly sourceProcedureRef: string;
-        readonly sourceCombatantId: string;
-        readonly areaId: string;
-        readonly distanceFeet: number;
-        readonly damage: {
-          readonly expr: {
-            readonly dice: number;
-            readonly dieSize: number;
-            readonly flat?: number;
-            readonly spellcastingMod?: true;
-            readonly abilityModifier?: Ability;
-          };
-          readonly damageType: "piercing";
-        };
-      };
-      readonly value: readonly [
-        {
-          readonly results: readonly number[];
-        },
-        ...{
-          readonly results: readonly number[];
-        }[],
-      ];
-    }
-  | {
-      readonly kind: "deathSavingThrow";
-      readonly holeId: string;
-      readonly value: number;
-      readonly d20RollModifierDice?: readonly [
-        BattleD20RollModifierDiceRollEncoded,
-        ...BattleD20RollModifierDiceRollEncoded[],
-      ];
-      readonly d20TestRerolls?: Schema.Codec.Encoded<
-        typeof BattleDeathSavingThrowD20TestRerollDecisionsSchema
-      >;
-      readonly d20TestAddedDice?: Schema.Codec.Encoded<
-        typeof BattleDeathSavingThrowAddedDieDecisionsSchema
-      >;
-    }
-  | {
-      readonly kind: "statBlockRechargeRoll";
-      readonly holeId: string;
-      readonly value: readonly {
-        readonly target: string;
-        readonly roll: number;
-      }[];
-    }
-  | {
-      readonly kind: "concentrationSavingThrow";
-      readonly holeId: string;
-      readonly value:
-        | BattleD20TestRolledOutcomeEncoded
-        | BattleD20TestWithoutRollOutcomeEncoded;
-    }
-  | {
-      readonly kind: "attackDamageDisposition";
-      readonly holeId: string;
-      readonly value:
-        | { readonly kind: "ordinaryDamage" }
-        | { readonly kind: "knockOut" }
-        | {
-            readonly kind: "zeroHitPointReplacement";
-            readonly procedureRef: string;
-            readonly unitId?: never;
-          };
-    }
-  | {
-      readonly kind: "targetingSaveInterdictionOutcome";
-      readonly holeId: string;
-      readonly value: Schema.Codec.Encoded<
-        typeof BattleTargetingSaveInterdictionOutcomeSchema
-      >;
-    }
-  | {
-      readonly kind: "interruptDecision";
-      readonly holeId: string;
-      readonly value:
-        | {
-            readonly kind: "decline";
-            readonly responderId: string;
-          }
-        | {
-            readonly kind: "resolve";
-            readonly responderId: string;
-            readonly choice:
-              | {
-                  readonly kind: "releaseReadiedSpell";
-                  readonly procedureRef: string;
-                  readonly fills: readonly BattleFillEncoded[];
-                }
-              | {
-                  readonly kind: "releaseReadiedMovement";
-                  readonly fills: readonly BattleFillEncoded[];
-                }
-              | {
-                  readonly kind: "releaseReadiedAction";
-                  readonly weaponChange?: typeof ReadiedAttackWeaponChangeSchema.Encoded;
-                  readonly fills: readonly BattleFillEncoded[];
-                }
-              | {
-                  readonly kind: "releaseReadiedAttack";
-                  readonly targetId: string;
-                  readonly procedureRef: string;
-                  readonly weaponChange?: typeof ReadiedAttackWeaponChangeSchema.Encoded;
-                  readonly fills: readonly BattleFillEncoded[];
-                }
-              | {
-                  readonly kind: "castTriggeredReactionSpell";
-                  readonly procedureRef: string;
-                  readonly fills: readonly BattleFillEncoded[];
-                }
-              | {
-                  readonly kind: "opportunityAttack";
-                  readonly selection: BattleInterruptAttackExecutionSelectionEncoded;
-                  readonly fills: readonly BattleFillEncoded[];
-                }
-              | {
-                  readonly kind: "retaliationAttack";
-                  readonly selection: BattleInterruptAttackExecutionSelectionEncoded;
-                  readonly fills: readonly BattleFillEncoded[];
-                }
-              | {
-                  readonly kind: "reactionRollOrDamageReduction";
-                  readonly procedureRef: string;
-                  readonly modifierKind:
-                    | "attackRollReduction"
-                    | "abilityCheckReduction"
-                    | "damageRollReduction"
-                    | "attackDamageReduction"
-                    | "fallDamageReduction";
-                  readonly sightFacts?: typeof ObserverSightSpatialFactsSchema.Encoded;
-                  readonly fills: readonly BattleFillEncoded[];
-                };
-          };
-    }
-  | {
-      readonly kind: "movement";
-      readonly holeId: string;
-      readonly value: BattleMovementFillValueEncoded;
-    }
-  | {
-      readonly kind: "controlledVerticalSuspensionAltitudeChange";
-      readonly holeId: string;
-      readonly value: {
-        readonly direction: "up" | "down";
-        readonly distanceFeet: number;
-      };
-      readonly spatialFacts: readonly BattleTargetSpatialFactEncoded[];
-    }
-  | {
-      readonly kind: "controlledVerticalSuspensionInitialRise";
-      readonly holeId: string;
-      readonly value: {
-        readonly distanceFeet: number;
-      };
-    }
-  | {
-      readonly kind: "abilityCheck";
-      readonly holeId: string;
-      readonly value: {
-        readonly total: number;
-        readonly d20TestRoll?: BattleD20TestRollEncoded;
-        readonly d20TestRerolls?: Schema.Codec.Encoded<
-          typeof BattleAbilityCheckD20TestRerollDecisionsSchema
-        >;
-      };
-      readonly spatialFacts?: readonly {
-        readonly kind:
-          | "spellRestraintEscapeActorWithinTargetReach"
-          | "woundStancherWithin5Feet"
-          | "monsterDetacherWithin5Feet";
-        readonly actorId: string;
-        readonly targetId: string;
-      }[];
-      readonly reactionReductionRangeFacts?: readonly Schema.Codec.Encoded<
-        typeof BattleReactionReductionRangeFactSchema
-      >[];
-    }
-  | {
-      readonly kind: "grappleOutcome";
-      readonly holeId: string;
-      readonly value: Schema.Codec.Encoded<
-        typeof BattleGrappleOutcomeValueSchema
-      >;
-      readonly relationshipFacts?: BattleSavingThrowRelationshipFactsEncoded;
-    }
-  | {
-      readonly kind: "shoveOutcome";
-      readonly holeId: string;
-      readonly value: Schema.Codec.Encoded<
-        typeof BattleShoveOutcomeValueSchema
-      >;
-      readonly relationshipFacts?: BattleSavingThrowRelationshipFactsEncoded;
-    };
-
 const BattleMovementPathSegmentSchema = Schema.Struct({
   distanceFeet: MovementFeet,
   activity: Schema.Literals(BATTLE_MOVEMENT_PATH_ACTIVITIES),
@@ -7418,11 +6120,7 @@ export const BattleInterruptDecisionFillSchema = Schema.suspend(
   battleInterruptDecisionFillSchema,
 ).annotate({ identifier: "BattleInterruptDecisionFill" });
 
-export const BattleFillSchema: Schema.Codec<
-  BattleFill,
-  BattleFillEncoded,
-  never
-> = Schema.suspend(() =>
+const battleFillUnionSchema = () =>
   Schema.Union([
     Schema.Struct({
       kind: Schema.Literal("readyDeclaration"),
@@ -8431,7 +7129,24 @@ export const BattleFillSchema: Schema.Codec<
       holeId: BattleHoleIdSchema,
       value: BattleTargetingSaveInterdictionOutcomeSchema,
     }),
-  ]),
+  ]);
+
+/** Named, because a schema that holds fills is too long to declare otherwise. */
+export interface BattleFillCodec extends Schema.Codec<
+  BattleFill,
+  SnapshotEncoded<BattleFill>,
+  never,
+  never
+> {
+  readonly Rebuild: BattleFillCodec;
+}
+
+export const BattleFillSchema: BattleFillCodec = Schema.suspend(() =>
+  exhaustiveBattleFillSchema(
+    battleFillUnionSchema(),
+    (fill) => fill,
+    (field) => field,
+  ),
 ).pipe(Schema.annotate({ identifier: "BattleFill" }));
 
 const BattleCreatureZeroHpLifecycleSnapshotSchema = Schema.Union([
@@ -8452,40 +7167,6 @@ const BattleCreatureZeroHpLifecycleSnapshotSchema = Schema.Union([
       Schema.Struct({ tag: Schema.Literal("stable") }),
       Schema.Struct({ tag: Schema.Literal("dead") }),
     ]),
-  }),
-]);
-
-const ACTION_RESTRICTION_ACTIONS_WITHOUT_ATTACK_LIMIT = [
-  "dash",
-  "disengage",
-  "hide",
-  "utilize",
-] as const satisfies ReadonlyArray<StandardActionKind>;
-
-const BattleActionRestrictionSchema = Schema.Union([
-  Schema.Struct({ kind: Schema.Literal("none") }),
-  Schema.Struct({
-    kind: Schema.Literal("exclude"),
-    actions: Schema.NonEmptyArray(Schema.Literals(STANDARD_ACTION_KINDS)),
-  }),
-  Schema.Struct({
-    kind: Schema.Literal("allow_only"),
-    actions: Schema.NonEmptyArray(
-      Schema.Union([
-        Schema.Struct({
-          action: Schema.Literal("attack"),
-          attackLimit: Schema.Struct({
-            kind: Schema.Literal("attack_count"),
-            count: Schema.Literal(1),
-          }),
-        }),
-        Schema.Struct({
-          action: Schema.Literals(
-            ACTION_RESTRICTION_ACTIONS_WITHOUT_ATTACK_LIMIT,
-          ),
-        }),
-      ]),
-    ),
   }),
 ]);
 
@@ -8532,7 +7213,7 @@ export const RuntimeActionResourceSchema = Schema.Union([
     sourceOwnerId: CreatureId,
     sourceProcedureRef: BattleProcedureExecutionRef,
     sourceUnitId: Schema.optionalKey(Schema.Never),
-    restriction: BattleActionRestrictionSchema,
+    restriction: ActionRestrictionSchema,
   }),
   Schema.Struct({
     kind: Schema.Literal("action"),
@@ -8577,7 +7258,7 @@ export const RuntimeActionResourceSchema = Schema.Union([
     sourceOwnerId: CreatureId,
     sourceProcedureRef: BattleProcedureExecutionRef,
     sourceUnitId: Schema.optionalKey(Schema.Never),
-    restriction: BattleActionRestrictionSchema,
+    restriction: ActionRestrictionSchema,
     remainingAttacks: Schema.Literals(BATTLE_ATTACK_ACTION_ADDITIONAL_ATTACKS),
     firedLoadingWeaponObjectIds: Schema.Array(BattleObjectId).pipe(
       Schema.check(Schema.isUnique()),
@@ -11316,7 +9997,17 @@ function serializedBattleHoleExecutionReferences(
           owned(effect.sourceProcedureRef, effect.sourceCombatantId),
         ),
       ],
-      objectTargetChoice: (value) => [source(value.sourceProcedureRef)],
+      objectTargetChoice: (value) => [
+        source(value.sourceProcedureRef),
+        ...(value.targetSpatialFactRequest === undefined
+          ? []
+          : [
+              source(
+                value.targetSpatialFactRequest.sourceProcedureRef,
+                value.targetSpatialFactRequest.casterId,
+              ),
+            ]),
+      ],
       fallDamageLanding: () => [],
       grantedFlightEndDisposition: () => [],
       wildShapeEquipmentDisposition: (value) => [

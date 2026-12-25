@@ -5,6 +5,7 @@ import {
   type Answer,
   BARBARIAN,
   CASTER,
+  ifAsked,
   type Json,
 } from "./damage-reaction-table.test-support.ts";
 
@@ -384,11 +385,14 @@ export const leapsToNobody: Answer = (hole) =>
 /** Gives each answer once, in this order. */
 export function inTurn(...answers: readonly Answer[]): Answer {
   const left = [...answers];
-  return (hole) => {
-    const fill = left[0]?.(hole);
-    if (fill !== undefined) left.shift();
-    return fill;
-  };
+  return Object.assign(
+    (hole: Json) => {
+      const fill = left[0]?.(hole);
+      if (fill !== undefined) left.shift();
+      return fill;
+    },
+    { isWaiting: () => left.length > 0 },
+  );
 }
 
 const AllocationHoleSchema = Schema.Struct({
@@ -426,13 +430,18 @@ export const sendsDartsAt =
     };
   };
 
+/** A trait that could leave the creature 1 Hit Point isn't used. */
+export const dealsOrdinaryDamage: Answer = (hole) =>
+  hole.kind === "attackDamageDisposition"
+    ? { value: { kind: "ordinaryDamage" } }
+    : undefined;
+
 /** The questions of these answers' game, for what an attack offered. */
-export const noting =
-  (questions: Json[]): Answer =>
-  (hole) => {
+export const noting = (questions: Json[]): Answer =>
+  ifAsked((hole) => {
     questions.push(hole);
     return undefined;
-  };
+  });
 
 /** Thunderwave catches the Barbarian and pushes it 10 feet away. */
 export const THUNDERWAVE_AREA = {

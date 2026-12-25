@@ -15,6 +15,7 @@ import type { Surface } from "./battle-surface-client.test-support.ts";
 import { createMcpApplicationServices } from "./composition-root.ts";
 import { createDndMcpProtocolServer } from "./protocol-server.ts";
 import { characterIdFromDraftId } from "./session-store.ts";
+import { PlayObserver } from "./table-plays.test-support.ts";
 
 export const characterIdOf = (draftId: string) =>
   String(characterIdFromDraftId(characterDraftId(draftId)));
@@ -34,6 +35,7 @@ export async function tableOn(surface: Surface) {
   await host.server.connect(serverTransport);
   await client.connect(clientTransport);
   const playSessionId = await acceptancePlaySessionId(client);
+  const plays = new PlayObserver(surface);
 
   const send = async (name: string, args: JsonObject): Promise<Reply> => {
     const response = await client.callTool({
@@ -46,7 +48,9 @@ export async function tableOn(surface: Surface) {
         ? JSON.parse(content.text)
         : undefined;
     if (!isJsonObject(payload)) throw new Error(`${name}: no payload.`);
-    return { isError: response.isError === true, payload };
+    const isError = response.isError === true;
+    if (!isError) plays.answered(name, args, payload);
+    return { isError, payload };
   };
   const accepted = async (name: string, args: JsonObject) => {
     const reply = await send(name, args);
@@ -136,6 +140,7 @@ export async function tableOn(surface: Surface) {
 
   return {
     client,
+    plays,
     accepted,
     openAct,
     castReactionSpell,

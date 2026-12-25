@@ -40,6 +40,7 @@ _Read when working on:_ D20 rerolls, added dice, saving throws, Magic/Legendary 
 - [A112](docs/assumptions/rolls-hits-and-reactions.md#a112-fire-shields-damage-comes-once-the-attack-is-over-whatever-the-hit-did): Fire Shield's damage comes once the attack is over, whatever the hit did
 - [A155](docs/assumptions/rolls-hits-and-reactions.md#a155-the-table-says-which-shots-wind-wall-deflects-and-a-deflected-shot-rolls-to-hit-and-misses): The table says which shots Wind Wall deflects, and a deflected shot rolls to hit and misses
 - [A165](docs/assumptions/rolls-hits-and-reactions.md#a165-the-damage-type-of-an-empowered-strike-is-chosen-when-the-attack-is-declared): The damage type of an Empowered Strike is chosen when the attack is declared
+- [A190](docs/assumptions/rolls-hits-and-reactions.md#a190-what-has-begun-goes-on-after-its-creature-drops-to-0-hit-points): What has begun goes on after its creature drops to 0 Hit Points
 
 ### Stat Block Attacks and On-Hit Effects
 
@@ -73,6 +74,7 @@ _Read when working on:_ Observer sight, line of sight, light exposure, cover, mo
 - [A127](docs/assumptions/space-sight-movement-and-areas.md#a127-freedom-of-movement-stops-what-spells-do-to-speed-not-what-they-do-otherwise): Freedom of Movement stops what spells do to Speed, not what they do otherwise
 - [A148](docs/assumptions/space-sight-movement-and-areas.md#a148-the-table-reports-whether-a-creature-is-in-the-light-its-trait-names): The table reports whether a creature is in the light its trait names
 - [A160](docs/assumptions/space-sight-movement-and-areas.md#a160-a-hit-that-knocks-a-walking-creature-prone-stops-its-move): A hit that knocks a walking creature Prone stops its move
+- [A196](docs/assumptions/space-sight-movement-and-areas.md#a196-cover-that-the-table-doesnt-name-for-an-attacker-is-none): Cover that the table doesn't name for an attacker is none
 
 ### Auras, Emanations, and Persistent Areas
 

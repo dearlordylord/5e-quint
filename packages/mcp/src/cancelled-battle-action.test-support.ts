@@ -25,7 +25,7 @@ import {
   testProgression,
   testUnitChoiceSourceKey,
 } from "../../character-creation-runtime/src/supported-progression-fill.test-support.ts";
-import { battleOf } from "./damage-reaction-battle.test-support.ts";
+import { battleOf, ogre } from "./damage-reaction-battle.test-support.ts";
 import {
   type Answer,
   type Battle,
@@ -196,6 +196,38 @@ export const clericAndSorcerer = (): Battle =>
       casterSheet("class_sorcerer", SECOND_CASTER, 10),
     ],
     monsters: [],
+  });
+
+/** A Druid of level 5, then a Sorcerer with Shield, and an Ogre. */
+export const druidSorcererAndOgre = (): Battle =>
+  battleOf({
+    battleIdText: "battle:heat-metal",
+    characters: [
+      casterSheet("class_druid", CASTER, 20),
+      casterSheet("class_sorcerer", SECOND_CASTER, 10),
+    ],
+    monsters: [ogre(OGRE, 1)],
+  });
+
+/** A Rat, which any damage drops. */
+export const RAT = "rat";
+
+/** A caster of level 5, a Fiend Warlock of level 5, an Ogre and a Rat. */
+export const casterWarlockAndRat = (className: CasterClass): Battle =>
+  battleOf({
+    battleIdText: "battle:dark-ones-blessing",
+    characters: [
+      casterSheet(className, CASTER, 20),
+      casterSheet("class_warlock", SECOND_CASTER, 10),
+    ],
+    monsters: [
+      ogre(OGRE, 5),
+      monsterBattleInput(
+        combatantId(RAT),
+        1,
+        srdStatBlock(statBlockId("stat_block_rat")),
+      ),
+    ],
   });
 
 /** The second caster sees the first one cast, near enough for Counterspell. */

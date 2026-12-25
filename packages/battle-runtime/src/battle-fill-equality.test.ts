@@ -14,7 +14,6 @@ import {
   battleContinuationFillEquals,
   battleKeptAnswersWithSubmitted,
   battleResubmittedFillKeepsAcceptedFill,
-  type BattleContinuationComparableFill,
 } from "./battle-reducer/battle-fill-equality.ts";
 import { combatantId } from "./battle-runtime.test-support.ts";
 import {
@@ -336,141 +335,140 @@ const movementFillArbitrary: fc.Arbitrary<MovementFill> = fc
     },
   }));
 
-const comparableBattleFillArbitrary: fc.Arbitrary<BattleContinuationComparableFill> =
+const comparableBattleFillArbitrary: fc.Arbitrary<BattleFill> = fc.oneof(
+  attackRollArbitrary,
+  rolledDiceFillArbitrary,
+  savingThrowOutcomeFillArbitrary,
+  movementFillArbitrary,
+  fc.record({
+    kind: fc.constant("targetChoice" as const),
+    holeId: battleHoleIdArbitrary,
+    value: combatantIdArbitrary,
+  }),
+  fc.record({
+    kind: fc.constant("attackDamageDisposition" as const),
+    holeId: battleHoleIdArbitrary,
+    value: fc.constantFrom(
+      { kind: "ordinaryDamage" as const },
+      { kind: "knockOut" as const },
+    ),
+  }),
   fc.oneof(
-    attackRollArbitrary,
-    rolledDiceFillArbitrary,
-    savingThrowOutcomeFillArbitrary,
-    movementFillArbitrary,
+    concentrationSavingThrowArbitrary,
     fc.record({
-      kind: fc.constant("targetChoice" as const),
+      kind: fc.constant("concentrationSavingThrow" as const),
       holeId: battleHoleIdArbitrary,
-      value: combatantIdArbitrary,
+      value: fc.record({
+        succeeded: fc.boolean(),
+        withoutRoll: fc.constant(true as const),
+      }),
+    }),
+  ),
+  fc.record({
+    kind: fc.constant("toolPossessionFacts" as const),
+    holeId: battleHoleIdArbitrary,
+    value: fc.record({
+      toolIdsOnPerson: fc.array(fc.constant("poisoners_kit" as const), {
+        maxLength: 3,
+      }),
+    }),
+  }),
+  fc.oneof(
+    fc.record({
+      kind: fc.constant("cunningStrikeOption" as const),
+      holeId: battleHoleIdArbitrary,
+      value: fc.constant({ kind: "decline" as const }),
     }),
     fc.record({
-      kind: fc.constant("attackDamageDisposition" as const),
+      kind: fc.constant("cunningStrikeOption" as const),
       holeId: battleHoleIdArbitrary,
-      value: fc.constantFrom(
-        { kind: "ordinaryDamage" as const },
-        { kind: "knockOut" as const },
+      value: fc.record({
+        kind: fc.constant("use" as const),
+        option: fc.record({
+          procedureRef: d20RollModifierDiceRollArbitrary.map(
+            ({ sourceProcedureRef }) => sourceProcedureRef,
+          ),
+          optionId: fc.constantFrom(
+            "poison" as const,
+            "trip" as const,
+            "withdraw" as const,
+          ),
+        }),
+      }),
+    }),
+  ),
+  fc.record({
+    kind: fc.constant("cunningStrikeEndTurnCoverFacts" as const),
+    holeId: battleHoleIdArbitrary,
+    value: fc.record({
+      cover: fc.constantFrom(
+        "none" as const,
+        "half" as const,
+        "threeQuarters" as const,
+        "total" as const,
       ),
     }),
-    fc.oneof(
-      concentrationSavingThrowArbitrary,
-      fc.record({
-        kind: fc.constant("concentrationSavingThrow" as const),
-        holeId: battleHoleIdArbitrary,
-        value: fc.record({
-          succeeded: fc.boolean(),
-          withoutRoll: fc.constant(true as const),
-        }),
+  }),
+  fc.record({
+    kind: fc.constant("simultaneousEffectOrder" as const),
+    holeId: battleHoleIdArbitrary,
+    value: fc
+      .shuffledSubarray(
+        [
+          { kind: "attackDamage" as const },
+          {
+            kind: "triggeredUse" as const,
+            useRef: equalityProcedureRef(0),
+          },
+          {
+            kind: "triggeredUse" as const,
+            useRef: equalityProcedureRef(1),
+          },
+        ],
+        { minLength: 2, maxLength: 3 },
+      )
+      .map(([first, second, ...rest]) => {
+        if (first === undefined || second === undefined) {
+          throw new Error("Expected at least two ordered effects.");
+        }
+        return { effects: [first, second, ...rest] as const };
       }),
-    ),
+  }),
+  fc.record({
+    kind: fc.constant("triggeredUseDecision" as const),
+    holeId: battleHoleIdArbitrary,
+    value: fc.constantFrom("use" as const, "decline" as const),
+  }),
+  fc.record({
+    kind: fc.constant("unitFeatureDecision" as const),
+    holeId: battleHoleIdArbitrary,
+    value: fc.constantFrom("use" as const, "decline" as const),
+  }),
+  fc.record({
+    kind: fc.constant("grappleOutcome" as const),
+    holeId: battleHoleIdArbitrary,
+    value: fc.record({ succeeded: fc.boolean() }),
+  }),
+  fc.oneof(
     fc.record({
-      kind: fc.constant("toolPossessionFacts" as const),
+      kind: fc.constant("deathSavingThrow" as const),
       holeId: battleHoleIdArbitrary,
-      value: fc.record({
-        toolIdsOnPerson: fc.array(fc.constant("poisoners_kit" as const), {
-          maxLength: 3,
-        }),
-      }),
-    }),
-    fc.oneof(
-      fc.record({
-        kind: fc.constant("cunningStrikeOption" as const),
-        holeId: battleHoleIdArbitrary,
-        value: fc.constant({ kind: "decline" as const }),
-      }),
-      fc.record({
-        kind: fc.constant("cunningStrikeOption" as const),
-        holeId: battleHoleIdArbitrary,
-        value: fc.record({
-          kind: fc.constant("use" as const),
-          option: fc.record({
-            procedureRef: d20RollModifierDiceRollArbitrary.map(
-              ({ sourceProcedureRef }) => sourceProcedureRef,
-            ),
-            optionId: fc.constantFrom(
-              "poison" as const,
-              "trip" as const,
-              "withdraw" as const,
-            ),
-          }),
-        }),
-      }),
-    ),
-    fc.record({
-      kind: fc.constant("cunningStrikeEndTurnCoverFacts" as const),
-      holeId: battleHoleIdArbitrary,
-      value: fc.record({
-        cover: fc.constantFrom(
-          "none" as const,
-          "half" as const,
-          "threeQuarters" as const,
-          "total" as const,
-        ),
-      }),
+      value: d20RollArbitrary,
     }),
     fc.record({
-      kind: fc.constant("simultaneousEffectOrder" as const),
+      kind: fc.constant("deathSavingThrow" as const),
       holeId: battleHoleIdArbitrary,
-      value: fc
-        .shuffledSubarray(
-          [
-            { kind: "attackDamage" as const },
-            {
-              kind: "triggeredUse" as const,
-              useRef: equalityProcedureRef(0),
-            },
-            {
-              kind: "triggeredUse" as const,
-              useRef: equalityProcedureRef(1),
-            },
-          ],
-          { minLength: 2, maxLength: 3 },
-        )
-        .map(([first, second, ...rest]) => {
-          if (first === undefined || second === undefined) {
-            throw new Error("Expected at least two ordered effects.");
-          }
-          return { effects: [first, second, ...rest] as const };
-        }),
+      value: d20RollArbitrary,
+      d20TestRerolls: fc.tuple(naturalOneRerollDieDecisionArbitrary),
     }),
     fc.record({
-      kind: fc.constant("triggeredUseDecision" as const),
+      kind: fc.constant("deathSavingThrow" as const),
       holeId: battleHoleIdArbitrary,
-      value: fc.constantFrom("use" as const, "decline" as const),
+      value: d20RollArbitrary,
+      d20RollModifierDice: d20RollModifierDiceArbitrary,
     }),
-    fc.record({
-      kind: fc.constant("unitFeatureDecision" as const),
-      holeId: battleHoleIdArbitrary,
-      value: fc.constantFrom("use" as const, "decline" as const),
-    }),
-    fc.record({
-      kind: fc.constant("grappleOutcome" as const),
-      holeId: battleHoleIdArbitrary,
-      value: fc.record({ succeeded: fc.boolean() }),
-    }),
-    fc.oneof(
-      fc.record({
-        kind: fc.constant("deathSavingThrow" as const),
-        holeId: battleHoleIdArbitrary,
-        value: d20RollArbitrary,
-      }),
-      fc.record({
-        kind: fc.constant("deathSavingThrow" as const),
-        holeId: battleHoleIdArbitrary,
-        value: d20RollArbitrary,
-        d20TestRerolls: fc.tuple(naturalOneRerollDieDecisionArbitrary),
-      }),
-      fc.record({
-        kind: fc.constant("deathSavingThrow" as const),
-        holeId: battleHoleIdArbitrary,
-        value: d20RollArbitrary,
-        d20RollModifierDice: d20RollModifierDiceArbitrary,
-      }),
-    ),
-  );
+  ),
+);
 
 describe("battle fill equality", () => {
   test("is reflexive and symmetric across continuation fill values", () => {

@@ -67,6 +67,7 @@ import {
   damageDispositionFillValidation,
   offHandWeaponOrdinaryAttackOption,
 } from "./attack-damage-apply.ts";
+import { combatantCanTakeActions } from "./creature-state-leaves.ts";
 import {
   ATTACK_ROLL_REQUIRED_BEFORE_DAMAGE_MESSAGE,
   ATTACK_TARGET_REQUIRED_BEFORE_ROLL_OR_DAMAGE_MESSAGE,
@@ -6079,11 +6080,31 @@ function makeFollowUpAttack(
     };
   }
   /* v8 ignore stop -- @preserve */
+  if (followUpAttackIsLost(input, fillSet, procedure))
+    return { tag: "ok", state: input.state };
   const followUp = { ...input, fillSet };
   const prepared = prepareFollowUpAttack(followUp, procedure);
   return prepared.tag === "prepared"
     ? resolveFollowUpAttackAfterRoll(followUp, procedure, prepared)
     : prepared;
+}
+
+/**
+ * A follow-up attack is an attack of its own: an attacker that can't act any
+ * more once its turn comes doesn't make it, though one already rolled for goes
+ * on (ASSUMPTIONS.md A190).
+ */
+function followUpAttackIsLost(
+  { state, subject }: BattleAttackContinuationResolutionInput,
+  fills: ParsedAttackFillSet,
+  procedure: FollowUpAttackProcedure,
+): boolean {
+  const attackRoll =
+    procedure === "weaponMasteryCleave"
+      ? fills.weaponMasteryCleaveAttackRoll
+      : fills.huntersPreyHordeBreakerAttackRoll;
+  const attacker = state.combatants.get(battleAttackHostParticipantId(subject));
+  return attackRoll === undefined && !combatantCanTakeActions(state, attacker);
 }
 
 function prepareFollowUpAttack(

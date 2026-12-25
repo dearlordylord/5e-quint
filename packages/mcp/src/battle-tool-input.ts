@@ -30,20 +30,28 @@ import {
   type BattleLifecycleToolInput,
 } from "./battle-lifecycle-tool-input.ts";
 
-import { attackTargetDistanceBranchMessage } from "./attack-target-distance-message.ts";
 import {
+  attackTargetDistanceBranchMessage,
+  withOnlyAttackTargetDistance,
+} from "./attack-target-distance-message.ts";
+import {
+  ALLY_BESIDE_TARGET_INSTRUCTION,
+  ATTACKER_SIGHT_INSTRUCTION,
   CHOSEN_TARGET_FACT_INSTRUCTION,
   COMPELLED_ROUTE_INSTRUCTION,
+  DAMAGE_RELATIONSHIP_INSTRUCTION,
   DAMAGE_TAKEN_REACTION_INSTRUCTION,
   FORCED_MOVEMENT_INSTRUCTION,
   IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
   IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
   NOT_TAKEN_INSTRUCTION,
   NO_TARGET_INSTRUCTION,
+  OBJECT_CONTACT_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
   SPELL_LEAP_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
+  TARGET_SIGHT_INSTRUCTION,
 } from "./battle-table-fact-instructions.ts";
 import { CancelBattleActionArgsSchema } from "./battle-action-selection-id.ts";
 
@@ -104,7 +112,12 @@ export const fillBattleHoleInputSchema = mcpObjectJsonSchemaWithCopiedObjects(
       "An Opportunity Attack doesn't ask for that move: send the fact in choice.fills, as a targetSpatialFacts fill with holeId battle:attack:target.",
       FORCED_MOVEMENT_INSTRUCTION,
       PROJECTILE_DEFLECTION_INSTRUCTION,
+      ALLY_BESIDE_TARGET_INSTRUCTION,
+      ATTACKER_SIGHT_INSTRUCTION,
+      TARGET_SIGHT_INSTRUCTION,
       DAMAGE_TAKEN_REACTION_INSTRUCTION,
+      OBJECT_CONTACT_INSTRUCTION,
+      DAMAGE_RELATIONSHIP_INSTRUCTION,
       IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
       IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
       SPELL_LEAP_INSTRUCTION,
@@ -324,7 +337,13 @@ function decodeFillBattleHoleArgs(
     battleToolNames.fillBattleHole,
   );
   if (Result.isFailure(record)) {
-    const branchMessage = attackTargetDistanceBranchMessage(args);
+    // Where the distance alone passes, another fact is wrong: its own message
+    // names it.
+    const branchMessage = Schema.is(FillBattleHoleArgsSchema)(
+      withOnlyAttackTargetDistance(args),
+    )
+      ? undefined
+      : attackTargetDistanceBranchMessage(args);
     return Result.fail(
       branchMessage === undefined
         ? record.failure

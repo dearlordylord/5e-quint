@@ -1,0 +1,76 @@
+{
+  "testPath": "packages/mcp/src/mcp-rest-choice-resistances.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "hellish_rebuke",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "druid_natures_ward",
+      "place": "battle",
+      "profileIds": [
+        "character-sheet.passive-defense-projection",
+        "unit-feature.passive-damage-resistance"
+      ],
+      "withRecord": "9 damage",
+      "withoutRecord": "11 damage",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "druid_natures_ward",
+      "place": "sheet",
+      "withRecord": {
+        "damageResistances": [
+          "poison",
+          "fire"
+        ],
+        "damageImmunities": [],
+        "conditionImmunities": [
+          "poisoned"
+        ]
+      },
+      "withoutRecord": {
+        "damageResistances": [
+          "poison"
+        ],
+        "damageImmunities": [],
+        "conditionImmunities": []
+      },
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "warlock_fiendish_resilience",
+      "place": "sheet",
+      "withRecord": {
+        "damageResistances": [
+          "fire"
+        ],
+        "damageImmunities": [],
+        "conditionImmunities": []
+      },
+      "withoutRecord": {
+        "damageResistances": [],
+        "damageImmunities": [],
+        "conditionImmunities": []
+      },
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

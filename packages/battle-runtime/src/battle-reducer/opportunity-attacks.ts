@@ -1213,6 +1213,7 @@ function resolveReactionAttackRolled(
   if (decisions.tag === "result") return decisions.result;
   const hitFacts = reactionAttackHitFacts({
     state: attackRolledState,
+    targetSpatialFacts: afterRollInput.context.targetSpatialFacts,
     subject,
     attack,
     fillSet,
@@ -1318,6 +1319,7 @@ type ReactionAttackHitRiderFacts = Pick<
 
 function reactionAttackHitRiderFacts(input: {
   readonly state: BattleState;
+  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
   readonly subject: OpportunityAttackResolutionInput["subject"];
   readonly attack: BoundSupportedAttackActionOption;
   readonly effectiveAttackRoll: BattleAttackRollResult;
@@ -1339,7 +1341,7 @@ function reactionAttackHitRiderFacts(input: {
             input.attack,
             attackGrantForHostSubject(input.subject),
             input.effectiveAttackRoll,
-            [],
+            input.targetSpatialFacts,
             input.frenzyDamageType,
           ),
           ...(input.brutalStrike === null
@@ -1362,6 +1364,7 @@ function reactionAttackHitRiderFacts(input: {
 
 function reactionAttackHitFacts(input: {
   readonly state: BattleState;
+  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
   readonly subject: OpportunityAttackResolutionInput["subject"];
   readonly attack: BoundSupportedAttackActionOption;
   readonly fillSet: ResolvedAttackFillSet;

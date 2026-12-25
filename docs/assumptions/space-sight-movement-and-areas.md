@@ -83,6 +83,12 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 
 **Rules basis / gap:** `rules-glossary.md`, "Prone" and "Flying", and `playing-the-game.md`, "Opportunity Attacks" do not state what happens to the remainder of an interrupted declared move, to other simultaneously provoked Opportunity Attacks, or to the ordering between those attacks and a flying creature's fall. Canceling the interrupted walk preserves Prone's movement limits while letting already-provoked reactions finish before a fall.
 
+## A196: Cover that the table doesn't name for an attacker is none
+
+**Assumption:** When the table reports an attack and says nothing of cover on the attacker's side, nothing there hides the attacker from the target, and no question is asked for it. If the table says that the target can't see the attacker, that word stands, and no conclusion about cover is drawn from its silence.
+
+**Rules basis / gap:** `playing-the-game.md`, "Unseen Attackers and Targets" gives Advantage against a creature that can't see the attacker, without saying who has to state it. Most attacks have no cover on the attacker's side, so a question at each of them would only slow the table. An attacker who stands behind something that hides them has a reason to say so.
+
 ### Auras, Emanations, and Persistent Areas
 
 ## A97: A creature in several Auras of Protection keeps the one it chose until it chooses again

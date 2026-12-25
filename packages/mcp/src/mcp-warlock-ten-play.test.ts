@@ -24,6 +24,7 @@ import {
   hitPointsOf,
 } from "./damage-reaction-table.test-support.ts";
 import { characterIdFromDraftId } from "./session-store.ts";
+import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
 const DRAFT = "draft:mcp-warlock-ten";
 const CHARACTER = String(characterIdFromDraftId(characterDraftId(DRAFT)));
@@ -345,3 +346,5 @@ describe.each(SURFACES)("a Warlock 10 created on the %s surface", (surface) => {
     });
   }, 300_000);
 });
+
+playsGoOnRecord(import.meta.filename);

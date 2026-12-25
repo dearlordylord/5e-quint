@@ -12689,18 +12689,18 @@ function fillBattleHoleThroughTool(
                   ...attackSelection,
                   distanceFeet: movementFeet(5),
                 },
-            {
-              kind: "attackerAllyWithin5FeetOfTarget",
-              attackerId: actorId,
-              targetId: String(fill.value),
-              allyId: "ally",
-            },
-            {
-              kind: "attackerAllyWithin5FeetOfTarget",
-              attackerId: actorId,
-              targetId: String(fill.value),
-              allyId: "sneak-attack-ally",
-            },
+            ...(root.sessionStore.battleSession?.state.combatants.has(
+              combatantId("sneak-attack-ally"),
+            )
+              ? [
+                  {
+                    kind: "attackerAllyWithin5FeetOfTarget",
+                    attackerId: actorId,
+                    targetId: String(fill.value),
+                    allyId: "sneak-attack-ally",
+                  },
+                ]
+              : []),
           ],
         }
       : fill;
