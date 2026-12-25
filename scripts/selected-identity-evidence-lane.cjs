@@ -2,13 +2,18 @@ const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 const {
+  disablesTests,
+  selectedIdentityExpectationReasons,
+} = require("./selected-identity-expectations.cjs");
+const {
   selectedIdentityReplayEvidenceTag,
 } = require("./unit-profile-coverage-config.cjs");
+const {
+  validateCoverageInputs,
+} = require("./unit-profile-coverage-validation.cjs");
 
 const packageOwnerPathPattern = /^(packages\/[^/]+)\//;
 const defaultTestScriptPattern = /^vitest run((?:\s+--exclude\s+"[^"]+")*)$/;
-const disabledTestPattern =
-  /\b(?:describe|it|test)\.(?:skip|skipIf|runIf|only|todo)\b/;
 
 function selectedIdentityOwnerPaths(unitEvidence) {
   return [
@@ -82,56 +87,57 @@ function isUnmigratedMbtOwner(ownerPath, scannedClaims) {
   );
 }
 
-function defaultLaneOwnerIssues({
-  computedExpectations,
-  defaultLaneFiles,
-  ownerPath,
-  text,
-}) {
+function defaultLaneOwnerIssues(root, ownerPath, defaultLaneFiles) {
   if (!defaultLaneFiles.has(ownerPath)) {
     return [
       `${ownerPath} owns selected identity replay evidence but default \`pnpm test\` does not run it.`,
     ];
   }
+  const filePath = path.join(root, ownerPath);
   return [
-    ...(disabledTestPattern.test(text)
+    ...(disablesTests(fs.readFileSync(filePath, "utf8"), filePath)
       ? [
-          `${ownerPath} owns selected identity replay evidence but disables tests with skip, only, todo or a condition.`,
+          `${ownerPath} owns selected identity replay evidence but disables tests with skip, only, todo, fails or a condition.`,
         ]
       : []),
-    ...computedExpectations.map(
-      (name) =>
-        `${ownerPath} takes a selected identity expectation from ${name}(), which also computes the runtime result; write the expected values out.`,
+    ...selectedIdentityExpectationReasons(filePath).map(
+      (reason) => `${ownerPath} ${reason}`,
     ),
   ];
 }
 
 function selectedIdentityEvidenceLaneIssues({
   defaultLaneFiles,
-  readOwner,
+  root,
   scannedClaims,
   unitEvidence,
 }) {
   return selectedIdentityOwnerPaths(unitEvidence).flatMap((ownerPath) =>
     isUnmigratedMbtOwner(ownerPath, scannedClaims)
       ? []
-      : defaultLaneOwnerIssues({
-          computedExpectations: [
-            ...new Set(
-              scannedClaims.selectedUnitIdentityReplays
-                .filter((replay) => replay.ownerPath === ownerPath)
-                .flatMap((replay) => replay.computedExpectations ?? []),
-            ),
-          ],
-          defaultLaneFiles,
-          ownerPath,
-          text: readOwner(ownerPath),
-        }),
+      : defaultLaneOwnerIssues(root, ownerPath, defaultLaneFiles),
   );
+}
+
+// Listing the lanes starts Vitest and needs valid evidence rows, so it waits
+// until the inputs are valid.
+function validateCoverageInputsAndLane(
+  inputs,
+  options,
+  {
+    listLaneFiles = listDefaultLaneOwnerFiles,
+    validateInputs = validateCoverageInputs,
+  } = {},
+) {
+  const issues = validateInputs(inputs, options);
+  if (issues.length > 0) return issues;
+  return selectedIdentityEvidenceLaneIssues({
+    ...inputs,
+    defaultLaneFiles: listLaneFiles(inputs.root, inputs.unitEvidence),
+  });
 }
 
 module.exports = {
   defaultTestExcludeArgs,
-  listDefaultLaneOwnerFiles,
-  selectedIdentityEvidenceLaneIssues,
+  validateCoverageInputsAndLane,
 };
