@@ -3333,18 +3333,24 @@ function questionsOffered({
   operation,
 }: OperationToResolve): readonly BattleHole[] {
   const { frontier } = currentBattleCheckpointFrontierEnvelope(session);
-  if (operation.kind === "interruptDecision") {
-    const { value } = operation.fill;
-    return frontier.kind === "interruptDecision" && value.kind === "resolve"
-      ? (interruptChoiceTaken(frontier.choices, value)?.initialHoles ?? [])
-      : [];
-  }
+  if (operation.kind === "interruptDecision")
+    return questionsOfReaction(frontier, operation.fill);
   return frontier.kind === "acts"
     ? (frontier.acts.find(({ subject }) =>
         sameBattleSubject(subject, operation.subject),
       )?.initialHoles ?? [])
     : [];
 }
+
+const questionsOfReaction = (
+  frontier: ReturnType<
+    typeof currentBattleCheckpointFrontierEnvelope
+  >["frontier"],
+  { value }: Extract<BattleFill, { readonly kind: "interruptDecision" }>,
+): readonly BattleHole[] =>
+  frontier.kind === "interruptDecision" && value.kind === "resolve"
+    ? (interruptChoiceTaken(frontier.choices, value)?.initialHoles ?? [])
+    : [];
 
 const answersOf = (
   operation: BattleRuntimeTransactionOperation,
