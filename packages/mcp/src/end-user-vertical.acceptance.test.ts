@@ -200,7 +200,10 @@ describe("end-user MCP vertical", () => {
     expect(actionLabels(callTool(root, "discover_battle_acts", {}))).toEqual([
       "Attack",
       "Attack",
-      // An Unarmed Strike that first stows, or first drops, the held weapon.
+      // An Unarmed Strike, or a Spear drawn and thrown, that first stows, or
+      // first drops, the held weapon.
+      "Attack",
+      "Attack",
       "Attack",
       "Attack",
       ...GENERIC_COMBAT_ACTION_LABELS,

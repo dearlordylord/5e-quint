@@ -19,6 +19,7 @@
   `undecidedRollerIds` in the question names who still has something to decide.
 - A call whose game couldn't be opened again is refused with the reason
   `gameWouldNotReopen`, and the saved game stays as it was before the call.
+- Opening a saved game, and checking that one can be opened again, is faster.
 - Fixed: a battle couldn't be ended, and a character couldn't be taken out of it,
   while anything still lasted, such as Mage Armor, Aid, Rage, Innate Sorcery or a
   Petrified character. `end_battle` and `removeCombatant` now work whenever no
