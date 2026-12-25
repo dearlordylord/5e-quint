@@ -125,6 +125,71 @@ describe("committed SRD Surface publication", () => {
     ).toEqual([]);
   });
 
+  test("gives each species trait the rules text of that trait alone", () => {
+    const aggregate = Schema.decodeUnknownSync(
+      PublishedSrdSurfaceSchema,
+      STRICT_OBJECT_PARSE_OPTIONS,
+    )(readPublishedAggregate());
+    const traits = aggregate.units.filter(
+      (unit) => unit.kind === "species_trait",
+    );
+    // A trait starts with its name: "_Fey Ancestry._ You have Advantage".
+    const traitName = /^_([^_]+)\._ /gm;
+
+    expect(traits.length).toBeGreaterThan(0);
+    expect(
+      traits
+        .map(({ id, name, rulesExcerpt }) => ({
+          id,
+          name: name.replace(/ \(.+\)$/, ""),
+          traitsInExcerpt: [...rulesExcerpt.matchAll(traitName)].map(
+            ([, trait]) => trait,
+          ),
+        }))
+        .filter(
+          ({ name, traitsInExcerpt }) =>
+            traitsInExcerpt.length !== 1 || traitsInExcerpt[0] !== name,
+        ),
+    ).toEqual([]);
+  });
+
+  test("gives a class feature no more entries than its section cites", () => {
+    const aggregate = Schema.decodeUnknownSync(
+      PublishedSrdSurfaceSchema,
+      STRICT_OBJECT_PARSE_OPTIONS,
+    )(readPublishedAggregate());
+    const features = aggregate.units.filter(
+      (unit) => unit.kind === "class_feature",
+    );
+    const featureHeading = /^#### Level \d+: /gm;
+
+    expect(features.length).toBeGreaterThan(0);
+    expect(
+      features
+        .map(({ id, provenance, rulesExcerpt }) => ({
+          id,
+          cited: provenance.section.split(";").length,
+          entries: rulesExcerpt.match(featureHeading)?.length ?? 0,
+        }))
+        .filter(({ cited, entries }) => entries > cited),
+    ).toEqual([]);
+  });
+
+  test("ends no rules text with the heading of the next entry", () => {
+    const aggregate = Schema.decodeUnknownSync(
+      PublishedSrdSurfaceSchema,
+      STRICT_OBJECT_PARSE_OPTIONS,
+    )(readPublishedAggregate());
+
+    expect(
+      [...aggregate.units, ...aggregate.statBlocks]
+        .filter(({ rulesExcerpt }) =>
+          /^#{1,6} /.test(rulesExcerpt.split("\n").at(-1) ?? ""),
+        )
+        .map(({ id }) => id),
+    ).toEqual([]);
+  });
+
   test("specializes and decodes every canonical concrete UnitRecord member", () => {
     const aggregate = Schema.decodeUnknownSync(
       PublishedSrdSurfaceSchema,

@@ -349,7 +349,7 @@
       "name": "Gnome",
       "provenance": {
         "kind": "srd-5.2.1",
-        "section": "character-creation.md:183-187; character-origins.md:235-262"
+        "section": "character-creation.md:183-187; character-origins.md:235-251"
       },
       "selectable": true,
       "sourceRecordPath": "packages/surface/content/species_gnome.json",
@@ -425,7 +425,7 @@
       "name": "Tiefling",
       "provenance": {
         "kind": "srd-5.2.1",
-        "section": "character-creation.md:183-187; character-origins.md:325-366"
+        "section": "character-creation.md:183-187; character-origins.md:325-374"
       },
       "selectable": true,
       "sourceRecordPath": "packages/surface/content/species_tiefling.json",

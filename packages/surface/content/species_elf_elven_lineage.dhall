@@ -146,7 +146,7 @@ let elvenLineage =
         }
       , name = "Elven Lineage"
       , provenance =
-        { kind = "srd-5.2.1", section = "character-origins.md#Elf" }
+        { kind = "srd-5.2.1", section = "character-origins.md:190-227" }
       , species = "elf"
       }
 
