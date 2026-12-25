@@ -3,6 +3,7 @@
 // SRD 5.2.1 classes.md:5621-5625, Paladin level 1, Lay On Hands.
 import {
   battleActUnitPresentation,
+  characterBattleResourceIsPointPool,
   combatantConditions,
   combatantId,
   discoverBattleActs,
@@ -12,8 +13,13 @@ import {
   type BattleHole,
   type BattleRuntimeResolutionResult,
   type BattleRuntimeSession,
+  type BattleState,
   type CombatantId,
 } from "@dnd/battle-runtime";
+import {
+  battleRuntimeContextForTest,
+  battleRuntimeSessionForTest,
+} from "@dnd/battle-runtime/test-support";
 import { finalizeCharacterDraft } from "@dnd/character-creation-runtime";
 import {
   completeSupportedProgressionDraft,
@@ -29,8 +35,15 @@ import {
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { Hp, resourceCount } from "@dnd/shared/types";
+import type { UnitRecord } from "@dnd/surface/surface/types";
+import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog-core";
+import { Option, Result } from "effect";
 import { describe, expect, test } from "vitest";
-import { settleCharacterSheetFromBattle } from "./index.ts";
+import {
+  characterBuildClassSpellBattleSupport,
+  characterSheetBattleInit,
+  settleCharacterSheetFromBattle,
+} from "./index.ts";
 import { requireResultSuccess } from "./result.test-support.ts";
 import {
   battleSessionFromSheets,
@@ -40,6 +53,7 @@ import {
   requireCombatant,
   requireHoleFromList,
   srdStatBlock,
+  statBlockCatalog,
   unitLibrary,
 } from "./sdk-integration.test-support.ts";
 
@@ -490,5 +504,260 @@ describe("Lay On Hands in a battle", () => {
         }),
       ),
     ).toBe(15);
+  });
+});
+
+type LayOnHandsUnit = Extract<UnitRecord, { readonly kind: "class_feature" }>;
+
+/** The catalog with one Unit's record replaced. */
+function catalogWith(unit: UnitRecord): UnitCatalog {
+  return {
+    ...unitLibrary,
+    getUnit: (id) =>
+      id === unit.id ? Option.some(unit) : unitLibrary.getUnit(id),
+    requireUnit: (id) => (id === unit.id ? unit : unitLibrary.requireUnit(id)),
+  };
+}
+
+/** Lay On Hands with another pool than the SRD gives it. */
+function layOnHandsWithPool(resource: unknown): LayOnHandsUnit {
+  const unit = unitLibrary.requireUnit(layOnHands);
+  if (unit.kind !== "class_feature")
+    throw new Error("Expected the Lay On Hands class feature.");
+  return {
+    ...unit,
+    mechanics: { ...unit.mechanics, resource },
+  } as LayOnHandsUnit;
+}
+
+const fixedPool = {
+  kind: "charge_pool",
+  cap: { kind: "fixed", uses: resourceCount(15) },
+};
+
+/** A pool the battle supports, with another cap by Paladin level. */
+function classLevelPool(base: number, perLevel: number) {
+  return {
+    kind: "charge_pool",
+    cap: {
+      kind: "linear_per_level",
+      axis: "class",
+      base,
+      perLevel,
+      startingAtLevel: 1,
+    },
+  } as const;
+}
+
+function settle(input: {
+  readonly session: BattleRuntimeSession;
+  readonly sheet?: PaladinSheet;
+  readonly unitLibrary?: UnitCatalog;
+}) {
+  return settleCharacterSheetFromBattle({
+    sheet: input.sheet ?? paladinSheet({ classLevel: 3 }).sheet,
+    battleSession: input.session,
+    combatantId: paladinId,
+    unitLibrary: input.unitLibrary ?? unitLibrary,
+  });
+}
+
+/** The battle with another state of the Paladin's pool. */
+function withPool(
+  session: BattleRuntimeSession,
+  change: {
+    readonly pointsRemaining: number;
+    readonly resource?: ReturnType<typeof classLevelPool>;
+  },
+): BattleRuntimeSession {
+  const paladin = requireCombatant(session.state, paladinId);
+  if (paladin.origin.kind !== "character")
+    throw new Error("Expected the Paladin character.");
+  const state: BattleState = {
+    ...session.state,
+    combatants: new Map(session.state.combatants).set(paladinId, {
+      ...paladin,
+      origin: {
+        ...paladin.origin,
+        resources: paladin.origin.resources.map((pool) =>
+          characterBattleResourceIsPointPool(pool) &&
+          pool.resource.kind === "charge_pool"
+            ? {
+                ...pool,
+                resource: change.resource ?? pool.resource,
+                pointsRemaining: resourceCount(change.pointsRemaining),
+              }
+            : pool,
+        ),
+      },
+    }),
+  };
+  return battleRuntimeSessionForTest({ context: session.context, state });
+}
+
+/** The battle whose context says another Unit record owns the pool. */
+function withPoolOwner(
+  session: BattleRuntimeSession,
+  unit: LayOnHandsUnit,
+): BattleRuntimeSession {
+  const context = session.context.characters.get(paladinId);
+  if (context === undefined)
+    throw new Error("Expected the Paladin's runtime context.");
+  return battleRuntimeSessionForTest({
+    state: session.state,
+    context: battleRuntimeContextForTest(
+      new Map(session.context.characters).set(paladinId, {
+        ...context,
+        resourceOwnership: context.resourceOwnership.map((ownership) =>
+          ownership.unit.id === unit.id ? { ...ownership, unit } : ownership,
+        ),
+      }),
+      session.context.statBlocks,
+    ),
+  });
+}
+
+const capacityMismatch = {
+  _tag: "Failure",
+  failure: {
+    handoffReason: "validation",
+    check: "pointPoolCapacityMismatch",
+    message:
+      "The battle's pool of healing must match the Character Sheet's pool.",
+  },
+};
+
+describe("Lay On Hands refusals at the battle boundary", () => {
+  function initiate(expended: number, library: UnitCatalog) {
+    const { sheet } = paladinSheet({ classLevel: 3 });
+    return characterSheetBattleInit({
+      sheet: {
+        ...sheet,
+        resourceExpenditures: [
+          {
+            tag: "layOnHandsHealingPool",
+            expended: resourceCount(expended),
+          },
+        ],
+      },
+      combatantId: paladinId,
+      displayName: sheet.characterId,
+      initiative: requireCombatant(
+        layOnHandsBattle({ classLevel: 3 }).state,
+        paladinId,
+      ).initiative,
+      ammunitionStocks: [],
+      unitLibrary: library,
+      statBlockCatalog,
+    });
+  }
+
+  test("refuses a sheet that has spent more points than the pool holds", () => {
+    expect(Result.isSuccess(initiate(15, unitLibrary))).toBe(true);
+    expect(initiate(16, unitLibrary)).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        tag: "battleCreatureInitIssue",
+        message:
+          "The pool of healing's expenditure exceeds its battle resource cap.",
+      },
+    });
+  });
+
+  test("refuses a pool whose owner counts no points", () => {
+    const owner = layOnHandsWithPool({
+      kind: "use_count",
+      cap: { kind: "fixed", uses: resourceCount(1) },
+    });
+    expect(
+      settle({
+        session: withPoolOwner(layOnHandsBattle({ classLevel: 3 }), owner),
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        handoffReason: "validation",
+        check: "pointPoolRemainingPointsInvalid",
+        message:
+          "A pool of healing must carry finite remaining points during battle handoff.",
+      },
+    });
+  });
+
+  test("refuses a sheet that has no pool of healing", () => {
+    // A catalog whose Lay On Hands isn't the SRD pool gives the sheet none.
+    expect(
+      settle({
+        session: layOnHandsBattle({ classLevel: 3 }),
+        unitLibrary: catalogWith(layOnHandsWithPool(fixedPool)),
+      }),
+    ).toMatchObject(capacityMismatch);
+  });
+
+  test("refuses a sheet whose pool holds another number of points", () => {
+    // The battle and the pool's owner agree on 20 points; the sheet has 15.
+    const larger = classLevelPool(10, 5);
+    const session = withPool(layOnHandsBattle({ classLevel: 3 }), {
+      resource: larger,
+      pointsRemaining: 15,
+    });
+    expect(
+      settle({
+        session: withPoolOwner(session, layOnHandsWithPool(larger)),
+      }),
+    ).toMatchObject(capacityMismatch);
+  });
+
+  test("refuses a pool the battle runs by other facts than its owner's", () => {
+    // Both hold 15 points at Paladin level 3.
+    expect(
+      settle({
+        session: withPoolOwner(
+          layOnHandsBattle({ classLevel: 3 }),
+          layOnHandsWithPool(classLevelPool(15, 0)),
+        ),
+      }),
+    ).toMatchObject(capacityMismatch);
+  });
+
+  test("refuses more points left than the pool holds", () => {
+    const session = layOnHandsBattle({ classLevel: 3 });
+    expect(
+      Result.isSuccess(
+        settle({ session: withPool(session, { pointsRemaining: 15 }) }),
+      ),
+    ).toBe(true);
+    expect(
+      settle({ session: withPool(session, { pointsRemaining: 16 }) }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        handoffReason: "validation",
+        check: "pointPoolRemainingPointsInvalid",
+        message:
+          "The pool of healing has more points left than it holds during battle handoff.",
+      },
+    });
+  });
+});
+
+describe("a Paladin's always prepared spells", () => {
+  test("one that Battle rejects is left out of the class spell list", () => {
+    // Paladin's Smite always prepares Divine Smite. Chain Lightning's record
+    // has mechanics that Battle rejects.
+    const build = paladinBuild(2);
+    const rejected = unitLibrary.requireUnit("chain_lightning");
+    const divineSmite = unitLibrary.requireUnit("divine_smite");
+    if (rejected.kind !== "spell" || divineSmite.kind !== "spell")
+      throw new Error("Expected two spell records.");
+    const listed = (library: UnitCatalog) =>
+      characterBuildClassSpellBattleSupport({
+        build,
+        unitLibrary: library,
+      }).map(({ spellId }) => spellId);
+    expect(listed(unitLibrary)).toContain("divine_smite");
+    expect(
+      listed(catalogWith({ ...divineSmite, mechanics: rejected.mechanics })),
+    ).not.toContain("divine_smite");
   });
 });
