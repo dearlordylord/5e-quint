@@ -6,12 +6,20 @@ import type {
   StatBlockSpellInvocationResource,
 } from "./procedure-execution/spell-invocation-vocabulary.ts";
 import type { StatBlockSpellCastingSource } from "./procedure-execution/spell-rule-facts.ts";
+import {
+  isLightCreation,
+  type StatBlockSpellChildSelector,
+} from "./identity.ts";
 
 type StatBlockSpellCastProcedure = Exclude<
   BattleStoredSpellProcedureExecution,
   | { readonly procedure: "spawnedCompanionLifecycle" }
   | { readonly procedure: "markedDamageRider"; readonly action: "transfer" }
   | { readonly procedure: "objectContactDamageRepeat" }
+  | {
+      readonly procedure: "movableLightManifestation";
+      readonly operation: "reposition";
+    }
   | {
       readonly procedure: "spatialMeleeSpellAttackProxy";
       readonly operation: "repositionAndAttack";
@@ -38,6 +46,11 @@ export type StatBlockSpellCastProcedureExecution =
 function isInitialStatBlockSpellProcedure(
   execution: import("./procedure-execution/spell-procedure-execution.ts").SpellProcedureExecution,
 ): execution is StatBlockSpellCastProcedure {
+  if (
+    execution.procedure === "movableLightManifestation" &&
+    !isLightCreation(execution)
+  )
+    return false;
   if (
     !(
       execution.procedure !== "spawnedCompanionLifecycle" &&
@@ -71,6 +84,18 @@ export function isStatBlockSpellCastProcedureExecution(
         execution.resource.castLevel === 0
     : execution.access.tag === "statBlockLeveled" &&
         execution.resource.castLevel >= execution.spellRuleFacts.level;
+}
+
+export function statBlockSpellChildSelector(
+  facts: StatBlockSpellCastProcedureExecution,
+): StatBlockSpellChildSelector {
+  return facts.procedure === "movableLightManifestation"
+    ? {
+        procedure: facts.procedure,
+        operation: facts.operation,
+        form: facts.form,
+      }
+    : facts.procedure;
 }
 
 export const STAT_BLOCK_SPELL_INVOCATION_UNSUPPORTED_REASONS = [

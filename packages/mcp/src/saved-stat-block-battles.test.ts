@@ -171,8 +171,7 @@ test("a saved battle opens again with every Stat Block that can start one", () =
     outcomes.filter(({ outcome }) => outcome.tag === "unreadable"),
   ).toEqual([]);
   expect(idsWith("refused")).toEqual(REFUSED);
-  // The two forms of her Dancing Lights share one procedure reference.
-  expect(idsWith("startBreaks")).toEqual(["stat_block_green_hag"]);
+  expect(idsWith("startBreaks")).toEqual([]);
 });
 
 type Arguments = Parameters<typeof callTool>[2];

@@ -224,9 +224,26 @@ export const StatBlockSpellInvocationRefSchema = Schema.Struct({
 export type StatBlockSpellInvocationRef =
   typeof StatBlockSpellInvocationRefSchema.Type;
 
+const LightCreation = Schema.Struct({
+  procedure: Schema.Literal("movableLightManifestation"),
+  operation: Schema.Literal("create"),
+  form: Schema.Literals(["separateLights", "combinedMediumForm"]),
+});
+export const isLightCreation = Schema.is(LightCreation);
+export type StatBlockSpellChildSelector =
+  | Exclude<
+      import("./character-execution.ts").BattleSpellProcedureKey,
+      "movableLightManifestation"
+    >
+  | typeof LightCreation.Type;
+
+function lightCreationIdentity(selector: typeof LightCreation.Type) {
+  return { operation: selector.operation, form: selector.form };
+}
+
 export function statBlockSpellInvocationProcedureRef(
   ref: StatBlockSpellInvocationRef,
-  procedure: import("./character-execution.ts").BattleSpellProcedureKey,
+  selector: StatBlockSpellChildSelector,
 ): BattleProcedureExecutionRef {
   return BattleProcedureExecutionRef.make(
     JSON.stringify({
@@ -234,7 +251,8 @@ export function statBlockSpellInvocationProcedureRef(
       procedureRef: ref.procedureRef,
       groupOrdinal: ref.groupOrdinal,
       invocationOrdinal: ref.invocationOrdinal,
-      procedure,
+      procedure: typeof selector === "string" ? selector : selector.procedure,
+      ...(typeof selector === "string" ? {} : lightCreationIdentity(selector)),
     }),
   );
 }
@@ -1041,16 +1059,32 @@ function statBlockSpellInvocationProcedureReferenceIsCanonical(
   reference: string,
 ): boolean {
   const decoded = parseExecutionReference(reference);
+  if (decoded === null || !hasCanonicalStatBlockInvocationFields(decoded))
+    return false;
+  const keys = [
+    "kind",
+    "procedureRef",
+    "groupOrdinal",
+    "invocationOrdinal",
+    "procedure",
+  ];
+  if (decoded.procedure === "movableLightManifestation") {
+    return (
+      hasExactKeys(decoded, [...keys, "operation", "form"]) &&
+      isLightCreation(decoded) &&
+      reference ===
+        JSON.stringify({
+          kind: "statBlockSpellInvocation",
+          procedureRef: decoded.procedureRef,
+          groupOrdinal: decoded.groupOrdinal,
+          invocationOrdinal: decoded.invocationOrdinal,
+          procedure: decoded.procedure,
+          ...lightCreationIdentity(decoded),
+        })
+    );
+  }
   return (
-    decoded !== null &&
-    hasExactKeys(decoded, [
-      "kind",
-      "procedureRef",
-      "groupOrdinal",
-      "invocationOrdinal",
-      "procedure",
-    ]) &&
-    hasCanonicalStatBlockInvocationFields(decoded) &&
+    hasExactKeys(decoded, keys) &&
     reference ===
       JSON.stringify({
         kind: "statBlockSpellInvocation",
