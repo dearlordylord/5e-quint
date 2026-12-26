@@ -1,0 +1,98 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { Checkpoint, atomic, readCheckpoint } from "./checkpoint.mjs";
+import { failedBattle } from "./fuzz.mjs";
+
+const root = fs.mkdtempSync(path.join(os.tmpdir(), "oracle-checkpoint-test-"));
+const setup = { roster: [{ id: "fighter", sheet: "fighter1" }] };
+const output = () => ({ seed: 1, failures: [], found: [], contents: [] });
+let serial = 0;
+function fresh(commandLines = ["command"]) {
+  const directory = path.join(root, String(++serial));
+  const checkpoint = new Checkpoint(directory, "job", 1);
+  checkpoint.attempt = 1;
+  checkpoint.begin({ setup, by: "fighter", commandLines, priorResult: output() });
+  checkpoint.candidate("proposal", [commandLines], [commandLines.length]);
+  return checkpoint;
+}
+const read = (checkpoint) => readCheckpoint(checkpoint.directory, checkpoint.id, checkpoint.attempt);
+const failed = (checkpoint, cause = "command-timeout") => failedBattle({ seed: 1 }, { cause, id: checkpoint.id, checkpointDir: checkpoint.directory, attempt: checkpoint.attempt });
+
+// A returned command is committed before end acknowledgement; idle publication removes its candidate.
+const completed = fresh(["end"]);
+completed.candidate("lines", ["end"]);
+completed.line("begin", 0, "end");
+completed.operation("begin", { kind: "ordinarySubject", automatic: false });
+completed.operation("end", { tag: "settled" });
+completed.line("end", 0, "end");
+const step = { by: "fighter", lines: ["end"], inputs: ["end"] };
+completed.committed([step]);
+assert.equal(read(completed).current.candidateCommitted, true);
+const beforeEnd = failed(completed);
+assert.equal(beforeEnd.steps, 1);
+assert.deepEqual(JSON.parse(fs.readFileSync(beforeEnd.replayPath)).inputs, ["end"], "commit-before-end timeout never replays an accepted command twice");
+const priorFinding = { independentLaw: true, sig: "existing-law", text: "already found", setup, steps: [{ by: "fighter", lines: ["end"], inputs: ["end"] }] };
+completed.idle([step], { ...output(), found: [priorFinding] });
+completed.phase("command-selection");
+const selection = failed(completed, "seed-timeout");
+assert.equal(selection.steps, 1);
+assert.deepEqual(selection.found, [priorFinding], "a finding collected after command return survives selection failure");
+assert.deepEqual(JSON.parse(fs.readFileSync(selection.replayPath)).inputs, ["end"]);
+assert.equal(read(completed).current.state, "idle");
+
+const refused = fresh(["refused"]);
+refused.line("begin", 0, "refused");
+refused.operation("begin", { kind: "ordinarySubject", automatic: false });
+refused.operation("end", { tag: "invalid" });
+assert.deepEqual(read(refused).current.acceptedOperations, []);
+refused.idle([], { ...output(), refused: 1 });
+const afterRefusal = failed(refused, "seed-timeout");
+assert.equal(afterRefusal.steps, 0);
+assert.equal(afterRefusal.refused, 1);
+assert.deepEqual(JSON.parse(fs.readFileSync(afterRefusal.replayPath)).inputs, [], "a refused candidate is not promoted into committed history");
+
+// Source indices survive reordered blocks, and line completion does not imply engine acceptance.
+const reordered = fresh();
+reordered.candidate("block", [["command", "?decline shield", "d20 10", "dice 1"]]);
+for (const [index, text] of [[0, "command"], [2, "d20 10"], [1, "decline shield"], [3, "dice 1"]]) {
+  reordered.line("begin", index, text);
+  if (index !== 3) {
+    reordered.operation("begin", { kind: "ordinarySubject", automatic: false });
+    reordered.operation("end", { tag: index === 1 ? "invalid" : "needsHoles" });
+  }
+  if (index !== 1) reordered.line("end", index, text);
+}
+const ordered = read(reordered).current;
+assert.deepEqual(ordered.completedLines.map((line) => line.index), [0, 2, 3]);
+assert.deepEqual(ordered.acceptedOperations.map((operation) => operation.lineIndex), [0, 2]);
+assert.equal(ordered.acceptedOperations.some((operation) => [1, 3].includes(operation.lineIndex)), false, "rejected fills and buffered dice are not accepted engine operations");
+
+function malformed(label, change) {
+  const checkpoint = fresh();
+  checkpoint.line("begin", 0, "command");
+  checkpoint.operation("begin", { kind: "ordinarySubject", automatic: false });
+  checkpoint.operation("end", { tag: "settled" });
+  checkpoint.line("end", 0, "command");
+  const { base, current } = read(checkpoint);
+  change(base, current);
+  atomic(path.join(checkpoint.directory, current.baseFile), base);
+  atomic(path.join(checkpoint.directory, "current.json"), current);
+  const result = failed(checkpoint);
+  assert.equal(result.replayPath, undefined, label);
+  assert.deepEqual(result.found, [], label);
+  assert.match(result.failures[0].text, /checkpoint error/, label);
+}
+malformed("prior input", (base) => { base.priorSteps = [{ ...step, inputs: 42 }]; });
+malformed("command line", (base) => { base.commandLines = [42]; });
+malformed("non-monotone batches", (_base, current) => { current.batchEnds = [1, 1]; });
+malformed("out-of-range batch", (_base, current) => { current.batchEnds = [2]; });
+malformed("pending input index", (_base, current) => { current.pendingLine = { index: 42, text: "command" }; });
+malformed("pending text mismatch", (_base, current) => { current.completedLines = []; current.pendingLine = { index: 0, text: "wrong" }; });
+malformed("duplicate accepted ordinal", (_base, current) => { current.acceptedOperations.push(current.acceptedOperations[0]); });
+malformed("out-of-range accepted ordinal", (_base, current) => { current.acceptedOperations[0].ordinal = 42; });
+malformed("invalid pending ordinal", (_base, current) => { current.pendingOperation = { ...current.acceptedOperations[0], ordinal: -1 }; });
+malformed("stale identity", (_base, current) => { current.id = "other"; });
+malformed("invalid snapshot", (_base, current) => { current.snapshot.steps = [{ ...step, inputs: 42 }]; });
+console.log(`Checkpoint controls passed. Committed/refused/selection boundaries, last finding, reordered source indices, buffered/rejected non-acceptance and eleven malformed shapes. Evidence ${root}`);

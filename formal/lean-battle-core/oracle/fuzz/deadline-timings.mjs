@@ -20,12 +20,15 @@ for (let start = 1; start <= 24; start += 6) await batch(Array.from({ length: 6 
 const fixtures = ["port-cloudkill", "port-spirit-guardians", "port-command-grovel", "port-mass-cure-wounds", "port-fireball-slot-9"];
 await batch(fixtures.map((name, index) => {
   const fixture = JSON.parse(fs.readFileSync(new URL(`../cases/${name}.json`, import.meta.url), "utf8"));
+  fixture.generatedAnswers = true;
   if (name === "port-fireball-slot-9") fixture.inputs = fixture.inputs.slice(0, -1); // Deliberate refused second level-nine cast is not a clean timing sample.
   return { seed: 300_001 + index, fixture };
 }), "supported-multitarget-and-continuation-fixtures");
 for (const measurement of measurements.filter((sample) => sample.kind === "command")) {
   const result = results.find((entry) => entry.job.seed === measurement.seed);
-  const base = JSON.parse(fs.readFileSync(path.join(result.metadata.checkpointDir, `attempt-${measurement.attempt}.json`), "utf8"));
+  const bases = fs.readdirSync(result.metadata.checkpointDir).filter((file) => new RegExp(`^attempt-${measurement.attempt}-[1-9][0-9]*\\.json$`).test(file));
+  if (bases.length !== 1) throw Error("timing sample must identify one immutable attempt base");
+  const base = JSON.parse(fs.readFileSync(path.join(result.metadata.checkpointDir, bases[0]), "utf8"));
   measurement.command = base.commandLines;
 }
 const distribution = (kind) => {

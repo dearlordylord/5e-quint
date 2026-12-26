@@ -264,6 +264,7 @@ export class Duel {
     if (found.status === "ok" && log.at(-1).result === "accepted") {
       Object.assign(this, { battle, log });
       this.steps.push({ by, lines: [...lines], inputs });
+      this.evidence?.committed(this.steps);
     }
     return found;
   }

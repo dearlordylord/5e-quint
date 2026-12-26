@@ -10,21 +10,31 @@ export function atomic(file, value) {
 
 export class Checkpoint {
   constructor(directory, id, seed) {
-    Object.assign(this, { directory, id, seed, attempt: 0 });
+    Object.assign(this, { directory, id, seed, attempt: 0, revision: 0 });
     fs.mkdirSync(directory, { recursive: true });
   }
 
-  begin({ setup, priorSteps = [], priorResult, by = null, commandLines = [] }) {
+  begin({ setup, priorSteps = [], priorResult = { seed: this.seed, failures: [], found: [], contents: [] }, by = null, commandLines = [] }) {
     const base = { id: this.id, seed: this.seed, attempt: this.attempt, setup, priorSteps, priorResult, by, commandLines };
-    atomic(path.join(this.directory, `attempt-${this.attempt}.json`), base);
-    this.record = { id: this.id, attempt: this.attempt, candidate: 0, phase: "setup", mode: "setup", inputs: [], batchEnds: [], completedLines: [], pendingLine: null, acceptedOperations: [], pendingOperation: null, counts: {} };
+    const baseFile = `attempt-${this.attempt}-${++this.revision}.json`;
+    atomic(path.join(this.directory, baseFile), base);
+    this.record = { id: this.id, attempt: this.attempt, baseFile, candidate: 0, state: this.attempt ? "active" : "setup", candidateCommitted: false, snapshot: { steps: priorSteps, result: priorResult }, phase: "setup", mode: "setup", inputs: [], batchEnds: [], completedLines: [], pendingLine: null, acceptedOperations: [], pendingOperation: null, counts: { operations: 0 } };
     this.save();
   }
 
   save() { atomic(path.join(this.directory, "current.json"), this.record); }
   phase(phase) { this.record.phase = phase; this.save(); }
   candidate(mode, inputs, batchEnds = []) {
-    Object.assign(this.record, { candidate: this.record.candidate + 1, mode, inputs: structuredClone(inputs), batchEnds: [...batchEnds], completedLines: [], pendingLine: null, acceptedOperations: [], pendingOperation: null, counts: {}, phase: mode });
+    Object.assign(this.record, { candidate: this.record.candidate + 1, state: "active", candidateCommitted: false, mode, inputs: structuredClone(inputs), batchEnds: [...batchEnds], completedLines: [], pendingLine: null, acceptedOperations: [], pendingOperation: null, counts: { operations: 0 }, phase: mode });
+    this.save();
+  }
+  committed(steps) {
+    this.record.snapshot.steps = structuredClone(steps);
+    this.record.candidateCommitted = true;
+    this.phase("committed");
+  }
+  idle(steps, result) {
+    Object.assign(this.record, { state: "idle", mode: "idle", phase: "post-command", candidateCommitted: false, snapshot: { steps: structuredClone(steps), result: structuredClone(result) }, inputs: [], batchEnds: [], completedLines: [], pendingLine: null, acceptedOperations: [], pendingOperation: null, counts: { operations: 0 } });
     this.save();
   }
   proposal(lines, batchEnds) {
@@ -54,10 +64,44 @@ export class Checkpoint {
 export function readCheckpoint(directory, id, attempt) {
   try {
     const current = JSON.parse(fs.readFileSync(path.join(directory, "current.json"), "utf8"));
-    if (current.id !== id || !Number.isInteger(current.attempt) || (attempt !== undefined && current.attempt !== attempt)) throw Error("stale job or attempt");
-    const base = JSON.parse(fs.readFileSync(path.join(directory, `attempt-${current.attempt}.json`), "utf8"));
-    if (base.id !== id || base.attempt !== current.attempt || !base.setup || !Array.isArray(base.priorSteps) || !Array.isArray(base.commandLines)) throw Error("invalid attempt base");
-    if (!Array.isArray(current.inputs) || !current.inputs.every((input) => typeof input === "string" || Array.isArray(input) && input.every((line) => typeof line === "string")) || !Array.isArray(current.batchEnds) || !Array.isArray(current.completedLines) || !Array.isArray(current.acceptedOperations) || typeof current.phase !== "string" || !["setup", "proposal", "lines", "block"].includes(current.mode)) throw Error("invalid current candidate");
+    const object = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+    const integer = (value, minimum = 0) => Number.isSafeInteger(value) && value >= minimum;
+    const text = (value) => typeof value === "string" && value.length > 0;
+    const strings = (value) => Array.isArray(value) && value.every(text);
+    const inputs = (value) => Array.isArray(value) && value.every((input) => text(input) || strings(input) && input.length > 0);
+    const require = (condition, label) => { if (!condition) throw Error(`invalid ${label}`); };
+    function steps(value, committed = true) {
+      return Array.isArray(value) && value.every((step) => object(step) && text(step.by) && strings(step.lines) && (!committed || step.lines.length > 0) && (committed ? inputs(step.inputs) && step.inputs.length > 0 && JSON.stringify(step.lines) === JSON.stringify(step.inputs.flat()) : step.inputs === undefined || inputs(step.inputs)) && (step.commands === undefined || integer(step.commands, 1) && step.commands <= step.lines.length) && (step.block === undefined || typeof step.block === "boolean"));
+    }
+    function result(value) {
+      return object(value) && Number.isSafeInteger(value.seed) && Array.isArray(value.failures) && value.failures.every((failure) => object(failure) && text(failure.kind) && typeof failure.text === "string") && Array.isArray(value.found) && value.found.every((finding) => object(finding) && text(finding.sig) && typeof finding.text === "string" && object(finding.setup) && steps(finding.steps, false) && (finding.independentLaw === undefined || typeof finding.independentLaw === "boolean")) && strings(value.contents) && (value.words === undefined || strings(value.words)) && ["wanted", "refused", "tried"].every((key) => value[key] === undefined || integer(value[key]));
+    }
+    require(object(current) && current.id === id && integer(current.attempt) && (attempt === undefined || current.attempt === attempt), "job or attempt identity");
+    require(typeof current.baseFile === "string" && new RegExp(`^attempt-${current.attempt}-[1-9][0-9]*\\.json$`).test(current.baseFile), "base reference");
+    const base = JSON.parse(fs.readFileSync(path.join(directory, current.baseFile), "utf8"));
+    require(object(base) && base.id === id && base.attempt === current.attempt && Number.isSafeInteger(base.seed) && object(base.setup) && Array.isArray(base.setup.roster) && base.setup.roster.every((entry) => object(entry) && text(entry.id) && text(entry.sheet)) && steps(base.priorSteps) && result(base.priorResult) && base.priorResult.seed === base.seed && strings(base.commandLines) && (base.attempt ? text(base.by) && base.commandLines.length > 0 : base.by === null && base.commandLines.length === 0), "attempt base");
+    require(integer(current.candidate) && ["setup", "active", "idle"].includes(current.state) && ["setup", "proposal", "lines", "block", "idle"].includes(current.mode) && text(current.phase) && typeof current.candidateCommitted === "boolean" && inputs(current.inputs) && Array.isArray(current.batchEnds) && object(current.counts) && integer(current.counts.operations), "candidate shape");
+    const lines = current.inputs.flat();
+    if (current.mode === "proposal") {
+      require(current.state === "active" && current.inputs.length === 1 && Array.isArray(current.inputs[0]) && current.batchEnds.length > 0 && current.batchEnds.every((end, index) => integer(end, 1) && end <= lines.length && (!index || end > current.batchEnds[index - 1])) && current.batchEnds[0] === base.commandLines.length && current.batchEnds.at(-1) === lines.length && base.commandLines.every((line, index) => lines[index] === line), "proposal batches");
+    } else {
+      require(current.batchEnds.length === 0, "non-proposal batches");
+      if (current.mode === "lines") require(current.state === "active" && current.inputs.length > 0 && current.inputs.every(text), "separate lines");
+      if (current.mode === "block") require(current.state === "active" && current.inputs.length === 1 && Array.isArray(current.inputs[0]), "block inputs");
+      if (["idle", "setup"].includes(current.mode)) require(current.inputs.length === 0 && (current.mode === "idle" ? current.state === "idle" : ["setup", "active"].includes(current.state)), "empty candidate");
+    }
+    require(current.candidate >= (lines.length ? 1 : 0), "candidate ordinal");
+    const lineIndex = (index) => integer(index) && index < lines.length;
+    const line = (value) => object(value) && lineIndex(value.index) && text(value.text) && (value.text === lines[value.index] || lines[value.index].startsWith("?") && value.text === lines[value.index].slice(1));
+    require(Array.isArray(current.completedLines) && current.completedLines.every(line) && new Set(current.completedLines.map((entry) => entry.index)).size === current.completedLines.length && (current.pendingLine === null || line(current.pendingLine) && !current.completedLines.some((entry) => entry.index === current.pendingLine.index)), "line references");
+    const observedLine = (index) => index === null || lineIndex(index) && (current.pendingLine?.index === index || current.completedLines.some((entry) => entry.index === index));
+    const operation = (value) => object(value) && integer(value.ordinal, 1) && value.ordinal <= current.counts.operations && text(value.kind) && typeof value.automatic === "boolean" && observedLine(value.lineIndex);
+    require(Array.isArray(current.acceptedOperations) && current.acceptedOperations.every((entry, index) => operation(entry) && ["settled", "needsHoles"].includes(entry.tag) && (!index || entry.ordinal > current.acceptedOperations[index - 1].ordinal)), "accepted operations");
+    require(current.pendingOperation === null || operation(current.pendingOperation) && current.pendingOperation.ordinal === current.counts.operations && !current.acceptedOperations.some((entry) => entry.ordinal === current.pendingOperation.ordinal) && current.pendingOperation.tag === undefined, "pending operation");
+    require(object(current.snapshot) && steps(current.snapshot.steps) && result(current.snapshot.result) && current.snapshot.result.seed === base.seed && current.snapshot.steps.length >= base.priorSteps.length && current.snapshot.steps.length <= base.priorSteps.length + (base.attempt ? 1 : 0) && base.priorSteps.every((step, index) => ["by", "lines", "inputs"].every((key) => JSON.stringify(step[key]) === JSON.stringify(current.snapshot.steps[index][key]))) && base.priorResult.found.every((finding, index) => JSON.stringify(finding) === JSON.stringify(current.snapshot.result.found[index])) && base.priorResult.failures.every((failure, index) => JSON.stringify(failure) === JSON.stringify(current.snapshot.result.failures[index])), "committed snapshot");
+    if (current.state !== "active") require(!current.candidateCommitted && current.pendingLine === null && current.pendingOperation === null && current.completedLines.length === 0 && current.acceptedOperations.length === 0 && current.counts.operations === 0, "inactive command");
+    if (current.candidateCommitted) require(current.state === "active" && current.snapshot.steps.length === base.priorSteps.length + 1 && JSON.stringify(current.snapshot.steps.at(-1).inputs) === JSON.stringify(current.inputs) && current.pendingLine === null && current.pendingOperation === null, "committed candidate");
+    else if (current.state === "active") require(current.snapshot.steps.length === base.priorSteps.length, "uncommitted candidate");
     return { base, current };
   } catch (error) { throw Error(`checkpoint error for ${id}: ${error.message}`); }
 }

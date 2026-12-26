@@ -92,20 +92,29 @@ async function worker() {
     const wanted = fixture ? fixture.inputs.length : 5 + dice.below(11);
     out.wanted = wanted;
     let misses = 0, tried = 0, finished = false;
+    checkpoint.idle(duel.steps.map(packed), out);
     while (duel.steps.length < wanted && !finished && misses < 12) {
-      const state = duel.battle.observe(), by = String(state.actor);
       checkpoint.phase("command-selection");
+      const state = duel.battle.observe(), by = String(state.actor);
       const fixtureInput = fixture?.inputs[duel.steps.length], command = fixture ? [[fixtureInput].flat()[0]] : misses > 9 ? ["end"] : player.command(duel.battle, state);
-      const steps = duel.steps.map(packed), got = await duel.step(by, command, fixture ? () => [fixtureInput].flat().slice(1) : player.answers(state));
+      const steps = duel.steps.map(packed), got = await duel.step(by, command, fixture?.generatedAnswers ? (battle) => battle.propose(() => 1) : fixture ? () => [fixtureInput].flat().slice(1) : player.answers(state));
       tried++;
+      out.tried = tried;
       for (const d of got.diffs) {
         out.found.push({ sig: d.sig, text: d.text, raw: d.raw, independentLaw: d.independentLaw, context: d.context, facts: d.facts, setup: duel.setup, steps: [...steps, { by, commands: command.length, lines: d.lines, inputs: d.inputs, block: d.block }] });
         if (d.independentLaw) preserve(job, "returned-law", checkpoint.attempt);
       }
-      if (got.status === "ok") { misses = 0; finished = got.finished; duel.steps.at(-1).commands = command.length; note(has, duel, command[0], state); continue; }
+      if (got.status === "ok") {
+        misses = 0; finished = got.finished; duel.steps.at(-1).commands = command.length;
+        checkpoint.idle(duel.steps.map(packed), { ...out, contents: [...has] });
+        note(has, duel, command[0], state);
+        checkpoint.idle(duel.steps.map(packed), { ...out, contents: [...has] });
+        continue;
+      }
       misses++;
-      if (got.status === "refused") { out.refused = (out.refused ?? 0) + 1; continue; }
+      if (got.status === "refused") { out.refused = (out.refused ?? 0) + 1; checkpoint.idle(duel.steps.map(packed), { ...out, contents: [...has] }); continue; }
       out.failures.push({ kind: got.status, text: got.text });
+      checkpoint.idle(duel.steps.map(packed), { ...out, contents: [...has] });
     }
     out.words = [...new Set(duel.steps.map((s) => s.lines[0].split(" ")[0]))];
     return { ...out, end: finished ? "won" : duel.steps.length >= wanted ? "last step" : "no way on", steps: duel.steps.length, wanted, tried, contents: [...has], case: { ...duel.testCase() } };
@@ -156,7 +165,8 @@ async function worker() {
 /** Gives the jobs to `JOBS` processes. One that is silent for too long is killed, and its job counts as timed out. */
 export function preserve(job, cause, attempt) {
   const evidence = readCheckpoint(job.checkpointDir, job.id, attempt), { base, current } = evidence;
-  const replay = { ...base.setup, inputs: [...base.priorSteps.flatMap((step) => step.inputs), ...current.inputs] };
+  const pendingInputs = current.state === "active" && !current.candidateCommitted ? current.inputs : [];
+  const replay = { ...base.setup, inputs: [...current.snapshot.steps.flatMap((step) => step.inputs), ...pendingInputs] };
   const stem = `${cause}-${base.attempt}-${current.candidate}`;
   const replayPath = path.join(job.checkpointDir, `${stem}-replay.json`);
   atomic(replayPath, replay);
@@ -168,10 +178,11 @@ export function failedBattle(job, failure) {
   const out = { seed: job.seed, found: [], failures: [], contents: [], words: [], end: failure.cause, steps: 0, wanted: 0, timedOut: true };
   try {
     const { base, current, replayPath } = preserve({ ...job, ...failure }, failure.cause, failure.attempt);
-    Object.assign(out, base.priorResult, { steps: base.priorSteps.length, end: failure.cause, timedOut: true, words: [...new Set(base.priorSteps.map((step) => step.lines[0].split(" ")[0]))], replayPath });
+    const steps = current.snapshot.steps;
+    Object.assign(out, current.snapshot.result, { steps: steps.length, end: failure.cause, timedOut: true, words: [...new Set(steps.map((step) => step.lines[0].split(" ")[0]))], replayPath });
     if (failure.cause === "command-timeout") {
       const text = `command exceeded its TypeScript allowance; last phase ${current.phase} (${current.mode}, candidate ${current.candidate})`;
-      out.found.push({ independentLaw: true, sig: "termination: command-timeout", text, setup: base.setup, steps: [...base.priorSteps, { by: base.by, lines: current.inputs.flat(), inputs: current.inputs, block: current.mode !== "lines" }] });
+      out.found.push({ independentLaw: true, sig: "termination: command-timeout", text, setup: base.setup, steps: current.candidateCommitted ? steps : [...steps, { by: base.by, lines: current.inputs.flat(), inputs: current.inputs, block: current.mode !== "lines" }] });
     }
     out.failures.push({ kind: failure.cause, text: `replay ${replayPath}` });
   } catch (error) { out.failures.push({ kind: "checkpoint-error", text: error.message }); }

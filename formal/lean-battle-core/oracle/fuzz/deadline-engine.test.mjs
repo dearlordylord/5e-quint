@@ -27,7 +27,7 @@ async function run(label, jobs, { branch = "control", commandMilliseconds = 1_00
   const marker = path.join(directory, "marker.json"), trace = path.join(directory, "trace.jsonl");
   process.env.ORACLE_HANG_CONFIGURATION = JSON.stringify({ branch, marker, trace });
   const results = [];
-  await crew(jobs, { workerURL, parallel: 1, seedMilliseconds: branch === "open" ? 2_000 : 30_000, startupMilliseconds, commandMilliseconds, checkpointRoot: directory, measurements: timings, done(job, value, failure) { results.push({ job, value, failure, result: value ?? failedBattle(job, failure) }); } });
+  await crew(jobs, { workerURL, parallel: 1, seedMilliseconds: ["open", "selection", "after-refusal", "after-finding"].includes(branch) ? 2_000 : 30_000, startupMilliseconds, commandMilliseconds, checkpointRoot: directory, measurements: timings, done(job, value, failure) { results.push({ job, value, failure, result: value ?? failedBattle(job, failure) }); } });
   return { results, marker, trace };
 }
 
@@ -39,7 +39,7 @@ for (const { value } of control.results) {
 }
 assert.equal(fs.existsSync(control.marker), false, "pass-through control must not plant a hang");
 
-for (const branch of ["before-ready", "open", "proposal", "accepted-fill", "automatic", "commit"]) {
+for (const branch of ["before-ready", "open", "proposal", "accepted-fill", "automatic", "commit", "selection", "after-refusal", "after-finding", "committed-before-end"]) {
   const first = branch === "automatic" ? grovel : attack;
   const runResult = await run(branch, [{ seed: 11, fixture: first }, { seed: 12, fixture: attack }], { branch, startupMilliseconds: branch === "before-ready" ? 2_000 : 10_000, commandMilliseconds: 300 });
   assert.equal(runResult.results.length, 2, `${branch} consumes its seed once and recovers for the next seed`);
@@ -47,7 +47,7 @@ for (const branch of ["before-ready", "open", "proposal", "accepted-fill", "auto
   const marker = JSON.parse(fs.readFileSync(runResult.marker));
   assert.equal(marker.branch, branch);
   const [failed, next] = runResult.results;
-  const expected = branch === "before-ready" ? "startup-timeout" : branch === "open" ? "seed-timeout" : "command-timeout";
+  const expected = branch === "before-ready" ? "startup-timeout" : ["open", "selection", "after-refusal", "after-finding"].includes(branch) ? "seed-timeout" : "command-timeout";
   assert.equal(failed.failure?.cause, expected);
   assert.equal(next.value?.steps, attack.inputs.length, `${branch} fresh seed completes real engine work`);
   assert.equal(next.value?.broken, undefined);
@@ -60,8 +60,26 @@ for (const branch of ["before-ready", "open", "proposal", "accepted-fill", "auto
   const evidence = readCheckpoint(failed.failure.checkpointDir, failed.failure.id, failed.failure.attempt);
   assert.ok(fs.existsSync(failed.result.replayPath));
   const replay = JSON.parse(fs.readFileSync(failed.result.replayPath));
-  assert.deepEqual(replay.inputs, [...evidence.base.priorSteps.flatMap((step) => step.inputs), ...evidence.current.inputs]);
-  assert.equal(failed.result.steps, evidence.base.priorSteps.length, "only committed commands enter the summary");
+  assert.deepEqual(replay.inputs, [...evidence.current.snapshot.steps.flatMap((step) => step.inputs), ...(evidence.current.state === "active" && !evidence.current.candidateCommitted ? evidence.current.inputs : [])]);
+  assert.equal(failed.result.steps, evidence.current.snapshot.steps.length, "only committed commands enter the summary");
+  if (["selection", "after-refusal", "after-finding"].includes(branch)) {
+    assert.equal(evidence.current.state, "idle");
+    assert.equal(evidence.current.pendingOperation, null);
+    assert.deepEqual(evidence.current.inputs, []);
+    assert.equal(failed.result.steps, branch === "selection" ? 1 : 0);
+    assert.equal(failed.result.found.length, branch === "after-finding" ? 1 : 0);
+    if (branch === "selection") assert.deepEqual(replay.inputs, ["attack goblin", "d20 10", "dice 4"]);
+    if (branch === "after-refusal") { assert.equal(failed.result.refused, 1); assert.deepEqual(replay.inputs, []); }
+    if (branch === "after-finding") assert.match(failed.result.found[0].sig, /hp-bounds/);
+    continue;
+  }
+  if (branch === "committed-before-end") {
+    assert.equal(evidence.current.candidateCommitted, true);
+    assert.equal(failed.result.steps, 1);
+    assert.deepEqual(replay.inputs, ["attack goblin", "d20 10", "dice 4"]);
+    assert.equal(evidence.current.pendingOperation, null);
+    continue;
+  }
   if (expected === "command-timeout") {
     assert.ok(evidence.current.pendingOperation, "hang leaves one operation pending");
     assert.equal(evidence.current.acceptedOperations.some((accepted) => accepted.ordinal === evidence.current.pendingOperation.ordinal), false);
