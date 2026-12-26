@@ -54,7 +54,7 @@ type FixtureBuild = CharacterSheetInput<undefined>["build"];
 
 const slotScenarios = [
   "init",
-  "ordinary-capacity-mismatch-rejected",
+  "ordinary-expenditure-over-capacity-rejected",
   "pact-expenditure-over-capacity-rejected",
   "short-rest-restores-pact-slots-only",
   "short-rest-arcane-recovery-refunds-ordinary-spell-slot",
@@ -91,7 +91,7 @@ type SlotProjection = {
 
 const driverSchema = {
   init: {},
-  doRejectMismatchedOrdinarySpellSlotCapacity: {},
+  doRejectOrdinarySpellSlotExpenditureOverCapacity: {},
   doRejectPactSlotExpenditureOverCapacity: {},
   doShortRestRestoresPactSlotsOnly: {},
   doShortRestArcaneRecoveryRefundsOrdinarySpellSlot: {},
@@ -216,8 +216,8 @@ function createSlotDriver() {
 
     return {
       init: reset,
-      doRejectMismatchedOrdinarySpellSlotCapacity: () => {
-        projection = rejectMismatchedOrdinarySpellSlotCapacityProjection();
+      doRejectOrdinarySpellSlotExpenditureOverCapacity: () => {
+        projection = rejectOrdinarySpellSlotExpenditureOverCapacityProjection();
       },
       doRejectPactSlotExpenditureOverCapacity: () => {
         projection = rejectPactSlotExpenditureOverCapacityProjection();
@@ -284,9 +284,9 @@ function createSlotDriver() {
   });
 }
 
-function rejectMismatchedOrdinarySpellSlotCapacityProjection(): SlotProjection {
+function rejectOrdinarySpellSlotExpenditureOverCapacityProjection(): SlotProjection {
   const result = rebuildCharacterSheet({
-    characterId: characterSheetId("character:slot-mismatch"),
+    characterId: characterSheetId("character:slot-over-capacity"),
     build: wizardSlotBuild({ wizardAdvancements: 1 }),
     currentHp: Hp(12),
     tempHp: Hp(0),
@@ -302,10 +302,10 @@ function rejectMismatchedOrdinarySpellSlotCapacityProjection(): SlotProjection {
     ],
   });
   if (Result.isSuccess(result)) {
-    throw new Error("Expected ordinary Spell Slot capacity mismatch.");
+    throw new Error("Expected ordinary Spell Slot expenditure over capacity.");
   }
   return projectFromParts({
-    outcome: "ordinary-capacity-mismatch-rejected",
+    outcome: "ordinary-expenditure-over-capacity-rejected",
     accepted: false,
     message: result.failure.message,
     ordinaryLevel1Capacity: 3,
@@ -316,7 +316,7 @@ function rejectMismatchedOrdinarySpellSlotCapacityProjection(): SlotProjection {
 
 function rejectPactSlotExpenditureOverCapacityProjection(): SlotProjection {
   const result = rebuildCharacterSheet({
-    characterId: characterSheetId("character:pact-mismatch"),
+    characterId: characterSheetId("character:pact-over-capacity"),
     build: warlockMagicalCunningBuild({
       warlockAdvancements: 1,
     }),
@@ -1184,8 +1184,8 @@ function stringField(raw: unknown, field: string): string {
 
 const qntOutcomeByVariant = {
   CharacterSheetSpellSlotsPactSlotsInit: "init",
-  CharacterSheetSpellSlotsPactSlotsOrdinaryCapacityMismatchRejected:
-    "ordinary-capacity-mismatch-rejected",
+  CharacterSheetSpellSlotsPactSlotsOrdinaryExpenditureOverCapacityRejected:
+    "ordinary-expenditure-over-capacity-rejected",
   CharacterSheetSpellSlotsPactSlotsPactExpenditureOverCapacityRejected:
     "pact-expenditure-over-capacity-rejected",
   CharacterSheetSpellSlotsPactSlotsShortRestRestoresPactSlotsOnly:

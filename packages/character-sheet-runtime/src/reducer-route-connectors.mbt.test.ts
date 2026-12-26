@@ -235,7 +235,7 @@ const hpRestHitDiceRouteDriverSchema = {
 
 const spellResourceRouteDriverSchema = {
   init: {},
-  doRejectMismatchedOrdinarySpellSlotCapacity: {},
+  doRejectOrdinarySpellSlotExpenditureOverCapacity: {},
   doRejectPactSlotExpenditureOverCapacity: {},
   doShortRestRestoresPactSlotsOnly: {},
   doShortRestArcaneRecoveryRefundsOrdinarySpellSlot: {},
@@ -825,7 +825,7 @@ const hpRestHitDiceRouteActions = indexedActionEntries(
 );
 
 const spellResourceRouteActions = {
-  doRejectMismatchedOrdinarySpellSlotCapacity:
+  doRejectOrdinarySpellSlotExpenditureOverCapacity:
     rejectSpellResourceRoute("spellSlot"),
   doRejectPactSlotExpenditureOverCapacity: rejectSpellResourceRoute("pactSlot"),
   doShortRestRestoresPactSlotsOnly: completeRestoredSlotRoute("pactSlot"),

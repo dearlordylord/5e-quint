@@ -218,7 +218,7 @@ module characterSheetSpellSlotsPactSlotsRouteMbt {
     },
   }
 
-  action doRejectMismatchedOrdinarySpellSlotCapacity = all {
+  action doRejectOrdinarySpellSlotExpenditureOverCapacity = all {
     qState.ready,
     recordRoute(rejectSpellResourceRoute(qRoute, CharacterSheetSpellSlotOwner)),
   }
@@ -274,7 +274,7 @@ module characterSheetSpellSlotsPactSlotsRouteMbt {
   }
 
   action step = any {
-    doRejectMismatchedOrdinarySpellSlotCapacity,
+    doRejectOrdinarySpellSlotExpenditureOverCapacity,
     doRejectPactSlotExpenditureOverCapacity,
     doShortRestRestoresPactSlotsOnly,
     doShortRestArcaneRecoveryRefundsOrdinarySpellSlot,

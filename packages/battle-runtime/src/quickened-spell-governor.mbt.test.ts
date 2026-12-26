@@ -1180,7 +1180,8 @@ function rejectUnknownOption(): QuickenedSpellGovernorRuntimeState {
   };
 }
 
-// classes.md:7743: Empowered Spell needs a damage roll, and Cure Wounds rolls none.
+// classes.md:7743: Empowered Spell is chosen when damage is rolled, so
+// metamagic.ts refuses it at cast time for every spell.
 function rejectUnsupportedSecondOption(): QuickenedSpellGovernorRuntimeState {
   const state = initialRuntimeState({
     sorceryPoints: HIGH_SORCERY_POINTS,
