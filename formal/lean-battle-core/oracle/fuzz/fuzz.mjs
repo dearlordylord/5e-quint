@@ -16,7 +16,7 @@ const REACHED = 0.95;
 
 async function worker() {
   const { Duel, Lean } = await import("./duel.mjs"), { Dice, Player, roster } = await import("./generate.mjs"), { shrink } = await import("./shrink.mjs"), { REACTIONS } = await import("../adapters/ts.mjs");
-  const pool = read(path.join(work, "pool.json")), lean = new Lean(process.env.FUZZ_LEAN, path.join(work, "sheets.json"));
+  const pool = read(path.join(work, "pool.json")), lean = process.env.FUZZ_ENGINE_ONLY === "1" ? null : new Lean(process.env.FUZZ_LEAN, path.join(work, "sheets.json"));
 
   async function battle(seed) {
     const dice = new Dice(seed), out = { seed, failures: [], found: [], contents: [] }, has = new Set();
@@ -109,6 +109,8 @@ function crew(jobs, seconds, done) {
 
 async function main(first, last) {
   // FUZZ_AGAIN="F74 F75": a small case for each of these too, though they are on record.
+  const engineOnly = process.env.FUZZ_ENGINE_ONLY === "1";
+  console.log(engineOnly ? "Engine-only independent law run. No Lean comparison." : "Differential TS/Lean run with independent engine laws.");
   const started = Date.now(), again = new Set((process.env.FUZZ_AGAIN ?? "").split(/[ ,]+/).filter(Boolean));
   const total = { battles: 0, reached: 0, agreed: 0, byFinding: {}, newBattles: 0, stuck: 0, timedOut: 0, refused: 0, steps: 0, unsupported: {} }, news = new Map(), contents = {}, words = {}, ends = {}, all = [];
   const seeds = Array.from({ length: last - first + 1 }, (_, i) => ({ seed: first + i }));
@@ -120,7 +122,7 @@ async function main(first, last) {
     // Who can only end the turn reaches the last step too, and compares next to nothing.
     const reached = ["won", "last step"].includes(r.end) && r.words.some((w) => w !== "end"), marks = [], fresh = new Set(), old = new Set();
     for (const f of r.found) {
-      const finding = f.independentLaw ? null : findingOf(f);
+      const finding = engineOnly || f.independentLaw ? null : findingOf(f);
       if (finding) { old.add(finding); if (!again.has(finding)) continue; }
       const key = finding ?? f.sig;
       if (!finding) fresh.add(key);
@@ -147,7 +149,7 @@ async function main(first, last) {
   const out = process.env.FUZZ_KEEP ? path.join(here, "found") : path.join(work, "new");
   if (!process.env.FUZZ_KEEP) fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
-  const list = [...news].sort((a, b) => b[1].seeds.length - a[1].seeds.length), small = new Map(), shrinks = list.slice(0, Number(process.env.FUZZ_SHRINK ?? 60)).map(([key, f]) => ({ key, shrink: { sig: f.sig, setup: f.setup, steps: f.steps, text: f.text, raw: f.raw, context: f.context } }));
+  const list = [...news].sort((a, b) => b[1].seeds.length - a[1].seeds.length), small = new Map(), shrinks = list.filter(([, f]) => !f.independentLaw).slice(0, Number(process.env.FUZZ_SHRINK ?? 60)).map(([key, f]) => ({ key, shrink: { sig: f.sig, setup: f.setup, steps: f.steps, text: f.text, raw: f.raw, context: f.context } }));
   await crew(shrinks, SHRINK_SECONDS + 60, (job, r) => { if (r?.shrunk) small.set(job.key, r.shrunk); });
   const used = {};
   for (const [key, f] of list) {
@@ -161,13 +163,13 @@ async function main(first, last) {
   const fresh = list.filter(([, f]) => !f.finding).length;
   const lines = (o, n = 60) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => `${v} ${k}`);
   console.log(`\nWhat the battles had: ${lines(contents, 200).join(", ")}`);
-  console.log(`Commands that both engines carried out: ${Object.keys(words).length} different: ${lines(words, 40).join(", ")} …`);
+  console.log(`Commands that ${engineOnly ? "the engine" : "both engines"} carried out: ${Object.keys(words).length} different: ${lines(words, 40).join(", ")} …`);
   console.log(`Not played, by the adapter:\n  ${lines(total.unsupported, 25).join("\n  ")}`);
-  fs.writeFileSync(path.join(work, "last.json"), JSON.stringify({ total, contents, words, ends, all }));
-  console.log(`Ends: ${lines(ends).join(", ")}. ${total.steps} steps carried out, ${total.refused} commands refused by both`);
+  fs.writeFileSync(path.join(work, "last.json"), JSON.stringify({ mode: engineOnly ? "engine-only" : "differential", total, contents, words, ends, all }));
+  console.log(`Ends: ${lines(ends).join(", ")}. ${total.steps} steps carried out, ${total.refused} commands refused by ${engineOnly ? "the engine" : "both"}`);
   const findings = Object.entries(total.byFinding).map(([k, v]) => `${k} ${v}`).join(", ");
   const share = total.reached / total.battles, few = share >= REACHED ? "" : `. FAIL: fewer than ${100 * REACHED}% reached the last step, so the engine, its helpers or the adapter do not work, see "Not played"`;
-  console.log(`battles: ${total.battles}, reached the last step ${total.reached}, agreed throughout ${total.agreed}, known by finding ${Object.values(total.byFinding).reduce((a, b) => a + b, 0)} (${findings || "none"}), new ${fresh} (in ${total.newBattles} battles), stuck ${total.stuck}, timed out ${total.timedOut}, ${fought} s for the battles, ${Math.round((Date.now() - started) / 1000)} s in all${few}`);
+  console.log(`battles: ${total.battles}, reached the last step ${total.reached}, ${engineOnly ? "law-clean" : "agreed throughout"} ${total.agreed}, known by finding ${Object.values(total.byFinding).reduce((a, b) => a + b, 0)} (${findings || "none"}), new ${fresh} (in ${total.newBattles} battles), stuck ${total.stuck}, timed out ${total.timedOut}, ${fought} s for the battles, ${Math.round((Date.now() - started) / 1000)} s in all${few}`);
   process.exitCode = fresh || total.timedOut || few ? 1 : 0;
 }
 

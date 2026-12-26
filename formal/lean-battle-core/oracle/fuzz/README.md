@@ -97,7 +97,7 @@ A first version of the second fault changed a function of the engine that ordina
 
 ## Independent engine laws
 
-`pnpm test:formal-laws` checks the predicates with planted faults. `pnpm test:formal-fuzz FIRST LAST` runs through the shared proof lock. The fuzz wrapper also plays a fixed engine case to check that accepted transactions and attack rolls reach the predicates, and rejects a corrupted engine-result Hit Point value.
+`pnpm test:formal-laws` checks the predicates with planted faults. `pnpm test:formal-laws:fuzz FIRST LAST` plays engine-only random battles through the shared proof lock. `pnpm test:formal-fuzz FIRST LAST` retains the differential TS/Lean lane. Engine-only output names its mode and never claims agreement with Lean. The fuzz wrapper also plays a fixed engine case to check that accepted transactions and attack rolls reach the predicates, and rejects a corrupted engine-result Hit Point value.
 
 The law checks run independently of the Lean verdict and cannot be suppressed by `known.json`. A failed law writes the same seed and replayable inputs as other findings. Before each command and answer batch, the worker saves `oracle/fuzz/.work/progress-SEED.json`. A killed worker prints that path so a timeout retains its attempted command and preceding answers.
 
@@ -111,8 +111,10 @@ Current checks cover these parts of #1380:
 | Reaction | A spent Reaction returns only on its own turn, or every turn for Reactive | A repeated Reaction that incorrectly skips spending it |
 | Advantage | Opposed sources at the adapter roll boundary produce a normal roll | Sources that the engine omits from its question |
 | Uses | Nonnegative uses, spell-slot expenditure within count, resource pools within limits | A use that incorrectly skips spending its resource |
-| Attack actions | A completed character Attack action attack consumes a credit, counting Extra Attack, Action Surge and single-attack spell actions | Stat Block and interrupted attacks that end the turn |
+| Attack actions | A completed character `attack` or `attack-again` weapon attack consumes a credit, counting Extra Attack, Action Surge and single-attack spell actions | Stat Block and interrupted attacks that end the turn |
 | Damage and healing | Nonnegative Hit Points and Temporary Hit Points, Hit Points within maximum | Damage conservation across a form, Temporary Hit Point replacement |
 | Downed creatures | No attack roll at 0 Hit Points | A blow after an intervening Reaction drops its attacker |
 
 This table describes the predicates, not proof that random generation reached every branch. The planted predicate faults do not replace planted faults in the engine. Keep #1380 open until its requested laws and first full-run evidence are complete.
+
+The differential lane currently fails before running battles at `Dnd/Combos.lean:325`, which references the missing generated `Content.PaladinSacredWeapon.effect`. The Lean and generator inputs are unchanged between the base `a910b6815a` and master `5072ef73ab`. [Issue #1505](https://github.com/dearlordylord/5e-quint/issues/1505) tracks that baseline failure. Engine-only qualification does not qualify or replace the differential lane.

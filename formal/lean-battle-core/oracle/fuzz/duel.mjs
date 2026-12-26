@@ -55,6 +55,7 @@ export function signature(roster, command, { ts, lean }) {
 export class Duel {
   constructor(lean, setup, levels) {
     this.lean = lean;
+    this.engineOnly = lean === null;
     this.levels = levels; // of the spells
     this.setup = setup; // {roster, leanDeclines}
     this.steps = [];
@@ -76,6 +77,10 @@ export class Duel {
   }
 
   async judge(inputs, command, log) {
+    if (this.engineOnly) {
+      this.leanState = log.at(-1).state;
+      return { status: "ok", finished: this.leanState.ask.kind === "finished" };
+    }
     const testCase = this.testCase(inputs), l = await this.lean.ask(testCase);
     const found = compareCase(testCase, { log }, l);
     this.leanState = l.log.at(-1)?.state;

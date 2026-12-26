@@ -9,6 +9,7 @@
   },
   "scripts": {
     "test:formal-laws": "node formal/lean-battle-core/oracle/fuzz/laws.test.mjs",
+    "test:formal-laws:fuzz": "FUZZ_ENGINE_ONLY=1 pnpm test:formal-fuzz",
     "test:formal-fuzz": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-mbt-lock.sh bash formal/lean-battle-core/oracle/fuzz/run.sh",
     "srd:verify": "node scripts/srd521/verify.mjs",
     "deploy:mcp:dokku-staging": "operations/public-mcp/deploy-dokku.sh staging",

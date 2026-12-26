@@ -96,7 +96,7 @@ export function checkCommand(before, after, beforeSnapshot, afterSnapshot, comma
 }
 
 export function attackCapacity(state, sheet) {
-  const hasExtra = sheet.features?.some((f) => ["extra-attack", "thirsting-blade"].includes(f))
+  const hasExtra = sheet.features?.some((f) => /(?:^|-)(?:extra-attack|thirsting-blade)$/.test(f))
     || ["fighter", "barbarian", "monk", "paladin", "ranger"].includes(sheet.class) && sheet.level >= 5;
   const extra = !hasExtra ? 0 : sheet.class === "fighter" && sheet.level >= 20 ? 3 : sheet.class === "fighter" && sheet.level >= 11 ? 2 : 1;
   return state.currentTurnResources.actionResources.reduce((total, resource) => {
@@ -113,7 +113,7 @@ export function attackCapacity(state, sheet) {
 }
 
 export function checkAttackAction(before, after, beforeSnapshot, afterSnapshot, command, sheet) {
-  if (command.split(" ")[0] !== "attack" || sheet.monster
+  if (!["attack", "attack-again"].includes(command.split(" ")[0]) || sheet.monster
     || beforeSnapshot.actor !== afterSnapshot.actor || beforeSnapshot.round !== afterSnapshot.round) return;
   if (attackCapacity(after, sheet) >= attackCapacity(before, sheet)) {
     fail("attack-budget", "an Attack action attack did not consume one attack from its turn budget");

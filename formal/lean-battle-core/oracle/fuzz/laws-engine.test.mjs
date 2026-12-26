@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { Battle, play } from "../adapters/ts.mjs";
+import { Duel } from "./duel.mjs";
 import { checkTransition, checkRoll, checkQuestionCount, LawViolation } from "./laws.mjs";
 
 const fixture = JSON.parse(fs.readFileSync(new URL("../cases/attack-hit.json", import.meta.url), "utf8"));
@@ -27,4 +28,15 @@ faulty.onAccepted = (before, after, operation, oldSnap, newSnap) => {
 };
 assert.throws(() => play(faulty, fixture.inputs[0]), (error) => error instanceof LawViolation && error.law === "hp-bounds");
 assert.equal(reached, true);
+
+let duel;
+const agreeing = { ask: async () => ({ log: duel.log }) };
+duel = new Duel(agreeing, fixture, {});
+assert.equal((await duel.open()).status, "ok");
+duel.battle.onAccepted = faulty.onAccepted;
+const failure = await duel.step(fixture.roster[0].id, fixture.inputs[0], () => []);
+assert.equal(failure.status, "crash");
+assert.equal(failure.diffs[0].independentLaw, true, "law findings bypass differential known-pattern suppression");
+assert.deepEqual(failure.diffs[0].lines, [fixture.inputs[0]], "law finding retains the attempted input for replay");
+
 console.log(`Real engine wiring: ${accepted} accepted transitions and ${rolls} attack rolls checked; corrupt engine-result HP rejected.`);

@@ -36,5 +36,7 @@ assert.throws(() => checkCommand(timed, timed, snap, { ...snap, round: 2 }, "end
 const fighter = { class: "fighter", level: 5, features: ["extra-attack"] };
 const surge = { currentTurnResources: { actionResources: [{ source: "turn" }, { source: "unit", restriction: { kind: "exclude", actions: ["magic"] } }] } };
 assert.equal(attackCapacity(surge, fighter), 4);
-assert.throws(() => checkAttackAction(surge, surge, { actor: "hero", round: 1 }, { actor: "hero", round: 1 }, "attack foe", fighter), (e) => e.law === "attack-budget");
-console.log("Independent law predicates: clean controls and eleven planted faults passed. Engine wiring is not qualified by these unit checks.");
+for (const command of ["attack foe", "attack-again foe"]) {
+  assert.throws(() => checkAttackAction(surge, surge, { actor: "hero", round: 1 }, { actor: "hero", round: 1 }, command, fighter), (e) => e.law === "attack-budget");
+}
+console.log("Independent law predicates: clean controls and twelve planted faults passed. Engine wiring is not qualified by these unit checks.");
