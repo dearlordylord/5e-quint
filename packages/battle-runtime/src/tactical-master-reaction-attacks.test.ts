@@ -28,6 +28,11 @@ import {
   grazeSeed,
   retaliationBattle,
 } from "./reaction-attack.test-support.ts";
+import {
+  sanctuaryCleric,
+  wardSaveFill,
+  withSanctuaryOn,
+} from "./sanctuary-reaction-attacks.test-support.ts";
 
 const KINDS = [
   "opportunityAttack",
@@ -179,6 +184,46 @@ describe("Tactical Master in a Reaction attack", () => {
         message:
           "Tactical Master replacement must be filled before the attack roll.",
       });
+    },
+  );
+
+  // spells.md, Sanctuary: the attacker saves, or loses the attack, before it
+  // attacks. A Retaliation attack never meets a ward: dealing damage ended it.
+  test.each(["opportunityAttack", "releaseReadiedAttack"] as const)(
+    "%s at a warded creature asks it after the ward's save, and not of a lost attack",
+    (kind) => {
+      const { started, subject, facts } = beginReaction(
+        kind,
+        undefined,
+        false,
+        undefined,
+        withSanctuaryOn(
+          fighterVsGoblinBattle({
+            ...tacticalSeed,
+            others: [sanctuaryCleric()],
+          }),
+        ),
+      );
+      const ward = requireHole(started, "targetingSaveInterdictionOutcome");
+      // The release takes its target from the trigger.
+      const replayed =
+        started.frontier.kind === "holes"
+          ? (started.frontier.replaySubject ?? subject)
+          : subject;
+      const resolve = (fills: readonly BattleFill[]) =>
+        resolveBattleSubject({
+          state: started.state,
+          subject: replayed,
+          fills: [facts, ...fills],
+        });
+      requireResolved(resolve([wardSaveFill(ward, "losesTheAttack")]));
+      const passed = wardSaveFill(ward, "passes");
+      const choice = requireHole(resolve([passed]), "unitFeatureDecision");
+      expect(choice.label).toBe("Tactical Master mastery replacement");
+      requireHole(
+        resolve([passed, unitFeatureDecisionFill(choice, "push")]),
+        "attackRoll",
+      );
     },
   );
 });
