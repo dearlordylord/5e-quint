@@ -936,8 +936,8 @@ describe("Marked secondary damage replays", () => {
     MBT_TEST_TIMEOUT_MS,
   );
 
-  // Red until #1471: the damage of the released Acid Splash opens another
-  // Reaction, and the engine then loses the attack that it interrupted.
+  // The damage of the released Acid Splash opens another Reaction, and the
+  // attack that it interrupted goes on after it.
   test("replays paid Ready children before and between marked damage Reactions", () => {
     const initial = breathWeaponBattle({
       markedSecondaryDamage: true,

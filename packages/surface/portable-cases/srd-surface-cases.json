@@ -256,8 +256,8 @@
                 "kind": "item_bundle",
                 "items": [
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Greataxe"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_greataxe"
                   },
                   {
                     "kind": "unit_ref",
@@ -429,8 +429,8 @@
                     "itemName": "Leather Armor"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Dagger",
+                    "kind": "unit_ref",
+                    "unitId": "weapon_dagger",
                     "quantity": 2
                   },
                   {
@@ -1941,8 +1941,10 @@
                     "unitId": "weapon_sickle"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Druidic Focus (Quarterstaff)"
+                    "kind": "unit_ref_with_spellcasting_focus",
+                    "authoredItemId": "Druidic Focus (Quarterstaff)",
+                    "unitId": "weapon_quarterstaff",
+                    "spellcastingFocusKind": "druidic"
                   },
                   {
                     "kind": "draft_owned_item",
@@ -2658,12 +2660,12 @@
                     "unitId": "armor_chain_mail"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Greatsword"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_greatsword"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Flail"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_flail"
                   },
                   {
                     "kind": "unit_ref",
@@ -2686,16 +2688,16 @@
                     "unitId": "armor_studded_leather_armor"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Scimitar"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_scimitar"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Shortsword"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_shortsword"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Longbow"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_longbow"
                   },
                   {
                     "kind": "draft_owned_item",
@@ -2880,12 +2882,12 @@
                 "kind": "item_bundle",
                 "items": [
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Spear"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_spear"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Dagger",
+                    "kind": "unit_ref",
+                    "unitId": "weapon_dagger",
                     "quantity": 5
                   },
                   {
@@ -3052,8 +3054,8 @@
                     "itemName": "Shield"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Longsword"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_longsword"
                   },
                   {
                     "kind": "unit_ref",
@@ -3546,16 +3548,16 @@
                     "itemName": "Studded Leather Armor"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Scimitar"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_scimitar"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Shortsword"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_shortsword"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Longbow"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_longbow"
                   },
                   {
                     "kind": "draft_owned_item",
@@ -4189,17 +4191,17 @@
                     "unitId": "armor_leather"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Dagger",
+                    "kind": "unit_ref",
+                    "unitId": "weapon_dagger",
                     "quantity": 2
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Shortsword"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_shortsword"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Shortbow"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_shortbow"
                   },
                   {
                     "kind": "draft_owned_item",
@@ -4403,12 +4405,12 @@
                 "kind": "item_bundle",
                 "items": [
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Spear"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_spear"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Dagger",
+                    "kind": "unit_ref",
+                    "unitId": "weapon_dagger",
                     "quantity": 2
                   },
                   {
@@ -5150,8 +5152,8 @@
                     "unitId": "weapon_sickle"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Dagger",
+                    "kind": "unit_ref",
+                    "unitId": "weapon_dagger",
                     "quantity": 2
                   },
                   {
@@ -112295,8 +112297,8 @@
                 "kind": "item_bundle",
                 "items": [
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Greataxe"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_greataxe"
                   },
                   {
                     "kind": "unit_ref",
@@ -113565,8 +113567,8 @@
                 "kind": "item_bundle",
                 "items": [
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Greataxe"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_greataxe"
                   },
                   {
                     "kind": "unit_ref",
@@ -113721,8 +113723,8 @@
                 "kind": "item_bundle",
                 "items": [
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Greataxe"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_greataxe"
                   },
                   {
                     "kind": "unit_ref",
@@ -114094,6 +114096,13 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[0].startingEquipment[0].items[0].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_greataxe",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[0].startingEquipment[0].items[1].unitId",
               "targetKind": "unit",
               "targetId": "weapon_handaxe",
@@ -114189,6 +114198,13 @@
               "targetKind": "unit",
               "targetId": "barbarian_brutal_strike",
               "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[1].startingEquipment[0].items[0].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_greataxe",
+              "relation": "item-reference"
             },
             {
               "code": "dangling-authored-dependency",
@@ -114404,6 +114420,20 @@
               "targetKind": "unit",
               "targetId": "class_barbarian",
               "priorPath": "$.units[0].id"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].startingEquipment[0].items[0].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_greataxe",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[1].startingEquipment[0].items[0].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_greataxe",
+              "relation": "item-reference"
             }
           ]
         }
@@ -118016,8 +118046,8 @@
                 "kind": "item_bundle",
                 "items": [
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Greataxe"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_greataxe"
                   },
                   {
                     "kind": "unit_ref",
@@ -118373,8 +118403,8 @@
                 "kind": "item_bundle",
                 "items": [
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Greataxe"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_greataxe"
                   },
                   {
                     "kind": "unit_ref",
@@ -120108,8 +120138,8 @@
                 "kind": "item_bundle",
                 "items": [
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Greataxe"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_greataxe"
                   },
                   {
                     "kind": "unit_ref",
@@ -120281,8 +120311,8 @@
                     "itemName": "Leather Armor"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Dagger",
+                    "kind": "unit_ref",
+                    "unitId": "weapon_dagger",
                     "quantity": 2
                   },
                   {
@@ -121793,8 +121823,10 @@
                     "unitId": "weapon_sickle"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Druidic Focus (Quarterstaff)"
+                    "kind": "unit_ref_with_spellcasting_focus",
+                    "authoredItemId": "Druidic Focus (Quarterstaff)",
+                    "unitId": "weapon_quarterstaff",
+                    "spellcastingFocusKind": "druidic"
                   },
                   {
                     "kind": "draft_owned_item",
@@ -122510,12 +122542,12 @@
                     "unitId": "armor_chain_mail"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Greatsword"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_greatsword"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Flail"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_flail"
                   },
                   {
                     "kind": "unit_ref",
@@ -122538,16 +122570,16 @@
                     "unitId": "armor_studded_leather_armor"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Scimitar"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_scimitar"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Shortsword"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_shortsword"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Longbow"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_longbow"
                   },
                   {
                     "kind": "draft_owned_item",
@@ -122732,12 +122764,12 @@
                 "kind": "item_bundle",
                 "items": [
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Spear"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_spear"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Dagger",
+                    "kind": "unit_ref",
+                    "unitId": "weapon_dagger",
                     "quantity": 5
                   },
                   {
@@ -122904,8 +122936,8 @@
                     "itemName": "Shield"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Longsword"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_longsword"
                   },
                   {
                     "kind": "unit_ref",
@@ -123398,16 +123430,16 @@
                     "itemName": "Studded Leather Armor"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Scimitar"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_scimitar"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Shortsword"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_shortsword"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Longbow"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_longbow"
                   },
                   {
                     "kind": "draft_owned_item",
@@ -124041,17 +124073,17 @@
                     "unitId": "armor_leather"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Dagger",
+                    "kind": "unit_ref",
+                    "unitId": "weapon_dagger",
                     "quantity": 2
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Shortsword"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_shortsword"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Shortbow"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_shortbow"
                   },
                   {
                     "kind": "draft_owned_item",
@@ -124255,12 +124287,12 @@
                 "kind": "item_bundle",
                 "items": [
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Spear"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_spear"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Dagger",
+                    "kind": "unit_ref",
+                    "unitId": "weapon_dagger",
                     "quantity": 2
                   },
                   {
@@ -125002,8 +125034,8 @@
                     "unitId": "weapon_sickle"
                   },
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Dagger",
+                    "kind": "unit_ref",
+                    "unitId": "weapon_dagger",
                     "quantity": 2
                   },
                   {
@@ -130735,6 +130767,13 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[0].startingEquipment[0].items[0].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_greataxe",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[0].startingEquipment[0].items[1].unitId",
               "targetKind": "unit",
               "targetId": "weapon_handaxe",
@@ -130795,6 +130834,13 @@
               "targetKind": "unit",
               "targetId": "bard_magical_secrets",
               "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[1].startingEquipment[0].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_dagger",
+              "relation": "item-reference"
             },
             {
               "code": "dangling-authored-dependency",
@@ -130903,6 +130949,13 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[3].startingEquipment[0].items[3].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_quarterstaff",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[4].featureGrants[0].unitId",
               "targetKind": "unit",
               "targetId": "fighter_fighting_style",
@@ -131001,6 +131054,20 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[4].startingEquipment[0].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_greatsword",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[4].startingEquipment[0].items[2].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_flail",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[4].startingEquipment[0].items[3].unitId",
               "targetKind": "unit",
               "targetId": "weapon_javelin",
@@ -131011,6 +131078,27 @@
               "path": "$.units[4].startingEquipment[1].items[0].unitId",
               "targetKind": "unit",
               "targetId": "armor_studded_leather_armor",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[4].startingEquipment[1].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_scimitar",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[4].startingEquipment[1].items[2].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_shortsword",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[4].startingEquipment[1].items[3].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_longbow",
               "relation": "item-reference"
             },
             {
@@ -131106,6 +131194,20 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[5].startingEquipment[0].items[0].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_spear",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[5].startingEquipment[0].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_dagger",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[6].featureGrants[0].unitId",
               "targetKind": "unit",
               "targetId": "paladin_lay_on_hands",
@@ -131166,6 +131268,13 @@
               "targetKind": "unit",
               "targetId": "paladin_radiant_strikes",
               "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[6].startingEquipment[0].items[2].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_longsword",
+              "relation": "item-reference"
             },
             {
               "code": "dangling-authored-dependency",
@@ -131243,6 +131352,27 @@
               "targetKind": "unit",
               "targetId": "ranger_ability_score_improvement_l12",
               "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[7].startingEquipment[0].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_scimitar",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[7].startingEquipment[0].items[2].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_shortsword",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[7].startingEquipment[0].items[3].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_longbow",
+              "relation": "item-reference"
             },
             {
               "code": "dangling-authored-dependency",
@@ -131344,6 +131474,27 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[8].startingEquipment[0].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_dagger",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[8].startingEquipment[0].items[2].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_shortsword",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[8].startingEquipment[0].items[3].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_shortbow",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[9].featureGrants[0].unitId",
               "targetKind": "unit",
               "targetId": "sorcerer_innate_sorcery",
@@ -131362,6 +131513,20 @@
               "targetKind": "unit",
               "targetId": "sorcerer_ability_score_improvement_l4",
               "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[9].startingEquipment[0].items[0].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_spear",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[9].startingEquipment[0].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_dagger",
+              "relation": "item-reference"
             },
             {
               "code": "dangling-authored-dependency",
@@ -131403,6 +131568,13 @@
               "path": "$.units[10].startingEquipment[0].items[1].unitId",
               "targetKind": "unit",
               "targetId": "weapon_sickle",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[10].startingEquipment[0].items[2].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_dagger",
               "relation": "item-reference"
             },
             {
@@ -134566,6 +134738,146 @@
               "targetKind": "unit",
               "targetId": "cleric_channel_divinity",
               "relation": "resource-link"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].startingEquipment[0].items[0].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_greataxe",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[1].startingEquipment[0].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_dagger",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[10].startingEquipment[0].items[2].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_dagger",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[3].startingEquipment[0].items[3].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_quarterstaff",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[4].startingEquipment[0].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_greatsword",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[4].startingEquipment[0].items[2].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_flail",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[4].startingEquipment[1].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_scimitar",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[4].startingEquipment[1].items[2].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_shortsword",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[4].startingEquipment[1].items[3].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_longbow",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[5].startingEquipment[0].items[0].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_spear",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[5].startingEquipment[0].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_dagger",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[6].startingEquipment[0].items[2].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_longsword",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[7].startingEquipment[0].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_scimitar",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[7].startingEquipment[0].items[2].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_shortsword",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[7].startingEquipment[0].items[3].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_longbow",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[8].startingEquipment[0].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_dagger",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[8].startingEquipment[0].items[2].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_shortsword",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[8].startingEquipment[0].items[3].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_shortbow",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[9].startingEquipment[0].items[0].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_spear",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[9].startingEquipment[0].items[1].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_dagger",
+              "relation": "item-reference"
             }
           ]
         }
@@ -135507,8 +135819,8 @@
                 "kind": "item_bundle",
                 "items": [
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Greataxe"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_greataxe"
                   },
                   {
                     "kind": "unit_ref",
@@ -135873,6 +136185,13 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[0].startingEquipment[0].items[0].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_greataxe",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[0].startingEquipment[0].items[1].unitId",
               "targetKind": "unit",
               "targetId": "weapon_handaxe",
@@ -135979,6 +136298,13 @@
               "path": "$.units[0].startingEquipment[0].items[1].unitId",
               "targetKind": "unit",
               "targetId": "weapon_handaxe",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].startingEquipment[0].items[0].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_greataxe",
               "relation": "item-reference"
             }
           ]
@@ -347998,8 +348324,8 @@
                 "kind": "item_bundle",
                 "items": [
                   {
-                    "kind": "draft_owned_item",
-                    "itemName": "Greataxe"
+                    "kind": "unit_ref",
+                    "unitId": "weapon_greataxe"
                   },
                   {
                     "kind": "unit_ref",
@@ -348364,6 +348690,13 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[0].startingEquipment[0].items[0].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_greataxe",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[0].startingEquipment[0].items[1].unitId",
               "targetKind": "unit",
               "targetId": "weapon_handaxe",
@@ -348470,6 +348803,13 @@
               "path": "$.units[0].startingEquipment[0].items[1].unitId",
               "targetKind": "unit",
               "targetId": "weapon_handaxe",
+              "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].startingEquipment[0].items[0].unitId",
+              "targetKind": "unit",
+              "targetId": "weapon_greataxe",
               "relation": "item-reference"
             }
           ]

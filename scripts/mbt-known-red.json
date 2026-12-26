@@ -6,11 +6,6 @@
     "onlySomeSeeds": true
   },
   {
-    "file": "packages/battle-runtime/src/dragonborn-breath-weapon-runtime.mbt.test.ts",
-    "test": "Marked secondary damage replays > replays paid Ready children before and between marked damage Reactions",
-    "issue": 1471
-  },
-  {
     "file": "packages/battle-runtime/src/reaction-interrupt-routes.mbt.test.ts",
     "test": "reaction and interrupt reducer route connectors > routes interrupt stack resume through explicit battle owners",
     "issue": 1442,

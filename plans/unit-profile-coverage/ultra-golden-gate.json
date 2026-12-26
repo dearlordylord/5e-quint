@@ -64,8 +64,8 @@
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 103,
-              "numerator": 103,
+              "denominator": 129,
+              "numerator": 129,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -118,7 +118,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 75,
+          "blockingCount": 74,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -127,7 +127,7 @@
             },
             "playedUnits": {
               "denominator": 80,
-              "numerator": 5
+              "numerator": 6
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -401,7 +401,6 @@
             "fighter_fighting_style",
             "fighter_second_wind",
             "fighter_weapon_mastery",
-            "fire_bolt",
             "fog_cloud",
             "grease",
             "guidance",
@@ -526,8 +525,8 @@
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 126,
-              "numerator": 126,
+              "denominator": 152,
+              "numerator": 152,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -580,7 +579,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 91,
+          "blockingCount": 90,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -589,7 +588,7 @@
             },
             "playedUnits": {
               "denominator": 96,
-              "numerator": 5
+              "numerator": 6
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -870,7 +869,6 @@
             "fighter_second_wind",
             "fighter_tactical_mind",
             "fighter_weapon_mastery",
-            "fire_bolt",
             "fog_cloud",
             "grease",
             "guidance",
@@ -1007,8 +1005,8 @@
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 131,
-              "numerator": 131,
+              "denominator": 157,
+              "numerator": 157,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -1073,7 +1071,7 @@
             ],
             "scopeId": "level-1-3"
           },
-          "blockingCount": 142,
+          "blockingCount": 141,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1082,7 +1080,7 @@
             },
             "playedUnits": {
               "denominator": 148,
-              "numerator": 6
+              "numerator": 7
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1206,7 +1204,6 @@
             "fighter_second_wind",
             "fighter_tactical_mind",
             "fighter_weapon_mastery",
-            "fire_bolt",
             "flame_blade",
             "flaming_sphere",
             "fog_cloud",
@@ -1403,8 +1400,8 @@
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 144,
-              "numerator": 144,
+              "denominator": 170,
+              "numerator": 170,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -1469,7 +1466,7 @@
             ],
             "scopeId": "level-1-4"
           },
-          "blockingCount": 155,
+          "blockingCount": 154,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1478,7 +1475,7 @@
             },
             "playedUnits": {
               "denominator": 161,
-              "numerator": 6
+              "numerator": 7
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1607,7 +1604,6 @@
             "fighter_second_wind",
             "fighter_tactical_mind",
             "fighter_weapon_mastery",
-            "fire_bolt",
             "flame_blade",
             "flaming_sphere",
             "fog_cloud",
@@ -1813,8 +1809,8 @@
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 160,
-              "numerator": 160,
+              "denominator": 186,
+              "numerator": 186,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -1879,7 +1875,7 @@
             ],
             "scopeId": "level-1-5"
           },
-          "blockingCount": 181,
+          "blockingCount": 180,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1888,7 +1884,7 @@
             },
             "playedUnits": {
               "denominator": 187,
-              "numerator": 6
+              "numerator": 7
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2026,7 +2022,6 @@
             "fighter_tactical_mind",
             "fighter_tactical_shift",
             "fighter_weapon_mastery",
-            "fire_bolt",
             "fireball",
             "flame_blade",
             "flaming_sphere",
@@ -2259,8 +2254,8 @@
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 164,
-              "numerator": 164,
+              "denominator": 190,
+              "numerator": 190,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -2325,7 +2320,7 @@
             ],
             "scopeId": "level-1-6"
           },
-          "blockingCount": 190,
+          "blockingCount": 189,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2334,7 +2329,7 @@
             },
             "playedUnits": {
               "denominator": 196,
-              "numerator": 6
+              "numerator": 7
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2476,7 +2471,6 @@
             "fighter_tactical_mind",
             "fighter_tactical_shift",
             "fighter_weapon_mastery",
-            "fire_bolt",
             "fireball",
             "flame_blade",
             "flaming_sphere",
@@ -2720,8 +2714,8 @@
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 173,
-              "numerator": 173,
+              "denominator": 199,
+              "numerator": 199,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -2786,7 +2780,7 @@
             ],
             "scopeId": "level-1-7"
           },
-          "blockingCount": 200,
+          "blockingCount": 199,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2795,7 +2789,7 @@
             },
             "playedUnits": {
               "denominator": 206,
-              "numerator": 6
+              "numerator": 7
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2942,7 +2936,6 @@
             "fighter_tactical_mind",
             "fighter_tactical_shift",
             "fighter_weapon_mastery",
-            "fire_bolt",
             "fireball",
             "flame_blade",
             "flaming_sphere",
@@ -3195,8 +3188,8 @@
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 185,
-              "numerator": 185,
+              "denominator": 211,
+              "numerator": 211,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -3261,7 +3254,7 @@
             ],
             "scopeId": "level-1-8"
           },
-          "blockingCount": 201,
+          "blockingCount": 200,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3270,7 +3263,7 @@
             },
             "playedUnits": {
               "denominator": 207,
-              "numerator": 6
+              "numerator": 7
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3417,7 +3410,6 @@
             "fighter_tactical_mind",
             "fighter_tactical_shift",
             "fighter_weapon_mastery",
-            "fire_bolt",
             "fireball",
             "flame_blade",
             "flaming_sphere",
@@ -3671,8 +3663,8 @@
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 193,
-              "numerator": 193,
+              "denominator": 219,
+              "numerator": 219,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -3725,7 +3717,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 210,
+          "blockingCount": 209,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3734,7 +3726,7 @@
             },
             "playedUnits": {
               "denominator": 217,
-              "numerator": 7
+              "numerator": 8
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3885,7 +3877,6 @@
             "fighter_tactical_mind",
             "fighter_tactical_shift",
             "fighter_weapon_mastery",
-            "fire_bolt",
             "fireball",
             "flame_blade",
             "flame_strike",
@@ -4144,8 +4135,8 @@
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 200,
-              "numerator": 200,
+              "denominator": 226,
+              "numerator": 226,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -4198,7 +4189,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 220,
+          "blockingCount": 219,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -4207,7 +4198,7 @@
             },
             "playedUnits": {
               "denominator": 228,
-              "numerator": 8
+              "numerator": 9
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -4362,7 +4353,6 @@
             "fighter_tactical_mind",
             "fighter_tactical_shift",
             "fighter_weapon_mastery",
-            "fire_bolt",
             "fireball",
             "flame_blade",
             "flame_strike",

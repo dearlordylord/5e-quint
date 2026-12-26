@@ -262,7 +262,6 @@ const driverSchema = {
   doCommandFollowFleePartialRejected: {},
   doCommandFollowFleeNoMovement: {},
   doCommandFollowFleeOpportunityAttack: {},
-  step: {},
 } as const;
 
 function createDriver() {
@@ -275,12 +274,6 @@ function createDriver() {
 
     function replay(scenario: ReplayScenario): void {
       projection = applyScenario(scenario);
-    }
-
-    function replayNext(): void {
-      const scenario = scenarios[projection.replayIndex + 1];
-      if (scenario === undefined || scenario === "init") return;
-      replay(scenario);
     }
 
     return {
@@ -326,7 +319,6 @@ function createDriver() {
         replay("command-follow-flee-no-movement"),
       doCommandFollowFleeOpportunityAttack: () =>
         replay("command-follow-flee-opportunity-attack"),
-      step: replayNext,
       getState: () => projection,
     };
   });

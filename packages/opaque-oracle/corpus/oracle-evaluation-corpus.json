@@ -8515,8 +8515,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Greataxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_greataxe",
                   "quantity": 1
                 },
                 {
@@ -15333,8 +15333,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Greataxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_greataxe",
                   "quantity": 1
                 },
                 {
@@ -21828,8 +21828,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Greataxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_greataxe",
                   "quantity": 1
                 },
                 {
@@ -21950,7 +21950,7 @@
                     "tag": "action",
                     "actorId": "corpus:character",
                     "action": "attack",
-                    "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"oracle:battle\\\",\\\"combatantId\\\":\\\"corpus:character\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":2}",
+                    "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"oracle:battle\\\",\\\"combatantId\\\":\\\"corpus:character\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":3}",
                     "attackAbility": "str",
                     "attackDamageType": "slashing",
                     "weaponDelivery": "thrown"
@@ -21967,7 +21967,7 @@
                     "tag": "action",
                     "actorId": "corpus:character",
                     "action": "attack",
-                    "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"oracle:battle\\\",\\\"combatantId\\\":\\\"corpus:character\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":2}",
+                    "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"oracle:battle\\\",\\\"combatantId\\\":\\\"corpus:character\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":3}",
                     "attackAbility": "str",
                     "attackDamageType": "slashing",
                     "weaponDelivery": "thrown",
@@ -21992,7 +21992,7 @@
                     "tag": "action",
                     "actorId": "corpus:character",
                     "action": "attack",
-                    "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"oracle:battle\\\",\\\"combatantId\\\":\\\"corpus:character\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":2}",
+                    "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"oracle:battle\\\",\\\"combatantId\\\":\\\"corpus:character\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":3}",
                     "attackAbility": "str",
                     "attackDamageType": "slashing",
                     "weaponDelivery": "thrown",
@@ -28495,8 +28495,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Greataxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_greataxe",
                   "quantity": 1
                 },
                 {
@@ -34855,8 +34855,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Greataxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_greataxe",
                   "quantity": 1
                 },
                 {
@@ -41463,8 +41463,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Greataxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_greataxe",
                   "quantity": 1
                 },
                 {
@@ -48073,8 +48073,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Greataxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_greataxe",
                   "quantity": 1
                 },
                 {
@@ -54738,8 +54738,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Greataxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_greataxe",
                   "quantity": 1
                 },
                 {
@@ -61483,8 +61483,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Greataxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_greataxe",
                   "quantity": 1
                 },
                 {
@@ -68167,8 +68167,8 @@
                   "quantity": 1
                 },
                 {
-                  "kind": "authoredStartingItem",
-                  "itemName": "Greataxe",
+                  "kind": "catalogItem",
+                  "itemId": "main:weapon_greataxe",
                   "quantity": 1
                 },
                 {

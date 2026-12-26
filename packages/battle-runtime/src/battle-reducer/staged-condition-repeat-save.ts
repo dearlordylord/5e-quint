@@ -335,6 +335,24 @@ export function checkSaveGatedConditionWithRepeatDamageRepeatSaveFills(input: {
   readonly fills: readonly SavingThrowOutcomeFill[];
 }): SaveGatedConditionWithRepeatDamageRepeatSaveFillCheckResult {
   const { holes } = input;
+  // One damage can ask two creatures for this save. A wrong answer is refused
+  // while the other save is still open: kept, it would make every later answer
+  // wrong.
+  const wrongAnswerIssue = holes
+    .flatMap((hole) =>
+      input.fills
+        .filter((fill) => fill.holeId === hole.holeId)
+        .map((fill) =>
+          validateSaveGatedConditionWithRepeatRepeatSavingThrowOutcome(
+            fill.value,
+            hole.saveGatedConditionRepeatSave.targetId,
+          ),
+        ),
+    )
+    .find((issue): issue is string => issue !== null);
+  if (wrongAnswerIssue !== undefined) {
+    return { tag: "invalid", message: wrongAnswerIssue };
+  }
   const missingHoles = holes.filter(
     (hole) => !input.fills.some((fill) => fill.holeId === hole.holeId),
   );
@@ -349,33 +367,7 @@ export function checkSaveGatedConditionWithRepeatDamageRepeatSaveFills(input: {
     };
   }
   /* v8 ignore stop -- @preserve */
-  const invalidFillIssue = input.fills
-    .map((fill) =>
-      saveGatedConditionWithRepeatDamageRepeatSaveFillIssue(fill, holes),
-    )
-    .find((issue): issue is string => issue !== null);
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (invalidFillIssue !== undefined) {
-    return {
-      tag: "invalid",
-      message: invalidFillIssue,
-    };
-  }
-  /* v8 ignore stop -- @preserve */
   return { tag: "ok", holes };
-}
-
-function saveGatedConditionWithRepeatDamageRepeatSaveFillIssue(
-  fill: SavingThrowOutcomeFill,
-  holes: readonly BattleSaveGatedConditionRepeatSavingThrowOutcomeHole[],
-): string | null {
-  const hole = holes.find((candidate) => candidate.holeId === fill.holeId);
-  return hole === undefined
-    ? STAGED_CONDITION_DAMAGE_REPEAT_SAVE_FILL_HOLE_MISMATCH_MESSAGE
-    : validateSaveGatedConditionWithRepeatRepeatSavingThrowOutcome(
-        fill.value,
-        hole.saveGatedConditionRepeatSave.targetId,
-      );
 }
 
 export function validateSaveGatedConditionWithRepeatRepeatSavingThrowOutcome(

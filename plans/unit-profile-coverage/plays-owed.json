@@ -197,7 +197,6 @@
   "fighter_weapon_mastery character-sheet.weapon-mastery-class-level-reselection sheet",
   "find_familiar spell.companion-lifecycle battle subset",
   "find_familiar character-sheet.find-familiar-ritual-progress sheet subset",
-  "fire_bolt spell.invocation-damage-save-or-attack battle",
   "fire_shield spell.invocation-melee-hit-retaliatory-damage battle subset",
   "fireball spell.invocation-damage-save-or-attack battle",
   "flame_blade spell.invocation-spell-created-held-object battle",

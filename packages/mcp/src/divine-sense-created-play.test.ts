@@ -48,6 +48,22 @@ const FinalizedSchema = Schema.Struct({
   }),
 });
 
+/** A loadout question's id ends with its slot, as `:s:weapon`. */
+const loadoutSlotOf = (holeId: string) =>
+  /^cc:loadout-source:.*:s:([a-z_]+)$/.exec(holeId)?.[1];
+
+/** Creation closes a loadout slot after one answer. */
+const oneLoadoutQuestionPerSlot = <Input extends { readonly holeId: string }>(
+  inputs: readonly Input[],
+): readonly Input[] =>
+  inputs.filter(
+    ({ holeId }, index) =>
+      loadoutSlotOf(holeId) === undefined ||
+      inputs.findIndex(
+        (other) => loadoutSlotOf(other.holeId) === loadoutSlotOf(holeId),
+      ) === index,
+  );
+
 /**
  * Makes a character with the creation tools. Each question they ask takes
  * the pick named by the end of its id, or else its first options.
@@ -66,9 +82,10 @@ async function created(
       { draftId, expectedRevision: revision, fills },
     );
     if (refused) throw new Error(text);
-    fills = Schema.decodeUnknownSync(ChoicesSchema)(
-      json,
-    ).operation.result.creationInputs.map(({ holeId, fillSchema }) => {
+    fills = oneLoadoutQuestionPerSlot(
+      Schema.decodeUnknownSync(ChoicesSchema)(json).operation.result
+        .creationInputs,
+    ).map(({ holeId, fillSchema }) => {
       const { optionIds } =
         Schema.decodeUnknownSync(OptionsSchema)(fillSchema).properties;
       const options =

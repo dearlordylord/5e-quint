@@ -192,6 +192,7 @@ function pushUseEntry(
             targetId,
             upToFeet: PUSH_FEET,
           },
+          state,
           input.fills,
           step,
         );
@@ -205,12 +206,12 @@ function pushUseEntry(
           state:
             disposition.kind === "pushed"
               ? endGrapplesAfterStraightAwayPush(
-                  state,
+                  answer.state,
                   attacker.combatantId,
                   targetId,
                   movementFeet(distanceBeforeFeet + disposition.distanceFeet),
                 )
-              : state,
+              : answer.state,
           shovePushes: [{ targetId, disposition }],
           movedCreatureIds: [],
         };

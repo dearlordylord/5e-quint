@@ -248,7 +248,7 @@
         , quantity = None Natural
         , unitId = Some "weapon_sickle"
         }
-      , { itemName = Some "Dagger", kind = "draft_owned_item", quantity = Some 2, unitId = None Text }
+      , { itemName = None Text, kind = "unit_ref", quantity = Some 2, unitId = Some "weapon_dagger" }
       , { itemName = Some "Arcane Focus (orb)"
         , kind = "draft_owned_item"
         , quantity = None Natural
