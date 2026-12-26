@@ -169,6 +169,8 @@ const BATTLE_RUNTIME_LEAF_MODULES = new Set([
   "battle-runtime-command-ordering.qnt",
   "battle-runtime-compelled-next-turn-behavior.qnt",
   "battle-runtime-duplicate-hit-interception.qnt",
+  "battle-runtime-flaming-sphere-facts.qnt",
+  "battle-runtime-flaming-sphere-hazard-ram.qnt",
   "battle-runtime-held-item-charge-activation.qnt",
   "battle-runtime-hit-point-restoration-ordering.qnt",
   "battle-runtime-magic-missile-facts.qnt",
@@ -214,11 +216,6 @@ const ALLOWLIST = {
     classification: "computed oracle",
     rationale:
       "condition source, duration, slot, and concentration projections depend on mutable lifecycle state",
-  },
-  "battle-runtime-flaming-sphere-hazard-ram.mbt.qnt": {
-    classification: "computed oracle",
-    rationale:
-      "active sphere, bonus action, slot, ram movement, saving throw, and target vitals all mutate through the reducer",
   },
   "battle-runtime-insect-plague-area-hazard.mbt.qnt": {
     classification: "computed oracle",
