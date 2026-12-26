@@ -4355,27 +4355,6 @@ function interruptDecisionFill(
   return { kind: "interruptDecision", holeId: hole.holeId, value };
 }
 
-function spellTargetFill(
-  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
-  sourceProcedureRef: BattleProcedureExecutionRef,
-  sourceCombatantId: CombatantId,
-  targetId: CombatantId,
-): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value: targetId,
-    spatialFacts: [
-      {
-        kind: "spellTarget",
-        casterId: sourceCombatantId,
-        targetId,
-        sourceProcedureRef,
-      },
-    ],
-  };
-}
-
 function attackRollFill(
   hole: Extract<BattleHole, { readonly kind: "attackRoll" }>,
   value: { readonly total: number; readonly naturalD20: number },
