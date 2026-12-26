@@ -505,7 +505,7 @@ const selectedUnitIdentityReplays = [
         expected: expectedProjection({
           actionAvailable: false,
           reactionAvailable: false,
-          actorHp: 9,
+          actorHp: 10,
           lastResult: "resolved",
         }),
       },
@@ -1325,7 +1325,8 @@ function createRuleCoreFeatureDriver(
         resolveReactionDamageReduction({
           unitId: "rogue_uncanny_dodge",
           modifierKind: "attackDamageReduction",
-          damageRoll: 6,
+          // Odd, so that rounding down shows.
+          damageRoll: 5,
         });
         featureUsesRemaining = 1;
       },
@@ -2010,7 +2011,7 @@ const tableRows: ReadonlyArray<
     expectedProjection({
       actionAvailable: false,
       reactionAvailable: false,
-      actorHp: 9,
+      actorHp: 10,
       lastResult: "resolved",
     }),
   ],
