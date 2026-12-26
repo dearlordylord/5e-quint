@@ -1,15 +1,15 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.scalar-buff
 import { describe, it } from "vitest";
-
 import {
   MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
+
+import {
   createScalarBuffDriver,
   createScalarBuffRouteDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   reducerRoutedScalarBuffStateCheck,
-  run,
   scalarBuffStateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 
@@ -17,7 +17,7 @@ describe("scalar buff MBT", () => {
   it(
     "replays Longstrider target-specific Speed increase",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-scalar-buff.mbt.qnt",
@@ -25,9 +25,7 @@ describe("scalar buff MBT", () => {
         init: "init",
         step: "step",
         driver: createScalarBuffDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(2),
+        maxSteps: 2,
         stateCheck: scalarBuffStateCheck,
       });
     },
@@ -37,7 +35,7 @@ describe("scalar buff MBT", () => {
   it(
     "observes Longstrider qRoute through public reducer entrypoints",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-scalar-buff.route.mbt.qnt",
@@ -45,9 +43,7 @@ describe("scalar buff MBT", () => {
         init: "init",
         step: "step",
         driver: createScalarBuffRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(2),
+        maxSteps: 2,
         stateCheck: reducerRoutedScalarBuffStateCheck,
       });
     },

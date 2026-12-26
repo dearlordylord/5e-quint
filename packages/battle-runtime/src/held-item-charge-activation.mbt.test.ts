@@ -6,12 +6,7 @@ import { HELD_ITEM_LAST_CHARGE_DESTRUCTION } from "@dnd/surface/surface/schema";
 import { expect, it } from "vitest";
 import {
   defineDriver,
-  focusedMbtMaxSteps,
-  MBT_TEST_TIMEOUT_MS,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
@@ -29,6 +24,11 @@ import {
   startActivation,
 } from "./battle-reducer/held-item-charge-activation.test-support.ts";
 import { effectiveHeldOwnedItem } from "./battle-reducer/character-effective-loadout.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const driverSchema = {
   init: {},
@@ -154,7 +154,7 @@ function normalizeQuintState(raw: unknown) {
 it(
   "replays a retained held activation and pays the same copy once on each valid turn",
   async () => {
-    await run({
+    await runMbt({
       spec: mbtSpecPath(
         import.meta.dirname,
         "battle-runtime-held-item-charge-activation.mbt.qnt",
@@ -162,9 +162,7 @@ it(
       init: "init",
       step: "step",
       driver: createDriver(),
-      backend: "typescript",
-      nTraces: mbtTraceCount(),
-      maxSteps: focusedMbtMaxSteps(4),
+      maxSteps: 4,
       stateCheck: stateCheck(normalizeQuintState, (runtime, quint) => {
         expect(runtime).toEqual(quint);
         return true;
@@ -347,7 +345,7 @@ function createTerminalDriver() {
 it.each(["initDestroy", "initSurvive"])(
   "replays retained terminal rolls with %s",
   async (init) => {
-    await run({
+    await runMbt({
       spec: mbtSpecPath(
         import.meta.dirname,
         "battle-runtime-held-item-last-charge-destruction.mbt.qnt",
@@ -355,9 +353,7 @@ it.each(["initDestroy", "initSurvive"])(
       init,
       step: "step",
       driver: createTerminalDriver(),
-      backend: "typescript",
-      nTraces: mbtTraceCount(),
-      maxSteps: focusedMbtMaxSteps(4),
+      maxSteps: 4,
       stateCheck: stateCheck(
         (raw) => ({
           ...normalizeQuintState(raw),

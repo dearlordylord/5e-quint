@@ -25,19 +25,14 @@ import {
 } from "./battle-runtime.test-support.ts";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { combatantEffectiveSize } from "./battle-reducer/druid-wild-shape.ts";
@@ -81,6 +76,11 @@ import {
   type BattleRuntimeContext,
   type BattleState,
 } from "./index.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const noDamageResolved = -1;
 
@@ -291,7 +291,7 @@ describe("Enlarge/Reduce creature size-change lifecycle MBT parity", () => {
   it(
     "matches the TS reducer slice against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-creature-size-change-lifecycle.mbt.qnt",
@@ -299,9 +299,7 @@ describe("Enlarge/Reduce creature size-change lifecycle MBT parity", () => {
         init: "init",
         step: "step",
         driver: createCreatureSizeChangeLifecycleDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(6),
+        maxSteps: 6,
         stateCheck: creatureSizeChangeStateCheck,
       });
     },

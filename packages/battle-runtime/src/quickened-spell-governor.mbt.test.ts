@@ -51,19 +51,14 @@ import {
   QUICKENED_SPELL_METAMAGIC_SELECTION,
 } from "./battle-reducer/metamagic.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintRecordField,
   quintStateRecord,
   quintVariantMappedValue,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
@@ -110,6 +105,11 @@ import {
   resolveBattleSubject,
   spellSlotInvocationRef,
 } from "./index.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const INVALID_KINDS = [
   "none",
@@ -758,7 +758,7 @@ describe("Quickened Spell governor MBT parity", () => {
   it(
     "matches the focused Quickened Spell governor slice against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-quickened-spell-governor.mbt.qnt",
@@ -766,10 +766,7 @@ describe("Quickened Spell governor MBT parity", () => {
         init: "init",
         step: "step",
         driver: createQuickenedSpellGovernorDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(4),
+        maxSteps: 4,
         stateCheck: quickenedSpellGovernorStateCheck,
       });
     },

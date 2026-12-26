@@ -60,19 +60,19 @@ import {
 import { battleMagicActionHealingPoolSupportForUnit } from "./unit-feature-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   quintRecordField,
   quintStateRecord,
-  run,
   stateCheck,
   type MbtWitnessLastResult,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 type AntimagicMagicalEffectInterdictionProjection = {
   readonly spellTargetAllowed: boolean;
@@ -108,7 +108,7 @@ describe("Antimagic Field magical-effect interdiction MBT", () => {
   it(
     "replays magical-effect target and delivery interdiction",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-magic-suppression-magical-effect-interdiction.mbt.qnt",
@@ -116,9 +116,7 @@ describe("Antimagic Field magical-effect interdiction MBT", () => {
         init: "init",
         step: "step",
         driver: createAntimagicMagicalEffectInterdictionDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(3),
+        maxSteps: 3,
         stateCheck: antimagicMagicalEffectInterdictionStateCheck,
       });
     },

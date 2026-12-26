@@ -20,26 +20,26 @@ import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
 // - UBIQUITOUS_LANGUAGE.md: Armor Class, Speed, Hit Point Maximum, Temporary
 //   Hit Points, Spell Invocation, and Spell Effect.
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeReducerRoute,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
   quintVariantMappedValue,
-  run,
   stateCheck,
   type ReducerRouteEvent,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import {
   battleReducerStartRouteEvent,
@@ -272,7 +272,7 @@ describe("scalar buff active-effects MBT parity", () => {
   it(
     "matches the focused scalar buff active-effects slice against bounded MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-scalar-buff-active-effects.mbt.qnt",
@@ -280,10 +280,7 @@ describe("scalar buff active-effects MBT parity", () => {
         init: "init",
         step: "step",
         driver: createScalarBuffActiveEffectsDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(6),
+        maxSteps: 6,
         stateCheck: scalarBuffActiveEffectsStateCheck,
       });
     },
@@ -293,7 +290,7 @@ describe("scalar buff active-effects MBT parity", () => {
   it(
     "observes scalar buff active-effect qRoute through public reducer entrypoints",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-scalar-buff-active-effects.route.mbt.qnt",
@@ -301,10 +298,7 @@ describe("scalar buff active-effects MBT parity", () => {
         init: "init",
         step: "step",
         driver: createScalarBuffActiveEffectsRouteDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(6),
+        maxSteps: 6,
         stateCheck: scalarBuffRouteStateCheck,
       });
     },

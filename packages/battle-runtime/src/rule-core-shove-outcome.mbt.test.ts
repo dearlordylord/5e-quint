@@ -4,19 +4,19 @@ import {
   combatantConditions,
 } from "./battle-reducer/combatant-conditions.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanValue as booleanField,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintVariantTag,
   quintVariantValue,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import { battleTablePositionId } from "./index.ts";
 import {
@@ -230,7 +230,7 @@ describe("rule-core Shove outcome deterministic QNT replay", () => {
   it(
     "replays Shove Prone and push dispositions against battle-runtime reducers",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "rule-core-shove-outcome.mbt.qnt",
@@ -238,9 +238,7 @@ describe("rule-core Shove outcome deterministic QNT replay", () => {
         init: "init",
         step: "step",
         driver: createShoveOutcomeDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(shoveOutcomeReplayStepCount),
+        maxSteps: shoveOutcomeReplayStepCount,
         stateCheck: shoveOutcomeStateCheck,
       });
     },

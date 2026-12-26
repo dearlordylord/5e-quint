@@ -1,13 +1,8 @@
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.ORDINARY_OBJECT_PROCEDURE
 import {
-  MBT_TEST_TIMEOUT_MS,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { armorClass } from "@dnd/shared-algebras/armor-class-algebra";
@@ -27,6 +22,11 @@ import {
   requireHole,
   resolveBattleSubject,
 } from "./battle-runtime.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const scenarios = [
   "init",
@@ -108,7 +108,7 @@ describe("ordinary object Attack procedure deterministic QNT replay", () => {
   it(
     "covers target legality, Cover, roll ordering, hit and miss, and action spend",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-ordinary-object-attack.mbt.qnt",
@@ -116,9 +116,7 @@ describe("ordinary object Attack procedure deterministic QNT replay", () => {
         init: "init",
         step: "step",
         driver: createDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(6),
+        maxSteps: 6,
         stateCheck: stateCheck(normalizeQuintState, compareState),
       });
     },

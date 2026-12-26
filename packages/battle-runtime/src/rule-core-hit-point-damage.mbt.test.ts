@@ -5,14 +5,9 @@ import {
   combatantConditions,
 } from "./battle-reducer/combatant-conditions.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanValue as booleanField,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
@@ -42,6 +37,11 @@ import {
   type BattleState,
   type CombatantId,
 } from "./index.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const hitPointDamageScenarios = [
   "init",
@@ -186,7 +186,7 @@ describe("rule-core Hit Point damage deterministic QNT replay", () => {
   it(
     "replays positive-HP resolved damage against battle-runtime reducers",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "rule-core-hit-point-damage.mbt.qnt",
@@ -194,9 +194,7 @@ describe("rule-core Hit Point damage deterministic QNT replay", () => {
         init: "init",
         step: "step",
         driver: createHitPointDamageDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(hitPointDamageReplayStepCount),
+        maxSteps: hitPointDamageReplayStepCount,
         stateCheck: hitPointDamageStateCheck,
       });
     },

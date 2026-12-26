@@ -5,16 +5,16 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   createRogueSteadyAimDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   rogueSteadyAimStateCheck,
-  run,
   runSelectedUnitIdentityReplay,
   type RogueSteadyAimSelectedUnitIdentityReplay,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const rogueSteadyAimDriverSchema = {
   init: {},
@@ -89,7 +89,7 @@ describe("Rogue Steady Aim MBT", () => {
   it(
     "replays Bonus Action aim, movement rejection, next attack Advantage, Speed 0, and cleanup",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-rogue-steady-aim.mbt.qnt",
@@ -97,9 +97,7 @@ describe("Rogue Steady Aim MBT", () => {
         init: "init",
         step: "step",
         driver: createRogueSteadyAimDriver(rogueSteadyAimDriverSchema),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(4),
+        maxSteps: 4,
         stateCheck: rogueSteadyAimStateCheck,
       });
     },

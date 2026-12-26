@@ -2,9 +2,8 @@ import { rebuildCharacterSheet } from "./sheet-lifecycle.ts";
 import type { CharacterSheet, CharacterSheetInput } from "./sheet-types.ts";
 // KERNEL-COVERAGE: parity-witness SHEET.HP_REST_HIT_DICE.TRANSITIONS
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import * as path from "node:path";
 
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
+import { defineDriver, stateCheck } from "@firfi/quint-connect";
 import {
   abilityScoreAssignment,
   classUnitId,
@@ -18,6 +17,11 @@ import {
 } from "@dnd/surface/surface/unit-catalog";
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import {
   CHARACTER_SHEET_LONG_REST_BASE_TICKS,
@@ -163,21 +167,23 @@ const hpRestHitDiceStateCheck = stateCheck(
 );
 
 describe("Character Sheet HP/rest/Hit Dice deterministic QNT replay", () => {
-  it("replays HP lifecycle, rest gates, interruptions, and Hit Dice transitions", async () => {
-    await run({
-      spec: path.resolve(
-        import.meta.dirname,
-        "../character-sheet-hp-rest-hit-dice.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createHpRestHitDiceDriver(),
-      backend: "typescript",
-      nTraces: 1,
-      maxSteps: hpRestHitDiceReplayStepCount,
-      stateCheck: hpRestHitDiceStateCheck,
-    });
-  }, 120_000);
+  it(
+    "replays HP lifecycle, rest gates, interruptions, and Hit Dice transitions",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "character-sheet-hp-rest-hit-dice.mbt.qnt",
+        ),
+        init: "init",
+        step: "step",
+        driver: createHpRestHitDiceDriver(),
+        maxSteps: hpRestHitDiceReplayStepCount,
+        stateCheck: hpRestHitDiceStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 });
 
 function rejectLongRestStartAtZeroHpProjection(): HpRestHitDiceProjection {

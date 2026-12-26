@@ -25,19 +25,14 @@ import { movementFeet } from "@dnd/shared/types";
 import { describe, expect, it } from "vitest";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
@@ -72,6 +67,11 @@ import {
   type BattleSubject,
 } from "./index.ts";
 import type { BattleActDiscoveryCandidate } from "./battle-state-execution.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const noAltitude = -1;
 
@@ -336,7 +336,7 @@ describe("Levitate creature lifecycle MBT parity", () => {
   it(
     "matches the TS reducer slice against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-levitated-creature-lifecycle.mbt.qnt",
@@ -344,9 +344,7 @@ describe("Levitate creature lifecycle MBT parity", () => {
         init: "init",
         step: "step",
         driver: createLevitatedCreatureLifecycleDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(6),
+        maxSteps: 6,
         stateCheck: levitateCreatureStateCheck,
       });
     },

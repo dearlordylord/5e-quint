@@ -4,7 +4,6 @@ import { attackActionOptionsForActor } from "../../battle-runtime/src/battle-red
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 // KERNEL-COVERAGE: parity-witness CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS
 import { statBlockId, unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import * as path from "node:path";
 
 import {
   battleId,
@@ -51,9 +50,14 @@ import {
   buildUnitCatalog,
   srdUnitCollection,
 } from "@dnd/surface/surface/unit-catalog";
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
+import { defineDriver, stateCheck } from "@firfi/quint-connect";
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import {
   battleCreatureInitFromCharacterBuild,
@@ -173,21 +177,23 @@ const battleInitProjectionStateCheck = stateCheck(
 );
 
 describe("Character Battle initialization deterministic QNT replay", () => {
-  it("replays Character Sheet and build facts projected into battle initialization", async () => {
-    await run({
-      spec: path.resolve(
-        import.meta.dirname,
-        "../character-battle-init-projection.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createBattleInitProjectionDriver(),
-      backend: "typescript",
-      nTraces: 1,
-      maxSteps: battleInitReplayStepCount,
-      stateCheck: battleInitProjectionStateCheck,
-    });
-  }, 120_000);
+  it(
+    "replays Character Sheet and build facts projected into battle initialization",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "character-battle-init-projection.mbt.qnt",
+        ),
+        init: "init",
+        step: "step",
+        driver: createBattleInitProjectionDriver(),
+        maxSteps: battleInitReplayStepCount,
+        stateCheck: battleInitProjectionStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 });
 
 function createBattleInitProjectionDriver() {

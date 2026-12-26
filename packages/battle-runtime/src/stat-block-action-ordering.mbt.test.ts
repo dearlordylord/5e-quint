@@ -14,6 +14,11 @@ import { isDeepStrictEqual } from "node:util";
 import { describe, expect, it } from "vitest";
 import { statBlockId as parseSharedStatBlockId } from "@dnd/shared/game-facts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 import srdGoblinWarriorInput from "../../surface/content/stat_block_goblin_warrior.json";
 import { decodeStatBlockRecordSync } from "../../surface/src/surface/schema.ts";
 import type {
@@ -26,14 +31,10 @@ import {
   ATTACK_TARGET_REQUIRED_BEFORE_ROLL_OR_DAMAGE_MESSAGE,
 } from "./battle-reducer/attack-main.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanField,
   decodeReducerRoute,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintStateRecord,
@@ -41,7 +42,6 @@ import {
   reducerRouteDiscoverBattleActs,
   reducerRouteResolveBattleSubject,
   reducerRouteStartBattle,
-  run,
   stateCheck,
   type ReducerRouteEvent,
   type ReducerRouteFill,
@@ -865,7 +865,7 @@ describe("Stat Block action ordering MBT", () => {
   it(
     "projects Stat Block control, attack, damage, and recharge frontiers",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-stat-block-action-ordering.mbt.qnt",
@@ -873,10 +873,7 @@ describe("Stat Block action ordering MBT", () => {
         init: "init",
         step: "step",
         driver: createStatBlockActionOrderingDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(4),
+        maxSteps: 4,
         stateCheck: statBlockActionOrderingStateCheck,
       });
     },
@@ -886,7 +883,7 @@ describe("Stat Block action ordering MBT", () => {
   it(
     "routes Stat Block action ordering through the shared reducer surface",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-stat-block-action-ordering.route.mbt.qnt",
@@ -894,10 +891,7 @@ describe("Stat Block action ordering MBT", () => {
         init: "init",
         step: "step",
         driver: createStatBlockActionOrderingRouteDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(4),
+        maxSteps: 4,
         stateCheck: statBlockActionOrderingRouteStateCheck,
       });
     },

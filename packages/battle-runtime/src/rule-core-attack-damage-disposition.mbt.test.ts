@@ -7,14 +7,9 @@ import {
 import { deathSaveCount } from "@dnd/shared/types";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanValue,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { battleId, combatantId } from "./index.ts";
@@ -43,6 +38,11 @@ import {
   type RuleCoreComponentRoutedProjection,
   withRuleCoreComponentRoute,
 } from "./rule-core-component-route.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const scenarios = [
   "init",
@@ -131,7 +131,7 @@ describe("rule-core attack damage disposition deterministic QNT replay", () => {
   it(
     "replays Knock Out disposition acceptance, ranged rejection and a hit at 0 HP",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "rule-core-attack-damage-disposition.mbt.qnt",
@@ -139,9 +139,7 @@ describe("rule-core attack damage disposition deterministic QNT replay", () => {
         init: "init",
         step: "step",
         driver: createDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(scenarios.length - 1),
+        maxSteps: scenarios.length - 1,
         stateCheck: attackDamageDispositionStateCheck,
       });
     },

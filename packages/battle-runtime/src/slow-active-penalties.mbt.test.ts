@@ -23,24 +23,24 @@ import {
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import type { BattleProcedureExecutionRef } from "@dnd/shared/types";
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintList,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { describe, expect, it } from "vitest";
 import { Result } from "effect";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import { collectedArmorClass } from "./battle-reducer/armor-class-collector.ts";
 import { combatantCanTakeReactions } from "./battle-reducer/creature-state.ts";
@@ -614,7 +614,7 @@ describe("Slow active-penalties MBT parity", () => {
   it(
     "matches the focused Slow active-penalties slice against bounded MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-slow-active-penalties.mbt.qnt",
@@ -622,9 +622,7 @@ describe("Slow active-penalties MBT parity", () => {
         init: "init",
         step: "step",
         driver: createSlowActivePenaltiesDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(5),
+        maxSteps: 5,
         stateCheck: saveGatedTurnConstraintBundleStateCheck,
       });
     },

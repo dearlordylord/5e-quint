@@ -4,18 +4,13 @@ import { movementFeet } from "@dnd/shared/types";
 import { describe, expect, it } from "vitest";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanValue,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintStateRecord,
   quintVariantMappedValue,
   quintVariantTag,
   quintVariantValue,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { battleId, combatantId } from "./identity.ts";
@@ -32,6 +27,11 @@ import {
   statBlockCreatureInit,
 } from "./battle-runtime.test-support.ts";
 import type { BattleState } from "./battle-state-execution.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const modes = {
   NormalD20TestRoll: "normal",
@@ -197,7 +197,7 @@ describe("rule-core attack range deterministic QNT replay", () => {
           return true;
         },
       );
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "rule-core-attack-range.mbt.qnt",
@@ -205,9 +205,7 @@ describe("rule-core attack range deterministic QNT replay", () => {
         init: "init",
         step: "step",
         driver: createDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(6),
+        maxSteps: 6,
         stateCheck: rangeStateCheck,
       });
       expect([...observedCases].sort((a, b) => a - b)).toEqual([

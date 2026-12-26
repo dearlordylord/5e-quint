@@ -33,19 +33,14 @@ import {
   spiritualWeaponUnitId,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
@@ -61,6 +56,11 @@ import {
   type BattleRuntimeSession,
   type BattleState,
 } from "./index.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const antimagicFieldAreaId = battleAreaId("focused-antimagic-field-area");
 
@@ -295,7 +295,7 @@ describe("Antimagic Field ongoing suppression MBT parity", () => {
   it(
     "matches the TS reducer slice against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-antimagic-field-ongoing-suppression.mbt.qnt",
@@ -303,9 +303,7 @@ describe("Antimagic Field ongoing suppression MBT parity", () => {
         init: "init",
         step: "step",
         driver: createAntimagicFieldOngoingSuppressionDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(4),
+        maxSteps: 4,
         stateCheck: antimagicStateCheck,
       });
     },

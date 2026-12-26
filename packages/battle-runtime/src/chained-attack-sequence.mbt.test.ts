@@ -24,21 +24,16 @@ import {
 import { describe, expect, it } from "vitest";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
   mbtPickSchemas,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintRecordField,
   quintSet,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
@@ -62,6 +57,11 @@ import { requireCombatant } from "./unit-profile-admission-creature-fixture.test
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import { spellTargetFill as spellAttackTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const CHAINED_DAMAGE_TYPES = [
   "acid",
@@ -400,7 +400,7 @@ describe("Chained attack sequence MBT parity", () => {
   it(
     "matches focused chained attack traces against Quint",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-chained-attack-sequence.mbt.qnt",
@@ -408,9 +408,7 @@ describe("Chained attack sequence MBT parity", () => {
         init: "init",
         step: "step",
         driver: createChainedAttackSequenceDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(8),
+        maxSteps: 8,
         stateCheck: chainedAttackSequenceStateCheck,
       });
     },

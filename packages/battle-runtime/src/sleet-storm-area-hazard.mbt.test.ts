@@ -20,16 +20,17 @@ import {
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintStateRecord,
   quintVariantMappedValue,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import {
   movementFill,
@@ -311,22 +312,23 @@ describe("Sleet Storm area hazard MBT parity", () => {
     });
   });
 
-  it("matches the TS reducer slice against bounded random MBT traces", async () => {
-    await run({
-      spec: mbtSpecPath(
-        import.meta.dirname,
-        "battle-runtime-sleet-storm-area-hazard.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createSleetStormAreaHazardDriver(),
-      backend: "typescript",
-      seed: process.env["QUINT_SEED"],
-      nTraces: mbtTraceCount(),
-      maxSteps: focusedMbtMaxSteps(6),
-      stateCheck: sleetStormStateCheck,
-    });
-  }, 120_000);
+  it(
+    "matches the TS reducer slice against bounded random MBT traces",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "battle-runtime-sleet-storm-area-hazard.mbt.qnt",
+        ),
+        init: "init",
+        step: "step",
+        driver: createSleetStormAreaHazardDriver(),
+        maxSteps: 6,
+        stateCheck: sleetStormStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 });
 
 function initialRuntimeState(): SleetStormRuntimeState {
