@@ -16,7 +16,173 @@ import { EffectAtomSchema, OngoingEffectSchema } from "./schema-spell.ts";
 
 // Independent facts: SRD 5.2.1 spells.md:574–583, 796–798, 3350–3353,
 // 5354–5358, 5367–5371. These records are not a claim of playable spells.
+const concentration = (amount: number) => ({
+  kind: "concentration",
+  upTo: { unit: "minute", amount },
+});
+
+// name, record, level, school, range, components, duration (spells.md lines).
+const headers = [
+  [
+    "Blade Barrier, 787-794",
+    blade,
+    6,
+    "evocation",
+    { kind: "point", feet: 90 },
+    { v: true, s: true, m: false },
+    concentration(10),
+  ],
+  [
+    "Arcane Sword, 570-577",
+    sword,
+    7,
+    "evocation",
+    { kind: "point", feet: 90 },
+    {
+      v: true,
+      s: true,
+      m: "a miniature sword worth 250+ GP",
+      materialCostGp: 250,
+    },
+    concentration(1),
+  ],
+  [
+    "Sunbeam, 5345-5352",
+    sunbeam,
+    6,
+    "evocation",
+    { kind: "self" },
+    { v: true, s: true, m: "a magnifying glass" },
+    concentration(1),
+  ],
+  [
+    "Sunburst, 5360-5367",
+    sunburst,
+    8,
+    "evocation",
+    { kind: "point", feet: 150 },
+    { v: true, s: true, m: "a piece of sunstone" },
+    { kind: "instantaneous" },
+  ],
+  [
+    "Incendiary Cloud, 3341-3348",
+    cloud,
+    8,
+    "conjuration",
+    { kind: "point", feet: 150 },
+    { v: true, s: true, m: false },
+    {
+      ...concentration(1),
+      earlyEnd: [{ kind: "area_dispersed_by_strong_wind" }],
+    },
+  ],
+] as const;
+
 describe("area and ongoing spell record fidelity", () => {
+  test.each(headers)(
+    "%s: header",
+    (_name, record, level, school, range, components, duration) => {
+      expect(record.mechanics).toMatchObject({ level, school });
+      expect(record.mechanics.castingTime).toEqual({ kind: "action" });
+      expect(record.mechanics.range).toEqual(range);
+      expect(record.mechanics.components).toEqual(components);
+      expect(record.mechanics.duration).toEqual(duration);
+    },
+  );
+  test("Blade Barrier gives cover and Difficult Terrain where it appears", () => {
+    expect(blade.mechanics.attachment.value.origin).toEqual({
+      kind: "point_within_range",
+    });
+    expect(blade.mechanics.initialPhase.attachment).toEqual(
+      blade.mechanics.attachment,
+    );
+    expect(blade.mechanics.operations.slice(0, 2)).toEqual([
+      {
+        trigger: { kind: "passive" },
+        effect: { kind: "area_is_difficult_terrain" },
+      },
+      {
+        trigger: { kind: "passive" },
+        effect: { kind: "grant_cover", cover: "three_quarters" },
+      },
+    ]);
+  });
+  test("Arcane Sword attacks a creature or object when it appears", () => {
+    expect(sword.mechanics.initialPhase).toEqual(
+      expect.objectContaining({
+        kind: "attack_roll",
+        attackKind: "melee_spell_attack",
+        attachment:
+          sword.mechanics.operations[0]?.effect.effects[1]?.attachment,
+        onHit: sword.mechanics.operations[0]?.effect.effects[1]?.onHit,
+        onMiss: [{ kind: "none" }],
+      }),
+    );
+    expect(
+      sword.mechanics.initialPhase.attachment.value.selection,
+    ).toMatchObject({
+      mode: "one",
+      relativePosition: {
+        attachmentHoleId: sword.mechanics.attachment.holeId,
+        feet: 5,
+      },
+    });
+  });
+  test("Sunbeam's Line, its repeat and its light", () => {
+    expect(sunbeam.mechanics.attachment.value).toEqual({
+      kind: "area",
+      shape: { kind: "line", lengthFeet: 60, widthFeet: 5 },
+      origin: { kind: "self" },
+    });
+    const save = {
+      kind: "save_gate",
+      ability: "con",
+      dc: { kind: "caster_spell_save_dc" },
+      onSuccess: { kind: "half_damage" },
+    };
+    expect(sunbeam.mechanics.initialPhase).toMatchObject(save);
+    expect(sunbeam.mechanics.operations).toMatchObject([
+      {
+        trigger: { kind: "passive" },
+        effect: {
+          kind: "emit_bright_and_dim_illumination",
+          brightRadiusFeet: 30,
+          dimAdditionalFeet: 30,
+        },
+      },
+      {
+        trigger: {
+          kind: "on_caster_spends_action",
+          cost: { kind: "standard_action", action: "magic" },
+        },
+        effect: save,
+      },
+    ]);
+    for (const failed of [
+      sunbeam.mechanics.initialPhase.onFail,
+      sunbeam.mechanics.operations[1]?.effect.onFail,
+    ])
+      expect(failed?.effects?.[1]).toEqual({
+        kind: "apply_condition",
+        condition: "blinded",
+        duration: "start_of_caster_next_turn",
+      });
+  });
+  test("Sunburst's and Incendiary Cloud's Spheres", () => {
+    expect(sunburst.mechanics.phases[0]?.attachment.value).toEqual({
+      kind: "area",
+      shape: { kind: "sphere", radiusFeet: 60 },
+      origin: { kind: "point_within_range" },
+    });
+    expect(cloud.mechanics.attachment.value).toEqual({
+      kind: "area",
+      shape: { kind: "sphere", radiusFeet: 20 },
+      origin: { kind: "point_within_range" },
+    });
+    expect(cloud.mechanics.initialPhase.attachment).toEqual(
+      cloud.mechanics.attachment,
+    );
+  });
   test("Blade Barrier shares the save budget and describes a hollow ring", () => {
     expect(blade.mechanics.attachment.value.shape.options).toEqual([
       {
@@ -199,6 +365,7 @@ describe("area and ongoing spell record fidelity", () => {
       "end_of_caster_next_turn",
       "spell_duration",
       "until_long_rest_or_greater_restoration",
+      "start_of_caster_next_turn",
       { unit: "minute", amount: 1 },
     ]) {
       const effect = {
