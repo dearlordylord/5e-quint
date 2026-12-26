@@ -32,6 +32,14 @@ import {
   quintVariantValue,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  answered as answeredInBattle,
+  begun as begunInBattle,
+  commandAct,
+  onlyHole,
+  openedPlay,
+  type BattlePlay,
+} from "./battle-play.test-support.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
   concentrationSavingThrowFill,
@@ -41,12 +49,10 @@ import {
   battleObscurementZones,
   combatantId,
   discoverBattleActs,
-  settleBattleRuntimeTransaction,
   type AvailableBattleAct,
   type BattleFill,
   type BattleHole,
-  type BattleRuntimeSession,
-  type BattleSubject,
+  type BattleRuntimeCommand,
   type CombatantId,
 } from "./index.ts";
 import {
@@ -108,17 +114,8 @@ const DEATH_SAVING_THROW_ROLL = 10;
 
 type HitPoints = Readonly<Record<Creature, number>>;
 
-type SettlementInput = Parameters<typeof settleBattleRuntimeTransaction>[0];
-type Settlement = ReturnType<typeof settleBattleRuntimeTransaction>;
-
-/** The battle, and the question it waits on. */
 type Play = {
-  readonly session: BattleRuntimeSession;
-  readonly asked: {
-    readonly transaction: SettlementInput["transaction"];
-    readonly subject: BattleSubject;
-    readonly hole: BattleHole;
-  } | null;
+  readonly battle: BattlePlay;
   /** How far the battle said that the present cloud moves, in all. */
   readonly movedFeet: number;
 };
@@ -197,38 +194,39 @@ function createCloudkillDriver() {
 
 function openedBattle(hitPoints: HitPoints): Play {
   return {
-    session: spellBattle({
-      preparedSpells: [spellRecord(cloudkillUnitId)],
-      spellSlots: SLOT_LEVELS.map((spellLevel) => ({ spellLevel, count: 1 })),
-      casterHp: hitPoints.caster,
-      casterMaxHp: HIT_POINT_MAXIMUM,
-      targetHp: hitPoints.primary,
-      targetMaxHp: HIT_POINT_MAXIMUM,
-      extraTargetIds: [CREATURE_IDS.secondary],
-      extraTargetHp: hitPoints.secondary,
-      extraTargetMaxHp: HIT_POINT_MAXIMUM,
-    }),
-    asked: null,
+    battle: openedPlay(
+      spellBattle({
+        preparedSpells: [spellRecord(cloudkillUnitId)],
+        spellSlots: SLOT_LEVELS.map((spellLevel) => ({ spellLevel, count: 1 })),
+        casterHp: hitPoints.caster,
+        casterMaxHp: HIT_POINT_MAXIMUM,
+        targetHp: hitPoints.primary,
+        targetMaxHp: HIT_POINT_MAXIMUM,
+        extraTargetIds: [CREATURE_IDS.secondary],
+        extraTargetHp: hitPoints.secondary,
+        extraTargetMaxHp: HIT_POINT_MAXIMUM,
+      }),
+    ),
     movedFeet: 0,
   };
 }
 
 function afterCast(play: Play, slotLevel: number): Play {
   const act = maybeSpellAct({
-    session: play.session,
+    session: play.battle.session,
     spellId: cloudkillUnitId,
     slotLevel,
   });
   if (act === undefined)
     throw new Error(`Expected Cloudkill with a level ${slotLevel} slot.`);
   const asked = begun(play, act);
-  const { hole } = question(asked);
+  const hole = onlyHole(asked.battle);
   if (hole.kind !== "spellAreaChoice") throw unexpectedQuestion(hole);
   return { ...answered(asked, cloudkillAreaFill(hole)), movedFeet: 0 };
 }
 
 function afterReport(play: Play, creature: Creature, trigger: Trigger): Play {
-  const act = discoverBattleActs(play.session).find((candidate) => {
+  const act = discoverBattleActs(play.battle.session).find((candidate) => {
     const report = offeredReport(candidate);
     return report?.creature === creature && report.trigger === trigger;
   });
@@ -255,7 +253,7 @@ function offeredReport({
 }
 
 function afterSavingThrow(play: Play, succeeded: boolean): Play {
-  const { hole } = question(play);
+  const hole = onlyHole(play.battle);
   if (hole.kind !== "savingThrowOutcome") throw unexpectedQuestion(hole);
   const { targetId } = cloudQuestion(hole);
   return answered(
@@ -270,7 +268,7 @@ function afterDamageRoll(
   firstDie: number,
   otherDice: number,
 ): Play {
-  const { hole } = question(play);
+  const hole = onlyHole(play.battle);
   if (hole.kind !== "rolledDice") throw unexpectedQuestion(hole);
   const { dice } = cloudQuestion(hole).damage.expr;
   const rolled = [
@@ -281,7 +279,7 @@ function afterDamageRoll(
 }
 
 function afterConcentrationSave(play: Play, succeeded: boolean): Play {
-  const { hole } = question(play);
+  const hole = onlyHole(play.battle);
   if (hole.kind !== "concentrationSavingThrow") throw unexpectedQuestion(hole);
   return answered(play, concentrationSavingThrowFill(hole, succeeded));
 }
@@ -292,7 +290,7 @@ function afterEndTurn(play: Play): Play {
 
 function afterCloudMovement(play: Play, order: readonly Creature[]): Play {
   const asked = afterEndTurn(play);
-  const { hole } = question(asked);
+  const hole = onlyHole(asked.battle);
   if (hole.kind !== "persistentAreaSourceTurnTranslation")
     throw unexpectedQuestion(hole);
   expect(hole.directionRequirement).toBe("awayFromSource");
@@ -315,7 +313,7 @@ function afterWind(play: Play, strong: boolean): Play {
     play,
     requireCommand(play, "endPersistentAreaSaveDamageForEnvironment"),
   );
-  const { hole } = question(asked);
+  const hole = onlyHole(asked.battle);
   if (hole.kind !== "areaWindStrength") throw unexpectedQuestion(hole);
   return answered(asked, {
     kind: hole.kind,
@@ -329,73 +327,37 @@ function afterEndConcentration(play: Play): Play {
 }
 
 function requireCommand(
-  { session }: Play,
-  command: Extract<
-    BattleSubject,
-    { readonly tag: "runtimeCommand" }
-  >["command"],
+  { battle }: Play,
+  command: BattleRuntimeCommand,
 ): AvailableBattleAct {
-  const act = discoverBattleActs(session).find(
-    ({ subject }) =>
-      subject.tag === "runtimeCommand" && subject.command === command,
-  );
+  const act = commandAct(battle, command);
   if (act === undefined) throw new Error(`Expected the act ${command}.`);
   return act;
 }
 
-function begun(play: Play, { subject }: AvailableBattleAct): Play {
-  if (play.asked !== null) throw unexpectedQuestion(play.asked.hole);
-  return submitted(play, null, subject, []);
+function begun(play: Play, act: AvailableBattleAct): Play {
+  return { ...play, battle: pastDeathSaves(begunInBattle(play.battle, act)) };
 }
 
 function answered(play: Play, fill: BattleFill): Play {
-  const { transaction, subject } = question(play);
-  return submitted(play, transaction, subject, [fill]);
-}
-
-/** Submits, and answers a Death Saving Throw, which no step stands for. */
-function submitted(
-  play: Play,
-  transaction: SettlementInput["transaction"],
-  subject: BattleSubject,
-  fills: readonly BattleFill[],
-): Play {
-  const result = settleBattleRuntimeTransaction({
-    session: play.session,
-    transaction,
-    operation: { kind: "ordinarySubject", subject, fills },
-  });
-  if (result.tag === "settled")
-    return { ...play, session: result.session, asked: null };
-  if (result.tag !== "needsHoles")
-    throw new Error(
-      result.tag === "invalid"
-        ? `Refused: ${result.resolution.message}`
-        : `Defect: ${JSON.stringify(result.issue)}`,
-    );
-  const hole = onlyHole(result);
-  const next: Play = {
+  return {
     ...play,
-    session: result.resolution.session,
-    asked: { transaction: result.transaction, subject, hole },
+    battle: pastDeathSaves(answeredInBattle(play.battle, fill)),
   };
+}
+
+/** Answers a Death Saving Throw, which no step stands for. */
+function pastDeathSaves(battle: BattlePlay): BattlePlay {
+  if (battle.pending === null) return battle;
+  const hole = onlyHole(battle);
   return hole.kind === "deathSavingThrow"
-    ? answered(next, deathSavingThrowFill(hole, DEATH_SAVING_THROW_ROLL))
-    : next;
-}
-
-function onlyHole({
-  resolution,
-}: Extract<Settlement, { readonly tag: "needsHoles" }>): BattleHole {
-  const { frontier } = resolution.envelope;
-  if (frontier.kind !== "holes" || frontier.holes.length !== 1)
-    throw new Error(`Expected one question, got ${JSON.stringify(frontier)}.`);
-  return frontier.holes[0];
-}
-
-function question({ asked }: Play): NonNullable<Play["asked"]> {
-  if (asked === null) throw new Error("Expected the battle to ask something.");
-  return asked;
+    ? pastDeathSaves(
+        answeredInBattle(
+          battle,
+          deathSavingThrowFill(hole, DEATH_SAVING_THROW_ROLL),
+        ),
+      )
+    : battle;
 }
 
 const unexpectedQuestion = ({ kind }: BattleHole) =>
@@ -457,8 +419,9 @@ type Projection = {
   readonly castLevels: readonly number[];
 };
 
-function projection(play: Play): Projection {
-  const { session, asked, movedFeet } = play;
+function projection({ battle, movedFeet }: Play): Projection {
+  const { session, pending } = battle;
+  const asked = pending === null ? null : onlyHole(battle);
   const { state } = session;
   const hitPoints = (creature: Creature) =>
     Number(requireCombatant(state, CREATURE_IDS[creature]).hp);
@@ -471,7 +434,7 @@ function projection(play: Play): Projection {
     },
     casterConcentrating:
       requireCombatant(state, spellCasterId).concentration !== null,
-    question: asked === null ? null : askedQuestion(asked.hole),
+    question: asked === null ? null : askedQuestion(asked),
     acting: asked === null ? creatureOf(currentActorId(state)) : null,
     clouds: [...state.combatants.values()]
       .flatMap(({ activeEffects }) => activeEffects)
@@ -737,6 +700,20 @@ describe("Cloudkill area-hazard MBT parity", () => {
       hitPoints: { primary: 35, secondary: 30 },
       clouds: [{ durationTicks: 99, movedFeet: 10 }],
       reports: ["caster: endsTurn", "caster: enters"],
+    });
+  });
+
+  it("halves odd damage above 20 down for the Concentration save", () => {
+    const save = afterReport(
+      afterCast(openedBattle({ caster: 40, primary: 40, secondary: 40 }), 5),
+      "caster",
+      "appears",
+    );
+    // 7 and four 4s are 23.
+    const asked = afterDamageRoll(afterSavingThrow(save, false), 7, 4);
+    expect(projection(asked).question).toEqual({
+      kind: "concentration",
+      dc: 11,
     });
   });
 

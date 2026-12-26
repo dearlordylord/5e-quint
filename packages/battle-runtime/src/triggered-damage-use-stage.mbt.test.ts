@@ -211,7 +211,7 @@ describe("Triggered damage use stage canonical-core parity", () => {
         init: "init",
         step: "step",
         driver,
-        maxSteps: 14,
+        maxSteps: 13,
         needsAllSteps: true,
         stateCheck: stateCheck(
           normalize,

@@ -15,6 +15,16 @@ import {
   quintStateRecord,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  begun,
+  cancelled,
+  commandAct,
+  onlyHole,
+  openedPlay,
+  playedThrough,
+  tryAnswer,
+  type BattlePlay,
+} from "./battle-play.test-support.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
   deathSavingThrowFill,
@@ -23,13 +33,9 @@ import {
 import type { BattleTargetSpatialFact } from "./battle-state-execution.ts";
 import {
   combatantId,
-  discoverBattleActs,
-  settleBattleRuntimeTransaction,
   type AvailableBattleAct,
   type BattleFill,
   type BattleHole,
-  type BattleRuntimeSession,
-  type BattleSubject,
   type CombatantId,
 } from "./index.ts";
 import {
@@ -98,23 +104,23 @@ const driverSchema = {
 
 function createWardingBondDriver() {
   return defineDriver(driverSchema, () => {
-    let session: BattleRuntimeSession | undefined;
+    let play: BattlePlay | undefined;
     const current = () => {
-      if (session === undefined) throw new Error("Expected an opened battle.");
-      return session;
+      if (play === undefined) throw new Error("Expected an opened battle.");
+      return play;
     };
     return {
       init: (opening) => {
-        session = openedBattle(opening);
+        play = openedBattle(opening);
       },
       doDamageWard: ({ incomingDamage }) => {
-        session = afterPoisonSprayOnWard(current(), incomingDamage);
+        play = afterPoisonSprayOnWard(current(), incomingDamage);
       },
       doMeasureDistance: ({ distanceFeet }) => {
-        session = afterDistanceMeasured(current(), distanceFeet);
+        play = afterDistanceMeasured(current(), distanceFeet);
       },
       doRivalCast: ({ target }) => {
-        session = afterWardingBondCast(
+        play = afterWardingBondCast(
           current(),
           rivalId,
           RIVAL_TARGET_IDS[target],
@@ -125,35 +131,37 @@ function createWardingBondDriver() {
   });
 }
 
-function openedBattle(opening: Opening): BattleRuntimeSession {
-  const battle = spellBattle({
-    preparedSpells: [spellRecord(wardingBondId)],
-    spellSlots: WARDING_BOND_SLOTS,
-    casterHp: opening.sourceHitPoints,
-    casterMaxHp: HIT_POINT_MAXIMUM,
-    targetHp: opening.wardHitPoints,
-    targetMaxHp: HIT_POINT_MAXIMUM,
-    extraTargetIds: [rivalId, attackerId, bystanderId],
-    extraTargetHp: opening.rivalHitPoints,
-    extraTargetMaxHp: HIT_POINT_MAXIMUM,
-    extraTargetSpellcasting: wizardSpellcasting({
-      cantrips: [spellRecord(poisonSprayUnitId)],
+function openedBattle(opening: Opening): BattlePlay {
+  const battle = openedPlay(
+    spellBattle({
       preparedSpells: [spellRecord(wardingBondId)],
       spellSlots: WARDING_BOND_SLOTS,
+      casterHp: opening.sourceHitPoints,
+      casterMaxHp: HIT_POINT_MAXIMUM,
+      targetHp: opening.wardHitPoints,
+      targetMaxHp: HIT_POINT_MAXIMUM,
+      extraTargetIds: [rivalId, attackerId, bystanderId],
+      extraTargetHp: opening.rivalHitPoints,
+      extraTargetMaxHp: HIT_POINT_MAXIMUM,
+      extraTargetSpellcasting: wizardSpellcasting({
+        cantrips: [spellRecord(poisonSprayUnitId)],
+        preparedSpells: [spellRecord(wardingBondId)],
+        spellSlots: WARDING_BOND_SLOTS,
+      }),
     }),
-  });
+  );
   return opening.bondPresent
     ? afterWardingBondCast(battle, sourceId, wardId)
     : battle;
 }
 
 function afterWardingBondCast(
-  battle: BattleRuntimeSession,
+  battle: BattlePlay,
   casterId: CombatantId,
   targetId: CombatantId,
-): BattleRuntimeSession {
-  const { session, act } = turnOffering(battle, casterId, wardingBondId);
-  return settled(session, act.subject, (hole) => castFill(hole, targetId));
+): BattlePlay {
+  const { play, act } = turnOffering(battle, casterId, wardingBondId);
+  return playedThrough(play, act, (hole) => castFill(hole, targetId));
 }
 
 /** States about the target only the facts that the question asks for. */
@@ -187,15 +195,15 @@ function castFill(hole: BattleHole, targetId: CombatantId): BattleFill {
 }
 
 function afterPoisonSprayOnWard(
-  battle: BattleRuntimeSession,
+  battle: BattlePlay,
   incomingDamage: number,
-): BattleRuntimeSession {
-  const { session, act } = turnOffering(battle, attackerId, poisonSprayUnitId);
+): BattlePlay {
+  const { play, act } = turnOffering(battle, attackerId, poisonSprayUnitId);
   const roll =
     incomingDamage === 0
       ? { total: 1, naturalD20: 1 }
       : { total: 25, naturalD20: 15 };
-  return settled(session, act.subject, (hole) => {
+  return playedThrough(play, act, (hole) => {
     if (hole.kind === "targetChoice")
       return spellTargetFill(hole, poisonSprayUnitId, attackerId, wardId);
     if (hole.kind === "attackRoll") {
@@ -212,29 +220,20 @@ function afterPoisonSprayOnWard(
 
 /** Without a bond the battle offers no act that asks for the distance. */
 function afterDistanceMeasured(
-  battle: BattleRuntimeSession,
+  play: BattlePlay,
   distanceFeet: number,
-): BattleRuntimeSession {
-  const act = discoverBattleActs(battle).find(
-    ({ subject }) =>
-      subject.tag === "runtimeCommand" &&
-      subject.command === "linkedDefenseResistanceDamageShareSeparation",
-  );
-  if (act === undefined) return battle;
-  const asked = submit(battle, null, act.subject, []);
-  if (asked.tag !== "needsHoles")
-    throw new Error(`Expected the distance question, got ${asked.tag}.`);
-  const answered = submit(
-    asked.resolution.session,
-    asked.transaction,
-    act.subject,
-    [distanceFill(onlyHole(asked), distanceFeet)],
-  );
-  if (answered.tag === "settled") return answered.session;
-  if (answered.tag !== "invalid")
-    throw new Error(`Expected an answer or a refusal, got ${answered.tag}.`);
+): BattlePlay {
+  const act = commandAct(play, "linkedDefenseResistanceDamageShareSeparation");
+  if (act === undefined) return play;
+  const asked = begun(play, act);
+  const answer = tryAnswer(asked, distanceFill(onlyHole(asked), distanceFeet));
+  if (answer.tag === "accepted") {
+    if (answer.play.pending !== null)
+      throw unexpectedQuestion(onlyHole(answer.play));
+    return answer.play;
+  }
   // Within range the battle refuses the answer and the bond holds.
-  const { reason, message } = answered.resolution;
+  const { reason, message } = answer;
   if (
     distanceFeet > CONNECTION_RANGE_FEET ||
     reason !== "invalidFill" ||
@@ -243,7 +242,7 @@ function afterDistanceMeasured(
     throw new Error(
       `Unexpected refusal of ${distanceFeet} feet (${reason}): ${message}`,
     );
-  return answered.resolution.session;
+  return cancelled(answer.play);
 }
 
 function distanceFill(hole: BattleHole, distanceFeet: number): BattleFill {
@@ -268,84 +267,34 @@ function distanceFill(hole: BattleHole, distanceFeet: number): BattleFill {
 
 /** Ends turns until the battle offers the spell on the caster's own turn. */
 function turnOffering(
-  battle: BattleRuntimeSession,
+  play: BattlePlay,
   casterId: CombatantId,
   spellId: string,
-): {
-  readonly session: BattleRuntimeSession;
-  readonly act: AvailableBattleAct;
-} {
-  let session = battle;
-  for (let turn = 0; turn <= battle.state.combatants.size + 1; turn += 1) {
+): { readonly play: BattlePlay; readonly act: AvailableBattleAct } {
+  let current = play;
+  for (
+    let turn = 0;
+    turn <= play.session.state.combatants.size + 1;
+    turn += 1
+  ) {
     const act =
-      currentActorId(session.state) === casterId
-        ? maybeSpellAct({ session, spellId })
+      currentActorId(current.session.state) === casterId
+        ? maybeSpellAct({ session: current.session, spellId })
         : undefined;
-    if (act !== undefined) return { session, act };
-    session = afterTurnBoundary(session);
+    if (act !== undefined) return { play: current, act };
+    current = afterTurnBoundary(current);
   }
   throw new Error(`Expected ${spellId} on a turn of ${casterId}.`);
 }
 
 /** A battle that opens on a creature at 0 Hit Points first starts its turn. */
-function afterTurnBoundary(
-  session: BattleRuntimeSession,
-): BattleRuntimeSession {
-  const act = discoverBattleActs(session).find(
-    ({ subject }) =>
-      subject.tag === "runtimeCommand" &&
-      (subject.command === "endTurn" || subject.command === "startTurn"),
-  );
+function afterTurnBoundary(play: BattlePlay): BattlePlay {
+  const act = commandAct(play, "endTurn") ?? commandAct(play, "startTurn");
   if (act === undefined) throw new Error("Expected a turn to end or start.");
-  return settled(session, act.subject, (hole) => {
+  return playedThrough(play, act, (hole) => {
     if (hole.kind !== "deathSavingThrow") throw unexpectedQuestion(hole);
     return deathSavingThrowFill(hole, 10);
   });
-}
-
-type SettlementInput = Parameters<typeof settleBattleRuntimeTransaction>[0];
-type Settlement = ReturnType<typeof settleBattleRuntimeTransaction>;
-
-function submit(
-  session: BattleRuntimeSession,
-  transaction: SettlementInput["transaction"],
-  subject: BattleSubject,
-  fills: readonly BattleFill[],
-): Settlement {
-  return settleBattleRuntimeTransaction({
-    session,
-    transaction,
-    operation: { kind: "ordinarySubject", subject, fills },
-  });
-}
-
-/** Answers the questions the battle asks, one at a time, until it settles. */
-function settled(
-  session: BattleRuntimeSession,
-  subject: BattleSubject,
-  answer: (hole: BattleHole) => BattleFill,
-): BattleRuntimeSession {
-  let result = submit(session, null, subject, []);
-  while (result.tag === "needsHoles") {
-    result = submit(result.resolution.session, result.transaction, subject, [
-      answer(onlyHole(result)),
-    ]);
-  }
-  if (result.tag === "settled") return result.session;
-  throw new Error(
-    result.tag === "invalid"
-      ? `Refused: ${result.resolution.message}`
-      : `Defect: ${JSON.stringify(result.issue)}`,
-  );
-}
-
-function onlyHole({
-  resolution,
-}: Extract<Settlement, { readonly tag: "needsHoles" }>): BattleHole {
-  const { frontier } = resolution.envelope;
-  if (frontier.kind !== "holes" || frontier.holes.length !== 1)
-    throw new Error(`Expected one question, got ${JSON.stringify(frontier)}.`);
-  return frontier.holes[0];
 }
 
 const unexpectedQuestion = ({ kind }: BattleHole) =>
@@ -359,7 +308,7 @@ type Projection = {
   readonly wardBondCasters: readonly CombatantId[];
 };
 
-function projection({ state }: BattleRuntimeSession): Projection {
+function projection({ session: { state } }: BattlePlay): Projection {
   const hitPoints = (id: CombatantId) => Number(requireCombatant(state, id).hp);
   return {
     sourceHitPoints: hitPoints(sourceId),

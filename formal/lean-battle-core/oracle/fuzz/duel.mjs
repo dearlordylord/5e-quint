@@ -79,7 +79,7 @@ export class Duel {
     this.battle.onAutomaticWork = checkAutomaticWork;
     this.log = [opening(this.battle)];
     this.battle.acceptedFold = { advance: advanceReactions,
-      value: initialReactions(this.setup.roster, this.battle.sheets, this.battle.session.state, this.log[0].state) };
+      value: initialReactions(this.setup.roster, this.battle.sheets, this.battle.session.state, this.log[0].state, this.battle.reactionAdmissions()) };
     assertReactions(this.battle.acceptedFold.value);
     return this.judge([], "start", this.log);
   }

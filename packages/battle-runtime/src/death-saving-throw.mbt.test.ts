@@ -249,6 +249,7 @@ describe("Death Saving Throw MBT parity", () => {
         // Discover and fill for each of six faces, a new battle between two, and
         // the two steps after the target's death.
         maxSteps: 19,
+        needsAllSteps: true,
         stateCheck: deathSavingThrowStateCheck,
       });
     },
