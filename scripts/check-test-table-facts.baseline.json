@@ -113,7 +113,7 @@
     "packages/battle-runtime/src/later-damage-resistance-die.test-support.ts": 1,
     "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts": 2,
     "packages/battle-runtime/src/level1-damage-spell-selected-identity.mbt.test.ts": 4,
-    "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts": 16,
+    "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts": 15,
     "packages/battle-runtime/src/levitated-creature-lifecycle.mbt.test.ts": 2,
     "packages/battle-runtime/src/long-casting-lifecycle-rejection.test.ts": 1,
     "packages/battle-runtime/src/long-casting-lifecycle.test.ts": 3,
