@@ -1,0 +1,7 @@
+{
+  "about": "Dodge and a selected Reckless Attack oppose each other: one d20, then the hit and its damage. Synthetic engine actors, not public character creation or MCP play.",
+  "roster": [
+    { "id": "fighter", "sheet": "fighter1", "init": 20 },
+    { "id": "barbarian", "sheet": "barbarian1", "init": 10, "with": { "level": 2 } }
+  ]
+}
