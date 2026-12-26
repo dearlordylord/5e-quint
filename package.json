@@ -68,7 +68,7 @@
     "mbt": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-mbt-lock.sh pnpm run mbt:body",
     "mbt:body": "scripts/assert-resource-lock.sh mbt && node scripts/mbt-warm-cache.mjs && node scripts/run-mbt.mjs",
     "mbt:warm-cache": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-mbt-lock.sh node scripts/mbt-warm-cache.mjs",
-    "check:mbt-driver-closure": "node scripts/check-mbt-driver-closure.cjs",
+    "check:mbt-driver-closure": "node scripts/check-mbt-driver-closure.cjs --self-test && node scripts/check-mbt-driver-closure.cjs",
     "check:qnt-proof-closure": "node scripts/check-qnt-proof-closure.cjs --self-test && node scripts/check-qnt-proof-closure.cjs",
     "check:qnt-proof-closure:self-test": "node scripts/check-qnt-proof-closure.cjs --self-test",
     "check:qnt-proof-harness": "pnpm exec vitest run scripts/qnt-proof-harness.test.ts --pool=threads --maxWorkers=1",
