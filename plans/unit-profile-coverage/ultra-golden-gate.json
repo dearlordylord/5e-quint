@@ -86,8 +86,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 48,
-              "numerator": 48
+              "denominator": 42,
+              "numerator": 42
             },
             "qntCoveredObligations": {
               "denominator": 48,
@@ -108,9 +108,9 @@
             },
             "witnessKinds": {
               "contract-test": 21,
-              "deterministic-qnt-replay": 7,
+              "deterministic-qnt-replay": 15,
               "focused-mbt": 26,
-              "runtime-test": 49
+              "runtime-test": 42
             }
           },
           "id": "mbt-parity-evidence",
@@ -118,7 +118,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 75,
+          "blockingCount": 76,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -127,7 +127,7 @@
             },
             "playedUnits": {
               "denominator": 80,
-              "numerator": 5
+              "numerator": 4
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -422,6 +422,7 @@
             "monk_unarmored_defense",
             "paladin_weapon_mastery",
             "poison_spray",
+            "produce_flame",
             "protection_from_evil_and_good",
             "ranger_weapon_mastery",
             "ray_of_frost",
@@ -548,8 +549,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 49,
-              "numerator": 49
+              "denominator": 43,
+              "numerator": 43
             },
             "qntCoveredObligations": {
               "denominator": 51,
@@ -570,9 +571,9 @@
             },
             "witnessKinds": {
               "contract-test": 21,
-              "deterministic-qnt-replay": 10,
+              "deterministic-qnt-replay": 18,
               "focused-mbt": 26,
-              "runtime-test": 49
+              "runtime-test": 42
             }
           },
           "id": "mbt-parity-evidence",
@@ -580,7 +581,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 91,
+          "blockingCount": 92,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -589,7 +590,7 @@
             },
             "playedUnits": {
               "denominator": 96,
-              "numerator": 5
+              "numerator": 4
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -895,6 +896,7 @@
             "paladin_paladins_smite",
             "paladin_weapon_mastery",
             "poison_spray",
+            "produce_flame",
             "protection_from_evil_and_good",
             "ranger_deft_explorer",
             "ranger_fighting_style",
@@ -1029,8 +1031,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 75,
-              "numerator": 75
+              "denominator": 68,
+              "numerator": 68
             },
             "qntCoveredObligations": {
               "denominator": 78,
@@ -1051,9 +1053,9 @@
             },
             "witnessKinds": {
               "contract-test": 23,
-              "deterministic-qnt-replay": 14,
+              "deterministic-qnt-replay": 23,
               "focused-mbt": 49,
-              "runtime-test": 81
+              "runtime-test": 73
             }
           },
           "id": "mbt-parity-evidence",
@@ -1073,7 +1075,7 @@
             ],
             "scopeId": "level-1-3"
           },
-          "blockingCount": 143,
+          "blockingCount": 144,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1082,7 +1084,7 @@
             },
             "playedUnits": {
               "denominator": 148,
-              "numerator": 5
+              "numerator": 4
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1246,6 +1248,7 @@
             "paladin_sacred_weapon",
             "paladin_weapon_mastery",
             "poison_spray",
+            "produce_flame",
             "protection_from_evil_and_good",
             "protection_from_poison",
             "ranger_deft_explorer",
@@ -1426,8 +1429,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 76,
-              "numerator": 76
+              "denominator": 69,
+              "numerator": 69
             },
             "qntCoveredObligations": {
               "denominator": 79,
@@ -1448,9 +1451,9 @@
             },
             "witnessKinds": {
               "contract-test": 23,
-              "deterministic-qnt-replay": 15,
+              "deterministic-qnt-replay": 24,
               "focused-mbt": 49,
-              "runtime-test": 83
+              "runtime-test": 75
             }
           },
           "id": "mbt-parity-evidence",
@@ -1470,7 +1473,7 @@
             ],
             "scopeId": "level-1-4"
           },
-          "blockingCount": 156,
+          "blockingCount": 157,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1479,7 +1482,7 @@
             },
             "playedUnits": {
               "denominator": 161,
-              "numerator": 5
+              "numerator": 4
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1651,6 +1654,7 @@
             "paladin_sacred_weapon",
             "paladin_weapon_mastery",
             "poison_spray",
+            "produce_flame",
             "protection_from_evil_and_good",
             "protection_from_poison",
             "ranger_ability_score_improvement_l4",
@@ -1837,8 +1841,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 86,
-              "numerator": 86
+              "denominator": 79,
+              "numerator": 79
             },
             "qntCoveredObligations": {
               "denominator": 89,
@@ -1859,9 +1863,9 @@
             },
             "witnessKinds": {
               "contract-test": 25,
-              "deterministic-qnt-replay": 18,
+              "deterministic-qnt-replay": 26,
               "focused-mbt": 51,
-              "runtime-test": 93
+              "runtime-test": 86
             }
           },
           "id": "mbt-parity-evidence",
@@ -1881,7 +1885,7 @@
             ],
             "scopeId": "level-1-5"
           },
-          "blockingCount": 182,
+          "blockingCount": 183,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1890,7 +1894,7 @@
             },
             "playedUnits": {
               "denominator": 187,
-              "numerator": 5
+              "numerator": 4
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2080,6 +2084,7 @@
             "paladin_sacred_weapon",
             "paladin_weapon_mastery",
             "poison_spray",
+            "produce_flame",
             "protection_from_energy",
             "protection_from_evil_and_good",
             "protection_from_poison",
@@ -2284,8 +2289,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 92,
-              "numerator": 92
+              "denominator": 85,
+              "numerator": 85
             },
             "qntCoveredObligations": {
               "denominator": 95,
@@ -2306,9 +2311,9 @@
             },
             "witnessKinds": {
               "contract-test": 32,
-              "deterministic-qnt-replay": 19,
+              "deterministic-qnt-replay": 27,
               "focused-mbt": 51,
-              "runtime-test": 95
+              "runtime-test": 88
             }
           },
           "id": "mbt-parity-evidence",
@@ -2328,7 +2333,7 @@
             ],
             "scopeId": "level-1-6"
           },
-          "blockingCount": 191,
+          "blockingCount": 192,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2337,7 +2342,7 @@
             },
             "playedUnits": {
               "denominator": 196,
-              "numerator": 5
+              "numerator": 4
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2534,6 +2539,7 @@
             "paladin_sacred_weapon",
             "paladin_weapon_mastery",
             "poison_spray",
+            "produce_flame",
             "protection_from_energy",
             "protection_from_evil_and_good",
             "protection_from_poison",
@@ -2746,8 +2752,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 96,
-              "numerator": 96
+              "denominator": 89,
+              "numerator": 89
             },
             "qntCoveredObligations": {
               "denominator": 99,
@@ -2768,9 +2774,9 @@
             },
             "witnessKinds": {
               "contract-test": 35,
-              "deterministic-qnt-replay": 19,
+              "deterministic-qnt-replay": 27,
               "focused-mbt": 51,
-              "runtime-test": 98
+              "runtime-test": 91
             }
           },
           "id": "mbt-parity-evidence",
@@ -2790,7 +2796,7 @@
             ],
             "scopeId": "level-1-7"
           },
-          "blockingCount": 201,
+          "blockingCount": 202,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2799,7 +2805,7 @@
             },
             "playedUnits": {
               "denominator": 206,
-              "numerator": 5
+              "numerator": 4
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3003,6 +3009,7 @@
             "paladin_sacred_weapon",
             "paladin_weapon_mastery",
             "poison_spray",
+            "produce_flame",
             "protection_from_energy",
             "protection_from_evil_and_good",
             "protection_from_poison",
@@ -3222,8 +3229,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 96,
-              "numerator": 96
+              "denominator": 89,
+              "numerator": 89
             },
             "qntCoveredObligations": {
               "denominator": 99,
@@ -3244,9 +3251,9 @@
             },
             "witnessKinds": {
               "contract-test": 35,
-              "deterministic-qnt-replay": 19,
+              "deterministic-qnt-replay": 27,
               "focused-mbt": 51,
-              "runtime-test": 98
+              "runtime-test": 91
             }
           },
           "id": "mbt-parity-evidence",
@@ -3266,7 +3273,7 @@
             ],
             "scopeId": "level-1-8"
           },
-          "blockingCount": 202,
+          "blockingCount": 203,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3275,7 +3282,7 @@
             },
             "playedUnits": {
               "denominator": 207,
-              "numerator": 5
+              "numerator": 4
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3479,6 +3486,7 @@
             "paladin_sacred_weapon",
             "paladin_weapon_mastery",
             "poison_spray",
+            "produce_flame",
             "protection_from_energy",
             "protection_from_evil_and_good",
             "protection_from_poison",
@@ -3699,8 +3707,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 96,
-              "numerator": 96
+              "denominator": 89,
+              "numerator": 89
             },
             "qntCoveredObligations": {
               "denominator": 99,
@@ -3721,9 +3729,9 @@
             },
             "witnessKinds": {
               "contract-test": 35,
-              "deterministic-qnt-replay": 19,
+              "deterministic-qnt-replay": 27,
               "focused-mbt": 51,
-              "runtime-test": 98
+              "runtime-test": 91
             }
           },
           "id": "mbt-parity-evidence",
@@ -3731,7 +3739,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 211,
+          "blockingCount": 212,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3740,7 +3748,7 @@
             },
             "playedUnits": {
               "denominator": 217,
-              "numerator": 6
+              "numerator": 5
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3951,6 +3959,7 @@
             "paladin_sacred_weapon",
             "paladin_weapon_mastery",
             "poison_spray",
+            "produce_flame",
             "protection_from_energy",
             "protection_from_evil_and_good",
             "protection_from_poison",
@@ -4173,8 +4182,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 97,
-              "numerator": 97
+              "denominator": 90,
+              "numerator": 90
             },
             "qntCoveredObligations": {
               "denominator": 100,
@@ -4195,9 +4204,9 @@
             },
             "witnessKinds": {
               "contract-test": 35,
-              "deterministic-qnt-replay": 19,
+              "deterministic-qnt-replay": 27,
               "focused-mbt": 51,
-              "runtime-test": 100
+              "runtime-test": 93
             }
           },
           "id": "mbt-parity-evidence",
@@ -4205,7 +4214,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 221,
+          "blockingCount": 222,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -4214,7 +4223,7 @@
             },
             "playedUnits": {
               "denominator": 228,
-              "numerator": 7
+              "numerator": 6
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -4432,6 +4441,7 @@
             "paladin_sacred_weapon",
             "paladin_weapon_mastery",
             "poison_spray",
+            "produce_flame",
             "protection_from_energy",
             "protection_from_evil_and_good",
             "protection_from_poison",

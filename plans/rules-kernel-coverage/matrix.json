@@ -1,8 +1,8 @@
 {
   "summary": {
     "total": 289,
-    "covered": 274,
-    "open": 8,
+    "covered": 273,
+    "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
@@ -12,9 +12,9 @@
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 274,
+      "covered": 273,
       "needs-qnt-owner": 5,
-      "needs-parity-witness": 3,
+      "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
       "boundary-only": 5,
       "unsupported-by-admission": 2
@@ -1377,11 +1377,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-careful-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-sorcerer-metamagic-careful-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-careful-selected-identity.test.ts"
         }
       ],
       "profiles": ["unit-feature.metamagic-careful-save-protection"],
@@ -1418,11 +1415,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-sorcerer-metamagic-heightened-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.test.ts"
         }
       ],
       "profiles": ["unit-feature.metamagic-heightened-save-disadvantage"],
@@ -1463,11 +1457,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-transmuted-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-sorcerer-metamagic-transmuted-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-transmuted-selected-identity.test.ts"
         }
       ],
       "profiles": ["unit-feature.metamagic-damage-type-substitution"],
@@ -1503,11 +1494,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-twinned-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-sorcerer-metamagic-twinned-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-twinned-selected-identity.test.ts"
         }
       ],
       "profiles": ["unit-feature.metamagic-effective-level-extra-target"],
@@ -1542,11 +1530,8 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-object-light-spells.test.ts"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-distant-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-sorcerer-metamagic-distant-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-distant-selected-identity.test.ts"
         }
       ],
       "profiles": ["unit-feature.metamagic-cast-range-increase"],
@@ -1584,11 +1569,8 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-enlarge-reduce.test.ts"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-extended-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-sorcerer-metamagic-extended-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-extended-selected-identity.test.ts"
         }
       ],
       "profiles": ["unit-feature.metamagic-cast-duration-and-concentration"],
@@ -2090,11 +2072,12 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-movement-forced-movement-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-movement-buff-spells.test.ts"
         }
       ],
       "profiles": ["spell.invocation-expeditious-retreat-dash"],
@@ -2165,11 +2148,12 @@
       "kind": "reaction-continuation",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-movement-forced-movement-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-forced-movement-spells.test.ts"
         }
       ],
       "profiles": ["spell.invocation-forced-reaction-movement"],
@@ -2589,11 +2573,8 @@
           "ownerPath": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/reaction-casting-time.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-reaction-casting-time.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/reaction-casting-time.test.ts"
         }
       ],
       "profiles": [
@@ -4727,11 +4708,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-seeking-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-sorcerer-metamagic-seeking-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-seeking-selected-identity.test.ts"
         }
       ],
       "profiles": ["unit-feature.metamagic-missed-spell-attack-reroll"],
@@ -4767,11 +4745,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-empowered-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-sorcerer-metamagic-empowered-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-empowered-selected-identity.test.ts"
         }
       ],
       "profiles": ["unit-feature.metamagic-damage-dice-reroll"],
@@ -5001,18 +4976,14 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-haste-positive.test.ts"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/haste-lethargy-lifecycle.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-haste-lethargy-lifecycle.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/haste-lethargy-lifecycle.test.ts"
         }
       ],
       "profiles": ["spell.invocation-haste-positive"],
       "qntOwners": [
         "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath.qnt",
-        "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath-tests.qnt",
-        "packages/battle-runtime/battle-runtime-haste-lethargy-lifecycle.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath-tests.qnt"
       ],
       "reason": "The Haste profile stores the typed spell-end target state as a source-owned Concentration effect. Concentration break, duration expiry, and recast/replacement cleanup promote that monitor into source-owned Incapacitated and a separate source-owned Speed 0 effect expiring at the end of the target's next turn. Promoted Incapacitated then breaks the target's own Concentration using the shared Concentration teardown path. Target-turn cleanup removes only Haste-owned lethargy effects, preserving independent Incapacitated sources, and movement projection treats the Speed 0 effect as its own terminal-speed fact rather than deriving Speed 0 from Incapacitated.",
       "runtime": "battle",
@@ -5223,27 +5194,19 @@
     {
       "id": "BATTLE.RELATIONSHIP_DISCOVERY",
       "kind": "hole-frontier",
-      "parityWitnesses": [
-        {
-          "deterministicReplayRationale": "The step has no random choice and no action reads the earlier state, so each result is a fixed case. The replay takes one step; no guard limits it, only the step count.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/relationship-discovery.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-relationship-discovery.mbt.qnt",
-          "stepAction": "step"
-        }
-      ],
+      "parityWitnesses": [],
       "profiles": [],
       "qntOwners": [
         "packages/battle-runtime/battle-runtime-relationship-discovery.qnt"
       ],
-      "reason": "Dedicated Help ally and enemy decision holes carry contextual pair decisions without creating a generic relationship partition; Help proximity remains a dedicated decision field. Cleave discovers any distinct second creature rather than requiring an enemy. The focused QNT and MBT owner remains the single authority for this discovery boundary.",
+      "reason": "Dedicated Help ally and enemy decision holes carry contextual pair decisions without creating a generic relationship partition; Help proximity remains a dedicated decision field. Cleave discovers any distinct second creature rather than requiring an enemy. battle-runtime-relationship-discovery.qnt is the single rule owner. The former replay compared two fixed cases of a constant table, so it explored nothing; relationship-discovery.test.ts now checks those cases on every change, and battle-runtime-movement-grapple-hide.test.ts and battle-runtime-weapon-mastery.test.ts check Help and Cleave in play. No Unit profile maps to this row, so a runtime test cannot stand as its witness; it needs an MBT that uses the rule owner.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/attack-resolution.ts",
         "packages/battle-runtime/src/battle-reducer/attack-roll.ts",
         "packages/battle-runtime/src/battle-reducer/battle-discovery.ts"
       ],
-      "status": "covered",
+      "status": "needs-parity-witness",
       "surfaceEvidence": [
         ".references/srd-5.2.1/rules-glossary.md#Help [Action]",
         ".references/srd-5.2.1/rules-glossary.md#Ally",
@@ -14814,12 +14777,6 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "packages/battle-runtime/battle-runtime-haste-lethargy-lifecycle.mbt.qnt is the focused Haste lethargy literal projection witness for Concentration-loss promotion, target-owned Concentration break from promoted Incapacitated, duration-expiry promotion, recast replacement ordering, and target-turn cleanup preserving unrelated Incapacitated. It is MBT-only parity evidence, not qnt-proof verification evidence.",
-      "obligationIds": ["BATTLE.SPELL.HASTE_LETHARGY_LIFECYCLE"],
-      "ownerPath": "packages/battle-runtime/battle-runtime-haste-lethargy-lifecycle.mbt.qnt",
-      "role": "mbt-fixture"
-    },
-    {
       "evidence": "packages/battle-runtime/battle-runtime-gust-of-wind.qnt is the covered obligation QNT owner carrying executable reducer semantics.",
       "obligationIds": ["BATTLE.SPELL.GUST_OF_WIND_LINE_LIFECYCLE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-gust-of-wind.qnt",
@@ -17258,12 +17215,6 @@
       "obligationIds": ["BATTLE.RELATIONSHIP_DISCOVERY"],
       "ownerPath": "packages/battle-runtime/battle-runtime-relationship-discovery.qnt",
       "role": "semantic-core"
-    },
-    {
-      "evidence": "Literal focused MBT projection witness for the dedicated relationship-discovery semantic owner.",
-      "obligationIds": [],
-      "ownerPath": "packages/battle-runtime/battle-runtime-relationship-discovery.mbt.qnt",
-      "role": "proof-only"
     },
     {
       "evidence": "packages/battle-runtime/battle-runtime-magic-missile-arithmetic.qnt is a focused QNT owner extracted from a former catch-all production closure.",
@@ -27691,9 +27642,7 @@
         "all-block"
       ],
       "obligationId": "BATTLE.RELATIONSHIP_DISCOVERY",
-      "proofOnly": [
-        "packages/battle-runtime/battle-runtime-relationship-discovery.mbt.qnt"
-      ],
+      "proofOnly": [],
       "semanticCore": [
         "packages/battle-runtime/battle-runtime-relationship-discovery.qnt"
       ],

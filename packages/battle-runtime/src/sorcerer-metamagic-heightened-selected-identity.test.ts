@@ -2,7 +2,7 @@
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3MMETA-22-HEIGHTENED-SAVE-GATED-CONDITION-MULTITARGET-REPEAT-SAVE-SLICE sorcerer_metamagic
 // UNIT-IDENTITY-REPLAY: L3META-05-HEIGHTENED-SPELL-SAVE-PROFILES sorcerer_metamagic doResolveHeightenedSaveGatedDamage doResolveHeightenedStagedCondition doResolveHeightenedGreaseEntrySave doResolveHeightenedGustOfWindEndTurnSave doResolveHeightenedSaveGatedConditionEndTurnSave
 // UNIT-IDENTITY-REPLAY: L3MMETA-22-HEIGHTENED-SAVE-GATED-CONDITION-MULTITARGET-REPEAT-SAVE-SLICE sorcerer_metamagic doResolveHeightenedSaveGatedConditionEndTurnSave
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.metamagic-heightened-save-disadvantage
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.metamagic-heightened-save-disadvantage
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.METAMAGIC_HEIGHTENED_SAVE_DISADVANTAGE
 // RAW trace:
 // - .references/srd-5.2.1/classes.md#Level 2: Metamagic:
@@ -27,24 +27,10 @@
 //   end of each target's turns.
 // - UBIQUITOUS_LANGUAGE.md: Magic Action, Spell Invocation, Saving Throw,
 //   Disadvantage, Sorcery Points as a Pool, and Spend.
-import { it } from "vitest";
 
-import {
-  defineDriver,
-  focusedMbtMaxSteps,
-  MBT_TEST_TIMEOUT_MS,
-  mbtSpecPath,
-  reducerRoutedMetamagicStateCheck,
-  run,
-} from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import {
-  battleReducerStartRouteEvent,
-  type BattleReducerRouteEvent,
-} from "./index.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import {
   heightenedSorcererMetamagicBattle,
-  observeHeightenedStagedConditionRoute,
   projectBattleState,
   resolveHeightenedBurningHands,
   resolveHeightenedGreaseEntrySave,
@@ -53,46 +39,14 @@ import {
   resolveHeightenedSaveGatedConditionEndTurnSave,
 } from "./sorcerer-metamagic-selected-identity.test-support.ts";
 
-const heightenedMetamagicRouteReplayDriverSchema = {
-  init: {},
-  doRouteSavingThrowRollMode: {},
-  stepRouteSavingThrowRollMode: {},
-} as const;
-
-type HeightenedMetamagicRouteReplayProjection = {
-  readonly route: readonly BattleReducerRouteEvent[];
-};
-
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Sorcerer Metamagic Heightened Spell selected identity replay",
   taskId: "L3META-05-HEIGHTENED-SPELL-SAVE-PROFILES",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-sorcerer-metamagic-heightened-selected-identity.mbt.qnt",
+  initialProjection: projectBattleState(
+    heightenedSorcererMetamagicBattle(),
+    "init",
   ),
-  quintStateField: "qState",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "scenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: {
-      Init: "init",
-      HeightenedSaveGatedDamage: "heightenedSaveGatedDamage",
-      HeightenedStagedCondition: "heightenedStagedCondition",
-      HeightenedGreaseEntrySave: "heightenedGreaseEntrySave",
-      HeightenedGustOfWindEndTurnSave: "heightenedGustOfWindEndTurnSave",
-      HeightenedSaveGatedConditionEndTurnSave:
-        "heightenedSaveGatedConditionEndTurnSave",
-    },
-  },
-  projectionSchema: {
-    magicActionAvailable: "bool",
-    bonusActionAvailable: "bool",
-    sorceryPointsRemaining: "int",
-    targetHp: "int",
-    targetActiveEffectCount: "int",
-    lastResult: "variant",
-  },
-  initialProjection: {
+  expectedInitialProjection: {
     magicActionAvailable: true,
     bonusActionAvailable: true,
     sorceryPointsRemaining: 4,
@@ -105,6 +59,14 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "sorcerer_metamagic",
       procedures: [
         {
+          projectionAfter: {
+            magicActionAvailable: false,
+            bonusActionAvailable: true,
+            sorceryPointsRemaining: 2,
+            targetHp: 1,
+            targetActiveEffectCount: 0,
+            lastResult: "heightenedSaveGatedDamage",
+          },
           actionName: "doResolveHeightenedSaveGatedDamage",
           discover: () =>
             projectBattleState(
@@ -115,6 +77,14 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            magicActionAvailable: false,
+            bonusActionAvailable: true,
+            sorceryPointsRemaining: 2,
+            targetHp: 10,
+            targetActiveEffectCount: 1,
+            lastResult: "heightenedStagedCondition",
+          },
           actionName: "doResolveHeightenedStagedCondition",
           discover: () =>
             projectBattleState(
@@ -125,6 +95,14 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            magicActionAvailable: true,
+            bonusActionAvailable: true,
+            sorceryPointsRemaining: 2,
+            targetHp: 10,
+            targetActiveEffectCount: 0,
+            lastResult: "heightenedGreaseEntrySave",
+          },
           actionName: "doResolveHeightenedGreaseEntrySave",
           discover: () =>
             projectBattleState(
@@ -135,6 +113,14 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            magicActionAvailable: true,
+            bonusActionAvailable: true,
+            sorceryPointsRemaining: 2,
+            targetHp: 10,
+            targetActiveEffectCount: 0,
+            lastResult: "heightenedGustOfWindEndTurnSave",
+          },
           actionName: "doResolveHeightenedGustOfWindEndTurnSave",
           discover: () =>
             projectBattleState(
@@ -145,6 +131,14 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            magicActionAvailable: true,
+            bonusActionAvailable: true,
+            sorceryPointsRemaining: 2,
+            targetHp: 10,
+            targetActiveEffectCount: 0,
+            lastResult: "heightenedSaveGatedConditionEndTurnSave",
+          },
           actionName: "doResolveHeightenedSaveGatedConditionEndTurnSave",
           discover: () =>
             projectBattleState(
@@ -158,53 +152,3 @@ defineSelectedIdentityReplayAndQntReplay({
     },
   ],
 });
-
-it(
-  "compares Heightened Spell saving-throw roll-mode public reducer route to copied qRoute",
-  async () => {
-    await run({
-      spec: mbtSpecPath(
-        import.meta.dirname,
-        "battle-runtime-sorcerer-metamagic.route.mbt.qnt",
-      ),
-      init: "init",
-      step: "stepRouteSavingThrowRollMode",
-      driver: createHeightenedMetamagicRouteReplayDriver(),
-      backend: "typescript",
-      nTraces: 1,
-      maxSteps: focusedMbtMaxSteps(1),
-      stateCheck: reducerRoutedMetamagicStateCheck,
-    });
-  },
-  MBT_TEST_TIMEOUT_MS,
-);
-
-function createHeightenedMetamagicRouteReplayDriver() {
-  return defineDriver(heightenedMetamagicRouteReplayDriverSchema, () => {
-    let route: readonly BattleReducerRouteEvent[] =
-      observeHeightenedStagedConditionInitialRoute();
-
-    function reset(): void {
-      route = observeHeightenedStagedConditionInitialRoute();
-    }
-
-    function recordResolvedRoute(): void {
-      route = observeHeightenedStagedConditionRoute(
-        heightenedSorcererMetamagicBattle(),
-      );
-    }
-
-    reset();
-
-    return {
-      init: reset,
-      doRouteSavingThrowRollMode: recordResolvedRoute,
-      stepRouteSavingThrowRollMode: recordResolvedRoute,
-      getState: (): HeightenedMetamagicRouteReplayProjection => ({ route }),
-    };
-  });
-}
-
-function observeHeightenedStagedConditionInitialRoute() {
-  return [battleReducerStartRouteEvent()];
-}

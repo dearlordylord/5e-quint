@@ -14,7 +14,7 @@ import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 //   60 feet and resolves a Dexterity save plus Fire damage.
 // - UBIQUITOUS_LANGUAGE.md: Reaction, Spell Slot, Magic Action, Saving Throw,
 //   Damage Roll, and Boundary Crossing.
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.reaction-counterspell spell.reaction-hellish-rebuke
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.reaction-counterspell spell.reaction-hellish-rebuke
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.REACTION_CASTING_TIME
 import { defaultArmorClassState } from "@dnd/shared-algebras/armor-class-algebra";
 import {
@@ -32,30 +32,18 @@ import {
 import type { SpellRecord } from "@dnd/surface/surface/types";
 import { describe, expect, it } from "vitest";
 import {
-  battleProcedureExecutionRefForSpellHoleForTest,
   battleFrontierInterruptDecisionForState,
   requireCharacterSpellProcedureRefForTest,
+  resolveBattleInterrupt,
   resolveBattleSubject,
+  spellTargetAllocationFill,
   spellSlotInvocationRef,
   startBattleSessionRight,
 } from "./battle-runtime.test-support.ts";
 
-import {
-  MBT_TEST_TIMEOUT_MS,
-  assertWitnessProtocolConsistentWithScenario,
-  booleanField,
-  decodeWitnessProtocolState,
-  defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
-  numberFromQuintInt,
-  quintRecordField,
-  quintStateRecord,
-  quintVariantMappedValue,
-  run,
-  stateCheck,
-} from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
+import { reactorSeesCastingFill } from "./reaction-spell-battle.test-support.ts";
+import { attackTargetFill } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import {
   battleId,
@@ -65,9 +53,7 @@ import {
   characterProcedureBinding,
   discoverBattleActCandidates,
   initiativeScore,
-  resolveBattleInterrupt,
   snapshotBattle,
-  SPELL_CAST_REACTION_FACTS_HOLE_ID,
   type BattleCreatureInit,
   type CharacterBattleCreatureInit,
   type BattleFill,
@@ -82,18 +68,10 @@ import {
   type CombatantId,
 } from "./index.ts";
 
-const reactionCastingTimeDriverSchema = {
-  init: {},
-  doCounterspellEndsSpellCast: {},
-  doCounterspellAllowsSpellCastResume: {},
-  doHellishRebukeAfterDamage: {},
-  step: {},
-} as const;
-
-type ReactionCastingTimeDriverAction = Exclude<
-  keyof typeof reactionCastingTimeDriverSchema,
-  "init" | "step"
->;
+type ReactionCastingTimeAction =
+  | "doCounterspellEndsSpellCast"
+  | "doCounterspellAllowsSpellCastResume"
+  | "doHellishRebukeAfterDamage";
 
 type ReactionCastingTimeTriggerKind = "none" | "spellCast" | "afterDamage";
 type ReactionCastingTimeContinuationKind =
@@ -106,14 +84,6 @@ type ReactionCastingTimeLastResult =
   | "spellCastInterruptionReactionEndedSpellCast"
   | "spellCastInterruptionReactionAllowedSpellCastResume"
   | "hellishRebukeAfterDamage";
-const REACTION_CASTING_TIME_LAST_RESULT_BY_SCENARIO_OUTCOME_TAG = {
-  Init: "init",
-  CounterspellEndedSpellCast: "spellCastInterruptionReactionEndedSpellCast",
-  CounterspellAllowedSpellCastResume:
-    "spellCastInterruptionReactionAllowedSpellCastResume",
-  HellishRebukeAfterDamage: "hellishRebukeAfterDamage",
-} as const satisfies Readonly<Record<string, ReactionCastingTimeLastResult>>;
-
 type ReactionCastingTimeProjection = {
   readonly triggerKind: ReactionCastingTimeTriggerKind;
   readonly continuationKind: ReactionCastingTimeContinuationKind;
@@ -137,7 +107,7 @@ type ReactionCastingTimeRuntimeState = {
 
 type ReactionCastingTimeReplaySequence = {
   readonly name: string;
-  readonly actions: readonly ReactionCastingTimeDriverAction[];
+  readonly actions: readonly ReactionCastingTimeAction[];
   readonly expected: ReactionCastingTimeProjection;
 };
 
@@ -165,125 +135,97 @@ const hellishRebukeDamageRoll = [[1, 1, 1]] as const;
 
 const replaySequences = [
   {
+    name: "before-any-reaction",
+    actions: [],
+    expected: {
+      triggerKind: "none",
+      continuationKind: "none",
+      reactorHp: 30,
+      triggerCreatureHp: 30,
+      reactorReactionAvailable: true,
+      triggerCreatureFirstLevelSlotsExpended: 0,
+      triggerCreatureFourthLevelSlotsExpended: 0,
+      reactorSecondLevelSlotsExpended: 0,
+      reactorThirdLevelSlotsExpended: 0,
+      reactionWindowCleared: false,
+      lastResult: "init",
+    },
+  },
+  {
     name: "spellCastInterruptionReaction-ends-spell-cast",
     actions: ["doCounterspellEndsSpellCast"],
-    expected: expectedReactionCastingTimeProjection({
+    expected: {
       triggerKind: "spellCast",
       continuationKind: "spellCastEnded",
+      reactorHp: 30,
+      triggerCreatureHp: 30,
       reactorReactionAvailable: false,
+      triggerCreatureFirstLevelSlotsExpended: 0,
+      triggerCreatureFourthLevelSlotsExpended: 0,
+      reactorSecondLevelSlotsExpended: 0,
       reactorThirdLevelSlotsExpended: 1,
       reactionWindowCleared: true,
       lastResult: "spellCastInterruptionReactionEndedSpellCast",
-    }),
+    },
   },
   {
     name: "spellCastInterruptionReaction-allows-spell-cast-resume",
     actions: ["doCounterspellAllowsSpellCastResume"],
-    expected: expectedReactionCastingTimeProjection({
+    expected: {
       triggerKind: "spellCast",
       continuationKind: "spellCastResumed",
       reactorHp: 18,
+      triggerCreatureHp: 30,
       reactorReactionAvailable: false,
+      triggerCreatureFirstLevelSlotsExpended: 0,
       triggerCreatureFourthLevelSlotsExpended: 1,
+      reactorSecondLevelSlotsExpended: 0,
       reactorThirdLevelSlotsExpended: 1,
       reactionWindowCleared: true,
       lastResult: "spellCastInterruptionReactionAllowedSpellCastResume",
-    }),
+    },
   },
   {
     name: "hellish-rebuke-after-damage",
     actions: ["doHellishRebukeAfterDamage"],
-    expected: expectedReactionCastingTimeProjection({
+    expected: {
       triggerKind: "afterDamage",
       continuationKind: "afterDamageResolved",
       reactorHp: 29,
       triggerCreatureHp: 27,
       reactorReactionAvailable: false,
+      triggerCreatureFirstLevelSlotsExpended: 0,
+      triggerCreatureFourthLevelSlotsExpended: 0,
       reactorSecondLevelSlotsExpended: 1,
+      reactorThirdLevelSlotsExpended: 0,
       reactionWindowCleared: true,
       lastResult: "hellishRebukeAfterDamage",
-    }),
+    },
   },
 ] as const satisfies ReadonlyArray<ReactionCastingTimeReplaySequence>;
 
-describe("Reaction casting time MBT", () => {
-  it("replays every focused Reaction casting time path deterministically", async () => {
-    const replayedActions = new Set<ReactionCastingTimeDriverAction>();
+const actionByName = {
+  doCounterspellEndsSpellCast: spellCastInterruptionReactionEndsSpellCast,
+  doCounterspellAllowsSpellCastResume:
+    spellCastInterruptionReactionAllowsSpellCastResume,
+  doHellishRebukeAfterDamage: hellishRebukeAfterDamage,
+} as const satisfies Readonly<
+  Record<ReactionCastingTimeAction, () => ReactionCastingTimeRuntimeState>
+>;
 
-    for (const sequence of replaySequences) {
-      const driver = createReactionCastingTimeDriver()();
-
-      for (const actionName of sequence.actions) {
-        replayedActions.add(actionName);
-        const action = driver.actions[actionName];
-        if (action === undefined) {
-          throw new Error(
-            `Missing Reaction casting time driver action ${actionName}.`,
-          );
-        }
-        await action.handler({});
-      }
-
-      const runtime = driver.getState?.();
-      if (runtime === undefined) {
-        throw new Error("Reaction casting time driver must expose getState.");
-      }
-      expect(runtime, sequence.name).toEqual(sequence.expected);
-    }
-
-    expect(replayedActions).toEqual(
-      new Set(replaySequences.flatMap((sequence) => sequence.actions)),
-    );
+describe("Reaction casting time", () => {
+  it.each(replaySequences)("$name", ({ actions, expected }) => {
+    let state = initialRuntimeState();
+    for (const action of actions) state = actionByName[action]();
+    expect(reactionCastingTimeProjection(state)).toEqual(expected);
   });
 
-  it("observes the copied Hellish Rebuke qRoute through public reducer entrypoints", () => {
+  it("observes the Hellish Rebuke route through public reducer entrypoints", () => {
     expect(hellishRebukeAfterDamagePublicRoute()).toEqual(
       hellishRebukeAfterDamageExpectedRoute(),
     );
   });
-
-  it(
-    "matches focused Reaction casting time traces against Quint",
-    async () => {
-      await run({
-        spec: mbtSpecPath(
-          import.meta.dirname,
-          "battle-runtime-reaction-casting-time.mbt.qnt",
-        ),
-        init: "init",
-        step: "step",
-        driver: createReactionCastingTimeDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(1),
-        stateCheck: reactionCastingTimeStateCheck,
-      });
-    },
-    MBT_TEST_TIMEOUT_MS,
-  );
 });
-
-function createReactionCastingTimeDriver() {
-  return defineDriver(reactionCastingTimeDriverSchema, () => {
-    let state = initialRuntimeState();
-    return {
-      init: () => {
-        state = initialRuntimeState();
-      },
-      doCounterspellEndsSpellCast: () => {
-        state = spellCastInterruptionReactionEndsSpellCast();
-      },
-      doCounterspellAllowsSpellCastResume: () => {
-        state = spellCastInterruptionReactionAllowsSpellCastResume();
-      },
-      doHellishRebukeAfterDamage: () => {
-        state = hellishRebukeAfterDamage();
-      },
-      step: () => {},
-      getState: () => reactionCastingTimeProjection(state),
-    };
-  });
-}
 
 function initialRuntimeState(): ReactionCastingTimeRuntimeState {
   return {
@@ -689,7 +631,8 @@ function startMagicMissileWithCounterspell(input: {
   readonly slotLevel: number;
   readonly dartCount: number;
 }): StartedMagicMissile {
-  const subject = magicMissileSubject(input.session, input.slotLevel);
+  const act = magicMissileAct(input.session, input.slotLevel);
+  const subject = act.subject;
   const targetAllocationResult = resolveBattleSubject({
     state: input.session.state,
     subject,
@@ -702,21 +645,20 @@ function startMagicMissileWithCounterspell(input: {
     battleResolutionHolesForTest(targetAllocationResult),
     "spellTargetAllocation",
   );
-  const targetAllocationFill = magicMissileTargetAllocationFill({
-    hole: targetAllocation,
-    dartCount: input.dartCount,
+  const targetAllocationFill = spellTargetAllocationFill(
+    targetAllocation,
+    [{ targetId: reactorId, count: input.dartCount }],
+    triggerCreatureId,
+  );
+  const castingQuestion = requireHole(act.initialHoles, "targetSpatialFacts");
+  // Counterspell's trigger (spells.md): you see the caster within 60 feet.
+  expect(castingQuestion).toMatchObject({
+    spellCastReactionRequests: [{ rangeFeet: 60, requiresVisibleCaster: true }],
   });
   const result = resolveBattleSubject({
     state: input.session.state,
     subject,
-    fills: [
-      targetAllocationFill,
-      {
-        kind: "targetSpatialFacts",
-        holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
-        spatialFacts: [spellCastInterruptionReactionTriggerFact(input.session)],
-      },
-    ],
+    fills: [targetAllocationFill, reactorSeesCastingFill(castingQuestion)],
   });
   if (result.tag !== "needsHoles") {
     throw new Error("Expected Counterspell spell-cast Reaction window.");
@@ -760,41 +702,22 @@ function resolveUnarmedStrikeAgainstReactor(
     throw new Error("Expected Unarmed Strike attack act.");
   }
   const target = requireHole(attackAct.initialHoles, "targetChoice");
-  if (target.attack === undefined) {
-    throw new Error(
-      "Expected bound reaction-casting trigger attack selection.",
-    );
-  }
-  const targetFill = {
-    kind: "targetChoice" as const,
-    holeId: target.holeId,
-    value: reactorId,
-    spatialFacts: [
-      {
-        kind: "attackTargetDistance" as const,
-        actorId: triggerCreatureId,
-        targetId: reactorId,
-        distanceFeet: movementFeet(5),
-        ...target.attack.selection,
-      },
-      {
-        kind: "damageSourceWithinReactionRange" as const,
-        reactorId,
-        damageSourceId: triggerCreatureId,
-        sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
-          session,
-          reactorId,
-          spellSlotInvocationRef(
-            hellishRebukeUnitId,
-            hellishRebukeSlotLevel,
-            "saveGatedDamage",
-          ),
-        ),
-        rangeFeet: movementFeet(60),
-        reactorCanSeeSource: true,
-      },
-    ],
-  };
+  // Hellish Rebuke's trigger (spells.md): you see the source within 60 feet.
+  // The question asks once for each of the two slot levels.
+  expect(target.damageTakenReactionRequests).toMatchObject([
+    { rangeFeet: 60, requiresVisibleSource: true },
+    { rangeFeet: 60, requiresVisibleSource: true },
+  ]);
+  const targetFill = attackTargetFill(
+    target,
+    triggerCreatureId,
+    reactorId,
+    damageSourceFactsAsAsked(target, {
+      nearSourceId: triggerCreatureId,
+      reactorIds: [reactorId],
+      reactorSeesSource: true,
+    }),
+  );
   const awaitingAttackRoll = resolveBattleSubject({
     state: session.state,
     subject: attackAct.subject,
@@ -828,10 +751,7 @@ function resolveUnarmedStrikeAgainstReactor(
   return result;
 }
 
-function magicMissileSubject(
-  session: BattleRuntimeSession,
-  slotLevel: number,
-): BattleSubject {
+function magicMissileAct(session: BattleRuntimeSession, slotLevel: number) {
   const procedureRef = requireCharacterSpellProcedureRefForTest(
     session,
     triggerCreatureId,
@@ -850,60 +770,7 @@ function magicMissileSubject(
   if (act === undefined) {
     throw new Error("Expected bound Magic Missile action spell.");
   }
-  return act.subject;
-}
-
-function magicMissileTargetAllocationFill(input: {
-  readonly hole: Extract<
-    BattleHole,
-    { readonly kind: "spellTargetAllocation" }
-  >;
-  readonly dartCount: number;
-}): Extract<BattleFill, { readonly kind: "spellTargetAllocation" }> {
-  return {
-    kind: "spellTargetAllocation",
-    holeId: input.hole.holeId,
-    value: { allocations: [{ targetId: reactorId, count: input.dartCount }] },
-    spatialFacts: [
-      {
-        kind: "spellTarget",
-        casterId: triggerCreatureId,
-        targetId: reactorId,
-        sourceProcedureRef: battleProcedureExecutionRefForSpellHoleForTest(
-          input.hole,
-        ),
-      },
-    ],
-  };
-}
-
-type CounterspellTriggerFact = Extract<
-  Extract<
-    BattleFill,
-    { readonly kind: "targetSpatialFacts" }
-  >["spatialFacts"][number],
-  { readonly kind: "spellCasterWithinReactionRange" }
->;
-
-function spellCastInterruptionReactionTriggerFact(
-  session: BattleRuntimeSession,
-): CounterspellTriggerFact {
-  return {
-    kind: "spellCasterWithinReactionRange",
-    reactorId,
-    casterId: triggerCreatureId,
-    sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
-      session,
-      reactorId,
-      spellSlotInvocationRef(
-        counterspellUnitId,
-        counterspellSlotLevel,
-        "spellCastInterruptionReaction",
-      ),
-    ),
-    rangeFeet: movementFeet(60),
-    reactorCanSeeCaster: true,
-  };
+  return act;
 }
 
 type TriggeredReactionSpellChoice = Extract<
@@ -1078,25 +945,6 @@ function srdSpellRecord(unitId: string): SpellRecord {
   return unit;
 }
 
-function expectedReactionCastingTimeProjection(
-  overrides: Partial<ReactionCastingTimeProjection> = {},
-): ReactionCastingTimeProjection {
-  return {
-    triggerKind: "none",
-    continuationKind: "none",
-    reactorHp: initialHp,
-    triggerCreatureHp: initialHp,
-    reactorReactionAvailable: true,
-    triggerCreatureFirstLevelSlotsExpended: 0,
-    triggerCreatureFourthLevelSlotsExpended: 0,
-    reactorSecondLevelSlotsExpended: 0,
-    reactorThirdLevelSlotsExpended: 0,
-    reactionWindowCleared: false,
-    lastResult: "init",
-    ...overrides,
-  };
-}
-
 function reactionCastingTimeProjection(
   state: ReactionCastingTimeRuntimeState,
 ): ReactionCastingTimeProjection {
@@ -1156,113 +1004,5 @@ function expendedSlotsForSpellLevel(
     combatant.origin.spellcasting?.spellSlots.find(
       (slot) => slot.spellLevel === spellLevel,
     )?.expended ?? 0
-  );
-}
-
-const reactionCastingTimeStateCheck = stateCheck(
-  normalizeReactionCastingTimeQuintState,
-  (
-    spec: ReactionCastingTimeProjection,
-    impl: ReactionCastingTimeProjection,
-  ) => {
-    expect(impl).toEqual(spec);
-    return true;
-  },
-);
-
-function normalizeReactionCastingTimeQuintState(
-  raw: unknown,
-): ReactionCastingTimeProjection {
-  const state = quintRecordField(quintStateRecord(raw), "qState");
-  const protocol = decodeWitnessProtocolState({
-    state,
-    protocolField: "protocol",
-    noInvalidReason: "",
-    decodeHole: reactionCastingTimeUnexpectedHole,
-  });
-  if (protocol.holes.length !== 0) {
-    throw new Error(
-      "Expected Reaction casting time witness holes to be empty.",
-    );
-  }
-  const lastResultValue = reactionCastingTimeLastResult(
-    state["qScenarioOutcome"],
-  );
-  assertWitnessProtocolConsistentWithScenario({
-    label: "Reaction casting time",
-    scenarioOutcome: lastResultValue,
-    protocol,
-  });
-  return {
-    triggerKind: reactionCastingTimeTriggerKind(state["qTriggerKind"]),
-    continuationKind: reactionCastingTimeContinuationKind(
-      state["qContinuationKind"],
-    ),
-    reactorHp: numberFromQuintInt(state["qReactorHp"], "qReactorHp"),
-    triggerCreatureHp: numberFromQuintInt(
-      state["qTriggerCreatureHp"],
-      "qTriggerCreatureHp",
-    ),
-    reactorReactionAvailable: booleanField(state, "qReactorReactionAvailable"),
-    triggerCreatureFirstLevelSlotsExpended: numberFromQuintInt(
-      state["qTriggerCreatureFirstLevelSlotsExpended"],
-      "qTriggerCreatureFirstLevelSlotsExpended",
-    ),
-    triggerCreatureFourthLevelSlotsExpended: numberFromQuintInt(
-      state["qTriggerCreatureFourthLevelSlotsExpended"],
-      "qTriggerCreatureFourthLevelSlotsExpended",
-    ),
-    reactorSecondLevelSlotsExpended: numberFromQuintInt(
-      state["qReactorSecondLevelSlotsExpended"],
-      "qReactorSecondLevelSlotsExpended",
-    ),
-    reactorThirdLevelSlotsExpended: numberFromQuintInt(
-      state["qReactorThirdLevelSlotsExpended"],
-      "qReactorThirdLevelSlotsExpended",
-    ),
-    reactionWindowCleared: booleanField(state, "qReactionWindowCleared"),
-    lastResult: lastResultValue,
-  };
-}
-
-function reactionCastingTimeUnexpectedHole(raw: unknown): never {
-  throw new Error(
-    `Reaction casting time witness does not expect holes; received ${String(raw)}.`,
-  );
-}
-
-function reactionCastingTimeTriggerKind(
-  raw: unknown,
-): ReactionCastingTimeTriggerKind {
-  if (raw === "none" || raw === "spellCast" || raw === "afterDamage") {
-    return raw;
-  }
-  throw new Error(`Unexpected Reaction casting time trigger ${String(raw)}.`);
-}
-
-function reactionCastingTimeContinuationKind(
-  raw: unknown,
-): ReactionCastingTimeContinuationKind {
-  if (
-    raw === "none" ||
-    raw === "spellCastEnded" ||
-    raw === "spellCastResumed" ||
-    raw === "afterDamageResolved"
-  ) {
-    return raw;
-  }
-  throw new Error(
-    `Unexpected Reaction casting time continuation ${String(raw)}.`,
-  );
-}
-
-function reactionCastingTimeLastResult(
-  raw: unknown,
-): ReactionCastingTimeLastResult {
-  return quintVariantMappedValue(
-    raw,
-    "qScenarioOutcome",
-    REACTION_CASTING_TIME_LAST_RESULT_BY_SCENARIO_OUTCOME_TAG,
-    "Reaction casting time result",
   );
 }
