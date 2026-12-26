@@ -35,9 +35,11 @@ import type {
 } from "@dnd/surface/surface/types";
 
 import type {
+  BattleActiveEffectExpiration,
   BattleSpellExecutionSource,
   SupportedSpellInvocation,
 } from "../../battle-state-execution.ts";
+import type { CombatantId } from "../../identity.ts";
 import type { BattleSpellProcedureKey } from "../../character-execution.ts";
 import type { SpellDefinitionRuleFacts } from "../../procedure-execution/spell-rule-facts.ts";
 import type { SpellAdmissionContext } from "./profile.ts";
@@ -179,6 +181,52 @@ export function spellDurationTicksFromCanonicalValue(
       Match.exhaustive,
     ),
   );
+}
+
+type CanonicalConcentrationDuration = Extract<
+  SpellMechanics["duration"],
+  { readonly kind: "concentration" }
+> & { readonly upTo: SpellCanonicalDurationValue };
+
+export function concentrationExpiration(
+  actorId: CombatantId,
+  duration: CanonicalConcentrationDuration,
+): Extract<BattleActiveEffectExpiration, { readonly kind: "concentration" }> {
+  return {
+    kind: "concentration",
+    combatantId: actorId,
+    durationTicks: spellDurationTicksFromCanonicalValue(duration.upTo),
+  };
+}
+
+/** Reject unsupported duration facts before binding a finite caster clock. */
+export function concentrationExpirationFromDuration(
+  actorId: CombatantId,
+  duration: SpellMechanics["duration"],
+): Extract<
+  BattleActiveEffectExpiration,
+  { readonly kind: "concentration" }
+> | null {
+  return duration.kind === "concentration" &&
+    isSpellCanonicalDurationValue(duration.upTo)
+    ? concentrationExpiration(actorId, { ...duration, upTo: duration.upTo })
+    : null;
+}
+
+export function spellActiveEffectExpiration(
+  actorId: CombatantId,
+  duration:
+    | CanonicalConcentrationDuration
+    | (Extract<SpellMechanics["duration"], { readonly kind: "timed" }> & {
+        readonly value: SpellCanonicalDurationValue;
+      }),
+): BattleActiveEffectExpiration {
+  return duration.kind === "concentration"
+    ? concentrationExpiration(actorId, duration)
+    : {
+        kind: "duration",
+        durationTicks: spellDurationTicksFromCanonicalValue(duration.value),
+      };
 }
 
 /**

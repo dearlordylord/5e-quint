@@ -227,7 +227,6 @@ export type SpellPostSaveAreaEffect =
 
 export type SpellFailedSaveConditionExpiration =
   | "endOfCasterNextTurn"
-  | "concentration"
   | {
       readonly kind: "concentration";
       readonly durationTicks: ElapsedTimeTicks;

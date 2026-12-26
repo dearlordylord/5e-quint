@@ -1,3 +1,8 @@
+import {
+  elapsedTimeTicksFromTimeSpanDuration,
+  ElapsedTimeTicksSchema,
+} from "@dnd/shared-algebras/elapsed-time-algebra";
+import { Result } from "effect";
 import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import { AttackOutcomeTriggerExecutionSchema } from "../attack-outcome-codecs.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
@@ -158,6 +163,10 @@ function admitAfterHitSaveGatedCondition(
   ctx: SpellAdmissionContext,
   facts: AfterHitSaveGatedConditionMechanicsFacts,
 ): readonly AfterHitSaveGatedConditionInvocation[] {
+  const duration = facts.duration;
+  if (duration.kind !== "concentration") return [];
+  const ticks = elapsedTimeTicksFromTimeSpanDuration(duration.upTo);
+  if (Result.isFailure(ticks)) return [];
   return leveledSpellInvocationOptions(spell, ctx).flatMap(
     (castOption): readonly AfterHitSaveGatedConditionInvocation[] => {
       if (Number(castOption.spellLevel) < facts.level) return [];
@@ -180,7 +189,7 @@ function admitAfterHitSaveGatedCondition(
           effect: {
             kind: "fixed",
             condition: facts.condition,
-            expiresAt: "concentration",
+            expiresAt: { kind: "concentration", durationTicks: ticks.success },
             escape: {
               kind: "abilityCheck",
               ability: "str",
@@ -439,7 +448,10 @@ const AfterHitSaveGatedConditionInvocationSchema =
       effect: Schema.Struct({
         kind: Schema.Literal("fixed"),
         condition: Schema.Literals(ALL_CONDITIONS),
-        expiresAt: Schema.Literal("concentration"),
+        expiresAt: Schema.Struct({
+          kind: Schema.Literal("concentration"),
+          durationTicks: ElapsedTimeTicksSchema,
+        }),
         escape: Schema.Struct({
           kind: Schema.Literal("abilityCheck"),
           ability: Schema.Literal("str"),

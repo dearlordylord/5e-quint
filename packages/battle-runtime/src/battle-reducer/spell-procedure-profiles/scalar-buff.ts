@@ -54,7 +54,6 @@ import {
 import { BATTLE_SPECIAL_SPEED_KINDS } from "../../battle-subjects.ts";
 import {
   type BattleActDiscoveryCandidate,
-  type BattleActiveEffectExpiration,
   type BattleCreatureState,
   type BattleExecutableSpellInvocation,
   type BattleHole,
@@ -144,7 +143,7 @@ import {
   spellDurationChildCoordinates,
   spellDurationChildPath,
   spellDurationEvidencePaths,
-  spellDurationTicksFromCanonicalValue,
+  spellActiveEffectExpiration,
   spellConsumedMaterialEvidencePaths,
   spellProcedureHasRedundantSignature,
   spellProcedureHasCompleteSignature,
@@ -989,29 +988,6 @@ function scalarBuffOngoingCharacteristicOperationIsProjectable(
   );
 }
 
-function scalarBuffExpiration(
-  actorId: CombatantId,
-  duration: Exclude<ScalarBuffDuration, { readonly kind: "instantaneous" }>,
-  includeConcentrationDuration: boolean,
-): BattleActiveEffectExpiration {
-  return duration.kind === "concentration"
-    ? {
-        kind: "concentration",
-        combatantId: actorId,
-        ...(includeConcentrationDuration
-          ? {
-              durationTicks: spellDurationTicksFromCanonicalValue(
-                duration.upTo,
-              ),
-            }
-          : {}),
-      }
-    : {
-        kind: "duration",
-        durationTicks: spellDurationTicksFromCanonicalValue(duration.value),
-      };
-}
-
 function scalarBuffAttachmentFailedFact(
   rejection: SpellAttachmentRejection,
 ): ScalarBuffFailedFact {
@@ -1806,14 +1782,6 @@ function scalarBuffTemporaryHitPointExpr(
   );
 }
 
-function scalarBuffExpirationForEffect(
-  actorId: CombatantId,
-  duration: ScalarBuffNonInstantDuration,
-  includeConcentrationDuration: boolean,
-): BattleActiveEffectExpiration {
-  return scalarBuffExpiration(actorId, duration, includeConcentrationDuration);
-}
-
 function scalarBuffEffectForCast(
   actorId: CombatantId,
   spellCombiningKey: SpellCombiningKey,
@@ -1860,7 +1828,7 @@ function scalarBuffNonInstantEffectForCast(
         speedKind,
         speed: { kind: "equalToSpeed" as const },
         hover: false as const,
-        expiresAt: scalarBuffExpirationForEffect(actorId, duration, true),
+        expiresAt: spellActiveEffectExpiration(actorId, duration),
       },
     })),
     Match.when({ kind: "specialSpeedFixed" }, ({ speedFeet }) => ({
@@ -1871,7 +1839,7 @@ function scalarBuffNonInstantEffectForCast(
         speedKind: "fly" as const,
         speed: { kind: "fixed" as const, speedFeet },
         hover: true as const,
-        expiresAt: scalarBuffExpirationForEffect(actorId, duration, true),
+        expiresAt: spellActiveEffectExpiration(actorId, duration),
       },
     })),
     Match.when({ kind: "speedDelta" }, ({ deltaFeet }) => ({
@@ -1881,7 +1849,7 @@ function scalarBuffNonInstantEffectForCast(
         sourceCombatantId: actorId,
         change: { kind: "delta" as const, deltaFeet },
         overlap: { kind: "sameSpell" as const, spellCombiningKey },
-        expiresAt: scalarBuffExpirationForEffect(actorId, duration, false),
+        expiresAt: spellActiveEffectExpiration(actorId, duration),
       },
     })),
     Match.when({ kind: "armorClassBonus" }, ({ bonus }) => ({
@@ -1892,7 +1860,7 @@ function scalarBuffNonInstantEffectForCast(
         spellCombiningKey,
         bonus,
         negatesRepeatedDamageAllocation: false,
-        expiresAt: scalarBuffExpirationForEffect(actorId, duration, false),
+        expiresAt: spellActiveEffectExpiration(actorId, duration),
       },
     })),
     Match.when({ kind: "armorClassFloor" }, ({ floor }) => ({
@@ -1901,7 +1869,7 @@ function scalarBuffNonInstantEffectForCast(
         kind: "spellArmorClassFloor" as const,
         sourceCombatantId: actorId,
         floor,
-        expiresAt: scalarBuffExpirationForEffect(actorId, duration, false),
+        expiresAt: spellActiveEffectExpiration(actorId, duration),
       },
     })),
     Match.when({ kind: "damageResistances" }, ({ damageTypes }) => ({
@@ -1910,7 +1878,7 @@ function scalarBuffNonInstantEffectForCast(
         kind: "damageResistance" as const,
         sourceCombatantId: actorId,
         damageType,
-        expiresAt: scalarBuffExpirationForEffect(actorId, duration, true),
+        expiresAt: spellActiveEffectExpiration(actorId, duration),
       })),
     })),
     Match.when({ kind: "hitPointMaximumIncrease" }, ({ amount }) => ({
@@ -1922,7 +1890,7 @@ function scalarBuffNonInstantEffectForCast(
         amount:
           amount.base +
           amount.perLevel * Math.max(0, slotLevel - amount.startingAtLevel),
-        expiresAt: scalarBuffExpirationForEffect(actorId, duration, false),
+        expiresAt: spellActiveEffectExpiration(actorId, duration),
       },
     })),
     Match.exhaustive,

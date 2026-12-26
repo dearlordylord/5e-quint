@@ -73,6 +73,7 @@ import {
   type SpellMechanicsAdmissionSource,
   type SpellProcedureMechanicsEvidence,
   type SpellProcedureMechanicsInspection,
+  concentrationExpirationFromDuration,
 } from "./spell-mechanics-admission.ts";
 import {
   SpellRuleExecutionFactsSchema,
@@ -736,6 +737,11 @@ function admit(
       }),
     }),
   );
+  const expiresAt = concentrationExpirationFromDuration(
+    context.actor.combatantId,
+    facts.duration,
+  );
+  if (expiresAt === null) return [];
   return leveledSpellInvocationOptions(spell, context).flatMap(
     (option): readonly CreatureTypeProtectionSpellInvocation[] => {
       if (Number(option.spellLevel) < facts.level) return [];
@@ -749,10 +755,7 @@ function admit(
             kind: "creatureTypeProtection",
             sourceCombatantId: context.actor.combatantId,
             ...facts.policy,
-            expiresAt: {
-              kind: "concentration",
-              combatantId: context.actor.combatantId,
-            },
+            expiresAt,
           },
         },
       ];

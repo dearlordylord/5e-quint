@@ -1,3 +1,4 @@
+import { withSpellConcentrationDurationEffect } from "./spell-concentration-duration.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-failed-save-hit-point-maximum-decrease
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
@@ -2628,27 +2629,13 @@ function withFailedSaveConcentrationDuration(
     return result;
   }
   /* v8 ignore stop -- @preserve */
-  const allocation = allocateBattleEffectOccurrenceForCreature({
-    owner: actor,
+  const { state } = withSpellConcentrationDurationEffect({
+    state: result.state,
+    actor,
+    actorId,
     effect,
+    replaceExistingSameSpellDuration: options.replaceExistingSameSpellDuration,
   });
-  const state = {
-    ...result.state,
-    combatants: new Map(result.state.combatants).set(actorId, {
-      ...allocation.owner,
-      activeEffects: [
-        ...(options.replaceExistingSameSpellDuration
-          ? allocation.owner.activeEffects.filter(
-              (candidate) =>
-                candidate.kind !== "spellConcentrationDuration" ||
-                candidate.sourceProcedureRef !== effect.sourceProcedureRef ||
-                candidate.sourceCombatantId !== effect.sourceCombatantId,
-            )
-          : allocation.owner.activeEffects),
-        allocation.effect,
-      ],
-    }),
-  };
   return { ...result, state, snapshot: snapshotBattle(state) };
 }
 

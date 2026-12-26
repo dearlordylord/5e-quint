@@ -1049,7 +1049,7 @@ export const SpellAttackMissDamageSchema = Schema.Literals([
 ]);
 
 export const SpellFailedSaveConditionExpirationSchema = Schema.Union([
-  Schema.Literals(["endOfCasterNextTurn", "concentration"]),
+  Schema.Literal("endOfCasterNextTurn"),
   Schema.Struct({
     kind: Schema.Literal("concentration"),
     durationTicks: Schema.Finite,

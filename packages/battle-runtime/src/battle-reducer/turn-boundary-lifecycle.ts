@@ -1776,6 +1776,10 @@ function applyRoundDurationTickAfterStartTurnOccurrences(
     {
       ...state,
       combatants: durationTick.value,
+      objectOutlines: objectOutlinesAfterDurationTick(
+        state,
+        durationTick.value,
+      ),
       lightEmitters: state.lightEmitters.flatMap((emitter) =>
         lightEmitterRefs.has(emitter.effectRef)
           ? tickDurationBattleLightEmitters([emitter])
@@ -5628,10 +5632,31 @@ export function tickBattleStateDurationEffects(
     value: battleStateWithReconciledCurrentActorTurnConstraint({
       ...state,
       combatants: ticked.value,
+      objectOutlines: objectOutlinesAfterDurationTick(state, ticked.value),
     }),
     flySpeedGrantEndFallCleanupFrames: ticked.grantedFlightEndFallCleanupFrames,
     spellEndTargetStatePromotionIds: ticked.spellEndTargetStatePromotionIds,
   };
+}
+
+function objectOutlinesAfterDurationTick(
+  state: BattleState,
+  combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
+): BattleState["objectOutlines"] {
+  return state.objectOutlines.flatMap((outline) => {
+    const clock = combatants
+      .get(outline.sourceCombatantId)
+      ?.activeEffects.find(
+        (effect) =>
+          effect.kind === "spellConcentrationDuration" &&
+          effect.effectRef === outline.concentrationEffectRef &&
+          effect.sourceProcedureRef === outline.sourceProcedureRef &&
+          effect.sourceCombatantId === outline.sourceCombatantId,
+      );
+    return clock?.kind === "spellConcentrationDuration"
+      ? [{ ...outline, expiresAt: clock.expiresAt }]
+      : [];
+  });
 }
 
 type DurationTickContext = {
@@ -5819,8 +5844,7 @@ function activeEffectDurationTicks(
   if (effect.expiresAt.kind === "duration") {
     return effect.expiresAt.durationTicks;
   }
-  return effect.expiresAt.kind === "concentration" &&
-    effect.expiresAt.durationTicks !== undefined
+  return effect.expiresAt.kind === "concentration"
     ? effect.expiresAt.durationTicks
     : null;
 }

@@ -306,8 +306,8 @@ export type ChosenDamageResistanceSpellProcedureExecution =
     readonly expiresAt: {
       readonly kind: "concentration";
       readonly combatantId: CombatantId;
-      readonly durationTicks?: ElapsedTimeTicks;
-    } & { readonly durationTicks: ElapsedTimeTicks };
+      readonly durationTicks: ElapsedTimeTicks;
+    };
     readonly procedure: "chosenDamageResistance";
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;
@@ -557,8 +557,8 @@ export type CombinedMovableLightManifestationSpellProcedureExecution =
     readonly expiresAt: {
       readonly kind: "concentration";
       readonly combatantId: CombatantId;
-      readonly durationTicks?: ElapsedTimeTicks;
-    } & { readonly durationTicks: ElapsedTimeTicks };
+      readonly durationTicks: ElapsedTimeTicks;
+    };
     readonly form: "combinedMediumForm";
     readonly maxMoveFeet: MovementFeet;
     readonly procedure: "movableLightManifestation";
@@ -593,8 +593,8 @@ export type SeparateMovableLightManifestationSpellProcedureExecution =
     readonly expiresAt: {
       readonly kind: "concentration";
       readonly combatantId: CombatantId;
-      readonly durationTicks?: ElapsedTimeTicks;
-    } & { readonly durationTicks: ElapsedTimeTicks };
+      readonly durationTicks: ElapsedTimeTicks;
+    };
     readonly form: "separateLights";
     readonly maxMoveFeet: MovementFeet;
     readonly procedure: "movableLightManifestation";
@@ -1584,8 +1584,8 @@ export type SelfTransformationModeSpellProcedureExecution =
     readonly expiresAt: {
       readonly kind: "concentration";
       readonly combatantId: CombatantId;
-      readonly durationTicks?: ElapsedTimeTicks;
-    } & { readonly durationTicks: ElapsedTimeTicks };
+      readonly durationTicks: ElapsedTimeTicks;
+    };
     readonly modeChoices: readonly [
       "aquaticAdaptation" | "changeAppearance" | "naturalWeapons",
       ...("aquaticAdaptation" | "changeAppearance" | "naturalWeapons")[],

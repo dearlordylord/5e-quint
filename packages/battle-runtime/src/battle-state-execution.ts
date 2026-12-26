@@ -639,6 +639,7 @@ export type BattleConcentration = {
 );
 export type BattleObjectOutline = BattleSpellEffectBase & {
   readonly kind: "saveGatedTargetProjectionObject";
+  readonly concentrationEffectRef: BattleEffectExecutionRef;
   readonly objectId: BattleObjectId;
   readonly expiresAt: Extract<
     BattleActiveEffectExpiration,
