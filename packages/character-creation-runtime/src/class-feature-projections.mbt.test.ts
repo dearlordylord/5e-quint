@@ -3,15 +3,19 @@
 // UNIT-IDENTITY-REPLAY: B6-CLASS-FEATURE-IDENTITY-BATCH-3 sorcerer_metamagic doProjectSorcererFontAndMetamagic
 // KERNEL-COVERAGE: parity-witness CREATION.CLASS_FEATURE_RESOURCE.PROJECTION CREATION.CLASS_FEATURE_SOURCE_FACT.PROJECTION
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import * as path from "node:path";
 
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
+import { defineDriver, stateCheck } from "@firfi/quint-connect";
 import {
   buildUnitCatalog,
   srdUnitCollection,
 } from "@dnd/surface/surface/unit-catalog";
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import {
   abilityScoreAssignment,
@@ -188,21 +192,23 @@ describe("Character Creation class-feature resource and source fact deterministi
     }
   });
 
-  it("replays class-feature resource and source fact projections", async () => {
-    await run({
-      spec: path.resolve(
-        import.meta.dirname,
-        "../character-creation-class-feature-projections.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createClassFeatureProjectionDriver(),
-      backend: "typescript",
-      nTraces: 1,
-      maxSteps: classFeatureProjectionReplayStepCount,
-      stateCheck: classFeatureProjectionStateCheck,
-    });
-  }, 120_000);
+  it(
+    "replays class-feature resource and source fact projections",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "character-creation-class-feature-projections.mbt.qnt",
+        ),
+        init: "init",
+        step: "step",
+        driver: createClassFeatureProjectionDriver(),
+        maxSteps: classFeatureProjectionReplayStepCount,
+        stateCheck: classFeatureProjectionStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 });
 
 function initialProjection(): ClassFeatureProjection {

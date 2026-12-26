@@ -5,9 +5,8 @@ import { srdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-creation.hit-point-maximum-projection
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH-271 dwarf_dwarven_toughness
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import * as path from "node:path";
 
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
+import { defineDriver, stateCheck } from "@firfi/quint-connect";
 import {
   abilityScoreAssignment,
   characterBuildHitPoints,
@@ -21,6 +20,11 @@ import {
 } from "@dnd/surface/surface/unit-catalog";
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import {
   characterSheetHitPointMaximum,
@@ -240,21 +244,23 @@ const hitPointMaximumStateCheck = stateCheck(
 );
 
 describe("Character Sheet Hit Point maximum deterministic QNT replay", () => {
-  it("derives normal and effective Hit Point Maximum from class, level, Constitution, and reductions", async () => {
-    await run({
-      spec: path.resolve(
-        import.meta.dirname,
-        "../character-sheet-hit-point-maximum.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createHitPointMaximumDriver(),
-      backend: "typescript",
-      nTraces: 1,
-      maxSteps: hitPointMaximumReplayStepCount,
-      stateCheck: hitPointMaximumStateCheck,
-    });
-  }, 120_000);
+  it(
+    "derives normal and effective Hit Point Maximum from class, level, Constitution, and reductions",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "character-sheet-hit-point-maximum.mbt.qnt",
+        ),
+        init: "init",
+        step: "step",
+        driver: createHitPointMaximumDriver(),
+        maxSteps: hitPointMaximumReplayStepCount,
+        stateCheck: hitPointMaximumStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 });
 
 function initialProjection(): HitPointMaximumProjection {
