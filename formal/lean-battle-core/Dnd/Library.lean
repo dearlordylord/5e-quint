@@ -626,7 +626,7 @@ theorem need_heal {ctx : Ctx} {dice : DiceSource} {b : Bonus} {g : Guard}
 theorem heal_applied {ctx : Ctx} {dice : DiceSource} {b : Bonus} {g : Guard} {n : Nat}
     (hc : s.creature? ctx.source = some c) (hd : s.creature? ctx.target = some d) :
     resolve rs s ctx { op := .heal dice b, guard := g } (.dice [n]) =
-      (s.updateCreature ctx.target (fun _ => heal d (rs.healing ctx c d dice b n)), ctx,
+      (s.updateCreature ctx.target (heal · (rs.healing ctx c d dice b n)), ctx,
         if ctx.facts.slot.isSome && d.hp < (heal d (rs.healing ctx c d dice b n)).hp then some .healed else none) := by
   simp only [resolve, hc, hd]
 

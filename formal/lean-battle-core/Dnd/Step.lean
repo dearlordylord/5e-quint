@@ -1667,8 +1667,9 @@ def resolve (rs : RuleSet) (s : State) (ctx : Ctx) (i : Instr) (input : Input) (
                          attack := ctx.attack.map ({ · with struck := true }) }
       { taken, crit := rs.critFactor s x = 2, drain := rs.drained s x c d packets half totals, outright := d.outright taken }
   | some c, some d, .heal dice bonus least, .dice [total] =>
-    let healed := heal d (rs.healing ctx c d dice bonus total least)
-    (s.updateCreature ctx.target (fun _ => healed), ctx,
+    let amount := rs.healing ctx c d dice bonus total least
+    let healed := heal d amount
+    (s.updateCreature ctx.target (heal · amount), ctx,
       if ctx.facts.slot.isSome && d.hp < healed.hp then some .healed else none)
   | some _, some d, .deathSave, .d20 first second extra =>
     (s.updateCreature ctx.target (·.deathSave (d20Total (rs.contribution d).deathModes.resolve first second) extra), ctx, some .turnStarts)
