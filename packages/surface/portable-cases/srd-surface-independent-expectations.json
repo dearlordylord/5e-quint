@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "454da4aff0a2a8ca545e83b2ecd98ba8b7aabeaa284ec2489627a1694885d7e4",
+  "schemaSha256": "911f3c938e96e022fd6b914ee5f7d6052602f3e4ad0187aa81106315fa18e2d7",
   "dependencyContractSha256": "221a78f1588867fa3d9978a886c235674fafb22d08a9d4556a7408ae703326ee",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "4f55ef5ca06446498d9e7e0d3fcacb36dca440cd5e7fe7e31b1a6f04386beeb4",
+      "inputSha256": "dee8f4f504edb9efcd63ca1d52bc97ab72396c4e7075cd70b9ed251a323e7535",
       "expected": {
         "tag": "accepted"
       }
@@ -409,7 +409,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "61fd9d182cd25d2934f55bfe9429becd2a69a55ea8abac49a566f8b7c04dc1ea",
+      "inputSha256": "783d7cb317fd2fa14827fba981cbb587f117612c68a7bd1258ffd8e0b0b30d5f",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2589,7 +2589,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.creature.normalForms[].statBlockId",
-      "inputSha256": "feb8e5c4909cc075b793fc8948d9c9e79f0a69e145149267066002142680018d",
+      "inputSha256": "809e5960616d3702c657223b9b79c08d406d724fbb378fe251071ecf5486ebc7",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2675,7 +2675,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.deathAftermath[].statBlockId",
-      "inputSha256": "8494c9a1ebef49e04d9cd21af8e0791deaf18f3774a19a9cc08000147f946456",
+      "inputSha256": "153925823208423a72ea9c50f03a16752084c21d91505b7c6ecf4d6556daca69",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2808,7 +2808,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.menu[].options[].monsterId",
-      "inputSha256": "b96de0c413ff644a50bd9ab11c1e29fb76769fa882d9d59f81099e2d82438a95",
+      "inputSha256": "ca188152fb9f89c3bd8ae148d5a3dc2a3740c9db6d86971d49d16748a510a406",
       "expected": {
         "tag": "rejected",
         "issues": [

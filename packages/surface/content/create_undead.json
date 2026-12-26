@@ -91,7 +91,9 @@
     },
     "reassertWindow": {
       "hours": 24,
-      "maxReassertPerCast": 3
+      "maxReassertPerCast": {
+        "kind": "creation_menu"
+      }
     },
     "school": "necromancy",
     "targetKind": "corpse_of_small_or_medium_humanoid"

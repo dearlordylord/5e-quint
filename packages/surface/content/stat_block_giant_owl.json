@@ -57,16 +57,50 @@
         }
       },
       {
-        "description": "The owl casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability:\n\nAt Will: *Detect Evil and Good*, *Detect Magic*\n1/Day: *Clairvoyance*",
-        "kind": "textOnly",
-        "name": "Spellcasting",
+        "kind": "executable",
+        "procedure": {
+          "ability": "wis",
+          "components": {
+            "m": false,
+            "s": false,
+            "v": false
+          },
+          "groups": [
+            {
+              "kind": "at_will",
+              "resourceRefs": {
+                "kind": "none"
+              },
+              "spells": [
+                {
+                  "spellId": "detect_evil_and_good"
+                },
+                {
+                  "spellId": "detect_magic"
+                }
+              ]
+            },
+            {
+              "kind": "limited",
+              "resourceRefs": {
+                "kind": "some",
+                "ordinals": [
+                  1
+                ]
+              },
+              "spells": [
+                {
+                  "spellId": "clairvoyance"
+                }
+              ]
+            }
+          ],
+          "kind": "spellcasting",
+          "name": "Spellcasting"
+        },
         "procedureOrdinal": 2,
-        "reason": "unsupported_procedure_family",
         "resourceRefs": {
-          "kind": "some",
-          "ordinals": [
-            1
-          ]
+          "kind": "none"
         }
       }
     ],

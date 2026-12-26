@@ -117,11 +117,64 @@
         }
       },
       {
-        "description": "The unicorn casts one of the following spells, requiring no spell components and using Charisma as the spellcasting ability (spell save DC 14): At Will: Detect Evil and Good, Druidcraft 1/Day Each: Calm Emotions, Dispel Evil and Good, Entangle, Pass without Trace, Word of Recall",
-        "kind": "textOnly",
-        "name": "Spellcasting",
+        "kind": "executable",
+        "procedure": {
+          "ability": "cha",
+          "components": {
+            "m": false,
+            "s": false,
+            "v": false
+          },
+          "groups": [
+            {
+              "kind": "at_will",
+              "resourceRefs": {
+                "kind": "none"
+              },
+              "spells": [
+                {
+                  "spellId": "detect_evil_and_good"
+                },
+                {
+                  "spellId": "druidcraft"
+                }
+              ]
+            },
+            {
+              "kind": "limited",
+              "resourceRefs": {
+                "kind": "some",
+                "ordinals": [
+                  2
+                ]
+              },
+              "spells": [
+                {
+                  "spellId": "calm_emotions"
+                },
+                {
+                  "spellId": "dispel_evil_and_good"
+                },
+                {
+                  "spellId": "entangle"
+                },
+                {
+                  "spellId": "pass_without_trace"
+                },
+                {
+                  "spellId": "word_of_recall"
+                }
+              ]
+            }
+          ],
+          "kind": "spellcasting",
+          "name": "Spellcasting",
+          "spellSaveDc": {
+            "dc": 14,
+            "kind": "fixed"
+          }
+        },
         "procedureOrdinal": 4,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
@@ -216,6 +269,14 @@
         },
         "ordinal": 1,
         "ownership": "shared"
+      },
+      {
+        "limit": {
+          "kind": "daily",
+          "uses": 1
+        },
+        "ordinal": 2,
+        "ownership": "each"
       }
     ],
     "savingThrowModifiers": [

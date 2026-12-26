@@ -22,13 +22,7 @@
         },
         "effects": [
           {
-            "consumable": true,
-            "kind": "create_object",
-            "maxSize": "medium"
-          },
-          {
-            "kind": "create_object",
-            "maxSize": "large"
+            "kind": "none"
           }
         ],
         "kind": "direct"
