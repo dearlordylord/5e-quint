@@ -137,6 +137,13 @@ module battleRuntimeInterruptStackResumeRouteMbt {
           resolveSaveGatedSpell(
             SavingThrowOutcomeFillKind,
             interruptDecisionHoles,
+            BattleHoleFrontierOwner,
+          )
+        )
+        .append(
+          resolveSaveGatedSpell(
+            SavingThrowOutcomeFillKind,
+            interruptDecisionHoles,
             BattleInterruptStackOwner,
           )
         )

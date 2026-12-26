@@ -50,13 +50,15 @@ module battleRuntimeSeeInvisibilityObserverSightMbt {
       | SeeInvisibilityObserverEffectActive(_) => true
     }
 
+  // rules-glossary.md, "Hide [Action]": "you have the Invisible condition while
+  // hidden". spells.md, "See Invisibility": "you see creatures and objects that
+  // have the Invisible condition as if they were visible". The table reports
+  // nothing that closes the sight line (A106).
   pure def projectedTargetVisibleToObserver(
     state: SeeInvisibilityObserverSightState,
   ): bool =
-    not(state.targetHidden) and (
-      not(state.targetHasInvisibleCondition) or
-      observerEffectActive(state.observerEffect)
-    )
+    not(state.targetHidden or state.targetHasInvisibleCondition) or
+    observerEffectActive(state.observerEffect)
 
   pure def projectedObjectVisibleToObserver(
     state: SeeInvisibilityObserverSightState,
