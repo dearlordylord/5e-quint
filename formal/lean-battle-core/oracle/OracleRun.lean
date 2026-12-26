@@ -478,15 +478,25 @@ def eachDie : List String → State → State
       | .error _ => s
     | _, _ => s
 
+/-- The shared protocol lists commands that TS performs without a question. Only an
+exact listed word is automatic; aliases and voluntary reactions are not inferred. -/
+def automaticWithoutOffer (automatic : List String) (s : State) (line : String) : Bool :=
+  let word := (((line.splitOn " ").headD "").splitOn "/").headD ""
+  automatic.contains word && !(match s.stack.head?.bind (·.need allRules s) with
+    | some (.choice id ..) => word == reactionWord id
+    | _ => false)
+
 /-- The inputs of one line of the case. In a block the answers go to whatever is asked, in the
 model's own order. A refusal ends the block. -/
-def advance (named : List Named) (unasked : Option (List Nat)) (opening : Bool) : Nat → List String → State → Result (State × Option Rejection)
+def advance (automatic : List String) (named : List Named) (unasked : Option (List Nat)) (opening : Bool) : Nat → List String → State → Result (State × Option Rejection)
   | 0, _, s | _, [], s => .ok (s, none)
   | fuel + 1, line :: rest, s => do
     let names := named.map (·.name)
     -- Only what fits nowhere else comes here with a `?`.
-    if line.startsWith "?" && !answers names s line then return ← advance named unasked false fuel rest s
+    if line.startsWith "?" && !answers names s line then return ← advance automatic named unasked false fuel rest s
     let line := plainLine line
+    if automaticWithoutOffer automatic s line then
+      return ← advance automatic named unasked false fuel rest s
     if (line.startsWith "decline " || (line.splitOn " for=").length > 1) && !answers names s line then return (s, some .unexpectedInput)
     let groups := match s.stack.head?.bind (·.need allRules s) with
       | some (.dice gs) => gs
@@ -506,14 +516,14 @@ def advance (named : List Named) (unasked : Option (List Nat)) (opening : Bool) 
       let s' := eachDie others s'
       let s' := silence unasked 99 (landAll 99 s')
       let next := ((rest.find? (OracleRun.named names s')).orElse fun _ => rest.find? (answers names s')).getD (rest.headD "")
-      advance named unasked false fuel (if rest = [] then [] else next :: rest.erase next) s'
+      advance automatic named unasked false fuel (if rest = [] then [] else next :: rest.erase next) s'
 
-def play (named : List Named) (unasked : Option (List Nat)) (inputs : List (List String)) (s : State) : Array Json × Option String := Id.run do
+def play (automatic : List String) (named : List Named) (unasked : Option (List Nat)) (inputs : List (List String)) (s : State) : Array Json × Option String := Id.run do
   let mut log := #[Json.mkObj [("input", .null), ("result", text "start"), ("state", observe named s)]]
   let mut s := s
   for block in inputs do
     let input := text (" & ".intercalate block)
-    match advance named unasked true block.length block s with
+    match advance automatic named unasked true block.length block s with
     | .error e => return (log, some e)
     | .ok (s', refusal) =>
       s := s'
@@ -523,7 +533,7 @@ def play (named : List Named) (unasked : Option (List Nat)) (inputs : List (List
       log := log.push (.mkObj ([("input", input), ("state", observe named s)] ++ verdict))
   return (log, none)
 
-def runCase (content : Bool) (sheets case : Json) : Result (Array Json × Option String) := do
+def runCase (automatic : List String) (content : Bool) (sheets case : Json) : Result (Array Json × Option String) := do
   let roster ← (← case.getObjValAs? (List Json) "roster").mapM fun entry => do
     let sheet ← sheets.getObjVal? (← entry.getObjValAs? String "sheet")
     -- `with` changes fields of the sheet for this case.
@@ -536,15 +546,15 @@ def runCase (content : Bool) (sheets case : Json) : Result (Array Json × Option
   let totals ← (← case.getObjValAs? (List Json) "roster").mapM (·.getObjValAs? Int "init")
   match Battle.start (roster.map (·.2)) totals with
   | .error e => throw s!"Lean refuses the roster: {repr e}"
-  | .ok s => return play (roster.map (·.1)) unasked inputs s
+  | .ok s => return play automatic (roster.map (·.1)) unasked inputs s
 
 end OracleRun
 
 open OracleRun in
-def report (content : Bool) (sheets : Json) (name : String) (read : IO Json) : IO Unit := do
+def report (automatic : List String) (content : Bool) (sheets : Json) (name : String) (read : IO Json) : IO Unit := do
   let started ← IO.monoMsNow
   let case ← read
-  let (log, error) := match runCase (content && !(case.getObjVal? "handWritten").toOption.isSome) sheets case with
+  let (log, error) := match runCase automatic (content && !(case.getObjVal? "handWritten").toOption.isSome) sheets case with
     | .ok r => r
     | .error e => (#[], some e)
   let ms := (← IO.monoMsNow) - started
@@ -559,15 +569,17 @@ def main (args : List String) : IO UInt32 := do
   let args := args.filter fun a => a ≠ "--content" && a ≠ "--serve"
   let sheetsFile :: files := args | IO.eprintln "usage: oracle-lean <sheets.json> <case.json>..."; return 2
   let read (file : String) : IO Json := do IO.ofExcept (Json.parse (← IO.FS.readFile file))
+  let vocabulary ← read "oracle/vocabulary.json"
+  let automatic ← IO.ofExcept (vocabulary.getObjValAs? (List String) "automatic")
   let sheets ← read sheetsFile
   if serving then
     let input ← IO.getStdin
     let mut line ← input.getLine
     while line ≠ "" do
       let case := line
-      report content sheets "" (IO.ofExcept (Json.parse case))
+      report automatic content sheets "" (IO.ofExcept (Json.parse case))
       (← IO.getStdout).flush
       line ← input.getLine
   for file in files do
-    report content sheets ((System.FilePath.fileStem file).getD file) (read file)
+    report automatic content sheets ((System.FilePath.fileStem file).getD file) (read file)
   return 0
