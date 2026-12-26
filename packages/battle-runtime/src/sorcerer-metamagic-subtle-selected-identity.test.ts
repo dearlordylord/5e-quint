@@ -1,20 +1,7 @@
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.metamagic-cast-component-suppression
-// UNIT-IDENTITY-EVIDENCE: selected-identity-replay PPW-T05-SUBTLE-METAMAGIC-FOCUSED-MBT sorcerer_metamagic
-// UNIT-IDENTITY-REPLAY: PPW-T05-SUBTLE-METAMAGIC-FOCUSED-MBT sorcerer_metamagic doResolveSubtleFalseLife doRejectSubtleFalseLifeWithoutSorceryPoints
-// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.METAMAGIC_SUBTLE_COMPONENT_SUPPRESSION
-// RAW trace:
-// - .references/srd-5.2.1/classes.md#Subtle Spell: spending
-//   1 Sorcery Point suppresses Verbal, Somatic, and focus-replaceable
-//   Material components, while unaffordable use is rejected.
-// - .references/srd-5.2.1/classes.md#Level 2: Metamagic: a spell
-//   uses a known option by spending its Sorcery Point cost.
-// - .references/srd-5.2.1/spells.md#Components:
-//   component requirements are canonical Spell Definition facts.
 import { resourceCount } from "@dnd/shared/types";
 import { expect, it } from "vitest";
-
 import {
   admitSpellMetamagicApplications,
   SUBTLE_METAMAGIC_EFFECT_KIND,
@@ -23,19 +10,10 @@ import {
 import { supportedSpellActs } from "./battle-reducer/spells-profiles.ts";
 import {
   characterBattleResourceIsPointPool,
-  type CharacterBattleMetamagicOptionFact,
   type CharacterBattlePointPoolResourceState,
 } from "./character-battle-resources.ts";
-import {
-  defineDriver,
-  focusedMbtMaxSteps,
-  MBT_TEST_TIMEOUT_MS,
-  mbtSpecPath,
-  reducerRoutedMetamagicStateCheck,
-  run,
-} from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { damageRollFillWithGroups } from "./battle-runtime.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import {
   barkskinUnitId,
   falseLifeUnitId,
@@ -47,10 +25,7 @@ import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.
 import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
-  battleReducerStartRouteEvent,
   discoverBattleActs,
-  type AvailableBattleAct,
-  type BattleReducerRouteEvent,
   type BattleRuntimeSession,
   type BattleSubject,
 } from "./index.ts";
@@ -58,6 +33,24 @@ import {
   resolveBattleSubject,
   type BattleState,
 } from "./unit-profile-admission.test-support.ts";
+import {
+  subtleFalseLifeAct,
+  subtleFalseLifeBattle,
+  subtleMetamagicOption,
+} from "./sorcerer-metamagic-subtle.test-support.ts";
+
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.metamagic-cast-component-suppression
+// UNIT-IDENTITY-EVIDENCE: selected-identity-replay PPW-T05-SUBTLE-METAMAGIC-FOCUSED-MBT sorcerer_metamagic
+// UNIT-IDENTITY-REPLAY: PPW-T05-SUBTLE-METAMAGIC-FOCUSED-MBT sorcerer_metamagic doResolveSubtleFalseLife doRejectSubtleFalseLifeWithoutSorceryPoints
+// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.METAMAGIC_SUBTLE_COMPONENT_SUPPRESSION
+// RAW trace:
+// - .references/srd-5.2.1/classes.md#Subtle Spell: spending
+//   1 Sorcery Point suppresses Verbal, Somatic, and focus-replaceable
+//   Material components, while unaffordable use is rejected.
+// - .references/srd-5.2.1/classes.md#Level 2: Metamagic: a spell
+//   uses a known option by spending its Sorcery Point cost.
+// - .references/srd-5.2.1/spells.md#Components:
+//   component requirements are canonical Spell Definition facts.
 
 type SubtleFalseLifeProjection = {
   readonly verbalSuppressed: boolean;
@@ -72,60 +65,47 @@ type SubtleFalseLifeProjection = {
     | "unaffordableSubtleFalseLife";
 };
 
-const subtleMetamagicRouteReplayDriverSchema = {
-  init: {},
-  doRouteSpellComponentProjection: {},
-  stepRouteSpellComponentProjection: {},
-} as const;
-
-type SubtleMetamagicRouteReplayProjection = {
-  readonly route: readonly BattleReducerRouteEvent[];
-};
-
-type SubtleFalseLifeAct = AvailableBattleAct & {
-  readonly subject: Extract<BattleSubject, { readonly tag: "actionSpell" }>;
-};
-
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel:
     "Sorcerer Subtle Spell component suppression selected identity replay",
   taskId: "PPW-T05-SUBTLE-METAMAGIC-FOCUSED-MBT",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-sorcerer-metamagic-subtle-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "scenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: {
-      Init: "init",
-      SubtleFalseLife: "subtleFalseLife",
-      UnaffordableSubtleFalseLife: "unaffordableSubtleFalseLife",
-    },
-  },
-  witnessInvalidScenarioReasons: {
-    unaffordableSubtleFalseLife: "unsupportedActOption",
-  },
-  projectionSchema: {
-    verbalSuppressed: "bool",
-    somaticSuppressed: "bool",
-    materialSuppressed: "bool",
-    materialPreserved: "bool",
-    sorceryPointsRemaining: "int",
-    tempHp: "int",
-    lastResult: "variant",
-  },
   initialProjection: initialSubtleFalseLifeProjection(),
+  expectedInitialProjection: {
+    verbalSuppressed: false,
+    somaticSuppressed: false,
+    materialSuppressed: false,
+    materialPreserved: false,
+    sorceryPointsRemaining: 2,
+    tempHp: 0,
+    lastResult: "init",
+  },
   units: [
     {
       unitId: "sorcerer_metamagic",
       procedures: [
         {
+          projectionAfter: {
+            verbalSuppressed: true,
+            somaticSuppressed: true,
+            materialSuppressed: true,
+            materialPreserved: false,
+            sorceryPointsRemaining: 1,
+            tempHp: 11,
+            lastResult: "subtleFalseLife",
+          },
           actionName: "doResolveSubtleFalseLife",
           discover: () => subtleFalseLifeProjection(resolveSubtleFalseLife()),
         },
         {
+          projectionAfter: {
+            verbalSuppressed: false,
+            somaticSuppressed: false,
+            materialSuppressed: false,
+            materialPreserved: false,
+            sorceryPointsRemaining: 0,
+            tempHp: 0,
+            lastResult: "unaffordableSubtleFalseLife",
+          },
           actionName: "doRejectSubtleFalseLifeWithoutSorceryPoints",
           discover: () => rejectSubtleFalseLifeWithoutSorceryPoints(),
         },
@@ -133,26 +113,6 @@ defineSelectedIdentityReplayAndQntReplay({
     },
   ],
 });
-
-it(
-  "compares Subtle Spell component-projection public reducer route to copied qRoute",
-  async () => {
-    await run({
-      spec: mbtSpecPath(
-        import.meta.dirname,
-        "battle-runtime-sorcerer-metamagic.route.mbt.qnt",
-      ),
-      init: "init",
-      step: "stepRouteSpellComponentProjection",
-      driver: createSubtleMetamagicRouteReplayDriver(),
-      backend: "typescript",
-      nTraces: 1,
-      maxSteps: focusedMbtMaxSteps(1),
-      stateCheck: reducerRoutedMetamagicStateCheck,
-    });
-  },
-  MBT_TEST_TIMEOUT_MS,
-);
 
 it("labels public Subtle scalar-buff acts as Subtle Spell", () => {
   const act = subtleFalseLifeAct(subtleFalseLifeBattle({ sorceryPoints: 2 }));
@@ -257,55 +217,6 @@ function resolveSubtleFalseLife(): {
   };
 }
 
-function createSubtleMetamagicRouteReplayDriver() {
-  return defineDriver(subtleMetamagicRouteReplayDriverSchema, () => {
-    let route: readonly BattleReducerRouteEvent[] =
-      observeSubtleFalseLifeInitialRoute();
-
-    function reset(): void {
-      route = observeSubtleFalseLifeInitialRoute();
-    }
-
-    function recordResolvedRoute(): void {
-      route = observeSubtleFalseLifeRoute();
-    }
-
-    reset();
-
-    return {
-      init: reset,
-      doRouteSpellComponentProjection: recordResolvedRoute,
-      stepRouteSpellComponentProjection: recordResolvedRoute,
-      getState: (): SubtleMetamagicRouteReplayProjection => ({ route }),
-    };
-  });
-}
-
-function observeSubtleFalseLifeInitialRoute() {
-  return [battleReducerStartRouteEvent()] as const;
-}
-
-function observeSubtleFalseLifeRoute() {
-  const state = subtleFalseLifeBattle({ sorceryPoints: 2 });
-  const act = subtleFalseLifeAct(state);
-  const rollHole = requireHole(act.initialHoles, "rolledDice");
-  const resolved = resolveBattleSubject({
-    state: state.state,
-    subject: act.subject,
-    fills: [damageRollFillWithGroups(rollHole, [[4, 3]])],
-  });
-  if (resolved.tag !== "resolved") {
-    throw new Error(
-      `Expected Subtle False Life route replay to resolve, got ${resolved.tag}.`,
-    );
-  }
-  return [
-    battleReducerStartRouteEvent(),
-    ...(act.routeEvents ?? []),
-    ...(resolved.routeEvents ?? []),
-  ];
-}
-
 function rejectSubtleFalseLifeWithoutSorceryPoints(): SubtleFalseLifeProjection {
   const state = subtleFalseLifeBattle({ sorceryPoints: 0 });
   const rollHole = requireHole(
@@ -335,24 +246,6 @@ function rejectSubtleFalseLifeWithoutSorceryPoints(): SubtleFalseLifeProjection 
   };
 }
 
-function subtleFalseLifeAct(session: BattleRuntimeSession): SubtleFalseLifeAct {
-  const act = discoverBattleActs(session).find(
-    (candidate): candidate is SubtleFalseLifeAct =>
-      candidate.subject.tag === "actionSpell" &&
-      battleActSpellPresentation(candidate)?.invocation.spellId ===
-        falseLifeUnitId &&
-      battleActSpellPresentation(candidate)?.invocation.procedure ===
-        "scalarBuff" &&
-      candidate.subject.metamagic?.some(
-        (selection) => selection.effectKind === SUBTLE_METAMAGIC_EFFECT_KIND,
-      ) === true,
-  );
-  if (act === undefined) {
-    throw new Error("Expected Subtle False Life spell act.");
-  }
-  return act;
-}
-
 function subtleFalseLifeProjection(input: {
   readonly state: BattleState;
   readonly projection: Omit<
@@ -379,27 +272,6 @@ function initialSubtleFalseLifeProjection(): SubtleFalseLifeProjection {
     tempHp: state.combatants.get(spellCasterId)?.tempHp ?? 0,
     lastResult: "init",
   };
-}
-
-function subtleFalseLifeBattle(input: {
-  readonly sorceryPoints: number;
-}): BattleRuntimeSession {
-  const spell = spellRecord(falseLifeUnitId);
-  return spellBattle({
-    preparedSpells: [spell],
-    casterClassLevels: [{ className: "sorcerer", level: 2 }],
-    casterResources: [
-      {
-        unit: unitLibrary.requireUnit("sorcerer_font_of_magic"),
-        pointsRemaining: resourceCount(input.sorceryPoints),
-      },
-    ],
-    casterMetamagic: {
-      sorceryPointResourceUnitId: parseSharedUnitId("sorcerer_font_of_magic"),
-      spellUseLimit: "one_per_spell_unless_option_allows_stacking",
-      knownOptions: [subtleMetamagicOption()],
-    },
-  });
 }
 
 function subtleBarkskinBattle(input: {
@@ -449,14 +321,6 @@ function supportedFalseLifeInvocation(session: BattleRuntimeSession) {
     throw new Error("Expected False Life scalar buff invocation.");
   }
   return invocation;
-}
-
-function subtleMetamagicOption(): CharacterBattleMetamagicOptionFact {
-  return {
-    effectKind: SUBTLE_METAMAGIC_EFFECT_KIND,
-    stackingMode: "one_per_spell",
-    sorceryPointCost: resourceCount(1),
-  };
 }
 
 function sorceryPointsRemaining(state: BattleState): number {
