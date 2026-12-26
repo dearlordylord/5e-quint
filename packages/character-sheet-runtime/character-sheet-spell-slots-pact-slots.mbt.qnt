@@ -64,10 +64,10 @@ module characterSheetSpellSlotsPactSlotsMbt {
     magicalCunningUsedSinceLongRest: false,
   }
 
-  pure def mismatchedOrdinaryLevel1Capacity: SheetSlotFacts =
+  pure def ordinarySlotExpendedOverCapacity: SheetSlotFacts =
     emptySlotFacts.with(
       "ordinary",
-      ordinarySlotsFromTable(fullCasterSpellSlotTable(FullCasterLevelTwo), 0, 0, 0, 0)
+      ordinarySlotsFromTable(fullCasterSpellSlotTable(FullCasterLevelTwo), 4, 0, 0, 0)
     )
 
   pure def pactSlotExpendedOverCapacity: SheetSlotFacts =
@@ -134,11 +134,11 @@ module characterSheetSpellSlotsPactSlotsMbt {
     recordProjection(
       CharacterSheetSpellSlotsPactSlotsOrdinaryCapacityMismatchRejected,
       false,
-      "spellSlotStateInvalid",
-      mismatchedOrdinaryLevel1Capacity,
+      "Spell Slot state does not match build capacity for level 1.",
+      ordinarySlotExpendedOverCapacity,
       1,
     ),
-    not(ordinaryLevel1CapacityMatches(mismatchedOrdinaryLevel1Capacity, 3)),
+    not(ordinaryLevel1ExpenditureWithinCapacity(ordinarySlotExpendedOverCapacity)),
   }
 
   action doRejectPactSlotExpenditureOverCapacity = all {
@@ -146,7 +146,7 @@ module characterSheetSpellSlotsPactSlotsMbt {
     recordProjection(
       CharacterSheetSpellSlotsPactSlotsPactExpenditureOverCapacityRejected,
       false,
-      "pactSlotStateInvalid",
+      "Pact Slot state must match Pact Magic build capacity.",
       pactSlotExpendedOverCapacity,
       2,
     ),

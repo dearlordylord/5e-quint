@@ -1,14 +1,10 @@
 import type { CharacterSheet, CharacterSheetInput } from "./sheet-types.ts";
-import { createFreshCharacterSheetWithStatBlockCatalog } from "./fresh-character-sheet-construction-core.ts";
-import { srdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay B6-CLASS-FEATURE-IDENTITY-BATCH-3 warlock_magical_cunning
 // UNIT-IDENTITY-REPLAY: B6-CLASS-FEATURE-IDENTITY-BATCH-3 warlock_magical_cunning doMagicalCunningRecoversPactSlots doRejectMagicalCunningWithoutExpendedPactSlots
 // KERNEL-COVERAGE: parity-witness SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS
 // KERNEL-COVERAGE: parity-witness SHEET.SPELL_SLOTS.TABLE_DERIVATION
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import * as path from "node:path";
-
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
+import { defineDriver, stateCheck } from "@firfi/quint-connect";
 import {
   abilityScoreAssignment,
   classUnitId,
@@ -19,6 +15,11 @@ import {
   isWizardSpellcastingCreation,
 } from "@dnd/character-creation-runtime";
 import { elapsedTimeTicks } from "@dnd/shared/elapsed-time";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 import { readClassCreationFacts } from "@dnd/surface/surface/character-creation-readers";
 import { Hp, resourceCount, spellSlotLevel } from "@dnd/shared/types";
 import {
@@ -103,9 +104,8 @@ const driverSchema = {
   doRejectArcaneRecoveryPactSlotRefund: {},
   doMagicalCunningWarlockNineteen: {},
   doMagicalCunningWarlockTwenty: {},
-  step: {},
 } as const;
-type SlotDriverAction = Exclude<keyof typeof driverSchema, "init" | "step">;
+type SlotDriverAction = Exclude<keyof typeof driverSchema, "init">;
 type SelectedUnitIdentityReplaySequence = {
   readonly name: string;
   readonly actions: readonly SlotDriverAction[];
@@ -187,21 +187,23 @@ describe("Character Sheet Spell Slot/Pact Slot deterministic QNT replay", () => 
     }
   });
 
-  it("replays slot capacity, current state, rest outcomes, and feature recovery", async () => {
-    await run({
-      spec: path.resolve(
-        import.meta.dirname,
-        "../character-sheet-spell-slots-pact-slots.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createSlotDriver(),
-      backend: "typescript",
-      nTraces: 1,
-      maxSteps: slotReplayStepCount,
-      stateCheck: slotStateCheck,
-    });
-  }, 120_000);
+  it(
+    "replays slot capacity, current state, rest outcomes, and feature recovery",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "character-sheet-spell-slots-pact-slots.mbt.qnt",
+        ),
+        init: "init",
+        step: "step",
+        driver: createSlotDriver(),
+        maxSteps: slotReplayStepCount,
+        stateCheck: slotStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 });
 
 function createSlotDriver() {
@@ -277,21 +279,20 @@ function createSlotDriver() {
           replayIndex: 13,
         });
       },
-      step: () => {},
       getState: () => projection,
     };
   });
 }
 
 function rejectMismatchedOrdinarySpellSlotCapacityProjection(): SlotProjection {
-  const result = createFreshCharacterSheetWithStatBlockCatalog({
-    statBlockCatalog: srdStatBlockCatalog,
+  const result = rebuildCharacterSheet({
     characterId: characterSheetId("character:slot-mismatch"),
     build: wizardSlotBuild({ wizardAdvancements: 1 }),
     currentHp: Hp(12),
     tempHp: Hp(0),
     hitPointMaximumReduction: Hp(0),
     conditions: [],
+    companion: { tag: "none" },
     unitLibrary,
     spellSlotExpenditures: [
       {
@@ -306,15 +307,15 @@ function rejectMismatchedOrdinarySpellSlotCapacityProjection(): SlotProjection {
   return projectFromParts({
     outcome: "ordinary-capacity-mismatch-rejected",
     accepted: false,
-    message: result.failure[0].code,
+    message: result.failure.message,
     ordinaryLevel1Capacity: 3,
+    ordinaryLevel1Expended: 4,
     replayIndex: 1,
   });
 }
 
 function rejectPactSlotExpenditureOverCapacityProjection(): SlotProjection {
-  const result = createFreshCharacterSheetWithStatBlockCatalog({
-    statBlockCatalog: srdStatBlockCatalog,
+  const result = rebuildCharacterSheet({
     characterId: characterSheetId("character:pact-mismatch"),
     build: warlockMagicalCunningBuild({
       warlockAdvancements: 1,
@@ -323,6 +324,7 @@ function rejectPactSlotExpenditureOverCapacityProjection(): SlotProjection {
     tempHp: Hp(0),
     hitPointMaximumReduction: Hp(0),
     conditions: [],
+    companion: { tag: "none" },
     unitLibrary,
     pactSlots: { expended: resourceCount(3) },
   });
@@ -332,7 +334,7 @@ function rejectPactSlotExpenditureOverCapacityProjection(): SlotProjection {
   return projectFromParts({
     outcome: "pact-expenditure-over-capacity-rejected",
     accepted: false,
-    message: result.failure[0].code,
+    message: result.failure.message,
     pactSlotLevel: 1,
     pactSlotCapacity: 2,
     pactSlotExpended: 3,
@@ -726,7 +728,12 @@ function wizard4BuildWithPactSlots(): FixtureBuild {
   return {
     ...baseBuild({
       startingClass: "class_wizard",
-      advancements: ["class_wizard", "class_wizard", "class_wizard"],
+      advancements: [
+        "class_wizard",
+        "class_wizard",
+        "class_wizard",
+        "class_warlock",
+      ],
     }),
     spellcasting: {
       sources: [
@@ -802,7 +809,7 @@ function sorcererWarlockSlotBuild(): FixtureBuild {
   return {
     ...baseBuild({
       startingClass: "class_sorcerer",
-      advancements: ["class_sorcerer"],
+      advancements: ["class_sorcerer", "class_warlock", "class_warlock"],
     }),
     spellcasting: {
       sources: [
