@@ -24,7 +24,19 @@ async function environmentalCheckpoint(table: Table) {
       envelope: Schema.Struct({ checkpoint: PresentedCheckpointSchema }),
     }),
   )(await accepted(table, "read_battle_state", {}));
-  const encoded = Schema.encodeSync(PresentedCheckpointSchema)(checkpoint);
+  const encoded = Schema.decodeUnknownSync(
+    Schema.StructWithRest(
+      Schema.Struct({
+        obscurementZones: Schema.Array(
+          Schema.Record(Schema.String, Schema.Unknown),
+        ),
+        lightEmitters: Schema.Array(
+          Schema.Record(Schema.String, Schema.Unknown),
+        ),
+      }),
+      [Schema.Record(Schema.String, Schema.Unknown)],
+    ),
+  )(Schema.encodeSync(PresentedCheckpointSchema)(checkpoint));
   const caster = checkpoint.combatants.find(
     ({ combatantId }) => combatantId === "caster",
   );
