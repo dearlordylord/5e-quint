@@ -219,11 +219,7 @@ function routeHoles(
 function routeDriverActionSet(
   schema: Readonly<Record<string, unknown>>,
 ): ReadonlySet<string> {
-  return new Set(
-    Object.keys(schema).filter(
-      (action) => action !== "init" && action !== "step",
-    ),
-  );
+  return new Set(Object.keys(schema).filter((action) => action !== "init"));
 }
 
 function startRoute(): ReducerRouteEvent {
