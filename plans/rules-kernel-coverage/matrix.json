@@ -523,13 +523,6 @@
         {
           "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
           "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
@@ -539,13 +532,6 @@
           "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
           "stepAction": "step"
         },
         {
@@ -581,13 +567,11 @@
         "packages/battle-runtime/battle-runtime-weapon-attacks.qnt",
         "packages/battle-runtime/battle-runtime-timed-effects.qnt",
         "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-        "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
         "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
         "packages/battle-runtime/battle-runtime-remarkable-athlete-roll-modes.qnt",
         "packages/battle-runtime/battle-runtime-remarkable-athlete-critical-movement.qnt",
         "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
         "packages/battle-runtime/battle-runtime-open-hand-technique.qnt",
-        "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
         "packages/battle-runtime/battle-runtime-paladin-sacred-weapon-activation.qnt",
         "packages/battle-runtime/battle-runtime-hunters-prey.qnt",
         "packages/battle-runtime/battle-runtime-feature-bridge.qnt",
@@ -9375,11 +9359,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The closed damage table isolates Temporary HP absorption, positive HP, exact zero, Massive Damage, and chosen Knock Out against the same native spell cast.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/spell-damage-zero-hit-point-protection.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/spell-damage-zero-hit-point-protection.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/spell-damage-zero-hit-point-protection.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -9411,11 +9392,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "One healing roll on a target of the spell and on another creature, at its lowest and highest results, from 0 Hit Points and near the Hit Point maximum, covers what the dice count as for each.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/spell-maximized-healing.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/spell-maximized-healing.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/spell-maximized-healing.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -9993,11 +9971,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "One casting of each curse and a second casting over a first, from slots in each duration tier, cover which rolls, damage and turns a curse reaches, how long it lasts and which casting applies.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/spell-curse.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/spell-curse.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/spell-curse.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -10362,11 +10337,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "One turn for each row of the table, ended by a failed or a successful save, covers what each row leaves the creature to do and when it gets its Reaction back.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/rolled-turn-behavior.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rolled-turn-behavior.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rolled-turn-behavior.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -14852,12 +14824,6 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt is the focused Dark One's Blessing literal projection witness for self kill, nearby-other kill, enemy/range rejection, minimum Temporary Hit Points, and Temporary Hit Point replacement.",
-      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
-      "ownerPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
-      "role": "mbt-fixture"
-    },
-    {
       "evidence": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt is the focused Disciple of Life literal projection witness for slot-cast healing modifier application, non-slot healing exclusion, non-modifier slot healing, and each-creature-healed multi-target restoration.",
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "ownerPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
@@ -15107,12 +15073,6 @@
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "ownerPath": "packages/battle-runtime/battle-runtime-open-hand-technique.qnt",
       "role": "semantic-core"
-    },
-    {
-      "evidence": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt is the focused Open Hand Technique selected-identity literal projection witness for Addle, Push save success/failure, Topple save success/failure, non-Flurry rejection, over-maximum Push rejection, and non-Push disposition rejection.",
-      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
-      "ownerPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-      "role": "mbt-fixture"
     },
     {
       "evidence": "packages/battle-runtime/battle-runtime-moonbeam-movable-zone.qnt is the focused QNT owner carrying Moonbeam movable Cylinder reducer semantics.",
@@ -15768,6 +15728,12 @@
       "obligationIds": ["SHARED.HIT_POINTS.POSITIVE_DAMAGE"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/hit-point-damage.qnt",
       "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/hit-point-damage-examples.qnt is assessed generator-readiness proofOnly example evidence for keeping or replacing Temporary Hit Points.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/hit-point-damage-examples.qnt",
+      "role": "proof-only"
     },
     {
       "evidence": "packages/shared-algebras/proofs/rule-core/hit-point-recovery.qnt is the covered obligation QNT owner carrying executable reducer semantics.",
@@ -19530,6 +19496,12 @@
       "role": "semantic-core"
     },
     {
+      "evidence": "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core-examples.qnt is assessed generator-readiness proofOnly example evidence for Vex mastery.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Four executable Quint examples qualify Vex grant, matching-roll spend, re-earning and off-turn expiration.",
       "obligationIds": [],
       "ownerPath": "packages/battle-runtime/battle-runtime-weapon-mastery-vex-tests.qnt",
@@ -21759,6 +21731,11 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/hit-point-damage-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/hit-point-damage-inductive.qnt",
       "role": "proof-only"
     },
@@ -23307,6 +23284,11 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core.qnt",
       "role": "semantic-core"
     },
@@ -24118,7 +24100,8 @@
       ],
       "obligationId": "SHARED.HIT_POINTS.POSITIVE_DAMAGE",
       "proofOnly": [
-        "packages/shared-algebras/proofs/rule-core/hit-point-damage-inductive.qnt"
+        "packages/shared-algebras/proofs/rule-core/hit-point-damage-inductive.qnt",
+        "packages/shared-algebras/proofs/rule-core/hit-point-damage-examples.qnt"
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/hit-point-damage.qnt"
@@ -30322,7 +30305,8 @@
       "obligationId": "BATTLE.FEATURE.WEAPON_MASTERY_VEX",
       "proofOnly": [
         "packages/battle-runtime/battle-runtime-turn-order.qnt",
-        "packages/battle-runtime/battle-runtime-weapon-mastery-vex-tests.qnt"
+        "packages/battle-runtime/battle-runtime-weapon-mastery-vex-tests.qnt",
+        "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core-examples.qnt"
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core.qnt",

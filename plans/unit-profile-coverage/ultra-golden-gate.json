@@ -108,7 +108,7 @@
             },
             "witnessKinds": {
               "contract-test": 21,
-              "deterministic-qnt-replay": 36,
+              "deterministic-qnt-replay": 34,
               "focused-mbt": 26,
               "runtime-test": 24
             }
@@ -571,7 +571,7 @@
             },
             "witnessKinds": {
               "contract-test": 21,
-              "deterministic-qnt-replay": 39,
+              "deterministic-qnt-replay": 37,
               "focused-mbt": 26,
               "runtime-test": 24
             }
@@ -1053,7 +1053,7 @@
             },
             "witnessKinds": {
               "contract-test": 23,
-              "deterministic-qnt-replay": 44,
+              "deterministic-qnt-replay": 42,
               "focused-mbt": 49,
               "runtime-test": 55
             }
@@ -1451,7 +1451,7 @@
             },
             "witnessKinds": {
               "contract-test": 23,
-              "deterministic-qnt-replay": 45,
+              "deterministic-qnt-replay": 43,
               "focused-mbt": 49,
               "runtime-test": 57
             }
@@ -1863,9 +1863,9 @@
             },
             "witnessKinds": {
               "contract-test": 25,
-              "deterministic-qnt-replay": 49,
+              "deterministic-qnt-replay": 46,
               "focused-mbt": 51,
-              "runtime-test": 66
+              "runtime-test": 67
             }
           },
           "id": "mbt-parity-evidence",
@@ -2311,9 +2311,9 @@
             },
             "witnessKinds": {
               "contract-test": 32,
-              "deterministic-qnt-replay": 50,
+              "deterministic-qnt-replay": 47,
               "focused-mbt": 51,
-              "runtime-test": 68
+              "runtime-test": 69
             }
           },
           "id": "mbt-parity-evidence",
@@ -2774,9 +2774,9 @@
             },
             "witnessKinds": {
               "contract-test": 35,
-              "deterministic-qnt-replay": 50,
+              "deterministic-qnt-replay": 47,
               "focused-mbt": 51,
-              "runtime-test": 71
+              "runtime-test": 72
             }
           },
           "id": "mbt-parity-evidence",
@@ -3251,9 +3251,9 @@
             },
             "witnessKinds": {
               "contract-test": 35,
-              "deterministic-qnt-replay": 50,
+              "deterministic-qnt-replay": 47,
               "focused-mbt": 51,
-              "runtime-test": 71
+              "runtime-test": 72
             }
           },
           "id": "mbt-parity-evidence",
@@ -3729,9 +3729,9 @@
             },
             "witnessKinds": {
               "contract-test": 35,
-              "deterministic-qnt-replay": 50,
+              "deterministic-qnt-replay": 47,
               "focused-mbt": 51,
-              "runtime-test": 71
+              "runtime-test": 72
             }
           },
           "id": "mbt-parity-evidence",
@@ -4204,9 +4204,9 @@
             },
             "witnessKinds": {
               "contract-test": 35,
-              "deterministic-qnt-replay": 50,
+              "deterministic-qnt-replay": 47,
               "focused-mbt": 51,
-              "runtime-test": 73
+              "runtime-test": 74
             }
           },
           "id": "mbt-parity-evidence",

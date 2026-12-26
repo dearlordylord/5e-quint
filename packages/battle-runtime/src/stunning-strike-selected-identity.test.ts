@@ -1,13 +1,12 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.stunning-strike
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.stunning-strike
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L5-A12-MONK-STUNNING-STRIKE-BATTLE-RUNTIME monk_stunning_strike
 // UNIT-IDENTITY-REPLAY: L5-A12-MONK-STUNNING-STRIKE-BATTLE-RUNTIME monk_stunning_strike doFailedSave doSuccessfulSave doDecline doSecondUseGate
 import {
   BATTLE_WITHOUT_AURAS,
   combatantConditions,
 } from "./battle-reducer/combatant-conditions.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import type { BattleResolutionResult } from "./index.ts";
 import {
   attackRollFill,
@@ -48,52 +47,67 @@ type StunningStrikeProjection = {
 const stunningStrikeUnit = unitLibrary.requireUnit("monk_stunning_strike");
 const stunningStrikeUnitRef = supportedBattleUnitRef(stunningStrikeUnit);
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Stunning Strike selected identity replay",
   taskId: "L5-A12-MONK-STUNNING-STRIKE-BATTLE-RUNTIME",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-stunning-strike.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: {
-      Init: "init",
-      FailedSave: "failedSave",
-      SuccessfulSave: "successfulSave",
-      Decline: "decline",
-      SecondUseGate: "secondUseGate",
-    },
-  },
-  projectionSchema: {
-    targetStunned: "bool",
-    targetSpeedHalved: "bool",
-    targetAttackAdvantage: "bool",
-    focusUsesRemaining: "int",
-    usedThisTurn: "bool",
-    lastResult: "variant",
-  },
   initialProjection: expectedProjection(),
+  expectedInitialProjection: {
+    targetStunned: false,
+    targetSpeedHalved: false,
+    targetAttackAdvantage: false,
+    focusUsesRemaining: 2,
+    usedThisTurn: false,
+    lastResult: "init",
+  },
   units: [
     {
       unitId: "monk_stunning_strike",
       procedures: [
         {
+          projectionAfter: {
+            targetStunned: true,
+            targetSpeedHalved: false,
+            targetAttackAdvantage: false,
+            focusUsesRemaining: 1,
+            usedThisTurn: true,
+            lastResult: "failedSave",
+          },
           actionName: "doFailedSave",
           discover: () => projectSave(false, "failedSave"),
         },
         {
+          projectionAfter: {
+            targetStunned: false,
+            targetSpeedHalved: true,
+            targetAttackAdvantage: true,
+            focusUsesRemaining: 1,
+            usedThisTurn: true,
+            lastResult: "successfulSave",
+          },
           actionName: "doSuccessfulSave",
           discover: () => projectSave(true, "successfulSave"),
         },
         {
+          projectionAfter: {
+            targetStunned: false,
+            targetSpeedHalved: false,
+            targetAttackAdvantage: false,
+            focusUsesRemaining: 2,
+            usedThisTurn: false,
+            lastResult: "decline",
+          },
           actionName: "doDecline",
           discover: projectDecline,
         },
         {
+          projectionAfter: {
+            targetStunned: false,
+            targetSpeedHalved: false,
+            targetAttackAdvantage: false,
+            focusUsesRemaining: 1,
+            usedThisTurn: true,
+            lastResult: "secondUseGate",
+          },
           actionName: "doSecondUseGate",
           discover: projectSecondUseGate,
         },

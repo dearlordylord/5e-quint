@@ -27,4 +27,8 @@ module unitFeatureCunningStrikeCoreExamples {
       assert(not(cunningStrikeWithdrawProvokesOpportunityAttacks)),
     }
   }
+
+  // classes.md:7077: a failed Poison save gives the Poisoned condition.
+  run test_cunning_strike_failed_poison_save_poisons =
+    assert(cunningStrikeFailedSaveCondition(CunningStrikePoison) == CunningStrikePoisonedCondition)
 }

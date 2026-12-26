@@ -1,13 +1,12 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.hunters-prey
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.hunters-prey
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3PUTB-07-RANGER-HUNTERS-PREY-RUNTIME ranger_hunters_prey
 // UNIT-IDENTITY-REPLAY: L3PUTB-07-RANGER-HUNTERS-PREY-RUNTIME ranger_hunters_prey doColossusSlayer doSkipThenUseColossusSlayer doHordeBreaker doHordeBreakerAfterPrimaryMiss doRejectMissingSelection doRejectSameTarget doRejectInvalidTargetPredicate doSecondHordeBreakerUnavailable doHordeBreakerWithoutTarget
 import { movementFeet } from "@dnd/shared/types";
 import { Result } from "effect";
 import { expect } from "vitest";
 
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import {
   ATTACK_ACTION_ATTACK_COUNT_SCALING_SUPPORT_PROFILE,
   battleUnitRefWithSupportProfiles,
@@ -22,7 +21,7 @@ import {
   attackTargetFill,
   attackTargetSpatialFact,
   battleId,
-  battleProcedureExecutionRefForSpellHoleForTest,
+  chosenTargetFactsForTest,
   characterSeed,
   damageRollFillWithGroups,
   fighterAttackSubject,
@@ -60,88 +59,127 @@ type HuntersPreyProjection = {
 
 type HuntersPreyOptionId = "colossusSlayer" | "hordeBreaker";
 
-const HUNTERS_PREY_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG = {
-  Init: "init",
-  ColossusSlayer: "colossusSlayer",
-  SkipThenUseColossusSlayer: "skipThenUseColossusSlayer",
-  HordeBreaker: "hordeBreaker",
-  HordeBreakerAfterPrimaryMiss: "hordeBreakerAfterPrimaryMiss",
-  RejectMissingSelection: "rejectMissingSelection",
-  RejectSameTarget: "rejectSameTarget",
-  RejectInvalidTargetPredicate: "rejectInvalidTargetPredicate",
-  SecondHordeBreakerUnavailable: "secondHordeBreakerUnavailable",
-  HordeBreakerWithoutTarget: "hordeBreakerWithoutTarget",
-} as const satisfies Readonly<
-  Record<string, HuntersPreyProjection["lastResult"]>
->;
-
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Hunter's Prey selected identity replay",
   taskId: "L3PUTB-07-RANGER-HUNTERS-PREY-RUNTIME",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-hunters-prey.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: {
-    lastResult: "qScenarioOutcome",
-  },
-  quintVariantFieldTags: {
-    lastResult: HUNTERS_PREY_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG,
-  },
-  witnessInvalidScenarioReasons: {
-    rejectMissingSelection: "invalidFill",
-    rejectSameTarget: "invalidFill",
-    rejectInvalidTargetPredicate: "invalidFill",
-  },
-  projectionSchema: {
-    colossusTargetHp: "int",
-    hordeTargetHp: "int",
-    colossusUsed: "bool",
-    hordeBreakerUsed: "bool",
-    lastResult: "variant",
-    lastInvalidReason: "str",
-  },
   initialProjection: expectedProjection(),
+  expectedInitialProjection: {
+    colossusTargetHp: 7,
+    hordeTargetHp: 10,
+    colossusUsed: false,
+    hordeBreakerUsed: false,
+    lastResult: "init",
+    lastInvalidReason: "",
+  },
   units: [
     {
       unitId: "ranger_hunters_prey",
       procedures: [
         {
+          projectionAfter: {
+            colossusTargetHp: 1,
+            hordeTargetHp: 10,
+            colossusUsed: true,
+            hordeBreakerUsed: false,
+            lastResult: "colossusSlayer",
+            lastInvalidReason: "",
+          },
           actionName: "doColossusSlayer",
           discover: projectColossusSlayer,
         },
         {
+          projectionAfter: {
+            colossusTargetHp: 2,
+            hordeTargetHp: 10,
+            colossusUsed: true,
+            hordeBreakerUsed: false,
+            lastResult: "skipThenUseColossusSlayer",
+            lastInvalidReason: "",
+          },
           actionName: "doSkipThenUseColossusSlayer",
           discover: projectSkipThenUseColossusSlayer,
         },
         {
+          projectionAfter: {
+            colossusTargetHp: 7,
+            hordeTargetHp: 6,
+            colossusUsed: false,
+            hordeBreakerUsed: true,
+            lastResult: "hordeBreaker",
+            lastInvalidReason: "",
+          },
           actionName: "doHordeBreaker",
           discover: projectHordeBreaker,
         },
         {
+          projectionAfter: {
+            colossusTargetHp: 7,
+            hordeTargetHp: 6,
+            colossusUsed: false,
+            hordeBreakerUsed: true,
+            lastResult: "hordeBreakerAfterPrimaryMiss",
+            lastInvalidReason: "",
+          },
           actionName: "doHordeBreakerAfterPrimaryMiss",
           discover: projectHordeBreakerAfterPrimaryMiss,
         },
         {
+          projectionAfter: {
+            colossusTargetHp: 7,
+            hordeTargetHp: 10,
+            colossusUsed: false,
+            hordeBreakerUsed: false,
+            lastResult: "rejectMissingSelection",
+            lastInvalidReason: "invalidFill",
+          },
           actionName: "doRejectMissingSelection",
           discover: projectRejectMissingSelection,
         },
         {
+          projectionAfter: {
+            colossusTargetHp: 7,
+            hordeTargetHp: 10,
+            colossusUsed: false,
+            hordeBreakerUsed: false,
+            lastResult: "rejectSameTarget",
+            lastInvalidReason: "invalidFill",
+          },
           actionName: "doRejectSameTarget",
           discover: projectRejectSameTarget,
         },
         {
+          projectionAfter: {
+            colossusTargetHp: 7,
+            hordeTargetHp: 10,
+            colossusUsed: false,
+            hordeBreakerUsed: false,
+            lastResult: "rejectInvalidTargetPredicate",
+            lastInvalidReason: "invalidFill",
+          },
           actionName: "doRejectInvalidTargetPredicate",
           discover: projectRejectInvalidTargetPredicate,
         },
         {
+          projectionAfter: {
+            colossusTargetHp: 7,
+            hordeTargetHp: 10,
+            colossusUsed: false,
+            hordeBreakerUsed: true,
+            lastResult: "secondHordeBreakerUnavailable",
+            lastInvalidReason: "",
+          },
           actionName: "doSecondHordeBreakerUnavailable",
           discover: projectSecondHordeBreakerUnavailable,
         },
         {
+          projectionAfter: {
+            colossusTargetHp: 7,
+            hordeTargetHp: 10,
+            colossusUsed: false,
+            hordeBreakerUsed: false,
+            lastResult: "hordeBreakerWithoutTarget",
+            lastInvalidReason: "",
+          },
           actionName: "doHordeBreakerWithoutTarget",
           discover: projectHordeBreakerWithoutTarget,
         },
@@ -359,15 +397,7 @@ function projectRejectSameTarget(): HuntersPreyProjection {
           goblinId,
           attackExecutionSelectionForSubjectForTest(window.subject),
         ),
-        {
-          kind: "hordeBreakerSecondTargetEligible",
-          attackerId: fighterId,
-          sourceProcedureRef: battleProcedureExecutionRefForSpellHoleForTest(
-            window.hordeTarget,
-          ),
-          originalTargetId: goblinId,
-          secondTargetId: goblinId,
-        },
+        ...chosenTargetFactsForTest(window.hordeTarget, goblinId),
       ]),
     ],
   });
@@ -473,15 +503,7 @@ function resolveHordeBreakerUse(input: { readonly primaryHit?: boolean } = {}) {
       skeletonId,
       attackExecutionSelectionForSubjectForTest(window.subject),
     ),
-    {
-      kind: "hordeBreakerSecondTargetEligible",
-      attackerId: fighterId,
-      sourceProcedureRef: battleProcedureExecutionRefForSpellHoleForTest(
-        window.hordeTarget,
-      ),
-      originalTargetId: goblinId,
-      secondTargetId: skeletonId,
-    },
+    ...chosenTargetFactsForTest(window.hordeTarget, skeletonId),
   ]);
   const hordeRoll = requireHole(
     resolveBattleSubject({

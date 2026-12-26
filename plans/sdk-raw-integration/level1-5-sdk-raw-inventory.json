@@ -608,7 +608,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/stunning-strike-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/stunning-strike-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -865,7 +865,7 @@
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime-cunning-strike.test.ts",
-          "packages/battle-runtime/src/cunning-strike-selected-identity.mbt.test.ts"
+          "packages/battle-runtime/src/cunning-strike-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -25712,7 +25712,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/stunning-strike-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/stunning-strike-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -25969,7 +25969,7 @@
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime-cunning-strike.test.ts",
-          "packages/battle-runtime/src/cunning-strike-selected-identity.mbt.test.ts"
+          "packages/battle-runtime/src/cunning-strike-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
