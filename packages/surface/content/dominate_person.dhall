@@ -32,6 +32,13 @@ let dominatePerson =
               , upTo =
                   { unit = "minute"
                   , amount = 1
+                  -- SRD 5.2.1 spells.md:1974: slots 6/7/8+ last
+                  -- 10 minutes / 1 hour / 8 hours, expressed in minutes.
+                  , upcastTiers =
+                      [ { atSlot = 6, amount = 10 }
+                      , { atSlot = 7, amount = 60 }
+                      , { atSlot = 8, amount = 480 }
+                      ]
                   }
               }
           , phases =

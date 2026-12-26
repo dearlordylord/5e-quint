@@ -14,7 +14,21 @@
       "kind": "concentration",
       "upTo": {
         "amount": 1,
-        "unit": "minute"
+        "unit": "minute",
+        "upcastTiers": [
+          {
+            "amount": 10,
+            "atSlot": 6
+          },
+          {
+            "amount": 60,
+            "atSlot": 7
+          },
+          {
+            "amount": 480,
+            "atSlot": 8
+          }
+        ]
       }
     },
     "family": "activation",

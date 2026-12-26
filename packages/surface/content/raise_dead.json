@@ -44,8 +44,8 @@
               "amount": 10,
               "unit": "day"
             },
-            "excludedDeathCauses": [
-              "old_age"
+            "excludedCreatureTypes": [
+              "undead"
             ],
             "hitPoints": 1,
             "kind": "revive_dead_creature",
