@@ -6561,12 +6561,6 @@
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/stat-block-profiled-spell-execution.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-corpus.test.ts"
         },
@@ -6591,12 +6585,6 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/long-casting-lifecycle.test.ts"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/stat-block-spell-concentration.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/stat-block-spell-concentration.mbt.qnt",
-          "stepAction": "step"
         },
         {
           "kind": "runtime-test",
@@ -6689,10 +6677,8 @@
           "ownerPath": "packages/battle-runtime/src/stat-block-spellcasting-limited-group.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/stat-block-profiled-spell-execution.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution-table.test.ts"
         }
       ],
       "profiles": ["stat-block.spellcasting.limited-group"],
@@ -6735,16 +6721,12 @@
       "kind": "profile-procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/stat-block-at-will-spellcasting-group.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/stat-block-at-will-spellcasting-group.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-at-will-spellcasting-group.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/stat-block-profiled-spell-execution.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution-table.test.ts"
         }
       ],
       "profiles": ["stat-block.spellcasting.at-will-group"],
@@ -7232,10 +7214,8 @@
       "kind": "profile-procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/stat-block-spell-concentration.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/stat-block-spell-concentration.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-spell-concentration.test.ts"
         }
       ],
       "profiles": ["stat-block.spell-invocation.unrestricted"],
