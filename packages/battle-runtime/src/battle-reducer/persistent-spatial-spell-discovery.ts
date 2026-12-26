@@ -4,7 +4,11 @@ import {
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
-import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
+import {
+  savingThrowTargetModifiers,
+  type SavingThrowContext,
+} from "./saving-throw-modifier-collector.ts";
+import { optionalProperty } from "../optional-property.ts";
 import { saveDcForQuestion, type SpellSaveEffect } from "./spell-save-dc.ts";
 import type { DcSource } from "@dnd/surface/surface/types";
 import { CombatantId } from "../identity.ts";
@@ -101,8 +105,16 @@ function singleTargetSavingThrowProjections<Save extends HazardSavingThrow>(
   state: BattleState,
   targetId: CombatantId,
   effect: SpellSaveEffect<Save>,
-  heightenedRollMode?: BattleSavingThrowRollModeProjection,
-  automaticSuccessTargetIds: readonly CombatantId[] = [],
+  {
+    avoidsConditions,
+    heightenedRollMode,
+    automaticSuccessTargetIds = [],
+  }: Pick<SavingThrowContext, "avoidsConditions"> & {
+    readonly heightenedRollMode?:
+      | BattleSavingThrowRollModeProjection
+      | undefined;
+    readonly automaticSuccessTargetIds?: readonly CombatantId[];
+  } = {},
 ): SingleTargetSavingThrowProjections<Save> {
   const { save } = effect;
   return {
@@ -114,6 +126,7 @@ function singleTargetSavingThrowProjections<Save extends HazardSavingThrow>(
       {
         ability: save.ability,
         against: SPELL_MAGICAL_EFFECT_SOURCE,
+        ...optionalProperty("avoidsConditions", avoidsConditions),
         procedureSources: {
           rollModes:
             heightenedRollMode === undefined ? [] : [heightenedRollMode],
@@ -146,12 +159,14 @@ export function persistentAreaSaveConditionSavingThrowOutcomeHole(
       trigger,
       save: effect.save,
     },
-    ...singleTargetSavingThrowProjections(
-      state,
-      targetId,
-      effect,
-      persistentAreaSaveConditionHeightenedRollModeProjection(effect, targetId),
-    ),
+    ...singleTargetSavingThrowProjections(state, targetId, effect, {
+      avoidsConditions: ["prone"],
+      heightenedRollMode:
+        persistentAreaSaveConditionHeightenedRollModeProjection(
+          effect,
+          targetId,
+        ),
+    }),
   };
 }
 
@@ -185,7 +200,9 @@ export function persistentAreaSaveConditionEscapeSavingThrowOutcomeHole(
       trigger,
       save: effect.save,
     },
-    ...singleTargetSavingThrowProjections(state, targetId, effect),
+    ...singleTargetSavingThrowProjections(state, targetId, effect, {
+      avoidsConditions: ["restrained"],
+    }),
   };
 }
 
@@ -212,13 +229,13 @@ export function directionalPersistentAreaSavingThrowOutcomeHole(
       save: effect.save,
       pushDistanceFeet: effect.pushDistanceFeet,
     },
-    ...singleTargetSavingThrowProjections(
-      state,
-      targetId,
-      effect,
-      directionalPersistentAreaHeightenedRollModeProjection(effect, targetId),
-      effect.featureProtectedTargetIds,
-    ),
+    ...singleTargetSavingThrowProjections(state, targetId, effect, {
+      heightenedRollMode: directionalPersistentAreaHeightenedRollModeProjection(
+        effect,
+        targetId,
+      ),
+      automaticSuccessTargetIds: effect.featureProtectedTargetIds,
+    }),
   };
 }
 
