@@ -7,9 +7,8 @@ import { Result } from "effect";
 // UNIT-IDENTITY-REPLAY: L3CF-01-FIGHTER-REMARKABLE-ATHLETE-ROLL-MODES fighter_remarkable_athlete doProjectRemarkableAthleteRollModes
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3CF-02-FIGHTER-REMARKABLE-ATHLETE-CRITICAL-MOVEMENT fighter_remarkable_athlete
 // UNIT-IDENTITY-REPLAY: L3CF-02-FIGHTER-REMARKABLE-ATHLETE-CRITICAL-MOVEMENT fighter_remarkable_athlete doProjectRemarkableAthleteRollModes doProjectRemarkableAthleteCriticalMovement
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.remarkable-athlete
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.remarkable-athlete
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import { classLevel } from "@dnd/shared/types";
 import type { BattleHole } from "./index.ts";
@@ -55,38 +54,23 @@ const remarkableAthleteActorId = combatantId("remarkable-athlete-mbt-actor");
 const unselectedActorId = combatantId("remarkable-athlete-mbt-unselected");
 const targetId = combatantId("remarkable-athlete-mbt-target");
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Remarkable Athlete selected identity replay",
   taskId: "L3CF-02-FIGHTER-REMARKABLE-ATHLETE-CRITICAL-MOVEMENT",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-remarkable-athlete-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: {
-      Init: "init",
-      Projected: "projected",
-      CriticalMovement: "criticalMovement",
-    },
-  },
-  projectionSchema: {
-    initiativeRollMode: "str",
-    strengthAthleticsRollMode: "str",
-    strengthAcrobaticsRollMode: "str",
-    plainStrengthRollMode: "str",
-    dexterityAthleticsRollMode: "str",
-    unselectedStrengthAthleticsRollMode: "str",
-    criticalMovementOffered: "bool",
-    criticalMovementBudgetFeet: "int",
-    criticalMovementProvokesOpportunityAttacks: "bool",
-    criticalMovementAccepted: "bool",
-    lastResult: "variant",
-  },
   initialProjection: {
+    initiativeRollMode: "normal",
+    strengthAthleticsRollMode: "normal",
+    strengthAcrobaticsRollMode: "normal",
+    plainStrengthRollMode: "normal",
+    dexterityAthleticsRollMode: "normal",
+    unselectedStrengthAthleticsRollMode: "normal",
+    criticalMovementOffered: false,
+    criticalMovementBudgetFeet: 0,
+    criticalMovementProvokesOpportunityAttacks: false,
+    criticalMovementAccepted: false,
+    lastResult: "init",
+  },
+  expectedInitialProjection: {
     initiativeRollMode: "normal",
     strengthAthleticsRollMode: "normal",
     strengthAcrobaticsRollMode: "normal",
@@ -104,6 +88,19 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: fighterRemarkableAthleteUnitId,
       procedures: [
         {
+          projectionAfter: {
+            initiativeRollMode: "advantage",
+            strengthAthleticsRollMode: "advantage",
+            strengthAcrobaticsRollMode: "normal",
+            plainStrengthRollMode: "normal",
+            dexterityAthleticsRollMode: "normal",
+            unselectedStrengthAthleticsRollMode: "normal",
+            criticalMovementOffered: false,
+            criticalMovementBudgetFeet: 0,
+            criticalMovementProvokesOpportunityAttacks: false,
+            criticalMovementAccepted: false,
+            lastResult: "projected",
+          },
           actionName: "doProjectRemarkableAthleteRollModes",
           discover: () =>
             projectRemarkableAthleteRollModes(
@@ -112,6 +109,19 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            initiativeRollMode: "normal",
+            strengthAthleticsRollMode: "normal",
+            strengthAcrobaticsRollMode: "normal",
+            plainStrengthRollMode: "normal",
+            dexterityAthleticsRollMode: "normal",
+            unselectedStrengthAthleticsRollMode: "normal",
+            criticalMovementOffered: true,
+            criticalMovementBudgetFeet: 15,
+            criticalMovementProvokesOpportunityAttacks: false,
+            criticalMovementAccepted: true,
+            lastResult: "criticalMovement",
+          },
           actionName: "doProjectRemarkableAthleteCriticalMovement",
           discover: () =>
             projectRemarkableAthleteCriticalMovement(remarkableAthleteBattle()),

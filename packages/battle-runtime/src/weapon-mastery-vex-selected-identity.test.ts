@@ -1,13 +1,11 @@
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay weapon-mastery-vex mastery_vex
 // UNIT-IDENTITY-REPLAY: weapon-mastery-vex mastery_vex doResolveVexMasteryAgainstMarkedCreature
-// UNIT-IDENTITY-QNT-REPLAY: weapon-mastery-vex mastery_vex doResolveVexMasteryAgainstMarkedCreature
 import { expect } from "vitest";
 import {
   type BattleProcedureExecutionRef,
   type BattleState,
   type CombatantId,
 } from "./index.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
   admittedWeaponMasteryUnitRef,
   attackRollFill,
@@ -29,26 +27,21 @@ import {
   unitLibrary,
   vexShortswordMasteries,
 } from "./battle-runtime.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { ATTACK_ACTION_ATTACK_COUNT_SCALING_SUPPORT_PROFILE } from "./unit-feature-support.ts";
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Vex Shortsword selected identity",
   taskId: "weapon-mastery-vex",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-weapon-mastery-vex-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "projection",
-  projectionSchema: {
-    damageDealt: "int",
-    markedAfterHit: "bool",
-    otherTargetAdvantage: "bool",
-    markedAfterOtherRoll: "bool",
-    markedTargetAdvantage: "bool",
-    markedAfterMatchingMiss: "bool",
-  },
   initialProjection: {
+    damageDealt: 0,
+    markedAfterHit: false,
+    otherTargetAdvantage: false,
+    markedAfterOtherRoll: false,
+    markedTargetAdvantage: false,
+    markedAfterMatchingMiss: false,
+  },
+  expectedInitialProjection: {
     damageDealt: 0,
     markedAfterHit: false,
     otherTargetAdvantage: false,
@@ -61,6 +54,14 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "mastery_vex",
       procedures: [
         {
+          projectionAfter: {
+            damageDealt: 4,
+            markedAfterHit: true,
+            otherTargetAdvantage: false,
+            markedAfterOtherRoll: true,
+            markedTargetAdvantage: true,
+            markedAfterMatchingMiss: false,
+          },
           actionName: "doResolveVexMasteryAgainstMarkedCreature",
           discover: resolveVexMasteryAgainstMarkedCreature,
         },

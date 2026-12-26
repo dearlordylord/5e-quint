@@ -20,6 +20,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Set up the workspace
         uses: ./.github/actions/setup-workspace
+      - name: Prepare the pinned Quint Rust evaluator
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/prepare-ci-quint-evaluator.mjs
+      - name: Check the MBT runner
+        run: pnpm --filter @dnd/shared test:mbt:runner
       - name: Check after-hit damage riders
         run: pnpm --filter @dnd/battle-runtime test:mbt:after-hit-damage-riders
       - name: Check triggered-use stages

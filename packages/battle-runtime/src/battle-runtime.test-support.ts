@@ -3149,7 +3149,7 @@ export function targetFill(
 }
 
 /** The fact that the hole's `targetSpatialFactRequest` names, if it names one. */
-function chosenTargetFactsForTest(
+export function chosenTargetFactsForTest(
   hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
   targetId: CombatantId,
 ): NonNullable<
