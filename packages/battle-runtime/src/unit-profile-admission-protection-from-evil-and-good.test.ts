@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV60A protection_from_evil_and_good
@@ -883,10 +884,10 @@ describe("SRDINV30C deterministic Protection from Evil and Good admission", () =
                 ],
               },
             ] as const,
-            expiresAt: {
-              kind: "concentration" as const,
-              combatantId: spellCasterId,
-            },
+            expiresAt: finiteConcentrationForTest(spellCasterId, {
+              unit: "minute",
+              amount: 10,
+            }),
           },
         },
         {
@@ -925,10 +926,10 @@ describe("SRDINV30C deterministic Protection from Evil and Good admission", () =
                 ],
               },
             ] as const,
-            expiresAt: {
-              kind: "concentration" as const,
-              combatantId: spellTargetId,
-            },
+            expiresAt: finiteConcentrationForTest(spellTargetId, {
+              unit: "minute",
+              amount: 10,
+            }),
           },
         },
       ],

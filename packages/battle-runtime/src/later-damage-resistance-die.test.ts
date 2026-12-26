@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 // The Resistance cantrip lowers damage of its type by 1d4, once per turn
 // (spells.md:4632). Damage that comes later than its casting asks for the die
 // too: at the start or end of a turn, from an area and from a move.
@@ -861,7 +862,10 @@ describe("the order of the die, the save and a Resistance", () => {
         ),
         sourceCombatantId: spellTargetId,
         damageType: "poison",
-        expiresAt: { kind: "concentration", combatantId: spellCasterId },
+        expiresAt: finiteConcentrationForTest(spellCasterId, {
+          unit: "round",
+          amount: 3,
+        }),
       },
     });
 

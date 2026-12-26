@@ -670,7 +670,7 @@ function withCloudkillOwnedTurnStartTemporaryHitPoints(
       sourceProcedureRef: cloudkill.sourceProcedureRef,
       sourceCombatantId: spellCasterId,
       amount,
-      expiresAt: { kind: "concentration", combatantId: spellCasterId },
+      expiresAt: cloudkill.expiresAt,
     },
   });
 }

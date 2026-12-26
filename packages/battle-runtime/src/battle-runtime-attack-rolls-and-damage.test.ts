@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import { spawnedCompanionFormEligibilityForSpell } from "@dnd/surface/surface/find-familiar-forms";
 import { initiativeScore } from "./identity.ts";
 import {
@@ -497,7 +498,10 @@ describe("battle runtime: attack rolls and damage", () => {
       transfer: { kind: "awaitingTargetDrop", retargetTiming: "sameTurn" },
       abilityCheckBehavior: { kind: "none" },
       damage: { expr: { dice: 1, dieSize: 6 }, damageType: "fire" },
-      expiresAt: { kind: "concentration", combatantId: fighterId },
+      expiresAt: finiteConcentrationForTest(fighterId, {
+        unit: "hour",
+        amount: 1,
+      }),
     } satisfies SpellMarkedDamageRider;
 
     const criticalComponents = attackDamageComponents(

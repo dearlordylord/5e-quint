@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { describe, expect, test } from "vitest";
 import { DieRollResult, movementFeet } from "@dnd/shared/types";
@@ -627,7 +628,10 @@ describe("battle runtime complexity extraction route boundaries", () => {
               sourceProcedureRef,
               sourceCombatantId: wizardId,
               amount: { dice: 1, dieSize: 8 },
-              expiresAt: { kind: "concentration", combatantId: wizardId },
+              expiresAt: finiteConcentrationForTest(wizardId, {
+                unit: "minute",
+                amount: 1,
+              }),
             },
           },
         ],

@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 // The weapon attacks a Fighter makes on a creature with Blur or Mirror Image, by
 // each route: on its turn, as an Opportunity Attack, and as Horde Breaker's or
 // Cleave's extra attack.
@@ -75,7 +76,10 @@ export function withDefense(
         ? {
             ...source,
             kind: "perceptionGatedAttackRollDefense",
-            expiresAt: { kind: "concentration", combatantId: ownerId },
+            expiresAt: finiteConcentrationForTest(ownerId, {
+              unit: "minute",
+              amount: 1,
+            }),
           }
         : {
             ...source,

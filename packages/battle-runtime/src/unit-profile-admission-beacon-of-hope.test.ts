@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPELLS-L3-BEACON-OF-HOPE beacon_of_hope
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-saving-throw-advantage-and-maximized-healing
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.MAXIMIZED_HEALING
@@ -160,7 +161,10 @@ describe("Beacon of Hope", () => {
               effectRef,
               sourceProcedureRef,
               sourceCombatantId: spellTargetId,
-              expiresAt: { kind: "concentration", combatantId: spellTargetId },
+              expiresAt: finiteConcentrationForTest(spellTargetId, {
+                unit: "round",
+                amount: 3,
+              }),
             },
           ],
         }),

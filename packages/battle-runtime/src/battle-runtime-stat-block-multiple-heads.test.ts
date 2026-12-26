@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.MULTIPLE_HEADS
 // KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.OPPORTUNITY_ATTACK_REACTION_PER_HEAD
 // RAW: .references/srd-5.2.1/monsters-A-Z.md, "Hydra":
@@ -453,7 +454,10 @@ describe("heads grow back at the end of its turn", () => {
               "regain-prevented-source",
             ),
             sourceCombatantId: fighterId,
-            expiresAt: { kind: "concentration", combatantId: fighterId },
+            expiresAt: finiteConcentrationForTest(fighterId, {
+              unit: "round",
+              amount: 3,
+            }),
           },
         ],
       }),

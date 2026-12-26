@@ -91,7 +91,7 @@ describe("SR-04G spell resolution and active-effect boundaries", () => {
     const choice = {
       kind: "choice",
       choices: ["charmed", "frightened"],
-      expiresAt: "concentration",
+      expiresAt: { kind: "concentration", durationTicks: elapsedTimeTicks(3) },
       escape: null,
       turnStartDamage: null,
       repeatSave: null,
@@ -115,7 +115,10 @@ describe("SR-04G spell resolution and active-effect boundaries", () => {
       tag: "selected",
       effect: {
         condition: "frightened",
-        expiresAt: "concentration",
+        expiresAt: {
+          kind: "concentration",
+          durationTicks: elapsedTimeTicks(3),
+        },
         escape: null,
         turnStartDamage: null,
         repeatSave: null,

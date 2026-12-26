@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { testMovementPath } from "./battle-runtime.test-support.ts";
@@ -135,10 +136,10 @@ function stateWithTargetConcentration(state: BattleState): BattleState {
     sourceCombatantId: spellTargetId,
     bonus: 1,
     negatesRepeatedDamageAllocation: false,
-    expiresAt: {
-      kind: "concentration",
-      combatantId: spellTargetId,
-    },
+    expiresAt: finiteConcentrationForTest(spellTargetId, {
+      unit: "minute",
+      amount: 10,
+    }),
   } as const;
   const concentratingState = {
     ...state,

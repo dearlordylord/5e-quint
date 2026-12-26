@@ -107,7 +107,14 @@ describe("the conditions a character keeps after the battle", () => {
         durationTicks: elapsedTimeTicks(ELAPSED_TIME_TICKS_PER_DAY),
       },
     ],
-    ["Concentration", { kind: "concentration", combatantId: goblinId }],
+    [
+      "Concentration",
+      {
+        kind: "concentration",
+        combatantId: goblinId,
+        durationTicks: elapsedTimeTicks(3),
+      },
+    ],
     ["a turn", { kind: "startOfTurn", combatantId: goblinId }],
   ] as const)(
     "one that lasts for %s is left to the table",

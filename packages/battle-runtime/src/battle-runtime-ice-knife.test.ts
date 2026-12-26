@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -93,10 +94,10 @@ describe("battle runtime: Ice Knife", () => {
         ),
         sourceCombatantId: primaryTargetId,
         amount: { dice: 1, dieSize: 8 },
-        expiresAt: {
-          kind: "concentration",
-          combatantId: primaryTargetId,
-        },
+        expiresAt: finiteConcentrationForTest(primaryTargetId, {
+          unit: "minute",
+          amount: 1,
+        }),
       },
     });
     const subject: BattleSubject = {

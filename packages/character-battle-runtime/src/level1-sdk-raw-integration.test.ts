@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "../../battle-runtime/src/finite-concentration.test-support.ts";
 import type { FixtureBuild } from "./sdk-integration.test-support.ts";
 import {
   ordinaryMovementPath,
@@ -4284,10 +4285,10 @@ function expectedLevelOneBlessEffectFacts(
     on: ["attack_roll", "saving_throw"],
     delta: { sign: "+", dice: 1, dieSize: 4 },
     skillFilter: { kind: "none" },
-    expiresAt: {
-      kind: "concentration",
-      combatantId: casterId,
-    },
+    expiresAt: finiteConcentrationForTest(casterId, {
+      unit: "minute",
+      amount: 1,
+    }),
   };
 }
 
@@ -4413,10 +4414,10 @@ function expectedLevelOneShieldOfFaithEffectFacts(
     sourceCombatantId: casterId,
     bonus: 2,
     negatesRepeatedDamageAllocation: false,
-    expiresAt: {
-      kind: "concentration",
-      combatantId: casterId,
-    },
+    expiresAt: finiteConcentrationForTest(casterId, {
+      unit: "minute",
+      amount: 10,
+    }),
   };
 }
 

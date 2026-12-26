@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPELLS-L3-REVIVIFY revivify
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-revive-dead-creature
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.REVIVE_DEAD_CREATURE
@@ -228,7 +229,10 @@ describe("Revivify", () => {
         "regain-prevented-source",
       ),
       sourceCombatantId: allyId,
-      expiresAt: { kind: "concentration", combatantId: allyId },
+      expiresAt: finiteConcentrationForTest(allyId, {
+        unit: "round",
+        amount: 3,
+      }),
     } as const;
     const revived = castRevivify(
       withKilledCreature(

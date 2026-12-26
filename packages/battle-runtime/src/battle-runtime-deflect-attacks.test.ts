@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import {
@@ -1129,7 +1130,10 @@ function loweredRedirect(options: {
   const cast = {
     sourceProcedureRef: battleProcedureExecutionRefForTest("other-spell"),
     sourceCombatantId: goblinId,
-    expiresAt: { kind: "concentration", combatantId: goblinId },
+    expiresAt: finiteConcentrationForTest(goblinId, {
+      unit: "minute",
+      amount: 1,
+    }),
   } as const;
   const warded = {
     ...cast,

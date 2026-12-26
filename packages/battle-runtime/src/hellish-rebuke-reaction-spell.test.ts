@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import {
@@ -646,10 +647,10 @@ describe("Hellish Rebuke Reaction spell", () => {
         sourceProcedureRef: concentrationProcedureRef,
         sourceCombatantId: damagerId,
         amount: { dice: 1, dieSize: 8 },
-        expiresAt: {
-          kind: "concentration",
-          combatantId: damagerId,
-        },
+        expiresAt: finiteConcentrationForTest(damagerId, {
+          unit: "minute",
+          amount: 1,
+        }),
       },
     });
     const session = battleRuntimeSessionForTest({

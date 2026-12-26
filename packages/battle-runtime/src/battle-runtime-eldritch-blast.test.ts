@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER
 import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -396,10 +397,10 @@ describe("battle runtime: Eldritch Blast", () => {
         damageType: "force",
         amount: { dice: 1, dieSize: 4 },
         usedThisTurn: false,
-        expiresAt: {
-          kind: "concentration",
-          combatantId: wizardId,
-        },
+        expiresAt: finiteConcentrationForTest(wizardId, {
+          unit: "minute",
+          amount: 1,
+        }),
       },
     });
     const act = findAct(
@@ -616,10 +617,10 @@ describe("battle runtime: Eldritch Blast", () => {
         sourceCombatantId: skeletonId,
         bonus: 2,
         negatesRepeatedDamageAllocation: false,
-        expiresAt: {
-          kind: "concentration",
-          combatantId: skeletonId,
-        },
+        expiresAt: finiteConcentrationForTest(skeletonId, {
+          unit: "minute",
+          amount: 10,
+        }),
       },
     });
     const act = findAct(
@@ -867,10 +868,10 @@ describe("battle runtime: Eldritch Blast", () => {
         damageType: "force",
         amount: { dice: 1, dieSize: 4 },
         usedThisTurn: false,
-        expiresAt: {
-          kind: "concentration",
-          combatantId: wizardId,
-        },
+        expiresAt: finiteConcentrationForTest(wizardId, {
+          unit: "minute",
+          amount: 1,
+        }),
       },
     });
     const reduction = requireHole(

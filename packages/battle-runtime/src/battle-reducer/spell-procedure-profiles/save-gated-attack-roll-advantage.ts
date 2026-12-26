@@ -17,7 +17,7 @@ import type { BattleSpellExecutionSource } from "../../battle-state-execution.ts
 //   - UBIQUITOUS_LANGUAGE.md: Saving Throw, Attack Roll, Advantage, Magic
 //     Action, and Spell Invocation.
 
-import { BattleActiveEffectExpirationSchema } from "../../active-effect/codecs.ts";
+import { ConcentrationBattleActiveEffectExpirationSchema } from "../../active-effect/codecs.ts";
 import {
   type BattleActDiscoveryCandidate,
   type BattleExecutableSpellInvocation,
@@ -59,7 +59,7 @@ const FailedSaveAttackRollAdvantageEffectSchema = Schema.Struct({
   ...BattleEffectOccurrenceTemplateSchemaFields,
   sourceCombatantId: CombatantId,
   kind: Schema.Literal("saveGatedTargetProjection"),
-  expiresAt: BattleActiveEffectExpirationSchema,
+  expiresAt: ConcentrationBattleActiveEffectExpirationSchema,
 });
 
 type SaveGatedAttackRollAdvantageSpellInvocation = Extract<

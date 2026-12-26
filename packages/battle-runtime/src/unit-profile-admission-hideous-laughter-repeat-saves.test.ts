@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import { Round } from "@dnd/shared/types";
 import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import {
@@ -190,10 +191,10 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
             round: baseState.state.initiative.round,
           },
         },
-        expiresAt: {
-          kind: "concentration",
-          combatantId: ensnaringSourceId,
-        },
+        expiresAt: finiteConcentrationForTest(ensnaringSourceId, {
+          unit: "minute",
+          amount: 1,
+        }),
         turnRestriction: null,
         speed: null,
       },

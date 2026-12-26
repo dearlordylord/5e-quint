@@ -31,6 +31,7 @@ import {
   snapshotBattle,
 } from "./unit-profile-admission.test-support.ts";
 import type { BattleState } from "./battle-state-execution.ts";
+import { removeCombatantsFromBattle } from "./battle-reducer/combatant-removal.ts";
 import { tickBattleStateDurationEffects } from "./battle-reducer/turn-boundary-lifecycle.ts";
 
 function endsTurns(state: BattleState, count: number): BattleState {
@@ -242,5 +243,138 @@ describe("finite spell Concentration", () => {
       requireCombatant(oldDeadline, spellCasterId).concentration,
     ).not.toBeNull();
     expect(endsTurns(oldDeadline, 18).objectOutlines).toEqual([]);
+  });
+
+  test("mixed Faerie Fire keeps its object clock when its last outlined creature leaves", () => {
+    const session = spellBattle({
+      preparedSpells: [spellRecord("faerie_fire")],
+    });
+    const act = spellAct({ session, spellId: "faerie_fire" });
+    const savingThrows = requireHole(act.initialHoles, "savingThrowOutcome");
+    const objects = faerieFireObjectOutlineFill(savingThrows, [
+      battleObjectId("mixed-outline"),
+    ]);
+    const cast = requireResolved(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [
+          {
+            ...objects,
+            value: {
+              area: {
+                kind: "saveGatedTargetProjectionArea",
+                originAnchorId: spellCasterId,
+                affectedTargetIds: [spellTargetId],
+                affectedObjectIds: [battleObjectId("mixed-outline")],
+              },
+              outcomes: [
+                {
+                  targetId: spellTargetId,
+                  succeeded: false,
+                  withoutRoll: true,
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    ).state;
+    const oneRound = endsTurns(cast, 2);
+    const projection = requireCombatant(
+      oneRound,
+      spellTargetId,
+    ).activeEffects.find(
+      (effect) => effect.kind === "saveGatedTargetProjection",
+    );
+    expect(projection).toMatchObject({
+      expiresAt: { kind: "concentration", durationTicks: 9 },
+    });
+    expect(oneRound.objectOutlines[0]?.expiresAt.durationTicks).toBe(9);
+    let alone = Result.getOrThrow(
+      removeCombatantsFromBattle({
+        state: oneRound,
+        combatantIds: [spellTargetId],
+      }),
+    );
+    const ref = alone.objectOutlines[0]?.concentrationEffectRef;
+    for (let round = 0; round < 8; round++)
+      alone = requireResolved(
+        endTurn({ state: alone, actorId: spellCasterId }),
+      ).state;
+    expect(alone.objectOutlines[0]?.concentrationEffectRef).toBe(ref);
+    expect(alone.objectOutlines[0]?.expiresAt.durationTicks).toBe(1);
+    alone = requireResolved(
+      endTurn({ state: alone, actorId: spellCasterId }),
+    ).state;
+    expect(alone.objectOutlines).toEqual([]);
+    expect(requireCombatant(alone, spellCasterId).concentration).toBeNull();
+  });
+
+  test("one caster's expired Faerie Fire leaves the second caster's newer cast", () => {
+    const session = spellBattle({
+      preparedSpells: [spellRecord("faerie_fire")],
+      targetPreparedSpells: [spellRecord("faerie_fire")],
+    });
+    const objectId = battleObjectId("two-caster-outline");
+    const castAtCurrentTurn = (
+      state: BattleState,
+      originAnchorId: typeof spellCasterId,
+    ) => {
+      const act = spellAct({
+        session: battleRuntimeSessionForTest({ ...session, state }),
+        spellId: "faerie_fire",
+      });
+      const hole = requireHole(act.initialHoles, "savingThrowOutcome");
+      return requireResolved(
+        resolveBattleSubject({
+          state,
+          subject: act.subject,
+          fills: [
+            {
+              ...faerieFireObjectOutlineFill(hole, [objectId]),
+              value: {
+                area: {
+                  kind: "saveGatedTargetProjectionArea",
+                  originAnchorId,
+                  affectedTargetIds: [],
+                  affectedObjectIds: [objectId],
+                },
+                outcomes: [],
+              },
+            },
+          ],
+        }),
+      ).state;
+    };
+    const first = castAtCurrentTurn(session.state, spellCasterId);
+    const oldDeadlineTurn = requireResolved(
+      endTurn({ state: endsTurns(first, 18), actorId: spellCasterId }),
+    ).state;
+    const both = castAtCurrentTurn(oldDeadlineTurn, spellTargetId);
+    expect(both.objectOutlines).toHaveLength(2);
+    expect(
+      breakBattleConcentration(both, spellCasterId).objectOutlines,
+    ).toEqual([expect.objectContaining({ sourceCombatantId: spellTargetId })]);
+    const firstExpired = requireResolved(
+      endTurn({ state: both, actorId: spellTargetId }),
+    ).state;
+    expect(firstExpired.objectOutlines).toEqual([
+      expect.objectContaining({
+        sourceCombatantId: spellTargetId,
+        expiresAt: {
+          kind: "concentration",
+          combatantId: spellTargetId,
+          durationTicks: 9,
+        },
+      }),
+    ]);
+    expect(
+      requireCombatant(firstExpired, spellCasterId).concentration,
+    ).toBeNull();
+    expect(
+      requireCombatant(firstExpired, spellTargetId).concentration,
+    ).not.toBeNull();
+    expect(endsTurns(firstExpired, 18).objectOutlines).toEqual([]);
   });
 });

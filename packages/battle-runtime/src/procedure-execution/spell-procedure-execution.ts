@@ -1443,7 +1443,12 @@ export type SaveGatedAttackRollAdvantageSpellProcedureExecution =
     readonly ability: Ability;
     readonly access: LeveledSpellAccess;
     readonly dc: DcSource;
-    readonly effect: SpellActiveEffectTemplate<"saveGatedTargetProjection">;
+    readonly effect: SpellActiveEffectTemplate<"saveGatedTargetProjection"> & {
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "concentration" }
+      >;
+    };
     readonly illumination: DimIlluminationEmissionFacts;
     readonly procedure: "saveGatedAttackRollAdvantage";
     readonly rangeFeet: MovementFeet;

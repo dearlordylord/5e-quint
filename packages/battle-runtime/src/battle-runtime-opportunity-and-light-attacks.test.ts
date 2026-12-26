@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.weapon-mastery-vex
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WEAPON_MASTERY_VEX
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
@@ -3069,10 +3070,10 @@ function combatantWithSourceDamagePenalty(
       ),
       sourceCombatantId: sourceId,
       amount: { dice: 1, dieSize: 8 },
-      expiresAt: {
-        kind: "concentration",
-        combatantId: sourceId,
-      },
+      expiresAt: finiteConcentrationForTest(sourceId, {
+        unit: "minute",
+        amount: 1,
+      }),
     },
   });
 }

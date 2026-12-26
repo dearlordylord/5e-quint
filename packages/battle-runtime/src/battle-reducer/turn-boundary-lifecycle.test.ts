@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "../finite-concentration.test-support.ts";
 import { optionalCombatantConditions } from "../condition-ledger.test-support.ts";
 import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
 import {
@@ -385,10 +386,10 @@ describe("turn-boundary active-effect occurrence updates", () => {
         damageType: "slashing" as const,
         amount: { dice: 1 as const, dieSize: 4 as const },
         usedThisTurn: true,
-        expiresAt: {
-          kind: "concentration" as const,
-          combatantId: wizardId,
-        },
+        expiresAt: finiteConcentrationForTest(wizardId, {
+          unit: "minute",
+          amount: 1,
+        }),
       },
       {
         kind: "fixedCostMovementReplacement" as const,

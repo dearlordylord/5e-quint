@@ -3426,7 +3426,12 @@ export type SpellSelectedFailedSaveConditionEffect =
     };
 export type SpellFailedSaveAttackRollEffect = BattleSpellActiveEffectTemplate<
   Extract<BattleActiveEffect, { readonly kind: "saveGatedTargetProjection" }>
->;
+> & {
+  readonly expiresAt: Extract<
+    BattleActiveEffectExpiration,
+    { readonly kind: "concentration" }
+  >;
+};
 type StatBlockInitialAuthoredCastingFacts = {
   readonly access: { readonly tag: "statBlockCantrip" | "statBlockLeveled" };
 };

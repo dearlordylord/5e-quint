@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import { ordinaryMovementPath } from "./battle-reducer/movement-path.ts";
 import { armorClass } from "@dnd/shared-algebras/armor-class-algebra";
 import { Match } from "effect";
@@ -515,10 +516,10 @@ export function withResistanceEffect(
       damageType,
       amount: { dice: 1, dieSize: 4 },
       usedThisTurn,
-      expiresAt: {
-        kind: "concentration",
-        combatantId: spellCasterId,
-      },
+      expiresAt: finiteConcentrationForTest(spellCasterId, {
+        unit: "minute",
+        amount: 1,
+      }),
     },
   });
 }

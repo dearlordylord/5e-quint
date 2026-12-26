@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
 import {
   BATTLE_WITHOUT_AURAS,
@@ -2498,10 +2499,10 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
         sourceCombatantId: spellCasterId,
         bonus: 2,
         negatesRepeatedDamageAllocation: false,
-        expiresAt: {
-          kind: "concentration",
-          combatantId: spellCasterId,
-        },
+        expiresAt: finiteConcentrationForTest(spellCasterId, {
+          unit: "minute",
+          amount: 10,
+        }),
       },
     });
     const stateWithPriorEffects = battleStateWithAllocatedEffectForTest({
@@ -2600,10 +2601,10 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
               speedKind: "climb" as const,
               speed: { kind: "equalToSpeed" as const },
               hover: false,
-              expiresAt: {
-                kind: "concentration" as const,
-                combatantId: spellCasterId,
-              },
+              expiresAt: finiteConcentrationForTest(spellCasterId, {
+                unit: "hour",
+                amount: 1,
+              }),
             },
           },
           {

@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import {
   BATTLE_WITHOUT_AURAS,
   combatantConditions,
@@ -358,10 +359,10 @@ function stateWithTargetConcentration(state: BattleState): BattleState {
     sourceCombatantId: spellTargetId,
     bonus: 1,
     negatesRepeatedDamageAllocation: false,
-    expiresAt: {
-      kind: "concentration",
-      combatantId: spellTargetId,
-    },
+    expiresAt: finiteConcentrationForTest(spellTargetId, {
+      unit: "minute",
+      amount: 10,
+    }),
   } as const;
   const concentratingState = {
     ...state,

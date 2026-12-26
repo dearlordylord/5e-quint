@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import {
   BATTLE_WITHOUT_AURAS,
   combatantConditions,
@@ -601,10 +602,10 @@ function battleWithConcentratingShieldOfFaithSource(): BattleState {
     sourceCombatantId: skeletonId,
     bonus: 2,
     negatesRepeatedDamageAllocation: false,
-    expiresAt: {
-      kind: "concentration",
-      combatantId: skeletonId,
-    },
+    expiresAt: finiteConcentrationForTest(skeletonId, {
+      unit: "minute",
+      amount: 10,
+    }),
   } as const;
   const concentratingState = {
     ...base,

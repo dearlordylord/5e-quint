@@ -34,6 +34,9 @@ const CheckpointSchema = Schema.Struct({
               armorClass: Schema.Number,
               concentrating: Schema.Boolean,
               hp: Schema.Number,
+              activeEffectOccurrences: Schema.Array(
+                Schema.Struct({ activeEffectKind: Schema.String }),
+              ),
             }),
           ),
         }),
@@ -142,9 +145,17 @@ describe.each(SURFACES)(
             (await checkpoint(table)).find((c) => c.combatantId === OGRE)?.hp,
           ).toBeLessThan(beforeHp ?? 0);
           await table.endTurn();
-          expect(clericIn(await checkpoint(table)).concentrating).toBe(true);
+          const at19 = clericIn(await checkpoint(table));
+          expect(at19.concentrating).toBe(true);
+          expect(at19.activeEffectOccurrences).toContainEqual({
+            activeEffectKind: "d20RollModifier",
+          });
           await table.endTurn();
-          expect(clericIn(await checkpoint(table)).concentrating).toBe(false);
+          const at20 = clericIn(await checkpoint(table));
+          expect(at20.concentrating).toBe(false);
+          expect(at20.activeEffectOccurrences).not.toContainEqual({
+            activeEffectKind: "d20RollModifier",
+          });
           expect(
             (await table.acts()).some((act) =>
               /End Concentration/.test(act.label),

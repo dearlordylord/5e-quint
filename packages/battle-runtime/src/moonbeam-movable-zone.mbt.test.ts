@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.MOONBEAM_MOVABLE_ZONE_LIFECYCLE
 import { battleProcedureExecutionRefForTest } from "./battle-runtime.test-support.ts";
 import { describe, expect, it } from "vitest";
@@ -49,7 +50,10 @@ const syntheticSpellShapeShiftEffect: SpellShapeShiftedFormActiveEffect = {
     kind: "runtimeCreatureForm",
     creatureSize: "large",
   },
-  expiresAt: { kind: "concentration", combatantId: syntheticShapeCasterId },
+  expiresAt: finiteConcentrationForTest(syntheticShapeCasterId, {
+    unit: "hour",
+    amount: 1,
+  }),
 };
 
 function syntheticSpellEffectTargetShapeShift(): Extract<

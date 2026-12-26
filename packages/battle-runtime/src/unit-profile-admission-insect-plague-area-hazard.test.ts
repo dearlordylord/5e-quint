@@ -758,6 +758,7 @@ describe("L19E deterministic Insect Plague area-hazard admission", () => {
     const concentrationExpiration = {
       kind: "concentration" as const,
       combatantId: effect.sourceCombatantId,
+      durationTicks: effect.expiresAt.durationTicks,
     };
     const collidingUnrelatedEffect = {
       kind: "spellBonusActionStandardAction" as const,

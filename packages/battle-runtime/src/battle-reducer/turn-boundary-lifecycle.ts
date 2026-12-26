@@ -5653,7 +5653,8 @@ function objectOutlinesAfterDurationTick(
           effect.sourceProcedureRef === outline.sourceProcedureRef &&
           effect.sourceCombatantId === outline.sourceCombatantId,
       );
-    return clock?.kind === "spellConcentrationDuration"
+    return clock?.kind === "spellConcentrationDuration" &&
+      clock.expiresAt.kind === "concentration"
       ? [{ ...outline, expiresAt: clock.expiresAt }]
       : [];
   });

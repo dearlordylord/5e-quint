@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "../../battle-runtime/src/finite-concentration.test-support.ts";
 import type { FixtureBuild } from "./sdk-integration.test-support.ts";
 import { createHash } from "node:crypto";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.bonus-action-healing-movement-rider
@@ -5134,10 +5135,10 @@ function stateWithSleetStormTargetConcentration(
       sourceCombatantId: sleetStormTargetId,
       bonus: 1,
       negatesRepeatedDamageAllocation: false,
-      expiresAt: {
-        kind: "concentration",
-        combatantId: sleetStormTargetId,
-      },
+      expiresAt: finiteConcentrationForTest(sleetStormTargetId, {
+        unit: "minute",
+        amount: 10,
+      }),
     },
   });
   const allocatedTarget = requireCombatant(allocatedState, sleetStormTargetId);

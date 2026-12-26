@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleStateWithAllocatedEffectOccurrencesForTest } from "./battle-runtime.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
@@ -575,10 +576,10 @@ function stateWithPreexistingBlurConcentration(
           kind: "perceptionGatedAttackRollDefense",
           sourceProcedureRef: procedureRef,
           sourceCombatantId: spellCasterId,
-          expiresAt: {
-            kind: "concentration",
-            combatantId: spellCasterId,
-          },
+          expiresAt: finiteConcentrationForTest(spellCasterId, {
+            unit: "minute",
+            amount: 1,
+          }),
         },
       },
     ],
