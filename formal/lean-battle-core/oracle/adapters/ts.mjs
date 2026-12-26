@@ -367,7 +367,9 @@ class Battle {
   it happens. The case says it with the command that brings it about. */
   effects() { return this.ids.flatMap((id) => this.session.state.combatants.get(id).activeEffects); }
 
-  zoneSave(target, trigger) {
+  zoneSave(target, trigger) { return this.automatically(() => this.automaticZoneSave(target, trigger)); }
+
+  automaticZoneSave(target, trigger) {
     const effect = this.effects().find((e) => e.areaId === AREA);
     const wind = this.acts().find((a) => a.subject.command === "directionalPersistentAreaSave" && String(a.subject.actorId) === target);
     if (wind && trigger === "endsTurnInArea") return this.submit({ word: "zone", targets: [target] }, wind.subject);
@@ -389,13 +391,13 @@ class Battle {
   }
 
   /** What still has to be given to the engine for the command of the case. */
-  drain() { if (!this.pending) this.queue.shift()?.(); }
+  drain() { if (!this.pending) this.automatically(() => this.queue.shift()?.call(this)); }
 
   use(word, targets, facts) {
     const cloud = this.effects().find((e) => e.kind === "persistentAreaSaveComposite" && e.areaId === AREA);
     if (word === "end" && cloud) {
       // The save is due when the turn of the next creature starts, and the engine has a command for it.
-      this.queue = [() => {
+      this.queue = [function () {
         const live = this.effects().find((e) => e.effectRef === cloud.effectRef);
         if (live && this.zoneFacts.some((z) => z.target === this.actor))
           this.submit({ word: "zone", targets: [this.actor] }, { tag: "runtimeCommand", actorId: br.combatantId(this.actor),
@@ -406,15 +408,15 @@ class Battle {
     const zone = (this.zoneFacts ?? []).filter((z) => z.target === this.actor && !z.zone.includes("aura"));
     if (vocabulary.zones.includes(word.split("/")[0])) {
       this.areaDice = undefined;
-      this.queue = targets.map((t) => () => this.zoneSave(t, "appearsInArea"));
+      this.queue = targets.map((t) => function () { return this.zoneSave(t, "appearsInArea"); });
       targets = [];
     } else if (word === "end" && zone.length && !this.zoneDone) {
       const actor = this.actor;
       // The engine ends the turn with the save. If it refuses the save, the turn is still to be ended.
-      this.queue = [() => { this.zoneDone = true; if (this.actor === actor) this.use("end", [], facts); }];
+      this.queue = [function () { this.zoneDone = true; if (this.actor === actor) this.use("end", [], facts); }];
       return this.zoneSave(this.actor, "endsTurnInArea");
     } else if (word === "move" && zone.length) {
-      this.queue = zone.map((z) => () => this.zoneSave(z.target, "entersArea"));
+      this.queue = zone.map((z) => function () { return this.zoneSave(z.target, "entersArea"); });
     }
     // The engine has one Attack subject and picks the action or an owed attack itself. The case says which.
     if (word === "attack-again" && this.reckless) word = "attack";  // Reckless Attack has opened the Attack action in Lean only
@@ -479,6 +481,11 @@ class Battle {
 
   settle(p, operation) {
     this.transact(p, operation);
+    return this.automatically(() => this.continueSettlement(p));
+  }
+
+  /** Everything after the supplied operation is automatic, including recursive submissions. */
+  continueSettlement(p) {
     const aside = this.reactionChoices();
     if (aside.length && aside.every((c) => (this.sheets[c.responder].without ?? []).includes(c.word) || this.fromHigherSlot(c.choice.subject?.procedureRef))) {
       this.auto.push(`declined ${aside.map((c) => c.word)}`);
@@ -521,11 +528,22 @@ class Battle {
     }
   }
 
+  /** Keep origin explicit across direct, queued and recursive continuations. */
+  automatically(work) {
+    const previous = this.automaticOrigin;
+    this.automaticOrigin = true;
+    try { return work(); } finally { this.automaticOrigin = previous; }
+  }
+
   transact(p, operation) {
     const before = { session: this.session, pending: this.pending, targets: new Map(this.targets) };
     try {
       for (let i = 0; i < 40 && operation; i++) {
         const { again, reroll, ...plain } = operation;
+        if (this.automaticOrigin || i > 0) {
+          this.automaticWork = (this.automaticWork ?? 0) + 1;
+          this.onAutomaticWork?.(this.automaticWork);
+        }
         const r = br.settleBattleRuntimeTransaction({
           session: this.session, transaction: this.pending?.transaction ?? null, operation: plain,
         });
@@ -619,7 +637,9 @@ class Battle {
 
   /** A save that cannot come out otherwise is made without a die when the case has none for it (Blight at a Plant, where Lean asks for none either).
   If one engine alone asks, the next question differs. */
-  settleSure() {
+  settleSure() { return this.automatically(() => this.automaticSure()); }
+
+  automaticSure() {
     for (let hole = this.hole; hole?.kind === "savingThrowOutcome" && !this.choiceOf(hole); hole = this.hole) {
       const id = this.saver(hole);
       if (!surely(hole.targetAutomaticSuccesses, id) && !surely(hole.targetAutomaticFailures?.map((f) => f.targetId), id)) return;
@@ -762,7 +782,9 @@ class Battle {
   }
 
   /** The engine keeps who is in an aura until the table says something else. A case says it with each command. */
-  reportAuras() {
+  reportAuras() { return this.automatically(() => this.automaticAuras()); }
+
+  automaticAuras() {
     for (const aura of this.auras()) {
       // Of the others (Aura of Authority, Conjure Animals) no case says who is in one.
       if (this.sheets[aura.originId].class !== "paladin" && this.sourceName(aura.auraRef) !== "spirit-guardians") continue;
@@ -1158,7 +1180,7 @@ class Battle {
   /** A battle that goes on from here by itself. The engine's sessions are never changed. */
   fork() {
     const twin = Object.assign(Object.create(Battle.prototype), this);
-    return Object.assign(twin, { targets: new Map(this.targets), seen: new Map(this.seen), queue: [...this.queue], auto: [] });
+    return Object.assign(twin, { pending: this.pending && { ...this.pending }, targets: new Map(this.targets), seen: new Map(this.seen), queue: [...this.queue], auto: [], automaticWork: 0, automaticOrigin: false });
   }
 
   /** Charges of what is held, or 1 for a potion that is still there. */

@@ -455,6 +455,12 @@ flame" and that the attacker takes damage "from a warm shield", and doesn't say
 whether that is damage from the creature. `spells.md`, "Range", and
 `magic-items.md`, "Ring of Spell Storing", settle who the caster is.
 
+## A202: Cleave's or Horde Breaker's attack that a ward makes its attacker lose is spent
+
+**Assumption:** When Cleave's or Horde Breaker's attack targets a creature that Sanctuary wards and the attacker fails the save, the attacker turns the attack to another creature that the use could target, or loses it. A lost attack spends the use for the turn, as a made attack does, but it fires no ammunition and deals no damage.
+
+**Rules basis / gap:** `spells.md`, "Sanctuary": "must succeed on a Wisdom saving throw or either choose a new target or lose the attack or spell." `equipment.md`, "Cleave": "You can make this extra attack only once per turn." `classes.md`, "Horde Breaker": "Once on each of your turns". Neither says whether an attack lost to the save was made. The model counts it as made, as it does for the first attack of the Attack action that a ward makes the attacker lose: the attacker began it by choosing its target (`playing-the-game.md`, "Making an Attack").
+
 ## A155: The table says which shots Wind Wall deflects, and a deflected shot rolls to hit and misses
 
 **Assumption:** The table determines whether a target is behind Wind Wall and
@@ -515,6 +521,16 @@ A move is different. It has done nothing yet when an Opportunity Attack comes, s
 The hit's damage is counted with the benefit's own die in it: a Longsword's hit on an Ochre Jelly, which is immune to Slashing damage, still deals Fire's Burn's Fire damage. A Wild Shape form keeps no species trait, so its hits offer none of these benefits (`classes.md`, "Level 2: Wild Shape", "Game Statistics").
 
 **Implementation limit:** A Battle offers these benefits on a creature hit by a weapon or an Unarmed Strike, True Strike's weapon attack included, not on other spell attacks or on hits on objects. The creation question and the Character Sheet say so. It doesn't offer Hill's Tumble on the second creature that Cleave hits.
+
+## A201: Stone's Endurance is offered once an attack's damage is rolled, and reduces it before Resistance
+
+**Assumption:** A Battle offers Stone's Endurance to a Goliath that chose it once an attack roll hits it and the attack's damage is rolled, before the damage is applied, while the Goliath has its Reaction and a use left. The 1d12 roll plus the Constitution modifier lowers the attack's damage before Resistance and Vulnerability, shared across its damage types in proportion, as Cutting Words's reduction is, and never below 0. A total below 0 reduces nothing. A use is spent when the Reaction is taken, even if the damage then comes to 0.
+
+**Rules basis / gap:** `character-origins.md`, "Goliath", says "When you take damage, you can take a Reaction to roll 1d12. Add your Constitution modifier to the number rolled and reduce the damage by that total", but not whether the Reaction comes before or after the amount is known. `playing-the-game.md`, "Reactions", says "a Reaction takes place immediately after its trigger unless the Reaction's description says otherwise". This one reduces "the damage", so it must come before the damage is applied; once the damage is known the player can judge whether to spend a use. The SRD names no split across damage types, so the Battle uses the split it already uses for Cutting Words. Deflect Attacks and Uncanny Dodge (`classes.md`) come at the hit, because their rules start "When an attack roll hits you" and "When an attacker that you can see hits you with an attack roll". `playing-the-game.md`, "Order of Application", applies "adjustments such as bonuses, penalties, or multipliers" first, then Resistance and Vulnerability.
+
+A Wild Shape form keeps no species trait (`classes.md`, "Level 2: Wild Shape", "Game Statistics"), so damage to a Goliath in a form offers no Stone's Endurance.
+
+**Implementation limit:** A Battle offers Stone's Endurance only on the rolled damage of an attack roll that hits the Goliath, from a weapon or a stat block attack, True Strike's weapon attack and an Opportunity Attack included. It doesn't offer it on damage without an attack roll (a saving throw, an area, falling, an ongoing effect), on a character's spell attack, or on fixed damage such as Graze's. The creation question and the Character Sheet say so.
 
 ### Stat Block Attacks and On-Hit Effects
 

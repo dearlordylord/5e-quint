@@ -23,4 +23,5 @@ node -e 'const j = (f) => JSON.parse(require("fs").readFileSync(f, "utf8"));
   console.log(JSON.stringify({ ...j("oracle/sheets.generated.json"), ...j("oracle/sheets.json") }))' >"$work/sheets.json"
 export ORACLE_ENGINE="$(realpath "$engine")" FUZZ_LEAN="$PWD/.lake/build/bin/oracle-lean"
 node oracle/fuzz/laws-engine.test.mjs || exit $?
+node oracle/fuzz/automatic-work-engine.test.mjs || exit $?
 exec node oracle/fuzz/fuzz.mjs "$@"

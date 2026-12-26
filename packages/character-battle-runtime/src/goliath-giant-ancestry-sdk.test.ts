@@ -1,8 +1,11 @@
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPECIES-GOLIATH-GIANT-ANCESTRY species_goliath_giant_ancestry
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPECIES-GOLIATH-GIANT-ANCESTRY-AFTER-HIT species_goliath_giant_ancestry
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPECIES-GOLIATH-GIANT-ANCESTRY-DAMAGE-TAKEN species_goliath_giant_ancestry
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-creation.species-ancestry-benefit-choice
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.giant-ancestry-after-hit
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.giant-ancestry-damage-taken
 import {
+  battleFrontierInterruptDecisionForState,
   combatantConditions,
   combatantId,
   discoverBattleActs,
@@ -10,6 +13,8 @@ import {
   snapshotBattle,
   type BattleFill,
   type BattleHole,
+  type BattleInterruptDecision,
+  type BattleInterruptProcedureChoice,
   type BattlePendingTransaction,
   type BattleRuntimeSession,
   type CombatantId,
@@ -53,12 +58,17 @@ const goliathId = combatantId("combatant:goliath");
 const opponentId = combatantId("opponent");
 const GIANT_ANCESTRY = unitId("species_goliath_giant_ancestry");
 
-/** A real-catalog Goliath Fighter of `level` with the benefit, Stone's Endurance by default. */
-function goliath(level: number, benefit = "stones_endurance", id = goliathId) {
-  const fighter = classUnitId(unitId("class_fighter"));
+/** A real-catalog Goliath Fighter of `level` with the benefit, Storm's Thunder by default. */
+function goliath(
+  level: number,
+  benefit = "storms_thunder",
+  id = goliathId,
+  className = "class_fighter",
+) {
+  const fighter = classUnitId(unitId(className));
   const result = finalizeCharacterDraft({
     draft: completeSupportedProgressionDraft({
-      draftId: `draft:goliath-giant-ancestry-${benefit}-${level}`,
+      draftId: `draft:goliath-giant-ancestry-${benefit}-${className}-${level}`,
       unitLibrary,
       speciesUnitId: unitId("species_goliath"),
       preferredOptionIdsBySource: {
@@ -96,11 +106,11 @@ function giantAncestryUses(sheet: ReturnType<typeof goliath>["sheet"]) {
 describe("Giant Ancestry (SRD 5.2.1 character-origins.md:261)", () => {
   test("the build keeps the chosen benefit", () => {
     expect(goliath(1).sheet.build.speciesChoiceFacts).toEqual({
-      giantAncestry: { kind: "giantAncestry", benefitId: "stones_endurance" },
+      giantAncestry: { kind: "giantAncestry", benefitId: "storms_thunder" },
     });
   });
 
-  // No battle runs Stone's Endurance yet, so a battle offers no act
+  // No battle runs Storm's Thunder yet, so a battle offers no act
   // that spends a use, and the sheet counts none.
   test("neither the sheet nor a battle has uses of a benefit that nothing runs", () => {
     const hero = goliath(5);
@@ -435,4 +445,328 @@ describe("Giant Ancestry after a hit (SRD 5.2.1 character-origins.md:262-268)", 
       ).toBe(offered);
     },
   );
+});
+
+type Offered = Extract<
+  BattleInterruptProcedureChoice,
+  { readonly kind: "reactionModifier" }
+>;
+
+/** A monster that attacks the Goliath, and the face of each of its damage dice. */
+type Striker = {
+  readonly id: CombatantId;
+  readonly attack: string;
+  readonly face: number;
+};
+const OGRE: Striker = { id: opponentId, attack: "Greatclub", face: 2 };
+const SECOND_OGRE: Striker = {
+  id: combatantId("second-ogre"),
+  attack: "Greatclub",
+  face: 2,
+};
+const BABOON: Striker = { id: opponentId, attack: "Bite", face: 1 };
+
+/** The striker's attack, once it is the striker's turn. */
+function attackOf(session: BattleRuntimeSession, striker: Striker) {
+  return discoverBattleActs(session).find(
+    (act) =>
+      act.subject.tag === "action" &&
+      act.subject.action === "attack" &&
+      act.subject.actorId === striker.id &&
+      act.presentation.kind === "attack" &&
+      act.presentation.name === striker.attack,
+  )?.subject;
+}
+
+function strikerTurn(
+  session: BattleRuntimeSession,
+  striker: Striker,
+): BattleRuntimeSession {
+  if (attackOf(session, striker) !== undefined) return session;
+  const ends = discoverBattleActs(session).find(
+    ({ subject }) =>
+      subject.tag === "runtimeCommand" && subject.command === "endTurn",
+  );
+  if (ends === undefined) throw new Error("No turn can end.");
+  const ended = settleBattleRuntimeTransaction({
+    session,
+    transaction: null,
+    operation: { kind: "ordinarySubject", subject: ends.subject, fills: [] },
+  });
+  if (ended.tag !== "settled") throw new Error(`End Turn: ${ended.tag}.`);
+  return strikerTurn(ended.session, striker);
+}
+
+/**
+ * The striker, the Ogre by default, hits the Goliath. Each Reaction offered
+ * goes to `react`, which answers it with the 1d12 roll or declines with null.
+ * Returns the Reactions offered and the session after.
+ */
+function ogreHits(
+  before: BattleRuntimeSession,
+  react: (offered: Offered) => number | null,
+  striker = OGRE,
+): {
+  readonly offered: readonly Offered[];
+  readonly session: BattleRuntimeSession;
+} {
+  const session = strikerTurn(before, striker);
+  const subject = attackOf(session, striker);
+  if (subject === undefined) throw new Error(`No ${striker.attack} attack.`);
+  let current = session;
+  let transaction: BattlePendingTransaction | null = null;
+  let operation: Parameters<
+    typeof settleBattleRuntimeTransaction
+  >[0]["operation"] = { kind: "ordinarySubject", subject, fills: [] };
+  const offered: Offered[] = [];
+  for (;;) {
+    const result = settleBattleRuntimeTransaction({
+      session: current,
+      transaction,
+      operation,
+    });
+    if (result.tag === "settled") return { offered, session: result.session };
+    if (result.tag !== "needsHoles")
+      throw new Error(`The attack stopped at ${result.tag}.`);
+    current = result.resolution.session;
+    transaction = result.transaction;
+    const { frontier } = result.resolution.envelope;
+    if (frontier.kind === "interruptDecision") {
+      const choice = battleFrontierInterruptDecisionForState(
+        current.state,
+      )?.choices.find(
+        (candidate): candidate is Offered =>
+          candidate.kind === "reactionModifier" &&
+          candidate.responderId === goliathId,
+      );
+      if (choice === undefined) throw new Error("No Reaction for the Goliath.");
+      offered.push(choice);
+      const roll = react(choice);
+      const rollHole = choice.initialHoles.find(
+        (hole): hole is Extract<BattleHole, { readonly kind: "rolledDice" }> =>
+          hole.kind === "rolledDice",
+      );
+      const value: BattleInterruptDecision =
+        roll === null || rollHole === undefined
+          ? { kind: "decline", responderId: goliathId }
+          : {
+              kind: "resolve",
+              responderId: goliathId,
+              choice: {
+                kind: "reactionRollOrDamageReduction",
+                procedureRef: choice.modifier.procedureRef,
+                modifierKind: choice.modifier.kind,
+                fills: [damageRollFillWithGroups(rollHole, [[roll]])],
+              },
+            };
+      operation = {
+        kind: "interruptDecision",
+        fill: {
+          kind: "interruptDecision",
+          holeId: frontier.decisionHole.holeId,
+          value,
+        },
+      };
+      continue;
+    }
+    const [hole] = frontier.holes;
+    if (hole === undefined) throw new Error("No hole is open.");
+    operation = {
+      kind: "ordinarySubject",
+      subject: frontier.replaySubject,
+      fills: [
+        hole.kind === "targetChoice"
+          ? attackTargetFill(hole, striker.id, goliathId, striker.attack)
+          : hole.kind === "attackRoll"
+            ? attackRollFill(hole, { total: 25, naturalD20: 15 })
+            : hole.kind === "rolledDice" && "damageDice" in hole
+              ? damageRollFillWithGroups(
+                  hole,
+                  hole.damageDice.groups.map(({ dice }) =>
+                    Array.from({ length: Number(dice) }, () => striker.face),
+                  ),
+                )
+              : answer(hole, () => false, []),
+      ],
+    };
+  }
+}
+
+function stoneBattle(
+  className = "class_fighter",
+  monsters = [
+    monsterBattleInput(
+      opponentId,
+      10,
+      srdStatBlock(statBlockId("stat_block_ogre")),
+    ),
+  ],
+) {
+  const hero = goliath(5, "stones_endurance", goliathId, className);
+  return {
+    hero,
+    session: battleSessionFromSheets({
+      battleIdText: "battle:goliath-stones-endurance",
+      characters: [hero],
+      monsters,
+    }),
+  };
+}
+
+/** The Goliath Barbarian enters its Rage on its first turn. */
+function rages(session: BattleRuntimeSession) {
+  const procedureRef = session.context.characters
+    .get(goliathId)
+    ?.unitProcedureOwnership.find(
+      ({ unitId }) => unitId === "barbarian_rage",
+    )?.procedureRef;
+  const rage = discoverBattleActs(session).find(
+    ({ subject }) =>
+      subject.tag === "unitFeature" && subject.procedureRef === procedureRef,
+  );
+  if (rage === undefined) throw new Error("No Rage act.");
+  const raged = settleBattleRuntimeTransaction({
+    session,
+    transaction: null,
+    operation: { kind: "ordinarySubject", subject: rage.subject, fills: [] },
+  });
+  if (raged.tag !== "settled") throw new Error(`Rage: ${raged.tag}.`);
+  return raged.session;
+}
+
+const goliathHp = (session: BattleRuntimeSession) =>
+  Number(requireCombatant(session.state, goliathId).hp);
+const conModifier = (session: BattleRuntimeSession) =>
+  Number(
+    requireCombatant(session.state, goliathId).armorClass.abilityModifiers.con,
+  );
+
+describe("Stone's Endurance (SRD 5.2.1 character-origins.md:271)", () => {
+  test("the sheet and the battle count its uses", () => {
+    const { hero, session } = stoneBattle();
+    expect(giantAncestryUses(hero.sheet)).toMatchObject({
+      count: 3,
+      expended: 0,
+    });
+    expect(
+      session.context.characters
+        .get(goliathId)
+        ?.unitProcedureOwnership.some(
+          (entry) => entry.unitId === GIANT_ANCESTRY,
+        ),
+    ).toBe(true);
+  });
+
+  // "roll 1d12. Add your Constitution modifier to the number rolled and reduce
+  // the damage by that total."
+  test("the Reaction reduces the hit's damage by 1d12 plus the Constitution modifier", () => {
+    const { session } = stoneBattle();
+    const plain = ogreHits(session, () => null);
+    const damage = goliathHp(session) - goliathHp(plain.session);
+    expect(plain.offered).toHaveLength(1);
+    const [choice] = plain.offered;
+    expect(choice?.modifier).toMatchObject({
+      kind: "damageRollReduction",
+      reduction: {
+        dice: 1,
+        dieSize: 12,
+        flatModifier: conModifier(session),
+      },
+    });
+    const reduced = ogreHits(session, () => 1);
+    expect(goliathHp(session) - goliathHp(reduced.session)).toBe(
+      damage - 1 - conModifier(session),
+    );
+    // A higher total reduces the damage to 0, never below.
+    const stopped = ogreHits(session, () => 12);
+    expect(goliathHp(stopped.session)).toBe(goliathHp(session));
+  });
+
+  test("each Reaction spends a use until none is left, and the sheet keeps them spent", () => {
+    const battle = stoneBattle();
+    let { session } = battle;
+    for (let use = 1; use <= 3; use += 1) {
+      const reduced = ogreHits(session, () => 1);
+      expect(reduced.offered).toHaveLength(1);
+      session = reduced.session;
+    }
+    const spent = ogreHits(session, () => 1);
+    expect(spent.offered).toHaveLength(0);
+    const settled = requireResultSuccess(
+      settleCharacterSheetFromBattle({
+        sheet: battle.hero.sheet,
+        battleSession: spent.session,
+        combatantId: goliathId,
+        unitLibrary,
+      }),
+    );
+    expect(giantAncestryUses(settled)).toMatchObject({ count: 3, expended: 3 });
+  });
+
+  // playing-the-game.md, Reactions: "it can't take another one until the start
+  // of its next turn."
+  test("a second hit before the Goliath's next turn is not offered", () => {
+    const { session } = stoneBattle("class_fighter", [
+      monsterBattleInput(
+        opponentId,
+        10,
+        srdStatBlock(statBlockId("stat_block_ogre")),
+      ),
+      monsterBattleInput(
+        SECOND_OGRE.id,
+        5,
+        srdStatBlock(statBlockId("stat_block_ogre")),
+      ),
+    ]);
+    const first = ogreHits(session, () => 1);
+    expect(first.offered).toHaveLength(1);
+    const second = ogreHits(first.session, () => 1, SECOND_OGRE);
+    expect(second.offered).toHaveLength(0);
+  });
+
+  // "When you take damage": a Baboon's Bite (animals.md, 1d4 − 1) that rolls
+  // a 1 deals none.
+  test("a hit that deals no damage is not offered", () => {
+    const { session } = stoneBattle("class_fighter", [
+      monsterBattleInput(
+        opponentId,
+        10,
+        srdStatBlock(statBlockId("stat_block_baboon")),
+      ),
+    ]);
+    const bitten = ogreHits(session, () => 1, BABOON);
+    expect(bitten.offered).toHaveLength(0);
+    expect(goliathHp(bitten.session)).toBe(goliathHp(session));
+  });
+
+  // playing-the-game.md, Order of Application: adjustments first, then
+  // Resistance. Rage gives Resistance to Bludgeoning damage.
+  test("the reduction comes before a raging Goliath's Resistance", () => {
+    const { session } = stoneBattle();
+    const damage =
+      goliathHp(session) - goliathHp(ogreHits(session, () => null).session);
+    const raging = rages(stoneBattle("class_barbarian").session);
+    const declined = ogreHits(raging, () => null);
+    expect(goliathHp(raging) - goliathHp(declined.session)).toBe(
+      Math.floor(damage / 2),
+    );
+    const reduced = ogreHits(raging, () => 1);
+    expect(goliathHp(raging) - goliathHp(reduced.session)).toBe(
+      Math.floor((damage - 1 - conModifier(raging)) / 2),
+    );
+  });
+
+  test("a declined Reaction spends no use", () => {
+    const { hero, session } = stoneBattle();
+    const declined = ogreHits(session, () => null);
+    const settled = requireResultSuccess(
+      settleCharacterSheetFromBattle({
+        sheet: hero.sheet,
+        battleSession: declined.session,
+        combatantId: goliathId,
+        unitLibrary,
+      }),
+    );
+    expect(giantAncestryUses(settled)).toMatchObject({ count: 3, expended: 0 });
+  });
 });

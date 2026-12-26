@@ -6,7 +6,10 @@
 import type { DamageTaken } from "./damage-helpers.ts";
 import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import { optionalProperty } from "../optional-property.ts";
-import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
+import {
+  savingThrowTargetModifiers,
+  type SavingThrowContext,
+} from "./saving-throw-modifier-collector.ts";
 import { saveDcForQuestion, type SpellSaveEffect } from "./spell-save-dc.ts";
 import type { DcSource } from "@dnd/surface/surface/types";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
@@ -2952,6 +2955,7 @@ function persistentAreaSavingThrowHoleFacts<
   state: BattleState,
   targetId: CombatantId,
   effect: SpellSaveEffect<Save>,
+  context: Pick<SavingThrowContext, "avoidsConditions"> = {},
 ): Pick<
   BattleStationaryPersistentAreaSaveDamageSavingThrowOutcomeHole,
   | "areaChoices"
@@ -2970,7 +2974,11 @@ function persistentAreaSavingThrowHoleFacts<
     areaChoices: [],
     ...savingThrowTargetModifiers(
       state,
-      { ability: save.ability, against: SPELL_MAGICAL_EFFECT_SOURCE },
+      {
+        ability: save.ability,
+        against: SPELL_MAGICAL_EFFECT_SOURCE,
+        ...context,
+      },
       [targetId],
     ),
   };
@@ -3001,7 +3009,14 @@ export function stationaryPersistentAreaSaveDamageSavingThrowOutcomeHole(
       trigger,
       save: effect.save,
     },
-    ...persistentAreaSavingThrowHoleFacts(state, targetId, effect),
+    ...persistentAreaSavingThrowHoleFacts(
+      state,
+      targetId,
+      effect,
+      effect.hazard.kind === "damageAndRestrained"
+        ? { avoidsConditions: ["restrained"] }
+        : {},
+    ),
   };
 }
 

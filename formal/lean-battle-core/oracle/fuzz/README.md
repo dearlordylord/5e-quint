@@ -101,11 +101,15 @@ A first version of the second fault changed a function of the engine that ordina
 
 The law checks run independently of the Lean verdict and cannot be suppressed by `known.json`. A failed law writes the same seed and replayable inputs as other findings. Before each command and answer batch, the worker saves `oracle/fuzz/.work/progress-SEED.json`. A killed worker prints that path so a timeout retains its attempted command and preceding answers.
 
+One candidate fork may submit at most 40 automatic engine operations in total. This includes table-fact replies, queued zone saves, automatic declines and saves, aura membership reports, and recursive retaliation, charge, Grovel and turn continuations. The initial manual command or answer does not spend that allowance. Counting happens immediately before the engine call, including calls the engine refuses. Each proposal and each commit retry uses a fresh fork; several `play` calls on the same fork share its allowance. A returned or refused inner transaction does not reset it. The older local 40-iteration transaction cap and the separate 80-answer-**batch** proposal cap remain; a batch can contain multiple answer lines. The 90-second deadline still bounds the whole seed, not an individual command.
+
+The wrapper's `automatic-work-engine.test.mjs` uses a test-only `ORACLE_ENGINE` facade. It captures an actually offered Grovel subject and repeats its real accepted transaction. The clean control, cumulative allowed edge, rejected excess call, fork isolation, exception origin restoration and normal Duel finding establish this counter wiring. Repeated synthetic Grovel is a deliberately corrupt engine frontier, not a legal battle or a random-path coverage claim. This counter qualification does not establish that a synchronous hang is stopped per command, nor that a killed worker retains a durably accepted input prefix.
+
 Current checks cover these parts of #1380:
 
 | Rule | Checked behavior | Remaining coverage |
 |---|---|---|
-| Termination | Existing process deadline, bounded answer-batch loop, bounded automatic table-fact loop, saved replay prefix | Planted hanging-engine and repeated-question runs |
+| Termination | Existing process deadline, bounded answer-batch loop, bounded automatic table-fact loop and cumulative automatic submissions per candidate fork, saved replay prefix | Per-command external deadline, durable accepted-versus-pending replay receipts, planted hanging-engine and repeated-question runs |
 | Concentration | Active effects, stored light emitters and outlined objects cannot outlive their concentration source | Summoned creatures and uniqueness of cast occurrences |
 | Duration | No nonpositive duration, named turn expiration, round countdown of retained effects | A record duration omitted entirely by the engine |
 | Reaction | A spent Reaction returns only on its own turn, or every turn for Reactive | A Reaction that skips spending, or comes back within the command that spent it |

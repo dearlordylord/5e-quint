@@ -16325,7 +16325,17 @@
                 },
                 {
                   "id": "stones_endurance",
-                  "displayName": "Stone's Endurance"
+                  "displayName": "Stone's Endurance",
+                  "damageTaken": {
+                    "trigger": "reaction_when_you_take_damage",
+                    "reduction": {
+                      "dice": {
+                        "dice": 1,
+                        "dieSize": 12
+                      },
+                      "abilityModifier": "con"
+                    }
+                  }
                 },
                 {
                   "id": "storms_thunder",

@@ -872,6 +872,7 @@ function persistentAreaSaveCompositeSavingThrowContext({
     Match.when({ kind: "proneAndConcentrationLoss" }, () => ({
       ability,
       against: SPELL_MAGICAL_EFFECT_SOURCE,
+      avoidsConditions: ["prone"] as const,
     })),
     Match.when({ kind: "poisonedWithoutActions" }, () => ({
       ability,
