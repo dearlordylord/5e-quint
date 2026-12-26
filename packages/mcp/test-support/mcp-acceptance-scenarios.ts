@@ -4723,18 +4723,35 @@ function attackActFromActs(
   const matchingActs = acts.filter((candidate) => {
     const subject = candidate.subject;
     if (!isJsonObject(subject)) return false;
+    const selection = subject.statBlockDamageSelection;
+    let expectedSummary = `Take the Attack action with ${attackName}.`;
+    if (selection !== undefined) {
+      if (
+        !Array.isArray(selection) ||
+        selection.length === 0 ||
+        !selection.every(
+          (component) =>
+            isJsonObject(component) && component.notation === "rolled",
+        )
+      )
+        return false;
+      const attackType = subject.statBlockAttackType;
+      if (
+        attackType !== undefined &&
+        attackType !== "melee" &&
+        attackType !== "ranged"
+      )
+        return false;
+      const delivery =
+        attackType === undefined ? "" : ` as a ${attackType} attack`;
+      const damage = selection.map(() => "roll damage").join(", ");
+      expectedSummary = `Take the Attack action with ${attackName}${delivery} (${damage}).`;
+    }
     return (
       subject.tag === "action" &&
       subject.action === "attack" &&
       subject.actorId === actorId &&
-      candidate.summary === `Take the Attack action with ${attackName}.` &&
-      (subject.statBlockDamageSelection === undefined ||
-        (Array.isArray(subject.statBlockDamageSelection) &&
-          subject.statBlockDamageSelection.length > 0 &&
-          subject.statBlockDamageSelection.every(
-            (component) =>
-              isJsonObject(component) && component.notation === "rolled",
-          )))
+      candidate.summary === expectedSummary
     );
   });
   assert.equal(
