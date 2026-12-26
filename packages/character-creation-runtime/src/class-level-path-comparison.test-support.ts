@@ -579,7 +579,7 @@ const TRANSLATED_CHOICE_KEYS: readonly UnitChoiceKey[] = [
   ELDRITCH_INVOCATIONS_CHOICE_KEY,
 ];
 
-export function classLevelPathGain(
+function classLevelPathGain(
   scenario: ClassLevelPathScenario,
   unitLibrary: UnitCatalog,
   level: ComparedClassLevel,

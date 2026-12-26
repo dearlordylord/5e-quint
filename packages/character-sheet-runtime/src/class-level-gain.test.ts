@@ -532,12 +532,21 @@ describe("gaining a class level on a live Character Sheet", () => {
   });
 
   test.each([
-    { druidCircleLandChoice: "polar" },
-    { fiendishResilienceDamageType: "cold" },
-    { druidWildShapeKnownFormStatBlockIds: [] },
+    [
+      { druidCircleLandChoice: "polar" },
+      "Choose Circle of the Land at the level gain only when the feature is gained; later changes require a Long Rest.",
+    ],
+    [
+      { fiendishResilienceDamageType: "cold" },
+      "Choose Fiendish Resilience at the level gain only when the feature is gained; later changes require a Short or Long Rest.",
+    ],
+    [
+      { druidWildShapeKnownFormStatBlockIds: [] },
+      "Choose Wild Shape known forms at the level gain only when the known-form count increases.",
+    ],
   ] as const)(
     "level gain rejects an unsolicited acquisition choice %j without changing the sheet",
-    (choices) => {
+    (choices, message) => {
       const sheet = woundedSheet(buildFor("fighter", 1));
       const snapshot = structuredClone(sheet);
       expect(
@@ -547,7 +556,7 @@ describe("gaining a class level on a live Character Sheet", () => {
           unitLibrary,
           ...choices,
         }),
-      ).toMatchObject({ _tag: "Failure" });
+      ).toMatchObject({ failure: { message } });
       expect(sheet).toStrictEqual(snapshot);
     },
   );
@@ -562,7 +571,8 @@ describe("gaining a class level on a live Character Sheet", () => {
     expect(advanceCharacterSheetClassLevel(input)).toMatchObject({
       _tag: "Failure",
       failure: {
-        message: expect.stringContaining("all 4 distinct beast forms"),
+        message:
+          "Choose druidWildShapeKnownFormStatBlockIds at the level gain: all 4 distinct beast forms that the Druid knows from this level on. Each has Challenge Rating at most 0.25; Fly Speed is forbidden.",
       },
     });
     for (const [invalid, message] of [
@@ -577,7 +587,7 @@ describe("gaining a class level on a live Character Sheet", () => {
       [[...forms.slice(0, 3), statBlockId("stat_block_owl")], "Fly"],
       [
         [...forms.slice(0, 3), statBlockId("stat_block_brown_bear")],
-        "Challenge",
+        "stat_block_brown_bear: Wild Shape known forms cannot exceed the Druid's maximum Challenge Rating.",
       ],
     ] as const) {
       expect(
