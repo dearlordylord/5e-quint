@@ -1,7 +1,6 @@
 import { characterId } from "@dnd/battle-runtime";
 import { battleCreatureInitIssueMessage } from "@dnd/character-battle-runtime";
 import {
-  advanceCharacterBuildClassLevel,
   characterBuildDruidWildShapeFacts,
   replaceDruidWildShapeKnownForm,
 } from "@dnd/character-creation-runtime";
@@ -30,9 +29,8 @@ import {
 import {
   characterBuildClassLevelGainFromTool,
   runtimeIssueMessage,
-  validateClassLevelGainChoices,
 } from "./character-session-class-level-gain.ts";
-import { rebuildCharacterSheetForOperation } from "./character-session-sheet-rebuild.ts";
+import { advanceCharacterSheetForOperation } from "./character-session-sheet-rebuild.ts";
 import {
   characterSessionDetailForAvailableSheet,
   characterSessionDetailOutput,
@@ -193,31 +191,16 @@ function applyAdvanceClassLevelOperation(
       levelGain.failure,
     );
   }
-  const build = advanceCharacterBuildClassLevel({
-    build: input.session.build,
-    unitLibrary: root.unitLibrary,
-    levelGain: levelGain.success,
-    supportProfile: root.characterCreationSupportProfile,
-  });
-  if (Result.isFailure(build)) {
-    return characterSessionOperationInvalid(
-      input.characterId,
-      runtimeIssueMessage(build.failure),
-    );
-  }
-  const choices = validateClassLevelGainChoices(
-    root,
-    input.session,
-    build.success,
-    input.operation,
-  );
-  if (Result.isFailure(choices))
-    return characterSessionOperationInvalid(input.characterId, choices.failure);
-  return commitAvailableCharacterSheetOperation(root, {
+  const sheet = advanceCharacterSheetForOperation(root, {
     ...input.operation,
-    characterId: input.characterId,
     sheet: input.session,
-    build: build.success,
+    levelGain: levelGain.success,
+  });
+  if (Result.isFailure(sheet))
+    return characterSessionOperationInvalid(input.characterId, sheet.failure);
+  return commitAvailableCharacterSheetOperation(root, {
+    characterId: input.characterId,
+    sheet: sheet.success,
   });
 }
 
@@ -269,30 +252,29 @@ function applyReplaceDruidWildShapeKnownFormOperation(
   }
   return commitAvailableCharacterSheetOperation(root, {
     characterId: input.characterId,
-    sheet: input.session,
-    build: input.session.build,
-    druidWildShapeKnownFormStatBlockIds: replaced.success,
+    sheet: {
+      ...input.session,
+      druidWildShapeKnownForms: { statBlockIds: replaced.success },
+    },
   });
 }
 
 function commitAvailableCharacterSheetOperation(
   root: McpPlaySessionRoot,
-  input: Parameters<typeof rebuildCharacterSheetForOperation>[1] & {
+  input: {
     readonly characterId: CharacterSheetId;
+    readonly sheet: AvailableCharacterSession;
   },
 ) {
-  const rebuilt = rebuildCharacterSheetForOperation(root, input);
-  if (Result.isFailure(rebuilt)) {
-    return characterSessionOperationInvalid(input.characterId, rebuilt.failure);
-  }
-  const detail = characterSessionDetailForAvailableSheet(root, rebuilt.success);
+  const sheet = input.sheet;
+  const detail = characterSessionDetailForAvailableSheet(root, sheet);
   if (Result.isFailure(detail)) {
     return characterSessionOperationProjectionInvalid(
       input.characterId,
       detail.failure,
     );
   }
-  root.sessionStore.characters.set(rebuilt.success);
+  root.sessionStore.characters.set(sheet);
   return schemaJsonContent(CharacterSessionOperationOutputSchema, {
     detail: characterSessionDetailOutput(detail.success),
     session: mcpSessionSummary(root.sessionStore.snapshot()),
