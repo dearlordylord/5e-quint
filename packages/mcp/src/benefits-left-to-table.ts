@@ -26,7 +26,11 @@ const TABLE_APPLIES_BENEFIT =
 const TABLE_APPLIES_BENEFIT_ON_OTHER_HITS =
   "A Battle offers this benefit on the character's hits on a creature with a weapon, an Unarmed Strike or True Strike, and counts those uses. The table applies it on a hit with any other spell attack or on an object, and counts those uses with the Battle's: together as many as the character's Proficiency Bonus, all of them back after a Long Rest.";
 
-/** The chosen benefit of a species trait that the table applies, or applies on some hits. */
+/** A Battle runs Stone's Endurance on some damage only (ASSUMPTIONS.md A201). */
+const TABLE_APPLIES_BENEFIT_ON_OTHER_DAMAGE =
+  "A Battle offers this benefit once the rolled damage of a weapon or stat block attack that hits the character is known, and counts those uses. The table applies it on any other damage, a character's spell attack included, and counts those uses with the Battle's: together as many as the character's Proficiency Bonus, all of them back after a Long Rest.";
+
+/** The chosen benefit of a species trait that the table applies, or applies to some of its triggers. */
 export function benefitsLeftToTableOutput(input: {
   readonly build: CharacterBuild;
   readonly unitLibrary: UnitCatalog;
@@ -60,9 +64,13 @@ function benefitOfTrait(
       unitId: unit.id,
       name: unit.name,
       benefit: option.displayName,
-      instruction:
-        "afterHit" in option
-          ? TABLE_APPLIES_BENEFIT_ON_OTHER_HITS
-          : TABLE_APPLIES_BENEFIT,
+      instruction: tableInstruction(option),
     }));
+}
+
+function tableInstruction(option: object): string {
+  if ("afterHit" in option) return TABLE_APPLIES_BENEFIT_ON_OTHER_HITS;
+  return "damageTaken" in option
+    ? TABLE_APPLIES_BENEFIT_ON_OTHER_DAMAGE
+    : TABLE_APPLIES_BENEFIT;
 }

@@ -142,7 +142,7 @@ function turnOf(state: BattleState, actorId: CombatantId): BattleState {
 function affinityBattle(input: {
   readonly affinity: DamageType;
   readonly spellId: string;
-  readonly slotLevel: 1 | 2;
+  readonly slotLevel: 1 | 2 | 4;
 }): BattleRuntimeSession {
   const synthetic = !["acid", "cold", "fire", "lightning", "poison"].includes(
     input.affinity,
@@ -173,7 +173,7 @@ type SpiritualWeaponAttack = {
   /** Resolves the attack as a miss. */
   readonly miss: () => BattleState;
   /** The hit's damage roll hole and how to resolve it with a roll. */
-  readonly hit: () => {
+  readonly hit: (critical?: boolean) => {
     readonly damage: RolledDiceHole;
     readonly resolve: (roll: RolledDiceFill) => ResolveResult;
   };
@@ -198,10 +198,10 @@ function spiritualWeaponAttack(
       resolvedState(
         run([attackRollFill(attackRoll, { total: 3, naturalD20: 2 })]),
       ),
-    hit: () => {
+    hit: (critical = false) => {
       const hitFill = attackRollFill(attackRoll, {
         total: 25,
-        naturalD20: 10,
+        naturalD20: critical ? 20 : 10,
       });
       return {
         damage: requireResultHole(run([hitFill]), "rolledDice"),
@@ -214,11 +214,12 @@ function spiritualWeaponAttack(
 /** The caster casts Spiritual Weapon on the target, up to its attack roll. */
 function castSpiritualWeapon(
   session: BattleRuntimeSession,
+  slotLevel: 2 | 4 = 2,
 ): SpiritualWeaponAttack {
   const act = bonusSpellAct({
     session,
     spellId: spiritualWeaponUnitId,
-    slotLevel: 2,
+    slotLevel,
   });
   return spiritualWeaponAttack(
     session.state,
@@ -300,6 +301,65 @@ function spiritualWeaponBattle(affinity: DamageType = "force") {
 }
 
 describe("battle runtime: the modifier on Spiritual Weapon's attacks", () => {
+  test.each([2, 4] as const)(
+    "level %i casting and later critical attacks accept doubled dice and add modifiers once",
+    (slotLevel) => {
+      const session = affinityBattle({
+        affinity: "force",
+        spellId: spiritualWeaponUnitId,
+        slotLevel,
+      });
+      const cast = castSpiritualWeapon(session, slotLevel);
+      const diceCount = slotLevel === 2 ? 2 : 6;
+      const faces = Array<number>(diceCount).fill(4);
+      const critical = cast.hit(true);
+      expect(critical.damage).toMatchObject({ critical: true });
+      expect(critical.damage.label).toContain(`${diceCount}d8`);
+      expect(
+        critical.resolve(
+          damageRollFillWithGroups(critical.damage, [faces.slice(0, -1)]),
+        ),
+      ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+      const option = requireOption(critical.damage);
+      const castState = resolvedState(
+        critical.resolve(
+          withModifiers(damageRollFillWithGroups(critical.damage, [faces]), [
+            option,
+          ]),
+        ),
+      );
+      expect(hpOf(castState, spellTargetId)).toBe(
+        TARGET_HP - diceCount * 4 - CHARISMA_MODIFIER * 2,
+      );
+      const later = repeatSpiritualWeapon(session, castState).hit(true);
+      expect(offeredModifiers(later.damage)).toEqual([]);
+      expect(
+        later.resolve(
+          damageRollFillWithGroups(later.damage, [faces.slice(0, -1)]),
+        ),
+      ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+      const laterState = resolvedState(
+        later.resolve(damageRollFillWithGroups(later.damage, [faces])),
+      );
+      expect(
+        hpOf(castState, spellTargetId) - hpOf(laterState, spellTargetId),
+      ).toBe(diceCount * 4 + CHARISMA_MODIFIER);
+      expect(modifierUses(laterState)).toEqual(modifierUses(castState));
+      const ordinary = repeatSpiritualWeapon(session, laterState).hit();
+      expect(ordinary.damage).toMatchObject({ critical: false });
+      expect(
+        ordinary.resolve(damageRollFillWithGroups(ordinary.damage, [faces])),
+      ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+      expect(
+        ordinary.resolve(
+          damageRollFillWithGroups(ordinary.damage, [
+            faces.slice(0, diceCount / 2),
+          ]),
+        ).tag,
+      ).toBe("resolved");
+    },
+  );
+
   test("the cast attack offers it, adds it once and records the casting's use", () => {
     const session = spiritualWeaponBattle();
     const cast = castSpiritualWeapon(session);

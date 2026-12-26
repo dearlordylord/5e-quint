@@ -112,7 +112,7 @@ describe.each(SURFACES)("on the %s surface", (surface) => {
         "operation.result.creationInputs",
       ).find(({ holeId }) => holeId === ANCESTRY_HOLE);
       expect(asked?.instructions).toContain(
-        "Tell the player before the choice that no Battle runs Cloud's Jaunt, Stone's Endurance or Storm's Thunder yet, nor any benefit on a hit with a spell attack or on an object: the table applies those and counts their uses.",
+        "Tell the player before the choice that no Battle runs Cloud's Jaunt or Storm's Thunder yet, nor any benefit on a hit with a spell attack or on an object, nor Stone's Endurance on other damage, a character's spell attack included: the table applies those and counts their uses.",
       );
 
       await createAndFinalizeBarbarianOne(

@@ -5774,6 +5774,21 @@ const giantAncestryAfterHitOptionSchema = <
     afterHit,
   });
 
+const giantAncestryDamageTakenOptionSchema = <
+  const Id extends string,
+  const DisplayName extends string,
+  const DamageTaken extends Schema.Top,
+>(
+  id: Id,
+  displayName: DisplayName,
+  damageTaken: DamageTaken,
+) =>
+  Schema.Struct({
+    id: surfaceIdentity(Schema.Literal(id), "id"),
+    displayName: surfaceIdentity(Schema.Literal(displayName), "displayName"),
+    damageTaken,
+  });
+
 /** "When you hit a target with an attack roll and deal damage to it". */
 const GIANT_ANCESTRY_AFTER_HIT_TRIGGER = Schema.Literal(
   "attack_roll_hit_dealing_damage",
@@ -5797,8 +5812,8 @@ const giantAncestryAfterHitDamageSchema = <
 /**
  * A species trait whose benefit is chosen when the species is chosen, with
  * Proficiency Bonus uses per Long Rest: Giant Ancestry (SRD 5.2.1
- * character-origins.md, Goliath). The benefits after a hit carry their effect;
- * the others carry only their identity.
+ * character-origins.md, Goliath). The benefits after a hit and Stone's
+ * Endurance carry their effect; the others carry only their identity.
  */
 const speciesAncestryBenefitChoiceMechanicsFields = codecFields({
   family: Schema.Literal("species_ancestry_benefit_choice"),
@@ -5845,7 +5860,22 @@ const speciesAncestryBenefitChoiceMechanicsFields = codecFields({
         }),
       }),
     ),
-    giantAncestryOptionSchema("stones_endurance", "Stone's Endurance"),
+    giantAncestryDamageTakenOptionSchema(
+      "stones_endurance",
+      "Stone's Endurance",
+      // "When you take damage, you can take a Reaction to roll 1d12. Add your
+      // Constitution modifier to the number rolled and reduce the damage".
+      Schema.Struct({
+        trigger: Schema.Literal("reaction_when_you_take_damage"),
+        reduction: Schema.Struct({
+          dice: Schema.Struct({
+            dice: Schema.Literal(1),
+            dieSize: Schema.Literal(12),
+          }),
+          abilityModifier: Schema.Literal("con"),
+        }),
+      }),
+    ),
     giantAncestryOptionSchema("storms_thunder", "Storm's Thunder"),
   ]),
 });

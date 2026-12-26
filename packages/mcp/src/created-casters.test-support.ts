@@ -121,7 +121,12 @@ export async function createsCaster(
   {
     name = caster,
     alsoPrefers = [],
-  }: { readonly name?: string; readonly alsoPrefers?: readonly string[] } = {},
+    species = "species_human",
+  }: {
+    readonly name?: string;
+    readonly alsoPrefers?: readonly string[];
+    readonly species?: "species_human" | "species_elf" | "species_dwarf";
+  } = {},
 ): Promise<void> {
   const { progression, picks: overrides, finalization } = CASTERS[caster];
   const draftId = `draft:${name}`;
@@ -137,7 +142,7 @@ export async function createsCaster(
     {
       kind: "choice",
       holeId: "cc:draft:draft.species",
-      optionIds: ["species_human"],
+      optionIds: [species],
     },
     {
       kind: "abilityScores",

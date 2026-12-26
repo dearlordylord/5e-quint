@@ -1386,6 +1386,17 @@ export const GiantAncestryAfterHitProcedureExecutionSchema = Schema.Struct({
   ]),
 });
 
+/** Stone's Endurance, a Reaction to damage taken (SRD 5.2.1 character-origins.md, Goliath). */
+export const GiantAncestryDamageTakenProcedureExecutionSchema = Schema.Struct({
+  kind: Schema.Literal("giantAncestryDamageTaken"),
+  name: Schema.String,
+  reduction: Schema.Struct({
+    dice: Schema.Literal(1),
+    dieSize: Schema.Literal(12),
+    abilityModifier: Schema.Literal("con"),
+  }),
+});
+
 export const ZeroHitPointReplacementProcedureExecutionSchema = Schema.Struct({
   kind: Schema.Literal("zeroHitPointReplacement"),
   optional: Schema.Literal(true),
@@ -1844,6 +1855,7 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
   AttackActionAttackCountScalingProcedureExecutionSchema,
   AttackActionAreaSaveDamageReplacementProcedureExecutionSchema,
   GiantAncestryAfterHitProcedureExecutionSchema,
+  GiantAncestryDamageTakenProcedureExecutionSchema,
   BonusActionDashTemporaryHitPointsProcedureExecutionSchema,
   SpellSlotHealingModifierProcedureExecutionSchema,
   SpellSlotHealingCasterRecoveryProcedureExecutionSchema,

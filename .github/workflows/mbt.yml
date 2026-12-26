@@ -1,0 +1,37 @@
+# The whole model-based suite on every pull request. It has no path filter, because GitHub leaves
+# a required check that a filter skipped waiting forever.
+name: MBT
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mbt-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mbt:
+    name: Model-based suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MBT_WORKERS: "4"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up the workspace
+        uses: ./.github/actions/setup-workspace
+
+      - name: Prepare the pinned Quint evaluator
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/prepare-ci-quint-evaluator.mjs
+
+      # Each run draws a new seed and prints the line that repeats it.
+      - name: Run the model-based suite
+        run: pnpm mbt

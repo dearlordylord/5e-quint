@@ -1,0 +1,31 @@
+[
+  {
+    "file": "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
+    "test": "Creature Type Protection and Charm public reducer qRoute replay > observes copied protection/charm qRoute through public battle runtime entrypoints",
+    "issue": 1502,
+    "onlySomeSeeds": true
+  },
+  {
+    "file": "packages/battle-runtime/src/dragonborn-breath-weapon-runtime.mbt.test.ts",
+    "test": "Marked secondary damage replays > replays paid Ready children before and between marked damage Reactions",
+    "issue": 1471
+  },
+  {
+    "file": "packages/battle-runtime/src/reaction-interrupt-routes.mbt.test.ts",
+    "test": "reaction and interrupt reducer route connectors > routes interrupt stack resume through explicit battle owners",
+    "issue": 1442,
+    "onlySomeSeeds": true
+  },
+  {
+    "file": "packages/battle-runtime/src/reducer-route-connectors.mbt.test.ts",
+    "test": "battle reducer route connector MBT > routes interrupt stack resume through the shared reducer surface",
+    "issue": 1516,
+    "onlySomeSeeds": true
+  },
+  {
+    "file": "packages/battle-runtime/src/reducer-route-connectors.mbt.test.ts",
+    "test": "battle reducer route connector MBT > routes weapon Attack skeleton replay through the shared reducer surface",
+    "issue": 1516,
+    "onlySomeSeeds": true
+  }
+]

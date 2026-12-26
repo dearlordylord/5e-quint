@@ -5,7 +5,6 @@ import { expect } from "vitest";
 import {
   booleanField,
   defineDriver,
-  focusedMbtMaxSteps,
   mbtSpecPath,
   mbtTraceCount,
   numberFromQuintInt,
@@ -290,7 +289,8 @@ export async function replayMarkedSecondaryDamage(
     }),
     backend: "typescript",
     nTraces: mbtTraceCount(),
-    maxSteps: focusedMbtMaxSteps(4),
+    // Not lowered by MBT_STEPS: the caller needs the state after the last step.
+    maxSteps: 4,
     stateCheck: stateCheck(normalizeQuintState, (runtime, quint) => {
       expect(runtime).toEqual(quint);
       return true;
