@@ -8,9 +8,14 @@ import {
   falseLifeUnitId,
   unitLibrary,
 } from "./unit-profile-admission-catalog.test-support.ts";
+import { damageRollFillWithGroups } from "./battle-runtime.test-support.ts";
+import { requireHole } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import { resolveBattleSubject } from "./unit-profile-admission.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
+  battleReducerStartRouteEvent,
+  type BattleReducerRouteEvent,
   discoverBattleActs,
   type AvailableBattleAct,
   type BattleRuntimeSession,
@@ -68,4 +73,25 @@ export function subtleMetamagicOption(): CharacterBattleMetamagicOptionFact {
     stackingMode: "one_per_spell",
     sorceryPointCost: resourceCount(1),
   };
+}
+
+export function observeSubtleFalseLifeRoute(): readonly BattleReducerRouteEvent[] {
+  const state = subtleFalseLifeBattle({ sorceryPoints: 2 });
+  const act = subtleFalseLifeAct(state);
+  const rollHole = requireHole(act.initialHoles, "rolledDice");
+  const resolved = resolveBattleSubject({
+    state: state.state,
+    subject: act.subject,
+    fills: [damageRollFillWithGroups(rollHole, [[4, 3]])],
+  });
+  if (resolved.tag !== "resolved") {
+    throw new Error(
+      `Expected Subtle False Life route replay to resolve, got ${resolved.tag}.`,
+    );
+  }
+  return [
+    battleReducerStartRouteEvent(),
+    ...(act.routeEvents ?? []),
+    ...(resolved.routeEvents ?? []),
+  ];
 }
