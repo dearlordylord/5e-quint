@@ -33,9 +33,8 @@ import {
   CHAINED_DAMAGE_TYPE_ATTACK_DAMAGE_TYPES,
   CHAINED_SPELL_ATTACK_LEAP_RANGE_FEET,
 } from "./battle-reducer/domain-constants.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { attackRollFill } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
   damageTypeChoiceFill,
@@ -503,70 +502,23 @@ const level1DamageSpellDiscoveries = {
   () => Level1DamageSpellSelectedIdentityProjection
 >;
 
-const LEVEL1_DAMAGE_SPELL_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG = {
-  Init: "init",
-  BurningHandsMixedConeSavingThrows: "burningHandsMixedConeSavingThrows",
-  ChromaticOrbDuplicateDamageLeap: "chromaticOrbDuplicateDamageLeap",
-  IceKnifeHitAttackDamageAndBurstSavingThrows:
-    "iceKnifeHitAttackDamageAndBurstSavingThrows",
-  IceKnifeMissBurstSavingThrows: "iceKnifeMissBurstSavingThrows",
-  PoisonSpraySpellAttackDamage: "poisonSpraySpellAttackDamage",
-  RayOfSicknessSpellAttackDamageAndPoisoned:
-    "rayOfSicknessSpellAttackDamageAndPoisoned",
-  SacredFlameDexteritySavingThrowRadiantDamage:
-    "sacredFlameDexteritySavingThrowRadiantDamage",
-  SorcerousBurstSpellAttackDamage: "sorcerousBurstSpellAttackDamage",
-  StarryWispObjectSpellAttackDamageAndDimLight:
-    "starryWispObjectSpellAttackDamageAndDimLight",
-  ViciousMockeryWisdomSavingThrowPsychicDamageAndNextAttackDisadvantage:
-    "viciousMockeryWisdomSavingThrowPsychicDamageAndNextAttackDisadvantage",
-} as const satisfies Readonly<
-  Record<string, Level1DamageSpellSelectedIdentityResult>
->;
-
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Level 1 damage spell selected identity replay",
   taskId: "level1-damage-spell-selected-identity",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-level1-damage-spell-selected-identity.mbt.qnt",
-  ),
-  qntStepActions: [
-    {
-      stepAction: "replayIceKnifeHitBranch",
-      observedAction: "doResolveIceKnifeHitAttackDamageAndBurstSavingThrows",
-    },
-    {
-      stepAction: "replayIceKnifeMissBranch",
-      observedAction: "doResolveIceKnifeMissBurstSavingThrows",
-    },
-  ],
-  qntActionObservation: ({ stepAction, observedAction }) => {
-    process.stdout.write(
-      `SOURCE_CALIBRATION_QNT_OBSERVED:${stepAction}:${observedAction}\n`,
-    );
-  },
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: LEVEL1_DAMAGE_SPELL_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG,
-  },
-  projectionSchema: {
-    actionAvailable: "bool",
-    spellSlotSpentThisTurn: "bool",
-    level1SlotsRemaining: "int",
-    primaryTargetHp: "int",
-    primaryTargetPoisoned: "bool",
-    primaryTargetNextAttackRollDisadvantage: "bool",
-    secondaryTargetHp: "int",
-    lastResult: "variant",
-  },
   initialProjection: projectLevel1DamageSpellSelectedIdentityState(
     level1DamageSpellBattle(srdSpellRecord("burning_hands")).state,
     "init",
   ),
+  expectedInitialProjection: {
+    actionAvailable: true,
+    spellSlotSpentThisTurn: false,
+    level1SlotsRemaining: 1,
+    primaryTargetHp: 12,
+    primaryTargetPoisoned: false,
+    primaryTargetNextAttackRollDisadvantage: false,
+    secondaryTargetHp: 12,
+    lastResult: "init",
+  },
   units: selectedUnitIdentityReplays.map((replay) => ({
     unitId: replay.unitId,
     procedures: replay.sequences.map((sequence) => {
@@ -577,6 +529,7 @@ defineSelectedIdentityReplayAndQntReplay({
       );
       return {
         actionName,
+        projectionAfter: sequence.expected,
         discover: level1DamageSpellDiscoveries[actionName],
       };
     }),

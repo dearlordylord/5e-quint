@@ -1,7 +1,6 @@
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
-// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.spell-slot-healing-modifier
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.spell-slot-healing-modifier
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3PUTB-03 cleric_disciple_of_life
 // UNIT-IDENTITY-REPLAY: L3PUTB-03 cleric_disciple_of_life doSlotHealingModifier doNonModifierSlotHealing doNonSlotHealingExcluded doEachCreatureHealed
 import { abilityModifier, Hp } from "@dnd/shared/types";
@@ -14,8 +13,7 @@ import {
   type BattleState,
   type CombatantId,
 } from "./battle-runtime.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import {
   clericDiscipleOfLifeUnitId,
   cureWoundsUnitId,
@@ -56,14 +54,6 @@ type DiscipleOfLifeLastResult =
   | "nonSlotHealingExcluded"
   | "eachCreatureHealed";
 
-const DISCIPLE_OF_LIFE_SCENARIO_OUTCOME_BY_TAG = {
-  Init: "init",
-  SlotHealingModifier: "slotHealingModifier",
-  NonModifierSlotHealing: "nonModifierSlotHealing",
-  NonSlotHealingExcluded: "nonSlotHealingExcluded",
-  EachCreatureHealed: "eachCreatureHealed",
-} as const;
-
 type DiscipleOfLifeProjection = {
   readonly targetHp: number;
   readonly secondTargetHp: number;
@@ -81,32 +71,27 @@ if (secondTargetId === undefined) {
   throw new Error("Disciple of Life selected identity requires two targets.");
 }
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Disciple of Life selected identity replay",
   taskId: "L3PUTB-03",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-disciple-of-life.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: DISCIPLE_OF_LIFE_SCENARIO_OUTCOME_BY_TAG,
-  },
-  projectionSchema: {
-    targetHp: "int",
-    secondTargetHp: "int",
-    spellSlotsRemaining: "int",
-    lastResult: "variant",
-  },
   initialProjection: projectBattleState(discipleOfLifeBattle().state, "init"),
+  expectedInitialProjection: {
+    targetHp: 1,
+    secondTargetHp: 1,
+    spellSlotsRemaining: 1,
+    lastResult: "init",
+  },
   units: [
     {
       unitId: clericDiscipleOfLifeUnitId,
       procedures: [
         {
+          projectionAfter: {
+            targetHp: 9,
+            secondTargetHp: 1,
+            spellSlotsRemaining: 0,
+            lastResult: "slotHealingModifier",
+          },
           actionName: "doSlotHealingModifier",
           discover: () =>
             projectBattleState(
@@ -118,6 +103,12 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            targetHp: 6,
+            secondTargetHp: 1,
+            spellSlotsRemaining: 0,
+            lastResult: "nonModifierSlotHealing",
+          },
           actionName: "doNonModifierSlotHealing",
           discover: () =>
             projectBattleState(
@@ -129,6 +120,12 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            targetHp: 6,
+            secondTargetHp: 1,
+            spellSlotsRemaining: 1,
+            lastResult: "nonSlotHealingExcluded",
+          },
           actionName: "doNonSlotHealingExcluded",
           discover: () =>
             projectBattleState(
@@ -141,6 +138,12 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            targetHp: 11,
+            secondTargetHp: 11,
+            spellSlotsRemaining: 0,
+            lastResult: "eachCreatureHealed",
+          },
           actionName: "doEachCreatureHealed",
           discover: () =>
             projectBattleState(
