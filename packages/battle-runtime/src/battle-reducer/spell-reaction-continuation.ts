@@ -28,6 +28,17 @@ type SpellReplayContinuationInput =
       readonly siphoningSpellCastCommitCheckpoint?: BattleSiphoningSpellCastCommitCheckpoint;
     };
 
+/**
+ * Whether the spell goes off by its caster's Reaction, as a readied spell's
+ * release does. A Glyph of Warding's stored spell does not: its glyph ends only
+ * once the spell is done.
+ */
+export function goesOffAsReaction(input: {
+  readonly reactionContinuation?: SpellReactionContinuation | undefined;
+}): boolean {
+  return input.reactionContinuation !== undefined;
+}
+
 export function spellReplayContinuation(
   input: SpellReplayContinuationInput,
 ): Extract<BattleInterruptedProcedure, { readonly kind: "replay" }> {
