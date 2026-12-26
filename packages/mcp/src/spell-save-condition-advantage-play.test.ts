@@ -2,7 +2,10 @@ import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import { createsCaster } from "./created-casters.test-support.ts";
 import { castsAt } from "./damage-reaction-answers.test-support.ts";
-import { JsonSchema } from "./damage-reaction-played.test-support.ts";
+import {
+  JsonSchema,
+  PlayedSchema,
+} from "./damage-reaction-played.test-support.ts";
 import {
   type Json,
   SURFACES,
@@ -16,11 +19,17 @@ const TARGET = "target";
 const CancellationSchema = Schema.Struct({
   operation: Schema.Struct({
     result: Schema.Struct({
-      actionCancellation: Schema.Struct({
-        kind: Schema.Literal("available"),
-        tool: Schema.Literal("cancel_battle_action"),
-        arguments: JsonSchema,
-      }),
+      actionCancellation: Schema.Union([
+        Schema.Struct({
+          kind: Schema.Literal("available"),
+          tool: Schema.Literal("cancel_battle_action"),
+          arguments: JsonSchema,
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("unavailable"),
+          reason: Schema.String,
+        }),
+      ]),
     }),
   }),
 });
@@ -73,21 +82,52 @@ async function startsBattle(table: Table, { caster, spellId, species }: Case) {
   expect(refused, text).toBe(false);
 }
 
-async function opensSave(table: Table, { spell }: Case) {
+async function opensSave(
+  table: Table,
+  { spell }: Case,
+  surface: (typeof SURFACES)[number],
+) {
+  const open = async () => {
+    const act = (await table.acts()).find(castsSpell(spell));
+    if (act === undefined) throw new Error(`Expected offered ${spell}.`);
+    const [ready] = act.readyCalls ?? [];
+    return surface === "chatgpt" && ready !== undefined
+      ? table.played(ready.tool, ready.arguments)
+      : table.played("resolve_battle_act", { subject: act.subject });
+  };
+  let selected = await open();
+  const { actionCancellation } = Schema.decodeUnknownSync(CancellationSchema)(
+    (await table.call("read_battle_state", {})).json,
+  ).operation.result;
+  if (actionCancellation.kind === "available") {
+    const cancelled = await table.call(
+      actionCancellation.tool,
+      actionCancellation.arguments,
+    );
+    expect(cancelled.refused).toBe(false);
+    await table.endTurn();
+    await table.endTurn();
+    selected = await open();
+  } else {
+    expect(actionCancellation.reason).toBe("revealedDefense");
+  }
   await expect(
-    table.act(
-      castsSpell(spell),
-      spell === "Hypnotic Pattern"
-        ? []
-        : [(hole) => touches(TARGET)(hole) ?? castsAt(TARGET)(hole)],
-    ),
+    table.settle(selected, [
+      (hole) =>
+        hole.kind === "abilityChoice"
+          ? { value: "wis" }
+          : (touches(TARGET)(hole) ?? castsAt(TARGET)(hole)),
+    ]),
   ).rejects.toThrow("Nobody answers");
   const opened = await table.played("read_battle_state", {});
   const hole = opened.operation.result.envelope.frontier.holes?.find(
     ({ kind }) => kind === "savingThrowOutcome",
   );
   if (hole === undefined) throw new Error("Expected the offered spell save.");
-  return hole;
+  return {
+    hole,
+    subject: opened.operation.result.envelope.frontier.replaySubject,
+  };
 }
 
 function saveAnswer(hole: Json, spell: string, roll: Json): Json {
@@ -119,7 +159,7 @@ describe.each(SURFACES)("a species' spell save on %s", (surface) => {
   it.each(CASES)("$species saves against $spell", async (scenario) => {
     await Table.open(surface, async (table) => {
       await startsBattle(table, scenario);
-      const hole = await opensSave(table, scenario);
+      const { hole, subject } = await opensSave(table, scenario, surface);
       const projected = Schema.decodeUnknownSync(ModesSchema)(
         hole,
       ).targetRollModes.find(({ targetId }) => targetId === TARGET)?.rollMode;
@@ -142,26 +182,29 @@ describe.each(SURFACES)("a species' spell save on %s", (surface) => {
             ]
           : [{ tag: "multiple", first: 2, second: 20, rollMode: "advantage" }];
       for (const wrong of wrongRolls) {
-        const refused = await table.tries(
-          saveAnswer(hole, scenario.spell, wrong),
+        const refused = await table.call(
+          surface === "chatgpt" ? "provide_battle_input" : "fill_battle_hole",
+          {
+            ...(surface === "regular" ? { subject } : {}),
+            fill: saveAnswer(hole, scenario.spell, wrong),
+          },
         );
-        expect(refused.refused, refused.text).toBe(true);
+        if (!refused.refused) {
+          const result = Schema.decodeUnknownSync(PlayedSchema)(refused.json)
+            .operation.result.result;
+          expect(result?.tag, result?.message).toBe("invalid");
+        }
       }
       const { actionCancellation } = Schema.decodeUnknownSync(
         CancellationSchema,
       )((await table.call("read_battle_state", {})).json).operation.result;
-      const cancelled = await table.call(
-        actionCancellation.tool,
-        actionCancellation.arguments,
-      );
-      expect(cancelled.refused, cancelled.text).toBe(false);
-      await table.endTurn();
-      await table.endTurn();
-
-      const retried = await opensSave(table, scenario);
+      expect(actionCancellation).toMatchObject({
+        kind: "unavailable",
+        reason: "revealedDefense",
+      });
       const saved = await table.answer(
-        undefined,
-        saveAnswer(retried, scenario.spell, correctRoll),
+        subject,
+        saveAnswer(hole, scenario.spell, correctRoll),
       );
       expect(saved.operation.result.result?.tag).toBe("resolved");
       expect(

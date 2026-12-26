@@ -1,14 +1,25 @@
 import { describe, expect, test } from "vitest";
 import { Result } from "effect";
-import { characterBattleFeatureInitForTest } from "./battle-runtime.test-support.ts";
-import { battleUnitRefWithSupportProfiles } from "./unit-feature-support.ts";
-import { requireHole } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
+  battleResolutionHolesForTest,
+  characterBattleFeatureInitForTest,
+  resolveBattleSubject,
+} from "./battle-runtime.test-support.ts";
+import type { BattleFill } from "./index.ts";
+import { battleUnitRefWithSupportProfiles } from "./unit-feature-support.ts";
+import { requireResultHole } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  spellCasterId,
   spellTargetId,
   unitLibrary,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
-import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  abilityChoiceFill,
+  spellAct,
+  spellTargetFill,
+  spellTargetListFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
 // character-origins.md:172,229,287 gives Advantage to avoid Poisoned,
@@ -36,7 +47,33 @@ describe("a trait follows the condition a spell's failed save applies", () => {
         targetUnitRefs: [unitRef.success],
       });
       const act = spellAct({ session, spellId, slotLevel });
-      const hole = requireHole(act.initialHoles, "savingThrowOutcome");
+      const fills: BattleFill[] = [];
+      let result = resolveBattleSubject({
+        session,
+        subject: act.subject,
+        fills,
+      });
+      while (
+        result.tag === "needsHoles" &&
+        !battleResolutionHolesForTest(result).some(
+          ({ kind }) => kind === "savingThrowOutcome",
+        )
+      ) {
+        const [hole] = battleResolutionHolesForTest(result);
+        if (hole?.kind === "targetChoice")
+          fills.push(
+            spellTargetFill(hole, spellId, spellCasterId, spellTargetId),
+          );
+        else if (hole?.kind === "spellTargetList")
+          fills.push(
+            spellTargetListFill(hole, spellCasterId, spellId, [spellTargetId]),
+          );
+        else if (hole?.kind === "abilityChoice")
+          fills.push(abilityChoiceFill(hole, "wis"));
+        else throw new Error(`Unexpected pre-save question ${hole?.kind}.`);
+        result = resolveBattleSubject({ session, subject: act.subject, fills });
+      }
+      const hole = requireResultHole(result, "savingThrowOutcome");
       const actual =
         hole.targetRollModes?.find(({ targetId }) => targetId === spellTargetId)
           ?.rollMode ?? "normal";
