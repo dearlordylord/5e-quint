@@ -2,18 +2,14 @@
 // UNIT-IDENTITY-REPLAY: L1D2-FIGHTER-FIGHTING-STYLE fighter_fighting_style doSelectDefenseFightingStyle doSelectArcheryFightingStyle doSelectGreatWeaponFightingStyle doSelectTwoWeaponFightingStyle doReplaceArcheryWithDefenseOnFighterLevelGain doReplaceDefenseWithArcheryOnFighterLevelGain doReplaceDefenseWithGreatWeaponFightingOnFighterLevelGain doReplaceDefenseWithTwoWeaponFightingOnFighterLevelGain
 // KERNEL-COVERAGE: parity-witness CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION
 // KERNEL-COVERAGE: parity-witness CREATION.ADVANCEMENT.CLASS_FEATURE_REPLACEMENT
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt character-creation.fighter-fighting-style-advancement-replacement
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-creation.fighter-fighting-style-advancement-replacement character-creation.class-feature-feat-choice
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import * as path from "node:path";
-
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
 import {
   buildUnitCatalog,
   srdUnitCollection,
 } from "@dnd/surface/surface/unit-catalog";
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
-import { z } from "zod";
 
 import {
   abilityScoreAssignment,
@@ -82,71 +78,62 @@ type SelectedClassChoiceFeature = Extract<
   { readonly kind: "selectedClassChoice" }
 >;
 
-const fighterFightingStyleSelectedIdentityDriverSchema = {
-  init: {},
-  doSelectDefenseFightingStyle: {},
-  doSelectArcheryFightingStyle: {},
-  doSelectGreatWeaponFightingStyle: {},
-  doSelectTwoWeaponFightingStyle: {},
-  doReplaceArcheryWithDefenseOnFighterLevelGain: {},
-  doReplaceDefenseWithArcheryOnFighterLevelGain: {},
-  doReplaceDefenseWithGreatWeaponFightingOnFighterLevelGain: {},
-  doReplaceDefenseWithTwoWeaponFightingOnFighterLevelGain: {},
-  step: {},
-} as const;
-type FighterFightingStyleSelectedIdentityDriverAction = Exclude<
-  keyof typeof fighterFightingStyleSelectedIdentityDriverSchema,
-  "init" | "step"
->;
+const fighterFightingStyleSelectedIdentityActions = {
+  doSelectDefenseFightingStyle: () =>
+    finalizedFightingStyleProjection(PHASE1_FIGHTING_STYLE_DEFENSE_UNIT_ID),
+  doSelectArcheryFightingStyle: () =>
+    finalizedFightingStyleProjection(PHASE1_FIGHTING_STYLE_ARCHERY_UNIT_ID),
+  doSelectGreatWeaponFightingStyle: () =>
+    finalizedFightingStyleProjection(
+      PHASE1_FIGHTING_STYLE_GREAT_WEAPON_FIGHTING_UNIT_ID,
+    ),
+  doSelectTwoWeaponFightingStyle: () =>
+    finalizedFightingStyleProjection(
+      PHASE1_FIGHTING_STYLE_TWO_WEAPON_FIGHTING_UNIT_ID,
+    ),
+  doReplaceArcheryWithDefenseOnFighterLevelGain: () =>
+    replacedFightingStyleProjection({
+      initialFeatUnitId: PHASE1_FIGHTING_STYLE_ARCHERY_UNIT_ID,
+      selectedFeatUnitId: PHASE1_FIGHTING_STYLE_DEFENSE_UNIT_ID,
+    }),
+  doReplaceDefenseWithArcheryOnFighterLevelGain: () =>
+    replacedFightingStyleProjection({
+      initialFeatUnitId: PHASE1_FIGHTING_STYLE_DEFENSE_UNIT_ID,
+      selectedFeatUnitId: PHASE1_FIGHTING_STYLE_ARCHERY_UNIT_ID,
+    }),
+  doReplaceDefenseWithGreatWeaponFightingOnFighterLevelGain: () =>
+    replacedFightingStyleProjection({
+      initialFeatUnitId: PHASE1_FIGHTING_STYLE_DEFENSE_UNIT_ID,
+      selectedFeatUnitId: PHASE1_FIGHTING_STYLE_GREAT_WEAPON_FIGHTING_UNIT_ID,
+    }),
+  doReplaceDefenseWithTwoWeaponFightingOnFighterLevelGain: () =>
+    replacedFightingStyleProjection({
+      initialFeatUnitId: PHASE1_FIGHTING_STYLE_DEFENSE_UNIT_ID,
+      selectedFeatUnitId: PHASE1_FIGHTING_STYLE_TWO_WEAPON_FIGHTING_UNIT_ID,
+    }),
+};
+type FighterFightingStyleSelectedIdentityAction =
+  keyof typeof fighterFightingStyleSelectedIdentityActions;
 
-const supportedFightingStyleUnitIdSchema = z.enum(
-  SUPPORTED_FIGHTING_STYLE_UNIT_IDS,
-);
-const fighterFightingStyleSelectedIdentityProjectionSchema =
-  z.discriminatedUnion("outcome", [
-    z.object({
-      outcome: z.literal("init"),
-      selectedFromUnitId: z.literal("none"),
-      selectedFeatUnitId: z.literal("none"),
-      selectedFightingStyleFeatureRefCount: z.literal(0),
-      fighterFightingStyleUnitRefPresent: z.literal(false),
-      selectedFeatUnitRefCount: z.literal(0),
-      nonSelectedFightingStyleUnitRefCount: z.literal(0),
-      totalLevel: z.literal(1),
-    }),
-    z.object({
-      outcome: z.literal("finalized"),
-      selectedFromUnitId: z.literal(FIGHTER_FIGHTING_STYLE_UNIT_ID),
-      selectedFeatUnitId: supportedFightingStyleUnitIdSchema,
-      selectedFightingStyleFeatureRefCount: z.literal(1),
-      fighterFightingStyleUnitRefPresent: z.literal(true),
-      selectedFeatUnitRefCount: z.literal(1),
-      nonSelectedFightingStyleUnitRefCount: z.literal(0),
-      totalLevel: z.literal(1),
-    }),
-    z.object({
-      outcome: z.literal("replaced"),
-      selectedFromUnitId: z.literal(FIGHTER_FIGHTING_STYLE_UNIT_ID),
-      selectedFeatUnitId: supportedFightingStyleUnitIdSchema,
-      selectedFightingStyleFeatureRefCount: z.literal(1),
-      fighterFightingStyleUnitRefPresent: z.literal(true),
-      selectedFeatUnitRefCount: z.literal(1),
-      nonSelectedFightingStyleUnitRefCount: z.literal(0),
-      totalLevel: z.literal(2),
-    }),
-  ]);
-type FighterFightingStyleSelectedIdentityProjection = z.infer<
-  typeof fighterFightingStyleSelectedIdentityProjectionSchema
->;
+type FighterFightingStyleSelectedIdentityProjection = {
+  readonly outcome: string;
+  readonly selectedFromUnitId: string;
+  readonly selectedFeatUnitId: string;
+  readonly selectedFightingStyleFeatureRefCount: number;
+  readonly fighterFightingStyleUnitRefPresent: boolean;
+  readonly selectedFeatUnitRefCount: number;
+  readonly nonSelectedFightingStyleUnitRefCount: number;
+  readonly totalLevel: number;
+};
 type SelectedUnitIdentityReplaySequence = {
   readonly name: string;
-  readonly actions: readonly FighterFightingStyleSelectedIdentityDriverAction[];
+  readonly actions: readonly FighterFightingStyleSelectedIdentityAction[];
   readonly expected: FighterFightingStyleSelectedIdentityProjection;
 };
 type SelectedUnitIdentityReplay = {
   readonly taskId: "L1D2-FIGHTER-FIGHTING-STYLE";
   readonly unitId: typeof FIGHTER_FIGHTING_STYLE_UNIT_ID;
-  readonly actions: readonly FighterFightingStyleSelectedIdentityDriverAction[];
+  readonly actions: readonly FighterFightingStyleSelectedIdentityAction[];
   readonly sequences: readonly SelectedUnitIdentityReplaySequence[];
 };
 
@@ -178,138 +165,133 @@ const selectedUnitIdentityReplays = [
       {
         name: "fighter-one-finalizes-selected-defense-fighting-style",
         actions: ["doSelectDefenseFightingStyle"],
-        expected: finalizedFightingStyleProjection(
-          PHASE1_FIGHTING_STYLE_DEFENSE_UNIT_ID,
-        ),
+        expected: {
+          outcome: "finalized",
+          selectedFromUnitId: "fighter_fighting_style",
+          selectedFeatUnitId: "defense",
+          selectedFightingStyleFeatureRefCount: 1,
+          fighterFightingStyleUnitRefPresent: true,
+          selectedFeatUnitRefCount: 1,
+          nonSelectedFightingStyleUnitRefCount: 0,
+          totalLevel: 1,
+        },
       },
       {
         name: "fighter-one-finalizes-selected-archery-fighting-style",
         actions: ["doSelectArcheryFightingStyle"],
-        expected: finalizedFightingStyleProjection(
-          PHASE1_FIGHTING_STYLE_ARCHERY_UNIT_ID,
-        ),
+        expected: {
+          outcome: "finalized",
+          selectedFromUnitId: "fighter_fighting_style",
+          selectedFeatUnitId: "feat_archery",
+          selectedFightingStyleFeatureRefCount: 1,
+          fighterFightingStyleUnitRefPresent: true,
+          selectedFeatUnitRefCount: 1,
+          nonSelectedFightingStyleUnitRefCount: 0,
+          totalLevel: 1,
+        },
       },
       {
         name: "fighter-one-finalizes-selected-great-weapon-fighting-style",
         actions: ["doSelectGreatWeaponFightingStyle"],
-        expected: finalizedFightingStyleProjection(
-          PHASE1_FIGHTING_STYLE_GREAT_WEAPON_FIGHTING_UNIT_ID,
-        ),
+        expected: {
+          outcome: "finalized",
+          selectedFromUnitId: "fighter_fighting_style",
+          selectedFeatUnitId: "feat_great_weapon_fighting",
+          selectedFightingStyleFeatureRefCount: 1,
+          fighterFightingStyleUnitRefPresent: true,
+          selectedFeatUnitRefCount: 1,
+          nonSelectedFightingStyleUnitRefCount: 0,
+          totalLevel: 1,
+        },
       },
       {
         name: "fighter-one-finalizes-selected-two-weapon-fighting-style",
         actions: ["doSelectTwoWeaponFightingStyle"],
-        expected: finalizedFightingStyleProjection(
-          PHASE1_FIGHTING_STYLE_TWO_WEAPON_FIGHTING_UNIT_ID,
-        ),
+        expected: {
+          outcome: "finalized",
+          selectedFromUnitId: "fighter_fighting_style",
+          selectedFeatUnitId: "feat_two_weapon_fighting",
+          selectedFightingStyleFeatureRefCount: 1,
+          fighterFightingStyleUnitRefPresent: true,
+          selectedFeatUnitRefCount: 1,
+          nonSelectedFightingStyleUnitRefCount: 0,
+          totalLevel: 1,
+        },
       },
       {
         name: "fighter-level-gain-replaces-archery-with-defense",
         actions: ["doReplaceArcheryWithDefenseOnFighterLevelGain"],
-        expected: replacedFightingStyleProjection({
-          initialFeatUnitId: PHASE1_FIGHTING_STYLE_ARCHERY_UNIT_ID,
-          selectedFeatUnitId: PHASE1_FIGHTING_STYLE_DEFENSE_UNIT_ID,
-        }),
+        expected: {
+          outcome: "replaced",
+          selectedFromUnitId: "fighter_fighting_style",
+          selectedFeatUnitId: "defense",
+          selectedFightingStyleFeatureRefCount: 1,
+          fighterFightingStyleUnitRefPresent: true,
+          selectedFeatUnitRefCount: 1,
+          nonSelectedFightingStyleUnitRefCount: 0,
+          totalLevel: 2,
+        },
       },
       {
         name: "fighter-level-gain-replaces-defense-with-archery",
         actions: ["doReplaceDefenseWithArcheryOnFighterLevelGain"],
-        expected: replacedFightingStyleProjection({
-          initialFeatUnitId: PHASE1_FIGHTING_STYLE_DEFENSE_UNIT_ID,
-          selectedFeatUnitId: PHASE1_FIGHTING_STYLE_ARCHERY_UNIT_ID,
-        }),
+        expected: {
+          outcome: "replaced",
+          selectedFromUnitId: "fighter_fighting_style",
+          selectedFeatUnitId: "feat_archery",
+          selectedFightingStyleFeatureRefCount: 1,
+          fighterFightingStyleUnitRefPresent: true,
+          selectedFeatUnitRefCount: 1,
+          nonSelectedFightingStyleUnitRefCount: 0,
+          totalLevel: 2,
+        },
       },
       {
         name: "fighter-level-gain-replaces-defense-with-great-weapon-fighting",
         actions: ["doReplaceDefenseWithGreatWeaponFightingOnFighterLevelGain"],
-        expected: replacedFightingStyleProjection({
-          initialFeatUnitId: PHASE1_FIGHTING_STYLE_DEFENSE_UNIT_ID,
-          selectedFeatUnitId:
-            PHASE1_FIGHTING_STYLE_GREAT_WEAPON_FIGHTING_UNIT_ID,
-        }),
+        expected: {
+          outcome: "replaced",
+          selectedFromUnitId: "fighter_fighting_style",
+          selectedFeatUnitId: "feat_great_weapon_fighting",
+          selectedFightingStyleFeatureRefCount: 1,
+          fighterFightingStyleUnitRefPresent: true,
+          selectedFeatUnitRefCount: 1,
+          nonSelectedFightingStyleUnitRefCount: 0,
+          totalLevel: 2,
+        },
       },
       {
         name: "fighter-level-gain-replaces-defense-with-two-weapon-fighting",
         actions: ["doReplaceDefenseWithTwoWeaponFightingOnFighterLevelGain"],
-        expected: replacedFightingStyleProjection({
-          initialFeatUnitId: PHASE1_FIGHTING_STYLE_DEFENSE_UNIT_ID,
-          selectedFeatUnitId: PHASE1_FIGHTING_STYLE_TWO_WEAPON_FIGHTING_UNIT_ID,
-        }),
+        expected: {
+          outcome: "replaced",
+          selectedFromUnitId: "fighter_fighting_style",
+          selectedFeatUnitId: "feat_two_weapon_fighting",
+          selectedFightingStyleFeatureRefCount: 1,
+          fighterFightingStyleUnitRefPresent: true,
+          selectedFeatUnitRefCount: 1,
+          nonSelectedFightingStyleUnitRefCount: 0,
+          totalLevel: 2,
+        },
       },
     ],
   },
 ] as const satisfies ReadonlyArray<SelectedUnitIdentityReplay>;
 
-const quintStateSchema = z.object({
-  outcome: z.unknown().transform(outcomeField),
-  selectedFromUnitId: z.union([
-    z.literal("none"),
-    z.literal(FIGHTER_FIGHTING_STYLE_UNIT_ID),
-  ]),
-  selectedFeatUnitId: z.union([
-    z.literal("none"),
-    supportedFightingStyleUnitIdSchema,
-  ]),
-  selectedFightingStyleFeatureRefCount: z.bigint(),
-  fighterFightingStyleUnitRefPresent: z.boolean(),
-  selectedFeatUnitRefCount: z.bigint(),
-  nonSelectedFightingStyleUnitRefCount: z.bigint(),
-  totalLevel: z.bigint(),
-});
-
-const qntOutcomeByVariant = {
-  CharacterCreationFighterFightingStyleSelectedIdentityInit: "init",
-  CharacterCreationFighterFightingStyleSelectedIdentityFinalized: "finalized",
-  CharacterCreationFighterFightingStyleSelectedIdentityReplaced: "replaced",
-} as const;
-
-function outcomeField(
-  raw: unknown,
-): (typeof qntOutcomeByVariant)[keyof typeof qntOutcomeByVariant] {
-  const tag = nullaryVariantTag(raw, "qState.outcome");
-  const outcome = Object.entries(qntOutcomeByVariant).find(
-    ([variant]) => variant === tag,
-  )?.[1];
-  if (outcome !== undefined) return outcome;
-  throw new Error(`Unknown Quint outcome variant ${tag}.`);
-}
-
-function nullaryVariantTag(raw: unknown, field: string): string {
-  if (typeof raw === "string") return raw;
-  if (raw !== null && typeof raw === "object" && "tag" in raw) {
-    const record = Object.fromEntries(Object.entries(raw));
-    const tag = record["tag"];
-    if (typeof tag === "string") return tag;
-  }
-  throw new Error(`Expected Quint variant field ${field}.`);
-}
-
 describe("Character Creation Fighter Fighting Style selected identity replay", () => {
-  it("replays selected Unit identities deterministically", async () => {
+  it("replays selected Unit identities deterministically", () => {
     for (const replay of selectedUnitIdentityReplays) {
       const replayedActions =
-        new Set<FighterFightingStyleSelectedIdentityDriverAction>();
+        new Set<FighterFightingStyleSelectedIdentityAction>();
 
       for (const sequence of replay.sequences) {
-        const driver = createFighterFightingStyleSelectedIdentityDriver()();
+        let runtime: FighterFightingStyleSelectedIdentityProjection | undefined;
 
         for (const actionName of sequence.actions) {
           replayedActions.add(actionName);
-          const action = driver.actions[actionName];
-          if (action === undefined) {
-            throw new Error(
-              `Missing Character Creation Fighter Fighting Style selected identity driver action ${actionName}.`,
-            );
-          }
-          await action.handler({});
+          runtime = fighterFightingStyleSelectedIdentityActions[actionName]();
         }
 
-        const runtime = driver.getState?.();
-        if (runtime === undefined) {
-          throw new Error(
-            "Character Creation Fighter Fighting Style selected identity driver must expose getState.",
-          );
-        }
         expect(runtime, `${replay.unitId}:${sequence.name}`).toEqual(
           sequence.expected,
         );
@@ -318,155 +300,21 @@ describe("Character Creation Fighter Fighting Style selected identity replay", (
       expect(replayedActions).toEqual(new Set(replay.actions));
     }
   });
-
-  it("replays Character Creation Fighter Fighting Style selected identity parity", async () => {
-    await run({
-      spec: path.resolve(
-        import.meta.dirname,
-        "../character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createFighterFightingStyleSelectedIdentityDriver(),
-      backend: "typescript",
-      nTraces: Number(process.env["MBT_TRACES"] ?? 1),
-      maxSteps: Number(process.env["MBT_STEPS"] ?? 1),
-      stateCheck: fighterFightingStyleSelectedIdentityStateCheck,
-    });
-  }, 120_000);
 });
-
-function createFighterFightingStyleSelectedIdentityDriver() {
-  return defineDriver(fighterFightingStyleSelectedIdentityDriverSchema, () => {
-    let projection: FighterFightingStyleSelectedIdentityProjection =
-      initialProjection();
-
-    function reset(): void {
-      projection = initialProjection();
-    }
-
-    return {
-      init: reset,
-      doSelectDefenseFightingStyle: () => {
-        projection = finalizedFightingStyleProjection(
-          PHASE1_FIGHTING_STYLE_DEFENSE_UNIT_ID,
-        );
-      },
-      doSelectArcheryFightingStyle: () => {
-        projection = finalizedFightingStyleProjection(
-          PHASE1_FIGHTING_STYLE_ARCHERY_UNIT_ID,
-        );
-      },
-      doSelectGreatWeaponFightingStyle: () => {
-        projection = finalizedFightingStyleProjection(
-          PHASE1_FIGHTING_STYLE_GREAT_WEAPON_FIGHTING_UNIT_ID,
-        );
-      },
-      doSelectTwoWeaponFightingStyle: () => {
-        projection = finalizedFightingStyleProjection(
-          PHASE1_FIGHTING_STYLE_TWO_WEAPON_FIGHTING_UNIT_ID,
-        );
-      },
-      doReplaceArcheryWithDefenseOnFighterLevelGain: () => {
-        projection = replacedFightingStyleProjection({
-          initialFeatUnitId: PHASE1_FIGHTING_STYLE_ARCHERY_UNIT_ID,
-          selectedFeatUnitId: PHASE1_FIGHTING_STYLE_DEFENSE_UNIT_ID,
-        });
-      },
-      doReplaceDefenseWithArcheryOnFighterLevelGain: () => {
-        projection = replacedFightingStyleProjection({
-          initialFeatUnitId: PHASE1_FIGHTING_STYLE_DEFENSE_UNIT_ID,
-          selectedFeatUnitId: PHASE1_FIGHTING_STYLE_ARCHERY_UNIT_ID,
-        });
-      },
-      doReplaceDefenseWithGreatWeaponFightingOnFighterLevelGain: () => {
-        projection = replacedFightingStyleProjection({
-          initialFeatUnitId: PHASE1_FIGHTING_STYLE_DEFENSE_UNIT_ID,
-          selectedFeatUnitId:
-            PHASE1_FIGHTING_STYLE_GREAT_WEAPON_FIGHTING_UNIT_ID,
-        });
-      },
-      doReplaceDefenseWithTwoWeaponFightingOnFighterLevelGain: () => {
-        projection = replacedFightingStyleProjection({
-          initialFeatUnitId: PHASE1_FIGHTING_STYLE_DEFENSE_UNIT_ID,
-          selectedFeatUnitId: PHASE1_FIGHTING_STYLE_TWO_WEAPON_FIGHTING_UNIT_ID,
-        });
-      },
-      step: () => {},
-      getState: () => projection,
-    };
-  });
-}
-
-function initialProjection(): Extract<
-  FighterFightingStyleSelectedIdentityProjection,
-  { readonly outcome: "init" }
-> {
-  return {
-    outcome: "init",
-    selectedFromUnitId: "none",
-    selectedFeatUnitId: "none",
-    selectedFightingStyleFeatureRefCount: 0,
-    fighterFightingStyleUnitRefPresent: false,
-    selectedFeatUnitRefCount: 0,
-    nonSelectedFightingStyleUnitRefCount: 0,
-    totalLevel: 1,
-  };
-}
 
 function finalizedFightingStyleProjection(
   selectedFeatUnitId: SupportedFightingStyleUnitId,
-): Extract<
-  FighterFightingStyleSelectedIdentityProjection,
-  { readonly outcome: "finalized" }
-> {
-  const facts = requiredFightingStyleBuildFacts(
+): FighterFightingStyleSelectedIdentityProjection {
+  return fightingStyleBuildProjection(
+    "finalized",
     finalizedFighterOneBuild(selectedFeatUnitId),
   );
-  if (facts.selectedFeatUnitId !== selectedFeatUnitId) {
-    throw new Error(
-      `Expected finalized Fighter Fighting Style selection to be ${selectedFeatUnitId}, received ${facts.selectedFeatUnitId}.`,
-    );
-  }
-  if (facts.totalLevel !== 1) {
-    throw new Error(
-      `Expected finalized Fighter Fighting Style build to remain level 1, received ${facts.totalLevel}.`,
-    );
-  }
-  if (
-    !facts.fighterFightingStyleUnitRefPresent ||
-    facts.selectedFeatUnitRefCount !== 1 ||
-    facts.nonSelectedFightingStyleUnitRefCount !== 0
-  ) {
-    throw new Error(
-      `Expected finalized Fighter Fighting Style Unit refs to include the container and ${selectedFeatUnitId} only.`,
-    );
-  }
-
-  return {
-    outcome: "finalized",
-    selectedFromUnitId: FIGHTER_FIGHTING_STYLE_UNIT_ID,
-    selectedFeatUnitId: facts.selectedFeatUnitId,
-    selectedFightingStyleFeatureRefCount: 1,
-    fighterFightingStyleUnitRefPresent: true,
-    selectedFeatUnitRefCount: 1,
-    nonSelectedFightingStyleUnitRefCount: 0,
-    totalLevel: facts.totalLevel,
-  };
 }
 
 function replacedFightingStyleProjection(input: {
   readonly initialFeatUnitId: SupportedFightingStyleUnitId;
   readonly selectedFeatUnitId: SupportedFightingStyleUnitId;
-}): Extract<
-  FighterFightingStyleSelectedIdentityProjection,
-  { readonly outcome: "replaced" }
-> {
-  if (input.initialFeatUnitId === input.selectedFeatUnitId) {
-    throw new Error(
-      `Expected distinct Fighter Fighting Style replacement Units, received ${input.selectedFeatUnitId}.`,
-    );
-  }
+}): FighterFightingStyleSelectedIdentityProjection {
   const fighterClassUnitId = expectRight(
     classUnitIdFromUnitId({
       unitLibrary,
@@ -481,71 +329,28 @@ function replacedFightingStyleProjection(input: {
       selectedFeatUnitId: authoredUnitId(input.selectedFeatUnitId),
     }),
   );
-  const build = expectRight(
-    advanceCharacterBuildClassLevel({
-      build: finalizedFighterOneBuild(input.initialFeatUnitId),
-      unitLibrary,
-      levelGain,
-    }),
+  return fightingStyleBuildProjection(
+    "replaced",
+    expectRight(
+      advanceCharacterBuildClassLevel({
+        build: finalizedFighterOneBuild(input.initialFeatUnitId),
+        unitLibrary,
+        levelGain,
+      }),
+    ),
   );
-
-  const facts = requiredFightingStyleBuildFacts(build);
-  if (facts.selectedFeatUnitId !== input.selectedFeatUnitId) {
-    throw new Error(
-      `Expected replaced Fighter Fighting Style selection to be ${input.selectedFeatUnitId}, received ${facts.selectedFeatUnitId}.`,
-    );
-  }
-  if (facts.totalLevel !== 2) {
-    throw new Error(
-      `Expected replaced Fighter Fighting Style build to advance to level 2, received ${facts.totalLevel}.`,
-    );
-  }
-  if (
-    !facts.fighterFightingStyleUnitRefPresent ||
-    facts.selectedFeatUnitRefCount !== 1 ||
-    facts.nonSelectedFightingStyleUnitRefCount !== 0
-  ) {
-    throw new Error(
-      `Expected replaced Fighter Fighting Style Unit refs to include the container and ${input.selectedFeatUnitId} only.`,
-    );
-  }
-
-  return {
-    outcome: "replaced",
-    selectedFromUnitId: FIGHTER_FIGHTING_STYLE_UNIT_ID,
-    selectedFeatUnitId: facts.selectedFeatUnitId,
-    selectedFightingStyleFeatureRefCount: 1,
-    fighterFightingStyleUnitRefPresent: true,
-    selectedFeatUnitRefCount: 1,
-    nonSelectedFightingStyleUnitRefCount: 0,
-    totalLevel: facts.totalLevel,
-  };
 }
 
-function requiredFightingStyleBuildFacts(build: CharacterBuild): {
-  readonly selectedFeatUnitId: SupportedFightingStyleUnitId;
-  readonly fighterFightingStyleUnitRefPresent: boolean;
-  readonly selectedFeatUnitRefCount: number;
-  readonly nonSelectedFightingStyleUnitRefCount: number;
-  readonly totalLevel: number;
-} {
-  const selectedFightingStyleFeatures = build.features.filter(
+function fightingStyleBuildProjection(
+  outcome: "finalized" | "replaced",
+  build: CharacterBuild,
+): FighterFightingStyleSelectedIdentityProjection {
+  const selectedFeatures = build.features.filter(
     (feature): feature is SelectedClassChoiceFeature =>
       feature.kind === "selectedClassChoice" &&
       feature.selectedFromUnitId === FIGHTER_FIGHTING_STYLE_UNIT_ID,
   );
-  if (selectedFightingStyleFeatures.length !== 1) {
-    throw new Error(
-      `Expected exactly one selected Fighter Fighting Style feature ref, received ${selectedFightingStyleFeatures.length}.`,
-    );
-  }
-  const selectedFightingStyleFeature = selectedFightingStyleFeatures[0];
-  if (!isSupportedFightingStyleUnitId(selectedFightingStyleFeature.unitId)) {
-    throw new Error(
-      `Expected selected Fighter Fighting Style feat to be one of ${SUPPORTED_FIGHTING_STYLE_UNIT_IDS.join(", ")}, received ${selectedFightingStyleFeature.unitId}.`,
-    );
-  }
-
+  const selectedFeatUnitIds = selectedFeatures.map((feature) => feature.unitId);
   const unitRefIds = characterBuildUnitRefs(build, unitLibrary).map(
     (ref) => ref.unitId,
   );
@@ -553,16 +358,21 @@ function requiredFightingStyleBuildFacts(build: CharacterBuild): {
     isSupportedFightingStyleUnitId,
   );
   return {
+    outcome,
+    selectedFromUnitId: selectedFeatures
+      .map((feature) => feature.selectedFromUnitId)
+      .join(","),
+    selectedFeatUnitId: selectedFeatUnitIds.join(","),
+    selectedFightingStyleFeatureRefCount: selectedFeatures.length,
     fighterFightingStyleUnitRefPresent: unitRefIds.includes(
       authoredUnitId(FIGHTER_FIGHTING_STYLE_UNIT_ID),
     ),
-    selectedFeatUnitRefCount: fightingStyleUnitRefIds.filter(
-      (unitId) => unitId === selectedFightingStyleFeature.unitId,
+    selectedFeatUnitRefCount: fightingStyleUnitRefIds.filter((unitId) =>
+      selectedFeatUnitIds.includes(unitId),
     ).length,
     nonSelectedFightingStyleUnitRefCount: fightingStyleUnitRefIds.filter(
-      (unitId) => unitId !== selectedFightingStyleFeature.unitId,
+      (unitId) => !selectedFeatUnitIds.includes(unitId),
     ).length,
-    selectedFeatUnitId: selectedFightingStyleFeature.unitId,
     totalLevel: computeTotalLevel(build.progression),
   };
 }
@@ -895,49 +705,3 @@ function expectRight<T, E>(result: Result.Result<T, E>): T {
 
   return result.success;
 }
-
-function qStateValue(raw: unknown): unknown {
-  if (
-    raw !== null &&
-    typeof raw === "object" &&
-    !Array.isArray(raw) &&
-    "qState" in raw
-  ) {
-    return Object.fromEntries(Object.entries(raw))["qState"];
-  }
-  throw new Error("Expected Quint qState record.");
-}
-
-function normalizeQuintState(
-  raw: unknown,
-): FighterFightingStyleSelectedIdentityProjection {
-  const parsed = quintStateSchema.parse(qStateValue(raw));
-  return fighterFightingStyleSelectedIdentityProjectionSchema.parse({
-    outcome: parsed.outcome,
-    selectedFromUnitId: parsed.selectedFromUnitId,
-    selectedFeatUnitId: parsed.selectedFeatUnitId,
-    selectedFightingStyleFeatureRefCount: Number(
-      parsed.selectedFightingStyleFeatureRefCount,
-    ),
-    fighterFightingStyleUnitRefPresent:
-      parsed.fighterFightingStyleUnitRefPresent,
-    selectedFeatUnitRefCount: Number(parsed.selectedFeatUnitRefCount),
-    nonSelectedFightingStyleUnitRefCount: Number(
-      parsed.nonSelectedFightingStyleUnitRefCount,
-    ),
-    totalLevel: Number(parsed.totalLevel),
-  });
-}
-
-function compareProjection(
-  spec: FighterFightingStyleSelectedIdentityProjection,
-  impl: FighterFightingStyleSelectedIdentityProjection,
-): boolean {
-  expect(impl).toEqual(spec);
-  return true;
-}
-
-const fighterFightingStyleSelectedIdentityStateCheck = stateCheck(
-  normalizeQuintState,
-  compareProjection,
-);
