@@ -118,8 +118,12 @@ describe.each(SURFACES)(
         await table.reopen();
         expect(await openLabels(table)).toEqual([ACID, ACID]);
         await cannotCancel(table, "runtimeProcedure");
-        const cancelled = await table.call("cancel_battle_action", {});
+        // The two casts were the first and the second selected act.
+        const cancelled = await table.call("cancel_battle_action", {
+          expectedSelectionId: "battle-action-selection:3",
+        });
         expect(cancelled.refused, cancelled.text).toBe(true);
+        expect(cancelled.text).toContain("runtimeProcedure");
         expect(await openLabels(table)).toEqual([ACID, ACID]);
         expect(
           await leavesOpen(table, answersRest(table, [rollsFor(ACID, [2, 2])])),
