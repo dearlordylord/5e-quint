@@ -471,6 +471,9 @@ type LightProjection = {
   readonly durationCleanupClearedEmitter: boolean;
 };
 
+// .references/srd-5.2.1/spells.md:2273-2274
+const featherFallRangeFeet = movementFeet(60);
+
 const featherFallFallingAllyId = combatantId(
   "level1-spatial-witness-feather-fall-ally-a",
 );
@@ -3790,7 +3793,7 @@ function openFeatherFallWindow(
   });
 }
 
-// The falling creature is at the edge of the range that the question names.
+// The falling creature is at the edge of the spell's range.
 function featherFallTriggerFacts(
   state: BattleState,
 ): readonly BattleFallingCreatureMitigationTriggerFact[] {
@@ -3799,12 +3802,12 @@ function featherFallTriggerFacts(
   if (requests === undefined) {
     throw new Error("Expected a question about Reactions to a fall.");
   }
-  return requests.map(({ rangeFeet, ...request }) => ({
+  return requests.map(({ rangeFeet: _asked, ...request }) => ({
     ...request,
     witness: {
       kind: "visibleCreatureFalls",
       fallingCreatureId: featherFallFallingAllyId,
-      distanceFeet: rangeFeet,
+      distanceFeet: featherFallRangeFeet,
     },
   }));
 }
@@ -3843,7 +3846,11 @@ function featherFallTargetListFill(
     kind: "spellTargetList",
     holeId: hole.holeId,
     value: { targetIds },
-    spatialFacts: targetIds.map((targetId) => ({ ...request, targetId })),
+    spatialFacts: targetIds.map((targetId) => ({
+      ...request,
+      targetId,
+      rangeFeet: featherFallRangeFeet,
+    })),
   };
 }
 
