@@ -22,9 +22,6 @@ module battleRuntimeConcentrationLifecycleTests {
   pure val allBlessed: ConcentrationBattle =
     afterSpellTakesHold(standing, FirstCaster, Bless, creatures)
 
-  pure def concentrates(battle: ConcentrationBattle, caster: Creature): bool =
-    concentrationOf(battle, caster) == Concentrates
-
   run test_two_castings_of_one_spell_add_once_and_end_apart = {
     val oneLeft = afterConcentrationEnds(twoShields, FirstCaster)
     all {
@@ -41,7 +38,7 @@ module battleRuntimeConcentrationLifecycleTests {
     all {
       assert(not(concentrates(casting, SecondCaster))),
       assert(spellsOn(resisted, FirstCaster) == Set({ caster: FirstCaster, spell: ShieldOfFaith })),
-      assert(concentrationOf(resisted, SecondCaster) == NotStatedBySrd),
+      assert(not(concentrates(resisted, SecondCaster))),
     }
   }
 
@@ -59,7 +56,7 @@ module battleRuntimeConcentrationLifecycleTests {
     val held = afterSpellTakesHold(allBlessed, SecondCaster, HoldPerson, Set(SecondCaster))
     all {
       assert(not(isParalyzed(held, SecondCaster))),
-      assert(concentrationOf(held, SecondCaster) == DoesNotConcentrate),
+      assert(not(concentrates(held, SecondCaster))),
       assert(concentrates(held, FirstCaster)),
     }
   }
@@ -81,17 +78,42 @@ module battleRuntimeConcentrationLifecycleTests {
     all {
       assert(woken.first.vitals.hitPoints == 1),
       assert(not(isIncapacitated(woken, FirstCaster))),
-      assert(concentrationOf(woken, FirstCaster) == DoesNotConcentrate),
+      assert(not(concentrates(woken, FirstCaster))),
     }
   }
 
   run test_shaking_off_hold_person_frees_only_that_creature = {
-    val held = afterSpellTakesHold(allBlessed, SecondCaster, HoldPerson, Set(Blaster))
-    val free = afterHoldPersonShakenOff(held, Blaster)
+    val held = afterSpellTakesHold(allBlessed, SecondCaster, HoldPerson, Set(FirstCaster, Blaster))
+    val free = afterHoldPersonShakenOff(held, SecondCaster, Blaster)
     all {
-      assert(isIncapacitated(held, Blaster)),
       assert(not(isIncapacitated(free, Blaster))),
-      assert(isUnder(free, Blaster, Bless)),
+      assert(isParalyzed(free, FirstCaster)),
+      assert(concentrates(free, SecondCaster)),
+    }
+  }
+
+  run test_shaking_off_one_hold_person_leaves_that_of_another_caster = {
+    val heldTwice = afterSpellTakesHold(
+      afterSpellTakesHold(standing, FirstCaster, HoldPerson, Set(Blaster)),
+      SecondCaster,
+      HoldPerson,
+      Set(Blaster),
+    )
+    val heldOnce = afterHoldPersonShakenOff(heldTwice, SecondCaster, Blaster)
+    all {
+      assert(not(concentrates(heldOnce, SecondCaster))),
+      assert(concentrates(heldOnce, FirstCaster)),
+      assert(isParalyzed(heldOnce, Blaster)),
+    }
+  }
+
+  run test_concentration_outlasts_the_death_of_the_only_target = {
+    val shielded = afterSpellTakesHold(standing, FirstCaster, ShieldOfFaith, Set(SecondCaster))
+    val died = afterDamage(shielded, SecondCaster, 40, true)
+    all {
+      assert(isDead(died, SecondCaster)),
+      assert(concentrates(died, FirstCaster)),
+      assert(isUnder(died, SecondCaster, ShieldOfFaith)),
     }
   }
 }

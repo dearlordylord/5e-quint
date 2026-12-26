@@ -25,9 +25,9 @@
 //
 // Damage and Death Saving Throws come from their own cores.
 //
-// Not stated by the SRD: whether a caster still concentrates on a spell that
-// affects no living creature, because the target resisted it, shook it off or
-// died. concentrationOf says so and decides nothing.
+// Not stated by the SRD, and decided by assumption A85: Concentration ends when
+// the last target resists the spell or shakes it off. It goes on when a target
+// dies, because a dead creature keeps its effects (rules-glossary.md:674).
 module battleRuntimeConcentrationLifecycle {
   import hitPointDamage.* from "../shared-algebras/proofs/rule-core/hit-point-damage"
   import zeroHitPointLifecycle.* from "../shared-algebras/proofs/rule-core/zero-hit-point-lifecycle"
@@ -59,11 +59,6 @@ module battleRuntimeConcentrationLifecycle {
   }
 
   type SpellOnCreature = { caster: Creature, spell: ConcentrationSpell }
-
-  type IsConcentrating =
-    | Concentrates
-    | DoesNotConcentrate
-    | NotStatedBySrd
 
   pure val creatures: Set[Creature] = Set(FirstCaster, SecondCaster, Blaster)
   pure val shieldOfFaithBonus: int = 2
@@ -136,13 +131,15 @@ module battleRuntimeConcentrationLifecycle {
   ): int =
     ownArmorClass + (if (isUnder(battle, creature, ShieldOfFaith)) shieldOfFaithBonus else 0)
 
-  pure def concentrationOf(battle: ConcentrationBattle, caster: Creature): IsConcentrating =
-    match stateOf(battle, caster).concentration {
-      | NoConcentration => DoesNotConcentrate
-      | ConcentratesOn(held) =>
-          if (held.affected.exists(creature => not(isDead(battle, creature)))) Concentrates
-          else NotStatedBySrd
-    }
+  pure def concentrates(battle: ConcentrationBattle, caster: Creature): bool =
+    stateOf(battle, caster).concentration != NoConcentration
+
+  pure def concentrationOn(
+    spell: ConcentrationSpell,
+    affected: Set[Creature],
+  ): Concentration =
+    if (affected == Set()) NoConcentration
+    else ConcentratesOn({ spell: spell, affected: affected })
 
   pure def afterConcentrationEnds(
     battle: ConcentrationBattle,
@@ -178,37 +175,29 @@ module battleRuntimeConcentrationLifecycle {
     withoutLostConcentration(withState(
       battle,
       caster,
-      {
-        ...stateOf(battle, caster),
-        concentration: ConcentratesOn({ spell: spell, affected: affected }),
-      },
+      { ...stateOf(battle, caster), concentration: concentrationOn(spell, affected) },
     ))
 
+  // Only this caster's Hold Person ends, not another one on the same target.
   pure def afterHoldPersonShakenOff(
     battle: ConcentrationBattle,
+    caster: Creature,
     target: Creature,
-  ): ConcentrationBattle =
-    creatures.fold(battle, (left, caster) => {
-      val state = stateOf(left, caster)
-      match state.concentration {
-        | NoConcentration => left
-        | ConcentratesOn(held) =>
-            if (held.spell == HoldPerson)
-              withState(left, caster, {
-                ...state,
-                concentration: ConcentratesOn({
-                  ...held,
-                  affected: held.affected.exclude(Set(target)),
-                }),
-              })
-            else left
-      }
-    })
+  ): ConcentrationBattle = {
+    val state = stateOf(battle, caster)
+    match state.concentration {
+      | NoConcentration => battle
+      | ConcentratesOn(held) =>
+          if (held.spell == HoldPerson)
+            withState(battle, caster, {
+              ...state,
+              concentration: concentrationOn(HoldPerson, held.affected.exclude(Set(target))),
+            })
+          else battle
+    }
+  }
 
-  pure def needsConcentrationSave(battle: ConcentrationBattle, creature: Creature): bool =
-    concentrationOf(battle, creature) == Concentrates
-
-  // The result of the save matters only when needsConcentrationSave.
+  // The result of the save matters only for a creature that concentrates.
   pure def afterDamage(
     battle: ConcentrationBattle,
     creature: Creature,
@@ -216,31 +205,17 @@ module battleRuntimeConcentrationLifecycle {
     saveSucceeded: bool,
   ): ConcentrationBattle = {
     val before = stateOf(battle, creature)
-    val struck =
-      if (before.vitals.hitPoints > 0) {
-        val result = applyResolvedDamageToPositiveHitPoints(before.vitals, damage)
-        {
-          ...before,
-          vitals: result.vitals,
-          deathSavingThrows: deathSavingThrowLifecycleAfterPositiveHitPointDamage(
-            before.deathSavingThrows,
-            result,
-          ),
-        }
-      } else {
-        val result = applyDamageToZeroHitPointCreature(
-          before.vitals,
-          before.deathSavingThrows,
-          damage,
-          false,
-        )
-        {
-          ...before,
-          vitals: result.vitals,
-          deathSavingThrows: result.deathSavingThrows,
-        }
-      }
-    val after = withState(battle, creature, struck)
+    val struck = applyDamageToDeathSavingThrowCreature(
+      before.vitals,
+      before.deathSavingThrows,
+      damage,
+      false,
+    )
+    val after = withState(battle, creature, {
+      ...before,
+      vitals: struck.vitals,
+      deathSavingThrows: struck.deathSavingThrows,
+    })
     withoutLostConcentration(
       if (saveSucceeded) after else afterConcentrationEnds(after, creature)
     )

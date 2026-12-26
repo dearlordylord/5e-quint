@@ -46,6 +46,11 @@ import {
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import {
+  hitPointState,
+  quintHitPointState,
+  type HitPointState,
+} from "./hit-point-state.test-support.ts";
+import {
   combatantId,
   discoverBattleActs,
   type AvailableBattleAct,
@@ -105,6 +110,8 @@ const SPELL_BY_UNIT_ID: Readonly<Record<string, ConcentrationSpell>> = {
 
 const MAX_STEPS = 28;
 const SLOTS = 4;
+const FIRST_CASTER_SLOT_LEVEL = 1;
+const SECOND_CASTER_SLOT_LEVEL = 2;
 const BLASTER_HIT_POINTS = 80;
 
 const driverSchema = {
@@ -236,7 +243,7 @@ function openedBattle(first: HitPoints, second: HitPoints): BattlePlay {
         spellRecord(blessUnitId),
         spellRecord(shieldOfFaithUnitId),
       ],
-      spellSlots: [{ spellLevel: 1, count: SLOTS }],
+      spellSlots: [{ spellLevel: FIRST_CASTER_SLOT_LEVEL, count: SLOTS }],
       casterHp: first.current,
       casterMaxHp: first.maximum,
       targetHp: second.current,
@@ -247,7 +254,7 @@ function openedBattle(first: HitPoints, second: HitPoints): BattlePlay {
           spellRecord(holdPersonUnitId),
           spellRecord(shieldOfFaithUnitId),
         ],
-        spellSlots: [{ spellLevel: 2, count: SLOTS }],
+        spellSlots: [{ spellLevel: SECOND_CASTER_SLOT_LEVEL, count: SLOTS }],
       }),
       extraTargetIds: [CREATURE_IDS.blaster],
       extraTargetHp: BLASTER_HIT_POINTS,
@@ -451,47 +458,65 @@ function afterDeathSave(
   });
 }
 
-type CreatureProjection =
-  | "dead"
-  | {
-      readonly hitPoints: number;
-      readonly unconscious: boolean;
-      readonly deathSaves:
-        | "stable"
-        | { readonly successes: number; readonly failures: number };
-      /** The model accepts either answer where the SRD gives none. */
-      readonly concentrating: unknown;
-      readonly paralyzed: boolean;
-      readonly armorClass: number;
-      /** The casters and spells whose effects the creature has. */
-      readonly spells: readonly string[];
-    };
+type CreatureProjection = {
+  readonly hitPoints: HitPointState | "dead";
+  readonly concentrating: boolean;
+  readonly paralyzed: boolean;
+  readonly armorClass: number;
+  /** The casters and spells whose effects the creature has. */
+  readonly spells: readonly string[];
+};
+
+type RollMode = "advantage" | "disadvantage" | "normal";
+
+type ConcentrationSave = {
+  readonly dc: number;
+  readonly damage: number;
+  readonly rollMode: RollMode;
+  /** Any answer passes where the order of two saves decides (#1593). */
+  readonly blessDie: unknown;
+};
 
 type Projection =
   | {
       readonly question: "savingThrow";
       readonly ability: string;
-      /** The creature that the question names, if it does. */
-      readonly creature: Creature | null;
+      /** The creature and the caster that the question names, if it does. */
+      readonly repeatSave: {
+        readonly creature: Creature;
+        readonly caster: Creature;
+      } | null;
       readonly blessed: readonly Creature[];
+      /** Advantage, Disadvantage, and saves that need no roll. */
+      readonly otherChanges: readonly unknown[];
     }
   | {
       readonly question: "concentrationSavingThrows";
-      readonly dcs: Readonly<Partial<Record<Creature, number>>>;
+      readonly saves: Readonly<Partial<Record<Creature, ConcentrationSave>>>;
     }
   | {
       readonly question: "deathSavingThrow";
       readonly creature: Creature;
       readonly blessed: readonly Creature[];
+      readonly rollMode: RollMode;
     }
   | {
       readonly question: null;
       readonly acting: Creature;
       readonly turnToStart: boolean;
       readonly creatures: Readonly<Record<Creature, CreatureProjection>>;
+      readonly slots: Slots;
       readonly offeredSpells: readonly string[];
-      readonly mayEndConcentration: unknown;
+      readonly mayEndConcentration: boolean;
     };
+
+/** The spell slots that are left. */
+type Slots = {
+  readonly first: number;
+  readonly second: number;
+  readonly blasterLevel5: number;
+  readonly blasterLevel9: number;
+};
 
 function projection(play: BattlePlay): Projection {
   if (play.pending !== null) return askedProjection(play);
@@ -505,6 +530,12 @@ function projection(play: BattlePlay): Projection {
       second: creatureProjection(play, "second"),
       blaster: creatureProjection(play, "blaster"),
     },
+    slots: {
+      first: slotsLeft(play, "first", FIRST_CASTER_SLOT_LEVEL),
+      second: slotsLeft(play, "second", SECOND_CASTER_SLOT_LEVEL),
+      blasterLevel5: slotsLeft(play, "blaster", 5),
+      blasterLevel9: slotsLeft(play, "blaster", 9),
+    },
     offeredSpells: sortedNames(
       new Set(discoverBattleActs(play.session).flatMap(offeredSpell)),
     ),
@@ -515,16 +546,25 @@ function projection(play: BattlePlay): Projection {
 function askedProjection(play: BattlePlay): Projection {
   const holes = play.pending?.holes ?? [];
   if (holes.some(({ kind }) => kind === "concentrationSavingThrow")) {
-    const dcs = holes
-      .map(concentrationHole)
-      .map(
-        ({ combatantId: saver, dc }) =>
-          [creatureOf(saver), Number(dc)] as const,
-      );
-    expect(new Set(dcs.map(([creature]) => creature)).size).toBe(dcs.length);
+    const saves = holes.map(concentrationHole).map((hole) => {
+      const saver = creatureOf(hole.combatantId);
+      const blessed = blessedCreatures(hole.targetBonuses);
+      if (blessed.some((creature) => creature !== saver) || blessed.length > 1)
+        throw new Error(`Unexpected Bless on the save of ${saver}.`);
+      const save: ConcentrationSave = {
+        dc: Number(hole.dc),
+        damage: Number(hole.damageAmount),
+        rollMode: hole.rollMode ?? "normal",
+        blessDie: blessed.length === 1,
+      };
+      return [saver, save] as const;
+    });
+    expect(new Set(saves.map(([creature]) => creature)).size).toBe(
+      saves.length,
+    );
     return {
       question: "concentrationSavingThrows",
-      dcs: Object.fromEntries(dcs),
+      saves: Object.fromEntries(saves),
     };
   }
   const hole = onlyHole(play);
@@ -534,26 +574,52 @@ function askedProjection(play: BattlePlay): Projection {
       question: hole.kind,
       creature,
       blessed: deathSaveBlessings(hole).map(() => creature),
+      rollMode: hole.rollMode ?? "normal",
     };
   }
   if (hole.kind !== "savingThrowOutcome") throw unexpectedQuestion(hole);
-  const creature =
-    "conditionEndTurnSave" in hole
-      ? creatureOf(hole.conditionEndTurnSave.targetId)
-      : null;
   return {
     question: "savingThrow",
     ability: hole.ability,
-    creature,
-    blessed: hole.targetBonuses
-      .map((bonus) => {
-        if (bonus.kind !== "rollModifier" || !isBlessDie(bonus.delta))
-          throw new Error(`Unexpected bonus: ${JSON.stringify(bonus)}.`);
-        return creatureOf(bonus.targetId);
-      })
-      .filter((blessed) => !isDead(play, blessed))
-      .sort(),
+    repeatSave:
+      "conditionEndTurnSave" in hole
+        ? {
+            creature: creatureOf(hole.conditionEndTurnSave.targetId),
+            caster: creatureOf(effectSource(hole.conditionEndTurnSave)),
+          }
+        : null,
+    blessed: blessedCreatures(hole.targetBonuses),
+    otherChanges: [
+      ...hole.targetRollModes,
+      ...hole.targetAutomaticFailures,
+      ...(hole.targetAutomaticSuccesses ?? []),
+    ],
   };
+}
+
+const blessedCreatures = (
+  bonuses: SavingThrowHole["targetBonuses"],
+): readonly Creature[] =>
+  bonuses
+    .map((bonus) => {
+      if (bonus.kind !== "rollModifier" || !isBlessDie(bonus.delta))
+        throw new Error(`Unexpected bonus: ${JSON.stringify(bonus)}.`);
+      return creatureOf(bonus.targetId);
+    })
+    .sort();
+
+function slotsLeft(
+  { session }: BattlePlay,
+  name: Creature,
+  level: number,
+): number {
+  const { origin } = requireCombatant(session.state, CREATURE_IDS[name]);
+  const slots =
+    origin.kind === "character" ? origin.spellcasting?.spellSlots : undefined;
+  const slot = slots?.find(({ spellLevel }) => Number(spellLevel) === level);
+  if (slot === undefined)
+    throw new Error(`Expected level ${level} slots of ${name}.`);
+  return Number(slot.count) - Number(slot.expended);
 }
 
 function creatureProjection(
@@ -562,19 +628,10 @@ function creatureProjection(
 ): CreatureProjection {
   const { state } = play.session;
   const creature = requireCombatant(state, CREATURE_IDS[name]);
-  const deathSaves = deathSavesOf(play, name);
-  if (deathSaves.tag === "dead") return "dead";
+  const hitPoints = hitPointState(creature);
   const conditions = combatantConditions(BATTLE_WITHOUT_AURAS, creature);
   return {
-    hitPoints: Number(creature.hp),
-    unconscious: conditions.unconscious === true,
-    deathSaves:
-      deathSaves.tag === "stable"
-        ? "stable"
-        : {
-            successes: Number(deathSaves.deathSaves.successes),
-            failures: Number(deathSaves.deathSaves.failures),
-          },
+    hitPoints: hitPoints.deathSaves === "dead" ? "dead" : hitPoints,
     concentrating: creature.concentration !== null,
     paralyzed: conditions.paralyzed === true,
     armorClass: Number(collectedArmorClass(state, creature)),
@@ -586,19 +643,6 @@ function creatureProjection(
       .sort(),
   };
 }
-
-function deathSavesOf({ session }: BattlePlay, name: Creature) {
-  const { zeroHpLifecycle } = requireCombatant(
-    session.state,
-    CREATURE_IDS[name],
-  );
-  if (zeroHpLifecycle.policy !== "usesDeathSavingThrows")
-    throw new Error("Expected a creature that makes Death Saving Throws.");
-  return zeroHpLifecycle.deathSaves;
-}
-
-const isDead = (play: BattlePlay, name: Creature) =>
-  deathSavesOf(play, name).tag === "dead";
 
 /** Throws for an effect that none of the three spells leaves. */
 function spellOfEffect(effect: BattleActiveEffect): ConcentrationSpell {
@@ -614,15 +658,19 @@ function spellOfEffect(effect: BattleActiveEffect): ConcentrationSpell {
   throw new Error(`Unexpected effect: ${JSON.stringify(effect)}.`);
 }
 
-function effectSource(effect: BattleActiveEffect): CombatantId {
+function effectSource(effect: object): CombatantId {
   if (
     !("sourceCombatantId" in effect) ||
-    effect.sourceCombatantId === undefined
+    typeof effect.sourceCombatantId !== "string"
   )
-    throw new Error(`Expected the source of ${effect.kind}.`);
-  return effect.sourceCombatantId;
+    throw new Error(`Expected a source: ${JSON.stringify(effect)}.`);
+  return combatantId(effect.sourceCombatantId);
 }
 
+type SavingThrowHole = Extract<
+  BattleHole,
+  { readonly kind: "savingThrowOutcome" }
+>;
 type DeathSavingThrowHole = Extract<
   BattleHole,
   { readonly kind: "deathSavingThrow" }
@@ -713,6 +761,8 @@ function quintProjection(raw: unknown): Projection {
       quintRecordField(quintRecordField(state, "qBattle"), name),
       quintRecordField(quintRecordField(state, "qShown"), name),
     );
+  const slots = (name: keyof Slots) =>
+    numberFromQuintInt(quintRecordField(state, "qSlots")[name], name);
   return {
     question: null,
     acting: quintCreature(state["qActing"]),
@@ -722,15 +772,24 @@ function quintProjection(raw: unknown): Projection {
       second: creature("second"),
       blaster: creature("blaster"),
     },
+    slots: {
+      first: slots("first"),
+      second: slots("second"),
+      blasterLevel5: slots("blasterLevel5"),
+      blasterLevel9: slots("blasterLevel9"),
+    },
     offeredSpells: sortedNames(
       quintSet(state["qOfferedSpells"], "qOfferedSpells").map(
         quintOfferedSpell,
       ),
     ),
-    mayEndConcentration: quintIsConcentrating(state["qMayEndConcentration"]),
+    mayEndConcentration: booleanField(state, "qMayEndConcentration"),
   };
 }
 
+// No spell or condition in these battles gives Advantage or Disadvantage on a
+// save. Paralyzed fails only Strength and Dexterity saves
+// (rules-glossary.md:1131).
 function quintQuestion(
   tag: string,
   asked: Readonly<Record<string, unknown>>,
@@ -738,12 +797,17 @@ function quintQuestion(
   if (tag === "ConcentrationSaves")
     return {
       question: "concentrationSavingThrows",
-      dcs: Object.fromEntries(
-        quintSet(asked["dcs"], "dcs")
+      saves: Object.fromEntries(
+        quintSet(asked["saves"], "saves")
           .map(quintStateRecord)
-          .map(({ creature, dc }) => [
-            quintCreature(creature),
-            numberFromQuintInt(dc, "dc"),
+          .map((save) => [
+            quintCreature(save["creature"]),
+            {
+              dc: numberFromQuintInt(save["dc"], "dc"),
+              damage: numberFromQuintInt(save["damage"], "damage"),
+              rollMode: "normal",
+              blessDie: quintBlessDie(save["blessDie"]),
+            },
           ]),
       ),
     };
@@ -753,40 +817,50 @@ function quintQuestion(
       question: "deathSavingThrow",
       creature: quintCreature(asked["creature"]),
       blessed,
+      rollMode: "normal",
     };
   // spells.md:3216 and spells.md:1144.
   if (tag === "HoldPersonSave" || tag === "HoldPersonRepeatSave")
     return {
       question: "savingThrow",
       ability: "wis",
-      creature:
+      repeatSave:
         tag === "HoldPersonRepeatSave"
-          ? quintCreature(asked["creature"])
+          ? {
+              creature: quintCreature(asked["creature"]),
+              caster: quintCreature(asked["caster"]),
+            }
           : null,
       blessed,
+      otherChanges: [],
     };
   if (tag === "ConeOfColdSave")
-    return { question: "savingThrow", ability: "con", creature: null, blessed };
+    return {
+      question: "savingThrow",
+      ability: "con",
+      repeatSave: null,
+      blessed,
+      otherChanges: [],
+    };
   throw new Error(`Unknown question ${tag}.`);
+}
+
+function quintBlessDie(raw: unknown): unknown {
+  const tag = quintVariantTag(raw, "blessDie");
+  if (tag === "OrderOfSavesDecides") return expect.any(Boolean);
+  if (tag === "AddsBlessDie") return true;
+  if (tag === "NoBlessDie") return false;
+  throw new Error(`Unknown Bless die ${tag}.`);
 }
 
 function quintCreatureProjection(
   creature: Readonly<Record<string, unknown>>,
   shown: Readonly<Record<string, unknown>>,
 ): CreatureProjection {
-  const vitals = quintRecordField(creature, "vitals");
-  if (booleanField(vitals, "dead")) return "dead";
-  const lifecycle = quintField(creature, "deathSavingThrows");
+  const hitPoints = quintHitPointState(creature);
   return {
-    hitPoints: numberFromQuintInt(vitals["hitPoints"], "hitPoints"),
-    unconscious: booleanField(vitals, "unconscious"),
-    deathSaves:
-      quintVariantTag(lifecycle, "deathSavingThrows") === "Stable"
-        ? "stable"
-        : quintDeathSaves(
-            quintStateRecord(quintVariantValue(lifecycle, "Dying")),
-          ),
-    concentrating: quintIsConcentrating(shown["concentration"]),
+    hitPoints: hitPoints.deathSaves === "dead" ? "dead" : hitPoints,
+    concentrating: booleanField(shown, "concentrates"),
     paralyzed: booleanField(shown, "paralyzed"),
     armorClass: numberFromQuintInt(shown["armorClass"], "armorClass"),
     spells: quintSet(shown["spells"], "spells")
@@ -799,19 +873,6 @@ function quintCreatureProjection(
   };
 }
 
-const quintDeathSaves = (saves: Readonly<Record<string, unknown>>) => ({
-  successes: numberFromQuintInt(saves["successes"], "successes"),
-  failures: numberFromQuintInt(saves["failures"], "failures"),
-});
-
-function quintIsConcentrating(raw: unknown): unknown {
-  const tag = quintVariantTag(raw, "concentration");
-  if (tag === "NotStatedBySrd") return expect.any(Boolean);
-  if (tag === "Concentrates") return true;
-  if (tag === "DoesNotConcentrate") return false;
-  throw new Error(`Unknown concentration ${tag}.`);
-}
-
 function quintOfferedSpell(raw: unknown): string {
   const tag = quintVariantTag(raw, "offered spell");
   const value = quintVariantValue(raw, tag);
@@ -819,6 +880,31 @@ function quintOfferedSpell(raw: unknown): string {
     ? `coneOfCold ${numberFromQuintInt(value, "slot level")}`
     : quintSpell(value);
 }
+
+const STURDY: HitPoints = { current: 120, maximum: 120 };
+
+/** What Concentration and its spells leave on each creature. */
+function concentrationShown(play: BattlePlay) {
+  const shown = projection(play);
+  if (shown.question !== null) throw new Error("Expected no open question.");
+  const of = (name: Creature) => {
+    const { hitPoints: _hitPoints, ...rest } = shown.creatures[name];
+    return rest;
+  };
+  return { first: of("first"), second: of("second"), blaster: of("blaster") };
+}
+
+const UNAFFECTED = {
+  concentrating: false,
+  paralyzed: false,
+  armorClass: 10,
+  spells: [],
+} as const;
+const EVERYONE_UNAFFECTED = {
+  first: UNAFFECTED,
+  second: UNAFFECTED,
+  blaster: UNAFFECTED,
+} as const;
 
 describe("Concentration over several turns", () => {
   it(
@@ -844,14 +930,34 @@ describe("Concentration over several turns", () => {
 
   // rules-glossary.md:457: "half the damage taken (round down)".
   it.each([
-    { firstDie: 2, otherDice: 3, failedDc: 11, succeededDc: 10 }, // 23 and 11
-    { firstDie: 3, otherDice: 6, failedDc: 22, succeededDc: 11 }, // 45 and 22
+    {
+      firstDie: 2,
+      otherDice: 3,
+      failedDamage: 23,
+      failedDc: 11,
+      succeededDamage: 11,
+      succeededDc: 10,
+    },
+    {
+      firstDie: 3,
+      otherDice: 6,
+      failedDamage: 45,
+      failedDc: 22,
+      succeededDamage: 22,
+      succeededDc: 11,
+    },
   ])(
     "rounds half of odd damage down for the DC ($failedDc)",
-    ({ firstDie, otherDice, failedDc, succeededDc }) => {
-      const sturdy = { current: 120, maximum: 120 };
+    ({
+      firstDie,
+      otherDice,
+      failedDamage,
+      failedDc,
+      succeededDamage,
+      succeededDc,
+    }) => {
       const firstTurn = afterShieldOfFaith(
-        openedBattle(sturdy, sturdy),
+        openedBattle(STURDY, STURDY),
         "first",
       );
       const secondTurn = afterShieldOfFaith(
@@ -870,12 +976,119 @@ describe("Concentration over several turns", () => {
           otherDice,
         },
       );
+      const unblessed = { rollMode: "normal", blessDie: false };
       expect(projection(struck)).toEqual({
         question: "concentrationSavingThrows",
-        dcs: { first: failedDc, second: succeededDc },
+        saves: {
+          first: { ...unblessed, dc: failedDc, damage: failedDamage },
+          second: { ...unblessed, dc: succeededDc, damage: succeededDamage },
+        },
       });
     },
   );
+
+  // rules-glossary.md:455, and A85 for the spell that affects nobody.
+  it("ends the old spell when the target resists the new one", () => {
+    const shielded = afterShieldOfFaith(
+      afterCommand(openedBattle(STURDY, STURDY), "endTurn"),
+      "second",
+    );
+    expect(concentrationShown(shielded)).toEqual({
+      ...EVERYONE_UNAFFECTED,
+      second: {
+        concentrating: true,
+        paralyzed: false,
+        armorClass: 12,
+        spells: ["shieldOfFaith of second"],
+      },
+    });
+    const aRoundLater = afterCommand(
+      afterCommand(afterCommand(shielded, "endTurn"), "endTurn"),
+      "endTurn",
+    );
+    const resisted = afterWisdomSave(
+      afterHoldPersonCast(aRoundLater, "first"),
+      "first",
+      true,
+    );
+    expect(concentrationShown(resisted)).toEqual(EVERYONE_UNAFFECTED);
+  });
+
+  // rules-glossary.md:459 and playing-the-game.md:1229.
+  it("ends the spell on every creature when its caster drops to 0 Hit Points", () => {
+    const blessed = afterBless(
+      openedBattle({ current: 40, maximum: 60 }, STURDY),
+      CREATURES,
+    );
+    const asked = afterConeOfCold(
+      afterConeOfColdCast(
+        afterCommand(afterCommand(blessed, "endTurn"), "endTurn"),
+        5,
+      ),
+      {
+        slotLevel: 5,
+        saves: [{ creature: "first", succeeded: false }],
+        firstDie: 3,
+        otherDice: 6,
+      },
+    );
+    const dropped = afterConcentrationSaves(asked, {
+      first: true,
+      second: true,
+    });
+    expect(concentrationShown(dropped)).toEqual(EVERYONE_UNAFFECTED);
+  });
+
+  // rules-glossary.md:459, 1127.
+  it("ends the spell on every creature when its caster is Paralyzed", () => {
+    const blessed = afterBless(openedBattle(STURDY, STURDY), CREATURES);
+    const held = afterWisdomSave(
+      afterHoldPersonCast(afterCommand(blessed, "endTurn"), "first"),
+      "first",
+      false,
+    );
+    expect(concentrationShown(held)).toEqual({
+      first: {
+        ...UNAFFECTED,
+        paralyzed: true,
+        spells: ["holdPerson of second"],
+      },
+      second: { ...UNAFFECTED, concentrating: true },
+      blaster: UNAFFECTED,
+    });
+  });
+
+  // A85: death ends no effect, so there is still something to sustain.
+  it("goes on when the only creature under the spell dies", () => {
+    const shielded = afterShieldOfFaith(
+      openedBattle(STURDY, { current: 5, maximum: 10 }),
+      "second",
+    );
+    const died = afterConeOfCold(
+      afterConeOfColdCast(
+        afterCommand(afterCommand(shielded, "endTurn"), "endTurn"),
+        5,
+      ),
+      {
+        slotLevel: 5,
+        saves: [{ creature: "second", succeeded: false }],
+        firstDie: 3,
+        otherDice: 6,
+      },
+    );
+    expect(projection(died)).toMatchObject({
+      creatures: { second: { hitPoints: "dead" } },
+    });
+    expect(concentrationShown(died)).toEqual({
+      first: { ...UNAFFECTED, concentrating: true },
+      second: {
+        ...UNAFFECTED,
+        armorClass: 12,
+        spells: ["shieldOfFaith of first"],
+      },
+      blaster: UNAFFECTED,
+    });
+  });
 
   it("refuses to end Concentration that has already ended", () => {
     const standing = { current: 60, maximum: 60 };

@@ -14,13 +14,19 @@
 //   it ends only on the caster's own turn.
 // - #1454: an old Bless or Bane still changes the save against the caster's
 //   next Concentration spell. Here the caster of Bless has no spell with a save.
+//   The old spell ends when the casting starts, but the battle shows that only
+//   after the save, so the replay sees it only then.
 // - #1427: three features deal damage and ask for no save. None is used here.
+// - #1593: two creatures save their Concentration at the same time. The one
+//   whose turn it is orders the saves (rules-glossary.md:1297), so if the caster
+//   of Bless fails first, the other save has no d4. The battle keeps the d4. Only
+//   that d4 isn't compared.
 //
-// Left out, because the SRD doesn't say what is right:
-// - Damage to a caster whose spell affects no living creature. The core names
-//   that state, and the replay doesn't compare it.
-// - The d4 of Bless on a Concentration save. Two casters save at the same time,
-//   and the first result can end the Bless that the second would use.
+// Also not compared:
+// - #1241: how long a spell lasts. No walk reaches its end.
+// - The creatures, slots and offers while a question is open.
+// - The DC of a save against a spell. The battle names the caster's DC without a
+//   number.
 module battleRuntimeConcentrationBreakTeardownMbt {
   import battleRuntimeConcentrationLifecycle.* from "./battle-runtime-concentration-lifecycle"
   import hitPointDamage.* from "../shared-algebras/proofs/rule-core/hit-point-damage"
@@ -28,12 +34,24 @@ module battleRuntimeConcentrationBreakTeardownMbt {
 
   type Damage = { first: int, second: int }
 
+  type BlessDie =
+    | AddsBlessDie
+    | NoBlessDie
+    | OrderOfSavesDecides
+
+  type ConcentrationSave = {
+    creature: Creature,
+    damage: int,
+    dc: int,
+    blessDie: BlessDie,
+  }
+
   type Question =
     | NoQuestion
     | HoldPersonSave({ target: Creature, blessed: Set[Creature] })
-    | HoldPersonRepeatSave({ creature: Creature, blessed: Set[Creature] })
+    | HoldPersonRepeatSave({ creature: Creature, caster: Creature, blessed: Set[Creature] })
     | ConeOfColdSave({ dice: int, blessed: Set[Creature] })
-    | ConcentrationSaves({ damage: Damage, dcs: Set[{ creature: Creature, dc: int }] })
+    | ConcentrationSaves({ damage: Damage, saves: Set[ConcentrationSave] })
     | DeathSave({ creature: Creature, blessed: Set[Creature] })
 
   type OfferedSpell =
@@ -45,7 +63,7 @@ module battleRuntimeConcentrationBreakTeardownMbt {
     spells: Set[SpellOnCreature],
     armorClass: int,
     paralyzed: bool,
-    concentration: IsConcentrating,
+    concentrates: bool,
   }
 
   type Slots = { first: int, second: int, blasterLevel5: int, blasterLevel9: int }
@@ -59,7 +77,7 @@ module battleRuntimeConcentrationBreakTeardownMbt {
   var qSlots: Slots
   var qQuestion: Question
   var qOfferedSpells: Set[OfferedSpell]
-  var qMayEndConcentration: IsConcentrating
+  var qMayEndConcentration: bool
 
   pure val OWN_ARMOR_CLASS: int = 10
   pure val BLASTER_HIT_POINTS: int = 80
@@ -72,16 +90,28 @@ module battleRuntimeConcentrationBreakTeardownMbt {
     spells: spellsOn(battle, creature),
     armorClass: armorClassOf(battle, creature, OWN_ARMOR_CLASS),
     paralyzed: isParalyzed(battle, creature),
-    concentration: concentrationOf(battle, creature),
+    concentrates: concentrates(battle, creature),
   }
 
   pure def isAlive(battle: ConcentrationBattle, creature: Creature): bool =
     not(isDead(battle, creature))
 
   pure def blessed(battle: ConcentrationBattle): Set[Creature] =
-    creatures.filter(creature =>
-      isAlive(battle, creature) and isUnder(battle, creature, Bless)
-    )
+    creatures.filter(creature => isUnder(battle, creature, Bless))
+
+  // Bless can end before a creature saves only if its caster saves, too.
+  pure def blessDieOf(
+    battle: ConcentrationBattle,
+    creature: Creature,
+    savers: Set[Creature],
+  ): BlessDie = {
+    val casters = spellsOn(battle, creature)
+      .filter(effect => effect.spell == Bless)
+      .map(effect => effect.caster)
+    if (casters == Set()) NoBlessDie
+    else if (casters.subseteq(savers.exclude(Set(creature)))) OrderOfSavesDecides
+    else AddsBlessDie
+  }
 
   // spells.md:1144, 1146: 8d8, and 1d8 more for each slot level above 5.
   pure def coneOfColdDice(slotLevel: int): int = 8 + slotLevel - 5
@@ -101,12 +131,9 @@ module battleRuntimeConcentrationBreakTeardownMbt {
             .union(if (slots.blasterLevel9 > 0) Set(OffersConeOfCold(9)) else Set())
     }
 
-  // Scenario bound: the cone takes casters that live, and for whom the SRD says
-  // whether they concentrate.
+  // Scenario bound: the cone takes casters that live.
   pure def coneTargets(battle: ConcentrationBattle): Set[Creature] =
-    Set(FirstCaster, SecondCaster).filter(creature =>
-      isAlive(battle, creature) and concentrationOf(battle, creature) != NotStatedBySrd
-    )
+    Set(FirstCaster, SecondCaster).filter(creature => isAlive(battle, creature))
 
   action become(
     battle: ConcentrationBattle,
@@ -133,8 +160,7 @@ module battleRuntimeConcentrationBreakTeardownMbt {
         if (canAct and not(hasCast) and not(isIncapacitated(battle, acting)))
           spellsWithSlots(acting, slots)
         else Set(),
-      qMayEndConcentration' =
-        if (canAct) concentrationOf(battle, acting) else DoesNotConcentrate,
+      qMayEndConcentration' = (canAct and concentrates(battle, acting)),
     }
   }
 
@@ -289,20 +315,22 @@ module battleRuntimeConcentrationBreakTeardownMbt {
             first: damageTo(FirstCaster, firstSucceeds),
             second: damageTo(SecondCaster, secondSucceeds),
           }
-          val dcs = inCone
-            .filter(creature => needsConcentrationSave(qBattle, creature))
-            .map(creature => {
+          val savers = inCone.filter(creature => concentrates(qBattle, creature))
+          val saves = savers.map(creature => {
+            val taken = if (creature == FirstCaster) damage.first else damage.second
+            {
               creature: creature,
-              dc: concentrationSavingThrowDc(
-                if (creature == FirstCaster) damage.first else damage.second
-              ),
-            })
+              damage: taken,
+              dc: concentrationSavingThrowDc(taken),
+              blessDie: blessDieOf(qBattle, creature, savers),
+            }
+          })
           all {
             inCone.subseteq(coneTargets(qBattle)),
-            if (dcs == Set())
+            if (saves == Set())
               sameTurn(afterCone(qBattle, damage, true, true), NoQuestion)
             else
-              sameTurn(qBattle, ConcentrationSaves({ damage: damage, dcs: dcs })),
+              sameTurn(qBattle, ConcentrationSaves({ damage: damage, saves: saves })),
           }
         }
       | _ => all { false, sameTurn(qBattle, NoQuestion) }
@@ -325,7 +353,7 @@ module battleRuntimeConcentrationBreakTeardownMbt {
   // Scenario bound: not in the turn of the cast, or few spells would last.
   action doEndConcentration = all {
     not(qHasCast),
-    qMayEndConcentration == Concentrates,
+    qMayEndConcentration,
     sameTurn(afterConcentrationEnds(qBattle, qActing), NoQuestion),
   }
 
@@ -361,12 +389,14 @@ module battleRuntimeConcentrationBreakTeardownMbt {
     not(qTurnToStart),
     qOfferedSpells == Set() or
       (if (qActing == Blaster) coneTargets(qBattle) == Set()
-      else qMayEndConcentration == Concentrates),
+      else qMayEndConcentration),
     if (isParalyzed(qBattle, qActing))
       sameTurn(
         qBattle,
         HoldPersonRepeatSave({
           creature: qActing,
+          // Only this caster has Hold Person.
+          caster: SecondCaster,
           blessed: blessed(qBattle).intersect(Set(qActing)),
         }),
       )
@@ -378,7 +408,9 @@ module battleRuntimeConcentrationBreakTeardownMbt {
     match qQuestion {
       | HoldPersonRepeatSave(asked) =>
           startTurn(
-            if (succeeded) afterHoldPersonShakenOff(qBattle, asked.creature) else qBattle,
+            if (succeeded)
+              afterHoldPersonShakenOff(qBattle, asked.caster, asked.creature)
+            else qBattle,
             nextActing(qBattle, qActing),
           )
       | _ => all { false, sameTurn(qBattle, NoQuestion) }
