@@ -13,10 +13,6 @@ module battleRuntimeConcentration {
   import battleRuntimeModel.* from "./battle-runtime-model"
   import battleRuntimeMarkedRiders.* from "./battle-runtime-marked-riders"
 
-  pure def concentrationSavingThrowDc(damage: int): int = {
-    RC::concentrationSavingThrowDc(damage)
-  }
-
   pure def eldritchMindConcentrationSavingThrowMode(hasEldritchMind: bool): SavingThrowRollMode =
     if (hasEldritchMind)
       AdvantageSavingThrow

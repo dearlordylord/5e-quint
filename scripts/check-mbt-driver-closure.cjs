@@ -164,6 +164,8 @@ const BATTLE_RUNTIME_LEAF_MODULES = new Set([
   "battle-runtime-fill-kinds.qnt",
   "battle-runtime-hole-kinds.qnt",
   "battle-runtime-acid-arrow.qnt",
+  "battle-runtime-area-trigger-timing.qnt",
+  "battle-runtime-cloudkill-area-hazard.qnt",
   "battle-runtime-command-ordering.qnt",
   "battle-runtime-compelled-next-turn-behavior.qnt",
   "battle-runtime-duplicate-hit-interception.qnt",
@@ -175,6 +177,7 @@ const BATTLE_RUNTIME_LEAF_MODULES = new Set([
   "battle-runtime-marked-secondary-damage.qnt",
   "battle-runtime-movement-presentation-route-facts.qnt",
   "battle-runtime-ordinary-object-attack.qnt",
+  "battle-runtime-persistent-area-core.qnt",
   "battle-runtime-reaction-kinds.qnt",
   "battle-runtime-reducer-route.qnt",
   "battle-runtime-replay-equivalence.qnt",
@@ -187,6 +190,7 @@ const BATTLE_RUNTIME_LEAF_MODULES = new Set([
   "battle-runtime-sorcerous-burst-damage-choice.qnt",
   "battle-runtime-witness-protocol.qnt",
   "battle-runtime-weapon-attack-ordering.qnt",
+  "battle-runtime-zero-hit-point-mid-resolution.qnt",
   "rule-core-component-route.qnt",
 ]);
 

@@ -46,5 +46,7 @@ reaches real attack-roll and damage fills.
 
 Startup 20s, command 15s, seed 90s, answer 80 and automatic 40 limits are unchanged.
 These fixtures do not show all generator paths, legal battle completion,
-MCP play, Lean agreement or whole #1380 completion. No existing wrapper or CI
-job automatically runs this new standalone test.
+MCP play, Lean agreement or whole #1380 completion.
+`pnpm test:formal-engine-controls` prepares the engine, sheets and pool and runs
+this file in its own Node process. The separate nightly controls job runs that
+route and retains the logs and temporary evidence.

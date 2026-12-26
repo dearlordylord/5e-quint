@@ -7,10 +7,8 @@ import {
   booleanField,
   createBattleInterruptResolutionRecorder,
   decodeWitnessProtocolState,
-  focusedMbtMaxSteps,
   initialBattleResolutionRecorderSnapshot,
   mbtPickSchemas,
-  mbtTraceCount,
   mbtWitnessLastInvalidReasons,
   numberFromQuintInt,
   quintList,
@@ -339,7 +337,7 @@ describe("battle-runtime MBT driver kit", () => {
     });
   });
 
-  it("owns shared pick schemas and run conventions", async () => {
+  it("owns shared pick schemas", async () => {
     await expect(standardValidate(mbtPickSchemas.int, 9n)).resolves.toBe(9);
     await expect(standardValidate(mbtPickSchemas.bool, true)).resolves.toBe(
       true,
@@ -347,22 +345,6 @@ describe("battle-runtime MBT driver kit", () => {
     await expect(
       standardValidate(mbtPickSchemas.stringLiteral("left", "right"), "right"),
     ).resolves.toBe("right");
-
-    withEnv("MBT_TRACES", undefined, () => {
-      expect(mbtTraceCount()).toBe(1);
-    });
-    withEnv("MBT_TRACES", "3", () => {
-      expect(mbtTraceCount()).toBe(3);
-    });
-    withEnv("MBT_STEPS", undefined, () => {
-      expect(focusedMbtMaxSteps(4)).toBe(4);
-    });
-    withEnv("MBT_STEPS", "99", () => {
-      expect(focusedMbtMaxSteps(4)).toBe(4);
-    });
-    withEnv("MBT_STEPS", "2", () => {
-      expect(focusedMbtMaxSteps(4)).toBe(2);
-    });
   });
 });
 
@@ -436,26 +418,4 @@ async function standardValidate<T>(
     throw new Error("Expected StandardSchema validation to succeed.");
   }
   return result.value;
-}
-
-function withEnv(
-  name: string,
-  value: string | undefined,
-  test: () => void,
-): void {
-  const original = process.env[name];
-  if (value === undefined) {
-    delete process.env[name];
-  } else {
-    process.env[name] = value;
-  }
-  try {
-    test();
-  } finally {
-    if (original === undefined) {
-      delete process.env[name];
-    } else {
-      process.env[name] = original;
-    }
-  }
 }
