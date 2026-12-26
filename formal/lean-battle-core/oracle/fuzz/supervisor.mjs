@@ -70,7 +70,7 @@ export async function crew(jobs, { workerURL, parallel, seedMilliseconds, startu
           } else if (message.type === "result") {
             if (active) return fail("protocol-error");
             clearTimeout(clock);
-            done(job, message.value, { id, checkpointDir: directory });
+            done(job, message.value, { id, checkpointDir: directory, attempt, active });
             job = jobs.shift();
             if (job) return dispatch();
             finished = true;
@@ -83,7 +83,7 @@ export async function crew(jobs, { workerURL, parallel, seedMilliseconds, startu
         child.on("error", (error) => fail(`worker-error: ${error.message}`));
         child.on("exit", (code, signal) => {
           clearTimeout(clock);
-          if (!finished && job) done(job, null, failure ?? { cause: "worker-exit", id, checkpointDir: directory, attempt, code, signal });
+          if (!finished && job) done(job, null, failure ?? { cause: "worker-exit", id, checkpointDir: directory, attempt, active, code, signal });
           finished = true;
           over();
         });

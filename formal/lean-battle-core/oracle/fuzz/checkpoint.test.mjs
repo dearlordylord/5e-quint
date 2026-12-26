@@ -12,8 +12,10 @@ let serial = 0;
 function fresh(commandLines = ["command"]) {
   const directory = path.join(root, String(++serial));
   const checkpoint = new Checkpoint(directory, "job", 1);
+  checkpoint.begin({ setup });
   checkpoint.attempt = 1;
   checkpoint.begin({ setup, by: "fighter", commandLines, priorResult: output() });
+  checkpoint.armed();
   checkpoint.candidate("proposal", [commandLines], [commandLines.length]);
   return checkpoint;
 }
@@ -98,4 +100,45 @@ malformed("out-of-range accepted ordinal", (_base, current) => { current.accepte
 malformed("invalid pending ordinal", (_base, current) => { current.pendingOperation = { ...current.acceptedOperations[0], ordinal: -1 }; });
 malformed("stale identity", (_base, current) => { current.id = "other"; });
 malformed("invalid snapshot", (_base, current) => { current.snapshot.steps = [{ ...step, inputs: 42 }]; });
-console.log(`Checkpoint controls passed. Committed/refused/selection boundaries, last finding, reordered source indices, buffered/rejected non-acceptance and eleven malformed shapes. Evidence ${root}`);
+
+function unarmed() {
+  const checkpoint = fresh(["end"]);
+  checkpoint.candidate("lines", ["end"]);
+  checkpoint.line("begin", 0, "end");
+  checkpoint.line("end", 0, "end");
+  checkpoint.committed([step]);
+  checkpoint.idle([step], { ...output(), found: [priorFinding] });
+  checkpoint.attempt = 2;
+  checkpoint.begin({ setup, by: "fighter", commandLines: ["command"], priorSteps: [step], priorResult: { ...output(), found: [priorFinding] } });
+  return checkpoint;
+}
+const unpublished = unarmed();
+assert.equal(readCheckpoint(unpublished.directory, "job", 2).current.state, "unarmed", "an already armed parent can recover before the worker activates");
+assert.equal(readCheckpoint(unpublished.directory, "job", 1, { unarmedAfter: 1 }).current.state, "unarmed");
+assert.throws(() => unpublished.candidate("lines", ["command"]), /before armed acknowledgement/);
+function invalidUnarmed(label, change, active = null, cause = "seed-timeout") {
+  const checkpoint = unarmed(), { base, current } = read(checkpoint);
+  change(base, current, checkpoint);
+  atomic(path.join(checkpoint.directory, current.baseFile), base);
+  atomic(path.join(checkpoint.directory, "current.json"), current);
+  const result = failedBattle({ seed: 1 }, { cause, id: "job", checkpointDir: checkpoint.directory, attempt: 1, active });
+  assert.equal(result.replayPath, undefined, label);
+  assert.deepEqual(result.found, [], label);
+  assert.match(result.failures[0].text, /checkpoint error/, label);
+}
+invalidUnarmed("parent active blocks adjacent recovery", () => {}, { attempt: 1 });
+invalidUnarmed("command clock blocks adjacent recovery", () => {}, null, "command-timeout");
+invalidUnarmed("armed adjacent record rejected", (_base, current) => { current.state = "active"; current.phase = "armed"; });
+invalidUnarmed("future N+2 rejected", (_base, current) => { current.attempt = 3; });
+invalidUnarmed("unarmed work rejected", (_base, current) => { current.candidate = 1; });
+invalidUnarmed("unarmed nonempty input rejected", (_base, current) => { current.inputs = ["command"]; });
+invalidUnarmed("unarmed phase rejected", (_base, current) => { current.phase = "armed"; });
+invalidUnarmed("wrong previous identity rejected", (base, _current, checkpoint) => {
+  const file = path.join(checkpoint.directory, base.previousBaseFile), previous = JSON.parse(fs.readFileSync(file));
+  atomic(file, { ...previous, id: "foreign" });
+});
+invalidUnarmed("rewritten committed history rejected", (base, current) => {
+  base.priorSteps[0] = { by: "fighter", lines: ["dodge"], inputs: ["dodge"] };
+  current.snapshot.steps = structuredClone(base.priorSteps);
+});
+console.log(`Checkpoint controls passed. Committed/refused/selection boundaries, durable finding, reordered/buffered/rejected lines, malformed shapes, exact/adjacent unarmed recovery and invalid parent/phase/history rejection. Evidence ${root}`);

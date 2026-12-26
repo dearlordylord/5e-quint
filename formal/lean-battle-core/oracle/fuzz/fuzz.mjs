@@ -33,7 +33,7 @@ async function worker() {
     return new Promise((resolve) => {
       waiting = { type, resolve };
       process.send({ type, id: job.id, attempt: checkpoint.attempt });
-    }).then(() => { if (type === "end") inCommand = false; });
+    }).then(() => { if (type === "begin") checkpoint.armed(); if (type === "end") inCommand = false; });
   }
   let currentDuel, currentOut;
   async function replay({ base, current }) {
@@ -163,7 +163,8 @@ async function worker() {
 
 /** Gives the jobs to `JOBS` processes. One that is silent for too long is killed, and its job counts as timed out. */
 export function preserve(job, cause, attempt) {
-  const evidence = readCheckpoint(job.checkpointDir, job.id, attempt), { base, current } = evidence;
+  const unarmedAfter = job.active === null && cause !== "command-timeout" ? attempt : undefined;
+  const evidence = readCheckpoint(job.checkpointDir, job.id, attempt, { unarmedAfter }), { base, current } = evidence;
   const pendingInputs = current.state === "active" && !current.candidateCommitted ? current.inputs : [];
   const replay = { ...base.setup, inputs: [...current.snapshot.steps.flatMap((step) => step.inputs), ...pendingInputs] };
   const stem = `${cause}-${base.attempt}-${current.candidate}`;

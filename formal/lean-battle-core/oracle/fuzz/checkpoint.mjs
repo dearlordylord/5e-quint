@@ -15,16 +15,22 @@ export class Checkpoint {
   }
 
   begin({ setup, priorSteps = [], priorResult = { seed: this.seed, failures: [], found: [], contents: [] }, by = null, commandLines = [] }) {
-    const base = { id: this.id, seed: this.seed, attempt: this.attempt, setup, priorSteps, priorResult, by, commandLines };
+    const base = { id: this.id, seed: this.seed, attempt: this.attempt, previousBaseFile: this.record?.baseFile ?? null, setup, priorSteps, priorResult, by, commandLines };
     const baseFile = `attempt-${this.attempt}-${++this.revision}.json`;
     atomic(path.join(this.directory, baseFile), base);
-    this.record = { id: this.id, attempt: this.attempt, baseFile, candidate: 0, state: this.attempt ? "active" : "setup", candidateCommitted: false, snapshot: { steps: priorSteps, result: priorResult }, phase: "setup", mode: "setup", inputs: [], batchEnds: [], completedLines: [], pendingLine: null, acceptedOperations: [], pendingOperation: null, counts: { operations: 0 } };
+    this.record = { id: this.id, attempt: this.attempt, baseFile, candidate: 0, state: this.attempt ? "unarmed" : "setup", candidateCommitted: false, snapshot: { steps: priorSteps, result: priorResult }, phase: "setup", mode: "setup", inputs: [], batchEnds: [], completedLines: [], pendingLine: null, acceptedOperations: [], pendingOperation: null, counts: { operations: 0 } };
     this.save();
   }
 
   save() { atomic(path.join(this.directory, "current.json"), this.record); }
   phase(phase) { this.record.phase = phase; this.save(); }
+  armed() {
+    if (this.record.state !== "unarmed") throw Error("attempt is not awaiting an armed acknowledgement");
+    this.record.state = "active";
+    this.phase("armed");
+  }
   candidate(mode, inputs, batchEnds = []) {
+    if (this.record.state !== "active") throw Error("candidate work before armed acknowledgement");
     Object.assign(this.record, { candidate: this.record.candidate + 1, state: "active", candidateCommitted: false, mode, inputs: structuredClone(inputs), batchEnds: [...batchEnds], completedLines: [], pendingLine: null, acceptedOperations: [], pendingOperation: null, counts: { operations: 0 }, phase: mode });
     this.save();
   }
@@ -62,7 +68,7 @@ export class Checkpoint {
   }
 }
 
-export function readCheckpoint(directory, id, attempt) {
+export function readCheckpoint(directory, id, attempt, { unarmedAfter } = {}) {
   try {
     const current = JSON.parse(fs.readFileSync(path.join(directory, "current.json"), "utf8"));
     const object = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -77,11 +83,18 @@ export function readCheckpoint(directory, id, attempt) {
     function result(value) {
       return object(value) && Number.isSafeInteger(value.seed) && Array.isArray(value.failures) && value.failures.every((failure) => object(failure) && text(failure.kind) && typeof failure.text === "string") && Array.isArray(value.found) && value.found.every((finding) => object(finding) && text(finding.sig) && typeof finding.text === "string" && object(finding.setup) && steps(finding.steps, false) && (finding.independentLaw === undefined || typeof finding.independentLaw === "boolean")) && strings(value.contents) && (value.words === undefined || strings(value.words)) && ["wanted", "refused", "tried"].every((key) => value[key] === undefined || integer(value[key]));
     }
-    require(object(current) && current.id === id && integer(current.attempt) && (attempt === undefined || current.attempt === attempt), "job or attempt identity");
+    const adjacent = integer(attempt) && unarmedAfter === attempt && current?.attempt === attempt + 1;
+    require(object(current) && current.id === id && integer(current.attempt) && (attempt === undefined || current.attempt === attempt || adjacent), "job or attempt identity");
     require(typeof current.baseFile === "string" && new RegExp(`^attempt-${current.attempt}-[1-9][0-9]*\\.json$`).test(current.baseFile), "base reference");
     const base = JSON.parse(fs.readFileSync(path.join(directory, current.baseFile), "utf8"));
-    require(object(base) && base.id === id && base.attempt === current.attempt && Number.isSafeInteger(base.seed) && object(base.setup) && Array.isArray(base.setup.roster) && base.setup.roster.every((entry) => object(entry) && text(entry.id) && text(entry.sheet)) && steps(base.priorSteps) && result(base.priorResult) && base.priorResult.seed === base.seed && strings(base.commandLines) && (base.attempt ? text(base.by) && base.commandLines.length > 0 : base.by === null && base.commandLines.length === 0), "attempt base");
-    require(integer(current.candidate) && ["setup", "active", "idle"].includes(current.state) && ["setup", "proposal", "lines", "block", "idle"].includes(current.mode) && text(current.phase) && typeof current.candidateCommitted === "boolean" && inputs(current.inputs) && Array.isArray(current.batchEnds) && object(current.counts) && integer(current.counts.operations), "candidate shape");
+    const reference = (file, number) => typeof file === "string" && new RegExp(`^attempt-${number}-[1-9][0-9]*\\.json$`).test(file);
+    const baseShape = (value) => object(value) && value.id === id && integer(value.attempt) && Number.isSafeInteger(value.seed) && object(value.setup) && Array.isArray(value.setup.roster) && value.setup.roster.every((entry) => object(entry) && text(entry.id) && text(entry.sheet)) && steps(value.priorSteps) && result(value.priorResult) && value.priorResult.seed === value.seed && strings(value.commandLines) && (value.attempt ? text(value.by) && value.commandLines.length > 0 && reference(value.previousBaseFile, value.attempt - 1) : value.by === null && value.commandLines.length === 0 && (value.previousBaseFile === null || reference(value.previousBaseFile, 0)));
+    require(baseShape(base) && base.attempt === current.attempt, "attempt base");
+    if (base.attempt) {
+      const previous = JSON.parse(fs.readFileSync(path.join(directory, base.previousBaseFile), "utf8"));
+      require(baseShape(previous) && previous.attempt === base.attempt - 1 && previous.seed === base.seed && JSON.stringify(previous.setup) === JSON.stringify(base.setup) && base.priorSteps.length >= previous.priorSteps.length && base.priorSteps.length <= previous.priorSteps.length + (previous.attempt ? 1 : 0) && previous.priorSteps.every((step, index) => ["by", "lines", "inputs"].every((key) => JSON.stringify(step[key]) === JSON.stringify(base.priorSteps[index][key]))) && (base.priorSteps.length === previous.priorSteps.length || base.priorSteps.at(-1).by === previous.by && previous.commandLines.every((line, index) => base.priorSteps.at(-1).lines[index] === line)) && previous.priorResult.found.every((finding, index) => JSON.stringify(finding) === JSON.stringify(base.priorResult.found[index])) && previous.priorResult.failures.every((failure, index) => JSON.stringify(failure) === JSON.stringify(base.priorResult.failures[index])), "previous attempt prefix");
+    }
+    require(integer(current.candidate) && ["setup", "unarmed", "active", "idle"].includes(current.state) && ["setup", "proposal", "lines", "block", "idle"].includes(current.mode) && text(current.phase) && typeof current.candidateCommitted === "boolean" && inputs(current.inputs) && Array.isArray(current.batchEnds) && object(current.counts) && integer(current.counts.operations), "candidate shape");
     const lines = current.inputs.flat();
     if (current.mode === "proposal") {
       require(current.state === "active" && current.inputs.length === 1 && Array.isArray(current.inputs[0]) && current.batchEnds.length > 0 && current.batchEnds.every((end, index) => integer(end, 1) && end <= lines.length && (!index || end > current.batchEnds[index - 1])) && current.batchEnds[0] === base.commandLines.length && current.batchEnds.at(-1) === lines.length && base.commandLines.every((line, index) => lines[index] === line), "proposal batches");
@@ -89,7 +102,7 @@ export function readCheckpoint(directory, id, attempt) {
       require(current.batchEnds.length === 0, "non-proposal batches");
       if (current.mode === "lines") require(current.state === "active" && current.inputs.length > 0 && current.inputs.every(text), "separate lines");
       if (current.mode === "block") require(current.state === "active" && current.inputs.length === 1 && Array.isArray(current.inputs[0]), "block inputs");
-      if (["idle", "setup"].includes(current.mode)) require(current.inputs.length === 0 && (current.mode === "idle" ? current.state === "idle" : ["setup", "active"].includes(current.state)), "empty candidate");
+      if (["idle", "setup"].includes(current.mode)) require(current.inputs.length === 0 && (current.mode === "idle" ? current.state === "idle" : ["setup", "unarmed", "active"].includes(current.state)), "empty candidate");
     }
     require(current.candidate >= (lines.length ? 1 : 0), "candidate ordinal");
     const lineIndex = (index) => integer(index) && index < lines.length;
@@ -101,6 +114,8 @@ export function readCheckpoint(directory, id, attempt) {
     require(current.pendingOperation === null || operation(current.pendingOperation) && current.pendingOperation.ordinal === current.counts.operations && !current.acceptedOperations.some((entry) => entry.ordinal === current.pendingOperation.ordinal) && current.pendingOperation.tag === undefined, "pending operation");
     require(object(current.snapshot) && steps(current.snapshot.steps) && result(current.snapshot.result) && current.snapshot.result.seed === base.seed && current.snapshot.steps.length >= base.priorSteps.length && current.snapshot.steps.length <= base.priorSteps.length + (base.attempt ? 1 : 0) && base.priorSteps.every((step, index) => ["by", "lines", "inputs"].every((key) => JSON.stringify(step[key]) === JSON.stringify(current.snapshot.steps[index][key]))) && base.priorResult.found.every((finding, index) => JSON.stringify(finding) === JSON.stringify(current.snapshot.result.found[index])) && base.priorResult.failures.every((failure, index) => JSON.stringify(failure) === JSON.stringify(current.snapshot.result.failures[index])), "committed snapshot");
     if (current.state !== "active") require(!current.candidateCommitted && current.pendingLine === null && current.pendingOperation === null && current.completedLines.length === 0 && current.acceptedOperations.length === 0 && current.counts.operations === 0, "inactive command");
+    if (current.state === "unarmed") require(current.attempt > 0 && current.candidate === 0 && current.mode === "setup" && ["setup", "begin"].includes(current.phase) && current.snapshot.steps.length === base.priorSteps.length && JSON.stringify(current.snapshot.result) === JSON.stringify(base.priorResult), "unarmed publication");
+    if (adjacent) require(current.state === "unarmed", "adjacent unarmed attempt");
     if (current.candidateCommitted) require(current.state === "active" && current.snapshot.steps.length === base.priorSteps.length + 1 && JSON.stringify(current.snapshot.steps.at(-1).inputs) === JSON.stringify(current.inputs) && current.pendingLine === null && current.pendingOperation === null, "committed candidate");
     else if (current.state === "active") require(current.snapshot.steps.length === base.priorSteps.length, "uncommitted candidate");
     return { base, current };

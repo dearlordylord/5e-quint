@@ -17,10 +17,11 @@ async function batch(jobs, label) {
   atomic(path.join(root, "progress.json"), { measurements, results });
 }
 for (let start = 1; start <= 24; start += 6) await batch(Array.from({ length: 6 }, (_, index) => ({ seed: start + index })), "random-seeds");
-const fixtures = ["port-cloudkill", "port-spirit-guardians", "port-command-grovel", "port-mass-cure-wounds", "port-fireball-slot-9"];
-await batch(fixtures.map((name, index) => {
+const fixtures = [{ name: "port-cloudkill" }, { name: "port-spirit-guardians" }, { name: "port-command-grovel" }, { name: "port-cloudkill", command: "cloudkill ogre fighter" }, { name: "port-fireball-slot-9" }];
+await batch(fixtures.map(({ name, command }, index) => {
   const fixture = JSON.parse(fs.readFileSync(new URL(`../cases/${name}.json`, import.meta.url), "utf8"));
   fixture.generatedAnswers = true;
+  if (command) fixture.inputs[0][0] = command;
   if (name === "port-fireball-slot-9") fixture.inputs = fixture.inputs.slice(0, -1); // Deliberate refused second level-nine cast is not a clean timing sample.
   return { seed: 300_001 + index, fixture };
 }), "supported-multitarget-and-continuation-fixtures");
