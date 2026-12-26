@@ -3,7 +3,10 @@
 // table decides what the hit spends. .references/srd-5.2.1/rules-glossary.md:1497
 // (Unarmed Strike): "Bludgeoning damage equal to 1 plus your Strength modifier".
 import { describe, expect, it } from "vitest";
-import { createsCharacter } from "./character-over-tools.test-support.ts";
+import {
+  accepted,
+  createsCharacter,
+} from "./character-over-tools.test-support.ts";
 import {
   attacksFrom,
   hits,
@@ -20,6 +23,7 @@ import {
   Table,
 } from "./damage-reaction-table.test-support.ts";
 import { merges } from "./wild-shape-monk.test-support.ts";
+import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
 const HERO = "hero";
 const OGRE_HIT_POINTS = 68;
@@ -28,7 +32,7 @@ const OGRE_HIT_POINTS = 68;
 async function startsBesideOgre(
   table: Table,
   character: Omit<Parameters<typeof createsCharacter>[1], "name">,
-): Promise<void> {
+): Promise<string> {
   const characterId = await createsCharacter(table, {
     name: HERO,
     ...character,
@@ -55,6 +59,30 @@ async function startsBesideOgre(
       },
     ],
   });
+  return characterId;
+}
+
+async function smiteUseOnSheet(
+  table: Table,
+  characterId: string,
+  expended: number,
+) {
+  expect(await accepted(table, "list_characters", {})).toMatchObject({
+    characters: expect.arrayContaining([
+      expect.objectContaining({
+        characterId,
+        resources: expect.arrayContaining([
+          {
+            tag: "spellAccessFreeCast",
+            sourceUnitId: "paladin_paladins_smite",
+            spellId: "divine_smite",
+            count: 1,
+            expended,
+          },
+        ]),
+      }),
+    ]),
+  });
 }
 
 const chooses =
@@ -72,6 +100,7 @@ async function lostTo(
   table: Table,
   attack: string,
   decisions: readonly Answer[],
+  withoutSmite?: number,
 ): Promise<number> {
   const waits = (hole: Json) => {
     if (hole.kind === "triggeredUseDecision") throw new Error(isUndecided);
@@ -89,8 +118,18 @@ async function lostTo(
     await table.played("read_battle_state", {}),
     decisions,
   );
+  const lost = OGRE_HIT_POINTS - (hitPointsOf(played, OGRE) ?? Number.NaN);
+  if (withoutSmite !== undefined) {
+    expect(lost).toBe(8);
+    table.shows({
+      unitId: "divine_smite",
+      place: "battle",
+      withRecord: lost,
+      withoutRecord: withoutSmite,
+    });
+  }
   await table.goesOn();
-  return OGRE_HIT_POINTS - (hitPointsOf(played, OGRE) ?? Number.NaN);
+  return lost;
 }
 
 const PALADIN = {
@@ -122,23 +161,29 @@ describe.each(SURFACES)(
   (surface) => {
     // Strength 17: 1 + 3. spells.md:1882 (Divine Smite): "The target takes an
     // extra 2d8 Radiant damage from the attack", twos here.
-    it.each([
-      ["declines every smite", [chooses("decline")], 4],
-      [
-        "casts Divine Smite",
-        [inTurn(chooses("use")), ifAsked(chooses("decline")), rollsTwos],
-        8,
-      ],
-    ] as const)(
-      "a Paladin's Unarmed Strike when the Paladin %s",
-      async (_what, decisions, lost) => {
-        await Table.openSaved(surface, async (table) => {
-          await startsBesideOgre(table, PALADIN);
-          expect(await lostTo(table, "Unarmed Strike", decisions)).toBe(lost);
-        });
-      },
-      180_000,
-    );
+    it("Divine Smite adds four damage to the Paladin's Unarmed Strike", async () => {
+      let withoutSmite = Number.NaN;
+      await Table.openSaved(surface, async (table) => {
+        const characterId = await startsBesideOgre(table, PALADIN);
+        withoutSmite = await lostTo(table, "Unarmed Strike", [
+          chooses("decline"),
+        ]);
+        expect(withoutSmite).toBe(4);
+        await smiteUseOnSheet(table, characterId, 0);
+      });
+      await Table.openSaved(surface, async (table) => {
+        const characterId = await startsBesideOgre(table, PALADIN);
+        expect(
+          await lostTo(
+            table,
+            "Unarmed Strike",
+            [inTurn(chooses("use")), ifAsked(chooses("decline")), rollsTwos],
+            withoutSmite,
+          ),
+        ).toBe(8);
+        await smiteUseOnSheet(table, characterId, 1);
+      });
+    }, 300_000);
 
     // classes.md:3612 (Primal Strike): "you can cause the target to take an
     // extra 1d8". animals.md:5313 (Rat, Bite): "1 Piercing damage". The Wolf has
@@ -162,3 +207,5 @@ describe.each(SURFACES)(
     );
   },
 );
+
+playsGoOnRecord(import.meta.filename);
