@@ -129,14 +129,10 @@ function dominatePersonInvocationFromSpell(input: {
   }
   /* v8 ignore stop -- @preserve */
 
-  const span = spell.mechanics.duration.upTo;
-  const duration = timeSpanDuration({
-    unit: span.unit,
-    amount: (span.upcastTiers ?? []).reduce(
-      (amount, tier) => (tier.atSlot <= input.castLevel ? tier.amount : amount),
-      span.amount,
-    ),
-  });
+  const duration = dominatePersonDuration(
+    spell.mechanics.duration.upTo,
+    input.castLevel,
+  );
   /* v8 ignore start -- @preserve -- Authored positive duration tiers are accepted by the elapsed-time parser. */
   if (Result.isFailure(duration)) {
     return characterSheetIssue(
@@ -169,6 +165,22 @@ function dominatePersonInvocationFromSpell(input: {
       target: input.target,
       duration: duration.success,
     }),
+  });
+}
+
+function dominatePersonDuration(
+  span: Extract<
+    CharacterSheetSpellSource["mechanics"]["duration"],
+    { readonly kind: "concentration" }
+  >["upTo"],
+  castLevel: SpellSlotLevel,
+) {
+  return timeSpanDuration({
+    unit: span.unit,
+    amount: (span.upcastTiers ?? []).reduce(
+      (amount, tier) => (tier.atSlot <= castLevel ? tier.amount : amount),
+      span.amount,
+    ),
   });
 }
 

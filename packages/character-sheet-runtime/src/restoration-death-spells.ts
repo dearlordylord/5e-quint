@@ -730,15 +730,17 @@ function isRaiseDeadRevivalEffect(
     typeof effect["hitPoints"] === "number" &&
     effect["spiritConsent"] === "can_refuse" &&
     effect["missingBodyParts"] === "not_restored" &&
-    Array.isArray(effect["excludedCreatureTypes"]) &&
-    effect["excludedCreatureTypes"].length === 1 &&
-    effect["excludedCreatureTypes"][0] === "undead" &&
+    isUndeadExclusion(effect["excludedCreatureTypes"]) &&
     isRecord(effect["returningOngoingEffects"])
   );
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
   return typeof value === "object" && value !== null;
+}
+
+function isUndeadExclusion(value: unknown): value is readonly ["undead"] {
+  return Array.isArray(value) && value.length === 1 && value[0] === "undead";
 }
 
 function supportedGreaterRestorationConditions(
