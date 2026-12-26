@@ -1,4 +1,13 @@
 -- Raise Dead - SRD 5.2.1 Spell, level 5, Necromancy.
+--
+-- PARTIAL. The revival effect can't say these (SRD 5.2.1
+-- spells.md:4482-4486):
+--   • it neutralizes the poisons that affected the creature at death;
+--   • it closes all mortal wounds;
+--   • the returned creature takes a -4 penalty to D20 Tests, reduced by 1
+--     at each Long Rest until it is 0.
+-- The spell failing on a creature that lacks an integral body part is the
+-- caster's procedure; the record only says parts are not restored.
 
 let raiseDead =
       { kind = "spell"
