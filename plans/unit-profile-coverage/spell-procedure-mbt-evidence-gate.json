@@ -16,13 +16,13 @@
       "metrics": {
         "evidenceRows": {
           "denominator": 128,
-          "numerator": 124,
-          "percent": "96.9%"
+          "numerator": 113,
+          "percent": "88.3%"
         },
         "openGapRows": {
           "denominator": 128,
-          "numerator": 4,
-          "percent": "3.1%"
+          "numerator": 15,
+          "percent": "11.7%"
         },
         "spellProcedureProfiles": {
           "denominator": 33,
@@ -164,6 +164,41 @@
             }
           ],
           "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.DANCING_LIGHTS_EMITTER_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle Dancing Lights source-owned emitter identities, Dim Light projection, Bonus Action reposition, spacing and range expiry, Concentration, and cleanup",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-dancing-lights-movable-dim-light",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-light-emitters.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-light-spell-lifecycle.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "dancing_lights"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
@@ -283,6 +318,209 @@
             }
           ],
           "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.SAVE_GATED_ATTACK_ROLL_ADVANTAGE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle failed-save spell attack-roll Advantage effects from Saving Throw holes through active-effect application, Dim Light emitter projection, and Attack Roll projection",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-attack-roll-advantage-save",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-faerie-fire.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-facts.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-roll-and-visibility-facts.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-faerie-fire-attacker-sight.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-light-emitters.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "faerie_fire"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.FEATHER_FALL_MITIGATION_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle Feather Fall falling Reaction, target admission, per-target mitigation effect, descent-rate projection, landing cleanup, and table-elevation boundary",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-feather-fall-mitigation",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-falling-creature-mitigation-reaction.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-feather-fall.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "feather_fall"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.GREASE_GROUND_HAZARD_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle Grease ground hazard lifecycle, Difficult Terrain movement evidence, recurring Dexterity saves, Prone application, and cleanup",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-grease-ground-hazard",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-persistent-area-core.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-area-trigger-timing.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-grease-ground-hazard.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "grease"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.CONDITION_IMMUNITY_TURN_START_TEMPORARY_HIT_POINTS",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle spell condition immunity with start-turn Temporary Hit Point refresh and concentration cleanup",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-condition-immunity-turn-start-temporary-hit-points",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-restoration-and-buffs.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-timed-effects.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-concentration.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "heroism"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.MARKED_DAMAGE_RIDER_TRANSFER",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle marked-damage spell riders for attack-roll damage, Concentration duration, and zero-Hit-Point transfer timing",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-mark-and-hex.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-marked-damage-rider",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-marked-riders.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-marked-spells.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-concentration.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "hex"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
@@ -392,6 +630,217 @@
           "runtime": "battle",
           "tag": "obligation-evidence",
           "unitId": "hideous_laughter"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.MARKED_DAMAGE_RIDER_TRANSFER",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle marked-damage spell riders for attack-roll damage, Concentration duration, and zero-Hit-Point transfer timing",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-mark-and-hex.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-marked-damage-rider",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-marked-riders.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-marked-spells.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-concentration.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "hunters_mark"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.JUMP_MOVEMENT_REPLACEMENT_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle Jump target admission, one-minute active effect, once-per-target-turn jump movement replacement, landing witnesses, Prone result, and cleanup",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-jump-movement-replacement",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-fixed-cost-movement-replacement.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-jump-movement.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "jump"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.OBJECT_LIGHT_EMITTER_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle object-attached light emitter target admission, Bright and Dim Light projection, duration or until-dispelled persistence, recast replacement, and opaque-cover boundary",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-object-light",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-light-emitters.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-light-spell-lifecycle.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-timed-effects.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-end-of-turn-light-expiration.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "light"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.DAMAGE.TYPE_CHOICE_AND_REDUCTION",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle damage type choice and Resistance spell damage-reduction rolls feed by-type damage math and once-per-turn use state",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-damage-reduction",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/damage-component-adjustments.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-damage-type-adjustment.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-spell-lifecycle-bridge.qnt",
+              "role": "bridge"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-chosen-damage-resistance.qnt",
+              "role": "proof-only"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "resistance"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SANCTUARY.TARGETING_INTERDICTION",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle Sanctuary ward creation, direct-targeting interdiction, replacement target selection, area-effect exclusion, and target-action early end",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sanctuary-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-sanctuary-targeting-interdiction",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-targeting-save-interdiction.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-sanctuary.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-sanctuary-spell-resolution.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-actor-combatants.qnt",
+              "role": "proof-only"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-target-action-effect-early-end.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "sanctuary"
         },
         {
           "evidenceStatus": "gap",
@@ -2336,32 +2785,26 @@
           "unitId": "cure_wounds"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.DANCING_LIGHTS_EMITTER_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle Dancing Lights source-owned emitter identities, Dim Light projection, Bonus Action reposition, spacing and range expiry, Concentration, and cleanup",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-dancing-lights-movable-dim-light",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-light-emitters.qnt",
@@ -3257,32 +3700,26 @@
           "unitId": "expeditious_retreat"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.SAVE_GATED_ATTACK_ROLL_ADVANTAGE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle failed-save spell attack-roll Advantage effects from Saving Throw holes through active-effect application, Dim Light emitter projection, and Attack Roll projection",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-attack-roll-advantage-save",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-faerie-fire.qnt",
@@ -3504,32 +3941,26 @@
           "unitId": "feather_fall"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.FEATHER_FALL_MITIGATION_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle Feather Fall falling Reaction, target admission, per-target mitigation effect, descent-rate projection, landing cleanup, and table-elevation boundary",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-feather-fall-mitigation",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-falling-creature-mitigation-reaction.qnt",
@@ -3794,32 +4225,26 @@
           "unitId": "grease"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.GREASE_GROUND_HAZARD_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle Grease ground hazard lifecycle, Difficult Terrain movement evidence, recurring Dexterity saves, Prone application, and cleanup",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-grease-ground-hazard",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-persistent-area-core.qnt",
@@ -4530,32 +4955,26 @@
           "unitId": "hellish_rebuke"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.CONDITION_IMMUNITY_TURN_START_TEMPORARY_HIT_POINTS",
           "obligationStatus": "covered",
           "obligationTitle": "Battle spell condition immunity with start-turn Temporary Hit Point refresh and concentration cleanup",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-condition-immunity-turn-start-temporary-hit-points",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-restoration-and-buffs.qnt",
@@ -4575,8 +4994,13 @@
           "unitId": "heroism"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.MARKED_DAMAGE_RIDER_TRANSFER",
           "obligationStatus": "covered",
@@ -4587,24 +5011,13 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-mark-and-hex.test.ts"
             },
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-marked-damage-rider",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-marked-riders.qnt",
@@ -4743,8 +5156,13 @@
           "unitId": "hideous_laughter"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.MARKED_DAMAGE_RIDER_TRANSFER",
           "obligationStatus": "covered",
@@ -4755,24 +5173,13 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-mark-and-hex.test.ts"
             },
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-marked-damage-rider",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-marked-riders.qnt",
@@ -5460,32 +5867,26 @@
           "unitId": "jump"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.JUMP_MOVEMENT_REPLACEMENT_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle Jump target admission, one-minute active effect, once-per-target-turn jump movement replacement, landing witnesses, Prone result, and cleanup",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-jump-movement-replacement",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-fixed-cost-movement-replacement.qnt",
@@ -5501,32 +5902,26 @@
           "unitId": "jump"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.OBJECT_LIGHT_EMITTER_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle object-attached light emitter target admission, Bright and Dim Light projection, duration or until-dispelled persistence, recast replacement, and opaque-cover boundary",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-object-light",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-light-emitters.qnt",
@@ -8000,32 +8395,26 @@
           "unitId": "ray_of_sickness"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.DAMAGE.TYPE_CHOICE_AND_REDUCTION",
           "obligationStatus": "covered",
           "obligationTitle": "Battle damage type choice and Resistance spell damage-reduction rolls feed by-type damage math and once-per-turn use state",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-roll-modifier-buff-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-damage-reduction",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-roll-modifier-buff-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/shared-algebras/proofs/rule-core/damage-component-adjustments.qnt",
@@ -8468,32 +8857,26 @@
           "unitId": "sacred_flame"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SANCTUARY.TARGETING_INTERDICTION",
           "obligationStatus": "covered",
           "obligationTitle": "Battle Sanctuary ward creation, direct-targeting interdiction, replacement target selection, area-effect exclusion, and target-action early end",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/sanctuary-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-sanctuary-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sanctuary-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-sanctuary-targeting-interdiction",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/sanctuary-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-sanctuary-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-targeting-save-interdiction.qnt",
@@ -10279,13 +10662,13 @@
       "metrics": {
         "evidenceRows": {
           "denominator": 129,
-          "numerator": 125,
-          "percent": "96.9%"
+          "numerator": 114,
+          "percent": "88.4%"
         },
         "openGapRows": {
           "denominator": 129,
-          "numerator": 4,
-          "percent": "3.1%"
+          "numerator": 15,
+          "percent": "11.6%"
         },
         "spellProcedureProfiles": {
           "denominator": 33,
@@ -10427,6 +10810,41 @@
             }
           ],
           "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.DANCING_LIGHTS_EMITTER_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle Dancing Lights source-owned emitter identities, Dim Light projection, Bonus Action reposition, spacing and range expiry, Concentration, and cleanup",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-dancing-lights-movable-dim-light",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-light-emitters.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-light-spell-lifecycle.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "dancing_lights"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
@@ -10546,6 +10964,209 @@
             }
           ],
           "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.SAVE_GATED_ATTACK_ROLL_ADVANTAGE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle failed-save spell attack-roll Advantage effects from Saving Throw holes through active-effect application, Dim Light emitter projection, and Attack Roll projection",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-attack-roll-advantage-save",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-faerie-fire.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-facts.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-roll-and-visibility-facts.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-faerie-fire-attacker-sight.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-light-emitters.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "faerie_fire"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.FEATHER_FALL_MITIGATION_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle Feather Fall falling Reaction, target admission, per-target mitigation effect, descent-rate projection, landing cleanup, and table-elevation boundary",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-feather-fall-mitigation",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-falling-creature-mitigation-reaction.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-feather-fall.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "feather_fall"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.GREASE_GROUND_HAZARD_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle Grease ground hazard lifecycle, Difficult Terrain movement evidence, recurring Dexterity saves, Prone application, and cleanup",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-grease-ground-hazard",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-persistent-area-core.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-area-trigger-timing.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-grease-ground-hazard.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "grease"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.CONDITION_IMMUNITY_TURN_START_TEMPORARY_HIT_POINTS",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle spell condition immunity with start-turn Temporary Hit Point refresh and concentration cleanup",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-condition-immunity-turn-start-temporary-hit-points",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-restoration-and-buffs.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-timed-effects.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-concentration.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "heroism"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.MARKED_DAMAGE_RIDER_TRANSFER",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle marked-damage spell riders for attack-roll damage, Concentration duration, and zero-Hit-Point transfer timing",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-mark-and-hex.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-marked-damage-rider",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-marked-riders.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-marked-spells.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-concentration.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "hex"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
@@ -10655,6 +11276,217 @@
           "runtime": "battle",
           "tag": "obligation-evidence",
           "unitId": "hideous_laughter"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.MARKED_DAMAGE_RIDER_TRANSFER",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle marked-damage spell riders for attack-roll damage, Concentration duration, and zero-Hit-Point transfer timing",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-mark-and-hex.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-marked-damage-rider",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-marked-riders.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-marked-spells.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-concentration.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "hunters_mark"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.JUMP_MOVEMENT_REPLACEMENT_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle Jump target admission, one-minute active effect, once-per-target-turn jump movement replacement, landing witnesses, Prone result, and cleanup",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-jump-movement-replacement",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-fixed-cost-movement-replacement.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-jump-movement.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "jump"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.OBJECT_LIGHT_EMITTER_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle object-attached light emitter target admission, Bright and Dim Light projection, duration or until-dispelled persistence, recast replacement, and opaque-cover boundary",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-object-light",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-light-emitters.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-light-spell-lifecycle.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-timed-effects.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-end-of-turn-light-expiration.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "light"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.DAMAGE.TYPE_CHOICE_AND_REDUCTION",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle damage type choice and Resistance spell damage-reduction rolls feed by-type damage math and once-per-turn use state",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-damage-reduction",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/damage-component-adjustments.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-damage-type-adjustment.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-spell-lifecycle-bridge.qnt",
+              "role": "bridge"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-chosen-damage-resistance.qnt",
+              "role": "proof-only"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "resistance"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SANCTUARY.TARGETING_INTERDICTION",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle Sanctuary ward creation, direct-targeting interdiction, replacement target selection, area-effect exclusion, and target-action early end",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sanctuary-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-sanctuary-targeting-interdiction",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-targeting-save-interdiction.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-sanctuary.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-sanctuary-spell-resolution.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-actor-combatants.qnt",
+              "role": "proof-only"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-target-action-effect-early-end.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "sanctuary"
         },
         {
           "evidenceStatus": "gap",
@@ -12599,32 +13431,26 @@
           "unitId": "cure_wounds"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.DANCING_LIGHTS_EMITTER_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle Dancing Lights source-owned emitter identities, Dim Light projection, Bonus Action reposition, spacing and range expiry, Concentration, and cleanup",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-dancing-lights-movable-dim-light",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-light-emitters.qnt",
@@ -13520,32 +14346,26 @@
           "unitId": "expeditious_retreat"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.SAVE_GATED_ATTACK_ROLL_ADVANTAGE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle failed-save spell attack-roll Advantage effects from Saving Throw holes through active-effect application, Dim Light emitter projection, and Attack Roll projection",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-attack-roll-advantage-save",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-faerie-fire.qnt",
@@ -13767,32 +14587,26 @@
           "unitId": "feather_fall"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.FEATHER_FALL_MITIGATION_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle Feather Fall falling Reaction, target admission, per-target mitigation effect, descent-rate projection, landing cleanup, and table-elevation boundary",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-feather-fall-mitigation",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-falling-creature-mitigation-reaction.qnt",
@@ -14057,32 +14871,26 @@
           "unitId": "grease"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.GREASE_GROUND_HAZARD_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle Grease ground hazard lifecycle, Difficult Terrain movement evidence, recurring Dexterity saves, Prone application, and cleanup",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-grease-ground-hazard",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-persistent-area-core.qnt",
@@ -14793,32 +15601,26 @@
           "unitId": "hellish_rebuke"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.CONDITION_IMMUNITY_TURN_START_TEMPORARY_HIT_POINTS",
           "obligationStatus": "covered",
           "obligationTitle": "Battle spell condition immunity with start-turn Temporary Hit Point refresh and concentration cleanup",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-condition-immunity-turn-start-temporary-hit-points",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-restoration-and-buffs.qnt",
@@ -14838,8 +15640,13 @@
           "unitId": "heroism"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.MARKED_DAMAGE_RIDER_TRANSFER",
           "obligationStatus": "covered",
@@ -14850,24 +15657,13 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-mark-and-hex.test.ts"
             },
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-marked-damage-rider",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-marked-riders.qnt",
@@ -15006,8 +15802,13 @@
           "unitId": "hideous_laughter"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.MARKED_DAMAGE_RIDER_TRANSFER",
           "obligationStatus": "covered",
@@ -15018,24 +15819,13 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-mark-and-hex.test.ts"
             },
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-marked-damage-rider",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-marked-riders.qnt",
@@ -15723,32 +16513,26 @@
           "unitId": "jump"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.JUMP_MOVEMENT_REPLACEMENT_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle Jump target admission, one-minute active effect, once-per-target-turn jump movement replacement, landing witnesses, Prone result, and cleanup",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-jump-movement-replacement",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-fixed-cost-movement-replacement.qnt",
@@ -15764,32 +16548,26 @@
           "unitId": "jump"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.OBJECT_LIGHT_EMITTER_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle object-attached light emitter target admission, Bright and Dim Light projection, duration or until-dispelled persistence, recast replacement, and opaque-cover boundary",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-object-light",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-light-emitters.qnt",
@@ -18334,32 +19112,26 @@
           "unitId": "ray_of_sickness"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.DAMAGE.TYPE_CHOICE_AND_REDUCTION",
           "obligationStatus": "covered",
           "obligationTitle": "Battle damage type choice and Resistance spell damage-reduction rolls feed by-type damage math and once-per-turn use state",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-roll-modifier-buff-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-damage-reduction",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-roll-modifier-buff-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/shared-algebras/proofs/rule-core/damage-component-adjustments.qnt",
@@ -18802,32 +19574,26 @@
           "unitId": "sacred_flame"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SANCTUARY.TARGETING_INTERDICTION",
           "obligationStatus": "covered",
           "obligationTitle": "Battle Sanctuary ward creation, direct-targeting interdiction, replacement target selection, area-effect exclusion, and target-action early end",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/sanctuary-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-sanctuary-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sanctuary-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-sanctuary-targeting-interdiction",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/sanctuary-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-sanctuary-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-targeting-save-interdiction.qnt",

@@ -44,6 +44,16 @@ const witness = (body, before = "") =>
   ].join("\n");
 const rows = (projectionAfter, initial = "initialProjection: { hp: 5 }") =>
   `{ ${initial}, units: [{ unitId: "u", procedures: [{ actionName: "doIt", discover: () => resolve({ hp: 6 }), projectionAfter: ${projectionAfter} }] }] }`;
+// A table whose rows the witness helper compares.
+const mappedTable = (projectionAfter, expected = "{ hp: 5 }") =>
+  [
+    'import { resolve } from "./index.ts";',
+    `const ${replays} = [{ unitId: "u", sequences: [{ name: "n", actions: ["doIt"], expected: ${expected} }] }];`,
+    "defineSelectedIdentityReplayWitness({ initialProjection: { hp: 5 },",
+    `  units: ${replays}.map((replay) => ({ unitId: replay.unitId,`,
+    "    procedures: replay.sequences.map((sequence) => ({",
+    `      actionName: sequence.actions[0], discover: () => resolve(), projectionAfter: ${projectionAfter} })) })) });`,
+  ].join("\n");
 const support = [
   'import { resolve } from "./index.ts";',
   "export const supportRow = () => ({ hp: 5 });",
@@ -67,6 +77,7 @@ const writtenOut = [
   table("literal.row", "const literal = { row: { hp: 5 } };"),
   table("{ ids: ['a'].map((id) => ({ id })) }"),
   table("{ hp: 5 }", "", "toStrictEqual(sequence.expected)"),
+  mappedTable("sequence.expected"),
   witness(rows("{ hp: 5 }")),
   witness(
     rows("{ hp: 5 }", "initialProjection: expectedStart()"),
@@ -82,6 +93,7 @@ const writtenOut = [
 
 const computed = [
   [table("runtimeRow()"), "resolve"],
+  [mappedTable("sequence.expected", "resolve({ hp: 6 })"), "resolve"],
   [table("await runtimeRow()"), "resolve"],
   [table("runtimeRow<string>()"), "resolve"],
   [table("drivers.row()", "const drivers = { row: runtimeRow };"), "resolve"],
@@ -130,6 +142,11 @@ const computed = [
     ),
     "resolve",
   ],
+];
+
+const uncomparedTables = [
+  mappedTable("{ hp: 5 }"),
+  `// projectionAfter: sequence.expected\n${mappedTable("{ hp: 5 }")}`,
 ];
 
 const uncompared = [
@@ -202,6 +219,11 @@ function assertExpectations() {
     const reasons = reasonsFor(table("{ hp: 5 }", "", matcher));
     assert.equal(reasons.length, 1, matcher);
     assert.match(reasons[0], /^never compares/, matcher);
+  }
+  for (const text of uncomparedTables) {
+    const reasons = reasonsFor(text);
+    assert.equal(reasons.length, 1, text);
+    assert.match(reasons[0], /^never compares/, text);
   }
   const selfCompared = reasonsFor(
     table("{ hp: 5 }").replace(
