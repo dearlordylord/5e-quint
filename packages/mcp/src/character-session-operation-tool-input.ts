@@ -168,7 +168,7 @@ const AdvanceClassLevelOperationArgsSchema = Schema.Struct({
     "A Bard, Cleric, Druid or Sorcerer level that raises cantripCount must name the new cantrips in levelGain.preparedSpellcasting.gainedCantrips. inspect_catalog_unit on the class Unit returns cantripCount and preparedSpellCount for each level (spellcasting.spellcastingProgression) and the cantrip list (spellcasting.cantripAccess.spellIds).",
     "A Sorcerer level that gains Metamagic options names them in levelGain.metamagic.gainedOptions.",
     "At the level gain, choose druidCircleLandChoice when Circle of the Land is gained, fiendishResilienceDamageType other than Force when Fiendish Resilience is gained, and druidWildShapeKnownFormStatBlockIds when Wild Shape is gained or its known-form count increases. These choices do not complete a rest or restore spent resources.",
-    `druidWildShapeKnownFormStatBlockIds is the complete list: the forms the Druid already knows and the new ones. inspect_catalog_unit on ${DRUID_WILD_SHAPE_UNIT_ID} returns their count, maximum Challenge Rating and Fly Speed rule for each Druid level, and list_stat_blocks has the forms.`,
+    `druidWildShapeKnownFormStatBlockIds is the complete list: the forms the Druid already knows and the new ones. inspect_catalog_unit on ${DRUID_WILD_SHAPE_UNIT_ID} returns their count, maximum Challenge Rating and Fly Speed rule for each Druid level. list_stat_blocks finds the forms, and inspect_stat_block shows their Challenge Rating and speeds.`,
     METAMAGIC_IN_BATTLE_INSTRUCTION,
   ].join(" "),
 });

@@ -1,6 +1,6 @@
-{"toolCount":28,"totalBytes":104617,"definitionCount":36,"responseBytes":104651}
+{"toolCount":28,"totalBytes":104679,"definitionCount":36,"responseBytes":104713}
 {"name":"apply_character_creation_choices","totalBytes":3642,"inputBytes":3167,"outputBytes":0,"descriptionBytes":115,"definitionCount":0,"sha256":"2ebe7a4e6f0e489a30f336eead25060ff759880da64bc2cfa2b4490f19a382b6"}
-{"name":"apply_character_session_operation","totalBytes":36072,"inputBytes":35109,"outputBytes":0,"descriptionBytes":608,"definitionCount":29,"sha256":"b963b12200491985cf3956cec8f8f913af0d7626e4de90312f1647164f0ace54"}
+{"name":"apply_character_session_operation","totalBytes":36134,"inputBytes":35171,"outputBytes":0,"descriptionBytes":608,"definitionCount":29,"sha256":"9bc3fdf7b2f3df5af6a932893dc43e835f33eb3074beab1b2e0c61c035ebc9d6"}
 {"name":"battle_lifecycle","totalBytes":6938,"inputBytes":5447,"outputBytes":0,"descriptionBytes":1155,"definitionCount":1,"sha256":"a5f4af150646e23733e1ff4c8b50edac418cb90bf74c8f4b0bd2afa2e6681d70"}
 {"name":"cancel_battle_action","totalBytes":1688,"inputBytes":480,"outputBytes":0,"descriptionBytes":871,"definitionCount":0,"sha256":"e1d8502b124067990ff33ca3506d3e33eb5c48fa826b542fa4405ea5bf94e929"}
 {"name":"create_character_draft","totalBytes":1072,"inputBytes":484,"outputBytes":0,"descriptionBytes":246,"definitionCount":0,"sha256":"eaaa0f32d53a1cad30c98be5c50799643f4cf72e3a3b5a2a11f8638758970509"}
