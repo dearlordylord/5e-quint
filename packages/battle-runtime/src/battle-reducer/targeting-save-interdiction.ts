@@ -49,9 +49,9 @@ import {
 export const TARGETING_SAVE_INTERDICTION_FAILED_OUTCOME_REQUIRED_MESSAGE =
   "A failed save against the ward needs failedOutcome: a new target, or the attack or spell lost.";
 
-/** Why a failed save is refused without what it does, when there is no other creature to target. */
+/** Why a failed save is refused without what it does, when the question offers no new target. */
 export const TARGETING_SAVE_INTERDICTION_LOSS_REQUIRED_MESSAGE =
-  "A failed save against the ward needs failedOutcome loseAttackOrSpell: the attack or spell has no other creature to target.";
+  "A failed save against the ward needs failedOutcome loseAttackOrSpell: the tools can't turn this attack or spell to another creature.";
 
 const failedOutcomeRequiredMessage = (choices: readonly CombatantId[]) =>
   choices.length === 0
