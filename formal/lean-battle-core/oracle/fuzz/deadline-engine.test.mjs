@@ -77,7 +77,13 @@ for (const branch of ["before-ready", "open", "proposal", "accepted-fill", "auto
     assert.equal(repeated.line.index, marker.line.index);
     const clean = await run(`${branch}-clean-replay`, [{ seed: 22, replay: evidence }], { commandMilliseconds: 10_000 });
     assert.equal(clean.results[0].value?.broken, undefined, "the clean real engine can replay the stored candidate");
-    assert.equal(clean.results[0].value?.status, "ok");
+    if (branch === "proposal") {
+      assert.equal(clean.results[0].value?.status, "crash");
+      assert.match(clean.results[0].value?.got.text, /replay exhausted recorded answer batches/, "a prefix hung before its first question has no invented future answers");
+      const completed = await run(`${branch}-clean-completion`, [{ seed: 23, fixture: first }], { commandMilliseconds: 10_000 });
+      assert.equal(completed.results[0].value?.steps, first.inputs.length, "the clean real engine completes the same command when supplied its remaining valid answers");
+      assert.deepEqual(evidence.current.inputs.flat(), [first.inputs[0][0]]);
+    } else assert.equal(clean.results[0].value?.status, "ok");
   }
 }
 
