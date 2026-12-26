@@ -87,7 +87,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -419,7 +419,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -545,7 +545,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -671,7 +671,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -801,7 +801,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -20150,7 +20150,7 @@
           "packages/battle-runtime/src/battle-runtime-druid-wild-shape.test.ts",
           "packages/battle-runtime/src/battle-runtime-stat-block-actions.test.ts",
           "packages/battle-runtime/src/creature-perception-communication.test.ts",
-          "packages/battle-runtime/src/druid-wild-shape-form-lifecycle.mbt.test.ts",
+          "packages/battle-runtime/src/druid-wild-shape-form-lifecycle.test.ts",
           "packages/character-battle-runtime/src/index.test.ts",
           "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-creation-runtime/src/index.test.ts",
@@ -20887,7 +20887,7 @@
           "packages/battle-runtime/src/sorcerer-metamagic-twinned-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-enlarge-reduce.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-object-light-spells.test.ts",
-          "packages/character-creation-runtime/src/class-feature-projections.mbt.test.ts",
+          "packages/character-creation-runtime/src/class-feature-projections.test.ts",
           "packages/character-creation-runtime/src/index.test.ts",
           "packages/character-sheet-runtime/src/sheet-lifecycle.test.ts"
         ]
@@ -25191,7 +25191,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -25523,7 +25523,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -25649,7 +25649,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -25775,7 +25775,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -25905,7 +25905,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
