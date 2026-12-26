@@ -173,6 +173,7 @@ const BATTLE_RUNTIME_LEAF_MODULES = new Set([
   "battle-runtime-flaming-sphere-hazard-ram.qnt",
   "battle-runtime-held-item-charge-activation.qnt",
   "battle-runtime-hit-point-restoration-ordering.qnt",
+  "battle-runtime-insect-plague-area-hazard.qnt",
   "battle-runtime-magic-missile-facts.qnt",
   "battle-runtime-mirror-image-constants.qnt",
   "battle-runtime-moonbeam-facts.qnt",
@@ -189,6 +190,7 @@ const BATTLE_RUNTIME_LEAF_MODULES = new Set([
   "battle-runtime-save-gated-spell-ordering.qnt",
   "battle-runtime-see-invisibility-constants.qnt",
   "battle-runtime-spell-attack-ordering.qnt",
+  "battle-runtime-standing-area-turn.qnt",
   "battle-runtime-stat-block-action-ordering.qnt",
   "battle-runtime-subject-kinds.qnt",
   "battle-runtime-sorcerous-burst-damage-choice.qnt",
@@ -216,11 +218,6 @@ const ALLOWLIST = {
     classification: "computed oracle",
     rationale:
       "condition source, duration, slot, and concentration projections depend on mutable lifecycle state",
-  },
-  "battle-runtime-insect-plague-area-hazard.mbt.qnt": {
-    classification: "computed oracle",
-    rationale:
-      "multi-step traces compute active-area lifecycle, the shared per-turn trigger ledger, target vitals, duration, and concentration cleanup from mutable reducer state",
   },
   "battle-runtime-blur-attack-roll-defense-lifecycle.mbt.qnt": {
     classification: "computed oracle",
