@@ -717,8 +717,12 @@ class Battle {
     if (test) hole = test.from;
     const target = test ? test.by : this.saver(hole);
     const only = (l) => (l ?? []).filter((x) => x.targetId === undefined || x.targetId === target);
-    const modes = new Set(// Brutal Strike gives up the Advantage of Reckless Attack.
-      [(this.brutal ? undefined : this.activation(hole)?.rollMode) ?? hole.rollMode, ...only(hole.targetRollModes).map((m) => m.rollMode)].filter((m) => m && m !== "normal"));
+    // Brutal Strike gives up the Advantage of Reckless Attack. Explicit normal already contains opposing sources.
+    const activationMode = this.brutal ? undefined : this.activation(hole)?.rollMode;
+    const activatedMode = activationMode === "advantage" && ["normal", "disadvantage"].includes(hole.rollMode)
+      ? "normal" : activationMode ?? hole.rollMode;
+    const modes = new Set(
+      [activatedMode, ...only(hole.targetRollModes).map((m) => m.rollMode)].filter((m) => m && m !== "normal"));
     const mode = modes.size === 1 ? [...modes][0] : "normal";
     const extra = [...only(hole.d20RollModifiers), ...only(hole.targetBonuses), ...only(hole.targetRollModifiers)]
       .map((m) => m.delta ?? m.bonus ?? m).filter((d) => d.dieSize ?? d.dice);

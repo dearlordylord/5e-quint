@@ -51,6 +51,7 @@ files=(
   laws.test.mjs
   attack-surge-engine.test.mjs
   requested-facts-engine.test.mjs
+  opposed-roll-adapter.test.mjs
 )
 for file in "${files[@]}"; do
   if [[ ! -s "$fuzz/$file" ]]; then
@@ -73,6 +74,8 @@ run pool bash -c 'cd formal/lean-battle-core && python3 oracle/fuzz/pool.py orac
 [[ -s "$fuzz/.work/pool.json" ]] || { reason="the pool was not written"; exit 66; }
 sha256sum "$REQUESTED_FACTS_ADAPTER" "$fuzz/requested-facts-engine.test.mjs" \
   "$fuzz/test-support/requested-facts-cases.json" "$ORACLE_ENGINE" > "$logs/requested-facts-inputs.sha256"
+sha256sum "$repo/formal/lean-battle-core/oracle/adapters/ts.mjs" "$fuzz/opposed-roll-adapter.test.mjs" \
+  "$fuzz/test-support/opposed-dodge-reckless.json" "$ORACLE_ENGINE" > "$logs/opposed-roll-inputs.sha256"
 # A red check does not hide the ones after it: all of them run, and the last line names the red ones.
 red=()
 for file in "${files[@]}"; do
