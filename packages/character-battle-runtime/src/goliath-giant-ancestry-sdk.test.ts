@@ -265,7 +265,17 @@ function hits(
       hole.kind === "targetChoice"
         ? attackTargetFill(hole, actorId, opponentId, "Javelin")
         : hole.kind === "attackRoll"
-          ? attackRollFill(hole, { total: 25, naturalD20 })
+          ? attackRollFill(hole, {
+              total: 25,
+              naturalD20,
+              // An attack within 5 feet of a Prone creature has Advantage.
+              ...(hasCondition(
+                combatantConditions(session.state, opponent(session)),
+                "prone",
+              )
+                ? { rollMode: "advantage" as const }
+                : {}),
+            })
           : answer(hole, takes, asked),
     ];
   }
@@ -370,6 +380,19 @@ describe("Giant Ancestry after a hit (SRD 5.2.1 character-origins.md:262-268)", 
       }),
     );
     expect(giantAncestryUses(settled)).toMatchObject({ count: 3, expended: 1 });
+  });
+
+  test("Hill's Tumble is not offered once no use is left", () => {
+    let { session } = afterHitBattle(["hills_tumble"]);
+    const takes = (label: string) => label.startsWith("Hill's Tumble");
+    for (let use = 1; use <= 3; use += 1) {
+      const struck = hits(session, goliathId, takes);
+      expect(labels(struck.asked).some(takes)).toBe(true);
+      session = struck.session;
+    }
+    expect(labels(hits(session, goliathId, takes).asked).some(takes)).toBe(
+      false,
+    );
   });
 
   // "reduce its Speed by 10 feet", without the cap that Slow names: each applies.
