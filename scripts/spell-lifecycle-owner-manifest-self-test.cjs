@@ -14,7 +14,6 @@ const {
   directMigratedAdapterIds,
   normalizeRepositoryPath,
   relatedButNotSelectedObligations,
-  registryCommit,
   spatialHazardIds,
   synchronizeManifest,
 } = require("./spell-lifecycle-owner-manifest.cjs");
@@ -118,9 +117,8 @@ function setupFixture(root) {
 
 function runFixtureAssertions(fixtureRoot, outsideRoot) {
   const fixture = setupFixture(fixtureRoot);
-  const expectedCommit = git(fixture.root, ["rev-parse", "HEAD"]).trim();
   const provenance = buildProvenance(fixture.root);
-  assert.equal(provenance.registryCommit, expectedCommit);
+  assert.equal("registryCommit" in provenance, false);
   assert.deepEqual(
     provenance.inputs.map((input) => input.path),
     [obligationsPath, rolesPath],
@@ -233,25 +231,31 @@ function runFixtureAssertions(fixtureRoot, outsideRoot) {
     "stale",
   );
 
-  fs.appendFileSync(path.join(fixture.root, obligationsPath), "dirty\n");
-  assert.throws(() => registryCommit(fixture.root), /Commit authored/);
-  fs.writeFileSync(
-    path.join(fixture.root, obligationsPath),
-    fixture.obligationsText,
-  );
-  fs.appendFileSync(path.join(fixture.root, rolesPath), "staged\n");
-  git(fixture.root, ["add", "--", rolesPath]);
-  assert.throws(() => registryCommit(fixture.root), /Commit authored/);
-  git(fixture.root, ["restore", "--staged", "--worktree", "--", rolesPath]);
-  assert.equal(registryCommit(fixture.root), expectedCommit);
-
-  fs.appendFileSync(path.join(fixture.root, generatorPath), "revision two\n");
-  const changedGenerator = buildProvenance(fixture.root);
-  assert.equal(changedGenerator.registryCommit, expectedCommit);
-  assert.notEqual(
-    changedGenerator.generator.sha256,
-    provenance.generator.sha256,
-  );
+  for (const repoPath of [obligationsPath, rolesPath, generatorPath]) {
+    const original = fs.readFileSync(path.join(fixture.root, repoPath));
+    fs.appendFileSync(path.join(fixture.root, repoPath), "\n");
+    if (repoPath === rolesPath) git(fixture.root, ["add", "--", repoPath]);
+    const changedProvenance = buildProvenance(fixture.root);
+    const changedManifest = buildManifest({
+      ...input,
+      provenance: changedProvenance,
+    });
+    assert.throws(() => buildManifest(input), /SHA-256 does not match/);
+    const changedRendered = `${JSON.stringify(changedManifest, null, 2)}\n`;
+    assert.equal(
+      synchronizeManifest({ output, rendered: changedRendered, write: false }),
+      "stale",
+    );
+    assert.equal(
+      synchronizeManifest({ output, rendered: changedRendered, write: true }),
+      "written",
+    );
+    assert.equal(
+      synchronizeManifest({ output, rendered: changedRendered, write: false }),
+      "current",
+    );
+    fs.writeFileSync(path.join(fixture.root, repoPath), original);
+  }
 }
 
 function removeOwnedTemporaryRoot(temporaryParent, temporaryRoot, prefix) {

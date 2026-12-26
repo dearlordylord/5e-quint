@@ -236,8 +236,6 @@ function observeDeliverTouchSpellThroughSpawnedCompanionRoute(): readonly Battle
   );
   const targetFill = spawnedCompanionTouchSpellTargetFill({
     hole: requireHole(act.initialHoles, "targetChoice"),
-    ownerId: casterId,
-    familiarId,
     targetId,
   });
   const connectionFill = spawnedCompanionConnectionFill(
@@ -399,9 +397,13 @@ function deliverTouchSpellThroughSpawnedCompanionProjection(): SpawnedCompanionS
     throw new Error("Expected Cure Wounds action spell act.");
   }
   const targetFill = spawnedCompanionTouchSpellTargetFill({
-    hole: requireHole(cureWoundsAct.initialHoles, "targetChoice"),
-    ownerId: casterId,
-    familiarId,
+    // The familiar's question, not the one of the caster's own Cure Wounds.
+    hole: requireHole(
+      touchDeliveryAct(
+        battleRuntimeSessionForTest({ ...session, state: cast.state }),
+      ).initialHoles,
+      "targetChoice",
+    ),
     targetId,
   });
   const awaitingHealingRoll = deliverTouchSpellThroughSpawnedCompanion({

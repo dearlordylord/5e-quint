@@ -10,6 +10,10 @@
 //   turn.
 // - .references/srd-5.2.1/rules-glossary.md#Concentration: a Concentration
 //   effect ends when its creator loses Concentration.
+// - .references/srd-5.2.1/playing-the-game.md#Dropping-to-0-Hit-Points: a
+//   creature at 0 Hit Points has the Unconscious condition, and
+//   rules-glossary.md#Concentration ends Concentration on Incapacitated; a
+//   caster that hasted itself still gets the lethargy.
 // - .references/srd-5.2.1/spells.md#Dispel-Magic: a level-3 Dispel Magic
 //   ends an ongoing level-3 Haste on the chosen creature.
 // - UBIQUITOUS_LANGUAGE.md: Concentration, Incapacitated, Speed, Spell Effect.
@@ -17,8 +21,8 @@
 // Boundary: literal lifecycle projection witness. Haste positive-effect
 // arithmetic is owned by BATTLE.SPELL.HASTE_POSITIVE_EFFECTS; this slice covers
 // only promotion, target Concentration break from promoted Incapacitated,
-// dispel, duration expiry, replacement, and target-turn cleanup of the spell-end
-// lethargy rider.
+// dispel, duration expiry, replacement, a self-hasted caster dropping to 0 Hit
+// Points, and target-turn cleanup of the spell-end lethargy rider.
 module battleRuntimeHasteLethargyLifecycleMbt {
   import battleRuntimeWitnessProtocol.* from "./battle-runtime-witness-protocol"
 
@@ -32,6 +36,7 @@ module battleRuntimeHasteLethargyLifecycleMbt {
     | RecastReplacement
     | TargetConcentrationBroken
     | TargetTurnCleanupPreserved
+    | SelfDroppedToZero
 
   type WitnessState = {
     qScenario: HasteLethargyLifecycleScenario,
@@ -226,6 +231,25 @@ module battleRuntimeHasteLethargyLifecycleMbt {
     ),
   }
 
+  action doDropSelfHastedCasterToZero = all {
+    qScenario == Init,
+    recordProjection(
+      SelfDroppedToZero,
+      false,
+      0,
+      true,
+      true,
+      true,
+      0,
+      false,
+      false,
+      1,
+      0,
+      false,
+      witnessResolved(HasteLethargyLifecycle),
+    ),
+  }
+
   action step = any {
     doBreakConcentration,
     doDispelHaste,
@@ -233,5 +257,6 @@ module battleRuntimeHasteLethargyLifecycleMbt {
     doRecastReplacement,
     doBreakTargetConcentration,
     doCleanupWithPreexistingIncapacitated,
+    doDropSelfHastedCasterToZero,
   }
 }

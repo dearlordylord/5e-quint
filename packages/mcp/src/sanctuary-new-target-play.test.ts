@@ -32,6 +32,8 @@ import {
 import {
   losesTheAttack,
   newTarget,
+  openQuestion,
+  refusal,
   sanctuaryQuestion,
   throwsAt,
   turnsTo,
@@ -121,64 +123,6 @@ const throwsJavelin = ({ summary }: typeof ActSchema.Type) =>
   summary === "Take the Attack action by throwing Javelin.";
 
 const moves = ({ label }: typeof ActSchema.Type) => label === "Move";
-
-const QuestionSchema = Schema.Struct({
-  kind: Schema.String,
-  holeId: Schema.String,
-});
-const OpenSchema = Schema.Struct({
-  operation: Schema.Struct({
-    result: Schema.Struct({
-      envelope: Schema.Struct({
-        frontier: Schema.Struct({
-          holes: Schema.Array(Schema.Record(Schema.String, Schema.Unknown)),
-        }),
-      }),
-    }),
-  }),
-});
-async function openQuestion(table: Table): Promise<Json> {
-  const { json } = await table.call("read_battle_state", {});
-  const [hole] =
-    Schema.decodeUnknownSync(OpenSchema)(json).operation.result.envelope
-      .frontier.holes;
-  if (!Schema.is(QuestionSchema)(hole)) throw new Error("No question is open.");
-  return hole;
-}
-
-const InvalidSchema = Schema.Struct({
-  operation: Schema.Struct({
-    result: Schema.Struct({
-      result: Schema.Struct({
-        tag: Schema.Literal("invalid"),
-        message: Schema.String,
-      }),
-    }),
-  }),
-});
-const RefusedSchema = Schema.Struct({
-  operation: Schema.Struct({
-    result: Schema.Struct({
-      details: Schema.Struct({ message: Schema.String }),
-    }),
-  }),
-});
-
-/** Gives a wrong answer to the open question; the question stays open. */
-async function refusal(table: Table, fill: Json): Promise<string> {
-  const { kind, holeId } = Schema.decodeUnknownSync(QuestionSchema)(
-    await openQuestion(table),
-  );
-  const { json, refused } = await table.tries({ kind, holeId, ...fill });
-  expect(
-    Schema.decodeUnknownSync(QuestionSchema)(await openQuestion(table)).holeId,
-  ).toBe(holeId);
-  return refused
-    ? Schema.decodeUnknownSync(RefusedSchema)(json).operation.result.details
-        .message
-    : Schema.decodeUnknownSync(InvalidSchema)(json).operation.result.result
-        .message;
-}
 
 const ConditionsSchema = Schema.Struct({
   operation: Schema.Struct({

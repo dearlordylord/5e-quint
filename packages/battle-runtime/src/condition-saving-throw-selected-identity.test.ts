@@ -1,8 +1,5 @@
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
-import {
-  battleProcedureExecutionRefForTest,
-  resolveBattleSubject,
-} from "./battle-runtime.test-support.ts";
+import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
 import {
   battleActSpellSlotPresentation,
   battleActSpellPresentation,
@@ -16,6 +13,9 @@ import {
 // UNIT-IDENTITY-REPLAY: condition-saving-throw-lifecycle hold_person doResolveHoldPersonFailedSavingThrow doResolveHoldPersonRepeatSavingThrowSuccess
 // UNIT-IDENTITY-REPLAY: condition-saving-throw-lifecycle hypnotic_pattern doResolveHypnoticPatternFailedSavingThrow
 // UNIT-IDENTITY-REPLAY: condition-saving-throw-lifecycle sleep doResolveSleepRepeatSavingThrowFailure
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-condition-save
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-hideous-laughter-repeat-save-lifecycle
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-hypnotic-pattern-control
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE
 import { Result } from "effect";
 import { expect, it } from "vitest";
@@ -44,7 +44,6 @@ import {
   characterId,
   combatantId,
   discoverBattleActs,
-  endTurn,
   initiativeScore,
   snapshotBattle,
   startBattle,
@@ -61,9 +60,11 @@ import {
   type CombatantId,
 } from "./index.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { spellConditionChoiceFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
+import {
+  spellConditionChoiceFill,
+  spellTargetListFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 
 type ConditionSavingThrowSelectedIdentityProjection = {
@@ -174,39 +175,54 @@ it("observes selected condition-saving-throw qRoute through public reducer event
   );
 });
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Condition Saving Throw selected identity replay",
   taskId: "condition-saving-throw-lifecycle",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-condition-saving-throw-selected-identity.mbt.qnt",
+  initialProjection: projectConditionSavingThrowSelectedIdentityState(
+    conditionSpellBattle(srdSpellRecord("hypnotic_pattern"), "wizard").state,
+    "init",
   ),
-  projectionSchema: {
-    targetCharmed: "bool",
-    targetBlinded: "bool",
-    targetDeafened: "bool",
-    targetRestrained: "bool",
-    targetParalyzed: "bool",
-    targetIncapacitated: "bool",
-    targetUnconscious: "bool",
-    targetProne: "bool",
-    casterConcentrating: "bool",
-    actionAvailable: "bool",
-    targetWalkSpeedFeet: "int",
-    firstLevelSlotsExpended: "int",
-    secondLevelSlotsExpended: "int",
-    thirdLevelSlotsExpended: "int",
-    fifthLevelSlotsExpended: "int",
-    lastResult: "str",
+  expectedInitialProjection: {
+    targetCharmed: false,
+    targetBlinded: false,
+    targetDeafened: false,
+    targetRestrained: false,
+    targetParalyzed: false,
+    targetIncapacitated: false,
+    targetUnconscious: false,
+    targetProne: false,
+    casterConcentrating: false,
+    actionAvailable: true,
+    targetWalkSpeedFeet: 30,
+    firstLevelSlotsExpended: 0,
+    secondLevelSlotsExpended: 0,
+    thirdLevelSlotsExpended: 0,
+    fifthLevelSlotsExpended: 0,
+    lastResult: "init",
   },
-  quintStateField: "qState",
-  witnessProtocolField: "protocol",
-  initialProjection: expectedProjection(),
   units: [
     {
       unitId: "blindness_deafness",
       procedures: [
         {
+          projectionAfter: {
+            targetCharmed: false,
+            targetBlinded: true,
+            targetDeafened: false,
+            targetRestrained: false,
+            targetParalyzed: false,
+            targetIncapacitated: false,
+            targetUnconscious: false,
+            targetProne: false,
+            casterConcentrating: false,
+            actionAvailable: false,
+            targetWalkSpeedFeet: 30,
+            firstLevelSlotsExpended: 0,
+            secondLevelSlotsExpended: 1,
+            thirdLevelSlotsExpended: 0,
+            fifthLevelSlotsExpended: 0,
+            lastResult: "resolved",
+          },
           actionName: "doResolveBlindnessDeafnessBlindedSavingThrow",
           discover: () =>
             resolvedProjection(
@@ -214,6 +230,24 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            targetCharmed: false,
+            targetBlinded: false,
+            targetDeafened: true,
+            targetRestrained: false,
+            targetParalyzed: false,
+            targetIncapacitated: false,
+            targetUnconscious: false,
+            targetProne: false,
+            casterConcentrating: false,
+            actionAvailable: false,
+            targetWalkSpeedFeet: 30,
+            firstLevelSlotsExpended: 0,
+            secondLevelSlotsExpended: 1,
+            thirdLevelSlotsExpended: 0,
+            fifthLevelSlotsExpended: 0,
+            lastResult: "resolved",
+          },
           actionName: "doResolveBlindnessDeafnessDeafenedSavingThrow",
           discover: () =>
             resolvedProjection(
@@ -226,6 +260,24 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "color_spray",
       procedures: [
         {
+          projectionAfter: {
+            targetCharmed: false,
+            targetBlinded: true,
+            targetDeafened: false,
+            targetRestrained: false,
+            targetParalyzed: false,
+            targetIncapacitated: false,
+            targetUnconscious: false,
+            targetProne: false,
+            casterConcentrating: false,
+            actionAvailable: false,
+            targetWalkSpeedFeet: 30,
+            firstLevelSlotsExpended: 1,
+            secondLevelSlotsExpended: 0,
+            thirdLevelSlotsExpended: 0,
+            fifthLevelSlotsExpended: 0,
+            lastResult: "resolved",
+          },
           actionName: "doResolveColorSprayFailedSavingThrow",
           discover: () =>
             resolvedProjection(
@@ -241,6 +293,24 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "entangle",
       procedures: [
         {
+          projectionAfter: {
+            targetCharmed: false,
+            targetBlinded: false,
+            targetDeafened: false,
+            targetRestrained: true,
+            targetParalyzed: false,
+            targetIncapacitated: false,
+            targetUnconscious: false,
+            targetProne: false,
+            casterConcentrating: true,
+            actionAvailable: false,
+            targetWalkSpeedFeet: 0,
+            firstLevelSlotsExpended: 1,
+            secondLevelSlotsExpended: 0,
+            thirdLevelSlotsExpended: 0,
+            fifthLevelSlotsExpended: 0,
+            lastResult: "resolved",
+          },
           actionName: "doResolveEntangleFailedSavingThrow",
           discover: () =>
             resolvedProjection(
@@ -256,6 +326,24 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "hideous_laughter",
       procedures: [
         {
+          projectionAfter: {
+            targetCharmed: false,
+            targetBlinded: false,
+            targetDeafened: false,
+            targetRestrained: false,
+            targetParalyzed: false,
+            targetIncapacitated: false,
+            targetUnconscious: false,
+            targetProne: false,
+            casterConcentrating: false,
+            actionAvailable: true,
+            targetWalkSpeedFeet: 30,
+            firstLevelSlotsExpended: 1,
+            secondLevelSlotsExpended: 0,
+            thirdLevelSlotsExpended: 0,
+            fifthLevelSlotsExpended: 0,
+            lastResult: "resolved",
+          },
           actionName: "doResolveStagedConditionRepeatSavingThrowSuccess",
           discover: () =>
             resolvedProjection(
@@ -268,11 +356,47 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "hold_monster",
       procedures: [
         {
+          projectionAfter: {
+            targetCharmed: false,
+            targetBlinded: false,
+            targetDeafened: false,
+            targetRestrained: false,
+            targetParalyzed: true,
+            targetIncapacitated: true,
+            targetUnconscious: false,
+            targetProne: false,
+            casterConcentrating: true,
+            actionAvailable: false,
+            targetWalkSpeedFeet: 0,
+            firstLevelSlotsExpended: 0,
+            secondLevelSlotsExpended: 0,
+            thirdLevelSlotsExpended: 0,
+            fifthLevelSlotsExpended: 1,
+            lastResult: "resolved",
+          },
           actionName: "doResolveHoldMonsterFailedSavingThrow",
           discover: () =>
             resolvedProjection(resolveHoldMonsterFailedSavingThrow()),
         },
         {
+          projectionAfter: {
+            targetCharmed: false,
+            targetBlinded: false,
+            targetDeafened: false,
+            targetRestrained: false,
+            targetParalyzed: false,
+            targetIncapacitated: false,
+            targetUnconscious: false,
+            targetProne: false,
+            casterConcentrating: false,
+            actionAvailable: true,
+            targetWalkSpeedFeet: 30,
+            firstLevelSlotsExpended: 0,
+            secondLevelSlotsExpended: 0,
+            thirdLevelSlotsExpended: 0,
+            fifthLevelSlotsExpended: 1,
+            lastResult: "resolved",
+          },
           actionName: "doResolveHoldMonsterRepeatSavingThrowSuccess",
           discover: () =>
             resolvedProjection(resolveHoldMonsterRepeatSavingThrowSuccess()),
@@ -283,11 +407,47 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "hold_person",
       procedures: [
         {
+          projectionAfter: {
+            targetCharmed: false,
+            targetBlinded: false,
+            targetDeafened: false,
+            targetRestrained: false,
+            targetParalyzed: true,
+            targetIncapacitated: true,
+            targetUnconscious: false,
+            targetProne: false,
+            casterConcentrating: true,
+            actionAvailable: false,
+            targetWalkSpeedFeet: 0,
+            firstLevelSlotsExpended: 0,
+            secondLevelSlotsExpended: 1,
+            thirdLevelSlotsExpended: 0,
+            fifthLevelSlotsExpended: 0,
+            lastResult: "resolved",
+          },
           actionName: "doResolveHoldPersonFailedSavingThrow",
           discover: () =>
             resolvedProjection(resolveHoldPersonFailedSavingThrow()),
         },
         {
+          projectionAfter: {
+            targetCharmed: false,
+            targetBlinded: false,
+            targetDeafened: false,
+            targetRestrained: false,
+            targetParalyzed: false,
+            targetIncapacitated: false,
+            targetUnconscious: false,
+            targetProne: false,
+            casterConcentrating: false,
+            actionAvailable: true,
+            targetWalkSpeedFeet: 30,
+            firstLevelSlotsExpended: 0,
+            secondLevelSlotsExpended: 1,
+            thirdLevelSlotsExpended: 0,
+            fifthLevelSlotsExpended: 0,
+            lastResult: "resolved",
+          },
           actionName: "doResolveHoldPersonRepeatSavingThrowSuccess",
           discover: () =>
             resolvedProjection(resolveHoldPersonRepeatSavingThrowSuccess()),
@@ -298,6 +458,24 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "hypnotic_pattern",
       procedures: [
         {
+          projectionAfter: {
+            targetCharmed: true,
+            targetBlinded: false,
+            targetDeafened: false,
+            targetRestrained: false,
+            targetParalyzed: false,
+            targetIncapacitated: true,
+            targetUnconscious: false,
+            targetProne: false,
+            casterConcentrating: true,
+            actionAvailable: false,
+            targetWalkSpeedFeet: 0,
+            firstLevelSlotsExpended: 0,
+            secondLevelSlotsExpended: 0,
+            thirdLevelSlotsExpended: 1,
+            fifthLevelSlotsExpended: 0,
+            lastResult: "resolved",
+          },
           actionName: "doResolveHypnoticPatternFailedSavingThrow",
           discover: () =>
             resolvedProjection(resolveHypnoticPatternFailedSavingThrow()),
@@ -308,6 +486,24 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "sleep",
       procedures: [
         {
+          projectionAfter: {
+            targetCharmed: false,
+            targetBlinded: false,
+            targetDeafened: false,
+            targetRestrained: false,
+            targetParalyzed: false,
+            targetIncapacitated: true,
+            targetUnconscious: true,
+            targetProne: true,
+            casterConcentrating: true,
+            actionAvailable: true,
+            targetWalkSpeedFeet: 0,
+            firstLevelSlotsExpended: 1,
+            secondLevelSlotsExpended: 0,
+            thirdLevelSlotsExpended: 0,
+            fifthLevelSlotsExpended: 0,
+            lastResult: "resolved",
+          },
           actionName: "doResolveSleepRepeatSavingThrowFailure",
           discover: () =>
             resolvedProjection(resolveSleepRepeatSavingThrowFailure()),
@@ -345,9 +541,11 @@ function resolveAreaSavingThrowSpell(
     state: session.state,
     subject: act.subject,
     fills: [
-      savingThrowOutcomeFill(savingThrow, [
-        { targetId, succeeded: false, withoutRoll: true as const },
-      ]),
+      savingThrowOutcomeFill(
+        savingThrow,
+        [{ targetId, succeeded: false, withoutRoll: true as const }],
+        spellId,
+      ),
     ],
   });
 }
@@ -374,7 +572,12 @@ function resolveBlindnessDeafnessFailedSavingThrow(
   });
   const target = requireHole(act.initialHoles, "spellTargetList");
   const conditionChoice = requireHole(act.initialHoles, "conditionChoice");
-  const targetFill = spellTargetListFill(target, [targetId]);
+  const targetFill = spellTargetListFill(
+    target,
+    casterId,
+    "blindness_deafness",
+    [targetId],
+  );
   const conditionChoiceFill = spellConditionChoiceFill(
     conditionChoice,
     selectedCondition,
@@ -418,7 +621,7 @@ function resolveHoldSpellFailedSavingThrow(
   const session = conditionSpellBattle(srdSpellRecord(spellId), "wizard");
   const act = spellAct({ session, spellId, slotLevel });
   const target = requireHole(act.initialHoles, "spellTargetList");
-  const targetFill = spellTargetListFill(target, [targetId]);
+  const targetFill = spellTargetListFill(target, casterId, spellId, [targetId]);
   const initialSave = requireResultHole(
     resolveBattleSubject({
       state: session.state,
@@ -460,7 +663,11 @@ function resolveHoldSpellRepeatSavingThrowSuccess(
   if (cast.tag !== "resolved") {
     throw new Error(`Expected ${spellName} cast to resolve.`);
   }
-  const targetTurn = endTurn({ state: cast.state, actorId: casterId });
+  const targetTurn = resolveBattleSubject({
+    state: cast.state,
+    subject: endTurnSubjectFor(casterId),
+    fills: [],
+  });
   if (targetTurn.tag !== "resolved") {
     throw new Error("Expected caster End Turn to resolve.");
   }
@@ -497,7 +704,9 @@ function resolveStagedConditionRepeatSavingThrowSuccess(): BattleResolutionResul
     slotLevel: 1,
   });
   const target = requireHole(act.initialHoles, "spellTargetList");
-  const targetFill = spellTargetListFill(target, [targetId]);
+  const targetFill = spellTargetListFill(target, casterId, "hideous_laughter", [
+    targetId,
+  ]);
   const initialSave = requireResultHole(
     resolveBattleSubject({
       state: session.state,
@@ -519,7 +728,11 @@ function resolveStagedConditionRepeatSavingThrowSuccess(): BattleResolutionResul
   if (cast.tag !== "resolved") {
     throw new Error("Expected Hideous Laughter cast to resolve.");
   }
-  const targetTurn = endTurn({ state: cast.state, actorId: casterId });
+  const targetTurn = resolveBattleSubject({
+    state: cast.state,
+    subject: endTurnSubjectFor(casterId),
+    fills: [],
+  });
   if (targetTurn.tag !== "resolved") {
     throw new Error("Expected caster End Turn to resolve.");
   }
@@ -561,7 +774,11 @@ function resolveSleepRepeatSavingThrowFailure(): BattleResolutionResult {
   if (cast.tag !== "resolved") {
     throw new Error("Expected Sleep cast to resolve.");
   }
-  const targetTurn = endTurn({ state: cast.state, actorId: casterId });
+  const targetTurn = resolveBattleSubject({
+    state: cast.state,
+    subject: endTurnSubjectFor(casterId),
+    fills: [],
+  });
   if (targetTurn.tag !== "resolved") {
     throw new Error("Expected caster End Turn to resolve.");
   }
@@ -629,7 +846,12 @@ function resolveBlindnessDeafnessFailedSavingThrowRoute(
   });
   const target = requireHole(act.initialHoles, "spellTargetList");
   const conditionChoice = requireHole(act.initialHoles, "conditionChoice");
-  const targetFill = spellTargetListFill(target, [targetId]);
+  const targetFill = spellTargetListFill(
+    target,
+    casterId,
+    "blindness_deafness",
+    [targetId],
+  );
   const conditionChoiceFill = spellConditionChoiceFill(
     conditionChoice,
     selectedCondition,
@@ -692,7 +914,7 @@ function resolveHoldSpellFailedSavingThrowRoute(
   const session = conditionSpellBattle(srdSpellRecord(spellId), "wizard");
   const act = spellAct({ session, spellId, slotLevel });
   const target = requireHole(act.initialHoles, "spellTargetList");
-  const targetFill = spellTargetListFill(target, [targetId]);
+  const targetFill = spellTargetListFill(target, casterId, spellId, [targetId]);
   const awaitingSave = requireNeedsHolesResult(
     resolveBattleSubject({
       state: session.state,
@@ -744,7 +966,11 @@ function resolveHoldSpellRepeatSavingThrowSuccessRoute(
 ): readonly BattleReducerRouteEvent[] {
   const cast = requireResolvedResult(castResult);
   const targetTurn = requireResolvedResult(
-    endTurn({ state: cast.state, actorId: casterId }),
+    resolveBattleSubject({
+      state: cast.state,
+      subject: endTurnSubjectFor(casterId),
+      fills: [],
+    }),
   );
   const subject = endTurnSubjectFor(targetId);
   const repeat = requireNeedsHolesResult(
@@ -788,7 +1014,9 @@ function resolveStagedConditionRepeatSavingThrowSuccessRoute(): readonly BattleR
     slotLevel: 1,
   });
   const target = requireHole(act.initialHoles, "spellTargetList");
-  const targetFill = spellTargetListFill(target, [targetId]);
+  const targetFill = spellTargetListFill(target, casterId, "hideous_laughter", [
+    targetId,
+  ]);
   const awaitingSave = requireNeedsHolesResult(
     resolveBattleSubject({
       state: session.state,
@@ -813,7 +1041,11 @@ function resolveStagedConditionRepeatSavingThrowSuccessRoute(): readonly BattleR
     }),
   );
   const targetTurn = requireResolvedResult(
-    endTurn({ state: cast.state, actorId: casterId }),
+    resolveBattleSubject({
+      state: cast.state,
+      subject: endTurnSubjectFor(casterId),
+      fills: [],
+    }),
   );
   const subject = endTurnSubjectFor(targetId);
   const repeat = requireNeedsHolesResult(
@@ -865,7 +1097,11 @@ function resolveSleepRepeatSavingThrowFailureRoute(): readonly BattleReducerRout
     }),
   );
   const targetTurn = requireResolvedResult(
-    endTurn({ state: cast.state, actorId: casterId }),
+    resolveBattleSubject({
+      state: cast.state,
+      subject: endTurnSubjectFor(casterId),
+      fills: [],
+    }),
   );
   const subject = endTurnSubjectFor(targetId);
   const repeat = requireNeedsHolesResult(
@@ -916,7 +1152,11 @@ function resolveSleepRepeatSaveAndDeathSaveMixedFrontierRoute(): readonly Battle
     }),
   );
   const targetTurn = requireResolvedResult(
-    endTurn({ state: cast.state, actorId: casterId }),
+    resolveBattleSubject({
+      state: cast.state,
+      subject: endTurnSubjectFor(casterId),
+      fills: [],
+    }),
   );
   const mixedFrontierState = withCombatantHp(targetTurn.state, casterId, Hp(0));
   const subject = endTurnSubjectFor(targetId);
@@ -1191,30 +1431,6 @@ function requireResolvedResult(
   return result;
 }
 
-function expectedProjection(
-  overrides: Partial<ConditionSavingThrowSelectedIdentityProjection> = {},
-): ConditionSavingThrowSelectedIdentityProjection {
-  return {
-    targetCharmed: false,
-    targetBlinded: false,
-    targetDeafened: false,
-    targetRestrained: false,
-    targetParalyzed: false,
-    targetIncapacitated: false,
-    targetUnconscious: false,
-    targetProne: false,
-    casterConcentrating: false,
-    actionAvailable: true,
-    targetWalkSpeedFeet: 30,
-    firstLevelSlotsExpended: 0,
-    secondLevelSlotsExpended: 0,
-    thirdLevelSlotsExpended: 0,
-    fifthLevelSlotsExpended: 0,
-    lastResult: "init",
-    ...overrides,
-  };
-}
-
 function srdSpellRecord(unitId: ConditionSavingThrowSpellUnitId): SpellRecord {
   if (unitId === "hypnotic_pattern") {
     return saveGatedAreaControlSpell;
@@ -1354,23 +1570,6 @@ function spellAct(input: {
   return act;
 }
 
-function spellTargetListFill(
-  hole: Extract<BattleHole, { readonly kind: "spellTargetList" }>,
-  targetIds: readonly CombatantId[],
-): Extract<BattleFill, { readonly kind: "spellTargetList" }> {
-  return {
-    kind: "spellTargetList",
-    holeId: hole.holeId,
-    value: { targetIds },
-    spatialFacts: targetIds.map((selectedTargetId) => ({
-      kind: "spellTarget",
-      casterId,
-      targetId: selectedTargetId,
-      sourceProcedureRef: hole.sourceProcedureRef,
-    })),
-  };
-}
-
 function savingThrowOutcomeFill(
   hole: Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>,
   outcomes: readonly {
@@ -1378,14 +1577,13 @@ function savingThrowOutcomeFill(
     readonly succeeded: boolean;
     readonly withoutRoll: true;
   }[],
+  spellId?: ConditionSavingThrowSpellUnitId,
 ): Extract<BattleFill, { readonly kind: "savingThrowOutcome" }> {
   return {
     kind: "savingThrowOutcome",
     holeId: hole.holeId,
     value:
-      "sourceProcedureRef" in hole &&
-      hole.sourceProcedureRef ===
-        battleProcedureExecutionRefForTest("hypnotic_pattern")
+      spellId === "hypnotic_pattern"
         ? {
             area: {
               kind: "saveGatedAreaControlArea",
