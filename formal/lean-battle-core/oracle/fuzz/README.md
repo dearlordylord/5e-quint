@@ -148,6 +148,13 @@ sheets and pool once, then runs these files sequentially in fresh Node processes
 11. `downed-source-engine.test.mjs`
 12. `opening-law-report.test.mjs`
 13. `laws.test.mjs` (also `pnpm test:formal-laws`)
+14. `attack-surge-engine.test.mjs`
+
+The Action Surge fixture checks one offered and paid Fighter5 Surge immediately
+after the ordinary action is exhausted. Four subprocesses compare the clean
+engine, a duplicated action grant, that fault with only the new count expectation
+disabled, and the clean engine again. This is one authored scenario, not an
+accepted-history Attack ledger or whole-law qualification.
 
 The other two test files of this folder, `laws-engine.test.mjs` and
 `automatic-work-engine.test.mjs`, run in `run.sh`, so in the
@@ -155,6 +162,9 @@ The other two test files of this folder, `laws-engine.test.mjs` and
 its Lean check passes. A new test file belongs in one of these two places.
 
 The caller's `DND_REPO` and `ORACLE_ENGINE` are replaced with checkout-local paths.
+The runner sets `SURGE_EVIDENCE` to its unique `run.*/surge` directory, so the
+normal nightly artifact retains the Surge receipts, source hashes and engine
+bundles on success or failure.
 A missing file or a setup error stops the route at once. A red file does not: every
 later file still runs, and the last lines name the red ones. A file is red when it
 exits nonzero or prints nothing, so each one has to end by saying what it checked.

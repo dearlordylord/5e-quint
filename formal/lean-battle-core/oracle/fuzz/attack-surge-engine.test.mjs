@@ -41,3 +41,4 @@ try {
   receipt.status = "bounded fixture expectation contrast passed; not integrated ledger qualification";
 } catch (error) { receipt.status = "failed"; receipt.error = error.stack; throw error; }
 finally { receipt.sourceAfter = sha256(source); fs.writeFileSync(path.join(directory, "receipt.json"), JSON.stringify(receipt, null, 2) + "\n"); assert.equal(receipt.sourceAfter, receipt.sourceBefore); }
+console.log(JSON.stringify({ directory, status: receipt.status, runs: receipt.runs.map(({ label, exit }) => ({ label, exit })) }));
