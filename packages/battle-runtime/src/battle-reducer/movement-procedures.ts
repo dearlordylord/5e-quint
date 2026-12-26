@@ -1000,15 +1000,14 @@ function placementMatchesCarry(
 function ordinaryCarryRoute(
   movement: Pick<
     BattleResolvedMovement,
-    | "fixedCostMovementReplacement"
-    | "controlledVerticalSuspensionMovement"
-    | "acrobaticMovement"
+    "fixedCostMovementReplacement" | "controlledVerticalSuspensionMovement"
   >,
 ): boolean {
+  // Heightened Focus moves the creature with the Monk. A validated Acrobatic
+  // Movement route is still the Monk's turn movement, including a wall run.
   return (
     movement.fixedCostMovementReplacement === undefined &&
-    movement.controlledVerticalSuspensionMovement === undefined &&
-    movement.acrobaticMovement?.paths.includes("alongVerticalSurface") !== true
+    movement.controlledVerticalSuspensionMovement === undefined
   );
 }
 

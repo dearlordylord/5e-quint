@@ -290,6 +290,76 @@ async function cancelsAct(table: Table) {
 }
 
 describe.each(SURFACES)("Step of the Wind on the %s surface", (surface) => {
+  it.each(["alongVerticalSurface", "acrossLiquid"] as const)(
+    "carries the willing Wizard on the offered Acrobatic Movement route %s through end_battle",
+    async (path) => {
+      await Table.play(
+        surface,
+        createdBattle([MONK, WIZARD]),
+        async (table) => {
+          await table.act(stepsOfTheWind, [
+            carries("use"),
+            choosesAsAsked(WIZARD, { idField: "carriedCreatureId" }),
+          ]);
+          const route: Answer = (hole) => {
+            if (hole.kind !== "movement") return undefined;
+            const requests = Schema.decodeUnknownSync(
+              Schema.Struct({ factRequests: Schema.Array(JsonSchema) }),
+            )(hole).factRequests;
+            expect(requests).toContainEqual({
+              kind: "acrobaticMovement",
+              paths: ["alongVerticalSurface", "acrossLiquid"],
+            });
+            const walked = walksWithTheCarried(hole);
+            const value = Schema.decodeUnknownSync(
+              Schema.Struct({ value: JsonSchema }),
+            )(walked).value;
+            return {
+              value: {
+                ...value,
+                acrobaticMovement: {
+                  kind: "acrobaticMovement",
+                  paths: [path],
+                  withoutFallingDuringMovement: true,
+                },
+              },
+            };
+          };
+          const leavesTheWizardBehind: Answer = (hole) => {
+            const answer = route(hole);
+            if (answer === undefined) return undefined;
+            const { carriedCreaturePlacement: _placement, ...value } =
+              Schema.decodeUnknownSync(Schema.Struct({ value: JsonSchema }))(
+                answer,
+              ).value;
+            return { value };
+          };
+          await refuses(
+            table,
+            table.act(({ label }) => label === "Move", [leavesTheWizardBehind]),
+            "requires the active carried creature's destination and area crossing evidence",
+            "movement",
+          );
+          await cancelsAct(table);
+          const moved = await table.act(
+            ({ label }) => label === "Move",
+            [route],
+          );
+          expect(moved.operation.result.result?.tag).toBe("resolved");
+          expect(await carriedCreatures(table)).toEqual([
+            { carrierId: MONK, carriedCreatureId: WIZARD },
+          ]);
+          expect(await focusPoints(table)).toBe(9);
+          await table.endTurn();
+          expect(await carriedCreatures(table)).toEqual([]);
+          const ended = await table.call("end_battle", {});
+          expect(ended.refused, ended.text).toBe(false);
+        },
+      );
+    },
+    180_000,
+  );
+
   it("asks whom the Monk carries: nobody, then the Wizard, with an Opportunity Attack between", async () => {
     await Table.play(surface, createdBattle([MONK, WIZARD]), async (table) => {
       // Wrong answers: a word no decision offers, another feature's choice,
