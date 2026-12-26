@@ -99,7 +99,7 @@ const mindSpikeFixture = Object.freeze({
   sourceRecordPath: "packages/surface/content/mind_spike.json",
   selectedIdentityTaskId: "L13UG-A01-MIND-SPIKE-SELECTED-IDENTITY",
   selectedIdentityOwnerPath:
-    "packages/battle-runtime/src/mind-spike-selected-identity.mbt.test.ts",
+    "packages/battle-runtime/src/mind-spike-selected-identity.test.ts",
 });
 
 function writeFixtureJson(root, relativePath, value) {

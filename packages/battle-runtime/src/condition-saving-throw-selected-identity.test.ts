@@ -572,7 +572,12 @@ function resolveBlindnessDeafnessFailedSavingThrow(
   });
   const target = requireHole(act.initialHoles, "spellTargetList");
   const conditionChoice = requireHole(act.initialHoles, "conditionChoice");
-  const targetFill = spellTargetListFill(target, casterId, "", [targetId]);
+  const targetFill = spellTargetListFill(
+    target,
+    casterId,
+    "blindness_deafness",
+    [targetId],
+  );
   const conditionChoiceFill = spellConditionChoiceFill(
     conditionChoice,
     selectedCondition,
@@ -616,7 +621,7 @@ function resolveHoldSpellFailedSavingThrow(
   const session = conditionSpellBattle(srdSpellRecord(spellId), "wizard");
   const act = spellAct({ session, spellId, slotLevel });
   const target = requireHole(act.initialHoles, "spellTargetList");
-  const targetFill = spellTargetListFill(target, casterId, "", [targetId]);
+  const targetFill = spellTargetListFill(target, casterId, spellId, [targetId]);
   const initialSave = requireResultHole(
     resolveBattleSubject({
       state: session.state,
@@ -699,7 +704,9 @@ function resolveStagedConditionRepeatSavingThrowSuccess(): BattleResolutionResul
     slotLevel: 1,
   });
   const target = requireHole(act.initialHoles, "spellTargetList");
-  const targetFill = spellTargetListFill(target, casterId, "", [targetId]);
+  const targetFill = spellTargetListFill(target, casterId, "hideous_laughter", [
+    targetId,
+  ]);
   const initialSave = requireResultHole(
     resolveBattleSubject({
       state: session.state,
@@ -839,7 +846,12 @@ function resolveBlindnessDeafnessFailedSavingThrowRoute(
   });
   const target = requireHole(act.initialHoles, "spellTargetList");
   const conditionChoice = requireHole(act.initialHoles, "conditionChoice");
-  const targetFill = spellTargetListFill(target, casterId, "", [targetId]);
+  const targetFill = spellTargetListFill(
+    target,
+    casterId,
+    "blindness_deafness",
+    [targetId],
+  );
   const conditionChoiceFill = spellConditionChoiceFill(
     conditionChoice,
     selectedCondition,
@@ -902,7 +914,7 @@ function resolveHoldSpellFailedSavingThrowRoute(
   const session = conditionSpellBattle(srdSpellRecord(spellId), "wizard");
   const act = spellAct({ session, spellId, slotLevel });
   const target = requireHole(act.initialHoles, "spellTargetList");
-  const targetFill = spellTargetListFill(target, casterId, "", [targetId]);
+  const targetFill = spellTargetListFill(target, casterId, spellId, [targetId]);
   const awaitingSave = requireNeedsHolesResult(
     resolveBattleSubject({
       state: session.state,
@@ -1002,7 +1014,9 @@ function resolveStagedConditionRepeatSavingThrowSuccessRoute(): readonly BattleR
     slotLevel: 1,
   });
   const target = requireHole(act.initialHoles, "spellTargetList");
-  const targetFill = spellTargetListFill(target, casterId, "", [targetId]);
+  const targetFill = spellTargetListFill(target, casterId, "hideous_laughter", [
+    targetId,
+  ]);
   const awaitingSave = requireNeedsHolesResult(
     resolveBattleSubject({
       state: session.state,

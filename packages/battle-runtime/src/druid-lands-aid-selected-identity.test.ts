@@ -221,13 +221,18 @@ defineSelectedIdentityReplayWitness({
             expect(discoverBattleActCandidates(state)).not.toContainEqual(
               expect.objectContaining({ subject: act.subject }),
             );
-            recordInvalidResult(
+            expect(
               resolveBattleSubject({
                 state,
                 subject: act.subject,
                 fills: [],
               }),
-            );
+            ).toMatchObject({
+              tag: "invalid",
+              reason: "staleSubject",
+              message:
+                "Magic Action damage and healing has no resource uses remaining.",
+            });
             return projectBattleState(state, "rejectMissingResource");
           },
         },

@@ -28,7 +28,6 @@ import {
   initiativeScore,
   startBattle,
   type BattleCreatureInit,
-  type BattleHole,
   type BattleResolutionResult,
   type BattleState,
   type BattleSubject,
@@ -207,18 +206,4 @@ export function spareTheDyingAct(state: BattleState): ActionSpellAct {
     throw new Error("Expected Spare the Dying act.");
   }
   return act;
-}
-
-export function requireHole<K extends BattleHole["kind"]>(
-  holes: readonly BattleHole[],
-  kind: K,
-): Extract<BattleHole, { readonly kind: K }> {
-  const hole = holes.find(
-    (candidate): candidate is Extract<BattleHole, { readonly kind: K }> =>
-      candidate.kind === kind,
-  );
-  if (hole === undefined) {
-    throw new Error(`Expected ${kind} hole.`);
-  }
-  return hole;
 }
