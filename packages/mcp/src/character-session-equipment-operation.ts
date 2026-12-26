@@ -2,7 +2,6 @@ import {
   characterEquipmentItemId,
   parseCharacterEquipmentItemId,
   type CharacterEquipmentItemId,
-  type CharacterBuild,
 } from "@dnd/character-creation-runtime";
 import {
   characterSheetAfterEquipmentChange,
@@ -20,6 +19,7 @@ import type { ApplyCharacterSessionOperationToolInput } from "./character-sessio
 import type { CharacterToolResult } from "./character-tools.ts";
 import type { AvailableCharacterSession } from "./session-store.ts";
 import { errorContent } from "./tool-content.ts";
+import { availableSessionWithRitual } from "./character-session-registry.ts";
 
 type EquipmentLoadoutPatchInput = {
   readonly heldItem?: HeldOwnedItem | null;
@@ -50,7 +50,6 @@ type CommitAvailableCharacterSheetOperation = (
   input: {
     readonly characterId: CharacterSheetId;
     readonly sheet: AvailableCharacterSession;
-    readonly build: CharacterBuild;
   },
 ) => CharacterToolResult;
 
@@ -102,8 +101,7 @@ export function applySetEquipmentLoadoutOperation(
   /* v8 ignore stop -- @preserve */
   return commit(root, {
     characterId: input.characterId,
-    sheet: sheet.success,
-    build: sheet.success.build,
+    sheet: availableSessionWithRitual(input.session, sheet.success),
   });
 }
 

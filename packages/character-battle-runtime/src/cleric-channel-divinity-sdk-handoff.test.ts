@@ -4,10 +4,7 @@ import {
   discoverBattleActs,
 } from "@dnd/battle-runtime";
 import { resolveBattleRuntimeSubject } from "@dnd/battle-runtime/consumer-protocol";
-import {
-  advanceCharacterBuildClassLevel,
-  finalizeCharacterDraft,
-} from "@dnd/character-creation-runtime";
+import { finalizeCharacterDraft } from "@dnd/character-creation-runtime";
 import {
   isClassLevelThresholdTiers,
   thresholdTierValueAtClassLevel,
@@ -23,7 +20,7 @@ import {
   completeShortRest,
   finishLongRest,
   finishShortRest,
-  rebuildCharacterSheet,
+  advanceCharacterSheetClassLevel,
   startLongRest,
   startShortRest,
   type CharacterSheet,
@@ -199,9 +196,9 @@ test("Cleric level six increases capacity while preserving an expenditure", () =
     ],
   });
   expect(channelDivinity(sheet)).toMatchObject([{ count: 2, expended: 1 }]);
-  const build = requireResultSuccess(
-    advanceCharacterBuildClassLevel({
-      build: sheet.build,
+  const advanced = requireResultSuccess(
+    advanceCharacterSheetClassLevel({
+      sheet,
       unitLibrary,
       levelGain: {
         tag: "classLevelGainWithListPreparedSpellcasting",
@@ -209,18 +206,6 @@ test("Cleric level six increases capacity while preserving an expenditure", () =
         hitPointRule: { tag: "fixedHigherLevelGain" },
         preparedSpellcasting: { gainedPreparedSpells: [unitId("water_walk")] },
       },
-    }),
-  );
-  const advanced = requireResultSuccess(
-    rebuildCharacterSheet({
-      characterId: sheet.characterId,
-      build,
-      hitPointMaximumReduction: Hp(0),
-      tempHp: Hp(0),
-      conditions: [],
-      companion: { tag: "none" },
-      unitLibrary,
-      resourceExpenditures: sheet.resourceExpenditures,
     }),
   );
   expect(channelDivinity(advanced)).toMatchObject([{ count: 3, expended: 1 }]);

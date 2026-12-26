@@ -459,7 +459,7 @@ whether that is damage from the creature. `spells.md`, "Range", and
 
 **Assumption:** When Cleave's or Horde Breaker's attack targets a creature that Sanctuary wards and the attacker fails the save, the attacker turns the attack to another creature that the use could target, or loses it. A lost attack spends the use for the turn, as a made attack does, but it fires no ammunition and deals no damage.
 
-**Rules basis / gap:** `spells.md`, "Sanctuary": "must succeed on a Wisdom saving throw or either choose a new target or lose the attack or spell." `equipment.md`, "Cleave": "You can make this extra attack only once per turn." `classes.md`, "Horde Breaker": "Once on each of your turns". Neither says whether an attack lost to the save was made. The model counts it as made, as it does for the first attack of the Attack action that a ward makes the attacker lose: the attacker began it by choosing its target (`playing-the-game.md`, "Making an Attack").
+**Rules basis / gap:** `spells.md`, "Sanctuary": "must succeed on a Wisdom saving throw or either choose a new target or lose the attack or spell." `equipment.md`, "Cleave": "You can make this extra attack only once per turn." `classes.md`, "Horde Breaker": "Once on each of your turns". Neither says whether an attack lost to the save was made. The model spends the use, as it spends the first attack of the Attack action that a ward makes the attacker lose: the attacker began the attack by choosing its target (`playing-the-game.md`, "Making an Attack"). A first attack lost to a ward doesn't offer Horde Breaker, which stays available for the next attack of the turn.
 
 ## A155: The table says which shots Wind Wall deflects, and a deflected shot rolls to hit and misses
 

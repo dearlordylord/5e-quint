@@ -2725,6 +2725,7 @@ export function applyPersistentAreaSaveConditionEscapeCastEffect(input: {
     actorId: input.actorId,
     activeEffect: {
       kind: "persistentAreaSaveConditionEscape" as const,
+      castOn: currentTurnAnchor(input.state),
       sourceProcedureRef: input.invocation.sourceProcedureRef,
       sourceCombatantId: input.actorId,
       areaId: input.areaId,
@@ -2752,6 +2753,7 @@ export function applyPersistentAreaSaveCompositeCastEffect(input: {
     actorId: input.actorId,
     activeEffect: {
       kind: "persistentAreaSaveComposite" as const,
+      castOn: currentTurnAnchor(input.state),
       sourceProcedureRef: input.invocation.sourceProcedureRef,
       sourceCombatantId: input.actorId,
       areaId: input.areaId,
