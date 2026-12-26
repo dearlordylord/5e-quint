@@ -19,35 +19,15 @@
     "doSpendSkeletonMultiattackDispatch"
   ],
   "packages/battle-runtime/src/rule-core-movement.mbt.test.ts": [
-    "doDiscoverEscapeGrapple",
-    "doMoveThreatSuppressedByDisengage",
-    "doResolveEscapeFailure",
-    "doResolveEscapeSuccess",
-    "doStartGrappledTargetTurn"
+    "doResolveEscapeSuccess"
   ],
   "packages/battle-runtime/src/save-gated-spell-ordering.mbt.test.ts": [
     "doFillConditionSavingThrow"
-  ],
-  "packages/battle-runtime/src/slow-active-penalties.mbt.test.ts": [
-    "doEndSlowConcentrationAfterAction",
-    "doExpireSlowDurationAfterBonusAction",
-    "doFillEndTurnSaveFailure",
-    "doFillEndTurnSaveSuccess",
-    "doFillSomaticSpellFailure",
-    "doMakeTargetAttack",
-    "doRequestSomaticFailure",
-    "doSpendTargetAction"
-  ],
-  "packages/battle-runtime/src/spell-created-held-object-lifecycle.mbt.test.ts": [
-    "doReEvokeHeldObject"
   ],
   "packages/battle-runtime/src/spiritual-weapon.mbt.test.ts": [
     "doFillRepeatDamageLow"
   ],
   "packages/battle-runtime/src/wild-shape-ground-object-lifecycle.mbt.test.ts": [
     "stepOwnedCopy"
-  ],
-  "packages/battle-runtime/src/weapon-attack-skeleton.mbt.test.ts": [
-    "doFillDamageHigh"
   ]
 }

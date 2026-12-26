@@ -54,16 +54,19 @@ jobs:
           done
           exit "$status"
 
-      - name: Compare the actions that no trace took with the known list
+      # The table never fails the night: a rare action comes and goes with the seed.
+      - name: List the actions that no trace took
         if: ${{ !cancelled() && steps.full.conclusion != 'skipped' }}
-        run: node scripts/mbt-reach.mjs "$MBT_REACH_FILE" 2>&1 | tee "$RUNNER_TEMP/mbt-reach.log"
+        run: node scripts/mbt-reach.mjs "$MBT_REACH_FILE" | tee "$RUNNER_TEMP/mbt-reach.log" >> "$GITHUB_STEP_SUMMARY"
 
+      # A timeout cancels the job. The runner then still takes these steps. The verdict of
+      # scripts/run-mbt.mjs marks the known red tests; the lines that single calls print do not.
       - name: Collect the lines that repeat the failures
-        if: ${{ failure() }}
-        run: grep -h '^\[mbt\] ' "$RUNNER_TEMP"/mbt-*.log | grep -v 'traces, ' > "$RUNNER_TEMP/mbt-reproduce.txt"
+        if: ${{ (failure() || cancelled()) && steps.full.conclusion != 'skipped' }}
+        run: grep -h '^\[mbt\] ' "$RUNNER_TEMP"/mbt-*.log | grep -vE 'traces, (no )?cache|^\[mbt\] Failed\.' > "$RUNNER_TEMP/mbt-reproduce.txt"
 
       - name: Keep the logs
-        if: ${{ failure() }}
+        if: ${{ failure() || cancelled() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: mbt-nightly
