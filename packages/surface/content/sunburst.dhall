@@ -11,6 +11,9 @@
 --
 -- DEFERRED. "This spell dispels Darkness in its area that was created
 -- by any spell" needs a spell-effect filter over active area effects.
+--
+-- NOT EXPRESSED. The schema has no way to say that the flash is
+-- sunlight.
 
 let DiceAmount : Type =
       { kind : Text, expr : { dice : Natural, dieSize : Natural } }

@@ -11,6 +11,10 @@
 --    its space and when it enters the Sphere or ends its turn there."
 --   "A creature makes this save only once per turn."
 --
+-- NOT EXPRESSED. "The cloud moves 10 feet away from you in a direction
+-- you choose": `move_area` says it moves away from the caster, not that
+-- the caster chooses the direction.
+--
 -- Area movement and strong-wind dispersal need table spatial and
 -- environmental witnesses when an execution profile is built.
 
