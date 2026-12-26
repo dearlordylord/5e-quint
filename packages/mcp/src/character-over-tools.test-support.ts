@@ -96,7 +96,7 @@ const LoadoutSourceSchema = Schema.Struct({
 });
 
 /**
- * Creation asks a loadout question for each owned item that can fill a slot,
+ * Creation can ask a loadout question for each of two owned items of one slot,
  * and closes the slot after one answer, so one question of each slot is answered.
  */
 const answersItsSlot =

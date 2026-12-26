@@ -1491,7 +1491,7 @@ export function duplicateFillIssue(
   };
 }
 
-/** Creation asks a loadout question for each owned item that fits a slot, and takes one answer. */
+/** Two owned items can each have a loadout question for one slot, and the slot takes one answer. */
 function loadoutSlotAnsweredIssue(
   fill: CreationFill,
   fillIndex: FillIndex,
