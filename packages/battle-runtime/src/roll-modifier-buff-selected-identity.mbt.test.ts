@@ -1,5 +1,4 @@
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
-import { battleProcedureExecutionRefForTest } from "./battle-runtime.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay roll-modifier-buff bless bane guidance resistance shield_of_faith
 // UNIT-IDENTITY-REPLAY: roll-modifier-buff bless doBlessAttackAndSaveModifier
 // UNIT-IDENTITY-REPLAY: roll-modifier-buff bane doBaneFailedSavePenalty
@@ -16,7 +15,6 @@ import {
 
 import { defaultArmorClassState } from "@dnd/shared-algebras/armor-class-algebra";
 import {
-  DieRollResult,
   Hp,
   abilityModifier,
   attackBonus,
@@ -42,11 +40,9 @@ import {
   type BattleActiveEffect,
   type BattleCreatureInit,
   type CharacterBattleCreatureInit,
-  type BattleFill,
   type BattleHole,
   type BattleReducerRouteEvent,
   type BattleResolutionResult,
-  type BattleRolledDiceFill,
   type BattleState,
   type BattleSubject,
   type CombatantId,
@@ -66,17 +62,28 @@ import {
   type ReducerRouteEvent,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
-import { damageTypeChoiceFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import { battleActsWithReducerRouteEvents } from "./battle-act-composition.ts";
+import {
+  attackRollFill,
+  attackTargetFill,
+  damageRollFillWithGroups,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  damageTypeChoiceFill,
+  requireSpellDamageReductionHole,
+  savingThrowOutcomeFill,
+  skillChoiceFill,
+  spellTargetFill,
+  spellTargetListFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 
-const rollModifierBuffSpellIds = [
-  "bless",
-  "bane",
-  "guidance",
-  "resistance",
-  "shield_of_faith",
-] as const;
-type RollModifierBuffSpellId = (typeof rollModifierBuffSpellIds)[number];
+type RollModifierBuffSpellId =
+  | "bless"
+  | "bane"
+  | "guidance"
+  | "resistance"
+  | "shield_of_faith";
 
 type RollModifierBuffSelectedIdentityProjection = {
   readonly casterConcentrating: boolean;
@@ -179,7 +186,11 @@ defineSelectedIdentityReplayAndQntReplay({
     damageReductionUsed: "bool",
     lastResult: "variant",
   },
-  initialProjection: expectedProjection(),
+  initialProjection: projectRollModifierBuffSelectedIdentityState(
+    rollModifierBuffBattle({ includeSecondaryTarget: true }),
+    false,
+    "init",
+  ),
   units: [
     {
       unitId: "bless",
@@ -241,7 +252,7 @@ function blessAttackAndSaveModifier(): RollModifierBuffSelectedIdentityProjectio
       state,
       subject: act.subject,
       fills: [
-        spellTargetListFill(targetList, "bless", [
+        spellTargetListFill(targetList, casterId, "bless", [
           primaryTargetId,
           secondaryTargetId,
         ]),
@@ -259,7 +270,7 @@ function baneFailedSavePenalty(): RollModifierBuffSelectedIdentityProjection {
   });
   const act = actionSpellAct(state, "bane");
   const targetList = requireHoleFromList(act.initialHoles, "spellTargetList");
-  const targetFill = spellTargetListFill(targetList, "bane", [
+  const targetFill = spellTargetListFill(targetList, casterId, "bane", [
     primaryTargetId,
     secondaryTargetId,
   ]);
@@ -308,25 +319,26 @@ function guidanceSkillAbilityCheckModifier(): RollModifierBuffSelectedIdentityPr
     state,
     subject: act.subject,
     fills: [
-      spellTargetFill(target, "guidance", primaryTargetId),
+      spellTargetFill(target, "guidance", casterId, primaryTargetId),
       skillChoiceFill(skill, "stealth"),
     ],
   });
-  const invalidTargetRejected =
-    invalidTarget.tag === "invalid" && invalidTarget.reason === "invalidFill";
-  if (!invalidTargetRejected) {
-    throw new Error("Expected Guidance to reject an unwilling target.");
-  }
+  expect(invalidTarget).toMatchObject({
+    tag: "invalid",
+    reason: "invalidFill",
+    message:
+      "Spell target must be willing: its answer needs a spellTargetKnownWilling fact.",
+  });
   return resolvedProjection(
     resolveBattleSubject({
       state,
       subject: act.subject,
       fills: [
-        spellTargetFill(target, "guidance", casterId),
+        spellTargetFill(target, "guidance", casterId, casterId),
         skillChoiceFill(skill, "stealth"),
       ],
     }),
-    invalidTargetRejected,
+    true,
     "guidance",
   );
 }
@@ -344,7 +356,7 @@ function resistanceReducesMatchingDamage(): RollModifierBuffSelectedIdentityProj
       state,
       subject: act.subject,
       fills: [
-        spellTargetFill(target, "resistance", casterId),
+        spellTargetFill(target, "resistance", casterId, casterId),
         damageTypeChoiceFill(damageType, "bludgeoning"),
       ],
     }),
@@ -376,7 +388,9 @@ function resistanceReducesMatchingDamage(): RollModifierBuffSelectedIdentityProj
     subject,
     fills: [targetFill, attackFill],
   });
-  const reduction = requireSpellDamageReductionHole(needsReduction);
+  const reduction = requireSpellDamageReductionHole(
+    needsReductionHoles(needsReduction),
+  );
   return resolvedProjection(
     resolveBattleSubject({
       state: postTurnState,
@@ -402,7 +416,9 @@ function shieldOfFaithArmorClassBonus(): RollModifierBuffSelectedIdentityProject
     resolveBattleSubject({
       state,
       subject: act.subject,
-      fills: [spellTargetFill(target, "shield_of_faith", primaryTargetId)],
+      fills: [
+        spellTargetFill(target, "shield_of_faith", casterId, primaryTargetId),
+      ],
     }),
     false,
     "shieldOfFaith",
@@ -427,30 +443,6 @@ function resolvedProjection(
     invalidTargetRejected,
     lastResult,
   );
-}
-
-function expectedProjection(
-  overrides: Partial<RollModifierBuffSelectedIdentityProjection> = {},
-): RollModifierBuffSelectedIdentityProjection {
-  return {
-    casterConcentrating: false,
-    casterHp: 12,
-    casterEffectCount: 0,
-    primaryTargetEffectCount: 0,
-    secondaryTargetEffectCount: 0,
-    primaryTargetArmorClass: 10,
-    primaryTargetHp: 12,
-    d20ModifierSign: "none",
-    d20ModifierAttackRoll: false,
-    d20ModifierSavingThrow: false,
-    d20ModifierAbilityCheck: false,
-    d20ModifierSkill: "none",
-    invalidTargetRejected: false,
-    damageReductionType: "none",
-    damageReductionUsed: false,
-    lastResult: "init",
-    ...overrides,
-  };
 }
 
 function rollModifierBuffBattle(
@@ -570,7 +562,10 @@ function actionSpellAct(
   state: BattleState,
   spellId: RollModifierBuffSpellId,
 ): ActionSpellAct {
-  const act = discoverBattleActCandidates(state).find(
+  const act = battleActsWithReducerRouteEvents(
+    state,
+    discoverBattleActCandidates(state),
+  ).find(
     (candidate): candidate is ActionSpellAct =>
       candidate.subject.tag === "actionSpell",
   );
@@ -584,7 +579,10 @@ function bonusActionSpellAct(
   state: BattleState,
   spellId: RollModifierBuffSpellId,
 ): BonusActionSpellAct {
-  const act = discoverBattleActCandidates(state).find(
+  const act = battleActsWithReducerRouteEvents(
+    state,
+    discoverBattleActCandidates(state),
+  ).find(
     (candidate): candidate is BonusActionSpellAct =>
       candidate.subject.tag === "bonusActionSpell",
   );
@@ -601,154 +599,6 @@ function unarmedStrikeSubject(
   return characterAttackSubjectForTest(state, actorId, "Unarmed Strike");
 }
 
-function spellTargetFill(
-  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
-  spellId: RollModifierBuffSpellId,
-  selectedTargetId: CombatantId,
-): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  if (hole.attack === undefined) {
-    throw new Error("Expected bound roll-modifier attack selection.");
-  }
-  return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value: selectedTargetId,
-    spatialFacts: [
-      {
-        kind: "spellTarget",
-        casterId,
-        targetId: selectedTargetId,
-        sourceProcedureRef: battleProcedureExecutionRefForTest(spellId),
-      },
-    ],
-  };
-}
-
-function spellTargetListFill(
-  hole: Extract<BattleHole, { readonly kind: "spellTargetList" }>,
-  sourceProcedureRef: RollModifierBuffSpellId,
-  targetIds: readonly CombatantId[],
-): Extract<BattleFill, { readonly kind: "spellTargetList" }> {
-  return {
-    kind: "spellTargetList",
-    holeId: hole.holeId,
-    value: { targetIds },
-    spatialFacts: targetIds.map((targetId) => ({
-      kind: "spellTarget",
-      casterId,
-      targetId,
-      sourceProcedureRef:
-        battleProcedureExecutionRefForTest(sourceProcedureRef),
-    })),
-  };
-}
-
-function savingThrowOutcomeFill(
-  hole: Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>,
-  outcomes: readonly {
-    readonly targetId: CombatantId;
-    readonly succeeded: boolean;
-    readonly withoutRoll: true;
-  }[],
-): Extract<BattleFill, { readonly kind: "savingThrowOutcome" }> {
-  return {
-    kind: "savingThrowOutcome",
-    holeId: hole.holeId,
-    value: { outcomes },
-  };
-}
-
-function skillChoiceFill(
-  hole: Extract<BattleHole, { readonly kind: "skillChoice" }>,
-  value: Extract<BattleFill, { readonly kind: "skillChoice" }>["value"],
-): Extract<BattleFill, { readonly kind: "skillChoice" }> {
-  return {
-    kind: "skillChoice",
-    holeId: hole.holeId,
-    value,
-  };
-}
-
-function attackTargetFill(
-  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
-  actorId: CombatantId,
-  targetId: CombatantId,
-): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  if (hole.attack === undefined) {
-    throw new Error("Expected bound attack target selection.");
-  }
-  return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value: targetId,
-    spatialFacts: [
-      {
-        kind: "attackTargetDistance",
-        actorId,
-        targetId,
-        ...hole.attack.selection,
-        distanceFeet: movementFeet(5),
-      },
-    ],
-  };
-}
-
-function attackRollFill(
-  hole: Extract<BattleHole, { readonly kind: "attackRoll" }>,
-  value: { readonly total: number; readonly naturalD20: number },
-): Extract<BattleFill, { readonly kind: "attackRoll" }> {
-  return {
-    kind: "attackRoll",
-    holeId: hole.holeId,
-    value: {
-      total: value.total,
-      d20TestRoll: {
-        tag: "single",
-        naturalD20: DieRollResult(value.naturalD20),
-      },
-    },
-  };
-}
-
-function damageRollFillWithGroups(
-  hole: Pick<BattleHole, "kind" | "holeId">,
-  groups: readonly (readonly number[])[],
-): BattleRolledDiceFill {
-  if (hole.kind !== "rolledDice") {
-    throw new Error("Expected rolledDice hole.");
-  }
-  return {
-    kind: "rolledDice",
-    holeId: hole.holeId,
-    value: rolledDiceGroups(groups),
-  };
-}
-
-function rolledDiceGroups(
-  groups: readonly (readonly number[])[],
-): BattleRolledDiceFill["value"] {
-  const [firstGroup, ...restGroups] = groups;
-  if (firstGroup === undefined) {
-    throw new Error("Expected at least one rolled dice group.");
-  }
-  return [
-    rolledDiceGroup(firstGroup),
-    ...restGroups.map((group) => rolledDiceGroup(group)),
-  ];
-}
-
-function rolledDiceGroup(
-  group: readonly number[],
-): BattleRolledDiceFill["value"][number] {
-  const [firstRoll, ...restRolls] = group;
-  if (firstRoll === undefined) {
-    throw new Error("Expected at least one die result.");
-  }
-  return {
-    results: [DieRollResult(firstRoll), ...restRolls.map(DieRollResult)],
-  };
-}
-
 function requireResolved(
   result: BattleResolutionResult,
 ): Extract<BattleResolutionResult, { readonly tag: "resolved" }> {
@@ -756,6 +606,15 @@ function requireResolved(
     throw new Error(`Expected resolved result, got ${result.tag}.`);
   }
   return result;
+}
+
+function needsReductionHoles(
+  result: BattleResolutionResult,
+): readonly BattleHole[] {
+  if (result.tag !== "needsHoles") {
+    throw new Error(`Expected needsHoles result, got ${result.tag}.`);
+  }
+  return battleResolutionHolesForTest(result);
 }
 
 function requireResultHole<K extends BattleHole["kind"]>(
@@ -778,27 +637,6 @@ function requireHoleFromList<K extends BattleHole["kind"]>(
   );
   if (hole === undefined) {
     throw new Error(`Expected ${kind} hole.`);
-  }
-  return hole;
-}
-
-function requireSpellDamageReductionHole(
-  result: BattleResolutionResult,
-): Extract<BattleHole, { readonly kind: "rolledDice" }> & {
-  readonly spellDamageReduction: unknown;
-} {
-  if (result.tag !== "needsHoles") {
-    throw new Error(`Expected needsHoles result, got ${result.tag}.`);
-  }
-  const hole = battleResolutionHolesForTest(result).find(
-    (
-      candidate,
-    ): candidate is Extract<BattleHole, { readonly kind: "rolledDice" }> & {
-      readonly spellDamageReduction: unknown;
-    } => candidate.kind === "rolledDice" && "spellDamageReduction" in candidate,
-  );
-  if (hole === undefined) {
-    throw new Error("Expected spell damage reduction roll hole.");
   }
   return hole;
 }
@@ -865,8 +703,9 @@ function trackedEffectCount(
   state: BattleState,
   combatantId: CombatantId,
 ): number {
-  return activeEffectsFor(state, combatantId).filter(isTrackedSpellEffect)
-    .length;
+  return activeEffectsFor(state, combatantId).filter((effect) =>
+    isCasterSpellEffect(state, effect),
+  ).length;
 }
 
 function firstTrackedD20Modifier(
@@ -874,7 +713,7 @@ function firstTrackedD20Modifier(
 ): D20RollModifierEffect | undefined {
   return activeEffectsForTrackedCombatants(state).find(
     (effect): effect is D20RollModifierEffect =>
-      effect.kind === "d20RollModifier" && isTrackedSpellEffect(effect),
+      effect.kind === "d20RollModifier" && isCasterSpellEffect(state, effect),
   );
 }
 
@@ -883,7 +722,8 @@ function firstTrackedDamageReduction(
 ): SpellDamageReductionEffect | undefined {
   return activeEffectsForTrackedCombatants(state).find(
     (effect): effect is SpellDamageReductionEffect =>
-      effect.kind === "spellDamageReduction" && isTrackedSpellEffect(effect),
+      effect.kind === "spellDamageReduction" &&
+      isCasterSpellEffect(state, effect),
   );
 }
 
@@ -902,15 +742,19 @@ function activeEffectsFor(
   return state.combatants.get(combatantId)?.activeEffects ?? [];
 }
 
-function isTrackedSpellEffect(
+// Each battle gives the caster one spell, so its procedure is the only source.
+function isCasterSpellEffect(
+  state: BattleState,
   effect: BattleActiveEffect,
-): effect is BattleActiveEffect & {
-  readonly sourceProcedureRef: RollModifierBuffSpellId;
-} {
+): boolean {
+  const caster = state.combatants.get(casterId);
   return (
+    caster?.origin.kind === "character" &&
     "sourceProcedureRef" in effect &&
-    (rollModifierBuffSpellIds as readonly string[]).includes(
-      effect.sourceProcedureRef,
+    caster.origin.execution.procedureBindings.some(
+      ({ procedure, procedureRef }) =>
+        procedure.kind === "spellInvocation" &&
+        procedureRef === effect.sourceProcedureRef,
     )
   );
 }
@@ -1021,16 +865,16 @@ function fillResistanceTargetRoute(
   const result = resolveBattleSubject({
     state: state.battle,
     subject: act.subject,
-    fills: [spellTargetFill(target, "resistance", casterId)],
+    fills: [spellTargetFill(target, "resistance", casterId, casterId)],
   });
   if (result.tag !== "needsHoles") {
     throw new Error(
       `Expected Resistance damage-type frontier, got ${result.tag}.`,
     );
   }
+  // The cast is still open, so the battle stays where it was.
   return spellDamageReductionRouteState({
     state,
-    battle: result.state,
     holes: battleResolutionHolesForTest(result),
     routeEvents: requirePublicRouteEvents(
       result.routeEvents,
@@ -1050,7 +894,7 @@ function chooseResistanceDamageTypeRoute(
       state: state.battle,
       subject: act.subject,
       fills: [
-        spellTargetFill(target, "resistance", casterId),
+        spellTargetFill(target, "resistance", casterId, casterId),
         damageTypeChoiceFill(damageType, "bludgeoning"),
       ],
     }),
@@ -1096,7 +940,9 @@ function applyResistanceReductionRollRoute(
     subject,
     fills: [targetFill, attackFill],
   });
-  const reduction = requireSpellDamageReductionHole(needsReduction);
+  const reduction = requireSpellDamageReductionHole(
+    needsReductionHoles(needsReduction),
+  );
   const resolved = requireResolved(
     resolveBattleSubject({
       state: postTurnState,

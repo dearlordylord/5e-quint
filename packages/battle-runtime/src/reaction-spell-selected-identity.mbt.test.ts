@@ -1,8 +1,10 @@
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import {
   battleFrontierInterruptDecisionForState,
-  battleProcedureExecutionRefForSpellHoleForTest,
+  interruptDecisionFill,
   requireCharacterSpellProcedureRefForTest,
+  savingThrowOutcomeFill,
+  spellTargetAllocationFill,
 } from "./battle-runtime.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay reaction-interruption shield hellish_rebuke counterspell
 // UNIT-IDENTITY-REPLAY: reaction-interruption shield doResolveShieldReactionSpellHit
@@ -38,7 +40,6 @@ import {
   snapshotBattle,
   spellSlotInvocationRef,
   startBattle,
-  SPELL_CAST_REACTION_FACTS_HOLE_ID,
   type AvailableBattleAct,
   type BattleCreatureInit,
   type CharacterBattleCreatureInit,
@@ -68,6 +69,11 @@ import {
   type ReducerRouteEvent,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
+import {
+  attackTargetFill,
+  damageRollFillWithGroups,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 
 type ReactionSpellProjection = {
@@ -324,7 +330,7 @@ function resolveHellishRebukeFailedSavingThrow(): ReactionSpellProjection {
   if (awaitingReaction.tag !== "needsHoles") {
     throw new Error("Expected Hellish Rebuke after-damage Reaction window.");
   }
-  const choice = requireHellishRebukeChoice(awaitingReaction);
+  const choice = requireHellishRebukeChoice(session, awaitingReaction);
   const save = requireHole(choice.initialHoles, "savingThrowOutcome");
   const damage = requireHole(choice.initialHoles, "rolledDice");
   return projectResolvedReaction(
@@ -368,7 +374,7 @@ function resolveHellishRebukeFailedSavingThrowRoute(): readonly BattleReducerRou
   if (awaitingReaction.tag !== "needsHoles") {
     throw new Error("Expected Hellish Rebuke after-damage Reaction window.");
   }
-  const choice = requireHellishRebukeChoice(awaitingReaction);
+  const choice = requireHellishRebukeChoice(session, awaitingReaction);
   const save = requireHole(choice.initialHoles, "savingThrowOutcome");
   const damage = requireHole(choice.initialHoles, "rolledDice");
   const resolved = resolveBattleInterrupt({
@@ -412,6 +418,7 @@ function resolveCounterspellMagicMissileCast(): ReactionSpellProjection {
   const session = counterspellBattle();
   const awaitingReaction = startMagicMissileWithCounterspell({ session });
   const choice = requireCounterspellChoice(awaitingReaction);
+  const save = requireHole(choice.initialHoles, "savingThrowOutcome");
   return projectResolvedReaction(
     resolveBattleInterrupt({
       state: awaitingReaction.state,
@@ -426,7 +433,15 @@ function resolveCounterspellMagicMissileCast(): ReactionSpellProjection {
           choice: {
             kind: "castTriggeredReactionSpell",
             procedureRef: choice.subject.procedureRef,
-            fills: [],
+            fills: [
+              savingThrowOutcomeFill(save, [
+                {
+                  targetId: triggerCreatureId,
+                  succeeded: false,
+                  withoutRoll: true,
+                },
+              ]),
+            ],
           },
         },
       ),
@@ -654,7 +669,9 @@ function projectResolvedReaction(
   result: ReturnType<typeof resolveBattleInterrupt>,
 ): ReactionSpellProjection {
   if (result.tag !== "resolved") {
-    throw new Error(`Expected Reaction spell to resolve, got ${result.tag}.`);
+    throw new Error(
+      `Expected Reaction spell to resolve, got ${result.tag === "invalid" ? result.message : result.tag}.`,
+    );
   }
   return projectReactionSpellState(result.state, "resolved");
 }
@@ -824,7 +841,7 @@ function startMagicMissileWithCounterspell(input: {
   readonly dartCount?: number | undefined;
 }): StartedMagicMissile {
   const dartCount = input.dartCount ?? magicMissileDartCount;
-  const subject = magicMissileSubject(input.session.state);
+  const { subject, initialHoles } = magicMissileAct(input.session.state);
   const targetAllocationResult = resolveBattleSubject({
     state: input.session.state,
     subject,
@@ -837,37 +854,17 @@ function startMagicMissileWithCounterspell(input: {
     battleResolutionHolesForTest(targetAllocationResult),
     "spellTargetAllocation",
   );
-  const targetAllocationFill = magicMissileTargetAllocationFill({
-    hole: allocation,
-    dartCount,
-  });
+  const targetAllocationFill = spellTargetAllocationFill(
+    allocation,
+    [{ targetId: reactorId, count: dartCount }],
+    triggerCreatureId,
+  );
   const result = resolveBattleSubject({
     state: input.session.state,
     subject,
     fills: [
       targetAllocationFill,
-      {
-        kind: "targetSpatialFacts",
-        holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
-        spatialFacts: [
-          {
-            kind: "spellCasterWithinReactionRange",
-            reactorId,
-            casterId: triggerCreatureId,
-            sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
-              input.session,
-              reactorId,
-              spellSlotInvocationRef(
-                counterspellUnitId,
-                counterspellSlotLevel,
-                "spellCastInterruptionReaction",
-              ),
-            ),
-            rangeFeet: movementFeet(60),
-            reactorCanSeeCaster: true,
-          },
-        ],
-      },
+      reactorSeesCastingFill(requireHole(initialHoles, "targetSpatialFacts")),
     ],
   });
   if (result.tag !== "needsHoles") {
@@ -878,6 +875,24 @@ function startMagicMissileWithCounterspell(input: {
     );
   }
   return { ...result, targetAllocationFill };
+}
+
+function reactorSeesCastingFill(
+  hole: Extract<BattleHole, { readonly kind: "targetSpatialFacts" }>,
+): Extract<BattleFill, { readonly kind: "targetSpatialFacts" }> {
+  if (!("spellCastReactionRequests" in hole)) {
+    throw new Error("Expected a question about Reactions to the casting.");
+  }
+  return {
+    kind: "targetSpatialFacts",
+    holeId: hole.holeId,
+    spatialFacts: hole.spellCastReactionRequests.map(
+      ({ requiresVisibleCaster: _asked, ...request }) => ({
+        ...request,
+        reactorCanSeeCaster: true,
+      }),
+    ),
+  };
 }
 
 function finishMagicMissile(input: {
@@ -902,7 +917,7 @@ function finishMagicMissile(input: {
   });
 }
 
-function magicMissileSubject(state: BattleState): BattleSubject {
+function magicMissileAct(state: BattleState) {
   const act = discoverBattleActCandidates(state).find(
     (candidate) =>
       candidate.subject.tag === "actionSpell" &&
@@ -911,33 +926,7 @@ function magicMissileSubject(state: BattleState): BattleSubject {
   if (act === undefined) {
     throw new Error("Expected bound Magic Missile action spell.");
   }
-  return act.subject;
-}
-
-function magicMissileTargetAllocationFill(input: {
-  readonly hole: Extract<
-    BattleHole,
-    { readonly kind: "spellTargetAllocation" }
-  >;
-  readonly dartCount: number;
-}): Extract<BattleFill, { readonly kind: "spellTargetAllocation" }> {
-  return {
-    kind: "spellTargetAllocation",
-    holeId: input.hole.holeId,
-    value: {
-      allocations: [{ targetId: reactorId, count: input.dartCount }],
-    },
-    spatialFacts: [
-      {
-        kind: "spellTarget",
-        casterId: triggerCreatureId,
-        targetId: reactorId,
-        sourceProcedureRef: battleProcedureExecutionRefForSpellHoleForTest(
-          input.hole,
-        ),
-      },
-    ],
-  };
+  return act;
 }
 
 function resolveAttackRollOnly(input: {
@@ -955,11 +944,18 @@ function resolveAttackRollOnly(input: {
     throw new Error("Expected Unarmed Strike attack act.");
   }
   const target = requireHole(attackAct.initialHoles, "targetChoice");
-  const targetFilled = attackTargetFill({
-    hole: target,
-    session: input.session,
-    includeHellishRebukeTriggerFact: input.includeHellishRebukeTriggerFact,
-  });
+  const targetFilled = attackTargetFill(
+    target,
+    triggerCreatureId,
+    reactorId,
+    input.includeHellishRebukeTriggerFact
+      ? damageSourceFactsAsAsked(target, {
+          nearSourceId: triggerCreatureId,
+          reactorIds: [reactorId],
+          reactorSeesSource: true,
+        })
+      : [],
+  );
   const awaitingAttackRoll = resolveBattleSubject({
     state: input.session.state,
     subject: attackAct.subject,
@@ -987,50 +983,6 @@ function resolveAttackRollOnly(input: {
       },
     ],
   });
-}
-
-function attackTargetFill(input: {
-  readonly hole: Extract<BattleHole, { readonly kind: "targetChoice" }>;
-  readonly session: BattleRuntimeSession;
-  readonly includeHellishRebukeTriggerFact: boolean;
-}): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  if (input.hole.attack === undefined) {
-    throw new Error("Expected bound reaction-spell trigger attack selection.");
-  }
-  return {
-    kind: "targetChoice",
-    holeId: input.hole.holeId,
-    value: reactorId,
-    spatialFacts: [
-      {
-        kind: "attackTargetDistance",
-        actorId: triggerCreatureId,
-        targetId: reactorId,
-        distanceFeet: movementFeet(5),
-        ...input.hole.attack.selection,
-      },
-      ...(input.includeHellishRebukeTriggerFact
-        ? [
-            {
-              kind: "damageSourceWithinReactionRange" as const,
-              reactorId,
-              damageSourceId: triggerCreatureId,
-              sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
-                input.session,
-                reactorId,
-                spellSlotInvocationRef(
-                  hellishRebukeUnitId,
-                  hellishRebukeSlotLevel,
-                  "saveGatedDamage",
-                ),
-              ),
-              rangeFeet: movementFeet(60),
-              reactorCanSeeSource: true,
-            },
-          ]
-        : []),
-    ],
-  };
 }
 
 type TriggeredReactionSpellChoice = Extract<
@@ -1107,18 +1059,29 @@ function requireCounterspellChoice(
 }
 
 function requireHellishRebukeChoice(
+  session: BattleRuntimeSession,
   result: Extract<
     ReturnType<typeof resolveBattleSubject>,
     { readonly tag: "needsHoles" }
   >,
 ): TriggeredReactionSpellChoice {
+  const levelTwoCast = requireCharacterSpellProcedureRefForTest(
+    session,
+    reactorId,
+    spellSlotInvocationRef(
+      hellishRebukeUnitId,
+      hellishRebukeSlotLevel,
+      "saveGatedDamage",
+    ),
+  );
   const choice = battleFrontierInterruptDecisionForState(
     result.state,
   )?.choices.find((candidate): candidate is TriggeredReactionSpellChoice => {
     if (
       candidate.kind !== "nestedProcedure" ||
       candidate.subject.command !== "castTriggeredReactionSpell" ||
-      candidate.subject.reactorId !== reactorId
+      candidate.subject.reactorId !== reactorId ||
+      candidate.subject.procedureRef !== levelTwoCast
     )
       return false;
     return true;
@@ -1127,58 +1090,6 @@ function requireHellishRebukeChoice(
     throw new Error("Expected Hellish Rebuke level 2 Reaction choice.");
   }
   return choice;
-}
-
-function interruptDecisionFill(
-  hole: Extract<BattleHole, { readonly kind: "interruptDecision" }>,
-  value: Extract<BattleFill, { readonly kind: "interruptDecision" }>["value"],
-): Extract<BattleFill, { readonly kind: "interruptDecision" }> {
-  return { kind: "interruptDecision", holeId: hole.holeId, value };
-}
-
-function savingThrowOutcomeFill(
-  hole: Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>,
-  outcomes: readonly {
-    readonly targetId: CombatantId;
-    readonly succeeded: boolean;
-    readonly withoutRoll: true;
-  }[],
-): Extract<BattleFill, { readonly kind: "savingThrowOutcome" }> {
-  return {
-    kind: "savingThrowOutcome",
-    holeId: hole.holeId,
-    value: { outcomes },
-  };
-}
-
-function damageRollFillWithGroups(
-  hole: Extract<BattleHole, { readonly kind: "rolledDice" }>,
-  groups: readonly (readonly number[])[],
-): Extract<BattleFill, { readonly kind: "rolledDice" }> {
-  const [firstGroup, ...restGroups] = groups;
-  if (firstGroup === undefined) {
-    throw new Error("Expected at least one rolled dice group.");
-  }
-  return {
-    kind: "rolledDice",
-    holeId: hole.holeId,
-    value: [
-      rolledDiceGroup(firstGroup),
-      ...restGroups.map((group) => rolledDiceGroup(group)),
-    ],
-  };
-}
-
-function rolledDiceGroup(
-  group: readonly number[],
-): Extract<BattleFill, { readonly kind: "rolledDice" }>["value"][number] {
-  const [firstResult, ...restResults] = group;
-  if (firstResult === undefined) {
-    throw new Error("Expected at least one die roll result.");
-  }
-  return {
-    results: [DieRollResult(firstResult), ...restResults.map(DieRollResult)],
-  };
 }
 
 function requireHole<K extends BattleHole["kind"]>(

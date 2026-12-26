@@ -1,4 +1,3 @@
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay level1-damage-spell-selected-identity burning_hands chromatic_orb ice_knife poison_spray ray_of_sickness sacred_flame sorcerous_burst starry_wisp vicious_mockery
 // UNIT-IDENTITY-REPLAY: level1-damage-spell-selected-identity burning_hands doResolveBurningHandsMixedConeSavingThrows
 // UNIT-IDENTITY-REPLAY: level1-damage-spell-selected-identity chromatic_orb doResolveChromaticOrbDuplicateDamageLeap
@@ -9,12 +8,14 @@ import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // UNIT-IDENTITY-REPLAY: level1-damage-spell-selected-identity sorcerous_burst doResolveSorcerousBurstSpellAttackDamage
 // UNIT-IDENTITY-REPLAY: level1-damage-spell-selected-identity starry_wisp doResolveStarryWispObjectSpellAttackDamageAndDimLight
 // UNIT-IDENTITY-REPLAY: level1-damage-spell-selected-identity vicious_mockery doResolveViciousMockeryWisdomSavingThrowPsychicDamageAndNextAttackDisadvantage
-import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
-import { Result } from "effect";
 import {
-  armorClass,
-  defaultArmorClassState,
-} from "@dnd/shared-algebras/armor-class-algebra";
+  battleProcedureExecutionRefForSpellHoleForTest,
+  battleResolutionHolesForTest,
+  characterSpellProcedureRefMatchesSpellForTest,
+  resolveBattleSubject,
+} from "./battle-runtime.test-support.ts";
+import { Result } from "effect";
+import { defaultArmorClassState } from "@dnd/shared-algebras/armor-class-algebra";
 import {
   DieRollResult,
   Hp,
@@ -35,7 +36,12 @@ import {
 import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
-import { damageTypeChoiceFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import { attackRollFill } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  damageTypeChoiceFill,
+  spellObjectTargetFill,
+  spellTargetFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 import { expect } from "vitest";
 import {
   battleId,
@@ -52,9 +58,9 @@ import {
   type CharacterBattleCombatantInit,
   type BattleFill,
   type BattleHole,
-  type BattleObjectDamageDisposition,
   type BattleProcedureExecutionRef,
   type BattleResolutionResult,
+  type BattleRuntimeSession,
   type BattleRolledDiceFill,
   type BattleState,
   type BattleSubject,
@@ -122,10 +128,6 @@ type SelectedUnitIdentityReplay = {
 type ActionSpellAct = BattleActDiscoveryCandidate & {
   readonly subject: Extract<BattleSubject, { readonly tag: "actionSpell" }>;
 };
-type ObjectTargetChoiceFill = Extract<
-  BattleFill,
-  { readonly kind: "objectTargetChoice" }
->;
 type CharacterCreatureInit = Extract<
   CharacterBattleCombatantInit["creatureInit"],
   { readonly kind: "character" }
@@ -224,8 +226,6 @@ const secondaryTargetId = combatantId("level1-damage-spell-secondary-target");
 const starryWispObjectId = battleObjectId(
   "level1-damage-spell-starry-wisp-object",
 );
-const starryWispRangeFeet = 60;
-const starryWispObjectArmorClass = armorClass(13);
 const starryWispObjectHitPoints = Hp(5);
 const starryWispObjectDamageRoll = 6;
 const starryWispDimLightRadiusFeet = 10;
@@ -563,7 +563,10 @@ defineSelectedIdentityReplayAndQntReplay({
     secondaryTargetHp: "int",
     lastResult: "variant",
   },
-  initialProjection: expectedProjection(),
+  initialProjection: projectLevel1DamageSpellSelectedIdentityState(
+    level1DamageSpellBattle(srdSpellRecord("burning_hands")).state,
+    "init",
+  ),
   units: selectedUnitIdentityReplays.map((replay) => ({
     unitId: replay.unitId,
     procedures: replay.sequences.map((sequence) => {
@@ -595,7 +598,7 @@ function singleReplayAction(
 
 function resolvedProjection(
   unitId: Level1DamageSpellUnitId,
-  resolve: (state: BattleState) => BattleResolutionResult,
+  resolve: (session: BattleRuntimeSession) => BattleResolutionResult,
   lastResult: Exclude<Level1DamageSpellSelectedIdentityResult, "init">,
 ): Level1DamageSpellSelectedIdentityProjection {
   const result = resolve(level1DamageSpellBattle(srdSpellRecord(unitId)));
@@ -627,9 +630,10 @@ function expectedProjection(
 }
 
 function resolveBurningHandsMixedConeSavingThrows(
-  state: BattleState,
+  session: BattleRuntimeSession,
 ): BattleResolutionResult {
-  const act = actionSpellAct(state, "burning_hands");
+  const { state } = session;
+  const act = actionSpellAct(session, "burning_hands");
   const savingThrow = requireHole(act.initialHoles, "savingThrowOutcome");
   assertBurningHandsSavingThrowProfile(savingThrow);
   const savingThrowFill = areaSavingThrowOutcomeFill(savingThrow, [
@@ -657,9 +661,10 @@ function resolveBurningHandsMixedConeSavingThrows(
 }
 
 function resolveChromaticOrbDuplicateDamageLeap(
-  state: BattleState,
+  session: BattleRuntimeSession,
 ): BattleResolutionResult {
-  const act = actionSpellAct(state, "chromatic_orb");
+  const { state } = session;
+  const act = actionSpellAct(session, "chromatic_orb");
   const damageType = requireHole(act.initialHoles, "damageTypeChoice");
   assertChromaticOrbDamageTypeChoiceProfile(damageType);
   const damageTypeChoice = damageTypeChoiceFill(damageType, "fire");
@@ -674,7 +679,8 @@ function resolveChromaticOrbDuplicateDamageLeap(
   assertSinglePrimaryTargetChoiceProfile(primaryTarget, "Chromatic Orb");
   const primaryTargetChoice = spellTargetFill(
     primaryTarget,
-    act.subject.procedureRef,
+    "chromatic_orb",
+    casterId,
     primaryTargetId,
   );
   const primaryAttack = requireResultHole(
@@ -715,12 +721,7 @@ function resolveChromaticOrbDuplicateDamageLeap(
     "targetChoice",
   );
   assertChromaticOrbLeapTargetProfile(leapTarget);
-  const leapTargetChoice = spellLeapTargetFill(
-    leapTarget,
-    act.subject.procedureRef,
-    primaryTargetId,
-    secondaryTargetId,
-  );
+  const leapTargetChoice = spellLeapTargetFill(leapTarget, secondaryTargetId);
   const leapAttack = requireResultHole(
     resolveBattleSubject({
       state,
@@ -756,9 +757,9 @@ function resolveChromaticOrbDuplicateDamageLeap(
 }
 
 function resolveIceKnifeHitAttackDamageAndBurstSavingThrows(
-  state: BattleState,
+  session: BattleRuntimeSession,
 ): BattleResolutionResult {
-  return resolveIceKnifeAttackAndBurstSavingThrows(state, {
+  return resolveIceKnifeAttackAndBurstSavingThrows(session, {
     kind: "hit",
     attackRollTotal: 15,
     naturalD20: 10,
@@ -767,9 +768,9 @@ function resolveIceKnifeHitAttackDamageAndBurstSavingThrows(
 }
 
 function resolveIceKnifeMissBurstSavingThrows(
-  state: BattleState,
+  session: BattleRuntimeSession,
 ): BattleResolutionResult {
-  return resolveIceKnifeAttackAndBurstSavingThrows(state, {
+  return resolveIceKnifeAttackAndBurstSavingThrows(session, {
     kind: "miss",
     attackRollTotal: 1,
     naturalD20: 1,
@@ -777,14 +778,16 @@ function resolveIceKnifeMissBurstSavingThrows(
 }
 
 function resolvePoisonSpraySpellAttackDamage(
-  state: BattleState,
+  session: BattleRuntimeSession,
 ): BattleResolutionResult {
-  const act = actionSpellAct(state, "poison_spray");
+  const { state } = session;
+  const act = actionSpellAct(session, "poison_spray");
   const target = requireHole(act.initialHoles, "targetChoice");
   assertSinglePrimaryTargetChoiceProfile(target, "Poison Spray");
   const targetChoice = spellTargetFill(
     target,
-    act.subject.procedureRef,
+    "poison_spray",
+    casterId,
     primaryTargetId,
   );
   const attack = requireResultHole(
@@ -817,14 +820,16 @@ function resolvePoisonSpraySpellAttackDamage(
 }
 
 function resolveRayOfSicknessSpellAttackDamageAndPoisoned(
-  state: BattleState,
+  session: BattleRuntimeSession,
 ): BattleResolutionResult {
-  const act = actionSpellAct(state, "ray_of_sickness");
+  const { state } = session;
+  const act = actionSpellAct(session, "ray_of_sickness");
   const target = requireHole(act.initialHoles, "targetChoice");
   assertSinglePrimaryTargetChoiceProfile(target, "Ray of Sickness");
   const targetChoice = spellTargetFill(
     target,
-    act.subject.procedureRef,
+    "ray_of_sickness",
+    casterId,
     primaryTargetId,
   );
   const attack = requireResultHole(
@@ -857,14 +862,16 @@ function resolveRayOfSicknessSpellAttackDamageAndPoisoned(
 }
 
 function resolveSacredFlameDexteritySavingThrowRadiantDamage(
-  state: BattleState,
+  session: BattleRuntimeSession,
 ): BattleResolutionResult {
-  const act = actionSpellAct(state, "sacred_flame");
+  const { state } = session;
+  const act = actionSpellAct(session, "sacred_flame");
   const target = requireHole(act.initialHoles, "targetChoice");
   assertSinglePrimaryTargetChoiceProfile(target, "Sacred Flame");
   const targetChoice = spellTargetFill(
     target,
-    act.subject.procedureRef,
+    "sacred_flame",
+    casterId,
     primaryTargetId,
   );
   const savingThrow = requireResultHole(
@@ -898,9 +905,10 @@ function resolveSacredFlameDexteritySavingThrowRadiantDamage(
 }
 
 function resolveSorcerousBurstSpellAttackDamage(
-  state: BattleState,
+  session: BattleRuntimeSession,
 ): BattleResolutionResult {
-  const act = actionSpellAct(state, "sorcerous_burst");
+  const { state } = session;
+  const act = actionSpellAct(session, "sorcerous_burst");
   const damageType = requireHole(act.initialHoles, "damageTypeChoice");
   assertSorcerousBurstDamageTypeChoiceProfile(damageType);
   const target = requireHole(act.initialHoles, "targetChoice");
@@ -908,7 +916,8 @@ function resolveSorcerousBurstSpellAttackDamage(
   const damageTypeChoice = damageTypeChoiceFill(damageType, "thunder");
   const targetChoice = spellTargetFill(
     target,
-    act.subject.procedureRef,
+    "sorcerous_burst",
+    casterId,
     primaryTargetId,
   );
   const attack = requireResultHole(
@@ -946,17 +955,24 @@ function resolveSorcerousBurstSpellAttackDamage(
 }
 
 function resolveStarryWispObjectSpellAttackDamageAndDimLight(
-  state: BattleState,
+  session: BattleRuntimeSession,
 ): BattleResolutionResult {
-  const act = actionSpellAct(state, "starry_wisp");
+  const { state } = session;
+  const act = actionSpellAct(session, "starry_wisp");
   const objectTarget = requireHole(act.initialHoles, "objectTargetChoice");
   assertStarryWispObjectTargetProfile(objectTarget);
-  const objectChoice = starryWispObjectTargetFill(
-    objectTarget,
-    act.subject.procedureRef,
-    starryWispObjectId,
-    { kind: "hitPoints", hitPoints: starryWispObjectHitPoints },
-  );
+  const objectChoice = spellObjectTargetFill({
+    hole: objectTarget,
+    objectId: starryWispObjectId,
+    spellId: "starry_wisp",
+    enemies: [],
+    casterId,
+    distanceFeet: movementFeet(30),
+    damageDisposition: {
+      kind: "hitPoints",
+      hitPoints: starryWispObjectHitPoints,
+    },
+  });
   const attack = requireResultHole(
     resolveBattleSubject({
       state,
@@ -993,14 +1009,16 @@ function resolveStarryWispObjectSpellAttackDamageAndDimLight(
 }
 
 function resolveViciousMockeryWisdomSavingThrowPsychicDamageAndNextAttackDisadvantage(
-  state: BattleState,
+  session: BattleRuntimeSession,
 ): BattleResolutionResult {
-  const act = actionSpellAct(state, "vicious_mockery");
+  const { state } = session;
+  const act = actionSpellAct(session, "vicious_mockery");
   const target = requireHole(act.initialHoles, "targetChoice");
   assertSinglePrimaryTargetChoiceProfile(target, "Vicious Mockery");
   const targetChoice = spellTargetFill(
     target,
-    act.subject.procedureRef,
+    "vicious_mockery",
+    casterId,
     primaryTargetId,
   );
   const savingThrow = requireResultHole(
@@ -1034,15 +1052,17 @@ function resolveViciousMockeryWisdomSavingThrowPsychicDamageAndNextAttackDisadva
 }
 
 function resolveIceKnifeAttackAndBurstSavingThrows(
-  state: BattleState,
+  session: BattleRuntimeSession,
   attackOutcome: IceKnifeAttackOutcome,
 ): BattleResolutionResult {
-  const act = actionSpellAct(state, "ice_knife");
+  const { state } = session;
+  const act = actionSpellAct(session, "ice_knife");
   const target = requireHole(act.initialHoles, "targetChoice");
   assertSinglePrimaryTargetChoiceProfile(target, "Ice Knife");
   const targetChoice = spellTargetFill(
     target,
-    act.subject.procedureRef,
+    "ice_knife",
+    casterId,
     primaryTargetId,
   );
   const attack = requireResultHole(
@@ -1143,7 +1163,7 @@ function srdSpellRecord(unitId: Level1DamageSpellUnitId): SpellRecord {
   return unit;
 }
 
-function level1DamageSpellBattle(spell: SpellRecord): BattleState {
+function level1DamageSpellBattle(spell: SpellRecord): BattleRuntimeSession {
   const isCantrip = spell.mechanics.level === 0;
   const result = startBattle({
     battleId: battleId(`level1-damage-spell-selected-identity-${spell.id}`),
@@ -1187,7 +1207,7 @@ function level1DamageSpellBattle(spell: SpellRecord): BattleState {
   if (Result.isFailure(result)) {
     throw new Error(battleInitializationIssueMessage(result.failure));
   }
-  return result.success.state;
+  return result.success;
 }
 
 function level1DamageSpellCreature(input: {
@@ -1237,26 +1257,26 @@ function level1DamageSpellCreature(input: {
 }
 
 function actionSpellAct(
-  state: BattleState,
+  session: BattleRuntimeSession,
   spellId: Level1DamageSpellUnitId,
 ): ActionSpellAct {
-  const act = discoverBattleActCandidates(state).find(
+  const act = discoverBattleActCandidates(session.state).find(
     (candidate): candidate is ActionSpellAct =>
       candidate.subject.tag === "actionSpell",
   );
   if (act === undefined) {
     throw new Error(`Expected ${spellId} action Spell act.`);
   }
-  assertSelectedSpellProcedureProfile(state, act, spellId);
+  assertSelectedSpellProcedureProfile(session, act, spellId);
   return act;
 }
 
 function assertSelectedSpellProcedureProfile(
-  state: BattleState,
+  session: BattleRuntimeSession,
   act: ActionSpellAct,
   spellId: Level1DamageSpellUnitId,
 ): void {
-  const actor = state.combatants.get(act.subject.actorId);
+  const actor = session.state.combatants.get(act.subject.actorId);
   if (actor?.origin.kind !== "character") {
     throw new Error("Expected selected spell actor to be a character.");
   }
@@ -1398,109 +1418,42 @@ function assertSelectedSpellProcedureProfile(
           access: { tag: "classCantrip" },
           resource: { tag: "none" },
         };
+  expect(
+    characterSpellProcedureRefMatchesSpellForTest(
+      session,
+      act.subject.actorId,
+      act.subject.procedureRef,
+      spellId,
+    ),
+    spellId,
+  ).toBe(true);
   expect(binding.procedure.execution).toMatchObject({
-    spell: { id: spellId },
     ...accessAndResource,
     ...expected[spellId],
   });
 }
 
-function spellTargetFill(
-  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
-  sourceProcedureRef: BattleProcedureExecutionRef,
-  targetId: CombatantId,
-): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  const distanceFeet =
-    hole.spellTargetSpatialFactRequest?.requiresExactDistance === true
-      ? movementFeet(30)
-      : undefined;
-  return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value: targetId,
-    spatialFacts: [
-      {
-        kind: "spellTarget",
-        casterId,
-        targetId,
-        sourceProcedureRef,
-        ...(distanceFeet === undefined ? {} : { distanceFeet }),
-      },
-    ],
-  };
-}
-
 function spellLeapTargetFill(
   hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
-  sourceProcedureRef: BattleProcedureExecutionRef,
-  previousTargetId: CombatantId,
   targetId: CombatantId,
 ): Extract<BattleFill, { readonly kind: "targetChoice" }> {
+  const request = hole.spellLeapTargetSpatialFactRequest;
+  if (request === undefined) {
+    throw new Error("Expected a leap target question.");
+  }
+  const fill = spellTargetFill(hole, "chromatic_orb", casterId, targetId);
   return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value: targetId,
+    ...fill,
     spatialFacts: [
+      ...(fill.spatialFacts ?? []),
       {
-        kind: "spellTarget" as const,
-        casterId,
+        kind: "spellLeapTargetWithinRange",
+        ...request,
         targetId,
-        sourceProcedureRef,
-        distanceFeet: movementFeet(30),
-      },
-      {
-        kind: "spellLeapTargetWithinRange" as const,
-        previousTargetId,
-        targetId,
-        sourceProcedureRef,
-        rangeFeet: CHAINED_SPELL_ATTACK_LEAP_RANGE_FEET,
+        sourceProcedureRef:
+          battleProcedureExecutionRefForSpellHoleForTest(hole),
       },
     ],
-  };
-}
-
-function starryWispObjectTargetFill(
-  hole: Extract<BattleHole, { readonly kind: "objectTargetChoice" }>,
-  sourceProcedureRef: BattleProcedureExecutionRef,
-  objectId: ObjectTargetChoiceFill["value"],
-  damageDisposition: BattleObjectDamageDisposition,
-): ObjectTargetChoiceFill {
-  return {
-    kind: "objectTargetChoice",
-    holeId: hole.holeId,
-    value: objectId,
-    spatialFacts: [
-      {
-        kind: "spellObjectTarget",
-        casterId,
-        objectId,
-        sourceProcedureRef,
-        rangeFeet: movementFeet(starryWispRangeFeet),
-        distanceFeet: movementFeet(30),
-        armorClass: starryWispObjectArmorClass,
-        damageDisposition,
-      },
-    ],
-  };
-}
-
-function attackRollFill(
-  hole: Extract<BattleHole, { readonly kind: "attackRoll" }>,
-  value: {
-    readonly total: number;
-    readonly naturalD20: number;
-  },
-): Extract<BattleFill, { readonly kind: "attackRoll" }> {
-  return {
-    kind: "attackRoll",
-    holeId: hole.holeId,
-    value: {
-      total: value.total,
-      d20TestRoll: {
-        tag: "single",
-        naturalD20: DieRollResult(value.naturalD20),
-      },
-    },
   };
 }
 
@@ -1801,7 +1754,7 @@ function assertSorcerousBurstDamageProfile(
 ): void {
   if (
     !("critical" in hole) ||
-    hole.label !== "Sorcerous Burst damage (1d8-thunder)" ||
+    hole.label !== "Spell damage (1d8-thunder)" ||
     hole.critical ||
     "spell" in hole
   ) {
@@ -1830,7 +1783,7 @@ function assertStarryWispDamageProfile(
 ): void {
   if (
     !("critical" in hole) ||
-    hole.label !== "Starry Wisp damage (1d8-radiant)" ||
+    hole.label !== "Spell damage (1d8-radiant)" ||
     hole.critical ||
     "spell" in hole
   ) {

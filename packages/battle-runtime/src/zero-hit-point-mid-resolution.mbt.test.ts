@@ -1,3 +1,4 @@
+import { battleActsWithReducerRouteEvents } from "./battle-act-composition.ts";
 import {
   BATTLE_WITHOUT_AURAS,
   combatantConditions,
@@ -743,7 +744,10 @@ function requireZeroHitPointSpellAttackAct(
         : [],
     ),
   );
-  const act = discoverBattleActCandidates(state).find(
+  const act = battleActsWithReducerRouteEvents(
+    state,
+    discoverBattleActCandidates(state),
+  ).find(
     (candidate): candidate is ZeroHitPointSpellAttackAct =>
       candidate.subject.tag === "actionSpell" &&
       candidate.subject.actorId === wizardId &&

@@ -116,15 +116,7 @@ defineSelectedIdentityReplayAndQntReplay({
     tempHp: "int",
     lastResult: "variant",
   },
-  initialProjection: {
-    verbalSuppressed: false,
-    somaticSuppressed: false,
-    materialSuppressed: false,
-    materialPreserved: false,
-    sorceryPointsRemaining: 2,
-    tempHp: 0,
-    lastResult: "init",
-  },
+  initialProjection: initialSubtleFalseLifeProjection(),
   units: [
     {
       unitId: "sorcerer_metamagic",
@@ -165,7 +157,7 @@ it(
 it("labels public Subtle scalar-buff acts as Subtle Spell", () => {
   const act = subtleFalseLifeAct(subtleFalseLifeBattle({ sorceryPoints: 2 }));
 
-  expect(act.label).toBe("False Life (Subtle Spell)");
+  expect(act.label).toBe("False Life — Subtle Spell");
   expect(act.summary).toContain("Subtle Spell.");
   expect(act.label).not.toContain("Quickened Spell");
   expect(act.summary).not.toContain("Quickened Spell");
@@ -327,6 +319,7 @@ function rejectSubtleFalseLifeWithoutSorceryPoints(): SubtleFalseLifeProjection 
   });
   expect(rejected).toMatchObject({
     tag: "invalid",
+    reason: "unsupportedSubject",
     message: "Metamagic requires enough unexpended Sorcery Points.",
   });
   expect(rejected).not.toHaveProperty("state");
@@ -372,6 +365,19 @@ function subtleFalseLifeProjection(input: {
     sorceryPointsRemaining: sorceryPointsRemaining(input.state),
     tempHp: input.state.combatants.get(spellCasterId)?.tempHp ?? 0,
     lastResult: "subtleFalseLife",
+  };
+}
+
+function initialSubtleFalseLifeProjection(): SubtleFalseLifeProjection {
+  const { state } = subtleFalseLifeBattle({ sorceryPoints: 2 });
+  return {
+    verbalSuppressed: false,
+    somaticSuppressed: false,
+    materialSuppressed: false,
+    materialPreserved: false,
+    sorceryPointsRemaining: sorceryPointsRemaining(state),
+    tempHp: state.combatants.get(spellCasterId)?.tempHp ?? 0,
+    lastResult: "init",
   };
 }
 
