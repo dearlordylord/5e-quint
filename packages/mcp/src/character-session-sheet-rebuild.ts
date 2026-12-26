@@ -2,6 +2,8 @@ import {
   characterSheetSpellSlotSourceState,
   rebuildCharacterSheet,
 } from "@dnd/character-sheet-runtime";
+import type { DamageType } from "@dnd/shared/types";
+import type { DruidCircleLandChoice } from "@dnd/surface/surface/types";
 import type { StatBlockId } from "@dnd/shared/game-facts";
 import { Hp } from "@dnd/shared/types";
 import { Result, Match } from "effect";
@@ -16,6 +18,8 @@ export function rebuildCharacterSheetForOperation(
     readonly sheet: AvailableCharacterSession;
     readonly build: AvailableCharacterSession["build"];
     readonly druidWildShapeKnownFormStatBlockIds?: readonly StatBlockId[];
+    readonly druidCircleLandChoice?: DruidCircleLandChoice;
+    readonly fiendishResilienceDamageType?: DamageType;
   },
 ): Result.Result<AvailableCharacterSession, string> {
   const hitPointState = Match.value(input.sheet.hitPoints).pipe(
@@ -57,14 +61,6 @@ export function rebuildCharacterSheetForOperation(
           druidWildShapeKnownFormStatBlockIds:
             input.druidWildShapeKnownFormStatBlockIds,
         };
-  const druidCircleLand =
-    input.sheet.druidCircleLand === undefined
-      ? {}
-      : { druidCircleLand: input.sheet.druidCircleLand };
-  const fiendishResilience =
-    input.sheet.fiendishResilience === undefined
-      ? {}
-      : { fiendishResilience: input.sheet.fiendishResilience };
   const rebuilt = rebuildCharacterSheet(
     {
       characterId: input.sheet.characterId,
@@ -83,8 +79,7 @@ export function rebuildCharacterSheetForOperation(
       ...bookOfShadowsPresence,
       ...pactSlots,
       ...druidWildShapeKnownForms,
-      ...druidCircleLand,
-      ...fiendishResilience,
+      ...restChoicesForRebuild(input),
     },
     characterSheetSpellSlotSourceState(input.sheet),
   );
@@ -92,4 +87,21 @@ export function rebuildCharacterSheetForOperation(
     Result.mapError((issue) => issue.message),
     Result.map((sheet) => availableSessionWithRitual(input.sheet, sheet)),
   );
+}
+
+function restChoicesForRebuild(
+  input: Parameters<typeof rebuildCharacterSheetForOperation>[1],
+) {
+  const land =
+    input.druidCircleLandChoice === undefined
+      ? input.sheet.druidCircleLand
+      : { land: input.druidCircleLandChoice };
+  const resilience =
+    input.fiendishResilienceDamageType === undefined
+      ? input.sheet.fiendishResilience
+      : { damageType: input.fiendishResilienceDamageType };
+  return {
+    ...(land === undefined ? {} : { druidCircleLand: land }),
+    ...(resilience === undefined ? {} : { fiendishResilience: resilience }),
+  };
 }

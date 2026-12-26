@@ -767,9 +767,6 @@
     "packages/mcp/src/character-session-ritual-operation.ts": {
       "module/binding:applyFindFamiliarRitualOperation": 11
     },
-    "packages/mcp/src/character-session-sheet-rebuild.ts": {
-      "module/binding:rebuildCharacterSheetForOperation": 9
-    },
     "packages/mcp/src/play-session-continuation-restore.ts": {
       "module/binding:restoreContinuationCharacters/call:characters.map:argument-0": 9,
       "module/binding:restoreContinuationOwnership": 9
