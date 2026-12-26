@@ -12,6 +12,7 @@ import {
   ELAPSED_TIME_TICKS_PER_HOUR,
 } from "@dnd/shared/elapsed-time";
 import {
+  advanceCharacterSheetClassLevel,
   completeShortRest,
   finishShortRest,
   startShortRest,
@@ -53,9 +54,9 @@ test("Wizard4 gains level5 and replaces preparation at Short Rest before SDK bat
   const classId = success(
     classUnitIdFromUnitId({ unitLibrary, classUnitId: unitId("class_wizard") }),
   );
-  const build = success(
-    advanceCharacterBuildClassLevel({
-      build: before.sheet.build,
+  const sheet = success(
+    advanceCharacterSheetClassLevel({
+      sheet: before.sheet,
       unitLibrary,
       levelGain: {
         tag: "classLevelGain",
@@ -65,12 +66,7 @@ test("Wizard4 gains level5 and replaces preparation at Short Rest before SDK bat
       },
     }),
   );
-  const gained = characterSheet({
-    ...before,
-    characterIdText: before.sheet.characterId,
-    build,
-    unitLibrary,
-  });
+  const gained = { ...before, sheet };
   const { source, replacement } = fixture(gained.sheet);
   const start = success(startShortRest({ sheet: gained.sheet }));
   const completion = success(
