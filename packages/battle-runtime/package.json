@@ -55,7 +55,6 @@
     "test:mbt:find-familiar-companion-lifecycle": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/find-familiar-companion-lifecycle.mbt.test.ts",
     "test:mbt:gust-of-wind-line-lifecycle": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/gust-of-wind-line-lifecycle.mbt.test.ts",
     "test:mbt:heat-metal-object-contact": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/heat-metal-object-contact.mbt.test.ts",
-    "test:mbt:interrupt-stack-resume": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/interrupt-stack-resume.mbt.test.ts",
     "test:mbt:levitated-creature-lifecycle": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/levitated-creature-lifecycle.mbt.test.ts",
     "test:mbt:magical-darkness-point-origin-lifecycle": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/magical-darkness-point-origin-lifecycle.mbt.test.ts",
     "test:mbt:mirror-image-hit-interception": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/mirror-image-hit-interception.mbt.test.ts",

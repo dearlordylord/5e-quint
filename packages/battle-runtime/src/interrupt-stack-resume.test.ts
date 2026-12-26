@@ -9,7 +9,8 @@ import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // - .references/srd-5.2.1/spells.md#Reaction-and-Bonus-Action-Triggers:
 //   Reaction spells are cast in response to spell-defined triggers.
 // - UBIQUITOUS_LANGUAGE.md: Offer, Decline, Advance, Spell Invocation, and Spell Effect.
-// KERNEL-COVERAGE: parity-witness BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY
+// The three cases of a former one-step Quint replay. They witness no Quint owner:
+// a model of resuming an act waits for the decision in issue #1349.
 import { defaultArmorClassState } from "@dnd/shared-algebras/armor-class-algebra";
 import {
   abilityModifier,
@@ -27,24 +28,8 @@ import { Result } from "effect";
 import { describe, expect, it } from "vitest";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
-  assertWitnessProtocolConsistentWithScenario,
-  booleanField,
-  decodeWitnessProtocolState,
-  defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
-  numberFromQuintInt,
-  quintStateRecord,
-  quintVariantTag,
-  run,
-  stateCheck,
-} from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import {
   resolveBattleSubject,
   attackInitialTargetHole,
-  attackExecutionSelectionForSubjectForTest,
   attackRollFill,
   attackRollHoleAfterTarget,
   damageRollFill,
@@ -55,7 +40,6 @@ import {
   battleCheckpointFrontierEnvelope,
   battleFrontierInterruptDecision,
   battleFrontierInterruptDecisionForState,
-  findHole,
   goblinId,
   interruptDecisionFill,
   reactionChoiceWithSubject,
@@ -64,6 +48,11 @@ import {
   targetFill,
   wizardId,
 } from "./battle-runtime.test-support.ts";
+import {
+  battleRuntimeContextForTest,
+  battleRuntimeSessionForTest,
+} from "./battle-runtime-session.test-support.ts";
+import { battleTable } from "./battle-table.test-support.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import { currentInterruptCheckpoint } from "./battle-reducer/battle-snapshot.ts";
 import { replayContinuationFrame } from "./battle-reducer/replay-continuation.ts";
@@ -74,7 +63,7 @@ import {
   combatantId,
   discoverBattleActCandidates,
   initiativeScore,
-  resolveBattleInterrupt,
+  settleBattleRuntimeTransaction,
   snapshotBattle,
   startBattle,
   type BattleCreatureInit,
@@ -84,24 +73,17 @@ import {
   type BattleInterruptProcedureChoice,
   type BattleInterruptedProcedure,
   type BattleResolutionResult,
+  type BattleRuntimeSession,
   type BattleState,
   type BattleSubject,
   type CombatantId,
 } from "./index.ts";
 import type { BattleInterruptSubject } from "./battle-subjects.ts";
 
-const interruptStackResumeDriverSchema = {
-  init: {},
-  doNestedDeclineResumesOuterInterrupt: {},
-  doShieldMutationResumesInterruptedAttack: {},
-  doReplayRecordedProcedureFromRoot: {},
-  step: {},
-} as const;
-
-type InterruptStackResumeDriverAction = Exclude<
-  keyof typeof interruptStackResumeDriverSchema,
-  "init" | "step"
->;
+type InterruptStackResumeAction =
+  | "doNestedDeclineResumesOuterInterrupt"
+  | "doShieldMutationResumesInterruptedAttack"
+  | "doReplayRecordedProcedureFromRoot";
 type InterruptStackResumeTrigger = "none" | "attackHit";
 type InterruptStackResumeHole = "none" | "rolledDice";
 type InterruptStackResumeLastResult =
@@ -109,14 +91,6 @@ type InterruptStackResumeLastResult =
   | "nestedDeclineResumedOuter"
   | "activeEffectMutationResumed"
   | "replayFromRootResolved";
-const INTERRUPT_STACK_RESUME_SCENARIO_OUTCOME_BY_TAG: Readonly<
-  Record<string, InterruptStackResumeLastResult>
-> = {
-  Init: "init",
-  NestedDeclineResumedOuter: "nestedDeclineResumedOuter",
-  ActiveEffectMutationResumed: "activeEffectMutationResumed",
-  ReplayFromRootResolved: "replayFromRootResolved",
-};
 type InterruptStackResumeProjection = {
   readonly maxStackDepthObserved: number;
   readonly finalStackDepth: number;
@@ -164,12 +138,6 @@ type InterruptStackResumeRuntimeState = {
   readonly lastResult: InterruptStackResumeLastResult;
 };
 
-type InterruptStackResumeReplaySequence = {
-  readonly name: string;
-  readonly actions: readonly InterruptStackResumeDriverAction[];
-  readonly expected: InterruptStackResumeProjection;
-};
-
 const unitCatalogResult = buildUnitCatalog({
   collections: [srdUnitCollection],
 });
@@ -182,120 +150,97 @@ const shieldUnitId = "shield";
 const shieldAttackerId = combatantId("interrupt-stack-shield-attacker");
 const shieldCasterId = combatantId("interrupt-stack-shield-caster");
 const initialHp = 12;
-const nestedFixtureTargetHp = 10;
 
-const replaySequences = [
+const initialProjection: InterruptStackResumeProjection = {
+  maxStackDepthObserved: 0,
+  finalStackDepth: 0,
+  pendingTrigger: "none",
+  resumedHole: "none",
+  activeEffectMutationSeenOnResume: false,
+  replayFromRootEquivalent: false,
+  responderReactionAvailable: true,
+  targetHp: 12,
+  lastResult: "init",
+};
+
+const cases: readonly {
+  readonly name: string;
+  readonly action: InterruptStackResumeAction;
+  readonly expected: InterruptStackResumeProjection;
+}[] = [
   {
-    name: "nested-decline-resumes-outer-interrupt",
-    actions: ["doNestedDeclineResumesOuterInterrupt"],
-    expected: expectedInterruptStackResumeProjection({
+    name: "a declined nested Reaction resumes the outer one",
+    action: "doNestedDeclineResumesOuterInterrupt",
+    expected: {
       maxStackDepthObserved: 2,
       finalStackDepth: 1,
       pendingTrigger: "attackHit",
       resumedHole: "rolledDice",
+      activeEffectMutationSeenOnResume: false,
+      replayFromRootEquivalent: false,
       responderReactionAvailable: true,
-      targetHp: nestedFixtureTargetHp,
+      targetHp: 10,
       lastResult: "nestedDeclineResumedOuter",
-    }),
+    },
   },
   {
-    name: "shield-active-effect-mutation-resumes-interrupted-attack",
-    actions: ["doShieldMutationResumesInterruptedAttack"],
-    expected: expectedInterruptStackResumeProjection({
+    name: "Shield changes the attack that it interrupted",
+    action: "doShieldMutationResumesInterruptedAttack",
+    expected: {
       maxStackDepthObserved: 1,
       finalStackDepth: 0,
+      pendingTrigger: "none",
+      resumedHole: "none",
       activeEffectMutationSeenOnResume: true,
+      replayFromRootEquivalent: false,
       responderReactionAvailable: false,
+      targetHp: 12,
       lastResult: "activeEffectMutationResumed",
-    }),
+    },
   },
   {
-    name: "replay-recorded-procedure-from-root",
-    actions: ["doReplayRecordedProcedureFromRoot"],
-    expected: expectedInterruptStackResumeProjection({
+    name: "a recorded attack replays from its start to the same battle",
+    action: "doReplayRecordedProcedureFromRoot",
+    expected: {
+      maxStackDepthObserved: 0,
+      finalStackDepth: 0,
+      pendingTrigger: "none",
+      resumedHole: "none",
+      activeEffectMutationSeenOnResume: false,
       replayFromRootEquivalent: true,
+      responderReactionAvailable: true,
       targetHp: 3,
       lastResult: "replayFromRootResolved",
-    }),
+    },
   },
-] as const satisfies ReadonlyArray<InterruptStackResumeReplaySequence>;
+];
 
-describe("interrupt stack resume MBT", () => {
-  it("replays every focused interrupt stack resume path deterministically", async () => {
-    const replayedActions = new Set<InterruptStackResumeDriverAction>();
+const runtimeStateAfter = {
+  doNestedDeclineResumesOuterInterrupt: nestedDeclineResumesOuterInterrupt,
+  doShieldMutationResumesInterruptedAttack:
+    shieldMutationResumesInterruptedAttack,
+  doReplayRecordedProcedureFromRoot: replayRecordedProcedureFromRoot,
+} as const satisfies Readonly<
+  Record<InterruptStackResumeAction, () => InterruptStackResumeRuntimeState>
+>;
 
-    for (const sequence of replaySequences) {
-      const driver = createInterruptStackResumeDriver()();
-
-      for (const actionName of sequence.actions) {
-        replayedActions.add(actionName);
-        const action = driver.actions[actionName];
-        if (action === undefined) {
-          throw new Error(
-            `Missing interrupt stack resume driver action ${actionName}.`,
-          );
-        }
-        await action.handler({});
-      }
-
-      const runtime = driver.getState?.();
-      if (runtime === undefined) {
-        throw new Error("Interrupt stack resume driver must expose getState.");
-      }
-      expect(runtime, sequence.name).toEqual(sequence.expected);
-    }
-
-    expect(replayedActions).toEqual(
-      new Set(replaySequences.flatMap((sequence) => sequence.actions)),
+describe("interrupt stack resume", () => {
+  it("starts with no interrupt", () => {
+    expect(interruptStackResumeProjection(initialRuntimeState())).toEqual(
+      initialProjection,
     );
   });
 
-  it(
-    "matches focused interrupt stack resume traces against Quint",
-    async () => {
-      await run({
-        spec: mbtSpecPath(
-          import.meta.dirname,
-          "battle-runtime-interrupt-stack-resume.mbt.qnt",
-        ),
-        init: "init",
-        step: "step",
-        driver: createInterruptStackResumeDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(1),
-        stateCheck: interruptStackResumeStateCheck,
-      });
-    },
-    MBT_TEST_TIMEOUT_MS,
-  );
-});
-
-function createInterruptStackResumeDriver() {
-  return defineDriver(interruptStackResumeDriverSchema, () => {
-    let state = initialRuntimeState();
-    return {
-      init: () => {
-        state = initialRuntimeState();
-      },
-      doNestedDeclineResumesOuterInterrupt: () => {
-        state = nestedDeclineResumesOuterInterrupt();
-      },
-      doShieldMutationResumesInterruptedAttack: () => {
-        state = shieldMutationResumesInterruptedAttack();
-      },
-      doReplayRecordedProcedureFromRoot: () => {
-        state = replayRecordedProcedureFromRoot();
-      },
-      step: () => {},
-      getState: () => interruptStackResumeProjection(state),
-    };
+  it.each(cases)("$name", ({ action, expected }) => {
+    expect(interruptStackResumeProjection(runtimeStateAfter[action]())).toEqual(
+      expected,
+    );
   });
-}
+});
 
 function initialRuntimeState(): InterruptStackResumeRuntimeState {
   return {
-    battle: shieldBattle(srdSpellRecord(shieldUnitId)),
+    battle: shieldBattle(srdSpellRecord(shieldUnitId)).state,
     maxStackDepthObserved: 0,
     resumedHole: "none",
     activeEffectMutationSeenOnResume: false,
@@ -311,35 +256,28 @@ function nestedDeclineResumesOuterInterrupt(): InterruptStackResumeRuntimeState 
   const subject = fighterAttackSubject(state);
   const target = attackInitialTargetHole(state, subject);
   const attackRoll = attackRollHoleAfterTarget(state, target, subject);
-  const awaitingAttackReaction = resolveBattleSubject({
-    state,
+  // The fixture hands over a bare state, and this play needs no presentation.
+  const table = battleTable(
+    battleRuntimeSessionForTest({
+      state,
+      context: battleRuntimeContextForTest(new Map()),
+    }),
+  );
+  table.answer(
     subject,
-    fills: [
-      targetFill(target, goblinId),
-      attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
-    ],
-  });
-  if (awaitingAttackReaction.tag !== "needsHoles") {
-    throw new Error("Expected outer attack-hit interrupt window.");
-  }
-  const awaitingAttackDecision = battleFrontierInterruptDecisionForState(
-    awaitingAttackReaction.state,
+    targetFill(target, goblinId),
+    attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
   );
-  if (awaitingAttackDecision === null) {
-    throw new Error("Expected outer attack-hit interrupt decision.");
-  }
-  const releaseChoice = reactionChoiceWithSubject(
-    awaitingAttackDecision.choices,
-  );
+  const attackDecision = requireInterruptDecision(table.state());
+  const releaseChoice = reactionChoiceWithSubject(attackDecision.choices);
   if (
     releaseChoice.subject.tag !== "runtimeCommand" ||
     releaseChoice.subject.command !== "releaseReadiedSpell"
   ) {
     throw new Error("Expected a readied-spell release subject.");
   }
-  const released = resolveBattleInterrupt({
-    state: awaitingAttackReaction.state,
-    fill: interruptDecisionFill(awaitingAttackDecision.decisionHole, {
+  const released = table.decide(
+    interruptDecisionFill(attackDecision.decisionHole, {
       kind: "resolve",
       responderId: wizardId,
       choice: {
@@ -348,18 +286,9 @@ function nestedDeclineResumesOuterInterrupt(): InterruptStackResumeRuntimeState 
         fills: [],
       },
     }),
-  });
-  if (released.tag !== "needsHoles") {
-    throw new Error("Expected released readied spell holes.");
-  }
-  const save = findHole(
-    battleResolutionHolesForTest(released),
-    "savingThrowOutcome",
   );
-  if (save.kind !== "savingThrowOutcome") {
-    throw new Error("Expected readied spell Saving Throw outcome hole.");
-  }
-  const failedOutcomes = [...released.state.combatants.keys()]
+  const save = table.hole(released, "savingThrowOutcome");
+  const failedOutcomes = [...table.state().combatants.keys()]
     .filter((targetId) => targetId !== wizardId)
     .slice(0, 1)
     .map((targetId) => ({
@@ -367,36 +296,25 @@ function nestedDeclineResumesOuterInterrupt(): InterruptStackResumeRuntimeState 
       succeeded: false,
       withoutRoll: true as const,
     }));
-  const nested = resolveBattleSubject({
-    state: released.state,
-    subject: releaseChoice.subject,
-    fills: [savingThrowOutcomeFill(save, failedOutcomes)],
-  });
-  if (nested.tag !== "needsHoles") {
-    throw new Error("Expected nested save-failed interrupt window.");
-  }
-  const nestedDecision = battleFrontierInterruptDecisionForState(nested.state);
-  if (nestedDecision === null) {
-    throw new Error("Expected nested save-failed interrupt decision.");
-  }
+  table.answer(
+    releaseChoice.subject,
+    savingThrowOutcomeFill(save, failedOutcomes),
+  );
+  const nestedDecision = requireInterruptDecision(table.state());
   const maxStackDepthObserved = nestedDecision.stackDepth;
-  const declinedNested = resolveBattleInterrupt({
-    state: nested.state,
-    fill: interruptDecisionFill(nestedDecision.decisionHole, {
+  const resumed = table.decide(
+    interruptDecisionFill(nestedDecision.decisionHole, {
       kind: "decline",
       responderId: secondWizardId,
     }),
-  });
-  if (declinedNested.tag !== "needsHoles") {
-    throw new Error("Expected nested decline to resume released spell damage.");
-  }
-  const resumedHole = battleResolutionHolesForTest(declinedNested).some(
-    (hole) => hole.kind === "rolledDice",
-  )
-    ? "rolledDice"
-    : "none";
+  );
+  const resumedHole =
+    resumed.kind === "holes" &&
+    resumed.holes.some((hole) => hole.kind === "rolledDice")
+      ? "rolledDice"
+      : "none";
   return {
-    battle: declinedNested.state,
+    battle: table.state(),
     maxStackDepthObserved,
     resumedHole,
     activeEffectMutationSeenOnResume: false,
@@ -408,10 +326,11 @@ function nestedDeclineResumesOuterInterrupt(): InterruptStackResumeRuntimeState 
 }
 
 function shieldMutationResumesInterruptedAttack(): InterruptStackResumeRuntimeState {
-  const state = shieldBattle(srdSpellRecord(shieldUnitId));
+  const session = shieldBattle(srdSpellRecord(shieldUnitId));
+  const { state } = session;
   const attackAct = unarmedStrikeAct(state);
   const target = requireHoleFromArray(attackAct.initialHoles, "targetChoice");
-  const targetFillForAttack = attackTargetFill(target, attackAct.subject);
+  const targetFillForAttack = targetFill(target, shieldCasterId);
   const awaitingAttackRoll = resolveBattleSubject({
     state,
     subject: attackAct.subject,
@@ -424,40 +343,45 @@ function shieldMutationResumesInterruptedAttack(): InterruptStackResumeRuntimeSt
     battleResolutionHolesForTest(awaitingAttackRoll),
     "attackRoll",
   );
-  const awaitingReaction = resolveBattleSubject({
-    state,
-    subject: attackAct.subject,
-    fills: [
-      targetFillForAttack,
-      attackRollFill(attackRoll, { total: 14, naturalD20: 10 }),
-    ],
+  const awaitingReaction = settleBattleRuntimeTransaction({
+    session,
+    transaction: null,
+    operation: {
+      kind: "ordinarySubject",
+      subject: attackAct.subject,
+      fills: [
+        targetFillForAttack,
+        attackRollFill(attackRoll, { total: 14, naturalD20: 10 }),
+      ],
+    },
   });
   if (awaitingReaction.tag !== "needsHoles") {
     throw new Error("Expected Shield to open an attack-hit interrupt window.");
   }
-  const awaitingDecision = battleFrontierInterruptDecisionForState(
-    awaitingReaction.state,
-  );
-  if (awaitingDecision === null) {
-    throw new Error("Expected Shield interrupt decision.");
-  }
-  const maxStackDepthObserved = awaitingDecision.stackDepth;
-  const choice = requireShieldReactionChoice(awaitingReaction);
-  const resolved = resolveBattleInterrupt({
-    state: awaitingReaction.state,
-    fill: interruptDecisionFill(awaitingDecision.decisionHole, {
-      kind: "resolve",
-      responderId: shieldCasterId,
-      choice: {
-        kind: "castTriggeredReactionSpell",
-        procedureRef: choice.subject.procedureRef,
-        fills: [],
-      },
-    }),
+  const interrupted = awaitingReaction.resolution.session;
+  const decision = requireInterruptDecision(interrupted.state);
+  const maxStackDepthObserved = decision.stackDepth;
+  const choice = requireShieldReactionChoice(interrupted.state);
+  const settled = settleBattleRuntimeTransaction({
+    session: interrupted,
+    transaction: awaitingReaction.transaction,
+    operation: {
+      kind: "interruptDecision",
+      fill: interruptDecisionFill(decision.decisionHole, {
+        kind: "resolve",
+        responderId: shieldCasterId,
+        choice: {
+          kind: "castTriggeredReactionSpell",
+          procedureRef: choice.subject.procedureRef,
+          fills: [],
+        },
+      }),
+    },
   });
-  if (resolved.tag !== "resolved") {
+  if (settled.tag !== "settled") {
     throw new Error("Expected Shield active effect to resume the attack.");
   }
+  const resolved = settled.session;
   return {
     battle: resolved.state,
     maxStackDepthObserved,
@@ -541,7 +465,7 @@ function replayRecordedProcedureFromRoot(): InterruptStackResumeRuntimeState {
   };
 }
 
-function shieldBattle(shield: SpellRecord): BattleState {
+function shieldBattle(shield: SpellRecord): BattleRuntimeSession {
   const result = startBattle({
     battleId: battleId("interrupt-stack-resume-shield"),
     combatants: [
@@ -576,7 +500,7 @@ function shieldBattle(shield: SpellRecord): BattleState {
   if (Result.isFailure(result)) {
     throw new Error(battleInitializationIssueMessage(result.failure));
   }
-  return result.success.state;
+  return result.success;
 }
 
 function characterCreature(input: {
@@ -647,26 +571,6 @@ function unarmedStrikeAct(state: BattleState): AttackAct {
   return act;
 }
 
-function attackTargetFill(
-  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
-  subject: AttackAct["subject"],
-): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value: shieldCasterId,
-    spatialFacts: [
-      {
-        kind: "attackTargetDistance",
-        actorId: shieldAttackerId,
-        targetId: shieldCasterId,
-        distanceFeet: movementFeet(5),
-        ...attackExecutionSelectionForSubjectForTest(subject),
-      },
-    ],
-  };
-}
-
 function requireHoleFromArray<K extends BattleHole["kind"]>(
   holes: readonly BattleHole[],
   kind: K,
@@ -681,28 +585,34 @@ function requireHoleFromArray<K extends BattleHole["kind"]>(
   return hole;
 }
 
+function requireInterruptDecision(state: BattleState) {
+  const decision = battleFrontierInterruptDecisionForState(state);
+  if (decision === null) throw new Error("Expected an interrupt decision.");
+  return decision;
+}
+
 function requireShieldReactionChoice(
-  result: Extract<BattleResolutionResult, { readonly tag: "needsHoles" }>,
+  state: BattleState,
 ): TriggeredReactionSpellChoice {
-  const choice = battleFrontierInterruptDecisionForState(
-    result.state,
-  )?.choices.find((candidate): candidate is TriggeredReactionSpellChoice => {
-    if (
-      !isTriggeredReactionSpellChoice(candidate) ||
-      candidate.subject.reactorId !== shieldCasterId
-    )
-      return false;
-    const reactor = result.state.combatants.get(candidate.subject.reactorId);
-    return (
-      reactor?.origin.kind === "character" &&
-      reactor.origin.execution.procedureBindings.some(
-        (binding) =>
-          binding.procedureRef === candidate.subject.procedureRef &&
-          binding.procedure.kind === "spellInvocation" &&
-          binding.procedure.execution.procedure === "triggeredArmorDefense",
+  const choice = battleFrontierInterruptDecisionForState(state)?.choices.find(
+    (candidate): candidate is TriggeredReactionSpellChoice => {
+      if (
+        !isTriggeredReactionSpellChoice(candidate) ||
+        candidate.subject.reactorId !== shieldCasterId
       )
-    );
-  });
+        return false;
+      const reactor = state.combatants.get(candidate.subject.reactorId);
+      return (
+        reactor?.origin.kind === "character" &&
+        reactor.origin.execution.procedureBindings.some(
+          (binding) =>
+            binding.procedureRef === candidate.subject.procedureRef &&
+            binding.procedure.kind === "spellInvocation" &&
+            binding.procedure.execution.procedure === "triggeredArmorDefense",
+        )
+      );
+    },
+  );
   if (choice === undefined) {
     throw new Error("Expected Shield Reaction choice.");
   }
@@ -773,83 +683,6 @@ function interruptStackResumeProjection(
   };
 }
 
-function expectedInterruptStackResumeProjection(
-  overrides: Partial<InterruptStackResumeProjection> = {},
-): InterruptStackResumeProjection {
-  return {
-    maxStackDepthObserved: 0,
-    finalStackDepth: 0,
-    pendingTrigger: "none",
-    resumedHole: "none",
-    activeEffectMutationSeenOnResume: false,
-    replayFromRootEquivalent: false,
-    responderReactionAvailable: true,
-    targetHp: initialHp,
-    lastResult: "init",
-    ...overrides,
-  };
-}
-
-const interruptStackResumeStateCheck = stateCheck(
-  normalizeInterruptStackResumeQuintState,
-  (
-    spec: InterruptStackResumeProjection,
-    impl: InterruptStackResumeProjection,
-  ) => {
-    expect(impl).toEqual(spec);
-    return true;
-  },
-);
-
-function normalizeInterruptStackResumeQuintState(
-  raw: unknown,
-): InterruptStackResumeProjection {
-  const state = quintStateRecord(raw);
-  const protocol = decodeWitnessProtocolState({
-    state,
-    protocolField: "qProtocol",
-    noInvalidReason: "",
-    decodeHole: interruptStackResumeUnexpectedHole,
-  });
-  const scenarioResult = interruptStackResumeLastResult(
-    state["qScenarioOutcome"],
-  );
-  assertWitnessProtocolConsistentWithScenario({
-    label: "interrupt stack resume",
-    scenarioOutcome: scenarioResult,
-    protocol,
-  });
-  return {
-    maxStackDepthObserved: numberFromQuintInt(
-      state["qMaxStackDepthObserved"],
-      "qMaxStackDepthObserved",
-    ),
-    finalStackDepth: numberFromQuintInt(
-      state["qFinalStackDepth"],
-      "qFinalStackDepth",
-    ),
-    pendingTrigger: interruptStackResumeTrigger(state["qPendingTrigger"]),
-    resumedHole: interruptStackResumeHole(state["qResumedHole"]),
-    activeEffectMutationSeenOnResume: booleanField(
-      state,
-      "qActiveEffectMutationSeenOnResume",
-    ),
-    replayFromRootEquivalent: booleanField(state, "qReplayFromRootEquivalent"),
-    responderReactionAvailable: booleanField(
-      state,
-      "qResponderReactionAvailable",
-    ),
-    targetHp: numberFromQuintInt(state["qTargetHp"], "qTargetHp"),
-    lastResult: scenarioResult,
-  };
-}
-
-function interruptStackResumeUnexpectedHole(raw: unknown): never {
-  throw new Error(
-    `Interrupt stack resume witness protocol does not expect holes; received ${String(raw)}.`,
-  );
-}
-
 function interruptStackResumeTrigger(
   raw: unknown,
 ): InterruptStackResumeTrigger {
@@ -857,24 +690,6 @@ function interruptStackResumeTrigger(
     return raw;
   }
   throw new Error(`Unexpected interrupt stack resume trigger ${String(raw)}.`);
-}
-
-function interruptStackResumeHole(raw: unknown): InterruptStackResumeHole {
-  if (raw === "none" || raw === "rolledDice") {
-    return raw;
-  }
-  throw new Error(`Unexpected interrupt stack resume hole ${String(raw)}.`);
-}
-
-function interruptStackResumeLastResult(
-  raw: unknown,
-): InterruptStackResumeLastResult {
-  const tag = quintVariantTag(raw, "qScenarioOutcome");
-  const value = INTERRUPT_STACK_RESUME_SCENARIO_OUTCOME_BY_TAG[tag];
-  if (value !== undefined) {
-    return value;
-  }
-  throw new Error(`Unexpected interrupt stack resume result ${tag}.`);
 }
 
 function equivalentResolvedProjection(
