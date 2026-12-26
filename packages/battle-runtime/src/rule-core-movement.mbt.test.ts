@@ -156,7 +156,6 @@ const driverSchema = {
   doChangeMainWeaponGripToTwoHanded: {},
   doChangeMainWeaponGripToOneHanded: {},
   doRejectTwoHandedGripWithoutFreeHand: {},
-  step: {},
 } as const;
 
 function createRuleCoreMovementDriver() {
@@ -387,7 +386,6 @@ function createRuleCoreMovementDriver() {
       doChangeMainWeaponGripToTwoHanded: () => changeGrip("two_handed"),
       doChangeMainWeaponGripToOneHanded: () => changeGrip("one_handed"),
       doRejectTwoHandedGripWithoutFreeHand: () => changeGrip("two_handed"),
-      step: () => {},
       getState: () =>
         projectRuleCoreMovementState({
           state,

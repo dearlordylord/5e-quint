@@ -675,6 +675,13 @@ function runTestLaneHygiene() {
 
     console.log(`- ${pkg.name}: ${mbtTests.length} MBT tests`);
 
+    // vitest.mbt.config.ts, which `pnpm mbt` uses, reads only src.
+    for (const file of mbtTests.filter((test) => !test.startsWith("src/"))) {
+      failures.push(
+        `${pkg.name}: ${file} is outside src, so \`pnpm mbt\` never runs it.`,
+      );
+    }
+
     if (typeof testScript !== "string") {
       failures.push(`${pkg.name}: package has MBT tests but no test script.`);
       continue;

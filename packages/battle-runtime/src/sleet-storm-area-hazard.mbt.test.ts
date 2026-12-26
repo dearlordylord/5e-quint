@@ -122,7 +122,6 @@ const driverSchema = {
   doFillStartTurnSaveSuccess: {},
   doMoveWithDifficultTerrain: {},
   doEndTargetTurn: {},
-  step: {},
 } as const;
 
 function createSleetStormAreaHazardDriver() {
@@ -162,7 +161,6 @@ function createSleetStormAreaHazardDriver() {
       doEndTargetTurn: () => {
         state = endTargetTurn(state);
       },
-      step: () => {},
       getState: () => sleetStormProjection(state),
     };
   });

@@ -151,7 +151,6 @@ const driverSchema = {
   doEndCasterTurnForHeatMetal: {},
   doEndTargetTurnForHeatMetal: {},
   doRepeatHeatMetalContactDamage: {},
-  step: {},
 } as const;
 
 function createSpellSequencingIntegrationDriver() {
@@ -185,7 +184,6 @@ function createSpellSequencingIntegrationDriver() {
       doRepeatHeatMetalContactDamage: () => {
         state = repeatHeatMetalContactDamage(state);
       },
-      step: () => {},
       getState: () => spellSequencingProjection(state),
     };
   });

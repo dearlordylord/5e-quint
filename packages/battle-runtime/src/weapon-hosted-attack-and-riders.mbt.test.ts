@@ -257,7 +257,6 @@ const weaponHostedDriverSchema = {
   doFillMagicWeaponTarget: {},
   doCleanMagicWeaponDuration: {},
   doFinish: {},
-  step: {},
 } as const;
 
 const weaponHostedRouteDriverSchema = {
@@ -275,7 +274,6 @@ const weaponHostedRouteDriverSchema = {
   doRouteHeldWeaponReleaseCleanup: {},
   doRouteWeaponDamageRiderDurationCleanup: {},
   doRouteWeaponEnhancementDurationCleanup: {},
-  step: {},
 } as const;
 
 const WEAPON_HOSTED_ROUTE_SPEC_FILES = {
@@ -399,7 +397,6 @@ function createWeaponHostedDriver() {
       doFinish: () => {
         state = { ...state, scenario: "done", phase: "cleaned" };
       },
-      step: () => {},
       getState: () => weaponHostedProjection(state),
     };
   });
@@ -456,7 +453,6 @@ function createWeaponHostedRouteDriver() {
       doRouteWeaponEnhancementDurationCleanup: () => {
         route = routeWeaponEnhancementDurationCleanup();
       },
-      step: () => {},
       getState: (): WeaponHostedRouteState => ({ route }),
     };
   });

@@ -136,7 +136,6 @@ const driverSchema = {
   },
   doVoluntaryEndConcentration: {},
   doCastReplacementConcentrationSpell: {},
-  step: {},
 } as const;
 
 const replaySequences = [
@@ -317,7 +316,6 @@ function createConcentrationBreakTeardownDriver() {
       doCastReplacementConcentrationSpell: () => {
         state = castReplacementConcentrationSpell(initialRuntimeState());
       },
-      step: () => {},
       getState: () => concentrationBreakTeardownProjection(state),
     };
   });

@@ -124,7 +124,6 @@ const driverSchema = {
   doDiscoverMovementDamage: {},
   doResolveMovementDamage: {},
   doBreakConcentration: {},
-  step: {},
 } as const;
 
 function createSpikeGrowthMovementHazardDriver() {
@@ -149,7 +148,6 @@ function createSpikeGrowthMovementHazardDriver() {
       doBreakConcentration: () => {
         state = breakSpikeGrowthConcentration(state);
       },
-      step: () => {},
       getState: () => spikeGrowthProjection(state),
     };
   });

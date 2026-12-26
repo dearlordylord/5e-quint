@@ -161,7 +161,6 @@ const abilityCheckRouteDriverSchema = {
   doProjectExpertise: {},
   doRejectOtherProficiencyBonus: {},
   doRejectMissingBardLevelTwo: {},
-  step: {},
 } as const;
 
 const unitCatalogResult = buildUnitCatalog({
@@ -180,7 +179,6 @@ const hitPointMaximumRouteDriverSchema = {
   doProjectMinimumHigherLevelGain: {},
   doProjectSorcererDraconicResilience: {},
   doProjectReducedEffectiveMaximum: {},
-  step: {},
 } as const;
 
 const armorClassRouteDriverSchema = {
@@ -191,7 +189,6 @@ const armorClassRouteDriverSchema = {
   doProjectLightArmor: {},
   doProjectMediumArmorDexCap: {},
   doProjectHeavyArmorWithShield: {},
-  step: {},
 } as const;
 
 const classFeatureSelectedReferenceRouteDriverSchema = {
@@ -205,13 +202,11 @@ const classFeatureSelectedReferenceRouteDriverSchema = {
   doProjectRangerFavoredEnemy: {},
   doProjectSorcererDraconicSpells: {},
   doProjectWarlockFiendSpells: {},
-  step: {},
 } as const;
 
 const healingResourceRouteDriverSchema = {
   init: {},
   doLayOnHandsRestoreHpAndRemovePoisoned: {},
-  step: {},
 } as const;
 
 const arcaneRecoveryRouteDriverSchema = {
@@ -219,7 +214,6 @@ const arcaneRecoveryRouteDriverSchema = {
   doRecoverSecondLevelSpellSlot: {},
   doResetArcaneRecoveryOnLongRest: {},
   doRejectPactSlotArcaneRecovery: {},
-  step: {},
 } as const;
 
 const hpRestHitDiceRouteDriverSchema = {
@@ -237,7 +231,6 @@ const hpRestHitDiceRouteDriverSchema = {
   doRejectLongRestPhysicalExertionTooShort: {},
   doSpendShortRestHitPointDiceSequentially: {},
   doRejectLongRestInterruptionAtRequiredDuration: {},
-  step: {},
 } as const;
 
 const spellResourceRouteDriverSchema = {
@@ -253,7 +246,6 @@ const spellResourceRouteDriverSchema = {
   doMagicalCunningRecoversPactSlots: {},
   doRejectMagicalCunningWithoutExpendedPactSlots: {},
   doRejectArcaneRecoveryPactSlotRefund: {},
-  step: {},
 } as const;
 
 const spellbookRitualRouteDriverSchema = {
@@ -263,7 +255,6 @@ const spellbookRitualRouteDriverSchema = {
   doRejectNonRitualSpellbookSpell: {},
   doRejectMissingRitualAccessFeature: {},
   doRejectNonLeveledRitualSpellbookSpell: {},
-  step: {},
 } as const;
 
 const weaponMasteryRouteDriverSchema = {
@@ -276,7 +267,6 @@ const weaponMasteryRouteDriverSchema = {
   doReselectRogueWeaponMasteryOnLongRest: {},
   doAcceptOneChangeWeaponMasteryReselection: {},
   doRejectTooManyChangesWeaponMasteryReselection: {},
-  step: {},
 } as const;
 
 const routeStateCheck = stateCheck(
@@ -2041,10 +2031,6 @@ function createReadyRouteDriver<const Schema extends RouteDriverSchema>(
         };
         continue;
       }
-      if (actionName === "step") {
-        handlers[actionName] = () => {};
-        continue;
-      }
       const routeForAction = actionRoutes[actionName];
       handlers[actionName] =
         routeForAction === undefined
@@ -2078,10 +2064,6 @@ function createIndexedRouteDriver<const Schema extends RouteDriverSchema>(
           replayIndex = 0;
           route = initialCharacterSheetRoute();
         };
-        continue;
-      }
-      if (actionName === "step") {
-        handlers[actionName] = () => {};
         continue;
       }
       const routeForAction = actionRoutes[actionName];

@@ -94,7 +94,6 @@ const driverSchema = {
   doRivalCast: {
     target: mbtPickSchemas.stringLiteral("ward", "source", "bystander"),
   },
-  step: {},
 } as const;
 
 function createWardingBondDriver() {
@@ -121,7 +120,6 @@ function createWardingBondDriver() {
           RIVAL_TARGET_IDS[target],
         );
       },
-      step: () => {},
       getState: () => projection(current()),
     };
   });

@@ -110,7 +110,6 @@ const spatialMeleeSpellAttackProxyDriverSchema = {
   doFillRepeatTargetAndForce: {},
   doFillRepeatAttackHit: {},
   doFillRepeatDamageLow: {},
-  step: {},
 } as const;
 
 function createSpiritualWeaponDriver() {
@@ -252,7 +251,6 @@ function createSpiritualWeaponDriver() {
         const damage = requireSpiritualWeaponHole(holes, "rolledDice");
         submit([...fills, damageRollFillWithGroups(damage, [[2]])]);
       },
-      step: () => {},
       getState: () =>
         projectSpiritualWeaponMbtState({
           state,

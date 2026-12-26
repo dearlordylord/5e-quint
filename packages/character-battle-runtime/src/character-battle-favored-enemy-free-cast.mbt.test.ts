@@ -52,7 +52,6 @@ const driverSchema = {
   castAndSettle: {},
   completeShortRest: {},
   completeLongRest: {},
-  step: {},
 } as const;
 
 type ReplayState = {
@@ -257,7 +256,6 @@ function createDriver({
         session = startEncounter();
         expect(discoverFavoredEnemyCast(session)).toBeDefined();
       },
-      step: () => {},
       getState: () => project(session, sheet),
     };
   });

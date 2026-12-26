@@ -147,7 +147,6 @@ const sleepRepeatSaveDriverSchema = {
   doDiscoverRepeatSave: {},
   doFillRepeatSaveSuccess: {},
   doFillRepeatSaveFailure: {},
-  step: {},
 } as const;
 
 function createSleepRepeatSaveDriver() {
@@ -230,7 +229,6 @@ function createSleepRepeatSaveDriver() {
       },
       doFillRepeatSaveSuccess: () => fillRepeatSave(true),
       doFillRepeatSaveFailure: () => fillRepeatSave(false),
-      step: () => {},
       getState: () =>
         projectSleepRepeatSaveMbtState({
           state,
@@ -358,7 +356,6 @@ function createSleepRepeatSavePublicRouteDriver() {
         fillRepeatSave(true, "repeatSaveSuccessCleanup"),
       doFillRepeatSaveFailure: () =>
         fillRepeatSave(false, "repeatSaveFailureUnconscious"),
-      step: () => {},
       getState: (): SleepRepeatSaveRouteProjection => ({ surface, route }),
     };
   });

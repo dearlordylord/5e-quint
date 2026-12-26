@@ -46,6 +46,21 @@ Files that still call `run` from quint-connect replay 1 trace by default, except
 `feat-grant-occurrences` (5) and `find-familiar-ritual` (12). They read only some
 of these variables.
 
+`pnpm mbt` takes the MBT lock, fills the cache and runs every `*.mbt.test.ts`
+file of the packages. It passes its arguments to Vitest, for example `--shard=1/4`
+or a file name. If a spec doesn't compile, it stops before any test.
+`MBT_WORKERS` sets the number of workers, 2 by default. The files of a worker
+share their imported modules
+([vitest.mbt.config.ts](../../vitest.mbt.config.ts)), so a file must restore the
+globals and the shared state that it changes. To see whether a failure depends on
+other files, compare the run with one that has `--isolate` and the same
+`QUINT_SEED`.
+
+In a driver for `runMbt`, add a `step` action only if it replays something.
+`runMbt` fails on a step that Quint did not name, unless the driver handles it.
+The `run` of quint-connect skips such a step and its state check instead, so an
+empty `step` handler in those drivers stays until the file moves to `runMbt`.
+
 CI runs only the model-based files that run in
 [hit-order-mbt.yml](../../.github/workflows/hit-order-mbt.yml). Whoever changes a
 model, its driver or the runtime behavior it checks runs that model's file and

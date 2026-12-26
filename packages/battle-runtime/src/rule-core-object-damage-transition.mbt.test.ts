@@ -50,7 +50,6 @@ const driverSchema = {
   init: {},
   doMixedImmuneThresholdBlocked: {},
   doMixedImmuneThresholdPassed: {},
-  step: {},
 } as const;
 
 function createDriver() {
@@ -66,7 +65,6 @@ function createDriver() {
       doMixedImmuneThresholdPassed: () => {
         projection = applyScenario("mixed-immune-threshold-passed");
       },
-      step: () => {},
       getState: () => projection,
     };
   });

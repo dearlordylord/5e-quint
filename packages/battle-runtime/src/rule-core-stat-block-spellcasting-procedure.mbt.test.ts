@@ -45,7 +45,6 @@ const driverSchema = {
   init: {},
   doActionProjection: {},
   doBonusProjection: {},
-  step: {},
 } as const;
 
 function createRuleCoreStatBlockSpellcastingProcedureDriver() {
@@ -62,7 +61,6 @@ function createRuleCoreStatBlockSpellcastingProcedureDriver() {
       doBonusProjection: () => {
         state = projectSpellcastingProcedure("bonusActions");
       },
-      step: () => {},
       getState: () => state,
     };
   });

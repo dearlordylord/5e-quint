@@ -129,7 +129,6 @@ const driverSchema = {
   doStartReactorConcentrationFixture: {},
   doHoldReactorConcentrationAfterSmallDamage: {},
   doBreakReactorConcentrationAfterLargeDamage: {},
-  step: {},
 } as const;
 
 function createRuleCoreReactionDriver() {
@@ -366,7 +365,6 @@ function createRuleCoreReactionDriver() {
           damageAmount: 22,
           savingThrowSucceeded: false,
         }),
-      step: () => {},
       getState: () =>
         projectRuleCoreReactionState({
           state,

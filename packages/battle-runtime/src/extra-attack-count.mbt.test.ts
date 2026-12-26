@@ -35,7 +35,6 @@ const extraAttackDriverSchema = {
   doResolveSecondExtraAttackMiss: {},
   doRejectThirdExtraAttack: {},
   doEndTurnClosesExtraAttackSlot: {},
-  step: {},
 } as const;
 
 const extraAttackSelectedIdentitySequences = [

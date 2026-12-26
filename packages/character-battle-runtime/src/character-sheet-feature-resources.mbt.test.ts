@@ -135,7 +135,6 @@ const driverSchema = {
   doUncannyMetabolismRecoversFocusAndHeals: {},
   doRejectUncannyMetabolismRepeatUse: {},
   doMetamagicBridgeUsesSharedPointPool: {},
-  step: {},
 } as const;
 
 const unitCatalogResult = buildUnitCatalog({
@@ -226,7 +225,6 @@ function createFeatureResourceDriver() {
       doMetamagicBridgeUsesSharedPointPool: () => {
         projection = metamagicBridgeUsesSharedPointPoolProjection();
       },
-      step: () => {},
       getState: () => projection,
     };
   });

@@ -56,7 +56,6 @@ const driverSchema = {
   doNormalAdvantage: {},
   doLongRangeCancellation: {},
   doBeyondRange: {},
-  step: {},
 } as const;
 const helperId = combatantId("range-parity-helper");
 
@@ -160,7 +159,6 @@ function createDriver() {
       doBeyondRange: () => {
         projection = replayRange(6, 321, false);
       },
-      step: () => {},
       getState: () => projection,
     };
   });

@@ -278,7 +278,6 @@ const driverSchema = {
   doEndSlowConcentration: {},
   doExpireSlowDuration: {},
   doStutter: {},
-  step: {},
 } as const;
 
 function createSlowActivePenaltiesDriver() {
@@ -373,7 +372,6 @@ function createSlowActivePenaltiesDriver() {
         state = expireSlowDuration(state);
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => saveGatedTurnConstraintBundleProjection(state),
     };
   });

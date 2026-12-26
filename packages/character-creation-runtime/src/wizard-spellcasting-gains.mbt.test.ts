@@ -33,7 +33,6 @@ const actions = {
   rejectMissingBonus: {},
   rejectDuplicateBonus: {},
   rejectDuplicate: {},
-  step: {},
 } as const;
 test(
   "replays required Wizard Spellbook and preparation gains",
@@ -105,7 +104,6 @@ test(
             { ...base, gainedChoices: [...gainedChoices, ...gainedChoices] },
             2,
           ),
-        step: () => {},
         getState: () => ({
           bookAdditions:
             (build.spellcasting?.sources[0]?.spellbook.length ?? 0) -

@@ -164,7 +164,6 @@ const driverSchema = {
   doSpellCastEarlyEnd: {},
   doConcentrationCleanup: {},
   doDurationTick: {},
-  step: {},
 } as const;
 
 function createDirectConditionLifecycleDriver() {
@@ -226,7 +225,6 @@ function createDirectConditionLifecycleDriver() {
           lastResult: state.lastResult,
         });
       },
-      step: () => {},
       getState: () => directConditionMbtProjection(state),
     };
   });

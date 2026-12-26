@@ -191,7 +191,6 @@ const driverSchema = {
   doSaveFailsPushBlocked: {},
   doSaveFailsPushNoLegalDestination: {},
   doInvalidPushDistance: {},
-  step: {},
 } as const;
 
 function createShoveOutcomeDriver() {
@@ -215,7 +214,6 @@ function createShoveOutcomeDriver() {
       doSaveFailsPushNoLegalDestination: () =>
         replay("save-fails-push-no-legal-destination"),
       doInvalidPushDistance: () => replay("invalid-push-distance"),
-      step: () => {},
       getState: () => projection,
     };
   });

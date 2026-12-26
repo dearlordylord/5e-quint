@@ -161,7 +161,6 @@ const driverSchema = {
   doUpcastAutoEnd: {},
   doTargetAntimagicAura: {},
   doStutter: {},
-  step: {},
 } as const;
 
 function createDispelMagicOngoingSpellEndingDriver() {
@@ -195,7 +194,6 @@ function createDispelMagicOngoingSpellEndingDriver() {
         state = targetAntimagicAura(state);
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => dispelProjection(state),
     };
   });

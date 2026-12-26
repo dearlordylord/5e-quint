@@ -117,7 +117,6 @@ const driverSchema = {
   doDiscoverRepeatSave: {},
   doFillRepeatSaveFailure: {},
   doFillRepeatSaveSuccess: {},
-  step: {},
 } as const;
 
 function createRayOfEnfeeblementLifecycleDriver() {
@@ -145,7 +144,6 @@ function createRayOfEnfeeblementLifecycleDriver() {
       doFillRepeatSaveSuccess: () => {
         state = fillRepeatSave(state, true);
       },
-      step: () => {},
       getState: () => rayOfEnfeeblementProjection(state),
     };
   });
