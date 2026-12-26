@@ -427,12 +427,35 @@ describe.each(SURFACES)("a rest's Resistance on the %s surface", (surface) => {
           (form) => `stat_block_${form}`,
         );
         const gain = druidGain(["detect_magic"], []);
-        for (const invalid of [
-          undefined,
-          [],
-          ["stat_block_unknown", ...forms.slice(1)],
-          ["stat_block_brown_bear", ...forms.slice(1)],
-        ]) {
+        const limits =
+          "all 4 distinct beast forms that the Druid knows from this level on. Each has Challenge Rating at most 0.25; Fly Speed is forbidden.";
+        const withForm = (form: string) => ({
+          druidWildShapeKnownFormStatBlockIds: [form, ...forms.slice(1)],
+        });
+        for (const [choices, says] of [
+          [{}, [limits]],
+          [{ druidWildShapeKnownFormStatBlockIds: [] }, [limits]],
+          [
+            withForm("stat_block_unknown"),
+            ["stat_block_unknown: ", "require available Stat Blocks", limits],
+          ],
+          [
+            withForm("stat_block_brown_bear"),
+            ["stat_block_brown_bear: ", "maximum Challenge Rating", limits],
+          ],
+          [
+            withForm("stat_block_owl"),
+            ["stat_block_owl: ", "Fly Speed at this Druid level", limits],
+          ],
+          [
+            withForm("stat_block_ogre"),
+            ["stat_block_ogre: ", "eligible Beast Stat Blocks", limits],
+          ],
+          [
+            { ...withForm("stat_block_rat"), druidCircleLandChoice: "arid" },
+            ["Circle of the Land at the level gain only when the feature is"],
+          ],
+        ] as const) {
           const result = await table.call(
             sheetTool(surface, "advance_class_level"),
             {
@@ -440,13 +463,12 @@ describe.each(SURFACES)("a rest's Resistance on the %s surface", (surface) => {
               operation: {
                 kind: "advanceClassLevel",
                 levelGain: gain,
-                ...(invalid === undefined
-                  ? {}
-                  : { druidWildShapeKnownFormStatBlockIds: invalid }),
+                ...choices,
               },
             },
           );
           expect(result.refused).toBe(true);
+          for (const part of says) expect(result.text).toContain(part);
         }
         await gainsLevel(surface, table, druid, gain, {
           druidWildShapeKnownFormStatBlockIds: forms,
@@ -470,7 +492,25 @@ describe.each(SURFACES)("a rest's Resistance on the %s surface", (surface) => {
           },
         );
         expect(missingLand.refused).toBe(true);
-        expect(missingLand.text).toContain("druidCircleLandChoice");
+        expect(missingLand.text).toContain(
+          "druidCircleLandChoice at the level gain when Circle of the Land is gained: arid, polar, temperate, tropical.",
+        );
+        const formsAgain = await table.call(
+          sheetTool(surface, "advance_class_level"),
+          {
+            characterId: druid,
+            operation: {
+              kind: "advanceClassLevel",
+              levelGain: thirdLevel,
+              druidCircleLandChoice: "polar",
+              druidWildShapeKnownFormStatBlockIds: forms,
+            },
+          },
+        );
+        expect(formsAgain.refused).toBe(true);
+        expect(formsAgain.text).toContain(
+          "only when the known-form count increases",
+        );
         const unknownLand = await table.call(
           sheetTool(surface, "advance_class_level"),
           {
@@ -589,7 +629,24 @@ describe.each(SURFACES)("a rest's Resistance on the %s surface", (surface) => {
           },
         );
         expect(missing.refused).toBe(true);
-        expect(missing.text).toContain("druidWildShapeKnownFormStatBlockIds");
+        const limits = `all ${forms.length} distinct beast forms that the Druid knows from this level on, ${forms.slice(0, level === 3 ? 4 : 6).join(", ")} among them. Each has Challenge Rating at most ${level === 3 ? 0.5 : 1}; Fly Speed is ${level === 3 ? "forbidden" : "allowed"}.`;
+        expect(missing.text).toContain(limits);
+        const swapped = await table.call(
+          sheetTool(surface, "advance_class_level"),
+          {
+            characterId: druid,
+            operation: {
+              kind: "advanceClassLevel",
+              levelGain: gain,
+              druidWildShapeKnownFormStatBlockIds: [
+                ...forms.slice(1),
+                "stat_block_crab",
+              ],
+            },
+          },
+        );
+        expect(swapped.refused).toBe(true);
+        expect(swapped.text).toContain("A level gain replaces no known form.");
         await gainsLevel(surface, table, druid, gain, {
           druidWildShapeKnownFormStatBlockIds: forms,
         });
@@ -648,11 +705,17 @@ describe.each(SURFACES)("a rest's Resistance on the %s surface", (surface) => {
         const none = { damageResistances: [], conditionImmunities: [] };
         const unchosen = await defensesOf(table, warlock);
         expect(unchosen).toMatchObject(none);
-        for (const wrong of [
-          {},
-          { fiendishResilienceDamageType: "force" },
-          { fiendishResilienceDamageType: "slime" },
-        ]) {
+        for (const [wrong, says] of [
+          [
+            {},
+            "Fiendish Resilience is gained: acid, bludgeoning, cold, fire, lightning, necrotic, piercing, poison, psychic, radiant, slashing, thunder.",
+          ],
+          [{ fiendishResilienceDamageType: "force" }, "Fiendish Resilience"],
+          [
+            { fiendishResilienceDamageType: "slime" },
+            "fiendishResilienceDamageType",
+          ],
+        ] as const) {
           const refused = await table.call(
             sheetTool(surface, "advance_class_level"),
             {
@@ -665,6 +728,7 @@ describe.each(SURFACES)("a rest's Resistance on the %s surface", (surface) => {
             },
           );
           expect(refused.refused).toBe(true);
+          expect(refused.text).toContain(says);
         }
         await gainsLevel(
           surface,
