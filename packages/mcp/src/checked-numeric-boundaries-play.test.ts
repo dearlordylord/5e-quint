@@ -21,11 +21,7 @@ import {
   hitPointsOf,
   type Json,
 } from "./damage-reaction-table.test-support.ts";
-import {
-  openQuestion,
-  refusal,
-  throwsAt,
-} from "./sanctuary-answers.test-support.ts";
+import { openQuestion, throwsAt } from "./sanctuary-answers.test-support.ts";
 
 const ChoiceSchema = Schema.Struct({
   source: Schema.Struct({ unitId: Schema.String, choiceKey: Schema.String }),
@@ -99,6 +95,40 @@ async function cancel(table: Table) {
 const javelin = ({ summary }: { readonly summary: string }) =>
   summary === "Take the Attack action by throwing Javelin.";
 
+async function startsThrow(table: Table, surface: string) {
+  const act = (await table.acts()).find(javelin);
+  if (act === undefined) throw new Error("No offered Javelin throw.");
+  const ready = act.readyCalls?.[0];
+  return surface === "regular"
+    ? {
+        played: await table.played("resolve_battle_act", {
+          subject: act.subject,
+        }),
+        subject: act.subject,
+      }
+    : {
+        played: await table.played(ready?.tool ?? "", ready?.arguments ?? {}),
+        subject: undefined,
+      };
+}
+
+async function catalog(table: Table, unitId: string) {
+  const args = { unitId };
+  const response = await table.connection.client.callTool({
+    name: "inspect_catalog_unit",
+    arguments: args,
+  });
+  console.info(
+    JSON.stringify({ tool: "inspect_catalog_unit", args, response }),
+  );
+  const decoded = Schema.decodeUnknownSync(
+    Schema.Struct({
+      content: Schema.Tuple([Schema.Struct({ text: Schema.String })]),
+    }),
+  )(response);
+  return JSON.parse(decoded.content[0].text);
+}
+
 describe.each(SURFACES)(
   "Checked numeric boundaries on the %s surface",
   (surface) => {
@@ -108,9 +138,7 @@ describe.each(SURFACES)(
       async () => {
         await Table.openSaved(surface, async (table) =>
           recorded(table, `${surface}-expertise`, async () => {
-            const record = await accepted(table, "inspect_catalog_unit", {
-              unitId: "rogue_expertise",
-            });
+            const record = await catalog(table, "rogue_expertise");
             const { unitRecordJson } = Schema.decodeUnknownSync(
               Schema.Struct({ unitRecordJson: Schema.String }),
             )(record);
@@ -268,9 +296,7 @@ describe.each(SURFACES)(
             const menus: unknown[] = [];
             const duplicates: string[] = [];
             await menu(table, menus, duplicates);
-            await expect(table.act(javelin, [])).rejects.toThrow(
-              "Nobody answers",
-            );
+            const opened = await startsThrow(table, surface);
             const target = await openQuestion(table);
             expect(target).toMatchObject({
               attack: {
@@ -284,11 +310,18 @@ describe.each(SURFACES)(
             const invalid = throwsAt("wizard", 121)(target);
             if (invalid === undefined)
               throw new Error("The offered throw asks no target.");
-            expect(await refusal(table, invalid)).toMatch(/range|120/i);
-            await cancel(table);
-            await expect(table.act(javelin, [])).rejects.toThrow(
-              "Nobody answers",
+            const holeId = target.holeId;
+            const rejected = await table.answer(opened.subject, {
+              kind: target.kind,
+              holeId,
+              ...invalid,
+            });
+            expect(JSON.stringify(rejected)).toContain(
+              "outside the selected attack's supported target constraint",
             );
+            expect((await openQuestion(table)).holeId).toBe(holeId);
+            await cancel(table);
+            await startsThrow(table, surface);
             const pending = await table.played("read_battle_state", {});
             await table.reopen();
             const restored = await table.played("read_battle_state", {});
