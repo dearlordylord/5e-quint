@@ -108,11 +108,11 @@ Current checks cover these parts of #1380:
 | Termination | Existing process deadline, bounded answer-batch loop, bounded automatic table-fact loop, saved replay prefix | Planted hanging-engine and repeated-question runs |
 | Concentration | Active effects, stored light emitters and outlined objects cannot outlive their concentration source | Summoned creatures and uniqueness of cast occurrences |
 | Duration | No nonpositive duration, named turn expiration, round countdown of retained effects | A record duration omitted entirely by the engine |
-| Reaction | A spent Reaction returns only on its own turn, or every turn for Reactive | A repeated Reaction that incorrectly skips spending it |
-| Advantage | Opposed sources at the adapter roll boundary produce a normal roll | Sources that the engine omits from its question |
+| Reaction | A spent Reaction returns only on its own turn, or every turn for Reactive | A Reaction that skips spending, or comes back within the command that spent it |
+| Advantage | The adapter combines opposed sources of a question into a normal roll. This checks the harness, not the engine | Every fault of the engine: its sources are in the question, and the adapter combines them |
 | Uses | Nonnegative uses, spell-slot expenditure within count, resource pools within limits | A use that incorrectly skips spending its resource |
 | Attack actions | A completed character `attack` or `attack-again` weapon attack consumes a credit, counting Extra Attack, Action Surge and single-attack spell actions | Stat Block and interrupted attacks that end the turn |
-| Damage and healing | Nonnegative Hit Points and Temporary Hit Points, Hit Points within maximum | Damage conservation across a form, Temporary Hit Point replacement |
+| Damage and healing | Nonnegative Hit Points and Temporary Hit Points, Hit Points within the maximum, with what Aid and its like add | Damage conservation across a form, Temporary Hit Point replacement |
 | Downed creatures | No attack roll at 0 Hit Points | A blow after an intervening Reaction drops its attacker |
 
 This table describes the predicates, not proof that random generation reached every branch. The planted predicate faults do not replace planted faults in the engine. Keep #1380 open until its requested laws and first full-run evidence are complete.
