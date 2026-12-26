@@ -150,7 +150,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -19778,7 +19778,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/danger-sense-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/danger-sense-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-danger-sense.test.ts"
         ]
       },
@@ -20395,7 +20395,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -20873,14 +20873,14 @@
         ],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-careful-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-distant-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-empowered-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-extended-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-seeking-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-spell-attack-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-careful-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-distant-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-empowered-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-extended-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-seeking-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-spell-attack-selected-identity.test.ts",
           "packages/battle-runtime/src/sorcerer-metamagic-spell-attack-sequence-selected-identity.test.ts",
           "packages/battle-runtime/src/sorcerer-metamagic-subtle-selected-identity.test.ts",
           "packages/battle-runtime/src/sorcerer-metamagic-transmuted-selected-identity.test.ts",
@@ -25254,7 +25254,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },

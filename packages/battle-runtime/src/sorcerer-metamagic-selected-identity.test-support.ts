@@ -28,7 +28,6 @@ import { battleReducerRouteEventsForDiscoveredAct } from "./battle-reducer/reduc
 import type { BattleActDiscoveryCandidate } from "./battle-state-execution.ts";
 import {
   attackRollFill,
-  battleProcedureExecutionRefForSpellHoleForTest,
   battleAreaId,
   battleId,
   characterSeed,
@@ -47,6 +46,7 @@ import {
   wizardId,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import { spellTargetListFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { characterSpellProcedureExecution } from "./character-execution-admission.ts";
 
 function spellInvocationForAct(
@@ -1077,18 +1077,12 @@ export function resolveHeightenedSaveGatedConditionEndTurnSave(
     findHole(act.initialHoles, "targetChoice"),
     skeletonId,
   );
-  const target = {
-    kind: "spellTargetList" as const,
-    holeId: targetHole.holeId,
-    value: { targetIds: [skeletonId, secondSkeletonId] },
-    spatialFacts: [skeletonId, secondSkeletonId].map((targetId) => ({
-      kind: "spellTarget" as const,
-      casterId: wizardId,
-      targetId,
-      sourceProcedureRef:
-        battleProcedureExecutionRefForSpellHoleForTest(targetHole),
-    })),
-  };
+  const target = spellTargetListFill(
+    targetHole,
+    wizardId,
+    "blindness_deafness",
+    [skeletonId, secondSkeletonId],
+  );
   const condition = {
     kind: "conditionChoice" as const,
     holeId: conditionHole.holeId,
@@ -1875,7 +1869,7 @@ function carefulBurningHandsMixedSaveFill(
 function targetListFill(
   holes: readonly BattleHole[],
   label: string,
-  _spellId:
+  spellId:
     | "bless"
     | "burning_hands"
     | "compelledNextTurnBehavior"
@@ -1889,17 +1883,7 @@ function targetListFill(
   if (hole === undefined || hole.kind !== "spellTargetList") {
     throw new Error(`Expected ${label} target-list hole.`);
   }
-  return {
-    kind: "spellTargetList",
-    holeId: hole.holeId,
-    value: { targetIds },
-    spatialFacts: targetIds.map((targetId) => ({
-      kind: "spellTarget",
-      casterId: wizardId,
-      targetId,
-      sourceProcedureRef: battleProcedureExecutionRefForSpellHoleForTest(hole),
-    })),
-  };
+  return spellTargetListFill(hole, wizardId, spellId, targetIds);
 }
 
 function commandOptionFill(

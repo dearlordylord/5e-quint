@@ -12397,7 +12397,6 @@
             "profileKind": "spell-invocation",
             "qntOwners": [
               "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath.qnt",
-              "packages/battle-runtime/battle-runtime-haste-lethargy-lifecycle.mbt.qnt",
               "packages/shared-algebras/proofs/rule-core/composite-target-buff-core.qnt"
             ],
             "semanticOwnerPolicy": "profile-local-semantic-core"

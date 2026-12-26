@@ -1,5 +1,3 @@
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.metamagic-damage-type-substitution
-// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.METAMAGIC_TRANSMUTED_DAMAGE_TYPE_SUBSTITUTION
 // RAW trace:
 // - .references/srd-5.2.1/classes.md#Level 2: Metamagic:
 //   selected Metamagic options spend Sorcery Points from the shared pool.
@@ -23,7 +21,11 @@ import type { SelectedIdentityReplayWitness } from "./selected-identity-witness.
 export const sorcererMetamagicTransmutedSelectedIdentityReplay = {
   describeLabel: "Sorcerer Metamagic Transmuted Spell selected identity replay",
   taskId: "L3META-06-TRANSMUTED-SPELL-DAMAGE-TYPE",
-  initialProjection: {
+  initialProjection: projectBattleState(
+    transmutedSorcererMetamagicBattle(),
+    "init",
+  ),
+  expectedInitialProjection: {
     magicActionAvailable: true,
     bonusActionAvailable: true,
     sorceryPointsRemaining: 4,
