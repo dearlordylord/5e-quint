@@ -497,6 +497,11 @@ function nestedDeclineResumedOuterInterruptRouteState(): RouteState<"nestedDecli
     saveGatedSpellResolve(
       "savingThrowOutcome",
       routeHoles("interruptDecision"),
+      "battleHoleFrontier",
+    ),
+    saveGatedSpellResolve(
+      "savingThrowOutcome",
+      routeHoles("interruptDecision"),
       "battleInterruptStack",
     ),
     interruptResumeDecision(routeHoles("rolledDice"), "battleInterruptStack"),

@@ -419,7 +419,7 @@
     "packages/battle-runtime/src/battle-reducer/spells-resolve.ts": {
       "module/binding:resolveBonusActionDashSpellAct": 11,
       "module/binding:resolveBonusActionSpellAct": 26,
-      "module/binding:resolveSpellActInternal": 155,
+      "module/binding:resolveSpellActInternal": 152,
       "module/binding:resolveSpellActInternal/call:iife:argument--1": 38
     },
     "packages/battle-runtime/src/battle-reducer/spells-targeting.ts": {

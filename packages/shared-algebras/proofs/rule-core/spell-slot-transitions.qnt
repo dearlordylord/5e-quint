@@ -70,8 +70,8 @@ module spellSlotTransitions {
     expended: expended,
   }
 
-  pure def ordinaryLevel1CapacityMatches(sheet: SheetSlotFacts, expectedCapacity: int): bool =
-    sheet.ordinary.level1Capacity == expectedCapacity
+  pure def ordinaryLevel1ExpenditureWithinCapacity(sheet: SheetSlotFacts): bool =
+    sheet.ordinary.level1Expended <= sheet.ordinary.level1Capacity
 
   pure def pactSlotExpenditureWithinCapacity(sheet: SheetSlotFacts): bool =
     sheet.pact.expended <= sheet.pact.capacity

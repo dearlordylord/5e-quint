@@ -46,11 +46,31 @@ import {
   battleCheckpointFrontierEnvelope,
   resolveBattleRuntimeSubject,
 } from "./battle-session-execution.ts";
-import { BattleCheckpointFrontierEnvelopeSchema } from "./index.ts";
+import {
+  BattleCheckpointFrontierEnvelopeSchema,
+  type BattleResolutionResult,
+} from "./index.ts";
 import type {
   BattleFill,
   BattleState,
 } from "./unit-profile-admission.test-support.ts";
+
+/**
+ * SRD 5.2.1 spells.md:1066, Command's Flee: "The target spends its turn moving
+ * away from you by the fastest available means." Its whole move is spent, the
+ * command is done, its end-of-turn save is made, and the caster's turn comes.
+ */
+function expectFledAndTurnEnded(result: BattleResolutionResult): void {
+  expect(result).toMatchObject({
+    tag: "resolved",
+    snapshot: { currentActorId: spellCasterId },
+  });
+  if (result.tag !== "resolved") throw new Error("Expected the turn to end.");
+  expect(requireCombatant(result.state, spellTargetId)).toMatchObject({
+    movementSpentFeet: movementFeet(30),
+    activeEffects: [],
+  });
+}
 
 const executeCompelledApproachThreatId = combatantId(
   "synthetic-command-approach-opportunity-threat",
@@ -963,12 +983,14 @@ describe("QMBT14 deterministic Command movement option admission", () => {
       afterDecline.state,
       spellTargetId,
     );
-    expect(targetAfterDecline.movementSpentFeet).toBe(movementFeet(30));
+    // The save waits on the battle as the window left it: each answer runs the
+    // flight again, with its End Turn.
+    expect(targetAfterDecline.movementSpentFeet).toBe(movementFeet(0));
     expect(
       targetAfterDecline.activeEffects.some(
         (effect) => effect.kind === "compelledNextTurnBehavior",
       ),
-    ).toBe(false);
+    ).toBe(true);
     const endTurnSave = requireResultHole(afterDecline, "savingThrowOutcome");
     const rejectedReplay = resolveBattleSubject({
       state: afterDecline.state,
@@ -990,10 +1012,11 @@ describe("QMBT14 deterministic Command movement option admission", () => {
         ]),
       ],
     });
+    // Command no longer refuses the replay: the End Turn does, for the second save.
     expect(rejectedReplay).toMatchObject({
       tag: "invalid",
-      reason: "staleSubject",
-      message: "compelled flee behavior is no longer pending for this actor.",
+      reason: "invalidFill",
+      message: "End Turn received duplicate Saving Throw outcome fills.",
       snapshot: snapshotBattle(afterDecline.state),
     });
     const replayed = resolveBattleSubject({
@@ -1009,11 +1032,7 @@ describe("QMBT14 deterministic Command movement option admission", () => {
         ]),
       ],
     });
-    expect(replayed).toMatchObject({
-      tag: "invalid",
-      reason: "staleSubject",
-      message: "compelled flee behavior is no longer pending for this actor.",
-    });
+    expectFledAndTurnEnded(replayed);
 
     const choice = reactionChoiceWithSubject(
       battleFrontierInterruptDecisionForState(fled.state)!.choices,
@@ -1056,12 +1075,12 @@ describe("QMBT14 deterministic Command movement option admission", () => {
       afterAcceptedMiss.state,
       spellTargetId,
     );
-    expect(targetAfterAcceptedMiss.movementSpentFeet).toBe(movementFeet(30));
+    expect(targetAfterAcceptedMiss.movementSpentFeet).toBe(movementFeet(0));
     expect(
       targetAfterAcceptedMiss.activeEffects.some(
         (effect) => effect.kind === "compelledNextTurnBehavior",
       ),
-    ).toBe(false);
+    ).toBe(true);
     const acceptedEndTurnSave = requireResultHole(
       afterAcceptedMiss,
       "savingThrowOutcome",
@@ -1079,10 +1098,6 @@ describe("QMBT14 deterministic Command movement option admission", () => {
         ]),
       ],
     });
-    expect(replayedAfterAcceptedMiss).toMatchObject({
-      tag: "invalid",
-      reason: "staleSubject",
-      message: "compelled flee behavior is no longer pending for this actor.",
-    });
+    expectFledAndTurnEnded(replayedAfterAcceptedMiss);
   });
 });

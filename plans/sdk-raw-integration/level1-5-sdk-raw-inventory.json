@@ -150,7 +150,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -733,7 +733,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-sheet"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-sheet-runtime/src/paladin-faithful-steed.test.ts",
           "packages/character-sheet-runtime/src/resources.test.ts"
         ]
@@ -13413,7 +13413,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-sheet"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-sheet-runtime/src/armor-class-base-selected-identity.mbt.test.ts",
+          "packages/character-sheet-runtime/src/armor-class-base-selected-identity.test.ts",
           "packages/character-sheet-runtime/src/armor-class.test.ts"
         ]
       },
@@ -13539,7 +13539,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-creation"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts",
           "packages/character-creation-runtime/src/index.test.ts"
         ]
       },
@@ -13648,7 +13648,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-creation"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts",
           "packages/character-creation-runtime/src/index.test.ts"
         ]
       },
@@ -13889,7 +13889,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-sheet"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-sheet-runtime/src/armor-class-base-selected-identity.mbt.test.ts",
+          "packages/character-sheet-runtime/src/armor-class-base-selected-identity.test.ts",
           "packages/character-sheet-runtime/src/armor-class.test.ts"
         ]
       },
@@ -14031,7 +14031,7 @@
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime.test-support.ts",
           "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts",
-          "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts"
+          "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -14432,7 +14432,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-sheet"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-sheet-runtime/src/arcane-recovery-selected-identity.mbt.test.ts",
+          "packages/character-sheet-runtime/src/arcane-recovery-selected-identity.test.ts",
           "packages/character-sheet-runtime/src/rests.test.ts"
         ]
       },
@@ -14492,7 +14492,7 @@
         "unitEvidenceOwnerBoundaries": ["character-sheet"],
         "unitEvidenceOwnerPaths": [
           "packages/character-sheet-runtime/src/spell-invocation.test.ts",
-          "packages/character-sheet-runtime/src/spellbook-ritual-selected-identity.mbt.test.ts"
+          "packages/character-sheet-runtime/src/spellbook-ritual-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -19778,7 +19778,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/danger-sense-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/danger-sense-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-danger-sense.test.ts"
         ]
       },
@@ -19897,7 +19897,7 @@
         "unitEvidenceOwnerBoundaries": ["character-creation"],
         "unitEvidenceOwnerPaths": [
           "packages/character-creation-runtime/src/bard-expertise.test.ts",
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts"
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -19956,7 +19956,7 @@
         "unitEvidenceOwnerBoundaries": ["character-sheet"],
         "unitEvidenceOwnerPaths": [
           "packages/character-sheet-runtime/src/ability-checks.test.ts",
-          "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts"
+          "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -20014,7 +20014,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-creation"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-creation-runtime/src/index.test.ts"
         ]
       },
@@ -20072,7 +20072,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-creation"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts"
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -20152,7 +20152,7 @@
           "packages/battle-runtime/src/creature-perception-communication.test.ts",
           "packages/battle-runtime/src/druid-wild-shape-form-lifecycle.mbt.test.ts",
           "packages/character-battle-runtime/src/index.test.ts",
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-creation-runtime/src/index.test.ts",
           "packages/character-sheet-runtime/src/druid-features.test.ts"
         ]
@@ -20331,7 +20331,7 @@
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime-monk-focus.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts",
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-creation-runtime/src/index.test.ts",
           "packages/character-sheet-runtime/src/resources.test.ts"
         ]
@@ -20395,7 +20395,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -20463,7 +20463,7 @@
         ],
         "unitEvidenceOwnerPaths": [
           "packages/character-battle-runtime/src/index.test.ts",
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-creation-runtime/src/index.test.ts",
           "packages/character-sheet-runtime/src/resources.test.ts"
         ]
@@ -20577,7 +20577,7 @@
         ],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime-favored-enemy.test.ts",
-          "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts"
+          "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -20635,7 +20635,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-creation"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-creation-runtime/src/index.test.ts"
         ]
       },
@@ -20873,16 +20873,16 @@
         ],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-careful-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-distant-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-empowered-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-extended-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-seeking-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-spell-attack-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-careful-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-distant-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-empowered-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-extended-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-seeking-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-spell-attack-selected-identity.test.ts",
           "packages/battle-runtime/src/sorcerer-metamagic-spell-attack-sequence-selected-identity.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-subtle-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-subtle-selected-identity.test.ts",
           "packages/battle-runtime/src/sorcerer-metamagic-transmuted-selected-identity.test.ts",
           "packages/battle-runtime/src/sorcerer-metamagic-twinned-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-enlarge-reduce.test.ts",
@@ -20993,7 +20993,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-creation"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-creation-runtime/src/wizard-scholar.test.ts"
         ]
       },
@@ -25254,7 +25254,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -25837,7 +25837,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-sheet"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-sheet-runtime/src/paladin-faithful-steed.test.ts",
           "packages/character-sheet-runtime/src/resources.test.ts"
         ]
@@ -86747,7 +86747,7 @@
             "damageRollFillWithGroups(damage, [[5]])",
             "Hp(5)",
             "effect.kind === \"heldLight\"",
-            "expect(snapshotBattle(resolved.state).lightEmitters).toEqual([]);",
+            "expect(snapshotBattle(resolved.state).lightEmitters).toEqual(\n    snapshotBattle(lit.state).lightEmitters,\n  );",
             "expect(snapshotBattle(resolved.state).turn).toMatchObject({",
             "actionResources: []",
             "bonusActionQuotaAvailable: false",

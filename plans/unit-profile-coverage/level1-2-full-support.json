@@ -1956,8 +1956,8 @@
     },
     "rulesKernelCoveredProfileJoin": {
       "denominator": 75,
-      "numerator": 67,
-      "percent": "89.3%"
+      "numerator": 73,
+      "percent": "97.3%"
     },
     "rulesKernelProfileJoin": {
       "denominator": 75,
@@ -1966,8 +1966,8 @@
     },
     "rulesKernelSupportedUnitCoverage": {
       "denominator": 96,
-      "numerator": 83,
-      "percent": "86.5%"
+      "numerator": 94,
+      "percent": "97.9%"
     },
     "strictFinalSupport": {
       "denominator": 128,
@@ -4773,8 +4773,8 @@
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
         "denominator": 96,
-        "numerator": 83,
-        "percent": "86.5%"
+        "numerator": 94,
+        "percent": "97.9%"
       }
     },
     "units": [
@@ -4981,16 +4981,18 @@
             ],
             "profileId": "character-sheet.armor-class-base-formula",
             "profileKind": "character-sheet",
-            "qntOwners": []
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/armor-class-base.qnt"
+            ]
           }
         ],
         "unitId": "barbarian_unarmored_defense"
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "profiles": [
           {
-            "joinStatus": "mapped-open",
+            "joinStatus": "covered",
             "obligations": [
               {
                 "obligationId": "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
@@ -5001,7 +5003,9 @@
             ],
             "profileId": "character-creation.weapon-mastery-choice",
             "profileKind": "character-creation",
-            "qntOwners": []
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt"
+            ]
           },
           {
             "joinStatus": "covered",
@@ -5343,10 +5347,10 @@
         "unitId": "cleric_channel_divinity"
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "profiles": [
           {
-            "joinStatus": "mapped-open",
+            "joinStatus": "covered",
             "obligations": [
               {
                 "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
@@ -5357,7 +5361,9 @@
             ],
             "profileId": "character-creation.class-feature-option-projection",
             "profileKind": "character-creation",
-            "qntOwners": []
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt"
+            ]
           }
         ],
         "unitId": "cleric_divine_order"
@@ -5608,10 +5614,10 @@
         "unitId": "divine_smite"
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "profiles": [
           {
-            "joinStatus": "mapped-open",
+            "joinStatus": "covered",
             "obligations": [
               {
                 "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
@@ -5622,7 +5628,9 @@
             ],
             "profileId": "character-creation.class-feature-option-projection",
             "profileKind": "character-creation",
-            "qntOwners": []
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt"
+            ]
           }
         ],
         "unitId": "druid_primal_order"
@@ -5838,10 +5846,10 @@
         "unitId": "fighter_action_surge"
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "profiles": [
           {
-            "joinStatus": "mapped-open",
+            "joinStatus": "covered",
             "obligations": [
               {
                 "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
@@ -5852,10 +5860,12 @@
             ],
             "profileId": "character-creation.class-feature-feat-choice",
             "profileKind": "character-creation",
-            "qntOwners": []
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+            ]
           },
           {
-            "joinStatus": "mapped-open",
+            "joinStatus": "covered",
             "obligations": [
               {
                 "obligationId": "CREATION.ADVANCEMENT.CLASS_FEATURE_REPLACEMENT",
@@ -5866,7 +5876,9 @@
             ],
             "profileId": "character-creation.fighter-fighting-style-advancement-replacement",
             "profileKind": "character-creation",
-            "qntOwners": []
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/class-feature-replacement.qnt"
+            ]
           }
         ],
         "unitId": "fighter_fighting_style"
@@ -5939,10 +5951,10 @@
         "unitId": "fighter_tactical_mind"
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "profiles": [
           {
-            "joinStatus": "mapped-open",
+            "joinStatus": "covered",
             "obligations": [
               {
                 "obligationId": "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
@@ -5953,7 +5965,9 @@
             ],
             "profileId": "character-creation.weapon-mastery-choice",
             "profileKind": "character-creation",
-            "qntOwners": []
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt"
+            ]
           },
           {
             "joinStatus": "covered",
@@ -6640,7 +6654,9 @@
             ],
             "profileId": "character-sheet.armor-class-base-formula",
             "profileKind": "character-sheet",
-            "qntOwners": []
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/armor-class-base.qnt"
+            ]
           }
         ],
         "unitId": "monk_unarmored_defense"
@@ -6725,10 +6741,10 @@
         "unitId": "monk_uncanny_metabolism"
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "profiles": [
           {
-            "joinStatus": "mapped-open",
+            "joinStatus": "covered",
             "obligations": [
               {
                 "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
@@ -6739,10 +6755,12 @@
             ],
             "profileId": "character-creation.class-feature-feat-choice",
             "profileKind": "character-creation",
-            "qntOwners": []
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+            ]
           },
           {
-            "joinStatus": "mapped-open",
+            "joinStatus": "covered",
             "obligations": [
               {
                 "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
@@ -6753,7 +6771,9 @@
             ],
             "profileId": "character-creation.class-feature-option-projection",
             "profileKind": "character-creation",
-            "qntOwners": []
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt"
+            ]
           }
         ],
         "unitId": "paladin_fighting_style"
@@ -6822,10 +6842,10 @@
         "unitId": "paladin_paladins_smite"
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "profiles": [
           {
-            "joinStatus": "mapped-open",
+            "joinStatus": "covered",
             "obligations": [
               {
                 "obligationId": "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
@@ -6836,7 +6856,9 @@
             ],
             "profileId": "character-creation.weapon-mastery-choice",
             "profileKind": "character-creation",
-            "qntOwners": []
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt"
+            ]
           },
           {
             "joinStatus": "covered",
@@ -6851,7 +6873,6 @@
             "profileId": "character-sheet.weapon-mastery-reselection",
             "profileKind": "character-sheet",
             "qntOwners": [
-              "packages/character-sheet-runtime/character-sheet-weapon-mastery-containers-selected-identity.mbt.qnt",
               "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt"
             ]
           }
@@ -6953,7 +6974,7 @@
                 "obligationId": "BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE",
                 "runtime": "battle",
                 "status": "covered",
-                "title": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, hurl cleanup, duration cleanup, and table-presentation boundary"
+                "title": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, persistence after hurl, duration cleanup, and table-presentation boundary"
               }
             ],
             "profileId": "spell.invocation-held-light-emitter",
@@ -7012,10 +7033,10 @@
         "unitId": "ranger_deft_explorer"
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "profiles": [
           {
-            "joinStatus": "mapped-open",
+            "joinStatus": "covered",
             "obligations": [
               {
                 "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
@@ -7026,10 +7047,12 @@
             ],
             "profileId": "character-creation.class-feature-feat-choice",
             "profileKind": "character-creation",
-            "qntOwners": []
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+            ]
           },
           {
-            "joinStatus": "mapped-open",
+            "joinStatus": "covered",
             "obligations": [
               {
                 "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
@@ -7040,16 +7063,18 @@
             ],
             "profileId": "character-creation.class-feature-option-projection",
             "profileKind": "character-creation",
-            "qntOwners": []
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt"
+            ]
           }
         ],
         "unitId": "ranger_fighting_style"
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "profiles": [
           {
-            "joinStatus": "mapped-open",
+            "joinStatus": "covered",
             "obligations": [
               {
                 "obligationId": "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
@@ -7060,7 +7085,9 @@
             ],
             "profileId": "character-creation.weapon-mastery-choice",
             "profileKind": "character-creation",
-            "qntOwners": []
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt"
+            ]
           },
           {
             "joinStatus": "covered",
@@ -7075,7 +7102,6 @@
             "profileId": "character-sheet.weapon-mastery-reselection",
             "profileKind": "character-sheet",
             "qntOwners": [
-              "packages/character-sheet-runtime/character-sheet-weapon-mastery-containers-selected-identity.mbt.qnt",
               "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt"
             ]
           }
@@ -7295,10 +7321,10 @@
         "unitId": "rogue_sneak_attack"
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "profiles": [
           {
-            "joinStatus": "mapped-open",
+            "joinStatus": "covered",
             "obligations": [
               {
                 "obligationId": "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
@@ -7309,7 +7335,9 @@
             ],
             "profileId": "character-creation.weapon-mastery-choice",
             "profileKind": "character-creation",
-            "qntOwners": []
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt"
+            ]
           },
           {
             "joinStatus": "covered",
@@ -7324,7 +7352,6 @@
             "profileId": "character-sheet.weapon-mastery-reselection",
             "profileKind": "character-sheet",
             "qntOwners": [
-              "packages/character-sheet-runtime/character-sheet-weapon-mastery-containers-selected-identity.mbt.qnt",
               "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt"
             ]
           }
@@ -7842,10 +7869,10 @@
         "unitId": "vicious_mockery"
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "profiles": [
           {
-            "joinStatus": "mapped-open",
+            "joinStatus": "covered",
             "obligations": [
               {
                 "obligationId": "CREATION.ELDRITCH_INVOCATION.CHOICE_LIFECYCLE",
@@ -7856,10 +7883,12 @@
             ],
             "profileId": "character-creation.eldritch-invocation-choice",
             "profileKind": "character-creation",
-            "qntOwners": []
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/eldritch-invocation-choice.qnt"
+            ]
           },
           {
-            "joinStatus": "mapped-open",
+            "joinStatus": "covered",
             "obligations": [
               {
                 "obligationId": "CREATION.SPELL_ACCESS.PACT_MAGIC_PROGRESSION",
@@ -7870,7 +7899,9 @@
             ],
             "profileId": "character-creation.warlock-pact-magic-advancement",
             "profileKind": "character-creation",
-            "qntOwners": []
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/pact-magic-progression.qnt"
+            ]
           }
         ],
         "unitId": "warlock_eldritch_invocations"
@@ -7931,7 +7962,6 @@
             "profileId": "character-sheet.spellbook-ritual-invocation",
             "profileKind": "character-sheet",
             "qntOwners": [
-              "packages/character-sheet-runtime/character-sheet-spellbook-ritual-selected-identity.mbt.qnt",
               "packages/shared-algebras/proofs/rule-core/spellbook-ritual-access.qnt"
             ]
           }
