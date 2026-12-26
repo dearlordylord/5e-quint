@@ -118,6 +118,14 @@ describe("area and ongoing spell record fidelity", () => {
         onMiss: [{ kind: "none" }],
       }),
     );
+    // The sword hovers within range.
+    expect(sword.mechanics.attachment.value).toEqual({
+      kind: "location",
+      description: "within range",
+    });
+    expect(sword.mechanics.operations[0]?.effect.effects[1]?.onMiss).toEqual([
+      { kind: "none" },
+    ]);
     expect(
       sword.mechanics.initialPhase.attachment.value.selection,
     ).toMatchObject({
@@ -141,6 +149,9 @@ describe("area and ongoing spell record fidelity", () => {
       onSuccess: { kind: "half_damage" },
     };
     expect(sunbeam.mechanics.initialPhase).toMatchObject(save);
+    expect(sunbeam.mechanics.initialPhase.attachment).toEqual(
+      sunbeam.mechanics.attachment,
+    );
     expect(sunbeam.mechanics.operations).toMatchObject([
       {
         trigger: { kind: "passive" },
@@ -161,12 +172,14 @@ describe("area and ongoing spell record fidelity", () => {
     for (const failed of [
       sunbeam.mechanics.initialPhase.onFail,
       sunbeam.mechanics.operations[1]?.effect.onFail,
-    ])
+    ]) {
+      expect(failed?.kind).toBe("composite");
       expect(failed?.effects?.[1]).toEqual({
         kind: "apply_condition",
         condition: "blinded",
         duration: "start_of_caster_next_turn",
       });
+    }
   });
   test("Sunburst's and Incendiary Cloud's Spheres", () => {
     expect(sunburst.mechanics.phases[0]?.attachment.value).toEqual({
@@ -283,6 +296,7 @@ describe("area and ongoing spell record fidelity", () => {
     expect(sunburst.mechanics.phases[0]).toMatchObject({
       kind: "save_gate",
       ability: "con",
+      dc: { kind: "caster_spell_save_dc" },
       onFail: {
         kind: "composite",
         effects: [
