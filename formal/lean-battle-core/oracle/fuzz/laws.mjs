@@ -9,13 +9,25 @@ export class LawViolation extends Error {
 const fail = (law, detail) => { throw new LawViolation(law, detail); };
 const sameRef = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+/** SRD "Aid" raises the maximum. Castings of one spell don't combine ("Combining Spell Effects"), so the largest of each spell counts. */
+function hitPointMaximum(c) {
+  const increases = new Map();
+  for (const e of c.activeEffects) {
+    if (e.kind !== "hitPointMaximumIncrease") continue;
+    const spell = JSON.stringify(e.spellCombiningKey);
+    increases.set(spell, Math.max(increases.get(spell) ?? 0, Number(e.amount)));
+  }
+  const raised = [...increases.values()].reduce((a, b) => a + b, 0);
+  return Math.max(0, Number(c.maxHp) + raised - Number(c.hitPointMaximumReduction));
+}
+
 export function checkState(state) {
   for (const [id, c] of state.combatants) {
     for (const [name, value] of [["hp", c.hp], ["tempHp", c.tempHp]]) {
       if (!Number.isFinite(Number(value)) || Number(value) < 0) fail("hp-bounds", `${id}.${name}=${value}`);
     }
-    const maximum = Math.max(0, Number(c.maxHp) - Number(c.hitPointMaximumReduction));
-    if (Number(c.hp) > maximum) fail("hp-bounds", `${id}.hp exceeds maximum`);
+    // Negated, so that a maximum that cannot be read fails too.
+    if (!(Number(c.hp) <= hitPointMaximum(c))) fail("hp-bounds", `${id}.hp exceeds maximum`);
     for (const effect of c.activeEffects) checkEffect(state, id, effect);
     for (const resource of c.origin.resources ?? []) {
       if (Number(resource.usesRemaining) < 0) fail("resources", `${id} has negative uses`);

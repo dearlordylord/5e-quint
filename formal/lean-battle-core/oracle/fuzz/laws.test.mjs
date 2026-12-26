@@ -14,6 +14,14 @@ const cases = [
   ["concentration-cleanup", (s) => { s.combatants.get("hero").activeEffects = [{ kind: "buff", sourceProcedureRef: "bless", expiresAt: { kind: "concentration", combatantId: "hero" } }]; }],
 ];
 checkState(state());
+
+// SRD "Aid": the maximum rises with the Hit Points. Two castings of it don't add up.
+const aided = state();
+const aid = { kind: "hitPointMaximumIncrease", spellCombiningKey: "aid", amount: 5 };
+Object.assign(aided.combatants.get("hero"), { hp: 15, activeEffects: [aid, aid] });
+checkState(aided);
+aided.combatants.get("hero").hp = 16;
+assert.throws(() => checkState(aided), (e) => e.law === "hp-bounds");
 for (const [law, plant] of cases) {
   const s = state(); plant(s);
   assert.throws(() => checkState(s), (e) => e instanceof LawViolation && e.law === law);
