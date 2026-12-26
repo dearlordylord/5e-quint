@@ -266,7 +266,10 @@ describe.each(SURFACES)("the uses of a hit on the %s surface", (surface) => {
                 combatants: expect.arrayContaining([
                   expect.objectContaining({
                     combatantId: ROGUE,
-                    movement: { speedFeet: 30, remainingFeet: 60 },
+                    movement: expect.objectContaining({
+                      speedFeet: 30,
+                      remainingFeet: 60,
+                    }),
                   }),
                 ]),
               },

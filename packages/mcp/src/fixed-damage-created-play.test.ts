@@ -177,7 +177,16 @@ describe.each(SURFACES)(
           await lostTo(
             table,
             "Unarmed Strike",
-            [inTurn(chooses("use")), ifAsked(chooses("decline")), rollsTwos],
+            [
+              inTurn((hole) =>
+                hole.kind === "triggeredUseDecision" &&
+                String(hole.label).includes("Free casting")
+                  ? { value: "use" }
+                  : undefined,
+              ),
+              ifAsked(chooses("decline")),
+              rollsTwos,
+            ],
             withoutSmite,
           ),
         ).toBe(8);
