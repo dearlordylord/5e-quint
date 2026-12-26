@@ -204,9 +204,9 @@ describe("Character Sheet runtime / passive defenses", () => {
     });
   });
 
-  test("Fiendish Resilience has no damage type before the first rest, which has to choose one", () => {
-    // SRD 5.2.1 classes.md:9790: "Choose one damage type, other than Force,
-    // whenever you finish a Short or Long Rest."
+  test("a sheet rebuilt without a Fiendish Resilience damage type has no Resistance, and its next rest has to choose one", () => {
+    // The level gain chooses the first type (A189), so a sheet lacks one only
+    // when its caller left the choice out.
     const sheet = requireSuccess(
       rebuildCharacterSheetFixture({
         characterId: characterSheetId("character:fiendish-resilience-new"),
