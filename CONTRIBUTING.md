@@ -42,6 +42,22 @@ Each of these would have caught something we had to repair.
 - The PR lists what doesn't run. A feature that runs only in part is claimed as
   `profile-subset-supported`.
 
+## Generated Files
+
+After merging master or changing generator inputs, run `pnpm regenerate` from
+the repository root. It refreshes tracked derived artifacts in dependency order
+under the existing heavy-work lock and stops at the first failed generator,
+naming it. Review and commit the generated diff, then run the owning checks.
+A second run must leave the same bytes.
+
+Install the pinned `dhall-to-json` compiler from
+[`packages/surface/dhall-json-toolchain.json`](packages/surface/dhall-json-toolchain.json)
+and the workspace dependencies first. Independent expectations, reviewed API
+declarations, semantic evidence and test snapshots still require their own review;
+regeneration does not approve new behavior. The
+[generator inventory](docs/agents/regeneration.md) lists the outputs, dependency
+order and checks, including inputs that this command cannot refresh.
+
 ## Old Saves
 
 Old saves never block a change. Add no compatibility shims, migrations or legacy
