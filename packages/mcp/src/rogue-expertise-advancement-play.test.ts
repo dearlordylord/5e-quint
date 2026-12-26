@@ -175,7 +175,12 @@ describe.each(SURFACES)(
             );
             expect(eligible.length).toBeGreaterThanOrEqual(2);
             const chosen = eligible.slice(0, 2);
-            const unproficient = "animal_handling";
+            const unproficient = SKILLS.find(
+              (skill) =>
+                !proficient.includes(skill) && !previous.includes(skill),
+            );
+            if (unproficient === undefined)
+              throw new Error("An unproficient canonical skill is required.");
             expect(SKILLS).toContain(unproficient);
             expect(proficient).not.toContain(unproficient);
             expect(previous).not.toContain(unproficient);
