@@ -400,6 +400,9 @@ test.each(entryStartAreas)(
     );
     expect(reports.length).toBeGreaterThan(0);
     const target = standing.state.combatants.get(TARGET)!;
+    if (target.positiveHpUnconscious !== null) {
+      throw new Error("Expected an area-report target that isn't knocked out.");
+    }
     const dead = {
       ...standing.state,
       combatants: new Map(standing.state.combatants).set(TARGET, {

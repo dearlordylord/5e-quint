@@ -10,6 +10,7 @@ import { spellBattle } from "../../battle-runtime/src/unit-profile-admission-spe
 import { spellRecord } from "../../battle-runtime/src/unit-profile-admission-spell-record.test-support.ts";
 import { POINT_IN_PLAIN_VIEW } from "../../battle-runtime/src/unit-profile-admission.test-support.ts";
 import { createMcpApplicationServices } from "./composition-root.ts";
+import { BattleActionCancellationGuidanceSchema } from "./battle-action-cancellation-guidance.ts";
 import { decodePrincipalId } from "./play-session-access.ts";
 import { PlaySessionIdSchema } from "./play-session.ts";
 import { createDndMcpProtocolServer } from "./protocol-server.ts";
@@ -63,6 +64,9 @@ const PlayedSchema = Schema.Struct({
   operation: Schema.Struct({
     result: Schema.Struct({
       envelope: BattleSchema,
+      actionCancellation: Schema.optionalKey(
+        BattleActionCancellationGuidanceSchema,
+      ),
       result: Schema.optionalKey(
         Schema.Struct({
           tag: Schema.String,
@@ -72,7 +76,10 @@ const PlayedSchema = Schema.Struct({
     }),
   }),
   chatGptBattleOperations: Schema.optionalKey(
-    Schema.Struct({ acts: Schema.optionalKey(Schema.Array(OfferSchema)) }),
+    Schema.Struct({
+      acts: Schema.optionalKey(Schema.Array(OfferSchema)),
+      cancellation: Schema.optionalKey(BattleActionCancellationGuidanceSchema),
+    }),
   ),
 });
 const ToolResultSchema = Schema.Struct({
@@ -318,6 +325,24 @@ class Table {
     await this.played("end_turn", { actorId });
   }
 
+  async cancel(): Promise<void> {
+    const state = await this.played("read_battle_state", {});
+    const cancellation =
+      state.chatGptBattleOperations?.cancellation ??
+      state.operation.result.actionCancellation;
+    if (cancellation?.kind !== "available") {
+      throw new Error(
+        `The pending action cannot be cancelled: ${JSON.stringify(cancellation)}`,
+      );
+    }
+    const cancelled = await this.call(
+      cancellation.tool,
+      cancellation.arguments,
+    );
+    expect(cancelled.refused, cancelled.text).toBe(false);
+    expect(cancelled.text).toContain("battleActionCancelled");
+  }
+
   async hp(id: string): Promise<number | undefined> {
     const { envelope } = (await this.played("discover_battle_acts", {}))
       .operation.result;
@@ -481,18 +506,14 @@ describe.each(SURFACES)("standing areas on the %s surface", (surface) => {
                 .result.result,
               rejected.text,
             ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
-            expect((await table.call("cancel_battle_action", {})).refused).toBe(
-              false,
-            );
           } else {
             expect(
               Schema.decodeUnknownSync(PlayedSchema)(started.json).operation
                 .result.result,
               started.text,
             ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
-            // A refused answer did not begin a pending action on the regular surface.
-            await table.call("cancel_battle_action", {});
           }
+          await table.cancel();
           await table.act(label, answers);
           expect(await table.reports(name, TARGET)).toEqual([]);
           await table.endTurn(TARGET);
