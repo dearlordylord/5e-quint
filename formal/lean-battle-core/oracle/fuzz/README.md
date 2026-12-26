@@ -15,7 +15,7 @@ ORACLE_CASES=oracle/fuzz/found VERBOSE=1 oracle/run.sh F74  # one of them, with 
 ```
 
 It needs the engine of `oracle/setup-ts.sh`, or `ORACLE_ENGINE`. One line for each battle, then the new cases, then what the battles had in them, and the
-summary as the last line. The exit status is 0 if nothing is new, and 1 if something is new, if a battle broke or hit its limit of time (90 s; 80 answers for one command), or
+summary as the last line. The exit status is 0 if nothing is new, and 1 if something is new, if a battle broke or hit its limit of time (90 s; 80 answer batches for one command), or
 if fewer than 95% of the battles reached their last step with a command besides `end`. Seeds 1 to 300 have 298 of 300, seeds 5001 to 6000 have 993 of 1000. An engine that takes no roster or no command ends far below that. So one seed alone that gets stuck fails too.
 `FUZZ_AGAIN="F74 F75"` writes a small case for each of these too, though they are on record. `FUZZ_JOBS` (3) processes play at once, `FUZZ_SHRINK` (60) is the number of new disagreements that are shrunk, `FUZZ_SHRINK_SECONDS` (60) the time for each.
 
