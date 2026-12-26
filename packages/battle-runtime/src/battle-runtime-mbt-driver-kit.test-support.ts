@@ -11,11 +11,7 @@ import {
   unitId as parseSharedUnitId,
 } from "@dnd/shared/game-facts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
-import {
-  MBT_TEST_TIMEOUT_MS,
-  mbtSpecPath,
-  positiveIntegerFromEnvironment,
-} from "@dnd/shared/mbt-runner";
+import { MBT_TEST_TIMEOUT_MS, mbtSpecPath } from "@dnd/shared/mbt-runner";
 import {
   battleActSpellPresentation,
   battleActSpellSlotPresentation,
@@ -209,8 +205,6 @@ export {
  *   folds the production union into the witness protocol in one place.
  */
 
-export const MBT_DEFAULT_TRACE_COUNT = 1;
-
 export const MBT_WITNESS_LAST_RESULTS = [
   "init",
   "needsHoles",
@@ -269,20 +263,6 @@ export const mbtPickSchemas = {
     ...values: Values
   ) => Schema.toStandardSchemaV1(Schema.Literals(values)),
 } as const;
-
-export function mbtTraceCount(): number {
-  return (
-    positiveIntegerFromEnvironment(process.env, "MBT_TRACES") ??
-    MBT_DEFAULT_TRACE_COUNT
-  );
-}
-
-export function focusedMbtMaxSteps(domainMaxSteps: number): number {
-  return Math.min(
-    positiveIntegerFromEnvironment(process.env, "MBT_STEPS") ?? domainMaxSteps,
-    domainMaxSteps,
-  );
-}
 
 export function quintStateRecord(
   raw: unknown,

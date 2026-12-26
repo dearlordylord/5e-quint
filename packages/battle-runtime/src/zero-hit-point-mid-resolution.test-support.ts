@@ -1,4 +1,4 @@
-// The Eldritch Blast battle shared by the ordinary test and the Quint replays.
+// The Eldritch Blast battle shared by the ordinary test and the route replay.
 import { battleActsWithReducerRouteEvents } from "./battle-act-composition.ts";
 import {
   BATTLE_WITHOUT_AURAS,
@@ -113,7 +113,6 @@ export const protectedTargetDamageIfShieldOfFaithRemained = 0;
 export const driverSchema = {
   init: {},
   doResolveEldritchBlast: {},
-  step: {},
 } as const;
 
 export function createZeroHitPointMidResolutionDriver() {
@@ -126,7 +125,6 @@ export function createZeroHitPointMidResolutionDriver() {
       doResolveEldritchBlast: () => {
         state = resolveEldritchBlast(state);
       },
-      step: () => {},
       getState: () => zeroHitPointMidResolutionProjection(state),
     };
   });
