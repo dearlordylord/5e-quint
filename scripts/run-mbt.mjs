@@ -17,9 +17,15 @@ const RUN_SETTINGS = [
   "MBT_MAX_SAMPLES",
   "MBT_STEPS",
 ];
+const RED_ADVICE =
+  "Is it yours? Run that line on the base commit too. If it is red there, it is not yours: add it to its issue, or to scripts/mbt-known-red.json with an issue number. Do not just run CI again, because a new seed hides it. If your change touches the spec, one seed gives other traces on the base, so try several. See docs/agents/verification.md.";
 
 /**
  * What is wrong with a run, as one line for each problem.
+ *
+ * `redFiles` have a red test that is not known. `notes` name the tests that prove less than a green
+ * run suggests: skipped ones, and ones that Vitest expects to fail. With `filteredByName`, Vitest
+ * skips each test that `-t` leaves out, so a skipped test says nothing.
  *
  * `modules` are the test files that ran. `traces` and `steps` are MBT_TRACES and MBT_STEPS, or
  * undefined: a known red test may pass when they keep it from its mismatch.
@@ -30,21 +36,29 @@ export function judgeRun({
   knownRed,
   traces,
   steps,
+  filteredByName,
   fileExists,
 }) {
   const problems = unhandledErrors.map(
     (error) => `Error outside a test: ${error}`,
   );
   if (modules.length === 0) problems.push("No test file ran.");
+  const redFiles = new Set();
+  const notes = [];
   for (const { file, errors, tests } of modules) {
     problems.push(...errors.map((error) => `${file} failed to load: ${error}`));
-    for (const { name, state } of tests) {
+    for (const { name, state, fails } of tests) {
       const isKnown = knownRed.some(
         (entry) => entry.file === file && entry.test === name,
       );
       if (state === "pending") problems.push(`Not finished: ${file} > ${name}`);
-      if (state === "failed" && !isKnown)
+      if (state === "failed" && !isKnown) {
         problems.push(`Red: ${file} > ${name}`);
+        redFiles.add(file);
+      }
+      if (state === "skipped" && !filteredByName)
+        notes.push(`Skipped: ${file} > ${name}`);
+      if (fails) notes.push(`Expected to fail: ${file} > ${name}`);
     }
   }
 
@@ -65,6 +79,8 @@ export function judgeRun({
       problems.push(`Known red, but there is no such test: ${label}`);
     } else if (test.state === "failed") {
       stillRed.push(label);
+    } else if (test.state === "skipped" && !filteredByName) {
+      problems.push(`Known red, but it is skipped: ${label}`);
     } else if (test.state === "passed" && steps === undefined) {
       if (entry.onlySomeSeeds !== true) {
         problems.push(
@@ -77,7 +93,7 @@ export function judgeRun({
       }
     }
   }
-  return { problems, stillRed };
+  return { problems, stillRed, redFiles: [...redFiles], notes };
 }
 
 function describeModule(module) {
@@ -91,21 +107,27 @@ function describeModule(module) {
     tests: [...module.children.allTests()].map((test) => ({
       name: test.fullName,
       state: test.result().state,
+      fails: test.options.fails === true,
     })),
   };
+}
+
+function shellQuote(argument) {
+  return /^[\w@%+=:,./-]+$/.test(argument)
+    ? argument
+    : `'${argument.replaceAll("'", `'\\''`)}'`;
 }
 
 async function main() {
   // One seed for the whole run, so that one line repeats it.
   process.env.QUINT_SEED ??= `0x${randomBytes(6).toString("hex")}`;
   const args = process.argv.slice(2);
-  const repeat = [
-    ...RUN_SETTINGS.filter((name) => process.env[name] !== undefined).map(
-      (name) => `${name}=${process.env[name]}`,
-    ),
-    "pnpm mbt",
-    ...args,
-  ].join(" ");
+  const settings = RUN_SETTINGS.filter(
+    (name) => process.env[name] !== undefined,
+  ).map((name) => `${name}=${shellQuote(process.env[name])}`);
+  const repeatWith = (mbtArgs) =>
+    [...settings, "pnpm mbt", ...mbtArgs.map(shellQuote)].join(" ");
+  const repeat = repeatWith(args);
   console.log(`[mbt] Repeat the whole run: ${repeat}`);
 
   const { parseCLI, startVitest } = await import("vitest/node");
@@ -117,7 +139,7 @@ async function main() {
     ...args,
   ]);
   const vitest = await startVitest("test", filter, options);
-  const { problems, stillRed } = judgeRun({
+  const { problems, stillRed, redFiles, notes } = judgeRun({
     modules: vitest.state.getTestModules().map(describeModule),
     unhandledErrors: vitest.state
       .getUnhandledErrors()
@@ -127,16 +149,21 @@ async function main() {
     ),
     traces: process.env.MBT_TRACES,
     steps: process.env.MBT_STEPS,
+    filteredByName: options.testNamePattern !== undefined,
     fileExists: (file) => existsSync(path.join(REPOSITORY_ROOT, file)),
   });
   await vitest.close();
 
   const verdict = [
+    ...notes,
     ...stillRed.map((label) => `Known red: ${label}`),
     ...problems,
+    ...(redFiles.length === 0
+      ? []
+      : [`Repeat the red files: ${repeatWith(redFiles)}`, RED_ADVICE]),
     problems.length === 0
       ? "The model-based suite passes."
-      : `The model-based suite fails. Repeat it: ${repeat}`,
+      : `The model-based suite fails. Repeat the whole run: ${repeat}`,
   ];
   console.log(`\n${verdict.map((line) => `[mbt] ${line}`).join("\n")}`);
   if (process.env.GITHUB_STEP_SUMMARY !== undefined) {
