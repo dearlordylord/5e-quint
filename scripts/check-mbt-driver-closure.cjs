@@ -164,6 +164,8 @@ const BATTLE_RUNTIME_LEAF_MODULES = new Set([
   "battle-runtime-fill-kinds.qnt",
   "battle-runtime-hole-kinds.qnt",
   "battle-runtime-acid-arrow.qnt",
+  "battle-runtime-area-trigger-timing.qnt",
+  "battle-runtime-cloudkill-area-hazard.qnt",
   "battle-runtime-command-ordering.qnt",
   "battle-runtime-compelled-next-turn-behavior.qnt",
   "battle-runtime-duplicate-hit-interception.qnt",
@@ -175,6 +177,7 @@ const BATTLE_RUNTIME_LEAF_MODULES = new Set([
   "battle-runtime-marked-secondary-damage.qnt",
   "battle-runtime-movement-presentation-route-facts.qnt",
   "battle-runtime-ordinary-object-attack.qnt",
+  "battle-runtime-persistent-area-core.qnt",
   "battle-runtime-reaction-kinds.qnt",
   "battle-runtime-reducer-route.qnt",
   "battle-runtime-replay-equivalence.qnt",
@@ -187,6 +190,7 @@ const BATTLE_RUNTIME_LEAF_MODULES = new Set([
   "battle-runtime-sorcerous-burst-damage-choice.qnt",
   "battle-runtime-witness-protocol.qnt",
   "battle-runtime-weapon-attack-ordering.qnt",
+  "battle-runtime-zero-hit-point-mid-resolution.qnt",
   "rule-core-component-route.qnt",
 ]);
 
@@ -237,16 +241,6 @@ const ALLOWLIST = {
     classification: "computed oracle",
     rationale:
       "shared damage and cleanup outcomes depend on mutable source/ward hit points and bond presence",
-  },
-  "battle-runtime-cloudkill-area-hazard.mbt.qnt": {
-    classification: "computed oracle",
-    rationale:
-      "each question, the shared save ledger, staged movement damage and the end of the cloud depend on mutable vitals, turn and pending resolution",
-  },
-  "battle-runtime-zero-hit-point-mid-resolution.mbt.qnt": {
-    classification: "computed oracle",
-    rationale:
-      "each beam's Armor Class, damage and Concentration end depend on the vitals and the shield that the beams before it left",
   },
 };
 
