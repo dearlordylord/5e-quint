@@ -178,7 +178,7 @@
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-creature-charm-spells.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV37"},"unitId":"charm_person"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-calm-emotions.test.ts","tag":"deterministic-admission-projection","taskId":"L12G-MISSING-CALM-EMOTIONS"},"unitId":"calm_emotions"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-protection-from-evil-and-good.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV60A"},"unitId":"protection_from_evil_and_good"}
-{"evidence":{"ownerPath":"packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"L1H-PROTECTION-EVIL-GOOD"},"unitId":"protection_from_evil_and_good"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"L1H-PROTECTION-EVIL-GOOD"},"unitId":"protection_from_evil_and_good"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts","tag":"deterministic-admission-projection","taskId":"L12G-SPELL-AID"},"unitId":"aid"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts","tag":"deterministic-admission-projection","taskId":"L12G-SPELL-BARKSKIN"},"unitId":"barkskin"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts","tag":"deterministic-admission-projection","taskId":"L3-FOLLOWUP-FLY-END-FALL-WITNESS"},"unitId":"fly"}

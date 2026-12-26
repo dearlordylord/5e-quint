@@ -1,6 +1,40 @@
+import { type ReducerRouteEvent } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  requireResolved,
+  resolveBattleSubject,
+  battleResolutionHolesForTest,
+  attackRollFill,
+  battleId,
+  characterSeed,
+  combatantId,
+  damageRollFillWithGroups,
+  heavyArmorClassState,
+  requireNeedsHoles,
+  savingThrowOutcomeFill,
+  spellRecord,
+  startBattleSessionRight,
+  statBlockCatalog,
+  targetFill,
+  unitLibrary,
+  wizardSpellcasting,
+} from "./battle-runtime.test-support.ts";
+import {
+  discoverBattleActs,
+  activeDruidWildShapeEffect,
+  activeDruidWildShapeForm,
+  combatantD20AbilityModifier,
+  combatantD20ProficiencyBonus,
+  combatantHasActiveDruidWildShape,
+  snapshotBattle,
+  type BattleCreatureState,
+  type BattleFill,
+  type BattleHole,
+  type BattleRuntimeSession,
+  type BattleState,
+  type CharacterBattleCreatureState,
+} from "./index.ts";
 import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import { movementFeet } from "@dnd/shared/types";
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { battleObjectId } from "./identity.ts";
 import {
@@ -15,41 +49,7 @@ import {
 } from "./battle-act-composition.ts";
 import { canSpendBonusAction } from "@dnd/shared-algebras/action-economy-algebra";
 import { deathSaveStateIsDead } from "@dnd/shared-algebras/death-saves-algebra";
-import type { StatBlockRecord } from "@dnd/surface/surface/types";
-import { type ReducerRouteEvent } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import {
-  attackRollFill,
-  battleId,
-  characterSeed,
-  combatantId,
-  damageRollFillWithGroups,
-  heavyArmorClassState,
-  requireNeedsHoles,
-  requireResolved,
-  resolveBattleSubject,
-  savingThrowOutcomeFill,
-  spellRecord,
-  startBattleSessionRight,
-  statBlockCatalog,
-  targetFill,
-  unitLibrary,
-  wizardSpellcasting,
-} from "./battle-runtime.test-support.ts";
-import {
-  activeDruidWildShapeEffect,
-  activeDruidWildShapeForm,
-  combatantD20AbilityModifier,
-  combatantD20ProficiencyBonus,
-  combatantHasActiveDruidWildShape,
-  discoverBattleActs,
-  snapshotBattle,
-  type BattleCreatureState,
-  type BattleFill,
-  type BattleHole,
-  type BattleRuntimeSession,
-  type BattleState,
-  type CharacterBattleCreatureState,
-} from "./index.ts";
+import { type StatBlockRecord } from "@dnd/surface/surface/types";
 
 export const ACTIVE_FORMS = ["trueForm", "ridingHorse", "cat"] as const;
 
@@ -719,4 +719,53 @@ export function literalField<const T extends readonly string[]>(
     return raw;
   }
   throw new Error(`Unexpected literal value: ${String(raw)}.`);
+}
+
+export function routeSubjects(
+  events: readonly ReducerRouteEvent[],
+): readonly string[] {
+  return events.flatMap((event) => ("subject" in event ? [event.subject] : []));
+}
+
+export function beginNextTurnWithRoute(
+  state: DruidWildShapeFormLifecycleRuntimeState,
+): {
+  readonly state: DruidWildShapeFormLifecycleRuntimeState;
+  readonly routeEvents: readonly ReducerRouteEvent[];
+} {
+  const opponentTurn = requireResolved(
+    resolveBattleSubject({
+      state: state.battle.state,
+      subject: {
+        tag: "runtimeCommand",
+        actorId: druidId,
+        command: "endTurn",
+      },
+      fills: [],
+    }),
+  );
+  const druidTurn = requireResolved(
+    resolveBattleSubject({
+      state: opponentTurn.state,
+      subject: {
+        tag: "runtimeCommand",
+        actorId: opponentId,
+        command: "endTurn",
+      },
+      fills: [],
+    }),
+  );
+  return {
+    state: {
+      battle: battleRuntimeSessionForTest({
+        ...state.battle,
+        state: druidTurn.state,
+      }),
+      lastResult: "nextTurn",
+    },
+    routeEvents: [
+      ...(opponentTurn.routeEvents ?? []),
+      ...(druidTurn.routeEvents ?? []),
+    ],
+  };
 }

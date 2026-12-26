@@ -119,78 +119,9 @@ module battleRuntimeCreatureTypeProtectionAndCharmSelectedIdentityMbt {
     }),
   }
 
-  action doResolveProtectionFromEvilAndGoodKnownWillingTargetProtection = all {
-    qScenarioOutcome == Init,
-    recordProjection({
-      ...initialProjection,
-      qKnownWillingProtectionTargetAdmitted: true,
-      qPlainProtectionTargetRejected: true,
-      qProtectionEffectPresent: true,
-      qActionAvailable: false,
-      qFirstLevelSlotsExpended: 1,
-      qScenarioOutcome: ProtectionResolved,
-      protocol: witnessResolved(CreatureTypeProtectionCharm),
-    }),
-  }
-
-  action doProjectProtectionFromEvilAndGoodScopedAttackDisadvantage = all {
-    qScenarioOutcome == Init,
-    recordProjection({
-      ...initialProjection,
-      qKnownWillingProtectionTargetAdmitted: true,
-      qPlainProtectionTargetRejected: true,
-      qProtectionEffectPresent: true,
-      qScopedAttackRollDisadvantage: true,
-      qUnscopedAttackRollNormal: true,
-      qActionAvailable: false,
-      qFirstLevelSlotsExpended: 1,
-      qScenarioOutcome: ProtectionAttackProjected,
-      protocol: witnessResolved(CreatureTypeProtectionCharm),
-    }),
-  }
-
-  action doPreventProtectionFromEvilAndGoodScopedCharmAndPossession = all {
-    qScenarioOutcome == Init,
-    recordProjection({
-      ...initialProjection,
-      qKnownWillingProtectionTargetAdmitted: true,
-      qPlainProtectionTargetRejected: true,
-      qProtectionEffectPresent: true,
-      qScopedCharmPrevented: true,
-      qUnscopedCharmApplied: true,
-      qScopedPossessionPrevented: true,
-      qUnscopedPossessionUnprevented: true,
-      qActionAvailable: false,
-      qFirstLevelSlotsExpended: 1,
-      qScenarioOutcome: ProtectionCharmPrevented,
-      protocol: witnessResolved(CreatureTypeProtectionCharm),
-    }),
-  }
-
-  action doResolveProtectionFromEvilAndGoodRelevantCharmSaveAdvantage = all {
-    qScenarioOutcome == Init,
-    recordProjection({
-      ...initialProjection,
-      qKnownWillingProtectionTargetAdmitted: true,
-      qPlainProtectionTargetRejected: true,
-      qProtectionEffectPresent: true,
-      qRelevantCharmSaveHasAdvantage: true,
-      qRelevantCharmSaveCleared: true,
-      qRelevantCharmSiblingPreserved: true,
-      qActionAvailable: false,
-      qFirstLevelSlotsExpended: 1,
-      qScenarioOutcome: ProtectionRelevantSaveResolved,
-      protocol: witnessResolved(CreatureTypeProtectionCharm),
-    }),
-  }
-
   action step = any {
     doDiscoverAnimalFriendshipBeastTargetAdmission,
     doResolveAnimalFriendshipFailedSaveCharmed,
     doResolveAnimalFriendshipCasterDamageBreak,
-    doResolveProtectionFromEvilAndGoodKnownWillingTargetProtection,
-    doProjectProtectionFromEvilAndGoodScopedAttackDisadvantage,
-    doPreventProtectionFromEvilAndGoodScopedCharmAndPossession,
-    doResolveProtectionFromEvilAndGoodRelevantCharmSaveAdvantage,
   }
 }

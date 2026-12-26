@@ -3427,6 +3427,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dispel-evil-and-good.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
         }
       ]
     },
@@ -57265,6 +57269,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dispel-evil-and-good.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
             }
           ]
         }
@@ -61220,6 +61228,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dispel-evil-and-good.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
             }
           ]
         }
@@ -67671,7 +67683,7 @@
           "taskId": "SRDINV60A"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1H-PROTECTION-EVIL-GOOD"
         }
@@ -67722,6 +67734,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dispel-evil-and-good.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
             }
           ]
         }
@@ -74097,6 +74113,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dispel-evil-and-good.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
             }
           ]
         }
@@ -74208,6 +74228,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dispel-evil-and-good.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
             }
           ]
         }
