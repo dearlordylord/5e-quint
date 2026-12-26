@@ -395,6 +395,8 @@ describe("character creation reducer route connector MBT", () => {
         specFileName: "character-creation-runtime.route.mbt.qnt",
         driver: createRuntimeRouteDriver(),
         maxSteps: 6,
+        // About 1 sample in 162 reaches doFillManifestLoadout.
+        minimumSamples: 2000,
       });
     },
     MBT_TEST_TIMEOUT_MS,
@@ -2431,6 +2433,7 @@ async function runRouteMbt<Actions extends SimpleActionMap>(input: {
   readonly specFileName: string;
   readonly driver: () => SimpleDriver<RouteProjection, Actions>;
   readonly maxSteps: number;
+  readonly minimumSamples?: number;
 }): Promise<void> {
   await runMbt({
     spec: mbtSpecPath(import.meta.dirname, input.specFileName),
@@ -2438,6 +2441,7 @@ async function runRouteMbt<Actions extends SimpleActionMap>(input: {
     step: "step",
     driver: input.driver,
     maxSteps: input.maxSteps,
+    minimumSamples: input.minimumSamples,
     stateCheck: routeStateCheck,
   });
 }
