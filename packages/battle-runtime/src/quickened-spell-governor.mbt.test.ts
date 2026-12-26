@@ -46,6 +46,7 @@ import { describe, expect, it } from "vitest";
 
 import { combatantEffectiveSize } from "./battle-reducer/druid-wild-shape.ts";
 import {
+  EMPOWERED_METAMAGIC_UNSUPPORTED_MESSAGE,
   EMPOWERED_METAMAGIC_EFFECT_KIND,
   QUICKENED_METAMAGIC_EFFECT_KIND,
   QUICKENED_SPELL_METAMAGIC_SELECTION,
@@ -1179,6 +1180,7 @@ function rejectUnknownOption(): QuickenedSpellGovernorRuntimeState {
   };
 }
 
+// classes.md:7743: Empowered Spell needs a damage roll, and Cure Wounds rolls none.
 function rejectUnsupportedSecondOption(): QuickenedSpellGovernorRuntimeState {
   const state = initialRuntimeState({
     sorceryPoints: HIGH_SORCERY_POINTS,
@@ -1196,7 +1198,7 @@ function rejectUnsupportedSecondOption(): QuickenedSpellGovernorRuntimeState {
       },
       fills: [],
     }),
-    "Selected Metamagic option effect is not supported for this spell procedure.",
+    EMPOWERED_METAMAGIC_UNSUPPORTED_MESSAGE,
   );
   return {
     battle: state.battle,
