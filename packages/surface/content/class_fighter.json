@@ -135,12 +135,12 @@
           "unitId": "armor_chain_mail"
         },
         {
-          "itemName": "Greatsword",
-          "kind": "draft_owned_item"
+          "kind": "unit_ref",
+          "unitId": "weapon_greatsword"
         },
         {
-          "itemName": "Flail",
-          "kind": "draft_owned_item"
+          "kind": "unit_ref",
+          "unitId": "weapon_flail"
         },
         {
           "kind": "unit_ref",
@@ -163,16 +163,16 @@
           "unitId": "armor_studded_leather_armor"
         },
         {
-          "itemName": "Scimitar",
-          "kind": "draft_owned_item"
+          "kind": "unit_ref",
+          "unitId": "weapon_scimitar"
         },
         {
-          "itemName": "Shortsword",
-          "kind": "draft_owned_item"
+          "kind": "unit_ref",
+          "unitId": "weapon_shortsword"
         },
         {
-          "itemName": "Longbow",
-          "kind": "draft_owned_item"
+          "kind": "unit_ref",
+          "unitId": "weapon_longbow"
         },
         {
           "itemName": "Arrows",

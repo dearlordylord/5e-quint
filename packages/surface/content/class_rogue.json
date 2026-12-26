@@ -166,17 +166,17 @@
           "unitId": "armor_leather"
         },
         {
-          "itemName": "Dagger",
-          "kind": "draft_owned_item",
-          "quantity": 2
+          "kind": "unit_ref",
+          "quantity": 2,
+          "unitId": "weapon_dagger"
         },
         {
-          "itemName": "Shortsword",
-          "kind": "draft_owned_item"
+          "kind": "unit_ref",
+          "unitId": "weapon_shortsword"
         },
         {
-          "itemName": "Shortbow",
-          "kind": "draft_owned_item"
+          "kind": "unit_ref",
+          "unitId": "weapon_shortbow"
         },
         {
           "itemName": "Arrows",

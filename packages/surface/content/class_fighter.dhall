@@ -83,15 +83,15 @@ let fighter =
               , quantity = None Natural
               , unitId = Some "armor_chain_mail"
               }
-            , { itemName = Some "Greatsword"
-              , kind = "draft_owned_item"
+            , { itemName = None Text
+              , kind = "unit_ref"
               , quantity = None Natural
-              , unitId = None Text
+              , unitId = Some "weapon_greatsword"
               }
-            , { itemName = Some "Flail"
-              , kind = "draft_owned_item"
+            , { itemName = None Text
+              , kind = "unit_ref"
               , quantity = None Natural
-              , unitId = None Text
+              , unitId = Some "weapon_flail"
               }
             , { itemName = None Text
               , kind = "unit_ref"
@@ -114,20 +114,20 @@ let fighter =
               , quantity = None Natural
               , unitId = Some "armor_studded_leather_armor"
               }
-            , { itemName = Some "Scimitar"
-              , kind = "draft_owned_item"
+            , { itemName = None Text
+              , kind = "unit_ref"
               , quantity = None Natural
-              , unitId = None Text
+              , unitId = Some "weapon_scimitar"
               }
-            , { itemName = Some "Shortsword"
-              , kind = "draft_owned_item"
+            , { itemName = None Text
+              , kind = "unit_ref"
               , quantity = None Natural
-              , unitId = None Text
+              , unitId = Some "weapon_shortsword"
               }
-            , { itemName = Some "Longbow"
-              , kind = "draft_owned_item"
+            , { itemName = None Text
+              , kind = "unit_ref"
               , quantity = None Natural
-              , unitId = None Text
+              , unitId = Some "weapon_longbow"
               }
             , { itemName = Some "Arrows"
               , kind = "draft_owned_item"

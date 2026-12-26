@@ -572,16 +572,16 @@
           "kind": "draft_owned_item"
         },
         {
-          "itemName": "Scimitar",
-          "kind": "draft_owned_item"
+          "kind": "unit_ref",
+          "unitId": "weapon_scimitar"
         },
         {
-          "itemName": "Shortsword",
-          "kind": "draft_owned_item"
+          "kind": "unit_ref",
+          "unitId": "weapon_shortsword"
         },
         {
-          "itemName": "Longbow",
-          "kind": "draft_owned_item"
+          "kind": "unit_ref",
+          "unitId": "weapon_longbow"
         },
         {
           "itemName": "Arrows",

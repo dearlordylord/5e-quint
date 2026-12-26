@@ -52,6 +52,8 @@ export type CharacterWishes = {
   readonly options: readonly string[];
   /** The options of the one question whose hole id ends with the key. */
   readonly byQuestion?: Readonly<Record<string, readonly string[]>>;
+  /** The owned weapon that creation's weapon-slot question holds; else the first asked. */
+  readonly holds?: string;
   readonly finalize?: Json;
 };
 
@@ -85,6 +87,37 @@ function answered(question: Question, wishes: CharacterWishes): Json {
   };
 }
 
+const LoadoutSourceSchema = Schema.Struct({
+  source: Schema.Struct({
+    tag: Schema.Literal("loadout"),
+    slot: Schema.String,
+    equipmentUnitId: Schema.String,
+  }),
+});
+
+/**
+ * Creation asks a loadout question for each owned item that can fill a slot,
+ * and closes the slot after one answer, so one question of each slot is answered.
+ */
+const answersItsSlot =
+  (wishes: CharacterWishes) =>
+  (question: Question, _index: number, questions: readonly Question[]) => {
+    if (!Schema.is(LoadoutSourceSchema)(question)) return true;
+    const inSlot = questions
+      .filter(Schema.is(LoadoutSourceSchema))
+      .filter(({ source }) => source.slot === question.source.slot);
+    const held = inSlot.find(
+      ({ source }) => source.equipmentUnitId === wishes.holds,
+    );
+    if (
+      held === undefined &&
+      wishes.holds !== undefined &&
+      question.source.slot === "weapon"
+    )
+      throw new Error(`${wishes.name} is not asked to hold ${wishes.holds}.`);
+    return (held ?? inSlot[0]) === question;
+  };
+
 /** Calls the tool, which has to accept it. */
 export const accepted = async (table: Table, name: string, args: Json) => {
   const { refused, text, json } = await table.call(name, args);
@@ -110,7 +143,9 @@ export async function createsCharacter(
       {
         draftId,
         expectedRevision: draft.revision,
-        fills: holes.map((hole) => answered(hole, wishes)),
+        fills: holes
+          .filter(answersItsSlot(wishes))
+          .map((hole) => answered(hole, wishes)),
       },
     );
     if (!Schema.is(Schema.Struct({ tag: Schema.Literal("accepted") }))(result))

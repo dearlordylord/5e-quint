@@ -1193,7 +1193,13 @@ export function applyLoadoutFill(
         selection.source.slot === acceptedFill.hole.source.slot,
     )
   ) {
-    return Result.fail(duplicateFillIssue(acceptedFill.fill, fillIndex));
+    return Result.fail(
+      loadoutSlotAnsweredIssue(
+        acceptedFill.fill,
+        fillIndex,
+        acceptedFill.hole.source.slot,
+      ),
+    );
   }
 
   return Result.succeed({
@@ -1482,6 +1488,18 @@ export function duplicateFillIssue(
     fillIndex,
     code: "duplicateFill",
     message: `Duplicate fill for character creation hole: ${fill.holeId}`,
+  };
+}
+
+/** Creation asks a loadout question for each owned item that fits a slot, and takes one answer. */
+function loadoutSlotAnsweredIssue(
+  fill: CreationFill,
+  fillIndex: FillIndex,
+  slot: string,
+): CreationFillIssue {
+  return {
+    ...duplicateFillIssue(fill, fillIndex),
+    message: `The ${slot} slot already has a loadout answer. Answer one loadout question for each slot: the others close.`,
   };
 }
 

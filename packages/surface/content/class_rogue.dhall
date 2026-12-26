@@ -75,9 +75,9 @@ let rogue =
           , id = "option_a"
           , items = Some
             [ { itemName = None Text, kind = "unit_ref", quantity = None Natural, unitId = Some "armor_leather" }
-            , { itemName = Some "Dagger", kind = "draft_owned_item", quantity = Some 2, unitId = None Text }
-            , { itemName = Some "Shortsword", kind = "draft_owned_item", quantity = None Natural, unitId = None Text }
-            , { itemName = Some "Shortbow", kind = "draft_owned_item", quantity = None Natural, unitId = None Text }
+            , { itemName = None Text, kind = "unit_ref", quantity = Some 2, unitId = Some "weapon_dagger" }
+            , { itemName = None Text, kind = "unit_ref", quantity = None Natural, unitId = Some "weapon_shortsword" }
+            , { itemName = None Text, kind = "unit_ref", quantity = None Natural, unitId = Some "weapon_shortbow" }
             , { itemName = Some "Arrows", kind = "draft_owned_item", quantity = Some 20, unitId = None Text }
             , { itemName = Some "Quiver", kind = "draft_owned_item", quantity = None Natural, unitId = None Text }
             , { itemName = Some "Thieves' Tools", kind = "draft_owned_item", quantity = None Natural, unitId = None Text }

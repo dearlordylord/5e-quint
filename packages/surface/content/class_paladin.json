@@ -447,8 +447,8 @@
           "kind": "draft_owned_item"
         },
         {
-          "itemName": "Longsword",
-          "kind": "draft_owned_item"
+          "kind": "unit_ref",
+          "unitId": "weapon_longsword"
         },
         {
           "kind": "unit_ref",

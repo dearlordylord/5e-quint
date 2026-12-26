@@ -1761,7 +1761,10 @@ export type CharacterBuildLoadout = {
   readonly wornItems?: NonEmptyReadonlyArray<OwnedItemInstanceId>;
 };
 
-export const CHARACTER_SPELLCASTING_FOCUS_KINDS = ["arcane"] as const;
+export const CHARACTER_SPELLCASTING_FOCUS_KINDS = [
+  "arcane",
+  "druidic",
+] as const;
 export type CharacterSpellcastingFocusKind =
   (typeof CHARACTER_SPELLCASTING_FOCUS_KINDS)[number];
 
