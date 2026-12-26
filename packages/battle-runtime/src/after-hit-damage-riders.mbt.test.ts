@@ -1117,9 +1117,7 @@ function createAfterHitSpellsDriver(
       nextState: () => AfterHitRuntimeState,
     ): void => {
       state = nextState();
-      if (action !== "step") {
-        options.actionLog?.push(action);
-      }
+      options.actionLog?.push(action);
     };
     return {
       init: () => {
