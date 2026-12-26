@@ -3,7 +3,6 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import { creatureRetainedSpellProcedureExecution } from "../creature-spell-procedure.ts";
-import type { SpellProcedureExecution } from "../procedure-execution/spell-procedure-execution.ts";
 import type { BattleActiveEffectSource } from "../active-effect/source.ts";
 import type { SpellPostDamageRider } from "../procedure-execution/spell-execution-vocabulary.ts";
 import { CREATURE_REVEAL_EMISSION_RADIUS_FEET } from "./domain-constants.ts";
@@ -38,7 +37,7 @@ export function spellOccurrenceSourceIncludesCreatureRevealPair(
 export function spellProcedureBoundToOccurrenceSource(
   state: BattleState,
   source: BattleActiveEffectSource,
-): SpellProcedureExecution {
+): NonNullable<ReturnType<typeof creatureRetainedSpellProcedureExecution>> {
   const sourceCombatant = state.combatants.get(source.sourceCombatantId);
   const procedure =
     sourceCombatant === undefined
@@ -58,7 +57,7 @@ export function spellProcedureBoundToOccurrenceSource(
 export function spellProcedureBoundToActiveEffect(
   state: BattleState,
   effect: BattleActiveEffect,
-): SpellProcedureExecution | undefined {
+): ReturnType<typeof spellProcedureBoundToOccurrenceSource> | undefined {
   return "sourceProcedureRef" in effect
     ? spellProcedureBoundToOccurrenceSource(state, effect)
     : undefined;
