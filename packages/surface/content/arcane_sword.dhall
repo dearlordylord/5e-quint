@@ -156,6 +156,7 @@ let arcaneSword =
               { v = True
               , s = True
               , m = Some "a miniature sword worth 250+ GP"
+              , materialCostGp = 250
               }
           , duration =
               { kind = "concentration"

@@ -16,6 +16,7 @@
     },
     "components": {
       "m": "a miniature sword worth 250+ GP",
+      "materialCostGp": 250,
       "s": true,
       "v": true
     },
