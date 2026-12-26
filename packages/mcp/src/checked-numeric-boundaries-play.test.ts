@@ -209,6 +209,13 @@ describe.each(SURFACES)(
             expect(atSix).toHaveLength(4);
             expect(new Set(atSix).size).toBe(4);
             expect(atSix).toEqual(expect.arrayContaining(previous));
+            const [repeated] = previous;
+            if (repeated === undefined)
+              throw new Error("No initial expertise selection.");
+            const advanceTool =
+              surface === "chatgpt"
+                ? "advance_class_level"
+                : "apply_character_session_operation";
             const gain = (optionIds: readonly string[]): Json => ({
               characterId: lower,
               operation: {
@@ -229,14 +236,14 @@ describe.each(SURFACES)(
               },
             });
             const rejected = await table.call(
-              "apply_character_session_operation",
-              gain([previous[0], previous[0]]),
+              advanceTool,
+              gain([repeated, repeated]),
             );
             expect(rejected.refused, rejected.text).toBe(true);
             expect(await inspect(lower)).toEqual(before);
             await accepted(
               table,
-              "apply_character_session_operation",
+              advanceTool,
               gain(atSix.filter((skill) => !previous.includes(skill))),
             );
             expect(expertise(await inspect(lower)).sort()).toEqual(
