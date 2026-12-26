@@ -998,7 +998,7 @@ function persistentAreaTurnStartNotDueReason(
   }
   return effect.castOn.actorId === current.actorId &&
     effect.castOn.round === current.round
-    ? "This area appeared after the current turn began."
+    ? "This area appeared after the current turn began, so no turn has started in it yet. Report this at the start of a later turn there."
     : null;
 }
 
@@ -1011,7 +1011,7 @@ export function persistentAreaEntryOrStartSaveNotDueReason(
   trigger: BattlePersistentAreaSaveCompositeTrigger,
 ): string | null {
   if (participantTakesNoTurns(state, actorId)) {
-    return "This creature cannot make an area entry or turn-start save.";
+    return "An area asks no save of a creature that is dead or gone to another plane.";
   }
   if (
     magicalEffectTargetsInterdictedByMagicSuppressionEmanation({
