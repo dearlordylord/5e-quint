@@ -93,8 +93,9 @@ describe("runMbt", () => {
     vi.unstubAllEnvs();
   });
 
-  const replay = () =>
+  const replay = (options: { readonly needsAllSteps?: boolean } = {}) =>
     runMbt({
+      ...options,
       spec: "sample.mbt.qnt",
       maxSteps: 3,
       driver: () => ({ actions: {} }),
@@ -119,6 +120,15 @@ describe("runMbt", () => {
     replaysTraces(4);
     await replay();
     expect(run).toHaveBeenLastCalledWith(expect.objectContaining({ maxSteps }));
+  });
+
+  it("keeps all steps for a test that needs them", async () => {
+    vi.stubEnv("MBT_STEPS", "1");
+    replaysTraces(4);
+    await replay({ needsAllSteps: true });
+    expect(run).toHaveBeenLastCalledWith(
+      expect.objectContaining({ maxSteps: 3 }),
+    );
   });
 
   it("fails when fewer traces come back", async () => {

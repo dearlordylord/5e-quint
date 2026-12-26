@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { appendFileSync } from "node:fs";
 import path from "node:path";
 
 import {
@@ -61,6 +62,8 @@ export type MbtRunOptions<S, Actions extends SimpleActionMap> = MbtSpec &
     >;
     /** The most steps that the test supports. `MBT_STEPS` can only lower it. */
     readonly maxSteps: number;
+    /** For a test that expects the end of the trace, so that `MBT_STEPS` does not lower it. */
+    readonly needsAllSteps?: boolean;
   };
 
 export function mbtRunSettings(environment: Environment): MbtRunSettings {
@@ -113,6 +116,7 @@ export async function runMbt<S, Actions extends SimpleActionMap>({
   driver,
   stateCheck,
   maxSteps,
+  needsAllSteps = false,
   ...spec
 }: MbtRunOptions<S, Actions>): Promise<void> {
   const settings = mbtRunSettings(process.env);
@@ -130,13 +134,22 @@ export async function runMbt<S, Actions extends SimpleActionMap>({
   try {
     let replayStart: number | undefined;
     let statesChecked = 0;
+    let declaredActions: readonly string[] = [];
+    const reachedActions = new Set<string>();
     const { tracesReplayed } = await run({
       ...spec,
       // Quint has finished all traces when the first driver is created.
       driver: async () => {
         replayStart ??= performance.now();
         const { actions, ...hooks } = await driver();
-        return { ...hooks, actions: { step: UNNAMED_STEP, ...actions } };
+        declaredActions = Object.keys(actions);
+        return {
+          ...hooks,
+          actions: {
+            step: UNNAMED_STEP,
+            ...recordReach(actions, reachedActions),
+          },
+        };
       },
       stateCheck: {
         ...stateCheck,
@@ -149,7 +162,9 @@ export async function runMbt<S, Actions extends SimpleActionMap>({
       seed: settings.seed,
       nTraces: settings.nTraces,
       maxSamples: settings.maxSamples,
-      maxSteps: Math.min(settings.requestedSteps ?? maxSteps, maxSteps),
+      maxSteps: needsAllSteps
+        ? maxSteps
+        : Math.min(settings.requestedSteps ?? maxSteps, maxSteps),
       ...(compiled === undefined
         ? { backend: "typescript" }
         : { compiledCacheDir: MBT_CACHE_DIR }),
@@ -164,6 +179,17 @@ export async function runMbt<S, Actions extends SimpleActionMap>({
     if (statesChecked <= tracesReplayed) {
       throw new Error(
         `No trace of ${spec.spec} got past init, so no step was checked. Is ${spec.step ?? "step"} ever enabled?`,
+      );
+    }
+    const reachFile = process.env["MBT_REACH_FILE"];
+    if (reachFile !== undefined) {
+      appendFileSync(
+        reachFile,
+        `${JSON.stringify({
+          file: path.relative(REPOSITORY_ROOT, testPath),
+          actions: declaredActions,
+          reached: [...reachedActions],
+        })}\n`,
       );
     }
     const replayed = replayStart ?? simulationStart;
@@ -184,6 +210,25 @@ export async function runMbt<S, Actions extends SimpleActionMap>({
       ? noInitialState(spec, error)
       : error;
   }
+}
+
+/** The same actions, which also add their name to `reached` when a trace takes them. */
+function recordReach(
+  actions: SimpleActionMap,
+  reached: Set<string>,
+): SimpleActionMap {
+  return Object.fromEntries(
+    Object.entries(actions).map(([name, action]) => [
+      name,
+      {
+        ...action,
+        handler: (...parameters: Parameters<typeof action.handler>) => {
+          reached.add(name);
+          return action.handler(...parameters);
+        },
+      },
+    ]),
+  );
 }
 
 function noInitialState(spec: MbtSpec, cause?: Error): Error {
