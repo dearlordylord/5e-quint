@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 class AutomaticInputs(unittest.TestCase):
-    def play(self, inputs, injured=False):
+    def play(self, inputs, injured=False, expect_error=False):
         case = json.loads(Path('oracle/fuzz/found/F86-cure-wounds.json').read_text())
         case.pop('known')
         case['inputs'] = inputs
@@ -22,7 +22,10 @@ class AutomaticInputs(unittest.TestCase):
             with open(path, 'a') as log:
                 log.write(raw + '\n')
         doc = json.loads(raw)
-        self.assertNotIn('error', doc)
+        if expect_error:
+            self.assertIn('unsupported: Lean has no word', doc.get('error', ''))
+        else:
+            self.assertNotIn('error', doc)
         return doc['log']
 
     def test_missing_or_malformed_contract_fails_closed(self):
@@ -60,9 +63,13 @@ class AutomaticInputs(unittest.TestCase):
         self.assertEqual(log[-1]['result'], 'rejected')
 
     def test_invalid(self):
-        for word in ('shield', 'unknown-automatic', 'srd-blessed-healer/1'):
+        log = self.play([['cure-wounds ranger', 'dice 1 1'], 'shield'])
+        self.assertEqual(log[-1]['result'], 'rejected')
+        for word in ('unknown-automatic', 'srd-blessed-healer/1'):
             with self.subTest(word=word):
-                self.assertEqual(self.play([['cure-wounds ranger', 'dice 1 1'], word])[-1]['result'], 'rejected')
+                log = self.play([['cure-wounds ranger', 'dice 1 1'], word], expect_error=True)
+                # Unknown words stop before a new observation; healing stays the last input.
+                self.assertEqual(log[-1]['input'], 'cure-wounds ranger & dice 1 1')
 
     def test_pending_dice(self):
         log = self.play(['cure-wounds ranger', 'blessed-healer/1'])
