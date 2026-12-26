@@ -23710,7 +23710,8 @@
                         ],
                         "typeFilter": [
                           "humanoid"
-                        ]
+                        ],
+                        "visibility": "caster_can_see"
                       }
                     },
                     "label": "target"
