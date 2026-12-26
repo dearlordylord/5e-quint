@@ -6,7 +6,7 @@
 // a success."
 // The tools make a Cleric and a Fighter. The Cleric blinds an Ogre and then
 // commands it. On the way the Ogre provokes an Opportunity Attack, which is
-// declined, or taken and missed. The game is saved and opened again at the
+// declined, missed, or hits. The game is saved and opened again at the
 // Ogre's end-of-turn save, and the save ends its turn.
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
@@ -14,7 +14,13 @@ import {
   type CharacterWishes,
   createsCharacter,
 } from "./character-over-tools.test-support.ts";
-import { failsSave, misses } from "./damage-reaction-answers.test-support.ts";
+import {
+  declines,
+  failsSave,
+  hits,
+  misses,
+  rollsTwos,
+} from "./damage-reaction-answers.test-support.ts";
 import type { Played } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
@@ -22,6 +28,8 @@ import {
   SURFACES,
   Table,
   casts,
+  hitPointsOf,
+  ifAsked,
   reactionIsAvailable,
 } from "./damage-reaction-table.test-support.ts";
 import { followsOrder, touches } from "./nowhere-to-go-battle.test-support.ts";
@@ -156,9 +164,16 @@ const ORDERS: readonly Order[] = [
   { order: "flee", reactor: CLERIC, feet: 40 },
   { order: "approach", reactor: FIGHTER, feet: 10 },
 ];
-const REACTIONS = ["declined", "taken"] as const;
+const REACTIONS = {
+  declined: undefined,
+  missed: [misses],
+  hits: [hits, ifAsked(declines), rollsTwos],
+} as const;
 const CASES = ORDERS.flatMap((order) =>
-  REACTIONS.map((reaction) => ({ ...order, reaction })),
+  (["declined", "missed", "hits"] as const).map((reaction) => ({
+    ...order,
+    reaction,
+  })),
 );
 
 /** Commands the blinded Ogre, and plays its turn to the Opportunity Attack. */
@@ -187,11 +202,12 @@ describe.each(SURFACES)("Command's move on the %s surface", (surface) => {
       await Table.openSaved(surface, async (table) => {
         const offered = await provokes(table, played);
         // The Reaction in the middle; the Ogre goes on to its End Turn.
-        if (played.reaction === "declined") {
+        const attack = REACTIONS[played.reaction];
+        if (attack === undefined) {
           await table.declinesFor(offered, played.reactor);
         } else {
           await expect(
-            table.react(offered, "opportunityAttack", [misses]),
+            table.react(offered, "opportunityAttack", attack),
           ).rejects.toThrow("Nobody answers");
         }
 
@@ -203,9 +219,13 @@ describe.each(SURFACES)("Command's move on the %s surface", (surface) => {
         expect(reactionIsAvailable(asked, played.reactor)).toBe(
           played.reaction === "declined",
         );
+        // stat_block_ogre has 68 Hit Points.
+        const unhurt = hitPointsOf(asked, OGRE) === 68;
+        expect(unhurt).toBe(played.reaction !== "hits");
         const ended = await table.settle(asked, [savesAgainstBlindness]);
         expect(stateOf(ended).checkpoint.currentActorId).toBe(FIGHTER);
-        // The save ended its Blindness.
+        // The attack hurt it once, and the save ended its Blindness.
+        expect(hitPointsOf(ended, OGRE)).toBe(hitPointsOf(asked, OGRE));
         expect(ogreOf(ended)?.conditions).toEqual([]);
         await table.goesOn();
       });
