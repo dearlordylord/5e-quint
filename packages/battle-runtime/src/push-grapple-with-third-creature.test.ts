@@ -17,6 +17,7 @@ import {
   battleObjectId,
   battleTablePositionId,
   characterSeed,
+  combatantId,
   damageRollFill,
   difficultyClass,
   fighterAttackSubject,
@@ -36,6 +37,8 @@ import {
   type BattleFill,
   type BattleState,
 } from "./battle-runtime.test-support.ts";
+
+const secondSkeletonId = combatantId("second-skeleton");
 
 type Disposition = Extract<
   BattleTargetSpatialFact,
@@ -58,15 +61,16 @@ const blocked: Disposition = {
 const grapple = (
   grapplerId: typeof goblinId,
   targetId: typeof goblinId,
+  hand: "left" | "right" = "left",
 ): BattleGrappleLink => ({
   grapplerId,
   targetId,
-  hand: "left",
+  hand,
   escapeDc: difficultyClass(13),
   reachFeet: movementFeet(5),
 });
 
-/** A Fighter whose Warhammer pushes, a Goblin and a third creature. */
+/** A Fighter whose Warhammer pushes, a Goblin and two other creatures. */
 function warhammerFighterBeside(grapples: readonly BattleGrappleLink[]) {
   const weapon = unitLibrary.requireUnit("weapon_warhammer");
   if (weapon.kind !== "weapon") throw new Error("Expected the Warhammer.");
@@ -87,6 +91,7 @@ function warhammerFighterBeside(grapples: readonly BattleGrappleLink[]) {
       }),
       statBlockCreatureInit({ initiative: 10 }),
       statBlockCreatureInit({ initiative: 5, combatantId: skeletonId }),
+      statBlockCreatureInit({ initiative: 4, combatantId: secondSkeletonId }),
     ],
   });
   const state: BattleState = { ...started, grapples };
@@ -222,6 +227,25 @@ describe.each([
         "Push: a creature that doesn't move keeps its grapples; state no grappleRangeAfterPush fact.",
     });
   });
+});
+
+test("a push settles each grapple of a creature that holds two by itself", () => {
+  const kept = grapple(goblinId, skeletonId);
+  const lost = grapple(goblinId, secondSkeletonId, "right");
+  const { question, answered } = pushQuestion([kept, lost]);
+  const fill = pushedTargetFill(question, pushedTen);
+  if (fill.kind !== "targetChoice") throw new Error("Expected a target.");
+  const resolved = requireResolved(
+    answered({
+      ...fill,
+      spatialFacts: (fill.spatialFacts ?? []).map((fact) =>
+        fact.kind === "grappleRangeAfterPush"
+          ? { ...fact, withinRange: fact.targetId === skeletonId }
+          : fact,
+      ),
+    }),
+  );
+  expect(resolved.state.grapples).toEqual([kept]);
 });
 
 test("Push asks nothing of the pusher's own grapple, which it ends by distance", () => {
