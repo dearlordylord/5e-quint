@@ -1088,12 +1088,12 @@ function boundCombatantIlluminationLightEmitter(
   const procedure = spellProcedureBoundToOccurrenceSource(state, effect);
   const illumination = Match.value(effect).pipe(
     Match.when({ kind: "saveGatedTargetProjection" }, () =>
-      procedure?.procedure === "saveGatedAttackRollAdvantage"
+      procedure.procedure === "saveGatedAttackRollAdvantage"
         ? procedure.illumination
         : null,
     ),
     Match.when({ kind: "afterHitDamageAndIllumination" }, () =>
-      procedure?.procedure === "afterHitDamageAndIllumination"
+      procedure.procedure === "afterHitDamageAndIllumination"
         ? procedure.illumination
         : null,
     ),
@@ -1156,7 +1156,7 @@ function boundObjectIlluminationLightEmitter(
   outline: BattleObjectOutline,
 ): readonly BattleLightEmitter[] {
   const procedure = spellProcedureBoundToOccurrenceSource(state, outline);
-  return procedure?.procedure !== "saveGatedAttackRollAdvantage"
+  return procedure.procedure !== "saveGatedAttackRollAdvantage"
     ? []
     : [
         projectBoundIlluminationLightEmitter({
@@ -1321,7 +1321,7 @@ function persistentAreaSaveDamageObscurementZone(
   effect: PersistentAreaSaveDamageEffect,
 ): readonly BattleObscurementZone[] {
   const procedure = spellProcedureBoundToActiveEffect(state, effect);
-  if (procedure?.procedure !== "persistentAreaSaveDamage") {
+  if (procedure.procedure !== "persistentAreaSaveDamage") {
     return [];
   }
   const obscuredArea =

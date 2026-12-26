@@ -29,23 +29,88 @@ export function spellOccurrenceSourceIncludesCreatureRevealPair(
 ): boolean {
   const procedure = spellProcedureBoundToOccurrenceSource(state, source);
   return (
-    procedure?.procedure === "spellAttackDamage" &&
+    procedure.procedure === "spellAttackDamage" &&
     spellAttackRidersIncludeCreatureRevealPair(procedure.postDamageRiders)
+  );
+}
+
+type RetainedSpellProcedure = NonNullable<
+  ReturnType<typeof creatureRetainedSpellProcedureExecution>
+>;
+
+/** The active effects whose rules are read from the casting that made them. */
+const CASTING_BOUND_ACTIVE_EFFECT_KINDS = [
+  "afterHitDamageAndIllumination",
+  "areaMovementDistanceDamage",
+  "controlledVerticalSuspension",
+  "directionalPersistentArea",
+  "fixedCostMovementReplacement",
+  "grantedAreaSaveDamageAction",
+  "invisibleBenefitDenied",
+  "magicSuppressionEmanation",
+  "magicalDarknessPointOrigin",
+  "persistentAreaSaveComposite",
+  "persistentAreaSaveCondition",
+  "persistentAreaSaveConditionEscape",
+  "persistentAreaSaveDamage",
+  "persistentAreaTrait",
+  "rolledTurnBehavior",
+  "saveGatedTargetProjection",
+  "saveGatedTurnConstraintBundle",
+  "targetingSaveInterdiction",
+  "weaponAttackDamageEnhancement",
+] as const satisfies readonly BattleActiveEffect["kind"][];
+
+type CastingBoundActiveEffect = Extract<
+  BattleActiveEffect,
+  { readonly kind: (typeof CASTING_BOUND_ACTIVE_EFFECT_KINDS)[number] }
+>;
+
+const castingBoundActiveEffectKinds: ReadonlySet<BattleActiveEffect["kind"]> =
+  new Set(CASTING_BOUND_ACTIVE_EFFECT_KINDS);
+
+function isCastingBoundActiveEffect(
+  effect: BattleActiveEffect,
+): effect is CastingBoundActiveEffect {
+  return castingBoundActiveEffectKinds.has(effect.kind);
+}
+
+function retainedSpellProcedure(
+  state: BattleState,
+  source: BattleActiveEffectSource,
+): RetainedSpellProcedure | undefined {
+  const sourceCombatant = state.combatants.get(source.sourceCombatantId);
+  return sourceCombatant === undefined
+    ? undefined
+    : creatureRetainedSpellProcedureExecution(
+        sourceCombatant,
+        source.sourceProcedureRef,
+      );
+}
+
+/** Whether the battle has the casting of every effect, outline and light that needs one. */
+export function everyLastingSpellHasItsCasting(state: BattleState): boolean {
+  const sources: readonly BattleActiveEffectSource[] = [
+    ...[...state.combatants.values()].flatMap(({ activeEffects }) =>
+      activeEffects.filter(isCastingBoundActiveEffect),
+    ),
+    ...state.objectOutlines,
+    ...state.lightEmitters.filter(
+      (emitter) =>
+        emitter.kind === "spellLightEmitter" &&
+        emitter.attachment.kind === "combatant",
+    ),
+  ];
+  return sources.every(
+    (source) => retainedSpellProcedure(state, source) !== undefined,
   );
 }
 
 export function spellProcedureBoundToOccurrenceSource(
   state: BattleState,
   source: BattleActiveEffectSource,
-): NonNullable<ReturnType<typeof creatureRetainedSpellProcedureExecution>> {
-  const sourceCombatant = state.combatants.get(source.sourceCombatantId);
-  const procedure =
-    sourceCombatant === undefined
-      ? undefined
-      : creatureRetainedSpellProcedureExecution(
-          sourceCombatant,
-          source.sourceProcedureRef,
-        );
+): RetainedSpellProcedure {
+  const procedure = retainedSpellProcedure(state, source);
   if (procedure === undefined) {
     throw new Error(
       `Missing retained spell casting for ${source.sourceCombatantId} (${source.sourceProcedureRef}).`,
@@ -56,9 +121,7 @@ export function spellProcedureBoundToOccurrenceSource(
 
 export function spellProcedureBoundToActiveEffect(
   state: BattleState,
-  effect: BattleActiveEffect,
-): ReturnType<typeof spellProcedureBoundToOccurrenceSource> | undefined {
-  return "sourceProcedureRef" in effect
-    ? spellProcedureBoundToOccurrenceSource(state, effect)
-    : undefined;
+  effect: CastingBoundActiveEffect,
+): RetainedSpellProcedure {
+  return spellProcedureBoundToOccurrenceSource(state, effect);
 }
