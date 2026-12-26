@@ -530,6 +530,21 @@ function intrinsicActPresentationText(
     subject,
   );
   if (statBlockText !== undefined) return statBlockText;
+  if (
+    subject.tag === "action" &&
+    subject.action === "dash" &&
+    subject.speedKind !== "walk"
+  ) {
+    const movement = {
+      climb: { label: "Climbing", speed: "climbing" },
+      swim: { label: "Swimming", speed: "swimming" },
+      fly: { label: "Flying", speed: "flying" },
+    }[subject.speedKind];
+    return {
+      label: `Dash (${movement.label})`,
+      summary: `Dash using your ${movement.speed} Speed.`,
+    };
+  }
   const label = intrinsicActPresentationLabel(state, subject);
   return {
     label,
