@@ -72,4 +72,5 @@ product negative control.
 The test excludes already-begun follow-ups, Cleave, other spells, survival
 exceptions, damage-application ordering, public MCP play, and all-law readiness.
 It does not authorize the paused Law 8 trace or claim general causal damage
-coverage. This test has its own command; it is not part of an existing CI gate.
+coverage. `pnpm test:formal-engine-controls` also runs this test, and the
+separate nightly controls job runs that route. It is not a required check.

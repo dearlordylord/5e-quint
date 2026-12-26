@@ -23,5 +23,5 @@ no team and the existing Unsupported, admission and ordinary roster failures.
 
 No generated oracle files, built engine or Lean binary are needed. The printed
 temporary evidence directory contains child output, opening traces, checkpoints
-and replay files. This command is a standalone check; it does not add a CI job
-or qualify the Reaction ledger, an engine opening rule, or all of #1380.
+and replay files. `pnpm test:formal-engine-controls` also runs this file, and the
+separate nightly controls job runs that route. It does not qualify the Reaction ledger, an engine opening rule, or all of #1380.
