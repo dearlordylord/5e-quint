@@ -232,7 +232,7 @@ describe("battle reducer route connector MBT", () => {
         init: "init",
         step: "step",
         driver: createDeathSavingThrowRouteDriver(),
-        maxSteps: 3,
+        maxSteps: 5,
         stateCheck: reducerRoutedDeathSavingThrowStateCheck,
       });
     },

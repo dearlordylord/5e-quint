@@ -853,6 +853,7 @@ type DeathSavingThrowMbtTurnRole =
   (typeof DEATH_SAVING_THROW_MBT_TURN_ROLES)[number];
 type DeathSavingThrowProjection = {
   readonly currentTurnRole: DeathSavingThrowMbtTurnRole;
+  readonly currentTurnStarted: boolean;
   readonly targetHp: number;
   readonly targetUnconscious: boolean;
   readonly targetStable: boolean;
@@ -1312,6 +1313,8 @@ const hitPointRestorationOrderingDriverSchema = {
 const deathSavingThrowRouteDriverSchema = {
   init: {},
   doDiscoverEndTurnDeathSavingThrow: {},
+  doStartActorTurnAfterDeath: {},
+  doEndTurnPastDeadTarget: {},
   doFillDeathSavingThrow: {
     roll: mbtPickSchemas.int,
   },
@@ -4543,6 +4546,16 @@ export function createDeathSavingThrowRouteDriver() {
       recorder.record(result);
     }
 
+    function recordTurnCommand(turnCommand: BattleSubject): void {
+      const result = resolveBattleSubject({
+        state: recorder.snapshot().state,
+        subject: turnCommand,
+        fills: [],
+      });
+      route = [...route, ...(result.routeEvents ?? [])];
+      recorder.record(result);
+    }
+
     function fillDeathSavingThrow(roll: number): void {
       const deathSavingThrow = requireTypedHole(
         recorder.snapshot().holes,
@@ -4558,6 +4571,12 @@ export function createDeathSavingThrowRouteDriver() {
       init: reset,
       doDiscoverEndTurnDeathSavingThrow: () => {
         recordDeathSavingThrowResolution([]);
+      },
+      doStartActorTurnAfterDeath: () => {
+        recordTurnCommand({ ...subject, command: "startTurn" });
+      },
+      doEndTurnPastDeadTarget: () => {
+        recordTurnCommand(subject);
       },
       doFillDeathSavingThrow: ({ roll }) => {
         fillDeathSavingThrow(roll);
@@ -6947,6 +6966,7 @@ function normalizeDeathSavingThrowQuintState(
       "qState.currentTurnRole",
       DEATH_SAVING_THROW_MBT_TURN_ROLES,
     ),
+    currentTurnStarted: booleanField(state, "currentTurnStarted"),
     targetHp: numberFromQuintInt(
       quintField(state, "targetHp"),
       "qState.targetHp",
@@ -7698,6 +7718,7 @@ function projectDeathSavingThrowState(
   return {
     currentTurnRole:
       snapshot.currentActorId === deathSavingThrowTargetId ? "target" : "actor",
+    currentTurnStarted: input.state.currentTurnStart === "started",
     targetHp: target.hp,
     targetUnconscious: target.conditions.includes("unconscious"),
     targetStable: deathSaveStateIsStable(target.zeroHpLifecycle.deathSaves),
