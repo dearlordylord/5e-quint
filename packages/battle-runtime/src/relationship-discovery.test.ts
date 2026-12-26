@@ -85,6 +85,10 @@ function helpDiscovery(state: BattleState) {
       }),
     ],
   });
+  const terminalCandidateAllies = helpAttackAllyChoices(
+    terminalCandidateState,
+    fighterId,
+  );
   const actDiscovered = discoverBattleActCandidates(state).some(
     (act) =>
       act.subject.tag === "action" && act.subject.action === "helpAttack",
@@ -95,10 +99,10 @@ function helpDiscovery(state: BattleState) {
     tableChosenEnemyDiscovered: enemyChoices.includes(goblinId),
     helperExcluded: !allyChoices.includes(fighterId),
     selectedAllyExcludedFromEnemy: !enemyChoices.includes(wizardId),
-    terminalCandidateExcluded: !helpAttackAllyChoices(
-      terminalCandidateState,
-      fighterId,
-    ).includes(secondTargetId),
+    // The living ally shows that the list the dead one is missing from isn't empty.
+    terminalCandidateExcluded:
+      terminalCandidateAllies.includes(wizardId) &&
+      !terminalCandidateAllies.includes(secondTargetId),
     insufficientParticipantsRejected:
       helpAttackAllyChoices(insufficientParticipantsState, fighterId).length ===
         0 &&

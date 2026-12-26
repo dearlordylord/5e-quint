@@ -15,6 +15,7 @@ import {
 import {
   type BattleFill,
   type BattleHole,
+  type CombatantId,
   type BattleReducerRouteEvent,
   type BattleState,
   type CharacterBattleMetamagicOptionFact,
@@ -721,6 +722,20 @@ export function observeCarefulCommandNoEffectRoute(
   ];
 }
 
+// Heightened Spell gives the chosen target Disadvantage (classes.md).
+function requireDisadvantageOn(hole: BattleHole, targetId: CombatantId): void {
+  if (
+    hole.kind !== "savingThrowOutcome" ||
+    !hole.targetRollModes.some(
+      (projection) =>
+        projection.targetId === targetId &&
+        projection.rollMode === "disadvantage",
+    )
+  ) {
+    throw new Error("Expected Disadvantage for the Heightened Spell target.");
+  }
+}
+
 export function resolveHeightenedBurningHands(state: BattleState): BattleState {
   const act = heightenedBurningHandsAct(state);
   const heightenedTarget = targetFill(
@@ -741,6 +756,7 @@ export function resolveHeightenedBurningHands(state: BattleState): BattleState {
     battleResolutionHolesForTest(awaitingSave),
     "savingThrowOutcome",
   );
+  requireDisadvantageOn(savingThrow, skeletonId);
   const savingThrowFill: Extract<
     BattleFill,
     { readonly kind: "savingThrowOutcome" }
@@ -826,6 +842,7 @@ function resolveHeightenedStagedConditionSubject(state: BattleState) {
     battleResolutionHolesForTest(awaitingSave),
     "savingThrowOutcome",
   );
+  requireDisadvantageOn(savingThrow, skeletonId);
   const resolved = requireResolved(
     resolveBattleSubject({
       state,
