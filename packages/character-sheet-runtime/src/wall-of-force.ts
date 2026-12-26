@@ -190,11 +190,7 @@ function hasSupportedInitialBarrierPhase(
     return false;
   }
   /* v8 ignore stop -- @preserve */
-  return (
-    phase.attachment.kind === "hole" &&
-    phase.attachment.value.kind === "area" &&
-    phase.attachment.value.origin.kind === "point_within_range" &&
-    hasSupportedShapeChoice(phase.attachment.value.shape) &&
+  const hasSingleBarrierEffect = () =>
     phase.effects.length === 1 &&
     phase.effects.every(
       (effect) =>
@@ -206,7 +202,13 @@ function hasSupportedInitialBarrierPhase(
             child.maxSize === "gargantuan" &&
             hasSupportedShapeChoice(child.shape),
         ),
-    )
+    );
+  return (
+    phase.attachment.kind === "hole" &&
+    phase.attachment.value.kind === "area" &&
+    phase.attachment.value.origin.kind === "point_within_range" &&
+    hasSupportedShapeChoice(phase.attachment.value.shape) &&
+    hasSingleBarrierEffect()
   );
 }
 
