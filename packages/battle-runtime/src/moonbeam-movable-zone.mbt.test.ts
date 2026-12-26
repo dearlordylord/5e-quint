@@ -263,8 +263,8 @@ type Offers = {
   readonly endsTurnInBeam: readonly Creature[];
   readonly takeBeastForm: boolean;
   readonly leaveBeastForm: boolean;
-  /** Null for a Druid at 0 Hit Points, of whom the SRD doesn't say it. */
-  readonly druidLeavesBeam: boolean | null;
+  /** Whether the beam holds the Druid, whose turn it is, in true form. */
+  readonly druidLeavesBeam: boolean;
 };
 
 type Projection = {
@@ -282,13 +282,12 @@ type Projection = {
 function projection(play: ZonePlay): Projection {
   const { state } = play.battle.session;
   const question = askedQuestion(play);
-  const creatures = {
-    caster: creatureHitPoints(play, "caster"),
-    first: creatureHitPoints(play, "first"),
-    second: creatureHitPoints(play, "second"),
-  };
   return {
-    creatures,
+    creatures: {
+      caster: creatureHitPoints(play, "caster"),
+      first: creatureHitPoints(play, "first"),
+      second: creatureHitPoints(play, "second"),
+    },
     casterConcentrating: casterConcentrates(play),
     druidInBeastForm:
       activeDruidWildShapeForm(
@@ -301,14 +300,14 @@ function projection(play: ZonePlay): Projection {
       question === null
         ? {
             acting: creatureOf(currentActorId(state)),
-            offers: offers(play, creatures.first.hitPoints > 0),
+            offers: offers(play),
           }
         : null,
     refusal: play.refusal,
   };
 }
 
-const offers = (play: ZonePlay, druidStands: boolean): Offers => ({
+const offers = (play: ZonePlay): Offers => ({
   castLevels: castLevelsOffered(play, moonbeamUnitId, SLOT_LEVELS),
   moveBeam: commandActs(play, "movableZoneReposition").length > 0,
   endsTurnInBeam: commandActs(play, "movableZoneSave").map(({ subject }) => {
@@ -317,9 +316,7 @@ const offers = (play: ZonePlay, druidStands: boolean): Offers => ({
   }),
   takeBeastForm: wildShapeAct(play, "assumeForm") !== undefined,
   leaveBeastForm: wildShapeAct(play, "dismiss") !== undefined,
-  druidLeavesBeam: druidStands
-    ? commandActs(play, "persistentAreaSaveDamageExit").length > 0
-    : null,
+  druidLeavesBeam: commandActs(play, "persistentAreaSaveDamageExit").length > 0,
 });
 
 const quintCreature = (raw: unknown): Creature =>
@@ -331,13 +328,12 @@ function quintProjection(raw: unknown): Projection {
   const beam = quintBeam(battle);
   const question = quintQuestion(quintField(battle, "question"));
   const acting = quintCreature(battle["acting"]);
-  const creatures = {
-    caster: quintHitPoints(battle, "caster"),
-    first: quintHitPoints(battle, "druid"),
-    second: quintHitPoints(battle, "bystander"),
-  };
   return {
-    creatures,
+    creatures: {
+      caster: quintHitPoints(battle, "caster"),
+      first: quintHitPoints(battle, "druid"),
+      second: quintHitPoints(battle, "bystander"),
+    },
     casterConcentrating: beam !== null,
     druidInBeastForm: booleanField(battle, "inBeastForm"),
     beams:
@@ -360,11 +356,9 @@ function quintProjection(raw: unknown): Projection {
               takeBeastForm: booleanField(state, "qCanTakeBeastForm"),
               leaveBeastForm: booleanField(state, "qCanLeaveBeastForm"),
               druidLeavesBeam:
-                creatures.first.hitPoints > 0
-                  ? acting === "first" &&
-                    beam !== null &&
-                    booleanField(beam, "holdsDruidInTrueForm")
-                  : null,
+                acting === "first" && beam !== null
+                  ? quintDruidHeld(state, beam)
+                  : false,
             },
           }
         : null,
@@ -372,16 +366,14 @@ function quintProjection(raw: unknown): Projection {
   };
 }
 
-function quintHitPoints(battle: QuintRecord, name: string): CreatureHitPoints {
-  const vitals = quintRecordField(battle, name);
-  return {
-    hitPoints: numberFromQuintInt(vitals["hitPoints"], "hitPoints"),
-    temporaryHitPoints: numberFromQuintInt(
-      vitals["temporaryHitPoints"],
-      "temporaryHitPoints",
-    ),
-  };
-}
+/**
+ * Issue #1595: the battle doesn't hold a Druid whom the failed save that ended
+ * the Beast form dropped to 0 Hit Points. Only then is either answer accepted.
+ */
+const quintDruidHeld = (state: QuintRecord, beam: QuintRecord): boolean =>
+  booleanField(state, "qRevertedAtZero")
+    ? expect.any(Boolean)
+    : booleanField(beam, "holdsDruidInTrueForm");
 
 function quintBeam(battle: QuintRecord): QuintRecord | null {
   const beam = quintField(battle, "beam");

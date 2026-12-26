@@ -8,9 +8,12 @@
 // out. This module only opens the battle and draws the choices.
 //
 // Also out of scope: damage to a creature that is already at 0 Hit Points, and
-// its Death Saving Throws. spells.md:3976 doesn't say whether a Druid whom the
-// failed save drops to 0 Hit Points still can't shape-shift, so the driver
-// compares that of a standing Druid only.
+// its Death Saving Throws.
+//
+// spells.md:3976 makes no exception for a Druid whom the failed save drops to 0
+// Hit Points: they can't shape-shift until they leave the Cylinder. The core says
+// so, but the battle lets them (issue #1595). qRevertedAtZero marks that case, the
+// only one in which the driver doesn't compare whether the beam holds the Druid.
 
 module battleRuntimeMoonbeamMovableZoneMbt {
   import battleRuntimeMoonbeamMovableZone.* from "./battle-runtime-moonbeam-movable-zone"
@@ -25,6 +28,9 @@ module battleRuntimeMoonbeamMovableZoneMbt {
   var qCanLeaveBeastForm: bool
   // The last step moved the beam too far.
   var qRefusedTooFar: bool
+  // The failed save that ended the Beast form also dropped the Druid to 0 Hit
+  // Points, and the beam still holds them (issue #1595).
+  var qRevertedAtZero: bool
   // Scenario bound only: in half of the traces the caster keeps its beam and
   // stays out of it, so that the beam meets the others in several rounds.
   var qCalm: bool
@@ -48,7 +54,12 @@ module battleRuntimeMoonbeamMovableZoneMbt {
     unconscious: false,
   }
 
-  action become(battle: MoonbeamBattle, refusedTooFar: bool, calm: bool): bool = all {
+  action become(
+    battle: MoonbeamBattle,
+    refusedTooFar: bool,
+    revertedAtZero: bool,
+    calm: bool,
+  ): bool = all {
     qBattle' = battle,
     qCastLevels' = moonbeamCastLevels(battle),
     qCanMove' = canMoveMoonbeam(battle),
@@ -56,10 +67,19 @@ module battleRuntimeMoonbeamMovableZoneMbt {
     qCanTakeBeastForm' = canTakeBeastForm(battle),
     qCanLeaveBeastForm' = canLeaveBeastForm(battle),
     qRefusedTooFar' = refusedTooFar,
+    qRevertedAtZero' = revertedAtZero,
     qCalm' = calm,
   }
 
-  action play(battle: MoonbeamBattle): bool = become(battle, false, qCalm)
+  action play(battle: MoonbeamBattle): bool =
+    become(
+      battle,
+      false,
+      druidHeldInTrueForm(battle) and
+        (qRevertedAtZero or
+          (qBattle.inBeastForm and not(moonbeamStanding(battle, MoonbeamDruid)))),
+      qCalm,
+    )
 
   action init = {
     nondet casterHitPoints = Set(10, 40, 100).oneOf()
@@ -82,6 +102,7 @@ module battleRuntimeMoonbeamMovableZoneMbt {
         wildShapeUses: WILD_SHAPE_USES,
         inBeastForm: false,
       },
+      false,
       false,
       calm,
     )
@@ -110,6 +131,7 @@ module battleRuntimeMoonbeamMovableZoneMbt {
       become(
         moveMoonbeam(qBattle, moveFeet),
         not(moonbeamMovementAccepted(moveFeet)),
+        qRevertedAtZero,
         qCalm,
       ),
     }
@@ -179,11 +201,13 @@ module battleRuntimeMoonbeamMovableZoneMbt {
     play(endMoonbeamConcentration(qBattle)),
   }
 
-  // The turn ends outside the Cylinder. Scenario bound only: the caster doesn't
-  // let a turn pass that could bring a beam.
+  // The turn ends outside the Cylinder, so a standing Druid whom it still holds
+  // has to leave first (doDruidLeavesBeam) or make the save. Scenario bound
+  // only: the caster doesn't let a turn pass that could bring a beam.
   action doEndTurn = all {
     qBattle.question == NoMoonbeamQuestion,
     qCastLevels == Set() or moonbeamShines(qBattle),
+    not(moonbeamActs(qBattle, MoonbeamDruid) and druidHeldInTrueForm(qBattle)),
     play(endMoonbeamTurn(qBattle)),
   }
 

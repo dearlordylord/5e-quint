@@ -19,6 +19,11 @@
 //   and so the limit of one save a turn: the battle offers the save at the end
 //   of a turn only (issue #1186). No creature can save twice in a turn.
 // - The caster's end of Concentration on another creature's turn (#1540).
+// - "On later turns" (spells.md:3974) for the movement of the Cylinder. The
+//   battle doesn't enforce it, and nothing reaches it: the casting takes the
+//   action of its turn, and Quickened Spell isn't offered for Moonbeam (#1310).
+// - A Cylinder that moves off a Druid whom it holds in true form. The Druid
+//   stays held until the table reports that they left.
 // - Dim Light, the range and the place of the Cylinder: the table's.
 
 module battleRuntimeMoonbeamMovableZone {
