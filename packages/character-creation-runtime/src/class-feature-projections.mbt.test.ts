@@ -89,7 +89,7 @@ const driverSchema = {
 } as const;
 type ClassFeatureProjectionDriverAction = Exclude<
   keyof typeof driverSchema,
-  "init" | "step"
+  "init"
 >;
 type SelectedUnitIdentityReplaySequence = {
   readonly name: string;

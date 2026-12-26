@@ -12,19 +12,19 @@ import {
   booleanField,
   decodeReducerRoute,
   defineDriver,
-  focusedMbtMaxSteps,
-  MBT_TEST_TIMEOUT_MS,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintRecordField,
   quintStateRecord,
   quintVariantMappedValue,
-  run,
   stateCheck,
   type ReducerRouteEvent,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 import {
   battleReducerStartRouteEvent,
   snapshotBattle,
@@ -57,7 +57,6 @@ type ZeroHitPointStabilizationRouteProjection = {
 const zeroHitPointStabilizationRouteReplayDriverSchema = {
   init: {},
   doResolveSpareTheDyingStable: {},
-  step: {},
 } as const;
 
 const HEALING_STABILIZATION_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG = {
@@ -68,7 +67,7 @@ const HEALING_STABILIZATION_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG = {
 it(
   "observes selected healing stabilization qRoute through public reducer events",
   async () => {
-    await run({
+    await runMbt({
       spec: mbtSpecPath(
         import.meta.dirname,
         "battle-runtime-healing-stabilization-selected-identity.mbt.qnt",
@@ -76,9 +75,7 @@ it(
       init: "init",
       step: "step",
       driver: createZeroHitPointStabilizationRouteReplayDriver(),
-      backend: "typescript",
-      nTraces: mbtTraceCount(),
-      maxSteps: focusedMbtMaxSteps(2),
+      maxSteps: 2,
       stateCheck: zeroHitPointStabilizationRouteStateCheck,
     });
   },
@@ -98,7 +95,6 @@ function createZeroHitPointStabilizationRouteReplayDriver() {
       doResolveSpareTheDyingStable: () => {
         projection = observeSpareTheDyingResolvedRoute();
       },
-      step: () => {},
       getState: (): ZeroHitPointStabilizationRouteProjection => projection,
     };
   });

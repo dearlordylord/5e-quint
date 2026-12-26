@@ -9,18 +9,18 @@ import {
   type BattleState,
 } from "./index.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
   decodeReducerRoute,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   quintField,
   quintStateRecord,
-  run,
   stateCheck,
   type ReducerRouteEvent,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 import {
   attackRollFill,
   attackTargetFill,
@@ -60,14 +60,13 @@ const spellDamageReductionRouteDriverSchema = {
   doFillResistanceTarget: {},
   doChooseResistanceDamageType: {},
   doApplyResistanceReductionRoll: {},
-  step: {},
 } as const;
 
 describe("Spell damage-reduction route MBT", () => {
   it(
     "routes Resistance through target, damage-type, active-effect, and reduction-roll owners",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-spell-damage-reduction.route.mbt.qnt",
@@ -75,9 +74,7 @@ describe("Spell damage-reduction route MBT", () => {
         init: "init",
         step: "step",
         driver: createSpellDamageReductionRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(4),
+        maxSteps: 4,
         stateCheck: spellDamageReductionRouteStateCheck,
       });
     },
@@ -112,7 +109,6 @@ function createSpellDamageReductionRouteDriver() {
       doApplyResistanceReductionRoll: () => {
         state = applyResistanceReductionRollRoute(state);
       },
-      step: () => {},
       getState: () => ({ route: state.route }),
     };
   });

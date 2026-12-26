@@ -23,9 +23,10 @@ const RED_ADVICE =
 /**
  * What is wrong with a run, as one line for each problem.
  *
- * `redFiles` have a red test that is not known. `notes` name the tests that prove less than a green
- * run suggests: skipped ones, and ones that Vitest expects to fail. With `filteredByName`, Vitest
- * skips each test that `-t` leaves out, so a skipped test says nothing.
+ * `redFiles` have a red test that is not known, or an error of the file or a hook. `notes` name
+ * what proves less than a green run suggests: skipped tests, tests that Vitest expects to fail, and
+ * files without a test, which Vitest accepts for an empty `describe.skip`. With `filteredByName`,
+ * Vitest skips each test that `-t` leaves out, so a skipped test says nothing.
  *
  * `modules` are the test files that ran. `traces` and `steps` are MBT_TRACES and MBT_STEPS, or
  * undefined: a known red test may pass when they keep it from its mismatch.
@@ -46,7 +47,13 @@ export function judgeRun({
   const redFiles = new Set();
   const notes = [];
   for (const { file, errors, tests } of modules) {
-    problems.push(...errors.map((error) => `${file} failed to load: ${error}`));
+    problems.push(
+      ...errors.map(
+        (error) => `${file} has an error outside its tests: ${error}`,
+      ),
+    );
+    if (errors.length > 0) redFiles.add(file);
+    else if (tests.length === 0) notes.push(`No test in the file: ${file}`);
     for (const { name, state, fails } of tests) {
       const isKnown = knownRed.some(
         (entry) => entry.file === file && entry.test === name,
