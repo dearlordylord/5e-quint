@@ -56,7 +56,7 @@ def creature (level : Nat) : Creature where
   team := .party
   type := .humanoid
   level := level
-  abilities := .all 10
+  abilities := {{ str := 10, dex := 10, con := 10, int := 10, wis := 10, cha := 10 }}
   maxHp := 10
   hp := 10
   armorClass := 10
