@@ -510,9 +510,11 @@ describe("battle spell static mechanics admission", () => {
   });
 });
 
-test("fixed condition durations are refused before any Battle profile can admit them", async () => {
+test("unowned condition durations are refused before any Battle profile can admit them", async () => {
   const { default: sunburst } =
     await import("../../../../surface/content/sunburst.json");
+  const { default: sunbeam } =
+    await import("../../../../surface/content/sunbeam.json");
   const fromSpell = (spell: ReturnType<typeof decodeSpellRecordForTest>) => ({
     mechanics: spell.mechanics,
     spellDefinitionRuleFacts: projectSpellDefinitionRuleFacts(spell.mechanics),
@@ -555,6 +557,11 @@ test("fixed condition durations are refused before any Battle profile can admit 
   expect(
     admitRegisteredSpellProcedureMechanics(
       fromSpell(decodeSpellRecordForTest(sunburst)),
+    ),
+  ).toEqual(expected);
+  expect(
+    admitRegisteredSpellProcedureMechanics(
+      fromSpell(decodeSpellRecordForTest(sunbeam)),
     ),
   ).toEqual(expected);
 });

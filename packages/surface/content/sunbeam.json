@@ -71,6 +71,7 @@
           },
           {
             "condition": "blinded",
+            "duration": "start_of_caster_next_turn",
             "kind": "apply_condition"
           }
         ],
@@ -114,6 +115,7 @@
               },
               {
                 "condition": "blinded",
+                "duration": "start_of_caster_next_turn",
                 "kind": "apply_condition"
               }
             ],

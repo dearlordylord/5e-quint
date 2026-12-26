@@ -1332,6 +1332,7 @@ type EffectAtom =
         | "end_of_caster_next_turn"
         | "spell_duration"
         | "until_long_rest_or_greater_restoration"
+        | "start_of_caster_next_turn"
         | Pick<DurationValue, "unit" | "amount">;
     }
   | {
@@ -3795,6 +3796,7 @@ const SpellApplyConditionEffectSchema = Schema.Struct({
   duration: optionalExact(
     Schema.Union([
       RelativeConditionDurationSchema,
+      Schema.Literal("start_of_caster_next_turn"),
       Schema.Struct({
         unit: DurationValueSchema.fields.unit,
         amount: DurationValueSchema.fields.amount,

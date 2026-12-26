@@ -11,10 +11,9 @@
 --    It sheds Bright Light in a 30-foot radius and Dim Light for an
 --    additional 30 feet. This light is sunlight."
 --
--- PARTIAL. `apply_condition` does not currently carry the
--- until-start-of-next-turn expiry; the timing is preserved in the RAW
--- description and should become executable when condition expiry is
--- modeled in the atom.
+-- NOT EXPRESSED. The schema has no way to say that the light is
+-- sunlight, or that it comes from the mote above the caster and not
+-- from the Line.
 
 let DiceExpr : Type = { dice : Natural, dieSize : Natural }
 
@@ -34,6 +33,7 @@ let ChildEffect : Type =
       , damageType : Optional Text
       , amount : Optional DiceAmount
       , condition : Optional Text
+      , duration : Optional Text
       }
 
 let EffectResult : Type =
@@ -59,6 +59,7 @@ let radiantDamage : ChildEffect =
             , expr = Some { dice = 6, dieSize = 8 }
             }
       , condition = None Text
+      , duration = None Text
       }
 
 let blinded : ChildEffect =
@@ -66,6 +67,7 @@ let blinded : ChildEffect =
       , damageType = None Text
       , amount = None DiceAmount
       , condition = Some "blinded"
+      , duration = Some "start_of_caster_next_turn"
       }
 
 let OngoingEffect : Type =

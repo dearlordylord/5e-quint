@@ -1196,7 +1196,8 @@ export type SpellProcedureMechanicsInspectionView<
  * Authored mechanics facets that leave a spell without a Battle owner unless
  * a procedure applies them.
  * - deathAftermath: no Battle procedure owns what follows a death.
- * - conditionDuration: no Battle procedure owns a condition's fixed timer.
+ * - conditionDuration: no Battle procedure owns a condition's fixed timer, or
+ *   an end at the start of the caster's next turn.
  * - visibleRepositionDestination: existing reposition procedures do not enforce
  *   a visible destination without also requiring it to be unoccupied.
  * - relativeCreatureOrObjectTarget: existing attack procedures do not own
@@ -1523,12 +1524,14 @@ function someSpellMechanicsObject(
   );
 }
 
-/** Timed conditions have no Battle owner yet, even inside composite effects. */
-function containsFixedConditionDuration(value: unknown): boolean {
+/** These condition ends have no Battle owner, even inside composite effects. */
+function containsUnownedConditionDuration(value: unknown): boolean {
   return someSpellMechanicsObject(
     value,
     (node) =>
-      node.kind === "apply_condition" && isSpellMechanicsObject(node.duration),
+      node.kind === "apply_condition" &&
+      (isSpellMechanicsObject(node.duration) ||
+        node.duration === "start_of_caster_next_turn"),
   );
 }
 
@@ -1561,7 +1564,7 @@ function earlyUnownedSpellMechanicsFacet(
 ): UnownedSpellMechanicsFacet | undefined {
   if ("deathAftermath" in mechanics && mechanics.deathAftermath !== undefined)
     return "deathAftermath";
-  if (containsFixedConditionDuration(mechanics)) return "conditionDuration";
+  if (containsUnownedConditionDuration(mechanics)) return "conditionDuration";
   if (containsVisibleRepositionDestination(mechanics))
     return "visibleRepositionDestination";
   if (containsRelativeCreatureOrObjectTarget(mechanics))
