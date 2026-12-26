@@ -443,8 +443,20 @@ describe("L12G deterministic Calm Emotions Spell Unit admission", () => {
       ).toBe(false);
     }
     expect(
-      targetEffects.filter((effect) => bardEffects.includes(effect)),
-    ).toEqual(bardEffects);
+      targetEffects.filter((effect) =>
+        bardEffects.some(
+          (bardEffect) => bardEffect.effectRef === effect.effectRef,
+        ),
+      ),
+    ).toEqual(
+      bardEffects.map((effect) => ({
+        ...effect,
+        expiresAt: finiteConcentrationForTest(spellTargetId, {
+          unit: "round",
+          amount: 9,
+        }),
+      })),
+    );
     const firstSourceEffects = targetEffects.filter((effect) =>
       firstEffects.some(
         (firstEffect) =>
