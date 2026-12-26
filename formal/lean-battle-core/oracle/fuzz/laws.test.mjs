@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { checkState, checkTransition, checkRoll, checkQuestionCount, checkCommand, LawViolation } from "./laws.mjs";
+import { checkState, checkTransition, checkRoll, checkQuestionCount, checkCommand, checkAttackAction, attackCapacity, LawViolation } from "./laws.mjs";
 
 const creature = () => ({ hp: 10, maxHp: 10, tempHp: 0, activeEffects: [], reactionAvailable: false,
   concentration: null, origin: { kind: "character", resources: [{ usesRemaining: 1 }], spellcasting: { spellSlots: [{ count: 1, expended: 0 }] } } });
@@ -33,4 +33,8 @@ assert.throws(() => checkQuestionCount(81), (e) => e.law === "termination");
 const timed = state();
 timed.combatants.get("hero").activeEffects = [{ kind: "buff", effectRef: "buff:1", expiresAt: { kind: "duration", durationTicks: 2 } }];
 assert.throws(() => checkCommand(timed, timed, snap, { ...snap, round: 2 }, "end"), (e) => e.law === "duration");
-console.log("Independent law predicates: clean controls and ten planted faults passed. Engine wiring is not qualified by these unit checks.");
+const fighter = { class: "fighter", level: 5, features: ["extra-attack"] };
+const surge = { currentTurnResources: { actionResources: [{ source: "turn" }, { source: "unit", restriction: { kind: "exclude", actions: ["magic"] } }] } };
+assert.equal(attackCapacity(surge, fighter), 4);
+assert.throws(() => checkAttackAction(surge, surge, { actor: "hero", round: 1 }, { actor: "hero", round: 1 }, "attack foe", fighter), (e) => e.law === "attack-budget");
+console.log("Independent law predicates: clean controls and eleven planted faults passed. Engine wiring is not qualified by these unit checks.");

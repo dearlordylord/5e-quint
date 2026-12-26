@@ -1,6 +1,6 @@
 // One battle in both engines, step by step, and the first disagreement of each step.
 import fs from "node:fs";
-import { checkTransition, checkRoll, checkQuestionCount, checkCommand, LawViolation } from "./laws.mjs";
+import { checkTransition, checkRoll, checkQuestionCount, checkCommand, checkAttackAction, LawViolation } from "./laws.mjs";
 import { spawn } from "node:child_process";
 import readline from "node:readline";
 import { compareCase } from "../compare.mjs";
@@ -127,7 +127,7 @@ export class Duel {
       this.progress?.(this.testCase([...this.inputs, [...lines]]));
       for (const line of lines) apply(trial, line);
       for (let i = 0; trial.pending; i++) {
-        checkQuestionCount(i);
+        checkQuestionCount(i + 1);
         const ask = trial.ask(), more = answers(trial);
         lines.push(...more);
         asked.push(...more.map(() => ask));
@@ -222,6 +222,7 @@ export class Duel {
     try {
       log = [...this.log, ...inputs.map((input) => play(battle, input))];
       if (!battle.pending && log.at(-1).result === "accepted") {
+        checkAttackAction(this.battle.session.state, battle.session.state, this.log.at(-1).state, log.at(-1).state, lines[0], this.battle.sheets[by]);
         checkCommand(this.battle.session.state, battle.session.state, { ...this.log.at(-1).state, currentActorId: this.log.at(-1).state.actor }, { ...log.at(-1).state, currentActorId: log.at(-1).state.actor }, lines[0]);
       }
     } catch (error) { return { status: "crash", error }; }

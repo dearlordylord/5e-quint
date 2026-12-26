@@ -105,13 +105,13 @@ Current checks cover these parts of #1380:
 
 | Rule | Checked behavior | Remaining coverage |
 |---|---|---|
-| Termination | Existing process deadline, bounded answer loop, bounded automatic table-fact loop, saved replay prefix | Planted hanging-engine and repeated-question runs |
+| Termination | Existing process deadline, bounded answer-batch loop, bounded automatic table-fact loop, saved replay prefix | Planted hanging-engine and repeated-question runs |
 | Concentration | Active effects, stored light emitters and outlined objects cannot outlive their concentration source | Summoned creatures and uniqueness of cast occurrences |
 | Duration | No nonpositive duration, named turn expiration, round countdown of retained effects | A record duration omitted entirely by the engine |
 | Reaction | A spent Reaction returns only on its own turn, or every turn for Reactive | A repeated Reaction that incorrectly skips spending it |
 | Advantage | Opposed sources at the adapter roll boundary produce a normal roll | Sources that the engine omits from its question |
 | Uses | Nonnegative uses, spell-slot expenditure within count, resource pools within limits | A use that incorrectly skips spending its resource |
-| Attack actions | Not yet checked | Per-turn attack budget, including Action Surge and extra attacks |
+| Attack actions | A completed character Attack action attack consumes a credit, counting Extra Attack, Action Surge and single-attack spell actions | Stat Block and interrupted attacks that end the turn |
 | Damage and healing | Nonnegative Hit Points and Temporary Hit Points, Hit Points within maximum | Damage conservation across a form, Temporary Hit Point replacement |
 | Downed creatures | No attack roll at 0 Hit Points | A blow after an intervening Reaction drops its attacker |
 

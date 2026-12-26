@@ -70,7 +70,7 @@ export function checkRoll(state, hole, actualMode, actorId, activationMode) {
 }
 
 export function checkQuestionCount(count, maximum = 80) {
-  if (count > maximum) fail("termination", `${count} answers exceed command bound ${maximum}`);
+  if (count > maximum) fail("termination", `${count} question batches exceed command bound ${maximum}`);
 }
 
 const effectsOf = (state) => [...state.combatants.values()].flatMap((c) => c.activeEffects)
@@ -92,5 +92,30 @@ export function checkCommand(before, after, beforeSnapshot, afterSnapshot, comma
       && Number(remaining.expiresAt.durationTicks) > Number(expiry.durationTicks) - elapsed) {
       fail("duration", `${old.kind} failed to count down at the round boundary`);
     }
+  }
+}
+
+export function attackCapacity(state, sheet) {
+  const hasExtra = sheet.features?.some((f) => ["extra-attack", "thirsting-blade"].includes(f))
+    || ["fighter", "barbarian", "monk", "paladin", "ranger"].includes(sheet.class) && sheet.level >= 5;
+  const extra = !hasExtra ? 0 : sheet.class === "fighter" && sheet.level >= 20 ? 3 : sheet.class === "fighter" && sheet.level >= 11 ? 2 : 1;
+  return state.currentTurnResources.actionResources.reduce((total, resource) => {
+    if (resource.source === "classFeatureExtraAttack") return total + Number(resource.remainingAttacks);
+    if (resource.source === "spellEffect") return total + 1;
+    if (resource.source === "turn") return total + 1 + extra;
+    if (resource.source !== "unit") return total;
+    if (resource.restriction.kind === "none") return total + 1 + extra;
+    if (resource.restriction.kind === "exclude") return total + (resource.restriction.actions.includes("attack") ? 0 : 1 + extra);
+    const attack = resource.restriction.actions.find((a) => a.action === "attack");
+    if (!attack) return total;
+    return total + (attack.attackLimit.kind === "attack_count" ? Number(attack.attackLimit.count) : 1 + extra);
+  }, 0);
+}
+
+export function checkAttackAction(before, after, beforeSnapshot, afterSnapshot, command, sheet) {
+  if (command.split(" ")[0] !== "attack" || sheet.monster
+    || beforeSnapshot.actor !== afterSnapshot.actor || beforeSnapshot.round !== afterSnapshot.round) return;
+  if (attackCapacity(after, sheet) >= attackCapacity(before, sheet)) {
+    fail("attack-budget", "an Attack action attack did not consume one attack from its turn budget");
   }
 }
