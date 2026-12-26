@@ -577,12 +577,15 @@ class Battle {
 
   resourceOpening() {
     return { pending: Boolean(this.pending), acts: this.acts(),
+      snapshot: br.snapshotBattle(this.session.state),
       unit: sdk.unitLibrary.listUnits().find((record) => record.id === "fighter_second_wind") };
   }
 
   resourceSubmission(operation) {
     const transaction = Boolean(this.pending?.transaction), frontier = Boolean(this.pending?.frontier);
-    const relevant = operation.kind === "ordinarySubject" && operation.subject?.tag === "unitFeature";
+    const relevant = operation.kind === "ordinarySubject" && (operation.subject?.tag === "unitFeature"
+      || operation.subject?.tag === "action" && operation.subject.action === "dodge"
+        && Object.keys(operation.subject).length === 3);
     const kind = transaction !== frontier ? "unknown" : transaction ? "pending" : relevant ? "fresh" : "other";
     return { kind, ...(kind === "fresh" && { acts: this.acts() }), sheets: this.sheets,
       unit: sdk.unitLibrary.listUnits().find((record) => record.id === "fighter_second_wind") };

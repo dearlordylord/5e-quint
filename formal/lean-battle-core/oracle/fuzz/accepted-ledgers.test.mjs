@@ -10,7 +10,8 @@ const hole = { kind: "rolledDice", holeId: "battle:unit-feature:self-bonus-actio
 const act = { subject, initialHoles: [hole], presentation: { kind: "unit", procedureRef: subject.procedureRef, unitId: unit.id } };
 const execution = { kind: "selfBonusActionHealing", dice: 1, dieSize: 10, flatBase: 1,
   flatPerLevel: 1, startingAtLevel: 1, className: "fighter", classLevel: 1 };
-const snapshot = { actor: "fighter", round: 1 };
+const snapshot = { actor: "fighter", currentActorId: "fighter", round: 1, turnOrder: ["fighter"],
+  combatants: [{ combatantId: "fighter", hp: 5, dodging: false, conditions: [], movement: { speedFeet: 30 } }] };
 function state(usesRemaining) {
   return { currentTurnStart: "started", interruptStack: [], combatants: new Map([["fighter", {
     combatantId: "fighter", hp: 5, maxHp: 12, reactionAvailable: true, origin: { kind: "character",
@@ -20,7 +21,7 @@ function state(usesRemaining) {
       resources: [{ resourcePoolRef: "actual-pool", resource: unit.mechanics.resource, usesRemaining }] },
   }]]) };
 }
-const opening = { pending: false, acts: [act], unit };
+const opening = { pending: false, acts: [act], unit, snapshot };
 const initial = () => initialAcceptedLedgers(roster, sheets, state(2), snapshot, [], opening);
 const frontier = { kind: "ordinaryHoles", replaySubject: subject, holes: [hole],
   pendingProcedure: { kind: "subjectResolution" }, acceptedFills: [] };
@@ -32,6 +33,9 @@ const root = () => transition("fresh", 2, 2, { kind: "ordinarySubject", subject,
 const finish = (after) => transition("pending", 2, after, { kind: "ordinarySubject", subject,
   fills: [{ kind: "rolledDice", holeId: hole.holeId, value: [{ results: [1] }] }] }, { tag: "settled" }, frontier);
 const prefix = initial(), waiting = advanceAcceptedLedgers(prefix, root());
+assert.equal(prefix.duration.rows[0].uncovered, null);
+assert.equal(initialAcceptedLedgers(roster, sheets, state(2), snapshot, [], { ...opening, snapshot: undefined })
+  .duration.rows[0].uncovered, "opening-snapshot-unavailable");
 assert.equal(waiting.resource.ledger.pending.ordinal, 1);
 assert.equal(prefix.resource.ledger.pending, null);
 const paid = advanceAcceptedLedgers(waiting, finish(1));
