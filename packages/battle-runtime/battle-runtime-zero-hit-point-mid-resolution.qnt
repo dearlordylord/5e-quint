@@ -125,21 +125,30 @@ module battleRuntimeZeroHitPointMidResolution {
     creature: BeamCreature,
     damage: int,
     critical: bool,
-  ): BeamCreature = {
-    val result = applyDamageToDeathSavingThrowCreature(
-      creature.vitals,
-      creature.deathSavingThrows,
-      damage,
-      critical,
-    )
-    {
-      vitals: result.vitals,
-      deathSavingThrows: result.deathSavingThrows,
-      prone:
-        creature.prone or
-        (creature.vitals.hitPoints > 0 and result.vitals.unconscious),
+  ): BeamCreature =
+    if (creature.vitals.hitPoints > 0) {
+      val result = applyResolvedDamageToPositiveHitPoints(creature.vitals, damage)
+      {
+        vitals: result.vitals,
+        deathSavingThrows: deathSavingThrowLifecycleAfterPositiveHitPointDamage(
+          creature.deathSavingThrows,
+          result,
+        ),
+        prone: creature.prone or result.vitals.unconscious,
+      }
+    } else {
+      val result = applyDamageToZeroHitPointCreature(
+        creature.vitals,
+        creature.deathSavingThrows,
+        damage,
+        critical,
+      )
+      {
+        ...creature,
+        vitals: result.vitals,
+        deathSavingThrows: result.deathSavingThrows,
+      }
     }
-  }
 
   // A successful save keeps the spell only for a source who stays conscious.
   // The save's result matters only when beamNeedsConcentrationSave.

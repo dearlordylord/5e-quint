@@ -205,17 +205,31 @@ module battleRuntimeConcentrationLifecycle {
     saveSucceeded: bool,
   ): ConcentrationBattle = {
     val before = stateOf(battle, creature)
-    val struck = applyDamageToDeathSavingThrowCreature(
-      before.vitals,
-      before.deathSavingThrows,
-      damage,
-      false,
-    )
-    val after = withState(battle, creature, {
-      ...before,
-      vitals: struck.vitals,
-      deathSavingThrows: struck.deathSavingThrows,
-    })
+    val struck =
+      if (before.vitals.hitPoints > 0) {
+        val result = applyResolvedDamageToPositiveHitPoints(before.vitals, damage)
+        {
+          ...before,
+          vitals: result.vitals,
+          deathSavingThrows: deathSavingThrowLifecycleAfterPositiveHitPointDamage(
+            before.deathSavingThrows,
+            result,
+          ),
+        }
+      } else {
+        val result = applyDamageToZeroHitPointCreature(
+          before.vitals,
+          before.deathSavingThrows,
+          damage,
+          false,
+        )
+        {
+          ...before,
+          vitals: result.vitals,
+          deathSavingThrows: result.deathSavingThrows,
+        }
+      }
+    val after = withState(battle, creature, struck)
     withoutLostConcentration(
       if (saveSucceeded) after else afterConcentrationEnds(after, creature)
     )
