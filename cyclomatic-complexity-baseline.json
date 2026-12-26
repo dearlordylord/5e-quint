@@ -268,9 +268,6 @@
       "module/binding:spellBaseArmorClassEffectRouteForResolution": 9,
       "module/binding:wardedTargetInterdictionRouteForResolution": 24
     },
-    "packages/battle-runtime/src/battle-reducer/spell-effects.ts": {
-      "module/binding:spellDamageComponents/call:damageComponents.map:argument-0": 11
-    },
     "packages/battle-runtime/src/battle-reducer/spell-invocation-routes.ts": {
       "module/binding:isSaveGatedSpellResolution": 9,
       "module/binding:objectTargetSpellAttackRouteForResolution": 13,
@@ -336,7 +333,7 @@
     "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts": {
       "module/binding:spellDamageByTypeForTarget": 9,
       "module/binding:validateSpellAttackSequencePartDamageFill": 14,
-      "module/binding:validateSpellDamageFill": 26
+      "module/binding:validateSpellDamageFill": 25
     },
     "packages/battle-runtime/src/battle-reducer/spells-discovery.ts": {
       "module/binding:discoverSupportedSpellInvocations/call:invocations.flatMap:argument-0": 10,

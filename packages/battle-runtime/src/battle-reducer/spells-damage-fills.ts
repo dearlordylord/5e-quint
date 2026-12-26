@@ -2023,17 +2023,6 @@ function spellDamageRollOwnerOptionsIssue(
   return null;
 }
 
-const criticalDamageProcedures: ReadonlySet<
-  RuntimeDamageSpellProcedure["procedure"]
-> = new Set([
-  "heldLightHurl",
-  "spellAttackSequence",
-  "spellAttackDamage",
-  "spellCreatedHeldObjectAttack",
-  "spatialMeleeSpellAttackProxy",
-  "attackBurstSaveDamage",
-]);
-
 export function validateSpellDamageFill(
   fill: Extract<BattleFill, { readonly kind: "rolledDice" }>,
   invocation: RuntimeDamageSpellProcedure,
@@ -2129,12 +2118,11 @@ export function validateSpellDamageFill(
   const damage = runtimeSpellPrimaryDamage(invocation);
   const validation = validateRolledDiceForDiceExpr(fill.value, {
     dice:
-      invocation.procedure === "repeatedDamageAllocation"
-        ? damage.expr.dice * invocation.targeting.repeatedEffectCount
-        : damage.expr.dice *
-          (criticalDamageProcedures.has(invocation.procedure) && critical
-            ? 2
-            : 1),
+      damage.expr.dice *
+      (invocation.procedure === "repeatedDamageAllocation"
+        ? invocation.targeting.repeatedEffectCount
+        : 1) *
+      (critical ? 2 : 1),
     dieSize: damage.expr.dieSize,
   });
   return validation?.reason ?? null;
