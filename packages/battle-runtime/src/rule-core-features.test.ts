@@ -16,9 +16,9 @@ import {
   admitCharacterWeaponAttackExecutionWeaponWithSyntheticMastery,
 } from "./battle-runtime.test-support.ts";
 import { battleObjectId } from "./identity.ts";
-// RAW-COVERAGE: verification-owner:focused-mbt RAW-QCORE9-UNIT-FEATURE-PROFILES-001
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.alternate-action-cost unit-feature.action-surge-resource unit-feature.attack-damage-rider unit-feature.bonus-action-ongoing-rage unit-feature.first-attack-roll-reckless-advantage unit-feature.passive-armor-class-bonus unit-feature.passive-ranged-attack-roll-bonus unit-feature.reaction-roll-or-damage-reduction unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.weapon-critical-range-19 unit-feature.weapon-damage-dice-roll-choice unit-feature.zero-hit-point-replacement
-// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS BATTLE.DAMAGE.ATTACK_BRANCHES BATTLE.DAMAGE.SPELL_SAVE_ATTACK_BRANCHES BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP
+// RAW-COVERAGE: verification-owner:runtime-test RAW-QCORE9-UNIT-FEATURE-PROFILES-001
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.alternate-action-cost unit-feature.action-surge-resource unit-feature.attack-damage-rider unit-feature.bonus-action-ongoing-rage unit-feature.first-attack-roll-reckless-advantage unit-feature.passive-armor-class-bonus unit-feature.passive-ranged-attack-roll-bonus unit-feature.reaction-roll-or-damage-reduction unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.weapon-critical-range-19 unit-feature.weapon-damage-dice-roll-choice unit-feature.zero-hit-point-replacement
+// KERNEL-COVERAGE: parity-witness BATTLE.DAMAGE.ATTACK_BRANCHES BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay QMBT7 fighter_second_wind
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay QMBT9 fighter_action_surge fighter_improved_critical barbarian_rage barbarian_reckless_attack rogue_cunning_action rogue_evasion monk_evasion rogue_uncanny_dodge rogue_sneak_attack
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3-FOLLOWUP-BARBARIAN-FRENZY barbarian_frenzy
@@ -55,24 +55,7 @@ import {
   targetFill,
 } from "./battle-runtime.test-support.ts";
 
-import {
-  booleanField,
-  decodeWitnessProtocolState,
-  defineDriver,
-  numberFromQuintInt,
-  quintList,
-  quintStateRecord,
-  quintVariantTag,
-  quintVariantValue,
-  stateCheck,
-  stringLiteralField,
-  stringLiteralValue,
-} from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import {
-  decodeRuleCoreComponentRoute,
-  type RuleCoreComponentRoutedProjection,
-  withRuleCoreComponentRoute,
-} from "./rule-core-component-route.test-support.ts";
+import { defineDriver } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import {
   AGAINST_NONMAGICAL_EFFECT,
@@ -83,6 +66,7 @@ import { describe, expect, it } from "vitest";
 
 import myceliumStepInput from "../../../plans/unit-profile-coverage/fixtures/classic-non-srd/mycelium_step.json";
 import {
+  armorClassDelta,
   defaultArmorClassState,
   loadoutHandUses,
 } from "@dnd/shared-algebras/armor-class-algebra";
@@ -144,59 +128,42 @@ import { parseSupportedUnitFeatureProfile } from "./unit-feature-support.ts";
 import { unitSupportProfileKind } from "./character-execution-queries.ts";
 import { mechanicsOnlyMyceliumStepUnit } from "./classic-non-srd-mechanics-fixtures.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
+import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import { frenzyDamageTypeSelection } from "./battle-reducer/statblock-attacks.ts";
 import { abilityCheckValueThatStands } from "./battle-reducer/d20-test-rolls-that-stand.ts";
-import {
-  MBT_TEST_TIMEOUT_MS,
-  mbtSpecPath,
-  runMbt,
-} from "@dnd/shared/mbt-runner";
 
-const ruleCoreFeatureMbtHoles = [
-  "DamageRoll",
-  "AbilityCheck",
-  "SavingThrowOutcome",
-  "ReactionDecision",
-] as const;
-type RuleCoreFeatureMbtHole = (typeof ruleCoreFeatureMbtHoles)[number];
-const ruleCoreFeatureResults = [
-  "init",
-  "needsHoles",
-  "resolved",
-  "invalid",
-] as const;
-type RuleCoreFeatureResult = (typeof ruleCoreFeatureResults)[number];
+type RuleCoreFeatureHole =
+  | "DamageRoll"
+  | "AbilityCheck"
+  | "SavingThrowOutcome"
+  | "ReactionDecision";
+
+type RuleCoreFeatureResult = "init" | "needsHoles" | "resolved" | "invalid";
 const ruleCoreFeatureInvalidReasons = ["none", "staleSubject"] as const;
 type RuleCoreFeatureInvalidReason =
   (typeof ruleCoreFeatureInvalidReasons)[number];
-const actionSurgeGrants = [
-  "NoActionSurgeActionGrant",
-  "ActionSurgeActionAvailable",
-  "ActionSurgeActionSpent",
-] as const;
-type ActionSurgeGrant = (typeof actionSurgeGrants)[number];
-const frenzyMbtDamageTypes = [
-  "bludgeoning",
-  "slashing",
-  "piercing",
-  "fire",
-] as const;
-type FrenzyMbtDamageType = (typeof frenzyMbtDamageTypes)[number];
+
+type ActionSurgeGrant =
+  | "NoActionSurgeActionGrant"
+  | "ActionSurgeActionAvailable"
+  | "ActionSurgeActionSpent";
+
+type FrenzyDamageType = "bludgeoning" | "slashing" | "piercing" | "fire";
 type FrenzyDamageTypeSelectionProjection =
   | { readonly tag: "notObserved" }
-  | { readonly tag: "automatic"; readonly damageType: FrenzyMbtDamageType }
+  | { readonly tag: "automatic"; readonly damageType: FrenzyDamageType }
   | {
       readonly tag: "decisionRequired";
       readonly choices: readonly [
-        FrenzyMbtDamageType,
-        FrenzyMbtDamageType,
-        ...FrenzyMbtDamageType[],
+        FrenzyDamageType,
+        FrenzyDamageType,
+        ...FrenzyDamageType[],
       ];
     }
-  | { readonly tag: "selected"; readonly damageType: FrenzyMbtDamageType }
+  | { readonly tag: "selected"; readonly damageType: FrenzyDamageType }
   | { readonly tag: "rejected" };
 
-type RuleCoreFeatureProjection = RuleCoreComponentRoutedProjection & {
+type RuleCoreFeatureProjection = {
   readonly actionAvailable: boolean;
   readonly bonusActionAvailable: boolean;
   readonly reactionAvailable: boolean;
@@ -212,16 +179,17 @@ type RuleCoreFeatureProjection = RuleCoreComponentRoutedProjection & {
   readonly recklessActive: boolean;
   readonly incomingAttackAdvantage: boolean;
   readonly sneakAttackUsedThisTurn: boolean;
-  readonly lastDamageAmount: number;
+  readonly attackBonus: number | null;
   readonly abilityCheckBoostedTotal: number;
   readonly abilityCheckBoostedSucceeded: boolean;
   readonly critical: boolean;
   readonly actorArmorClass: number;
   readonly frenzyDamageTypeSelection: FrenzyDamageTypeSelectionProjection;
-  readonly holes: readonly RuleCoreFeatureMbtHole[];
+  readonly holes: readonly RuleCoreFeatureHole[];
   readonly pendingInterrupt: boolean;
   readonly lastResult: RuleCoreFeatureResult;
   readonly lastInvalidReason: RuleCoreFeatureInvalidReason;
+  readonly lastInvalidMessage: string;
 };
 type ActivationMechanics = Extract<
   SpellRecord["mechanics"],
@@ -234,8 +202,6 @@ type SaveGateActivationPhase = Extract<
 
 const actorId = combatantId("rule-core-feature-actor");
 const targetId = combatantId("rule-core-feature-target");
-const featureMbtBaselineArmorClass = 10;
-const componentOwner = "RuleCoreFeatureProfileSemanticsOwner";
 const cunningActionSupportProfile = {
   kind: "alternateActionCost",
   from: { kind: "standardAction", actions: ["dash", "disengage", "hide"] },
@@ -246,7 +212,7 @@ const unitCatalogResult = buildUnitCatalog({
   collections: [srdUnitCollection],
 });
 if (unitCatalogResult.tag !== "ok") {
-  throw new Error("Rule-core Feature MBT Unit catalog must build.");
+  throw new Error("Rule-core Feature Unit catalog must build.");
 }
 const unitLibrary = unitCatalogResult.catalog;
 const acidSplashUnit = decodeUnitRecordSync(acidSplashInput);
@@ -348,7 +314,6 @@ const selectedUnitIdentityReplays = [
           bonusActionAvailable: false,
           featureUsesRemaining: 0,
           actorHp: 7,
-          lastDamageAmount: 3,
           lastResult: "resolved",
         }),
       },
@@ -359,7 +324,6 @@ const selectedUnitIdentityReplays = [
           bonusActionAvailable: false,
           featureUsesRemaining: 0,
           actorHp: 12,
-          lastDamageAmount: 8,
           lastResult: "resolved",
         }),
       },
@@ -387,6 +351,8 @@ const selectedUnitIdentityReplays = [
           actionSurgeGrant: "ActionSurgeActionAvailable",
           lastResult: "invalid",
           lastInvalidReason: "staleSubject",
+          lastInvalidMessage:
+            "Unit feature is no longer available for the current actor.",
         }),
       },
     ],
@@ -402,7 +368,6 @@ const selectedUnitIdentityReplays = [
         expected: expectedProjection({
           actionAvailable: false,
           targetHp: 4,
-          lastDamageAmount: 8,
           critical: true,
           lastResult: "resolved",
         }),
@@ -424,7 +389,6 @@ const selectedUnitIdentityReplays = [
           targetHp: 5,
           rageActive: true,
           strengthTestAdvantage: true,
-          lastDamageAmount: 7,
           lastResult: "resolved",
         }),
       },
@@ -443,7 +407,6 @@ const selectedUnitIdentityReplays = [
           targetHp: 5,
           recklessActive: true,
           incomingAttackAdvantage: true,
-          lastDamageAmount: 7,
           lastResult: "resolved",
         }),
       },
@@ -501,8 +464,7 @@ const selectedUnitIdentityReplays = [
         actions: ["doEvasionFailure"],
         expected: expectedProjection({
           actionAvailable: false,
-          actorHp: 9,
-          lastDamageAmount: 3,
+          actorHp: 10,
           lastResult: "resolved",
         }),
       },
@@ -526,8 +488,7 @@ const selectedUnitIdentityReplays = [
         actions: ["doEvasionFailure"],
         expected: expectedProjection({
           actionAvailable: false,
-          actorHp: 9,
-          lastDamageAmount: 3,
+          actorHp: 10,
           lastResult: "resolved",
         }),
       },
@@ -544,8 +505,7 @@ const selectedUnitIdentityReplays = [
         expected: expectedProjection({
           actionAvailable: false,
           reactionAvailable: false,
-          actorHp: 9,
-          lastDamageAmount: 3,
+          actorHp: 10,
           lastResult: "resolved",
         }),
       },
@@ -563,7 +523,6 @@ const selectedUnitIdentityReplays = [
           actionAvailable: false,
           targetHp: 2,
           sneakAttackUsedThisTurn: true,
-          lastDamageAmount: 1,
           lastResult: "resolved",
         }),
       },
@@ -586,7 +545,6 @@ const selectedUnitIdentityReplays = [
           strengthTestAdvantage: true,
           recklessActive: true,
           incomingAttackAdvantage: true,
-          lastDamageAmount: 2,
           frenzyDamageTypeSelection: {
             tag: "automatic",
             damageType: "slashing",
@@ -607,7 +565,6 @@ const selectedUnitIdentityReplays = [
         expected: expectedProjection({
           actionAvailable: false,
           targetHp: 4,
-          lastDamageAmount: 8,
           lastResult: "resolved",
         }),
       },
@@ -655,7 +612,6 @@ const selectedUnitIdentityReplays = [
           actionAvailable: false,
           featureUsesRemaining: 0,
           targetHp: 8,
-          lastDamageAmount: 4,
           lastResult: "resolved",
         }),
       },
@@ -690,7 +646,6 @@ const selectedUnitIdentityReplays = [
           reactionAvailable: false,
           featureUsesRemaining: 0,
           actorHp: 10,
-          lastDamageAmount: 2,
           lastResult: "resolved",
         }),
       },
@@ -708,7 +663,6 @@ const selectedUnitIdentityReplays = [
           actionAvailable: false,
           reactionAvailable: false,
           actorHp: 10,
-          lastDamageAmount: 2,
           lastResult: "resolved",
         }),
       },
@@ -739,8 +693,7 @@ const selectedUnitIdentityReplays = [
         actions: ["doArcheryAttackRollBonus"],
         expected: expectedProjection({
           actionAvailable: false,
-          lastDamageAmount: 2,
-          actorArmorClass: 9,
+          attackBonus: 2,
           lastResult: "resolved",
         }),
       },
@@ -758,7 +711,6 @@ const selectedUnitIdentityReplays = [
           actionAvailable: false,
           featureUsesRemaining: 0,
           targetHp: 1,
-          lastDamageAmount: 1,
           lastResult: "resolved",
         }),
       },
@@ -767,9 +719,9 @@ const selectedUnitIdentityReplays = [
 ] as const satisfies ReadonlyArray<SelectedUnitIdentityReplay>;
 
 function expectedProjection(
-  overrides: Partial<Omit<RuleCoreFeatureProjection, "componentRoute">> = {},
+  overrides: Partial<RuleCoreFeatureProjection> = {},
 ): RuleCoreFeatureProjection {
-  return withRuleCoreComponentRoute(componentOwner, {
+  return {
     actionAvailable: true,
     bonusActionAvailable: true,
     reactionAvailable: true,
@@ -785,23 +737,22 @@ function expectedProjection(
     recklessActive: false,
     incomingAttackAdvantage: false,
     sneakAttackUsedThisTurn: false,
-    lastDamageAmount: 0,
+    attackBonus: null,
     abilityCheckBoostedTotal: 0,
     abilityCheckBoostedSucceeded: false,
     critical: false,
-    actorArmorClass: featureMbtBaselineArmorClass,
+    actorArmorClass: 10,
     frenzyDamageTypeSelection: { tag: "notObserved" },
     holes: [],
     pendingInterrupt: false,
     lastResult: "init",
     lastInvalidReason: "none",
+    lastInvalidMessage: "",
     ...overrides,
-  });
+  };
 }
 
-function projectFrenzyMbtDamageType(
-  damageType: DamageType,
-): FrenzyMbtDamageType {
+function projectFrenzyDamageType(damageType: DamageType): FrenzyDamageType {
   if (
     damageType === "bludgeoning" ||
     damageType === "slashing" ||
@@ -810,9 +761,7 @@ function projectFrenzyMbtDamageType(
   ) {
     return damageType;
   }
-  throw new Error(
-    `Unexpected Frenzy MBT damage type projection: ${damageType}.`,
-  );
+  throw new Error(`Unexpected Frenzy damage type projection: ${damageType}.`);
 }
 
 function resetSelectedUnitRuntimeBoundaryIds(): void {
@@ -843,13 +792,13 @@ function createRuleCoreFeatureDriver(
     let lastResult: RuleCoreFeatureProjection["lastResult"] = "init";
     let lastInvalidReason: RuleCoreFeatureProjection["lastInvalidReason"] =
       "none";
-    let lastDamageAmount = 0;
+    let lastInvalidMessage = "";
+    let archeryAttackBonus: number | null = null;
     let frenzyDamageTypeSelectionProjection: FrenzyDamageTypeSelectionProjection =
       { tag: "notObserved" };
     let abilityCheckBoostedTotal = 0;
     let abilityCheckBoostedSucceeded = false;
     let critical = false;
-    let actorArmorClass = featureMbtBaselineArmorClass;
     let featureUsesRemaining = 1;
     let targetHpFallback = 12;
     let actionSurgeSubject:
@@ -870,22 +819,19 @@ function createRuleCoreFeatureDriver(
       holes = [];
       lastResult = "init";
       lastInvalidReason = "none";
-      lastDamageAmount = 0;
+      lastInvalidMessage = "";
+      archeryAttackBonus = null;
       frenzyDamageTypeSelectionProjection = { tag: "notObserved" };
       abilityCheckBoostedTotal = 0;
       abilityCheckBoostedSucceeded = false;
       critical = false;
-      actorArmorClass = featureMbtBaselineArmorClass;
       featureUsesRemaining = 1;
       targetHpFallback = 12;
     }
 
     function recordFrenzyDamageTypeSelection(input: {
-      readonly choices: readonly [
-        FrenzyMbtDamageType,
-        ...FrenzyMbtDamageType[],
-      ];
-      readonly selectedDamageType: FrenzyMbtDamageType | undefined;
+      readonly choices: readonly [FrenzyDamageType, ...FrenzyDamageType[]];
+      readonly selectedDamageType: FrenzyDamageType | undefined;
     }): void {
       const selection = frenzyDamageTypeSelection({
         authoredDamageTypes: input.choices,
@@ -895,7 +841,7 @@ function createRuleCoreFeatureDriver(
       if (selection.tag === "automatic") {
         frenzyDamageTypeSelectionProjection = {
           tag: "automatic",
-          damageType: projectFrenzyMbtDamageType(selection.damageType),
+          damageType: projectFrenzyDamageType(selection.damageType),
         };
         return;
       }
@@ -904,9 +850,9 @@ function createRuleCoreFeatureDriver(
         frenzyDamageTypeSelectionProjection = {
           tag: "decisionRequired",
           choices: [
-            projectFrenzyMbtDamageType(first),
-            projectFrenzyMbtDamageType(second),
-            ...rest.map(projectFrenzyMbtDamageType),
+            projectFrenzyDamageType(first),
+            projectFrenzyDamageType(second),
+            ...rest.map(projectFrenzyDamageType),
           ],
         };
         return;
@@ -914,7 +860,7 @@ function createRuleCoreFeatureDriver(
       if (selection.tag === "selected") {
         frenzyDamageTypeSelectionProjection = {
           tag: "selected",
-          damageType: projectFrenzyMbtDamageType(selection.damageType),
+          damageType: projectFrenzyDamageType(selection.damageType),
         };
         return;
       }
@@ -927,6 +873,7 @@ function createRuleCoreFeatureDriver(
         holes = [];
         lastResult = "resolved";
         lastInvalidReason = "none";
+        lastInvalidMessage = "";
         return;
       }
       if (result.tag === "needsHoles") {
@@ -934,15 +881,17 @@ function createRuleCoreFeatureDriver(
         holes = battleResolutionHolesForTest(result);
         lastResult = "needsHoles";
         lastInvalidReason = "none";
+        lastInvalidMessage = "";
         return;
       }
       if (!isRuleCoreFeatureInvalidReason(result.reason)) {
         throw new Error(
-          `Unexpected rule-core Feature MBT invalid reason: ${result.reason}: ${result.message}`,
+          `Unexpected rule-core Feature invalid reason: ${result.reason}: ${result.message}`,
         );
       }
       lastResult = "invalid";
       lastInvalidReason = result.reason;
+      lastInvalidMessage = result.message;
     }
 
     function resolveSubject(
@@ -1043,6 +992,7 @@ function createRuleCoreFeatureDriver(
         ],
       );
       const damage = requireHole(decided.result, "rolledDice");
+      critical = attackDamageIsCritical(damage);
       const result = resolveBattleSubject({
         state: input.state,
         subject,
@@ -1072,7 +1022,6 @@ function createRuleCoreFeatureDriver(
       doActionSurgeSpendAttack: () => {
         resolveActorAttack({ state, damageRoll: 7 });
         featureUsesRemaining = resourceUsesRemaining(state);
-        lastDamageAmount = 7;
       },
       doActionSurgeRejectTwice: () => {
         if (actionSurgeSubject === undefined) {
@@ -1096,6 +1045,7 @@ function createRuleCoreFeatureDriver(
         holes = act.initialHoles;
         lastResult = "needsHoles";
         lastInvalidReason = "none";
+        lastInvalidMessage = "";
         featureUsesRemaining = resourceUsesRemaining(state);
       },
       doResolveSecondWindLow: () => resolveSecondWind(1),
@@ -1153,7 +1103,6 @@ function createRuleCoreFeatureDriver(
         if (raging.tag !== "resolved") return;
         resolveActorAttack({ state: raging.state, damageRoll: 4 });
         featureUsesRemaining = resourceUsesRemaining(state);
-        lastDamageAmount = 7;
       },
       doRecklessAttack: () => {
         state = recklessBattle();
@@ -1165,7 +1114,6 @@ function createRuleCoreFeatureDriver(
           activatedOngoingFeatureProcedureRef:
             requireOngoingFeatureProcedureRef(state, "firstAttackRoll"),
         });
-        lastDamageAmount = 7;
       },
       doSneakAttack: () => {
         state = sneakAttackBattle();
@@ -1180,7 +1128,6 @@ function createRuleCoreFeatureDriver(
             requireUnitProcedureRef(state, actorId, "attackDamageRider"),
           ],
         });
-        lastDamageAmount = 1;
       },
       doFrenzy: () => {
         state = frenzyBattle();
@@ -1201,7 +1148,6 @@ function createRuleCoreFeatureDriver(
             requireOngoingFeatureProcedureRef(raging.state, "firstAttackRoll"),
         });
         featureUsesRemaining = resourceUsesRemaining(state);
-        lastDamageAmount = 2;
         recordFrenzyDamageTypeSelection({
           choices: ["slashing"],
           selectedDamageType: undefined,
@@ -1251,8 +1197,6 @@ function createRuleCoreFeatureDriver(
           damageRoll: 4,
           damageGroups: [[4, 4]],
         });
-        critical = true;
-        lastDamageAmount = 8;
       },
       doSavageAttackerDamage: () => {
         state = savageAttackerBattle();
@@ -1270,7 +1214,6 @@ function createRuleCoreFeatureDriver(
             candidates: [rolledDiceGroup([2]), rolledDiceGroup([8])],
           },
         });
-        lastDamageAmount = 8;
       },
       doZeroHitPointReplacement: () => {
         state = relentlessEnduranceBattle();
@@ -1297,6 +1240,7 @@ function createRuleCoreFeatureDriver(
           }),
           "rolledDice",
         );
+        critical = attackDamageIsCritical(damage);
         const damageFill = damageRollFillWithGroups(damage, [[4]]);
         const awaitingDisposition = resolveBattleSubject({
           state,
@@ -1330,7 +1274,6 @@ function createRuleCoreFeatureDriver(
           }),
         );
         featureUsesRemaining = resourceUsesRemaining(state, targetId);
-        lastDamageAmount = 1;
       },
       doEvasionSuccess: () => resolveDexHalfCantrip(true),
       doEvasionFailure: () => resolveDexHalfCantrip(false),
@@ -1351,7 +1294,6 @@ function createRuleCoreFeatureDriver(
           damageRoll: 6,
         });
         featureUsesRemaining = resourceUsesRemaining(state);
-        lastDamageAmount = 2;
       },
       doDeflectAttacksDamageReduction: () => {
         state = reactionModifierBattle({
@@ -1371,7 +1313,6 @@ function createRuleCoreFeatureDriver(
           damageRoll: 6,
         });
         featureUsesRemaining = 1;
-        lastDamageAmount = 2;
       },
       doUncannyDodge: () => {
         state = reactionModifierBattle({
@@ -1384,14 +1325,12 @@ function createRuleCoreFeatureDriver(
         resolveReactionDamageReduction({
           unitId: "rogue_uncanny_dodge",
           modifierKind: "attackDamageReduction",
-          damageRoll: 6,
+          // Odd, so that rounding down shows.
+          damageRoll: 5,
         });
         featureUsesRemaining = 1;
-        lastDamageAmount = 3;
       },
       doDefenseArmorClass: () => {
-        state = featureBattle();
-        resetProjection();
         const profile = parseSupportedUnitFeatureProfile(
           unitLibrary.requireUnit(
             recordSelectedUnitRuntimeBoundaryId(selectedUnitId("defense")),
@@ -1401,9 +1340,33 @@ function createRuleCoreFeatureDriver(
         if (profile?.kind !== "passiveArmorClassBonus") {
           throw new Error("Expected Defense passive Armor Class profile.");
         }
-        actorArmorClass = 16 + profile.armorClass.bonus;
+        state = startBattleRight({
+          battleId: battleId("rule-core-feature-defense"),
+          combatants: [
+            featureActor({
+              initiative: 20,
+              armorClass: {
+                base: {
+                  kind: "armor",
+                  formula: { kind: "heavy_fixed", ac: 16 },
+                  category: "heavy",
+                },
+                bonuses: [
+                  {
+                    kind: "wearing_armor",
+                    bonus: armorClassDelta(profile.armorClass.bonus),
+                    categories: profile.armorClass.condition.categories,
+                  },
+                ],
+              },
+            }),
+            featureTarget(10),
+          ],
+        });
+        resetProjection();
         lastResult = "resolved";
         lastInvalidReason = "none";
+        lastInvalidMessage = "";
       },
       doArcheryAttackRollBonus: () => {
         const unit = unitLibrary.requireUnit(
@@ -1455,7 +1418,7 @@ function createRuleCoreFeatureDriver(
         if (attackRoll.kind !== "attackRoll") {
           throw new Error("Expected Archery attack roll hole.");
         }
-        lastDamageAmount = Number(attackRoll.attackBonus);
+        archeryAttackBonus = Number(attackRoll.attackBonus);
         recordResult(
           resolveBattleSubject({
             state,
@@ -1469,9 +1432,6 @@ function createRuleCoreFeatureDriver(
             ],
           }),
         );
-        targetHpFallback = 12;
-        actorArmorClass = 9;
-        critical = false;
       },
       doCombatProwessMissToHit: () => {
         state = combatProwessBattle();
@@ -1484,22 +1444,21 @@ function createRuleCoreFeatureDriver(
           useMissToHitReplacement: true,
         });
         featureUsesRemaining = combatProwessUsesRemaining(state);
-        lastDamageAmount = 4;
       },
       getState: () =>
         projectRuleCoreFeatureState({
           state,
           holes,
-          lastDamageAmount,
+          attackBonus: archeryAttackBonus,
           frenzyDamageTypeSelection: frenzyDamageTypeSelectionProjection,
           abilityCheckBoostedTotal,
           abilityCheckBoostedSucceeded,
           critical,
-          actorArmorClass,
           featureUsesRemaining,
           targetHpFallback,
           lastResult,
           lastInvalidReason,
+          lastInvalidMessage,
         }),
     };
 
@@ -1522,7 +1481,6 @@ function createRuleCoreFeatureDriver(
         }),
       );
       featureUsesRemaining = resourceUsesRemaining(state);
-      lastDamageAmount = roll === 1 ? 3 : 8;
     }
 
     function resolveTacticalMind(input: {
@@ -1617,7 +1575,6 @@ function createRuleCoreFeatureDriver(
       const first = resolveBattleSubject({ state, subject, fills });
       if (succeeded) {
         recordResult(first);
-        lastDamageAmount = 0;
         return;
       }
       const damage = requireHole(first, "rolledDice");
@@ -1625,10 +1582,10 @@ function createRuleCoreFeatureDriver(
         resolveBattleSubject({
           state,
           subject,
-          fills: [...fills, damageRollFillWithGroups(damage, [[6]])],
+          // An odd roll, so that rounding shows: half of 5 is 2.
+          fills: [...fills, damageRollFillWithGroups(damage, [[5]])],
         }),
       );
-      lastDamageAmount = 3;
     }
 
     function resolveReactionDamageReduction(input: {
@@ -1740,6 +1697,7 @@ function createRuleCoreFeatureDriver(
         throw new Error("Expected damage roll after reaction reduction.");
       }
       const damage = requireHole(afterReaction, "rolledDice");
+      critical = attackDamageIsCritical(damage);
       recordResult(
         resolveBattleSubject({
           state: afterReaction.state,
@@ -1777,19 +1735,290 @@ function resolveDamageRollReductionWindow(input: {
   });
 }
 
-const featureStateCheck = stateCheck(
-  (raw) => normalizeRuleCoreFeatureQuintState(raw, "projectionNotOwned"),
-  compareRuleCoreFeatureState,
-);
+// Each row: the actions from a fresh battle, then everything they leave behind.
+const tableRows: ReadonlyArray<
+  readonly [readonly RuleCoreFeatureDriverAction[], RuleCoreFeatureProjection]
+> = [
+  [[], expectedProjection()],
+  [
+    ["doActionSurgeActivate"],
+    expectedProjection({
+      featureUsesRemaining: 0,
+      actionSurgeGrant: "ActionSurgeActionAvailable",
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doActionSurgeActivate", "doActionSurgeRejectTwice"],
+    expectedProjection({
+      featureUsesRemaining: 0,
+      actionSurgeGrant: "ActionSurgeActionAvailable",
+      lastResult: "invalid",
+      lastInvalidReason: "staleSubject",
+      lastInvalidMessage:
+        "Unit feature is no longer available for the current actor.",
+    }),
+  ],
+  [
+    ["doActionSurgeActivate", "doActionSurgeSpendAttack"],
+    expectedProjection({
+      actionAvailable: false,
+      featureUsesRemaining: 0,
+      actionSurgeGrant: "ActionSurgeActionSpent",
+      targetHp: 5,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doCunningDash"],
+    expectedProjection({
+      bonusActionAvailable: false,
+      dashBonusFeet: 30,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doCunningDisengage"],
+    expectedProjection({
+      bonusActionAvailable: false,
+      disengaged: true,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doCunningHide"],
+    expectedProjection({
+      bonusActionAvailable: false,
+      hidden: true,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doDiscoverSecondWind"],
+    expectedProjection({
+      actorHp: 4,
+      holes: ["DamageRoll"],
+      lastResult: "needsHoles",
+    }),
+  ],
+  [
+    ["doMyceliumStepDash"],
+    expectedProjection({
+      bonusActionAvailable: false,
+      dashBonusFeet: 30,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doDiscoverSecondWind", "doResolveSecondWindHigh"],
+    expectedProjection({
+      bonusActionAvailable: false,
+      featureUsesRemaining: 0,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doDiscoverSecondWind", "doResolveSecondWindLow"],
+    expectedProjection({
+      bonusActionAvailable: false,
+      featureUsesRemaining: 0,
+      actorHp: 7,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doTacticalMindConvertedSuccess"],
+    expectedProjection({
+      actionAvailable: false,
+      featureUsesRemaining: 0,
+      hidden: true,
+      abilityCheckBoostedTotal: 16,
+      abilityCheckBoostedSucceeded: true,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doTacticalMindStillFailed"],
+    expectedProjection({
+      actionAvailable: false,
+      abilityCheckBoostedTotal: 14,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doArcheryAttackRollBonus"],
+    expectedProjection({
+      actionAvailable: false,
+      attackBonus: 2,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doCombatProwessMissToHit"],
+    expectedProjection({
+      actionAvailable: false,
+      featureUsesRemaining: 0,
+      targetHp: 8,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doFrenzy"],
+    expectedProjection({
+      actionAvailable: false,
+      bonusActionAvailable: false,
+      featureUsesRemaining: 0,
+      targetHp: 7,
+      rageActive: true,
+      strengthTestAdvantage: true,
+      recklessActive: true,
+      incomingAttackAdvantage: true,
+      frenzyDamageTypeSelection: { tag: "automatic", damageType: "slashing" },
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doFrenzyDuplicateTypesAutomatic"],
+    expectedProjection({
+      frenzyDamageTypeSelection: { tag: "automatic", damageType: "piercing" },
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doFrenzyMixedDecisionRequired"],
+    expectedProjection({
+      frenzyDamageTypeSelection: {
+        tag: "decisionRequired",
+        choices: ["piercing", "fire"],
+      },
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doFrenzyMixedRejectOutsideType"],
+    expectedProjection({
+      frenzyDamageTypeSelection: { tag: "rejected" },
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doFrenzyMixedSelectFire"],
+    expectedProjection({
+      frenzyDamageTypeSelection: { tag: "selected", damageType: "fire" },
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doFrenzyMixedSelectPiercing"],
+    expectedProjection({
+      frenzyDamageTypeSelection: { tag: "selected", damageType: "piercing" },
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doImprovedCritical"],
+    expectedProjection({
+      actionAvailable: false,
+      targetHp: 4,
+      critical: true,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doRageActivateAndDamage"],
+    expectedProjection({
+      actionAvailable: false,
+      bonusActionAvailable: false,
+      featureUsesRemaining: 0,
+      targetHp: 5,
+      rageActive: true,
+      strengthTestAdvantage: true,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doRecklessAttack"],
+    expectedProjection({
+      actionAvailable: false,
+      targetHp: 5,
+      recklessActive: true,
+      incomingAttackAdvantage: true,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doSavageAttackerDamage"],
+    expectedProjection({
+      actionAvailable: false,
+      targetHp: 4,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doSneakAttack"],
+    expectedProjection({
+      actionAvailable: false,
+      targetHp: 2,
+      sneakAttackUsedThisTurn: true,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doDefenseArmorClass"],
+    expectedProjection({ actorArmorClass: 17, lastResult: "resolved" }),
+  ],
+  [
+    ["doZeroHitPointReplacement"],
+    expectedProjection({
+      actionAvailable: false,
+      featureUsesRemaining: 0,
+      targetHp: 1,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doCuttingWordsDamage"],
+    expectedProjection({
+      actionAvailable: false,
+      reactionAvailable: false,
+      featureUsesRemaining: 0,
+      actorHp: 10,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doDeflectAttacksDamageReduction"],
+    expectedProjection({
+      actionAvailable: false,
+      reactionAvailable: false,
+      actorHp: 10,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doEvasionFailure"],
+    expectedProjection({
+      actionAvailable: false,
+      actorHp: 10,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doEvasionSuccess"],
+    expectedProjection({ actionAvailable: false, lastResult: "resolved" }),
+  ],
+  [
+    ["doUncannyDodge"],
+    expectedProjection({
+      actionAvailable: false,
+      reactionAvailable: false,
+      actorHp: 10,
+      lastResult: "resolved",
+    }),
+  ],
+];
 
-const attackRiderFeatureStateCheck = stateCheck(
-  (raw) => normalizeRuleCoreFeatureQuintState(raw, "projectionRequired"),
-  compareRuleCoreFeatureState,
-);
-
-const ruleCoreFeatureDefaultMbtSteps = 6;
-
-describe("rule-core Feature focused MBT", () => {
+describe("rule-core Feature tables", () => {
   it("replays selected Unit identities deterministically", async () => {
     for (const replay of selectedUnitIdentityReplays) {
       const replayedActions = new Set<RuleCoreFeatureDriverAction>();
@@ -1832,110 +2061,15 @@ describe("rule-core Feature focused MBT", () => {
     }
   });
 
-  it(
-    "replays QCORE9 aggregate feature family through battle-runtime reducers",
-    async () => {
-      await runMbt({
-        spec: mbtSpecPath(import.meta.dirname, "rule-core-features.mbt.qnt"),
-        init: "init",
-        step: "step",
-        driver: createRuleCoreFeatureDriver(),
-        maxSteps: ruleCoreFeatureDefaultMbtSteps,
-        stateCheck: featureStateCheck,
-      });
-    },
-    MBT_TEST_TIMEOUT_MS,
-  );
-
-  it(
-    "replays QCORE9 action economy feature family through battle-runtime reducers",
-    async () => {
-      await runMbt({
-        spec: mbtSpecPath(
-          import.meta.dirname,
-          "rule-core-feature-action-economy.mbt.qnt",
-        ),
-        init: "init",
-        step: "step",
-        driver: createRuleCoreFeatureDriver(),
-        maxSteps: ruleCoreFeatureDefaultMbtSteps,
-        stateCheck: featureStateCheck,
-      });
-    },
-    MBT_TEST_TIMEOUT_MS,
-  );
-
-  it(
-    "replays QCORE9 attack rider feature family through battle-runtime reducers",
-    async () => {
-      await runMbt({
-        spec: mbtSpecPath(
-          import.meta.dirname,
-          "rule-core-feature-attack-riders.mbt.qnt",
-        ),
-        init: "init",
-        step: "step",
-        driver: createRuleCoreFeatureDriver(),
-        maxSteps: ruleCoreFeatureDefaultMbtSteps,
-        stateCheck: attackRiderFeatureStateCheck,
-      });
-    },
-    MBT_TEST_TIMEOUT_MS,
-  );
-
-  it(
-    "replays QCORE9 attack rider feature family mixed Frenzy damage-type outcomes",
-    async () => {
-      await runMbt({
-        spec: mbtSpecPath(
-          import.meta.dirname,
-          "rule-core-feature-attack-riders.mbt.qnt",
-        ),
-        init: "init",
-        step: "stepFrenzyDamageTypeChoice",
-        driver: createRuleCoreFeatureDriver(),
-        maxSteps: 5,
-        stateCheck: attackRiderFeatureStateCheck,
-      });
-    },
-    MBT_TEST_TIMEOUT_MS,
-  );
-
-  it(
-    "replays QCORE9 save and reaction feature family through battle-runtime reducers",
-    async () => {
-      await runMbt({
-        spec: mbtSpecPath(
-          import.meta.dirname,
-          "rule-core-feature-save-reactions.mbt.qnt",
-        ),
-        init: "init",
-        step: "step",
-        driver: createRuleCoreFeatureDriver(),
-        maxSteps: ruleCoreFeatureDefaultMbtSteps,
-        stateCheck: featureStateCheck,
-      });
-    },
-    MBT_TEST_TIMEOUT_MS,
-  );
-
-  it(
-    "replays QCORE9 passive and zero-Hit-Point feature family through battle-runtime reducers",
-    async () => {
-      await runMbt({
-        spec: mbtSpecPath(
-          import.meta.dirname,
-          "rule-core-feature-passive-zero-hp.mbt.qnt",
-        ),
-        init: "init",
-        step: "step",
-        driver: createRuleCoreFeatureDriver(),
-        maxSteps: ruleCoreFeatureDefaultMbtSteps,
-        stateCheck: featureStateCheck,
-      });
-    },
-    MBT_TEST_TIMEOUT_MS,
-  );
+  it.each(tableRows)("%j", async (actions, expected) => {
+    const driver = createRuleCoreFeatureDriver()();
+    for (const actionName of actions) {
+      const action = driver.actions[actionName];
+      if (action === undefined) throw new Error(`Missing ${actionName}.`);
+      await action.handler({});
+    }
+    expect(driver.getState?.()).toEqual(expected);
+  });
 });
 
 function startBattleRight(
@@ -2411,6 +2545,7 @@ function featureActor(input: {
   readonly displayName?: string;
   readonly initiative: number;
   readonly currentHp?: number;
+  readonly armorClass?: Partial<ReturnType<typeof defaultArmorClassState>>;
   readonly classLevels?: Extract<
     CharacterBattleCreatureInit,
     { readonly kind: "character" }
@@ -2485,6 +2620,7 @@ function featureActor(input: {
       weaponMasteries: [],
       armorClass: {
         ...defaultArmorClassState(),
+        ...input.armorClass,
         ...loadoutHandUses({
           holdsShield: false,
           holdsOffHandWeapon: false,
@@ -2740,6 +2876,13 @@ function requireHole(
   return requireHoleFromList(battleResolutionHolesForTest(result), kind);
 }
 
+function attackDamageIsCritical(hole: BattleHole): boolean {
+  if (hole.kind !== "rolledDice" || !("critical" in hole)) {
+    throw new Error("Expected an attack damage hole.");
+  }
+  return hole.critical;
+}
+
 function requireHoleFromList(
   holes: readonly BattleHole[],
   kind: BattleHole["kind"],
@@ -2969,16 +3112,16 @@ function combatProwessUsesRemaining(state: BattleState): number {
 function projectRuleCoreFeatureState(input: {
   readonly state: BattleState;
   readonly holes: readonly BattleHole[];
-  readonly lastDamageAmount: number;
+  readonly attackBonus: number | null;
   readonly frenzyDamageTypeSelection: FrenzyDamageTypeSelectionProjection;
   readonly abilityCheckBoostedTotal: number;
   readonly abilityCheckBoostedSucceeded: boolean;
   readonly critical: boolean;
-  readonly actorArmorClass: number;
   readonly featureUsesRemaining: number;
   readonly targetHpFallback: number;
   readonly lastResult: RuleCoreFeatureProjection["lastResult"];
   readonly lastInvalidReason: RuleCoreFeatureProjection["lastInvalidReason"];
+  readonly lastInvalidMessage: string;
 }): RuleCoreFeatureProjection {
   const snapshot = snapshotBattle(input.state);
   const actor = snapshot.combatants.find(
@@ -3000,7 +3143,7 @@ function projectRuleCoreFeatureState(input: {
     input.state,
     "firstAttackRoll",
   );
-  return withRuleCoreComponentRoute(componentOwner, {
+  return {
     actionAvailable: snapshot.turn.actionResources.length > 0,
     bonusActionAvailable:
       input.state.currentTurnResources.currentHasBonusAction,
@@ -3027,18 +3170,19 @@ function projectRuleCoreFeatureState(input: {
           used.procedureRef ===
             sneakAttackProcedureRefForProjection(input.state),
       ),
-    lastDamageAmount: input.lastDamageAmount,
+    attackBonus: input.attackBonus,
     frenzyDamageTypeSelection: input.frenzyDamageTypeSelection,
     abilityCheckBoostedTotal: input.abilityCheckBoostedTotal,
     abilityCheckBoostedSucceeded: input.abilityCheckBoostedSucceeded,
     critical: input.critical,
-    actorArmorClass: input.actorArmorClass,
+    actorArmorClass: actor.armorClass,
     holes: input.holes.map(projectFeatureHole),
     pendingInterrupt:
       battleFrontierInterruptDecisionForState(input.state) !== null,
     lastResult: input.lastResult,
     lastInvalidReason: input.lastInvalidReason,
-  });
+    lastInvalidMessage: input.lastInvalidMessage,
+  };
 }
 
 /** Whether the actor's Strength checks and Strength saving throws have Advantage. */
@@ -3148,121 +3292,50 @@ function soleLimitedFeatureResource(
   return limitedResources.at(0);
 }
 
+/** Whether the target's next attack roll against the actor has Advantage. */
 function incomingAttackAdvantage(state: BattleState): boolean {
-  const recklessProcedureRef = ongoingFeatureProcedureRefForProjection(
-    state,
-    "firstAttackRoll",
+  if (!state.combatants.has(targetId)) return false;
+  const targetTurn = nextTurnOf(state, targetId);
+  const subject = actorAttackSubject(targetTurn, "Shortsword", targetId);
+  const target = requireHole(
+    resolveBattleSubject({ state: targetTurn, subject, fills: [] }),
+    "targetChoice",
   );
-  if (
-    recklessProcedureRef !== undefined &&
-    state.combatants
-      .get(actorId)
-      ?.activeOngoingFeatureOccurrences.has(recklessProcedureRef) === true
-  ) {
-    return true;
-  }
-  const potentialAttacker = state.combatants.get(targetId);
-  if (potentialAttacker === undefined) {
-    return false;
-  }
-  if (potentialAttacker.origin.kind !== "character") {
-    throw new Error(
-      "Rule-core Feature incoming-attack projection requires a character attacker.",
-    );
-  }
-  const subject = actorAttackSubject(state, "Shortsword", targetId);
-  const target = resolveBattleSubject({ state, subject, fills: [] });
-  if (target.tag !== "needsHoles") return false;
-  const targetHole = battleResolutionHolesForTest(target).find(
-    (hole) => hole.kind === "targetChoice",
+  const roll = requireHole(
+    resolveBattleSubject({
+      state: targetTurn,
+      subject,
+      fills: [attackTargetFill(target, targetId, actorId)],
+    }),
+    "attackRoll",
   );
-  if (targetHole === undefined) return false;
-  const roll = resolveBattleSubject({
-    state,
-    subject,
-    fills: [attackTargetFill(targetHole, targetId, actorId)],
-  });
-  if (roll.tag !== "needsHoles") return false;
-  return battleResolutionHolesForTest(roll).some(
-    (hole) => hole.kind === "attackRoll" && hole.rollMode === "advantage",
-  );
+  return roll.kind === "attackRoll" && roll.rollMode === "advantage";
 }
 
-function projectFeatureHole(hole: BattleHole): RuleCoreFeatureMbtHole {
+function nextTurnOf(state: BattleState, combatantId: CombatantId): BattleState {
+  const ended = resolveBattleSubject({
+    state,
+    subject: {
+      tag: "runtimeCommand",
+      command: "endTurn",
+      actorId: currentActorId(state),
+    },
+    fills: [],
+  });
+  if (ended.tag !== "resolved") {
+    throw new Error(`Expected End Turn to resolve, got ${ended.tag}.`);
+  }
+  return currentActorId(ended.state) === combatantId
+    ? ended.state
+    : nextTurnOf(ended.state, combatantId);
+}
+
+function projectFeatureHole(hole: BattleHole): RuleCoreFeatureHole {
   if (hole.kind === "rolledDice") return "DamageRoll";
   if (hole.kind === "abilityCheck") return "AbilityCheck";
   if (hole.kind === "savingThrowOutcome") return "SavingThrowOutcome";
   if (hole.kind === "interruptDecision") return "ReactionDecision";
-  throw new Error(`Unexpected rule-core Feature MBT hole: ${hole.kind}`);
-}
-
-function normalizeRuleCoreFeatureQuintState(
-  raw: unknown,
-  frenzyProjectionPolicy: "projectionNotOwned" | "projectionRequired",
-): RuleCoreFeatureProjection {
-  const state = quintStateRecord(raw);
-  const protocol = decodeWitnessProtocolState({
-    state,
-    protocolField: "qProtocol",
-    noInvalidReason: "none",
-    decodeHole: featureHoleName,
-  });
-  return {
-    componentRoute: decodeRuleCoreComponentRoute(state["qComponentRoute"]),
-    actionAvailable: booleanField(state, "qActionAvailable"),
-    bonusActionAvailable: booleanField(state, "qBonusActionAvailable"),
-    reactionAvailable: booleanField(state, "qReactionAvailable"),
-    featureUsesRemaining: numberFromQuintInt(
-      state["qFeatureUsesRemaining"],
-      "qFeatureUsesRemaining",
-    ),
-    actionSurgeGrant: actionSurgeGrantName(state["qActionSurgeGrant"]),
-    actorHp: numberFromQuintInt(state["qActorHp"], "qActorHp"),
-    targetHp: numberFromQuintInt(state["qTargetHp"], "qTargetHp"),
-    dashBonusFeet: numberFromQuintInt(
-      state["qDashBonusFeet"],
-      "qDashBonusFeet",
-    ),
-    disengaged: booleanField(state, "qDisengaged"),
-    hidden: booleanField(state, "qHidden"),
-    rageActive: booleanField(state, "qRageActive"),
-    strengthTestAdvantage: booleanField(state, "qStrengthTestAdvantage"),
-    recklessActive: booleanField(state, "qRecklessActive"),
-    incomingAttackAdvantage: booleanField(state, "qIncomingAttackAdvantage"),
-    sneakAttackUsedThisTurn: booleanField(state, "qSneakAttackUsedThisTurn"),
-    lastDamageAmount: numberFromQuintInt(
-      state["qLastDamageAmount"],
-      "qLastDamageAmount",
-    ),
-    frenzyDamageTypeSelection: frenzyDamageTypeSelectionForDriver(
-      state["qFrenzyDamageTypeSelection"],
-      frenzyProjectionPolicy,
-    ),
-    abilityCheckBoostedTotal: numberFromQuintInt(
-      state["qAbilityCheckBoostedTotal"],
-      "qAbilityCheckBoostedTotal",
-    ),
-    abilityCheckBoostedSucceeded: booleanField(
-      state,
-      "qAbilityCheckBoostedSucceeded",
-    ),
-    critical: booleanField(state, "qCritical"),
-    actorArmorClass: numberFromQuintInt(
-      state["qActorArmorClass"],
-      "qActorArmorClass",
-    ),
-    holes: protocol.holes,
-    pendingInterrupt: booleanField(state, "qPendingReaction"),
-    lastResult: featureResult(protocol.lastResult),
-    lastInvalidReason: featureInvalidReason(protocol.lastInvalidReason),
-  };
-}
-
-function compareRuleCoreFeatureState(
-  quint: RuleCoreFeatureProjection,
-  runtime: RuleCoreFeatureProjection,
-): boolean {
-  return isDeepStrictEqual(runtime, quint);
+  throw new Error(`Unexpected rule-core Feature hole: ${hole.kind}`);
 }
 
 function dexHalfDamageCantrip(): SpellRecord {
@@ -3345,109 +3418,8 @@ function deflectAttacksUnit(): Extract<
   return unit;
 }
 
-function featureHoleName(raw: unknown): RuleCoreFeatureMbtHole {
-  const tag = quintVariantTag(raw);
-  if (isRuleCoreFeatureMbtHole(tag)) return tag;
-  throw new Error(`Unknown Quint rule-core Feature hole variant: ${tag}`);
-}
-
-function frenzyDamageTypeSelectionForDriver(
-  raw: unknown,
-  policy: "projectionNotOwned" | "projectionRequired",
-): FrenzyDamageTypeSelectionProjection {
-  if (raw !== undefined) {
-    return frenzyDamageTypeSelectionProjection(raw);
-  }
-  if (policy === "projectionNotOwned") {
-    return { tag: "notObserved" };
-  }
-  throw new Error(
-    "Attack-rider Quint driver must export qFrenzyDamageTypeSelection.",
-  );
-}
-
-function frenzyDamageTypeSelectionProjection(
-  raw: unknown,
-): FrenzyDamageTypeSelectionProjection {
-  const tag = quintVariantTag(raw);
-  if (tag === "FrenzySelectionNotObserved") return { tag: "notObserved" };
-  if (tag === "FrenzyAutomatic" || tag === "FrenzySelected") {
-    return {
-      tag: tag === "FrenzyAutomatic" ? "automatic" : "selected",
-      damageType: decodeFrenzyMbtDamageType(
-        quintVariantValue(raw, tag, "qFrenzyDamageTypeSelection"),
-        "qFrenzyDamageTypeSelection.value",
-      ),
-    };
-  }
-  if (tag === "FrenzyDecisionRequired") {
-    const choices = quintStateRecord(
-      quintVariantValue(
-        raw,
-        "FrenzyDecisionRequired",
-        "qFrenzyDamageTypeSelection",
-      ),
-    );
-    return {
-      tag: "decisionRequired",
-      choices: [
-        stringLiteralField(choices, "first", frenzyMbtDamageTypes),
-        stringLiteralField(choices, "second", frenzyMbtDamageTypes),
-        ...quintList(
-          choices["rest"],
-          "qFrenzyDamageTypeSelection.value.rest",
-        ).map((damageType) =>
-          decodeFrenzyMbtDamageType(
-            damageType,
-            "qFrenzyDamageTypeSelection.value.rest[]",
-          ),
-        ),
-      ],
-    };
-  }
-  if (tag === "FrenzyRejected") return { tag: "rejected" };
-  throw new Error(`Unknown Quint Frenzy damage-type selection: ${tag}.`);
-}
-
-function decodeFrenzyMbtDamageType(
-  raw: unknown,
-  field: string,
-): FrenzyMbtDamageType {
-  return stringLiteralValue(raw, field, frenzyMbtDamageTypes);
-}
-
-function isRuleCoreFeatureMbtHole(raw: unknown): raw is RuleCoreFeatureMbtHole {
-  return ruleCoreFeatureMbtHoles.some((hole) => hole === raw);
-}
-
-function featureResult(raw: unknown): RuleCoreFeatureResult {
-  if (isRuleCoreFeatureResult(raw)) return raw;
-  throw new Error(`Unknown Quint rule-core Feature result: ${String(raw)}.`);
-}
-
-function isRuleCoreFeatureResult(raw: unknown): raw is RuleCoreFeatureResult {
-  return ruleCoreFeatureResults.some((result) => result === raw);
-}
-
-function featureInvalidReason(raw: unknown): RuleCoreFeatureInvalidReason {
-  if (isRuleCoreFeatureInvalidReason(raw)) return raw;
-  throw new Error(
-    `Unknown Quint rule-core Feature invalid reason: ${String(raw)}.`,
-  );
-}
-
 function isRuleCoreFeatureInvalidReason(
   raw: unknown,
 ): raw is RuleCoreFeatureInvalidReason {
   return ruleCoreFeatureInvalidReasons.some((reason) => reason === raw);
-}
-
-function actionSurgeGrantName(raw: unknown): ActionSurgeGrant {
-  const tag = quintVariantTag(raw);
-  if (isActionSurgeGrant(tag)) return tag;
-  throw new Error(`Unknown Quint Action Surge grant: ${tag}.`);
-}
-
-function isActionSurgeGrant(raw: unknown): raw is ActionSurgeGrant {
-  return actionSurgeGrants.some((grant) => grant === raw);
 }
