@@ -764,3 +764,4 @@
 {"unitId":"species_dwarf_stonecunning","evidence":{"tag":"deterministic-admission-projection","taskId":"SPECIES-DWARF-STONECUNNING","ownerPath":"packages/character-battle-runtime/src/dwarf-stonecunning-sdk-handoff.test.ts"}}
 {"unitId":"species_goliath_giant_ancestry","evidence":{"tag":"deterministic-admission-projection","taskId":"SPECIES-GOLIATH-GIANT-ANCESTRY","ownerPath":"packages/character-battle-runtime/src/goliath-giant-ancestry-sdk.test.ts"}}
 {"unitId":"paladin_lay_on_hands","evidence":{"tag":"deterministic-admission-projection","taskId":"PALADIN-LAY-ON-HANDS-BATTLE","ownerPath":"packages/character-battle-runtime/src/paladin-lay-on-hands-sdk-handoff.test.ts"}}
+{"unitId":"species_goliath_giant_ancestry","evidence":{"tag":"deterministic-admission-projection","taskId":"SPECIES-GOLIATH-GIANT-ANCESTRY-AFTER-HIT","ownerPath":"packages/character-battle-runtime/src/goliath-giant-ancestry-sdk.test.ts"}}

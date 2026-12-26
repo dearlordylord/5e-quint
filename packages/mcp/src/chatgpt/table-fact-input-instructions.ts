@@ -3,6 +3,7 @@ import {
   type BattleHole,
 } from "@dnd/battle-runtime";
 import { Match } from "effect";
+import { touchDeliveryAnswerKinds } from "./target-answer-kinds.ts";
 import {
   ALLY_BESIDE_TARGET_INSTRUCTION,
   ATTACK_COVER_INSTRUCTION,
@@ -32,6 +33,7 @@ import {
   SPELL_COVER_INSTRUCTION,
   SECONDARY_DAMAGE_TARGET_INSTRUCTION,
   SPELL_LEAP_INSTRUCTION,
+  SPHERE_TARGETS_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
 } from "../battle-table-fact-instructions.ts";
@@ -133,11 +135,7 @@ const FACT_INSTRUCTIONS: readonly {
   },
   {
     applies: (hole) =>
-      (hole.kind === "targetChoice" &&
-        (hole.spellTargetSpatialFactRequest?.requiresKnownWillingTarget ===
-          true ||
-          hole.spellTargetSpatialFactRequest?.asksWhetherTargetIsWilling ===
-            true)) ||
+      (hole.kind === "targetChoice" && asksWhetherWilling(hole)) ||
       (hole.kind === "spellTargetList" &&
         hole.requiresKnownWillingTargets === true),
     instruction: KNOWN_WILLING_INSTRUCTION,
@@ -158,6 +156,10 @@ const FACT_INSTRUCTIONS: readonly {
       hole.visibleSecondaryDamageTargetRequest !== undefined,
     instruction: SECONDARY_DAMAGE_TARGET_INSTRUCTION,
   },
+  {
+    applies: (hole) => "sphereTargetsFactRequest" in hole,
+    instruction: SPHERE_TARGETS_INSTRUCTION,
+  },
   { applies: battleHoleAcceptsNotTaken, instruction: NOT_TAKEN_INSTRUCTION },
   { applies: targetQuestionAcceptsDecline, instruction: NO_TARGET_INSTRUCTION },
 ];
@@ -165,6 +167,18 @@ const FACT_INSTRUCTIONS: readonly {
 /** Whether a use that was already chosen can still be declined here, for want of a target. */
 export function targetQuestionAcceptsDecline(hole: BattleHole): boolean {
   return hole.kind === "targetChoice" && hole.acceptsDecline === true;
+}
+
+/** Whether the table says if the chosen creature is willing. */
+function asksWhetherWilling(
+  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
+): boolean {
+  const request = hole.spellTargetSpatialFactRequest;
+  return (
+    request?.requiresKnownWillingTarget === true ||
+    request?.asksWhetherTargetIsWilling === true ||
+    touchDeliveryAnswerKinds(hole).includes("spellTargetKnownWilling")
+  );
 }
 
 /** What a spell's question for its targets asks of the table. */

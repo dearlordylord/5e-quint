@@ -331,6 +331,7 @@ export function resolveSpawnedCompanionTouchSpellSubject(
           replaySubject: battleSubjectForReplay(input.subject),
           holes: spawnedCompanionTouchDeliveryTargetHoles(
             delivered.frontier.holes,
+            input.subject.companionId,
           ),
         },
       }

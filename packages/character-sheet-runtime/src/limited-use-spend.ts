@@ -6,7 +6,7 @@ import {
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import { Hp, characterLevel } from "@dnd/shared/types";
 import type { UnitRecord } from "@dnd/surface/surface/types";
-import { Result } from "effect";
+import { Match, Result } from "effect";
 
 import { characterSheetProficiencyBonusForCharacterLevel } from "./ability-checks.ts";
 import { characterSheetArmorClassState } from "./armor-class.ts";
@@ -81,9 +81,24 @@ export function spendCharacterSheetLimitedUse<
   const feature = sheetSpendableFeature(unit.success);
   if (feature === undefined) {
     return characterSheetIssue(
-      isUnsupportedBenefitChoice(unit.success)
-        ? `${name} can't be used on the Character Sheet or in a battle yet: the table applies the chosen benefit and counts its uses.`
-        : `${name} can't be used on the Character Sheet outside a battle.`,
+      Match.value(benefitChoice(input.sheet, unit.success)).pipe(
+        Match.when(
+          "notRunYet",
+          () =>
+            `${name} can't be used on the Character Sheet or in a battle yet: the table applies the chosen benefit and counts its uses.`,
+        ),
+        Match.when(
+          "runsAfterHit",
+          () =>
+            `${name} is used in a battle, when the character hits with an attack roll: the Character Sheet can't spend its uses outside one.`,
+        ),
+        Match.when(
+          "notBenefitChoice",
+          () =>
+            `${name} can't be used on the Character Sheet outside a battle.`,
+        ),
+        Match.exhaustive,
+      ),
     );
   }
   const blocked = activationBlockedIssue(input, name, feature.activation);
@@ -137,15 +152,29 @@ function hasBattleOnlyCost(
   });
 }
 
-/** Whether the trait is only a choice so far: nothing runs its benefits. */
-function isUnsupportedBenefitChoice(unit: UnitRecord): boolean {
+/**
+ * Whether the trait is a choice of benefits, and whether a battle runs the one
+ * the character chose: one that acts after a hit does.
+ */
+function benefitChoice(
+  sheet: CharacterSheet<SheetBuildHistory>,
+  unit: UnitRecord,
+): "notBenefitChoice" | "notRunYet" | "runsAfterHit" {
   const projection = projectCharacterSheetFeature(unit);
-  return (
-    projection.tag === "readable" &&
-    projection.value.kind === "species_trait" &&
-    projection.value.facts.mechanics.family ===
+  if (
+    projection.tag !== "readable" ||
+    projection.value.kind !== "species_trait" ||
+    projection.value.facts.mechanics.family !==
       "species_ancestry_benefit_choice"
-  );
+  ) {
+    return "notBenefitChoice";
+  }
+  const benefitId = sheet.build.speciesChoiceFacts?.giantAncestry?.benefitId;
+  return projection.value.facts.mechanics.options.some(
+    (option) => option.id === benefitId && "afterHit" in option,
+  )
+    ? "runsAfterHit"
+    : "notRunYet";
 }
 
 function sheetSpendableFeature(

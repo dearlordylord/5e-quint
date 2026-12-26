@@ -150,7 +150,9 @@ import {
   proficiencyBonus,
   resourceCount,
   spellSlotLevel,
+  MovementFeet,
 } from "@dnd/shared/types";
+import { spawnedCompanionTouchSpellTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 import type { SpellRecord, StatBlockRecord } from "@dnd/surface/surface/types";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 import { battleStateInitIssueMessage } from "./battle-reducer/domain-helpers.ts";
@@ -3718,6 +3720,88 @@ describe("Find Familiar lifecycle", () => {
     );
     expect(Number(completed.state.combatants.get(enemyId)?.hp)).toBe(1);
   });
+
+  // .references/srd-5.2.1/rules-glossary.md, "Cover": "Half Cover (+2 bonus to
+  // AC and Dexterity saving throws)".
+  test.each([
+    [undefined, "needsHoles"],
+    ["half", "resolved"],
+  ] as const)(
+    "a familiar's Shocking Grasp counts the familiar's cover (%s), and asks the caster's distance only",
+    (cover, outcome) => {
+      const session = startSpellcasterFixtureBattle({
+        casterSpellProfile: "wizardShockingGrasp",
+      });
+      const summoned = castCatFamiliar(session);
+      if (summoned.tag !== "resolved") throw new Error("Expected a familiar.");
+      const act = discoverBattleActs(
+        battleRuntimeSessionForTest({ ...session, state: summoned.state }),
+      ).find(
+        (candidate) =>
+          candidate.subject.tag === "spawnedCompanionTouchSpellProxy" &&
+          battleActSpellPresentation(candidate)?.invocation.spellId ===
+            "shocking_grasp",
+      );
+      if (act?.subject.tag !== "spawnedCompanionTouchSpellProxy")
+        throw new Error("Expected the familiar's Shocking Grasp.");
+      const { subject } = act;
+      const targetHole = requireHole(act.initialHoles, "targetChoice");
+      const casterRequests = (targetHole.spellAttackFactRequests ?? []).flatMap(
+        (request) => (request.kind === "spellTarget" ? [request] : []),
+      );
+      const fields = casterRequests.map(({ field }) => field);
+      expect(fields).toContain("distanceFeet");
+      expect(fields).not.toContain("cover");
+      const [casterRequest] = casterRequests;
+      if (casterRequest === undefined)
+        throw new Error("Expected a question about the caster's distance.");
+      const { field: _field, required: _required, ...asked } = casterRequest;
+      const touch = spawnedCompanionTouchSpellTargetFill({
+        hole: targetHole,
+        targetId: enemyId,
+      });
+      const fills = [
+        spawnedCompanionConnectionFill(
+          requireHole(act.initialHoles, "spawnedCompanionConnection"),
+        ),
+        {
+          ...touch,
+          spatialFacts: [
+            ...(touch.spatialFacts ?? []).map((fact) =>
+              cover === undefined ? fact : { ...fact, cover },
+            ),
+            {
+              ...asked,
+              targetId: enemyId,
+              distanceFeet: MovementFeet.make(60),
+            },
+          ],
+        },
+      ];
+      const rolling = resolveBattleSubject({
+        state: summoned.state,
+        subject,
+        fills,
+      });
+      if (rolling.tag !== "needsHoles") throw new Error(rolling.tag);
+      const enemy = rolling.snapshot.combatants.find(
+        ({ combatantId: id }) => id === enemyId,
+      );
+      expect(
+        resolveBattleSubject({
+          state: summoned.state,
+          subject,
+          fills: [
+            ...fills,
+            attackRollFill(
+              requireHole(battleResolutionHolesForTest(rolling), "attackRoll"),
+              { total: Number(enemy?.armorClass), naturalD20: 10 },
+            ),
+          ],
+        }).tag,
+      ).toBe(outcome);
+    },
+  );
 
   test("Help offsets the target's Dodge for a familiar-delivered touch attack after a declined Reaction to its casting", () => {
     const session = startSpellcasterFixtureBattle({

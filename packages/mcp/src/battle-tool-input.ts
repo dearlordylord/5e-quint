@@ -60,7 +60,7 @@ import {
   SPELL_COVER_INSTRUCTION,
   SPELL_LEAP_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
-  SECONDARY_DAMAGE_TARGET_INSTRUCTION,
+  CHOSEN_CREATURES_INSTRUCTIONS,
   WALK_INSTRUCTIONS,
 } from "./battle-table-fact-instructions.ts";
 import { CancelBattleActionArgsSchema } from "./battle-action-selection-id.ts";
@@ -145,7 +145,7 @@ export const fillBattleHoleInputSchema = mcpObjectJsonSchemaWithCopiedObjects(
       NO_TARGET_INSTRUCTION,
       "Copy a hole's helperReachRequest, attachedMonsterReachRequest or targetRangeFactRequest (Levitate's target is still within range) into spatialFacts when the table confirms it; without it the fill is refused.",
       CHOSEN_TARGET_FACT_INSTRUCTION,
-      SECONDARY_DAMAGE_TARGET_INSTRUCTION,
+      ...CHOSEN_CREATURES_INSTRUCTIONS,
       CARRIED_CREATURE_INSTRUCTION,
       ...WALK_INSTRUCTIONS,
       NOT_TAKEN_INSTRUCTION,
