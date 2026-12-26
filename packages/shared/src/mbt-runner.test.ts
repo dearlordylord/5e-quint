@@ -39,6 +39,20 @@ describe("mbtRunSettings", () => {
     expect(mbtRunSettings({ MBT_TRACES: "100" }).maxSamples).toBe(400);
   });
 
+  it.each([
+    [2000, 2000],
+    [50, 200],
+  ])(
+    "with minimumSamples %i samples %i times",
+    (minimumSamples, maxSamples) => {
+      expect(mbtRunSettings({}, minimumSamples).maxSamples).toBe(maxSamples);
+    },
+  );
+
+  it("lets MBT_MAX_SAMPLES win over minimumSamples", () => {
+    expect(mbtRunSettings({ MBT_MAX_SAMPLES: "30" }, 2000).maxSamples).toBe(30);
+  });
+
   it("refuses fewer samples than traces", () => {
     expect(() =>
       mbtRunSettings({ MBT_TRACES: "5", MBT_MAX_SAMPLES: "4" }),
@@ -93,8 +107,9 @@ describe("runMbt", () => {
     vi.unstubAllEnvs();
   });
 
-  const replay = () =>
+  const replay = (options: { readonly minimumSamples?: number } = {}) =>
     runMbt({
+      ...options,
       spec: "sample.mbt.qnt",
       maxSteps: 3,
       driver: () => ({ actions: {} }),
@@ -119,6 +134,21 @@ describe("runMbt", () => {
     replaysTraces(4);
     await replay();
     expect(run).toHaveBeenLastCalledWith(expect.objectContaining({ maxSteps }));
+  });
+
+  it("runs and reports the samples that minimumSamples raised", async () => {
+    const report = vi.spyOn(console, "info").mockReturnValue(undefined);
+    onTestFinished(() => {
+      report.mockRestore();
+    });
+    replaysTraces(4);
+    await replay({ minimumSamples: 2000 });
+    expect(run).toHaveBeenLastCalledWith(
+      expect.objectContaining({ maxSamples: 2000 }),
+    );
+    expect(report).toHaveBeenCalledWith(
+      expect.stringContaining("MBT_MAX_SAMPLES=2000 "),
+    );
   });
 
   it("fails when fewer traces come back", async () => {

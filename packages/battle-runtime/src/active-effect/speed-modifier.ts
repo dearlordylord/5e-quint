@@ -89,6 +89,19 @@ export type WeaponMasteryCappedSpeedModifier = {
 };
 
 /**
+ * Frost's Chill's reduction, until the start of the Goliath's next turn. Each
+ * one applies.
+ */
+export type FrostsChillSpeedModifier = {
+  readonly change: SpeedModifierChangeOf<"delta">;
+  readonly overlap: {
+    readonly kind: "eachApplies";
+    readonly feature: "frostsChill";
+  };
+  readonly expiresAt: ExpirationOf<"startOfTurn">;
+};
+
+/**
  * Hamstring Blow's reduction, until the start of its source's next turn. Only
  * the most recent applies.
  */
@@ -143,6 +156,7 @@ export type SteadyAimSpeedModifier = {
  */
 export type FeatureSpeedModifier =
   | WeaponMasteryCappedSpeedModifier
+  | FrostsChillSpeedModifier
   | HamstringBlowSpeedModifier
   | StunningStrikeSpeedModifier
   | StatBlockAttackSpeedModifier

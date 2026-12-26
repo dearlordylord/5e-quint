@@ -28,6 +28,7 @@ import {
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import { isPersistentAreaReportSubject } from "./battle-reducer/persistent-area-reports.ts";
+import { presentedTriggeredUseHoles } from "./battle-triggered-use-presentation.ts";
 import { CombatantId } from "./identity.ts";
 import { battleCreaturePresentationDisplayName } from "./stat-block-presentation.ts";
 import { BattleCreatureDisplayNameSchema } from "./battle-creature-display-name.ts";
@@ -297,7 +298,10 @@ function presentFrontier(
     });
   }
   if (frontier.kind === "holes") {
-    return Result.succeed(frontier);
+    return Result.succeed({
+      ...frontier,
+      holes: presentedTriggeredUseHoles(session, frontier.holes),
+    });
   }
   return Result.map(
     presentBattleInterruptChoices(session, frontier.choices),

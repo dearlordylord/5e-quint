@@ -1,4 +1,5 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.class-feature-use-count-resource
+import type { UnitRecord } from "@dnd/surface/surface/types";
 import {
   battleActUnitPresentation,
   combatantId,
@@ -452,6 +453,7 @@ test("the sheet keeps every battle use pool of a class feature, species trait or
           ...sheet,
           build: {
             ...sheet.build,
+            ...chosenBenefitThatABattleRuns(unit),
             ...(unit.kind === "class_feature"
               ? { progression: levelTwentyProgression(unit.className) }
               : {}),
@@ -488,6 +490,26 @@ test("the sheet keeps every battle use pool of a class feature, species trait or
       "in packages/character-creation-runtime/src/finalization.ts.",
   ).toEqual(Object.keys(POOLS_THE_SHEET_DOES_NOT_KEEP));
 });
+
+// A species trait that is a choice of benefits has uses only with a chosen
+// benefit that a battle runs.
+function chosenBenefitThatABattleRuns(unit: UnitRecord) {
+  if (
+    unit.kind !== "species_trait" ||
+    unit.mechanics.family !== "species_ancestry_benefit_choice"
+  )
+    return {};
+  const benefit = unit.mechanics.options.find((option) => "afterHit" in option);
+  if (benefit === undefined) return {};
+  return {
+    speciesChoiceFacts: {
+      giantAncestry: {
+        kind: "giantAncestry" as const,
+        benefitId: benefit.id,
+      },
+    },
+  };
+}
 
 function levelTwentyProgression(className: string) {
   const startingClass = classUnitId(unitId(`class_${className}`));

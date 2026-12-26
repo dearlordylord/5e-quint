@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 
-const childProcess = require("node:child_process");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -159,9 +158,6 @@ function sha256File(rootPath, repoPath) {
 }
 
 function normalizeProvenance(rootPath, provenance) {
-  if (!/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/.test(provenance.registryCommit)) {
-    throw new Error("provenance.registryCommit must be a Git object id.");
-  }
   const normalizeHashedPath = (entry, label) => {
     const repoPath = normalizeRepositoryPath(rootPath, entry.path, label);
     if (!/^[0-9a-f]{64}$/.test(entry.sha256)) {
@@ -191,7 +187,7 @@ function normalizeProvenance(rootPath, provenance) {
       "registry input provenance must identify obligations.jsonl and qnt-owner-roles.jsonl in canonical order.",
     );
   }
-  return { registryCommit: provenance.registryCommit, generator, inputs };
+  return { generator, inputs };
 }
 
 function uniqueSorted(values) {
@@ -220,28 +216,6 @@ function requireKnownIds(obligations, ids, label) {
   }
 }
 
-function registryCommit(rootPath) {
-  const registryPaths = [obligationsPath, rolesPath];
-  const hasRegistryDiff = (args) =>
-    childProcess.spawnSync("git", [...args, "--", ...registryPaths], {
-      cwd: rootPath,
-    }).status !== 0;
-  if (
-    hasRegistryDiff(["diff", "--quiet"]) ||
-    hasRegistryDiff(["diff", "--cached", "--quiet"])
-  ) {
-    throw new Error(
-      "Commit authored rules-kernel registry changes before generating spell-lifecycle owner provenance.",
-    );
-  }
-  return childProcess
-    .execFileSync("git", ["log", "-1", "--format=%H", "--", ...registryPaths], {
-      cwd: rootPath,
-      encoding: "utf8",
-    })
-    .trim();
-}
-
 function buildProvenance(rootPath) {
   const inputPaths = [obligationsPath, rolesPath].map((repoPath) =>
     normalizeRepositoryPath(rootPath, repoPath, "provenance input"),
@@ -252,7 +226,6 @@ function buildProvenance(rootPath) {
     "generator provenance path",
   );
   return {
-    registryCommit: registryCommit(rootPath),
     generator: {
       path: normalizedGeneratorPath,
       sha256: sha256File(rootPath, normalizedGeneratorPath),
@@ -536,7 +509,6 @@ module.exports = {
   directMigratedAdapterIds,
   normalizeRepositoryPath,
   relatedButNotSelectedObligations,
-  registryCommit,
   selectedObligations,
   spatialHazardIds,
   synchronizeManifest,

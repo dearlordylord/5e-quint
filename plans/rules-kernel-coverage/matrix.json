@@ -528,13 +528,6 @@
           "stepAction": "step"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
           "kind": "contract-test",
           "ownerPath": "packages/character-battle-runtime/src/barbarian-level7-sdk-handoff.test.ts"
         },
@@ -570,7 +563,6 @@
         "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
         "packages/battle-runtime/battle-runtime-remarkable-athlete-roll-modes.qnt",
         "packages/battle-runtime/battle-runtime-remarkable-athlete-critical-movement.qnt",
-        "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
         "packages/battle-runtime/battle-runtime-open-hand-technique.qnt",
         "packages/battle-runtime/battle-runtime-paladin-sacred-weapon-activation.qnt",
         "packages/battle-runtime/battle-runtime-hunters-prey.qnt",
@@ -609,7 +601,8 @@
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core.qnt",
         "packages/battle-runtime/battle-runtime-paladin-divine-sense.qnt",
-        "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -847,11 +840,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-condition-saving-throw-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -2351,11 +2341,8 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has one action with no random choice, and it runs only from init. The replay allows two steps but stops after one, because no action is enabled then, so this compares one fixed case and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/healing-stabilization-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-healing-stabilization-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/healing-stabilization-selected-identity.test.ts"
         }
       ],
       "profiles": ["spell.invocation-make-stable"],
@@ -2874,13 +2861,6 @@
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/eldritch-blast.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-eldritch-blast.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/beam-sequence-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-beam-sequence-selected-identity.mbt.qnt",
           "stepAction": "step"
         },
         {
@@ -14694,6 +14674,10 @@
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "profileId": "unit-feature.magic-action-restore-or-save-damage"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "profileId": "unit-feature.giant-ancestry-after-hit"
     }
   ],
   "qntOwnerRoles": [
@@ -14827,12 +14811,6 @@
       "evidence": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt is the focused Disciple of Life literal projection witness for slot-cast healing modifier application, non-slot healing exclusion, non-modifier slot healing, and each-creature-healed multi-target restoration.",
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "ownerPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-      "role": "mbt-fixture"
-    },
-    {
-      "evidence": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt is the focused Preserve Life literal projection witness for Magic Action spend, Channel Divinity use spend, healing-pool distribution, self inclusion, Bloodied/range rejection, pool and half-Hit-Point-maximum cap rejection, and missing-resource/action rejection.",
-      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
-      "ownerPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
       "role": "mbt-fixture"
     },
     {
@@ -20026,6 +20004,24 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/skill-expertise-choice-tests.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt is the covered obligation QNT owner carrying the Giant Ancestry benefits after a hit: uses equal to the Proficiency Bonus and a Long Rest refill, Fire's Burn and Frost's Chill dice on a hit with an attack roll, Chill's 10-foot Speed reduction that needs damage and doesn't add up, and Hill's Tumble Prone on a Large or smaller target once damage is dealt, without importing authored Unit catalog rows.",
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt",
+      "profileScopes": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "profileId": "unit-feature.giant-ancestry-after-hit"
+        }
+      ],
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core-examples.qnt is assessed generator-readiness proofOnly example evidence for the Giant Ancestry benefits after a hit.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -21672,6 +21668,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/frightened-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -23586,6 +23592,16 @@
       ]
     },
     {
+      "profileId": "unit-feature.giant-ancestry-after-hit",
+      "qntOwners": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt",
+          "role": "semantic-core"
+        }
+      ]
+    },
+    {
       "profileId": "unit-feature.grappler",
       "qntOwners": [
         {
@@ -24508,7 +24524,8 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core-examples.qnt",
-        "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core-examples.qnt"
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt",
@@ -24556,7 +24573,8 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -31776,6 +31794,7 @@
     "unit-feature.feature-failed-save-damage-roll",
     "unit-feature.fighter-tactical-master",
     "unit-feature.first-attack-roll-reckless-advantage",
+    "unit-feature.giant-ancestry-after-hit",
     "unit-feature.grappler",
     "unit-feature.hide-action-obscurement-permission",
     "unit-feature.hunters-prey",

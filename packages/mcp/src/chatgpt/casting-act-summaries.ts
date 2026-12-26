@@ -1,8 +1,8 @@
 import {
   battleActSpellPresentation,
+  spellCastingCost,
   type AvailableBattleAct,
 } from "@dnd/battle-runtime";
-import { Match } from "effect";
 
 type SpellInvocation = NonNullable<
   ReturnType<typeof battleActSpellPresentation>
@@ -38,26 +38,11 @@ function castingParts(invocation: SpellInvocation): readonly string[] {
     "source" in invocation && invocation.source.tag === "classSpellcasting"
       ? invocation.source.className
       : undefined;
-  const paidWith = Match.value(invocation).pipe(
-    Match.when(
-      { tag: "spellSlot" },
-      ({ slotLevel, slotPool }) =>
-        `Level ${slotLevel} ${slotPool === "pactMagic" ? "Pact Slot" : "Spell Slot"}.`,
-    ),
-    Match.when(
-      { tag: "spellAccessFreeCast" },
-      () => "Free casting, no Spell Slot.",
-    ),
-    Match.when(
-      { tag: "heldItemCharges" },
-      ({ castLevel }) => `Level ${castLevel} from the item's charges.`,
-    ),
-    Match.orElse(() => undefined),
-  );
+  const paidWith = spellCastingCost(invocation);
   return [
     ...(className === undefined
       ? []
       : [`${className.charAt(0).toUpperCase()}${className.slice(1)} spell.`]),
-    ...(paidWith === undefined ? [] : [paidWith]),
+    ...(paidWith === undefined ? [] : [`${paidWith}.`]),
   ];
 }

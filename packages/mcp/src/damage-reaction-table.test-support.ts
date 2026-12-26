@@ -248,27 +248,28 @@ export class Table {
 
   /** Sends an answer to an open question as this surface does. */
   async answer(replaySubject: Json | undefined, fill: Json): Promise<Played> {
-    if (this.#surface === "chatgpt")
-      return this.played("provide_battle_input", { fill });
-    const subject = replaySubject ?? this.#subject;
-    this.#subject = subject;
-    const { refused, json } = await this.call("fill_battle_hole", {
-      subject,
-      fill,
-    });
-    // A window of what a finished Reaction interrupted: the refusal names it.
-    if (refused && Schema.is(OtherSubjectPendingSchema)(json))
-      this.#subject = json.operation.result.details.pendingSubject;
-    return refused
-      ? this.played("fill_battle_hole", { subject: this.#subject, fill })
-      : Schema.decodeUnknownSync(PlayedSchema)(json);
+    this.#subject = replaySubject ?? this.#subject;
+    const { refused, text, json } = await this.tries(fill);
+    if (refused) throw new Error(`answer: ${text}`);
+    return Schema.decodeUnknownSync(PlayedSchema)(json);
   }
 
-  /** Sends an answer that may be wrong, and returns what the tools say to it. */
+  /**
+   * Sends an answer that may be wrong, and returns what the tools say to it.
+   * A refusal that names a pending Reaction or interrupted window sends the
+   * answer there.
+   */
   async tries(fill: Json) {
-    return this.#surface === "chatgpt"
-      ? this.call("provide_battle_input", { fill })
-      : this.call("fill_battle_hole", { subject: this.#subject, fill });
+    if (this.#surface === "chatgpt")
+      return this.call("provide_battle_input", { fill });
+    const sent = await this.call("fill_battle_hole", {
+      subject: this.#subject,
+      fill,
+    });
+    if (!sent.refused || !Schema.is(OtherSubjectPendingSchema)(sent.json))
+      return sent;
+    this.#subject = sent.json.operation.result.details.pendingSubject;
+    return this.call("fill_battle_hole", { subject: this.#subject, fill });
   }
 
   /**

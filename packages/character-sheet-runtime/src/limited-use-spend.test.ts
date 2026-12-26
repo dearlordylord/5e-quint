@@ -4,7 +4,10 @@ import {
   completeSupportedProgressionDraft,
   testProgression,
 } from "@dnd/character-creation-runtime/test-support";
-import { creationChoiceOptionId } from "@dnd/character-creation-runtime";
+import {
+  creationChoiceOptionId,
+  GIANT_ANCESTRY_CHOICE_KEY,
+} from "@dnd/character-creation-runtime";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import type { UnitRecord } from "@dnd/surface/surface/types";
@@ -29,10 +32,11 @@ function createdBuild(
   className: string,
   species: string,
   level: number,
+  giantAncestry?: string,
 ): Build {
   const result = finalizeCharacterDraft({
     draft: completeSupportedProgressionDraft({
-      draftId: `limited-use-spend-${className}-${species}-${level}`,
+      draftId: `limited-use-spend-${className}-${species}-${level}-${giantAncestry ?? ""}`,
       unitLibrary,
       speciesUnitId: unitId(species),
       progression: testProgression(
@@ -41,6 +45,11 @@ function createdBuild(
         level,
       ),
       fixtureOptionIds: (source) => {
+        if (
+          giantAncestry !== undefined &&
+          source.choiceKey === GIANT_ANCESTRY_CHOICE_KEY
+        )
+          return [creationChoiceOptionId(giantAncestry)];
         if (source.choiceKey === "class_feature_ability_score_increase_choice")
           return [creationChoiceOptionId("ability_score:con:+2:max20")];
         if (source.choiceKey === "class_feature_feat_choice")
@@ -284,6 +293,17 @@ describe("Character Sheet runtime / spend a limited use outside a battle", () =>
     expect(pool(sheet, trait)).toBeUndefined();
     expect(failureMessage(spend(sheet, trait))).toBe(
       "Giant Ancestry can't be used on the Character Sheet or in a battle yet: the table applies the chosen benefit and counts its uses.",
+    );
+  });
+
+  test("Fire's Burn counts its uses, and the refusal says that a battle spends them", () => {
+    const sheet = sheetFor(
+      createdBuild("fighter", "species_goliath", 5, "fires_burn"),
+    );
+    const trait = "species_goliath_giant_ancestry";
+    expect(pool(sheet, trait)).toMatchObject({ count: 3, expended: 0 });
+    expect(failureMessage(spend(sheet, trait))).toBe(
+      "Giant Ancestry is used in a battle, when the character hits with an attack roll: the Character Sheet can't spend its uses outside one.",
     );
   });
 

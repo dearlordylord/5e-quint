@@ -148,13 +148,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -201,13 +194,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -281,13 +267,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -334,13 +313,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -471,13 +443,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -524,13 +489,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -611,13 +569,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -664,13 +615,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -742,13 +686,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -795,13 +732,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -873,13 +803,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -926,13 +849,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -1004,13 +920,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -1057,13 +966,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -1135,13 +1037,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -1188,13 +1083,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -1270,13 +1158,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -1323,13 +1204,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -1494,13 +1368,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -1547,13 +1414,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -1682,13 +1542,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -1735,13 +1588,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -1813,13 +1659,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -1866,13 +1705,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -1944,13 +1776,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -1997,13 +1822,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -2134,13 +1952,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -2187,13 +1998,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -2274,13 +2078,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -2327,13 +2124,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -2405,13 +2195,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -2458,13 +2241,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -2536,13 +2312,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -2589,13 +2358,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -2722,13 +2484,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -2775,13 +2530,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -2853,13 +2601,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -2906,13 +2647,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -2984,13 +2718,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -3037,13 +2764,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -3115,13 +2835,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -3168,13 +2881,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -3246,13 +2952,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -3299,13 +2998,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -3377,13 +3069,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -3430,13 +3115,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -3512,13 +3190,6 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -3565,13 +3236,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
               "stepAction": "step"
             },
             {

@@ -5759,10 +5759,46 @@ const giantAncestryOptionSchema = <
     displayName: surfaceIdentity(Schema.Literal(displayName), "displayName"),
   });
 
+const giantAncestryAfterHitOptionSchema = <
+  const Id extends string,
+  const DisplayName extends string,
+  const AfterHit extends Schema.Top,
+>(
+  id: Id,
+  displayName: DisplayName,
+  afterHit: AfterHit,
+) =>
+  Schema.Struct({
+    id: surfaceIdentity(Schema.Literal(id), "id"),
+    displayName: surfaceIdentity(Schema.Literal(displayName), "displayName"),
+    afterHit,
+  });
+
+/** "When you hit a target with an attack roll and deal damage to it". */
+const GIANT_ANCESTRY_AFTER_HIT_TRIGGER = Schema.Literal(
+  "attack_roll_hit_dealing_damage",
+);
+
+const giantAncestryAfterHitDamageSchema = <
+  const DieSize extends number,
+  const DamageType extends string,
+>(
+  dieSize: DieSize,
+  damageType: DamageType,
+) =>
+  Schema.Struct({
+    dice: Schema.Struct({
+      dice: Schema.Literal(1),
+      dieSize: Schema.Literal(dieSize),
+    }),
+    damageType: Schema.Literal(damageType),
+  });
+
 /**
  * A species trait whose benefit is chosen when the species is chosen, with
  * Proficiency Bonus uses per Long Rest: Giant Ancestry (SRD 5.2.1
- * character-origins.md, Goliath). The options carry only their identity.
+ * character-origins.md, Goliath). The benefits after a hit carry their effect;
+ * the others carry only their identity.
  */
 const speciesAncestryBenefitChoiceMechanicsFields = codecFields({
   family: Schema.Literal("species_ancestry_benefit_choice"),
@@ -5775,9 +5811,40 @@ const speciesAncestryBenefitChoiceMechanicsFields = codecFields({
   resetCadence: Schema.Struct({ kind: Schema.Literal("long_rest") }),
   options: Schema.Tuple([
     giantAncestryOptionSchema("clouds_jaunt", "Cloud's Jaunt"),
-    giantAncestryOptionSchema("fires_burn", "Fire's Burn"),
-    giantAncestryOptionSchema("frosts_chill", "Frost's Chill"),
-    giantAncestryOptionSchema("hills_tumble", "Hill's Tumble"),
+    giantAncestryAfterHitOptionSchema(
+      "fires_burn",
+      "Fire's Burn",
+      Schema.Struct({
+        trigger: GIANT_ANCESTRY_AFTER_HIT_TRIGGER,
+        damage: giantAncestryAfterHitDamageSchema(10, "fire"),
+      }),
+    ),
+    giantAncestryAfterHitOptionSchema(
+      "frosts_chill",
+      "Frost's Chill",
+      Schema.Struct({
+        trigger: GIANT_ANCESTRY_AFTER_HIT_TRIGGER,
+        damage: giantAncestryAfterHitDamageSchema(6, "cold"),
+        speed: Schema.Struct({
+          change: Schema.Struct({
+            kind: Schema.Literal("reduce"),
+            feet: Schema.Literal(10),
+          }),
+          expires: Schema.Literal("start_of_your_next_turn"),
+        }),
+      }),
+    ),
+    giantAncestryAfterHitOptionSchema(
+      "hills_tumble",
+      "Hill's Tumble",
+      Schema.Struct({
+        trigger: GIANT_ANCESTRY_AFTER_HIT_TRIGGER,
+        condition: Schema.Struct({
+          condition: Schema.Literal("prone"),
+          targetSizeAtMost: Schema.Literal("large"),
+        }),
+      }),
+    ),
     giantAncestryOptionSchema("stones_endurance", "Stone's Endurance"),
     giantAncestryOptionSchema("storms_thunder", "Storm's Thunder"),
   ]),

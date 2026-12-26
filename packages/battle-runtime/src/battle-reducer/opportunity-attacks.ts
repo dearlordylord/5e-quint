@@ -16,6 +16,7 @@ import { attackWithSettledStraightMovementRider } from "./stat-block-straight-mo
 import { attackSmothersInsteadOfDamage } from "./stat-block-smothering.ts";
 import { attackHitRiders } from "./stat-block-attack-hit-riders.ts";
 import { weaponLandingOrMovementFactIssue } from "./attack-forced-movement-fact.ts";
+import { reactionAttackWardResult } from "./reaction-attack-ward.ts";
 // Opportunity attack resolution owns the movement-triggered Reaction procedure.
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_GRAZE
@@ -510,6 +511,17 @@ function reactionAttackAfterRollResult(input: {
 function prepareReactionAttackRoll(
   input: ReactionAttackCommandContext,
 ): ReactionAttackRollPreparation {
+  const ward = reactionAttackWardResult({
+    state: input.input.state,
+    subject: input.input.subject,
+    fills: input.input.fills,
+    targetHole: fixedReactionAttackTargetHole(
+      input.input.state,
+      input.input.subject,
+      input.attack,
+    ),
+  });
+  if (ward !== null) return { tag: "result", result: ward };
   const requiredRollMode = requiredAttackRollMode(
     input.input.state,
     input.input.subject.reactorId,

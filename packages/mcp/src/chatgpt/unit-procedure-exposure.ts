@@ -46,6 +46,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   d20TestFeatureDie: boundContinuation(),
   failedSavingThrowReroll: boundContinuation(),
   failedSavingThrowReactionReroll: boundContinuation(),
+  giantAncestryAfterHit: boundContinuation(),
   grappler: internal(),
   hideActionObscurementPermission: internal(),
   huntersPrey: boundContinuation(),
@@ -230,6 +231,7 @@ export const UNIT_SUPPORT_EXPOSURE = {
   cunningStrikeOptionGrant: UNIT_PROCEDURE_EXPOSURE["cunningStrikeOptionGrant"],
   druidWildCompanionSpellCast:
     UNIT_PROCEDURE_EXPOSURE["druidWildCompanionSpellCast"],
+  giantAncestryAfterHit: UNIT_PROCEDURE_EXPOSURE["giantAncestryAfterHit"],
   huntersPrey: UNIT_PROCEDURE_EXPOSURE["huntersPrey"],
   sleepless: UNIT_PROCEDURE_EXPOSURE["sleepless"],
   markedCreatureDefensesDisclosure:

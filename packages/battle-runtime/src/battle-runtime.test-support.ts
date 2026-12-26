@@ -1427,10 +1427,13 @@ export function fighterVsGoblinBattle(input?: {
   >["attack"];
   /** The Goblin's stat block, when a test needs another one (a Huge one). */
   readonly targetStatBlock?: StatBlockRecord;
+  /** Others in the battle, listed before the Fighter and the Goblin. */
+  readonly others?: Parameters<typeof startBattle>[0]["combatants"];
 }): BattleState {
   return startBattleRight({
     battleId: battleId("battle-attack"),
     combatants: [
+      ...(input?.others ?? []),
       characterSeed({
         initiative: 20,
         ...(input?.characterUnitRefs === undefined
