@@ -4,7 +4,8 @@ import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.spell-slot-healing-modifier
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3PUTB-03 cleric_disciple_of_life
 // UNIT-IDENTITY-REPLAY: L3PUTB-03 cleric_disciple_of_life doSlotHealingModifier doNonModifierSlotHealing doNonSlotHealingExcluded doEachCreatureHealed
-import { Hp } from "@dnd/shared/types";
+import { abilityModifier, Hp } from "@dnd/shared/types";
+import { classSpellListForSpellcastingClassRecord } from "@dnd/surface/surface/unit-catalog";
 import { Result } from "effect";
 
 import {
@@ -23,12 +24,12 @@ import {
   spellCasterId,
   spellTargetId,
   unitLibrary,
+  type ActionSpellAct,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import { requireHole } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   bonusSpellAct,
-  maybeSpellAct,
   spellAct,
   spellTargetFill,
   spellTargetListFill,
@@ -40,7 +41,12 @@ import {
   classLevel,
   resolveBattleSubject,
 } from "./unit-profile-admission.test-support.ts";
-import type { BattleResolutionResult, BattleUnitRef } from "./index.ts";
+import {
+  battleActSpellPresentation,
+  discoverBattleActs,
+  type BattleResolutionResult,
+  type BattleUnitRef,
+} from "./index.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 
 type DiscipleOfLifeLastResult =
@@ -66,6 +72,9 @@ type DiscipleOfLifeProjection = {
 };
 
 const discipleOfLifeUnit = unitLibrary.requireUnit(clericDiscipleOfLifeUnitId);
+const magicInitiateClericUnit = unitLibrary.requireUnit(
+  "feat_magic_initiate_cleric",
+);
 const discipleOfLifeUnitRef = requireDiscipleOfLifeUnitRef();
 const [secondTargetId] = massHealingTargetIds.slice(1);
 if (secondTargetId === undefined) {
@@ -92,7 +101,7 @@ defineSelectedIdentityReplayAndQntReplay({
     spellSlotsRemaining: "int",
     lastResult: "variant",
   },
-  initialProjection: expectedProjection(),
+  initialProjection: projectBattleState(discipleOfLifeBattle().state, "init"),
   units: [
     {
       unitId: clericDiscipleOfLifeUnitId,
@@ -123,7 +132,11 @@ defineSelectedIdentityReplayAndQntReplay({
           actionName: "doNonSlotHealingExcluded",
           discover: () =>
             projectBattleState(
-              noSlotHealingCantripExcludedBattle(),
+              resolveCureWounds(magicInitiateCureWoundsBattle(), {
+                targetId: spellTargetId,
+                dice: [1, 1],
+                act: cureWoundsFreeCastAct,
+              }),
               "nonSlotHealingExcluded",
             ),
         },
@@ -141,18 +154,6 @@ defineSelectedIdentityReplayAndQntReplay({
     },
   ],
 });
-
-function expectedProjection(
-  overrides: Partial<DiscipleOfLifeProjection> = {},
-): DiscipleOfLifeProjection {
-  return {
-    targetHp: 1,
-    secondTargetHp: 1,
-    spellSlotsRemaining: 1,
-    lastResult: "init",
-    ...overrides,
-  };
-}
 
 function projectBattleState(
   state: BattleState,
@@ -198,17 +199,54 @@ function healingBattleWithoutModifier(): BattleRuntimeSession {
   });
 }
 
-const syntheticHealingCantripUnitId = "synthetic_healing_cantrip";
-
-function noSlotHealingCantripExcludedBattle(): BattleState {
-  const session = spellBattle({
-    cantrips: [syntheticHealingCantrip()],
+// Magic Initiate casts its level 1 spell once without a spell slot
+// (feats.md:39), so Disciple of Life does not apply (classes.md:2966).
+function magicInitiateCureWoundsBattle(): BattleRuntimeSession {
+  const cureWounds = spellRecord(cureWoundsUnitId);
+  const cleric = unitLibrary.requireUnit("class_cleric");
+  if (
+    magicInitiateClericUnit.kind !== "feat" ||
+    magicInitiateClericUnit.mechanics.family !== "magic_initiate" ||
+    cleric.kind !== "class" ||
+    cleric.className !== "cleric" ||
+    cleric.spellcasting === undefined
+  ) {
+    throw new Error(
+      "Expected Magic Initiate (Cleric) and its published spell list.",
+    );
+  }
+  return spellBattle({
     casterClassLevels: [{ className: "cleric", level: classLevel(3) }],
-    casterUnitRefs: [discipleOfLifeUnitRef],
+    casterUnitRefs: [
+      discipleOfLifeUnitRef,
+      { unit: magicInitiateClericUnit, supportProfiles: [] },
+    ],
     casterUnitFeatures: [
       characterBattleFeatureInitForTest(discipleOfLifeUnit, [
         { className: "cleric", level: classLevel(3) },
       ]),
+    ],
+    casterResources: [
+      {
+        unit: magicInitiateClericUnit,
+        spellAccessFreeCast: { spellId: cureWounds.id, count: 1 },
+        usesRemaining: 1,
+      },
+    ],
+    casterSpellAccesses: [
+      {
+        source: {
+          tag: "feat",
+          sourceUnit: magicInitiateClericUnit,
+          spellList: {
+            className: "cleric",
+            ...classSpellListForSpellcastingClassRecord(cleric),
+          },
+        },
+        spellcastingAbilityModifier: abilityModifier(3),
+        cantrips: [spellRecord("sacred_flame"), spellRecord("spare_the_dying")],
+        levelOneSpell: cureWounds,
+      },
     ],
     spellSlots: [{ spellLevel: 1, count: 1 }],
     targetHp: 1,
@@ -217,27 +255,23 @@ function noSlotHealingCantripExcludedBattle(): BattleState {
     extraTargetMaxHp: 20,
     extraTargetIds: [secondTargetId],
   });
-  const act = maybeSpellAct({
-    session,
-    spellId: syntheticHealingCantripUnitId,
-  });
-  if (act !== undefined) {
-    throw new Error("No-slot healing cantrip must not admit a healing act.");
-  }
-  return session.state;
 }
 
-function syntheticHealingCantrip(): ReturnType<typeof spellRecord> {
-  const cureWounds = spellRecord(cureWoundsUnitId);
-  return {
-    ...cureWounds,
-    id: parseSharedUnitId(syntheticHealingCantripUnitId),
-    name: "Synthetic Healing Cantrip",
-    mechanics: {
-      ...cureWounds.mechanics,
-      level: 0,
+function cureWoundsFreeCastAct(session: BattleRuntimeSession): ActionSpellAct {
+  const act = discoverBattleActs(session).find(
+    (candidate): candidate is ActionSpellAct => {
+      const invocation = battleActSpellPresentation(candidate)?.invocation;
+      return (
+        candidate.subject.tag === "actionSpell" &&
+        invocation?.spellId === cureWoundsUnitId &&
+        invocation.tag === "spellAccessFreeCast"
+      );
     },
-  };
+  );
+  if (act === undefined) {
+    throw new Error("Expected the Magic Initiate free cast of Cure Wounds.");
+  }
+  return act;
 }
 
 function resolveCureWounds(
@@ -245,9 +279,11 @@ function resolveCureWounds(
   input: {
     readonly targetId: CombatantId;
     readonly dice: readonly number[];
+    readonly act?: (session: BattleRuntimeSession) => ActionSpellAct;
   },
 ): BattleState {
-  const act = spellAct({ session, spellId: cureWoundsUnitId });
+  const act =
+    input.act?.(session) ?? spellAct({ session, spellId: cureWoundsUnitId });
   const targetHole = requireHole(act.initialHoles, "targetChoice");
   const target = spellTargetFill(
     targetHole,

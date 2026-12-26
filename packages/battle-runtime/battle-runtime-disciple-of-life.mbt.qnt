@@ -27,13 +27,12 @@ module battleRuntimeDiscipleOfLifeMbt {
   pure def qSpellSlotsRemaining: int = qState.qSpellSlotsRemaining
   pure def qScenarioOutcome: DiscipleOfLifeScenarioOutcome = qState.qScenarioOutcome
 
-  pure val witnessedSlotLevel: int = 3
-  pure val witnessedDiscipleBonus: int =
+  pure def discipleBonus(spellCastWithSpellSlot: bool, spellSlotLevel: int): int =
     discipleOfLifeAdditionalHitPoints({
-      spellCastWithSpellSlot: true,
+      spellCastWithSpellSlot: spellCastWithSpellSlot,
       spellRestoresHitPoints: true,
       healedOnCastTurn: true,
-      spellSlotLevel: witnessedSlotLevel,
+      spellSlotLevel: spellSlotLevel,
     })
 
   action recordProjection(
@@ -58,7 +57,7 @@ module battleRuntimeDiscipleOfLifeMbt {
 
   action doSlotHealingModifier = all {
     qScenarioOutcome == Init,
-    recordProjection(4 + witnessedDiscipleBonus, 1, 0, SlotHealingModifier,
+    recordProjection(6 + discipleBonus(true, 1), 1, 0, SlotHealingModifier,
     witnessResolved(DiscipleOfLife),
   ),
   }
@@ -72,14 +71,14 @@ module battleRuntimeDiscipleOfLifeMbt {
 
   action doNonSlotHealingExcluded = all {
     qScenarioOutcome == Init,
-    recordProjection(1, 1, 1, NonSlotHealingExcluded,
+    recordProjection(6 + discipleBonus(false, 1), 1, 1, NonSlotHealingExcluded,
     witnessResolved(DiscipleOfLife),
   ),
   }
 
   action doEachCreatureHealed = all {
     qScenarioOutcome == Init,
-    recordProjection(11, 11, 0, EachCreatureHealed,
+    recordProjection(6 + discipleBonus(true, 3), 6 + discipleBonus(true, 3), 0, EachCreatureHealed,
     witnessResolved(DiscipleOfLife),
   ),
   }

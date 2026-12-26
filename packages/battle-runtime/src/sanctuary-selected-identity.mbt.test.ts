@@ -1,5 +1,7 @@
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
-import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
+import {
+  battleResolutionHolesForTest,
+  resolveBattleSubject,
+} from "./battle-runtime.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.SANCTUARY.TARGETING_INTERDICTION
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L1H-SANCTUARY sanctuary
 // UNIT-IDENTITY-REPLAY: L1H-SANCTUARY sanctuary doCastSanctuaryWardCreation doInterdictDirectAttackFailedSaveLoss doInterdictDirectSpellSuccessfulSavePassThrough doRetargetDirectAttackToLegalReplacement doRejectIllegalReplacementTarget doExcludeAreaEffectFromInterdiction doEndWardOnWardedAttackRoll doEndWardOnWardedSpellCast doEndWardOnWardedDamageDealt
@@ -10,7 +12,6 @@ import { defaultArmorClassState } from "@dnd/shared-algebras/armor-class-algebra
 import {
   abilityModifier,
   attackBonus,
-  DieRollResult,
   Hp,
   movementFeet,
   proficiencyBonus,
@@ -40,7 +41,6 @@ import {
   type BattleResolutionResult,
   type BattleRuntimeSession,
   type BattleState,
-  type BattleProcedureExecutionRef,
   type BattleSubject,
   type CombatantId,
 } from "./index.ts";
@@ -72,6 +72,8 @@ import {
   type BoundTargetingSaveInterdictionEffect,
 } from "./battle-reducer/spell-modifier-binding.ts";
 import {
+  attackRollFill,
+  attackTargetFill,
   damageRollFillWithGroups,
   requireResultHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
@@ -79,6 +81,8 @@ import {
   flamingSphereAreaFill,
   flamingSphereRamMovementFill,
   singleTargetSavingThrowOutcomeFill,
+  spellTargetFill,
+  spellTargetListFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 
 type SanctuarySelectedIdentityLastResult =
@@ -341,7 +345,7 @@ const sanctuaryRouteDriverSchema = {
 const sanctuaryRouteStateCheck = stateCheck(
   normalizeSanctuaryRouteQuintState,
   (spec: SanctuaryRouteProjection, impl: SanctuaryRouteProjection) => {
-    expect(impl).toEqual(spec);
+    expect(withSortedHoles(impl)).toEqual(withSortedHoles(spec));
     return true;
   },
 );
@@ -462,6 +466,18 @@ function createSanctuaryRouteReplayDriver() {
   });
 }
 
+// Quint keeps the holes of a route event in a set, which has no order.
+function withSortedHoles(
+  projection: SanctuaryRouteProjection,
+): SanctuaryRouteProjection {
+  return {
+    ...projection,
+    route: projection.route.map((event) =>
+      "holes" in event ? { ...event, holes: [...event.holes].sort() } : event,
+    ),
+  };
+}
+
 function initialSanctuaryRouteProjection(): SanctuaryRouteProjection {
   return {
     surface: "fresh",
@@ -477,10 +493,11 @@ function observeWardCreationRoute(): SanctuaryRouteProjection {
       state: battle.state,
       subject: act.subject,
       fills: [
-        sanctuaryTargetListFill(
+        spellTargetListFill(
           requireHole(act.initialHoles, "spellTargetList"),
-          wardedId,
-          act.subject.procedureRef,
+          casterId,
+          sanctuaryUnitId,
+          [wardedId],
         ),
       ],
     }),
@@ -498,7 +515,7 @@ function observeDirectAttackLostRoute(): SanctuaryRouteProjection {
   );
   const attack = attackAct(warded, wardedId);
   const targetHole = requireHole(attack.initialHoles, "targetChoice");
-  const targetFill = attackTargetFill(targetHole, wardedId);
+  const targetFill = attackTargetFill(targetHole, attackerId, wardedId);
   const needsSanctuary = requireNeedsHoles(
     resolveBattleSubject({
       state: warded,
@@ -536,7 +553,7 @@ function observeDirectSpellSuccessfulSaveRoute(): SanctuaryRouteProjection {
   );
   const targetFill = spellTargetFill(
     requireHole(act.initialHoles, "targetChoice"),
-    act.subject.procedureRef,
+    fireBoltUnitId,
     casterId,
     wardedId,
   );
@@ -574,7 +591,7 @@ function observeLegalReplacementTargetRoute(): SanctuaryRouteProjection {
   );
   const attack = attackAct(warded, wardedId);
   const targetHole = requireHole(attack.initialHoles, "targetChoice");
-  const targetFill = attackTargetFill(targetHole, wardedId);
+  const targetFill = attackTargetFill(targetHole, attackerId, wardedId);
   const needsSanctuary = requireNeedsHoles(
     resolveBattleSubject({
       state: warded,
@@ -595,7 +612,9 @@ function observeLegalReplacementTargetRoute(): SanctuaryRouteProjection {
           failedOutcome: {
             kind: "newTarget",
             targetId: replacementId,
-            spatialFacts: [attackTargetFact(targetHole, replacementId)],
+            spatialFacts:
+              attackTargetFill(targetHole, attackerId, replacementId)
+                .spatialFacts ?? [],
             replacementTargetKind: "attackRoll",
           },
         }),
@@ -618,7 +637,7 @@ function observeIllegalReplacementTargetRoute(): SanctuaryRouteProjection {
   );
   const attack = attackAct(warded, wardedId);
   const targetHole = requireHole(attack.initialHoles, "targetChoice");
-  const targetFill = attackTargetFill(targetHole, wardedId);
+  const targetFill = attackTargetFill(targetHole, attackerId, wardedId);
   const needsSanctuary = requireNeedsHoles(
     resolveBattleSubject({
       state: warded,
@@ -638,17 +657,20 @@ function observeIllegalReplacementTargetRoute(): SanctuaryRouteProjection {
         failedOutcome: {
           kind: "newTarget",
           targetId: attackerId,
-          spatialFacts: [attackTargetFact(targetHole, attackerId)],
+          spatialFacts:
+            attackTargetFill(targetHole, attackerId, attackerId).spatialFacts ??
+            [],
           replacementTargetKind: "attackRoll",
         },
       }),
     ],
   });
-  if (rejected.tag !== "invalid") {
-    throw new Error(
-      `Expected illegal Sanctuary replacement target to be rejected, got ${rejected.tag}.`,
-    );
-  }
+  expect(rejected).toMatchObject({
+    tag: "invalid",
+    reason: "invalidFill",
+    message:
+      "sanctuary-selected-identity-attacker isn't one of the creatures that the attack or spell can target instead.",
+  });
   return routeProjection("illegalReplacementTarget", [
     battleReducerStartRouteEvent(),
     ...requirePublicRouteEvents(
@@ -704,6 +726,7 @@ function observeAttackRollEarlyEndRoute(): SanctuaryRouteProjection {
   const attack = attackAct(selfWarded, wardedId);
   const targetFill = attackTargetFill(
     requireHole(attack.initialHoles, "targetChoice"),
+    attackerId,
     wardedId,
   );
   const needsAttackRoll = requireNeedsHoles(
@@ -757,7 +780,7 @@ function observeSpellCastEarlyEndRoute(): SanctuaryRouteProjection {
       fills: [
         spellTargetFill(
           requireHole(act.initialHoles, "targetChoice"),
-          act.subject.procedureRef,
+          longstriderUnitId,
           casterId,
           casterId,
         ),
@@ -883,7 +906,7 @@ function projectDirectAttackLost(): SanctuarySelectedIdentityProjection {
   );
   const attack = attackAct(warded, wardedId);
   const targetHole = requireHole(attack.initialHoles, "targetChoice");
-  const targetFill = attackTargetFill(targetHole, wardedId);
+  const targetFill = attackTargetFill(targetHole, attackerId, wardedId);
   const needsSanctuary = requireNeedsHoles(
     resolveBattleSubject({
       state: warded,
@@ -925,7 +948,7 @@ function projectDirectSpellSuccessfulSave(): SanctuarySelectedIdentityProjection
   );
   const targetFill = spellTargetFill(
     requireHole(act.initialHoles, "targetChoice"),
-    act.subject.procedureRef,
+    fireBoltUnitId,
     casterId,
     wardedId,
   );
@@ -970,7 +993,7 @@ function projectLegalReplacementTarget(): SanctuarySelectedIdentityProjection {
   );
   const attack = attackAct(warded, wardedId);
   const targetHole = requireHole(attack.initialHoles, "targetChoice");
-  const targetFill = attackTargetFill(targetHole, wardedId);
+  const targetFill = attackTargetFill(targetHole, attackerId, wardedId);
   const needsSanctuary = requireNeedsHoles(
     resolveBattleSubject({
       state: warded,
@@ -991,7 +1014,9 @@ function projectLegalReplacementTarget(): SanctuarySelectedIdentityProjection {
           failedOutcome: {
             kind: "newTarget",
             targetId: replacementId,
-            spatialFacts: [attackTargetFact(targetHole, replacementId)],
+            spatialFacts:
+              attackTargetFill(targetHole, attackerId, replacementId)
+                .spatialFacts ?? [],
             replacementTargetKind: "attackRoll",
           },
         }),
@@ -1018,7 +1043,7 @@ function projectIllegalReplacementTarget(): SanctuarySelectedIdentityProjection 
   );
   const attack = attackAct(warded, wardedId);
   const targetHole = requireHole(attack.initialHoles, "targetChoice");
-  const targetFill = attackTargetFill(targetHole, wardedId);
+  const targetFill = attackTargetFill(targetHole, attackerId, wardedId);
   const needsSanctuary = requireNeedsHoles(
     resolveBattleSubject({
       state: warded,
@@ -1038,17 +1063,20 @@ function projectIllegalReplacementTarget(): SanctuarySelectedIdentityProjection 
         failedOutcome: {
           kind: "newTarget",
           targetId: attackerId,
-          spatialFacts: [attackTargetFact(targetHole, attackerId)],
+          spatialFacts:
+            attackTargetFill(targetHole, attackerId, attackerId).spatialFacts ??
+            [],
           replacementTargetKind: "attackRoll",
         },
       }),
     ],
   });
-  if (rejected.tag !== "invalid") {
-    throw new Error(
-      `Expected illegal Sanctuary replacement target to be rejected, got ${rejected.tag}.`,
-    );
-  }
+  expect(rejected).toMatchObject({
+    tag: "invalid",
+    reason: "invalidFill",
+    message:
+      "sanctuary-selected-identity-attacker isn't one of the creatures that the attack or spell can target instead.",
+  });
 
   return projectBattleState({
     state: warded,
@@ -1112,6 +1140,7 @@ function projectAttackRollEarlyEnd(): SanctuarySelectedIdentityProjection {
   const attack = attackAct(selfWarded, wardedId);
   const targetFill = attackTargetFill(
     requireHole(attack.initialHoles, "targetChoice"),
+    attackerId,
     wardedId,
   );
   const needsAttackRoll = requireNeedsHoles(
@@ -1165,7 +1194,7 @@ function projectSpellCastEarlyEnd(): SanctuarySelectedIdentityProjection {
       fills: [
         spellTargetFill(
           requireHole(act.initialHoles, "targetChoice"),
-          act.subject.procedureRef,
+          longstriderUnitId,
           casterId,
           casterId,
         ),
@@ -1337,10 +1366,11 @@ function castSanctuary(state: BattleState, targetId: CombatantId): BattleState {
       state,
       subject: act.subject,
       fills: [
-        sanctuaryTargetListFill(
+        spellTargetListFill(
           requireHole(act.initialHoles, "spellTargetList"),
-          targetId,
-          act.subject.procedureRef,
+          casterId,
+          sanctuaryUnitId,
+          [targetId],
         ),
       ],
     }),
@@ -1502,116 +1532,6 @@ function endTurnFor(state: BattleState, actorId: CombatantId): BattleState {
     }),
   );
   return resolved.state;
-}
-
-function sanctuaryTargetListFill(
-  hole: Extract<BattleHole, { readonly kind: "spellTargetList" }>,
-  targetId: CombatantId,
-  sourceProcedureRef: BattleProcedureExecutionRef,
-): Extract<BattleFill, { readonly kind: "spellTargetList" }> {
-  return {
-    kind: "spellTargetList",
-    holeId: hole.holeId,
-    value: { targetIds: [targetId] },
-    spatialFacts: [
-      {
-        kind: "spellTarget",
-        casterId,
-        targetId,
-        sourceProcedureRef,
-      },
-    ],
-  };
-}
-
-function attackTargetFill(
-  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
-  targetId: CombatantId,
-): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value: targetId,
-    ...(hole.relationshipFactRequest?.kind === "attackRollTargetIsEnemy"
-      ? {
-          relationshipFacts: [
-            {
-              kind: "attackRollTargetIsEnemy" as const,
-              attackerId: hole.relationshipFactRequest.attackerId,
-              targetId,
-              targetIsEnemy: true,
-            },
-          ],
-        }
-      : {}),
-    spatialFacts: [attackTargetFact(hole, targetId)],
-  };
-}
-
-function spellTargetFill(
-  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
-  sourceProcedureRef: BattleProcedureExecutionRef,
-  casterIdValue: CombatantId,
-  targetId: CombatantId,
-): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value: targetId,
-    ...(hole.relationshipFactRequest?.kind === "attackRollTargetIsEnemy"
-      ? {
-          relationshipFacts: [
-            {
-              kind: "attackRollTargetIsEnemy" as const,
-              attackerId: hole.relationshipFactRequest.attackerId,
-              targetId,
-              targetIsEnemy: true,
-            },
-          ],
-        }
-      : {}),
-    spatialFacts: [
-      {
-        kind: "spellTarget",
-        casterId: casterIdValue,
-        targetId,
-        sourceProcedureRef,
-      },
-    ],
-  };
-}
-
-function attackTargetFact(
-  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
-  targetId: CombatantId,
-) {
-  if (hole.attack === undefined) {
-    throw new Error("Expected bound Sanctuary attack selection.");
-  }
-  return {
-    kind: "attackTargetDistance" as const,
-    actorId: attackerId,
-    targetId,
-    distanceFeet: movementFeet(5),
-    ...hole.attack.selection,
-  };
-}
-
-function attackRollFill(
-  hole: Extract<BattleHole, { readonly kind: "attackRoll" }>,
-  value: { readonly total: number; readonly naturalD20: number },
-): Extract<BattleFill, { readonly kind: "attackRoll" }> {
-  return {
-    kind: "attackRoll",
-    holeId: hole.holeId,
-    value: {
-      total: value.total,
-      d20TestRoll: {
-        tag: "single",
-        naturalD20: DieRollResult(value.naturalD20),
-      },
-    },
-  };
 }
 
 function savingThrowOutcomeFill(
