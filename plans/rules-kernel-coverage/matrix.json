@@ -1,8 +1,8 @@
 {
   "summary": {
     "total": 289,
-    "covered": 273,
-    "open": 9,
+    "covered": 272,
+    "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
@@ -12,9 +12,9 @@
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 273,
+      "covered": 272,
       "needs-qnt-owner": 5,
-      "needs-parity-witness": 4,
+      "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
       "boundary-only": 5,
       "unsupported-by-admission": 2
@@ -4851,13 +4851,6 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-interrupt-lifecycle-continuation-boundaries.test.ts"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/interrupt-stack-resume.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-interrupt-stack-resume.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-reaction-graze.test.ts"
         }
@@ -4878,7 +4871,7 @@
         "packages/battle-runtime/battle-runtime-replay-equivalence.qnt",
         "packages/battle-runtime/battle-runtime-interrupt-bridge.qnt"
       ],
-      "reason": "This row covers the reducer protocol shape beyond the single Reaction offer. The reaction-window owner projects trigger-discriminated interrupt frames through the existing rule-core ReactionWindowState depth, decline, and advance-continuation semantics. The focused attack-damage and triggered-reaction owners resume suspended non-spell procedures; the actor-parametric Opportunity Attack owner carries reactor and provoker direction through accepted movement continuations; the Hellish Rebuke owner carries damager and damaged-reactor direction through Reaction, Spell Slot, save-gated damage, close, and resume; Counterspell owners resume the exact triggering spell family; and the replay-equivalence owner combines the recorded continuation subject/fills with newly supplied suffix fills. The focused interrupt-stack witness covers nested decline, active Spell Effect mutation, and replay-from-root equivalence against the production reducer. The SRD anchors Reaction timing and the Attack Roll, Opportunity Attack, Critical Hit, damage, after-damage spell Reaction, and zero-Hit-Point consequence facts retained across this boundary; choosing concrete interrupt stack frames and replay calls is reducer protocol evidence, not a separate RAW ordering interpretation. The reaction Graze witness also checks fabricated and completed checkpoint-owned reaction subjects and nested resume without duplicate damage. Direct release of a held readied spell remains admitted without a checkpoint and is validated by its existing owner.",
+      "reason": "This row covers the reducer protocol shape beyond the single Reaction offer. The reaction-window owner projects trigger-discriminated interrupt frames through the existing rule-core ReactionWindowState depth, decline, and advance-continuation semantics. The focused attack-damage and triggered-reaction owners resume suspended non-spell procedures; the actor-parametric Opportunity Attack owner carries reactor and provoker direction through accepted movement continuations; the Hellish Rebuke owner carries damager and damaged-reactor direction through Reaction, Spell Slot, save-gated damage, close, and resume; Counterspell owners resume the exact triggering spell family; and the replay-equivalence owner combines the recorded continuation subject/fills with newly supplied suffix fills. The former replay took one step through three fixed cases, so it explored no sequence. interrupt-stack-resume.test.ts now checks nested decline, active Spell Effect mutation and replay-from-root equivalence on every change, and action-after-reaction.test.ts compares acts with and without a Reaction in between. The contract tests stay, but no model drives this rule. Issue #1349 decides whether a journal of the action replaces the suspended frames that these owners describe, so a model waits for that decision. The SRD anchors Reaction timing and the Attack Roll, Opportunity Attack, Critical Hit, damage, after-damage spell Reaction, and zero-Hit-Point consequence facts retained across this boundary; choosing concrete interrupt stack frames and replay calls is reducer protocol evidence, not a separate RAW ordering interpretation. The reaction Graze witness also checks fabricated and completed checkpoint-owned reaction subjects and nested resume without duplicate damage. Direct release of a held readied spell remains admitted without a checkpoint and is validated by its existing owner.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-state-execution.ts",
@@ -4890,7 +4883,7 @@
         "packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts",
         "packages/battle-runtime/src/battle-runtime-transaction.ts"
       ],
-      "status": "covered",
+      "status": "needs-parity-witness",
       "surfaceEvidence": [
         ".references/srd-5.2.1/playing-the-game.md#Reactions",
         ".references/srd-5.2.1/playing-the-game.md#Making-an-Attack",
@@ -5069,8 +5062,7 @@
       "kind": "composition",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
+          "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/zero-hit-point-mid-resolution.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.mbt.qnt",
           "stepAction": "step"
@@ -5078,11 +5070,12 @@
       ],
       "profiles": [],
       "qntOwners": [
+        "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.qnt",
         "packages/battle-runtime/battle-runtime-hit-points.qnt",
         "packages/battle-runtime/battle-runtime-concentration.qnt",
         "packages/battle-runtime/battle-runtime-restoration-and-buffs.qnt"
       ],
-      "reason": "This bounded composition witness covers the existing reducer order for same-resolution multi-target spell attack sequencing: Eldritch Blast's first beam damages the concentrating Shield of Faith source, the source succeeds on the damage-triggered Concentration Saving Throw, then dropping to 0 Hit Points applies Unconscious and clears Concentration through the Incapacitated chain. The linked Shield of Faith Armor Class Spell Effect is removed before the second beam attack is evaluated, so an attack total that would miss the shielded target's AC hits the post-teardown target and deals damage. It is fixture-world ordering evidence, not exhaustive multi-target sequencing coverage.",
+      "reason": "One Quint core gives what a beam of Eldritch Blast leaves for the next beam: damage, the drop to 0 Hit Points, Death Saving Throw failures, the end of the source's Concentration and with it the ally's Shield of Faith, and the Armor Class that the next attack roll meets. The model plays two or three beams with nondeterministic targets, rolls and Concentration saves over several turns, and the production battle must ask the same questions and end in the same state. Zero Hit Points in the middle of other spells and of weapon attacks isn't covered.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
@@ -16919,7 +16912,19 @@
       "role": "mbt-fixture"
     },
     {
-      "evidence": "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.mbt.qnt is the focused zero-Hit-Point mid-resolution literal projection witness for a multi-target spell attack sequence where the first target drops to 0 HP, becomes Unconscious, ends Concentration despite a successful damage-triggered Concentration save, tears down a linked Shield of Faith Armor Class Spell Effect, and the later beam is evaluated against the post-teardown target. It is MBT-only parity evidence, not qnt-proof verification evidence.",
+      "evidence": "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.qnt is the rule core for what one beam leaves for the next.",
+      "obligationIds": ["BATTLE.PROTOCOL.ZERO_HIT_POINT_MID_RESOLUTION"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run-test proof owner for the beam core.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution-tests.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.mbt.qnt replays the beam core against production battles.",
       "obligationIds": [],
       "ownerPath": "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.mbt.qnt",
       "role": "mbt-fixture"
@@ -21199,6 +21204,11 @@
       "classification": "exempt",
       "evidence": "Typed witness protocol vocabulary leaf for lightweight battle-runtime MBT witnesses.",
       "ownerPath": "packages/battle-runtime/battle-runtime-witness-protocol.qnt"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.qnt",
+      "role": "semantic-core"
     },
     {
       "category": "leaf-type-vocabulary",
@@ -27439,9 +27449,11 @@
       ],
       "obligationId": "BATTLE.PROTOCOL.ZERO_HIT_POINT_MID_RESOLUTION",
       "proofOnly": [
+        "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution-tests.qnt",
         "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.mbt.qnt"
       ],
       "semanticCore": [
+        "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.qnt",
         "packages/battle-runtime/battle-runtime-hit-points.qnt",
         "packages/battle-runtime/battle-runtime-concentration.qnt",
         "packages/battle-runtime/battle-runtime-restoration-and-buffs.qnt"

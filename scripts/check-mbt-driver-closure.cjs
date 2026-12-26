@@ -238,6 +238,16 @@ const ALLOWLIST = {
     rationale:
       "shared damage and cleanup outcomes depend on mutable source/ward hit points and bond presence",
   },
+  "battle-runtime-cloudkill-area-hazard.mbt.qnt": {
+    classification: "computed oracle",
+    rationale:
+      "each question, the shared save ledger, staged movement damage and the end of the cloud depend on mutable vitals, turn and pending resolution",
+  },
+  "battle-runtime-zero-hit-point-mid-resolution.mbt.qnt": {
+    classification: "computed oracle",
+    rationale:
+      "each beam's Armor Class, damage and Concentration end depend on the vitals and the shield that the beams before it left",
+  },
 };
 
 function listDrivers(dir) {
