@@ -5,6 +5,7 @@ import { spawn } from "node:child_process";
 import readline from "node:readline";
 import { compareCase } from "../compare.mjs";
 import { Battle, Rejected, Unsupported, answerAll, apply, modifier, opening, play } from "../adapters/ts.mjs";
+import { initialReactions, advanceReactions, assertReactions } from "./reaction-ledger.mjs";
 
 /** `oracle-lean --serve`: a case goes in as one line, its log comes out as one. */
 export class Lean {
@@ -77,6 +78,9 @@ export class Duel {
     this.battle.onQuestionCount = checkQuestionCount;
     this.battle.onAutomaticWork = checkAutomaticWork;
     this.log = [opening(this.battle)];
+    this.battle.acceptedFold = { advance: advanceReactions,
+      value: initialReactions(this.setup.roster, this.battle.sheets, this.battle.session.state, this.log[0].state) };
+    assertReactions(this.battle.acceptedFold.value);
     return this.judge([], "start", this.log);
   }
 
@@ -254,6 +258,7 @@ export class Duel {
     try {
       let offset = 0;
       log = [...this.log, ...inputs.map((input) => { const result = play(battle, input, offset); offset += [input].flat().length; return result; })];
+      if (battle.acceptedFold) assertReactions(battle.acceptedFold.value);
       if (!battle.pending && log.at(-1).result === "accepted") {
         checkAttackAction(this.battle.session.state, battle.session.state, this.log.at(-1).state, log.at(-1).state, lines[0], this.battle.sheets[by]);
         checkCommand(this.battle.session.state, battle.session.state, { ...this.log.at(-1).state, currentActorId: this.log.at(-1).state.actor }, { ...log.at(-1).state, currentActorId: log.at(-1).state.actor }, lines[0]);
