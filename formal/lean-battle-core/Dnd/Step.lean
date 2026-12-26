@@ -1114,7 +1114,8 @@ def eligible (rs : RuleSet) (s : State) (ctx : Ctx) (r : CreatureId) (spec : Rea
         (s.creature? ctx.target).any fun e => spec.targetRequires.all (s.meets ctx.target e)) &&
       spec.suits ctx && s.unspoiled ctx r spec && !(spec.chases && rs.slips ctx d) &&
       (!spec.foe || (s.creature? ctx.target).any (·.team != c.team)) && (s.choices ctx r spec c != some []) && (spec.aim != .source || s.willing r ctx.source spec.body) &&
-      (spec.forced || c.lacks spec.price == none && !(spec.verbal && s.hushed ctx.facts r))
+      (spec.forced || c.lacks spec.price == none &&
+        (spec.price.budget.bonusActions == 0 || s.actorId? == some r) && !(spec.verbal && s.hushed ctx.facts r))
   | _, _ => false
 
 /-- The source of a reaction's body, see `ReactionSpec.onBehalf`. -/
