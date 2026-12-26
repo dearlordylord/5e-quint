@@ -1,0 +1,73 @@
+# A deeper run of the model-based suite than pull requests get, with new seeds each night.
+# Not a required check: a red run asks somebody to look.
+name: MBT nightly
+
+on:
+  schedule:
+    - cron: "47 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mbt-nightly-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  mbt:
+    name: Deep model-based run
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      MBT_WORKERS: "4"
+      MBT_TRACES: "32"
+      MBT_MAX_SAMPLES: "2000"
+      MBT_REACH_FILE: ${{ github.workspace }}/.quint-cache/reach.jsonl
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up the workspace
+        uses: ./.github/actions/setup-workspace
+
+      - name: Prepare the pinned Quint evaluator
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/prepare-ci-quint-evaluator.mjs
+
+      - name: Replay full traces
+        id: full
+        run: pnpm mbt 2>&1 | tee "$RUNNER_TEMP/mbt-full.log"
+
+      # Quint keeps the longest traces, so only a limit shows a mismatch on a path that ends early.
+      - name: Replay traces of at most 1, 2 and 3 steps
+        if: ${{ !cancelled() && steps.full.conclusion != 'skipped' }}
+        run: |
+          status=0
+          for steps in 1 2 3; do
+            MBT_STEPS=$steps pnpm mbt 2>&1 | tee "$RUNNER_TEMP/mbt-$steps.log" || status=1
+          done
+          exit "$status"
+
+      - name: Compare the actions that no trace took with the known list
+        if: ${{ !cancelled() && steps.full.conclusion != 'skipped' }}
+        run: node scripts/mbt-reach.mjs "$MBT_REACH_FILE" 2>&1 | tee "$RUNNER_TEMP/mbt-reach.log"
+
+      - name: Collect the lines that repeat the failures
+        if: ${{ failure() }}
+        run: grep -h '^\[mbt\] ' "$RUNNER_TEMP"/mbt-*.log | grep -v 'traces, ' > "$RUNNER_TEMP/mbt-reproduce.txt"
+
+      - name: Keep the logs
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: mbt-nightly
+          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/mbt-reproduce.txt
+            ${{ runner.temp }}/mbt-*.log

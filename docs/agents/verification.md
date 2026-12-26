@@ -61,12 +61,38 @@ In a driver for `runMbt`, add a `step` action only if it replays something.
 The `run` of quint-connect skips such a step and its state check instead, so an
 empty `step` handler in those drivers stays until the file moves to `runMbt`.
 
-CI runs only the model-based files that run in
-[hit-order-mbt.yml](../../.github/workflows/hit-order-mbt.yml). Whoever changes a
-model, its driver or the runtime behavior it checks runs that model's file and
-says in the PR which files ran. Some files already fail on master
-([#1443](https://github.com/dearlordylord/5e-quint/issues/1443)): compare a failure
-with the base before you change a driver or an expectation.
+CI runs the whole suite on every pull request
+([mbt.yml](../../.github/workflows/mbt.yml)). The
+[nightly run](../../.github/workflows/mbt-nightly.yml) replays 32 traces for each
+test. It then repeats the suite with `MBT_STEPS` 1, 2 and 3, because Quint keeps
+the longest traces and so hides a mismatch on a path that ends early. Every run
+draws a new seed. It starts and, if it fails, ends with the line that repeats it.
+
+A red test that waits for an issue stands in
+[mbt-known-red.json](../../scripts/mbt-known-red.json), with the issue number.
+`pnpm mbt` still runs and names it. The run fails on any other red test, and on
+an entry whose test passes, is renamed or is deleted, so a repair also removes
+its entry. The run ignores a passing entry if `MBT_STEPS` is set, because a short
+trace may end before the mismatch. `onlySomeSeeds` marks a test that passes at some seeds; only a run with
+32 or more traces, such as the nightly one, fails when it passes. Do not add an
+entry for a failure that your change causes.
+
+The nightly run also names the actions of a driver that no trace took.
+[mbt-known-unreached.json](../../scripts/mbt-known-unreached.json) lists the known
+gaps, and a new one fails the run. Close a gap with an init or a step action that
+leads to it, then remove its entry. To see the gaps of one file:
+
+```sh
+MBT_REACH_FILE=/tmp/reach.jsonl MBT_TRACES=32 pnpm mbt FILE
+node scripts/mbt-reach.mjs /tmp/reach.jsonl
+```
+
+The report leaves out calls that fail and tests that call `run` from
+quint-connect. It counts the calls of a file together, so it misses an action that
+only one of several specs with that action name reaches.
+
+A test that needs the end of its trace, for example because it checks that every
+action ran, sets `needsAllSteps`. `MBT_STEPS` then does not shorten it.
 
 A result qualifies the inputs and scope it actually exercised. Before reusing it,
 compare source, generated artifacts, configuration, dependencies, and any external
