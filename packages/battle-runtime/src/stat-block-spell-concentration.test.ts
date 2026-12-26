@@ -85,7 +85,8 @@ function damageState(dead: boolean): BattleState {
   const damageAmount = dead ? Number(caster.maxHp) * 3 : 1;
   const hole = concentrationSavingThrowHole(battle.state, caster, damageAmount);
   if (hole === null) throw new Error("Expected Concentration saving throw.");
-  const fill = concentrationSavingThrowFill(hole, false);
+  // A failed save would end Concentration too, so only death may end it here.
+  const fill = concentrationSavingThrowFill(hole, dead);
   if (fill.kind !== "concentrationSavingThrow")
     throw new Error("Expected typed Concentration saving throw fill.");
   return applyBattleHitPointDamage({

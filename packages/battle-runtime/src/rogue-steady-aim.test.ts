@@ -108,7 +108,10 @@ const tableRows: ReadonlyArray<
       lastResult: "resolved",
     }),
   ],
-  [["doEndTurnCleanup"], expectedSteadyAim({ lastResult: "resolved" })],
+  [
+    ["doSteadyAim", "doEndTurnCleanup"],
+    expectedSteadyAim({ lastResult: "resolved" }),
+  ],
   [
     ["doRejectAfterMoved"],
     expectedSteadyAim({
