@@ -53,6 +53,7 @@ module battleRuntimeFlamingSphereHazardRam {
         trigger: FlamingSphereTrigger,
         ability: FlamingSphereSavingThrowAbility,
         dc: int,
+        roll: PersistentAreaSaveRoll,
       })
     | FlamingSphereDamageQuestion({
         creature: FlamingSphereCreature,
@@ -188,6 +189,8 @@ module battleRuntimeFlamingSphereHazardRam {
         trigger: trigger,
         ability: FlamingSphereDexteritySave,
         dc: battle.spellSaveDc,
+        // Nothing in this battle changes it.
+        roll: persistentAreaPlainSaveRoll,
       }),
     }
 

@@ -47,6 +47,7 @@ module battleRuntimeMoonbeamMovableZone {
         creature: MoonbeamCreature,
         ability: MoonbeamSavingThrowAbility,
         dc: int,
+        roll: PersistentAreaSaveRoll,
       })
     | MoonbeamDamageQuestion({
         creature: MoonbeamCreature,
@@ -152,6 +153,8 @@ module battleRuntimeMoonbeamMovableZone {
         creature: battle.acting,
         ability: MoonbeamConstitutionSave,
         dc: battle.spellSaveDc,
+        // Nothing in this battle changes it, and a Beast form is no exception.
+        roll: persistentAreaPlainSaveRoll,
       }),
     }
 

@@ -1,8 +1,9 @@
 /**
  * Plays an area that its caster moves, Moonbeam's Cylinder or the Flaming
  * Sphere, among three creatures who take turns. The two model-based tests share
- * how such a battle's questions are read and answered. Expected values and the
- * choice of an act stay in the tests.
+ * how such a battle's questions are read and answered, and how the parts that
+ * both Quint models have are read. Expected values and the choice of an act stay
+ * in the models and the tests.
  */
 import { movementFeet } from "@dnd/shared/types";
 
@@ -14,6 +15,14 @@ import {
   tryAnswer,
   type BattlePlay,
 } from "./battle-play.test-support.ts";
+import {
+  booleanField,
+  numberFromQuintInt,
+  quintRecordField,
+  quintSet,
+  quintStateRecord,
+  quintVariantMappedValue,
+} from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
   concentrationSavingThrowFill,
   deathSavingThrowFill,
@@ -222,6 +231,16 @@ export function afterConcentrationSave(
   return answered(play, concentrationSavingThrowFill(hole, succeeded));
 }
 
+/** What changes the d20 of a save. */
+export type SaveRoll = {
+  /** Each one that the question shows, "normal" when it shows none. */
+  readonly rollMode: string;
+  /** Terms of the battle's own shape, so that any one differs from none. */
+  readonly bonuses: readonly unknown[];
+  readonly succeedsAutomatically: boolean;
+  readonly failsAutomatically: boolean;
+};
+
 export type ZoneQuestion =
   | { readonly kind: "movement"; readonly maxMoveFeet: number }
   | {
@@ -231,6 +250,7 @@ export type ZoneQuestion =
       readonly ability: string;
       /** What the question shows: a number, not whose spell sets it. */
       readonly dc: number | string;
+      readonly roll: SaveRoll;
     }
   | {
       readonly kind: "damage";
@@ -262,6 +282,14 @@ export function askedQuestion({ battle }: ZonePlay): ZoneQuestion | null {
       trigger: hole.movableZone.trigger,
       ability: hole.ability,
       dc: hole.dc.kind === "fixed" ? Number(hole.dc.dc) : hole.dc.kind,
+      roll: {
+        rollMode:
+          hole.targetRollModes.map(({ rollMode }) => rollMode).join() ||
+          "normal",
+        bonuses: hole.targetBonuses,
+        succeedsAutomatically: hole.targetAutomaticSuccesses !== undefined,
+        failsAutomatically: hole.targetAutomaticFailures.length > 0,
+      },
     };
   if (hole.kind === "rolledDice" && "movableZone" in hole) {
     const { targetId, trigger, damage } = hole.movableZone;
@@ -277,6 +305,8 @@ export function askedQuestion({ battle }: ZonePlay): ZoneQuestion | null {
   throw unexpectedQuestion(hole);
 }
 
+export type HitPoints = Readonly<Record<Creature, number>>;
+
 export type CreatureHitPoints = {
   readonly hitPoints: number;
   readonly temporaryHitPoints: number;
@@ -291,6 +321,44 @@ export function creatureHitPoints(
     CREATURE_IDS[creature],
   );
   return { hitPoints: Number(hp), temporaryHitPoints: Number(tempHp) };
+}
+
+export type QuintRecord = Readonly<Record<string, unknown>>;
+
+export function quintHitPoints(
+  battle: QuintRecord,
+  name: string,
+): CreatureHitPoints {
+  const vitals = quintRecordField(battle, name);
+  return {
+    hitPoints: numberFromQuintInt(vitals["hitPoints"], "hitPoints"),
+    temporaryHitPoints: numberFromQuintInt(
+      vitals["temporaryHitPoints"],
+      "temporaryHitPoints",
+    ),
+  };
+}
+
+/** A `PersistentAreaSaveRoll` of battle-runtime-persistent-area-core.qnt. */
+export function quintSaveRoll(raw: unknown): SaveRoll {
+  const roll = quintStateRecord(raw);
+  return {
+    rollMode: quintVariantMappedValue(
+      roll["rollMode"],
+      "rollMode",
+      {
+        NormalD20TestRoll: "normal",
+        AdvantageD20TestRoll: "advantage",
+        DisadvantageD20TestRoll: "disadvantage",
+      },
+      "roll mode",
+    ),
+    bonuses: quintSet(roll["bonuses"], "bonuses").map((bonus) =>
+      numberFromQuintInt(bonus, "bonuses"),
+    ),
+    succeedsAutomatically: booleanField(roll, "succeedsAutomatically"),
+    failsAutomatically: booleanField(roll, "failsAutomatically"),
+  };
 }
 
 export const casterConcentrates = ({ battle }: ZonePlay): boolean =>

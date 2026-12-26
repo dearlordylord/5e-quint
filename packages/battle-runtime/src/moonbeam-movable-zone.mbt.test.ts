@@ -55,9 +55,13 @@ import {
   CREATURE_IDS,
   creatureHitPoints,
   creatureOf,
+  quintHitPoints,
+  quintSaveRoll,
   zoneDurations,
   type Creature,
   type CreatureHitPoints,
+  type HitPoints,
+  type QuintRecord,
   type ZonePlay,
   type ZoneQuestion,
 } from "./movable-zone-play.test-support.ts";
@@ -92,8 +96,6 @@ const TOO_FAR = {
   message:
     "Movable zone reposition movement distance exceeds the spell's maximum.",
 } as const;
-
-type HitPoints = Readonly<Record<Creature, number>>;
 
 const driverSchema = {
   init: {
@@ -320,8 +322,6 @@ const offers = (play: ZonePlay, druidStands: boolean): Offers => ({
     : null,
 });
 
-type QuintRecord = Readonly<Record<string, unknown>>;
-
 const quintCreature = (raw: unknown): Creature =>
   quintVariantMappedValue(raw, "creature", CREATURE_BY_QUINT_TAG, "creature");
 
@@ -414,6 +414,7 @@ function quintQuestion(raw: unknown): ZoneQuestion | null {
         "saving throw ability",
       ),
       dc: int("dc"),
+      roll: quintSaveRoll(asked["roll"]),
     };
   if (tag === "MoonbeamDamageQuestion")
     return {
