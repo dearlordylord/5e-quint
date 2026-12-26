@@ -1,3 +1,4 @@
+import { Result } from "effect";
 import { describe, expect, expectTypeOf, test } from "vitest";
 import {
   classUnitIdFromUnitId,
@@ -8,8 +9,18 @@ import {
   type CharacterBuild,
   type CharacterBuildClassLevelGain,
 } from "@dnd/character-creation-runtime";
-import { statBlockId, unitId } from "@dnd/shared/game-facts";
-import { Hp, resourceCount, spellSlotLevel } from "@dnd/shared/types";
+import {
+  characterClassLevel,
+  statBlockId,
+  unitId,
+  type StatBlockId,
+} from "@dnd/shared/game-facts";
+import {
+  Hp,
+  resourceCount,
+  spellSlotLevel,
+  type DamageType,
+} from "@dnd/shared/types";
 import {
   buildFor,
   listPreparedSpellGainForNextLevel,
@@ -40,6 +51,11 @@ import {
   CLASS_PREPARED_SPELL_CHOICE_KEY,
 } from "../../character-creation-runtime/src/phase1-manifest.ts";
 import { parseCharacterProgressionShape } from "../../character-creation-runtime/src/character-progression-algebra.ts";
+import {
+  classLevelPathGain,
+  createClassLevelPathBuild,
+} from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
+import { warlockLevelPathScenario } from "../../character-creation-runtime/src/warlock-level-path-scenario.test-support.ts";
 import { druidWarlockCircleLandBookBuild } from "./test-support.test-support.ts";
 import { success } from "./prepared-spell-rest-replacement.test-support.ts";
 
@@ -517,12 +533,21 @@ describe("gaining a class level on a live Character Sheet", () => {
   });
 
   test.each([
-    { druidCircleLandChoice: "polar" },
-    { fiendishResilienceDamageType: "cold" },
-    { druidWildShapeKnownFormStatBlockIds: [] },
+    [
+      { druidCircleLandChoice: "polar" },
+      "Choose Circle of the Land at the level gain only when the feature is gained; later changes require a Long Rest.",
+    ],
+    [
+      { fiendishResilienceDamageType: "cold" },
+      "Choose Fiendish Resilience at the level gain only when the feature is gained; later changes require a Short or Long Rest.",
+    ],
+    [
+      { druidWildShapeKnownFormStatBlockIds: [] },
+      "Choose Wild Shape known forms at the level gain only when the known-form count increases.",
+    ],
   ] as const)(
     "level gain rejects an unsolicited acquisition choice %j without changing the sheet",
-    (choices) => {
+    (choices, message) => {
       const sheet = woundedSheet(buildFor("fighter", 1));
       const snapshot = structuredClone(sheet);
       expect(
@@ -532,10 +557,191 @@ describe("gaining a class level on a live Character Sheet", () => {
           unitLibrary,
           ...choices,
         }),
-      ).toMatchObject({ _tag: "Failure" });
+      ).toMatchObject({ failure: { message } });
       expect(sheet).toStrictEqual(snapshot);
     },
   );
+
+  test("a Fiend Warlock who gains level 10 must choose the first Fiendish Resilience type, never Force", () => {
+    const before = woundedSheet(
+      createClassLevelPathBuild(warlockLevelPathScenario, unitLibrary, 9),
+    );
+    if (before.spellSlotExpenditures === undefined)
+      throw new Error("Expected Pact Magic slot state");
+    const sheet: CharacterSheet = {
+      ...before,
+      pactSlotExpenditure: { expended: resourceCount(2) },
+    };
+    const levelGain = success(
+      classLevelPathGain(warlockLevelPathScenario, unitLibrary, 10),
+    );
+    const gains = (fiendishResilienceDamageType?: DamageType) =>
+      advanceCharacterSheetClassLevel({
+        sheet,
+        levelGain,
+        unitLibrary,
+        ...(fiendishResilienceDamageType === undefined
+          ? {}
+          : { fiendishResilienceDamageType }),
+      });
+    expect(gains()).toMatchObject({
+      failure: {
+        message:
+          "Choose fiendishResilienceDamageType at the level gain when Fiendish Resilience is gained: acid, bludgeoning, cold, fire, lightning, necrotic, piercing, poison, psychic, radiant, slashing, thunder.",
+      },
+    });
+    expect(gains("force")).toMatchObject({
+      failure: {
+        message:
+          "Fiendish Resilience damage type must be a non-Force damage type.",
+      },
+    });
+    const ten = success(gains("cold"));
+    expect(playFacts(ten)).toStrictEqual({
+      ...playFacts(sheet),
+      fiendishResilience: { damageType: "cold" },
+    });
+  });
+
+  test("a Druid who gains Wild Shape names every known form, and more forms never replace a known one", () => {
+    const forms = (...names: readonly string[]) =>
+      names.map((name) => statBlockId(`stat_block_${name}`));
+    const known = forms("rat", "cat", "frog", "weasel");
+    const one = woundedSheet(buildFor("druid", 1));
+    const gainsTwo = (chosen?: readonly StatBlockId[]) =>
+      advanceCharacterSheetClassLevel({
+        sheet: one,
+        levelGain: listGain(one.build),
+        unitLibrary,
+        ...(chosen === undefined
+          ? {}
+          : { druidWildShapeKnownFormStatBlockIds: chosen }),
+      });
+    const fourForms =
+      "Choose druidWildShapeKnownFormStatBlockIds at the level gain: all 4 distinct beast forms that the Druid knows from this level on. Each has Challenge Rating at most 0.25; Fly Speed is forbidden.";
+    const refusal = (result: ReturnType<typeof gainsTwo>) =>
+      Result.isFailure(result) ? result.failure.message : undefined;
+    expect(refusal(gainsTwo())).toContain(fourForms);
+    expect(refusal(gainsTwo(known.slice(1)))).toContain(
+      `Wild Shape known forms must match the Druid's known-form count. ${fourForms}`,
+    );
+    expect(
+      refusal(gainsTwo([...known.slice(1), ...forms("brown_bear")])),
+    ).toContain(
+      `stat_block_brown_bear: Wild Shape known forms cannot exceed the Druid's maximum Challenge Rating. ${fourForms}`,
+    );
+    expect(playFacts(success(gainsTwo(known)))).toStrictEqual({
+      ...playFacts(one),
+      druidWildShapeKnownForms: { statBlockIds: known },
+    });
+
+    const three = success(
+      rebuildCharacterSheet({
+        characterId: characterSheetId("character:druid-forms"),
+        build: buildFor("druid", 3),
+        unitLibrary,
+        currentHp: Hp(3),
+        tempHp: Hp(0),
+        hitPointMaximumReduction: Hp(0),
+        conditions: [],
+        companion: { tag: "none" },
+        druidCircleLand: { land: "polar" },
+        druidWildShapeKnownFormStatBlockIds: known,
+      }),
+    );
+    const gainsFour = (
+      chosen: readonly StatBlockId[],
+      land: { readonly druidCircleLandChoice?: "arid" } = {},
+    ) =>
+      advanceCharacterSheetClassLevel({
+        ...land,
+        sheet: three,
+        levelGain: {
+          ...listGain(three.build),
+          gainedChoices: [
+            {
+              kind: "feat",
+              featureUnitId: unitId("druid_ability_score_improvement_l4"),
+              grantLevel: characterClassLevel(4),
+              selectedFeatUnitId: unitId("feat_ability_score_improvement"),
+              abilityScoreIncreaseOptionId: creationChoiceOptionId(
+                "ability_score:wis:+2:max20",
+              ),
+            },
+          ],
+        },
+        unitLibrary,
+        druidWildShapeKnownFormStatBlockIds: chosen,
+      });
+    expect(
+      refusal(gainsFour([...known.slice(1), ...forms("wolf", "ape", "crab")])),
+    ).toContain("A level gain replaces no known form.");
+    expect(
+      refusal(
+        gainsFour([...known, ...forms("wolf", "ape")], {
+          druidCircleLandChoice: "arid",
+        }),
+      ),
+    ).toBe(
+      "Choose Circle of the Land at the level gain only when the feature is gained; later changes require a Long Rest.",
+    );
+    expect(
+      success(gainsFour([...known, ...forms("wolf", "ape")]))
+        .druidWildShapeKnownForms,
+    ).toEqual({ statBlockIds: [...known, ...forms("wolf", "ape")] });
+  });
+
+  test("a Druid who becomes a Circle of the Land Druid must choose the first land", () => {
+    const two = success(
+      rebuildCharacterSheet({
+        characterId: characterSheetId("character:druid-land"),
+        build: buildFor("druid", 2),
+        unitLibrary,
+        currentHp: Hp(3),
+        tempHp: Hp(0),
+        hitPointMaximumReduction: Hp(0),
+        conditions: [],
+        companion: { tag: "none" },
+        druidWildShapeKnownFormStatBlockIds: [
+          "rat",
+          "cat",
+          "frog",
+          "weasel",
+        ].map((name) => statBlockId(`stat_block_${name}`)),
+      }),
+    );
+    const input = {
+      sheet: two,
+      levelGain: {
+        ...listGain(two.build),
+        gainedChoices: [
+          {
+            kind: "unitChoice",
+            featureUnitId: unitId("class_druid"),
+            choiceKey: "class_subclass_choice",
+            optionIds: [
+              creationChoiceOptionId("subclass_druid_circle_of_the_land"),
+            ],
+          },
+        ],
+      } as const,
+      unitLibrary,
+    };
+    expect(advanceCharacterSheetClassLevel(input)).toMatchObject({
+      failure: {
+        message:
+          "Choose druidCircleLandChoice at the level gain when Circle of the Land is gained: arid, polar, temperate, tropical.",
+      },
+    });
+    expect(
+      success(
+        advanceCharacterSheetClassLevel({
+          ...input,
+          druidCircleLandChoice: "polar",
+        }),
+      ).druidCircleLand,
+    ).toEqual({ land: "polar" });
+  });
 
   test("a rejected build gain exposes the same advancement code and cause to SDK callers", () => {
     const sheet = woundedSheet(buildFor("fighter", 2));
