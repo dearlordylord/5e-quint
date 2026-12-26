@@ -5,25 +5,25 @@ import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-spell-hosted-weapon-attack spell.invocation-weapon-attack-override spell.invocation-weapon-damage-rider spell.invocation-magic-weapon-enhancement
 
 import { describe, expect, it } from "vitest";
-
 import {
   MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
+
+import {
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeReducerRoute,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
   mbtPickSchemas,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintRecordField,
   quintStateRecord,
   quintVariantMappedValue,
   quintVariantTag,
-  run,
   stateCheck,
   type ReducerRouteEvent,
   type ReducerRouteSubjectFamily,
@@ -471,7 +471,7 @@ describe("Weapon-hosted attack and riders MBT parity", () => {
   it(
     "matches hosted weapon attacks, held-weapon effects, weapon-hit riders, and cleanup",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-weapon-hosted-attack-and-riders.mbt.qnt",
@@ -479,9 +479,7 @@ describe("Weapon-hosted attack and riders MBT parity", () => {
         init: "init",
         step: "step",
         driver: createWeaponHostedDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(32),
+        maxSteps: 32,
         stateCheck: weaponHostedStateCheck,
       });
     },
@@ -619,14 +617,12 @@ async function runWeaponHostedRouteMbt(
   specFile: WeaponHostedRouteSpecFile,
   maxSteps: number,
 ): Promise<void> {
-  await run({
+  await runMbt({
     spec: mbtSpecPath(import.meta.dirname, specFile),
     init: "init",
     step: "step",
     driver: createWeaponHostedRouteDriver(),
-    backend: "typescript",
-    nTraces: mbtTraceCount(),
-    maxSteps: focusedMbtMaxSteps(maxSteps),
+    maxSteps,
     stateCheck: weaponHostedRouteStateCheck,
   });
 }

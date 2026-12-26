@@ -4,7 +4,6 @@ import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.
 // KERNEL-COVERAGE: parity-witness SHEET.FEATURE_RESOURCES.TRANSITIONS
 import { statBlockId as authoredStatBlockId } from "@dnd/shared/game-facts";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import * as path from "node:path";
 
 import {
   battleId,
@@ -61,9 +60,14 @@ import {
   buildUnitCatalog,
   srdUnitCollection,
 } from "@dnd/surface/surface/unit-catalog";
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
+import { defineDriver, stateCheck } from "@firfi/quint-connect";
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import {
   characterSheetBattleInit,
@@ -151,21 +155,23 @@ const featureResourceStateCheck = stateCheck(
 );
 
 describe("Character Sheet feature-resource deterministic QNT replay", () => {
-  it("replays non-slot feature-resource spend, recovery, reset, and bridge cases", async () => {
-    await run({
-      spec: path.resolve(
-        import.meta.dirname,
-        "../character-sheet-feature-resources.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createFeatureResourceDriver(),
-      backend: "typescript",
-      nTraces: 1,
-      maxSteps: featureResourceReplayStepCount,
-      stateCheck: featureResourceStateCheck,
-    });
-  }, 120_000);
+  it(
+    "replays non-slot feature-resource spend, recovery, reset, and bridge cases",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "character-sheet-feature-resources.mbt.qnt",
+        ),
+        init: "init",
+        step: "step",
+        driver: createFeatureResourceDriver(),
+        maxSteps: featureResourceReplayStepCount,
+        stateCheck: featureResourceStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 });
 
 function createFeatureResourceDriver() {
