@@ -26,17 +26,14 @@ export const br = {
     if (answering && configuration.branch === "pending" && answers === 2) {
       trace({ event: "pending", ...detail });
       fs.writeFileSync(configuration.marker, JSON.stringify({ ...detail, answers, holeId: captured.holeId }));
-      for (;;) {} // Only the existing parent command deadline can stop this pending call.
+      for (;;) {}
     }
-    // A supplied answer always reaches the real engine before any corrupt return.
     const result = real.br.settleBattleRuntimeTransaction(input);
     trace({ event: "real-return", ...detail, tag: result.tag });
     if (!selected || configuration.branch === "control") return result;
     if (answering) {
       assert.equal(result.tag, "settled", "the actual engine must accept the supplied miss before the question is repeated");
       answers++;
-      // Reissue the captured valid operation, not the later answer. Its real
-      // result is the deliberately stale frontier returned to the adapter.
       const repeated = real.br.settleBattleRuntimeTransaction(captured.input);
       assert.equal(attackHole(repeated)?.holeId, captured.holeId);
       trace({ event: "reissued-frontier", ...detail, answer: answers, holeId: captured.holeId, tag: repeated.tag });

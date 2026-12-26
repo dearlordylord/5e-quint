@@ -26,7 +26,6 @@ async function run(label, jobs, branch = "control") {
   const marker = path.join(directory, "marker.json"), trace = path.join(directory, "trace.jsonl");
   process.env.ORACLE_REPEAT_CONFIGURATION = JSON.stringify({ branch, seed: jobs[0].seed, marker, trace });
   const results = [];
-  // These are the existing production budgets, not larger test allowances.
   await crew(jobs, { workerURL, parallel: 1, startupMilliseconds: 20_000, commandMilliseconds: 15_000, seedMilliseconds: 90_000, checkpointRoot: directory, measurements, done(job, value, failure) { results.push({ job, value, failure, result: value ?? failedBattle(job, failure) }); } });
   atomic(path.join(directory, "results.json"), results);
   return { directory, marker, events: fs.readFileSync(trace, "utf8").trim().split("\n").map(JSON.parse), results };
@@ -82,7 +81,6 @@ assert.equal(clean.results[0].value?.status, "ok");
 assert.equal(clean.results[0].value.steps, 2);
 assert.equal(clean.events.filter((event) => event.event === "reissued-frontier").length, 0);
 
-// An in-flight answer is distinct from the 80 already returned answers above.
 const pending = await run("pending", [{ seed: 31, fixture: miss }, { seed: 32, fixture: miss }], "pending");
 const [blocked, recovered] = pending.results;
 assert.equal(blocked.failure?.cause, "command-timeout");
