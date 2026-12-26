@@ -53,6 +53,7 @@ const goliath = (table: Table, name: string, benefit: string) =>
       benefit,
       "two_and_one:str:con",
     ],
+    holds: "weapon_javelin",
   });
 
 const SheetSchema = Schema.Struct({

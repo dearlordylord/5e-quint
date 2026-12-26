@@ -83,6 +83,9 @@ function goliath(
           hitPointRule: { tag: "fixedHigherLevelGain" as const },
         })),
       },
+      // The package's Javelins are in hand, not its Flail.
+      selectLoadout: (source) =>
+        source.slot !== "weapon" || source.equipmentUnitId === "weapon_javelin",
     }),
     unitLibrary,
   });
