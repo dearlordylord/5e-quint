@@ -6,7 +6,6 @@ import {
   replaceDruidWildShapeKnownForm,
 } from "@dnd/character-creation-runtime";
 import { type CharacterSheetId } from "@dnd/character-sheet-runtime";
-import type { StatBlockId } from "@dnd/shared/game-facts";
 import { Result, Match } from "effect";
 
 import type { McpPlaySessionRoot } from "./composition-root.ts";
@@ -31,6 +30,7 @@ import {
 import {
   characterBuildClassLevelGainFromTool,
   runtimeIssueMessage,
+  validateClassLevelGainChoices,
 } from "./character-session-class-level-gain.ts";
 import { rebuildCharacterSheetForOperation } from "./character-session-sheet-rebuild.ts";
 import {
@@ -205,7 +205,16 @@ function applyAdvanceClassLevelOperation(
       runtimeIssueMessage(build.failure),
     );
   }
+  const choices = validateClassLevelGainChoices(
+    root,
+    input.session,
+    build.success,
+    input.operation,
+  );
+  if (Result.isFailure(choices))
+    return characterSessionOperationInvalid(input.characterId, choices.failure);
   return commitAvailableCharacterSheetOperation(root, {
+    ...input.operation,
     characterId: input.characterId,
     sheet: input.session,
     build: build.success,
@@ -268,23 +277,11 @@ function applyReplaceDruidWildShapeKnownFormOperation(
 
 function commitAvailableCharacterSheetOperation(
   root: McpPlaySessionRoot,
-  input: {
+  input: Parameters<typeof rebuildCharacterSheetForOperation>[1] & {
     readonly characterId: CharacterSheetId;
-    readonly sheet: AvailableCharacterSession;
-    readonly build: AvailableCharacterSession["build"];
-    readonly druidWildShapeKnownFormStatBlockIds?: readonly StatBlockId[];
   },
 ) {
-  const rebuilt = rebuildCharacterSheetForOperation(root, {
-    sheet: input.sheet,
-    build: input.build,
-    ...(input.druidWildShapeKnownFormStatBlockIds === undefined
-      ? {}
-      : {
-          druidWildShapeKnownFormStatBlockIds:
-            input.druidWildShapeKnownFormStatBlockIds,
-        }),
-  });
+  const rebuilt = rebuildCharacterSheetForOperation(root, input);
   if (Result.isFailure(rebuilt)) {
     return characterSessionOperationInvalid(input.characterId, rebuilt.failure);
   }
