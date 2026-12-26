@@ -31,6 +31,7 @@ import { spellCastingCost } from "./spell-casting-cost.ts";
 import { spellEffectProcedureSource } from "./identity.ts";
 import type {
   BattleAreaId,
+  BattleObjectId,
   BattleEffectExecutionRef,
   BattleProcedureExecutionRef,
   BattleStatBlockExecutionScopeRef,
@@ -62,6 +63,7 @@ import {
 } from "./stat-block-presentation.ts";
 import type {
   BattleSubject,
+  AttackWeaponChange,
   CharacterProcedureBattleSubject,
   SpellInvocationRef,
 } from "./battle-subjects.ts";
@@ -88,6 +90,10 @@ import {
   spellAttackHasSiphoningRepeat,
 } from "./creature-spell-procedure.ts";
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state.ts";
+import { characterBoundWeaponAttacks } from "./battle-reducer/creature-state-queries.ts";
+import { ownedWeaponChangeAttackQuery } from "./battle-reducer/owned-weapon-custody.ts";
+import { characterEffectiveLoadoutFromOrigin } from "./battle-reducer/character-effective-loadout.ts";
+import { battleObjectIsOnGround } from "./battle-reducer/object-custody-queries.ts";
 import type {
   OngoingFeatureLifecycleProfile,
   OngoingFeatureSenseGrant,
@@ -190,7 +196,80 @@ export function presentBattleActs(
 ): readonly AvailableBattleAct[] {
   const { state, context } = session;
   const acts = admitProcedureDiscoveryActs(state, context, candidates);
-  return battleActsWithReducerRouteEvents(state, acts);
+  return actsWithCastingSummaries(
+    session,
+    battleActsWithReducerRouteEvents(state, acts),
+  );
+}
+
+type CastingSummaryInvocation = NonNullable<
+  ReturnType<typeof battleActSpellPresentation>
+>["invocation"];
+
+/**
+ * Castings of one spell read the same whichever slot or class they use, and an
+ * Act's key says nothing, so the summary of each of those also names what it
+ * casts through.
+ */
+function actsWithCastingSummaries(
+  session: BattleRuntimeSession,
+  acts: readonly AvailableBattleAct[],
+): readonly AvailableBattleAct[] {
+  const text = ({ label, summary }: AvailableBattleAct) =>
+    JSON.stringify([label, summary]);
+  const seen = new Set<string>();
+  const repeated = new Set<string>();
+  for (const key of acts.map(text)) (seen.has(key) ? repeated : seen).add(key);
+  return acts.map((act) => {
+    const invocation = battleActSpellPresentation(act)?.invocation;
+    if (invocation === undefined) return act;
+    const parts = [
+      ...(repeated.has(text(act)) ? castingParts(invocation) : []),
+      ...movableLightFormSummary(session, act),
+    ];
+    return parts.length === 0
+      ? act
+      : { ...act, summary: [act.summary, ...parts].join(" ") };
+  });
+}
+
+function movableLightFormSummary(
+  session: BattleRuntimeSession,
+  act: AvailableBattleAct,
+): readonly string[] {
+  const presentation = battleActSpellPresentation(act);
+  if (presentation === undefined || !("actorId" in act.subject)) return [];
+  const invocation = spellPresentationInvocationForProcedure(
+    session.state,
+    session.context,
+    act.subject.actorId,
+    presentation.procedureRef,
+  );
+  if (
+    invocation?.procedure !== "movableLightManifestation" ||
+    invocation.operation !== "create"
+  )
+    return [];
+  return [
+    invocation.form === "separateLights"
+      ? "Create separate lights."
+      : "Create one combined Medium form.",
+  ];
+}
+
+/** The class is named only where the caster has several, as the pool is. */
+function castingParts(invocation: CastingSummaryInvocation): readonly string[] {
+  const className =
+    "source" in invocation && invocation.source.tag === "classSpellcasting"
+      ? invocation.source.className
+      : undefined;
+  const paidWith = spellCastingCost(invocation);
+  return [
+    ...(className === undefined
+      ? []
+      : [`${className.charAt(0).toUpperCase()}${className.slice(1)} spell.`]),
+    ...(paidWith === undefined ? [] : [`${paidWith}.`]),
+  ];
 }
 
 export function battleActsWithReducerRouteEvents<
@@ -314,16 +393,200 @@ function intrinsicActPresentation(
   const presentation = intrinsicSubjectPresentation(state, context, subject);
   if (presentation === undefined) return undefined;
   if (presentation.kind === "attack" && isWeaponAttackActSubject(subject)) {
-    const weapon = attackWeaponPhrase(subject, presentation.name);
-    return {
+    const weapon = thrownCopyRolePhrase(
+      state,
+      subject,
+      attackWeaponPhrase(subject, presentation.name),
+    );
+    return withWeaponChangeSummary(state, context, subject, {
       ...attackActText(subject.tag, weapon),
       presentation,
-    };
+    });
   }
-  return {
+  return withWeaponChangeSummary(state, context, subject, {
     ...intrinsicActPresentationText(state, context, subject),
     presentation,
+  });
+}
+
+function thrownCopyRolePhrase(
+  state: BattleState,
+  subject: WeaponAttackActSubject,
+  phrase: string,
+): string {
+  const options = attackOptionsOfSubject(state, subject);
+  const attack = options.find((candidate) =>
+    boundAttackExecutionSelectionMatchesOption(subject, candidate),
+  );
+  if (attack?.kind !== "weapon" || attack.weaponDelivery?.kind !== "thrown")
+    return phrase;
+  if (!hasAnotherThrownCopy(options, attack)) return phrase;
+  return `${phrase} (${thrownCopyCustodyRole(state, subject, attack)})`;
+}
+
+function hasAnotherThrownCopy(
+  options: readonly BoundSupportedAttackActionOption[],
+  attack: Extract<
+    BoundSupportedAttackActionOption,
+    { readonly kind: "weapon" }
+  >,
+): boolean {
+  return options.some(
+    (candidate) =>
+      candidate.kind === "weapon" &&
+      candidate.weaponDelivery?.kind === "thrown" &&
+      candidate.weapon.weaponUnitId === attack.weapon.weaponUnitId &&
+      candidate.weaponObjectId !== attack.weaponObjectId,
+  );
+}
+
+function thrownCopyCustodyRole(
+  state: BattleState,
+  subject: WeaponAttackActSubject,
+  attack: Extract<
+    BoundSupportedAttackActionOption,
+    { readonly kind: "weapon" }
+  >,
+): string {
+  const change = "weaponChange" in subject ? subject.weaponChange : undefined;
+  if (change === undefined)
+    return currentThrownCopyCustodyRole(
+      state,
+      subject.actorId,
+      attack.weaponObjectId,
+    );
+  const query = ownedWeaponChangeAttackQuery(state, subject.actorId, change);
+  if (query.tag !== "projected") return "carried weapon";
+  if (change.kind === "stow" && change.objectId === attack.weaponObjectId)
+    return "weapon just stowed";
+  const loadout = characterEffectiveLoadoutFromOrigin(
+    query.equipment,
+    subject.actorId,
+    query.actor.origin,
+  );
+  const held = effectiveLoadoutHoldsCopy(loadout, attack.weaponObjectId);
+  return held ? "equipped weapon" : "another carried copy";
+}
+
+function currentThrownCopyCustodyRole(
+  state: BattleState,
+  actorId: CombatantId,
+  objectId: BattleObjectId,
+): string {
+  const actor = state.combatants.get(actorId);
+  if (actor === undefined || !isCharacterBattleCreatureState(actor))
+    return "carried weapon";
+  const loadout = characterEffectiveLoadoutFromOrigin(
+    state,
+    actorId,
+    actor.origin,
+  );
+  return effectiveLoadoutHoldsCopy(loadout, objectId)
+    ? "held weapon"
+    : "another carried copy";
+}
+
+function effectiveLoadoutHoldsCopy(
+  loadout: ReturnType<typeof characterEffectiveLoadoutFromOrigin>,
+  objectId: BattleObjectId,
+): boolean {
+  return (
+    loadout.weapon?.itemId === objectId ||
+    loadout.offHandWeapon?.itemId === objectId
+  );
+}
+
+function withWeaponChangeSummary(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  subject: IntrinsicBattleSubject,
+  text: Pick<AvailableBattleAct, "label" | "summary" | "presentation">,
+): Pick<AvailableBattleAct, "label" | "summary" | "presentation"> {
+  if (
+    subject.tag !== "action" ||
+    !("weaponChange" in subject) ||
+    subject.weaponChange === undefined
+  )
+    return text;
+  const change = subject.weaponChange;
+  const name = changedWeaponPresentationName(
+    state,
+    context,
+    subject.actorId,
+    change,
+  );
+  if (Result.isFailure(name))
+    return {
+      ...text,
+      presentation: { kind: "presentationIssue", issue: name.failure },
+    };
+  const before =
+    subject.action === "attack" ? "the attack" : "the Unarmed Strike";
+  return {
+    ...text,
+    summary: `${text.summary} ${weaponChangeSentence(state, subject.actorId, change, name.success, before)}`,
   };
+}
+
+function changedWeaponPresentationName(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  actorId: CombatantId,
+  change: AttackWeaponChange,
+) {
+  const actor = state.combatants.get(actorId);
+  const weapon = isCharacterBattleCreatureState(actor)
+    ? characterBoundWeaponAttacks(actor).find(
+        (attack) => attack.weaponObjectId === change.objectId,
+      )
+    : undefined;
+  return weapon === undefined
+    ? Result.fail({
+        tag: "attackPresentationJoinIssue" as const,
+        reason: "weaponPresentationMissing" as const,
+      })
+    : attackActionOptionPresentationName(state, context, actorId, weapon);
+}
+
+function weaponChangeSentence(
+  state: BattleState,
+  actorId: CombatantId,
+  change: AttackWeaponChange,
+  name: string,
+  before: string,
+): string {
+  if (change.kind !== "equip")
+    return `${change.kind === "stow" ? "Stow" : "Drop"} ${name} before ${before}.`;
+  const hand = change.slot === "offWeapon" ? "off" : "main";
+  const source = equipWeaponSourcePhrase(state, actorId, change.objectId, name);
+  return `${source} in the ${hand} hand before ${before}.`;
+}
+
+function equipWeaponSourcePhrase(
+  state: BattleState,
+  actorId: CombatantId,
+  objectId: BattleObjectId,
+  name: string,
+): string {
+  if (battleObjectIsOnGround(state, actorId, objectId))
+    return `Pick up the grounded ${name} and equip it`;
+  const actor = state.combatants.get(actorId);
+  if (actor === undefined || !isCharacterBattleCreatureState(actor))
+    return `Equip ${name}`;
+  if (
+    !characterBoundWeaponAttacks(actor).some(
+      (weapon) => weapon.weaponObjectId === objectId,
+    )
+  )
+    return `Equip ${name}`;
+  const loadout = characterEffectiveLoadoutFromOrigin(
+    state,
+    actorId,
+    actor.origin,
+  );
+  return effectiveLoadoutHoldsCopy(loadout, objectId)
+    ? `Equip ${name}`
+    : `Draw the carried ${name} and equip it`;
 }
 
 function isRuntimeInterruptSpellCommandSubject(
