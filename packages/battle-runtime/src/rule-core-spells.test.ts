@@ -93,34 +93,23 @@ import {
   startBattle,
 } from "./index.ts";
 
-const ruleCoreSpellMbtHoles = [
-  "TargetChoice",
-  "SpellTargetAllocation",
-  "SpellTargetList",
-  "AttackRoll",
-  "SavingThrowOutcome",
-  "DamageRoll",
-] as const;
-type RuleCoreSpellMbtHole = (typeof ruleCoreSpellMbtHoles)[number];
-const ruleCoreSpellResults = [
-  "init",
-  "needsHoles",
-  "resolved",
-  "invalid",
-] as const;
-type RuleCoreSpellResult = (typeof ruleCoreSpellResults)[number];
+type RuleCoreSpellMbtHole =
+  | "TargetChoice"
+  | "SpellTargetAllocation"
+  | "SpellTargetList"
+  | "AttackRoll"
+  | "SavingThrowOutcome"
+  | "DamageRoll";
+
+type RuleCoreSpellResult = "init" | "needsHoles" | "resolved" | "invalid";
 const ruleCoreSpellInvalidReasons = [
   "none",
   "staleSubject",
   "invalidFill",
 ] as const;
 type RuleCoreSpellInvalidReason = (typeof ruleCoreSpellInvalidReasons)[number];
-const spellActiveEffectKinds = [
-  "none",
-  "speedDelta",
-  "spellBaseArmorClass",
-] as const;
-type SpellActiveEffectKind = (typeof spellActiveEffectKinds)[number];
+
+type SpellActiveEffectKind = "none" | "speedDelta" | "spellBaseArmorClass";
 type RuleCoreSpellProjection = RuleCoreComponentRoutedProjection & {
   readonly actionAvailable: boolean;
   readonly bonusActionAvailable: boolean;

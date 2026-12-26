@@ -51,10 +51,7 @@ import {
   QUICKENED_METAMAGIC_EFFECT_KIND,
   QUICKENED_SPELL_METAMAGIC_SELECTION,
 } from "./battle-reducer/metamagic.ts";
-import {
-  defineDriver,
-  quintVariantMappedValue,
-} from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import { defineDriver } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
   attackRollFill,
   battleId,
@@ -100,16 +97,13 @@ import {
   spellSlotInvocationRef,
 } from "./index.ts";
 
-const INVALID_KINDS = [
-  "none",
-  "unaffordable",
-  "unknownOption",
-  "unsupportedSecondOption",
-  "onePerSpell",
-  "sameTurnLevelOnePlus",
-] as const;
-type InvalidKind = (typeof INVALID_KINDS)[number];
-const INVALID_KIND_SET: ReadonlySet<string> = new Set(INVALID_KINDS);
+type InvalidKind =
+  | "none"
+  | "unaffordable"
+  | "unknownOption"
+  | "unsupportedSecondOption"
+  | "onePerSpell"
+  | "sameTurnLevelOnePlus";
 
 type LastResult =
   | "init"
@@ -129,29 +123,6 @@ type LastResult =
   | "rejectedUnsupportedSecondOption"
   | "rejectedOnePerSpell"
   | "rejectedPriorLevelOnePlusSpell";
-const LAST_RESULT_BY_SCENARIO_OUTCOME_TAG = {
-  Init: "init",
-  ResolvedQuickenedRestoration: "resolvedQuickenedRestoration",
-  ResolvedQuickenedSaveGatedCondition: "resolvedQuickenedSaveGatedCondition",
-  ResolvedQuickenedSaveGatedConditionImmunity:
-    "resolvedQuickenedSaveGatedConditionImmunity",
-  ResolvedQuickenedDirectCondition: "resolvedQuickenedDirectCondition",
-  ResolvedQuickenedRollModifier: "resolvedQuickenedRollModifier",
-  ResolvedQuickenedCreatureSizeChange: "resolvedQuickenedCreatureSizeChange",
-  ResolvedAfterMagicActionSpent: "resolvedAfterMagicActionSpent",
-  CounteredQuickenedConcentration: "counteredQuickenedConcentration",
-  CounteredQuickenedNonConcentrationWithPriorConcentration:
-    "counteredQuickenedNonConcentrationWithPriorConcentration",
-  ResolvedQuickenedConcentrationAfterCounterspellDeclined:
-    "resolvedQuickenedConcentrationAfterCounterspellDeclined",
-  ResolvedQuickenedConcentrationAfterCounterspellFailed:
-    "resolvedQuickenedConcentrationAfterCounterspellFailed",
-  RejectedUnaffordable: "rejectedUnaffordable",
-  RejectedUnknownOption: "rejectedUnknownOption",
-  RejectedUnsupportedSecondOption: "rejectedUnsupportedSecondOption",
-  RejectedOnePerSpell: "rejectedOnePerSpell",
-  RejectedPriorLevelOnePlusSpell: "rejectedPriorLevelOnePlusSpell",
-} as const satisfies Readonly<Record<string, LastResult>>;
 
 type QuickenedSpellGovernorProjection = {
   readonly quickenedCureWoundsOffered: boolean;
@@ -2137,20 +2108,4 @@ function expectSuccess<T, E>(result: Result.Result<T, E>): T {
     throw new Error(`Expected Success, got ${JSON.stringify(result.failure)}`);
   }
   return result.success;
-}
-
-function invalidKind(raw: unknown): InvalidKind {
-  if (typeof raw === "string" && INVALID_KIND_SET.has(raw)) {
-    return raw as InvalidKind;
-  }
-  throw new Error(`Unknown Quickened Spell invalid kind: ${String(raw)}.`);
-}
-
-function lastResult(raw: unknown): LastResult {
-  return quintVariantMappedValue(
-    raw,
-    "qScenarioOutcome",
-    LAST_RESULT_BY_SCENARIO_OUTCOME_TAG,
-    "Quickened Spell result",
-  );
 }

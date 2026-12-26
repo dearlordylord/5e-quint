@@ -54,15 +54,7 @@ import {
   targetFill,
 } from "./battle-runtime.test-support.ts";
 
-import {
-  defineDriver,
-  quintList,
-  quintStateRecord,
-  quintVariantTag,
-  quintVariantValue,
-  stringLiteralField,
-  stringLiteralValue,
-} from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import { defineDriver } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
   type RuleCoreComponentRoutedProjection,
   withRuleCoreComponentRoute,
@@ -141,36 +133,23 @@ import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle
 import { frenzyDamageTypeSelection } from "./battle-reducer/statblock-attacks.ts";
 import { abilityCheckValueThatStands } from "./battle-reducer/d20-test-rolls-that-stand.ts";
 
-const ruleCoreFeatureMbtHoles = [
-  "DamageRoll",
-  "AbilityCheck",
-  "SavingThrowOutcome",
-  "ReactionDecision",
-] as const;
-type RuleCoreFeatureMbtHole = (typeof ruleCoreFeatureMbtHoles)[number];
-const ruleCoreFeatureResults = [
-  "init",
-  "needsHoles",
-  "resolved",
-  "invalid",
-] as const;
-type RuleCoreFeatureResult = (typeof ruleCoreFeatureResults)[number];
+type RuleCoreFeatureMbtHole =
+  | "DamageRoll"
+  | "AbilityCheck"
+  | "SavingThrowOutcome"
+  | "ReactionDecision";
+
+type RuleCoreFeatureResult = "init" | "needsHoles" | "resolved" | "invalid";
 const ruleCoreFeatureInvalidReasons = ["none", "staleSubject"] as const;
 type RuleCoreFeatureInvalidReason =
   (typeof ruleCoreFeatureInvalidReasons)[number];
-const actionSurgeGrants = [
-  "NoActionSurgeActionGrant",
-  "ActionSurgeActionAvailable",
-  "ActionSurgeActionSpent",
-] as const;
-type ActionSurgeGrant = (typeof actionSurgeGrants)[number];
-const frenzyMbtDamageTypes = [
-  "bludgeoning",
-  "slashing",
-  "piercing",
-  "fire",
-] as const;
-type FrenzyMbtDamageType = (typeof frenzyMbtDamageTypes)[number];
+
+type ActionSurgeGrant =
+  | "NoActionSurgeActionGrant"
+  | "ActionSurgeActionAvailable"
+  | "ActionSurgeActionSpent";
+
+type FrenzyMbtDamageType = "bludgeoning" | "slashing" | "piercing" | "fire";
 type FrenzyDamageTypeSelectionProjection =
   | { readonly tag: "notObserved" }
   | { readonly tag: "automatic"; readonly damageType: FrenzyMbtDamageType }
@@ -3469,56 +3448,6 @@ function deflectAttacksUnit(): Extract<
     throw new Error("Expected Deflect Attacks reaction Unit.");
   }
   return unit;
-}
-
-function frenzyDamageTypeSelectionProjection(
-  raw: unknown,
-): FrenzyDamageTypeSelectionProjection {
-  const tag = quintVariantTag(raw);
-  if (tag === "FrenzySelectionNotObserved") return { tag: "notObserved" };
-  if (tag === "FrenzyAutomatic" || tag === "FrenzySelected") {
-    return {
-      tag: tag === "FrenzyAutomatic" ? "automatic" : "selected",
-      damageType: decodeFrenzyMbtDamageType(
-        quintVariantValue(raw, tag, "qFrenzyDamageTypeSelection"),
-        "qFrenzyDamageTypeSelection.value",
-      ),
-    };
-  }
-  if (tag === "FrenzyDecisionRequired") {
-    const choices = quintStateRecord(
-      quintVariantValue(
-        raw,
-        "FrenzyDecisionRequired",
-        "qFrenzyDamageTypeSelection",
-      ),
-    );
-    return {
-      tag: "decisionRequired",
-      choices: [
-        stringLiteralField(choices, "first", frenzyMbtDamageTypes),
-        stringLiteralField(choices, "second", frenzyMbtDamageTypes),
-        ...quintList(
-          choices["rest"],
-          "qFrenzyDamageTypeSelection.value.rest",
-        ).map((damageType) =>
-          decodeFrenzyMbtDamageType(
-            damageType,
-            "qFrenzyDamageTypeSelection.value.rest[]",
-          ),
-        ),
-      ],
-    };
-  }
-  if (tag === "FrenzyRejected") return { tag: "rejected" };
-  throw new Error(`Unknown Quint Frenzy damage-type selection: ${tag}.`);
-}
-
-function decodeFrenzyMbtDamageType(
-  raw: unknown,
-  field: string,
-): FrenzyMbtDamageType {
-  return stringLiteralValue(raw, field, frenzyMbtDamageTypes);
 }
 
 function isRuleCoreFeatureInvalidReason(

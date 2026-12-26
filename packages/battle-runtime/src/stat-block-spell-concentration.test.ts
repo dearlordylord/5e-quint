@@ -35,17 +35,15 @@ import {
   statBlockConcentrationCasterId,
 } from "./stat-block-spell-concentration.test-support.ts";
 
-const scenarios = [
-  "Initial",
-  "Cast",
-  "VoluntaryEnd",
-  "FailedDamageSave",
-  "Dead",
-  "Incapacitated",
-  "DurationExpired",
-  "Replacement",
-] as const;
-type Scenario = (typeof scenarios)[number];
+type Scenario =
+  | "Initial"
+  | "Cast"
+  | "VoluntaryEnd"
+  | "FailedDamageSave"
+  | "Dead"
+  | "Incapacitated"
+  | "DurationExpired"
+  | "Replacement";
 type Projection = {
   scenario: Scenario;
   concentrating: boolean;
