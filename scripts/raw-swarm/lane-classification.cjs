@@ -35,6 +35,8 @@ const DETERMINISTIC_WORKFLOW_PATH_FILTERS = Object.freeze([
   "scripts/assert-resource-lock.sh",
   "scripts/process-supervision.sh",
   "scripts/resource-lock-owner.sh",
+  "scripts/verification-budget.mjs",
+  "scripts/verification-deadline-policy.mjs",
   "scripts/with-broad-workspace-lock.sh",
   "scripts/with-resource-lock.sh",
   "vitest.config.ts",

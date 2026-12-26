@@ -109,7 +109,6 @@ const deathSavingThrowDriverSchema = {
   doRetryDiscover: {},
   doRetryReject: {},
   doRetryAccept: {},
-  retryStep: {},
 } as const;
 
 function createDeathSavingThrowDriver() {
@@ -205,7 +204,6 @@ function createDeathSavingThrowDriver() {
         ]);
       },
       doRetryAccept: () => fillDeathSavingThrow(5),
-      retryStep: () => {},
       getState: () =>
         projectDeathSavingThrowMbtState({
           session,

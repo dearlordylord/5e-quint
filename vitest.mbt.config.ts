@@ -13,5 +13,7 @@ export default defineConfig({
     maxConcurrency: 1,
     maxWorkers: process.env["MBT_WORKERS"] || 2,
     pool: "forks",
+    // On GitHub, Vitest would add a reporter that marks each known red test as an error.
+    reporters: ["default"],
   },
 });
