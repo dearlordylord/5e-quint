@@ -10,7 +10,7 @@ import {
   assumeRidingHorse,
   reuseAsCat,
   dismissForm,
-  beginNextTurn,
+  beginNextTurnWithRoute,
   applyIncapacitatedReversion,
   applyDeathReversion,
   resolveIncapacitatedReversionWithRoute,
@@ -21,25 +21,29 @@ import {
   routeSubjects,
 } from "./druid-wild-shape-form-lifecycle.test-support.ts";
 
+// Both combatants end their turns through the engine.
+function nextTurn(state: ReturnType<typeof initialRuntimeState>) {
+  return beginNextTurnWithRoute(state).state;
+}
+
 // .references/srd-5.2.1/classes.md, "Level 2: Wild Shape". Each action starts
 // from a fresh battle and plays the steps it needs.
 const druidWildShapeSelectedIdentityActions = {
   doAssumeRidingHorse: () => assumeRidingHorse(initialRuntimeState()),
   doReuseAsCat: () =>
-    reuseAsCat(beginNextTurn(assumeRidingHorse(initialRuntimeState()))),
+    reuseAsCat(nextTurn(assumeRidingHorse(initialRuntimeState()))),
   doDismissForm: () =>
-    dismissForm(beginNextTurn(assumeRidingHorse(initialRuntimeState()))),
+    dismissForm(nextTurn(assumeRidingHorse(initialRuntimeState()))),
   doIncapacitatedReversion: () =>
     applyIncapacitatedReversion(assumeRidingHorse(initialRuntimeState())),
   doDeathReversion: () =>
     applyDeathReversion(assumeRidingHorse(initialRuntimeState())),
 } as const satisfies Record<`do${string}`, () => unknown>;
 
-// The projection's last result and Shove DC are worked out by the test support,
-// so the table leaves them out.
+// The projection's last result is a label set by the test support, so the table
+// leaves it out.
 function engineFacts({
   lastResult: _lastResult,
-  shoveDc: _shoveDc,
   ...facts
 }: ReturnType<typeof druidWildShapeFormProjection>) {
   return facts;
@@ -68,6 +72,7 @@ const selectedUnitIdentityReplays = [
           armorClass: 11,
           creatureSize: "large",
           speedFeet: 60,
+          shoveDc: 13,
           spellAvailable: false,
           activeFormEffectCount: 1,
           mergedEquipmentCount: 2,
@@ -85,6 +90,7 @@ const selectedUnitIdentityReplays = [
           armorClass: 12,
           creatureSize: "tiny",
           speedFeet: 40,
+          shoveDc: 6,
           spellAvailable: false,
           activeFormEffectCount: 1,
           mergedEquipmentCount: 2,
@@ -102,6 +108,7 @@ const selectedUnitIdentityReplays = [
           armorClass: 16,
           creatureSize: "medium",
           speedFeet: 30,
+          shoveDc: 13,
           spellAvailable: true,
           activeFormEffectCount: 0,
           mergedEquipmentCount: 0,
@@ -119,6 +126,7 @@ const selectedUnitIdentityReplays = [
           armorClass: 16,
           creatureSize: "medium",
           speedFeet: 0,
+          shoveDc: 13,
           spellAvailable: false,
           activeFormEffectCount: 0,
           mergedEquipmentCount: 0,
@@ -136,6 +144,7 @@ const selectedUnitIdentityReplays = [
           armorClass: 16,
           creatureSize: "medium",
           speedFeet: 0,
+          shoveDc: 13,
           spellAvailable: false,
           activeFormEffectCount: 0,
           mergedEquipmentCount: 0,
@@ -168,6 +177,7 @@ describe("Druid Wild Shape form lifecycle", () => {
       armorClass: 16,
       creatureSize: "medium",
       speedFeet: 30,
+      shoveDc: 13,
       spellAvailable: true,
       activeFormEffectCount: 0,
       mergedEquipmentCount: 0,
@@ -197,7 +207,7 @@ describe("Druid Wild Shape form lifecycle", () => {
     expect(
       engineFacts(
         druidWildShapeFormProjection(
-          beginNextTurn(assumeRidingHorse(initialRuntimeState())),
+          nextTurn(assumeRidingHorse(initialRuntimeState())),
         ),
       ),
     ).toEqual({
@@ -208,6 +218,7 @@ describe("Druid Wild Shape form lifecycle", () => {
       armorClass: 11,
       creatureSize: "large",
       speedFeet: 60,
+      shoveDc: 13,
       spellAvailable: false,
       activeFormEffectCount: 1,
       mergedEquipmentCount: 2,
@@ -228,6 +239,7 @@ describe("Druid Wild Shape form lifecycle rules", () => {
       armorClass: 11,
       creatureSize: "large",
       speedFeet: 60,
+      shoveDc: 13,
       spellAvailable: false,
       activeFormEffectCount: 1,
       mergedEquipmentCount: 2,
@@ -237,7 +249,7 @@ describe("Druid Wild Shape form lifecycle rules", () => {
 
   it("reuses Wild Shape to replace the active form and keeps one active form effect", () => {
     const reused = reuseAsCat(
-      beginNextTurn(assumeRidingHorse(initialRuntimeState())),
+      nextTurn(assumeRidingHorse(initialRuntimeState())),
     );
 
     expect(druidWildShapeFormProjection(reused)).toMatchObject({
@@ -248,6 +260,7 @@ describe("Druid Wild Shape form lifecycle rules", () => {
       armorClass: 12,
       creatureSize: "tiny",
       speedFeet: 40,
+      shoveDc: 6,
       spellAvailable: false,
       activeFormEffectCount: 1,
       mergedEquipmentCount: 2,
@@ -257,12 +270,12 @@ describe("Druid Wild Shape form lifecycle rules", () => {
   it("refuses a third use before a rest", () => {
     // classes.md, "Level 2: Wild Shape": "You can use Wild Shape twice."
     // The specs stop at two uses, so no trace tries the third.
-    const secondUse = beginNextTurn(assumeRidingHorse(initialRuntimeState()));
+    const secondUse = nextTurn(assumeRidingHorse(initialRuntimeState()));
     const { subject } = wildShapeAct(secondUse.battle, {
       action: "assumeForm",
       formStatBlockId: catId,
     });
-    const spent = beginNextTurn(reuseAsCat(secondUse));
+    const spent = nextTurn(reuseAsCat(secondUse));
 
     expect(
       discoverBattleActs(spent.battle).filter(
@@ -278,7 +291,7 @@ describe("Druid Wild Shape form lifecycle rules", () => {
 
   it("reverts from supported ending conditions", () => {
     const active = assumeRidingHorse(initialRuntimeState());
-    const dismissed = dismissForm(beginNextTurn(active));
+    const dismissed = dismissForm(nextTurn(active));
     const incapacitatedReplay = resolveIncapacitatedReversionWithRoute(active);
     const deathReplay = resolveDeathReversionWithRoute(active);
     const incapacitated = incapacitatedReplay.state;
@@ -299,6 +312,7 @@ describe("Druid Wild Shape form lifecycle rules", () => {
       bonusActionAvailable: true,
       tempHp: 2,
       speedFeet: 0,
+      shoveDc: 13,
       spellAvailable: false,
       activeFormEffectCount: 0,
       mergedEquipmentCount: 0,
@@ -309,6 +323,7 @@ describe("Druid Wild Shape form lifecycle rules", () => {
       bonusActionAvailable: true,
       tempHp: 0,
       speedFeet: 0,
+      shoveDc: 13,
       spellAvailable: false,
       activeFormEffectCount: 0,
       mergedEquipmentCount: 0,
