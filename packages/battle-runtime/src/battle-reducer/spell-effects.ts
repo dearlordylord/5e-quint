@@ -98,19 +98,9 @@ export function spellDamageComponents(
         invocation.procedure === "repeatedDamageAllocation" && index === 0
           ? invocation.targeting.repeatedEffectCount
           : 1;
-      const criticalMultiplier =
-        (invocation.procedure === "heldLightHurl" ||
-          invocation.procedure === "spellAttackSequence" ||
-          invocation.procedure === "spellAttackDamage" ||
-          invocation.procedure === "spellCreatedHeldObjectAttack" ||
-          invocation.procedure === "spatialMeleeSpellAttackProxy" ||
-          invocation.procedure === "attackBurstSaveDamage") &&
-        critical
-          ? 2
-          : 1;
       return {
         expr: {
-          dice: damage.expr.dice * repeatedEffectCount * criticalMultiplier,
+          dice: damage.expr.dice * repeatedEffectCount * (critical ? 2 : 1),
           dieSize: damage.expr.dieSize,
         },
         damageType: damage.damageType,

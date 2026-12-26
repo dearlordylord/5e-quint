@@ -47,6 +47,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   failedSavingThrowReroll: boundContinuation(),
   failedSavingThrowReactionReroll: boundContinuation(),
   giantAncestryAfterHit: boundContinuation(),
+  giantAncestryDamageTaken: boundContinuation(),
   grappler: internal(),
   hideActionObscurementPermission: internal(),
   huntersPrey: boundContinuation(),
@@ -232,6 +233,7 @@ export const UNIT_SUPPORT_EXPOSURE = {
   druidWildCompanionSpellCast:
     UNIT_PROCEDURE_EXPOSURE["druidWildCompanionSpellCast"],
   giantAncestryAfterHit: UNIT_PROCEDURE_EXPOSURE["giantAncestryAfterHit"],
+  giantAncestryDamageTaken: UNIT_PROCEDURE_EXPOSURE["giantAncestryDamageTaken"],
   huntersPrey: UNIT_PROCEDURE_EXPOSURE["huntersPrey"],
   sleepless: UNIT_PROCEDURE_EXPOSURE["sleepless"],
   markedCreatureDefensesDisclosure:

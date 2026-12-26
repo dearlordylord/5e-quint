@@ -6694,6 +6694,13 @@ export type BattleSecondaryDamageTargetRequest = Omit<
 /** Spiritual Weapon: the target is within the reach of the force. */
 export type BattleForceTargetFactRequest =
   BattleChosenTargetFactRequest<"spatialMeleeSpellAttackProxyTargetWithinReach">;
+/** What a ward's question asks of a new target besides its distance. */
+export type BattleWardNewTargetFactRequest =
+  | BattleForceTargetFactRequest
+  | BattleChosenTargetFactRequest<
+      | "cleaveSecondTargetWithin5FeetOfFirstTarget"
+      | "hordeBreakerSecondTargetEligible"
+    >;
 export type BattleTargetChoiceHole = Extract<
   RuntimeHole & { readonly label: string },
   { readonly kind: "targetChoice" }
@@ -10460,7 +10467,7 @@ export type BattleTargetingSaveInterdictionOutcomeHole =
             BattleTargetChoiceRelationshipFactRequest,
             { readonly kind: "attackRollTargetIsEnemy" }
           >;
-          readonly targetSpatialFactRequest?: BattleForceTargetFactRequest;
+          readonly targetSpatialFactRequest?: BattleWardNewTargetFactRequest;
           readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
           readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
           readonly spellAttackFactRequests?: ReadonlyNonEmptyArray<BattleSpellAttackFactRequest>;

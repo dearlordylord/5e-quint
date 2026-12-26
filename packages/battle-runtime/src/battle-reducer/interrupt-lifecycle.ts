@@ -713,14 +713,11 @@ function resolveReactionRollOrDamageReduction(input: {
   readonly execution: InterruptLifecycleExecution;
 }): BattleResolutionResult {
   const reactor = input.state.combatants.get(input.choice.responderId);
-  const sourceProcedure =
-    reactor?.origin.kind === "character"
-      ? reactor.origin.execution.procedureBindings.find(
-          (binding) =>
-            binding.procedureRef === input.choice.modifier.procedureRef,
-        )?.procedure
-      : undefined;
-  if (sourceProcedure?.kind !== "unitFeature") {
+  const sourceProcedure = reactionModifierSourceProcedure(
+    reactor,
+    input.choice,
+  );
+  if (sourceProcedure === undefined) {
     return invalidResult(
       input.state,
       "staleSubject",
@@ -767,6 +764,23 @@ function resolveReactionRollOrDamageReduction(input: {
     responderId: input.choice.responderId,
     execution: input.execution,
   });
+}
+
+/** The responder's bound feature or support profile that offered the modifier. */
+function reactionModifierSourceProcedure(
+  reactor: BattleCreatureState | undefined,
+  choice: BattleInterruptProcedureModifierChoice,
+) {
+  const procedure =
+    reactor?.origin.kind === "character"
+      ? reactor.origin.execution.procedureBindings.find(
+          (binding) => binding.procedureRef === choice.modifier.procedureRef,
+        )?.procedure
+      : undefined;
+  return procedure?.kind === "unitFeature" ||
+    procedure?.kind === "unitSupportProfile"
+    ? procedure
+    : undefined;
 }
 
 /**

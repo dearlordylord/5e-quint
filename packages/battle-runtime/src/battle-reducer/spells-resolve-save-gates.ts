@@ -3409,6 +3409,7 @@ export function resolveCompelledNextTurnBehaviorSpellAct(input: {
     input.invocation,
     {
       metamagicSelections: metamagicSelections,
+      compelledBehaviorOption: chosen.option,
       targetSelection: spellFillSetTargetSelection(input.fillSet),
     },
   );
