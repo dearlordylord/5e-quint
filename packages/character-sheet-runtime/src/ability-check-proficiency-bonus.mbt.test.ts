@@ -1,8 +1,7 @@
 // KERNEL-COVERAGE: parity-witness SHEET.ABILITY_CHECK.PROFICIENCY_BONUS
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import * as path from "node:path";
 
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
+import { defineDriver, stateCheck } from "@firfi/quint-connect";
 import {
   abilityScoreAssignment,
   classUnitId,
@@ -16,6 +15,11 @@ import {
 import type { Skill } from "@dnd/surface/surface/types";
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import {
   CHARACTER_SHEET_NO_OTHER_PROFICIENCY_BONUS,
@@ -154,21 +158,23 @@ const abilityCheckProficiencyBonusStateCheck = stateCheck(
 );
 
 describe("Character Sheet Ability Check Proficiency Bonus deterministic QNT replay", () => {
-  it("replays skill proficiency, Expertise, Jack of All Trades, and exclusion projections", async () => {
-    await run({
-      spec: path.resolve(
-        import.meta.dirname,
-        "../character-sheet-ability-check-proficiency-bonus.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createAbilityCheckProficiencyBonusDriver(),
-      backend: "typescript",
-      nTraces: 1,
-      maxSteps: abilityCheckProficiencyBonusReplayStepCount,
-      stateCheck: abilityCheckProficiencyBonusStateCheck,
-    });
-  }, 120_000);
+  it(
+    "replays skill proficiency, Expertise, Jack of All Trades, and exclusion projections",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "character-sheet-ability-check-proficiency-bonus.mbt.qnt",
+        ),
+        init: "init",
+        step: "step",
+        driver: createAbilityCheckProficiencyBonusDriver(),
+        maxSteps: abilityCheckProficiencyBonusReplayStepCount,
+        stateCheck: abilityCheckProficiencyBonusStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 });
 
 function initialProjection(): AbilityCheckProficiencyBonusProjection {

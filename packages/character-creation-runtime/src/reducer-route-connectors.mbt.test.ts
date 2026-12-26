@@ -1,7 +1,6 @@
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import * as path from "node:path";
 
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
+import { defineDriver, stateCheck } from "@firfi/quint-connect";
 import type { SimpleActionMap, SimpleDriver } from "@firfi/quint-connect";
 import {
   buildUnitCatalog,
@@ -10,6 +9,11 @@ import {
 import type { Skill } from "@dnd/surface/surface/types";
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import {
   BACKGROUND_ABILITY_SCORE_INCREASE_CHOICE_KEY,
@@ -106,8 +110,6 @@ import {
   SRD_ROGUE_CLASS_UNIT_ID,
 } from "./phase1-manifest.ts";
 import { supportedHoleOptionIds } from "./support-gates.ts";
-
-const MBT_TEST_TIMEOUT_MS = 120_000;
 
 const unitCatalogResult = buildUnitCatalog({
   collections: [srdUnitCollection],
@@ -392,7 +394,7 @@ describe("character creation reducer route connector MBT", () => {
       await runRouteMbt({
         specFileName: "character-creation-runtime.route.mbt.qnt",
         driver: createRuntimeRouteDriver(),
-        maxSteps: focusedMbtMaxSteps(6),
+        maxSteps: 6,
       });
     },
     MBT_TEST_TIMEOUT_MS,
@@ -489,7 +491,7 @@ describe("character creation reducer route connector MBT", () => {
               projectSorcererFontAndMetamagicBuildFactsRoute,
           },
         ),
-        maxSteps: focusedMbtMaxSteps(2),
+        maxSteps: 2,
       });
     },
     MBT_TEST_TIMEOUT_MS,
@@ -522,7 +524,7 @@ describe("character creation reducer route connector MBT", () => {
               retainSelectedReferenceWithFactsRoute,
           },
         ),
-        maxSteps: focusedMbtMaxSteps(1),
+        maxSteps: 1,
       });
     },
     MBT_TEST_TIMEOUT_MS,
@@ -546,7 +548,7 @@ describe("character creation reducer route connector MBT", () => {
             doSelectDruidWardenOrder: retainAndProjectSelectedReferenceRoute,
           },
         ),
-        maxSteps: focusedMbtMaxSteps(1),
+        maxSteps: 1,
       });
     },
     MBT_TEST_TIMEOUT_MS,
@@ -590,7 +592,7 @@ describe("character creation reducer route connector MBT", () => {
               }),
           },
         ),
-        maxSteps: focusedMbtMaxSteps(1),
+        maxSteps: 1,
       });
     },
     MBT_TEST_TIMEOUT_MS,
@@ -603,7 +605,7 @@ describe("character creation reducer route connector MBT", () => {
         specFileName:
           "character-creation-rogue-expertise-selected-identity.route.mbt.qnt",
         driver: createRogueExpertiseReducerRouteDriver(),
-        maxSteps: focusedMbtMaxSteps(1),
+        maxSteps: 1,
       });
     },
     MBT_TEST_TIMEOUT_MS,
@@ -640,7 +642,7 @@ describe("character creation reducer route connector MBT", () => {
               rejectedDuplicateInvocationSelectionsRoute,
           },
         ),
-        maxSteps: focusedMbtMaxSteps(1),
+        maxSteps: 1,
       });
     },
     MBT_TEST_TIMEOUT_MS,
@@ -663,7 +665,7 @@ describe("character creation reducer route connector MBT", () => {
             doFinalizeRogueWeaponMastery: retainSelectedReferenceRoute,
           },
         ),
-        maxSteps: focusedMbtMaxSteps(1),
+        maxSteps: 1,
       });
     },
     MBT_TEST_TIMEOUT_MS,
@@ -2430,31 +2432,14 @@ async function runRouteMbt<Actions extends SimpleActionMap>(input: {
   readonly driver: () => SimpleDriver<RouteProjection, Actions>;
   readonly maxSteps: number;
 }): Promise<void> {
-  await run({
-    spec: path.resolve(import.meta.dirname, "..", input.specFileName),
+  await runMbt({
+    spec: mbtSpecPath(import.meta.dirname, input.specFileName),
     init: "init",
     step: "step",
     driver: input.driver,
-    backend: "typescript",
-    nTraces: mbtTraceCount(),
     maxSteps: input.maxSteps,
     stateCheck: routeStateCheck,
   });
-}
-
-function mbtTraceCount(): number {
-  return numberFromEnv("MBT_TRACES", 1);
-}
-
-function focusedMbtMaxSteps(domainMaxSteps: number): number {
-  return Math.min(numberFromEnv("MBT_STEPS", domainMaxSteps), domainMaxSteps);
-}
-
-function numberFromEnv(name: string, fallback: number): number {
-  const raw = process.env[name];
-  if (raw === undefined) return fallback;
-  const parsed = Number(raw);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
 }
 
 function normalizeCharacterCreationRouteQuintState(

@@ -25,19 +25,19 @@ import type {
 } from "@dnd/surface/surface/types";
 import { decodeCreatureImmunityDeclarationSync } from "@dnd/surface/surface/schema";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
-
 import {
   MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
+
+import {
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintStateRecord,
   quintVariantMappedValue,
-  run,
   stateCheck,
   type MbtWitnessLastInvalidReason,
   type MbtWitnessLastResult,
@@ -685,7 +685,7 @@ describe("Stat Block attack semantic parity focused MBT", () => {
     it(
       `replays ${configuration.scenario} through the production reducers`,
       async () => {
-        await run({
+        await runMbt({
           spec: mbtSpecPath(
             import.meta.dirname,
             "battle-runtime-stat-block-attack-resolution.mbt.qnt",
@@ -693,10 +693,7 @@ describe("Stat Block attack semantic parity focused MBT", () => {
           init: configuration.quintInit,
           step: "step",
           driver: createStatBlockAttackParityDriver(configuration),
-          backend: "typescript",
-          seed: process.env["QUINT_SEED"],
-          nTraces: mbtTraceCount(),
-          maxSteps: focusedMbtMaxSteps(3),
+          maxSteps: 3,
           stateCheck: statBlockAttackParityStateCheck,
         });
       },

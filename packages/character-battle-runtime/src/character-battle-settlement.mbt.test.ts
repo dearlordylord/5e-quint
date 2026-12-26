@@ -4,7 +4,6 @@ import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.
 // KERNEL-COVERAGE: parity-witness CHARACTER.BATTLE.HANDOFF.SETTLEMENT CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS
 import { statBlockId as authoredStatBlockId } from "@dnd/shared/game-facts";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import * as path from "node:path";
 
 import {
   battleId,
@@ -53,10 +52,15 @@ import {
   buildUnitCatalog,
   srdUnitCollection,
 } from "@dnd/surface/surface/unit-catalog";
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
+import { defineDriver, stateCheck } from "@firfi/quint-connect";
 import type { BattleEffectExecutionRef } from "@dnd/shared/types";
 import { Brand, Result } from "effect";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import {
   characterSheetBattleInit,
@@ -154,21 +158,23 @@ const settlementStateCheck = stateCheck(
 );
 
 describe("Character Battle settlement deterministic QNT replay", () => {
-  it("replays Character Battle handoff settlement back to Character Sheet", async () => {
-    await run({
-      spec: path.resolve(
-        import.meta.dirname,
-        "../character-battle-settlement.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createSettlementDriver(),
-      backend: "typescript",
-      nTraces: 1,
-      maxSteps: settlementReplayStepCount,
-      stateCheck: settlementStateCheck,
-    });
-  }, 120_000);
+  it(
+    "replays Character Battle handoff settlement back to Character Sheet",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "character-battle-settlement.mbt.qnt",
+        ),
+        init: "init",
+        step: "step",
+        driver: createSettlementDriver(),
+        maxSteps: settlementReplayStepCount,
+        stateCheck: settlementStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 });
 
 function createSettlementDriver() {

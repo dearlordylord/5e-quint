@@ -10,13 +10,13 @@ import {
 import { describe, it } from "vitest";
 import {
   MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
+import {
   booleanField,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   quintStateRecord,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { spendSpellCastAction } from "./battle-reducer/spellcasting-action-cost.ts";
@@ -89,7 +89,7 @@ describe("at-will Stat Block spellcasting action-cost parity", () => {
   it(
     "replays action, bonus-action and atomic rejection laws through production spending",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "stat-block-at-will-spellcasting-group.mbt.qnt",
@@ -97,10 +97,7 @@ describe("at-will Stat Block spellcasting action-cost parity", () => {
         init: "init",
         step: "step",
         driver,
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(4),
+        maxSteps: 4,
         stateCheck: stateCheck(
           (raw) => {
             const value = quintStateRecord(raw);

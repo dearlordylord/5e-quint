@@ -4,6 +4,11 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt stat-block.spell-invocation.unrestricted
 import { isDeepStrictEqual } from "node:util";
 import { describe, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 import { endTurn, resolveBattleSubject } from "./index.ts";
 import { discoverBattleActCandidates } from "./battle-execution-composition.ts";
 import {
@@ -18,14 +23,9 @@ import {
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
   defineDriver,
-  run,
   stateCheck,
   quintStateRecord,
   booleanField,
-  mbtSpecPath,
-  mbtTraceCount,
-  focusedMbtMaxSteps,
-  MBT_TEST_TIMEOUT_MS,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import type { BattleState } from "./battle-state-execution.ts";
 
@@ -114,15 +114,12 @@ describe("long casting production parity", () => {
   it(
     "observes full minute progression, skipped-turn failure and final effects",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(import.meta.dirname, "spell-long-casting.mbt.qnt"),
         init: "init",
         step: "step",
         driver,
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(4),
+        maxSteps: 4,
         stateCheck: stateCheck((raw) => {
           const state = quintStateRecord(raw);
           return {
