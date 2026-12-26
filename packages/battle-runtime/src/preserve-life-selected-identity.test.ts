@@ -1,13 +1,10 @@
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
-import {
-  battleProcedureExecutionRefForTest,
-  characterBattleFeatureInitForTest,
-} from "./battle-runtime.test-support.ts";
-// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.magic-action-healing-pool
+import { expect } from "vitest";
+import { characterBattleFeatureInitForTest } from "./battle-runtime.test-support.ts";
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.magic-action-healing-pool
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3PUTB-04 cleric_preserve_life
 // UNIT-IDENTITY-REPLAY: L3PUTB-04 cleric_preserve_life doDistributeHealing doSelfHealing doRejectNonBloodied doRejectOverPool doRejectOverCap doRejectMissingRange doRejectMissingResource doRejectMissingMagicAction
-import { Hp, movementFeet } from "@dnd/shared/types";
+import { Hp } from "@dnd/shared/types";
 import { Result } from "effect";
 
 import {
@@ -17,8 +14,7 @@ import {
   type BattleState,
   type CombatantId,
 } from "./index.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 import {
   clericChannelDivinityUnitId,
@@ -68,44 +64,31 @@ const channelDivinityUnit = unitLibrary.requireUnit(
 const preserveLifeUnitRef = requirePreserveLifeUnitRef();
 const secondTargetId = combatantId("preserve-life-selected-second-target");
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Preserve Life selected identity replay",
   taskId: "L3PUTB-04",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-preserve-life.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: {
-      Init: "init",
-      Distributed: "distributed",
-      Self: "self",
-      RejectNonBloodied: "rejectNonBloodied",
-      RejectOverPool: "rejectOverPool",
-      RejectOverCap: "rejectOverCap",
-      RejectMissingRange: "rejectMissingRange",
-      RejectMissingResource: "rejectMissingResource",
-      RejectMissingMagicAction: "rejectMissingMagicAction",
-    },
+  initialProjection: projectBattleState(preserveLifeBattle(), "init"),
+  expectedInitialProjection: {
+    casterHp: 20,
+    targetHp: 2,
+    secondTargetHp: 3,
+    channelDivinityUsesRemaining: 2,
+    actionResourcesRemaining: 1,
+    lastResult: "init",
   },
-  projectionSchema: {
-    casterHp: "int",
-    targetHp: "int",
-    secondTargetHp: "int",
-    channelDivinityUsesRemaining: "int",
-    actionResourcesRemaining: "int",
-    lastResult: "variant",
-  },
-  initialProjection: expectedProjection(),
   units: [
     {
       unitId: clericPreserveLifeUnitId,
       procedures: [
         {
+          projectionAfter: {
+            casterHp: 20,
+            targetHp: 10,
+            secondTargetHp: 10,
+            channelDivinityUsesRemaining: 1,
+            actionResourcesRemaining: 0,
+            lastResult: "distributed",
+          },
           actionName: "doDistributeHealing",
           discover: () =>
             projectBattleState(
@@ -119,6 +102,14 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            casterHp: 10,
+            targetHp: 12,
+            secondTargetHp: 3,
+            channelDivinityUsesRemaining: 1,
+            actionResourcesRemaining: 0,
+            lastResult: "self",
+          },
           actionName: "doSelfHealing",
           discover: () =>
             projectBattleState(
@@ -132,46 +123,81 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            casterHp: 20,
+            targetHp: 11,
+            secondTargetHp: 3,
+            channelDivinityUsesRemaining: 2,
+            actionResourcesRemaining: 1,
+            lastResult: "rejectNonBloodied",
+          },
           actionName: "doRejectNonBloodied",
           discover: () => {
             const state = preserveLifeBattle({ targetHp: 11 });
-            recordInvalidResult(
+            expectRefusal(
               resolvePreserveLife(state, [
                 { targetId: spellTargetId, hitPoints: 1 },
               ]),
+              "Magic Action healing target must be Bloodied.",
             );
             return projectBattleState(state, "rejectNonBloodied");
           },
         },
         {
+          projectionAfter: {
+            casterHp: 20,
+            targetHp: 0,
+            secondTargetHp: 0,
+            channelDivinityUsesRemaining: 2,
+            actionResourcesRemaining: 1,
+            lastResult: "rejectOverPool",
+          },
           actionName: "doRejectOverPool",
           discover: () => {
             const state = preserveLifeBattle({
               targetHp: 0,
               secondTargetHp: 0,
             });
-            recordInvalidResult(
+            expectRefusal(
               resolvePreserveLife(state, [
                 { targetId: spellTargetId, hitPoints: 8 },
                 { targetId: secondTargetId, hitPoints: 8 },
               ]),
+              "Magic Action healing allocations exceed the healing pool.",
             );
             return projectBattleState(state, "rejectOverPool");
           },
         },
         {
+          projectionAfter: {
+            casterHp: 20,
+            targetHp: 2,
+            secondTargetHp: 3,
+            channelDivinityUsesRemaining: 2,
+            actionResourcesRemaining: 1,
+            lastResult: "rejectOverCap",
+          },
           actionName: "doRejectOverCap",
           discover: () => {
             const state = preserveLifeBattle();
-            recordInvalidResult(
+            expectRefusal(
               resolvePreserveLife(state, [
                 { targetId: spellTargetId, hitPoints: 9 },
               ]),
+              "above half its Hit Point Maximum (10 HP)",
             );
             return projectBattleState(state, "rejectOverCap");
           },
         },
         {
+          projectionAfter: {
+            casterHp: 20,
+            targetHp: 2,
+            secondTargetHp: 3,
+            channelDivinityUsesRemaining: 2,
+            actionResourcesRemaining: 1,
+            lastResult: "rejectMissingRange",
+          },
           actionName: "doRejectMissingRange",
           discover: () => {
             const state = preserveLifeBattle();
@@ -180,7 +206,7 @@ defineSelectedIdentityReplayAndQntReplay({
               act.initialHoles,
               "hitPointHealingDistribution",
             );
-            recordInvalidResult(
+            expectRefusal(
               resolveBattleSubject({
                 state,
                 subject: act.subject,
@@ -193,27 +219,53 @@ defineSelectedIdentityReplayAndQntReplay({
                   },
                 ],
               }),
+              "Magic Action healing target must be within range.",
             );
             return projectBattleState(state, "rejectMissingRange");
           },
         },
         {
+          projectionAfter: {
+            casterHp: 20,
+            targetHp: 2,
+            secondTargetHp: 3,
+            channelDivinityUsesRemaining: 0,
+            actionResourcesRemaining: 1,
+            lastResult: "rejectMissingResource",
+          },
           actionName: "doRejectMissingResource",
           discover: () => {
             const state = preserveLifeBattle({
               channelDivinityUsesRemaining: 0,
             });
-            recordInvalidResult(
-              resolveBattleSubject({
-                state,
-                subject: preserveLifeAct(state).subject,
-                fills: [],
+            expect(discoverBattleActCandidates(state)).not.toContainEqual(
+              expect.objectContaining({
+                subject: preserveLifeAct(preserveLifeBattle()).subject,
               }),
             );
+            expect(
+              resolveBattleSubject({
+                state,
+                subject: preserveLifeAct(preserveLifeBattle()).subject,
+                fills: [],
+              }),
+            ).toMatchObject({
+              tag: "invalid",
+              reason: "staleSubject",
+              message: "Magic Action healing has no resource uses remaining.",
+            });
             return projectBattleState(state, "rejectMissingResource");
           },
         },
         {
+          projectionAfter: {
+            casterHp: 20,
+            targetHp: 2,
+            secondTargetHp: 3,
+            channelDivinityUsesRemaining: 2,
+            actionResourcesRemaining: 0,
+            lastResult: "rejectMissingMagicAction",
+          },
           actionName: "doRejectMissingMagicAction",
           discover: () => {
             const base = preserveLifeBattle();
@@ -229,17 +281,24 @@ defineSelectedIdentityReplayAndQntReplay({
                 actionResources: [],
               },
             };
-            recordInvalidResult(
+            expect(discoverBattleActCandidates(state)).not.toContainEqual(
+              expect.objectContaining({ subject: act.subject }),
+            );
+            expect(
               resolveBattleSubject({
                 state,
-                subject: preserveLifeAct(state).subject,
+                subject: act.subject,
                 fills: [
                   preserveLifeDistributionFill(hole, [
                     { targetId: spellTargetId, hitPoints: 8 },
                   ]),
                 ],
               }),
-            );
+            ).toMatchObject({
+              tag: "invalid",
+              reason: "staleSubject",
+              message: "Magic Action healing is no longer available.",
+            });
             return projectBattleState(state, "rejectMissingMagicAction");
           },
         },
@@ -247,20 +306,6 @@ defineSelectedIdentityReplayAndQntReplay({
     },
   ],
 });
-
-function expectedProjection(
-  overrides: Partial<PreserveLifeProjection> = {},
-): PreserveLifeProjection {
-  return {
-    casterHp: 20,
-    targetHp: 2,
-    secondTargetHp: 3,
-    channelDivinityUsesRemaining: 2,
-    actionResourcesRemaining: 1,
-    lastResult: "init",
-    ...overrides,
-  };
-}
 
 function projectBattleState(
   state: BattleState,
@@ -378,13 +423,8 @@ function preserveLifeDistributionFill(
     spatialFacts: allocations
       .filter((allocation) => allocation.targetId !== spellCasterId)
       .map((allocation) => ({
-        kind: "magicActionHealingPoolTargetWithinRange" as const,
-        actorId: spellCasterId,
+        ...hole.targetSpatialFactRequest,
         targetId: allocation.targetId,
-        sourceProcedureRef: battleProcedureExecutionRefForTest(
-          String(clericPreserveLifeUnitId),
-        ),
-        rangeFeet: movementFeet(30),
       })),
   };
 }
@@ -396,10 +436,12 @@ function recordResolvedState(result: BattleResolutionResult): BattleState {
   return result.state;
 }
 
-function recordInvalidResult(result: BattleResolutionResult): void {
-  if (result.tag !== "invalid") {
-    throw new Error(`Expected Preserve Life to reject: ${result.tag}`);
-  }
+function expectRefusal(result: BattleResolutionResult, message: string): void {
+  expect(result).toMatchObject({
+    tag: "invalid",
+    reason: "invalidFill",
+    message: expect.stringContaining(message),
+  });
 }
 
 function currentHp(state: BattleState, combatantId: CombatantId): number {

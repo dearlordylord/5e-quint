@@ -1,5 +1,8 @@
 {
-  "blockedScopeIds": [],
+  "blockedScopeIds": [
+    "level-1",
+    "level-1-2"
+  ],
   "criteria": {
     "profileKind": "spell-invocation",
     "qntMbtWitnessKinds": [
@@ -13,13 +16,13 @@
       "metrics": {
         "evidenceRows": {
           "denominator": 128,
-          "numerator": 128,
-          "percent": "100%"
+          "numerator": 124,
+          "percent": "96.9%"
         },
         "openGapRows": {
           "denominator": 128,
-          "numerator": 0,
-          "percent": "0%"
+          "numerator": 4,
+          "percent": "3.1%"
         },
         "spellProcedureProfiles": {
           "denominator": 33,
@@ -32,7 +35,396 @@
           "percent": "100%"
         }
       },
-      "openGapRows": [],
+      "openGapRows": [
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-save-condition-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-hideous-laughter-repeat-saves.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-hypnotic-pattern.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-calm-emotions.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-condition-save",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-condition-immunity.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-repeated-save-condition-control.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-control-escape.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-control-escape-tests.qnt",
+              "role": "proof-only"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-sleep-hideous-laughter.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-prone-movement.qnt",
+              "role": "proof-only"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-facts.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-target-list.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-target-list-resolution.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-blindness.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-calm-emotions.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-color-spray.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-entangle.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-faerie-fire.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-hold.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-blindness-facts.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-targeting-facts.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-damage-target.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-object-facts.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "color_spray"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-save-condition-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-hideous-laughter-repeat-saves.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-hypnotic-pattern.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-calm-emotions.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-condition-save",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-condition-immunity.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-repeated-save-condition-control.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-control-escape.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-control-escape-tests.qnt",
+              "role": "proof-only"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-sleep-hideous-laughter.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-prone-movement.qnt",
+              "role": "proof-only"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-facts.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-target-list.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-target-list-resolution.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-blindness.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-calm-emotions.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-color-spray.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-entangle.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-faerie-fire.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-hold.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-blindness-facts.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-targeting-facts.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-damage-target.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-object-facts.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "entangle"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-save-condition-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-hideous-laughter-repeat-saves.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-hypnotic-pattern.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-calm-emotions.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-hideous-laughter-repeat-save-lifecycle",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-condition-immunity.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-repeated-save-condition-control.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-control-escape.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-control-escape-tests.qnt",
+              "role": "proof-only"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-sleep-hideous-laughter.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-prone-movement.qnt",
+              "role": "proof-only"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-facts.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-target-list.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-target-list-resolution.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-blindness.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-calm-emotions.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-color-spray.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-entangle.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-faerie-fire.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-hold.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-blindness-facts.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-targeting-facts.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-damage-target.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-object-facts.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "hideous_laughter"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.MAKE_STABLE_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle Spare the Dying target admission and zero-Hit-Point non-dead Stable lifecycle mutation",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/healing-stabilization-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-make-stable",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-points.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "spare_the_dying"
+        }
+      ],
       "rows": [
         {
           "evidenceStatus": "evidence-present",
@@ -1727,19 +2119,21 @@
           "unitId": "chromatic_orb"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-condition-saving-throw-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -1760,15 +2154,7 @@
           ],
           "profileId": "spell.invocation-condition-save",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-condition-saving-throw-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-condition-immunity.qnt",
@@ -2528,13 +2914,6 @@
               "stepAction": "step"
             },
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/beam-sequence-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-beam-sequence-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/battle-runtime-fire-bolt-object-targets.test.ts"
             },
@@ -2554,13 +2933,6 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/eldritch-blast.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-eldritch-blast.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/beam-sequence-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-beam-sequence-selected-identity.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -2658,19 +3030,21 @@
           "unitId": "ensnaring_strike"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-condition-saving-throw-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -2691,15 +3065,7 @@
           ],
           "profileId": "spell.invocation-condition-save",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-condition-saving-throw-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-condition-immunity.qnt",
@@ -4258,19 +4624,21 @@
           "unitId": "hex"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-condition-saving-throw-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -4291,15 +4659,7 @@
           ],
           "profileId": "spell.invocation-hideous-laughter-repeat-save-lifecycle",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-condition-saving-throw-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-condition-immunity.qnt",
@@ -9034,32 +9394,26 @@
           "unitId": "sorcerous_burst"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.MAKE_STABLE_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle Spare the Dying target admission and zero-Hit-Point non-dead Stable lifecycle mutation",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has one action with no random choice, and it runs only from init. The replay allows two steps but stops after one, because no action is enabled then, so this compares one fixed case and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/healing-stabilization-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-healing-stabilization-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/healing-stabilization-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-make-stable",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has one action with no random choice, and it runs only from init. The replay allows two steps but stops after one, because no action is enabled then, so this compares one fixed case and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/healing-stabilization-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-healing-stabilization-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-hit-points.qnt",
@@ -9918,20 +10272,20 @@
         }
       ],
       "scopeId": "level-1",
-      "status": "pass",
+      "status": "blocked",
       "title": "Character Level 1"
     },
     {
       "metrics": {
         "evidenceRows": {
           "denominator": 129,
-          "numerator": 129,
-          "percent": "100%"
+          "numerator": 125,
+          "percent": "96.9%"
         },
         "openGapRows": {
           "denominator": 129,
-          "numerator": 0,
-          "percent": "0%"
+          "numerator": 4,
+          "percent": "3.1%"
         },
         "spellProcedureProfiles": {
           "denominator": 33,
@@ -9944,7 +10298,396 @@
           "percent": "100%"
         }
       },
-      "openGapRows": [],
+      "openGapRows": [
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-save-condition-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-hideous-laughter-repeat-saves.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-hypnotic-pattern.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-calm-emotions.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-condition-save",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-condition-immunity.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-repeated-save-condition-control.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-control-escape.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-control-escape-tests.qnt",
+              "role": "proof-only"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-sleep-hideous-laughter.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-prone-movement.qnt",
+              "role": "proof-only"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-facts.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-target-list.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-target-list-resolution.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-blindness.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-calm-emotions.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-color-spray.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-entangle.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-faerie-fire.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-hold.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-blindness-facts.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-targeting-facts.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-damage-target.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-object-facts.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "color_spray"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-save-condition-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-hideous-laughter-repeat-saves.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-hypnotic-pattern.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-calm-emotions.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-condition-save",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-condition-immunity.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-repeated-save-condition-control.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-control-escape.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-control-escape-tests.qnt",
+              "role": "proof-only"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-sleep-hideous-laughter.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-prone-movement.qnt",
+              "role": "proof-only"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-facts.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-target-list.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-target-list-resolution.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-blindness.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-calm-emotions.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-color-spray.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-entangle.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-faerie-fire.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-hold.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-blindness-facts.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-targeting-facts.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-damage-target.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-object-facts.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "entangle"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-save-condition-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-hideous-laughter-repeat-saves.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-hypnotic-pattern.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-calm-emotions.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-hideous-laughter-repeat-save-lifecycle",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-condition-immunity.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-repeated-save-condition-control.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-control-escape.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-control-escape-tests.qnt",
+              "role": "proof-only"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-sleep-hideous-laughter.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-prone-movement.qnt",
+              "role": "proof-only"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-facts.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-target-list.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-target-list-resolution.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-blindness.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-calm-emotions.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-color-spray.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-entangle.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-faerie-fire.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-hold.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-blindness-facts.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-targeting-facts.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-damage-target.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-object-facts.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "hideous_laughter"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.MAKE_STABLE_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle Spare the Dying target admission and zero-Hit-Point non-dead Stable lifecycle mutation",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/healing-stabilization-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-make-stable",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-points.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "spare_the_dying"
+        }
+      ],
       "rows": [
         {
           "evidenceStatus": "evidence-present",
@@ -11639,19 +12382,21 @@
           "unitId": "chromatic_orb"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-condition-saving-throw-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -11672,15 +12417,7 @@
           ],
           "profileId": "spell.invocation-condition-save",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-condition-saving-throw-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-condition-immunity.qnt",
@@ -12440,13 +13177,6 @@
               "stepAction": "step"
             },
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/beam-sequence-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-beam-sequence-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
               "kind": "contract-test",
               "ownerPath": "packages/battle-runtime/src/battle-runtime-fire-bolt-object-targets.test.ts"
             },
@@ -12466,13 +13196,6 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/eldritch-blast.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-eldritch-blast.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/beam-sequence-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-beam-sequence-selected-identity.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -12570,19 +13293,21 @@
           "unitId": "ensnaring_strike"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-condition-saving-throw-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -12603,15 +13328,7 @@
           ],
           "profileId": "spell.invocation-condition-save",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-condition-saving-throw-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-condition-immunity.qnt",
@@ -14170,19 +14887,21 @@
           "unitId": "hex"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-condition-saving-throw-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -14203,15 +14922,7 @@
           ],
           "profileId": "spell.invocation-hideous-laughter-repeat-save-lifecycle",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-condition-saving-throw-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-condition-immunity.qnt",
@@ -19017,32 +19728,26 @@
           "unitId": "sorcerous_burst"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.MAKE_STABLE_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle Spare the Dying target admission and zero-Hit-Point non-dead Stable lifecycle mutation",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has one action with no random choice, and it runs only from init. The replay allows two steps but stops after one, because no action is enabled then, so this compares one fixed case and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/healing-stabilization-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-healing-stabilization-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/healing-stabilization-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-make-stable",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has one action with no random choice, and it runs only from init. The replay allows two steps but stops after one, because no action is enabled then, so this compares one fixed case and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/healing-stabilization-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-healing-stabilization-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-hit-points.qnt",
@@ -19901,7 +20606,7 @@
         }
       ],
       "scopeId": "level-1-2",
-      "status": "pass",
+      "status": "blocked",
       "title": "Character Levels 1-2"
     }
   ],
@@ -19911,5 +20616,5 @@
     "profileObligations": "plans/rules-kernel-coverage/profile-obligations.jsonl",
     "rulesKernelMatrix": "plans/rules-kernel-coverage/matrix.json"
   },
-  "status": "pass"
+  "status": "blocked"
 }
