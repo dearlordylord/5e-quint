@@ -252,6 +252,22 @@ function persistentSpatialReplayEffectRef(
   );
 }
 
+/** Whether the Reactions to this failed save are over, and its procedure goes on. */
+function saveFailureHandled(
+  handled: PersistentSpatialReplayRoute["handledSaveFailedOccurrence"],
+  failure: {
+    readonly targetId: CombatantId;
+    readonly sourceProcedureRef: BattleProcedureExecutionRef;
+    readonly effectRef: BattleEffectExecutionRef;
+  },
+): boolean {
+  return (
+    handled?.targetId === failure.targetId &&
+    handled.sourceProcedureRef === failure.sourceProcedureRef &&
+    handled.effectRef === failure.effectRef
+  );
+}
+
 function maybeOpenPersistentSpatialSaveFailedReplayInterrupt(input: {
   readonly state: BattleState;
   readonly outcome: BattleSavingThrowOutcome;
@@ -272,11 +288,14 @@ function maybeOpenPersistentSpatialSaveFailedReplayInterrupt(input: {
     return null;
   }
   const effectRef = persistentSpatialReplayEffectRef(input.replaySubject);
-  const handledThisOccurrence =
-    input.handledSaveFailedOccurrence?.targetId === input.outcome.targetId &&
-    input.handledSaveFailedOccurrence.sourceProcedureRef ===
-      input.sourceProcedureRef &&
-    input.handledSaveFailedOccurrence.effectRef === effectRef;
+  const handledThisOccurrence = saveFailureHandled(
+    input.handledSaveFailedOccurrence,
+    {
+      targetId: input.outcome.targetId,
+      sourceProcedureRef: input.sourceProcedureRef,
+      effectRef,
+    },
+  );
   return maybeOpenInterruptWindow(
     input.state,
     {
@@ -745,10 +764,9 @@ function resolvePersistentAreaSaveConditionEscapeSaveCommand(
       "PersistentAreaSaveConditionEscape Restraint save is no longer available.",
     );
   }
-  const notDue = persistentAreaEntryOrStartSaveNotDueReason(
-    input.state,
+  const notDue = reportedAreaSaveNotDueReason(
+    input,
     effect,
-    input.subject.actorId,
     input.subject.trigger,
   );
   if (notDue !== null) {
@@ -1021,6 +1039,36 @@ export function persistentAreaEntryOrStartSaveNotDueReason(
   return null;
 }
 
+/**
+ * Why the reported save isn't due. Once the save has failed that is settled:
+ * its effects follow, whatever a Reaction to the failure did to the creature
+ * (ASSUMPTIONS.md A190).
+ */
+function reportedAreaSaveNotDueReason(
+  input: {
+    readonly state: BattleState;
+    readonly subject: { readonly actorId: CombatantId };
+  } & PersistentSpatialReplayRoute,
+  effect:
+    | PersistentAreaSaveConditionEscapeEffect
+    | ResolvedPersistentAreaSaveCompositeEffect,
+  trigger: BattlePersistentAreaSaveCompositeTrigger,
+): string | null {
+  const { actorId } = input.subject;
+  return saveFailureHandled(input.handledSaveFailedOccurrence, {
+    targetId: actorId,
+    sourceProcedureRef: effect.sourceProcedureRef,
+    effectRef: effect.effectRef,
+  })
+    ? null
+    : persistentAreaEntryOrStartSaveNotDueReason(
+        input.state,
+        effect,
+        actorId,
+        trigger,
+      );
+}
+
 /** The save the report asks for, or null when it isn't open. */
 export function persistentAreaSaveCompositeReportHole(
   state: BattleState,
@@ -1084,12 +1132,7 @@ function resolvePersistentAreaSaveCompositeSaveCommand(
   const trigger = persistentAreaSaveCompositeTriggerFromMembershipFact(
     input.subject.areaMembershipTrigger,
   );
-  const notDue = persistentAreaEntryOrStartSaveNotDueReason(
-    input.state,
-    effect,
-    input.subject.actorId,
-    trigger,
-  );
+  const notDue = reportedAreaSaveNotDueReason(input, effect, trigger);
   if (notDue !== null) {
     return invalidResult(input.state, "staleSubject", notDue);
   }
