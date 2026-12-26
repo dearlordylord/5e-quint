@@ -18,7 +18,9 @@ class ConditionDurationTest(unittest.TestCase):
         cls.gaps = load("gaps.json")
 
     def translate(self, rid, raw=None):
-        record, module = port.translate(raw or self.records[rid], self.ids,
+        raw = raw or self.records[rid]
+        ids = {**self.ids, raw["id"]: self.ids[rid]}
+        record, module = port.translate(raw, ids,
                                         self.ignore, self.gaps, self.records)
         self.assertEqual(record.missing, {})
         return module.text()
@@ -40,6 +42,22 @@ class ConditionDurationTest(unittest.TestCase):
         text = self.translate("hideous_laughter", raw)
         self.assertIn("conditions := [.incapacitated, .prone]", text)
         self.assertNotIn(".applyEffect prone", text)
+
+    def test_duration_binding_does_not_depend_on_spell_identity(self):
+        raw = copy.deepcopy(self.records["hideous_laughter"])
+        raw["id"] = "duration_bound_prone_probe"
+        raw["name"] = "Duration-bound Prone probe"
+        text = self.translate("hideous_laughter", raw)
+        self.assertIn("conditions := [.incapacitated, .prone]", text)
+        self.assertNotIn(".applyEffect prone", text)
+
+    def test_standing_restriction_does_not_apply_prone_on_its_own(self):
+        raw = copy.deepcopy(self.records["hideous_laughter"])
+        effects = raw["mechanics"]["phases"][0]["onFail"]["effects"]
+        effects[:] = effects[1:]
+        text = self.translate("hideous_laughter", raw)
+        self.assertIn("bars := [.standing]", text)
+        self.assertNotIn(".prone", text)
 
     def test_prone_without_suppressed_self_end_is_independent(self):
         raw = copy.deepcopy(self.records["hideous_laughter"])
