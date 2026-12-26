@@ -12,7 +12,7 @@ const CORES_PER_COMMAND = 6;
 
 /**
  * For a script or a shell chain that names nothing below. Measured: such chains
- * of other sessions took 1.7 to 5.6.
+ * of other sessions took 1.7 to 5.8.
  */
 const DEFAULT_NEED_GIB = 6;
 /** The need of one step of a command. The first match counts. */
@@ -22,7 +22,11 @@ const KNOWN_NEEDS_GIB = [
   // Coverage: reported from that machine, with five workers.
   [/(\s|--|:)coverage(?![\w./-])|\bworkspace-quality-harness\.mjs\b/, 15],
   [/\brun quality:(repair:)?body\b/, 15],
-  // Named test files. Measured: 0.9 for one and 0.7 for three.
+  // It builds and packs the client. Measured: 6.3 for one test, 3.8 for the file.
+  [/\bconsumer-distribution\.test\.ts\b/, 7],
+  // A test file of the app. Measured: 3.6.
+  [/@dnd\/app\b.*\.(test|spec)\.[cm]?[jt]sx?(?![\w.-])/, 4],
+  // Other named test files. Measured: 0.7 to 1.2.
   [/(^|[\s"'=])[^\s"'*]+\.(test|spec)\.[cm]?[jt]sx?(?![\w.-])/, 3],
   // The full suite of battle-runtime. Measured: 2.0 with its one worker.
   [
@@ -35,7 +39,13 @@ const KNOWN_NEEDS_GIB = [
     /(?<![\w.-])vitest(?![\w.-])|\b(p?npm|yarn|turbo)\b.*\s(t|test(:turbo)?)(?![\w.:-])|\s--test\b/,
     15,
   ],
-  // The types of several packages. Reported from the machine above.
+  // The model-based suite. Measured: 3.2, and 2.2 when it compiles every spec.
+  [/\bpnpm (-s |--silent )?(run )?mbt(:body|:warm-cache)?(?![\w.:/-])/, 4],
+  [/\bscripts\/mbt-warm-cache\.mjs\b/, 4],
+  // The whole workspace in one compiler, without the limits that
+  // typecheck-workspace.mjs sets. Measured: 6.8.
+  [/\btsconfig\.workspace\.json\b/, 7],
+  // The types of several packages. Measured: 5.7 for the whole workspace.
   [/\b(typecheck:turbo|typecheck-workspace|affected-typecheck)\b/, 6],
   [/\s(-r|--recursive)\s.*\btypecheck\b|\bturbo\b.*\stypecheck\b/, 6],
   [/(--filter|-F)[ =].*(--filter|-F)[ =].*\stypecheck\b/, 6],
