@@ -161,6 +161,12 @@ export class Duel {
     const word = lines[0].split(" ")[0], diffs = [], differs = (got, own, block, sig = got.sig) => diffs.push({ sig, text: got.text, raw: got.raw, lines: own, block, context: got.context, facts: got.facts });
     const alone = await this.commit(by, lines, lines);
     if (alone.error) return this.crash(by, lines, alone.error);
+    if (this.engineOnly) {
+      // Nothing to compare. But the engine may take the rolls for several targets only as one block, as they were given.
+      const got = alone.accepted ? alone : await this.commit(by, [lines], lines);
+      if (got.error) return this.crash(by, lines, got.error);
+      return { ...got, status: got.accepted ? "ok" : "refused", diffs };
+    }
     if (alone.status === "ok") return { ...alone, diffs };
     if (lines.length === 1 && this.leanState?.ask.kind !== "reaction") { differs(alone, lines, false); return { ...alone, diffs }; }
     let now = [...lines], block, last = null, renamed = false;
@@ -234,7 +240,7 @@ export class Duel {
         checkCommand(this.battle.session.state, battle.session.state, { ...this.log.at(-1).state, currentActorId: this.log.at(-1).state.actor }, { ...log.at(-1).state, currentActorId: log.at(-1).state.actor }, lines[0]);
       }
     } catch (error) { return { status: "crash", error }; }
-    const context = this.context(by, log, lines), found = { ...await this.judge([...this.inputs, ...inputs], lines[0], log), inputs, context, facts: this.facts(by, log, lines),
+    const context = this.context(by, log, lines), found = { ...await this.judge([...this.inputs, ...inputs], lines[0], log), inputs, context, facts: this.facts(by, log, lines), accepted: log.at(-1).result === "accepted",
       life: Object.fromEntries(Object.entries(log.at(-1).state.creatures).map(([id, c]) => [id, c.life])) };
     if (found.status === "ok" && log.at(-1).result === "accepted") {
       Object.assign(this, { battle, log });

@@ -513,7 +513,8 @@ class Battle {
       this.transact({ word: "start-turn", targets: [] }, { kind: "ordinarySubject", subject: next.subject, fills: [] });
     }
     // N9: a creature at 0 Hit Points can do nothing more with its turn, but the engine waits for the end of it.
-    if (!this.pending && !next && this.observe().creatures[this.actor].life === "dying") {
+    // With nobody left who is up, the turns of the stable and the dead would follow each other without an end.
+    if (!this.pending && !next && this.observe().creatures[this.actor].life === "dying" && Object.values(this.observe().creatures).some((c) => c.life === "alive")) {
       this.auto.push("endTurn");
       this.settle({ word: "end", targets: [] },
         { kind: "ordinarySubject", subject: { tag: "runtimeCommand", actorId: this.actor, command: "endTurn" }, fills: [] });
