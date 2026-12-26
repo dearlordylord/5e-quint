@@ -206,8 +206,18 @@ describe.each(SURFACES)(
         for (const use of [false, true]) {
           await Table.open(surface, async (table) => {
             await starts(table, FIGHTER);
+            let sentNaturalOne = false;
             const naturalOne: Answer = (hole) => {
               if (hole.kind !== "attackRoll") return undefined;
+              if (!sentNaturalOne) {
+                sentNaturalOne = true;
+                return {
+                  value: {
+                    total: 6,
+                    d20TestRoll: { tag: "single", naturalD20: 1 },
+                  },
+                };
+              }
               expect(hole.d20TestNaturalOneRerolls).toEqual(expect.any(Array));
               return {
                 value: {
@@ -409,13 +419,60 @@ describe.each(SURFACES)(
         for (const marked of [false, true]) {
           await Table.open(surface, async (table) => {
             const characterId = await starts(table, RANGER);
-            if (marked)
+            if (marked) {
+              const discovery = await accepted(
+                table,
+                "discover_battle_acts",
+                {},
+              );
+              console.log(
+                "HUNTERS_MARK_PUBLIC_DISCOVERY",
+                surface,
+                JSON.stringify(discovery),
+              );
+              const {
+                envelope: {
+                  frontier: { acts },
+                },
+              } = Schema.decodeUnknownSync(
+                Schema.Struct({
+                  envelope: Schema.Struct({
+                    frontier: Schema.Struct({
+                      acts: Schema.Array(
+                        Schema.Struct({
+                          subject: Schema.Record(Schema.String, Schema.Unknown),
+                          presentation: Schema.Unknown,
+                        }),
+                      ),
+                    }),
+                  }),
+                }),
+              )(discovery);
+              const freeCast = acts.find(({ presentation }) =>
+                Schema.is(
+                  Schema.Struct({
+                    kind: Schema.Literal("spell"),
+                    invocation: Schema.Struct({
+                      tag: Schema.Literal("spellAccessFreeCast"),
+                      spellId: Schema.Literal("hunters_mark"),
+                    }),
+                  }),
+                )(presentation),
+              );
+              if (freeCast === undefined)
+                throw new Error(
+                  "No public Hunter's Mark free-casting metadata",
+                );
               await table.act(
-                ({ label, summary }) =>
-                  `${label} ${summary}`.includes("Hunter's Mark") &&
-                  `${label} ${summary}`.includes("Free casting"),
+                ({ subject, label, summary }) =>
+                  surface === "regular"
+                    ? JSON.stringify(subject) ===
+                      JSON.stringify(freeCast.subject)
+                    : `${label} ${summary}`.includes("Hunter's Mark") &&
+                      `${label} ${summary}`.includes("Free casting"),
                 [castsAt(OGRE)],
               );
+            }
             const struck = await table.act(
               ({ summary }) =>
                 summary === "Take the Attack action with Longsword.",
@@ -482,7 +539,9 @@ describe.each(SURFACES)(
               struck.operation.result.envelope.checkpoint.combatants.find(
                 ({ combatantId }) => combatantId === OGRE,
               )?.conditions;
-            expect(conditions).toEqual(use ? ["stunned"] : []);
+            expect([...(conditions ?? [])].sort()).toEqual(
+              use ? ["incapacitated", "stunned"] : [],
+            );
             if (use)
               table.shows({
                 unitId: "monk_stunning_strike",
