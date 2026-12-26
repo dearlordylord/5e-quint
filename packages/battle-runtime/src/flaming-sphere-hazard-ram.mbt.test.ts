@@ -58,6 +58,7 @@ import { flamingSphereAreaFill } from "./unit-profile-admission-spell-fill.test-
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
 const MAX_STEPS = 30;
+const TIMEOUT = { timeout: MBT_TEST_TIMEOUT_MS };
 const HIT_POINT_MAXIMUM = 100;
 const SLOT_LEVELS = [2, 3, 4, 9] as const;
 
@@ -355,7 +356,7 @@ const burningSphere = () =>
 const rolledInto = (creature: Creature) =>
   afterMoveDistance(begunRollInto(burningSphere(), creature), 30);
 
-describe("Flaming Sphere hazard/ram MBT parity", () => {
+describe("Flaming Sphere hazard/ram MBT parity", TIMEOUT, () => {
   // spells.md:2526 and playing-the-game.md:1174: half of 9 is 4.
   it.each([
     [false, 31],
@@ -413,6 +414,34 @@ describe("Flaming Sphere hazard/ram MBT parity", () => {
     });
   });
 
+  // rules-glossary.md:453 and 457: the sphere goes out with the Concentration.
+  it.each([
+    [
+      "the damage breaks its caster's Concentration",
+      31,
+      () =>
+        afterConcentrationSave(
+          afterDamageRoll(afterSavingThrow(rolledInto("caster"), false), 4, 5),
+          false,
+        ),
+    ],
+    [
+      "its caster ends Concentration",
+      40,
+      () => begunCommand(burningSphere(), "endConcentration"),
+    ],
+  ])("goes out when %s", (_, casterHitPoints, wentOut) => {
+    expect(projection(wentOut())).toMatchObject({
+      creatures: { caster: { hitPoints: casterHitPoints } },
+      casterConcentrating: false,
+      spheres: [],
+      turn: {
+        acting: "caster",
+        offers: { roll: false, rollInto: [], endsTurnNear: [] },
+      },
+    });
+  });
+
   // spells.md:2524 and playing-the-game.md:877. Too long for a random trace.
   it("ends after ten rounds", () => {
     const round = (play: ZonePlay) =>
@@ -433,24 +462,20 @@ describe("Flaming Sphere hazard/ram MBT parity", () => {
     });
   });
 
-  it(
-    "matches production battles against bounded random MBT traces",
-    async () => {
-      await runMbt({
-        spec: mbtSpecPath(
-          import.meta.dirname,
-          "battle-runtime-flaming-sphere-hazard-ram.mbt.qnt",
-        ),
-        init: "init",
-        step: "step",
-        driver: createFlamingSphereDriver(),
-        maxSteps: MAX_STEPS,
-        stateCheck: stateCheck(quintProjection, (spec, runtime) => {
-          expect(runtime).toEqual(spec);
-          return true;
-        }),
-      });
-    },
-    MBT_TEST_TIMEOUT_MS,
-  );
+  it("matches production battles against bounded random MBT traces", async () => {
+    await runMbt({
+      spec: mbtSpecPath(
+        import.meta.dirname,
+        "battle-runtime-flaming-sphere-hazard-ram.mbt.qnt",
+      ),
+      init: "init",
+      step: "step",
+      driver: createFlamingSphereDriver(),
+      maxSteps: MAX_STEPS,
+      stateCheck: stateCheck(quintProjection, (spec, runtime) => {
+        expect(runtime).toEqual(spec);
+        return true;
+      }),
+    });
+  });
 });

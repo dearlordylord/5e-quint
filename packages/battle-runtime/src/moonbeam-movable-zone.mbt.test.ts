@@ -75,6 +75,7 @@ import { moonbeamAreaFill } from "./unit-profile-admission-spell-fill.test-suppo
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
 const MAX_STEPS = 30;
+const TIMEOUT = { timeout: MBT_TEST_TIMEOUT_MS };
 const HIT_POINT_MAXIMUM = 100;
 const SLOT_LEVELS = [2, 3, 4, 9] as const;
 const BEAST_FORMS = [
@@ -424,7 +425,7 @@ function quintQuestion(raw: unknown): ZoneQuestion | null {
   throw new Error(`Unexpected question ${tag}.`);
 }
 
-describe("Moonbeam movable zone MBT parity", () => {
+describe("Moonbeam movable zone MBT parity", TIMEOUT, () => {
   // spells.md:3976 and playing-the-game.md:1174: half of 9 is 4.
   it.each([
     [false, 31],
@@ -476,6 +477,37 @@ describe("Moonbeam movable zone MBT parity", () => {
     },
   );
 
+  // spells.md:3976. About half of the random runs never get this far.
+  it("holds a reverted Druid in true form until they leave", () => {
+    const beastInBeam = afterBeastForm(
+      begunCommand(
+        afterMoonbeam(openedBattle({ caster: 40, first: 40, second: 40 }), 2),
+        "endTurn",
+      ),
+    );
+    const reverted = afterDamageRoll(
+      afterSavingThrow(begunCommand(beastInBeam, "movableZoneSave"), false),
+      4,
+      5,
+    );
+    const nextTurn = begunCommand(begunCommand(reverted, "endTurn"), "endTurn");
+    expect(projection(nextTurn)).toMatchObject({
+      druidInBeastForm: false,
+      turn: {
+        acting: "first",
+        offers: { takeBeastForm: false, druidLeavesBeam: true },
+      },
+    });
+    const left = begunCommand(nextTurn, "persistentAreaSaveDamageExit");
+    expect(projection(left)).toMatchObject({
+      turn: {
+        acting: "first",
+        offers: { takeBeastForm: true, druidLeavesBeam: false },
+      },
+    });
+    expect(projection(afterBeastForm(left)).druidInBeastForm).toBe(true);
+  });
+
   // spells.md:3973 and playing-the-game.md:877. Too long for a random trace.
   it("ends after ten rounds", () => {
     const round = (play: ZonePlay) =>
@@ -499,24 +531,20 @@ describe("Moonbeam movable zone MBT parity", () => {
     });
   });
 
-  it(
-    "matches production battles against bounded random MBT traces",
-    async () => {
-      await runMbt({
-        spec: mbtSpecPath(
-          import.meta.dirname,
-          "battle-runtime-moonbeam-movable-zone.mbt.qnt",
-        ),
-        init: "init",
-        step: "step",
-        driver: createMoonbeamDriver(),
-        maxSteps: MAX_STEPS,
-        stateCheck: stateCheck(quintProjection, (spec, runtime) => {
-          expect(runtime).toEqual(spec);
-          return true;
-        }),
-      });
-    },
-    MBT_TEST_TIMEOUT_MS,
-  );
+  it("matches production battles against bounded random MBT traces", async () => {
+    await runMbt({
+      spec: mbtSpecPath(
+        import.meta.dirname,
+        "battle-runtime-moonbeam-movable-zone.mbt.qnt",
+      ),
+      init: "init",
+      step: "step",
+      driver: createMoonbeamDriver(),
+      maxSteps: MAX_STEPS,
+      stateCheck: stateCheck(quintProjection, (spec, runtime) => {
+        expect(runtime).toEqual(spec);
+        return true;
+      }),
+    });
+  });
 });
