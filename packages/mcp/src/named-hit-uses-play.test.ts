@@ -17,6 +17,7 @@ import {
   retainAcceptancePlaySessionAccess,
 } from "../test-support/mcp-acceptance-scenarios.ts";
 import { attacks } from "./attack-facts-answers.test-support.ts";
+import { accepted } from "./character-over-tools.test-support.ts";
 import {
   attacksFrom,
   declines,
@@ -256,6 +257,18 @@ describe.each(SURFACES)("the uses of a hit on the %s surface", (surface) => {
           await startBattle(table);
           const summary = bonusAction ? "Dash as a Bonus Action." : "Use Dash.";
           await table.act((act) => act.summary === summary, []);
+          expect(await accepted(table, "read_battle_state", {})).toMatchObject({
+            envelope: {
+              checkpoint: {
+                combatants: expect.arrayContaining([
+                  expect.objectContaining({
+                    combatantId: ROGUE,
+                    movement: { speedFeet: 30, remainingFeet: 60 },
+                  }),
+                ]),
+              },
+            },
+          });
           const offered = await table.acts();
           const attacksLeft = offered
             .filter(daggerAttack)
