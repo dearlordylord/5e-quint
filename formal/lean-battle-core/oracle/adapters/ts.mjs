@@ -874,6 +874,28 @@ class Battle {
     }));
   }
 
+  reactionAdmissions() {
+    const shield = sdk.unitLibrary.listUnits().find((u) => u.id === "shield" && u.kind === "spell");
+    const admissions = [];
+    for (const [id, combatant] of this.session.state.combatants) {
+      const origin = combatant.origin;
+      if (!shield || this.sheets[id].class !== "wizard" || this.sheets[id].level !== 5 || origin.kind !== "character"
+        || origin.classLevels.length !== 1 || origin.classLevels[0].className !== "wizard" || Number(origin.classLevels[0].level) !== 5) continue;
+      for (const binding of origin.execution.procedureBindings) {
+        if (binding.procedure.kind !== "spellInvocation") continue;
+        const invocation = br.battleSelectedSpellInvocationForProcedure(this.session, id, binding.procedureRef);
+        if (invocation?.spell.id !== shield.id
+          || invocation.procedure !== "triggeredArmorDefense" || invocation.access.tag !== "prepared"
+          || invocation.resource.tag !== "spellSlot" || invocation.resource.slotPool !== "spellcasting" || Number(invocation.resource.slotLevel) !== 1
+          || invocation.spell.castingSource.tag !== "classSpellcasting" || invocation.spell.castingSource.className !== "wizard") continue;
+        admissions.push({ responder: id, procedureRef: binding.procedureRef, scopeRef: origin.execution.scopeRef,
+          spellId: shield.id, access: invocation.access.tag, slotPool: invocation.resource.slotPool,
+          slotLevel: Number(invocation.resource.slotLevel), className: "wizard", classLevel: 5 });
+      }
+    }
+    return admissions;
+  }
+
   /** A spell that answers something has a word in Lean for its own level only: `status.json` lists the higher slots as left out. So the adapter
   declines them, and the raw log says so. */
   fromHigherSlot(ref) {

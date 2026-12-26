@@ -19,7 +19,7 @@ The independent allowance comes from SRD5.2.1 playing-the-game Reactions and
 Opportunity Attacks, and monsters-A-Z Marilith's Reactive. Supported ordinary
 profiles are the twelve character classes and the explicit monster list in
 reaction-ledger.mjs. Other monsters, including Hydra's Reactive Heads, are outside
-this first ledger. Commanded payments, reaction modifiers, spells, readied actions,
+this first ledger. Commanded payments, reaction modifiers, other spells, readied actions,
 failed-save Reaction rerolls and forced Reaction movement are uncovered paths.
 Classification comes from the sheet or submitted/ offered structured payment,
 never from a disagreeing availability flag. An unexplained flag disagreement is a
@@ -34,6 +34,21 @@ the responder. This does not model a generated displacement or all refund causes
 
 ## Run
 
+Prepared Shield is additionally counted for an ordinary Wizard5 using a level1
+spellcasting slot against an attack hit (SRD spells, Shield). The adapter copies
+the canonical Shield Unit's admitted procedure, prepared access, class and slot
+identity. The fold requires a unique complete issued choice in the attack-hit
+frame and an exact accepted selection. It spends the existing independent
+allowance at resolve, including a result that still asks for the parent attack's
+damage. A later parent answer never spends it again. Spell slots, AC and
+reactionAvailable are observed consequences, never the source of that expectation.
+
+Higher slots, pact/free/item/stat-block access, other levels/classes, Magic Missile,
+commanded casting and Counterspell remain uncovered. The bounded engine fixture
+has no Shield-leaf question; its critical-hit question belongs to the parent
+attack. It does not qualify a general multiple-question Shield procedure, refunds,
+all spell payments, public MCP play or a random campaign.
+
 From the repository root, after a frozen dependency install:
 
 ```sh
@@ -43,6 +58,8 @@ with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm exec bash for
 with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm exec python3 formal/lean-battle-core/tools/port/port.py --generate
 with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm exec node formal/lean-battle-core/oracle/fuzz/reaction-ledger.test.mjs
 with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm exec node formal/lean-battle-core/oracle/fuzz/reaction-engine.test.mjs
+with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm exec node formal/lean-battle-core/oracle/fuzz/shield-ledger.test.mjs
+with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm exec node formal/lean-battle-core/oracle/fuzz/shield-engine.test.mjs
 ```
 
 The real-engine check covers OA miss/hit/resumption, own start and Marilith,
@@ -63,6 +80,18 @@ setup errors do not count. Logs, hashes, actual exits and reached observations s
 in a unique oracle/.engine/reactions-* directory (about 50 MB a run, which
 nothing removes). Production source bytes are
 checked before/after; source variants never edit them or clone opaque sessions.
+
+The Shield engine check retains complete raw operations and result tags in
+`.engine/shield-*/`. It checks settled and pending-parent payment, decline,
+wrong-answer recovery on the original transaction, late automatic-refusal rollback,
+stale accepted-probe restoration, forks before and after Shield, discarded and
+adopted branches, line/block replay, own-start reset and a real higher-slot exclusion.
+An isolated in-memory plant omits only the admitted Shield Reaction debit while
+preserving slot payment, effect and parent resumption. It must fail the new law;
+the same plant with only Shield classification disabled must pass while old laws
+and Opportunity Attack coverage stay enabled. The check then reruns the clean
+engine and verifies production source bytes were unchanged. These standalone
+checks have no automatic CI invocation through the existing formal-laws script.
 These are standalone checks; no package script or CI wrapper runs them implicitly.
 
 For generated encounter prefixes, create oracle/fuzz/.work, run pool.py with its
