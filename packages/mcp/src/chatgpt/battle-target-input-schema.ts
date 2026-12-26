@@ -132,6 +132,23 @@ function creatureTargetInputSchemas(
   };
 }
 
+/** A new target for the attack roll, when the ward offers another creature. */
+function offersAttackRollNewTarget(
+  outcome: McpOutputSchema,
+  hole: Extract<
+    BattleHole,
+    { readonly kind: "targetingSaveInterdictionOutcome" }
+  >,
+): boolean {
+  const replacement = record(record(outcome.properties).replacementTargetKind);
+  return (
+    hole.choices.length > 0 &&
+    (replacement.const === "attackRoll" ||
+      (Array.isArray(replacement.enum) &&
+        replacement.enum.includes("attackRoll")))
+  );
+}
+
 function replacementTargetInputSchemas(
   members: readonly McpOutputSchema[],
   hole: Extract<
@@ -146,17 +163,7 @@ function replacementTargetInputSchemas(
     outcome: McpOutputSchema,
   ): readonly McpOutputSchema[] => {
     if (!hasKind(outcome, "newTarget", definitions)) return [outcome];
-    const replacement = record(
-      record(outcome.properties).replacementTargetKind,
-    );
-    if (
-      !(
-        replacement.const === "attackRoll" ||
-        (Array.isArray(replacement.enum) &&
-          replacement.enum.includes("attackRoll"))
-      )
-    )
-      return [];
+    if (!offersAttackRollNewTarget(outcome, hole)) return [];
     const constrained = targetSpatialConstraints(
       rangedSpellTargetSchema(outcome, hole, definitions),
       hole,

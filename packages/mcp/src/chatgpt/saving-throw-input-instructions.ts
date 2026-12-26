@@ -195,7 +195,9 @@ function savingThrowFailureInstructions(hole: BattleHole): readonly string[] {
   }
   if (hole.kind === "targetingSaveInterdictionOutcome") {
     return [
-      "When the creature fails, add failedOutcome with what its player chooses: kind newTarget with the new target's facts, or kind loseAttackOrSpell. Omit it when the creature succeeds.",
+      hole.choices.length === 0
+        ? "When the creature fails, add failedOutcome with kind loseAttackOrSpell: there is no other creature to target. Omit it when the creature succeeds."
+        : "When the creature fails, add failedOutcome with what its player chooses: kind newTarget with the new target's facts, or kind loseAttackOrSpell. Omit it when the creature succeeds.",
     ];
   }
   return [];
