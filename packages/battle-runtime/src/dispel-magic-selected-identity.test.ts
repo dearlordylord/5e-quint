@@ -6,7 +6,7 @@ import {
 } from "./battle-runtime.test-support.ts";
 import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-ongoing-spell-ending
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-ongoing-spell-ending
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay B21-DISPEL-MAGIC-IDENTITY-WITNESS dispel_magic
 // UNIT-IDENTITY-REPLAY: B21-DISPEL-MAGIC-IDENTITY-WITNESS dispel_magic doEndObjectAttachedSpellLight doEndSelectedMagicalEffectActiveEffect doRejectOutOfRangeObjectTarget
 import { canSpendAction } from "@dnd/shared-algebras/action-economy-algebra";
@@ -16,8 +16,7 @@ import { expect } from "vitest";
 
 import { parseBattleSpellEffectLevel } from "./battle-reducer/spells-effective-level.ts";
 import { battleSpellEffectOccurrenceId } from "./identity.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import {
   continualFlameUnitId,
   dispelMagicUnitId,
@@ -54,13 +53,6 @@ type DispelMagicLastResult =
   | "selectedMagicalEffectEnded"
   | "outOfRangeObjectRejected";
 
-const DISPEL_MAGIC_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG = {
-  Init: "init",
-  ObjectSpellLightEnded: "objectSpellLightEnded",
-  SelectedMagicalEffectEnded: "selectedMagicalEffectEnded",
-  OutOfRangeObjectRejected: "outOfRangeObjectRejected",
-} as const;
-
 type DispelMagicSelectedIdentityState = {
   readonly magicActionAvailable: boolean;
   readonly thirdLevelSlotCommitted: boolean;
@@ -85,46 +77,56 @@ const retainedActiveEffectId = battleSpellEffectOccurrenceId(
   `${spellTargetId}:${heatMetalUnitId}:${selectedObjectId}:retained`,
 );
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Dispel Magic selected identity replay",
   taskId: "B21-DISPEL-MAGIC-IDENTITY-WITNESS",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-dispel-magic-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: DISPEL_MAGIC_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG,
-  },
-  witnessInvalidScenarioReasons: {
-    outOfRangeObjectRejected: "invalidFill",
-  },
-  projectionSchema: {
-    magicActionAvailable: "bool",
-    thirdLevelSlotCommitted: "bool",
-    spellLightEmitterCount: "int",
-    selectedActiveEffectPresent: "bool",
-    retainedActiveEffectPresent: "bool",
-    lastResult: "variant",
-  },
   initialProjection: dispelMagicProjection(initialRuntimeState()),
+  expectedInitialProjection: {
+    magicActionAvailable: true,
+    thirdLevelSlotCommitted: false,
+    spellLightEmitterCount: 1,
+    selectedActiveEffectPresent: true,
+    retainedActiveEffectPresent: true,
+    lastResult: "init",
+  },
   units: [
     {
       unitId: dispelMagicUnitId,
       procedures: [
         {
+          projectionAfter: {
+            magicActionAvailable: false,
+            thirdLevelSlotCommitted: true,
+            spellLightEmitterCount: 0,
+            selectedActiveEffectPresent: false,
+            retainedActiveEffectPresent: false,
+            lastResult: "objectSpellLightEnded",
+          },
           actionName: "doEndObjectAttachedSpellLight",
           discover: () => dispelMagicProjection(endObjectAttachedSpellLight()),
         },
         {
+          projectionAfter: {
+            magicActionAvailable: false,
+            thirdLevelSlotCommitted: true,
+            spellLightEmitterCount: 0,
+            selectedActiveEffectPresent: false,
+            retainedActiveEffectPresent: true,
+            lastResult: "selectedMagicalEffectEnded",
+          },
           actionName: "doEndSelectedMagicalEffectActiveEffect",
           discover: () =>
             dispelMagicProjection(endSelectedMagicalEffectActiveEffect()),
         },
         {
+          projectionAfter: {
+            magicActionAvailable: true,
+            thirdLevelSlotCommitted: false,
+            spellLightEmitterCount: 1,
+            selectedActiveEffectPresent: false,
+            retainedActiveEffectPresent: false,
+            lastResult: "outOfRangeObjectRejected",
+          },
           actionName: "doRejectOutOfRangeObjectTarget",
           discover: () => dispelMagicProjection(rejectOutOfRangeObjectTarget()),
         },
@@ -278,6 +280,7 @@ function battleWithLightEmitters(
     preparedSpells: [
       spellRecord(dispelMagicUnitId),
       spellRecord(continualFlameUnitId),
+      spellRecord(heatMetalUnitId),
     ],
     spellSlots: [
       { spellLevel: 2, count: 1 },
@@ -310,6 +313,13 @@ function battleWithActiveEffects(
   activeEffects: readonly BattleActiveEffect[],
 ): BattleRuntimeSession {
   const battle = battleWithLightEmitters([]);
+  // The effect ends only if the engine can find its spell's level, so the
+  // caster's effect and Concentration name the Heat Metal it has prepared.
+  const casterHeatMetalRef = spellAct({
+    session: battle,
+    spellId: heatMetalUnitId,
+    slotLevel: 2,
+  }).subject.procedureRef;
   const combatants = new Map(battle.state.combatants);
   const caster = combatants.get(spellCasterId);
   const target = combatants.get(spellTargetId);
@@ -319,16 +329,17 @@ function battleWithActiveEffects(
   combatants.set(spellCasterId, {
     ...caster,
     concentration: {
-      sourceProcedureRef: battleProcedureExecutionRefForTest(
-        String(heatMetalUnitId),
-      ),
+      sourceProcedureRef: casterHeatMetalRef,
       effectKind: "spellEffect",
     },
     activeEffects: [
       ...caster.activeEffects,
-      ...activeEffects.filter(
-        (effect) => effect.sourceCombatantId === spellCasterId,
-      ),
+      ...activeEffects
+        .filter((effect) => effect.sourceCombatantId === spellCasterId)
+        .map((effect) => ({
+          ...effect,
+          sourceProcedureRef: casterHeatMetalRef,
+        })),
     ],
   });
   combatants.set(spellTargetId, {
@@ -497,10 +508,7 @@ function ongoingSpellTargetFill(input: {
     holeId: input.hole.holeId,
     value: input.target,
     spatialFacts: input.facts ?? [
-      ongoingSpellTargetWithinRangeFact({
-        hole: input.hole,
-        target: input.target,
-      }),
+      { ...input.hole.targetSpatialFactRequest, target: input.target },
     ],
   };
 }
@@ -514,11 +522,9 @@ function ongoingSpellTargetWithinRangeFact(input: {
   readonly rangeFeet?: ReturnType<typeof movementFeet>;
 }): OngoingSpellTargetWithinRangeFact {
   return {
-    kind: "ongoingSpellTargetWithinRange",
-    casterId: spellCasterId,
-    sourceProcedureRef: input.hole.procedureRef,
+    ...input.hole.targetSpatialFactRequest,
     target: input.target,
-    rangeFeet: input.rangeFeet ?? movementFeet(120),
+    rangeFeet: input.rangeFeet ?? input.hole.targetSpatialFactRequest.rangeFeet,
   };
 }
 

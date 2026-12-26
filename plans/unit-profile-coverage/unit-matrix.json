@@ -1981,6 +1981,10 @@
         {
           "kind": "qnt-proof",
           "ownerPath": "packages/battle-runtime/battle-runtime-spell-save-and-rider-facts-tests.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
         }
       ]
     },
@@ -2892,6 +2896,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime.test-support.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/healing-stabilization-selected-identity.test.ts"
         }
       ]
     },
@@ -3512,6 +3520,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-hideous-laughter-repeat-saves.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
         }
       ]
     },
@@ -3541,6 +3553,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-hypnotic-pattern.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
         }
       ]
     },
@@ -5786,8 +5802,8 @@
           "ownerPath": "packages/battle-runtime/src/preserve-life-healing-pool.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.test.ts"
         }
       ]
     },
@@ -5819,8 +5835,8 @@
           "ownerPath": "packages/battle-runtime/src/druid-lands-aid-area-save-damage-healing.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/druid-lands-aid-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/druid-lands-aid-selected-identity.test.ts"
         }
       ]
     },
@@ -37779,7 +37795,7 @@
           "taskId": "L13UG-A16"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3PUTB-04"
         }
@@ -37815,8 +37831,8 @@
               "ownerPath": "packages/battle-runtime/src/preserve-life-healing-pool.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.test.ts"
             }
           ]
         }
@@ -38544,7 +38560,7 @@
           "taskId": "L13UG-A16"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/druid-lands-aid-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/druid-lands-aid-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3PUTB-08-DRUID-LANDS-AID-RUNTIME"
         }
@@ -38580,8 +38596,8 @@
               "ownerPath": "packages/battle-runtime/src/druid-lands-aid-area-save-damage-healing.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/druid-lands-aid-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/druid-lands-aid-selected-identity.test.ts"
             }
           ]
         }
@@ -43346,7 +43362,7 @@
           "taskId": "SRDINV75B"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/feature-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/feature-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1D2-SORCERER-INNATE-SORCERY"
         }
@@ -52785,7 +52801,7 @@
           "taskId": "L3-FOLLOWUP-CREATURE-SPACE-TABLE-SPATIAL-DERIVATION"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/halfling-nimbleness-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/halfling-nimbleness-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3-FOLLOWUP-HALFLING-NIMBLENESS-RUNTIME"
         }
@@ -55738,7 +55754,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/level2-damage-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-damage-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B9-LEVEL2-DAMAGE-SPELL-IDENTITY-BATCH"
         },
@@ -55823,7 +55839,7 @@
           "taskId": "L12G-SPELL-AID"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level2-protection-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-protection-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B12-LEVEL2-PROTECTION-SPELL-IDENTITY-BATCH"
         }
@@ -56921,7 +56937,7 @@
           "taskId": "L12G-SPELL-BARKSKIN"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level2-protection-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-protection-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B12-LEVEL2-PROTECTION-SPELL-IDENTITY-BATCH"
         }
@@ -57003,7 +57019,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "condition-saving-throw-lifecycle"
         },
@@ -57075,6 +57091,10 @@
             {
               "kind": "qnt-proof",
               "ownerPath": "packages/battle-runtime/battle-runtime-spell-save-and-rider-facts-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
             }
           ]
         }
@@ -57493,7 +57513,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/level2-protection-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-protection-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B12-LEVEL2-PROTECTION-SPELL-IDENTITY-BATCH"
         },
@@ -58172,7 +58192,7 @@
           "taskId": "SRDINV29B"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "condition-saving-throw-lifecycle"
         }
@@ -58239,6 +58259,10 @@
             {
               "kind": "qnt-proof",
               "ownerPath": "packages/battle-runtime/battle-runtime-spell-save-and-rider-facts-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
             }
           ]
         }
@@ -58727,7 +58751,7 @@
           "taskId": "L12G-SPELL-CONTINUAL-FLAME"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level2-protection-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-protection-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B12-LEVEL2-PROTECTION-SPELL-IDENTITY-BATCH"
         }
@@ -59338,6 +59362,10 @@
             {
               "kind": "qnt-proof",
               "ownerPath": "packages/battle-runtime/battle-runtime-spell-save-and-rider-facts-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
             }
           ]
         }
@@ -60066,7 +60094,7 @@
           "taskId": "L12G-FOLLOWUP-DISPEL-MAGIC-ONGOING-SPELL-ENDING"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/dispel-magic-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/dispel-magic-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B21-DISPEL-MAGIC-IDENTITY-WITNESS"
         }
@@ -60587,7 +60615,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/level2-damage-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-damage-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B9-LEVEL2-DAMAGE-SPELL-IDENTITY-BATCH"
         },
@@ -60835,7 +60863,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/level2-protection-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-protection-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B12-LEVEL2-PROTECTION-SPELL-IDENTITY-BATCH"
         },
@@ -60931,7 +60959,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/level2-protection-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-protection-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B12-LEVEL2-PROTECTION-SPELL-IDENTITY-BATCH"
         },
@@ -61084,7 +61112,7 @@
           "taskId": "SRDINV29C"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "condition-saving-throw-lifecycle"
         }
@@ -61151,6 +61179,10 @@
             {
               "kind": "qnt-proof",
               "ownerPath": "packages/battle-runtime/battle-runtime-spell-save-and-rider-facts-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
             }
           ]
         }
@@ -61948,7 +61980,7 @@
           "taskId": "SRDINV95"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level2-damage-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-damage-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B9-LEVEL2-DAMAGE-SPELL-IDENTITY-BATCH"
         }
@@ -62354,7 +62386,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/level2-damage-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-damage-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B9-LEVEL2-DAMAGE-SPELL-IDENTITY-BATCH"
         },
@@ -63313,7 +63345,7 @@
           "taskId": "L5-C18-HASTE-LETHARGY-RUNTIME"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level3-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level3-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L5UG-GATE-04-LEVEL15-SELECTED-IDENTITY-WITNESSES"
         }
@@ -63415,7 +63447,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/level2-damage-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-damage-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B9-LEVEL2-DAMAGE-SPELL-IDENTITY-BATCH"
         },
@@ -65803,7 +65835,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/level2-protection-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-protection-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B12-LEVEL2-PROTECTION-SPELL-IDENTITY-BATCH"
         },
@@ -66301,7 +66333,7 @@
           "taskId": "L5-B08-PROTECTION-FROM-ENERGY"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level3-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level3-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L5UG-GATE-04-LEVEL15-SELECTED-IDENTITY-WITNESSES"
         }
@@ -66715,7 +66747,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/level2-damage-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-damage-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B9-LEVEL2-DAMAGE-SPELL-IDENTITY-BATCH"
         },
@@ -67858,7 +67890,7 @@
           "taskId": "L12G-SPELL-SCORCHING-RAY"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level2-damage-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-damage-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B9-LEVEL2-DAMAGE-SPELL-IDENTITY-BATCH"
         }
@@ -68582,7 +68614,7 @@
           "taskId": "SRDINV84C"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/healing-stabilization-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/healing-stabilization-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "healing-stabilization"
         }
@@ -68612,6 +68644,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-runtime.test-support.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/healing-stabilization-selected-identity.test.ts"
             }
           ]
         }
@@ -69784,7 +69820,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/level2-protection-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-protection-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B12-LEVEL2-PROTECTION-SPELL-IDENTITY-BATCH"
         },
@@ -69941,7 +69977,7 @@
           "taskId": "L12G-SPELL-MIND-SPIKE"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/mind-spike-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/mind-spike-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L13UG-A01-MIND-SPIKE-SELECTED-IDENTITY"
         }
@@ -70053,7 +70089,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/level2-protection-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-protection-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B12-LEVEL2-PROTECTION-SPELL-IDENTITY-BATCH"
         },
@@ -70158,7 +70194,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/level2-damage-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-damage-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B9-LEVEL2-DAMAGE-SPELL-IDENTITY-BATCH"
         },
@@ -70708,7 +70744,7 @@
           "taskId": "SRDINV55"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level2-damage-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-damage-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B9-LEVEL2-DAMAGE-SPELL-IDENTITY-BATCH"
         }
@@ -71001,7 +71037,7 @@
           "taskId": "SRDINV38A"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "condition-saving-throw-lifecycle"
         }
@@ -71150,7 +71186,7 @@
           "taskId": "L3-FOLLOWUP-SLEET-STORM-AREA-HAZARD-RUNTIME"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level3-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level3-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L5UG-GATE-04-LEVEL15-SELECTED-IDENTITY-WITNESSES"
         }
@@ -71268,7 +71304,7 @@
           "taskId": "L3-FOLLOWUP-SLOW-TURN-AND-SOMATIC-RUNTIME"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level3-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level3-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L5UG-GATE-04-LEVEL15-SELECTED-IDENTITY-WITNESSES"
         }
@@ -71675,7 +71711,7 @@
           "taskId": "L3-FOLLOWUP-GLYPH-STORED-SELF-TRANSFORMATION-CONCENTRATION"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level3-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level3-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L5UG-GATE-04-LEVEL15-SELECTED-IDENTITY-WITNESSES"
         }
@@ -72095,7 +72131,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/level2-damage-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-damage-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B9-LEVEL2-DAMAGE-SPELL-IDENTITY-BATCH"
         },
@@ -72617,7 +72653,7 @@
           "taskId": "SRDINV39"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/beam-sequence-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/beam-sequence-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1H-ELDRITCH-BLAST"
         }
@@ -73296,7 +73332,7 @@
           "taskId": "SRDINV84F"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "condition-saving-throw-lifecycle"
         }
@@ -73326,6 +73362,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-hideous-laughter-repeat-saves.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
             }
           ]
         }
@@ -73382,7 +73422,7 @@
           "taskId": "L3SPELL-08-HYPNOTIC-PATTERN-CONTROL-RUNTIME"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "condition-saving-throw-lifecycle"
         }
@@ -73416,6 +73456,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-hypnotic-pattern.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
             }
           ]
         }
@@ -73467,7 +73511,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/battle-runtime/src/level2-protection-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level2-protection-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B12-LEVEL2-PROTECTION-SPELL-IDENTITY-BATCH"
         },
@@ -73668,7 +73712,7 @@
           "taskId": "L19E-02-L5-SAVE-CONDITION-CONTROL"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "condition-saving-throw-lifecycle"
         }
@@ -73735,6 +73779,10 @@
             {
               "kind": "qnt-proof",
               "ownerPath": "packages/battle-runtime/battle-runtime-spell-save-and-rider-facts-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
             }
           ]
         }
@@ -73781,7 +73829,7 @@
           "taskId": "L12G-SPELL-HOLD-PERSON"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "condition-saving-throw-lifecycle"
         }
@@ -73848,6 +73896,10 @@
             {
               "kind": "qnt-proof",
               "ownerPath": "packages/battle-runtime/battle-runtime-spell-save-and-rider-facts-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
             }
           ]
         }

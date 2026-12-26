@@ -23,11 +23,9 @@ import {
   requireHole,
   requireResultHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import {
   battleReducerStartRouteEvent,
-  endTurn,
   type BattleReducerRouteEvent,
   type BattleReducerRouteOwnerGroup,
   type BattleReducerRouteSubjectFamily,
@@ -96,157 +94,162 @@ type SelectedLevel2DamageSpellInvocation = {
   readonly result: Exclude<Level2DamageSpellSelectedIdentityResult, "init">;
 };
 
-const LEVEL2_DAMAGE_SPELL_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG = {
-  Init: "init",
-  AcidArrowAttackTiming: "acidArrowAttackTiming",
-  DragonsBreathInitial: "grantedAreaSaveDamageAction",
-  FlameBladeHeldObject: "flameBladeHeldObject",
-  FlamingSphereHazard: "persistentAreaSaveDamageHazard",
-  HeatMetalObjectContact: "heatMetalObjectContact",
-  MoonbeamMovableZone: "persistentAreaSaveDamageMovableZone",
-  RayOfEnfeeblementSaveGate: "rayOfEnfeeblementSaveGate",
-  ScorchingRayAttackSequence: "scorchingRayAttackSequence",
-  ShatterSaveGatedDamage: "shatterSaveGatedDamage",
-  SpiritualWeaponAttackProxy: "spatialMeleeSpellAttackProxy",
-} as const satisfies Readonly<
-  Record<string, Level2DamageSpellSelectedIdentityResult>
->;
-
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Level 2 damage spell selected identity replay",
   taskId: "B9-LEVEL2-DAMAGE-SPELL-IDENTITY-BATCH",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-level2-damage-spell-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: LEVEL2_DAMAGE_SPELL_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG,
-  },
-  projectionSchema: { lastResult: "variant" },
   initialProjection: expectedProjection("init"),
+  expectedInitialProjection: { lastResult: "init" },
   units: [
     {
       unitId: acidArrowUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverAcidArrowAttackTiming", {
-          spellId: acidArrowUnitId,
-          actionTag: "actionSpell",
-          slotLevel: 2,
-          procedure: "spellAttackDamage",
-          result: "acidArrowAttackTiming",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverAcidArrowAttackTiming", {
+            spellId: acidArrowUnitId,
+            actionTag: "actionSpell",
+            slotLevel: 2,
+            procedure: "spellAttackDamage",
+            result: "acidArrowAttackTiming",
+          }),
+          projectionAfter: { lastResult: "acidArrowAttackTiming" },
+        },
       ],
     },
     {
       unitId: dragonsBreathUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverDragonsBreathInitial", {
-          spellId: dragonsBreathUnitId,
-          actionTag: "bonusActionSpell",
-          slotLevel: 2,
-          procedure: "grantedAreaSaveDamageAction",
-          result: "grantedAreaSaveDamageAction",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverDragonsBreathInitial", {
+            spellId: dragonsBreathUnitId,
+            actionTag: "bonusActionSpell",
+            slotLevel: 2,
+            procedure: "grantedAreaSaveDamageAction",
+            result: "grantedAreaSaveDamageAction",
+          }),
+          projectionAfter: { lastResult: "grantedAreaSaveDamageAction" },
+        },
       ],
     },
     {
       unitId: flameBladeUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverFlameBladeHeldObject", {
-          spellId: flameBladeUnitId,
-          actionTag: "bonusActionSpell",
-          slotLevel: 2,
-          procedure: "spellCreatedHeldObject",
-          result: "flameBladeHeldObject",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverFlameBladeHeldObject", {
+            spellId: flameBladeUnitId,
+            actionTag: "bonusActionSpell",
+            slotLevel: 2,
+            procedure: "spellCreatedHeldObject",
+            result: "flameBladeHeldObject",
+          }),
+          projectionAfter: { lastResult: "flameBladeHeldObject" },
+        },
       ],
     },
     {
       unitId: flamingSphereUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverFlamingSphereHazard", {
-          spellId: flamingSphereUnitId,
-          actionTag: "actionSpell",
-          slotLevel: 2,
-          procedure: "persistentAreaSaveDamage",
-          result: "persistentAreaSaveDamageHazard",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverFlamingSphereHazard", {
+            spellId: flamingSphereUnitId,
+            actionTag: "actionSpell",
+            slotLevel: 2,
+            procedure: "persistentAreaSaveDamage",
+            result: "persistentAreaSaveDamageHazard",
+          }),
+          projectionAfter: { lastResult: "persistentAreaSaveDamageHazard" },
+        },
       ],
     },
     {
       unitId: heatMetalUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverHeatMetalObjectContact", {
-          spellId: heatMetalUnitId,
-          actionTag: "actionSpell",
-          slotLevel: 2,
-          procedure: "objectContactDamage",
-          result: "heatMetalObjectContact",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverHeatMetalObjectContact", {
+            spellId: heatMetalUnitId,
+            actionTag: "actionSpell",
+            slotLevel: 2,
+            procedure: "objectContactDamage",
+            result: "heatMetalObjectContact",
+          }),
+          projectionAfter: { lastResult: "heatMetalObjectContact" },
+        },
       ],
     },
     {
       unitId: moonbeamUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverMoonbeamMovableZone", {
-          spellId: moonbeamUnitId,
-          actionTag: "actionSpell",
-          slotLevel: 2,
-          procedure: "persistentAreaSaveDamage",
-          result: "persistentAreaSaveDamageMovableZone",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverMoonbeamMovableZone", {
+            spellId: moonbeamUnitId,
+            actionTag: "actionSpell",
+            slotLevel: 2,
+            procedure: "persistentAreaSaveDamage",
+            result: "persistentAreaSaveDamageMovableZone",
+          }),
+          projectionAfter: {
+            lastResult: "persistentAreaSaveDamageMovableZone",
+          },
+        },
       ],
     },
     {
       unitId: rayOfEnfeeblementUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverRayOfEnfeeblementSaveGate", {
-          spellId: rayOfEnfeeblementUnitId,
-          actionTag: "actionSpell",
-          slotLevel: 2,
-          procedure: "abilityD20TestRollModeSaveGate",
-          result: "rayOfEnfeeblementSaveGate",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverRayOfEnfeeblementSaveGate", {
+            spellId: rayOfEnfeeblementUnitId,
+            actionTag: "actionSpell",
+            slotLevel: 2,
+            procedure: "abilityD20TestRollModeSaveGate",
+            result: "rayOfEnfeeblementSaveGate",
+          }),
+          projectionAfter: { lastResult: "rayOfEnfeeblementSaveGate" },
+        },
       ],
     },
     {
       unitId: scorchingRayUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverScorchingRayAttackSequence", {
-          spellId: scorchingRayUnitId,
-          actionTag: "actionSpell",
-          slotLevel: 2,
-          procedure: "spellAttackSequence",
-          result: "scorchingRayAttackSequence",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverScorchingRayAttackSequence", {
+            spellId: scorchingRayUnitId,
+            actionTag: "actionSpell",
+            slotLevel: 2,
+            procedure: "spellAttackSequence",
+            result: "scorchingRayAttackSequence",
+          }),
+          projectionAfter: { lastResult: "scorchingRayAttackSequence" },
+        },
       ],
     },
     {
       unitId: shatterUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverShatterSaveGatedDamage", {
-          spellId: shatterUnitId,
-          actionTag: "actionSpell",
-          slotLevel: 2,
-          procedure: "saveGatedDamage",
-          result: "shatterSaveGatedDamage",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverShatterSaveGatedDamage", {
+            spellId: shatterUnitId,
+            actionTag: "actionSpell",
+            slotLevel: 2,
+            procedure: "saveGatedDamage",
+            result: "shatterSaveGatedDamage",
+          }),
+          projectionAfter: { lastResult: "shatterSaveGatedDamage" },
+        },
       ],
     },
     {
       unitId: spiritualWeaponUnitId,
       procedures: [
-        selectedSpellProcedure("doDiscoverSpiritualWeaponAttackProxy", {
-          spellId: spiritualWeaponUnitId,
-          actionTag: "bonusActionSpell",
-          slotLevel: 2,
-          procedure: "spatialMeleeSpellAttackProxy",
-          result: "spatialMeleeSpellAttackProxy",
-        }),
+        {
+          ...selectedSpellProcedure("doDiscoverSpiritualWeaponAttackProxy", {
+            spellId: spiritualWeaponUnitId,
+            actionTag: "bonusActionSpell",
+            slotLevel: 2,
+            procedure: "spatialMeleeSpellAttackProxy",
+            result: "spatialMeleeSpellAttackProxy",
+          }),
+          projectionAfter: { lastResult: "spatialMeleeSpellAttackProxy" },
+        },
       ],
     },
   ],
@@ -342,7 +345,15 @@ function moonbeamHazardCastReplay(): HazardCastReplay {
 function replayFlamingSphereExactDamageRoute(): readonly BattleReducerRouteEvent[] {
   const replay = flamingSphereHazardCastReplay();
   const route = [...replay.route];
-  const targetTurn = endTurn({ state: replay.state, actorId: spellCasterId });
+  const targetTurn = resolveBattleSubject({
+    state: replay.state,
+    subject: {
+      tag: "runtimeCommand",
+      actorId: spellCasterId,
+      command: "endTurn",
+    },
+    fills: [],
+  });
   if (targetTurn.tag !== "resolved") {
     throw new Error("Expected Flaming Sphere caster end turn to resolve.");
   }
@@ -378,7 +389,15 @@ function replayFlamingSphereExactDamageRoute(): readonly BattleReducerRouteEvent
 function replayMoonbeamExactDamageRoute(): readonly BattleReducerRouteEvent[] {
   const replay = moonbeamHazardCastReplay();
   const route = [...replay.route];
-  const targetTurn = endTurn({ state: replay.state, actorId: spellCasterId });
+  const targetTurn = resolveBattleSubject({
+    state: replay.state,
+    subject: {
+      tag: "runtimeCommand",
+      actorId: spellCasterId,
+      command: "endTurn",
+    },
+    fills: [],
+  });
   if (targetTurn.tag !== "resolved") {
     throw new Error("Expected Moonbeam caster end turn to resolve.");
   }
@@ -418,6 +437,8 @@ function expectedFlamingSphereHazardRoute(): readonly BattleReducerRouteEvent[] 
     spatialResolve("targetChoice", [], "battleAreaShape"),
     spatialResolveWithoutFill("battleActiveEffect"),
     spatialResolveWithoutFill("battleConcentration"),
+    // The sphere sheds Bright Light in a 20-foot radius (spells.md:2530).
+    spatialResolveWithoutFill("battleLightProjection"),
     spatialResolveWithoutFill("battleAreaHazard"),
     spatialResolveWithoutFill("battleCreatureSpaceMovement"),
   ];
