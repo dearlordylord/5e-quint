@@ -6,6 +6,7 @@ import {
 import { advanceWithRequiredClassChoices } from "./class-level-gain-required-choices.test-support.ts";
 // KERNEL-COVERAGE: parity-witness CREATION.MAGIC_INITIATE.CHOICE_FINALIZATION
 // KERNEL-COVERAGE: parity-witness CREATION.EQUIPMENT.STARTING_CURRENCY_FINALIZATION
+// KERNEL-COVERAGE: parity-witness CREATION.ADVANCEMENT.CLASS_FEATURE_REPLACEMENT
 import {
   statBlockId as authoredStatBlockId,
   unitId as authoredUnitId,

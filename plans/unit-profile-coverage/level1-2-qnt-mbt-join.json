@@ -697,11 +697,8 @@
       "obligationTitle": "Character Sheet Armor Class base formula selection from build, loadout, and class-feature facts",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "Armor Class base formula replay is a closed projection fixture over default unarmored AC, selected Barbarian and Monk Unarmored Defense Unit identity, light and medium armor Dexterity formulas, heavy fixed armor, and trained shield bonus. Selected formula identity is boundary evidence that a concrete class-feature or armor Unit chooses the right base formula; it is distinct from runtime Armor Class state, which remains the ArmorClassState/currentArmorClass projection owned by the shared armor-class semantic core and Character Sheet runtime. The input space is scalar formula selection over witnessed SRD loadout and selected-feature facts, so random branch interleavings are not the risk at this sheet projection boundary.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-sheet-runtime/src/armor-class-base-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-sheet-runtime/character-sheet-armor-class-base-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/armor-class-base-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -711,10 +708,6 @@
         {
           "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-class-base.qnt",
           "role": "semantic-core"
-        },
-        {
-          "ownerPath": "packages/character-sheet-runtime/character-sheet-armor-class-base-selected-identity.mbt.qnt",
-          "role": "mbt-fixture"
         },
         {
           "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-class-base-examples.qnt",
@@ -727,17 +720,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes Weapon Mastery weapon choices as selected CharacterBuild class-choice refs without owning selected mastery-property behavior",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -745,8 +735,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -761,11 +751,8 @@
       "obligationTitle": "Character Creation Fighter and Barbarian class-level gains add Weapon Mastery selected weapon refs from the class-level count table",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-level-gain.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-weapon-mastery-level-gain.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-level-gain.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -789,11 +776,8 @@
       "obligationTitle": "Character Sheet Long Rest Weapon Mastery reselection uses class-level choice counts for Fighter and Barbarian",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-class-level-reselection.mbt.test.ts",
-          "qntSpecPath": "packages/character-sheet-runtime/character-sheet-weapon-mastery-class-level-reselection.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-class-level-reselection.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -2048,17 +2032,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes class-feature option choices as selected CharacterBuild option, Unit ref, proficiency, cantrip, and Ability Check bonus facts without owning downstream option behavior",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-cleric-druid-order-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -2066,8 +2047,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-cleric-druid-order-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -2731,11 +2712,12 @@
       "obligationTitle": "Battle failed-save forced Reaction movement, no-movement fallback, movement fill admission, Opportunity Attack interruption, and continuation ordering",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-movement-forced-movement-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-forced-movement-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -2871,17 +2853,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes class-feature option choices as selected CharacterBuild option, Unit ref, proficiency, cantrip, and Ability Check bonus facts without owning downstream option behavior",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-cleric-druid-order-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -2889,8 +2868,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-cleric-druid-order-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -3191,11 +3170,12 @@
       "obligationTitle": "Battle Expeditious Retreat immediate Dash, Bonus Action and Spell Slot spend, Concentration-owned later Bonus Action Dash permission, and cleanup",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-movement-forced-movement-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-movement-buff-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3566,17 +3546,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes class-feature feat choices as selected CharacterBuild class-choice refs without owning selected feat behavior",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3584,8 +3561,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -3594,17 +3571,18 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.ADVANCEMENT.CLASS_FEATURE_REPLACEMENT",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation Fighter class-level gain replacement rewrites durable CharacterBuild progression and selected Fighting Style ownership without draft state",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3612,8 +3590,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-replacement.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -3849,17 +3827,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes Weapon Mastery weapon choices as selected CharacterBuild class-choice refs without owning selected mastery-property behavior",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3867,8 +3842,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -3883,11 +3858,8 @@
       "obligationTitle": "Character Creation Fighter and Barbarian class-level gains add Weapon Mastery selected weapon refs from the class-level count table",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-level-gain.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-weapon-mastery-level-gain.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-level-gain.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3911,11 +3883,8 @@
       "obligationTitle": "Character Sheet Long Rest Weapon Mastery reselection uses class-level choice counts for Fighter and Barbarian",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-class-level-reselection.mbt.test.ts",
-          "qntSpecPath": "packages/character-sheet-runtime/character-sheet-weapon-mastery-class-level-reselection.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-class-level-reselection.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -4860,11 +4829,8 @@
           "ownerPath": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/reaction-casting-time.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-reaction-casting-time.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/reaction-casting-time.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -6560,11 +6526,8 @@
       "obligationTitle": "Character Sheet Armor Class base formula selection from build, loadout, and class-feature facts",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "Armor Class base formula replay is a closed projection fixture over default unarmored AC, selected Barbarian and Monk Unarmored Defense Unit identity, light and medium armor Dexterity formulas, heavy fixed armor, and trained shield bonus. Selected formula identity is boundary evidence that a concrete class-feature or armor Unit chooses the right base formula; it is distinct from runtime Armor Class state, which remains the ArmorClassState/currentArmorClass projection owned by the shared armor-class semantic core and Character Sheet runtime. The input space is scalar formula selection over witnessed SRD loadout and selected-feature facts, so random branch interleavings are not the risk at this sheet projection boundary.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-sheet-runtime/src/armor-class-base-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-sheet-runtime/character-sheet-armor-class-base-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/armor-class-base-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -6574,10 +6537,6 @@
         {
           "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-class-base.qnt",
           "role": "semantic-core"
-        },
-        {
-          "ownerPath": "packages/character-sheet-runtime/character-sheet-armor-class-base-selected-identity.mbt.qnt",
-          "role": "mbt-fixture"
         },
         {
           "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-class-base-examples.qnt",
@@ -6779,17 +6738,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes class-feature feat choices as selected CharacterBuild class-choice refs without owning selected feat behavior",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -6797,8 +6753,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -6807,17 +6763,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes class-feature option choices as selected CharacterBuild option, Unit ref, proficiency, cantrip, and Ability Check bonus facts without owning downstream option behavior",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-cleric-druid-order-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -6825,8 +6778,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-cleric-druid-order-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -7011,17 +6964,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes Weapon Mastery weapon choices as selected CharacterBuild class-choice refs without owning selected mastery-property behavior",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7029,8 +6979,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -7045,11 +6995,8 @@
       "obligationTitle": "Character Sheet Long Rest Weapon Mastery reselection replaces selected class-choice refs from Surface feature eligibility",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "DRP-T17 keeps Character Sheet Weapon Mastery reselection as a deterministic selected-identity replay, not a generative sheet-runtime MBT. The SRD fixture identities for Paladin, Ranger, and Rogue prove the package boundary can carry concrete selected Weapon Unit and feature Unit refs through initial choice projection and Long Rest reselection, while the reusable semantic core owns identity-free opaque-ref semantics: existing and requested choice count, duplicate rejection, eligible-ref admission, changed-choice derivation, Long Rest change limit, and accepted selected refs. The TS witness audits that every replayed selected and reselected weapon ref is admitted by the installed Surface Weapon Mastery profile and that the sheet stores only rewritten CharacterBuild selected class-choice refs, with no durable sheet-local Weapon Mastery roster or eligibility cache. Random branch interleavings are not the risk at this projection boundary.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-sheet-runtime/character-sheet-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7059,10 +7006,6 @@
         {
           "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt",
           "role": "semantic-core"
-        },
-        {
-          "ownerPath": "packages/character-sheet-runtime/character-sheet-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
         }
       ],
       "runtime": "character-sheet",
@@ -7661,17 +7604,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes class-feature feat choices as selected CharacterBuild class-choice refs without owning selected feat behavior",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7679,8 +7619,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -7689,17 +7629,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes class-feature option choices as selected CharacterBuild option, Unit ref, proficiency, cantrip, and Ability Check bonus facts without owning downstream option behavior",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-cleric-druid-order-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7707,8 +7644,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-cleric-druid-order-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -7717,17 +7654,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes Weapon Mastery weapon choices as selected CharacterBuild class-choice refs without owning selected mastery-property behavior",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7735,8 +7669,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -7751,11 +7685,8 @@
       "obligationTitle": "Character Sheet Long Rest Weapon Mastery reselection replaces selected class-choice refs from Surface feature eligibility",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "DRP-T17 keeps Character Sheet Weapon Mastery reselection as a deterministic selected-identity replay, not a generative sheet-runtime MBT. The SRD fixture identities for Paladin, Ranger, and Rogue prove the package boundary can carry concrete selected Weapon Unit and feature Unit refs through initial choice projection and Long Rest reselection, while the reusable semantic core owns identity-free opaque-ref semantics: existing and requested choice count, duplicate rejection, eligible-ref admission, changed-choice derivation, Long Rest change limit, and accepted selected refs. The TS witness audits that every replayed selected and reselected weapon ref is admitted by the installed Surface Weapon Mastery profile and that the sheet stores only rewritten CharacterBuild selected class-choice refs, with no durable sheet-local Weapon Mastery roster or eligibility cache. Random branch interleavings are not the risk at this projection boundary.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-sheet-runtime/character-sheet-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7765,10 +7696,6 @@
         {
           "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt",
           "role": "semantic-core"
-        },
-        {
-          "ownerPath": "packages/character-sheet-runtime/character-sheet-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
         }
       ],
       "runtime": "character-sheet",
@@ -8659,17 +8586,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes Weapon Mastery weapon choices as selected CharacterBuild class-choice refs without owning selected mastery-property behavior",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -8677,8 +8601,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -8693,11 +8617,8 @@
       "obligationTitle": "Character Sheet Long Rest Weapon Mastery reselection replaces selected class-choice refs from Surface feature eligibility",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "DRP-T17 keeps Character Sheet Weapon Mastery reselection as a deterministic selected-identity replay, not a generative sheet-runtime MBT. The SRD fixture identities for Paladin, Ranger, and Rogue prove the package boundary can carry concrete selected Weapon Unit and feature Unit refs through initial choice projection and Long Rest reselection, while the reusable semantic core owns identity-free opaque-ref semantics: existing and requested choice count, duplicate rejection, eligible-ref admission, changed-choice derivation, Long Rest change limit, and accepted selected refs. The TS witness audits that every replayed selected and reselected weapon ref is admitted by the installed Surface Weapon Mastery profile and that the sheet stores only rewritten CharacterBuild selected class-choice refs, with no durable sheet-local Weapon Mastery roster or eligibility cache. Random branch interleavings are not the risk at this projection boundary.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-sheet-runtime/character-sheet-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -8707,10 +8628,6 @@
         {
           "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt",
           "role": "semantic-core"
-        },
-        {
-          "ownerPath": "packages/character-sheet-runtime/character-sheet-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
         }
       ],
       "runtime": "character-sheet",
@@ -10770,17 +10687,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.ELDRITCH_INVOCATION.CHOICE_LIFECYCLE",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation Warlock Eldritch Invocation selection, level-gain count, prerequisite, repeatable choice, replacement, and duplicate-selection lifecycle without owning selected Eldritch Invocation runtime behavior",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-creation-runtime/src/warlock-eldritch-invocations-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-warlock-eldritch-invocations-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/warlock-eldritch-invocations-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -10788,8 +10702,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-warlock-eldritch-invocations-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/eldritch-invocation-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -10798,17 +10712,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.SPELL_ACCESS.PACT_MAGIC_PROGRESSION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation Warlock Pact Magic Spell Access and Pact Slot progression from Surface class facts through build finalization and Warlock class-level gains",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-creation-runtime/src/warlock-eldritch-invocations-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-warlock-eldritch-invocations-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/warlock-eldritch-invocations-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -10816,8 +10727,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-warlock-eldritch-invocations-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/pact-magic-progression.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -10896,11 +10807,8 @@
       "obligationTitle": "Character Sheet spellbook Ritual invocation projects from existing spellbook Spell Access and Ritual-tagged Spell Definitions",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "DRP-T18 keeps Character Sheet spellbook Ritual as a deterministic selected-identity replay. The selected Wizard Ritual Adept fixture covers the accepted spellbook case and the prepared-only rejection case, while concrete Wizard feature, spell, and source identity stay package-boundary evidence. The reusable semantic core owns the identity-free access facts and invocation projection constants: level-1+ Ritual-tagged Spell Definition, spellbook access path, spellbook Ritual Access feature present for that source, no Spell Slot cost, preparation not required, spellbook access, ten extra casting minutes, and reading from the spellbook. The replay also runs deterministic semantic-core branches for non-Ritual, non-leveled, and missing-feature rejection. The runtime projects the invocation from existing CharacterBuild spellbook Spell Access, the installed spellbook Ritual Access feature, and the Surface Spell Definition Ritual tag; it records no separate Ritual list and spends no Spell Slot, so random branch interleavings are not the risk at this projection boundary.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-sheet-runtime/src/spellbook-ritual-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-sheet-runtime/character-sheet-spellbook-ritual-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/spellbook-ritual-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -10910,10 +10818,6 @@
         {
           "ownerPath": "packages/shared-algebras/proofs/rule-core/spellbook-ritual-access.qnt",
           "role": "semantic-core"
-        },
-        {
-          "ownerPath": "packages/character-sheet-runtime/character-sheet-spellbook-ritual-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
         }
       ],
       "runtime": "character-sheet",

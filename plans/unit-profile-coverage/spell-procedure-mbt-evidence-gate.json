@@ -16,13 +16,13 @@
       "metrics": {
         "evidenceRows": {
           "denominator": 128,
-          "numerator": 113,
-          "percent": "88.3%"
+          "numerator": 111,
+          "percent": "86.7%"
         },
         "openGapRows": {
           "denominator": 128,
-          "numerator": 15,
-          "percent": "11.7%"
+          "numerator": 17,
+          "percent": "13.3%"
         },
         "spellProcedureProfiles": {
           "denominator": 33,
@@ -199,6 +199,41 @@
             }
           ],
           "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.FORCED_REACTION_MOVEMENT_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle failed-save forced Reaction movement, no-movement fallback, movement fill admission, Opportunity Attack interruption, and continuation ordering",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-forced-movement-spells.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-forced-reaction-movement",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-movement.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "dissonant_whispers"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
@@ -308,6 +343,45 @@
           "runtime": "battle",
           "tag": "obligation-evidence",
           "unitId": "entangle"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.EXPEDITIOUS_RETREAT_DASH_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle Expeditious Retreat immediate Dash, Bonus Action and Spell Slot spend, Concentration-owned later Bonus Action Dash permission, and cleanup",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-movement-buff-spells.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-expeditious-retreat-dash",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-movement.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-prone-movement.qnt",
+              "role": "proof-only"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "expeditious_retreat"
         },
         {
           "evidenceStatus": "gap",
@@ -3172,32 +3246,30 @@
           "unitId": "dissonant_whispers"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.FORCED_REACTION_MOVEMENT_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle failed-save forced Reaction movement, no-movement fallback, movement fill admission, Opportunity Attack interruption, and continuation ordering",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-movement-forced-movement-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-forced-movement-spells.test.ts"
             }
           ],
           "profileId": "spell.invocation-forced-reaction-movement",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-movement-forced-movement-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-movement.qnt",
@@ -3659,32 +3731,30 @@
           "unitId": "expeditious_retreat"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.EXPEDITIOUS_RETREAT_DASH_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle Expeditious Retreat immediate Dash, Bonus Action and Spell Slot spend, Concentration-owned later Bonus Action Dash permission, and cleanup",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-movement-forced-movement-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-movement-buff-spells.test.ts"
             }
           ],
           "profileId": "spell.invocation-expeditious-retreat-dash",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-movement-forced-movement-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-movement.qnt",
@@ -10662,13 +10732,13 @@
       "metrics": {
         "evidenceRows": {
           "denominator": 129,
-          "numerator": 114,
-          "percent": "88.4%"
+          "numerator": 112,
+          "percent": "86.8%"
         },
         "openGapRows": {
           "denominator": 129,
-          "numerator": 15,
-          "percent": "11.6%"
+          "numerator": 17,
+          "percent": "13.2%"
         },
         "spellProcedureProfiles": {
           "denominator": 33,
@@ -10845,6 +10915,41 @@
             }
           ],
           "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.FORCED_REACTION_MOVEMENT_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle failed-save forced Reaction movement, no-movement fallback, movement fill admission, Opportunity Attack interruption, and continuation ordering",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-forced-movement-spells.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-forced-reaction-movement",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-movement.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "dissonant_whispers"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
@@ -10954,6 +11059,45 @@
           "runtime": "battle",
           "tag": "obligation-evidence",
           "unitId": "entangle"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.EXPEDITIOUS_RETREAT_DASH_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle Expeditious Retreat immediate Dash, Bonus Action and Spell Slot spend, Concentration-owned later Bonus Action Dash permission, and cleanup",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-movement-buff-spells.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-expeditious-retreat-dash",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-movement.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-prone-movement.qnt",
+              "role": "proof-only"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "expeditious_retreat"
         },
         {
           "evidenceStatus": "gap",
@@ -13818,32 +13962,30 @@
           "unitId": "dissonant_whispers"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.FORCED_REACTION_MOVEMENT_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle failed-save forced Reaction movement, no-movement fallback, movement fill admission, Opportunity Attack interruption, and continuation ordering",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-movement-forced-movement-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-forced-movement-spells.test.ts"
             }
           ],
           "profileId": "spell.invocation-forced-reaction-movement",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-movement-forced-movement-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-movement.qnt",
@@ -14305,32 +14447,30 @@
           "unitId": "expeditious_retreat"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.EXPEDITIOUS_RETREAT_DASH_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle Expeditious Retreat immediate Dash, Bonus Action and Spell Slot spend, Concentration-owned later Bonus Action Dash permission, and cleanup",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-movement-forced-movement-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-movement-buff-spells.test.ts"
             }
           ],
           "profileId": "spell.invocation-expeditious-retreat-dash",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-movement-forced-movement-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-movement.qnt",
