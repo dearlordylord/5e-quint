@@ -10,6 +10,7 @@ import { expect, test } from "vitest";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 import {
   battleId,
+  DieRollResult,
   characterBattleFeatureInitForTest,
   characterSeed,
   endTurn,
@@ -148,14 +149,17 @@ test("chosen cross-list spells cast as the secondary class, paying slots only fo
         {
           kind: "rolledDice",
           holeId: dice.holeId,
-          value: [{ results: [1, 1, 1, 1, 1, 1, 1, 1] }],
+          value: [{ results: [1, 1, 1, 1, 1, 1, 1, 1].map(DieRollResult) }],
         },
       ],
     }),
   ).state;
   state = requireResolved(endTurn({ state, actorId: fighterId })).state;
   state = requireResolved(endTurn({ state, actorId: goblinId })).state;
-  const sacred = castsOf({ ...session, state }, "sacred_flame")[0];
+  const sacred = castsOf(
+    battleRuntimeSessionForTest({ state, context: session.context }),
+    "sacred_flame",
+  )[0];
   if (sacred === undefined) throw new Error("Expected selected Sacred Flame");
   expect(sacred.invocation).toMatchObject({
     tag: "cantrip",
