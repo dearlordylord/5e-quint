@@ -251,7 +251,35 @@ describe.each(SURFACES)("monster lasting spells on %s", (surface) => {
           await table.endTurn();
           const restrained = await table.act(
             ({ label }) => label === "ogre Starts Its Turn in Web",
-            [failsSave("ogre")],
+            [
+              (hole) => {
+                if (hole.kind !== "savingThrowOutcome") return undefined;
+                expect(hole.targetRollModes).toEqual(
+                  expect.arrayContaining([
+                    expect.objectContaining({
+                      targetId: "ogre",
+                      rollMode: "disadvantage",
+                    }),
+                  ]),
+                );
+                return {
+                  value: {
+                    outcomes: [
+                      {
+                        targetId: "ogre",
+                        succeeded: false,
+                        d20TestRoll: {
+                          tag: "multiple",
+                          first: 2,
+                          second: 2,
+                          rollMode: "disadvantage",
+                        },
+                      },
+                    ],
+                  },
+                };
+              },
+            ],
           );
           expect(
             restrained.operation.result.envelope.checkpoint.combatants.find(
