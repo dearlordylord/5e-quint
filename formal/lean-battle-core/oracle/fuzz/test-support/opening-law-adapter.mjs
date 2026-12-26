@@ -1,11 +1,15 @@
 import fs from "node:fs";
-import { checkQuestionCount } from "../fuzz/laws.mjs";
-
 export class Unsupported extends Error {}
 export class Rejected extends Error {}
 export const REACTIONS = [];
+const startsSpent = () => ["law", "law-no-team"].includes(process.env.ORACLE_OPENING_PROTOCOL_FAULT);
 export class Battle {
-  constructor(setup) { this.setup = setup; this.sheets = {}; }
+  // What the Reaction ledger reads at an opening: each creature's sheet, and whether it has its Reaction.
+  constructor(setup) {
+    this.setup = setup;
+    this.sheets = Object.fromEntries(setup.roster.map(({ id }) => [id, { class: "fighter" }]));
+    this.session = { state: { combatants: new Map(setup.roster.map(({ id, sheet }) => [id, { reactionAvailable: !(sheet === "fault" && id === "actor" && startsSpent()) }])) } };
+  }
   observe() { return { actor: "actor", creatures: {} }; }
 }
 export function opening(battle) {
@@ -13,7 +17,7 @@ export function opening(battle) {
   fs.appendFileSync(process.env.ORACLE_OPENING_PROTOCOL_TRACE, `${JSON.stringify({ sheet, roster: battle.setup.roster })}\n`);
   if (sheet === "fault") {
     const fault = process.env.ORACLE_OPENING_PROTOCOL_FAULT;
-    if (fault === "law" || fault === "law-no-team") checkQuestionCount(81);
+    if (startsSpent()) return { state: { ask: { kind: "finished" } } };
     const Failure = fault === "unsupported" ? Unsupported : fault === "admission" ? Rejected : Error;
     throw new Failure(`TEST protocol ${fault} refusal`);
   }

@@ -13,9 +13,9 @@ pnpm exec node formal/lean-battle-core/oracle/fuzz/opening-law-report.test.mjs
 ```
 
 This is a **test protocol fault**, not an engine or SRD fault qualification.
-It copies the actual driver, `Duel.open`, laws, supervisor and checkpoint into
-an isolated temporary directory. A test adapter calls the actual question bound
-check at opening; a test subclass supplies successful command protocol for the
+It copies the actual driver, `Duel.open`, laws, Reaction ledger, supervisor and
+checkpoint into an isolated temporary directory. A test adapter gives one creature
+no Reaction at the opening, which the actual ledger refuses; a test subclass supplies successful command protocol for the
 other nineteen seeds. Nineteen of twenty seeds reach the end, meeting the 95%
 threshold, so only the opening finding makes the run fail. The saved empty-input
 replay reproduces that opening exception. Separate controls check rosters with
