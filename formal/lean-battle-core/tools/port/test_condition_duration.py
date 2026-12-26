@@ -1,4 +1,3 @@
-"""Condition lifetime in the Lean text translated from authored records."""
 import copy
 import re
 import unittest

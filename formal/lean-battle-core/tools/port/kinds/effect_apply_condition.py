@@ -25,7 +25,6 @@ def apply_condition(node, place):
     terms = condition_terms(node["condition"], place.rule)
     own = node.get("duration", "spell_duration")
     if terms == [".prone"]:
-        # Resolve after the composite says whether this effect prevents standing up.
         place.before.append(("prone", None))
         return
     if ".prone" in terms:
