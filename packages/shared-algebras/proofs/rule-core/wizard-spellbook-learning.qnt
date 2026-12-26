@@ -33,12 +33,13 @@ module wizard_spellbook_learning {
     | SpellsLearned(Set[int])
     | SpellsRejected
 
-  pure def learnedSpellCount(grant: SpellbookGrant): int =
+  // Only the spell of a new slot level is optional ("you can add").
+  pure def learnedSpellCounts(grant: SpellbookGrant): Set[int] =
     match grant {
-      | StartingSpellbook => 6
-      | WizardLevelGain => 2
-      | EvocationSavant => 2
-      | EvocationSavantNewSlotLevel => 1
+      | StartingSpellbook => Set(6)
+      | WizardLevelGain => Set(2)
+      | EvocationSavant => Set(2)
+      | EvocationSavantNewSlotLevel => Set(0, 1)
     }
 
   pure def grantAdmits(grant: SpellbookGrant, highestSlotLevel: int, spell: WizardSpell): bool =
@@ -58,7 +59,8 @@ module wizard_spellbook_learning {
       .exclude(facts.spellbook)
 
   pure def learnSpells(facts: SpellbookFacts, grant: SpellbookGrant, selected: List[int]): SpellbookResult =
-    if (validSelection(selected, learnableSpells(facts, grant), learnedSpellCount(grant)))
+    if (learnedSpellCounts(grant).contains(selected.length()) and
+        validSelection(selected, learnableSpells(facts, grant), selected.length()))
       SpellsLearned(selected.foldl(facts.spellbook, (book, spell) => book.union(Set(spell))))
     else
       SpellsRejected

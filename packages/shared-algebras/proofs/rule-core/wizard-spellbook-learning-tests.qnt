@@ -31,6 +31,9 @@ module wizard_spellbook_learning_tests {
   run savantAddsOneSpellAtANewSlotLevel_test =
     assert(learnSpells(levelFive, EvocationSavantNewSlotLevel, [34]) == SpellsLearned(11.to(18).union(Set(21, 22, 34))))
 
+  run savantMaySkipTheSpellOfANewSlotLevel_test =
+    assert(learnSpells(levelFive, EvocationSavantNewSlotLevel, []) == SpellsLearned(11.to(18).union(Set(21, 22))))
+
   run learnsSpellsBelowTheHighestAllowedLevel_test = all {
     assert(learnSpells(levelThree, WizardLevelGain, [19, 23]) == SpellsLearned(11.to(19).union(Set(21, 22, 23)))),
     assert(learnSpells({ ...levelThree, spellbook: Set() }, EvocationSavant, [15, 24]) == SpellsLearned(Set(15, 24))),
