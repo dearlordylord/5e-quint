@@ -2,7 +2,7 @@ import type {
   BattleActiveEffect,
   BattleState,
 } from "../battle-state-execution.ts";
-import { characterRetainedSpellProcedureExecution } from "../character-execution-queries.ts";
+import { creatureRetainedSpellProcedureExecution } from "../creature-spell-procedure.ts";
 import type { SpellProcedureExecution } from "../procedure-execution/spell-procedure-execution.ts";
 import type { BattleActiveEffectSource } from "../active-effect/source.ts";
 import type { SpellPostDamageRider } from "../procedure-execution/spell-execution-vocabulary.ts";
@@ -38,14 +38,21 @@ export function spellOccurrenceSourceIncludesCreatureRevealPair(
 export function spellProcedureBoundToOccurrenceSource(
   state: BattleState,
   source: BattleActiveEffectSource,
-): SpellProcedureExecution | undefined {
+): SpellProcedureExecution {
   const sourceCombatant = state.combatants.get(source.sourceCombatantId);
-  return sourceCombatant?.origin.kind === "character"
-    ? characterRetainedSpellProcedureExecution(
-        sourceCombatant.origin.execution,
-        source.sourceProcedureRef,
-      )
-    : undefined;
+  const procedure =
+    sourceCombatant === undefined
+      ? undefined
+      : creatureRetainedSpellProcedureExecution(
+          sourceCombatant,
+          source.sourceProcedureRef,
+        );
+  if (procedure === undefined) {
+    throw new Error(
+      `Missing retained spell casting for ${source.sourceCombatantId} (${source.sourceProcedureRef}).`,
+    );
+  }
+  return procedure;
 }
 
 export function spellProcedureBoundToActiveEffect(
