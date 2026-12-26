@@ -3874,7 +3874,7 @@ function battleReplayAstViolations(sourceText, relativePath) {
         new Set([
           "StatBlockSpellcastingGroupSchema",
           "spellcastingInvocationCoordinatesAreCanonical",
-          "serializedStatBlockAuthoritativeExecutionReferences",
+          "serializedStatBlockSpellInvocationProcedureRefs",
         ]),
       ],
       [
@@ -4429,6 +4429,32 @@ function assertBattleReplayAstSelfTests() {
     ),
     "An invocationOrdinal field alone must not disguise positional damage identity.",
   );
+  const codecPath =
+    "packages/battle-runtime/src/battle-reducer/battle-codecs.ts";
+  const canonicalCoordinate =
+    "return statBlockSpellInvocationProcedureRef({ procedureRef: binding.procedureRef, groupOrdinal: group.groupOrdinal, invocationOrdinal: invocation.invocationOrdinal }, facts.procedure);";
+  assert.equal(
+    battleReplayAstViolations(
+      `function serializedStatBlockSpellInvocationProcedureRefs(execution) { ${canonicalCoordinate} }`,
+      codecPath,
+    ).length,
+    0,
+    "Canonical invocation traversal is admitted in its extracted owner.",
+  );
+  for (const owner of [
+    "serializedStatBlockAuthoritativeExecutionReferences",
+    "arbitraryPositionalReplay",
+  ]) {
+    assert.ok(
+      battleReplayAstViolations(
+        `function ${owner}(execution) { ${canonicalCoordinate} }`,
+        codecPath,
+      ).some((violation) =>
+        violation.endsWith("damage-die replay identity is positional"),
+      ),
+      `Positional coordinates remain forbidden in ${owner}.`,
+    );
+  }
   const positionalFixture = `type Die = { dieOrdinal: number }`;
   assert.ok(
     battleReplayAstViolations(
