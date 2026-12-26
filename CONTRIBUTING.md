@@ -49,6 +49,9 @@ the repository root. It refreshes tracked derived artifacts in dependency order
 under the existing heavy-work lock and stops at the first failed generator,
 naming it. Review and commit the generated diff, then run the owning checks.
 A second run must leave the same bytes.
+It also stops at the portable cases when the independently authored pins are
+stale; [refresh those by hand](docs/agents/regeneration.md#what-a-merge-can-still-need-by-hand)
+after review, then run it again.
 
 Install the pinned `dhall-to-json` compiler from
 [`packages/surface/dhall-json-toolchain.json`](packages/surface/dhall-json-toolchain.json)
