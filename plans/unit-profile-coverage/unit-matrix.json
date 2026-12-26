@@ -223,7 +223,8 @@
       "id": "spell.invocation-sleet-storm-area-hazard",
       "profileKind": "spell-invocation",
       "qntOwners": [
-        "packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.qnt"
+        "packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.qnt",
+        "packages/battle-runtime/battle-runtime-sleet-storm-battle.qnt"
       ],
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-state-execution.ts",
@@ -4882,7 +4883,8 @@
       "id": "spell.invocation-web-restraint-hazard",
       "profileKind": "spell-invocation",
       "qntOwners": [
-        "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt"
+        "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt",
+        "packages/battle-runtime/battle-runtime-web-battle.qnt"
       ],
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/battle-discovery.ts",
@@ -11392,7 +11394,8 @@
         "profileId": "spell.invocation-sleet-storm-area-hazard",
         "profileKind": "spell-invocation",
         "qntOwners": [
-          "packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.qnt"
+          "packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.qnt",
+          "packages/battle-runtime/battle-runtime-sleet-storm-battle.qnt"
         ]
       },
       {
@@ -13806,6 +13809,7 @@
         "profileId": "spell.invocation-web-restraint-hazard",
         "profileKind": "spell-invocation",
         "qntOwners": [
+          "packages/battle-runtime/battle-runtime-web-battle.qnt",
           "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt"
         ]
       },
@@ -25279,6 +25283,7 @@
               "profileId": "spell.invocation-web-restraint-hazard",
               "profileKind": "spell-invocation",
               "qntOwners": [
+                "packages/battle-runtime/battle-runtime-web-battle.qnt",
                 "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt"
               ]
             }
@@ -72433,7 +72438,8 @@
           "id": "spell.invocation-sleet-storm-area-hazard",
           "profileKind": "spell-invocation",
           "qntOwners": [
-            "packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.qnt"
+            "packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.qnt",
+            "packages/battle-runtime/battle-runtime-sleet-storm-battle.qnt"
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-state-execution.ts",
@@ -74863,7 +74869,8 @@
           "id": "spell.invocation-web-restraint-hazard",
           "profileKind": "spell-invocation",
           "qntOwners": [
-            "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt"
+            "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt",
+            "packages/battle-runtime/battle-runtime-web-battle.qnt"
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/battle-discovery.ts",
