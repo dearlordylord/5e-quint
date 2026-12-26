@@ -16,13 +16,13 @@
       "metrics": {
         "evidenceRows": {
           "denominator": 128,
-          "numerator": 40,
-          "percent": "31.3%"
+          "numerator": 39,
+          "percent": "30.5%"
         },
         "openGapRows": {
           "denominator": 128,
-          "numerator": 88,
-          "percent": "68.8%"
+          "numerator": 89,
+          "percent": "69.5%"
         },
         "spellProcedureProfiles": {
           "denominator": 33,
@@ -3402,6 +3402,45 @@
             },
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-spellcasting-facts.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "produce_flame"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, persistence after hurl, duration cleanup, and table-presentation boundary",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-produce-flame-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-held-light-emitter",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-light-emitters.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-light-spell-attacks.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-light-spell-lifecycle.qnt",
               "role": "semantic-core"
             }
           ],
@@ -10670,32 +10709,26 @@
           "unitId": "produce_flame"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, persistence after hurl, duration cleanup, and table-presentation boundary",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The generic step samples one fixed scenario by default, not every spatial row. The driver additionally runs replayProduceFlameHurlPersistence from init through its fixed cast, hurl, retained-emitter, and duration-cleanup case and asserts that the Produce Flame action was observed. This checks fixed transitions, not a sequence search.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-produce-flame-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-held-light-emitter",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The generic step samples one fixed scenario by default, not every spatial row. The driver additionally runs replayProduceFlameHurlPersistence from init through its fixed cast, hurl, retained-emitter, and duration-cleanup case and asserts that the Produce Flame action was observed. This checks fixed transitions, not a sequence search.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-light-emitters.qnt",
@@ -13277,13 +13310,13 @@
       "metrics": {
         "evidenceRows": {
           "denominator": 129,
-          "numerator": 41,
-          "percent": "31.8%"
+          "numerator": 40,
+          "percent": "31%"
         },
         "openGapRows": {
           "denominator": 129,
-          "numerator": 88,
-          "percent": "68.2%"
+          "numerator": 89,
+          "percent": "69%"
         },
         "spellProcedureProfiles": {
           "denominator": 33,
@@ -16663,6 +16696,45 @@
             },
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-spellcasting-facts.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "produce_flame"
+        },
+        {
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE",
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, persistence after hurl, duration cleanup, and table-presentation boundary",
+          "parityWitnesses": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-produce-flame-selected-identity.test.ts"
+            }
+          ],
+          "profileId": "spell.invocation-held-light-emitter",
+          "profileKind": "spell-invocation",
+          "qntMbtWitnesses": [],
+          "qntOwners": [
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-light-emitters.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-light-spell-attacks.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-light-spell-lifecycle.qnt",
               "role": "semantic-core"
             }
           ],
@@ -24002,32 +24074,26 @@
           "unitId": "produce_flame"
         },
         {
-          "evidenceStatus": "evidence-present",
-          "gaps": [],
+          "evidenceStatus": "gap",
+          "gaps": [
+            {
+              "detail": "Rules-kernel obligation has parity witnesses, but none are focused-mbt or deterministic-qnt-replay evidence.",
+              "kind": "missing-qnt-mbt-witness"
+            }
+          ],
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE",
           "obligationStatus": "covered",
           "obligationTitle": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, persistence after hurl, duration cleanup, and table-presentation boundary",
           "parityWitnesses": [
             {
-              "deterministicReplayRationale": "The generic step samples one fixed scenario by default, not every spatial row. The driver additionally runs replayProduceFlameHurlPersistence from init through its fixed cast, hurl, retained-emitter, and duration-cleanup case and asserts that the Produce Flame action was observed. This checks fixed transitions, not a sequence search.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-produce-flame-selected-identity.test.ts"
             }
           ],
           "profileId": "spell.invocation-held-light-emitter",
           "profileKind": "spell-invocation",
-          "qntMbtWitnesses": [
-            {
-              "deterministicReplayRationale": "The generic step samples one fixed scenario by default, not every spatial row. The driver additionally runs replayProduceFlameHurlPersistence from init through its fixed cast, hurl, retained-emitter, and duration-cleanup case and asserts that the Produce Flame action was observed. This checks fixed transitions, not a sequence search.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            }
-          ],
+          "qntMbtWitnesses": [],
           "qntOwners": [
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-light-emitters.qnt",

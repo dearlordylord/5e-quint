@@ -354,7 +354,7 @@
     "packages/battle-runtime/src/interrupt-stack-resume.mbt.test.ts": 3,
     "packages/battle-runtime/src/later-damage-resistance-die.test-support.ts": 1,
     "packages/battle-runtime/src/level1-buff-mark-smite.test-support.ts": 3,
-    "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts": 1,
+    "packages/battle-runtime/src/level1-spatial-witness-produce-flame-selected-identity.test.ts": 1,
     "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts": 1,
     "packages/battle-runtime/src/level1-spatial-witness.test-support.ts": 1,
     "packages/battle-runtime/src/level2-control-spell-selected-identity.test.ts": 1,

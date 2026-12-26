@@ -50,7 +50,15 @@ describe("Adrenaline Rush", () => {
       for (const sequence of replay.sequences) {
         expect(sequence.actions.length).toBeGreaterThan(0);
       }
+      // Checks that each action binds the Unit id.
       await runSelectedUnitIdentityReplay(replay);
+      for (const sequence of replay.sequences) {
+        const driver = createAdrenalineRushDriver()();
+        for (const actionName of sequence.actions) {
+          await driver.actions[actionName]?.handler({});
+        }
+        expect(driver.getState?.(), sequence.name).toEqual(sequence.expected);
+      }
     }
   });
 

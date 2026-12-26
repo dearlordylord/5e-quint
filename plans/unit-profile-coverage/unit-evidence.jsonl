@@ -224,7 +224,7 @@
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/contact-patron.test.ts","tag":"selected-identity-replay","taskId":"L19C-04-CONTACT-PATRON-SHEET-SESSION"},"unitId":"warlock_contact_patron"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/contact-patron.test.ts","tag":"selected-identity-replay","taskId":"L19C-04-CONTACT-PATRON-SHEET-SESSION"},"unitId":"contact_other_plane"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-produce-flame.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV87A"},"unitId":"produce_flame"}
-{"evidence":{"ownerPath":"packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"level1-spatial-witness"},"unitId":"produce_flame"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/level1-spatial-witness-produce-flame-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"level1-spatial-witness"},"unitId":"produce_flame"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-flame-blade.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV95"},"unitId":"flame_blade"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-dancing-lights.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV88A"},"unitId":"dancing_lights"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"level1-spatial-witness"},"unitId":"dancing_lights"}

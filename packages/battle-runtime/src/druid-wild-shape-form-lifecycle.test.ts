@@ -16,7 +16,7 @@ import {
 
 // .references/srd-5.2.1/classes.md, "Level 2: Wild Shape". Each action starts
 // from a fresh battle and plays the steps it needs.
-const actionReplays = {
+const druidWildShapeSelectedIdentityActions = {
   doAssumeRidingHorse: () => assumeRidingHorse(initialRuntimeState()),
   doReuseAsCat: () =>
     reuseAsCat(beginNextTurn(assumeRidingHorse(initialRuntimeState()))),
@@ -26,7 +26,7 @@ const actionReplays = {
     applyIncapacitatedReversion(assumeRidingHorse(initialRuntimeState())),
   doDeathReversion: () =>
     applyDeathReversion(assumeRidingHorse(initialRuntimeState())),
-} as const;
+} as const satisfies Record<`do${string}`, () => unknown>;
 
 const selectedUnitIdentityReplays = [
   {
@@ -137,7 +137,16 @@ const selectedUnitIdentityReplays = [
       },
     ],
   },
-] as const;
+] as const satisfies ReadonlyArray<{
+  readonly taskId: string;
+  readonly unitId: "druid_wild_shape";
+  readonly actions: readonly (keyof typeof druidWildShapeSelectedIdentityActions)[];
+  readonly sequences: readonly {
+    readonly name: string;
+    readonly actions: readonly (keyof typeof druidWildShapeSelectedIdentityActions)[];
+    readonly expected: ReturnType<typeof druidWildShapeFormProjection>;
+  }[];
+}>;
 
 describe("Druid Wild Shape form lifecycle", () => {
   it("replays selected Unit identities deterministically", () => {
@@ -166,7 +175,9 @@ describe("Druid Wild Shape form lifecycle", () => {
         for (const actionName of sequence.actions) {
           replayed.add(actionName);
           expect(
-            druidWildShapeFormProjection(actionReplays[actionName]()),
+            druidWildShapeFormProjection(
+              druidWildShapeSelectedIdentityActions[actionName](),
+            ),
             `${replay.unitId}:${sequence.name}`,
           ).toEqual(sequence.expected);
         }
