@@ -1,11 +1,25 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
-import { damageAmount, movementFeet, Hp } from "@dnd/shared/types";
+import {
+  abilityModifier,
+  damageAmount,
+  movementFeet,
+  Hp,
+} from "@dnd/shared/types";
+import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
+import { battleObjectId } from "./identity.ts";
 import { syntheticMarkedDamageFeature } from "./marked-secondary-damage.test-support.ts";
-import { classSpellListForSpellcastingClassRecord } from "@dnd/surface/surface/unit-catalog";
+import {
+  classSpellListForSpellcastingClassRecord,
+  resolveWeaponMasteryReference,
+} from "@dnd/surface/surface/unit-catalog";
 import { canSpendAction } from "@dnd/shared-algebras/action-economy-algebra";
 import {
   battleResolutionHolesForTest,
+  admitResolvedCharacterWeaponAttackExecutionWeapon,
+  allyBesideTargetFactForTest,
+  testGreataxeAttack,
   cantripSpellInvocationRef,
   resolveReadySpellForTest,
   interruptDecisionFill,
@@ -161,7 +175,7 @@ defineSelectedIdentityReplayAndQntReplay({
     actionResourcesRemaining: "int",
     lastResult: "variant",
   },
-  initialProjection: expectedProjection(),
+  initialProjection: projectBattleState(breathWeaponBattle().state, "init"),
   units: [
     {
       unitId: speciesDragonbornBreathWeaponUnitId,
@@ -219,12 +233,13 @@ defineSelectedIdentityReplayAndQntReplay({
           discover: () => {
             const session = breathWeaponBattle({ usesRemaining: 0 });
             const state = session.state;
-            recordInvalidResult(
+            expectRefusal(
               resolveBattleSubject({
                 state,
                 subject: breathWeaponSubjectForSession(session),
                 fills: [],
               }),
+              NO_USES_REMAINING,
             );
             return projectBattleState(state, "rejectMissingResource");
           },
@@ -233,7 +248,7 @@ defineSelectedIdentityReplayAndQntReplay({
           actionName: "doRejectMismatchedArea",
           discover: () => {
             const state = breathWeaponBattle().state;
-            recordInvalidResult(
+            expectRefusal(
               resolveBreathWeaponSave(state, {
                 outcomes: [
                   {
@@ -244,6 +259,7 @@ defineSelectedIdentityReplayAndQntReplay({
                 ],
                 areaTargetIds: [spellTargetId, secondTargetId],
               }),
+              AREA_NOT_COVERED,
             );
             return projectBattleState(state, "rejectMismatchedArea");
           },
@@ -252,7 +268,7 @@ defineSelectedIdentityReplayAndQntReplay({
           actionName: "doRejectInvalidDamageRoll",
           discover: () => {
             const state = breathWeaponBattle().state;
-            recordInvalidResult(
+            expectRefusal(
               resolveBreathWeapon(state, {
                 outcomes: [
                   {
@@ -264,6 +280,7 @@ defineSelectedIdentityReplayAndQntReplay({
                 areaTargetIds: [spellTargetId],
                 damageRolls: [11, 4],
               }),
+              ROLL_OUTSIDE_THE_DIE,
             );
             return projectBattleState(state, "rejectInvalidDamageRoll");
           },
@@ -372,16 +389,7 @@ describe("Dragonborn Breath Weapon runtime", () => {
     });
     expect(choice.choices).not.toContain(spellTargetId);
     const select = (distance: number) =>
-      targetFill(choice, secondTargetId, [
-        {
-          kind: "visibleSecondaryDamageTarget",
-          sourceProcedureRef,
-          observerId: spellCasterId,
-          originalTargetId: spellTargetId,
-          targetId: secondTargetId,
-          distanceFromOriginalTargetFeet: movementFeet(distance),
-        },
-      ]);
+      markedSecondaryTargetFill(choice, distance);
     expect(apply([...use, select(31)]).tag).toBe("invalid");
     const target = [...use, select(30)];
     const dice = requireResultHole(apply(target), "rolledDice");
@@ -551,38 +559,26 @@ describe("Dragonborn Breath Weapon runtime", () => {
       );
       const apply = (fills: readonly BattleFill[]) =>
         resolveBattleSubject({ state, subject, fills });
+      const primaryChoice = requireResultHole(apply([]), "targetChoice");
       const selectedPrimary = attackTargetFill(
-        requireResultHole(apply([]), "targetChoice"),
+        primaryChoice,
         spellCasterId,
         spellTargetId,
       );
-      const reactionFact = (reactorId: CombatantId) => ({
-        kind: "damageSourceWithinReactionRange" as const,
-        reactorId,
-        damageSourceId: spellCasterId,
-        sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
-          session,
-          reactorId,
-          spellSlotInvocationRef("hellish_rebuke", 2, "saveGatedDamage"),
-        ),
-        rangeFeet: movementFeet(60),
-        reactorCanSeeSource: true,
-      });
       const target = {
         ...selectedPrimary,
         ...(reactions
           ? {
               spatialFacts: [
                 ...(selectedPrimary.spatialFacts ?? []),
-                reactionFact(spellTargetId),
+                ...reactionFacts(primaryChoice, spellTargetId),
                 ...(cunning
                   ? [
-                      {
-                        kind: "attackerAllyWithin5FeetOfTarget" as const,
-                        attackerId: spellCasterId,
-                        targetId: spellTargetId,
-                        allyId: secondTargetId,
-                      },
+                      allyBesideTargetFactForTest(
+                        primaryChoice,
+                        spellTargetId,
+                        secondTargetId,
+                      ),
                     ]
                   : []),
               ],
@@ -889,17 +885,11 @@ describe("Dragonborn Breath Weapon runtime", () => {
       );
       const secondary = [
         ...use,
-        targetFill(choice, secondTargetId, [
-          {
-            kind: "visibleSecondaryDamageTarget",
-            observerId: spellCasterId,
-            originalTargetId: spellTargetId,
-            targetId: secondTargetId,
-            sourceProcedureRef,
-            distanceFromOriginalTargetFeet: movementFeet(30),
-          },
-          ...(reactions ? [reactionFact(secondTargetId)] : []),
-        ]),
+        markedSecondaryTargetFill(
+          choice,
+          30,
+          reactions ? reactionFacts(choice, secondTargetId) : [],
+        ),
       ];
       const dice = requireResultHole(feature(secondary), "rolledDice");
       expect(feature([...secondary, rolledDiceFill(dice, [6, 6])]).tag).toBe(
@@ -1289,6 +1279,8 @@ describe("Dragonborn Breath Weapon runtime", () => {
     MBT_TEST_TIMEOUT_MS,
   );
 
+  // Red until #1471: the damage of the released Acid Splash opens another
+  // Reaction, and the engine then loses the attack that it interrupted.
   test("replays paid Ready children before and between marked damage Reactions", () => {
     const initial = breathWeaponBattle({
       markedSecondaryDamage: true,
@@ -1498,18 +1490,6 @@ describe("Dragonborn Breath Weapon runtime", () => {
         },
       };
     }
-    const reactionFact = (reactorId: CombatantId) => ({
-      kind: "damageSourceWithinReactionRange" as const,
-      reactorId,
-      damageSourceId: spellCasterId,
-      sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
-        initial,
-        reactorId,
-        spellSlotInvocationRef("hellish_rebuke", 2, "saveGatedDamage"),
-      ),
-      rangeFeet: movementFeet(60),
-      reactorCanSeeSource: true,
-    });
     const selected = pending(
       settleBattleRuntimeTransaction({
         session,
@@ -1528,7 +1508,7 @@ describe("Dragonborn Breath Weapon runtime", () => {
           ...baseTarget,
           spatialFacts: [
             ...(baseTarget.spatialFacts ?? []),
-            reactionFact(spellTargetId),
+            ...reactionFacts(ordinary(selected, "targetChoice"), spellTargetId),
           ],
         },
       ]),
@@ -1544,13 +1524,23 @@ describe("Dragonborn Breath Weapon runtime", () => {
     const acid = release(hit, earlyReadiedCasterId);
     const acidDamage = pending(
       submit(acid, [
-        savingThrowOutcomeFill(ordinary(acid, "savingThrowOutcome"), [
-          {
-            targetId: earlyReadiedVictimId,
-            succeeded: false,
-            withoutRoll: true,
+        {
+          kind: "savingThrowOutcome",
+          holeId: ordinary(acid, "savingThrowOutcome").holeId,
+          value: {
+            area: {
+              originAnchorId: earlyReadiedCasterId,
+              affectedTargetIds: [earlyReadiedVictimId],
+            },
+            outcomes: [
+              {
+                targetId: earlyReadiedVictimId,
+                succeeded: false,
+                withoutRoll: true,
+              },
+            ],
           },
-        ]),
+        },
       ]),
     );
     const acidWindow = pending(
@@ -1589,24 +1579,10 @@ describe("Dragonborn Breath Weapon runtime", () => {
       "use",
     );
     const markedTarget = pending(submit(markedDecision, [use]));
-    const markedSelection = targetFill(
+    const markedSelection = markedSecondaryTargetFill(
       ordinary(markedTarget, "targetChoice"),
-      secondTargetId,
-      [
-        {
-          kind: "visibleSecondaryDamageTarget",
-          observerId: spellCasterId,
-          originalTargetId: spellTargetId,
-          targetId: secondTargetId,
-          sourceProcedureRef: requireCharacterUnitProcedureRefForTest(
-            initial,
-            spellCasterId,
-            "synthetic_mark_echo",
-          ),
-          distanceFromOriginalTargetFeet: movementFeet(30),
-        },
-        reactionFact(secondTargetId),
-      ],
+      30,
+      reactionFacts(ordinary(markedTarget, "targetChoice"), secondTargetId),
     );
     const markedDice = pending(submit(markedTarget, [markedSelection]));
     const markedRoll = rolledDiceFill(ordinary(markedDice, "rolledDice"), [6]);
@@ -1910,26 +1886,11 @@ describe("Dragonborn Breath Weapon runtime", () => {
     ];
     const decision = requireResultHole(resolve(primary), "unitFeatureDecision");
     const use = [...primary, unitFeatureDecisionFill(decision, "use")];
-    const sourceProcedureRef = requireCharacterUnitProcedureRefForTest(
-      session,
-      spellCasterId,
-      "synthetic_mark_echo",
-    );
     const selection = [
       ...use,
-      targetFill(
+      markedSecondaryTargetFill(
         requireResultHole(resolve(use), "targetChoice"),
-        secondTargetId,
-        [
-          {
-            kind: "visibleSecondaryDamageTarget",
-            observerId: spellCasterId,
-            originalTargetId: spellTargetId,
-            targetId: secondTargetId,
-            sourceProcedureRef,
-            distanceFromOriginalTargetFeet: movementFeet(5),
-          },
-        ],
+        5,
       ),
     ];
     const application = settleBattleRuntimeTransaction({
@@ -2135,7 +2096,7 @@ describe("Dragonborn Breath Weapon runtime", () => {
       subject: breathWeaponSubjectForSession(missingResourceSession),
       fills: [],
     });
-    recordInvalidResult(missingResource);
+    expectRefusal(missingResource, NO_USES_REMAINING);
     expect([
       battleReducerStartRouteEvent(),
       ...(missingResource.routeEvents ?? []),
@@ -2160,7 +2121,7 @@ describe("Dragonborn Breath Weapon runtime", () => {
       ],
       areaTargetIds: [spellTargetId, secondTargetId],
     });
-    recordInvalidResult(mismatchedArea);
+    expectRefusal(mismatchedArea, AREA_NOT_COVERED);
     expect([
       battleReducerStartRouteEvent(),
       ...(mismatchedAreaAct.routeEvents ?? []),
@@ -2257,12 +2218,15 @@ describe("Dragonborn Breath Weapon runtime", () => {
     });
     expect(pendingDamage).toMatchObject({
       tag: "needsHoles",
-      holes: [
-        expect.objectContaining({
-          kind: "rolledDice",
-          label: "Area damage replacement (2d10)",
-        }),
-      ],
+      frontier: {
+        kind: "holes",
+        holes: [
+          expect.objectContaining({
+            kind: "rolledDice",
+            label: "Area damage replacement (2d10)",
+          }),
+        ],
+      },
     });
     if (pendingDamage.tag !== "needsHoles") {
       throw new Error("Expected Breath Weapon to request a damage roll.");
@@ -2359,6 +2323,44 @@ describe("Dragonborn Breath Weapon runtime", () => {
   });
 });
 
+type TargetChoiceHole = Extract<BattleHole, { readonly kind: "targetChoice" }>;
+type TargetFacts = NonNullable<
+  Extract<BattleFill, { readonly kind: "targetChoice" }>["spatialFacts"]
+>;
+
+/** What Hellish Rebuke needs to know if this creature is the one damaged. */
+function reactionFacts(
+  hole: TargetChoiceHole,
+  reactorId: CombatantId,
+): TargetFacts {
+  return damageSourceFactsAsAsked(hole, {
+    nearSourceId: spellCasterId,
+    reactorIds: [spellTargetId, secondTargetId],
+    reactorSeesSource: true,
+  }).filter((fact) => fact.reactorId === reactorId);
+}
+
+/** The second creature takes the mark's extra damage at this distance. */
+function markedSecondaryTargetFill(
+  hole: TargetChoiceHole,
+  distanceFeet: number,
+  extraFacts: TargetFacts = [],
+) {
+  const request = hole.visibleSecondaryDamageTargetRequest;
+  if (request === undefined) {
+    throw new Error("Expected a question about the second creature.");
+  }
+  const { rangeFromOriginalTargetFeet: _asked, ...fact } = request;
+  return targetFill(hole, secondTargetId, [
+    {
+      ...fact,
+      targetId: secondTargetId,
+      distanceFromOriginalTargetFeet: movementFeet(distanceFeet),
+    },
+    ...extraFacts,
+  ]);
+}
+
 const earlyReadiedCasterId = combatantId("early-ready-caster");
 const lateReadiedCasterId = combatantId("late-ready-caster");
 const earlyReadiedVictimId = combatantId("early-ready-victim");
@@ -2400,6 +2402,23 @@ function clericMagicInitiateGuidingBolt() {
   } as const;
 }
 
+function zeroAbilityMasteredGreataxeAttack() {
+  const unit = unitLibrary.requireUnit("weapon_greataxe");
+  if (unit.kind !== "weapon") {
+    throw new Error("Expected Greataxe weapon Unit.");
+  }
+  return {
+    ...testGreataxeAttack(abilityModifier(0)),
+    ...Result.getOrThrow(
+      admitResolvedCharacterWeaponAttackExecutionWeapon(
+        Result.getOrThrow(resolveWeaponMasteryReference(unit, unitLibrary)),
+        battleObjectId(`main:${unit.id}`),
+        greataxeWeaponMasterySelections(),
+      ),
+    ),
+  };
+}
+
 function breathWeaponBattle(
   input: {
     readonly markedSecondaryDamage?: true;
@@ -2425,15 +2444,17 @@ function breathWeaponBattle(
         initiative: 20,
         ...(input.markedSecondaryDamage
           ? {
-              attack: zeroAbilityWeaponAttack(
-                input.cleave
-                  ? "weapon_greataxe"
-                  : input.cunning
-                    ? "weapon_shortsword"
-                    : "weapon_longsword",
-              ),
+              attack: input.cleave
+                ? zeroAbilityMasteredGreataxeAttack()
+                : zeroAbilityWeaponAttack(
+                    input.cunning ? "weapon_shortsword" : "weapon_longsword",
+                  ),
               ...(input.cleave
-                ? { weaponMasteries: greataxeWeaponMasterySelections() }
+                ? {
+                    weaponMasteries: greataxeWeaponMasterySelections(),
+                    // Heavy weapons need Strength 13 (equipment.md:74).
+                    d20Statistics: testCharacterD20Statistics({ str: 13 }),
+                  }
                 : {}),
               classLevels: [
                 { className: "ranger" as const, level: classLevel(11) },
@@ -2594,19 +2615,6 @@ function breathWeaponBattle(
     throw new Error(battleInitializationIssueMessage(result.failure));
   }
   return result.success;
-}
-
-function expectedProjection(
-  overrides: Partial<BreathWeaponProjection> = {},
-): BreathWeaponProjection {
-  return {
-    targetHp: 20,
-    secondTargetHp: 20,
-    breathWeaponUsesRemaining: 3,
-    actionResourcesRemaining: 1,
-    lastResult: "init",
-    ...overrides,
-  };
 }
 
 function projectBattleState(
@@ -2785,7 +2793,7 @@ function invalidDamageRollPublicRoute(
     subject: act.subject,
     fills: [savingThrowFill, rolledDiceFill(damage, input.damageRolls)],
   });
-  recordInvalidResult(invalid);
+  expectRefusal(invalid, ROLL_OUTSIDE_THE_DIE);
   return [
     battleReducerStartRouteEvent(),
     ...(act.routeEvents ?? []),
@@ -2928,10 +2936,25 @@ function recordResolvedState(result: BattleResolutionResult): BattleState {
   return result.state;
 }
 
-function recordInvalidResult(result: BattleResolutionResult): void {
-  if (result.tag !== "invalid") {
-    throw new Error(`Expected Breath Weapon to be invalid: ${result.tag}`);
-  }
+const NO_USES_REMAINING = {
+  reason: "staleSubject",
+  message: "Area damage replacement has no uses remaining.",
+};
+const AREA_NOT_COVERED = {
+  reason: "invalidFill",
+  message:
+    "Area damage replacement Saving Throw outcomes must cover every table-supplied affected target.",
+};
+const ROLL_OUTSIDE_THE_DIE = {
+  reason: "invalidFill",
+  message: "filled die roll 11 is outside d10",
+};
+
+function expectRefusal(
+  result: BattleResolutionResult,
+  refusal: { readonly reason: string; readonly message: string },
+): void {
+  expect(result).toMatchObject({ tag: "invalid", ...refusal });
 }
 
 function currentHp(state: BattleState, combatantId: CombatantId): number {
@@ -3042,27 +3065,14 @@ test.each([false, true])(
     const subject = spell.subject;
     const resolve = (fills: readonly BattleFill[]) =>
       resolveBattleSubject({ state, subject, fills });
-    const selectedPrimary = targetFill(
-      requireHole(spell.initialHoles, "targetChoice"),
-      spellTargetId,
-    );
+    const spellChoice = requireHole(spell.initialHoles, "targetChoice");
+    const selectedPrimary = targetFill(spellChoice, spellTargetId);
     const target = reaction
       ? {
           ...selectedPrimary,
           spatialFacts: [
             ...(selectedPrimary.spatialFacts ?? []),
-            {
-              kind: "damageSourceWithinReactionRange" as const,
-              reactorId: spellTargetId,
-              damageSourceId: spellCasterId,
-              sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
-                session,
-                spellTargetId,
-                spellSlotInvocationRef("hellish_rebuke", 2, "saveGatedDamage"),
-              ),
-              rangeFeet: movementFeet(60),
-              reactorCanSeeSource: true,
-            },
+            ...reactionFacts(spellChoice, spellTargetId),
           ],
         }
       : selectedPrimary;
@@ -3117,16 +3127,7 @@ test.each([false, true])(
       spellCasterId,
       "synthetic_mark_echo",
     );
-    const select = targetFill(choice, secondTargetId, [
-      {
-        kind: "visibleSecondaryDamageTarget",
-        observerId: spellCasterId,
-        originalTargetId: spellTargetId,
-        targetId: secondTargetId,
-        sourceProcedureRef: feature,
-        distanceFromOriginalTargetFeet: movementFeet(30),
-      },
-    ]);
+    const select = markedSecondaryTargetFill(choice, 30);
     const prefix = [...primary, use, select];
     const roll = requireResultHole(resolve(prefix), "rolledDice");
     const doubledSecondary = damageRollFillWithGroups(roll, [[2, 3]]);

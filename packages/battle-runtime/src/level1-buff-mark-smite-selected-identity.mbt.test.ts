@@ -6,7 +6,6 @@ import { statBlockId } from "@dnd/shared/game-facts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
-  battleProcedureExecutionRefForTest,
   characterSpellInvocationRefForProcedureRefForTest,
   characterSpellProcedureRefMatchesSpellForTest,
   type MembersOf,
@@ -47,7 +46,6 @@ import { battleObjectId } from "./identity.ts";
 import { defaultArmorClassState } from "@dnd/shared-algebras/armor-class-algebra";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
-  DieRollResult,
   Hp,
   abilityModifier,
   attackBonus,
@@ -89,7 +87,6 @@ import {
   type BattleProcedureExecutionRef,
   type BattleReducerRouteEvent,
   type BattleResolutionResult,
-  type BattleRolledDiceFill,
   type BattleRuntimeSession,
   type BattleSpellHealingRollHole,
   type BattleState,
@@ -125,12 +122,22 @@ import {
   quintStateRecord,
   quintVariantTag,
   reducerRoutedLevel1WeaponHostedSelectedRouteStateCheck,
-  type ReducerRouteEvent,
   run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
-import { damageTypeChoiceFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import { battleActsWithReducerRouteEvents } from "./battle-act-composition.ts";
+import { characterSpellProcedureExecution } from "./character-execution-admission.ts";
+import {
+  attackDamageDispositionFill,
+  attackRollFill,
+  attackTargetFill,
+  damageRollFillWithGroups,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  damageTypeChoiceFill,
+  spellTargetFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 
 type Level1BuffMarkSmiteSelectedIdentityAction =
@@ -398,17 +405,13 @@ type HexActiveMarkProjection = Pick<
   | "hexActiveMarkRetargetTiming"
 >;
 type SearingSmiteDamageProjection = {
-  readonly sourceProcedureRef: ReturnType<
-    typeof battleProcedureExecutionRefForTest
-  >;
+  readonly sourceSpellId: typeof searingSmiteUnitId;
   readonly damageType: "fire";
   readonly dice: number;
   readonly dieSize: number;
 };
 type SearingSmiteTurnStartSaveProjection = {
-  readonly sourceProcedureRef: ReturnType<
-    typeof battleProcedureExecutionRefForTest
-  >;
+  readonly sourceSpellId: typeof searingSmiteUnitId;
   readonly ability: "con";
   readonly successEnds: "spell";
 };
@@ -754,26 +757,20 @@ const selectedUnitIdentityReplays = [
           searingSmiteLifecycle: {
             tag: "afterHitTimedDamageAndSaveCleanup",
             immediateDamage: {
-              sourceProcedureRef: battleProcedureExecutionRefForTest(
-                String("searing_smite"),
-              ),
+              sourceSpellId: "searing_smite",
               damageType: "fire",
               dice: 1,
               dieSize: 6,
             },
             activeBeforeSuccessfulSave: true,
             turnStartDamage: {
-              sourceProcedureRef: battleProcedureExecutionRefForTest(
-                String("searing_smite"),
-              ),
+              sourceSpellId: "searing_smite",
               damageType: "fire",
               dice: 1,
               dieSize: 6,
             },
             turnStartSave: {
-              sourceProcedureRef: battleProcedureExecutionRefForTest(
-                String("searing_smite"),
-              ),
+              sourceSpellId: "searing_smite",
               ability: "con",
               successEnds: "spell",
             },
@@ -859,7 +856,8 @@ defineSelectedIdentityReplayAndQntReplay({
   witnessProtocolField: "protocol",
   quintFieldNames: { lastResult: "qScenarioOutcome" },
   projectionSchema: {},
-  initialProjection: expectedProjection(),
+  initialProjection:
+    createLevel1BuffMarkSmiteSelectedIdentityRuntime().getState(),
   normalizeQuintState: normalizeLevel1BuffMarkSmiteSelectedIdentityQuintState,
   units: selectedUnitIdentityReplays.map((replay) => ({
     unitId: replay.unitId,
@@ -975,9 +973,7 @@ const reducerRoutedMarkedDamageImmunityPublicRouteStateCheck = stateCheck(
     }
     const state = quintStateRecord(raw);
     return {
-      route: currentPublicConnectorRouteProjection(
-        decodeReducerRoute(quintField(state, "qRoute")),
-      ),
+      route: decodeReducerRoute(quintField(state, "qRoute")),
     };
   },
   (spec: PublicReducerRouteProjection, impl: PublicReducerRouteProjection) => {
@@ -995,26 +991,6 @@ function isPublicReducerRouteProjection(
     "route" in raw &&
     Array.isArray(raw.route)
   );
-}
-
-function currentPublicConnectorRouteProjection(
-  route: readonly ReducerRouteEvent[],
-): readonly ReducerRouteEvent[] {
-  let omittedInitialMarkedRiderDiscovery = false;
-  return route.filter((event) => {
-    if (
-      omittedInitialMarkedRiderDiscovery ||
-      event.kind !== "discoverBattleActs" ||
-      event.subject !== "markedDamageRiderEffect" ||
-      event.owner !== "battleSpellSlotAndActionEconomy" ||
-      event.holes.length !== 1 ||
-      event.holes[0] !== "targetChoice"
-    ) {
-      return true;
-    }
-    omittedInitialMarkedRiderDiscovery = true;
-    return false;
-  });
 }
 
 type MarkedDamageImmunityRouteAction =
@@ -1525,7 +1501,7 @@ function withHiddenCasterForSearch(state: BattleState): BattleState {
 }
 
 function searchActForActor(state: BattleState, actorId: CombatantId) {
-  const act = discoverBattleActCandidates(state).find(
+  const act = routedActs(state).find(
     (candidate) =>
       candidate.subject.tag === "action" &&
       candidate.subject.action === "search" &&
@@ -1543,20 +1519,6 @@ function targetChoiceFill(
 ): Extract<BattleFill, { readonly kind: "targetChoice" }> {
   return {
     kind: "targetChoice",
-    holeId: hole.holeId,
-    value,
-  };
-}
-
-function attackDamageDispositionFill(
-  hole: Extract<BattleHole, { readonly kind: "attackDamageDisposition" }>,
-  value: Extract<
-    BattleFill,
-    { readonly kind: "attackDamageDisposition" }
-  >["value"],
-): Extract<BattleFill, { readonly kind: "attackDamageDisposition" }> {
-  return {
-    kind: "attackDamageDisposition",
     holeId: hole.holeId,
     value,
   };
@@ -2300,6 +2262,7 @@ function createLevel1BuffMarkSmiteSelectedIdentityRuntime() {
       );
       recordResolvedResult(successfulSave, "searingSmite");
       searingSmiteLifecycle = searingSmiteLifecycleProjection({
+        session,
         immediateDamage,
         activeBeforeSuccessfulSave,
         turnStartDamage,
@@ -2372,7 +2335,7 @@ function createLevel1BuffMarkSmiteSelectedIdentityRuntime() {
         fills: [damageTypeFill],
       });
       const target = requireResultHole(awaitingTargetChoice, "targetChoice");
-      const targetFill = attackTargetFill(target);
+      const targetFill = attackTargetFill(target, casterId, targetId);
       const awaitingAttackRoll = resolveBattleSubject({
         state,
         subject: act.subject,
@@ -2847,7 +2810,7 @@ function resolveWeaponHitWithAttackRoll(input: {
   const act = weaponAttackAct(input.state, input.weaponUnitId);
   const subject = act.subject;
   const target = requireHole(act.initialHoles, "targetChoice");
-  const targetFill = attackTargetFill(target);
+  const targetFill = attackTargetFill(target, casterId, targetId);
   const awaitingAttackRoll = resolveBattleSubject({
     state: input.state,
     subject,
@@ -2923,7 +2886,7 @@ function weaponAttackAct(
     { readonly tag: "action"; readonly action: "attack" }
   >;
 } {
-  const act = discoverBattleActCandidates(state).find((candidate) => {
+  const act = routedActs(state).find((candidate) => {
     if (
       candidate.subject.tag !== "action" ||
       candidate.subject.action !== "attack"
@@ -2945,105 +2908,6 @@ function weaponAttackAct(
     );
   }
   return { ...act, subject: act.subject };
-}
-
-function attackTargetFill(
-  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
-): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  if (hole.attack === undefined) {
-    throw new Error("Expected bound level-1 weapon attack selection.");
-  }
-  return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value: targetId,
-    spatialFacts: [
-      {
-        kind: "attackTargetDistance",
-        actorId: casterId,
-        targetId,
-        distanceFeet: movementFeet(5),
-        ...hole.attack.selection,
-      },
-    ],
-  };
-}
-
-function spellTargetFill(
-  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
-  sourceProcedureRef: BattleProcedureExecutionRef,
-  casterId: CombatantId,
-  targetId: CombatantId,
-): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value: targetId,
-    spatialFacts: [
-      {
-        kind: "spellTarget",
-        casterId,
-        targetId,
-        sourceProcedureRef,
-      },
-    ],
-  };
-}
-
-function attackRollFill(
-  hole: Extract<BattleHole, { readonly kind: "attackRoll" }>,
-  value: { readonly total: number; readonly naturalD20: number },
-): Extract<BattleFill, { readonly kind: "attackRoll" }> {
-  return {
-    kind: "attackRoll",
-    holeId: hole.holeId,
-    value: {
-      total: value.total,
-      d20TestRoll: {
-        tag: "single",
-        naturalD20: DieRollResult(value.naturalD20),
-      },
-    },
-  };
-}
-
-function damageRollFillWithGroups(
-  hole: Pick<BattleHole, "kind" | "holeId">,
-  groups: readonly (readonly number[])[],
-): BattleRolledDiceFill {
-  if (hole.kind !== "rolledDice") {
-    throw new Error("Expected rolledDice hole.");
-  }
-  return {
-    kind: "rolledDice",
-    holeId: hole.holeId,
-    value: rolledDiceGroups(groups),
-  };
-}
-
-function rolledDiceGroups(
-  groups: readonly (readonly number[])[],
-): BattleRolledDiceFill["value"] {
-  const [firstGroup, ...restGroups] = groups;
-  if (firstGroup === undefined) {
-    throw new Error("Expected at least one rolled dice group.");
-  }
-  return [
-    rolledDiceGroup(firstGroup),
-    ...restGroups.map((group) => rolledDiceGroup(group)),
-  ];
-}
-
-function rolledDiceGroup(
-  group: readonly number[],
-): BattleRolledDiceFill["value"][number] {
-  const [firstRoll, ...restRolls] = group;
-  if (firstRoll === undefined) {
-    throw new Error("Expected at least one die result.");
-  }
-  return {
-    results: [DieRollResult(firstRoll), ...restRolls.map(DieRollResult)],
-  };
 }
 
 function savingThrowOutcomeFill(
@@ -3228,8 +3092,8 @@ function requireResolvedResult(
 }
 
 function markedDamageTransferActVisible(state: BattleState): boolean {
-  return discoverBattleActCandidates(state).some((candidate) =>
-    isMarkedDamageTransferAct(candidate),
+  return routedActs(state).some((candidate) =>
+    isMarkedDamageTransferAct(state, candidate),
   );
 }
 
@@ -3237,8 +3101,8 @@ function markedDamageTransferAct(
   state: BattleState,
   spellId: MarkedDamageRiderSourceSpellId,
 ): MechanicalBonusActionSpellAct {
-  const act = discoverBattleActCandidates(state).find((candidate) =>
-    isMarkedDamageTransferAct(candidate),
+  const act = routedActs(state).find((candidate) =>
+    isMarkedDamageTransferAct(state, candidate),
   );
   if (act === undefined) {
     throw new Error(`Expected ${spellId} marked damage transfer act.`);
@@ -3246,10 +3110,33 @@ function markedDamageTransferAct(
   return act;
 }
 
+// Casting the spell again is a Bonus Action too.
 function isMarkedDamageTransferAct(
+  state: BattleState,
   candidate: ReturnType<typeof discoverBattleActCandidates>[number],
 ): candidate is MechanicalBonusActionSpellAct {
-  return candidate.subject.tag === "bonusActionSpell";
+  const caster = state.combatants.get(casterId);
+  if (
+    candidate.subject.tag !== "bonusActionSpell" ||
+    caster?.origin.kind !== "character"
+  ) {
+    return false;
+  }
+  const execution = characterSpellProcedureExecution(
+    caster.origin.execution,
+    candidate.subject.procedureRef,
+  );
+  return (
+    execution?.procedure === "markedDamageRider" &&
+    execution.action === "transfer"
+  );
+}
+
+function routedActs(state: BattleState) {
+  return battleActsWithReducerRouteEvents(
+    state,
+    discoverBattleActCandidates(state),
+  );
 }
 
 function spellRestraintEscapeAct(state: BattleState): AvailableBattleAct & {
@@ -3258,7 +3145,7 @@ function spellRestraintEscapeAct(state: BattleState): AvailableBattleAct & {
     { readonly tag: "action"; readonly action: "escapeSpellRestraint" }
   >;
 } {
-  const act = discoverBattleActCandidates(state).find(
+  const act = routedActs(state).find(
     (
       candidate,
     ): candidate is AvailableBattleAct & {
@@ -3284,7 +3171,7 @@ function endConcentrationAct(state: BattleState): AvailableBattleAct & {
     { readonly tag: "runtimeCommand"; readonly command: "endConcentration" }
   >;
 } {
-  const act = discoverBattleActCandidates(state).find(
+  const act = routedActs(state).find(
     (
       candidate,
     ): candidate is AvailableBattleAct & {
@@ -3360,7 +3247,26 @@ function searingSmiteActiveEffect(
   );
 }
 
+function searingSmiteSource(
+  session: BattleRuntimeSession,
+  sourceProcedureRef: BattleProcedureExecutionRef | undefined,
+): typeof searingSmiteUnitId {
+  if (
+    sourceProcedureRef !== undefined &&
+    characterSpellProcedureRefMatchesSpellForTest(
+      session,
+      casterId,
+      sourceProcedureRef,
+      searingSmiteUnitId,
+    )
+  ) {
+    return searingSmiteUnitId;
+  }
+  throw new Error(`${sourceProcedureRef} is not Searing Smite's procedure.`);
+}
+
 function searingSmiteLifecycleProjection(input: {
+  readonly session: BattleRuntimeSession;
   readonly immediateDamage: NonNullable<
     BattleDamageRollHole["spellWeaponDamageRiders"]
   >[number];
@@ -3380,24 +3286,28 @@ function searingSmiteLifecycleProjection(input: {
   return {
     tag: "afterHitTimedDamageAndSaveCleanup",
     immediateDamage: searingSmiteDamageProjectionFromRider(
+      input.session,
       input.immediateDamage,
     ),
     activeBeforeSuccessfulSave: true,
     turnStartDamage: searingSmiteTurnStartDamageProjection(
+      input.session,
       input.turnStartDamage,
     ),
-    turnStartSave: searingSmiteTurnStartSaveProjection(input.turnStartSave),
+    turnStartSave: searingSmiteTurnStartSaveProjection(
+      input.session,
+      input.turnStartSave,
+    ),
     activeAfterSuccessfulSave: false,
   };
 }
 
 function searingSmiteDamageProjectionFromRider(
+  session: BattleRuntimeSession,
   rider: NonNullable<BattleDamageRollHole["spellWeaponDamageRiders"]>[number],
 ): SearingSmiteDamageProjection {
   return searingSmiteDamageProjection({
-    sourceProcedureRef: battleProcedureExecutionRefForTest(
-      String(rider.sourceProcedureRef),
-    ),
+    sourceSpellId: searingSmiteSource(session, rider.sourceProcedureRef),
     damageType: rider.damage.damageType,
     dice: rider.damage.expr.dice,
     dieSize: rider.damage.expr.dieSize,
@@ -3405,11 +3315,13 @@ function searingSmiteDamageProjectionFromRider(
 }
 
 function searingSmiteTurnStartDamageProjection(
+  session: BattleRuntimeSession,
   hole: BattleSpellTurnStartDamageRollHole,
 ): SearingSmiteDamageProjection {
   return searingSmiteDamageProjection({
-    sourceProcedureRef: battleProcedureExecutionRefForTest(
-      String(hole.spellTurnStartDamage.sourceProcedureRef),
+    sourceSpellId: searingSmiteSource(
+      session,
+      hole.spellTurnStartDamage.sourceProcedureRef,
     ),
     damageType: hole.spellTurnStartDamage.damage.damageType,
     dice: hole.spellTurnStartDamage.damage.expr.dice,
@@ -3418,30 +3330,18 @@ function searingSmiteTurnStartDamageProjection(
 }
 
 function searingSmiteDamageProjection(input: {
-  readonly sourceProcedureRef: ReturnType<
-    typeof battleProcedureExecutionRefForTest
-  >;
+  readonly sourceSpellId: typeof searingSmiteUnitId;
   readonly damageType: string;
   readonly dice: number;
   readonly dieSize: number;
 }): SearingSmiteDamageProjection {
-  if (
-    input.sourceProcedureRef !==
-    battleProcedureExecutionRefForTest(String(searingSmiteUnitId))
-  ) {
-    throw new Error(
-      `Unexpected Searing Smite source spell id ${input.sourceProcedureRef}.`,
-    );
-  }
   if (input.damageType !== "fire") {
     throw new Error(
       `Unexpected Searing Smite damage type ${input.damageType}.`,
     );
   }
   return {
-    sourceProcedureRef: battleProcedureExecutionRefForTest(
-      String(searingSmiteUnitId),
-    ),
+    sourceSpellId: input.sourceSpellId,
     damageType: "fire",
     dice: input.dice,
     dieSize: input.dieSize,
@@ -3449,17 +3349,10 @@ function searingSmiteDamageProjection(input: {
 }
 
 function searingSmiteTurnStartSaveProjection(
+  session: BattleRuntimeSession,
   hole: BattleSpellTurnStartSavingThrowOutcomeHole,
 ): SearingSmiteTurnStartSaveProjection {
   const save = hole.spellTurnStartSave.save;
-  if (
-    hole.spellTurnStartSave.sourceProcedureRef !==
-    battleProcedureExecutionRefForTest(String(searingSmiteUnitId))
-  ) {
-    throw new Error(
-      `Unexpected Searing Smite source spell id ${hole.spellTurnStartSave.sourceProcedureRef}.`,
-    );
-  }
   if (save.ability !== "con") {
     throw new Error(`Unexpected Searing Smite save ability ${save.ability}.`);
   }
@@ -3467,8 +3360,9 @@ function searingSmiteTurnStartSaveProjection(
     throw new Error("Searing Smite's save must end the spell on a success.");
   }
   return {
-    sourceProcedureRef: battleProcedureExecutionRefForTest(
-      String(searingSmiteUnitId),
+    sourceSpellId: searingSmiteSource(
+      session,
+      hole.spellTurnStartSave.sourceProcedureRef,
     ),
     ability: "con",
     successEnds: "spell",
@@ -3972,10 +3866,33 @@ function huntersMarkDamageHoleProjection(
   };
 }
 
+// Hunter's Mark and Hex leave the same kind of mark.
+function markFromSpell<
+  Mark extends { readonly sourceProcedureRef: BattleProcedureExecutionRef },
+>(
+  session: BattleRuntimeSession,
+  mark: Mark | undefined,
+  spellId: MarkedDamageRiderSourceSpellId,
+): Mark | undefined {
+  return mark !== undefined &&
+    characterSpellProcedureRefMatchesSpellForTest(
+      session,
+      casterId,
+      mark.sourceProcedureRef,
+      spellId,
+    )
+    ? mark
+    : undefined;
+}
+
 function huntersMarkActiveMarkProjection(
   session: BattleRuntimeSession,
 ): HuntersMarkActiveMarkProjection {
-  const effect = huntersMarkActiveMarkEffect(session.state);
+  const effect = markFromSpell(
+    session,
+    huntersMarkActiveMarkEffect(session.state),
+    huntersMarkUnitId,
+  );
   return {
     huntersMarkActiveMarkSourceSpellId: huntersMarkSourceSpellId(
       session,
@@ -4124,7 +4041,7 @@ function hexActiveMarkProjection(
   session: BattleRuntimeSession,
 ): HexActiveMarkProjection {
   const state = session.state;
-  const effect = hexActiveMarkEffect(state);
+  const effect = markFromSpell(session, hexActiveMarkEffect(state), hexUnitId);
   if (effect === undefined) {
     return {
       hexActiveMarkSourceSpellId: "none",
@@ -4750,11 +4667,9 @@ function searingSmiteLifecycleFromQuint(
   return {
     tag: "afterHitTimedDamageAndSaveCleanup",
     immediateDamage: {
-      sourceProcedureRef: battleProcedureExecutionRefForTest(
-        searingSmiteRequiredSourceSpellIdFromQuint(
-          immediateSource,
-          "immediate damage",
-        ),
+      sourceSpellId: searingSmiteRequiredSourceSpellIdFromQuint(
+        immediateSource,
+        "immediate damage",
       ),
       damageType: searingSmiteRequiredDamageTypeFromQuint(
         state["qSearingSmiteImmediateDamageDamageType"],
@@ -4775,11 +4690,9 @@ function searingSmiteLifecycleFromQuint(
       true,
     ),
     turnStartDamage: {
-      sourceProcedureRef: battleProcedureExecutionRefForTest(
-        searingSmiteRequiredSourceSpellIdFromQuint(
-          state["qSearingSmiteTurnStartDamageSourceSpellId"],
-          "turn-start damage",
-        ),
+      sourceSpellId: searingSmiteRequiredSourceSpellIdFromQuint(
+        state["qSearingSmiteTurnStartDamageSourceSpellId"],
+        "turn-start damage",
       ),
       damageType: searingSmiteRequiredDamageTypeFromQuint(
         state["qSearingSmiteTurnStartDamageDamageType"],
@@ -4795,11 +4708,9 @@ function searingSmiteLifecycleFromQuint(
       ),
     },
     turnStartSave: {
-      sourceProcedureRef: battleProcedureExecutionRefForTest(
-        searingSmiteRequiredSourceSpellIdFromQuint(
-          state["qSearingSmiteTurnStartSaveSourceSpellId"],
-          "turn-start save",
-        ),
+      sourceSpellId: searingSmiteRequiredSourceSpellIdFromQuint(
+        state["qSearingSmiteTurnStartSaveSourceSpellId"],
+        "turn-start save",
       ),
       ability: searingSmiteRequiredSaveAbilityFromQuint(
         state["qSearingSmiteTurnStartSaveAbility"],

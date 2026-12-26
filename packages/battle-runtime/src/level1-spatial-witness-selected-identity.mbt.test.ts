@@ -32,10 +32,7 @@ import {
   canSpendAction,
   canSpendBonusAction,
 } from "@dnd/shared-algebras/action-economy-algebra";
-import {
-  armorClass,
-  defaultArmorClassState,
-} from "@dnd/shared-algebras/armor-class-algebra";
+import { defaultArmorClassState } from "@dnd/shared-algebras/armor-class-algebra";
 import {
   applyCondition,
   hasCondition,
@@ -48,7 +45,6 @@ import {
 } from "@dnd/shared-algebras/elapsed-time-algebra";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
-  DieRollResult,
   Hp,
   type MovementFeet,
   abilityModifier,
@@ -100,20 +96,31 @@ import {
   type BattleReducerRouteEvent,
   type BattleReducerRouteSubjectFamily,
   type BattleResolutionResult,
-  type BattleRolledDiceFill,
   type BattleSightObscurement,
   type BattleSpellAreaChoice,
   type BattleSpellAreaOriginAnchor,
   type BattleState,
   type BattleSubject,
-  type BattleTargetSpatialFact,
   type CombatantId,
 } from "./index.ts";
-import type { BattleEffectExecutionRef } from "./identity.ts";
 import type { BattleActDiscoveryCandidate } from "./battle-state-execution.ts";
 import type { BattleInterruptSubject } from "./battle-subjects.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import { LANDS_ON_ROUGH_GROUND } from "./movement-question-facts.test-support.ts";
+import { fallingCreatureReactionRequestsField } from "./battle-reducer/falling-creature-reaction-requests.ts";
+import {
+  attackRollFill,
+  attackTargetFill,
+  damageRollFillWithGroups,
+  interruptDecisionFill,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  jumpSpellTargetListFill,
+  spellObjectLightTargetFill,
+  spellObjectTargetFill,
+  spellTargetFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 import { battleActsWithReducerRouteEvents } from "./battle-act-composition.ts";
@@ -474,10 +481,6 @@ type ThunderwaveProjection = {
   readonly mismatchedBoomRejected: boolean;
   readonly slotExpended: boolean;
 };
-type LightObjectTargetFact = Extract<
-  BattleTargetSpatialFact,
-  { readonly kind: "spellObjectLightTarget" }
->;
 type LightProjection = {
   readonly objectAdmitted: boolean;
   readonly invalidObjectRejectionCount: number;
@@ -521,8 +524,6 @@ const dancingLightsSiblingSpacingFeet = movementFeet(10);
 const dancingLightsMoveDistanceFeet = movementFeet(10);
 const faerieFireDimLightRadiusFeet = movementFeet(10);
 const faerieFireObjectId = battleObjectId("level1-faerie-fire-object");
-const faerieFireObjectArmorClass = armorClass(13);
-const starryWispObjectTargetRangeFeet = movementFeet(60);
 const darkvisionWitnessRangeFeet = movementFeet(60);
 const persistentAreaTraitAreaId = battleAreaId("level1-fog-cloud-area");
 const persistentAreaTraitAbsentAreaId = "absent";
@@ -558,7 +559,6 @@ const thunderwavePushDistanceFeet = movementFeet(10);
 const thunderwaveAudibleRadiusFeet = movementFeet(300);
 const lightObjectId = battleObjectId("level1-light-object");
 const lightRecastObjectId = battleObjectId("level1-light-recast-object");
-const lightStaleObjectId = battleObjectId("level1-light-stale-object");
 const lightExpiringObjectId = battleObjectId("level1-light-expiring-object");
 const thunderwavePushedObjectId = battleObjectId(
   "level1-thunderwave-pushed-object",
@@ -996,7 +996,8 @@ defineSelectedIdentityReplayAndQntReplay({
     bonusActionAvailable: "bool",
     lastResult: "variant",
   },
-  initialProjection: expectedProjection(),
+  initialProjection:
+    createLevel1SpatialWitnessSelectedIdentityRuntime().getState(),
   units: selectedUnitIdentityReplays.map((replay) => ({
     unitId: replay.unitId,
     procedures: replay.sequences.map((sequence) => {
@@ -1445,9 +1446,10 @@ function replayOutlineSightAdvantageRoute(): readonly BattleReducerRouteEvent[] 
 function replayFallMitigationRoute(): readonly BattleReducerRouteEvent[] {
   const state = featherFallBattle();
   const route: BattleReducerRouteEvent[] = [startRoute()];
-  const awaitingReaction = openFeatherFallWindow(state, [
-    featherFallTriggerFact(featherFallProcedureRef(state)),
-  ]);
+  const awaitingReaction = openFeatherFallWindow(
+    state,
+    featherFallTriggerFacts(state),
+  );
   route.push(
     ...routeEventsOfSubject(
       awaitingReaction,
@@ -1475,7 +1477,6 @@ function replayFallMitigationRoute(): readonly BattleReducerRouteEvent[] {
           fills: [
             featherFallTargetListFill(
               requireHole(choice.initialHoles, "spellTargetList"),
-              choice.subject.procedureRef,
               [featherFallFallingAllyId, featherFallOtherFallingAllyId],
             ),
           ],
@@ -1565,12 +1566,7 @@ function replayAreaHazardSaveRoute(): readonly BattleReducerRouteEvent[] {
     state: cast.state,
     subject: movementAct.subject,
     fills: [
-      greaseMovementFill(requireHole(movementAct.initialHoles, "movement"), {
-        areaId: greaseAreaId,
-        effectRef: persistentAreaSaveConditionEffect(cast.state).effectRef,
-        sourceProcedureRef: persistentAreaSaveConditionEffect(cast.state)
-          .sourceProcedureRef,
-      }),
+      greaseMovementFill(requireHole(movementAct.initialHoles, "movement")),
     ],
   });
   if (moved.tag !== "resolved") {
@@ -1643,12 +1639,7 @@ function replayAreaHazardMovementRoute(): readonly BattleReducerRouteEvent[] {
     state: cast.state,
     subject: movementAct.subject,
     fills: [
-      greaseMovementFill(requireHole(movementAct.initialHoles, "movement"), {
-        areaId: greaseAreaId,
-        effectRef: persistentAreaSaveConditionEffect(cast.state).effectRef,
-        sourceProcedureRef: persistentAreaSaveConditionEffect(cast.state)
-          .sourceProcedureRef,
-      }),
+      greaseMovementFill(requireHole(movementAct.initialHoles, "movement")),
     ],
   });
   route.push(
@@ -1668,10 +1659,11 @@ function replayMovementReplacementRoute(): readonly BattleReducerRouteEvent[] {
     state: initial,
     subject: castAct.subject,
     fills: [
-      jumpTargetListFill(
+      jumpSpellTargetListFill(
         requireHole(castAct.initialHoles, "spellTargetList"),
+        casterId,
+        jumpUnitId,
         [jumpTargetId],
-        castAct.subject.procedureRef,
       ),
     ],
   });
@@ -1721,15 +1713,14 @@ function replayObjectLightEmitterRoute(): readonly BattleReducerRouteEvent[] {
     state,
     subject: act.subject,
     fills: [
-      lightObjectTargetFill(
-        requireHole(act.initialHoles, "objectTargetChoice"),
-        act.subject.procedureRef,
-        {
-          objectId: lightObjectId,
-          size: "large",
-          wornOrCarried: { kind: "caster" },
-        },
-      ),
+      spellObjectLightTargetFill({
+        hole: requireHole(act.initialHoles, "objectTargetChoice"),
+        spellId: lightUnitId,
+        casterId,
+        objectId: lightObjectId,
+        size: "large",
+        wornOrCarried: { kind: "caster" },
+      }),
     ],
   });
   route.push(
@@ -1846,9 +1837,10 @@ function replaySaveGatedSpellOrderingRoute(): readonly BattleReducerRouteEvent[]
 function replayReactionCastingTimeRoute(): readonly BattleReducerRouteEvent[] {
   const state = featherFallBattle();
   const route: BattleReducerRouteEvent[] = [startRoute()];
-  const awaitingReaction = openFeatherFallWindow(state, [
-    featherFallTriggerFact(featherFallProcedureRef(state)),
-  ]);
+  const awaitingReaction = openFeatherFallWindow(
+    state,
+    featherFallTriggerFacts(state),
+  );
   route.push(
     ...routeEventsOfSubject(
       awaitingReaction,
@@ -1876,7 +1868,6 @@ function replayReactionCastingTimeRoute(): readonly BattleReducerRouteEvent[] {
           fills: [
             featherFallTargetListFill(
               requireHole(choice.initialHoles, "spellTargetList"),
-              choice.subject.procedureRef,
               [featherFallFallingAllyId, featherFallOtherFallingAllyId],
             ),
           ],
@@ -2157,9 +2148,10 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
         unwitnessedTrigger.tag === "resolved" &&
         battleFrontierInterruptDecisionForState(unwitnessedTrigger.state) ===
           null;
-      const awaitingReaction = openFeatherFallWindow(state, [
-        featherFallTriggerFact(featherFallProcedureRef(state)),
-      ]);
+      const awaitingReaction = openFeatherFallWindow(
+        state,
+        featherFallTriggerFacts(state),
+      );
       const triggerOffered =
         awaitingReaction.tag === "needsHoles" &&
         battleFrontierInterruptDecisionForState(awaitingReaction.state)
@@ -2187,7 +2179,6 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
               fills: [
                 featherFallTargetListFill(
                   requireHole(choice.initialHoles, "spellTargetList"),
-                  choice.subject.procedureRef,
                   [featherFallFallingAllyId, featherFallOtherFallingAllyId],
                 ),
               ],
@@ -2286,11 +2277,10 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
           ]),
         ],
       });
-      const mismatchedAffectedTargetRejected =
-        mismatched.tag === "invalid" &&
-        mismatched.reason === "invalidFill" &&
-        mismatched.message ===
-          "ground-area prone hazard Saving Throw outcomes must match the table-supplied ground-area affected targets.";
+      const mismatchedAffectedTargetRejected = refusedFor(
+        mismatched,
+        "ground-area prone hazard Saving Throw outcomes must match the table-supplied ground-area affected targets.",
+      );
 
       const cast = resolveBattleSubject({
         state,
@@ -2334,11 +2324,10 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
           ]),
         ],
       });
-      const mismatchedAffectedTargetRejected =
-        mismatched.tag === "invalid" &&
-        mismatched.reason === "invalidFill" &&
-        mismatched.message ===
-          "ground-area prone hazard Saving Throw outcomes must match the table-supplied ground-area affected targets.";
+      const mismatchedAffectedTargetRejected = refusedFor(
+        mismatched,
+        "ground-area prone hazard Saving Throw outcomes must match the table-supplied ground-area affected targets.",
+      );
 
       const cast = resolveBattleSubject({
         state,
@@ -2360,27 +2349,16 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
       const staleMovement = resolveBattleSubject({
         state: cast.state,
         subject: movementAct.subject,
-        fills: [
-          greaseMovementFill(movement, {
-            areaId: staleGreaseAreaId,
-            effectRef: persistentAreaSaveConditionEffect(cast.state).effectRef,
-            sourceProcedureRef: persistentAreaSaveConditionEffect(cast.state)
-              .sourceProcedureRef,
-          }),
-        ],
+        fills: [greaseMovementFill(movement, staleGreaseAreaId)],
       });
-      const mismatchedMovementAreaRejected = staleMovement.tag === "invalid";
+      const mismatchedMovementAreaRejected = refusedFor(
+        staleMovement,
+        "Area Difficult Terrain movement fact does not match an active Difficult Terrain area.",
+      );
       const moved = resolveBattleSubject({
         state: cast.state,
         subject: movementAct.subject,
-        fills: [
-          greaseMovementFill(movement, {
-            areaId: greaseAreaId,
-            effectRef: persistentAreaSaveConditionEffect(cast.state).effectRef,
-            sourceProcedureRef: persistentAreaSaveConditionEffect(cast.state)
-              .sourceProcedureRef,
-          }),
-        ],
+        fills: [greaseMovementFill(movement)],
       });
       if (moved.tag !== "resolved") {
         throw new Error(
@@ -2408,10 +2386,10 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
           }),
         ],
       });
-      const entryMismatchedTargetRejected =
-        mismatchedEntry.tag === "invalid" &&
-        mismatchedEntry.message ===
-          "Grease ground-hazard Saving Throw outcome must match the triggering target.";
+      const entryMismatchedTargetRejected = refusedFor(
+        mismatchedEntry,
+        "PersistentAreaSaveCondition ground-hazard Saving Throw outcome must match the triggering target.",
+      );
       const entryFailed = resolveBattleSubject({
         state: moved.state,
         subject: entryAct.subject,
@@ -2459,10 +2437,10 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
           }),
         ],
       });
-      const endTurnMismatchedTargetRejected =
-        mismatchedEndTurn.tag === "invalid" &&
-        mismatchedEndTurn.message ===
-          "Grease ground-hazard Saving Throw outcome must match the triggering target.";
+      const endTurnMismatchedTargetRejected = refusedFor(
+        mismatchedEndTurn,
+        "PersistentAreaSaveCondition ground-hazard Saving Throw outcome must match the triggering target.",
+      );
       const endTurnFailed = resolveBattleSubject({
         state: successfulTargetTurn,
         subject: endTurnAct.subject,
@@ -2505,11 +2483,9 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
         state,
         subject: castAct.subject,
         fills: [
-          jumpTargetListFill(
-            targetList,
-            [jumpTargetId],
-            castAct.subject.procedureRef,
-          ),
+          jumpSpellTargetListFill(targetList, casterId, jumpUnitId, [
+            jumpTargetId,
+          ]),
         ],
       });
       if (cast.tag !== "resolved") {
@@ -2525,10 +2501,10 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
         subject: jumpAct.subject,
         fills: [ordinaryMovementFill(movement, jumpMovementCostFeet)],
       });
-      const missingLandingFactRejected =
-        missingLandingFact.tag === "invalid" &&
-        missingLandingFact.message ===
-          "distance-multiplier effect movement replacement requires caller-supplied landing facts.";
+      const missingLandingFactRejected = refusedFor(
+        missingLandingFact,
+        "distance-multiplier effect movement replacement requires caller-supplied landing facts.",
+      );
       const jumped = resolveBattleSubject({
         state: targetTurn,
         subject: jumpAct.subject,
@@ -2611,7 +2587,10 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
         state,
         subject: act.subject,
         fills: [
-          lightObjectTargetFill(targetHole, act.subject.procedureRef, {
+          spellObjectLightTargetFill({
+            hole: targetHole,
+            spellId: lightUnitId,
+            casterId,
             objectId: lightObjectId,
             size: "huge",
           }),
@@ -2621,7 +2600,10 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
         state,
         subject: act.subject,
         fills: [
-          lightObjectTargetFill(targetHole, act.subject.procedureRef, {
+          spellObjectLightTargetFill({
+            hole: targetHole,
+            spellId: lightUnitId,
+            casterId,
             objectId: lightObjectId,
             wornOrCarried: { kind: "someoneElse", relation: "worn" },
           }),
@@ -2631,7 +2613,10 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
         state,
         subject: act.subject,
         fills: [
-          lightObjectTargetFill(targetHole, act.subject.procedureRef, {
+          spellObjectLightTargetFill({
+            hole: targetHole,
+            spellId: lightUnitId,
+            casterId,
             objectId: lightObjectId,
             wornOrCarried: { kind: "someoneElse", relation: "carried" },
           }),
@@ -2641,7 +2626,10 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
         state,
         subject: act.subject,
         fills: [
-          lightObjectTargetFill(targetHole, act.subject.procedureRef, {
+          spellObjectLightTargetFill({
+            hole: targetHole,
+            spellId: lightUnitId,
+            casterId,
             objectId: lightObjectId,
             size: "large",
             wornOrCarried: { kind: "caster" },
@@ -2668,14 +2656,13 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
         state: nextCasterTurn,
         subject: recastAct.subject,
         fills: [
-          lightObjectTargetFill(
-            requireHole(recastAct.initialHoles, "objectTargetChoice"),
-            recastAct.subject.procedureRef,
-            {
-              objectId: lightRecastObjectId,
-              size: "large",
-            },
-          ),
+          spellObjectLightTargetFill({
+            hole: requireHole(recastAct.initialHoles, "objectTargetChoice"),
+            spellId: lightUnitId,
+            casterId,
+            objectId: lightRecastObjectId,
+            size: "large",
+          }),
         ],
       });
       if (recast.tag !== "resolved") {
@@ -2702,23 +2689,21 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
         durationTicks: lightObjectDurationTicks(initialEmitter),
         brightProjectionIllumination: battleIlluminationFromLightEmitters(
           recast.snapshot.lightEmitters,
-          [
-            lightObjectProjectionFact(
-              lightRecastObjectId,
-              lightBrightRadiusFeet,
-              false,
-            ),
-          ],
+          projectionFactsAt(
+            recast.snapshot.lightEmitters,
+            lightRecastObjectId,
+            lightBrightRadiusFeet,
+            false,
+          ),
         ),
         opaqueCoverIllumination: battleIlluminationFromLightEmitters(
           recast.snapshot.lightEmitters,
-          [
-            lightObjectProjectionFact(
-              lightRecastObjectId,
-              lightBrightRadiusFeet,
-              true,
-            ),
-          ],
+          projectionFactsAt(
+            recast.snapshot.lightEmitters,
+            lightRecastObjectId,
+            lightBrightRadiusFeet,
+            true,
+          ),
         ),
         recastReplacedPriorEmitter:
           lightObjectEmitters(recast.state).length === 1 &&
@@ -2753,7 +2738,7 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
       const target = requireHole(hurlAct.initialHoles, "targetChoice");
       const targetFill = spellTargetFill(
         target,
-        hurlAct.subject.procedureRef,
+        produceFlameUnitId,
         casterId,
         observerId,
       );
@@ -2810,7 +2795,11 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
         ),
         brightProjectionIllumination: battleIlluminationFromLightEmitters(
           lit.snapshot.lightEmitters,
-          [produceFlameProjectionFact(casterId, produceFlameBrightRadiusFeet)],
+          projectionFactsAt(
+            lit.snapshot.lightEmitters,
+            casterId,
+            produceFlameBrightRadiusFeet,
+          ),
         ),
         hurlOffered,
         hurlTargetDamaged:
@@ -2844,10 +2833,10 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
           },
         ],
       });
-      const missingAreaFactsRejected =
-        missingAreaFacts.tag === "invalid" &&
-        missingAreaFacts.message ===
-          "Spell saving throw outcomes require area facts.";
+      const missingAreaFactsRejected = refusedFor(
+        missingAreaFacts,
+        "Spell saving throw outcomes require area facts.",
+      );
 
       const mismatchedBoom = resolveBattleSubject({
         state,
@@ -2865,10 +2854,10 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
           ),
         ],
       });
-      const mismatchedBoomRejected =
-        mismatchedBoom.tag === "invalid" &&
-        mismatchedBoom.message ===
-          "Thunderwave audible-boom fact must match the spell's thunderous boom within 300 feet.";
+      const mismatchedBoomRejected = refusedFor(
+        mismatchedBoom,
+        "forced-movement cube burst audible-boom fact must match the spell's thunderous boom within 300 feet.",
+      );
 
       const damage = requireResultHole(
         resolveBattleSubject({
@@ -4056,14 +4045,18 @@ function thunderwaveBlockedDisposition(
   };
 }
 
+// The walk crosses the Grease area that the movement question names, unless
+// the table names another area.
 function greaseMovementFill(
   hole: Extract<BattleHole, { readonly kind: "movement" }>,
-  input: {
-    readonly areaId: BattleAreaId;
-    readonly effectRef: BattleEffectExecutionRef;
-    readonly sourceProcedureRef: BattleProcedureExecutionRef;
-  },
+  areaId?: BattleAreaId,
 ): Extract<BattleFill, { readonly kind: "movement" }> {
+  const request = hole.factRequests.find(
+    (candidate) => candidate.kind === "areaDifficultTerrain",
+  );
+  if (request === undefined) {
+    throw new Error("Expected a question about Difficult Terrain.");
+  }
   return {
     kind: "movement",
     holeId: hole.holeId,
@@ -4090,44 +4083,22 @@ function greaseMovementFill(
       ],
       provokedOpportunityAttacks: [],
       areaDifficultTerrain: {
-        kind: "areaDifficultTerrain",
-        sources: [
-          {
-            kind: "persistentAreaSaveCondition",
-            effectRef: input.effectRef,
-            sourceCombatantId: casterId,
-            sourceProcedureRef: input.sourceProcedureRef,
-            areaId: input.areaId,
-          },
-        ],
+        ...request,
+        sources: request.sources.map((source) => {
+          if (
+            source.kind !== "persistentAreaSaveCondition" ||
+            source.areaId !== greaseAreaId
+          ) {
+            throw new Error(`Expected Grease, got ${source.kind}.`);
+          }
+          return {
+            ...source,
+            kind: source.kind,
+            areaId: areaId ?? source.areaId,
+          };
+        }),
       },
     },
-  };
-}
-
-function jumpTargetListFill(
-  hole: Extract<BattleHole, { readonly kind: "spellTargetList" }>,
-  targetIds: readonly CombatantId[],
-  sourceProcedureRef: BattleProcedureExecutionRef,
-): Extract<BattleFill, { readonly kind: "spellTargetList" }> {
-  return {
-    kind: "spellTargetList",
-    holeId: hole.holeId,
-    value: { targetIds },
-    spatialFacts: targetIds.flatMap((targetId) => [
-      {
-        kind: "spellTarget" as const,
-        casterId,
-        targetId,
-        sourceProcedureRef,
-      },
-      {
-        kind: "spellTargetKnownWilling" as const,
-        casterId,
-        targetId,
-        sourceProcedureRef,
-      },
-    ]),
   };
 }
 
@@ -4157,6 +4128,12 @@ function fixedCostMovementReplacementFill(
     >["landing"]["difficultTerrainAcrobatics"];
   },
 ): Extract<BattleFill, { readonly kind: "movement" }> {
+  const request = hole.factRequests.find(
+    (candidate) => candidate.kind === "fixedCostMovementReplacement",
+  );
+  if (request === undefined) {
+    throw new Error("Expected a question about the Jump.");
+  }
   return {
     kind: "movement",
     holeId: hole.holeId,
@@ -4165,52 +4142,13 @@ function fixedCostMovementReplacementFill(
       path: ordinaryMovementPath(jumpMaxDistanceFeet),
       provokedOpportunityAttacks: [],
       fixedCostMovementReplacement: {
-        kind: "fixedCostMovementReplacement",
+        kind: request.kind,
         landing: {
-          kind: "legalLanding",
+          ...LANDS_ON_ROUGH_GROUND,
           difficultTerrainAcrobatics: input.difficultTerrainAcrobatics,
         },
       },
     },
-  };
-}
-
-function lightObjectTargetFill(
-  hole: Extract<BattleHole, { readonly kind: "objectTargetChoice" }>,
-  sourceProcedureRef: BattleProcedureExecutionRef,
-  input: {
-    readonly objectId: BattleObjectId;
-    readonly size?: LightObjectTargetFact["size"];
-    readonly wornOrCarried?: LightObjectTargetFact["wornOrCarried"];
-  },
-): Extract<BattleFill, { readonly kind: "objectTargetChoice" }> {
-  return {
-    kind: "objectTargetChoice",
-    holeId: hole.holeId,
-    value: input.objectId,
-    spatialFacts: [
-      {
-        kind: "spellObjectLightTarget",
-        casterId,
-        objectId: input.objectId,
-        sourceProcedureRef,
-        size: input.size ?? "medium",
-        wornOrCarried: input.wornOrCarried ?? { kind: "nobody" },
-      },
-    ],
-  };
-}
-
-function lightObjectProjectionFact(
-  objectId: BattleObjectId,
-  distanceFeet: MovementFeet,
-  opaqueCover: boolean,
-): BattleLightEmitterProjectionFact {
-  return {
-    kind: "object",
-    objectId,
-    distanceFeet,
-    opaqueCover,
   };
 }
 
@@ -4236,38 +4174,23 @@ function openFeatherFallWindow(
   });
 }
 
-function featherFallProcedureRef(
+// The falling creature is at the edge of the range that the question names.
+function featherFallTriggerFacts(
   state: BattleState,
-): BattleProcedureExecutionRef {
-  const caster = state.combatants.get(casterId);
-  const binding =
-    caster?.origin.kind === "character"
-      ? caster.origin.execution.procedureBindings.find(
-          (candidate) =>
-            candidate.procedure.kind === "spellInvocation" &&
-            candidate.procedure.execution.procedure ===
-              "fallingCreatureMitigationReaction",
-        )
-      : undefined;
-  if (binding === undefined) {
-    throw new Error("Expected Feather Fall procedure binding.");
+): readonly BattleFallingCreatureMitigationTriggerFact[] {
+  const { fallingCreatureReactionRequests: requests } =
+    fallingCreatureReactionRequestsField(state);
+  if (requests === undefined) {
+    throw new Error("Expected a question about Reactions to a fall.");
   }
-  return binding.procedureRef;
-}
-
-function featherFallTriggerFact(
-  sourceProcedureRef: BattleProcedureExecutionRef,
-): BattleFallingCreatureMitigationTriggerFact {
-  return {
-    kind: "fallingCreatureMitigationTrigger",
-    reactorId: casterId,
-    sourceProcedureRef,
+  return requests.map(({ rangeFeet, ...request }) => ({
+    ...request,
     witness: {
       kind: "visibleCreatureFalls",
       fallingCreatureId: featherFallFallingAllyId,
-      distanceFeet: movementFeet(60),
+      distanceFeet: rangeFeet,
     },
-  };
+  }));
 }
 
 function featherFallReactionChoice(
@@ -4294,20 +4217,17 @@ function featherFallReactionChoice(
 
 function featherFallTargetListFill(
   hole: Extract<BattleHole, { readonly kind: "spellTargetList" }>,
-  sourceProcedureRef: BattleProcedureExecutionRef,
   targetIds: readonly CombatantId[],
 ): Extract<BattleFill, { readonly kind: "spellTargetList" }> {
+  const request = hole.targetSpatialFactRequest;
+  if (request === undefined) {
+    throw new Error("Expected a question about the falling creatures' range.");
+  }
   return {
     kind: "spellTargetList",
     holeId: hole.holeId,
     value: { targetIds },
-    spatialFacts: targetIds.map((targetId) => ({
-      kind: "fallingCreatureTargetWithinRange",
-      casterId,
-      targetId,
-      sourceProcedureRef,
-      rangeFeet: movementFeet(60),
-    })),
+    spatialFacts: targetIds.map((targetId) => ({ ...request, targetId })),
   };
 }
 
@@ -4339,90 +4259,6 @@ function fogCloudStrongWindDispersalAct(
     throw new Error("Expected Fog Cloud strong-wind dispersal command.");
   }
   return act;
-}
-
-function interruptDecisionFill(
-  hole: Extract<BattleHole, { readonly kind: "interruptDecision" }>,
-  value: Extract<BattleFill, { readonly kind: "interruptDecision" }>["value"],
-): Extract<BattleFill, { readonly kind: "interruptDecision" }> {
-  return { kind: "interruptDecision", holeId: hole.holeId, value };
-}
-
-function spellTargetFill(
-  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
-  sourceProcedureRef: BattleProcedureExecutionRef,
-  sourceCombatantId: CombatantId,
-  targetId: CombatantId,
-): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value: targetId,
-    spatialFacts: [
-      {
-        kind: "spellTarget",
-        casterId: sourceCombatantId,
-        targetId,
-        sourceProcedureRef,
-      },
-    ],
-  };
-}
-
-function attackRollFill(
-  hole: Extract<BattleHole, { readonly kind: "attackRoll" }>,
-  value: { readonly total: number; readonly naturalD20: number },
-): Extract<BattleFill, { readonly kind: "attackRoll" }> {
-  return {
-    kind: "attackRoll",
-    holeId: hole.holeId,
-    value: {
-      total: value.total,
-      d20TestRoll: {
-        tag: "single",
-        naturalD20: DieRollResult(value.naturalD20),
-      },
-    },
-  };
-}
-
-function damageRollFillWithGroups(
-  hole: Pick<BattleHole, "kind" | "holeId">,
-  groups: readonly (readonly number[])[],
-): BattleRolledDiceFill {
-  if (hole.kind !== "rolledDice") {
-    throw new Error("Expected rolledDice hole.");
-  }
-  return {
-    kind: "rolledDice",
-    holeId: hole.holeId,
-    value: rolledDiceGroups(groups),
-  };
-}
-
-function rolledDiceGroups(
-  groups: readonly (readonly number[])[],
-): BattleRolledDiceFill["value"] {
-  const [firstGroup, ...restGroups] = groups;
-  if (firstGroup === undefined) {
-    throw new Error("Expected at least one rolled dice group.");
-  }
-  return [
-    rolledDiceGroup(firstGroup),
-    ...restGroups.map((group) => rolledDiceGroup(group)),
-  ];
-}
-
-function rolledDiceGroup(
-  group: readonly number[],
-): BattleRolledDiceFill["value"][number] {
-  const [firstRoll, ...restRolls] = group;
-  if (firstRoll === undefined) {
-    throw new Error("Expected at least one die result.");
-  }
-  return {
-    results: [DieRollResult(firstRoll), ...restRolls.map(DieRollResult)],
-  };
 }
 
 function requireHole<K extends BattleHole["kind"]>(
@@ -4516,33 +4352,11 @@ function attackRollModeForMeleeTarget(
     resolveBattleSubject({
       state,
       subject,
-      fills: [attackTargetFill(targetChoice)],
+      fills: [attackTargetFill(targetChoice, casterId, observerId)],
     }),
     "attackRoll",
   );
   return attackRoll.rollMode ?? "normal";
-}
-
-function attackTargetFill(
-  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
-): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  if (hole.attack === undefined) {
-    throw new Error("Expected bound spatial-witness attack selection.");
-  }
-  return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value: observerId,
-    spatialFacts: [
-      {
-        kind: "attackTargetDistance",
-        actorId: casterId,
-        targetId: observerId,
-        distanceFeet: movementFeet(5),
-        ...hole.attack.selection,
-      },
-    ],
-  };
 }
 
 function attackRollModeForFaerieFireObject(
@@ -4554,7 +4368,16 @@ function attackRollModeForFaerieFireObject(
     resolveBattleSubject({
       state,
       subject: act.subject,
-      fills: [spellObjectTargetFill(objectTarget, act.subject.procedureRef)],
+      fills: [
+        spellObjectTargetFill({
+          hole: objectTarget,
+          objectId: faerieFireObjectId,
+          spellId: starryWispUnitId,
+          enemies: [],
+          casterId,
+          distanceFeet: movementFeet(30),
+        }),
+      ],
     }),
     "attackRoll",
   );
@@ -4571,36 +4394,6 @@ function actionSpellAct(state: BattleState): ActionSpellAct {
     throw new Error("Expected spell-attack-damage action spell act.");
   }
   return act;
-}
-
-function spellObjectTargetFill(
-  hole: Extract<BattleHole, { readonly kind: "objectTargetChoice" }>,
-  sourceProcedureRef: BattleProcedureExecutionRef,
-): Extract<BattleFill, { readonly kind: "objectTargetChoice" }> {
-  return {
-    kind: "objectTargetChoice",
-    holeId: hole.holeId,
-    value: faerieFireObjectId,
-    spatialFacts: [
-      {
-        kind: "spellObjectTarget",
-        casterId,
-        objectId: faerieFireObjectId,
-        sourceProcedureRef,
-        rangeFeet: starryWispObjectTargetRangeFeet,
-        distanceFeet: movementFeet(30),
-        armorClass: faerieFireObjectArmorClass,
-        damageDisposition: { kind: "tableResolved" },
-      },
-      {
-        kind: "spellObjectTargetSight",
-        casterId,
-        objectId: faerieFireObjectId,
-        sourceProcedureRef,
-        attackerCanSeeObject: true,
-      },
-    ],
-  };
 }
 
 function projectFogCloudReplay(
@@ -4798,16 +4591,6 @@ function greaseActiveEffects(
       effect.sourceCombatantId === casterId &&
       effect.areaId === greaseAreaId,
   );
-}
-
-function persistentAreaSaveConditionEffect(
-  state: BattleState,
-): GreaseGroundHazardEffect {
-  const effect = greaseActiveEffects(state)[0];
-  if (effect === undefined) {
-    throw new Error("Expected active Grease ground hazard.");
-  }
-  return effect;
 }
 
 function greaseTargetProne(state: BattleState, targetId: CombatantId): boolean {
@@ -5221,143 +5004,94 @@ function matchingProjectionFacts(
   state: BattleState,
   lastResult: Level1SpatialWitnessSelectedIdentityProjection["lastResult"],
 ): readonly BattleLightEmitterProjectionFact[] {
+  const { lightEmitters } = snapshotBattle(state);
   if (lastResult === "dancingLightsMovableDimLight") {
-    return dancingLightsMatchingProjectionFacts(dancingLightEmitters(state));
+    return dancingLightEmitters(state)
+      .slice(0, 1)
+      .map(({ attachment }) => ({
+        ...attachment,
+        distanceFeet: dancingLightsDimLightRadiusFeet,
+      }));
   }
   if (lastResult === "saveGatedTargetProjectionAdvantageInvisibleDimLight") {
     return [
-      faerieFireCombatantProjectionFact(observerId),
-      faerieFireObjectProjectionFact(faerieFireObjectId),
+      ...projectionFactsAt(
+        lightEmitters,
+        observerId,
+        faerieFireDimLightRadiusFeet,
+      ),
+      ...projectionFactsAt(
+        lightEmitters,
+        faerieFireObjectId,
+        faerieFireDimLightRadiusFeet,
+        true,
+      ),
     ];
   }
   if (lastResult === "lightObjectEmitterProjectionReplacementCleanup") {
-    return [
-      lightObjectProjectionFact(
-        lightRecastObjectId,
-        lightDimProjectionDistanceFeet,
-        false,
-      ),
-    ];
+    return projectionFactsAt(
+      lightEmitters,
+      lightRecastObjectId,
+      lightDimProjectionDistanceFeet,
+    );
   }
   if (lastResult === "produceFlameHeldLightProjectionHurlCleanup") {
-    return [
-      produceFlameProjectionFact(
-        casterId,
-        produceFlameDimProjectionDistanceFeet,
-      ),
-    ];
+    return projectionFactsAt(
+      lightEmitters,
+      casterId,
+      produceFlameDimProjectionDistanceFeet,
+    );
   }
   return [];
 }
 
+// The same point, reported at a place that no light is attached to.
 function mismatchedProjectionFacts(
   state: BattleState,
   lastResult: Level1SpatialWitnessSelectedIdentityProjection["lastResult"],
 ): readonly BattleLightEmitterProjectionFact[] {
-  if (lastResult === "dancingLightsMovableDimLight") {
-    return dancingLightsMismatchedProjectionFacts(dancingLightEmitters(state));
-  }
-  if (lastResult === "saveGatedTargetProjectionAdvantageInvisibleDimLight") {
-    return [
-      faerieFireCombatantProjectionFact(
-        combatantId("level1-faerie-fire-stale-combatant"),
-      ),
-      faerieFireObjectProjectionFact(
-        battleObjectId("level1-faerie-fire-stale-object"),
-      ),
-    ];
-  }
-  if (lastResult === "lightObjectEmitterProjectionReplacementCleanup") {
-    return [
-      lightObjectProjectionFact(
-        lightStaleObjectId,
-        lightDimProjectionDistanceFeet,
-        false,
-      ),
-    ];
-  }
-  if (lastResult === "produceFlameHeldLightProjectionHurlCleanup") {
-    return [
-      produceFlameProjectionFact(
-        combatantId("level1-produce-flame-stale-combatant"),
-        produceFlameDimProjectionDistanceFeet,
-      ),
-    ];
-  }
-  return [];
+  return matchingProjectionFacts(state, lastResult).map(staleProjectionFact);
 }
 
-function dancingLightsMatchingProjectionFacts(
-  emitters: readonly DancingLightEmitter[],
-): readonly BattleLightEmitterProjectionFact[] {
-  const firstEmitter = emitters[0];
-  return firstEmitter === undefined
-    ? []
-    : [
-        projectionFactForEmitter(
-          firstEmitter,
-          firstEmitter.attachment.positionId,
-        ),
-      ];
-}
-
-function dancingLightsMismatchedProjectionFacts(
-  emitters: readonly DancingLightEmitter[],
-): readonly BattleLightEmitterProjectionFact[] {
-  const firstEmitter = emitters[0];
-  return firstEmitter === undefined
-    ? []
-    : [
-        projectionFactForEmitter(
-          firstEmitter,
-          battleTablePositionId("level1-dancing-lights-stale"),
-        ),
-      ];
-}
-
-function faerieFireCombatantProjectionFact(
-  combatantId: CombatantId,
+function staleProjectionFact(
+  fact: BattleLightEmitterProjectionFact,
 ): BattleLightEmitterProjectionFact {
-  return {
-    kind: "combatant",
-    combatantId,
-    distanceFeet: faerieFireDimLightRadiusFeet,
-  };
+  switch (fact.kind) {
+    case "combatant":
+      return { ...fact, combatantId: combatantId("level1-stale-combatant") };
+    case "object":
+      return { ...fact, objectId: battleObjectId("level1-stale-object") };
+    case "movableLight":
+      return {
+        ...fact,
+        positionId: battleTablePositionId("level1-stale-position"),
+      };
+  }
 }
 
-function produceFlameProjectionFact(
-  combatantId: CombatantId,
+// A point at that distance from the light that is attached to the creature or
+// object. None when no light is attached there.
+function projectionFactsAt(
+  emitters: readonly BattleLightEmitter[],
+  attachedId: CombatantId | BattleObjectId,
   distanceFeet: MovementFeet,
-): BattleLightEmitterProjectionFact {
-  return {
-    kind: "combatant",
-    combatantId,
-    distanceFeet,
-  };
-}
-
-function faerieFireObjectProjectionFact(
-  objectId: BattleObjectId,
-): BattleLightEmitterProjectionFact {
-  return {
-    kind: "object",
-    objectId,
-    distanceFeet: faerieFireDimLightRadiusFeet,
-    opaqueCover: true,
-  };
-}
-
-function projectionFactForEmitter(
-  emitter: DancingLightEmitter,
-  positionId: DancingLightAttachment["positionId"],
-): BattleLightEmitterProjectionFact {
-  return {
-    kind: "movableLight",
-    lightId: emitter.attachment.lightId,
-    positionId,
-    form: emitter.attachment.form,
-    distanceFeet: dancingLightsDimLightRadiusFeet,
-  };
+  opaqueCover = false,
+): readonly BattleLightEmitterProjectionFact[] {
+  return emitters.flatMap(
+    (emitter): readonly BattleLightEmitterProjectionFact[] => {
+      if (emitter.kind !== "spellLightEmitter") return [];
+      const { attachment } = emitter;
+      if (
+        attachment.kind === "combatant" &&
+        attachment.combatantId === attachedId
+      ) {
+        return [{ ...attachment, distanceFeet }];
+      }
+      return attachment.kind === "object" && attachment.objectId === attachedId
+        ? [{ ...attachment, distanceFeet, opaqueCover }]
+        : [];
+    },
+  );
 }
 
 function saveGatedTargetProjectedCreatureCount(state: BattleState): number {
@@ -5487,8 +5221,19 @@ function lightObjectDurationTicks(
     : 0;
 }
 
+function refusedFor(result: BattleResolutionResult, message: string): boolean {
+  return (
+    result.tag === "invalid" &&
+    result.reason === "invalidFill" &&
+    result.message === message
+  );
+}
+
 function lightObjectTargetRejected(result: BattleResolutionResult): boolean {
-  return result.tag === "invalid" && result.reason === "invalidFill";
+  return refusedFor(
+    result,
+    "Object light target does not satisfy the selected spell's object targeting requirements.",
+  );
 }
 
 function lightObjectSpellEmitter(input: {
