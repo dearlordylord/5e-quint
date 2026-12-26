@@ -63,6 +63,7 @@ import {
   characterBuildProficiencies,
   characterCreationIssueMessage,
   characterBuildFeatureUnitIds,
+  validateChosenPreparedSpellAccessBuild,
   characterBuildSpellcastingSlotCapacity,
   characterBuildSpeciesTraitSpellAccesses,
   equipmentIsAttunedToItem,
@@ -125,6 +126,7 @@ import {
   allLeveledSpellsFromAnyClassSpellList,
   ammunitionMagicVariantIssueMessage,
   classSpellListForSpellcastingClassRecord,
+  classSpellListForClassName,
   magicTemplateVariantIssueMessage,
   resolveAmmunitionMagicTemplateVariant,
   resolveMagicTemplateVariant,
@@ -2726,7 +2728,11 @@ function bookOfShadowsSpellAccess(input: {
   const alreadyPrepared = new Set([
     ...source.cantrips,
     ...source.preparedSpells,
-    ...input.featurePreparedSpells.map((featureSpell) => featureSpell.spell.id),
+    ...input.featurePreparedSpells.flatMap((featureSpell) =>
+      "chosen" in featureSpell
+        ? featureSpell.chosen.spellIds
+        : [featureSpell.spell.id],
+    ),
   ]);
   if (selectedSpellIds.some((spellId) => alreadyPrepared.has(spellId))) {
     return battleCreatureInitIssue(
@@ -2911,24 +2917,105 @@ function featurePreparedSpellAccess(input: {
   BattleCreatureInitIssue
 > {
   const featurePreparedSpells: CharacterBattleFeaturePreparedSpellInit[] = [];
-  for (const access of battleFeaturePreparedSpellAccesses(input)) {
-    for (const spellId of access.spellIds) {
-      const spell = getRequiredUnit(input.unitLibrary, spellId);
-      if (Result.isFailure(spell)) {
-        return battleCreatureInitIssue(spell.failure.message);
-      }
-      if (spell.success.kind !== "spell") {
-        return battleCreatureInitIssue(`Expected spell Unit: ${spellId}`);
-      }
-      if (battleCanAdmitSpell(spell.success)) {
-        featurePreparedSpells.push({
-          sourceUnitId: access.sourceUnitId,
-          spell: spell.success,
-        });
-      }
+  const accesses = validatedFeaturePreparedSpellAccesses(input);
+  if (Result.isFailure(accesses)) return Result.fail(accesses.failure);
+  for (const { access } of accesses.success) {
+    const source = getRequiredUnit(input.unitLibrary, access.sourceUnitId);
+    if (Result.isFailure(source))
+      return battleCreatureInitIssue(source.failure.message);
+    const spells = spellRecordsForIds(input.unitLibrary, access.spellIds);
+    if (Result.isFailure(spells)) return Result.fail(spells.failure);
+    if (
+      source.success.kind === "class_feature" &&
+      source.success.mechanics.family === "chosen_prepared_spell_access"
+    ) {
+      const chosen = chosenFeaturePreparedSpellInit({
+        unitLibrary: input.unitLibrary,
+        sourceUnitId: access.sourceUnitId,
+        spellIds: access.spellIds,
+        eligibleSpellLists: source.success.mechanics.eligibleSpellLists,
+        spells: spells.success,
+      });
+      if (Result.isFailure(chosen)) return Result.fail(chosen.failure);
+      featurePreparedSpells.push(chosen.success);
+      continue;
     }
+    featurePreparedSpells.push(
+      ...spells.success
+        .filter(battleCanAdmitSpell)
+        .map((spell) => ({ sourceUnitId: access.sourceUnitId, spell })),
+    );
   }
   return Result.succeed(featurePreparedSpells);
+}
+
+function validatedFeaturePreparedSpellAccesses(input: {
+  readonly build: CharacterBuildProjection;
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<
+  ReturnType<typeof battleFeaturePreparedSpellAccesses>,
+  BattleCreatureInitIssue
+> {
+  const selection = validateChosenPreparedSpellAccessBuild({
+    ...input,
+    earnedFeatureUnitIds: characterBuildFeatureUnitIds(
+      input.build,
+      input.unitLibrary,
+    ),
+  });
+  if (Result.isFailure(selection))
+    return battleCreatureInitIssue(selection.failure);
+  const accesses = battleFeaturePreparedSpellAccesses(input);
+  const sources = new Set(accesses.map(({ access }) => access.sourceUnitId));
+  if (
+    input.build.features.some(
+      (feature) =>
+        feature.kind === "selectedPreparedSpellAccess" &&
+        !sources.has(feature.selectedFromUnitId),
+    )
+  )
+    return battleCreatureInitIssue(
+      "Chosen prepared spells require their owning class's Spellcasting source.",
+    );
+  return Result.succeed(accesses);
+}
+
+function chosenFeaturePreparedSpellInit(input: {
+  readonly unitLibrary: UnitCatalog;
+  readonly sourceUnitId: UnitRecord["id"];
+  readonly spellIds: readonly UnitRecord["id"][];
+  readonly eligibleSpellLists: readonly CharacterBattleSpellListFact["className"][];
+  readonly spells: readonly SpellRecord[];
+}): Result.Result<
+  CharacterBattleFeaturePreparedSpellInit,
+  BattleCreatureInitIssue
+> {
+  const spellLists: CharacterBattleSpellListFact[] = [];
+  for (const className of input.eligibleSpellLists) {
+    const list = classSpellListForClassName({
+      unitLibrary: input.unitLibrary,
+      className,
+    });
+    if (list === undefined)
+      return battleCreatureInitIssue(
+        `Missing chosen prepared-spell list: ${className}`,
+      );
+    spellLists.push({ className, ...list });
+  }
+  const [first, second] = input.spellIds;
+  if (
+    first === undefined ||
+    second === undefined ||
+    input.spellIds.length !== 2
+  )
+    return battleCreatureInitIssue(
+      "Chosen prepared spells require exactly two selections.",
+    );
+  return Result.succeed({
+    sourceUnitId: input.sourceUnitId,
+    chosen: { spellIds: [first, second], spellLists },
+    spells: input.spells.filter(battleCanAdmitSpell),
+  });
 }
 
 function battleCanAdmitSpell(spell: SpellRecord): boolean {

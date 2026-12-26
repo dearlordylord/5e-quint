@@ -7,7 +7,7 @@ import type {
   UnitRecord,
 } from "@dnd/surface/surface/types";
 import type {
-  CharacterBuild,
+  CharacterBuildProjection,
   CharacterBuildFeature,
   UnitCatalog,
 } from "./types.ts";
@@ -92,7 +92,7 @@ export function selectedPreparedSpellAccess(input: {
 
 /** Storage admission checks the retained source against earned catalog grants. */
 export function validateChosenPreparedSpellAccessBuild(input: {
-  readonly build: CharacterBuild;
+  readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly earnedFeatureUnitIds: readonly UnitRecord["id"][];
 }): Result.Result<void, string> {

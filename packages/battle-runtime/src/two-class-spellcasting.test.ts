@@ -1,6 +1,7 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
 import { statBlockId } from "@dnd/shared/game-facts";
-import { classLevel } from "@dnd/shared/types";
+import { classLevel, proficiencyBonus } from "@dnd/shared/types";
+import { classSpellListForClassName } from "@dnd/surface/surface/unit-catalog-core";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { classSpellListForSpellcastingClassRecord } from "@dnd/surface/surface/unit-catalog";
 import { Result } from "effect";
@@ -39,6 +40,7 @@ import {
 import type { CharacterBattleSpellcastingInit } from "./character-battle-resources.ts";
 import {
   savingThrowOutcomeFill,
+  spellTargetFill,
   spellTargetListFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -59,6 +61,141 @@ function saveDcsOf(session: Session, spellId: string, state?: BattleState) {
     ),
   ];
 }
+
+test("chosen cross-list spells cast as the secondary class, paying slots only for leveled spells", () => {
+  const feature = unitLibrary.requireUnit("bard_magical_discoveries");
+  const fireball = spellRecord("fireball");
+  const flame = spellRecord("sacred_flame");
+  const session = startBattleSessionRight(
+    twoClassCaster(
+      casterClass("wizard", -1),
+      casterClass("bard", 4),
+      {
+        classLevels: [
+          { className: "wizard", level: classLevel(1) },
+          { className: "bard", level: classLevel(6) },
+        ],
+        characterUnitRefs: [feature, unitLibrary.requireUnit("class_bard")].map(
+          (unit) => ({ unit, supportProfiles: [] }),
+        ),
+      },
+      {
+        proficiencyBonus: proficiencyBonus(3),
+        spellSlots: [{ spellLevel: 3, count: 3 }],
+        featurePreparedSpells: [
+          {
+            sourceUnitId: feature.id,
+            chosen: {
+              spellIds: [fireball.id, flame.id],
+              spellLists: (["cleric", "druid", "wizard"] as const).map(
+                (className) => {
+                  const list = classSpellListForClassName({
+                    unitLibrary,
+                    className,
+                  });
+                  if (list === undefined)
+                    throw new Error("Expected canonical spell list");
+                  return { className, ...list };
+                },
+              ),
+            },
+            spells: [fireball, flame],
+          },
+        ],
+      },
+    ),
+  );
+  const fire = castsOf(session, "fireball")[0];
+  if (fire === undefined) throw new Error("Expected selected Fireball");
+  expect(fire.invocation).toMatchObject({
+    tag: "spellSlot",
+    source: { tag: "classSpellcasting", className: "bard" },
+  });
+  const subject = {
+    tag: "actionSpell",
+    actorId: fighterId,
+    procedureRef: fire.procedureRef,
+    mode: { tag: "cast" },
+  } as const;
+  const save = requireHole(
+    resolveBattleSubject({ state: session.state, subject, fills: [] }),
+    "savingThrowOutcome",
+  );
+  expect(save.dc).toEqual({ kind: "fixed", dc: 15 });
+  const saveFill: BattleFill = {
+    kind: "savingThrowOutcome",
+    holeId: save.holeId,
+    value: {
+      area: {
+        kind: "pointOriginSphereSaveDamageArea",
+        originAnchor: { kind: "combatant", combatantId: goblinId },
+        affectedTargetIds: [goblinId],
+        objectIgnitionFacts: [],
+      },
+      outcomes: [{ targetId: goblinId, succeeded: true, withoutRoll: true }],
+    },
+  };
+  const dice = requireHole(
+    resolveBattleSubject({ state: session.state, subject, fills: [saveFill] }),
+    "rolledDice",
+  );
+  let state = requireResolved(
+    resolveBattleSubject({
+      state: session.state,
+      subject,
+      fills: [
+        saveFill,
+        {
+          kind: "rolledDice",
+          holeId: dice.holeId,
+          value: [{ results: [1, 1, 1, 1, 1, 1, 1, 1] }],
+        },
+      ],
+    }),
+  ).state;
+  state = requireResolved(endTurn({ state, actorId: fighterId })).state;
+  state = requireResolved(endTurn({ state, actorId: goblinId })).state;
+  const sacred = castsOf({ ...session, state }, "sacred_flame")[0];
+  if (sacred === undefined) throw new Error("Expected selected Sacred Flame");
+  expect(sacred.invocation).toMatchObject({
+    tag: "cantrip",
+    source: { tag: "classSpellcasting", className: "bard" },
+  });
+  const sacredSubject = { ...subject, procedureRef: sacred.procedureRef };
+  const target = spellTargetFill(
+    requireHole(
+      resolveBattleSubject({ state, subject: sacredSubject, fills: [] }),
+      "targetChoice",
+    ),
+    "sacred_flame",
+    fighterId,
+    goblinId,
+  );
+  const sacredSave = requireHole(
+    resolveBattleSubject({ state, subject: sacredSubject, fills: [target] }),
+    "savingThrowOutcome",
+  );
+  expect(sacredSave.dc).toEqual({ kind: "fixed", dc: 15 });
+  state = requireResolved(
+    resolveBattleSubject({
+      state,
+      subject: sacredSubject,
+      fills: [
+        target,
+        savingThrowOutcomeFill(sacredSave, [
+          { targetId: goblinId, succeeded: true, withoutRoll: true },
+        ]),
+      ],
+    }),
+  ).state;
+  const caster = state.combatants.get(fighterId);
+  expect(
+    caster?.origin.kind === "character" &&
+      caster.origin.spellcasting?.spellSlots,
+  ).toEqual([
+    { slotPool: "spellcasting", spellLevel: 3, count: 3, expended: 1 },
+  ]);
+});
 
 test("each class's spell uses that class's ability for its save DC", () => {
   const session = startBattleSessionRight(
