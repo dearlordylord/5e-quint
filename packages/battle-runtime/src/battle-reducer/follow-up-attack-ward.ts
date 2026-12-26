@@ -9,7 +9,7 @@ import type {
   BattleWardNewTargetFactRequest,
 } from "../battle-state-execution.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
-import type { BattleProcedureExecutionRef } from "../identity.ts";
+import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
@@ -37,20 +37,16 @@ export function followUpAttackWard(input: {
   readonly state: BattleState;
   readonly subject: BattleSubject;
   readonly procedureRef: BattleProcedureExecutionRef;
-  readonly attackerId: BattleTargetChoiceHole["choices"][number];
+  readonly attackerId: CombatantId;
   /** The second target's question, with who could react to the damage. */
   readonly targetHole: BattleTargetChoiceHole;
   readonly targetFill: TargetChoiceFill;
   readonly fills: readonly BattleFill[];
 }): FollowUpAttackWard | null {
   const { state, targetHole, targetFill } = input;
-  const attack =
-    targetHole.attack === undefined
-      ? undefined
-      : withoutTargetOnlyRequests(targetHole.attack);
   const check = targetingSaveInterdictionCheck({
     state,
-    ...optionalProperty("attack", attack),
+    ...optionalProperty("attack", targetHole.attack),
     targetChoices: targetHole.choices,
     ...optionalProperty(
       "damageTakenReactionRequests",
@@ -132,12 +128,4 @@ function secondTargetRequest(
     request?.kind === "hordeBreakerSecondTargetEligible"
     ? request
     : undefined;
-}
-
-/** The throw's landing comes with the first target's answer. */
-function withoutTargetOnlyRequests(
-  attack: NonNullable<BattleTargetChoiceHole["attack"]>,
-) {
-  const { requiresThrownWeaponLanding: _landing, ...rest } = attack;
-  return rest;
 }
