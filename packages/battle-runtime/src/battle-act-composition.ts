@@ -1566,8 +1566,9 @@ function directSpellProcedurePresentationText(
     }
   >,
 ): { readonly label: string; readonly summary: string } | undefined {
+  const spellName = `${invocation.spell.name}${spellCastingSourceSuffix(context, subject.actorId, invocation)}`;
   if (subject.tag === "actionSpell" && subject.mode.tag === "ready") {
-    const label = `Ready ${invocation.spell.name}`;
+    const label = `Ready ${spellName}`;
     return {
       label,
       summary: `${label} for ${readiedSpellTriggerPresentationName(subject.mode.trigger)}.`,
@@ -1621,9 +1622,43 @@ function directSpellProcedurePresentationText(
     };
   }
   return {
-    label: invocation.spell.name,
-    summary: `Use ${invocation.spell.name}.`,
+    label: spellName,
+    summary: `Use ${spellName}.`,
   };
+}
+
+/** Source identity stays internal; the table sees only facts retained by admission. */
+function spellCastingSourceSuffix(
+  context: BattleRuntimeContext,
+  actorId: CombatantId,
+  invocation: AuthoredSelectedSpellInvocation,
+): string {
+  const source = invocation.spell.castingSource;
+  if (source.tag === "statBlock") return "";
+  const sources =
+    context.characters
+      .get(actorId)
+      ?.spellPresentationSources.filter(
+        (entry) => entry.invocation.spell.id === invocation.spell.id,
+      )
+      .map((entry) => entry.invocation.spell.castingSource) ?? [];
+  const classes = new Set(
+    sources.flatMap((entry) =>
+      entry.tag === "classSpellcasting" ? [entry.className] : [],
+    ),
+  );
+  const grants = new Set(
+    sources.flatMap((entry) =>
+      entry.tag === "spellAccess" ? [entry.spellAccessRef] : [],
+    ),
+  );
+  if (classes.size === 0 || grants.size !== 1) return "";
+  const name =
+    source.tag === "classSpellcasting"
+      ? source.className.charAt(0).toUpperCase() + source.className.slice(1)
+      : "Granted spell";
+  const modifier = source.abilityModifier;
+  return ` (${name}; spellcasting modifier ${modifier >= 0 ? "+" : ""}${modifier})`;
 }
 
 function spawnedCompanionDeliveryPresentationText(
