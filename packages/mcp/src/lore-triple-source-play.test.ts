@@ -195,23 +195,31 @@ describe.each(SURFACES)("Lore Magical Discoveries over %s MCP", (surface) => {
           "targetChoice",
           "nobody",
         );
-        const first = await table.act(bardKey, [
+        const firstAttack = await table.act(bardKey, [
           castsAt("ogre", undefined, { distanceFeet: 30 }),
-          rolls(16),
-          damage,
+          (hole) => {
+            if (hole.kind !== "attackRoll") return undefined;
+            expect(hole.attackBonus).toBe(6);
+            return rolls(16)(hole);
+          },
         ]);
+        const first = await table.passes(firstAttack, [damage]);
         expect(hitPointsOf(first, "ogre")).toBe((before ?? 0) - 4);
         await table.endTurn();
         await table.endTurn();
         // One actual offered old grant is selected; its two sources remain indistinguishable.
-        const second = await table.act(
+        const secondAttack = await table.act(
           ({ label }) => label === "Fire Bolt",
           [
             castsAt("ogre", undefined, { distanceFeet: 30 }),
-            rolls(equalModifiers ? 16 : 14),
-            damage,
+            (hole) => {
+              if (hole.kind !== "attackRoll") return undefined;
+              expect(hole.attackBonus).toBe(equalModifiers ? 6 : 4);
+              return rolls(equalModifiers ? 16 : 14)(hole);
+            },
           ],
         );
+        const second = await table.passes(secondAttack, [damage]);
         expect(hitPointsOf(second, "ogre")).toBe((before ?? 0) - 8);
         await table.goesOn();
         const after = Schema.decodeUnknownSync(SlotsSchema)(

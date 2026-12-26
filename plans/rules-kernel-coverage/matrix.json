@@ -5349,13 +5349,17 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/lore-discoveries-sdk.test.ts"
         }
       ],
       "profiles": ["battle.spell-access-source-scoped-casting"],
       "qntOwners": [
         "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
       ],
-      "reason": "Required spell-access execution references preserve source identity and ability for cantrip, ordinary-slot, and free-cast acts, whether a Magic Initiate feat or a species trait grants the spell or one of several spellcasting classes prepares it. The runtime and QNT admit free-cast and ordinary-slot payments as honest SpellAdmissionCastOption values, spend the casting action and exact source-and-spell pool atomically without marking a slot use, cap free casts at one per Long Rest or at the Proficiency Bonus for the Forest Gnome, require a slot of at least the spell's level, keep slot and free availability independent, and settle the exact expenditure to the Character Sheet.",
+      "reason": "Required spell-access execution references preserve source identity and ability for cantrip, ordinary-slot, and free-cast acts, whether a Magic Initiate feat or a species trait grants the spell or one of several spellcasting classes prepares it. The runtime and QNT admit free-cast and ordinary-slot payments as honest SpellAdmissionCastOption values, spend the casting action and exact source-and-spell pool atomically without marking a slot use, cap free casts at one per Long Rest or at the Proficiency Bonus for the Forest Gnome, require a slot of at least the spell's level, keep slot and free availability independent, and settle the exact expenditure to the Character Sheet. Chosen Cleric, Druid, or Wizard spell admission with Bard as the casting source is runtime-owned and is not modeled by this Quint proof; the two-class contract witness and finalized-sheet-to-discoverBattleActs regression cover that grant-source boundary within the profile subset, not every spell or list combination.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/character-battle-resources.ts",
