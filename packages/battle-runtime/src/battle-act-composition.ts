@@ -31,6 +31,7 @@ import { spellCastingCost } from "./spell-casting-cost.ts";
 import { spellEffectProcedureSource } from "./identity.ts";
 import type {
   BattleAreaId,
+  BattleObjectId,
   BattleEffectExecutionRef,
   BattleProcedureExecutionRef,
   BattleStatBlockExecutionScopeRef,
@@ -90,6 +91,8 @@ import {
 } from "./creature-spell-procedure.ts";
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state.ts";
 import { characterBoundWeaponAttacks } from "./battle-reducer/creature-state-queries.ts";
+import { ownedWeaponChangeAttackQuery } from "./battle-reducer/owned-weapon-custody.ts";
+import { characterEffectiveLoadoutFromOrigin } from "./battle-reducer/character-effective-loadout.ts";
 import type {
   OngoingFeatureLifecycleProfile,
   OngoingFeatureSenseGrant,
@@ -389,7 +392,11 @@ function intrinsicActPresentation(
   const presentation = intrinsicSubjectPresentation(state, context, subject);
   if (presentation === undefined) return undefined;
   if (presentation.kind === "attack" && isWeaponAttackActSubject(subject)) {
-    const weapon = attackWeaponPhrase(subject, presentation.name);
+    const weapon = thrownCopyRolePhrase(
+      state,
+      subject,
+      attackWeaponPhrase(subject, presentation.name),
+    );
     return withWeaponChangeSummary(state, context, subject, {
       ...attackActText(subject.tag, weapon),
       presentation,
@@ -399,6 +406,80 @@ function intrinsicActPresentation(
     ...intrinsicActPresentationText(state, context, subject),
     presentation,
   });
+}
+
+function thrownCopyRolePhrase(
+  state: BattleState,
+  subject: WeaponAttackActSubject,
+  phrase: string,
+): string {
+  const options = attackOptionsOfSubject(state, subject);
+  const attack = options.find((candidate) =>
+    boundAttackExecutionSelectionMatchesOption(subject, candidate),
+  );
+  if (attack?.kind !== "weapon" || attack.weaponDelivery?.kind !== "thrown")
+    return phrase;
+  if (!hasAnotherThrownCopy(options, attack)) return phrase;
+  return `${phrase} (${thrownCopyCustodyRole(state, subject, attack)})`;
+}
+
+function hasAnotherThrownCopy(
+  options: readonly BoundSupportedAttackActionOption[],
+  attack: Extract<
+    BoundSupportedAttackActionOption,
+    { readonly kind: "weapon" }
+  >,
+): boolean {
+  return options.some(
+    (candidate) =>
+      candidate.kind === "weapon" &&
+      candidate.weaponDelivery?.kind === "thrown" &&
+      candidate.weapon.weaponUnitId === attack.weapon.weaponUnitId &&
+      candidate.weaponObjectId !== attack.weaponObjectId,
+  );
+}
+
+function thrownCopyCustodyRole(
+  state: BattleState,
+  subject: WeaponAttackActSubject,
+  attack: Extract<
+    BoundSupportedAttackActionOption,
+    { readonly kind: "weapon" }
+  >,
+): string {
+  const change = "weaponChange" in subject ? subject.weaponChange : undefined;
+  if (change === undefined) {
+    const actor = state.combatants.get(subject.actorId);
+    if (actor === undefined || !isCharacterBattleCreatureState(actor))
+      return "carried weapon";
+    const loadout = characterEffectiveLoadoutFromOrigin(
+      state,
+      subject.actorId,
+      actor.origin,
+    );
+    return effectiveLoadoutHoldsCopy(loadout, attack.weaponObjectId)
+      ? "held weapon"
+      : "another carried copy";
+  }
+  const query = ownedWeaponChangeAttackQuery(state, subject.actorId, change);
+  if (query.tag !== "projected") return "carried weapon";
+  const loadout = characterEffectiveLoadoutFromOrigin(
+    query.equipment,
+    subject.actorId,
+    query.actor.origin,
+  );
+  const held = effectiveLoadoutHoldsCopy(loadout, attack.weaponObjectId);
+  return held ? "equipped weapon" : "another carried copy";
+}
+
+function effectiveLoadoutHoldsCopy(
+  loadout: ReturnType<typeof characterEffectiveLoadoutFromOrigin>,
+  objectId: BattleObjectId,
+): boolean {
+  return (
+    loadout.weapon?.itemId === objectId ||
+    loadout.offHandWeapon?.itemId === objectId
+  );
 }
 
 function withWeaponChangeSummary(
