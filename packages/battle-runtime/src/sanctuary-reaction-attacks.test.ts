@@ -62,6 +62,8 @@ describe("Sanctuary against a reaction attack", () => {
         replacementTargetKind: "attackRoll",
         choices: [],
       });
+      // No answer to it leaves the Reaction unspent.
+      expect(ward).not.toHaveProperty("attack.endsReactionIfImpossible");
     },
   );
 

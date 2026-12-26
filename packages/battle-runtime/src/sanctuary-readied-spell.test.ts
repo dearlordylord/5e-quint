@@ -139,6 +139,23 @@ describe("Sanctuary against a released readied spell attack", () => {
   );
 
   test.each(SPELLS)(
+    "%s at a warded creature whose distance the answer leaves out is refused before any save",
+    (spell) => {
+      const { targetHole, resolveWith } = releasedAtWarded(spell);
+      const withoutDistance = (
+        targetFill(targetHole, wardedId).spatialFacts ?? []
+      ).map((fact) => {
+        if (fact.kind !== "spellTarget") return fact;
+        const { distanceFeet: _leftOut, ...rest } = fact;
+        return rest;
+      });
+      expect(
+        resolveWith([targetFill(targetHole, wardedId, withoutDistance)]),
+      ).toMatchObject({ tag: "invalid" });
+    },
+  );
+
+  test.each(SPELLS)(
     "%s can move to the other Skeleton on a failed save and hit it",
     (spell) => {
       const { state, targetHole, resolve, ward } = releasedAtWarded(spell);
