@@ -63,7 +63,12 @@ const PlayedSchema = Schema.Struct({
   operation: Schema.Struct({
     result: Schema.Struct({
       envelope: BattleSchema,
-      result: Schema.optionalKey(Schema.Struct({ tag: Schema.String })),
+      result: Schema.optionalKey(
+        Schema.Struct({
+          tag: Schema.String,
+          reason: Schema.optionalKey(Schema.String),
+        }),
+      ),
     }),
   }),
   chatGptBattleOperations: Schema.optionalKey(
@@ -471,12 +476,20 @@ describe.each(SURFACES)("standing areas on the %s surface", (surface) => {
             const rejected = await table.call("provide_battle_input", {
               fill: { ...askedBy(started), value: wrong.savingThrowOutcome },
             });
-            expect(rejected.refused).toBe(true);
+            expect(
+              Schema.decodeUnknownSync(PlayedSchema)(rejected.json).operation
+                .result.result,
+              rejected.text,
+            ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
             expect((await table.call("cancel_battle_action", {})).refused).toBe(
               false,
             );
           } else {
-            expect(started.refused).toBe(true);
+            expect(
+              Schema.decodeUnknownSync(PlayedSchema)(started.json).operation
+                .result.result,
+              started.text,
+            ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
             // A refused answer did not begin a pending action on the regular surface.
             await table.call("cancel_battle_action", {});
           }
