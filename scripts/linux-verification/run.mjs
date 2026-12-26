@@ -205,8 +205,9 @@ export function containerArguments({
             key,
           ) ||
           [
-            "DND_VERIFICATION_PLACES",
-            "DND_VERIFICATION_WHOLE_MACHINE",
+            "DND_VERIFICATION_BUDGET_GIB",
+            "DND_VERIFICATION_COMMANDS",
+            "DND_VERIFICATION_NEED_GIB",
             "NODE_OPTIONS",
             "GOMEMLIMIT",
             "GOGC",

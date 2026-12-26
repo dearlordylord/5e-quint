@@ -119,7 +119,7 @@ try {
     "with-mbt-lock.sh",
     "process-supervision.sh",
     "verification-deadline-policy.mjs",
-    "verification-places.mjs",
+    "verification-budget.mjs",
     "verification-receipts.mjs",
     "raw-swarm/process-supervisor.c",
   ]) {

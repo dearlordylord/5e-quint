@@ -26,7 +26,7 @@ const fixtureScriptNames = [
   ...wrapperNames,
   "process-supervision.sh",
   "verification-deadline-policy.mjs",
-  "verification-places.mjs",
+  "verification-budget.mjs",
   "raw-swarm/process-supervisor.c",
 ];
 const retiredLockNames = [
@@ -42,8 +42,9 @@ const resourceLockEnvironmentKeys = [
   "DND_VERIFICATION_LOCK_ACQUISITION_TIMEOUT_MS",
   "DND_VERIFICATION_EXECUTION_TIMEOUT_MS",
   "DND_VERIFICATION_STAGE_TIMEOUT_MS",
-  "DND_VERIFICATION_PLACES",
-  "DND_VERIFICATION_WHOLE_MACHINE",
+  "DND_VERIFICATION_BUDGET_GIB",
+  "DND_VERIFICATION_COMMANDS",
+  "DND_VERIFICATION_NEED_GIB",
 ];
 const childDiagnostics = new WeakMap();
 
@@ -277,7 +278,7 @@ async function assertResourceBudgets(root, temporaryRoot) {
 function independentFixtureEnvironment(overrides) {
   const environment = { ...process.env };
   for (const key of resourceLockEnvironmentKeys) delete environment[key];
-  return { ...environment, DND_VERIFICATION_PLACES: "1", ...overrides };
+  return { ...environment, DND_VERIFICATION_COMMANDS: "1", ...overrides };
 }
 
 /** The wrapper of an older revision, reduced to how it takes its first lock. */
@@ -293,7 +294,7 @@ until flock --exclusive --nonblock "$lock_fd"; do sleep 0.1; done
  * Commands that run until the test releases them, so that the assertions about
  * who runs beside whom don't depend on how fast the host is.
  */
-function queueScenario(name, temporaryRoot, places) {
+function queueScenario(name, temporaryRoot, commands) {
   const directory = path.join(temporaryRoot, `queue-${name}`);
   mkdirSync(directory);
   const logPath = path.join(directory, "log");
@@ -304,7 +305,12 @@ function queueScenario(name, temporaryRoot, places) {
       wrapper ?? "with-broad-workspace-lock.sh",
       "scripts/queue-probe.sh",
       [label, logPath, path.join(directory, label)],
-      { DND_VERIFICATION_PLACES: String(places), ...env },
+      {
+        DND_VERIFICATION_COMMANDS: String(commands),
+        DND_VERIFICATION_BUDGET_GIB: "10",
+        DND_VERIFICATION_NEED_GIB: "1",
+        ...env,
+      },
     );
     children.push(child);
     return {
@@ -358,7 +364,7 @@ const QUEUE_SCENARIOS = {
       for (const command of commands) await command.release();
     },
   ],
-  "no more commands run than there are places": [
+  "no more commands run than the limit": [
     2,
     async ({ start, assertLog }, [one, two, three]) => {
       const a = start("a", one);
@@ -366,7 +372,7 @@ const QUEUE_SCENARIOS = {
       const b = start("b", two);
       await b.runs();
       const c = start("c", three);
-      await c.says("position 1 in the queue of this machine, all 2 places");
+      await c.says("2 of 2 commands are taken");
       assertLog("a-start", "b-start");
       await a.release();
       await c.runs();
@@ -413,15 +419,50 @@ const QUEUE_SCENARIOS = {
       await d.release();
     },
   ],
+  "a command waits for its memory, and smaller ones stay behind it": [
+    4,
+    async ({ start, assertLog }, [one, two, three, four]) => {
+      const need = (gib) => ({ env: { DND_VERIFICATION_NEED_GIB: gib } });
+      const a = start("a", one, need("6"));
+      await a.runs();
+      const b = start("b", two, need("4"));
+      await b.runs();
+      const large = start("large", three, need("7"));
+      await large.says("needs 7 GiB: 10 of 10 GiB");
+      const small = start("small", four, need("1"));
+      await small.says("position 2 in the queue of this machine");
+      await b.release();
+      await large.says("needs 7 GiB: 6 of 10 GiB");
+      assertLog("a-start", "b-start", "b-end");
+      await a.release();
+      await large.runs();
+      await small.runs();
+      await large.release();
+      await small.release();
+    },
+  ],
+  "the share of a dead command is freed": [
+    4,
+    async ({ start }, [one, two]) => {
+      const env = { DND_VERIFICATION_NEED_GIB: "all" };
+      const dead = start("dead", one, { env });
+      await dead.runs();
+      const next = start("next", two, { env });
+      await next.says("10 of 10 GiB");
+      process.kill(wrapperPid(dead.child), "SIGKILL");
+      await next.runs();
+      await next.release();
+    },
+  ],
   "a whole-machine command runs alone and later ones stay behind it": [
     2,
     async ({ start, assertLog }, [one, two, three]) => {
       const a = start("a", one);
       await a.runs();
       const whole = start("whole", two, {
-        env: { DND_VERIFICATION_WHOLE_MACHINE: "1" },
+        env: { DND_VERIFICATION_NEED_GIB: "all" },
       });
-      await whole.says("waiting to have it alone");
+      await whole.says("needs 10 GiB: 1 of 10 GiB");
       const later = start("later", three);
       await later.says("position 2 in the queue of this machine");
       assertLog("a-start");
@@ -463,10 +504,10 @@ async function assertQueueScenarios(root, linked, temporaryRoot) {
     run("git", ["worktree", "add", "-b", name, worktree, "master"], root);
     worktrees.push(worktree);
   }
-  for (const [index, [name, [places, scenario]]] of Object.entries(
+  for (const [index, [name, [commands, scenario]]] of Object.entries(
     QUEUE_SCENARIOS,
   ).entries()) {
-    const fixture = queueScenario(index, temporaryRoot, places);
+    const fixture = queueScenario(index, temporaryRoot, commands);
     try {
       await scenario(fixture, worktrees);
     } catch (error) {

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# DND_RESOURCE_GUARD_PROTOCOL: queued-places-v4
+# DND_RESOURCE_GUARD_PROTOCOL: queued-budget-v4
 
 usage() {
   echo "usage: scripts/with-resource-lock.sh <broad|mbt> <command> [args...]" >&2
@@ -17,10 +17,11 @@ deadline_policy="$(node "$script_directory/verification-deadline-policy.mjs" --s
 mapfile -t deadline_budgets <<<"$deadline_policy"
 acquisition_budget_ms="${deadline_budgets[0]}"
 execution_budget_ms="${deadline_budgets[1]}"
-place_policy="$(node "$script_directory/verification-places.mjs")" || exit $?
-mapfile -t place_settings <<<"$place_policy"
-places="${place_settings[0]}"
-whole_machine="${place_settings[1]}"
+budget_policy="$(node "$script_directory/verification-budget.mjs" "$@")" || exit $?
+mapfile -t budget_settings <<<"$budget_policy"
+budget_gib="${budget_settings[0]}"
+maximum_commands="${budget_settings[1]}"
+need_gib="${budget_settings[2]}"
 
 case "$lock_kind" in
   broad)
@@ -72,11 +73,11 @@ git_common_dir="$(git rev-parse --path-format=absolute --git-common-dir)"
 worktree_queue="$(git rev-parse --path-format=absolute --git-dir)/dnd-verification-worktree"
 (( pending_signal_status == 0 )) || exit "$pending_signal_status"
 
-# A command holds one of the machine's places while it runs. Two queues admit
-# commands in order of arrival: one per worktree, whose head keeps its turn
-# until it ends, because two commands of a worktree can write the same generated
-# files, and one for the machine, whose head leaves it on getting a place.
-# A flock on its file keeps a ticket or a place alive, so the kernel frees what
+# A command holds a share of the machine's memory budget while it runs. Two
+# queues admit commands in order of arrival: one per worktree, whose head keeps
+# its turn until it ends, because two commands of a worktree can write the same
+# generated files, and one for the machine, whose head leaves it with its share.
+# A flock on its file keeps a ticket or a share alive, so the kernel frees what
 # a dead command held, in containers with their own process IDs too.
 queue_directory="$git_common_dir/dnd-verification-queue"
 mkdir -p -- "$queue_directory" "$worktree_queue"
@@ -187,28 +188,27 @@ older_revisions_are_served() {
   done
 }
 
-take_any_place() {
-  local number place_fd
-  for (( number = 1; number <= places; number++ )); do
-    exec {place_fd}>>"$queue_directory/place-$number"
-    if flock --exclusive --nonblock "$place_fd"; then
-      place_record="$queue_directory/place-$number"
-      return 0
-    fi
-    exec {place_fd}>&-
+# Only the head of the machine's queue counts and takes shares. A command that
+# does not fit stays the head, so smaller ones that came later cannot pass it.
+has_room() {
+  local path running=0 used_gib=0
+  for path in "$queue_directory"/share-*; do
+    [[ -e "$path" ]] || continue
+    flock --exclusive --nonblock "$path" rm -f -- "$path" && continue
+    running=$(( running + 1 ))
+    used_gib=$(( used_gib + ${path##*-} ))
   done
-  announce "position 1 in the queue of this machine, all $places places are taken"
+  if (( running < maximum_commands && used_gib + need_gib <= budget_gib )); then
+    return 0
+  fi
+  announce "position 1 in the queue of this machine, needs $need_gib GiB: $used_gib of $budget_gib GiB and $running of $maximum_commands commands are taken"
   return 1
 }
 
-take_every_place() {
-  local number place_fd
-  announce "position 1 in the queue of this machine, waiting to have it alone"
-  for (( number = 1; number <= places; number++ )); do
-    exec {place_fd}>>"$queue_directory/place-$number"
-    wait_until flock --exclusive --nonblock "$place_fd"
-  done
-  place_record="$queue_directory/place-1"
+take_share() {
+  share="$queue_directory/share-$ticket-$need_gib"
+  exec {share_fd}>"$share"
+  flock --exclusive "$share_fd"
 }
 
 # Blocking in flock beats the older commands, which only look every 0.1 s. Those
@@ -226,17 +226,17 @@ share_with_older_revisions() {
 # that finds them absent or stale reports an unknown holder rather than blocking.
 # Older revisions read only the first file, which names the last command to start.
 holder_record="$git_common_dir/dnd-heavy-verification.holder"
-place_record=""
+share=""
 
 current_holders() {
   local records
-  records="$(cat "$holder_record" "$queue_directory"/place-* 2>/dev/null | sort -u | paste -sd ';' || true)"
+  records="$(cat "$holder_record" "$queue_directory"/share-* 2>/dev/null | sort -u | paste -sd ';' || true)"
   echo "${records:-unknown}"
 }
 
 record_holder() {
   local record
-  for record in "$holder_record" "$place_record"; do
+  for record in "$holder_record" "$share"; do
     printf '%s pid=%s event=%s command=%s\n' \
       "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$$" "$event_name" "${1##*/}" >"$record" 2>/dev/null || true
   done
@@ -244,7 +244,7 @@ record_holder() {
 
 release_holder() {
   local record
-  for record in "$holder_record" "$place_record"; do
+  for record in "$holder_record" "$share"; do
     case "$(cat "$record" 2>/dev/null || true)" in
       *"pid=$$ "*) : >"$record" 2>/dev/null || true ;;
     esac
@@ -266,16 +266,10 @@ ticket_time="${ticket_time/./}"
 wait_until is_my_turn "$queue_directory" machine
 wait_until older_revisions_are_served
 
-if [[ "$whole_machine" == true ]]; then
-  # The older locks come first, so that no older command starts while the
-  # places drain. The ticket stays, so that nobody else is admitted.
-  share_with_older_revisions
-  take_every_place
-else
-  wait_until take_any_place
-  share_with_older_revisions
-  exec {ticket_fd}>&-
-fi
+wait_until has_room
+take_share
+share_with_older_revisions
+exec {ticket_fd}>&-
 
 waited_milliseconds=$(( ( $(date +%s%N) - wait_started_at ) / 1000000 ))
 record_holder "$1"
