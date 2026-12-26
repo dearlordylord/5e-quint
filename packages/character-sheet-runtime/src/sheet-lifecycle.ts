@@ -655,7 +655,11 @@ export function rebuildRetainedCharacterSheet(
   const acquisitions = input.kind === "gain" ? input.choices : {};
   return rebuildCharacterSheet(
     {
-      ...unchanged,
+      // A carried field the rebuild doesn't take would be lost without an error.
+      ...(unchanged satisfies Pick<
+        CharacterSheetRebuildInput,
+        keyof typeof unchanged
+      >),
       build,
       unitLibrary,
       ...hitPointsFromRetainedState(hitPoints),
