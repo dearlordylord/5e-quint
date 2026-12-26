@@ -77,8 +77,6 @@ export function fiendishResilienceFromInput(
   CharacterSheetFiendishResilience | undefined,
   CharacterSheetIssue
 > {
-  // SRD 5.2.1 classes.md:9790: the type is chosen "whenever you finish a Short
-  // or Long Rest", so a Warlock who has just gained the feature has none yet.
   if (input.fiendishResilience === undefined) return Result.succeed(undefined);
   const featureOwned = ownedClassFeature(
     input,
