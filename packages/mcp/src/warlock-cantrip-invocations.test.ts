@@ -350,6 +350,44 @@ const berserkerAndWarlock = (invocations = ON_CHILL_TOUCH) =>
     monsters: [],
   });
 
+const BUGBEAR = "bugbear";
+
+/** A Bugbear Warrior's turn, then the Warlock's, beside a Berserker 10. */
+const bugbearWarlockAndBerserker = () =>
+  battleOf({
+    battleIdText: "battle:repelled-from-a-grab",
+    characters: [
+      characterSheet({
+        characterIdText: `character:${WARLOCK}`,
+        combatantId: combatantId(WARLOCK),
+        build: warlock(ON_CHILL_TOUCH),
+        initiative: 20,
+        unitLibrary,
+      }),
+      barbarian(1),
+    ],
+    monsters: [
+      monsterBattleInput(
+        combatantId(BUGBEAR),
+        25,
+        srdStatBlock(statBlockId("stat_block_bugbear_warrior")),
+      ),
+    ],
+  });
+
+/** Pushes the creature 10 feet; each grapple it asks about holds or not. */
+const pushesOutOfGrapples = (withinRange: boolean): Answer =>
+  answersPush((request) => ({
+    value: request.targetId,
+    spatialFacts: [
+      forcedMovement(request, pushedBy(10)),
+      ...(Array.isArray(request.grappleRangeRequests)
+        ? request.grappleRangeRequests
+        : []
+      ).map((range: unknown) => ({ ...Object(range), withinRange })),
+    ],
+  }));
+
 /** The Warlock's turn, then a Sorcerer 5's who prepared Mirror Image. */
 const warlockAndSorcerer = () =>
   battleOf({
@@ -735,6 +773,53 @@ describe.each(SURFACES)("Warlock invocations on the %s surface", (surface) => {
       },
     );
   }, 180_000);
+
+  // rules-glossary.md:842 (Ending a Grapple): "if the distance between the
+  // Grappled target and the grappler exceeds the grapple's range" (A204).
+  it.each([
+    { range: "out of range ends it", withinRange: false, grappled: false },
+    { range: "within range keeps it", withinRange: true, grappled: true },
+  ])(
+    "Repelling Blast on a creature a Bugbear holds asks about the grapple: $range",
+    async ({ withinRange, grappled }) => {
+      await Table.play(surface, bugbearWarlockAndBerserker(), async (table) => {
+        const grabbed = await table.act(
+          ({ summary }) => summary.includes("with Grab"),
+          [attacksFrom(BARBARIAN, 5), hits, rollsTwos],
+        );
+        await table.passes(grabbed, []);
+        await table.endTurn();
+        const questions: Json[] = [];
+        const touched = await table.act(castsSpell("Chill Touch"), [
+          noting(questions),
+          pushesOutOfGrapples(withinRange),
+          usesRepellingBlast,
+          castsAt(BARBARIAN, reportsAsAsked),
+          rolls(15),
+          rollsSpellDamage(3, 2),
+        ]);
+        expect(
+          questions.find(({ pushRequest }) => pushRequest !== undefined)
+            ?.pushRequest,
+        ).toMatchObject({
+          grappleRangeRequests: [
+            {
+              kind: "grappleRangeAfterPush",
+              grapplerId: BUGBEAR,
+              targetId: BARBARIAN,
+            },
+          ],
+        });
+        const berserker =
+          touched.operation.result.envelope.checkpoint.combatants.find(
+            ({ combatantId: id }) => id === BARBARIAN,
+          );
+        expect(berserker?.conditions.includes("grappled")).toBe(grappled);
+        await table.goesOn();
+      });
+    },
+    180_000,
+  );
 
   it("a readied Chill Touch pushes the Ogre it hits", async () => {
     await Table.play(
