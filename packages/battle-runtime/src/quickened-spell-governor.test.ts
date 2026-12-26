@@ -46,7 +46,6 @@ import { describe, expect, it } from "vitest";
 
 import { combatantEffectiveSize } from "./battle-reducer/druid-wild-shape.ts";
 import {
-  EMPOWERED_METAMAGIC_UNSUPPORTED_MESSAGE,
   EMPOWERED_METAMAGIC_EFFECT_KIND,
   QUICKENED_METAMAGIC_EFFECT_KIND,
   QUICKENED_SPELL_METAMAGIC_SELECTION,
@@ -1383,7 +1382,7 @@ function rejectUnsupportedSecondOption(): QuickenedSpellGovernorRuntimeState {
       fills: [],
     }),
     "unsupportedSubject",
-    EMPOWERED_METAMAGIC_UNSUPPORTED_MESSAGE,
+    "Empowered Spell is not supported until spell damage roll fills carry a typed post-roll reroll boundary that selects original damage dice up to the caster's Charisma modifier and replaces them with forced new rolls without storing reroll opportunity state.",
   );
   return {
     battle: state.battle,

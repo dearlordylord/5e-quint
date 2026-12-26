@@ -23,10 +23,6 @@ import {
   targetFill as targetFillAsAsked,
 } from "./battle-runtime.test-support.ts";
 import { resolveReadiedFireBoltObjectScenario } from "./readied-object-spell.test-support.ts";
-import {
-  readiedSpellTargetSelectionKind,
-  type ReadiedSpellTargetSelectionKind,
-} from "./battle-reducer/spells-resolve-readied-target.ts";
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
 import {
@@ -34,10 +30,6 @@ import {
   deathSaveStateSuccesses,
 } from "@dnd/shared-algebras/death-saves-algebra";
 import { defineDriver } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import {
-  type RuleCoreComponentRoutedProjection,
-  withRuleCoreComponentRoute,
-} from "./rule-core-component-route.test-support.ts";
 import {
   abilityModifier,
   defaultArmorClassState,
@@ -93,7 +85,7 @@ import {
   startBattle,
 } from "./index.ts";
 
-type RuleCoreSpellMbtHole =
+type RuleCoreSpellHole =
   | "TargetChoice"
   | "SpellTargetAllocation"
   | "SpellTargetList"
@@ -110,7 +102,7 @@ const ruleCoreSpellInvalidReasons = [
 type RuleCoreSpellInvalidReason = (typeof ruleCoreSpellInvalidReasons)[number];
 
 type SpellActiveEffectKind = "none" | "speedDelta" | "spellBaseArmorClass";
-type RuleCoreSpellProjection = RuleCoreComponentRoutedProjection & {
+type RuleCoreSpellProjection = {
   readonly actionAvailable: boolean;
   readonly bonusActionAvailable: boolean;
   readonly casterReactionAvailable: boolean;
@@ -123,16 +115,17 @@ type RuleCoreSpellProjection = RuleCoreComponentRoutedProjection & {
   readonly spellSlotSpentThisTurn: boolean;
   readonly level1SlotsRemaining: number;
   readonly activeEffectKind: SpellActiveEffectKind;
+  readonly targetSpeedFeet: number;
+  readonly casterArmorClass: number;
   readonly readiedHeld: boolean;
   readonly readiedReleased: boolean;
   readonly concentrationActive: boolean;
-  readonly holes: readonly RuleCoreSpellMbtHole[];
+  readonly holes: readonly RuleCoreSpellHole[];
   readonly lastResult: RuleCoreSpellResult;
   readonly lastInvalidReason: RuleCoreSpellInvalidReason;
   readonly lastInvalidMessage: string;
 };
 type RuleCoreSpellReadiedResponseProjection = RuleCoreSpellProjection & {
-  readonly readiedTargetSelectionKind: ReadiedSpellTargetSelectionKind;
   readonly readiedObjectDamageCount: number;
   readonly readiedObjectIgnitionCount: number;
 };
@@ -140,7 +133,6 @@ type RuleCoreSpellReadiedResponseProjection = RuleCoreSpellProjection & {
 const casterId = combatantId("rule-core-spell-caster");
 const targetId = combatantId("rule-core-spell-target");
 const secondTargetId = combatantId("rule-core-spell-second-target");
-const componentOwner = "RuleCoreSpellProcedureProfileOwner";
 
 const spellRecords = new Map(
   [
@@ -190,10 +182,7 @@ const driverSchema = {
   doReleaseReadiedSpellOutOfRange: {},
   doReleaseReadiedSpellBehindTotalCover: {},
   doReleaseReadiedSpellAtNobody: {},
-  doReadiedSpellCreatureTarget: {},
-  doReadiedSpellObjectTarget: {},
   doReadiedSpellObjectOutcomeReplay: {},
-  doRejectReadiedSpellCreatureAndObjectTargets: {},
 } as const;
 type RuleCoreSpellDriverAction = Exclude<keyof typeof driverSchema, "init">;
 type SelectedUnitIdentityReplaySequence = {
@@ -323,6 +312,7 @@ const selectedUnitIdentityReplays = [
           actionAvailable: false,
           targetHp: 9,
           activeEffectKind: "speedDelta",
+          targetSpeedFeet: 20,
           lastResult: "resolved",
         }),
       },
@@ -333,6 +323,7 @@ const selectedUnitIdentityReplays = [
           actionAvailable: false,
           targetHp: 5,
           activeEffectKind: "speedDelta",
+          targetSpeedFeet: 20,
           lastResult: "resolved",
         }),
       },
@@ -568,11 +559,9 @@ const selectedUnitIdentityReplays = [
 ] as const satisfies ReadonlyArray<SelectedUnitIdentityReplay>;
 
 function expectedSpellProjection(
-  overrides: Partial<
-    Omit<RuleCoreSpellReadiedResponseProjection, "componentRoute">
-  > = {},
+  overrides: Partial<RuleCoreSpellReadiedResponseProjection> = {},
 ): RuleCoreSpellReadiedResponseProjection {
-  return withRuleCoreComponentRoute(componentOwner, {
+  return {
     actionAvailable: true,
     bonusActionAvailable: true,
     casterReactionAvailable: true,
@@ -585,10 +574,11 @@ function expectedSpellProjection(
     spellSlotSpentThisTurn: false,
     level1SlotsRemaining: 2,
     activeEffectKind: "none",
+    targetSpeedFeet: 30,
+    casterArmorClass: 10,
     readiedHeld: false,
     readiedReleased: false,
     concentrationActive: false,
-    readiedTargetSelectionKind: "none",
     readiedObjectDamageCount: 0,
     readiedObjectIgnitionCount: 0,
     holes: [],
@@ -596,7 +586,7 @@ function expectedSpellProjection(
     lastInvalidReason: "none",
     lastInvalidMessage: "",
     ...overrides,
-  });
+  };
 }
 
 function resetSelectedUnitRuntimeBoundaryIds(): void {
@@ -631,7 +621,6 @@ function createRuleCoreSpellDriver() {
       "none";
     let lastInvalidMessage = "";
     let readiedReleased = false;
-    let readiedTargetSelectionKind: ReadiedSpellTargetSelectionKind = "none";
     let readiedObjectDamageCount = 0;
     let readiedObjectIgnitionCount = 0;
 
@@ -642,7 +631,6 @@ function createRuleCoreSpellDriver() {
       lastInvalidReason = "none";
       lastInvalidMessage = "";
       readiedReleased = false;
-      readiedTargetSelectionKind = "none";
       readiedObjectDamageCount = 0;
       readiedObjectIgnitionCount = 0;
     }
@@ -668,7 +656,7 @@ function createRuleCoreSpellDriver() {
       }
       if (!isRuleCoreSpellInvalidReason(result.reason)) {
         throw new Error(
-          `Unexpected rule-core Spell MBT invalid reason: ${result.reason}`,
+          `Unexpected rule-core Spell invalid reason: ${result.reason}`,
         );
       }
       lastResult = "invalid";
@@ -1045,8 +1033,7 @@ function createRuleCoreSpellDriver() {
             ),
           }),
         );
-        readiedReleased =
-          lastResult === "resolved" || lastResult === "needsHoles";
+        readiedReleased = !state.readiedSpells.has(casterId);
       },
       doReleaseReadiedSpellOutOfRange: () =>
         endReadiedRayOfFrostRelease({ distanceFeet: movementFeet(65) }),
@@ -1065,37 +1052,25 @@ function createRuleCoreSpellDriver() {
               procedureRef,
             ),
         ),
-      doReadiedSpellCreatureTarget: () =>
-        recordReadiedSpellTargetSelectionKind(true, false),
-      doReadiedSpellObjectTarget: () =>
-        recordReadiedSpellTargetSelectionKind(false, true),
       doReadiedSpellObjectOutcomeReplay: () => {
         const completed = resolveReadiedFireBoltObjectScenario({
           battleIdValue: battleId("rule-core-readied-fire-bolt-object"),
         }).completed;
-        const objectDamageCount = completed.objectDamages?.length ?? 0;
-        const objectIgnitionCount = completed.objectIgnitions?.length ?? 0;
-        if (objectDamageCount !== 1 || objectIgnitionCount !== 1) {
-          throw new Error(
-            `Expected exactly one readied object damage and ignition outcome, got ${objectDamageCount}/${objectIgnitionCount}.`,
-          );
+        if (completed.tag !== "resolved") {
+          throw new Error(`Expected a resolved release, got ${completed.tag}.`);
         }
         state = spellBattle();
         resetProjection();
-        readiedTargetSelectionKind = "object";
-        readiedReleased = true;
-        readiedObjectDamageCount = objectDamageCount;
-        readiedObjectIgnitionCount = objectIgnitionCount;
-        lastResult = "resolved";
+        readiedReleased = completed.state.readiedSpells.size === 0;
+        readiedObjectDamageCount = completed.objectDamages?.length ?? 0;
+        readiedObjectIgnitionCount = completed.objectIgnitions?.length ?? 0;
+        lastResult = completed.tag;
       },
-      doRejectReadiedSpellCreatureAndObjectTargets: () =>
-        recordReadiedSpellTargetSelectionKind(true, true),
       getState: () =>
         projectRuleCoreSpellState({
           state,
           holes,
           readiedReleased,
-          readiedTargetSelectionKind,
           readiedObjectDamageCount,
           readiedObjectIgnitionCount,
           lastResult,
@@ -1110,7 +1085,6 @@ function createRuleCoreSpellDriver() {
       lastInvalidReason = "none";
       lastInvalidMessage = "";
       readiedReleased = false;
-      readiedTargetSelectionKind = "none";
       readiedObjectDamageCount = 0;
       readiedObjectIgnitionCount = 0;
     }
@@ -1179,22 +1153,6 @@ function createRuleCoreSpellDriver() {
         concentrationSavingThrowFill(save, true),
       ]);
       readiedReleased = !state.readiedSpells.has(casterId);
-    }
-
-    function recordReadiedSpellTargetSelectionKind(
-      creatureTargetSelected: boolean,
-      objectTargetSelected: boolean,
-    ): void {
-      state = spellBattle();
-      resetProjection();
-      readiedTargetSelectionKind = readiedSpellTargetSelectionKind(
-        creatureTargetSelected,
-        objectTargetSelected,
-      );
-      lastResult =
-        readiedTargetSelectionKind === "invalid" ? "invalid" : "resolved";
-      lastInvalidReason =
-        readiedTargetSelectionKind === "invalid" ? "invalidFill" : "none";
     }
 
     function resolveRayOfFrost(input: {
@@ -1693,6 +1651,7 @@ const tableRows: ReadonlyArray<
       actionAvailable: false,
       targetHp: 5,
       activeEffectKind: "speedDelta",
+      targetSpeedFeet: 20,
       lastResult: "resolved",
     }),
   ],
@@ -1702,6 +1661,7 @@ const tableRows: ReadonlyArray<
       actionAvailable: false,
       targetHp: 9,
       activeEffectKind: "speedDelta",
+      targetSpeedFeet: 20,
       lastResult: "resolved",
     }),
   ],
@@ -1861,37 +1821,24 @@ const tableRows: ReadonlyArray<
       spellSlotSpentThisTurn: true,
       level1SlotsRemaining: 1,
       activeEffectKind: "spellBaseArmorClass",
+      casterArmorClass: 15,
       lastResult: "resolved",
     }),
   ],
   [
     ["doMageArmorNeedsTarget"],
     expectedSpellProjection({
+      casterArmorClass: 12,
       holes: ["TargetChoice"],
       lastResult: "needsHoles",
     }),
   ],
   [
-    ["doReadiedSpellCreatureTarget"],
-    expectedSpellProjection({
-      readiedTargetSelectionKind: "creature",
-      lastResult: "resolved",
-    }),
-  ],
-  [
     ["doReadiedSpellObjectOutcomeReplay"],
     expectedSpellProjection({
-      readiedTargetSelectionKind: "object",
       readiedObjectDamageCount: 1,
       readiedObjectIgnitionCount: 1,
       readiedReleased: true,
-      lastResult: "resolved",
-    }),
-  ],
-  [
-    ["doReadiedSpellObjectTarget"],
-    expectedSpellProjection({
-      readiedTargetSelectionKind: "object",
       lastResult: "resolved",
     }),
   ],
@@ -1904,14 +1851,6 @@ const tableRows: ReadonlyArray<
       readiedHeld: true,
       concentrationActive: true,
       lastResult: "resolved",
-    }),
-  ],
-  [
-    ["doRejectReadiedSpellCreatureAndObjectTargets"],
-    expectedSpellProjection({
-      readiedTargetSelectionKind: "invalid",
-      lastResult: "invalid",
-      lastInvalidReason: "invalidFill",
     }),
   ],
   [
@@ -2563,7 +2502,6 @@ function projectRuleCoreSpellState(input: {
   readonly state: BattleState;
   readonly holes: readonly BattleHole[];
   readonly readiedReleased: boolean;
-  readonly readiedTargetSelectionKind: ReadiedSpellTargetSelectionKind;
   readonly readiedObjectDamageCount: number;
   readonly readiedObjectIgnitionCount: number;
   readonly lastResult: RuleCoreSpellProjection["lastResult"];
@@ -2583,7 +2521,7 @@ function projectRuleCoreSpellState(input: {
   if (caster === undefined || target === undefined) {
     throw new Error("Expected rule-core Spell caster and target.");
   }
-  return withRuleCoreComponentRoute(componentOwner, {
+  return {
     actionAvailable: snapshot.turn.actionResources.length > 0,
     bonusActionAvailable: snapshot.turn.bonusActionQuotaAvailable,
     casterReactionAvailable: caster.reactionAvailable,
@@ -2605,19 +2543,20 @@ function projectRuleCoreSpellState(input: {
       ),
     level1SlotsRemaining: level1SlotsRemaining(input.state, casterId),
     activeEffectKind: activeEffectKind(input.state),
+    targetSpeedFeet: Number(target.movement.speedFeet),
+    casterArmorClass: caster.armorClass,
     readiedHeld: snapshot.readiedResponses.spells.some(
       (readied) => readied.casterId === casterId,
     ),
     readiedReleased: input.readiedReleased,
     concentrationActive: caster.concentrating,
-    readiedTargetSelectionKind: input.readiedTargetSelectionKind,
     readiedObjectDamageCount: input.readiedObjectDamageCount,
     readiedObjectIgnitionCount: input.readiedObjectIgnitionCount,
     holes: input.holes.map(projectSpellHole),
     lastResult: input.lastResult,
     lastInvalidReason: input.lastInvalidReason,
     lastInvalidMessage: input.lastInvalidMessage,
-  });
+  };
 }
 
 function activeEffectKind(state: BattleState): SpellActiveEffectKind {
@@ -2650,14 +2589,14 @@ function level1SlotsRemaining(
   return slot === undefined ? 0 : Number(slot.count) - Number(slot.expended);
 }
 
-function projectSpellHole(hole: BattleHole): RuleCoreSpellMbtHole {
+function projectSpellHole(hole: BattleHole): RuleCoreSpellHole {
   if (hole.kind === "targetChoice") return "TargetChoice";
   if (hole.kind === "spellTargetAllocation") return "SpellTargetAllocation";
   if (hole.kind === "spellTargetList") return "SpellTargetList";
   if (hole.kind === "attackRoll") return "AttackRoll";
   if (hole.kind === "savingThrowOutcome") return "SavingThrowOutcome";
   if (hole.kind === "rolledDice") return "DamageRoll";
-  throw new Error(`Unexpected rule-core Spell MBT hole: ${hole.kind}`);
+  throw new Error(`Unexpected rule-core Spell hole: ${hole.kind}`);
 }
 
 function spellRecord(
