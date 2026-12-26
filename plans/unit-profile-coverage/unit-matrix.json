@@ -71415,7 +71415,7 @@
           "slot-scaled Radiant damage (2d10 base, +1d10 per slot level above 2)",
           "Magic-action beam reposition up to 60 feet via moonbeamReposition command with caller-supplied movement fill",
           "failed-save shape-shift rider through the shared shape-shift runtime state: supported class-feature and spell-effect shape-shifted targets revert to true form across all Moonbeam save triggers, and successful saves do not revert",
-          "Moonbeam-owned shape-shift suppression prevents supported shape-shifting while the target remains in that Cylinder",
+          "Moonbeam-owned shape-shift suppression prevents supported shape-shifting while the target remains in that Cylinder, except for a target that the failed save dropped to 0 Hit Points (issue #1595)",
           "explicit moonbeamCylinderExit cleanup and spell cleanup clear Moonbeam shape-shift suppression",
           "Concentration and duration cleanup removing the moonbeam effect and its area"
         ],
