@@ -40,7 +40,7 @@ const {
 } = require("./qnt-import-closure.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
-const BUDGET_FILES = 13;
+const BUDGET_FILES = 8;
 
 const PURE_VOCABULARY_LEAF_MODULES = new Map([
   [
@@ -548,16 +548,12 @@ function runImportRuleSelfTest() {
         { imports: index + 1 < size ? [`link-${index + 1}`] : [] },
       ]),
     );
-  expectFailures(
-    "13 files",
-    fixtureDriverFailures(chainOf(13), ["link-0"]),
-    [],
-  );
-  const overBudget = fixtureDriverFailures(chainOf(14), ["link-0"]);
-  expectFailures("14 files", overBudget, [
-    "fixture.mbt.qnt: imports 14 files (counted budget 13).",
+  expectFailures("8 files", fixtureDriverFailures(chainOf(8), ["link-0"]), []);
+  const overBudget = fixtureDriverFailures(chainOf(9), ["link-0"]);
+  expectFailures("9 files", overBudget, [
+    "fixture.mbt.qnt: imports 9 files (counted budget 8).",
   ]);
-  for (let index = 0; index < 14; index += 1) {
+  for (let index = 0; index < 9; index += 1) {
     if (!overBudget[0].includes(`${br}/link-${index}.qnt`)) {
       throw new Error(
         `Self-test failed: over-budget failure does not name link-${index}`,
