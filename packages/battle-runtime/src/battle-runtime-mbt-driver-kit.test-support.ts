@@ -5822,7 +5822,6 @@ function createAdrenalineRushDriverWithRoute<
   return defineDriver(schema, () => {
     let session = adrenalineRushBattle();
     let state = session.state;
-    let subject = adrenalineRushDashSubject(session);
     let lastResult: AdrenalineRushMbtProjection["lastResult"] = "init";
     let lastInvalidReason: AdrenalineRushMbtProjection["lastInvalidReason"] =
       "";
@@ -5831,7 +5830,6 @@ function createAdrenalineRushDriverWithRoute<
     function reset(): void {
       session = adrenalineRushBattle();
       state = session.state;
-      subject = adrenalineRushDashSubject(session);
       lastResult = "init";
       lastInvalidReason = "";
       route = initialAdrenalineRushRoute();
@@ -5894,7 +5892,7 @@ function createAdrenalineRushDriverWithRoute<
         recordResult(
           resolveBattleSubject({
             state,
-            subject,
+            subject: adrenalineRushDashSubject(session),
             fills: [],
           }),
           FEATURE_DASH_TEMPORARY_HIT_POINT_RESOLVED_OWNERS,
@@ -5904,7 +5902,7 @@ function createAdrenalineRushDriverWithRoute<
         recordResult(
           resolveBattleSubject({
             state,
-            subject,
+            subject: adrenalineRushDashSubject(session),
             fills: [],
           }),
           FEATURE_DASH_TEMPORARY_HIT_POINT_STALE_OWNERS,
