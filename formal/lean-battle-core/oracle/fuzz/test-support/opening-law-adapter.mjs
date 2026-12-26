@@ -12,6 +12,8 @@ export class Battle {
   }
   observe() { return { actor: "actor", creatures: {} }; }
   reactionAdmissions() { return []; }
+  // This protocol fault fixture supplies no resource-opening profile.
+  resourceOpening() { return undefined; }
 }
 export function opening(battle) {
   const sheet = battle.setup.roster[0].sheet;
