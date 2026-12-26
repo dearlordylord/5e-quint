@@ -181,7 +181,7 @@ describe.each(SURFACES)(
             const burned = await table.act(casts("Sacred Flame"), [
               castsAt(HERO),
               savingThrow,
-              ifAsked(rollsTwos),
+              ifAsked(rollsSpellDamage(2)),
             ]);
             const lost = full - Number(hitPointsOf(burned, HERO));
             expect(lost).toBe(level === 6 ? 0 : 2);
