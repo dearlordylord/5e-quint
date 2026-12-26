@@ -91,7 +91,11 @@ async function opensSave(
     hole.kind === "abilityChoice"
       ? { value: "wis" }
       : (touches(TARGET)(hole) ?? castsAt(TARGET)(hole));
+  let beforeCast = (await table.played("read_battle_state", {})).operation
+    .result.envelope.checkpoint;
   const open = async () => {
+    beforeCast = (await table.played("read_battle_state", {})).operation.result
+      .envelope.checkpoint;
     const act = (await table.acts()).find(castsSpell(spell));
     if (act === undefined) throw new Error(`Expected offered ${spell}.`);
     if (surface === "regular") {
@@ -122,7 +126,7 @@ async function opensSave(
     };
   };
   const initial = await open();
-  if (initial.kind === "offered") return initial;
+  if (initial.kind === "offered") return { ...initial, beforeCast };
   let selected = initial.played;
   const { actionCancellation } = Schema.decodeUnknownSync(CancellationSchema)(
     (await table.call("read_battle_state", {})).json,
@@ -133,10 +137,14 @@ async function opensSave(
       actionCancellation.arguments,
     );
     expect(cancelled.refused).toBe(false);
+    expect(
+      (await table.played("read_battle_state", {})).operation.result.envelope
+        .checkpoint.combatants,
+    ).toEqual(beforeCast.combatants);
     await table.endTurn();
     await table.endTurn();
     const reopened = await open();
-    if (reopened.kind === "offered") return reopened;
+    if (reopened.kind === "offered") return { ...reopened, beforeCast };
     selected = reopened.played;
   } else {
     expect(actionCancellation.reason).toBe("revealedDefense");
@@ -152,6 +160,7 @@ async function opensSave(
   return {
     hole,
     subject: opened.operation.result.envelope.frontier.replaySubject,
+    beforeCast,
   };
 }
 
@@ -184,7 +193,11 @@ describe.each(SURFACES)("a species' spell save on %s", (surface) => {
   it.each(CASES)("$species saves against $spell", async (scenario) => {
     await Table.open(surface, async (table) => {
       await startsBattle(table, scenario);
-      const { hole, subject } = await opensSave(table, scenario, surface);
+      let { hole, subject, beforeCast } = await opensSave(
+        table,
+        scenario,
+        surface,
+      );
       const projected = Schema.decodeUnknownSync(ModesSchema)(
         hole,
       ).targetRollModes.find(({ targetId }) => targetId === TARGET)?.rollMode;
@@ -206,6 +219,8 @@ describe.each(SURFACES)("a species' spell save on %s", (surface) => {
               { tag: "multiple", first: 2, second: 21, rollMode: "advantage" },
             ]
           : [{ tag: "multiple", first: 2, second: 20, rollMode: "advantage" }];
+      const beforeWrong = (await table.played("read_battle_state", {}))
+        .operation.result.envelope.checkpoint.combatants;
       for (const wrong of wrongRolls) {
         const refused = await table.call(
           surface === "chatgpt" ? "provide_battle_input" : "fill_battle_hole",
@@ -219,15 +234,36 @@ describe.each(SURFACES)("a species' spell save on %s", (surface) => {
             .operation.result.result;
           expect(result?.tag, result?.message).toBe("invalid");
         }
+        expect(
+          (await table.played("read_battle_state", {})).operation.result
+            .envelope.checkpoint.combatants,
+        ).toEqual(beforeWrong);
       }
       const { actionCancellation } = Schema.decodeUnknownSync(
         CancellationSchema,
       )((await table.call("read_battle_state", {})).json).operation.result;
-      expect(actionCancellation.kind).toBe("unavailable");
-      if (actionCancellation.kind === "unavailable")
+      if (actionCancellation.kind === "available") {
+        const cancelled = await table.call(
+          actionCancellation.tool,
+          actionCancellation.arguments,
+        );
+        expect(cancelled.refused).toBe(false);
+        expect(
+          (await table.played("read_battle_state", {})).operation.result
+            .envelope.checkpoint.combatants,
+        ).toEqual(beforeCast.combatants);
+        await table.endTurn();
+        await table.endTurn();
+        ({ hole, subject, beforeCast } = await opensSave(
+          table,
+          scenario,
+          surface,
+        ));
+      } else {
         expect(["revealedDefense", "noPendingTransaction"]).toContain(
           actionCancellation.reason,
         );
+      }
       const saved = await table.answer(
         subject,
         saveAnswer(hole, scenario.spell, correctRoll),

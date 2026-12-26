@@ -128,15 +128,27 @@ async function criticalAttack(
     choosesForceTarget,
     critical,
   ];
+  const offered = await table.act(match, answers);
+  expect(offered.operation.result.result?.tag).toBe("needsHoles");
+  expect(offered.operation.result.envelope.frontier.kind).toBe(
+    "interruptDecision",
+  );
+  expect(offered.operation.result.envelope.frontier.decisionHole).toMatchObject(
+    {
+      trigger: "attackHit",
+      eligibleResponders: [TARGET],
+    },
+  );
+  expect(
+    offered.operation.result.envelope.frontier.choices?.some(
+      ({ choice }) =>
+        choice?.subject?.command === "castTriggeredReactionSpell" &&
+        choice.subject.reactorId === TARGET,
+    ),
+  ).toBe(true);
+  expect(hp(offered)).toBe(hp(before));
   let played: Played;
   if (shield) {
-    const offered = await table.act(match, answers);
-    expect(
-      offered.operation.result.envelope.frontier.choices?.some(
-        ({ choice }) =>
-          choice?.subject?.command === "castTriggeredReactionSpell",
-      ),
-    ).toBe(true);
     // Shield is legal against a critical hit; its AC bonus cannot stop the20.
     await expect(
       table.react(offered, "castTriggeredReactionSpell", []),
@@ -148,9 +160,19 @@ async function criticalAttack(
       )?.reactionAvailable,
     ).toBe(false);
   } else {
-    await expect(table.act(match, answers)).rejects.toThrow("Nobody answers");
+    await expect(table.passes(offered, [])).rejects.toThrow("Nobody answers");
     played = await table.played("read_battle_state", {});
+    expect(
+      played.operation.result.envelope.checkpoint.combatants.find(
+        ({ combatantId }) => combatantId === TARGET,
+      ),
+    ).toEqual(
+      before.operation.result.envelope.checkpoint.combatants.find(
+        ({ combatantId }) => combatantId === TARGET,
+      ),
+    );
   }
+  expect(hp(played)).toBe(hp(before));
   const { holes, replaySubject } = played.operation.result.envelope.frontier;
   const hole = holes?.find(({ kind }) => kind === "rolledDice");
   if (hole === undefined)
@@ -174,6 +196,10 @@ async function criticalAttack(
         Schema.decodeUnknownSync(PlayedSchema)(refused.json).operation.result
           .result?.tag,
       ).toBe("invalid");
+    expect(
+      (await table.played("read_battle_state", {})).operation.result.envelope
+        .checkpoint.combatants,
+    ).toEqual(played.operation.result.envelope.checkpoint.combatants);
   }
   const resolved = await table.answer(replaySubject, {
     kind: "rolledDice",
@@ -192,6 +218,7 @@ describe.each(SURFACES)("Spiritual Weapon criticals on %s", (surface) => {
     async (level) => {
       await Table.open(surface, async (table) => {
         await startsBattle(table);
+        const beforeCast = await table.played("read_battle_state", {});
         await expect(
           table.act(castsWithSlot(level), [
             ifAsked(doesNotSeeTheCasting),
@@ -206,6 +233,10 @@ describe.each(SURFACES)("Spiritual Weapon criticals on %s", (surface) => {
           actionCancellation.arguments,
         );
         expect(cancelled.refused).toBe(false);
+        expect(
+          (await table.played("read_battle_state", {})).operation.result
+            .envelope.checkpoint.combatants,
+        ).toEqual(beforeCast.operation.result.envelope.checkpoint.combatants);
         await table.endTurn();
         await table.endTurn();
         await criticalAttack(table, castsWithSlot(level), level, surface, true);

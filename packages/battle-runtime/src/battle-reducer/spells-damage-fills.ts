@@ -2023,6 +2023,17 @@ function spellDamageRollOwnerOptionsIssue(
   return null;
 }
 
+const criticalDamageProcedures: ReadonlySet<
+  RuntimeDamageSpellProcedure["procedure"]
+> = new Set([
+  "heldLightHurl",
+  "spellAttackSequence",
+  "spellAttackDamage",
+  "spellCreatedHeldObjectAttack",
+  "spatialMeleeSpellAttackProxy",
+  "attackBurstSaveDamage",
+]);
+
 export function validateSpellDamageFill(
   fill: Extract<BattleFill, { readonly kind: "rolledDice" }>,
   invocation: RuntimeDamageSpellProcedure,
@@ -2121,13 +2132,7 @@ export function validateSpellDamageFill(
       invocation.procedure === "repeatedDamageAllocation"
         ? damage.expr.dice * invocation.targeting.repeatedEffectCount
         : damage.expr.dice *
-          ((invocation.procedure === "heldLightHurl" ||
-            invocation.procedure === "spellAttackSequence" ||
-            invocation.procedure === "spellAttackDamage" ||
-            invocation.procedure === "spellCreatedHeldObjectAttack" ||
-            invocation.procedure === "spatialMeleeSpellAttackProxy" ||
-            invocation.procedure === "attackBurstSaveDamage") &&
-          critical
+          (criticalDamageProcedures.has(invocation.procedure) && critical
             ? 2
             : 1),
     dieSize: damage.expr.dieSize,
