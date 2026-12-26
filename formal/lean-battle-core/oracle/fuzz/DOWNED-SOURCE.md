@@ -14,6 +14,14 @@ a Skeleton as the second target, rolls, and completes the attack. The Skeleton
 loses 4 HP. Both branches retain the primary hit's damage. This follows A190's
 distinction between a fresh attack and work that has already begun.
 
+A third branch starts the Ranger at 5 HP and accepts the same Rebuke. The Ranger
+is left at 1 HP and is still offered Horde Breaker, so losing the offer to any
+Reaction fails the test.
+
+The same rule, without the fork and replay controls, is also held by the Vitest
+test `is no longer offered Horde Breaker after Hellish Rebuke` in
+`packages/battle-runtime/src/action-after-reaction.test.ts`, which CI runs.
+
 The source plant builds a separate engine in memory. It bypasses exactly the
 `followUpAttackIsLost` early return, only for the downed Ranger's Horde Breaker.
 The build requires one source match. The run requires the branch to be reached

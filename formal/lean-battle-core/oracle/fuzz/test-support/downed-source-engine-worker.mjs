@@ -38,8 +38,8 @@ function unchangedAfterRefusal(battle, attempt) {
   evidence.refusals.push({ resolution: last.result.resolution, sameSession: true, samePending: true, sameToken: true });
 }
 
-function pendingRebuke() {
-  const battle = new Battle(fixture);
+function pendingRebuke(rangerHp = 1) {
+  const battle = new Battle({ ...fixture, roster: fixture.roster.map((member) => member.id === "ranger" ? { ...member, hp: rangerHp } : member) });
   battle.onAccepted = checkTransition;
   battle.onRoll = checkRoll;
   battle.onQuestionCount = checkQuestionCount;
@@ -52,7 +52,7 @@ function pendingRebuke() {
   const choice = battle.pending.frontier.choices.find((offered) => offered.subject?.reactorId === "caster" && offered.subject.command === "castTriggeredReactionSpell");
   assert.ok(choice, "the engine offers the admitted Warlock's real after-damage reaction");
   assert.equal(battle.pending.frontier.decisionHole.trigger, "afterDamage");
-  assert.equal(hp(battle, "ranger"), 1);
+  assert.equal(hp(battle, "ranger"), rangerHp);
   assert.equal(hp(battle, "caster"), 6);
   const root = { fixtureOccurrence: evidence.roots.length + 1, actorId: "ranger", primaryTargetId: "caster", secondTargetId: "second", subject: attack.subject, reactionSubject: choice.subject };
   assert.equal(root.reactionSubject.reactorId, "caster");
@@ -128,8 +128,14 @@ function healthy() {
   checkFreshHordeBreaker(replay.root, replay.records);
   checkFreshHordeBreaker(replay.root, replay.records);
   assert.deepEqual(br.snapshotBattle(replay.battle.session.state), br.snapshotBattle(taken.session.state), "fresh exact-prefix replay reaches the same actual terminal snapshot");
+  const spared = pendingRebuke(5);
+  command(spared.battle, "hellish-rebuke");
+  command(spared.battle, "d20 1");
+  command(spared.battle, "dice 2 2");
+  assert.equal(hp(spared.battle, "ranger"), 1);
+  assert.ok(holeIs(spared.battle, decisionId), "a Ranger whom the Rebuke leaves at 1 Hit Point is still offered Horde Breaker");
   assert.equal(globalThis.__downedSourcePlantReached ?? 0, 0);
-  evidence.controls = { declinedSiblingCompletedThenDiscarded: true, takenSiblingNoFollowUp: true, pendingSourceUnchanged: true, freshPrefixReplay: true, repeatedPureCheck: true };
+  evidence.controls = { declinedSiblingCompletedThenDiscarded: true, takenSiblingNoFollowUp: true, pendingSourceUnchanged: true, freshPrefixReplay: true, repeatedPureCheck: true, sparedAtOneHitPointStillOffered: true };
 }
 
 function planted() {
