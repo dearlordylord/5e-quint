@@ -177,7 +177,13 @@ module battleRuntimeSanctuarySelectedIdentityRouteMbt {
       AreaEffectExcludedRouteSurface,
       List(
         startRoute,
-        discoverWard(noHoles, BattleAreaShapeOwner),
+        // Nobody has said yet whom the area covers, so the act is discovered
+        // as any spell with a saving throw.
+        routeDiscoverBattleActs(
+          SaveGatedSpellRouteSubject,
+          Set(SavingThrowOutcomeHoleKind),
+          BattleSpellSlotAndActionEconomyOwner,
+        ),
         resolveWardWithoutFill(noHoles, BattleAreaShapeOwner),
       ),
     ),

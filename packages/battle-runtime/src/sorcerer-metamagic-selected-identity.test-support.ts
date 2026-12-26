@@ -15,6 +15,7 @@ import {
 import {
   type BattleFill,
   type BattleHole,
+  type CombatantId,
   type BattleReducerRouteEvent,
   type BattleState,
   type CharacterBattleMetamagicOptionFact,
@@ -28,7 +29,6 @@ import { battleReducerRouteEventsForDiscoveredAct } from "./battle-reducer/reduc
 import type { BattleActDiscoveryCandidate } from "./battle-state-execution.ts";
 import {
   attackRollFill,
-  battleProcedureExecutionRefForSpellHoleForTest,
   battleAreaId,
   battleId,
   characterSeed,
@@ -47,6 +47,7 @@ import {
   wizardId,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import { spellTargetListFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { characterSpellProcedureExecution } from "./character-execution-admission.ts";
 
 function spellInvocationForAct(
@@ -721,6 +722,20 @@ export function observeCarefulCommandNoEffectRoute(
   ];
 }
 
+// Heightened Spell gives the chosen target Disadvantage (classes.md).
+function requireDisadvantageOn(hole: BattleHole, targetId: CombatantId): void {
+  if (
+    hole.kind !== "savingThrowOutcome" ||
+    !hole.targetRollModes.some(
+      (projection) =>
+        projection.targetId === targetId &&
+        projection.rollMode === "disadvantage",
+    )
+  ) {
+    throw new Error("Expected Disadvantage for the Heightened Spell target.");
+  }
+}
+
 export function resolveHeightenedBurningHands(state: BattleState): BattleState {
   const act = heightenedBurningHandsAct(state);
   const heightenedTarget = targetFill(
@@ -741,6 +756,7 @@ export function resolveHeightenedBurningHands(state: BattleState): BattleState {
     battleResolutionHolesForTest(awaitingSave),
     "savingThrowOutcome",
   );
+  requireDisadvantageOn(savingThrow, skeletonId);
   const savingThrowFill: Extract<
     BattleFill,
     { readonly kind: "savingThrowOutcome" }
@@ -826,6 +842,7 @@ function resolveHeightenedStagedConditionSubject(state: BattleState) {
     battleResolutionHolesForTest(awaitingSave),
     "savingThrowOutcome",
   );
+  requireDisadvantageOn(savingThrow, skeletonId);
   const resolved = requireResolved(
     resolveBattleSubject({
       state,
@@ -1077,18 +1094,12 @@ export function resolveHeightenedSaveGatedConditionEndTurnSave(
     findHole(act.initialHoles, "targetChoice"),
     skeletonId,
   );
-  const target = {
-    kind: "spellTargetList" as const,
-    holeId: targetHole.holeId,
-    value: { targetIds: [skeletonId, secondSkeletonId] },
-    spatialFacts: [skeletonId, secondSkeletonId].map((targetId) => ({
-      kind: "spellTarget" as const,
-      casterId: wizardId,
-      targetId,
-      sourceProcedureRef:
-        battleProcedureExecutionRefForSpellHoleForTest(targetHole),
-    })),
-  };
+  const target = spellTargetListFill(
+    targetHole,
+    wizardId,
+    "blindness_deafness",
+    [skeletonId, secondSkeletonId],
+  );
   const condition = {
     kind: "conditionChoice" as const,
     holeId: conditionHole.holeId,
@@ -1875,7 +1886,7 @@ function carefulBurningHandsMixedSaveFill(
 function targetListFill(
   holes: readonly BattleHole[],
   label: string,
-  _spellId:
+  spellId:
     | "bless"
     | "burning_hands"
     | "compelledNextTurnBehavior"
@@ -1889,17 +1900,7 @@ function targetListFill(
   if (hole === undefined || hole.kind !== "spellTargetList") {
     throw new Error(`Expected ${label} target-list hole.`);
   }
-  return {
-    kind: "spellTargetList",
-    holeId: hole.holeId,
-    value: { targetIds },
-    spatialFacts: targetIds.map((targetId) => ({
-      kind: "spellTarget",
-      casterId: wizardId,
-      targetId,
-      sourceProcedureRef: battleProcedureExecutionRefForSpellHoleForTest(hole),
-    })),
-  };
+  return spellTargetListFill(hole, wizardId, spellId, targetIds);
 }
 
 function commandOptionFill(

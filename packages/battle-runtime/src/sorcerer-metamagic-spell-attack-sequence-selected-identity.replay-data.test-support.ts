@@ -1,4 +1,3 @@
-// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.METAMAGIC_QUICKENED_CAST_GOVERNOR
 // RAW trace:
 // - .references/srd-5.2.1/classes.md#Level 2: Metamagic:
 //   selected Metamagic options spend Sorcery Points from the shared pool.
@@ -20,7 +19,8 @@ export const sorcererMetamagicSpellAttackSequenceSelectedIdentityReplay = {
   describeLabel:
     "Sorcerer Metamagic spell attack sequence selected identity replay",
   taskId: "L3MMETA-07-QUICKENED-NEXT-PROCEDURE-SLICE",
-  initialProjection: {
+  initialProjection: projectBattleState(sorcererMetamagicBattle(), "init"),
+  expectedInitialProjection: {
     magicActionAvailable: true,
     bonusActionAvailable: true,
     sorceryPointsRemaining: 4,

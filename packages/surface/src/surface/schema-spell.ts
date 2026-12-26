@@ -4292,7 +4292,7 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
         }),
         Schema.Struct({
           kind: Schema.Literal("negate_named_effect"),
-          spellId: surfaceReference(Schema.String, "spell-reference"),
+          spellId: surfaceDependency(Schema.String, "spell-reference"),
           scope: Schema.Literals(["damage_only", "all_effects"]),
         }),
         Schema.Struct({

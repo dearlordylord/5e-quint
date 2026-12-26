@@ -84,7 +84,6 @@ import {
   type RuntimeExecutableDamageSpellProcedure,
 } from "./spells-holes-fills.ts";
 import type { SpellFillSet } from "./spells-resolve-fill-set.ts";
-import { endHeldLightSpellEffect } from "./spells-holes-fills.ts";
 
 type SpellProcedureActionCostOverride = "magicAction" | "bonusAction";
 
@@ -137,16 +136,6 @@ type ObjectTargetSpellAttackCoreResult =
       readonly objectDamages: readonly BattleObjectDamageOutcome[];
       readonly objectIgnitions: readonly BattleObjectIgnitionOutcome[];
     };
-
-export function stateAfterResolvedHeldLightHurl(
-  state: BattleState,
-  actorId: CombatantId,
-  invocation: BattleExecutableSpellInvocation,
-): BattleState {
-  return invocation.procedure === "heldLightHurl"
-    ? endHeldLightSpellEffect(state, actorId, invocation)
-    : state;
-}
 
 export function resolveDirectCastObjectTarget(
   input: DirectCastObjectTargetInput,
@@ -419,11 +408,7 @@ function resolveObjectTargetSpellAttackCore(
   if (!hit) {
     return {
       tag: "terminal",
-      state: stateAfterResolvedHeldLightHurl(
-        postAttackHitUsesState,
-        input.actorId,
-        input.invocation,
-      ),
+      state: postAttackHitUsesState,
       objectDamages: [],
       objectIgnitions: [],
     };
@@ -575,11 +560,7 @@ function resolveObjectTargetSpellAttackCore(
 
   return {
     tag: "terminal",
-    state: stateAfterResolvedHeldLightHurl(
-      lit,
-      input.actorId,
-      input.invocation,
-    ),
+    state: lit,
     objectDamages: [objectDamage],
     objectIgnitions,
   };

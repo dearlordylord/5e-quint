@@ -406,8 +406,9 @@ function resolveReplayedSubject(
 
 /**
  * The battle a replay's question waits on. An attack replays from its roll, or
- * its hit's order from the step a window stopped it at, and a spell's cast
- * replays from its start, unless its attacks report how far they got. The
+ * its hit's order from the step a window stopped it at, a compelled flight or
+ * approach from its route, and a spell's cast replays from its start, unless
+ * its attacks report how far they got. The
  * things after that point run again with each answer (a spell's cost, a use's
  * effect, what a hit does): the question waits on the battle as the window left
  * it, not with those things done. The next answer would otherwise do them a
@@ -428,10 +429,24 @@ function replayQuestionState(
     subjectContinuationPhaseFor(result.state, subject)
       .acceptedAttackBurstAttack === undefined;
   return attackHitOrderProgress !== undefined ||
-    attackReplaysFromItsRoll(subject) ||
+    replaysFromItsWindow(subject) ||
     castReplaysFromItsStart
     ? replayState
     : result.state;
+}
+
+/**
+ * An attack replays from its roll. A compelled flight or approach replays from
+ * its route: what it did after the window (it ended the command, and its End
+ * Turn) runs again with each answer.
+ */
+function replaysFromItsWindow(subject: BattleSubject): boolean {
+  return (
+    attackReplaysFromItsRoll(subject) ||
+    (subject.tag === "runtimeCommand" &&
+      (subject.command === "executeCompelledFlee" ||
+        subject.command === "executeCompelledApproach"))
+  );
 }
 
 /** An attack without a spell. A Reaction attack keeps its own battle to wait on. */
