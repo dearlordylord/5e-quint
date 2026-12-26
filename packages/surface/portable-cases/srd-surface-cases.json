@@ -132407,6 +132407,13 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[74].mechanics.grants[1].spellId",
+              "targetKind": "unit",
+              "targetId": "magic_missile",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[75].mechanics.effects[1].spellId",
               "targetKind": "unit",
               "targetId": "bless",

@@ -589,6 +589,36 @@ describe("portable SRD Surface boundary", () => {
       throw new Error("Portable cases lost the canonical dependency fixture");
     }
 
+    expect(
+      normalizeIssues(allDependenciesCase.expected.production.issues),
+    ).toEqual(normalizeIssues(allDependenciesCase.expected.independent.issues));
+
+    if (
+      !("input" in allDependenciesCase) ||
+      !isRecord(allDependenciesCase.input)
+    ) {
+      throw new Error("Canonical dependency fixture must have an object input");
+    }
+    const units = allDependenciesCase.input.units;
+    if (!Array.isArray(units)) throw new Error("Expected catalog units");
+    const broochIndex = units.findIndex(
+      (unit: unknown) =>
+        isRecord(unit) && unit.id === "magic_item_brooch_of_shielding",
+    );
+    expect(broochIndex).toBeGreaterThanOrEqual(0);
+    expect(
+      units.some(
+        (unit: unknown) => isRecord(unit) && unit.id === "magic_missile",
+      ),
+    ).toBe(false);
+    expect(allDependenciesCase.expected.independent.issues).toContainEqual({
+      code: "dangling-authored-dependency",
+      path: `$.units[${broochIndex}].mechanics.grants[1].spellId`,
+      targetKind: "unit",
+      targetId: "magic_missile",
+      relation: "spell-reference",
+    });
+
     const roleKey = (
       sourceKind: string,
       path: string,
