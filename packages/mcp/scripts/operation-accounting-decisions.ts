@@ -5142,6 +5142,19 @@ export const OPERATION_ACCOUNTING = {
         "hillsTumbleDamageDealtEntry",
       ),
     ),
+    giantAncestryDamageTaken: account(
+      "continuation",
+      "giantAncestryDamageTaken",
+      at(
+        "packages/battle-runtime/src/battle-reducer/stones-endurance.ts",
+        "stonesEnduranceChoices",
+      ),
+      REASONS.unitContinuation,
+      at(
+        "packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts",
+        "resolveReactionRollOrDamageReduction",
+      ),
+    ),
     huntersPrey: account(
       "continuation",
       "huntersPrey",

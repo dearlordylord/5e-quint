@@ -148,7 +148,6 @@
   "druid_wild_resurgence unit-feature.spell-slot-feature-use-exchange battle",
   "druid_wild_shape character-creation.class-feature-resource-projection sheet subset",
   "druid_wild_shape character-sheet.class-feature-use-count-resource sheet subset",
-  "druid_wild_shape unit-feature.druid-wild-shape-known-form battle subset",
   "dwarf_dwarven_resilience unit-feature.passive-damage-resistance battle",
   "dwarf_dwarven_resilience unit-feature.passive-saving-throw-roll-mode battle",
   "dwarf_dwarven_toughness character-creation.hit-point-maximum-projection battle",
