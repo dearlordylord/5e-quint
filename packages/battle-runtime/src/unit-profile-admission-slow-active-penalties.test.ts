@@ -26,7 +26,6 @@ import * as Result from "effect/Result";
 import { describe, expect, test } from "vitest";
 import { collectedArmorClass } from "./battle-reducer/armor-class-collector.ts";
 import { combatantCanTakeReactions } from "./battle-reducer/creature-state.ts";
-import { SAVE_GATED_TURN_CONSTRAINT_SOMATIC_FAILURE_PERCENT } from "./battle-reducer/domain-constants.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import {
   AGAINST_NONMAGICAL_EFFECT,
@@ -726,7 +725,7 @@ describe("Task 12 deterministic Slow active-penalties admission", () => {
       expect.objectContaining({
         actorId: spellTargetId,
         sourceProcedureRef: act.subject.procedureRef,
-        failurePercent: SAVE_GATED_TURN_CONSTRAINT_SOMATIC_FAILURE_PERCENT,
+        failurePercent: 25, // .references/srd-5.2.1/spells.md:5048
         activeEffectSources: [
           {
             sourceProcedureRef: slowEffect?.sourceProcedureRef,
