@@ -5031,8 +5031,8 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-enlarge-reduce.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/quickened-spell-governor.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/quickened-spell-governor.test.ts"
         }
       ]
     },
@@ -5348,8 +5348,7 @@
       "id": "spell.invocation-magic-suppression-action-interdiction",
       "profileKind": "spell-invocation",
       "qntOwners": [
-        "packages/battle-runtime/battle-runtime-magic-suppression.qnt",
-        "packages/battle-runtime/battle-runtime-magic-suppression-action-interdiction.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-magic-suppression.qnt"
       ],
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-state-execution.ts",
@@ -5371,8 +5370,8 @@
           "ownerPath": "packages/battle-runtime/battle-runtime-magic-suppression-tests.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/antimagic-field-action-interdiction.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/antimagic-field-action-interdiction-table.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -5384,8 +5383,7 @@
       "id": "spell.invocation-magic-suppression-magical-effect-interdiction",
       "profileKind": "spell-invocation",
       "qntOwners": [
-        "packages/battle-runtime/battle-runtime-magic-suppression.qnt",
-        "packages/battle-runtime/battle-runtime-magic-suppression-magical-effect-interdiction.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-magic-suppression.qnt"
       ],
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/magic-suppression-magical-effect-interdiction.ts",
@@ -5405,8 +5403,8 @@
           "ownerPath": "packages/battle-runtime/battle-runtime-magic-suppression-tests.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/antimagic-field-magical-effect-interdiction.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/antimagic-field-magical-effect-interdiction-table.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -6471,8 +6469,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-class-action-features.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ]
     },
@@ -8331,8 +8329,8 @@
           "ownerPath": "packages/battle-runtime/src/stat-block-spell-invocation.mbt.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution-table.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -8367,8 +8365,8 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-concentration-source-lifecycle-examples.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/stat-block-spell-concentration.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-spell-concentration.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -8448,8 +8446,8 @@
           "ownerPath": "packages/battle-runtime/src/stat-block-spellcasting-limited-group.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution-table.test.ts"
         }
       ]
     },
@@ -8491,12 +8489,12 @@
           "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-at-will-spellcasting-group-examples.qnt"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/stat-block-at-will-spellcasting-group.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-at-will-spellcasting-group.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution-table.test.ts"
         }
       ]
     },
@@ -14017,7 +14015,6 @@
         "profileId": "spell.invocation-magic-suppression-action-interdiction",
         "profileKind": "spell-invocation",
         "qntOwners": [
-          "packages/battle-runtime/battle-runtime-magic-suppression-action-interdiction.mbt.qnt",
           "packages/battle-runtime/battle-runtime-magic-suppression.qnt"
         ]
       },
@@ -14034,7 +14031,6 @@
         "profileId": "spell.invocation-magic-suppression-magical-effect-interdiction",
         "profileKind": "spell-invocation",
         "qntOwners": [
-          "packages/battle-runtime/battle-runtime-magic-suppression-magical-effect-interdiction.mbt.qnt",
           "packages/battle-runtime/battle-runtime-magic-suppression.qnt"
         ]
       },
@@ -43783,7 +43779,7 @@
           "taskId": "L13UG-A18"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3PUTB-01-ROGUE-STEADY-AIM-RUNTIME"
         }
@@ -43817,8 +43813,8 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-class-action-features.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
             }
           ]
         }
@@ -44814,8 +44810,8 @@
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-enlarge-reduce.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/quickened-spell-governor.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/quickened-spell-governor.test.ts"
             }
           ]
         },
@@ -57653,8 +57649,7 @@
           "id": "spell.invocation-magic-suppression-action-interdiction",
           "profileKind": "spell-invocation",
           "qntOwners": [
-            "packages/battle-runtime/battle-runtime-magic-suppression.qnt",
-            "packages/battle-runtime/battle-runtime-magic-suppression-action-interdiction.mbt.qnt"
+            "packages/battle-runtime/battle-runtime-magic-suppression.qnt"
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-state-execution.ts",
@@ -57676,8 +57671,8 @@
               "ownerPath": "packages/battle-runtime/battle-runtime-magic-suppression-tests.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/antimagic-field-action-interdiction.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/antimagic-field-action-interdiction-table.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -57689,8 +57684,7 @@
           "id": "spell.invocation-magic-suppression-magical-effect-interdiction",
           "profileKind": "spell-invocation",
           "qntOwners": [
-            "packages/battle-runtime/battle-runtime-magic-suppression.qnt",
-            "packages/battle-runtime/battle-runtime-magic-suppression-magical-effect-interdiction.mbt.qnt"
+            "packages/battle-runtime/battle-runtime-magic-suppression.qnt"
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/magic-suppression-magical-effect-interdiction.ts",
@@ -57710,8 +57704,8 @@
               "ownerPath": "packages/battle-runtime/battle-runtime-magic-suppression-tests.qnt"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/antimagic-field-magical-effect-interdiction.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/antimagic-field-magical-effect-interdiction-table.test.ts"
             },
             {
               "kind": "runtime-test",

@@ -109,7 +109,7 @@
             "witnessKinds": {
               "contract-test": 21,
               "deterministic-qnt-replay": 4,
-              "focused-mbt": 14,
+              "focused-mbt": 13,
               "runtime-test": 58
             }
           },
@@ -570,7 +570,7 @@
             "witnessKinds": {
               "contract-test": 21,
               "deterministic-qnt-replay": 7,
-              "focused-mbt": 14,
+              "focused-mbt": 13,
               "runtime-test": 58
             }
           },
@@ -1050,7 +1050,7 @@
             "witnessKinds": {
               "contract-test": 23,
               "deterministic-qnt-replay": 11,
-              "focused-mbt": 34,
+              "focused-mbt": 33,
               "runtime-test": 94
             }
           },
@@ -1445,7 +1445,7 @@
             "witnessKinds": {
               "contract-test": 23,
               "deterministic-qnt-replay": 12,
-              "focused-mbt": 34,
+              "focused-mbt": 33,
               "runtime-test": 96
             }
           },
@@ -1854,7 +1854,7 @@
             "witnessKinds": {
               "contract-test": 25,
               "deterministic-qnt-replay": 14,
-              "focused-mbt": 36,
+              "focused-mbt": 35,
               "runtime-test": 107
             }
           },
@@ -2299,7 +2299,7 @@
             "witnessKinds": {
               "contract-test": 32,
               "deterministic-qnt-replay": 15,
-              "focused-mbt": 36,
+              "focused-mbt": 35,
               "runtime-test": 109
             }
           },
@@ -2759,7 +2759,7 @@
             "witnessKinds": {
               "contract-test": 35,
               "deterministic-qnt-replay": 15,
-              "focused-mbt": 36,
+              "focused-mbt": 35,
               "runtime-test": 112
             }
           },
@@ -3233,7 +3233,7 @@
             "witnessKinds": {
               "contract-test": 35,
               "deterministic-qnt-replay": 15,
-              "focused-mbt": 36,
+              "focused-mbt": 35,
               "runtime-test": 112
             }
           },
@@ -3708,7 +3708,7 @@
             "witnessKinds": {
               "contract-test": 35,
               "deterministic-qnt-replay": 15,
-              "focused-mbt": 36,
+              "focused-mbt": 35,
               "runtime-test": 112
             }
           },
@@ -4180,7 +4180,7 @@
             "witnessKinds": {
               "contract-test": 35,
               "deterministic-qnt-replay": 15,
-              "focused-mbt": 36,
+              "focused-mbt": 35,
               "runtime-test": 114
             }
           },
