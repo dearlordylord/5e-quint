@@ -1004,7 +1004,9 @@ export function persistentAreaEntryOrStartSaveNotDueReason(
     return MAGIC_SUPPRESSION_MAGICAL_EFFECT_INTERDICTION_MESSAGE;
   }
   if (effect.savedThisTurn.includes(actorId)) {
-    return "This area's save was already resolved for this target this turn.";
+    return effect.kind === "persistentAreaSaveComposite"
+      ? "persistent-area save-composite save was already resolved for this target this turn."
+      : "PersistentAreaSaveConditionEscape Restraint save was already resolved for this target this turn.";
   }
   if (trigger === "startsTurnInArea") {
     return persistentAreaTurnStartNotDueReason(state, effect, actorId);

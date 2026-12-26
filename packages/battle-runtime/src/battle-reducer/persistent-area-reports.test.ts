@@ -405,7 +405,7 @@ test.each(entryStartAreas)(
       combatants: new Map(standing.state.combatants).set(TARGET, {
         ...target,
         hp: Hp(0),
-        zeroHpLifecycle: { policy: "diesAtZeroHp" as const, dead: true },
+        zeroHpLifecycle: { policy: "diesAtZeroHp" as const },
       }),
     };
     const suppressed = battleStateWithAllocatedEffectForTest({
