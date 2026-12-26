@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 process.env.ORACLE_REAL_ENGINE = process.env.ORACLE_ENGINE;
 process.env.ORACLE_ENGINE = fileURLToPath(new URL("./test-support/repeated-grovel-engine.mjs", import.meta.url));
 const { repeatGrovel } = await import("./test-support/repeated-grovel-engine.mjs");
-const { Battle, play, apply } = await import("../adapters/ts.mjs");
+const { Battle, play, apply, answerAll } = await import("../adapters/ts.mjs");
 const { Duel } = await import("./duel.mjs");
 const { checkAutomaticWork, LawViolation } = await import("./laws.mjs");
 const fixture = JSON.parse(fs.readFileSync(new URL("../cases/port-command-grovel.json", import.meta.url), "utf8"));
@@ -62,23 +62,27 @@ for (let i = 0; i < 81; i++) {
 }
 assert.equal(manual.automaticWork, 0, "81 genuine manual turn submissions do not spend the automatic allowance");
 
-// A real zone command queues its target saves. Fork before its dice are supplied:
+// A real zone command queues its target saves. Fork while the first save is pending:
 // the copied task must submit against the fork, leaving the source pending.
 repeatGrovel(1);
 const zoneFixture = JSON.parse(fs.readFileSync(new URL("../cases/port-cloudkill.json", import.meta.url), "utf8"));
 const source = new Battle(zoneFixture);
 source.onAutomaticWork = checkAutomaticWork;
-apply(source, "cloudkill ogre");
+apply(source, "cloudkill ogre fighter");
 assert.ok(source.queue.length > 0, "real zone command retained a queued save");
 const sourceSession = source.session, sourcePending = source.pending, sourceWork = source.automaticWork;
+const pendingBefore = structuredClone(source.pending);
 const queued = source.fork();
-const outcome = play(queued, ["dice 1 1 1 1 1", "d20 2"]);
-assert.equal(outcome.result, "accepted", outcome.raw);
+for (let answers = 0; queued.pending; answers++) {
+  assert.ok(answers < 20, "the clean queued-save fixture must complete");
+  answerAll(queued, queued.propose(() => 1));
+}
 assert.equal(queued.pending, null, "the fork completed its queued target save");
 assert.equal(queued.queue.length, 0);
 assert.ok(queued.automaticWork > 0, "queued engine work spends the executing fork allowance");
 assert.equal(source.session, sourceSession);
 assert.equal(source.pending, sourcePending);
+assert.deepEqual(source.pending, pendingBefore, "answering the fork cannot mutate the source pending-answer container");
 assert.equal(source.automaticWork, sourceWork);
 assert.ok(source.queue.length > 0, "draining the fork did not drain the source queue");
 

@@ -1180,7 +1180,7 @@ class Battle {
   /** A battle that goes on from here by itself. The engine's sessions are never changed. */
   fork() {
     const twin = Object.assign(Object.create(Battle.prototype), this);
-    return Object.assign(twin, { targets: new Map(this.targets), seen: new Map(this.seen), queue: [...this.queue], auto: [], automaticWork: 0, automaticOrigin: false });
+    return Object.assign(twin, { pending: this.pending && { ...this.pending }, targets: new Map(this.targets), seen: new Map(this.seen), queue: [...this.queue], auto: [], automaticWork: 0, automaticOrigin: false });
   }
 
   /** Charges of what is held, or 1 for a potion that is still there. */
