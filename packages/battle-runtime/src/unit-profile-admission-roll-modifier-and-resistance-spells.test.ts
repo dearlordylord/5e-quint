@@ -269,7 +269,10 @@ describe("SRDINV30B deterministic roll modifier Spell Unit admission", () => {
         on: ["attack_roll", "saving_throw"],
         delta: { dice: 1, dieSize: 4, sign: "+" },
         skillFilter: { kind: "none" },
-        expiresAt: { kind: "concentration", combatantId: spellCasterId },
+        expiresAt: finiteConcentrationForTest(spellCasterId, {
+          unit: "minute",
+          amount: 1,
+        }),
       }),
     );
   });
@@ -360,7 +363,10 @@ describe("SRDINV30B deterministic roll modifier Spell Unit admission", () => {
       expect.objectContaining({
         sourceProcedureRef: act.subject.procedureRef,
         sourceCombatantId: spellCasterId,
-        expiresAt: { kind: "concentration", combatantId: spellCasterId },
+        expiresAt: finiteConcentrationForTest(spellCasterId, {
+          unit: "minute",
+          amount: 1,
+        }),
       }),
     ]);
     expect(
@@ -826,7 +832,10 @@ describe("SRDINV30B deterministic roll modifier Spell Unit admission", () => {
         on: ["ability_check"],
         delta: { dice: 10, dieSize: 1, sign: "+" },
         skillFilter: { kind: "fixed", skill: "stealth" },
-        expiresAt: { kind: "concentration", combatantId: spellCasterId },
+        expiresAt: finiteConcentrationForTest(spellCasterId, {
+          unit: "hour",
+          amount: 1,
+        }),
       }),
     );
     expect(
@@ -947,10 +956,10 @@ describe("SRDINV30B deterministic roll modifier Spell Unit admission", () => {
         sourceCombatantId: spellCasterId,
         mode: "advantage",
         ability: "dex",
-        expiresAt: {
-          kind: "concentration",
-          combatantId: spellCasterId,
-        },
+        expiresAt: finiteConcentrationForTest(spellCasterId, {
+          unit: "hour",
+          amount: 1,
+        }),
       }),
     );
     expect(
@@ -1067,7 +1076,10 @@ describe("SRDINV30B deterministic roll modifier Spell Unit admission", () => {
       on: ["ability_check"] as const,
       delta: { kind: "fixedNumber" as const, amount: 10, sign: "-" as const },
       skillFilter: { kind: "fixed" as const, skill: "perception" as const },
-      expiresAt: { kind: "concentration" as const, combatantId: spellCasterId },
+      expiresAt: finiteConcentrationForTest(spellCasterId, {
+        unit: "minute",
+        amount: 1,
+      }),
     };
     expect(
       resolved.state.combatants.get(spellTargetId)?.activeEffects,
@@ -1417,7 +1429,10 @@ describe("SRDINV30B deterministic roll modifier Spell Unit admission", () => {
         damageType: "bludgeoning",
         amount: { dice: 1, dieSize: 4 },
         usedThisTurn: false,
-        expiresAt: { kind: "concentration", combatantId: spellCasterId },
+        expiresAt: finiteConcentrationForTest(spellCasterId, {
+          unit: "minute",
+          amount: 1,
+        }),
       }),
     );
   });

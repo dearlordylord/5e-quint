@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import * as Result from "effect/Result";
 import { NO_SAVE_METAMAGIC_SELECTIONS } from "./battle-reducer/spells-damage-fills.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -350,7 +351,17 @@ describe("SRDINV30E deterministic Faerie Fire Spell Unit admission", () => {
       throw new Error("Expected Faerie Fire to resolve.");
     }
     expect(resolved.state.combatants.get(spellCasterId)?.activeEffects).toEqual(
-      [],
+      [
+        expect.objectContaining({
+          kind: "spellConcentrationDuration",
+          sourceProcedureRef: act.subject.procedureRef,
+          sourceCombatantId: spellCasterId,
+          expiresAt: finiteConcentrationForTest(spellCasterId, {
+            unit: "minute",
+            amount: 1,
+          }),
+        }),
+      ],
     );
     expect(resolved.state.combatants.get(spellTargetId)?.activeEffects).toEqual(
       [
@@ -358,7 +369,10 @@ describe("SRDINV30E deterministic Faerie Fire Spell Unit admission", () => {
           kind: "saveGatedTargetProjection",
           sourceProcedureRef: expect.any(String),
           sourceCombatantId: spellCasterId,
-          expiresAt: { kind: "concentration", combatantId: spellCasterId },
+          expiresAt: finiteConcentrationForTest(spellCasterId, {
+            unit: "minute",
+            amount: 1,
+          }),
         }),
       ],
     );
@@ -370,7 +384,10 @@ describe("SRDINV30E deterministic Faerie Fire Spell Unit admission", () => {
         attachment: { kind: "combatant", combatantId: spellTargetId },
         emission: { kind: "dim", radiusFeet: movementFeet(10) },
         opaqueCoverInteraction: { kind: "doesNotBlockEmission" },
-        expiresAt: { kind: "concentration", combatantId: spellCasterId },
+        expiresAt: finiteConcentrationForTest(spellCasterId, {
+          unit: "minute",
+          amount: 1,
+        }),
       },
     ]);
 
@@ -644,13 +661,36 @@ describe("SRDINV30E deterministic Faerie Fire Spell Unit admission", () => {
     if (resolved.tag !== "resolved") {
       throw new Error("Expected Faerie Fire object outline to resolve.");
     }
+    const concentrationClock = requireCombatant(
+      resolved.state,
+      spellCasterId,
+    ).activeEffects.find(
+      (effect) => effect.kind === "spellConcentrationDuration",
+    );
+    if (concentrationClock === undefined) {
+      throw new Error(
+        "Expected the object's caster-owned Concentration clock.",
+      );
+    }
+    expect(concentrationClock).toMatchObject({
+      sourceProcedureRef: act.subject.procedureRef,
+      sourceCombatantId: spellCasterId,
+      expiresAt: finiteConcentrationForTest(spellCasterId, {
+        unit: "minute",
+        amount: 1,
+      }),
+    });
     expect(resolved.state.objectOutlines).toEqual([
       {
         kind: "saveGatedTargetProjectionObject",
+        concentrationEffectRef: concentrationClock.effectRef,
         objectId,
-        sourceProcedureRef: expect.any(String),
+        sourceProcedureRef: act.subject.procedureRef,
         sourceCombatantId: spellCasterId,
-        expiresAt: { kind: "concentration", combatantId: spellCasterId },
+        expiresAt: finiteConcentrationForTest(spellCasterId, {
+          unit: "minute",
+          amount: 1,
+        }),
       },
     ]);
     expect(resolved.snapshot.lightEmitters).toEqual([
@@ -661,7 +701,10 @@ describe("SRDINV30E deterministic Faerie Fire Spell Unit admission", () => {
         attachment: { kind: "object", objectId },
         emission: { kind: "dim", radiusFeet: movementFeet(10) },
         opaqueCoverInteraction: { kind: "doesNotBlockEmission" },
-        expiresAt: { kind: "concentration", combatantId: spellCasterId },
+        expiresAt: finiteConcentrationForTest(spellCasterId, {
+          unit: "minute",
+          amount: 1,
+        }),
       },
     ]);
     expect(

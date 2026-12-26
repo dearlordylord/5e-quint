@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import {
   BATTLE_WITHOUT_AURAS,
   combatantConditions,
@@ -121,13 +122,19 @@ describe("L12G deterministic Calm Emotions Spell Unit admission", () => {
             kind: "conditionImmunity",
             sourceCombatantId: spellCasterId,
             condition: "charmed",
-            expiresAt: { kind: "concentration", combatantId: spellCasterId },
+            expiresAt: finiteConcentrationForTest(spellCasterId, {
+              unit: "minute",
+              amount: 1,
+            }),
           }),
           expect.objectContaining({
             kind: "conditionImmunity",
             sourceCombatantId: spellCasterId,
             condition: "frightened",
-            expiresAt: { kind: "concentration", combatantId: spellCasterId },
+            expiresAt: finiteConcentrationForTest(spellCasterId, {
+              unit: "minute",
+              amount: 1,
+            }),
           }),
         ],
         rangeFeet: 60,
@@ -213,14 +220,20 @@ describe("L12G deterministic Calm Emotions Spell Unit admission", () => {
           sourceProcedureRef: procedureRef,
           sourceCombatantId: spellCasterId,
           condition: "charmed",
-          expiresAt: { kind: "concentration", combatantId: spellCasterId },
+          expiresAt: finiteConcentrationForTest(spellCasterId, {
+            unit: "minute",
+            amount: 1,
+          }),
         }),
         expect.objectContaining({
           kind: "conditionImmunity",
           sourceProcedureRef: procedureRef,
           sourceCombatantId: spellCasterId,
           condition: "frightened",
-          expiresAt: { kind: "concentration", combatantId: spellCasterId },
+          expiresAt: finiteConcentrationForTest(spellCasterId, {
+            unit: "minute",
+            amount: 1,
+          }),
         }),
       ],
     );
@@ -400,7 +413,15 @@ describe("L12G deterministic Calm Emotions Spell Unit admission", () => {
             firstEffect.sourceProcedureRef === effect.sourceProcedureRef,
         ),
       ),
-    ).toEqual(firstEffects);
+    ).toEqual(
+      firstEffects.map((effect) => ({
+        ...effect,
+        expiresAt: finiteConcentrationForTest(spellCasterId, {
+          unit: "round",
+          amount: 9,
+        }),
+      })),
+    );
     expect(
       requireCombatant(nextCasterTurn.state, spellCasterId).concentration,
     ).not.toBeNull();
@@ -415,6 +436,11 @@ describe("L12G deterministic Calm Emotions Spell Unit admission", () => {
     expect(targetEffects).toHaveLength(4);
     for (const firstEffect of firstEffects) {
       expect(targetEffects).not.toContain(firstEffect);
+      expect(
+        targetEffects.some(
+          (effect) => effect.effectRef === firstEffect.effectRef,
+        ),
+      ).toBe(false);
     }
     expect(
       targetEffects.filter((effect) => bardEffects.includes(effect)),

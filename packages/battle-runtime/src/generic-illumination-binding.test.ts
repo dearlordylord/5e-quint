@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { describe, expect, test } from "vitest";
 import type { SpellRecord } from "@dnd/surface/surface/types";
@@ -82,7 +83,10 @@ describe("generic illumination procedure bindings", () => {
         attachment: { kind: "combatant", combatantId: spellTargetId },
         emission: { kind: "dim", radiusFeet: movementFeet(17) },
         opaqueCoverInteraction: { kind: "doesNotBlockEmission" },
-        expiresAt: { kind: "concentration", combatantId: spellCasterId },
+        expiresAt: finiteConcentrationForTest(spellCasterId, {
+          unit: "minute",
+          amount: 1,
+        }),
       },
       {
         kind: "spellLightEmitter",
@@ -91,7 +95,10 @@ describe("generic illumination procedure bindings", () => {
         attachment: { kind: "object", objectId },
         emission: { kind: "dim", radiusFeet: movementFeet(17) },
         opaqueCoverInteraction: { kind: "doesNotBlockEmission" },
-        expiresAt: { kind: "concentration", combatantId: spellCasterId },
+        expiresAt: finiteConcentrationForTest(spellCasterId, {
+          unit: "minute",
+          amount: 1,
+        }),
       },
     ]);
   });

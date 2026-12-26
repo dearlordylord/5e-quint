@@ -1,3 +1,4 @@
+import { finiteConcentrationForTest } from "./finite-concentration.test-support.ts";
 import { d20TestResolutionId } from "./d20-test-circumstance.ts";
 import {
   endBattleRuntimeTurn,
@@ -643,10 +644,11 @@ function withSourceTurnStartTemporaryHitPoints(
       amount: input.amount ?? 3,
       expiresAt: input.persistWithoutConcentration
         ? { kind: "duration", durationTicks: elapsedTimeTicks(10) }
-        : {
-            kind: "concentration",
-            combatantId: input.concentrationCombatantId ?? spellTargetId,
-          },
+        : // This synthetic simultaneous Temporary Hit Points effect lasts one minute.
+          finiteConcentrationForTest(
+            input.concentrationCombatantId ?? spellTargetId,
+            { unit: "minute", amount: 1 },
+          ),
     },
   });
 }

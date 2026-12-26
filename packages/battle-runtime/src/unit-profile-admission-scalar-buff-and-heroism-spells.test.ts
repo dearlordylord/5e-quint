@@ -3545,14 +3545,20 @@ describe("SRDINV30D deterministic Heroism Spell Unit admission", () => {
         sourceProcedureRef: act.subject.procedureRef,
         sourceCombatantId: spellCasterId,
         condition: "frightened",
-        expiresAt: { kind: "concentration", combatantId: spellCasterId },
+        expiresAt: finiteConcentrationForTest(spellCasterId, {
+          unit: "minute",
+          amount: 1,
+        }),
       }),
       expect.objectContaining({
         kind: "turnStartTemporaryHitPoints",
         sourceProcedureRef: act.subject.procedureRef,
         sourceCombatantId: spellCasterId,
         amount: 3,
-        expiresAt: { kind: "concentration", combatantId: spellCasterId },
+        expiresAt: finiteConcentrationForTest(spellCasterId, {
+          unit: "minute",
+          amount: 1,
+        }),
       }),
     ]);
     const heroismEffectRefs =

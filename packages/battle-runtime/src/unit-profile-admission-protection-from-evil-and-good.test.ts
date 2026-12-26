@@ -285,7 +285,10 @@ describe("SRDINV30C deterministic Protection from Evil and Good admission", () =
             ],
           },
         ],
-        expiresAt: { kind: "concentration", combatantId: spellCasterId },
+        expiresAt: finiteConcentrationForTest(spellCasterId, {
+          unit: "minute",
+          amount: 10,
+        }),
       }),
     );
     expect(resolved.routeEvents).toEqual(
