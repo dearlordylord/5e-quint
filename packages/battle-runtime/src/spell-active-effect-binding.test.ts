@@ -15,7 +15,7 @@ function retainedCasting() {
   const concentration = battle.state.combatants.get(
     statBlockConcentrationCasterId,
   )?.concentration;
-  if (concentration === undefined)
+  if (concentration === undefined || concentration === null)
     throw new Error("Expected retained Concentration casting.");
   return {
     state: battle.state,
