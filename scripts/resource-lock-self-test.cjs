@@ -574,6 +574,30 @@ const QUEUE_SCENARIOS = {
       await later.release();
     },
   ],
+  "a stopped command of an older revision holds up nobody": [
+    2,
+    async ({ start, assertLog }, [one, two, three]) => {
+      const a = start("a", one);
+      await a.runs();
+      const older = start("older", two, {
+        wrapper: "older/with-resource-lock.sh",
+      });
+      await older.says("older revision waits");
+      const pid = wrapperPid(older.child);
+      process.kill(pid, "SIGSTOP");
+      try {
+        const later = start("later", three);
+        await later.runs();
+        assertLog("a-start", "later-start");
+        await later.release();
+      } finally {
+        process.kill(pid, "SIGCONT");
+      }
+      await a.release();
+      await older.runs();
+      await older.release();
+    },
+  ],
   "commands that overlap do not use up the wait for an older revision": [
     2,
     async ({ start, assertLog }, [one, two, three]) => {

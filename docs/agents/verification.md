@@ -49,8 +49,10 @@ stop a `:body` script from running under the wrong wrapper.
 
 A worktree whose script is older than the queue still works. Its command runs
 alone. Commands that joined the queue after it started let it go first, but each
-for at most 15 minutes at the head of the queue. Those before it go first. Two
-older commands still win against each other at random.
+for at most 15 minutes at the head of the queue. Time beside a running command
+that has a share doesn't count, because no older command could start then. A
+stopped older command is passed over. Commands that joined the queue before it
+started go first. Two older commands still win against each other at random.
 On macOS each command runs in its own container, where older commands can't be
 seen: if several commands may run, a steady flow of them can keep older ones out.
 

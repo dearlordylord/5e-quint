@@ -178,7 +178,7 @@ is_my_turn() {
 # with-resource-lock.sh without the queue.
 older_revision_patience_seconds=900
 older_revisions_are_served() {
-  local pid start_time file has_shared_lock path
+  local pid stat_fields state start_time file has_shared_lock path
   # Beside a command with a share no older one could run, so that time doesn't count.
   for path in "$queue_directory"/share-*; do
     [[ -e "$path" ]] || continue
@@ -189,7 +189,10 @@ older_revisions_are_served() {
     return 0
   fi
   for pid in $(pgrep -f with-resource-lock.sh || true); do
-    start_time="$(supervision_process_start_time "$pid" 2>/dev/null)" || continue
+    stat_fields="$(supervision_process_stat_fields "$pid" 2>/dev/null)" || continue
+    read -r state _ start_time <<<"$stat_fields"
+    # A stopped one can't take its turn, so every head would wait in vain.
+    [[ "$state" != [Tt] ]] || continue
     (( start_time < ticket_time )) || continue
     has_shared_lock=false
     for file in "/proc/$pid/fd"/*; do
