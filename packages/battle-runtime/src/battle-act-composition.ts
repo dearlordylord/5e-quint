@@ -1555,6 +1555,16 @@ function spellProcedurePresentationText(
     : directSpellProcedurePresentationText(state, context, invocation, subject);
 }
 
+function selectedSpellPresentationName(
+  invocation: AuthoredSelectedSpellInvocation,
+): string {
+  return invocation.procedure === "movableLightManifestation" &&
+    invocation.operation === "create" &&
+    invocation.access.tag === "statBlockCantrip"
+    ? `${invocation.spell.name} (${invocation.form === "separateLights" ? "separate lights" : "combined Medium form"})`
+    : invocation.spell.name;
+}
+
 function directSpellProcedurePresentationText(
   state: BattleState,
   context: BattleRuntimeContext,
@@ -1566,12 +1576,7 @@ function directSpellProcedurePresentationText(
     }
   >,
 ): { readonly label: string; readonly summary: string } | undefined {
-  const spellName =
-    invocation.procedure === "movableLightManifestation" &&
-    invocation.operation === "create" &&
-    invocation.access.tag === "statBlockCantrip"
-      ? `${invocation.spell.name} (${invocation.form === "separateLights" ? "separate lights" : "combined Medium form"})`
-      : invocation.spell.name;
+  const spellName = selectedSpellPresentationName(invocation);
   if (subject.tag === "actionSpell" && subject.mode.tag === "ready") {
     const label = `Ready ${spellName}`;
     return {
@@ -1732,10 +1737,13 @@ function spellPresentationSourceForProcedure(
     ?.spellPresentationSources.filter(
       (source) =>
         source.procedureRef ===
-          (execution.procedure === "spatialMeleeSpellAttackProxy" &&
-          execution.operation === "repositionAndAttack"
-            ? execution.activeEffect.sourceProcedureRef
-            : procedureRef) &&
+          (execution.procedure === "movableLightManifestation" &&
+          execution.operation === "reposition"
+            ? execution.sourceManifestationProcedureRef
+            : execution.procedure === "spatialMeleeSpellAttackProxy" &&
+                execution.operation === "repositionAndAttack"
+              ? execution.activeEffect.sourceProcedureRef
+              : procedureRef) &&
         source.invocation.procedure === execution.procedure,
     );
   return matches?.length === 1 ? matches[0] : undefined;
@@ -1774,17 +1782,32 @@ export function battleSelectedSpellInvocationForProcedure(
   );
 }
 
+function selectedEffectContinuation(
+  execution: BattleSpellProcedureExecution | undefined,
+) {
+  if (execution === undefined) return undefined;
+  switch (execution.procedure) {
+    case "spatialMeleeSpellAttackProxy":
+      return execution.operation === "repositionAndAttack"
+        ? execution
+        : undefined;
+    case "movableLightManifestation":
+      return execution.operation === "reposition" ? execution : undefined;
+    default:
+      return undefined;
+  }
+}
+
 function directSpellPresentationInvocation(
   actor: BattleCreatureState | undefined,
   direct: NonNullable<ReturnType<typeof spellPresentationSourceForProcedure>>,
   procedureRef: BattleProcedureExecutionRef,
 ): AuthoredSelectedSpellInvocation | undefined {
   if (actor?.origin.kind === "statBlock") {
-    const execution = creatureSpellProcedure(actor, procedureRef);
-    if (
-      execution?.procedure === "spatialMeleeSpellAttackProxy" &&
-      execution.operation === "repositionAndAttack"
-    ) {
+    const execution = selectedEffectContinuation(
+      creatureSpellProcedure(actor, procedureRef),
+    );
+    if (execution !== undefined) {
       const candidate = {
         ...execution,
         spell: direct.invocation.spell,

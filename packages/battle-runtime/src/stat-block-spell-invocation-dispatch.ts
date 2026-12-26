@@ -46,27 +46,19 @@ export type StatBlockSpellCastProcedureExecution =
 function isInitialStatBlockSpellProcedure(
   execution: import("./procedure-execution/spell-procedure-execution.ts").SpellProcedureExecution,
 ): execution is StatBlockSpellCastProcedure {
-  if (
-    execution.procedure === "movableLightManifestation" &&
-    !isMovableEmitterForm(execution)
-  )
-    return false;
-  if (
-    !(
-      execution.procedure !== "spawnedCompanionLifecycle" &&
-      !(
-        execution.procedure === "markedDamageRider" &&
-        execution.action === "transfer"
-      ) &&
-      execution.procedure !== "objectContactDamageRepeat" &&
-      !(
-        execution.procedure === "spatialMeleeSpellAttackProxy" &&
-        execution.operation === "repositionAndAttack"
-      )
-    )
-  )
-    return false;
-  return true;
+  switch (execution.procedure) {
+    case "movableLightManifestation":
+      return isMovableEmitterForm(execution);
+    case "spawnedCompanionLifecycle":
+    case "objectContactDamageRepeat":
+      return false;
+    case "markedDamageRider":
+      return execution.action !== "transfer";
+    case "spatialMeleeSpellAttackProxy":
+      return execution.operation !== "repositionAndAttack";
+    default:
+      return true;
+  }
 }
 
 export function isStatBlockSpellCastProcedureExecution(
