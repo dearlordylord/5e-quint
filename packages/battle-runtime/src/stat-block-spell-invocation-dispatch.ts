@@ -7,7 +7,7 @@ import type {
 } from "./procedure-execution/spell-invocation-vocabulary.ts";
 import type { StatBlockSpellCastingSource } from "./procedure-execution/spell-rule-facts.ts";
 import {
-  isLightCreation,
+  isMovableEmitterForm,
   type StatBlockSpellChildSelector,
 } from "./identity.ts";
 
@@ -48,7 +48,7 @@ function isInitialStatBlockSpellProcedure(
 ): execution is StatBlockSpellCastProcedure {
   if (
     execution.procedure === "movableLightManifestation" &&
-    !isLightCreation(execution)
+    !isMovableEmitterForm(execution)
   )
     return false;
   if (

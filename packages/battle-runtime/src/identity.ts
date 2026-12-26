@@ -224,20 +224,20 @@ export const StatBlockSpellInvocationRefSchema = Schema.Struct({
 export type StatBlockSpellInvocationRef =
   typeof StatBlockSpellInvocationRefSchema.Type;
 
-const LightCreation = Schema.Struct({
+const MovableEmitterForm = Schema.Struct({
   procedure: Schema.Literal("movableLightManifestation"),
   operation: Schema.Literal("create"),
   form: Schema.Literals(["separateLights", "combinedMediumForm"]),
 });
-export const isLightCreation = Schema.is(LightCreation);
+export const isMovableEmitterForm = Schema.is(MovableEmitterForm);
 export type StatBlockSpellChildSelector =
   | Exclude<
       import("./character-execution.ts").BattleSpellProcedureKey,
       "movableLightManifestation"
     >
-  | typeof LightCreation.Type;
+  | typeof MovableEmitterForm.Type;
 
-function lightCreationIdentity(selector: typeof LightCreation.Type) {
+function movableEmitterFormIdentity(selector: typeof MovableEmitterForm.Type) {
   return { operation: selector.operation, form: selector.form };
 }
 
@@ -252,7 +252,9 @@ export function statBlockSpellInvocationProcedureRef(
       groupOrdinal: ref.groupOrdinal,
       invocationOrdinal: ref.invocationOrdinal,
       procedure: typeof selector === "string" ? selector : selector.procedure,
-      ...(typeof selector === "string" ? {} : lightCreationIdentity(selector)),
+      ...(typeof selector === "string"
+        ? {}
+        : movableEmitterFormIdentity(selector)),
     }),
   );
 }
@@ -1071,7 +1073,7 @@ function statBlockSpellInvocationProcedureReferenceIsCanonical(
   if (decoded.procedure === "movableLightManifestation") {
     return (
       hasExactKeys(decoded, [...keys, "operation", "form"]) &&
-      isLightCreation(decoded) &&
+      isMovableEmitterForm(decoded) &&
       reference ===
         JSON.stringify({
           kind: "statBlockSpellInvocation",
@@ -1079,7 +1081,7 @@ function statBlockSpellInvocationProcedureReferenceIsCanonical(
           groupOrdinal: decoded.groupOrdinal,
           invocationOrdinal: decoded.invocationOrdinal,
           procedure: decoded.procedure,
-          ...lightCreationIdentity(decoded),
+          ...movableEmitterFormIdentity(decoded),
         })
     );
   }
