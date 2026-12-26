@@ -40,7 +40,7 @@ function prepare(dodge, reckless, omit = false) {
   assert.equal(hole.attack.ability, "str");
   assert.equal(hole.attack.weapon.weaponUnitId, "weapon_longsword");
   assert.equal(hole.attackBonus, 5);
-  assert.equal(hole.rollMode, dodge && !omit ? "disadvantage" : undefined);
+  assert.equal(hole.rollMode, dodge && !omit ? "disadvantage" : undefined, "the engine's question has Disadvantage exactly when the target Dodges");
   const binding = actor.origin.execution.procedureBindings.find((entry) =>
     entry.procedure.kind === "unitFeature" && entry.procedure.execution.kind === "ongoingFeature"
     && entry.procedure.execution.activationTrigger === "firstAttackRoll");
@@ -107,7 +107,7 @@ for (const [name, dodge, reckless] of [["plain", false, false], ["Dodge", true, 
       assert.doesNotMatch(error.raw, /^adapter:/);
       refusals.push({ control: name, mode, reason: error.raw });
       return true;
-    });
+    }, `${name}: the engine must refuse an attack roll in ${mode} mode, the rules give ${context.expectedMode}`);
     assert.equal(retry.battle.session, session);
     assert.equal(retry.battle.pending, pending);
     accept(retry);
