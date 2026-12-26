@@ -1,5 +1,5 @@
-// RAW-COVERAGE: verification-owner:runtime-test RAW-STAT-BLOCK-SPELLCASTING-CONCENTRATION-001
-// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test stat-block.spell-invocation.unrestricted
+// RAW-COVERAGE: verification-owner:runtime-test RAW-STAT-BLOCK-SPELLCASTING-CONCENTRATION-001 RAW-STAT-BLOCK-SPELLCASTING-AT-WILL-GROUP-001
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test stat-block.spell-invocation.unrestricted stat-block.spellcasting.at-will-group
 import { Match } from "effect";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
@@ -10,7 +10,7 @@ import {
   spellTargetListFill,
   savingThrowOutcomeFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
-// KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.SPELLCASTING_CONCENTRATION
+// KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.SPELLCASTING_CONCENTRATION BATTLE.STAT_BLOCK.SPELLCASTING_AT_WILL_GROUP BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED
 
 import { describe, expect, it } from "vitest";
 

@@ -11,7 +11,7 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "80dd54b64baf2bddd9747a08f45bf17e11b72ee9e5fce8c5fecb69a8491ccc39"
+        "sha256": "7fcd081e8897f367e3b3236edb07549792585986abee78279de5386a146b49cf"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
@@ -763,7 +763,7 @@
     "packages/battle-runtime/battle-runtime-warding-bond.qnt",
     "packages/battle-runtime/src/acid-arrow-timing.mbt.test.ts",
     "packages/battle-runtime/src/after-hit-damage-riders.mbt.test.ts",
-    "packages/battle-runtime/src/antimagic-field-action-interdiction-table.test.ts",
+    "packages/battle-runtime/src/antimagic-field-action-interdiction.test.ts",
     "packages/battle-runtime/src/antimagic-field-ongoing-suppression.mbt.test.ts",
     "packages/battle-runtime/src/battle-runtime-dead-creature-turns.test.ts",
     "packages/battle-runtime/src/battle-runtime-hunters-mark-and-hex.test.ts",

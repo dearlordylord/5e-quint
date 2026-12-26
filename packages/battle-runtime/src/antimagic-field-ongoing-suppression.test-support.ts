@@ -42,11 +42,9 @@ import {
   type BattleState,
 } from "./index.ts";
 
-export const antimagicFieldAreaId = battleAreaId(
-  "focused-antimagic-field-area",
-);
+const antimagicFieldAreaId = battleAreaId("focused-antimagic-field-area");
 
-export type SpiritualWeaponEffectRef = Extract<
+type SpiritualWeaponEffectRef = Extract<
   BattleActiveEffect,
   { readonly kind: "spatialMeleeSpellAttackProxy" }
 >["effectRef"];
@@ -57,7 +55,7 @@ export type AntimagicLastResult =
   | "suppressedArtifactSpell"
   | "restored";
 
-export type AntimagicSuppressionSourceKind = Extract<
+type AntimagicSuppressionSourceKind = Extract<
   BattleMagicSuppressionAffectedOngoingSpellEffect["sourceKind"],
   "ordinarySpell" | "artifact"
 >;
@@ -73,7 +71,7 @@ export type AntimagicFieldOngoingSuppressionState = {
   readonly lastResult: AntimagicLastResult;
 };
 
-export type AntimagicRuntimeState = {
+type AntimagicRuntimeState = {
   readonly battle: BattleRuntimeSession;
   readonly lastResult: AntimagicLastResult;
 };
@@ -274,7 +272,7 @@ export function antimagicProjection(
   return projection;
 }
 
-export function antimagicFieldAreaFill(input: {
+function antimagicFieldAreaFill(input: {
   readonly hole: Extract<BattleHole, { readonly kind: "spellAreaChoice" }>;
   readonly affectedOngoingSpellEffects: readonly BattleMagicSuppressionAffectedOngoingSpellEffect[];
 }): Extract<BattleFill, { readonly kind: "spellAreaChoice" }> {
@@ -294,7 +292,7 @@ export function antimagicFieldAreaFill(input: {
   };
 }
 
-export function antimagicAffectedSpiritualWeapon(
+function antimagicAffectedSpiritualWeapon(
   sourceKind: AntimagicSuppressionSourceKind,
   effectRef: SpiritualWeaponEffectRef,
 ): BattleMagicSuppressionAffectedOngoingSpellEffect {
@@ -309,7 +307,7 @@ export function antimagicAffectedSpiritualWeapon(
   };
 }
 
-export function assertSuppressionActiveEffectShape(
+function assertSuppressionActiveEffectShape(
   state: BattleState,
   sourceKind: AntimagicSuppressionSourceKind,
   effectRef: SpiritualWeaponEffectRef,
@@ -337,7 +335,7 @@ export function assertSuppressionActiveEffectShape(
   });
 }
 
-export function antimagicSuppressionEffect(
+function antimagicSuppressionEffect(
   state: BattleState,
 ):
   | Extract<BattleActiveEffect, { readonly kind: "magicSuppressionEmanation" }>
@@ -355,7 +353,7 @@ export function antimagicSuppressionEffect(
   );
 }
 
-export function spatialMeleeSpellAttackProxyActiveEffectTemplate(): Extract<
+function spatialMeleeSpellAttackProxyActiveEffectTemplate(): Extract<
   BattleActiveEffectOccurrenceTemplate,
   { readonly kind: "spatialMeleeSpellAttackProxy" }
 > {
@@ -381,7 +379,7 @@ export function spatialMeleeSpellAttackProxyActiveEffectTemplate(): Extract<
   };
 }
 
-export function requireSpiritualWeaponActiveEffect(state: BattleState) {
+function requireSpiritualWeaponActiveEffect(state: BattleState) {
   const effect = requireCombatant(state, spellCasterId).activeEffects.find(
     (candidate) => candidate.kind === "spatialMeleeSpellAttackProxy",
   );
@@ -391,7 +389,7 @@ export function requireSpiritualWeaponActiveEffect(state: BattleState) {
   return effect;
 }
 
-export function requireResolved(
+function requireResolved(
   result: BattleResolutionResult,
   message: string,
 ): Extract<BattleResolutionResult, { readonly tag: "resolved" }> {

@@ -18,7 +18,6 @@ import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
 import {
-  MAGIC_SUPPRESSION_MAGICAL_EFFECT_INTERDICTION_MESSAGE,
   MAGIC_ITEM_MAGICAL_EFFECT_SOURCE,
   OTHER_MAGICAL_EFFECT_SOURCE,
   SPELL_MAGICAL_EFFECT_SOURCE,
@@ -74,8 +73,141 @@ const channelDivinityUnit = unitLibrary.requireUnit(
   clericChannelDivinityUnitId,
 );
 const preserveLifeUnitRef = preserveLifeUnitRefWithSupport();
+const magicalEffectRefusal =
+  "Magical effects can't target or otherwise affect things inside a magic-suppression area.";
 
 describe("Antimagic Field magical-effect interdiction", () => {
+  // The aura is up in each case; the target stands outside it.
+  test("allows a spell target outside the aura", () => {
+    const session = sessionWithTargetOutsideAura(
+      spellBattle({
+        preparedSpells: [spellRecord(cureWoundsUnitId)],
+        spellSlots: [{ spellLevel: 1, count: 1 }],
+        targetHp: 1,
+        targetMaxHp: 20,
+      }),
+    );
+    const act = spellAct({ session, spellId: cureWoundsUnitId, slotLevel: 1 });
+    const targetHole = requireHole(act.initialHoles, "targetChoice");
+
+    expect(targetHole.choices).toContain(spellTargetId);
+    requireResultHole(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [
+          knownWillingSpellTargetFill(
+            targetHole,
+            cureWoundsUnitId,
+            spellCasterId,
+            spellTargetId,
+          ),
+        ],
+      }),
+      "rolledDice",
+    );
+  });
+
+  test("allows spell area delivery to a creature outside the aura", () => {
+    const session = sessionWithTargetOutsideAura(
+      spellBattle({
+        preparedSpells: [spellRecord(burningHandsUnitId)],
+        spellSlots: [{ spellLevel: 1, count: 1 }],
+      }),
+    );
+    const act = spellAct({
+      session,
+      spellId: burningHandsUnitId,
+      slotLevel: 1,
+    });
+
+    requireResultHole(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [
+          savingThrowOutcomeFill(
+            requireHole(act.initialHoles, "savingThrowOutcome"),
+            [
+              {
+                targetId: spellTargetId,
+                succeeded: false,
+                withoutRoll: true as const,
+              },
+            ],
+          ),
+        ],
+      }),
+      "rolledDice",
+    );
+  });
+
+  test("allows object-contact spell delivery to a creature outside the aura", () => {
+    const session = sessionWithTargetOutsideAura(
+      spellBattle({
+        preparedSpells: [spellRecord(heatMetalUnitId)],
+        spellSlots: [{ spellLevel: 2, count: 1 }],
+        targetHp: 20,
+        targetMaxHp: 20,
+      }),
+    );
+    const act = spellAct({ session, spellId: heatMetalUnitId, slotLevel: 2 });
+    const objectFill = spellManufacturedMetalObjectTargetFill({
+      hole: requireHole(act.initialHoles, "objectTargetChoice"),
+      objectId: battleObjectId("antimagic-field-heat-metal-outside-chain"),
+      spellId: heatMetalUnitId,
+      casterId: spellCasterId,
+    });
+    const contactHole = requireResultHole(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [objectFill],
+      }),
+      "objectContactTargets",
+    );
+
+    expect(contactHole.choices).toContain(spellTargetId);
+    requireResultHole(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [
+          objectFill,
+          spellObjectContactTargetsFill({
+            hole: contactHole,
+            targetIds: [spellTargetId],
+          }),
+        ],
+      }),
+      "rolledDice",
+    );
+  });
+
+  test("allows other magical-effect targets outside the aura", () => {
+    const session = sessionWithTargetOutsideAura(preserveLifeBattle());
+    const act = preserveLifeAct(session);
+    const distribution = requireHole(
+      act.initialHoles,
+      "hitPointHealingDistribution",
+    );
+
+    expect(distribution.choices).toContain(spellTargetId);
+    const result = resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [
+        preserveLifeDistributionFill(distribution, [
+          { targetId: spellTargetId, hitPoints: 1 },
+        ]),
+      ],
+    });
+    if (result.tag !== "resolved") {
+      throw new Error(`Expected Preserve Life to resolve, got ${result.tag}.`);
+    }
+    expect(Number(result.state.combatants.get(spellTargetId)?.hp)).toBe(3);
+  });
+
   test("rejects a spell target selected inside the aura", () => {
     const session = activeAntimagicAuraSession(
       spellBattle({
@@ -169,7 +301,7 @@ describe("Antimagic Field magical-effect interdiction", () => {
     ).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
-      message: MAGIC_SUPPRESSION_MAGICAL_EFFECT_INTERDICTION_MESSAGE,
+      message: magicalEffectRefusal,
     });
   });
 
@@ -224,7 +356,7 @@ describe("Antimagic Field magical-effect interdiction", () => {
     ).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
-      message: MAGIC_SUPPRESSION_MAGICAL_EFFECT_INTERDICTION_MESSAGE,
+      message: magicalEffectRefusal,
     });
   });
 
@@ -309,7 +441,7 @@ describe("Antimagic Field magical-effect interdiction", () => {
     ).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
-      message: MAGIC_SUPPRESSION_MAGICAL_EFFECT_INTERDICTION_MESSAGE,
+      message: magicalEffectRefusal,
     });
   });
 
@@ -349,7 +481,7 @@ describe("Antimagic Field magical-effect interdiction", () => {
     ).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
-      message: MAGIC_SUPPRESSION_MAGICAL_EFFECT_INTERDICTION_MESSAGE,
+      message: magicalEffectRefusal,
     });
   });
 });
@@ -377,6 +509,19 @@ function activeAntimagicAuraSession(
     ...session,
     state,
   });
+}
+
+function sessionWithTargetOutsideAura(
+  session: BattleRuntimeSession,
+): BattleRuntimeSession {
+  return activeAntimagicAuraSession(
+    session,
+    magicSuppressionEmanationMembershipForTest({
+      sourceCombatantId: spellTargetId,
+      originIncluded: false,
+      nonOriginCombatantIds: [],
+    }),
+  );
 }
 
 function preserveLifeBattle(): BattleRuntimeSession {

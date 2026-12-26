@@ -2,12 +2,10 @@ import { unitId } from "@dnd/shared/game-facts";
 import type { StatBlockProcedureEntry } from "@dnd/surface/surface/stat-block-types";
 // RAW-COVERAGE: verification-owner:runtime-test RAW-STAT-BLOCK-SPELLCASTING-AT-WILL-GROUP-001
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test stat-block.spellcasting.at-will-group
-// RAW-COVERAGE: verification-owner:runtime-test RAW-STAT-BLOCK-SPELLCASTING-LIMITED-GROUP-001
-// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test stat-block.spellcasting.limited-group
 // RAW-COVERAGE: verification-owner:runtime-test RAW-STAT-BLOCK-SPELL-INVOCATION-UNRESTRICTED-001
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test stat-block.spell-invocation.unrestricted
 // KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.SPELLCASTING_AT_WILL_GROUP
-// KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.SPELLCASTING_LIMITED_GROUP
+// KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED
 
 import { Result } from "effect";
 import { describe, it, expect } from "vitest";
