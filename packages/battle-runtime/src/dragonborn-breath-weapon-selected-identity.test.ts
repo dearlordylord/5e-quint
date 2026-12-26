@@ -314,9 +314,10 @@ describe("Dragonborn Breath Weapon runtime", () => {
       "unitFeatureDecision",
     );
     expect(secondDecision.holeId).not.toBe(decision.holeId);
-    expect(
+    expectRefusal(
       secondBreath([...primary, unitFeatureDecisionFill(decision, "decline")]),
-    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+      ANSWER_TO_AN_EARLIER_MARK,
+    );
     expect(
       requireResultHole(secondBreath(primary), "unitFeatureDecision")
         .holeInstanceKey,
@@ -345,11 +346,12 @@ describe("Dragonborn Breath Weapon runtime", () => {
     expect(choice.choices).not.toContain(spellTargetId);
     const select = (distance: number) =>
       markedSecondaryTargetFill(choice, distance);
-    expect(apply([...use, select(31)]).tag).toBe("invalid");
+    expectRefusal(apply([...use, select(31)]), SECOND_CREATURE_TOO_FAR);
     const target = [...use, select(30)];
     const dice = requireResultHole(apply(target), "rolledDice");
-    expect(apply([...target, rolledDiceFill(dice, [6, 6])]).tag).toBe(
-      "invalid",
+    expectRefusal(
+      apply([...target, rolledDiceFill(dice, [6, 6])]),
+      WRONG_NUMBER_OF_DICE,
     );
     const settled = requireResolved(
       apply([...target, rolledDiceFill(dice, [6])]),
@@ -1312,6 +1314,28 @@ const ROLL_OUTSIDE_THE_DIE = {
   message: "filled die roll 11 is outside d10",
 };
 
+const ANSWER_TO_AN_EARLIER_MARK = {
+  reason: "invalidFill",
+  message: "Answer the current marked damage decision.",
+};
+
+const SECOND_CREATURE_TOO_FAR = {
+  reason: "invalidFill",
+  message:
+    "Secondary damage requires the Hunter’s sight and the distance from the marked creature to the chosen creature.",
+};
+
+const WRONG_NUMBER_OF_DICE = {
+  reason: "invalidFill",
+  message: "filled dice count does not match current phase",
+};
+
+const NOTHING_DAMAGED = {
+  reason: "invalidFill",
+  message:
+    "Marked damage answers require the spell to deal damage to a marked creature.",
+};
+
 function expectRefusal(
   result: BattleResolutionResult,
   refusal: { readonly reason: string; readonly message: string },
@@ -1476,10 +1500,7 @@ test.each([false, true])(
       total: 1 + attack.attackBonus,
       naturalD20: 1,
     });
-    expect(resolve([target, missed, use])).toMatchObject({
-      tag: "invalid",
-      reason: "invalidFill",
-    });
+    expectRefusal(resolve([target, missed, use]), NOTHING_DAMAGED);
     const choice = requireResultHole(
       resolve([...primary, use]),
       "targetChoice",
@@ -1493,10 +1514,7 @@ test.each([false, true])(
     const prefix = [...primary, use, select];
     const roll = requireResultHole(resolve(prefix), "rolledDice");
     const doubledSecondary = damageRollFillWithGroups(roll, [[2, 3]]);
-    expect(resolve([...prefix, doubledSecondary])).toMatchObject({
-      tag: "invalid",
-      reason: "invalidFill",
-    });
+    expectRefusal(resolve([...prefix, doubledSecondary]), WRONG_NUMBER_OF_DICE);
     const secondary = rolledDiceFill(roll, [3]);
     const direct = settleBattleRuntimeTransaction({
       session: casterTurn,
