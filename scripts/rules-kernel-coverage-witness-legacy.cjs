@@ -64,7 +64,6 @@ const LEGACY_DISCONNECTED_QNT_WITNESSES = [
   "BATTLE.SPELL.SELF_TELEPORT_LIFECYCLE packages/battle-runtime/src/self-teleport-lifecycle.mbt.test.ts packages/battle-runtime/battle-runtime-self-teleport-lifecycle.mbt.qnt",
   "BATTLE.SPELL.SELF_TRANSFORMATION_MODE packages/battle-runtime/src/self-transformation-mode-lifecycle.mbt.test.ts packages/battle-runtime/battle-runtime-self-transformation-mode-lifecycle.mbt.qnt",
   "BATTLE.SPELL.SLEEP_REPEAT_SAVE_LIFECYCLE packages/battle-runtime/src/sleep-repeat-save.mbt.test.ts packages/battle-runtime/battle-runtime-sleep-repeat-save.mbt.qnt",
-  "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE packages/battle-runtime/src/sleet-storm-area-hazard.mbt.test.ts packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.mbt.qnt",
   "BATTLE.SPELL.SPELL_CREATED_HELD_OBJECT_LIFECYCLE packages/battle-runtime/src/spell-created-held-object-lifecycle.mbt.test.ts packages/battle-runtime/battle-runtime-spell-created-held-object-lifecycle.mbt.qnt",
   "BATTLE.SPELL.SPIKE_GROWTH_MOVEMENT_HAZARD packages/battle-runtime/src/spike-growth-movement-hazard.mbt.test.ts packages/battle-runtime/battle-runtime-spike-growth-movement-hazard.mbt.qnt",
   "BATTLE.SPELL.SPIRITUAL_WEAPON_ATTACK_PROXY packages/battle-runtime/src/spiritual-weapon.mbt.test.ts packages/battle-runtime/battle-runtime-spiritual-weapon.mbt.qnt",

@@ -189,6 +189,7 @@ const BATTLE_RUNTIME_LEAF_MODULES = new Set([
   "battle-runtime-route-choice-payloads.qnt",
   "battle-runtime-save-gated-spell-ordering.qnt",
   "battle-runtime-see-invisibility-constants.qnt",
+  "battle-runtime-sleet-storm-battle.qnt",
   "battle-runtime-spell-attack-ordering.qnt",
   "battle-runtime-standing-area-turn.qnt",
   "battle-runtime-stat-block-action-ordering.qnt",
