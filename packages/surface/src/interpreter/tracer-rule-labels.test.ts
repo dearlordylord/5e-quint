@@ -437,14 +437,14 @@ describe("Surface trace rule labels", () => {
     expect(
       describeGrantedSpellTargetRestriction({
         kind: "visible_target_within_feet",
-        feet: 30,
+        feet: DistanceFeet.make(30),
         origin: "spell_sensor",
       }),
     ).toBe("\ntarget: visible target within 30 ft of spell sensor");
     expect(
       describeGrantedSpellTargetRestriction({
         kind: "visible_target_within_feet",
-        feet: 30,
+        feet: DistanceFeet.make(30),
         origin: "caster",
       }),
     ).toBe("\ntarget: visible target within 30 ft of caster");

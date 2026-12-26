@@ -12,10 +12,16 @@ import {
   type ClassName,
   type UnitId as UnitIdType,
 } from "@dnd/shared/game-facts";
-import { ClassLevel, DAMAGE_TYPES, SpellSlotLevel } from "@dnd/shared/types";
+import {
+  ClassLevel,
+  DAMAGE_TYPES,
+  DistanceFeet,
+  SpellSlotLevel,
+} from "@dnd/shared/types";
 
 import { exactOptional } from "./schema-helpers.ts";
 import {
+  SURFACE_SPELL_LEVELS,
   SURFACE_WEAPON_FILTER_CATEGORIES,
   SURFACE_WEAPON_FILTER_SOURCE_ITEM,
   SURFACE_WEAPON_FILTER_SPECIFIC_ITEM,
@@ -780,8 +786,8 @@ export const WeaponDamageSchema = Schema.Union([
 ]);
 
 export const WeaponRangeSchema = Schema.Struct({
-  normal: Schema.Finite,
-  long: Schema.Finite,
+  normal: DistanceFeet,
+  long: DistanceFeet,
 });
 
 export { AmmunitionKindSchema };
@@ -1065,6 +1071,8 @@ export const DiceAmountSchema = Schema.suspend(() =>
   ]),
 ).pipe(Schema.annotate({ identifier: "DiceAmount" }));
 
+const CastingLevelSchema = Schema.Literals(SURFACE_SPELL_LEVELS);
+
 export const SpellAccessModeSchema = Schema.Union([
   Schema.Literals([
     "at_will",
@@ -1078,8 +1086,8 @@ export const SpellAccessModeSchema = Schema.Union([
     kind: Schema.Literal("charge_cast"),
     baseCharges: Schema.Finite,
     perLevelCharges: Schema.Finite,
-    minLevel: Schema.Finite,
-    maxLevel: Schema.Finite,
+    minLevel: CastingLevelSchema,
+    maxLevel: CastingLevelSchema,
   }),
 ]);
 
@@ -1089,7 +1097,7 @@ export const GrantedSpellTargetRestrictionSchema = Schema.Union([
   }),
   Schema.Struct({
     kind: Schema.Literal("visible_target_within_feet"),
-    feet: Schema.Finite,
+    feet: DistanceFeet,
     origin: Schema.Literals(["caster", "spell_sensor"]),
   }),
 ]);

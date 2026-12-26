@@ -1,7 +1,8 @@
 import { Schema } from "effect";
 import { describe, expect, expectTypeOf, test } from "vitest";
 import { UnitId } from "@dnd/shared/game-facts";
-import type { ClassLevel } from "@dnd/shared/types";
+import type { ClassLevel, DistanceFeet } from "@dnd/shared/types";
+import type { SurfaceSpellLevel } from "./surface-vocabulary.ts";
 
 import {
   ClassLevelChoiceCountSchema,
@@ -64,6 +65,22 @@ describe("Surface base schemas", () => {
     );
   }
   test("round trips valid distances and casting levels", () => {
+    const range = decode(WeaponRangeSchema, { normal: 0, long: 30 });
+    expectTypeOf<typeof range.normal>().toEqualTypeOf<DistanceFeet>();
+    expectTypeOf<typeof range.long>().toEqualTypeOf<DistanceFeet>();
+    const encodedRange = Schema.encodeSync(WeaponRangeSchema)(range);
+    expectTypeOf<typeof encodedRange.normal>().toEqualTypeOf<number>();
+    const mode = decode(SpellAccessModeSchema, {
+      kind: "charge_cast",
+      baseCharges: 1,
+      perLevelCharges: 0,
+      minLevel: 0,
+      maxLevel: 9,
+    });
+    if (typeof mode !== "string" && mode.kind === "charge_cast") {
+      expectTypeOf<typeof mode.minLevel>().toEqualTypeOf<SurfaceSpellLevel>();
+      expectTypeOf<typeof mode.maxLevel>().toEqualTypeOf<SurfaceSpellLevel>();
+    }
     for (const feet of [0, 30, Number.MAX_SAFE_INTEGER])
       for (const origin of ["caster", "spell_sensor"]) {
         const input = { kind: "visible_target_within_feet", feet, origin };
