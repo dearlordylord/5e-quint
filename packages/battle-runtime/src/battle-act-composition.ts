@@ -1566,8 +1566,14 @@ function directSpellProcedurePresentationText(
     }
   >,
 ): { readonly label: string; readonly summary: string } | undefined {
+  const spellName =
+    invocation.procedure === "movableLightManifestation" &&
+    invocation.operation === "create" &&
+    invocation.access.tag === "statBlockCantrip"
+      ? `${invocation.spell.name} (${invocation.form === "separateLights" ? "separate lights" : "combined Medium form"})`
+      : invocation.spell.name;
   if (subject.tag === "actionSpell" && subject.mode.tag === "ready") {
-    const label = `Ready ${invocation.spell.name}`;
+    const label = `Ready ${spellName}`;
     return {
       label,
       summary: `${label} for ${readiedSpellTriggerPresentationName(subject.mode.trigger)}.`,
@@ -1578,7 +1584,7 @@ function directSpellProcedurePresentationText(
       invocation.operation === "repositionAndAttack") ||
     invocation.procedure === "spellCreatedHeldObjectAttack"
   ) {
-    const label = `${invocation.spell.name} attack`;
+    const label = `${spellName} attack`;
     return { label, summary: `Make the ${label}.` };
   }
   if (invocation.procedure === "spellHostedWeaponAttack") {
@@ -1590,25 +1596,25 @@ function directSpellProcedurePresentationText(
     );
     if (Result.isFailure(weaponName)) return undefined;
     return {
-      label: `${invocation.spell.name} (${weaponName.success})`,
-      summary: `Cast ${invocation.spell.name} as a cantrip using ${weaponName.success}.`,
+      label: `${spellName} (${weaponName.success})`,
+      summary: `Cast ${spellName} as a cantrip using ${weaponName.success}.`,
     };
   }
   if (invocation.procedure === "spellCreatedHeldObjectReEvoke") {
-    const label = `Re-evoke ${invocation.spell.name}`;
+    const label = `Re-evoke ${spellName}`;
     return { label, summary: `${label}.` };
   }
   if (
     invocation.procedure === "markedDamageRider" &&
     invocation.action === "transfer"
   ) {
-    const label = `Transfer ${invocation.spell.name}`;
+    const label = `Transfer ${spellName}`;
     return { label, summary: `${label} to a new target.` };
   }
   if (subject.tag === "bonusActionDashSpell") {
     return {
-      label: invocation.spell.name,
-      summary: `Use ${invocation.spell.name} and Dash.`,
+      label: spellName,
+      summary: `Use ${spellName} and Dash.`,
     };
   }
   if (subject.metamagic !== undefined) {
@@ -1616,13 +1622,13 @@ function directSpellProcedurePresentationText(
       .map(metamagicSelectionPresentationName)
       .join(" and ");
     return {
-      label: `${invocation.spell.name} — ${metamagic}`,
-      summary: `Use ${invocation.spell.name} with ${metamagic}.`,
+      label: `${spellName} — ${metamagic}`,
+      summary: `Use ${spellName} with ${metamagic}.`,
     };
   }
   return {
-    label: invocation.spell.name,
-    summary: `Use ${invocation.spell.name}.`,
+    label: spellName,
+    summary: `Use ${spellName}.`,
   };
 }
 

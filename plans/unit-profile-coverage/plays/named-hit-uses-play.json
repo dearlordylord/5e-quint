@@ -3,8 +3,41 @@
   "plays": [
     {
       "by": "act",
+      "unitId": "rogue_cunning_action",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
       "unitId": "shield",
       "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "rogue_cunning_action",
+      "place": "battle",
+      "withRecord": [
+        "Take the Attack action with Dagger."
+      ],
+      "withoutRecord": [],
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "rogue_sneak_attack",
+      "place": "battle",
+      "withRecord": 9,
+      "withoutRecord": 5,
       "surfaces": [
         "chatgpt",
         "regular"
