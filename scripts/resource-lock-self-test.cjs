@@ -9,10 +9,13 @@ const {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
+  readlinkSync,
   rmSync,
   writeFileSync,
 } = require("node:fs");
-const { tmpdir } = require("node:os");
+const { once } = require("node:events");
+const { constants, tmpdir } = require("node:os");
 const path = require("node:path");
 
 const repositoryRoot = path.resolve(__dirname, "..");
@@ -213,12 +216,19 @@ function guardedSpawn(root, wrapperName, probeArgs) {
   );
 }
 
-function guardedCommandSpawn(root, wrapperName, command, args, env) {
+function guardedCommandSpawn(
+  root,
+  wrapperName,
+  command,
+  args,
+  env,
+  shellSetup = "",
+) {
   const child = spawn(
     "bash",
     [
       "-c",
-      '. scripts/resource-lock-owner.sh && with_resource_lock_owner "$@"',
+      `${shellSetup}. scripts/resource-lock-owner.sh && with_resource_lock_owner "$@"`,
       "resource-lock-self-test",
       `scripts/${wrapperName}`,
       command,
@@ -299,7 +309,7 @@ function queueScenario(name, temporaryRoot, commands) {
   mkdirSync(directory);
   const logPath = path.join(directory, "log");
   const children = [];
-  const start = (label, worktree, { wrapper, env } = {}) => {
+  const start = (label, worktree, { wrapper, env, shellSetup } = {}) => {
     const child = guardedCommandSpawn(
       worktree,
       wrapper ?? "with-broad-workspace-lock.sh",
@@ -311,6 +321,7 @@ function queueScenario(name, temporaryRoot, commands) {
         DND_VERIFICATION_NEED_GIB: "1",
         ...env,
       },
+      shellSetup,
     );
     children.push(child);
     return {
@@ -351,6 +362,24 @@ function wrapperPid(owner) {
     .split(" ");
   assert.equal(children.length, 1, "the owner shell runs only its wrapper");
   return Number(children[0]);
+}
+
+function ignoresTerminalStop(pid) {
+  const status = readFileSync(`/proc/${pid}/status`, "utf8");
+  const ignored = BigInt(`0x${/^SigIgn:\s+(\w+)$/m.exec(status)[1]}`);
+  return ((ignored >> BigInt(constants.signals.SIGTSTP - 1)) & 1n) === 1n;
+}
+
+function holdsShare(pid) {
+  const directory = `/proc/${pid}/fd`;
+  return readdirSync(directory).some((fd) => {
+    try {
+      return /\/share-\d+-\d+$/.test(readlinkSync(path.join(directory, fd)));
+    } catch (error) {
+      if (error.code === "ENOENT") return false;
+      throw error;
+    }
+  });
 }
 
 const QUEUE_SCENARIOS = {
@@ -417,6 +446,56 @@ const QUEUE_SCENARIOS = {
       await b.release();
       await d.runs();
       await d.release();
+    },
+  ],
+  "Ctrl-Z does not stop a waiting command": [
+    1,
+    async ({ start }, [one, two, three]) => {
+      const a = start("a", one);
+      await a.runs();
+      // The kernel drops the signal in a process group without a parent in its
+      // session, so the waiter needs a group of its own below its shell.
+      const waiter = start("waiter", two, { shellSetup: "set -m; " });
+      await waiter.says("position 1 in the queue of this machine");
+      const later = start("later", three);
+      await later.says("position 2 in the queue of this machine");
+      const pid = wrapperPid(waiter.child);
+      process.kill(pid, "SIGTSTP");
+      await a.release();
+      await waiter.runs();
+      assert.equal(ignoresTerminalStop(pid), false, "a running one can stop");
+      await waiter.release();
+      await later.runs();
+      await later.release();
+    },
+  ],
+  "the head keeps its ticket until it has the shared locks": [
+    3,
+    async ({ start, assertLog }, [one, two]) => {
+      const gitDirectory = path.join(one, ".git");
+      const holder = spawn(
+        "flock",
+        [path.join(gitDirectory, retiredLockNames.at(-1)), "cat"],
+        { stdio: ["pipe", "pipe", "inherit"] },
+      );
+      try {
+        holder.stdin.write("held\n");
+        await once(holder.stdout, "data");
+        const head = start("head", one);
+        await head.says("waiting");
+        const pid = wrapperPid(head.child);
+        await waitFor(() => holdsShare(pid), "the head to take its share");
+        const later = start("later", two);
+        await later.says("position 2 in the queue of this machine");
+        assertLog();
+        holder.stdin.end();
+        await head.runs();
+        await later.runs();
+        await head.release();
+        await later.release();
+      } finally {
+        holder.kill("SIGKILL");
+      }
     },
   ],
   "a command waits for its memory, and smaller ones stay behind it": [
@@ -493,6 +572,27 @@ const QUEUE_SCENARIOS = {
       await older.release();
       await later.runs();
       await later.release();
+    },
+  ],
+  "the head gives way to older revisions for a limited time": [
+    2,
+    async ({ start, assertLog }, [one, two, three]) => {
+      const a = start("a", one);
+      await a.runs();
+      const older = start("older", two, {
+        wrapper: "older/with-resource-lock.sh",
+      });
+      await older.says("older revision waits");
+      const later = start("later", three, {
+        wrapper: "with-impatient-lock.sh",
+      });
+      await later.says("after an older revision's command");
+      await later.runs();
+      assertLog("a-start", "later-start");
+      await a.release();
+      await later.release();
+      await older.runs();
+      await older.release();
     },
   ],
 };
@@ -672,6 +772,22 @@ async function runSelfTest() {
     mkdirSync(path.dirname(olderWrapperPath));
     writeFileSync(olderWrapperPath, OLDER_REVISION_WRAPPER);
     chmodSync(olderWrapperPath, 0o755);
+    const patience = "older_revision_patience_seconds=900";
+    assert.ok(guardSource.includes(patience));
+    for (const [name, source] of [
+      [
+        "with-impatient-resource-lock.sh",
+        guardSource.replace(patience, "older_revision_patience_seconds=2"),
+      ],
+      [
+        "with-impatient-lock.sh",
+        '#!/usr/bin/env bash\nexec "$(dirname -- "$0")/with-impatient-resource-lock.sh" broad "$@"\n',
+      ],
+    ]) {
+      const destination = path.join(root, "scripts", name);
+      writeFileSync(destination, source);
+      chmodSync(destination, 0o755);
+    }
     const detachedProbePath = path.join(root, "scripts", "detached-probe.cjs");
     writeFileSync(
       detachedProbePath,

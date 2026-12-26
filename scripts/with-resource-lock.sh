@@ -66,6 +66,8 @@ handle_signal() {
 trap 'handle_signal 129' HUP
 trap 'handle_signal 130' INT
 trap 'handle_signal 143' TERM
+# Ctrl-Z must not stop a waiting command: it would hold up everyone behind it.
+trap '' TSTP
 
 git_common_dir="$(git rev-parse --path-format=absolute --git-common-dir)"
 (( pending_signal_status == 0 )) || exit "$pending_signal_status"
@@ -170,9 +172,17 @@ is_my_turn() {
 }
 
 # A command of an older revision has no ticket, so its age stands in for one.
-# Without this check, commands that overlap would keep it out for good.
+# Without this check, commands that overlap would keep it out for good. Later
+# commands of older revisions win at random against the one that is waited for,
+# so the wait has a limit. All of this can go once no linked worktree has a
+# with-resource-lock.sh without the queue.
+older_revision_patience_seconds=900
 older_revisions_are_served() {
   local pid start_time file has_shared_lock
+  if (( SECONDS - head_since >= older_revision_patience_seconds )); then
+    announce "waits no longer for commands of older revisions to go first"
+    return 0
+  fi
   for pid in $(pgrep -f with-resource-lock.sh || true); do
     start_time="$(supervision_process_start_time "$pid" 2>/dev/null)" || continue
     (( start_time < ticket_time )) || continue
@@ -212,7 +222,7 @@ take_share() {
 }
 
 # Blocking in flock beats the older commands, which only look every 0.1 s. Those
-# that came first have been served, so the rest came later.
+# that came first have been served or had their time to go first.
 share_with_older_revisions() {
   local lock_fd
   for lock_fd in "$shared_lock_fd" "$retired_heavy_lock_fd" \
@@ -264,12 +274,14 @@ take_ticket "$queue_directory"
 read -r ticket_time _ </proc/uptime
 ticket_time="${ticket_time/./}"
 wait_until is_my_turn "$queue_directory" machine
+head_since=$SECONDS
 wait_until older_revisions_are_served
 
 wait_until has_room
 take_share
 share_with_older_revisions
 exec {ticket_fd}>&-
+trap - TSTP
 
 waited_milliseconds=$(( ( $(date +%s%N) - wait_started_at ) / 1000000 ))
 record_holder "$1"
