@@ -6,7 +6,11 @@ import {
   failsSave,
   rollsSpellDamage,
 } from "./damage-reaction-answers.test-support.ts";
-import { SURFACES, Table } from "./damage-reaction-table.test-support.ts";
+import {
+  ifAsked,
+  SURFACES,
+  Table,
+} from "./damage-reaction-table.test-support.ts";
 
 const PresentedCheckpointSchema = Schema.toCodecIso(
   BattlePresentedSnapshotSchema,
@@ -54,6 +58,55 @@ async function environmentalCheckpoint(table: Table) {
     ).toBe(true);
   }
   return checkpoint;
+}
+
+async function entersWeb(table: Table, surface: string) {
+  if (surface === "chatgpt") {
+    return table.act(
+      ({ label }) => label === "ogre Enters Web",
+      [failsSave("ogre")],
+    );
+  }
+  const { envelope } = Schema.decodeUnknownSync(
+    Schema.Struct({
+      envelope: Schema.Struct({
+        frontier: Schema.Struct({
+          acts: Schema.Array(
+            Schema.Struct({
+              label: Schema.String,
+              subject: Schema.Record(Schema.String, Schema.Unknown),
+              initialHoles: Schema.Array(
+                Schema.Record(Schema.String, Schema.Unknown),
+              ),
+              otherActorIds: Schema.optionalKey(Schema.Array(Schema.String)),
+            }),
+          ),
+        }),
+      }),
+    }),
+  )(await accepted(table, "discover_battle_acts", {}));
+  const offer = envelope.frontier.acts.find(
+    ({ label, subject, otherActorIds }) =>
+      label.endsWith(" Enters Web") &&
+      (subject.actorId === "ogre" || otherActorIds?.includes("ogre")),
+  );
+  const hole = offer?.initialHoles[0];
+  if (offer === undefined || hole === undefined)
+    throw new Error("Expected offered Ogre Web entry save.");
+  const answer = failsSave("ogre")(hole);
+  if (answer === undefined)
+    throw new Error("Expected Web saving throw question.");
+  return table.settle(
+    await table.answer(
+      { ...offer.subject, actorId: "ogre" },
+      {
+        kind: hole.kind,
+        holeId: hole.holeId,
+        ...answer,
+      },
+    ),
+    [],
+  );
 }
 
 async function startsMonsterBattle(table: Table, monster: string) {
@@ -189,9 +242,13 @@ describe.each(SURFACES)("monster lasting spells on %s", (surface) => {
           ],
         );
         if (spell === "Web") {
+          const entered = await entersWeb(table, surface);
+          expect(
+            entered.operation.result.envelope.checkpoint.combatants.find(
+              ({ combatantId }) => combatantId === "ogre",
+            )?.conditions,
+          ).toContain("restrained");
           await table.endTurn();
-          const acts = await table.acts();
-          expect(acts.map(({ label }) => label)).toContain("ogre Enters Web");
           const restrained = await table.act(
             ({ label }) => label === "ogre Starts Its Turn in Web",
             [failsSave("ogre")],
@@ -202,7 +259,25 @@ describe.each(SURFACES)("monster lasting spells on %s", (surface) => {
             )?.conditions,
           ).toContain("restrained");
         }
-        await table.goesOn();
+        if (spell === "Web") {
+          await table.act(
+            ({ label }) => label === "End Turn",
+            [
+              ifAsked((hole) => {
+                if (hole.kind !== "statBlockRechargeRoll") return undefined;
+                const { rechargeTargets } = Schema.decodeUnknownSync(
+                  Schema.Struct({
+                    rechargeTargets: Schema.Array(Schema.String),
+                  }),
+                )(hole);
+                return {
+                  value: rechargeTargets.map((target) => ({ target, roll: 1 })),
+                };
+              }),
+            ],
+          );
+          await accepted(table, "end_battle", {});
+        } else await table.goesOn();
       });
     },
   );
