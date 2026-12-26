@@ -608,13 +608,19 @@ module battleRuntimeCloudkillAreaHazard {
       | _ => state
     }
 
+  // A caster that the damage drops to 0 Hit Points is Incapacitated, which ends
+  // Concentration even when the save succeeded.
   pure def resolveCloudkillSourceConcentrationSavingThrow(
     state: CloudkillSemanticState,
     succeeded: bool,
   ): CloudkillSemanticState =
     match state.pending {
       | CloudkillConcentrationSavingThrowPending(data) =>
-          if (succeeded)
+          if (
+            succeeded and
+            state.casterHitPoints >
+              cloudkillTransactionResolution(data.transaction).casterDamage
+          )
             cloudkillTransactionWithPendingTargets(
               { ...state, pending: NoCloudkillPendingResolution },
               data.trigger,
