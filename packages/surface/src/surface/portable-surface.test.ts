@@ -618,6 +618,17 @@ describe("portable SRD Surface boundary", () => {
       targetId: "magic_missile",
       relation: "spell-reference",
     });
+    const shieldIndex = units.findIndex(
+      (unit: unknown) => isRecord(unit) && unit.id === "shield",
+    );
+    expect(shieldIndex).toBeGreaterThanOrEqual(0);
+    expect(allDependenciesCase.expected.independent.issues).toContainEqual({
+      code: "dangling-authored-dependency",
+      path: `$.units[${shieldIndex}].mechanics.phases[0].effects[1].spellId`,
+      targetKind: "unit",
+      targetId: "magic_missile",
+      relation: "spell-reference",
+    });
 
     const roleKey = (
       sourceKind: string,
