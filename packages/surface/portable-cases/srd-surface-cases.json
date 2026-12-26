@@ -16272,15 +16272,49 @@
                 },
                 {
                   "id": "fires_burn",
-                  "displayName": "Fire's Burn"
+                  "displayName": "Fire's Burn",
+                  "afterHit": {
+                    "trigger": "attack_roll_hit_dealing_damage",
+                    "damage": {
+                      "dice": {
+                        "dice": 1,
+                        "dieSize": 10
+                      },
+                      "damageType": "fire"
+                    }
+                  }
                 },
                 {
                   "id": "frosts_chill",
-                  "displayName": "Frost's Chill"
+                  "displayName": "Frost's Chill",
+                  "afterHit": {
+                    "trigger": "attack_roll_hit_dealing_damage",
+                    "damage": {
+                      "dice": {
+                        "dice": 1,
+                        "dieSize": 6
+                      },
+                      "damageType": "cold"
+                    },
+                    "speed": {
+                      "change": {
+                        "kind": "reduce",
+                        "feet": 10
+                      },
+                      "expires": "start_of_your_next_turn"
+                    }
+                  }
                 },
                 {
                   "id": "hills_tumble",
-                  "displayName": "Hill's Tumble"
+                  "displayName": "Hill's Tumble",
+                  "afterHit": {
+                    "trigger": "attack_roll_hit_dealing_damage",
+                    "condition": {
+                      "condition": "prone",
+                      "targetSizeAtMost": "large"
+                    }
+                  }
                 },
                 {
                   "id": "stones_endurance",

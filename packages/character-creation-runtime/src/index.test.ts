@@ -4292,6 +4292,41 @@ describe("character creation finalization", () => {
     );
   });
 
+  test.each([
+    ["fires_burn", true],
+    ["clouds_jaunt", false],
+  ] as const)(
+    "counts the Giant Ancestry uses of %s only if a battle runs it: %s",
+    (benefit, counted) => {
+      const complete = completeManifestDraftForSpecies("species_goliath");
+      const draft = requireAcceptedBatch(
+        fillCreationHoles({
+          draft: complete,
+          unitLibrary,
+          expectedRevision: complete.revision,
+          fills: [
+            choiceFill(
+              testUnitHoleId(
+                "species_goliath_giant_ancestry",
+                GIANT_ANCESTRY_CHOICE_KEY,
+              ),
+              benefit,
+            ),
+          ],
+        }),
+      );
+      const result = finalizeCharacterDraft({ draft, unitLibrary });
+      expect(result.tag).toBe("ready");
+      if (result.tag !== "ready") return;
+
+      expect(
+        characterBuildResources(result.build, unitLibrary).some(
+          (resource) => resource.unitId === "species_goliath_giant_ancestry",
+        ),
+      ).toBe(counted);
+    },
+  );
+
   test("projects selected Gnomish Lineage without spell access or device state", () => {
     const draft = completeManifestDraftForSpeciesLineage("rock_gnome", "wis");
     const finalization = finalizeCharacterDraft({ draft, unitLibrary });

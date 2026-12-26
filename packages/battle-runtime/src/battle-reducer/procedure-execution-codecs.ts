@@ -1365,6 +1365,27 @@ export const TouchHealingPoolProcedureExecutionSchema = Schema.Struct({
   ),
 });
 
+/** A Giant Ancestry benefit after a hit (SRD 5.2.1 character-origins.md, Goliath). */
+export const GiantAncestryAfterHitProcedureExecutionSchema = Schema.Struct({
+  kind: Schema.Literal("giantAncestryAfterHit"),
+  name: Schema.String,
+  afterHit: Schema.Union([
+    Schema.Struct({
+      kind: Schema.Literal("extraDamage"),
+      damage: Schema.Struct({
+        dice: Schema.Literal(1),
+        dieSize: Schema.Literals([6, 10]),
+        damageType: Schema.Literals(["cold", "fire"]),
+      }),
+      speedReductionFeet: Schema.Literals([0, 10]),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("prone"),
+      targetSizeAtMost: Schema.Literal("large"),
+    }),
+  ]),
+});
+
 export const ZeroHitPointReplacementProcedureExecutionSchema = Schema.Struct({
   kind: Schema.Literal("zeroHitPointReplacement"),
   optional: Schema.Literal(true),
@@ -1822,6 +1843,7 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
   AttackRollMissToHitReplacementProcedureExecutionSchema,
   AttackActionAttackCountScalingProcedureExecutionSchema,
   AttackActionAreaSaveDamageReplacementProcedureExecutionSchema,
+  GiantAncestryAfterHitProcedureExecutionSchema,
   BonusActionDashTemporaryHitPointsProcedureExecutionSchema,
   SpellSlotHealingModifierProcedureExecutionSchema,
   SpellSlotHealingCasterRecoveryProcedureExecutionSchema,

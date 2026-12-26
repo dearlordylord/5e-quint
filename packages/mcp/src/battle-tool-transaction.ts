@@ -1,6 +1,7 @@
 import {
   admitBattleRuntimeTransactionOperation,
   battlePendingTransactionView,
+  frontierWithPresentedTriggeredUses,
   sameBattleSubject,
   settleBattleRuntimeTransaction,
   type BattleFill,
@@ -134,7 +135,7 @@ function admitBattleFillToolInput(
     visibleSession.success,
   ).frontier;
   const frontierIssue = pendingFillFrontierIssue(
-    frontier,
+    frontierWithPresentedTriggeredUses(visibleSession.success, frontier),
     input.fill,
     input.subject,
   );

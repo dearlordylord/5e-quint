@@ -150,7 +150,7 @@ const submitInstructions =
 const eldritchInvocationInstructions =
   "An option that names a cantrip can be combined with the same invocation for another cantrip. Lessons of the First Ones (Warlock level 2+) isn't offered, because the effect of its Origin feat isn't supported.";
 const giantAncestryInstructions =
-  "Tell the player before the choice that none of these benefits runs in a Battle yet: the table applies the chosen one and counts its uses.";
+  "A Battle offers Fire's Burn and Frost's Chill with the damage of the character's hit on a creature with an attack roll, and Hill's Tumble once that hit deals damage, and counts their uses. Tell the player before the choice that no Battle runs Cloud's Jaunt, Stone's Endurance or Storm's Thunder yet, nor any benefit on a hit with a spell attack or on an object: the table applies those and counts their uses.";
 
 export function creationInputGuidance(holes: readonly CreationHole[]) {
   return holes.map((hole) => {

@@ -61,14 +61,23 @@ export type MbtRunOptions<S, Actions extends SimpleActionMap> = MbtSpec &
     >;
     /** The most steps that the test supports. `MBT_STEPS` can only lower it. */
     readonly maxSteps: number;
+    /** Raises the default samples for an action that few samples reach. */
+    readonly minimumSamples?: number | undefined;
   };
 
-export function mbtRunSettings(environment: Environment): MbtRunSettings {
+export function mbtRunSettings(
+  environment: Environment,
+  minimumSamples = 0,
+): MbtRunSettings {
   const nTraces =
     positiveIntegerFromEnvironment(environment, "MBT_TRACES") ?? DEFAULT_TRACES;
   const maxSamples =
     positiveIntegerFromEnvironment(environment, "MBT_MAX_SAMPLES") ??
-    Math.max(nTraces * SAMPLES_PER_TRACE, MINIMUM_DEFAULT_SAMPLES);
+    Math.max(
+      nTraces * SAMPLES_PER_TRACE,
+      MINIMUM_DEFAULT_SAMPLES,
+      minimumSamples,
+    );
   if (maxSamples < nTraces) {
     throw new Error(
       `MBT_MAX_SAMPLES (${maxSamples}) must be at least the number of traces (${nTraces}): one sample gives at most one trace.`,
@@ -113,9 +122,10 @@ export async function runMbt<S, Actions extends SimpleActionMap>({
   driver,
   stateCheck,
   maxSteps,
+  minimumSamples,
   ...spec
 }: MbtRunOptions<S, Actions>): Promise<void> {
-  const settings = mbtRunSettings(process.env);
+  const settings = mbtRunSettings(process.env, minimumSamples);
   const { testPath } = expect.getState();
   if (testPath === undefined) {
     throw new Error("runMbt must run inside a Vitest test.");

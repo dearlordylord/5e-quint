@@ -1,12 +1,11 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.creature-space-movement-permission
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.creature-space-movement-permission
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3-FOLLOWUP-HALFLING-NIMBLENESS-RUNTIME species_halfling_nimbleness
 // UNIT-IDENTITY-REPLAY: L3-FOLLOWUP-HALFLING-NIMBLENESS-RUNTIME species_halfling_nimbleness doMoveThroughLargerCreatureSpace doRejectOccupiedStop doRejectMissingProfile doRejectSameSizeTraversal
 import { expect, it } from "vitest";
 import { movementFeet, NonNegativeInteger } from "@dnd/shared/types";
 
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import {
   battleId,
   battleTablePositionId,
@@ -29,12 +28,14 @@ import {
   movementFill,
   requireHole,
   startBattleRight,
+  testMovementPath,
 } from "./battle-runtime.test-support.ts";
 import {
   battleAttackExecutionScopeRefForProcedureRef,
   battleAttackProcedureExecutionRef,
 } from "./identity.ts";
 import { Result } from "effect";
+import { crossesSpaceOf } from "./movement-question-facts.test-support.ts";
 
 type HalflingNimblenessLastResult =
   | "init"
@@ -126,7 +127,10 @@ it("observes selected Halfling Nimbleness qRoute through public reducer events",
   );
   expect(opportunityAttackTraversal.result).toMatchObject({
     tag: "needsHoles",
-    holes: [{ kind: "interruptDecision", trigger: "opportunityAttack" }],
+    frontier: {
+      kind: "interruptDecision",
+      decisionHole: { kind: "interruptDecision", trigger: "opportunityAttack" },
+    },
   });
   expect(
     opportunityAttackTraversal.route.some(
@@ -198,39 +202,31 @@ it("observes selected Halfling Nimbleness qRoute through public reducer events",
   ).toBe(false);
 });
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Halfling Nimbleness selected identity replay",
   taskId: "L3-FOLLOWUP-HALFLING-NIMBLENESS-RUNTIME",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-halfling-nimbleness-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "scenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: {
-      Init: "init",
-      MoveThroughLargerCreatureSpace: "moveThroughLargerCreatureSpace",
-      RejectOccupiedStop: "rejectOccupiedStop",
-      RejectMissingProfile: "rejectMissingProfile",
-      RejectSameSizeTraversal: "rejectSameSizeTraversal",
-    },
-  },
-  projectionSchema: {
-    traversalAccepted: "bool",
-    acceptedMovementSpentFeet: "int",
-    occupiedStopRejected: "bool",
-    missingProfileRejected: "bool",
-    sameSizeRejected: "bool",
-    lastResult: "variant",
-  },
   initialProjection: expectedProjection(),
+  expectedInitialProjection: {
+    traversalAccepted: false,
+    acceptedMovementSpentFeet: 0,
+    occupiedStopRejected: false,
+    missingProfileRejected: false,
+    sameSizeRejected: false,
+    lastResult: "init",
+  },
   units: [
     {
       unitId: speciesHalflingNimblenessUnitId,
       procedures: [
         {
+          projectionAfter: {
+            traversalAccepted: true,
+            acceptedMovementSpentFeet: 15,
+            occupiedStopRejected: false,
+            missingProfileRejected: false,
+            sameSizeRejected: false,
+            lastResult: "moveThroughLargerCreatureSpace",
+          },
           actionName: "doMoveThroughLargerCreatureSpace",
           discover: () =>
             projectAcceptedTraversal(
@@ -238,6 +234,14 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            traversalAccepted: false,
+            acceptedMovementSpentFeet: 0,
+            occupiedStopRejected: true,
+            missingProfileRejected: false,
+            sameSizeRejected: false,
+            lastResult: "rejectOccupiedStop",
+          },
           actionName: "doRejectOccupiedStop",
           discover: () =>
             projectRejectedTraversal({
@@ -254,6 +258,14 @@ defineSelectedIdentityReplayAndQntReplay({
             }),
         },
         {
+          projectionAfter: {
+            traversalAccepted: false,
+            acceptedMovementSpentFeet: 0,
+            occupiedStopRejected: false,
+            missingProfileRejected: true,
+            sameSizeRejected: false,
+            lastResult: "rejectMissingProfile",
+          },
           actionName: "doRejectMissingProfile",
           discover: () =>
             projectRejectedTraversal({
@@ -265,12 +277,20 @@ defineSelectedIdentityReplayAndQntReplay({
                 ),
               },
               expectedMessage:
-                "Creature-space traversal requires a selected occupied-creature-space movement permission profile.",
+                "Creature-space traversal requires an Incapacitated occupant or a selected occupied-creature-space movement permission profile.",
               lastResult: "rejectMissingProfile",
               rejectedField: "missingProfileRejected",
             }),
         },
         {
+          projectionAfter: {
+            traversalAccepted: false,
+            acceptedMovementSpentFeet: 0,
+            occupiedStopRejected: false,
+            missingProfileRejected: false,
+            sameSizeRejected: true,
+            lastResult: "rejectSameSizeTraversal",
+          },
           actionName: "doRejectSameSizeTraversal",
           discover: () =>
             projectRejectedTraversal({
@@ -335,7 +355,9 @@ function halflingNimblenessBattle(input: {
         displayName: "Nimble Mover",
         initiative: 20,
         size: "small",
-        unitFeatures: [characterBattleFeatureInitForTest(unit)],
+        unitFeatures: input.selected
+          ? [characterBattleFeatureInitForTest(unit)]
+          : [],
         characterUnitRefs: input.selected ? [unitRef.success] : [],
       }),
       characterSeed({
@@ -433,21 +455,38 @@ function resolveMovement(
     subject,
     fills: [
       movementFill(hole, {
-        distanceFeet: 10,
+        ...walkAcrossBlocker(input.destination),
         provokedOpportunityAttacks: [],
-        creatureSpaceTraversal: {
-          kind: "occupiedCreatureSpaceTraversal",
-          occupiedSpaces: [
-            {
-              occupantId: blockerId,
-              positionId: occupiedPositionId,
-            },
-          ],
-          destination: input.destination,
-        },
       }),
     ],
   });
+}
+
+/**
+ * The table's report of a walk through the blocker's space: its first 5 feet
+ * are that space, which is Difficult Terrain.
+ */
+function walkAcrossBlocker(
+  destination: Parameters<typeof resolveMovement>[1]["destination"],
+  distanceFeet = 10,
+) {
+  const crossing = crossesSpaceOf(blockerId).creatureSpaceTraversal;
+  if (crossing === undefined) {
+    throw new Error("Expected a creature-space crossing.");
+  }
+  return {
+    path: testMovementPath(
+      { distanceFeet: 5, difficultTerrain: "tableTerrain" },
+      { distanceFeet: distanceFeet - 5 },
+    ),
+    creatureSpaceTraversal: {
+      ...crossing,
+      occupiedSpaces: [
+        { occupantId: blockerId, positionId: occupiedPositionId },
+      ] as const,
+      destination,
+    },
+  };
 }
 
 function observeAcceptedMovementRoute(
@@ -513,18 +552,8 @@ function observeMovementRouteResult(
     subject,
     fills: [
       movementFill(hole, {
-        distanceFeet: input.distanceFeet ?? 10,
+        ...walkAcrossBlocker(input.destination, input.distanceFeet),
         provokedOpportunityAttacks: input.provokedOpportunityAttacks ?? [],
-        creatureSpaceTraversal: {
-          kind: "occupiedCreatureSpaceTraversal",
-          occupiedSpaces: [
-            {
-              occupantId: blockerId,
-              positionId: occupiedPositionId,
-            },
-          ],
-          destination: input.destination,
-        },
       }),
     ],
   });

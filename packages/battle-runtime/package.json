@@ -44,7 +44,6 @@
     "test:mbt:stat-block-spell-concentration": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/stat-block-spell-concentration.mbt.test.ts",
     "test:mbt:stat-block-self-only-at-will-condition": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/stat-block-self-only-at-will-condition.mbt.test.ts",
     "test:mbt:concentration-break-teardown": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/concentration-break-teardown.mbt.test.ts",
-    "test:mbt:condition-saving-throw-selected-identity": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/condition-saving-throw-selected-identity.mbt.test.ts",
     "test:mbt:creature-size-change-lifecycle": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/creature-size-change-lifecycle.mbt.test.ts",
     "test:mbt:direct-condition-lifecycle": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/direct-condition-lifecycle.mbt.test.ts",
     "test:mbt:dispel-magic-ongoing-spell-ending": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/dispel-magic-ongoing-spell-ending.mbt.test.ts",

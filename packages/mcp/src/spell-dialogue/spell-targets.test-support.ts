@@ -85,21 +85,12 @@ function listFacts(
 }
 
 const sphereFacts = (
-  { spatialTargeting, sourceProcedureRef }: List,
+  { sphereTargetsFactRequest: request }: List,
   target: CombatantId,
 ): readonly BattleSpellTargetListSpatialFact[] =>
-  spatialTargeting.kind === "pointOriginSphere"
-    ? [
-        {
-          kind: "spellTargetsInPointOriginSphere",
-          casterId: CASTER,
-          sourceProcedureRef,
-          areaId: AREA_ID,
-          radiusFeet: spatialTargeting.radiusFeet,
-          targetIds: [target],
-        },
-      ]
-    : [];
+  request === undefined
+    ? []
+    : [{ ...request, areaId: AREA_ID, targetIds: [target] }];
 
 function fitting(question: List, target: CombatantId): BattleFill {
   const request = question.spellTargetSpatialFactRequest;

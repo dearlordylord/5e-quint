@@ -5561,7 +5561,11 @@ export type AttackDamageRider = {
  * damage has a settled type, or a type its owner chooses as they deal it.
  */
 export type OfferedAttackDamageRider =
-  | (AttackDamageRider & { readonly damageTypeOptions?: never })
+  | (AttackDamageRider & {
+      readonly damageTypeOptions?: never;
+      /** What the decision on an optional rider says it adds, if not just damage. */
+      readonly useLabel?: string;
+    })
   | DamageTypeChoiceAttackDamageRider;
 /**
  * An optional damage rider whose extra damage takes the type its owner
@@ -5575,6 +5579,7 @@ export type DamageTypeChoiceAttackDamageRider = Omit<
   readonly optional: true;
   readonly damage: Omit<AttackDamageRider["damage"], "damageType">;
   readonly damageTypeOptions: DamageTypeOptions;
+  readonly useLabel?: never;
 };
 export type SpellWeaponDamageRider = Extract<
   BattleActiveEffect,
@@ -6697,6 +6702,13 @@ export type BattleTargetChoiceHole = Extract<
     readonly acceptsDecline?: true;
     readonly procedureRef?: BattleProcedureExecutionRef;
     readonly requiresTableSpatialFact?: boolean;
+    /**
+     * What a Touch spell that a familiar delivers asks of its target, as
+     * `spellTargetSpatialFactRequest` says for a spell that the caster delivers.
+     */
+    readonly requiresKnownWillingTarget?: true;
+    readonly asksWhetherTargetIsWilling?: true;
+    readonly requiresSpiritDecision?: true;
     readonly relationshipFactRequest?: BattleTargetChoiceRelationshipFactRequest;
     readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
     readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
@@ -6724,6 +6736,7 @@ export type BattleTargetChoiceHole = Extract<
           | "hordeBreakerSecondTargetEligible"
           | "meleeRedirectTargetWithin5Feet"
           | "rangedRedirectTargetWithin60FeetWithoutTotalCover"
+          | "spawnedCompanionTouchSpellTarget"
         >;
     /**
      * The fact that the target hears the user, which answers a
@@ -7465,6 +7478,14 @@ export type BattleSpellTargetListHole = BattleDamageTakenReactionRequests & {
   readonly targetSpatialFactRequest?: BattleChosenTargetFactRequest<"fallingCreatureTargetWithinRange">;
   /** Present when the chosen creatures must be ones the caster sees (Sculpt Spells). */
   readonly targetSightRequest?: BattleTargetSightRequest;
+  /**
+   * Present for a point-origin Sphere: one fact with the table's `areaId` for the
+   * Sphere and the `targetIds` of every chosen creature in it.
+   */
+  readonly sphereTargetsFactRequest?: Omit<
+    BattlePointOriginSphereSpellTargetsSpatialFact,
+    "areaId" | "targetIds"
+  >;
 };
 export type BattleAttackRollHole = Extract<
   RuntimeHole & { readonly label: string },
