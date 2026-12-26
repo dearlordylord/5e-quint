@@ -40,7 +40,6 @@ function prepare(dodge, reckless, omit = false) {
   assert.equal(hole.attack.ability, "str");
   assert.equal(hole.attack.weapon.weaponUnitId, "weapon_longsword");
   assert.equal(hole.attackBonus, 5);
-  // The initial question describes Dodge before the optional activation.
   assert.equal(hole.rollMode, dodge && !omit ? "disadvantage" : undefined);
   const binding = actor.origin.execution.procedureBindings.find((entry) =>
     entry.procedure.kind === "unitFeature" && entry.procedure.execution.kind === "ongoingFeature"
@@ -100,7 +99,6 @@ const refusals = [];
 const controls = [];
 for (const [name, dodge, reckless] of [["plain", false, false], ["Dodge", true, false], ["Reckless", false, true], ["opposed", true, true]]) {
   const context = prepare(dodge, reckless);
-  // With no mechanical source the engine allows table-supplied circumstances.
   const invalidModes = name === "plain" ? [] : ["normal", "advantage", "disadvantage"].filter((mode) => mode !== context.expectedMode);
   for (const mode of invalidModes) {
     const retry = fork(context), session = retry.battle.session, pending = retry.battle.pending;
