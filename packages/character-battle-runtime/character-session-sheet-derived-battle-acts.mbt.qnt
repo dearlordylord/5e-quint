@@ -210,10 +210,10 @@ module characterSessionSheetDerivedBattleActsMbt {
     ),
   }
 
+  // The two branches that reject a missing fact end at once, so the test uses
+  // each of them as a step action of its own.
   action step = any {
     doProjectWeaponAttackCapability,
-    doRejectMissingWieldedWeaponCapability,
-    doRejectMissingSelectedSpellAttackCapability,
     doProjectResourceBackedSpellAttackCapability,
     doRejectEarlySpellFillWithoutSpend,
     doAcceptSpellInvocationAndSpendOneSlot,

@@ -303,6 +303,7 @@ const runtimeRouteDriverSchema = {
   doRejectWrongKindPrimaryClass: {},
   doRejectClosedInitialProgressionHole: {},
   doRejectUnknownLoadoutArmor: {},
+  doStartNextDraft: {},
 } as const;
 
 const classFeatureProjectionRouteDriverSchema = {
@@ -389,6 +390,20 @@ describe("character creation reducer route connector MBT", () => {
         maxSteps: 6,
         // About 1 sample in 162 reaches doFillManifestLoadout.
         minimumSamples: 2000,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    "routes the branches that leave an open draft, one draft for each",
+    async () => {
+      await runRouteMbt({
+        specFileName: "character-creation-runtime.route.mbt.qnt",
+        step: "openDraftStep",
+        driver: createRuntimeRouteDriver(),
+        // Nine actions, and a new draft between two of the seven drafts.
+        maxSteps: 15,
       });
     },
     MBT_TEST_TIMEOUT_MS,
@@ -724,7 +739,7 @@ function createRuntimeRouteDriver() {
         appendFinalizationRoute(session);
       },
       doRejectStaleInitialManifest: () => {
-        submitCreationFillBatch(session, {
+        submitRejectedFillBatch(session, "staleRevision", {
           fills: initialManifestFills(session.holes),
           owner: "characterDraft",
           expectedRevision: draftRevision(999),
@@ -736,7 +751,7 @@ function createRuntimeRouteDriver() {
         });
       },
       doRejectDuplicateLanguage: () => {
-        submitCreationFillBatch(session, {
+        submitRejectedFillBatch(session, "invalidChoice", {
           fills: [
             choiceFill(
               choiceHoleByDraftPath(session.holes, "draft.languages"),
@@ -747,13 +762,13 @@ function createRuntimeRouteDriver() {
         });
       },
       doRejectDuplicateFill: () => {
-        submitCreationFillBatch(session, {
+        submitRejectedFillBatch(session, "duplicateFill", {
           fills: duplicateLanguageHoleFills(session.holes),
           owner: "characterDraft",
         });
       },
       doRejectTooFewLanguages: () => {
-        submitCreationFillBatch(session, {
+        submitRejectedFillBatch(session, "tooFewChoices", {
           fills: [
             choiceFill(
               choiceHoleByDraftPath(session.holes, "draft.languages"),
@@ -764,26 +779,41 @@ function createRuntimeRouteDriver() {
         });
       },
       doRejectWrongKindPrimaryClass: () => {
-        submitCreationFillBatch(session, {
+        submitRejectedFillBatch(session, "wrongFillKind", {
           fills: [wrongKindAbilityScoreFill()],
           owner: "characterDraft",
         });
       },
       doRejectClosedInitialProgressionHole: () => {
-        submitCreationFillBatch(session, {
+        submitRejectedFillBatch(session, "unknownHole", {
           fills: closedInitialProgressionHoleFills(),
           owner: "creationHoleFrontier",
         });
       },
       doRejectUnknownLoadoutArmor: () => {
-        submitCreationFillBatch(session, {
+        submitRejectedFillBatch(session, "unknownHole", {
           fills: [choiceFillForKnownProtocolLoadoutArmor(["worn"])],
           owner: "creationHoleFrontier",
         });
       },
+      doStartNextDraft: reset,
       getState: (): RouteProjection => ({ route: session.route }),
     };
   });
+}
+
+function submitRejectedFillBatch(
+  session: RouteReducerSession,
+  code: string,
+  batch: Parameters<typeof submitCreationFillBatch>[1],
+): void {
+  const { draft } = session;
+  const result = submitCreationFillBatch(session, batch);
+  if (result.tag !== "rejected") {
+    throw new Error(`Expected a rejection with ${code}, got ${result.tag}.`);
+  }
+  expect(result.issues.map((issue) => issue.code)).toEqual([code]);
+  expect(result.draft).toEqual(draft);
 }
 
 function createCompletedReducerRouteDriver<
@@ -2417,6 +2447,7 @@ function finalizeCharacterDraft(input: {
 
 async function runRouteMbt<Actions extends SimpleActionMap>(input: {
   readonly specFileName: string;
+  readonly step?: string;
   readonly driver: () => SimpleDriver<RouteProjection, Actions>;
   readonly maxSteps: number;
   readonly minimumSamples?: number;
@@ -2424,7 +2455,7 @@ async function runRouteMbt<Actions extends SimpleActionMap>(input: {
   await runMbt({
     spec: mbtSpecPath(import.meta.dirname, input.specFileName),
     init: "init",
-    step: "step",
+    step: input.step ?? "step",
     driver: input.driver,
     maxSteps: input.maxSteps,
     minimumSamples: input.minimumSamples,

@@ -276,13 +276,11 @@ module battleRuntimeFindFamiliarCompanionLifecycleMbt {
     doRecallRatFamiliar,
   }
 
+  // Without the dismissal, which dismissedRecastStep replays. It is the longest
+  // path, and Quint keeps the longest traces, so it would hide the other branches.
   action step = any {
     doCreateCatFamiliar,
     doReplaceWithRatFamiliar,
-    doDismissCatFamiliar,
-    doBeginNextOwnerTurn,
-    doChangeDismissedFamiliarForm,
-    doRecallRatFamiliar,
     doShareSenses,
     doDeliverTouchSpell,
     doPactFamiliarAttack,

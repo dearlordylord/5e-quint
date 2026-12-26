@@ -27,20 +27,20 @@ import { Result } from "effect";
 import { describe, expect, it } from "vitest";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 import {
   resolveBattleSubject,
   attackInitialTargetHole,
@@ -95,12 +95,11 @@ const interruptStackResumeDriverSchema = {
   doNestedDeclineResumesOuterInterrupt: {},
   doShieldMutationResumesInterruptedAttack: {},
   doReplayRecordedProcedureFromRoot: {},
-  step: {},
 } as const;
 
 type InterruptStackResumeDriverAction = Exclude<
   keyof typeof interruptStackResumeDriverSchema,
-  "init" | "step"
+  "init"
 >;
 type InterruptStackResumeTrigger = "none" | "attackHit";
 type InterruptStackResumeHole = "none" | "rolledDice";
@@ -253,7 +252,7 @@ describe("interrupt stack resume MBT", () => {
   it(
     "matches focused interrupt stack resume traces against Quint",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-interrupt-stack-resume.mbt.qnt",
@@ -261,9 +260,7 @@ describe("interrupt stack resume MBT", () => {
         init: "init",
         step: "step",
         driver: createInterruptStackResumeDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(1),
+        maxSteps: 1,
         stateCheck: interruptStackResumeStateCheck,
       });
     },
@@ -287,7 +284,6 @@ function createInterruptStackResumeDriver() {
       doReplayRecordedProcedureFromRoot: () => {
         state = replayRecordedProcedureFromRoot();
       },
-      step: () => {},
       getState: () => interruptStackResumeProjection(state),
     };
   });

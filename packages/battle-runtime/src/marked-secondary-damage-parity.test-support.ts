@@ -5,15 +5,13 @@ import { expect } from "vitest";
 import {
   booleanField,
   defineDriver,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import { mbtSpecPath, runMbt } from "@dnd/shared/mbt-runner";
 import {
   retainBattleRuntimeContinuation,
   restoreBattleRuntimeContinuation,
@@ -186,7 +184,6 @@ const driverSchema = {
   doRestoreAndOpenSecondaryReaction: {},
   doRejectStalePrimaryAnswer: {},
   doCloseSecondaryReaction: {},
-  step: {},
 } as const;
 
 function createDriver(
@@ -254,7 +251,6 @@ function createDriver(
         projection = project(input, result.session.state, 4, "Finished");
         onFinish(result.session.state);
       },
-      step() {},
       getState: () => projection,
     };
   });
@@ -277,7 +273,7 @@ export async function replayMarkedSecondaryDamage(
   input: ParityInput,
 ): Promise<BattleState> {
   let finished: BattleState | undefined;
-  await run({
+  await runMbt({
     spec: mbtSpecPath(
       import.meta.dirname,
       "battle-runtime-marked-secondary-damage.mbt.qnt",
@@ -287,10 +283,9 @@ export async function replayMarkedSecondaryDamage(
     driver: createDriver(input, (state) => {
       finished = state;
     }),
-    backend: "typescript",
-    nTraces: mbtTraceCount(),
-    // Not lowered by MBT_STEPS: the caller needs the state after the last step.
     maxSteps: 4,
+    // The caller needs the state after the last step.
+    needsAllSteps: true,
     stateCheck: stateCheck(normalizeQuintState, (runtime, quint) => {
       expect(runtime).toEqual(quint);
       return true;

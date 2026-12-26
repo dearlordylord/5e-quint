@@ -83,9 +83,9 @@ prefix:
 . scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-mbt-lock.sh env PRINTED_LINE
 ```
 
-Files that still call `run` from quint-connect replay 1 trace by default, except
-`feat-grant-occurrences` (5) and `find-familiar-ritual` (12). They read only some
-of these variables.
+`cloudkill-area-hazard`, `zero-hit-point-mid-resolution` and `reducer-algebras`
+still call quint-connect directly. They replay 1 trace by default and read only
+some of these variables.
 
 `pnpm mbt` takes the MBT lock, fills the cache and runs every `*.mbt.test.ts`
 file of the packages. It passes its arguments to Vitest, for example `--shard=1/4`
@@ -126,9 +126,10 @@ issue number. Don't just run CI again, because a new seed hides the mismatch. If
 your change touches the spec, one seed gives other traces on the base, so try
 several seeds there before you call the failure yours.
 
-The run also names each skipped test and each test that Vitest expects to fail
-(`fails`), because they prove less than a green run suggests. One skip is normal:
-the test of `runMbt` skips a case that only its child processes run.
+The run also names each skipped test, each test that Vitest expects to fail
+(`fails`) and each file without a test, because they prove less than a green run
+suggests. One skip is normal: the test of `runMbt` skips a case that only its
+child processes run.
 
 The nightly run also prints a table of the actions that no trace took, in the
 summary of the run. A gap is an action that no trace took in 8 seeds of the nightly

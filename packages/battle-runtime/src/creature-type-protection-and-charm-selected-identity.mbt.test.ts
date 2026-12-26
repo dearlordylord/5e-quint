@@ -72,15 +72,15 @@ import {
 import { applyPreparedSlotSpellDamage } from "./battle-reducer/spells-damage-fills.ts";
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   reducerRoutedProtectionCharmStateCheck,
-  run,
   type ReducerRouteEvent,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 import {
   battleProcedureExecutionRefForTest,
   battleSubjectUsesOnlyStatBlockDamageComponentNotationForTest,
@@ -437,7 +437,6 @@ const protectionCharmRouteDriverSchema = {
   doProjectProtectionFromEvilAndGoodScopedAttackDisadvantage: {},
   doPreventProtectionFromEvilAndGoodScopedCharmAndPossession: {},
   doResolveProtectionFromEvilAndGoodRelevantCharmSaveAdvantage: {},
-  step: {},
 } as const;
 
 function createPublicProtectionCharmRouteDriver() {
@@ -468,7 +467,6 @@ function createPublicProtectionCharmRouteDriver() {
       doResolveProtectionFromEvilAndGoodRelevantCharmSaveAdvantage: () => {
         route = publicProtectionFromEvilAndGoodRelevantSaveRoute();
       },
-      step: () => {},
       getState: () => ({ route }),
     };
   });
@@ -478,7 +476,7 @@ describe("Creature Type Protection and Charm public reducer qRoute replay", () =
   it(
     "observes copied protection/charm qRoute through public battle runtime entrypoints",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-creature-type-protection-and-charm-selected-identity.route.mbt.qnt",
@@ -486,10 +484,7 @@ describe("Creature Type Protection and Charm public reducer qRoute replay", () =
         init: "init",
         step: "step",
         driver: createPublicProtectionCharmRouteDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(1),
+        maxSteps: 1,
         stateCheck: reducerRoutedProtectionCharmStateCheck,
       });
     },

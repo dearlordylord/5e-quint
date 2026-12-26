@@ -106,6 +106,10 @@ const deathSavingThrowDriverSchema = {
   },
   doRejectStaleDeathSavingThrow: {},
   doRejectWrongActorEndTurnAfterResolved: {},
+  doFillNextFace: {
+    roll: mbtPickSchemas.int,
+  },
+  doStartNextBattle: {},
   doRetryDiscover: {},
   doRetryReject: {},
   doRetryAccept: {},
@@ -193,6 +197,10 @@ function createDeathSavingThrowDriver() {
       doRejectWrongActorEndTurnAfterResolved: () => {
         submit(fills);
       },
+      doFillNextFace: ({ roll }) => {
+        fillDeathSavingThrow(roll);
+      },
+      doStartNextBattle: reset,
       doRetryDiscover: () => submit([]),
       doRetryReject: () => {
         const hole = findHole(battleRuntimeHoles(envelope), "deathSavingThrow");
@@ -227,6 +235,26 @@ const deathSavingThrowStateCheck = stateCheck(
 );
 
 describe("Death Saving Throw MBT parity", () => {
+  it(
+    "rolls both sides of each edge of a Death Saving Throw in every trace",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "battle-runtime-death-saving-throw.mbt.qnt",
+        ),
+        init: "init",
+        step: "everyFaceStep",
+        driver: createDeathSavingThrowDriver(),
+        // Discover and fill for each of six faces, a new battle between two, and
+        // the two steps after the target's death.
+        maxSteps: 19,
+        stateCheck: deathSavingThrowStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
+
   it(
     "retries a stale Death Saving Throw through direct and subject SDK paths",
     async () => {

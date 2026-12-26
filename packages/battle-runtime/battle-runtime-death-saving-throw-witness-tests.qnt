@@ -32,7 +32,14 @@ module battleRuntimeDeathSavingThrowWitnessTests {
   }
 
   run test_natural_one_witness_matches_rule_core = assert(witnessMatchesRuleCore(1))
-  run test_failure_witness_matches_rule_core = assert(witnessMatchesRuleCore(5))
-  run test_success_witness_matches_rule_core = assert(witnessMatchesRuleCore(10))
+  run test_failure_witness_matches_rule_core = all {
+    assert(witnessMatchesRuleCore(2)),
+    assert(witnessMatchesRuleCore(5)),
+    assert(witnessMatchesRuleCore(9)),
+  }
+  run test_success_witness_matches_rule_core = all {
+    assert(witnessMatchesRuleCore(10)),
+    assert(witnessMatchesRuleCore(19)),
+  }
   run test_natural_twenty_witness_matches_rule_core = assert(witnessMatchesRuleCore(20))
 }

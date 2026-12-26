@@ -1377,7 +1377,6 @@ export function createLevel1BuffMarkSmiteSelectedIdentityRuntime() {
       );
       recordResolvedResult(resolved, "trueStrike");
     },
-    step: () => {},
     getRoute: () => route,
     getState: () =>
       projectLevel1BuffMarkSmiteSelectedIdentityState(
