@@ -16,6 +16,7 @@ import {
   numberFromQuintInt,
   quintList,
   quintSet,
+  stringLiteralField,
   quintVariantMappedValue,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { testMovementPath } from "./battle-runtime.test-support.ts";
@@ -30,6 +31,7 @@ import {
   begun,
   begunCommand,
   creatureOf,
+  savingThrowFacts,
   type Creature,
   type SaveRoll,
   type ZonePlay,
@@ -162,15 +164,7 @@ export function savingThrowQuestion(
   return {
     kind: "savingThrow",
     ...areaSave(hole),
-    ability: hole.ability,
-    dc: hole.dc.kind === "fixed" ? Number(hole.dc.dc) : hole.dc.kind,
-    roll: {
-      rollMode:
-        hole.targetRollModes.map(({ rollMode }) => rollMode).join() || "normal",
-      bonuses: hole.targetBonuses,
-      succeedsAutomatically: hole.targetAutomaticSuccesses !== undefined,
-      failsAutomatically: hole.targetAutomaticFailures.length > 0,
-    },
+    ...savingThrowFacts(hole),
   };
 }
 
@@ -323,3 +317,10 @@ export const quintLevels = (raw: unknown): readonly number[] =>
   quintSet(raw, "slot levels")
     .map((level) => numberFromQuintInt(level, "slot level"))
     .sort((left, right) => left - right);
+
+export const quintObscurement = (state: Readonly<Record<string, unknown>>) =>
+  stringLiteralField(state, "qObscurement", [
+    "unobscured",
+    "lightlyObscured",
+    "heavilyObscured",
+  ] as const);

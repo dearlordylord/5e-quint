@@ -2,10 +2,12 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE
 
 // Replays the Insect Plague core against production battles. One step is one
-// act, one report of the table or one answer, so a trace stops at every question.
+// act, one report of the table or one answer. The driver answers Death Saving
+// Throws with 10 before the next model step; these are not separate trace steps.
 //
-// Every outcome comes from the core, whose header names the rules that it leaves
-// out. This module only opens the battle and draws the choices.
+// The behavioral outcomes come from the core, whose header names the rules it
+// leaves out. The TypeScript driver also compares the area dimensions with
+// literal SRD expectations. This module opens the battle and draws the choices.
 
 module battleRuntimeInsectPlagueAreaHazardMbt {
   import battleRuntimeAreaTriggerTiming.* from "./battle-runtime-area-trigger-timing"
@@ -14,6 +16,7 @@ module battleRuntimeInsectPlagueAreaHazardMbt {
   import hitPointDamage.* from "../shared-algebras/proofs/rule-core/hit-point-damage"
 
   var qBattle: InsectPlagueBattle
+  var qObscurement: str
   // What the battle offers between two questions.
   var qCastLevels: Set[int]
   var qSavesDue: Set[(AreaCreature, AreaEffectTriggerTiming)]
@@ -43,6 +46,7 @@ module battleRuntimeInsectPlagueAreaHazardMbt {
 
   action become(battle: InsectPlagueBattle, refusedMove: bool, calm: bool): bool = all {
     qBattle' = battle,
+    qObscurement' = insectPlagueAreaObscurement(battle),
     qCastLevels' = insectPlagueCastLevels(battle),
     qSavesDue' = insectPlagueSavesDue(battle),
     qMovementLeft' = insectPlagueMovementLeft(battle),
@@ -82,6 +86,8 @@ module battleRuntimeInsectPlagueAreaHazardMbt {
     }
   }
 
+  // The table supplies the turn-end timing. This model does not enforce that
+  // the report follows every other act of that turn.
   action doReport = {
     nondet report = qSavesDue.oneOf()
     all {

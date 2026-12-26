@@ -60,6 +60,7 @@ import {
   offeredReports,
   quintCreature,
   quintLevels,
+  quintObscurement,
   quintReport,
   quintReports,
   quintTrigger,
@@ -102,7 +103,11 @@ const driverSchema = {
   doDodge: {},
   doReport: { report: mbtPickSchemas.unknown },
   doAnswerSavingThrow: { succeeded: mbtPickSchemas.bool },
-  doMove: { areaFeet: mbtPickSchemas.int, openFeet: mbtPickSchemas.int },
+  doMove: {
+    areaFeet: mbtPickSchemas.int,
+    openFeet: mbtPickSchemas.int,
+    crawls: mbtPickSchemas.bool,
+  },
   doStandUp: {},
   doEndConcentration: {},
   doEndTurn: {},
@@ -134,8 +139,8 @@ function createSleetStormDriver() {
       doAnswerSavingThrow: ({ succeeded }) => {
         play = afterSavingThrow(current(), succeeded);
       },
-      doMove: ({ areaFeet, openFeet }) => {
-        play = afterStormMovement(current(), areaFeet, openFeet);
+      doMove: ({ areaFeet, openFeet, crawls }) => {
+        play = afterStormMovement(current(), areaFeet, openFeet, crawls);
       },
       doStandUp: () => {
         play = begunCommand(current(), "standFromProne");
@@ -189,11 +194,12 @@ const afterStormMovement = (
   play: ZonePlay,
   areaFeet: number,
   openFeet: number,
+  crawls: boolean,
 ) =>
   afterMovement(play, {
     areaFeet,
     openFeet,
-    crawls: isProne(play, acting(play)),
+    crawls,
   });
 
 const acting = ({ battle }: ZonePlay): Creature =>
@@ -257,6 +263,7 @@ function askedQuestion({ battle }: ZonePlay): SavingThrowQuestion | null {
 
 function quintProjection(raw: unknown): Projection {
   const state = quintStateRecord(raw);
+  const obscurement = quintObscurement(state);
   const battle = quintRecordField(state, "qBattle");
   const storm = quintField(battle, "storm");
   const falls = quintVariantTag(storm) !== "NoSleetStorm";
@@ -277,7 +284,8 @@ function quintProjection(raw: unknown): Projection {
           ),
         ]
       : [],
-    obscuredAreas: falls ? [STORM_AREA] : [],
+    obscuredAreas:
+      obscurement === "unobscured" ? [] : [{ ...STORM_AREA, obscurement }],
     question,
     turn:
       question === null
@@ -424,12 +432,12 @@ describe("Sleet Storm area hazard MBT parity", TIMEOUT, () => {
       "startsTurn",
       false,
     );
-    expect(projection(afterStormMovement(fallen, 5, 5))).toMatchObject({
+    expect(projection(afterStormMovement(fallen, 5, 5, true))).toMatchObject({
       prone: ["first"],
       refusal: null,
       turn: { standUp: false, movement: { leftFeet: 5 } },
     });
-    expect(projection(afterStormMovement(fallen, 10, 5))).toMatchObject({
+    expect(projection(afterStormMovement(fallen, 10, 5, true))).toMatchObject({
       refusal: TOO_LITTLE_MOVEMENT,
       turn: { standUp: true, movement: { leftFeet: 30 } },
     });
@@ -438,10 +446,12 @@ describe("Sleet Storm area hazard MBT parity", TIMEOUT, () => {
       prone: [],
       turn: { standUp: false, movement: { leftFeet: 15 } },
     });
-    expect(projection(afterStormMovement(standing, 5, 5))).toMatchObject({
-      refusal: null,
-      turn: { movement: { leftFeet: 0 } },
-    });
+    expect(projection(afterStormMovement(standing, 5, 5, false))).toMatchObject(
+      {
+        refusal: null,
+        turn: { movement: { leftFeet: 0 } },
+      },
+    );
   });
 
   // spells.md:5031 and playing-the-game.md:877. Too long for a random trace.

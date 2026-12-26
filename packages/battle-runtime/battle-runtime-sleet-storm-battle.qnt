@@ -17,6 +17,9 @@
 // - The caster's end of Concentration on another creature's turn (issue #1540).
 // - Exposed flames, the range and the place of the Cylinder: the table's.
 // - The end of Blur after its minute.
+// - Attack-roll effects of Dodge and Prone (rules-glossary.md:754, 1189).
+// - Choosing the order of expiry and a turn-start save (rules-glossary.md:1297).
+//   These traces always expire the storm first on the caster's turn.
 
 module battleRuntimeSleetStormBattle {
   import battleRuntimeAreaTriggerTiming.* from "./battle-runtime-area-trigger-timing"
@@ -63,6 +66,10 @@ module battleRuntimeSleetStormBattle {
   }
 
   pure def sleetStormActive(battle: SleetStormBattle): bool = battle.storm != NoSleetStorm
+
+  // spells.md:5033: "The area is Heavily Obscured".
+  pure def sleetStormAreaObscurement(battle: SleetStormBattle): str =
+    if (sleetStormActive(battle)) "heavilyObscured" else "unobscured"
 
   pure def sleetStormSettled(battle: SleetStormBattle): bool =
     battle.question == NoSleetStormQuestion

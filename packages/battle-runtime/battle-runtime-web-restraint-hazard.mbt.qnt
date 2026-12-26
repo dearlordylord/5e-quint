@@ -4,8 +4,9 @@
 // Replays the Web core against production battles. One step is one act, one
 // report of the table or one answer.
 //
-// Every outcome comes from the core, whose header names the rules that it leaves
-// out. This module only opens the battle and draws the choices.
+// The behavioral outcomes come from the core, whose header names the rules it
+// leaves out. The TypeScript driver also compares the area dimensions with
+// literal SRD expectations. This module opens the battle and draws the choices.
 
 module battleRuntimeWebRestraintHazardMbt {
   import battleRuntimeAreaTriggerTiming.* from "./battle-runtime-area-trigger-timing"
@@ -13,6 +14,7 @@ module battleRuntimeWebRestraintHazardMbt {
   import battleRuntimeWebBattle.* from "./battle-runtime-web-battle"
 
   var qBattle: WebBattle
+  var qObscurement: str
   // What the battle offers between two questions.
   var qCastLevels: Set[int]
   var qSavesDue: Set[(AreaCreature, AreaEffectTriggerTiming)]
@@ -34,6 +36,7 @@ module battleRuntimeWebRestraintHazardMbt {
 
   action become(battle: WebBattle, refusedMove: bool, calm: bool): bool = all {
     qBattle' = battle,
+    qObscurement' = webAreaObscurement(battle),
     qCastLevels' = webCastLevels(battle),
     qSavesDue' = webSavesDue(battle),
     qMovementLeft' = webMovementLeft(battle),
@@ -79,9 +82,10 @@ module battleRuntimeWebRestraintHazardMbt {
   // The battle takes a report of the turn's start all turn long. The table makes
   // it before the creature does anything.
   //
-  // Known gap: once a creature is no longer Restrained, the battle gives back
-  // the benefits of a Dodge that it lost (rules-glossary.md:756). So no such
-  // creature saves again before its next turn.
+  // Issue #1606: the engine restores Dodge after Speed recovers from 0. Igor
+  // ruled that these benefits stay lost until another Dodge. Exclude that
+  // mismatching save until the creature's next turn clears the old Dodge.
+  // Off-turn departure is separately excluded by the core (issue #1605).
   action doReport = {
     nondet report = qSavesDue.oneOf()
     all {

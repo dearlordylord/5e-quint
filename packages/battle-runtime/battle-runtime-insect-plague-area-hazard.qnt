@@ -16,6 +16,7 @@
 //   (playing-the-game.md:1170). The battle rolls for each (issue #1541).
 // - The caster's end of Concentration on another creature's turn (#1540).
 // - Damage to a creature that is already at 0 Hit Points.
+// - Ordering the table's end-of-turn report after every other act of that turn.
 // - The range and the place of the Sphere: the table's.
 
 module battleRuntimeInsectPlagueAreaHazard {
@@ -219,7 +220,14 @@ module battleRuntimeInsectPlagueAreaHazard {
   pure def insectPlagueDamaged(vitals: CreatureVitals, damage: int): CreatureVitals =
     applyResolvedDamageToPositiveHitPoints(vitals, damage).vitals
 
-  // :3377: "its area is [...] Difficult Terrain." A creature at 0 Hit Points is
+  // spells.md:3377: "its area is Lightly Obscured and Difficult Terrain."
+  pure def insectPlagueAreaObscurement(battle: InsectPlagueBattle): str =
+    if (insectPlagueActive(battle)) "lightlyObscured" else "unobscured"
+
+  pure def insectPlagueAreaLightlyObscured(battle: InsectPlagueBattle): bool =
+    insectPlagueAreaObscurement(battle) == "lightlyObscured"
+
+  // :3377: Difficult Terrain. A creature at 0 Hit Points is
   // Unconscious, and its Speed is 0 (rules-glossary.md:1509).
   pure def insectPlagueMovementLeft(battle: InsectPlagueBattle): int =
     if (insectPlagueSettled(battle) and insectPlagueStanding(battle, battle.turn.acting))

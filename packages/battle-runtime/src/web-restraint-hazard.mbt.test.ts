@@ -58,6 +58,7 @@ import {
   offeredReports,
   quintCreature,
   quintLevels,
+  quintObscurement,
   quintReport,
   quintReports,
   quintTrigger,
@@ -256,6 +257,7 @@ function askedQuestion({ battle }: ZonePlay): Projection["question"] {
 
 function quintProjection(raw: unknown): Projection {
   const state = quintStateRecord(raw);
+  const obscurement = quintObscurement(state);
   const battle = quintRecordField(state, "qBattle");
   const webs = quintField(battle, "webs");
   const fill = quintVariantTag(webs) !== "NoWebs";
@@ -277,7 +279,8 @@ function quintProjection(raw: unknown): Projection {
           ),
         ]
       : [],
-    obscuredAreas: fill ? [WEB_AREA] : [],
+    obscuredAreas:
+      obscurement === "unobscured" ? [] : [{ ...WEB_AREA, obscurement }],
     question,
     turn:
       question === null

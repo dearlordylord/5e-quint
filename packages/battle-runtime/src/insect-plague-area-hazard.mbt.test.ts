@@ -29,7 +29,7 @@ import {
 import {
   afterCast,
   afterConcentrationSave,
-  answered,
+  afterDamageRoll,
   begunCommand,
   casterConcentrates,
   castLevelsOffered,
@@ -55,6 +55,7 @@ import {
   offeredReports,
   quintCreature,
   quintLevels,
+  quintObscurement,
   quintReport,
   quintReports,
   quintTrigger,
@@ -66,7 +67,6 @@ import {
   type SavingThrowQuestion,
 } from "./standing-area-play.test-support.ts";
 import { insectPlagueUnitId } from "./unit-profile-admission-catalog.test-support.ts";
-import { damageRollFillWithGroups } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import { insectPlagueAreaFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
@@ -166,20 +166,6 @@ const openedBattle = (hitPoints: HitPoints): ZonePlay => ({
 const afterInsectPlague = (play: ZonePlay, slotLevel: number) =>
   afterCast(play, insectPlagueUnitId, slotLevel, insectPlagueAreaFill);
 
-/** Rolls as many dice as the battle asks for. */
-function afterDamageRoll(
-  play: ZonePlay,
-  firstDie: number,
-  otherDice: number,
-): ZonePlay {
-  const { hole, damage } = damageQuestion(play);
-  const others = Array.from({ length: damage.expr.dice - 1 }, () => otherDice);
-  return answered(
-    play,
-    damageRollFillWithGroups(hole, [[firstDie, ...others]]),
-  );
-}
-
 function damageQuestion({ battle }: ZonePlay) {
   const hole = onlyHole(battle);
   if (
@@ -276,6 +262,7 @@ function askedQuestion(play: ZonePlay): Question | null {
 
 function quintProjection(raw: unknown): Projection {
   const state = quintStateRecord(raw);
+  const obscurement = quintObscurement(state);
   const battle = quintRecordField(state, "qBattle");
   const swarm = quintSwarm(battle);
   const question = quintQuestion(quintField(battle, "question"));
@@ -291,7 +278,8 @@ function quintProjection(raw: unknown): Projection {
       swarm === null
         ? []
         : [numberFromQuintInt(swarm["durationTicks"], "durationTicks")],
-    obscuredAreas: swarm === null ? [] : [SWARM_AREA],
+    obscuredAreas:
+      obscurement === "unobscured" ? [] : [{ ...SWARM_AREA, obscurement }],
     question,
     turn:
       question === null

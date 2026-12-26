@@ -15,9 +15,16 @@
 //
 // Left out:
 // - A creature that leaves the webs on another creature's turn. It is free then
-//   (:5921), but the battle takes the report on the creature's own turn only.
-// - Fire in the webs (:5925), and whether anything holds them (:5919): the
-//   table's. It reports when the spell ends because nothing does.
+//   (:5921), but the battle takes the report on its own turn only (issue #1605).
+// - A save after Speed recovers from 0 restores a lost Dodge in the engine
+//   (issue #1606). Igor ruled that those benefits stay lost until another Dodge.
+//   No such creature saves again before its next turn in these traces.
+// - The 2d4 Fire damage from burning webs (:5925) and their 5-foot depth when
+//   layered over a flat surface (:5919). The table reports support and fire;
+//   these traces only report collapse when nothing holds the webs.
+// - Attack-roll effects of Dodge and Restrained (rules-glossary.md:754, 1220).
+// - Choosing the order of expiry and a turn-start save (rules-glossary.md:1297).
+//   These traces always expire the webs first on the caster's turn.
 // - The caster's end of Concentration on another creature's turn (issue #1540).
 // - The range and the place of the Cube: the table's.
 
@@ -68,6 +75,10 @@ module battleRuntimeWebBattle {
   }
 
   pure def websActive(battle: WebBattle): bool = battle.webs != NoWebs
+
+  // spells.md:5917: "the area within them is Lightly Obscured".
+  pure def webAreaObscurement(battle: WebBattle): str =
+    if (websActive(battle)) "lightlyObscured" else "unobscured"
 
   pure def webSettled(battle: WebBattle): bool = battle.question == NoWebQuestion
 

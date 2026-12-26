@@ -66,6 +66,18 @@ module battleRuntimeInsectPlagueAreaHazardTests {
     }
   }
 
+  run test_insect_plague_obscurement_ends_with_the_swarm = {
+    val cast = castInsectPlague(opened, 5)
+    val ended = endInsectPlagueConcentration(cast)
+    all {
+      assert(insectPlagueAreaObscurement(opened) == "unobscured"),
+      assert(insectPlagueAreaLightlyObscured(cast)),
+      assert(insectPlagueAreaObscurement(cast) == "lightlyObscured"),
+      assert(not(insectPlagueAreaLightlyObscured(ended))),
+      assert(insectPlagueAreaObscurement(ended) == "unobscured"),
+    }
+  }
+
   run test_insect_plague_ends_with_the_casters_concentration = {
     val asked = struck(castInsectPlague(opened, 5), AreaCaster, false, 23)
     val fallen = {

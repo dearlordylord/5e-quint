@@ -4,8 +4,9 @@
 // Replays the Sleet Storm core against production battles. One step is one act,
 // one report of the table or one answer.
 //
-// Every outcome comes from the core, whose header names the rules that it leaves
-// out. This module only opens the battle and draws the choices.
+// The behavioral outcomes come from the core, whose header names the rules it
+// leaves out. The TypeScript driver also compares the area dimensions with
+// literal SRD expectations. This module opens the battle and draws the choices.
 
 module battleRuntimeSleetStormAreaHazardMbt {
   import battleRuntimeAreaTriggerTiming.* from "./battle-runtime-area-trigger-timing"
@@ -13,6 +14,7 @@ module battleRuntimeSleetStormAreaHazardMbt {
   import battleRuntimeStandingAreaTurn.* from "./battle-runtime-standing-area-turn"
 
   var qBattle: SleetStormBattle
+  var qObscurement: str
   // What the battle offers between two questions.
   var qCastLevels: Set[int]
   var qSavesDue: Set[(AreaCreature, AreaEffectTriggerTiming)]
@@ -35,6 +37,7 @@ module battleRuntimeSleetStormAreaHazardMbt {
 
   action become(battle: SleetStormBattle, refusedMove: bool, calm: bool): bool = all {
     qBattle' = battle,
+    qObscurement' = sleetStormAreaObscurement(battle),
     qCastLevels' = sleetStormCastLevels(battle),
     qSavesDue' = sleetStormSavesDue(battle),
     qMovementLeft' = sleetStormMovementLeft(battle),
@@ -109,6 +112,7 @@ module battleRuntimeSleetStormAreaHazardMbt {
 
   // Up to 10 feet in the storm, and then outside it.
   action doMove = {
+    nondet crawls = Set(qBattle.prone.contains(qBattle.turn.acting)).oneOf()
     nondet areaFeet = Set(5, 10).oneOf()
     nondet openFeet = Set(0, 5, 10).oneOf()
     val refused = sleetStormMovementCost(qBattle, areaFeet, openFeet) > qMovementLeft
