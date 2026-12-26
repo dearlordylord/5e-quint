@@ -136,6 +136,9 @@ because a value that comes from the function under test always matches. The
 [expectation check](../../scripts/selected-identity-expectations.cjs) rejects an
 expected or initial value that code computes, and a replay table whose expected
 values no `toEqual` or `toStrictEqual` reads; its first comment states its limits.
+An expected or initial value may use a constant imported from production code
+only when the constant's name, or the member read from it, ends in `Id` or `Kind`;
+write any other value as a literal, even when test support re-exports it.
 Some owners are still
 `.mbt.test.ts` files with a Quint replay. The check accepts them until
 [#1440](https://github.com/dearlordylord/5e-quint/issues/1440) moves the last one.
