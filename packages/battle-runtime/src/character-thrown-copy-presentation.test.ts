@@ -100,6 +100,13 @@ function afterQuarterstaffIsPutAway(kind: "stow" | "drop") {
       presentation.name === "Unarmed Strike",
   );
   if (act === undefined) throw new Error("Expected offered put-away attack.");
+  return afterMissAndNextTurn(session, act);
+}
+
+function afterMissAndNextTurn(
+  session: BattleRuntimeSession,
+  act: ReturnType<typeof discoverBattleActs>[number],
+) {
   const fills: BattleFill[] = [];
   const drop = act.initialHoles.find(
     (hole) => hole.kind === "weaponDropPosition",
@@ -163,6 +170,82 @@ function expectDistinctText(choices: ReturnType<typeof thrownChoices>) {
 }
 
 describe("physical copies in thrown weapon choices", () => {
+  test("grounded pickup and carried draw remain different equipment choices", () => {
+    const ready = afterQuarterstaffIsPutAway("stow");
+    const thrown = thrownChoices(ready).find(
+      ({ change, attack }) =>
+        change?.kind === "equip" &&
+        change.objectId === firstDagger &&
+        attack.weaponObjectId === firstDagger,
+    );
+    if (thrown === undefined) throw new Error("Expected equipped-copy throw.");
+    const next = afterMissAndNextTurn(ready, thrown.act);
+    const choices = discoverBattleActs(next).filter(
+      ({ subject, presentation }) =>
+        subject.tag === "action" &&
+        subject.action === "attack" &&
+        "weaponChange" in subject &&
+        subject.weaponChange?.kind === "equip" &&
+        subject.weaponChange.slot === "mainWeapon" &&
+        presentation.kind === "attack" &&
+        presentation.name === "Unarmed Strike",
+    );
+    const grounded = choices.find(
+      ({ subject }) =>
+        subject.tag === "action" &&
+        subject.action === "attack" &&
+        "weaponChange" in subject &&
+        subject.weaponChange?.objectId === firstDagger,
+    );
+    const carried = choices.find(
+      ({ subject }) =>
+        subject.tag === "action" &&
+        subject.action === "attack" &&
+        "weaponChange" in subject &&
+        subject.weaponChange?.objectId === secondDagger,
+    );
+    expect(grounded).toBeDefined();
+    expect(carried).toBeDefined();
+    expect(choices).toContain(grounded);
+    expect(choices).toContain(carried);
+    expect(grounded?.summary).not.toBe(carried?.summary);
+    expect(grounded?.summary).toMatch(/pick up.*ground/i);
+    expect(carried?.summary).toMatch(/draw.*carried/i);
+  });
+
+  test("an already held Dagger is not offered as an equip slot transfer", () => {
+    const choices = discoverBattleActs(wizardWithThreeDaggers("dagger")).filter(
+      ({ subject }) =>
+        subject.tag === "action" &&
+        subject.action === "attack" &&
+        "weaponChange" in subject &&
+        subject.weaponChange?.kind === "equip" &&
+        subject.weaponChange.objectId === firstDagger &&
+        subject.weaponChange.slot === "offWeapon",
+    );
+    expect(choices).toHaveLength(0);
+  });
+
+  test("stow then throw identifies the just-stowed weapon versus another spare", () => {
+    const choices = thrownChoices(wizardWithThreeDaggers("dagger")).filter(
+      ({ change }) =>
+        change?.kind === "stow" && change.objectId === firstDagger,
+    );
+    expect(choices).toHaveLength(2);
+    expect(choices.map(({ attack }) => attack.weaponObjectId)).toEqual([
+      firstDagger,
+      secondDagger,
+    ]);
+    expectDistinctText(choices);
+    expect(
+      choices.find(({ attack }) => attack.weaponObjectId === firstDagger)?.act
+        .summary,
+    ).toMatch(/just.stowed/i);
+    expect(
+      choices.find(({ attack }) => attack.weaponObjectId === secondDagger)?.act
+        .summary,
+    ).toMatch(/another carried/i);
+  });
   test.each(["stow", "drop"] as const)(
     "after %s, distinguishes throwing the equipped Dagger from another carried copy",
     (kind) => {

@@ -93,6 +93,7 @@ import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state.
 import { characterBoundWeaponAttacks } from "./battle-reducer/creature-state-queries.ts";
 import { ownedWeaponChangeAttackQuery } from "./battle-reducer/owned-weapon-custody.ts";
 import { characterEffectiveLoadoutFromOrigin } from "./battle-reducer/character-effective-loadout.ts";
+import { battleObjectIsOnGround } from "./battle-reducer/object-custody-queries.ts";
 import type {
   OngoingFeatureLifecycleProfile,
   OngoingFeatureSenseGrant,
@@ -448,21 +449,16 @@ function thrownCopyCustodyRole(
   >,
 ): string {
   const change = "weaponChange" in subject ? subject.weaponChange : undefined;
-  if (change === undefined) {
-    const actor = state.combatants.get(subject.actorId);
-    if (actor === undefined || !isCharacterBattleCreatureState(actor))
-      return "carried weapon";
-    const loadout = characterEffectiveLoadoutFromOrigin(
+  if (change === undefined)
+    return currentThrownCopyCustodyRole(
       state,
       subject.actorId,
-      actor.origin,
+      attack.weaponObjectId,
     );
-    return effectiveLoadoutHoldsCopy(loadout, attack.weaponObjectId)
-      ? "held weapon"
-      : "another carried copy";
-  }
   const query = ownedWeaponChangeAttackQuery(state, subject.actorId, change);
   if (query.tag !== "projected") return "carried weapon";
+  if (change.kind === "stow" && change.objectId === attack.weaponObjectId)
+    return "weapon just stowed";
   const loadout = characterEffectiveLoadoutFromOrigin(
     query.equipment,
     subject.actorId,
@@ -470,6 +466,24 @@ function thrownCopyCustodyRole(
   );
   const held = effectiveLoadoutHoldsCopy(loadout, attack.weaponObjectId);
   return held ? "equipped weapon" : "another carried copy";
+}
+
+function currentThrownCopyCustodyRole(
+  state: BattleState,
+  actorId: CombatantId,
+  objectId: BattleObjectId,
+): string {
+  const actor = state.combatants.get(actorId);
+  if (actor === undefined || !isCharacterBattleCreatureState(actor))
+    return "carried weapon";
+  const loadout = characterEffectiveLoadoutFromOrigin(
+    state,
+    actorId,
+    actor.origin,
+  );
+  return effectiveLoadoutHoldsCopy(loadout, objectId)
+    ? "held weapon"
+    : "another carried copy";
 }
 
 function effectiveLoadoutHoldsCopy(
@@ -510,7 +524,7 @@ function withWeaponChangeSummary(
     subject.action === "attack" ? "the attack" : "the Unarmed Strike";
   return {
     ...text,
-    summary: `${text.summary} ${weaponChangeSentence(change, name.success, before)}`,
+    summary: `${text.summary} ${weaponChangeSentence(state, subject.actorId, change, name.success, before)}`,
   };
 }
 
@@ -535,13 +549,44 @@ function changedWeaponPresentationName(
 }
 
 function weaponChangeSentence(
+  state: BattleState,
+  actorId: CombatantId,
   change: AttackWeaponChange,
   name: string,
   before: string,
 ): string {
-  return change.kind === "equip"
-    ? `Equip ${name} in the ${change.slot === "offWeapon" ? "off" : "main"} hand before ${before}.`
-    : `${change.kind === "stow" ? "Stow" : "Drop"} ${name} before ${before}.`;
+  if (change.kind !== "equip")
+    return `${change.kind === "stow" ? "Stow" : "Drop"} ${name} before ${before}.`;
+  const hand = change.slot === "offWeapon" ? "off" : "main";
+  const source = equipWeaponSourcePhrase(state, actorId, change.objectId, name);
+  return `${source} in the ${hand} hand before ${before}.`;
+}
+
+function equipWeaponSourcePhrase(
+  state: BattleState,
+  actorId: CombatantId,
+  objectId: BattleObjectId,
+  name: string,
+): string {
+  if (battleObjectIsOnGround(state, actorId, objectId))
+    return `Pick up the grounded ${name} and equip it`;
+  const actor = state.combatants.get(actorId);
+  if (actor === undefined || !isCharacterBattleCreatureState(actor))
+    return `Equip ${name}`;
+  if (
+    !characterBoundWeaponAttacks(actor).some(
+      (weapon) => weapon.weaponObjectId === objectId,
+    )
+  )
+    return `Equip ${name}`;
+  const loadout = characterEffectiveLoadoutFromOrigin(
+    state,
+    actorId,
+    actor.origin,
+  );
+  return effectiveLoadoutHoldsCopy(loadout, objectId)
+    ? `Equip ${name}`
+    : `Draw the carried ${name} and equip it`;
 }
 
 function isRuntimeInterruptSpellCommandSubject(
