@@ -3179,10 +3179,12 @@ export function pushedTargetFill(
     BattleTargetSpatialFact,
     { readonly kind: "attackForcedMovement" }
   >["disposition"],
+  /** Whether the push leaves the grapple the question names in range. */
+  withinRange: (grapplerId: CombatantId) => boolean = () => true,
 ): BattleFill {
   if (hole.kind !== "targetChoice" || hole.pushRequest === undefined)
     throw new Error(`Expected a push to place, got ${hole.label}.`);
-  const { pusherId, targetId } = hole.pushRequest;
+  const { pusherId, targetId, grappleRangeRequests = [] } = hole.pushRequest;
   return {
     kind: "targetChoice",
     holeId: hole.holeId,
@@ -3194,6 +3196,12 @@ export function pushedTargetFill(
         targetId,
         disposition,
       },
+      ...(disposition.kind === "blocked"
+        ? []
+        : grappleRangeRequests.map((request) => ({
+            ...request,
+            withinRange: withinRange(request.grapplerId),
+          }))),
     ],
   };
 }

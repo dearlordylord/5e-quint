@@ -2919,7 +2919,11 @@ export type BattleTargetSpatialFact =
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
       readonly originalTargetId: CombatantId;
       readonly secondTargetId: CombatantId;
-    };
+    }
+  /** Whether a push left this grapple within its range (BattlePushRequest). */
+  | (BattleGrappleRangeAfterPushRequest & {
+      readonly withinRange: boolean;
+    });
 export type BattleFallingCreatureMitigationTriggerFact = {
   readonly kind: "fallingCreatureMitigationTrigger";
   readonly reactorId: CombatantId;
@@ -6542,6 +6546,20 @@ export type BattlePushRequest = {
   readonly pusherId: CombatantId;
   readonly targetId: CombatantId;
   readonly upToFeet: MovementFeet;
+  /**
+   * The grapples between the target and creatures other than the pusher. The
+   * engine has no positions: a fill that pushes the target states for each
+   * whether it is still within its range, in a grappleRangeAfterPush fact.
+   */
+  readonly grappleRangeRequests?: ReadonlyNonEmptyArray<BattleGrappleRangeAfterPushRequest>;
+};
+/** A grapple that a push can take out of its range. */
+export type BattleGrappleRangeAfterPushRequest = {
+  readonly kind: "grappleRangeAfterPush";
+  readonly grapplerId: CombatantId;
+  readonly targetId: CombatantId;
+  /** The grapple's range: farther apart, the grapple ends. */
+  readonly rangeFeet: MovementFeet;
 };
 export type BattleSpellLeapTargetSpatialFactRequest = {
   readonly previousTargetId: CombatantId;
