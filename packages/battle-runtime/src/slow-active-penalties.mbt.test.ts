@@ -1576,7 +1576,7 @@ function resolveChosenSlowedStatBlockMultiattackDispatch(
     state.battle,
     slowMultiattackTargetId,
     "attack",
-    "Take the Attack action with Shortbow (roll damage).",
+    "Take the Attack action with Shortbow (roll damage, roll damage).",
   );
   const targetHole = requireResultHole(
     resolveBattleSubject({
