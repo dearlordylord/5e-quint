@@ -1,204 +1,190 @@
 // -*- mode: Bluespec; -*-
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.FLAMING_SPHERE_HAZARD_LIFECYCLE
+
+// Replays the Flaming Sphere core against production battles. One step is one
+// act, one report of the table or one answer, so a trace stops at every question.
+//
+// Every outcome comes from the core, whose header names the rules that it leaves
+// out. This module only opens the battle and draws the choices.
+//
+// Also out of scope: damage to a creature that is already at 0 Hit Points, and
+// its Death Saving Throws.
 
 module battleRuntimeFlamingSphereHazardRamMbt {
   import battleRuntimeFlamingSphereHazardRam.* from "./battle-runtime-flaming-sphere-hazard-ram"
-  import battleRuntimeFlamingSphereFacts.* from "./battle-runtime-flaming-sphere-facts"
   import hitPointDamage.* from "../shared-algebras/proofs/rule-core/hit-point-damage"
 
-  var qActionAvailable: bool
-  var qCasterHasBonusAction: bool
-  var qSphereActive: bool
-  var qSphereDamageDice: int
-  var qSphereDurationTicks: int
-  var qSphereRamMaxMoveFeet: int
-  var qSlotLedgerLevel: int
-  var qSlotsRemaining: int
-  var qSlotSpellCastThisTurn: bool
-  var qTargetHitPoints: int
-  var qTargetHitPointMaximum: int
-  var qTargetTemporaryHitPoints: int
-  var qTargetDead: bool
-  var qTargetUnconscious: bool
+  var qBattle: FlamingSphereBattle
+  // What the battle offers between two questions.
+  var qCastLevels: Set[int]
+  var qCanMove: bool
+  var qEndsTurnNear: bool
+  // The last step moved the sphere too far.
+  var qRefusedTooFar: bool
+  // Scenario bound only: in half of the traces the caster keeps its sphere and
+  // stays away from it, so that the sphere meets the others in several rounds.
+  var qCalm: bool
 
-  pure def flamingSphereHazardRamState(
-    actionAvailable: bool,
-    casterHasBonusAction: bool,
-    sphereActive: bool,
-    sphereDamageDice: int,
-    sphereDurationTicks: int,
-    sphereRamMaxMoveFeet: int,
-    slotLedgerLevel: int,
-    slotsRemaining: int,
-    slotSpellCastThisTurn: bool,
-    targetHitPoints: int,
-    targetHitPointMaximum: int,
-    targetTemporaryHitPoints: int,
-    targetDead: bool,
-    targetUnconscious: bool,
-  ): FlamingSphereHazardRamState = {
-    actionAvailable: actionAvailable,
-    casterHasBonusAction: casterHasBonusAction,
-    sphere:
-      if (sphereActive)
-        FlamingSphereActive({
-          damageDice: sphereDamageDice,
-          durationTicks: sphereDurationTicks,
-          ramMaxMoveFeet: sphereRamMaxMoveFeet,
-        })
-      else
-        FlamingSphereAbsent,
-    slotLedger: {
-      slotLevel: slotLedgerLevel,
-      slotsRemaining: slotsRemaining,
-    },
-    slotSpellCastThisTurn: slotSpellCastThisTurn,
-    targetVitals: {
-      kind: MonsterCreature,
-      hitPoints: targetHitPoints,
-      hitPointMaximum: targetHitPointMaximum,
-      temporaryHitPoints: targetTemporaryHitPoints,
-      dead: targetDead,
-      unconscious: targetUnconscious,
-    },
+  // spells.md:244, with an ability modifier of 3 and a Proficiency Bonus of 2.
+  pure val SPELL_SAVE_DC: int = 8 + 3 + 2
+  pure val HIT_POINT_MAXIMUM: int = 100
+  pure val SLOT_LEVELS: Set[int] = Set(2, 3, 4, 9)
+  pure val CREATURES: Set[FlamingSphereCreature] =
+    Set(FlamingSphereCaster, FlamingSphereFirstCreature, FlamingSphereSecondCreature)
+
+  pure def openingVitals(hitPoints: int): CreatureVitals = {
+    kind: PlayerCharacter,
+    hitPoints: hitPoints,
+    hitPointMaximum: HIT_POINT_MAXIMUM,
+    temporaryHitPoints: 0,
+    dead: false,
+    unconscious: false,
   }
 
-  action recordNextState(nextState: FlamingSphereHazardRamState): bool = all {
-    qActionAvailable' = nextState.actionAvailable,
-    qCasterHasBonusAction' = nextState.casterHasBonusAction,
-    qSphereActive' = match nextState.sphere {
-      | FlamingSphereAbsent => false
-      | FlamingSphereActive(_) => true
-    },
-    qSphereDamageDice' = match nextState.sphere {
-      | FlamingSphereAbsent => 0
-      | FlamingSphereActive(sphere) => sphere.damageDice
-    },
-    qSphereDurationTicks' = match nextState.sphere {
-      | FlamingSphereAbsent => 0
-      | FlamingSphereActive(sphere) => sphere.durationTicks
-    },
-    qSphereRamMaxMoveFeet' = match nextState.sphere {
-      | FlamingSphereAbsent => 0
-      | FlamingSphereActive(sphere) => sphere.ramMaxMoveFeet
-    },
-    qSlotLedgerLevel' = nextState.slotLedger.slotLevel,
-    qSlotsRemaining' = nextState.slotLedger.slotsRemaining,
-    qSlotSpellCastThisTurn' = nextState.slotSpellCastThisTurn,
-    qTargetHitPoints' = nextState.targetVitals.hitPoints,
-    qTargetHitPointMaximum' = nextState.targetVitals.hitPointMaximum,
-    qTargetTemporaryHitPoints' = nextState.targetVitals.temporaryHitPoints,
-    qTargetDead' = nextState.targetVitals.dead,
-    qTargetUnconscious' = nextState.targetVitals.unconscious,
+  action become(battle: FlamingSphereBattle, refusedTooFar: bool, calm: bool): bool = all {
+    qBattle' = battle,
+    qCastLevels' = flamingSphereCastLevels(battle),
+    qCanMove' = canMoveFlamingSphere(battle),
+    qEndsTurnNear' = endsTurnNearFlamingSphere(battle),
+    qRefusedTooFar' = refusedTooFar,
+    qCalm' = calm,
   }
+
+  action play(battle: FlamingSphereBattle): bool = become(battle, false, qCalm)
 
   action init = {
-    nondet slotLedgerLevel = flamingSphereMinimumSlotLevel.to(4).oneOf()
+    nondet casterHitPoints = Set(10, 40, 100).oneOf()
+    nondet firstHitPoints = Set(5, 15, 40, 100).oneOf()
+    nondet secondHitPoints = Set(5, 15, 40, 100).oneOf()
+    nondet calm = Set(true, false).oneOf()
+    become(
+      {
+        acting: FlamingSphereCaster,
+        actionAvailable: true,
+        bonusActionAvailable: true,
+        spellSaveDc: SPELL_SAVE_DC,
+        slotLevels: SLOT_LEVELS,
+        sphere: NoFlamingSphere,
+        question: NoFlamingSphereQuestion,
+        caster: openingVitals(casterHitPoints),
+        first: openingVitals(firstHitPoints),
+        second: openingVitals(secondHitPoints),
+      },
+      false,
+      calm,
+    )
+  }
+
+  action doCast = {
+    nondet slotLevel = qCastLevels.oneOf()
     all {
-    qActionAvailable' = true,
-    qCasterHasBonusAction' = true,
-    qSphereActive' = false,
-    qSphereDamageDice' = 0,
-    qSphereDurationTicks' = 0,
-    qSphereRamMaxMoveFeet' = 0,
-    qSlotLedgerLevel' = slotLedgerLevel,
-    qSlotsRemaining' = 1,
-    qSlotSpellCastThisTurn' = false,
-    qTargetHitPoints' = 12,
-    qTargetHitPointMaximum' = 12,
-    qTargetTemporaryHitPoints' = 0,
-    qTargetDead' = false,
-    qTargetUnconscious' = false,
+      not(qCalm and flamingSphereBurns(qBattle)),
+      play(castFlamingSphere(qBattle, slotLevel)),
     }
   }
 
-  action doCastFlamingSphere = {
-    nondet slotLevel = flamingSphereMinimumSlotLevel.to(4).oneOf()
+  action doBeginRoll = all {
+    qCanMove,
+    play(beginFlamingSphereMovement(qBattle, FlamingSphereRollsFree)),
+  }
+
+  action doBeginRollInto = {
+    nondet creature = CREATURES.oneOf()
     all {
-      recordNextState(resolveFlamingSphereCast(flamingSphereHazardRamState(
-        qActionAvailable,
-        qCasterHasBonusAction,
-        qSphereActive,
-        qSphereDamageDice,
-        qSphereDurationTicks,
-        qSphereRamMaxMoveFeet,
-        qSlotLedgerLevel,
-        qSlotsRemaining,
-        qSlotSpellCastThisTurn,
-        qTargetHitPoints,
-        qTargetHitPointMaximum,
-        qTargetTemporaryHitPoints,
-        qTargetDead,
-        qTargetUnconscious,
-      ), slotLevel)),
+      qCanMove,
+      flamingSphereStanding(qBattle, creature),
+      not(qCalm and creature == FlamingSphereCaster),
+      play(beginFlamingSphereMovement(qBattle, FlamingSphereRollsInto(creature))),
     }
   }
 
-  action doEndWithinFiveFeet = {
-    nondet savingThrowSucceeded = Set(true, false).oneOf()
-    nondet rolledDamage = 0.to(24).oneOf()
+  action doAnswerMove = {
+    nondet moveFeet = Set(1, 15, 30, 31, 60).oneOf()
     all {
-      recordNextState(resolveFlamingSphereHazardRam(
-        flamingSphereHazardRamState(
-          qActionAvailable,
-          qCasterHasBonusAction,
-          qSphereActive,
-          qSphereDamageDice,
-          qSphereDurationTicks,
-          qSphereRamMaxMoveFeet,
-          qSlotLedgerLevel,
-          qSlotsRemaining,
-          qSlotSpellCastThisTurn,
-          qTargetHitPoints,
-          qTargetHitPointMaximum,
-          qTargetTemporaryHitPoints,
-          qTargetDead,
-          qTargetUnconscious,
-        ),
-        FlamingSphereEndWithinFiveFeet,
-        {
-          savingThrowSucceeded: savingThrowSucceeded,
-          rolledDamage: rolledDamage,
-          moveFeet: 0,
-        },
-      )),
+      match qBattle.question {
+        | FlamingSphereMovementQuestion(_) => true
+        | _ => false
+      },
+      become(
+        moveFlamingSphere(qBattle, moveFeet),
+        not(flamingSphereMovementAccepted(moveFeet)),
+        qCalm,
+      ),
     }
   }
 
-  action doRam = {
-    nondet savingThrowSucceeded = Set(true, false).oneOf()
-    nondet rolledDamage = 0.to(24).oneOf()
-    nondet moveFeet = 0.to(31).oneOf()
+  action doEndTurnNear = all {
+    qEndsTurnNear,
+    not(qCalm and qBattle.acting == FlamingSphereCaster),
+    flamingSphereStanding(qBattle, qBattle.acting),
+    play(beginFlamingSphereTurnEnd(qBattle)),
+  }
+
+  action doAnswerSavingThrow = {
+    nondet succeeded = Set(true, false).oneOf()
     all {
-      recordNextState(resolveFlamingSphereHazardRam(
-        flamingSphereHazardRamState(
-          qActionAvailable,
-          qCasterHasBonusAction,
-          qSphereActive,
-          qSphereDamageDice,
-          qSphereDurationTicks,
-          qSphereRamMaxMoveFeet,
-          qSlotLedgerLevel,
-          qSlotsRemaining,
-          qSlotSpellCastThisTurn,
-          qTargetHitPoints,
-          qTargetHitPointMaximum,
-          qTargetTemporaryHitPoints,
-          qTargetDead,
-          qTargetUnconscious,
-        ),
-        FlamingSphereRam,
-        {
-          savingThrowSucceeded: savingThrowSucceeded,
-          rolledDamage: rolledDamage,
-          moveFeet: moveFeet,
-        },
-      )),
+      match qBattle.question {
+        | FlamingSphereSaveQuestion(_) => true
+        | _ => false
+      },
+      play(answerFlamingSphereSave(qBattle, succeeded)),
     }
   }
 
+  action doAnswerDamage = {
+    nondet firstDie = 1.to(6).oneOf()
+    nondet otherDice = 1.to(6).oneOf()
+    match qBattle.question {
+      | FlamingSphereDamageQuestion(asked) =>
+          play(answerFlamingSphereDamage(qBattle, firstDie + (asked.dice - 1) * otherDice))
+      | _ => all { false, play(qBattle) }
+    }
+  }
+
+  action doAnswerConcentration = {
+    nondet succeeded = Set(true, false).oneOf()
+    all {
+      match qBattle.question {
+        | FlamingSphereConcentrationQuestion(_) => true
+        | _ => false
+      },
+      play(answerFlamingSphereConcentration(qBattle, succeeded)),
+    }
+  }
+
+  // rules-glossary.md:453: "at any time". The battle offers it on the caster's
+  // own turn only (issue #1540).
+  action doEndConcentration = all {
+    not(qCalm),
+    flamingSphereCasterActs(qBattle),
+    flamingSphereBurns(qBattle),
+    play(endFlamingSphereConcentration(qBattle)),
+  }
+
+  // The turn ends away from the sphere. Scenario bound only: the caster doesn't
+  // let a turn pass that could bring a sphere.
+  action doEndTurn = all {
+    qBattle.question == NoFlamingSphereQuestion,
+    qCastLevels == Set() or flamingSphereBurns(qBattle),
+    play(endFlamingSphereTurn(qBattle)),
+  }
+
+  // Quint picks among the enabled branches. The acts that need a sphere stand
+  // here more than once, or turns would mostly pass without them.
   action step = any {
-    doCastFlamingSphere,
-    doEndWithinFiveFeet,
-    doRam,
+    doCast,
+    doBeginRoll,
+    doBeginRollInto,
+    doBeginRollInto,
+    doBeginRollInto,
+    doAnswerMove,
+    doEndTurnNear,
+    doEndTurnNear,
+    doEndTurnNear,
+    doAnswerSavingThrow,
+    doAnswerDamage,
+    doAnswerConcentration,
+    doEndConcentration,
+    doEndTurn,
   }
 }

@@ -2474,6 +2474,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/stat-block-persistent-area.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/flaming-sphere-hazard-ram.mbt.test.ts"
         }
       ]
     },
@@ -4757,7 +4761,7 @@
         "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
       ],
-      "sourceBoundary": "The runtime consumes the authored Moonbeam spell, caller-supplied Cylinder area identity, movement trigger witnesses, saving throw and damage fills, and the shared shape-shift runtime state for supported class-feature and spell-effect shape-shift owners. It owns Magic Action and level-2-or-higher Spell Slot spending, caster-owned Concentration, active movable area effect state, once-per-creature-per-turn save limiting across Moonbeam area triggers, slot-scaled Radiant damage with half damage on a successful Constitution save, Magic-action beam reposition, failed-save true-form reversion for supported shape-shift owners, Moonbeam-owned shape-shift suppression while the target remains in that Cylinder, explicit Cylinder-exit cleanup, and cleanup on Concentration or duration end. Automatic geometry, area membership, and Dim Light projection remain outside this profile subset.",
+      "sourceBoundary": "The runtime consumes the authored Moonbeam spell, caller-supplied Cylinder area identity, movement trigger witnesses, saving throw and damage fills, and the shared shape-shift runtime state for supported class-feature and spell-effect shape-shift owners. It owns Magic Action and level-2-or-higher Spell Slot spending, caster-owned Concentration, active movable area effect state, once-per-creature-per-turn save limiting across Moonbeam area triggers, slot-scaled Radiant damage with half damage on a successful Constitution save, Magic-action beam reposition, failed-save true-form reversion for supported shape-shift owners, Moonbeam-owned shape-shift suppression while the target remains in that Cylinder (missing if the failed save also drops the target to 0 Hit Points, issue #1595), explicit Cylinder-exit cleanup, and cleanup on Concentration or duration end. Automatic geometry, area membership, and Dim Light projection remain outside this profile subset.",
       "taskRefs": [
         "L12G-FOLLOWUP-MOONBEAM-MOVABLE-ZONE-RUNTIME",
         "L12G-FOLLOWUP-MOONBEAM-SHAPESHIFT-AREA-SUPPRESSION",
@@ -4784,6 +4788,10 @@
         {
           "kind": "qnt-proof",
           "ownerPath": "packages/battle-runtime/battle-runtime-moonbeam-turn-end-tests.qnt"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/moonbeam-movable-zone.mbt.test.ts"
         }
       ]
     },
@@ -63664,6 +63672,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/stat-block-persistent-area.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/flaming-sphere-hazard-ram.mbt.test.ts"
             }
           ]
         }
@@ -71447,7 +71459,7 @@
           "slot-scaled Radiant damage (2d10 base, +1d10 per slot level above 2)",
           "Magic-action beam reposition up to 60 feet via moonbeamReposition command with caller-supplied movement fill",
           "failed-save shape-shift rider through the shared shape-shift runtime state: supported class-feature and spell-effect shape-shifted targets revert to true form across all Moonbeam save triggers, and successful saves do not revert",
-          "Moonbeam-owned shape-shift suppression prevents supported shape-shifting while the target remains in that Cylinder",
+          "Moonbeam-owned shape-shift suppression prevents supported shape-shifting while the target remains in that Cylinder, except for a target that the failed save dropped to 0 Hit Points (issue #1595)",
           "explicit moonbeamCylinderExit cleanup and spell cleanup clear Moonbeam shape-shift suppression",
           "Concentration and duration cleanup removing the moonbeam effect and its area"
         ],
@@ -71489,7 +71501,7 @@
             "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
             "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
           ],
-          "sourceBoundary": "The runtime consumes the authored Moonbeam spell, caller-supplied Cylinder area identity, movement trigger witnesses, saving throw and damage fills, and the shared shape-shift runtime state for supported class-feature and spell-effect shape-shift owners. It owns Magic Action and level-2-or-higher Spell Slot spending, caster-owned Concentration, active movable area effect state, once-per-creature-per-turn save limiting across Moonbeam area triggers, slot-scaled Radiant damage with half damage on a successful Constitution save, Magic-action beam reposition, failed-save true-form reversion for supported shape-shift owners, Moonbeam-owned shape-shift suppression while the target remains in that Cylinder, explicit Cylinder-exit cleanup, and cleanup on Concentration or duration end. Automatic geometry, area membership, and Dim Light projection remain outside this profile subset.",
+          "sourceBoundary": "The runtime consumes the authored Moonbeam spell, caller-supplied Cylinder area identity, movement trigger witnesses, saving throw and damage fills, and the shared shape-shift runtime state for supported class-feature and spell-effect shape-shift owners. It owns Magic Action and level-2-or-higher Spell Slot spending, caster-owned Concentration, active movable area effect state, once-per-creature-per-turn save limiting across Moonbeam area triggers, slot-scaled Radiant damage with half damage on a successful Constitution save, Magic-action beam reposition, failed-save true-form reversion for supported shape-shift owners, Moonbeam-owned shape-shift suppression while the target remains in that Cylinder (missing if the failed save also drops the target to 0 Hit Points, issue #1595), explicit Cylinder-exit cleanup, and cleanup on Concentration or duration end. Automatic geometry, area membership, and Dim Light projection remain outside this profile subset.",
           "taskRefs": [
             "L12G-FOLLOWUP-MOONBEAM-MOVABLE-ZONE-RUNTIME",
             "L12G-FOLLOWUP-MOONBEAM-SHAPESHIFT-AREA-SUPPRESSION",
@@ -71516,6 +71528,10 @@
             {
               "kind": "qnt-proof",
               "ownerPath": "packages/battle-runtime/battle-runtime-moonbeam-turn-end-tests.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/moonbeam-movable-zone.mbt.test.ts"
             }
           ]
         }

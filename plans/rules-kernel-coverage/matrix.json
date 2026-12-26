@@ -1910,6 +1910,7 @@
         "packages/battle-runtime/battle-runtime-flaming-sphere-reposition.qnt",
         "packages/battle-runtime/battle-runtime-flaming-sphere-turn-end.qnt"
       ],
+      "reason": "The focused MBT plays battles over many turns through the battle transaction. It compares the slot levels, the save at the end of a turn and after a ram (ability, DC, roll mode, bonuses, automatic result, damage dice, half damage), a caster that the sphere burns twice in one turn, the Bonus Action and 30 feet of a movement, ten rounds of duration, and the end of the sphere with the caster's Concentration. The end of Concentration on another creature's turn waits for issue #1540. Positions, barriers, pits, light and burning objects belong to the table.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-state-execution.ts",
@@ -2222,6 +2223,7 @@
         "packages/battle-runtime/battle-runtime-moonbeam-reposition.qnt",
         "packages/battle-runtime/battle-runtime-moonbeam-turn-end.qnt"
       ],
+      "reason": "The focused MBT plays battles over many turns through the battle transaction. It compares the slot levels, the save at the end of a turn (ability, DC, roll mode, bonuses, automatic result, damage dice, half damage), a Druid's reversion and, with the exception below, the shape-shifting that stays closed until the Druid leaves the Cylinder, the Magic action and 60 feet of a movement, ten rounds of duration, and the end of the beam with the caster's Concentration. It does not compare the saves when the Cylinder appears, moves onto a creature or is entered, nor the limit of one save a turn: the battle offers none of those saves (issue #1186), so no offered act reaches a second save. The admission test checks that limit in the reducer, with subjects that the battle doesn't offer. The exception is a known gap: if the failed save also drops the Druid to 0 Hit Points, the battle lets them shape-shift in the Cylinder (issue #1595), and the focused MBT leaves that case out. The end of Concentration on another creature's turn waits for issue #1540.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-state-execution.ts",
@@ -14643,7 +14645,7 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "packages/battle-runtime/battle-runtime-flaming-sphere-hazard-ram.qnt is the focused QNT owner carrying Flaming Sphere hazard and ram reducer semantics.",
+      "evidence": "The Flaming Sphere rules that the focused MBT compares with the battle: casting, the saves at the end of a turn and after a ram, movement, duration and Concentration.",
       "obligationIds": ["BATTLE.SPELL.FLAMING_SPHERE_HAZARD_LIFECYCLE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-flaming-sphere-hazard-ram.qnt",
       "role": "semantic-core"
@@ -14838,7 +14840,7 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "packages/battle-runtime/battle-runtime-moonbeam-movable-zone.qnt is the focused QNT owner carrying Moonbeam movable Cylinder reducer semantics.",
+      "evidence": "The Moonbeam rules that the focused MBT compares with the battle: casting, the save at the end of a turn, movement, reversion to true form, duration and Concentration.",
       "obligationIds": ["BATTLE.SPELL.MOONBEAM_MOVABLE_ZONE_LIFECYCLE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-moonbeam-movable-zone.qnt",
       "role": "semantic-core"
