@@ -27,7 +27,6 @@ const LEGACY_DISCONNECTED_QNT_WITNESSES = [
   "BATTLE.SPELL.CHAINED_ATTACK_SEQUENCE packages/battle-runtime/src/chained-attack-sequence.mbt.test.ts packages/battle-runtime/battle-runtime-chained-attack-sequence.mbt.qnt",
   "BATTLE.SPELL.CLOUDKILL_AREA_HAZARD_LIFECYCLE packages/battle-runtime/src/cloudkill-area-hazard.mbt.test.ts packages/battle-runtime/battle-runtime-cloudkill-area-hazard.mbt.qnt",
   "BATTLE.SPELL.CREATURE_SIZE_CHANGE_LIFECYCLE packages/battle-runtime/src/creature-size-change-lifecycle.mbt.test.ts packages/battle-runtime/battle-runtime-creature-size-change-lifecycle.mbt.qnt",
-  "BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts packages/battle-runtime/battle-runtime-creature-type-protection-and-charm-selected-identity.mbt.qnt",
   "BATTLE.SPELL.DISPEL_MAGIC_ONGOING_SPELL_ENDING packages/battle-runtime/src/dispel-magic-ongoing-spell-ending.mbt.test.ts packages/battle-runtime/battle-runtime-dispel-magic-ongoing-spell-ending.mbt.qnt",
   "BATTLE.SPELL.DRAGONS_BREATH_GRANTED_ACTION packages/battle-runtime/src/dragons-breath-granted-action.mbt.test.ts packages/battle-runtime/battle-runtime-dragons-breath-granted-action.mbt.qnt",
   "BATTLE.SPELL.DRAGONS_BREATH_INITIAL_EFFECT_STATE packages/battle-runtime/src/dragons-breath-initial-effect.mbt.test.ts packages/battle-runtime/battle-runtime-dragons-breath-initial-effect.mbt.qnt",
