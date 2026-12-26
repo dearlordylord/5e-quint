@@ -310,7 +310,7 @@ const afterHitRouteDriverSchema = {
   doRouteIlluminationEffectCleanup: {},
 } as const;
 type AfterHitRouteAction = keyof typeof afterHitRouteDriverSchema;
-type AfterHitRouteStepAction = Exclude<AfterHitRouteAction, "init" | "step">;
+type AfterHitRouteStepAction = Exclude<AfterHitRouteAction, "init">;
 
 const AFTER_HIT_ROUTE_STEP_ACTIONS = [
   "doRouteInterruptDecision",
