@@ -120,7 +120,6 @@ const driverSchema = {
   doMergeOnWildShape: {},
   doRevertMerged: {},
   doStutter: {},
-  step: {},
 } as const;
 
 describe("Wild Shape ground-object lifecycle MBT parity", () => {
@@ -210,7 +209,6 @@ function createDriver() {
         state = revertForm(state);
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => projectRuntimeState(state),
     };
   });

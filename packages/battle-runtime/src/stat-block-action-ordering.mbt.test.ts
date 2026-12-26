@@ -237,7 +237,6 @@ const driverSchema = {
   doFillDamageDice: {},
   doSpendRechargeGatedRolledAttack: {},
   doFillRechargeRoll: {},
-  step: {},
 } as const;
 
 function createStatBlockActionOrderingDriver() {
@@ -683,7 +682,6 @@ function createStatBlockActionOrderingDriverWithProjection<State>(
           "battleStatBlockAction",
         );
       },
-      step: () => {},
       getState: () => {
         const projection = projectStatBlockActionOrderingState({
           holes,

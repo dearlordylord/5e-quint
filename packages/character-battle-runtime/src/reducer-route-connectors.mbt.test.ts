@@ -277,14 +277,12 @@ const battleInitRouteDriverSchema = {
   doProjectMixedSpellAndPactSlots: {},
   doRejectBuildMaximumAboveBuildMaximum: {},
   doRejectStableRecoveryProgressDuringInit: {},
-  step: {},
 } as const;
 
 const originFeatRouteDriverSchema = {
   init: {},
   doFinalizeCriminalAlertOriginFeat: {},
   doProjectAlertInitiativeHandoff: {},
-  step: {},
 } as const;
 
 const encounterCompositionRouteDriverSchema = {
@@ -294,14 +292,12 @@ const encounterCompositionRouteDriverSchema = {
   doComposeSubjectProfiles: {},
   doComposeInitiativeCurrentActor: {},
   doEnterComposedBattleRuntime: {},
-  step: {},
 } as const;
 
 const sheetDerivedBattleActsRouteDriverSchema = {
   init: {},
   doEnterSheetDerivedSessionBattle: {},
   doSettleSheetDerivedSpellSlot: {},
-  step: {},
 } as const;
 
 const settlementRouteDriverSchema = {
@@ -317,7 +313,6 @@ const settlementRouteDriverSchema = {
   doRejectActiveBattleStateHandoff: {},
   doRejectStableRecoveryProgressHandoff: {},
   doSettleZeroHpStableLifecycle: {},
-  step: {},
 } as const;
 
 const lifecycleRouteDriverSchema = {
@@ -327,7 +322,6 @@ const lifecycleRouteDriverSchema = {
   doProjectSheetToBattleInit: {},
   doResolveSkeletonShortswordAttack: {},
   doSettleBattleToSheet: {},
-  step: {},
 } as const;
 
 const featureResourceRouteDriverSchema = {
@@ -346,7 +340,6 @@ const featureResourceRouteDriverSchema = {
   doUncannyMetabolismRecoversFocusAndHeals: {},
   doRejectUncannyMetabolismRepeatUse: {},
   doMetamagicBridgeUsesSharedPointPool: {},
-  step: {},
 } as const;
 
 const routeStateCheck = stateCheck(
@@ -1940,10 +1933,6 @@ function createIndexedRouteDriver<const Schema extends RouteDriverSchema>(
           replayIndex = 0;
           route = initialRoute();
         };
-        continue;
-      }
-      if (actionName === "step") {
-        handlers[actionName] = () => {};
         continue;
       }
       const routeForAction = actionRoutes[actionName];

@@ -135,7 +135,6 @@ const driverSchema = {
   doBreakConcentration: {},
   doExpireDuration: {},
   doStutter: {},
-  step: {},
 } as const;
 
 function createMagicalDarknessPointOriginLifecycleDriver() {
@@ -155,7 +154,6 @@ function createMagicalDarknessPointOriginLifecycleDriver() {
         state = expireDarknessDuration(state);
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => darknessProjection(state),
     };
   });

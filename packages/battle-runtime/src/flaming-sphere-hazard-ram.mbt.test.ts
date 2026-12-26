@@ -55,7 +55,6 @@ const driverSchema = {
     rolledDamage: mbtPickSchemas.int,
     moveFeet: mbtPickSchemas.int,
   },
-  step: {},
 } as const;
 
 function createFlamingSphereHazardRamDriver() {
@@ -86,7 +85,6 @@ function createFlamingSphereHazardRamDriver() {
           moveFeet,
         });
       },
-      step: () => {},
       getState: () => state,
     };
   });

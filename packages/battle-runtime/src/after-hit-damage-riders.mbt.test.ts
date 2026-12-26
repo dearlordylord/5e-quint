@@ -308,7 +308,6 @@ const afterHitRouteDriverSchema = {
   doRouteIlluminationConcentration: {},
   doRouteIlluminationConcentrationBreak: {},
   doRouteIlluminationEffectCleanup: {},
-  step: {},
 } as const;
 type AfterHitRouteAction = keyof typeof afterHitRouteDriverSchema;
 type AfterHitRouteStepAction = Exclude<AfterHitRouteAction, "init" | "step">;
@@ -989,7 +988,6 @@ function createAfterHitSpellsRouteDriver() {
         transition("doRouteIlluminationConcentrationBreak"),
       doRouteIlluminationEffectCleanup: () =>
         transition("doRouteIlluminationEffectCleanup"),
-      step: () => {},
       getState: () => state,
     };
   });
@@ -1090,7 +1088,6 @@ const afterHitDriverSchema = {
   doStartSearingSmite: {},
   doStartShiningSmite: {},
   doFinish: {},
-  step: {},
 } as const;
 type AfterHitDriverAction = keyof typeof afterHitDriverSchema;
 
@@ -1277,7 +1274,6 @@ function createAfterHitSpellsDriver(
           lastResult: "resolved",
         }));
       },
-      step: () => {},
       getState: () => afterHitProjection(state),
     };
   });

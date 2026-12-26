@@ -82,7 +82,6 @@ const driverSchema = {
   spendFreeCast: {},
   completeShortRest: {},
   completeLongRest: {},
-  step: {},
 } as const;
 
 function createDriver() {
@@ -112,7 +111,6 @@ function createDriver() {
         sheet = requireSuccess(completeLongRest({ sheet, unitLibrary }));
         replayIndex = 3;
       },
-      step: () => {},
       getState: () => runtimeState(sheet, replayIndex),
     };
   });

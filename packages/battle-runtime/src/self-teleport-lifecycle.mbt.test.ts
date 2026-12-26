@@ -125,7 +125,6 @@ const driverSchema = {
   doCastSelfTeleport: {},
   doRejectAntimagicDestinationTransit: {},
   doStutter: {},
-  step: {},
 } as const;
 
 function createSelfTeleportLifecycleDriver() {
@@ -145,7 +144,6 @@ function createSelfTeleportLifecycleDriver() {
         state = castSelfTeleportIntoAntimagicAura(state);
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => selfTeleportProjection(state),
     };
   });

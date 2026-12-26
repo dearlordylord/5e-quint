@@ -235,7 +235,6 @@ const driverSchema = {
   doRejectUnsupportedSecondOption: {},
   doRejectOnePerSpell: {},
   doRejectPriorLevelOnePlusSpell: {},
-  step: {},
 } as const;
 
 function createQuickenedSpellGovernorDriver() {
@@ -300,7 +299,6 @@ function createQuickenedSpellGovernorDriver() {
       doRejectPriorLevelOnePlusSpell: () => {
         state = rejectPriorLevelOnePlusSpell();
       },
-      step: () => {},
       getState: () => quickenedSpellGovernorProjection(state),
     };
   });

@@ -109,7 +109,6 @@ const driverSchema = {
   doPlayerCharacterFallsUnconscious: {},
   doPlayerCharacterDiesFromMassiveDamage: {},
   doPlayerCharacterTempHpFullyAbsorbsAtZero: {},
-  step: {},
 } as const;
 
 function createHitPointDamageDriver() {
@@ -171,7 +170,6 @@ function createHitPointDamageDriver() {
           temporaryHitPoints: 3,
           damageAmount: 3,
         }),
-      step: () => {},
       getState: () => projection,
     };
   });

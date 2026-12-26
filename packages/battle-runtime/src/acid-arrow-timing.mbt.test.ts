@@ -140,7 +140,6 @@ const acidArrowDriverSchema = {
   },
   doStartMissScenario: {},
   doEndTargetTurnAfterMiss: {},
-  step: {},
 } as const;
 
 function createAcidArrowTimingDriver() {
@@ -196,7 +195,6 @@ function createAcidArrowTimingDriver() {
       doEndTargetTurnAfterMiss: () => {
         state = endTargetTurnAfterMiss(state);
       },
-      step: () => {},
       getState: () => acidArrowProjection(state),
     };
   });

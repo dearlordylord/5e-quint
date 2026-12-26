@@ -146,7 +146,6 @@ const reactionCastingTimeRouteDriverSchema = {
   doCounterspellEndsSpellCast: {},
   doCounterspellAllowsSpellCastResume: {},
   doHellishRebukeAfterDamage: {},
-  step: {},
 } as const;
 
 const interruptStackResumeRouteDriverSchema = {
@@ -154,7 +153,6 @@ const interruptStackResumeRouteDriverSchema = {
   doNestedDeclineResumesOuterInterrupt: {},
   doShieldMutationResumesInterruptedAttack: {},
   doReplayRecordedProcedureFromRoot: {},
-  step: {},
 } as const;
 
 const reactionInterruptPayloadRouteDriverSchema = {
@@ -164,7 +162,6 @@ const reactionInterruptPayloadRouteDriverSchema = {
   doRouteSpellInterruptionEnded: {},
   doRouteSpellInterruptionResumed: {},
   doRouteFallMitigation: {},
-  step: {},
 } as const;
 
 type ReactionCastingTimeRouteDriverAction = Exclude<
@@ -412,7 +409,6 @@ function createReactionCastingTimeRouteDriver() {
       doHellishRebukeAfterDamage: () => {
         state = hellishRebukeAfterDamageRouteState();
       },
-      step: () => {},
       getState: () => state,
     };
   });
@@ -548,7 +544,6 @@ function createInterruptStackResumeRouteDriver() {
       doReplayRecordedProcedureFromRoot: () => {
         state = procedureContinuationResolvedRouteState();
       },
-      step: () => {},
       getState: () => state,
     };
   });
@@ -832,7 +827,6 @@ function createReactionInterruptPayloadRouteDriver() {
       doRouteFallMitigation: () => {
         state = fallMitigationRouteState();
       },
-      step: () => {},
       getState: () => state,
     };
   });

@@ -112,7 +112,6 @@ const driverSchema = {
   doFillTargetChoice: {},
   doFillHitAttackRoll: {},
   doResolveDamage: {},
-  step: {},
 } as const;
 
 function createSizeGatedConditionRiderDriver() {
@@ -277,7 +276,6 @@ function createSizeGatedConditionRiderDriverWithProjection<State>(
           routeOwner: "battleHitPoint",
         });
       },
-      step: () => {},
       getState: () => {
         const projection = projectSizeGatedConditionRiderState({
           state,

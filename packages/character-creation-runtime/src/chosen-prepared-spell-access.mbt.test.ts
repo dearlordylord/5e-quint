@@ -26,7 +26,6 @@ const actions = {
   gainPair: {},
   replaceOne: {},
   rejectTwo: {},
-  step: {},
 } as const;
 const projection = z.object({
   selected: z.set(z.coerce.number()),
@@ -82,7 +81,6 @@ test(
         gainPair: () => apply(6, ["fire_bolt", "revivify"], 1),
         replaceOne: () => apply(7, ["fire_bolt", "aid"], 3),
         rejectTwo: () => apply(7, ["aid", "cure_wounds"], 2),
-        step: () => {},
         getState: () => ({
           selected: new Set(
             build.features.flatMap((feature) =>

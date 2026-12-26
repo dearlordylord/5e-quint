@@ -303,14 +303,12 @@ const runtimeRouteDriverSchema = {
   doRejectWrongKindPrimaryClass: {},
   doRejectClosedInitialProgressionHole: {},
   doRejectUnknownLoadoutArmor: {},
-  step: {},
 } as const;
 
 const classFeatureProjectionRouteDriverSchema = {
   init: {},
   doProjectMonkFocusAndUncannyMetabolism: {},
   doProjectSorcererFontAndMetamagic: {},
-  step: {},
 } as const;
 
 const classFeatureSelectedIdentityRouteDriverSchema = {
@@ -327,7 +325,6 @@ const classFeatureSelectedIdentityRouteDriverSchema = {
   doProjectWarlockPactMagic: {},
   doSelectWizardScholar: {},
   doSelectWizardEvocationSavant: {},
-  step: {},
 } as const;
 
 const clericDruidOrderRouteDriverSchema = {
@@ -336,7 +333,6 @@ const clericDruidOrderRouteDriverSchema = {
   doSelectClericThaumaturgeOrder: {},
   doSelectDruidMagicianOrder: {},
   doSelectDruidWardenOrder: {},
-  step: {},
 } as const;
 
 const fighterFightingStyleRouteDriverSchema = {
@@ -349,13 +345,11 @@ const fighterFightingStyleRouteDriverSchema = {
   doReplaceDefenseWithArcheryOnFighterLevelGain: {},
   doReplaceDefenseWithGreatWeaponFightingOnFighterLevelGain: {},
   doReplaceDefenseWithTwoWeaponFightingOnFighterLevelGain: {},
-  step: {},
 } as const;
 
 const rogueExpertiseRouteDriverSchema = {
   init: {},
   doSelectLevelOneOwnedSkillExpertise: {},
-  step: {},
 } as const;
 
 const warlockInvocationRouteDriverSchema = {
@@ -366,7 +360,6 @@ const warlockInvocationRouteDriverSchema = {
   doReplaceRepeatableInvocationByChoice: {},
   doRejectPrerequisiteRetainedInvocationReplacement: {},
   doRejectDuplicateInvocationSelections: {},
-  step: {},
 } as const;
 
 const weaponMasteryRouteDriverSchema = {
@@ -376,7 +369,6 @@ const weaponMasteryRouteDriverSchema = {
   doFinalizePaladinWeaponMastery: {},
   doFinalizeRangerWeaponMastery: {},
   doFinalizeRogueWeaponMastery: {},
-  step: {},
 } as const;
 
 const routeStateCheck = stateCheck(
@@ -787,7 +779,6 @@ function createRuntimeRouteDriver() {
           owner: "creationHoleFrontier",
         });
       },
-      step: () => {},
       getState: (): RouteProjection => ({ route: session.route }),
     };
   });
@@ -809,10 +800,6 @@ function createCompletedReducerRouteDriver<
         };
         continue;
       }
-      if (actionName === "step") {
-        handlers[actionName] = () => {};
-        continue;
-      }
       const routeForAction = actionRoutes[actionName];
       handlers[actionName] =
         routeForAction === undefined
@@ -822,8 +809,8 @@ function createCompletedReducerRouteDriver<
             };
     }
 
-    // Every schema key receives a handler in the loop above, including init
-    // and step, so the partial builder is complete at the driver boundary.
+    // Every schema key receives a handler in the loop above, including
+    // init, so the partial builder is complete at the driver boundary.
     return {
       ...(handlers as Record<keyof Schema, () => void>),
       getState: (): RouteProjection => ({ route }),
@@ -1774,7 +1761,6 @@ function createRogueExpertiseReducerRouteDriver() {
       doSelectLevelOneOwnedSkillExpertise: () => {
         route = retainLevelOneRogueExpertiseSelectedReferenceRoute();
       },
-      step: () => {},
       getState: (): RouteProjection => ({ route }),
     };
   });

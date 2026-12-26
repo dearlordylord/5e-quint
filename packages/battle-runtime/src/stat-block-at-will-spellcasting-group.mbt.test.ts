@@ -52,7 +52,6 @@ const schema = {
   doBonusCast: {},
   doRejectSpentAction: {},
   doRejectSpentBonus: {},
-  step: {},
 } as const;
 const driver = defineDriver(schema, () => {
   let state = {
@@ -80,7 +79,6 @@ const driver = defineDriver(schema, () => {
     doRejectSpentBonus: () => {
       state = projection("bonusAction", true);
     },
-    step: () => {},
     getState: () => state,
   };
 });

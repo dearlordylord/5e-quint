@@ -152,7 +152,6 @@ const driverSchema = {
   doBreakConcentration: {},
   doExpireDuration: {},
   doStutter: {},
-  step: {},
 } as const;
 
 function createCreatureSizeChangeLifecycleDriver() {
@@ -198,7 +197,6 @@ function createCreatureSizeChangeLifecycleDriver() {
         state = expireSizeChangeDuration(state);
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => creatureSizeChangeProjection(state),
     };
   });

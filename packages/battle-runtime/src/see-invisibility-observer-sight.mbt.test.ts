@@ -117,7 +117,6 @@ const driverSchema = {
   },
   doMakeObserverEffectNearlyExpired: {},
   doDurationTick: {},
-  step: {},
 } as const;
 
 function initialRuntimeState(
@@ -236,7 +235,6 @@ function createSeeInvisibilityObserverSightDriver() {
           },
         };
       },
-      step: () => {},
       getState: () => seeInvisibilityObserverSightProjection(state),
     };
   });

@@ -79,7 +79,6 @@ const driverSchema = {
   doProjectRolledMinimumHigherLevelGain: {},
   doProjectRolledMulticlass: {},
   doProjectRolledMinimumGainAfterConstitutionIncrease: {},
-  step: {},
 } as const;
 
 function createHitPointMaximumDriver() {
@@ -232,7 +231,6 @@ function createHitPointMaximumDriver() {
           replayIndex: 11,
         });
       },
-      step: () => {},
       getState: () => projection,
     };
   });

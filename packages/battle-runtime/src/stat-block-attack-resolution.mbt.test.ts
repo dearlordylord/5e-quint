@@ -212,7 +212,6 @@ const DRIVER_SCHEMA = {
   doFillTargetChoice: {},
   doFillAttackRoll: {},
   doFillDamageRoll: {},
-  step: {},
 } as const;
 
 const HIT_ROLL = {
@@ -659,7 +658,6 @@ function createStatBlockAttackParityDriver(
           ]);
           rawDamageAmount = resolvedRawDamageAmount;
         },
-        step: () => {},
         getState: () =>
           projectStatBlockAttackParityState({
             scenario: configuration.scenario,

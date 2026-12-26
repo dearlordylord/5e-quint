@@ -20,7 +20,6 @@ const actions = {
   rejectCantrip: {},
   rejectAbsentBook: {},
   rejectForgedSource: {},
-  step: {},
 } as const;
 test(
   "replays canonical Spellbook preparation replacement and rejection",
@@ -72,7 +71,6 @@ test(
             },
             4,
           ),
-        step: () => {},
         getState: () => {
           const source = sheet.build.spellcasting?.sources[0];
           return {

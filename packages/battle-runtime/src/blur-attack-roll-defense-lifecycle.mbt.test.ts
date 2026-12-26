@@ -133,7 +133,6 @@ const driverSchema = {
   doClearOtherAttackAdvantage: {},
   doBreakConcentration: {},
   doStutter: {},
-  step: {},
 } as const;
 
 function createBlurAttackRollDefenseLifecycleDriver() {
@@ -185,7 +184,6 @@ function createBlurAttackRollDefenseLifecycleDriver() {
         state = breakBlurConcentration(state);
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => perceptionGatedAttackRollDefenseProjection(state),
     };
   });

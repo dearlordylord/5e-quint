@@ -109,7 +109,6 @@ const driverSchema = {
   doSuppressOrdinarySpell: {},
   doSuppressArtifactSpell: {},
   doBreakAntimagicConcentration: {},
-  step: {},
 } as const;
 
 type AntimagicFieldOngoingSuppressionReplayAction = Exclude<
@@ -200,7 +199,6 @@ function createAntimagicFieldOngoingSuppressionDriver() {
       doBreakAntimagicConcentration: () => {
         state = breakAntimagicConcentration(state);
       },
-      step: () => {},
       getState: () => antimagicProjection(state),
     };
   });

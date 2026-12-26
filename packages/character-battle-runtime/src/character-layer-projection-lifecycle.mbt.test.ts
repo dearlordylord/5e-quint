@@ -129,7 +129,6 @@ const lifecycleDriverSchema = {
   doProjectSheetToBattleInit: {},
   doResolveSkeletonShortswordAttack: {},
   doSettleBattleToSheet: {},
-  step: {},
 } as const;
 
 const unitCatalogResult = buildUnitCatalog({
@@ -322,7 +321,6 @@ function createLifecycleDriver() {
           };
         });
       },
-      step: () => {},
       getState: () => projection,
     };
   });

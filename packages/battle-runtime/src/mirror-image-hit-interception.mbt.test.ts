@@ -35,7 +35,6 @@ const driverSchema = {
     attackerHasTruesight: mbtPickSchemas.bool,
     duplicateRollSucceeds: mbtPickSchemas.bool,
   },
-  step: {},
 } as const;
 
 function createDuplicateHitInterceptionDriver() {
@@ -50,7 +49,6 @@ function createDuplicateHitInterceptionDriver() {
       ) => {
         state = resolveDuplicateHitInterception(state, fills);
       },
-      step: () => {},
       getState: () => state,
     };
   });
