@@ -19204,7 +19204,11 @@
                       "kind": "target",
                       "selection": {
                         "mode": "choose_up_to",
-                        "count": 10
+                        "count": 10,
+                        "targetKinds": [
+                          "creature"
+                        ],
+                        "disposition": "willing"
                       }
                     },
                     "label": "targets"
@@ -23670,7 +23674,21 @@
                 "kind": "concentration",
                 "upTo": {
                   "unit": "minute",
-                  "amount": 1
+                  "amount": 1,
+                  "upcastTiers": [
+                    {
+                      "atSlot": 6,
+                      "amount": 10
+                    },
+                    {
+                      "atSlot": 7,
+                      "amount": 60
+                    },
+                    {
+                      "atSlot": 8,
+                      "amount": 480
+                    }
+                  ]
                 }
               },
               "castingTime": {
@@ -23692,7 +23710,8 @@
                         ],
                         "typeFilter": [
                           "humanoid"
-                        ]
+                        ],
+                        "visibility": "caster_can_see"
                       }
                     },
                     "label": "target"
@@ -30409,8 +30428,8 @@
                       },
                       "hitPoints": 1,
                       "spiritConsent": "can_refuse",
-                      "excludedDeathCauses": [
-                        "old_age"
+                      "excludedCreatureTypes": [
+                        "undead"
                       ],
                       "missingBodyParts": "not_restored",
                       "returningOngoingEffects": {

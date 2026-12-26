@@ -30,7 +30,11 @@
             "kind": "target",
             "selection": {
               "count": 10,
-              "mode": "choose_up_to"
+              "disposition": "willing",
+              "mode": "choose_up_to",
+              "targetKinds": [
+                "creature"
+              ]
             }
           }
         },
