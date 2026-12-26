@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Result, Schema } from "effect";
-import { BattleSnapshotSchema } from "@dnd/battle-runtime";
+import { BattlePresentedSnapshotSchema } from "@dnd/battle-runtime";
 import { accepted } from "./character-over-tools.test-support.ts";
 import {
   failsSave,
@@ -13,10 +13,10 @@ async function environmentalCheckpoint(table: Table) {
     envelope: { checkpoint },
   } = Schema.decodeUnknownSync(
     Schema.Struct({
-      envelope: Schema.Struct({ checkpoint: BattleSnapshotSchema }),
+      envelope: Schema.Struct({ checkpoint: BattlePresentedSnapshotSchema }),
     }),
   )(await accepted(table, "read_battle_state", {}));
-  const encoded = Schema.encodeSync(BattleSnapshotSchema)(checkpoint);
+  const encoded = Schema.encodeSync(BattlePresentedSnapshotSchema)(checkpoint);
   const caster = checkpoint.combatants.find(
     ({ combatantId }) => combatantId === "caster",
   );
@@ -35,7 +35,7 @@ async function environmentalCheckpoint(table: Table) {
   ]) {
     expect(
       Result.isFailure(
-        Schema.decodeUnknownResult(BattleSnapshotSchema)({
+        Schema.decodeUnknownResult(BattlePresentedSnapshotSchema)({
           ...encoded,
           obscurementZones: encoded.obscurementZones.map((zone) => ({
             ...zone,
@@ -164,26 +164,26 @@ describe.each(SURFACES)("monster lasting spells on %s", (surface) => {
                 : undefined,
           ],
         );
-        expect(
-          cast.operation.result.envelope.checkpoint.obscurementZones,
-        ).toEqual([
-          expect.objectContaining({
-            kind:
-              spell === "Darkness"
-                ? "spellMagicalDarknessZone"
-                : "spellObscurementZone",
-            sourceCombatantId: "caster",
-            ...(spell === "Darkness" ? {} : { obscurement: expected }),
-            area:
-              spell === "Web"
-                ? { kind: "pointOriginCube", areaId: "fog", sideFeet: 20 }
-                : {
-                    kind: "pointOriginSphere",
-                    areaId: "fog",
-                    radiusFeet: spell === "Darkness" ? 15 : 20,
-                  },
-          }),
-        ]);
+        expect((await environmentalCheckpoint(table)).obscurementZones).toEqual(
+          [
+            expect.objectContaining({
+              kind:
+                spell === "Darkness"
+                  ? "spellMagicalDarknessZone"
+                  : "spellObscurementZone",
+              sourceCombatantId: "caster",
+              ...(spell === "Darkness" ? {} : { obscurement: expected }),
+              area:
+                spell === "Web"
+                  ? { kind: "pointOriginCube", areaId: "fog", sideFeet: 20 }
+                  : {
+                      kind: "pointOriginSphere",
+                      areaId: "fog",
+                      radiusFeet: spell === "Darkness" ? 15 : 20,
+                    },
+            }),
+          ],
+        );
         if (spell === "Web") {
           await table.endTurn();
           const acts = await table.acts();
