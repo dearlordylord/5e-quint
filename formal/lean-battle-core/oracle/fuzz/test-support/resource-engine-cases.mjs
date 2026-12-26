@@ -27,7 +27,7 @@ async function open() {
     duel.battle.acceptedFold = { value: duel.battle.acceptedFold.value,
       advance: (value, transition) => {
         const next = advanceAcceptedLedgers(value, transition);
-        return Object.freeze({ reaction: next.reaction, resource: value.resource });
+        return Object.freeze({ ...next, resource: value.resource });
       } };
   }
   const accepted = duel.battle.onAccepted;
