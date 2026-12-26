@@ -544,9 +544,11 @@ class Battle {
           this.automaticWork = (this.automaticWork ?? 0) + 1;
           this.onAutomaticWork?.(this.automaticWork);
         }
+        this.onOperation?.("begin", { kind: plain.kind, automatic: Boolean(this.automaticOrigin || i > 0) });
         const r = br.settleBattleRuntimeTransaction({
           session: this.session, transaction: this.pending?.transaction ?? null, operation: plain,
         });
+        this.onOperation?.("end", { tag: r.tag });
         if (DEBUG) console.error(p.word, JSON.stringify(operation.fills ?? operation.fill).slice(0, 700), "->", r.tag, frontierText(r));
         if (r.tag === "invalid") throw new Rejected(invalidClass(operation), `${r.resolution.reason}: ${r.resolution.message}`);
         if (r.tag === "settled") {
@@ -1590,7 +1592,14 @@ const SAVES = {
 
 // ---------------------------------------------------------------- running a case
 
-function apply(battle, text) {
+function apply(battle, text, index = null) {
+  battle.onLine?.("begin", index, text);
+  const result = applyInput(battle, text);
+  battle.onLine?.("end", index, text);
+  return result;
+}
+
+function applyInput(battle, text) {
   let [said, ...args] = text.trim().split(/\s+/);
   // `mage:fireball` is the Lean side's word for the entry of a spell list.
   const own = said.replace(/^[a-z-]+:/, "");
@@ -1648,8 +1657,8 @@ const ANSWERS = {
 };
 
 /** The lines that `propose` has given for one question. */
-function answerAll(battle, lines) {
-  lines.forEach((line, i) => { battle.moreDice = i < lines.length - 1; apply(battle, line); });
+function answerAll(battle, lines, offset = 0) {
+  lines.forEach((line, i) => { battle.moreDice = i < lines.length - 1; apply(battle, line, offset + i); });
 }
 
 const whoseSave = (ask) => `for=${ask.by}.${ask.concentration ? "concentration" : ask.ability}`;
@@ -1691,23 +1700,24 @@ function complete(testCase) {
 const opening = (battle) => ({ input: null, result: "start", ...(Object.keys(battle.lacking).length && { lacking: battle.lacking }), state: battle.observe() });
 
 /** One input of a case: a line, or a block of a command and its answers. Its line of the log. */
-function play(battle, input) {
+function play(battle, input, offset = 0) {
   battle.auto = [];
   battle.moreDice = false;
   battle.brutal = [input].flat().some((x) => x.startsWith("brutal-strike/"));
   battle.radiant = [input].flat().includes("sacred-weapon.radiant");
-  const parts = [input].flat(), line = { input: parts.join(" & "), result: "accepted" };
+  const parts = [input].flat().map((text, index) => ({ text, index: offset + index })), line = { input: parts.map((part) => part.text).join(" & "), result: "accepted" };
   try {
-    apply(battle, parts.shift());
+    const first = parts.shift();
+    apply(battle, first.text, first.index);
     // The answers of one block go to whatever is asked, in the engine's own order.
     while (parts.length) {
-      const at = parts.findIndex((x) => answers(battle.ask(), x.replace(/^\?/, "")));
-      const part = parts.splice(Math.max(at, 0), 1)[0].replace(/^\?/, (mark) => (at < 0 ? mark : ""));
+      const at = parts.findIndex((x) => answers(battle.ask(), x.text.replace(/^\?/, "")));
+      const source = parts.splice(Math.max(at, 0), 1)[0], part = source.text.replace(/^\?/, (mark) => (at < 0 ? mark : ""));
       // `?decline shield`: for the engine that asks about it, and nothing to the other one.
       if (part.startsWith("?")) continue;
       if (at < 0 && /^decline |for=/.test(part)) throw new Rejected("unexpected-input", `adapter: awaiting ${battle.ask().kind}, not ${part}`);
-      battle.moreDice = part.startsWith("dice") && parts.some((x) => x.startsWith("dice"));
-      apply(battle, part);
+      battle.moreDice = part.startsWith("dice") && parts.some((x) => x.text.startsWith("dice"));
+      apply(battle, part, source.index);
     }
     if (Array.isArray(input)) battle.settleSure();
   } catch (e) {
