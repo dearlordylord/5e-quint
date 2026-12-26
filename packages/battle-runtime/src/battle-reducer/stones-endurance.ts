@@ -63,7 +63,10 @@ export function stonesEnduranceChoices(
       if (resource === undefined || !resourceHasUsesRemaining(resource)) {
         return [];
       }
-      const { reduction } = procedure.execution;
+      const { name, reduction } = procedure.execution;
+      const flatModifier = Number(
+        reactor.armorClass.abilityModifiers[reduction.abilityModifier],
+      );
       return [
         {
           kind: "reactionModifier",
@@ -75,13 +78,16 @@ export function stonesEnduranceChoices(
               kind: "rolled",
               dice: reduction.dice,
               dieSize: reduction.dieSize,
-              flatModifier: Number(
-                reactor.armorClass.abilityModifiers[reduction.abilityModifier],
-              ),
+              flatModifier,
               spends: { resourcePoolRef, amount: 1 },
             },
           },
-          initialHoles: [rollHole],
+          initialHoles: [
+            {
+              ...rollHole,
+              label: `${name}: the ${reduction.dice}d${reduction.dieSize} roll alone; the battle adds the Constitution modifier (${flatModifier}) and reduces this damage by the total`,
+            },
+          ],
         },
       ];
     },

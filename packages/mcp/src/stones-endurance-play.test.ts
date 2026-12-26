@@ -281,7 +281,13 @@ describe.each(SURFACES)("Stone's Endurance on the %s surface", (surface) => {
 
         // Round 1: the Greatclub's damage is rolled, and the Goliath may react.
         const first = await ogreHits(table);
-        expect(offeredTo(first)).toHaveLength(1);
+        const [offer] = offeredTo(first);
+        expect(offer?.initialHoles).toMatchObject([
+          {
+            label:
+              "Stone's Endurance: the 1d12 roll alone; the battle adds the Constitution modifier (3) and reduces this damage by the total",
+          },
+        ]);
         expect(await refusesWrongAnswers(table, surface, first)).toEqual([
           WRONG_ROLL,
           WRONG_ROLL,
