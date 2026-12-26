@@ -112,6 +112,8 @@ module battleRuntimeSleetStormAreaHazardMbt {
     ),
   }
 
+  // playing-the-game.md: "On your turn, you can move a distance equal to your
+  // Speed or less", so the target starts its turn with no movement spent.
   action doEndCasterTurn = all {
     qCurrentTurnRole == casterTurnRole,
     qHazardActive,
@@ -126,7 +128,7 @@ module battleRuntimeSleetStormAreaHazardMbt {
       qTargetConcentrating,
       qTargetProne,
       qSavedThisTurn,
-      qMovementSpentFeet,
+      0,
       true,
       noHoles,
       Resolved,

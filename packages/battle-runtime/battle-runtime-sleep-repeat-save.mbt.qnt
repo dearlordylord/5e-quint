@@ -142,7 +142,8 @@ module battleRuntimeSleepRepeatSaveMbt {
     ),
   }
 
-  // Succeeding the repeat save wakes the target while Concentration continues.
+  // Succeeding the repeat save ends Sleep on its only target, which ends the
+  // caster's Concentration (A85).
   action doFillRepeatSaveSuccess = all {
     qState.currentTurnRole == targetTurnRole,
     qState.protocol.holes == Set(SavingThrowOutcome),
@@ -151,7 +152,7 @@ module battleRuntimeSleepRepeatSaveMbt {
       targetIncapacitated: false,
       targetUnconscious: false,
       targetProne: false,
-      casterConcentrating: true,
+      casterConcentrating: false,
       actionAvailable: true,
       protocol: witnessResolved(SavingThrowOutcome),
     },

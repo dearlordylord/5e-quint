@@ -11,11 +11,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "97b7cf7ddc25396e3fffa88be79624bc3fa82baafb367c53d4031ce0f0323a22"
+        "sha256": "cb6f3dbea78012beaef3dce4abffa859630e18bcc0a70d4aebf917df4a504ec8"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "2048017769b5c8425ec866eb8a5cd3d8659c436c5c99ac6293fedc2e18a815d0"
+        "sha256": "50da8512de06aa6425f1dd254583321d049815e65e7b162ad59af02f1eedfe32"
       }
     ]
   },
@@ -800,8 +800,9 @@
     "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
     "packages/battle-runtime/src/insect-plague-area-hazard.mbt.test.ts",
     "packages/battle-runtime/src/interrupt-stack-resume.mbt.test.ts",
-    "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
+    "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts",
     "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
+    "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts",
     "packages/battle-runtime/src/levitated-creature-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/magical-darkness-point-origin-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/mirror-image-attack-routes.test.ts",
@@ -902,7 +903,6 @@
     "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
     "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.mbt.qnt",
     "packages/battle-runtime/battle-runtime-interrupt-stack-resume.mbt.qnt",
-    "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
     "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
     "packages/battle-runtime/battle-runtime-levitated-creature-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-magic-suppression-action-interdiction.mbt.qnt",
@@ -1170,8 +1170,8 @@
   "pathCounts": {
     "obligationCount": 78,
     "sourceOrPure": 313,
-    "parityOrFixture": 135,
-    "qntFixtureSpec": 45,
+    "parityOrFixture": 136,
+    "qntFixtureSpec": 44,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {
