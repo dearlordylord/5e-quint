@@ -22,8 +22,10 @@ const replayMarker = "UNIT-IDENTITY-REPLAY";
 
 const table = (expected, before = "", matcher = "toEqual(sequence.expected)") =>
   [
-    'import { resolve, Hp, MAXIMUM } from "./index.ts";',
-    'import { supportRow, supportRuntimeRow } from "./rows.test-support.ts";',
+    'import { resolve, Hp, MAXIMUM, MAXIMUM as maximumId, featherFallUnitId, SLOW_KIND, profile } from "./index.ts";',
+    'import * as rules from "./index.ts";',
+    'import content from "./content.json";',
+    'import { supportRow, supportRuntimeRow, copiedMaximum, reexportedId, starRow, starMaximum, supportUnitId } from "./rows.test-support.ts";',
     "function runtimeRow<T>() { return { hp: resolve({ hp: 6 }) }; }",
     before,
     `const ${replays} = [`,
@@ -55,15 +57,27 @@ const mappedTable = (projectionAfter, expected = "{ hp: 5 }") =>
     `      actionName: sequence.actions[0], discover: () => resolve(), projectionAfter: ${projectionAfter} })) })) });`,
   ].join("\n");
 const support = [
-  'import { resolve } from "./index.ts";',
+  'import { resolve, MAXIMUM, featherFallUnitId } from "./index.ts";',
+  'export { MAXIMUM as reexportedId, featherFallUnitId as supportUnitId } from "./index.ts";',
+  'export * from "./star.test-support.ts";',
+  "export const copiedMaximum = MAXIMUM;",
   "export const supportRow = () => ({ hp: 5 });",
   "export const supportRuntimeRow = () => ({ hp: resolve({ hp: 6 }) });",
   `export const supportWitness = ${rows("supportRuntimeRow()")};`,
 ].join("\n");
 
+const starSupport = [
+  'import { MAXIMUM } from "./index.ts";',
+  "export const starRow = { hp: 5 };",
+  "const local = MAXIMUM;",
+  "export { local as starMaximum };",
+].join("\n");
+
 const writtenOut = [
   table("{ hp: 5, tags: ['a', `b`], on: true, off: null, d: -1 }"),
-  table("{ hp: Hp(5), maximum: MAXIMUM }"),
+  table("{ hp: Hp(5), unit: featherFallUnitId, kind: SLOW_KIND }"),
+  table("{ kind: profile.kind, unit: rules.featherFallUnitId }"),
+  table("{ unit: supportUnitId, ...starRow }"),
   table("supportRow()"),
   table("literalRow()", "const literalRow = () => ({ hp: 5 });"),
   table(
@@ -114,6 +128,21 @@ const computed = [
   ],
   [table("{ hp: Hp() }"), "Hp"],
   [table("{ hp: MAXIMUM.plus(5) }"), "MAXIMUM.plus"],
+  [table("{ hp: MAXIMUM }"), "MAXIMUM"],
+  [table("{ hp: MAXIMUM - 1 }"), "MAXIMUM"],
+  [table("{ [MAXIMUM]: true }"), "MAXIMUM"],
+  [table("{ hp: maximumId }"), "MAXIMUM"],
+  [table("{ hp: alias }", "const alias = MAXIMUM;"), "MAXIMUM"],
+  [table("{ hp: profile.damage.dice }"), "dice"],
+  [table("{ hp: featherFallUnitId.length }"), "length"],
+  [table("{ hp: rules.MAXIMUM }"), "MAXIMUM"],
+  [table("{ hp: content.range }"), "range"],
+  [table("{ ...profile }"), "profile"],
+  [table("[...profile.choices]"), "choices"],
+  [table("{ hp: copiedMaximum }"), "MAXIMUM"],
+  [table("{ hp: reexportedId }"), "MAXIMUM"],
+  [table("{ hp: starMaximum }"), "MAXIMUM"],
+  [table("row(MAXIMUM)", "const row = (maximum) => ({ maximum });"), "MAXIMUM"],
   [table("{ ids: ['a'].map((id) => resolve({ id })) }"), "resolve"],
   [table("['a'].map(runtimeRow)[0]"), "resolve"],
   [table("['a'].map(resolve)[0]"), "resolve"],
@@ -197,6 +226,7 @@ function reasonsFor(text) {
   const files = {
     "/s/owner.test.ts": text,
     "/s/rows.test-support.ts": support,
+    "/s/star.test-support.ts": starSupport,
   };
   return selectedIdentityExpectationReasons(
     "/s/owner.test.ts",
@@ -237,6 +267,14 @@ function assertExpectations() {
   );
   assert.equal(unpinned.length, 1);
   assert.match(unpinned[0], /^takes its initial projection from resolve;/);
+  const importedInitial = witness(
+    rows("{ hp: 5 }", "initialProjection: { hp: MAXIMUM }"),
+    'import { MAXIMUM } from "./index.ts";',
+  );
+  assert.match(
+    reasonsFor(importedInitial).join(),
+    /^takes its initial projection from MAXIMUM;/,
+  );
 }
 
 function assertLane() {
