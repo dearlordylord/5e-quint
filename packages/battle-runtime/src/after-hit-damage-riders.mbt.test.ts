@@ -1318,6 +1318,7 @@ describe("After-hit damage riders MBT parity", () => {
         step: "step",
         driver: createAfterHitSpellsRouteDriver(),
         maxSteps: AFTER_HIT_ROUTE_STEP_ACTIONS.length,
+        needsAllSteps: true,
         stateCheck: afterHitRouteStateCheck,
       });
     },

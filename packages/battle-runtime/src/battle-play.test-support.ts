@@ -1,8 +1,8 @@
 /**
  * Plays a battle the way a host does: take an offered act, then answer what the
- * battle asks. The module gives no answer of its own, and an open question goes
- * away only when the battle accepts an answer or a cancellation. So it can neither
- * hide a question nor decide a rule.
+ * battle asks. The module gives no answer of its own. As long as the driver goes on
+ * from the latest play, an open question goes away only when the battle accepts an
+ * answer or a cancellation.
  */
 import { findHole } from "./battle-runtime.test-support.ts";
 import {
@@ -92,6 +92,7 @@ export function cancelled({ session, pending }: BattlePlay): BattlePlay {
     throw new Error(`Can't cancel the open act: ${cancellation.reason}.`);
   if (!offers(session, pending.subject))
     throw new Error("Expected the battle to offer the cancelled act again.");
+  askingSessions.delete(session);
   return settledPlay(session);
 }
 

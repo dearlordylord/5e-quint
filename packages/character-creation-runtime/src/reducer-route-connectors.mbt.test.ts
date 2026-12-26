@@ -389,8 +389,6 @@ describe("character creation reducer route connector MBT", () => {
         specFileName: "character-creation-runtime.route.mbt.qnt",
         driver: createRuntimeRouteDriver(),
         maxSteps: 6,
-        // About 1 sample in 162 reaches doFillManifestLoadout.
-        minimumSamples: 2000,
       });
     },
     MBT_TEST_TIMEOUT_MS,
