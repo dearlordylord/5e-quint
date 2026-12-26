@@ -5,10 +5,11 @@ import type {
   CreationHole
 } from "@dnd/character-creation-runtime"
 import { BACKGROUND_ABILITY_SCORE_INCREASE_CHOICE_KEY } from "@dnd/character-creation-runtime"
-import { Match } from "effect"
+import { Match, Option } from "effect"
 import { useState } from "react"
 
 import { AbilityScoresStep } from "#/components/character-creation/AbilityScoresStep.tsx"
+import { characterCreationUnitLibrary } from "#/components/character-creation/characterCreationRuntime.ts"
 import { displayValue, titleCase } from "#/components/character-creation/characterCreationShared.tsx"
 import { ProgressionStep } from "#/components/character-creation/ProgressionStep.tsx"
 
@@ -59,7 +60,8 @@ function holesForStep(step: StepId, holes: ReadonlyArray<CreationHole>): Readonl
 function holeTitle(hole: CreationHole): string {
   if (hole.source.tag === "draft") return titleCase(hole.source.path.replace("draft.", ""))
   if (hole.source.tag === "unitChoice") return titleCase(hole.source.choiceKey)
-  return titleCase(hole.source.slot)
+  const name = Option.getOrUndefined(characterCreationUnitLibrary.getUnit(hole.source.equipmentUnitId))?.name
+  return name === undefined ? titleCase(hole.source.slot) : `${name} ${titleCase(hole.source.slot)}`
 }
 
 function choiceLimit(hole: Extract<CreationHole, { readonly kind: "choice" }>): number {
