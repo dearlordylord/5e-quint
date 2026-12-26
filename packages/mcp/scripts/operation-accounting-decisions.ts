@@ -5509,8 +5509,8 @@ export const OPERATION_ACCOUNTING = {
       "continuation",
       "weaponMasteryPush",
       at(
-        "packages/battle-runtime/src/battle-reducer/attack-roll.ts",
-        "applyWeaponMasteryPushOnHit",
+        "packages/battle-runtime/src/battle-reducer/weapon-mastery-uses.ts",
+        "pushUseEntry",
       ),
       REASONS.unitContinuation,
     ),
