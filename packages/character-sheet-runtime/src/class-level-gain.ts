@@ -218,5 +218,5 @@ function knownFormsRequirement(
 ): string {
   const retained =
     current.length === 0 ? "" : `, ${current.join(", ")} among them`;
-  return `Choose druidWildShapeKnownFormStatBlockIds at the level gain: all ${roster.count} distinct ${roster.creatureType} forms that the Druid knows from this level on${retained}. Each has Challenge Rating at most ${roster.maxChallengeRating}; Fly Speed is ${roster.flySpeed}. list_stat_blocks finds the forms, and inspect_stat_block shows their Challenge Rating and speeds.`;
+  return `Choose druidWildShapeKnownFormStatBlockIds at the level gain: all ${roster.count} distinct ${roster.creatureType} forms that the Druid knows from this level on${retained}. Each has Challenge Rating at most ${roster.maxChallengeRating}; Fly Speed is ${roster.flySpeed}.`;
 }

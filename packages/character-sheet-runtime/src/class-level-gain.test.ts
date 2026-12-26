@@ -624,13 +624,11 @@ describe("gaining a class level on a live Character Sheet", () => {
       "Choose druidWildShapeKnownFormStatBlockIds at the level gain: all 4 distinct beast forms that the Druid knows from this level on. Each has Challenge Rating at most 0.25; Fly Speed is forbidden.";
     const refusal = (result: ReturnType<typeof gainsTwo>) =>
       Result.isFailure(result) ? result.failure.message : undefined;
-    expect(refusal(gainsTwo())).toContain(fourForms);
-    expect(refusal(gainsTwo(known.slice(1)))).toContain(
+    expect(refusal(gainsTwo())).toBe(fourForms);
+    expect(refusal(gainsTwo(known.slice(1)))).toBe(
       `Wild Shape known forms must match the Druid's known-form count. ${fourForms}`,
     );
-    expect(
-      refusal(gainsTwo([...known.slice(1), ...forms("brown_bear")])),
-    ).toContain(
+    expect(refusal(gainsTwo([...known.slice(1), ...forms("brown_bear")]))).toBe(
       `stat_block_brown_bear: Wild Shape known forms cannot exceed the Druid's maximum Challenge Rating. ${fourForms}`,
     );
     expect(playFacts(success(gainsTwo(known)))).toStrictEqual({
