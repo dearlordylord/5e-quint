@@ -55,7 +55,6 @@ const LEGACY_DISCONNECTED_QNT_WITNESSES = [
   "BATTLE.SPELL.INVOCATION_RESOURCE_PROCEDURE packages/battle-runtime/src/rule-core-spells.mbt.test.ts packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
   "BATTLE.SPELL.INVOCATION_RESOURCE_PROCEDURE packages/battle-runtime/src/rule-core-spells.mbt.test.ts packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
   "BATTLE.SPELL.INVOCATION_RESOURCE_PROCEDURE packages/battle-runtime/src/rule-core-spells.mbt.test.ts packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-  "BATTLE.SPELL.LEVITATED_CREATURE_LIFECYCLE packages/battle-runtime/src/levitated-creature-lifecycle.mbt.test.ts packages/battle-runtime/battle-runtime-levitated-creature-lifecycle.mbt.qnt",
   "BATTLE.SPELL.MAGICAL_DARKNESS_POINT_ORIGIN_LIFECYCLE packages/battle-runtime/src/magical-darkness-point-origin-lifecycle.mbt.test.ts packages/battle-runtime/battle-runtime-magical-darkness-point-origin-lifecycle.mbt.qnt",
   "BATTLE.SPELL.RAY_OF_ENFEEBLEMENT_D20_LIFECYCLE packages/battle-runtime/src/ray-of-enfeeblement-lifecycle.mbt.test.ts packages/battle-runtime/battle-runtime-ray-of-enfeeblement-lifecycle.mbt.qnt",
   "BATTLE.SPELL.RAY_OF_ENFEEBLEMENT_DAMAGE_PENALTY packages/battle-runtime/src/ray-of-enfeeblement-lifecycle.mbt.test.ts packages/battle-runtime/battle-runtime-ray-of-enfeeblement-lifecycle.mbt.qnt",
