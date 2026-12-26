@@ -34,6 +34,15 @@ function stripCommentsPreserveLines(source) {
   );
 }
 
+// The `var`, `action` and `run` keywords in the code, not in comments or strings.
+// Quint reserves them, so any occurrence outside those is a declaration.
+function runtimeDeclarations(source) {
+  const code = source.replace(STRING_OR_COMMENT_RE, " ");
+  return ["var", "action", "run"].filter((keyword) =>
+    new RegExp(`\\b${keyword}\\b`).test(code),
+  );
+}
+
 function dependenciesOf(file) {
   if (!fs.existsSync(file)) return [];
   const source = stripCommentsPreserveLines(fs.readFileSync(file, "utf8"));
@@ -101,17 +110,10 @@ function pureVocabularyLeafIssues(root, relativePath, rationale) {
       `${relativePath}: pure vocabulary leaf must not import other modules.`,
     );
   }
-  const source = fs.readFileSync(file, "utf8");
-  for (const [label, pattern] of [
-    ["var", /^\s*var\b/m],
-    ["action", /^\s*action\b/m],
-    ["run", /^\s*run\b/m],
-  ]) {
-    if (pattern.test(source)) {
-      issues.push(
-        `${relativePath}: pure vocabulary leaf must not contain ${label} declarations.`,
-      );
-    }
+  for (const label of runtimeDeclarations(fs.readFileSync(file, "utf8"))) {
+    issues.push(
+      `${relativePath}: pure vocabulary leaf must not contain ${label} declarations.`,
+    );
   }
   return issues;
 }
@@ -126,6 +128,7 @@ module.exports = {
   pureVocabularyLeafIssues,
   repoPathToFile,
   runNames,
+  runtimeDeclarations,
   stripCommentsPreserveLines,
   toRepoPath,
 };
