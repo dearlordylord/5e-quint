@@ -61,7 +61,7 @@ function holeTitle(hole: CreationHole): string {
   if (hole.source.tag === "draft") return titleCase(hole.source.path.replace("draft.", ""))
   if (hole.source.tag === "unitChoice") return titleCase(hole.source.choiceKey)
   const name = Option.getOrUndefined(characterCreationUnitLibrary.getUnit(hole.source.equipmentUnitId))?.name
-  return name === undefined ? titleCase(hole.source.slot) : `${name} ${titleCase(hole.source.slot)}`
+  return name ?? titleCase(hole.source.slot)
 }
 
 function choiceLimit(hole: Extract<CreationHole, { readonly kind: "choice" }>): number {

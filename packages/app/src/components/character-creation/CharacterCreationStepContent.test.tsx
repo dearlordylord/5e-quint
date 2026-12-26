@@ -108,8 +108,9 @@ describe("CharacterCreationStepContent", () => {
         onFill={onFill}
       />
     )
-    expect(screen.getByRole("combobox", { name: "Javelin Weapon" })).toBeTruthy()
-    fireEvent.change(screen.getByRole("combobox", { name: "Quarterstaff Weapon" }), {
+    expect(screen.getByRole("combobox", { name: "Javelin" })).toBeTruthy()
+    expect(screen.getByRole("combobox", { name: "Chain Mail" })).toBeTruthy()
+    fireEvent.change(screen.getByRole("combobox", { name: "Quarterstaff" }), {
       target: { value: "wielded_one_handed" }
     })
     expect(onFill).toHaveBeenCalledWith({
