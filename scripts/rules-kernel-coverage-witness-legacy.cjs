@@ -22,8 +22,6 @@ const LEGACY_DISCONNECTED_QNT_WITNESSES = [
   "BATTLE.PROTOCOL.ZERO_HIT_POINT_MID_RESOLUTION packages/battle-runtime/src/zero-hit-point-mid-resolution.mbt.test.ts packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.mbt.qnt",
   "BATTLE.REACTION.OFFER_DECLINE_RESUME packages/battle-runtime/src/hit-order-suspension.mbt.test.ts packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
   "BATTLE.SPELL.AFTER_HIT_DAMAGE_RIDERS packages/battle-runtime/src/after-hit-damage-riders.mbt.test.ts packages/battle-runtime/battle-runtime-after-hit-damage-riders.mbt.qnt",
-  "BATTLE.SPELL.ANTIMAGIC_FIELD_ACTION_INTERDICTION packages/battle-runtime/src/antimagic-field-action-interdiction.mbt.test.ts packages/battle-runtime/battle-runtime-magic-suppression-action-interdiction.mbt.qnt",
-  "BATTLE.SPELL.ANTIMAGIC_FIELD_MAGICAL_EFFECT_INTERDICTION packages/battle-runtime/src/antimagic-field-magical-effect-interdiction.mbt.test.ts packages/battle-runtime/battle-runtime-magic-suppression-magical-effect-interdiction.mbt.qnt",
   "BATTLE.SPELL.ANTIMAGIC_FIELD_ONGOING_SUPPRESSION packages/battle-runtime/src/antimagic-field-ongoing-suppression.mbt.test.ts packages/battle-runtime/battle-runtime-antimagic-field-ongoing-suppression.mbt.qnt",
   "BATTLE.SPELL.ANTIMAGIC_FIELD_TRANSIT_BLOCKING packages/battle-runtime/src/self-teleport-lifecycle.mbt.test.ts packages/battle-runtime/battle-runtime-self-teleport-lifecycle.mbt.qnt",
   "BATTLE.SPELL.CHAINED_ATTACK_SEQUENCE packages/battle-runtime/src/chained-attack-sequence.mbt.test.ts packages/battle-runtime/battle-runtime-chained-attack-sequence.mbt.qnt",

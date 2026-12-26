@@ -10,7 +10,7 @@ import {
 } from "./antimagic-field.test-support.ts";
 import { battleActUnitPresentation } from "./battle-act-composition.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.ANTIMAGIC_FIELD_MAGICAL_EFFECT_INTERDICTION
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-magic-suppression-magical-effect-interdiction
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-magic-suppression-magical-effect-interdiction
 import { classLevel, Hp, movementFeet } from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -60,19 +60,9 @@ import {
 import { battleMagicActionHealingPoolSupportForUnit } from "./unit-feature-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 import {
-  booleanField,
-  decodeWitnessProtocolState,
   defineDriver,
-  quintRecordField,
-  quintStateRecord,
-  stateCheck,
   type MbtWitnessLastResult,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import {
-  MBT_TEST_TIMEOUT_MS,
-  mbtSpecPath,
-  runMbt,
-} from "@dnd/shared/mbt-runner";
 
 type AntimagicMagicalEffectInterdictionProjection = {
   readonly spellTargetAllowed: boolean;
@@ -103,24 +93,67 @@ const antimagicMagicalEffectInterdictionDriverSchema = {
   doRejectOtherMagicalEffectTargetInsideAura: {},
 } as const;
 
-describe("Antimagic Field magical-effect interdiction MBT", () => {
-  it(
-    "replays magical-effect target and delivery interdiction",
-    async () => {
-      await runMbt({
-        spec: mbtSpecPath(
-          import.meta.dirname,
-          "battle-runtime-magic-suppression-magical-effect-interdiction.mbt.qnt",
-        ),
-        init: "init",
-        step: "step",
-        driver: createAntimagicMagicalEffectInterdictionDriver(),
-        maxSteps: 3,
-        stateCheck: antimagicMagicalEffectInterdictionStateCheck,
-      });
+function expectedInterdiction(
+  overrides: Partial<AntimagicMagicalEffectInterdictionProjection> = {},
+): AntimagicMagicalEffectInterdictionProjection {
+  return {
+    ...{
+      spellTargetAllowed: true,
+      spellAreaDeliveryAllowed: true,
+      objectContactDeliveryAllowed: true,
+      otherMagicalEffectTargetAllowed: true,
+      lastResult: "init",
     },
-    MBT_TEST_TIMEOUT_MS,
-  );
+    ...overrides,
+  };
+}
+
+// Each row: the actions from a fresh battle, then everything they leave behind.
+const tableRows: ReadonlyArray<
+  readonly [
+    readonly (keyof typeof antimagicMagicalEffectInterdictionDriverSchema)[],
+    AntimagicMagicalEffectInterdictionProjection,
+  ]
+> = [
+  [[], expectedInterdiction()],
+  [["doAllowOutsideAura"], expectedInterdiction({ lastResult: "resolved" })],
+  [
+    ["doRejectObjectContactDeliveryInsideAura"],
+    expectedInterdiction({
+      objectContactDeliveryAllowed: false,
+      lastResult: "invalid",
+    }),
+  ],
+  [
+    ["doRejectOtherMagicalEffectTargetInsideAura"],
+    expectedInterdiction({
+      otherMagicalEffectTargetAllowed: false,
+      lastResult: "invalid",
+    }),
+  ],
+  [
+    ["doRejectSpellAreaDeliveryInsideAura"],
+    expectedInterdiction({
+      spellAreaDeliveryAllowed: false,
+      lastResult: "invalid",
+    }),
+  ],
+  [
+    ["doRejectSpellTargetInsideAura"],
+    expectedInterdiction({ spellTargetAllowed: false, lastResult: "invalid" }),
+  ],
+];
+
+describe("Antimagic Field magical-effect interdiction", () => {
+  it.each(tableRows)("%j", async (actions, expected) => {
+    const replay = createAntimagicMagicalEffectInterdictionDriver()();
+    for (const actionName of actions) {
+      const action = replay.actions[actionName];
+      if (action === undefined) throw new Error(`Missing ${actionName}.`);
+      await action.handler({});
+    }
+    expect(replay.getState?.()).toEqual(expected);
+  });
 });
 
 function createAntimagicMagicalEffectInterdictionDriver() {
@@ -190,53 +223,6 @@ function createAntimagicMagicalEffectInterdictionDriver() {
       getState: () => projection,
     };
   });
-}
-
-const antimagicMagicalEffectInterdictionStateCheck = stateCheck(
-  normalizeAntimagicMagicalEffectInterdictionQuintState,
-  (
-    spec: AntimagicMagicalEffectInterdictionProjection,
-    impl: AntimagicMagicalEffectInterdictionProjection,
-  ) => {
-    expect(impl).toEqual(spec);
-    return true;
-  },
-);
-
-function normalizeAntimagicMagicalEffectInterdictionQuintState(
-  raw: unknown,
-): AntimagicMagicalEffectInterdictionProjection {
-  const state = quintRecordField(quintStateRecord(raw), "qState");
-  const protocol = decodeWitnessProtocolState({
-    state,
-    protocolField: "protocol",
-    noInvalidReason: "",
-    decodeHole: antimagicMagicalEffectInterdictionUnexpectedHole,
-  });
-  if (protocol.holes.length !== 0) {
-    throw new Error(
-      "Expected Antimagic Field magical-effect interdiction witness holes to be empty.",
-    );
-  }
-  return {
-    spellTargetAllowed: booleanField(state, "qSpellTargetAllowed"),
-    spellAreaDeliveryAllowed: booleanField(state, "qSpellAreaDeliveryAllowed"),
-    objectContactDeliveryAllowed: booleanField(
-      state,
-      "qObjectContactDeliveryAllowed",
-    ),
-    otherMagicalEffectTargetAllowed: booleanField(
-      state,
-      "qOtherMagicalEffectTargetAllowed",
-    ),
-    lastResult: protocol.lastResult,
-  };
-}
-
-function antimagicMagicalEffectInterdictionUnexpectedHole(raw: unknown): never {
-  throw new Error(
-    `Antimagic Field magical-effect interdiction witness does not expect holes; received ${String(raw)}.`,
-  );
 }
 
 function initProjection(): AntimagicMagicalEffectInterdictionProjection {

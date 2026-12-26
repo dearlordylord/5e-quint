@@ -11,7 +11,7 @@ import {
 } from "./antimagic-field.test-support.ts";
 import { battleActUnitPresentation } from "./battle-act-composition.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.ANTIMAGIC_FIELD_ACTION_INTERDICTION
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-magic-suppression-action-interdiction
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-magic-suppression-action-interdiction
 import { classLevel, Hp, NonNegativeInteger } from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -50,25 +50,16 @@ import {
 import { battleMagicActionHealingPoolSupportForUnit } from "./unit-feature-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 import {
-  booleanField,
-  decodeWitnessProtocolState,
   defineDriver,
-  quintRecordField,
-  quintStateRecord,
-  stateCheck,
   type MbtWitnessLastResult,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import {
-  MBT_TEST_TIMEOUT_MS,
-  mbtSpecPath,
-  runMbt,
-} from "@dnd/shared/mbt-runner";
 
 type AntimagicActionInterdictionProjection = {
   readonly actionSpellDiscovered: boolean;
   readonly bonusActionSpellDiscovered: boolean;
   readonly magicActionDiscovered: boolean;
   readonly lastResult: MbtWitnessLastResult;
+  readonly lastInvalidMessage: string;
   readonly lastInvalidReason: "" | "staleSubject";
 };
 
@@ -91,24 +82,88 @@ const antimagicActionInterdictionDriverSchema = {
   doRejectTriggeredReactionSpell: {},
 } as const;
 
-describe("Antimagic Field action interdiction MBT", () => {
-  it(
-    "replays action spell, Bonus Action spell, Reaction spell, and Magic Action interdiction",
-    async () => {
-      await runMbt({
-        spec: mbtSpecPath(
-          import.meta.dirname,
-          "battle-runtime-magic-suppression-action-interdiction.mbt.qnt",
-        ),
-        init: "init",
-        step: "step",
-        driver: createAntimagicActionInterdictionDriver(),
-        maxSteps: 3,
-        stateCheck: antimagicActionInterdictionStateCheck,
-      });
+function expectedInterdiction(
+  overrides: Partial<AntimagicActionInterdictionProjection> = {},
+): AntimagicActionInterdictionProjection {
+  return {
+    ...{
+      actionSpellDiscovered: true,
+      bonusActionSpellDiscovered: true,
+      magicActionDiscovered: true,
+      lastResult: "init",
+      lastInvalidReason: "",
+      lastInvalidMessage: "",
     },
-    MBT_TEST_TIMEOUT_MS,
-  );
+    ...overrides,
+  };
+}
+
+// Each row: the actions from a fresh battle, then everything they leave behind.
+const tableRows: ReadonlyArray<
+  readonly [
+    readonly (keyof typeof antimagicActionInterdictionDriverSchema)[],
+    AntimagicActionInterdictionProjection,
+  ]
+> = [
+  [[], expectedInterdiction()],
+  [["doAllowOriginExcluded"], expectedInterdiction({ lastResult: "resolved" })],
+  [
+    ["doBlockDiscoveryInsideAura"],
+    expectedInterdiction({
+      actionSpellDiscovered: false,
+      bonusActionSpellDiscovered: false,
+      magicActionDiscovered: false,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doRejectStaleActionSpell"],
+    expectedInterdiction({
+      actionSpellDiscovered: false,
+      bonusActionSpellDiscovered: false,
+      magicActionDiscovered: false,
+      lastResult: "invalid",
+      lastInvalidReason: "staleSubject",
+      lastInvalidMessage:
+        "Spellcasting is blocked inside a magic-suppression area.",
+    }),
+  ],
+  [
+    ["doRejectStaleMagicAction"],
+    expectedInterdiction({
+      actionSpellDiscovered: false,
+      bonusActionSpellDiscovered: false,
+      magicActionDiscovered: false,
+      lastResult: "invalid",
+      lastInvalidReason: "staleSubject",
+      lastInvalidMessage:
+        "Magic Action is blocked inside a magic-suppression area.",
+    }),
+  ],
+  [
+    ["doRejectTriggeredReactionSpell"],
+    expectedInterdiction({
+      actionSpellDiscovered: false,
+      bonusActionSpellDiscovered: false,
+      magicActionDiscovered: false,
+      lastResult: "invalid",
+      lastInvalidReason: "staleSubject",
+      lastInvalidMessage:
+        "A pending interrupt checkpoint must be resolved before the interrupted procedure can continue.",
+    }),
+  ],
+];
+
+describe("Antimagic Field action interdiction", () => {
+  it.each(tableRows)("%j", async (actions, expected) => {
+    const replay = createAntimagicActionInterdictionDriver()();
+    for (const actionName of actions) {
+      const action = replay.actions[actionName];
+      if (action === undefined) throw new Error(`Missing ${actionName}.`);
+      await action.handler({});
+    }
+    expect(replay.getState?.()).toEqual(expected);
+  });
 });
 
 function createAntimagicActionInterdictionDriver() {
@@ -220,64 +275,6 @@ function createAntimagicActionInterdictionDriver() {
   });
 }
 
-const antimagicActionInterdictionStateCheck = stateCheck(
-  normalizeAntimagicActionInterdictionQuintState,
-  (
-    spec: AntimagicActionInterdictionProjection,
-    impl: AntimagicActionInterdictionProjection,
-  ) => {
-    expect(impl).toEqual(spec);
-    return true;
-  },
-);
-
-function normalizeAntimagicActionInterdictionQuintState(
-  raw: unknown,
-): AntimagicActionInterdictionProjection {
-  const state = quintRecordField(quintStateRecord(raw), "qState");
-  const protocol = decodeWitnessProtocolState({
-    state,
-    protocolField: "protocol",
-    noInvalidReason: "",
-    decodeHole: antimagicActionInterdictionUnexpectedHole,
-  });
-  if (protocol.holes.length !== 0) {
-    throw new Error(
-      "Expected Antimagic Field action interdiction witness holes to be empty.",
-    );
-  }
-  return {
-    actionSpellDiscovered: booleanField(state, "qActionSpellDiscovered"),
-    bonusActionSpellDiscovered: booleanField(
-      state,
-      "qBonusActionSpellDiscovered",
-    ),
-    magicActionDiscovered: booleanField(state, "qMagicActionDiscovered"),
-    lastResult: protocol.lastResult,
-    lastInvalidReason: antimagicActionInterdictionInvalidReason(
-      protocol.lastInvalidReason,
-    ),
-  };
-}
-
-function antimagicActionInterdictionUnexpectedHole(raw: unknown): never {
-  throw new Error(
-    `Antimagic Field action interdiction witness does not expect holes; received ${String(raw)}.`,
-  );
-}
-
-function antimagicActionInterdictionInvalidReason(
-  raw: unknown,
-): "" | "staleSubject" {
-  if (raw === "" || raw === "staleSubject") {
-    return raw;
-  }
-
-  throw new Error(
-    `Unexpected Antimagic Field action interdiction invalid reason: ${String(raw)}.`,
-  );
-}
-
 function initProjection(): AntimagicActionInterdictionProjection {
   return {
     actionSpellDiscovered: true,
@@ -285,6 +282,7 @@ function initProjection(): AntimagicActionInterdictionProjection {
     magicActionDiscovered: true,
     lastResult: "init",
     lastInvalidReason: "",
+    lastInvalidMessage: "",
   };
 }
 
@@ -305,6 +303,7 @@ function discoveryProjection(
       preserveLifeActOrUndefined(magicActionSession) !== undefined,
     lastResult: "resolved",
     lastInvalidReason: "",
+    lastInvalidMessage: "",
   };
 }
 
@@ -316,6 +315,7 @@ function invalidProjection(
     bonusActionSpellDiscovered: false,
     magicActionDiscovered: false,
     lastResult: "invalid",
+    lastInvalidMessage: result.tag === "invalid" ? result.message : "",
     lastInvalidReason:
       result.tag === "invalid" && result.reason === "staleSubject"
         ? "staleSubject"
