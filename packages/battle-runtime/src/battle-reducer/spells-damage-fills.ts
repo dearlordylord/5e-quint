@@ -1599,20 +1599,13 @@ export function spellSavingThrowOutcomeHole(
 /** The conditions a failed save surely applies (Countercharm's trigger). */
 function spellFailedSaveConditionsField(
   invocation: Parameters<typeof spellSavingThrowOutcomeHole>[2],
-): { readonly failedSaveConditions?: readonly [Condition] } {
-  if (invocation.procedure !== "saveGatedCondition") return {};
-  return Match.value(invocation.effect).pipe(
-    Match.discriminatorsExhaustive("kind")({
-      fixed: ({ condition }) => ({
-        failedSaveConditions: [condition] as const,
-      }),
-      dropHeldAndDashAway: ({ condition }) => ({
-        failedSaveConditions: [condition] as const,
-      }),
-      // The caster names the condition after the save.
-      choice: () => ({}),
-    }),
-  );
+): { readonly failedSaveConditions?: ReadonlyNonEmptyArray<Condition> } {
+  return invocation.procedure === "saveGatedCondition"
+    ? nonEmptyArrayProperty(
+        "failedSaveConditions",
+        fixedFailedSaveConditions(invocation.effect),
+      )
+    : {};
 }
 
 /**
@@ -1736,6 +1729,7 @@ function spellSavingThrowAreaInput(
 function fixedFailedSaveConditions(
   effect: SaveGatedConditionSpellEffect,
 ): readonly Condition[] {
+  // The caster names a choice's condition after the save.
   return effect.kind === "choice" ? [] : [effect.condition];
 }
 
