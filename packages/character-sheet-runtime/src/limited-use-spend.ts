@@ -93,6 +93,11 @@ export function spendCharacterSheetLimitedUse<
             `${name} is used in a battle, when the character hits with an attack roll: the Character Sheet can't spend its uses outside one.`,
         ),
         Match.when(
+          "runsOnDamageTaken",
+          () =>
+            `${name} is used in a battle, as a Reaction to the rolled damage of a weapon or stat block attack that hits the character: the Character Sheet can't spend its uses outside one.`,
+        ),
+        Match.when(
           "notBenefitChoice",
           () =>
             `${name} can't be used on the Character Sheet outside a battle.`,
@@ -154,12 +159,12 @@ function hasBattleOnlyCost(
 
 /**
  * Whether the trait is a choice of benefits, and whether a battle runs the one
- * the character chose: one that acts after a hit does.
+ * the character chose: one that acts after a hit or on damage taken does.
  */
 function benefitChoice(
   sheet: CharacterSheet<SheetBuildHistory>,
   unit: UnitRecord,
-): "notBenefitChoice" | "notRunYet" | "runsAfterHit" {
+): "notBenefitChoice" | "notRunYet" | "runsAfterHit" | "runsOnDamageTaken" {
   const projection = projectCharacterSheetFeature(unit);
   if (
     projection.tag !== "readable" ||
@@ -170,11 +175,19 @@ function benefitChoice(
     return "notBenefitChoice";
   }
   const benefitId = sheet.build.speciesChoiceFacts?.giantAncestry?.benefitId;
-  return projection.value.facts.mechanics.options.some(
-    (option) => option.id === benefitId && "afterHit" in option,
-  )
-    ? "runsAfterHit"
-    : "notRunYet";
+  return chosenBenefitRun(
+    projection.value.facts.mechanics.options.find(
+      (option) => option.id === benefitId,
+    ),
+  );
+}
+
+function chosenBenefitRun(
+  chosen: object | undefined,
+): "notRunYet" | "runsAfterHit" | "runsOnDamageTaken" {
+  if (chosen === undefined) return "notRunYet";
+  if ("afterHit" in chosen) return "runsAfterHit";
+  return "damageTaken" in chosen ? "runsOnDamageTaken" : "notRunYet";
 }
 
 function sheetSpendableFeature(

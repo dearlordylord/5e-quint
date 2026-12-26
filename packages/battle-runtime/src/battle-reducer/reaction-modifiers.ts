@@ -46,6 +46,7 @@ import type { BattleProcedureExecutionRef } from "../identity.ts";
 import { optionalProperty } from "../optional-property.ts";
 
 import { signedModifier } from "./statblock-attacks.ts";
+import { stonesEnduranceChoices } from "./stones-endurance.ts";
 
 import type {
   BattleCreatureState,
@@ -453,20 +454,23 @@ export function reactionRollOrDamageReductionChoices(
   ) {
     return [];
   }
-  return reactionRollOrDamageReductionBindings(state).flatMap((binding) =>
-    binding.execution.modifiers.flatMap((modifier) =>
-      reactionRollOrDamageReductionChoiceForProfile(
-        state,
-        frame,
-        binding.reactorId,
-        binding.procedureRef,
-        binding.source,
-        binding.execution,
-        modifier,
-        battleObserverSenses,
+  return [
+    ...reactionRollOrDamageReductionBindings(state).flatMap((binding) =>
+      binding.execution.modifiers.flatMap((modifier) =>
+        reactionRollOrDamageReductionChoiceForProfile(
+          state,
+          frame,
+          binding.reactorId,
+          binding.procedureRef,
+          binding.source,
+          binding.execution,
+          modifier,
+          battleObserverSenses,
+        ),
       ),
     ),
-  );
+    ...stonesEnduranceChoices(state, frame, reactionModifierRollHole()),
+  ];
 }
 
 export function reactionRollOrDamageReductionChoiceForProfile(
