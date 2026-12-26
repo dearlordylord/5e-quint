@@ -153,6 +153,8 @@ function admittedShield(row, { before, offered, operation }) {
   const origin = before.combatants.get(id)?.origin, frame = before.interruptStack?.at(-1)?.frame;
   const bindings = origin?.execution?.procedureBindings.filter((binding) => binding.procedureRef === admitted.procedureRef) ?? [];
   const invocation = bindings.length === 1 && bindings[0].procedure.kind === "spellInvocation" ? bindings[0].procedure.execution : null;
+  // The hit may come from a Reaction attack: then `actorId` is whose turn or movement it interrupts, and `reactorId` rolls.
+  const attack = frame?.continuation?.subject;
   if (admitted.spellId !== "shield" || admitted.access !== "prepared" || admitted.slotPool !== "spellcasting" || admitted.slotLevel !== 1
     || admitted.className !== "wizard" || admitted.classLevel !== 5 || origin?.kind !== "character" || origin.execution.scopeRef !== admitted.scopeRef
     || origin.classLevels.length !== 1 || origin.classLevels[0].className !== "wizard" || Number(origin.classLevels[0].level) !== 5
@@ -160,8 +162,8 @@ function admittedShield(row, { before, offered, operation }) {
     || invocation.resource.tag !== "spellSlot" || invocation.resource.slotPool !== admitted.slotPool || Number(invocation.resource.slotLevel) !== admitted.slotLevel
     || invocation.spellRuleFacts.castingSource.tag !== "classSpellcasting" || invocation.spellRuleFacts.castingSource.className !== admitted.className
     || frame?.trigger !== "attackHit" || frame.targetId !== id || frame.activeInterrupt || offered.decisionHole.trigger !== "attackHit"
-    || typeof frame.attackRollHoleId !== "string" || frame.continuation?.subject?.actorId !== frame.attackerId) return false;
-  const subject = { tag: "runtimeCommand", actorId: frame.attackerId, command: "castTriggeredReactionSpell", reactorId: id, procedureRef: admitted.procedureRef };
+    || typeof frame.attackRollHoleId !== "string" || (attack?.reactorId ?? attack?.actorId) !== frame.attackerId) return false;
+  const subject = { tag: "runtimeCommand", actorId: attack.actorId, command: "castTriggeredReactionSpell", reactorId: id, procedureRef: admitted.procedureRef };
   const expected = { kind: "nestedProcedure", subject, initialHoles: [] };
   const chosen = { kind: "resolve", responderId: id, choice: { kind: subject.command, procedureRef: admitted.procedureRef, fills: [] } };
   return canonical(decision) === canonical(chosen)

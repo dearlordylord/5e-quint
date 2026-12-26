@@ -40,7 +40,8 @@ the canonical Shield Unit's admitted procedure, prepared access, class and slot
 identity. The fold requires a unique complete issued choice in the attack-hit
 frame and an exact accepted selection. It spends the existing independent
 allowance at resolve, including a result that still asks for the parent attack's
-damage. A later parent answer never spends it again. Spell slots, AC and
+damage. A later parent answer never spends it again. A hit of another creature's
+Reaction attack, such as an Opportunity Attack, counts the same. Spell slots, AC and
 reactionAvailable are observed consequences, never the source of that expectation.
 
 Higher slots, pact/free/item/stat-block access, other levels/classes, Magic Missile,

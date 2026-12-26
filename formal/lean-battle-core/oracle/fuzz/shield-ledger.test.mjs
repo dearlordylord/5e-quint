@@ -34,6 +34,11 @@ const decline = advanceReactions(initial, { ...transition, after: state(true), o
   fill: { ...transition.operation.fill, value: { kind: "decline", responderId: "wizard" } } } });
 assertReactions(decline);
 assert.equal(decline.counts.debits, 0);
+// A hit of an Opportunity Attack: the mover is the subject's actor, and the reactor rolls.
+const reaction = structuredClone(transition), mover = { ...subject, actorId: "wizard" };
+reaction.before.interruptStack[0].frame.continuation.subject = { actorId: "wizard", reactorId: "fighter" };
+for (const issued of [reaction.before.interruptStack[0].frame.choices, reaction.offered.choices]) issued[0].subject = mover;
+assert.equal(advanceReactions(initial, reaction).counts.debits, 1, "Shield against a Reaction attack is counted");
 for (const change of [
   (t) => { t.offered.choices.push(structuredClone(choice)); },
   (t) => { t.before.interruptStack[0].frame.trigger = "magicMissile"; },
