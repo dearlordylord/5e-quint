@@ -2027,7 +2027,7 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "deterministicReplayRationale": "The generic step samples one fixed scenario by default, not every spatial row. The driver additionally runs replayProduceFlameHurlPersistence from init through its fixed cast, hurl, retained-emitter, and duration-cleanup case and asserts that the Produce Flame action was observed. This checks fixed transitions, not a sequence search.",
           "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
@@ -2046,7 +2046,7 @@
       ],
       "status": "covered",
       "surfaceEvidence": [".references/srd-5.2.1/spells.md#Produce Flame"],
-      "title": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, hurl cleanup, duration cleanup, and table-presentation boundary"
+      "title": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, persistence after hurl, duration cleanup, and table-presentation boundary"
     },
     {
       "id": "BATTLE.SPELL.SPELL_CREATED_HELD_OBJECT_LIFECYCLE",
