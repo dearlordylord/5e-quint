@@ -83,10 +83,10 @@ for (let answers = 0; queued.pending; answers++) {
 assert.equal(queued.pending, null, "the fork completed its queued target save");
 assert.equal(queued.queue.length, 0);
 assert.ok(queued.automaticWork > 0, "queued engine work spends the executing fork allowance");
-assert.equal(source.session, sourceSession);
-assert.equal(source.pending, sourcePending);
+assert.equal(source.session, sourceSession, "queued fork work cannot change the source engine session");
+assert.equal(source.pending, sourcePending, "queued fork work cannot replace the source pending answer");
 assert.deepEqual(source.pending, pendingBefore, "answering the fork cannot mutate the source pending-answer container");
-assert.equal(source.automaticWork, sourceWork);
+assert.equal(source.automaticWork, sourceWork, "queued fork work cannot spend the source automatic allowance");
 assert.ok(source.queue.length > 0, "draining the fork did not drain the source queue");
 
 // The normal Duel installs the new guard; no replaced law callback is needed.
