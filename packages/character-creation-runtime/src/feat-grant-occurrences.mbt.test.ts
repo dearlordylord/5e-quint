@@ -1,7 +1,8 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt character-creation.feat-grant-occurrences
 // KERNEL-COVERAGE: parity-witness CREATION.FEAT_GRANT_OCCURRENCE.CHOICE_LIFECYCLE
 import * as path from "node:path";
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
+import { MBT_TEST_TIMEOUT_MS, runMbt } from "@dnd/shared/mbt-runner";
+import { defineDriver, stateCheck } from "@firfi/quint-connect";
 import { characterClassLevel, unitId } from "@dnd/shared/game-facts";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
@@ -25,7 +26,6 @@ const schema = {
   doRejectForgedOrigin: {},
   doRejectDuplicateAdditionalStyle: {},
   doIdle: {},
-  step: {},
 } as const;
 const projectionSchema = z.object({
   classLevel: z.coerce.number(),
@@ -128,7 +128,6 @@ function driver() {
         ),
       doRejectDuplicateAdditionalStyle: () => apply(gain(7, "defense")),
       doIdle: () => {},
-      step: () => {},
       getState: () => ({
         classLevel: computeTotalLevel(build.progression),
         score: Number(build.abilityScores.con),
@@ -182,25 +181,27 @@ describe("feat grant occurrence parity", () => {
       accepted: true,
     });
   });
-  test("Quint replays production feat ownership transitions", async () => {
-    await run({
-      spec: path.resolve(
-        import.meta.dirname,
-        "../character-creation-feat-grant-occurrences.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: driver(),
-      backend: "typescript",
-      nTraces: 5,
-      maxSteps: 12,
-      stateCheck: stateCheck(
-        (raw) => z.object({ qState: projectionSchema }).parse(raw).qState,
-        (spec, impl) => {
-          expect(impl).toEqual(spec);
-          return true;
-        },
-      ),
-    });
-  }, 120_000);
+  test(
+    "Quint replays production feat ownership transitions",
+    async () => {
+      await runMbt({
+        spec: path.resolve(
+          import.meta.dirname,
+          "../character-creation-feat-grant-occurrences.mbt.qnt",
+        ),
+        init: "init",
+        step: "step",
+        driver: driver(),
+        maxSteps: 12,
+        stateCheck: stateCheck(
+          (raw) => z.object({ qState: projectionSchema }).parse(raw).qState,
+          (spec, impl) => {
+            expect(impl).toEqual(spec);
+            return true;
+          },
+        ),
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 });

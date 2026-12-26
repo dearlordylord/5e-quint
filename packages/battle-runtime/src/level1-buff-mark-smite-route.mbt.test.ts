@@ -5,16 +5,16 @@ import {
 } from "./index.ts";
 import {
   decodeReducerRoute,
-  focusedMbtMaxSteps,
-  MBT_TEST_TIMEOUT_MS,
-  mbtSpecPath,
-  mbtTraceCount,
   quintField,
   quintStateRecord,
   reducerRoutedLevel1WeaponHostedSelectedRouteStateCheck,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 import {} from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
   type Level1BuffMarkSmiteSelectedIdentityAction,
@@ -40,7 +40,7 @@ describe("Level 1 buff mark smite copied qRoute connector replay", () => {
   it(
     "matches copied weapon-hosted qRoute through public reducer entrypoints",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-level1-weapon-hosted-selected-identity.route.mbt.qnt",
@@ -48,9 +48,7 @@ describe("Level 1 buff mark smite copied qRoute connector replay", () => {
         init: "init",
         step: "step",
         driver: createPublicLevel1WeaponHostedSelectedRouteDriver,
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(2),
+        maxSteps: 2,
         stateCheck: reducerRoutedLevel1WeaponHostedSelectedRouteStateCheck,
       });
     },
@@ -59,7 +57,7 @@ describe("Level 1 buff mark smite copied qRoute connector replay", () => {
   it(
     "matches copied marked/immunity qRoute through public reducer entrypoints",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-marked-damage-immunity-active-effects.route.mbt.qnt",
@@ -67,9 +65,7 @@ describe("Level 1 buff mark smite copied qRoute connector replay", () => {
         init: "init",
         step: "step",
         driver: createPublicMarkedDamageImmunityRouteDriver,
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(5),
+        maxSteps: 5,
         stateCheck: reducerRoutedMarkedDamageImmunityPublicRouteStateCheck,
       });
     },
@@ -117,7 +113,6 @@ function createPublicLevel1WeaponHostedSelectedRouteDriver() {
         picks: {},
         handler: () => {},
       },
-      step: { picks: {}, handler: () => {} },
     },
     getState: () => ({ route }),
   };
@@ -240,7 +235,6 @@ function createPublicMarkedDamageImmunityRouteDriver() {
         picks: {},
         handler: () => {},
       },
-      step: { picks: {}, handler: () => {} },
     },
     getState: () => ({ route }),
   };

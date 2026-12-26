@@ -12,7 +12,8 @@ import {
   buildStatBlockCatalog,
   srdStatBlockCollection,
 } from "@dnd/surface/surface/stat-block-catalog";
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
+import { MBT_TEST_TIMEOUT_MS, runMbt } from "@dnd/shared/mbt-runner";
+import { defineDriver, stateCheck } from "@firfi/quint-connect";
 import { Match, Result } from "effect";
 import { expect, test } from "vitest";
 import { characterSheetCompanion } from "./companions.ts";
@@ -52,9 +53,6 @@ const actions = {
   staleAttempt: {},
   replayFinish: {},
   restore: {},
-  step: {},
-  boundaryStep: {},
-  restartStep: {},
 } as const;
 
 const wizard = unitId("class_wizard");
@@ -281,9 +279,6 @@ function ritualDriver(fixture: ReturnType<typeof createFixture>) {
         casting = requireSuccess(restoreFindFamiliarRitual(owner(), casting));
         lastTransition = "restored";
       },
-      step: () => {},
-      boundaryStep: () => {},
-      restartStep: () => {},
       getState: () => {
         const progress = casting?.active?.progress;
         const slots = characterSheetSpellSlots(sheet);
@@ -363,29 +358,30 @@ function projectQuint(raw: unknown) {
   };
 }
 
-test("replays randomized Find Familiar Ritual progress", async () => {
-  await run({
-    spec: path.resolve(
-      import.meta.dirname,
-      "../character-sheet-find-familiar-ritual.mbt.qnt",
-    ),
-    init: "init",
-    step: "step",
-    driver: ritualDriver(createFixture()),
-    backend: "typescript",
-    nTraces: 12,
-    maxSteps: 12,
-    stateCheck: stateCheck(projectQuint, (spec, impl) => {
-      expect(impl).toEqual(spec);
-      return true;
-    }),
-  });
-}, 120_000);
+test(
+  "replays randomized Find Familiar Ritual progress",
+  async () => {
+    await runMbt({
+      spec: path.resolve(
+        import.meta.dirname,
+        "../character-sheet-find-familiar-ritual.mbt.qnt",
+      ),
+      init: "init",
+      step: "step",
+      driver: ritualDriver(createFixture()),
+      maxSteps: 12,
+      stateCheck: stateCheck(projectQuint, (spec, impl) => {
+        expect(impl).toEqual(spec);
+        return true;
+      }),
+    });
+  },
+  MBT_TEST_TIMEOUT_MS,
+);
 
 test.each([
   {
     step: "boundaryStep",
-    nTraces: 1,
     maxSteps: 7,
     expected: [
       "started",
@@ -399,7 +395,6 @@ test.each([
   },
   {
     step: "restartStep",
-    nTraces: 1,
     maxSteps: 7,
     expected: [
       "started",
@@ -413,9 +408,9 @@ test.each([
   },
 ] as const)(
   "replays Find Familiar Ritual progress with $step",
-  async ({ step, nTraces, maxSteps, expected }) => {
-    const transitions: string[] = [];
-    await run({
+  async ({ step, maxSteps, expected }) => {
+    const traces: string[][] = [];
+    await runMbt({
       spec: path.resolve(
         import.meta.dirname,
         "../character-sheet-find-familiar-ritual.mbt.qnt",
@@ -423,17 +418,17 @@ test.each([
       init: "init",
       step,
       driver: ritualDriver(createFixture()),
-      backend: "typescript",
-      nTraces,
       maxSteps,
+      needsAllSteps: true,
       stateCheck: stateCheck(projectQuint, (spec, impl) => {
         expect(impl).toEqual(spec);
-        if (impl.lastTransition !== "initial")
-          transitions.push(impl.lastTransition);
+        if (impl.lastTransition === "initial") traces.push([]);
+        else traces.at(-1)?.push(impl.lastTransition);
         return true;
       }),
     });
-    expect(transitions).toEqual(expected);
+    expect(traces).not.toEqual([]);
+    for (const transitions of traces) expect(transitions).toEqual(expected);
   },
-  120_000,
+  MBT_TEST_TIMEOUT_MS,
 );
