@@ -434,10 +434,7 @@ function requestHigherLevelCheck(
     },
   });
   return {
-    battle: battleRuntimeSessionForTest({
-      ...state.battle,
-      state: result.state,
-    }),
+    battle: state.battle,
     pendingHigherLevelCheck: {
       subject: act.subject,
       targetFill,
