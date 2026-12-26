@@ -1,4 +1,3 @@
-// Bounded generated encounter prefixes through the normal Duel, not completed games.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { Duel } from "./duel.mjs";

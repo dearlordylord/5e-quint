@@ -574,7 +574,6 @@ class Battle {
     }
   }
 
-  /** Borrow the offered frontier before replacing pending; retain only the fold's immutable result. */
   accept(after, operation, outcome) {
     const before = this.session.state, beforeSnapshot = br.snapshotBattle(before), afterSnapshot = br.snapshotBattle(after);
     this.onAccepted?.(before, after, operation, beforeSnapshot, afterSnapshot);

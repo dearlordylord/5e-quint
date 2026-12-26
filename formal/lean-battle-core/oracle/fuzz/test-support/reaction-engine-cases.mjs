@@ -142,8 +142,6 @@ async function fault(name) {
   if (refund) distanceAnswer(duel, name === "missing-refund" ? 10 : 5);
   if (name === "second-use") {
     await accepted(duel, ["leave-reach goblin", "opportunity-attack", "d20 2"]);
-    // Relaxed availability also reoffers the old movement's checkpoint. Decline
-    // that offer so the next accepted resolve follows a genuinely new movement.
     assert.ok(duel.battle.offer);
     await accepted(duel, "decline");
     assert.equal(duel.battle.pending, null);
@@ -151,8 +149,6 @@ async function fault(name) {
   const parent = duel.battle, prefix = parent.acceptedFold, operationsStart = evidence.operations.length;
   const lines = refund ? ["attack barbarian", "d20 15", "dice 3", "retaliation"]
     : ["leave-reach goblin", "opportunity-attack"];
-  // Check an accepted pending answer before generating any subsequent roll.
-  // A missing debit may otherwise keep reoffering its interrupted movement.
   const committed = await duel.commit(duel.battle.actor, [lines], lines);
   const result = committed.error ? duel.crash(duel.battle.actor, lines, committed.error) : { ...committed, diffs: [] };
   evidence.result = { status: result.status, accepted: result.accepted, text: result.text, diffs: result.diffs };

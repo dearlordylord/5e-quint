@@ -69,7 +69,6 @@ function resetAtStart(ledger, transition) {
 }
 
 function explicitOtherPayments(ledger, { offered, operation }) {
-  // Submitted decisions classify these paths independently of availability changes.
   function visit(value) {
     if (!value || typeof value !== "object") return;
     if (value.effectKind === "failed_saving_throw_reaction_reroll" && value.kind === "reroll")
