@@ -396,6 +396,20 @@ describe("character creation reducer route connector MBT", () => {
   );
 
   it(
+    "routes the four fills of the manifest path in order",
+    async () => {
+      await runRouteMbt({
+        specFileName: "character-creation-runtime.route.mbt.qnt",
+        step: "manifestPathStep",
+        driver: createRuntimeRouteDriver(),
+        maxSteps: 4,
+        everyTraceTakesAllSteps: true,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
+
+  it(
     "routes the branches that leave an open draft, one draft for each",
     async () => {
       await runRouteMbt({
@@ -404,6 +418,7 @@ describe("character creation reducer route connector MBT", () => {
         driver: createRuntimeRouteDriver(),
         // Nine actions, and a new draft between two of the seven drafts.
         maxSteps: 15,
+        everyTraceTakesAllSteps: true,
       });
     },
     MBT_TEST_TIMEOUT_MS,
@@ -2451,6 +2466,7 @@ async function runRouteMbt<Actions extends SimpleActionMap>(input: {
   readonly driver: () => SimpleDriver<RouteProjection, Actions>;
   readonly maxSteps: number;
   readonly minimumSamples?: number;
+  readonly everyTraceTakesAllSteps?: boolean;
 }): Promise<void> {
   await runMbt({
     spec: mbtSpecPath(import.meta.dirname, input.specFileName),
@@ -2459,6 +2475,7 @@ async function runRouteMbt<Actions extends SimpleActionMap>(input: {
     driver: input.driver,
     maxSteps: input.maxSteps,
     minimumSamples: input.minimumSamples,
+    everyTraceTakesAllSteps: input.everyTraceTakesAllSteps ?? false,
     stateCheck: routeStateCheck,
   });
 }

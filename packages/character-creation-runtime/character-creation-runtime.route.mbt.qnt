@@ -370,6 +370,15 @@ module characterCreationRuntimeRouteMbt {
     doRejectUnknownLoadoutArmor,
   }
 
+  // The manifest path, which random samples rarely follow to its end. Each
+  // stage enables one of these.
+  action manifestPathStep = any {
+    doFillInitialManifest,
+    doFillManifestChoices,
+    doFillManifestPurchase,
+    doFillManifestLoadout,
+  }
+
   action doStartNextDraft = all {
     qState.stage == RuntimeRejected,
     qState' = openDraft(qState.draft + 1),
