@@ -1,0 +1,18 @@
+# Independent RULE / API semantic review
+
+ACCEPT the bounded declaration-baseline update in principle for exact records source `ef645c02f55849367682c575e30709c9be50b234` versus `8bc571a85b0c12f50db5c1b591b22c515e32b4be`. I authored neither product field nor manifest update. Read worker instructions, complete declaration patch/report, corresponding source and existing full records RULE reports/citations. No source/manifest edit or job performed.
+
+Independently enumerated and hashed both complete emitted declaration sets:480 BASE and480 HEAD files, identical path sets;478 unchanged, exactly the following two changed. These counts describe declaration files, not480 validated behaviors.
+
+- sheet-types.d.ts BASE `ef408d48891a310bbe06c9f99178bde2595367b04bca49f6c22deea198a1adf1`, HEAD `746ca5cc3dc34c2e56fa830c9ba91bafb5b64c29ad4472241a2bf4646e431634`.
+- schema-spell.d.ts BASE `d7e65b903a1a0223bb64c6a9c157c41d500a59e2d926928dd85c4ec5cd74502e`, HEAD `d31db87ab56256e08decdabb47cb2f53008433080728f8feb9751c50d1e88015`.
+
+Corresponding ef645 source SHA256: sheet-types.ts `93772cb338f03366e1a9e537523adafc5830fcfbd65347aafe6bb86dae06b632`; schema-spell.ts `a94748f64bf01d6dada0521f4842e2dde9627dfa1c1c9859f011a429b915af00`.
+
+Wall of Force removes only invented initialCreaturePush.distanceFeet:5. Local SRD spells.md:5811 requires movement to a caster-chosen side when a wall intersects a creature; it specifies no fixed distance. Trigger and caster/table side choice remain, as do geometry/table ownership. The declaration therefore truthfully stops promising a false numeric movement result. This is an intentional public type change, with no old-save compatibility or version ritual needed under CONTRIBUTING. It does not establish runtime positioning, arbitrary wall geometry or MCP movement consequences.
+
+TemplatedCapacitySchema adds caster_spellcasting_ability beside the fixed ability literals. Animate Objects uses the caster's spellcasting ability modifier, not always Charisma (spells.md:402–404). Fixed ability choices remain expressible. Both appearances in emitted d.ts are expansion of the same schema, not two unrelated API features. ReanimationReassertWindowSchema similarly retains numeric positive limits and adds the creation_menu discriminant. Create Undead's current cast slot governs reassert count/type alternatives (spells.md:1540–1542); base-slot reassertion uses up to3 previously animated creatures, while higher slots use the named creature/count menu. Both emitted occurrences match source reuse. Runtime validation still uses PositiveIntegerSchema even though emitted declaration surfaces it as Schema.Number; this d.ts representation does not relax integer/positive source constraints.
+
+These are semantically justified Surface expression/validation and truthful sheet-contract changes, consistent with prior schema/tracer/consumer review. Schema acceptance and declaration availability are distinct from actually offered acts and completed gameplay. They do not imply supported creation/reanimation commands or qualify Food/Wall omissions as full behavior.
+
+Actual BASE API child0/matchesReview true versus HEAD child1/matchesReview false is expected detection of these reviewed API differences, not an API check PASS. A deliberate bounded baseline update may accept these precise changes after its owner reviews/rederives final artifacts. It must not suppress the mismatch, claim HEAD was already green or blindly copy this content ledger onto a later master composition. Final composition must re-emit and independently compare the full declaration set and newly derived hashes; any additional delta needs its own assessment. No manifest changed here, and no final composition API/CI/MCP readiness is claimed.

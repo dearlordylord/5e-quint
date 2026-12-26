@@ -1,0 +1,146 @@
+[
+  {
+    "path": "helpers/prefix/driver.mjs",
+    "originalSha256": "9314173cad8799f782a6624f875261de0fde6e2dc966e210d34381a2ad2e1701",
+    "publishedSha256": "722c7694fb7e73b66ce6ef90f7b3739f722b3262c49eb1996f13354de6d2c7df",
+    "change": "portable cwd default only; publication adaptation NOTRUN"
+  },
+  {
+    "path": "helpers/prefix/lifecycle-state.mjs",
+    "originalSha256": "ff97c5517f581bd10567d1e3fabe9cff5c4209f6b5d2ace32f23a3bbb134be6b",
+    "publishedSha256": "ff97c5517f581bd10567d1e3fabe9cff5c4209f6b5d2ace32f23a3bbb134be6b",
+    "change": "exact original bytes"
+  },
+  {
+    "path": "helpers/wizard/stage3-choices.mjs",
+    "originalSha256": "31dbcffa8d2cab88db800ea69bd5a8f0cff6bd9429e4ae1994104e17e026f450",
+    "publishedSha256": "4157b3bc52db7e30df33e6acd30e98facd5fb8e965aca82731508147fc5e27cf",
+    "change": "portable cwd default only; publication adaptation NOTRUN"
+  },
+  {
+    "path": "helpers/wizard/lifecycle-state.mjs",
+    "originalSha256": "ff97c5517f581bd10567d1e3fabe9cff5c4209f6b5d2ace32f23a3bbb134be6b",
+    "publishedSha256": "ff97c5517f581bd10567d1e3fabe9cff5c4209f6b5d2ace32f23a3bbb134be6b",
+    "change": "exact original bytes"
+  },
+  {
+    "path": "helpers/dispel/driver.mjs",
+    "originalSha256": "87d106fbafa84f0258ea9bbf27236f48b58a057f0daada41d825259d48e9032a",
+    "publishedSha256": "d64976ba132d958c7444ffccec0ea68b77fccf7297664e3e08ded6212f6f8eb1",
+    "change": "portable cwd default only; publication adaptation NOTRUN"
+  },
+  {
+    "path": "helpers/dispel/lifecycle-state.mjs",
+    "originalSha256": "ff97c5517f581bd10567d1e3fabe9cff5c4209f6b5d2ace32f23a3bbb134be6b",
+    "publishedSha256": "ff97c5517f581bd10567d1e3fabe9cff5c4209f6b5d2ace32f23a3bbb134be6b",
+    "change": "exact original bytes"
+  },
+  {
+    "path": "oracle-replay.md",
+    "originalSha256": "328802a9455abcac08621080ac8d40d52a91564337a58adf677165a134002752",
+    "publishedSha256": "328802a9455abcac08621080ac8d40d52a91564337a58adf677165a134002752",
+    "change": "exact original bytes"
+  },
+  {
+    "path": "reviews/records-code.md",
+    "originalSha256": "0fe9808f817c72d8c2e5a935f7d06558874721c7774f20c0d8679c02fc642480",
+    "publishedSha256": "0fe9808f817c72d8c2e5a935f7d06558874721c7774f20c0d8679c02fc642480",
+    "change": "exact original bytes"
+  },
+  {
+    "path": "reviews/records-rule.md",
+    "originalSha256": "a91904a2c33e1a9d4e543e302fcbb6156da4ccf4be1837236f937297bc09c62f",
+    "publishedSha256": "a91904a2c33e1a9d4e543e302fcbb6156da4ccf4be1837236f937297bc09c62f",
+    "change": "exact original bytes"
+  },
+  {
+    "path": "reviews/api-code.md",
+    "originalSha256": "f826918e1ddddcc2052264259b0ecdc5159caf7eabbeb1768059f7c84c7fd4b9",
+    "publishedSha256": "f826918e1ddddcc2052264259b0ecdc5159caf7eabbeb1768059f7c84c7fd4b9",
+    "change": "exact original bytes"
+  },
+  {
+    "path": "reviews/api-rule.md",
+    "originalSha256": "9852fa61c59c310251d24f5bb7afead1082a36ae2a43fddf4da2f497524e10e1",
+    "publishedSha256": "9852fa61c59c310251d24f5bb7afead1082a36ae2a43fddf4da2f497524e10e1",
+    "change": "exact original bytes"
+  },
+  {
+    "path": "reviews/wall-final-code.md",
+    "originalSha256": "af1ceb037e0cc4835eb33da35639c29d0d22d21c9978f782fe56be2da26da4fb",
+    "publishedSha256": "af1ceb037e0cc4835eb33da35639c29d0d22d21c9978f782fe56be2da26da4fb",
+    "change": "exact original bytes"
+  },
+  {
+    "path": "reviews/wall-final-rule.md",
+    "originalSha256": "4a7d9668041bf7dcd57028ad9a16745be3453c6ed4279fb1943362cf6d309b2f",
+    "publishedSha256": "4a7d9668041bf7dcd57028ad9a16745be3453c6ed4279fb1943362cf6d309b2f",
+    "change": "exact original bytes"
+  },
+  {
+    "path": "reviews/wizard-helper-code.md",
+    "originalSha256": "56c896fa79b9554e046b93199dc6ba015248638f3cdb1ded484fd82009d53950",
+    "publishedSha256": "56c896fa79b9554e046b93199dc6ba015248638f3cdb1ded484fd82009d53950",
+    "change": "exact original bytes"
+  },
+  {
+    "path": "reviews/dispel-helper-code.md",
+    "originalSha256": "9e1e2615e9e55b6f6c19998dbbaae961cbed3573872a1f57b1adeb4ad34b186e",
+    "publishedSha256": "9e1e2615e9e55b6f6c19998dbbaae961cbed3573872a1f57b1adeb4ad34b186e",
+    "change": "exact original bytes"
+  },
+  {
+    "path": "reviews/records-code-prefix.md",
+    "originalSha256": "92ccca23ccb11dd623f1fb67543c42567fbe57be0b48b24880fdb13b0f51fbd9",
+    "publishedSha256": "92ccca23ccb11dd623f1fb67543c42567fbe57be0b48b24880fdb13b0f51fbd9",
+    "change": "exact original bytes"
+  },
+  {
+    "path": "reviews/records-rule-prefix.md",
+    "originalSha256": "d8f659817cb2d778aa6c417a838cc3ece5bf11eac18c77e842427471b34f7fa0",
+    "publishedSha256": "d8f659817cb2d778aa6c417a838cc3ece5bf11eac18c77e842427471b34f7fa0",
+    "change": "exact original bytes"
+  },
+  {
+    "path": "helpers/wizard/decision-policy.md",
+    "originalSha256": "2ba48caac97b35f279274cd036458038e50e7fe5c7675cd420e316b34caae935",
+    "publishedSha256": "2ba48caac97b35f279274cd036458038e50e7fe5c7675cd420e316b34caae935",
+    "change": "exact original bytes"
+  },
+  {
+    "path": "api-declaration-diff.patch",
+    "originalSha256": "6b46fc8c96d5bb46f85312145bd27bb0ada98c5250e59c359bcdba3c772faeea",
+    "publishedSha256": "6b46fc8c96d5bb46f85312145bd27bb0ada98c5250e59c359bcdba3c772faeea",
+    "change": "exact original bytes"
+  },
+  {
+    "path": "evidence/regeneration-first-hashes.json",
+    "originalSha256": "8545ff9793ca21fcb89d51c121edc88408455cf30814256dbf70605fb3359d01",
+    "publishedSha256": "8545ff9793ca21fcb89d51c121edc88408455cf30814256dbf70605fb3359d01",
+    "change": "exact original bytes"
+  },
+  {
+    "path": "evidence/regeneration-second-hashes.json",
+    "originalSha256": "8545ff9793ca21fcb89d51c121edc88408455cf30814256dbf70605fb3359d01",
+    "publishedSha256": "8545ff9793ca21fcb89d51c121edc88408455cf30814256dbf70605fb3359d01",
+    "change": "exact original bytes"
+  },
+  {
+    "path": "evidence/regeneration-final-binding.json",
+    "originalSha256": "055cbf6e615bc6f9c0e0ba6b4ebcdfc7f7b05578ba4461de09dc8a9c8eb87ede",
+    "publishedSha256": "055cbf6e615bc6f9c0e0ba6b4ebcdfc7f7b05578ba4461de09dc8a9c8eb87ede",
+    "change": "exact original bytes"
+  },
+  {
+    "path": "evidence/6c9-cancelled-final-gates.json",
+    "originalSha256": "6f8d1a416da3d677a21f78dbe3a7b57b3be9603ba5349287d7941c22364ba0d7",
+    "publishedSha256": "25ac500b9b045a72a0f19f7a1bde5359d3d6e8502ce568899fb9fef86874b0e9",
+    "change": "private path redaction only"
+  },
+  {
+    "path": "oracle-replay-inputs.json",
+    "originalSha256": "bfd7357f08e6aabb20854017b7a58de41e822b65b1ddb277fa39de44fe154e8e",
+    "publishedSha256": "a2fbb21b1c7c870de6da5df8cbcf4387acdd586254d2f9455a06a80217ac5676",
+    "change": "private path redaction only"
+  }
+]

@@ -1,0 +1,131 @@
+{
+  "status": "SAVED_REVIEWABLE_STOP_READY",
+  "qualificationAccepted": false,
+  "head": "6c9a58dc6493b0fe521c27464ad4e0b9e2aa20af",
+  "base": "ef645c02f55849367682c575e30709c9be50b234",
+  "branch": "program-b/records-wall-complexity",
+  "sourceTree": "[private historical evidence location omitted]",
+  "sourceClean": true,
+  "commits": [
+    "c5c3baa4072d3cf0b0a060505e2c176299ac3beb",
+    "fc6fa4d479615016c6bfff64456a014a55279217",
+    "6c9a58dc6493b0fe521c27464ad4e0b9e2aa20af"
+  ],
+  "sourceHashes": {
+    "packages/character-sheet-runtime/src/wall-of-force.ts": "92d62bff387ca9547a41499cd2bb1eefe6cecba3b3a220d9afdc0284441690f4",
+    "scripts/raw-swarm/sdk-player/public-declaration-manifest.json": "13ddb28548c8b56cb7edfb2fcfe0950f82e6e89ada4d25ea36073b3dd945a35b"
+  },
+  "independentReviewRoles": 2,
+  "reviews": {
+    "code": {
+      "path": "[private historical evidence location omitted]",
+      "sha256": "af1ceb037e0cc4835eb33da35639c29d0d22d21c9978f782fe56be2da26da4fb",
+      "verdict": "ACCEPT exact final source; carries original full delta review"
+    },
+    "rule": {
+      "path": "[private historical evidence location omitted]",
+      "sha256": "4a7d9668041bf7dcd57028ad9a16745be3453c6ed4279fb1943362cf6d309b2f",
+      "verdict": "ACCEPT exact final source; carries original full delta review"
+    }
+  },
+  "cancelledBatch": {
+    "sessionId": 1088,
+    "actualExit": 143,
+    "signalUTC": "2026-12-26T21:29:15.707005+00:00",
+    "guard": {
+      "pid": 1744263,
+      "state": "S",
+      "ppid": 1744254,
+      "pgid": 1744254,
+      "sid": 1744254,
+      "start": "23025985"
+    },
+    "owner": {
+      "pid": 1744254,
+      "state": "S",
+      "ppid": 3894172,
+      "pgid": 1744254,
+      "sid": 1744254,
+      "start": "23025983"
+    },
+    "ownerToken": {
+      "pid": "1744254",
+      "start": "23025983"
+    },
+    "neverAcquired": true,
+    "stageOutputBytes": 0,
+    "allOwnRemoteProcessesGone": true,
+    "allOwnQueueWaitersGone": true,
+    "localProcesses": [
+      {
+        "pid": 1115942,
+        "procExists": false
+      },
+      {
+        "pid": 1116106,
+        "procExists": false
+      }
+    ],
+    "receipt": "remote-evidence/cancel-final-audit.json"
+  },
+  "finalHeadGates": {
+    "sheetTypes": "NOT RUN: cancelled while queued",
+    "complexity": "NOT RUN: cancelled while queued",
+    "wall9": "NOT RUN: cancelled while queued"
+  },
+  "sourceMaps": {
+    "files": 11226,
+    "beforeAfterExact": true,
+    "expectedSHA256": "9985da55b0643f1c9c611d02f7ddfb5b97912746f8df9b00ed4579f0ecefaa57",
+    "finalSHA256": "9985da55b0643f1c9c611d02f7ddfb5b97912746f8df9b00ed4579f0ecefaa57",
+    "installedLockMatches": true
+  },
+  "olderCandidateEvidence": {
+    "head": "fc6fa4d479615016c6bfff64456a014a55279217",
+    "apiInspect": {
+      "exit": 0,
+      "mode": "inspect retained ef645 480DTS, not fresh emission"
+    },
+    "complexityExit": 0,
+    "wallTests": {
+      "exit": 0,
+      "passed": 9
+    },
+    "sheetTypesExit": 2,
+    "typeFailure": "TS18048 phase.effects possibly undefined inside zero-argument closure",
+    "history": "../attempt-fc6",
+    "doesNotQualifyFinalHead": true
+  },
+  "nextAction": "Integrator final records composition owns remaining Sheet types, complexity, Wall9 and complete declaration derivation for its composed source. No automatic continuation requested.",
+  "limits": [
+    "Final three product gates unexecuted; not ready",
+    "Source publication belongs to integrator; no standalone PR or merge",
+    "API manifest is exact reviewed retained ef645 snapshot; do not blindly carry hash onto new master composition",
+    "No full Wall geometry, MCP capability, whole records/1390/1236/1473 readiness or exact green CI claimed"
+  ],
+  "evidenceSHA256": {
+    "final-run/batch-driver.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "final-run/batch-driver.stderr": "b220e8d2439e79c4dfad084bd0d8daf569e138cd06add607a0f5cda01f3eb0cd",
+    "final-run/cancel.stdout": "80fa42bae71b4a5f44e433404d67bf5fe1747f4269e48a466129a719354ad78e",
+    "final-run/cancel.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "final-run/cancel-final-audit.stdout": "a92bb17871d5ea51ccab1f864318c42c3aa6bc91fd8aba35647f7d1b1b86490b",
+    "final-run/cancel-final-audit.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "final-run/preflight.stdout": "a1771970c3ae7bbefe8c12730f76672f0676d6fcb4119b55ef8a743595b59749",
+    "final-run/preflight.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "final-run/plan.json": "ab249e90a81dbd62b13db6b9dc840c7aa9ff8ef5b01d5ef9d20dafac9b7c8e4d",
+    "final-run/expected-source-hashes.json": "9985da55b0643f1c9c611d02f7ddfb5b97912746f8df9b00ed4579f0ecefaa57",
+    "final-run/typed-repair-binding.json": "fdaa392e6ac9265747c00830625d021bf4966aab685fe565b6e91ff68f8e31d3",
+    "final-run/final-source.patch": "ce4f93eea6022ef83983ce5d769c26a7ce26a42ff7f03f2b4ac6c160958951db",
+    "final-run/remote-evidence/preflight.json": "338ec327801a89abce552cf51094d5bc1a026efdc2facf54610daf2e6526e472",
+    "final-run/remote-evidence/before.hashes.json": "9985da55b0643f1c9c611d02f7ddfb5b97912746f8df9b00ed4579f0ecefaa57",
+    "final-run/remote-evidence/cancel-before.json": "aacc9a57b4e00e65f5b2d9c821d1f369dffe564f5914f1c25378371c935191a4",
+    "final-run/remote-evidence/cancel-signal.json": "227e0533a456ebae0e0dde30a95d8277054287d555efdea28ffca8be084d033a",
+    "final-run/remote-evidence/cancel-final-audit.json": "1c9fe31a84fb63536e44e57d97e1f09d5f2d4b4cb2ea420f580124bc63ead89f",
+    "final-run/remote-evidence/cancel-final-source.hashes.json": "9985da55b0643f1c9c611d02f7ddfb5b97912746f8df9b00ed4579f0ecefaa57",
+    "attempt-fc6/remote-evidence/checks-receipt.json": "280d9b8f06db2dbe987e44e3a783d9879304a6a54f0169babe589bf50ccbc051",
+    "attempt-fc6/remote-evidence/sheet-types.stdout": "7188c76d2e5db4a19a99952741c65e9fa26495a0bb04d6f3b8747b809edfc96f",
+    "attempt-fc6/remote-evidence/sheet-types.child.json": "4ba1032f046b49a35683e65048004f809c8392f4f7043023d6f5c665239d9283",
+    "attempt-fc6/api-inspect-receipt.json": "92e9bf9a31cab4d9a80335cce9f4017b9b6743b75788b6c68f8863ca25153ba7"
+  },
+  "finishedUTC": "2026-12-26T21:33:50.713817+00:00"
+}

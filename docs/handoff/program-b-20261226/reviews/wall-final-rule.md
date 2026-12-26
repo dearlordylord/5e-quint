@@ -1,0 +1,7 @@
+# RULE final typing delta — ACCEPT
+
+Exact final `6c9a58dc6493b0fe521c27464ad4e0b9e2aa20af`, direct parent reviewed `fc6fa4d479615016c6bfff64456a014a55279217`. Independently inspected the complete one-path delta and surrounding admission function. Final packages/character-sheet-runtime/src/wall-of-force.ts SHA256 `92d62bff387ca9547a41499cd2bb1eefe6cecba3b3a220d9afdc0284441690f4`. This extends my existing independent RULE/API review, not an additional reviewer count.
+
+ACCEPT: the private local predicate now takes effects: NonNullable<typeof phase.effects> and receives the same phase.effects at the same final short-circuit position. The preexisting family/phase/direct/field-presence checks, attachment/area/origin/shape ordering, exact-one composite and exact-one gargantuan create-object predicates remain unchanged. For the authored decoded JSON arrays this reads the same array once and applies identical length/every checks. Empty, extra-effect and sparse-array behavior stays as reviewed; no new default, assertion, admission guard, threshold or runtime export. Getter compatibility is outside this authored JSON contract. No manifest, geometry ownership or SRD rule changed; no invented five-foot push is introduced.
+
+The old fc6 actual Sheet typecheck reported two possibly-undefined closure errors; that failure is retained. This review establishes semantic preservation, not a new typecheck result. New owning types, complexity and nine Wall checks were pending separately at review time. No jobs or product edits performed; no Wall gameplay readiness claim.

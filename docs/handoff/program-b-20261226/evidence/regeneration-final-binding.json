@@ -1,0 +1,17 @@
+{
+  "head": "ef645c02f55849367682c575e30709c9be50b234",
+  "inputHead": "98bc74028c1ff5fa813d0041686924847d6b04ea",
+  "prefixHead": "dbca26e3011600b9bfaca6de0063fecadae26710",
+  "firstExit": 0,
+  "secondExit": 0,
+  "allTrackedBytesEqual": true,
+  "trackedFileCount": 11226,
+  "normalCommitHooksPassed": true,
+  "clean": true,
+  "runtimePrefixDifferences": [
+    "scripts/stat-block-execution-reconciliation.cjs",
+    "plans/stat-block-execution-reconciliation/inventory.json",
+    "plans/stat-block-execution-reconciliation/REPORT.sha256"
+  ],
+  "limits": "No complete both-surface spell consequence, owning test/type/API or final CI qualification yet."
+}

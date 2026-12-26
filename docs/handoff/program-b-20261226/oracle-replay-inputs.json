@@ -1,0 +1,473 @@
+{
+  "status": "COMMAND_PREPARATION_ONLY_NOT_EXECUTED",
+  "createdUTC": "2026-12-26T21:03:30.665446+00:00",
+  "sourceHead": "5761c74a4f1b62c074093d3d648a9bec41dc0adc",
+  "sourceParents": [
+    "f020ddbd00442932c7e3464efd4c1984f1f94b64",
+    "1d28977dce4331cd4681f20e3115987f10f29d1d"
+  ],
+  "readOnlySourceTreeInspected": "[private historical evidence location omitted]",
+  "executionOwner": "Integrator root existing integrator49 owner/broad route after its own GATE/scenarios/witness/oracle build; no B waiter or duplicate job",
+  "commandCwd": "$QUAL_REPO/formal/lean-battle-core",
+  "runtimeMode": "generated --content for all four; F80 must exercise generated Bardic Inspiration rather than handwritten feature",
+  "sourceHashes": {
+    "formal/lean-battle-core/oracle/adapters/ts.mjs": {
+      "sha256": "45920b8a6c9e9fe9954589092a1450b5ad9958185eb453e1384618a054e63239",
+      "gitBlobSHA": "b476e67dda181c2b9c459d671be5bb7a23bb6b73"
+    },
+    "formal/lean-battle-core/oracle/adapters/engine-entry.ts": {
+      "sha256": "da11fc307d0d0f05b47ed109607e1f6591131c0e6002bbbf27472c2b30085ca4",
+      "gitBlobSHA": "dca6585ba767fb4ab5432e6de86762547de7d30c"
+    },
+    "formal/lean-battle-core/oracle/compare.mjs": {
+      "sha256": "f8e380da6fb21b3211584de15b45831f8e558f4a9c4ba65989ea55c95245a574",
+      "gitBlobSHA": "92067e6a58fbdc925630b72be82c6e5cb01270b8"
+    },
+    "formal/lean-battle-core/oracle/vocabulary.json": {
+      "sha256": "53cc468bb6c20345daff305c3e78bc1b7fb4452f96f6745caea8f12e0ea77672",
+      "gitBlobSHA": "122d6d12f5e9b0b509f6c748886b2ba1781ed3e2"
+    },
+    "formal/lean-battle-core/oracle/sheets.json": {
+      "sha256": "9e469900ace402456e5ae374df954ed3d1ee252cecfe9696d3435559a835dad3",
+      "gitBlobSHA": "3a3cb351104495c7d428decbb560a4b2d91a532c"
+    },
+    "formal/lean-battle-core/oracle/OracleRun.lean": {
+      "sha256": "333a73c7f7187f14df2312fbaf3502a0dabd8e522cfb825e911a50045bf78a86",
+      "gitBlobSHA": "ca984d6f39e48851fa7accbd7c5e63661c10d4bd"
+    },
+    "formal/lean-battle-core/oracle/setup-ts.sh": {
+      "sha256": "69b749c66886b79b1876ca63792a1f9070da5eed453cbc3bdcf9bdb1a9dad70a",
+      "gitBlobSHA": "cb0aadf9b4bc8c1ce818a7cfb1cf2a0b28330ac9"
+    },
+    "formal/lean-battle-core/oracle/run.sh": {
+      "sha256": "eebe414bd952a560e6de9be2e2a630fb12706b1abc90d9de041bf68cc85db6a9",
+      "gitBlobSHA": "17c03e74254274f61d5773b55e7b647d12c46b70"
+    },
+    "formal/lean-battle-core/oracle/pin.sh": {
+      "sha256": "72d6876f15cc57691bd7cb49fc3167a3ae21d04c541ca759ab34ec600d2eac82",
+      "gitBlobSHA": "c7073a667abde9871c54758136bec48bf1ef2ef1"
+    },
+    "formal/lean-battle-core/oracle/fuzz/known.json": {
+      "sha256": "d19577963c5ca3c329461df37c28ab5848910f1aba434dc167dbaeef943ddf0d",
+      "gitBlobSHA": "eb877a53c63400353d8f37fa7c68cc832518293b"
+    },
+    "formal/lean-battle-core/Dnd/Step.lean": {
+      "sha256": "78de5bf2a0ffc4eb8f165073a58afeb9d3dadff46ccefe7041d8fdf34d88c20b",
+      "gitBlobSHA": "6b892f0107657e424a737dc3032bb5c67af724cf"
+    },
+    "formal/lean-battle-core/Dnd/Rules.lean": {
+      "sha256": "84816bb906a6f24e02320c24e8623f7f426126d167375fb78b28ee8983387aa4",
+      "gitBlobSHA": "9c8397abed75a25d2c21a26fe4751ba9b485cf66"
+    },
+    "formal/lean-battle-core/F79Witness.lean": {
+      "sha256": "3d601f632924701b4c8dc4a0e1285da5c7fcdc398e7252a1795874ace7710cbc",
+      "gitBlobSHA": "90ebdff24634aed5de51c4dfea9ee1514bdcf235"
+    },
+    "formal/lean-battle-core/lean-toolchain": {
+      "sha256": "8fb7c58358b1b6d48fcc33c9b1346e0b3e1e0fca517e1e3c0f8d36860b75c205",
+      "gitBlobSHA": "67dcc138cdeb6393eaef1a24819fec47ec4d0f91"
+    },
+    "formal/lean-battle-core/lakefile.toml": {
+      "sha256": "eeb2c6013ce2b68dce8b53f865f06c1c72fc78b278d6a6a78705cf0eb660dd4a",
+      "gitBlobSHA": "41cec17adc1857d4ff7b3895969060dd2d23f86f"
+    },
+    "formal/lean-battle-core/lake-manifest.json": {
+      "sha256": "652bf578a52181b8e5d68ad67a02a6c1b58193be6b658f40a9f0127422f5bd33",
+      "gitBlobSHA": "74737aa92b5171c3466f9a688ed1e38b81029b4a"
+    }
+  },
+  "cases": [
+    {
+      "finding": "F79",
+      "id": "F79-leave-reach",
+      "path": "formal/lean-battle-core/oracle/fuzz/found/F79-leave-reach.json",
+      "sha256": "c5593a8ab9ee1d3640e026f5de9b30677044ec45d9cf77814aa8a07c46f2ac4e",
+      "gitBlobSHA": "1750cdd4db9cccb61be848d5cd2a9bb8c1895310",
+      "inputs": [
+        "attack paladin",
+        "d20 6",
+        [
+          "leave-reach paladin",
+          "opportunity-attack",
+          "d20 10",
+          "dice 1"
+        ]
+      ],
+      "inputsCanonicalJSONSha256": "c305874f674ceb0d3494067e916a126b40f7b4670ee648597008bbd35cf3df2d",
+      "roster": [
+        {
+          "id": "paladin",
+          "sheet": "caster-paladin",
+          "with": {
+            "content": true,
+            "class": "paladin",
+            "level": 9,
+            "abilities": [
+              10,
+              14,
+              14,
+              16,
+              16,
+              18
+            ],
+            "saves": [
+              "wis",
+              "cha"
+            ],
+            "ac": 12,
+            "speed": 30,
+            "maxHp": 76,
+            "features": [
+              "extra-attack",
+              "aura-of-protection",
+              "sacred-weapon"
+            ],
+            "cantrips": [],
+            "slots": [
+              4,
+              3,
+              2
+            ],
+            "subclass": "paladin_oath_of_devotion",
+            "answers": [
+              "searing-smite",
+              "shining-smite"
+            ],
+            "weaponUse": "dex",
+            "without": [
+              "stunning-strike",
+              "divine-smite",
+              "deflect-attacks",
+              "uncanny-dodge",
+              "hellish-rebuke",
+              "cutting-words",
+              "cutting-words.damage",
+              "sneak-attack"
+            ],
+            "uses": {},
+            "spells": [
+              "searing-smite"
+            ]
+          },
+          "init": 20,
+          "team": "party"
+        },
+        {
+          "id": "barbarian",
+          "sheet": "barbarian1",
+          "init": 25,
+          "team": "foes"
+        }
+      ],
+      "knownCaseMetadata": {
+        "finding": "F79",
+        "says": "at input 3 \"leave-reach paladin & opportunity-attack & d20 10 & dice 1\": TS [accepted; barbarian.hp: 14 -> 11; paladin.reaction: true -> false; turn.movement: 30 -> 25; asks: command] Lean [rejected: unexpected-input; asks: reaction by paladin searing-smite]"
+      },
+      "fuzzKnownRows": [
+        {
+          "arrayIndex": 36,
+          "finding": "F79",
+          "match": ": Lean alone asks about (divine|searing|shining)-smite(-undead)?$",
+          "on": "said opportunity-attack",
+          "why": "A smite takes a Bonus Action, and there is none outside of the own turn."
+        }
+      ],
+      "byteEqualOriginalF79SourceTree": true,
+      "postBuildCommands": [
+        "node oracle/adapters/ts.mjs \"$QUAL_ENGINE\" oracle/fuzz/found/F79-leave-reach.json > \"$QUAL_OUT/F79/ts.ndjson\" 2> \"$QUAL_OUT/F79/ts.stderr\"",
+        "\"$QUAL_LEAN\" --content \"$QUAL_OUT/sheets.json\" oracle/fuzz/found/F79-leave-reach.json > \"$QUAL_OUT/F79/lean.ndjson\" 2> \"$QUAL_OUT/F79/lean.stderr\"",
+        "node oracle/compare.mjs \"$QUAL_OUT/F79/ts.ndjson\" \"$QUAL_OUT/F79/lean.ndjson\" oracle/fuzz/found --verbose --logs \"$QUAL_OUT/F79\" > \"$QUAL_OUT/F79/compare.stdout\" 2> \"$QUAL_OUT/F79/compare.stderr\""
+      ]
+    },
+    {
+      "finding": "F80",
+      "id": "F80-bardic-inspiration",
+      "path": "formal/lean-battle-core/oracle/fuzz/found/F80-bardic-inspiration.json",
+      "sha256": "52b2e6eceeb4bfe941ccbf146389f050d434cfcecc6d1025674d9cc05b37f2f3",
+      "gitBlobSHA": "47082e73cfa3489275d7ce69af1e9545a5e011cb",
+      "inputs": [
+        "bardic-inspiration friend"
+      ],
+      "inputsCanonicalJSONSha256": "5c41c2b8c6a220e0f5d4b590d80c77c8929eeed73ea783784e04475e87dd4931",
+      "roster": [
+        {
+          "id": "bard",
+          "sheet": "caster-bard",
+          "init": 25,
+          "team": "party",
+          "with": {
+            "spells": [],
+            "cantrips": [],
+            "features": [
+              "bardic-inspiration"
+            ],
+            "without": [
+              "cutting-words"
+            ]
+          }
+        },
+        {
+          "id": "friend",
+          "sheet": "fighter5",
+          "init": 20,
+          "team": "party",
+          "hp": 0
+        },
+        {
+          "id": "ogre",
+          "sheet": "srd-ogre",
+          "init": 5,
+          "team": "foes"
+        }
+      ],
+      "knownCaseMetadata": {
+        "finding": "F80",
+        "says": "at input 1 \"bardic-inspiration friend\": TS [rejected: bad-target] Lean [accepted; + friend has bardic-inspiration; turn.bonusAction: 1 -> 0]"
+      },
+      "fuzzKnownRows": [
+        {
+          "arrayIndex": 26,
+          "finding": "F80",
+          "match": "^bardic-inspiration: TS \\[rejected: bad-target\\] Lean \\[\\+ X has bardic-inspiration",
+          "on": "unconscious",
+          "why": "Lean gives the die to somebody who is Unconscious."
+        }
+      ],
+      "byteEqualOriginalF79SourceTree": true,
+      "postBuildCommands": [
+        "node oracle/adapters/ts.mjs \"$QUAL_ENGINE\" oracle/fuzz/found/F80-bardic-inspiration.json > \"$QUAL_OUT/F80/ts.ndjson\" 2> \"$QUAL_OUT/F80/ts.stderr\"",
+        "\"$QUAL_LEAN\" --content \"$QUAL_OUT/sheets.json\" oracle/fuzz/found/F80-bardic-inspiration.json > \"$QUAL_OUT/F80/lean.ndjson\" 2> \"$QUAL_OUT/F80/lean.stderr\"",
+        "node oracle/compare.mjs \"$QUAL_OUT/F80/ts.ndjson\" \"$QUAL_OUT/F80/lean.ndjson\" oracle/fuzz/found --verbose --logs \"$QUAL_OUT/F80\" > \"$QUAL_OUT/F80/compare.stdout\" 2> \"$QUAL_OUT/F80/compare.stderr\""
+      ]
+    },
+    {
+      "finding": "F82",
+      "id": "F82-end",
+      "path": "formal/lean-battle-core/oracle/fuzz/found/F82-end.json",
+      "sha256": "b06e3332eaa7f34071b7091cb443895f313320732066b347a6b734b3d06be757",
+      "gitBlobSHA": "1ff327895035511847bab19289b73053d1493a48",
+      "inputs": [
+        "hideous-laughter fighter",
+        "d20 10 for=fighter.wis",
+        "end",
+        [
+          "end",
+          "d20 15 for=fighter.wis"
+        ]
+      ],
+      "inputsCanonicalJSONSha256": "09ef067e427fa1c59b7c8b5675e2cff82ca38745357a53cfbe3a5ba20c4fa82d",
+      "roster": [
+        {
+          "id": "fighter",
+          "sheet": "srd-ogre",
+          "init": 20,
+          "team": "party"
+        },
+        {
+          "id": "warlock",
+          "sheet": "caster-warlock",
+          "with": {
+            "content": true,
+            "class": "warlock",
+            "level": 1,
+            "abilities": [
+              10,
+              14,
+              14,
+              16,
+              16,
+              16
+            ],
+            "saves": [
+              "wis",
+              "cha"
+            ],
+            "ac": 12,
+            "uses": {},
+            "speed": 30,
+            "maxHp": 10,
+            "features": [],
+            "slots": [
+              1
+            ],
+            "weaponUse": "dex",
+            "without": [
+              "stunning-strike",
+              "divine-smite",
+              "deflect-attacks",
+              "uncanny-dodge",
+              "cutting-words",
+              "cutting-words.damage",
+              "sneak-attack"
+            ],
+            "cantrips": [],
+            "spells": [
+              "hideous-laughter"
+            ]
+          },
+          "init": 25,
+          "team": "foes"
+        }
+      ],
+      "knownCaseMetadata": {
+        "finding": "F82",
+        "says": "at input 4 \"end & d20 15 for=fighter.wis\": TS [- fighter has prone] Lean []"
+      },
+      "fuzzKnownRows": [
+        {
+          "arrayIndex": 28,
+          "finding": "F82",
+          "match": "TS \\[- X has prone\\] Lean \\[\\]$",
+          "on": "hideous-laughter",
+          "why": "In Lean the target of Hideous Laughter stays Prone when the spell ends."
+        }
+      ],
+      "byteEqualOriginalF79SourceTree": true,
+      "postBuildCommands": [
+        "node oracle/adapters/ts.mjs \"$QUAL_ENGINE\" oracle/fuzz/found/F82-end.json > \"$QUAL_OUT/F82/ts.ndjson\" 2> \"$QUAL_OUT/F82/ts.stderr\"",
+        "\"$QUAL_LEAN\" --content \"$QUAL_OUT/sheets.json\" oracle/fuzz/found/F82-end.json > \"$QUAL_OUT/F82/lean.ndjson\" 2> \"$QUAL_OUT/F82/lean.stderr\"",
+        "node oracle/compare.mjs \"$QUAL_OUT/F82/ts.ndjson\" \"$QUAL_OUT/F82/lean.ndjson\" oracle/fuzz/found --verbose --logs \"$QUAL_OUT/F82\" > \"$QUAL_OUT/F82/compare.stdout\" 2> \"$QUAL_OUT/F82/compare.stderr\""
+      ]
+    },
+    {
+      "finding": "F86",
+      "id": "F86-cure-wounds",
+      "path": "formal/lean-battle-core/oracle/fuzz/found/F86-cure-wounds.json",
+      "sha256": "d04e718f2542c7fc1745c16be2447de90b0d5a5d321ebddf016019c49df4a8c7",
+      "gitBlobSHA": "aded89775285cd1edb21ede3cbb2f04e7b8ddef3",
+      "inputs": [
+        [
+          "cure-wounds ranger",
+          "dice 1 1",
+          "blessed-healer/1"
+        ]
+      ],
+      "inputsCanonicalJSONSha256": "234236ac678619dccb1b5ba8bdac497a831659d367635b10ac88344fe0a3e3a5",
+      "roster": [
+        {
+          "id": "cleric",
+          "sheet": "caster-cleric",
+          "with": {
+            "content": true,
+            "class": "cleric",
+            "level": 9,
+            "abilities": [
+              10,
+              14,
+              14,
+              16,
+              16,
+              16
+            ],
+            "saves": [
+              "wis",
+              "cha"
+            ],
+            "ac": 12,
+            "speed": 30,
+            "maxHp": 66,
+            "features": [
+              "disciple-of-life",
+              "blessed-healer",
+              "preserve-life",
+              "blessed-strikes/divine-strike"
+            ],
+            "slots": [
+              4,
+              3,
+              3,
+              3,
+              1
+            ],
+            "subclass": "cleric_life_domain",
+            "answers": [
+              "blessed-strikes"
+            ],
+            "picked": [
+              "cleric_blessed_strikes/divine_strike"
+            ],
+            "weaponUse": "dex",
+            "without": [
+              "stunning-strike",
+              "divine-smite",
+              "deflect-attacks",
+              "uncanny-dodge",
+              "hellish-rebuke",
+              "cutting-words",
+              "cutting-words.damage",
+              "sneak-attack"
+            ],
+            "uses": {},
+            "cantrips": [],
+            "spells": [
+              "cure-wounds"
+            ]
+          },
+          "init": 25,
+          "team": "party",
+          "hp": 52
+        },
+        {
+          "id": "ranger",
+          "sheet": "srd-ogre",
+          "init": 10,
+          "team": "foes"
+        }
+      ],
+      "knownCaseMetadata": {
+        "finding": "F86",
+        "says": "at input 1 \"cure-wounds ranger & dice 1 1 & blessed-healer/1\": TS [] Lean [cleric.hp: 52 -> 55]"
+      },
+      "fuzzKnownRows": [
+        {
+          "arrayIndex": 38,
+          "finding": "F86",
+          "match": "^\\S+: TS \\[\\] Lean \\[X.hp: N -> N\\]$",
+          "on": "said blessed-healer",
+          "why": "Blessed Healer behind a spell that has restored nothing.",
+          "test": "healer-alone"
+        }
+      ],
+      "byteEqualOriginalF79SourceTree": true,
+      "postBuildCommands": [
+        "node oracle/adapters/ts.mjs \"$QUAL_ENGINE\" oracle/fuzz/found/F86-cure-wounds.json > \"$QUAL_OUT/F86/ts.ndjson\" 2> \"$QUAL_OUT/F86/ts.stderr\"",
+        "\"$QUAL_LEAN\" --content \"$QUAL_OUT/sheets.json\" oracle/fuzz/found/F86-cure-wounds.json > \"$QUAL_OUT/F86/lean.ndjson\" 2> \"$QUAL_OUT/F86/lean.stderr\"",
+        "node oracle/compare.mjs \"$QUAL_OUT/F86/ts.ndjson\" \"$QUAL_OUT/F86/lean.ndjson\" oracle/fuzz/found --verbose --logs \"$QUAL_OUT/F86\" > \"$QUAL_OUT/F86/compare.stdout\" 2> \"$QUAL_OUT/F86/compare.stderr\""
+      ]
+    }
+  ],
+  "preflight": [
+    "Root supplies absolute QUAL_REPO and fresh absolute external QUAL_OUT; require git HEAD exact sourceHead and unchanged tracked source/case/vocabulary inputs.",
+    "Existing own frozen Node24.22.3/pnpm10.29.3 environment; existing root resource lease remains responsible. No new lease, install, VM, rebuild or old63f cache in this plan.",
+    "Root just-built .lake/build/bin/oracle-lean and current generated Content/sheets/vocabulary must be from this qualified49 tree. Capture hashes AFTER that build; preparation does not attest ignored build artifacts.",
+    "Run existing DND_REPO=\"$QUAL_REPO\" oracle/setup-ts.sh once only if existing engine bundle is not already proven exact49; otherwise reuse root exact49 bundle with its source/build receipt. Never set ORACLE_ENGINE to an unrelated bundle.",
+    "Build combined sheets with the existing run.sh merge order (generated then handwritten). Both engines consume the same current sheets; TS adapter reads the two originals, Lean reads merged copy."
+  ],
+  "owningWrapperReference": "ORACLE_CASES=oracle/fuzz/found ORACLE_CONTENT=1 VERBOSE=1 oracle/run.sh <exact-case-stem> (regenerates/builds; use already-built staged equivalent above to avoid duplicate heavy work)",
+  "classification": {
+    "trueAgreement": "existing exported compareCase(testCase, rawTS, rawLean).status == ok with both exact case IDs, nonempty complete logs and no error; retain normalized blocks and raw logs",
+    "knownCasePolicy": "Stock compare.mjs compares the unchanged case.known.says literally: matching recorded DIFF can exit0; genuine agreement with stale known metadata becomes DIFF/exit1. Neither exit alone is an agreement proof.",
+    "fuzzKnownPolicy": "oracle/fuzz/known.json rows are identified for ownership only; stock one-case compare uses case.known, not fuzz known patterns. No row or case metadata may be changed by this plan.",
+    "limits": "Normalized compareCase agreement follows existing N1..N14 policy and is not raw-state identity, full capability readiness, all1473 agreement, or permission to remove known metadata."
+  },
+  "receiptRequired": [
+    "exact source/engine/binary/toolchain/current generated input hashes before and after",
+    "one raw TS and one raw Lean NDJSON per case, child exit codes, stock comparison stdout/stderr/exit, both normalized .ts.log/.lean.log",
+    "underlying compareCase full JSON/status/verdict/error/blocks, original case.known, literal known match or stale-known classification independently of command exit",
+    "actual F79 block trace and final HP/economy/ask; F80 rejection/ask; F82 spell expiry/Prone; F86 final HP/slot/action/ask and stale automatic-word handling",
+    "all cases/known/source bytes unchanged; current generated and binary inputs remain stable; no comparison executed by preparer"
+  ],
+  "runtimeHashesRootMustCapture": [
+    "oracle/.engine/engine.mjs and .engine/commit (or root approved exact engine path/receipt)",
+    "oracle/sheets.generated.json",
+    "oracle/vocabulary.generated.json",
+    "oracle/status.generated.json",
+    "oracle/unasked.generated.json",
+    "complete generated Dnd/Content/*.lean hash manifest",
+    ".lake/build/bin/oracle-lean",
+    "$QUAL_OUT/sheets.json",
+    "actual Node/pnpm/Lean executable/version; owning lease ID"
+  ],
+  "executionNotPerformed": true,
+  "noSourceCaseKnownEdits": true
+}
