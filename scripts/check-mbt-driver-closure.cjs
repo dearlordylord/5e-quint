@@ -166,6 +166,7 @@ const BATTLE_RUNTIME_LEAF_MODULES = new Set([
   "battle-runtime-acid-arrow.qnt",
   "battle-runtime-command-ordering.qnt",
   "battle-runtime-compelled-next-turn-behavior.qnt",
+  "battle-runtime-controlled-vertical-suspension.qnt",
   "battle-runtime-duplicate-hit-interception.qnt",
   "battle-runtime-held-item-charge-activation.qnt",
   "battle-runtime-hit-point-restoration-ordering.qnt",

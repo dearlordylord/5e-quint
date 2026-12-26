@@ -1490,11 +1490,17 @@ function selfAltitudeAttempt(
   const act = discoverBattleActCandidates(state).find(
     (candidate) =>
       candidate.subject.tag === "runtimeCommand" &&
-      candidate.subject.command === "move",
+      candidate.subject.command === "move" &&
+      candidate.subject.actorId === moverId,
   );
   if (act === undefined) throw new Error("Expected move.");
   const hole = requireHole(act.initialHoles, "movement");
-  const effect = requireLevitatedEffect(state, moverId);
+  const request = hole.factRequests.find(
+    (candidate) => candidate.kind === "controlledVerticalSuspensionMovement",
+  );
+  if (request === undefined) {
+    throw new Error("Expected the movement question's suspension request.");
+  }
   return {
     hole,
     state,
@@ -1504,11 +1510,11 @@ function selfAltitudeAttempt(
         distanceFeet,
         provokedOpportunityAttacks: [],
         controlledVerticalSuspensionMovement: {
-          kind: "controlledVerticalSuspensionMovement",
+          kind: request.kind,
           movementMode: "selfAltitude",
-          effectRef: effect.effectRef,
-          sourceCombatantId: effect.sourceCombatantId,
-          sourceProcedureRef: effect.sourceProcedureRef,
+          effectRef: request.effectRef,
+          sourceCombatantId: request.sourceCombatantId,
+          sourceProcedureRef: request.sourceProcedureRef,
           altitudeChange: {
             direction,
             distanceFeet: movementFeet(distanceFeet),
