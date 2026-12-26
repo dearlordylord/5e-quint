@@ -523,28 +523,20 @@ export function withResistanceEffect(
   });
 }
 
-// The hole asks for `spellTarget`, but the engine accepts only the companion fact written here (#1319).
+// The familiar's question names its fact: copy the request and add the target.
 export function spawnedCompanionTouchSpellTargetFill(input: {
   readonly hole: Extract<BattleHole, { readonly kind: "targetChoice" }>;
-  readonly ownerId: CombatantId;
-  readonly familiarId: CombatantId;
   readonly targetId: CombatantId;
 }): Extract<BattleFill, { readonly kind: "targetChoice" }> {
+  const request = input.hole.targetSpatialFactRequest;
+  if (request?.kind !== "spawnedCompanionTouchSpellTarget") {
+    throw new Error("The target question asks about no familiar's touch.");
+  }
   return {
     kind: "targetChoice",
     holeId: input.hole.holeId,
     value: input.targetId,
-    spatialFacts: [
-      {
-        kind: "spawnedCompanionTouchSpellTarget",
-        ownerId: input.ownerId,
-        familiarId: input.familiarId,
-        targetId: input.targetId,
-        sourceProcedureRef: battleProcedureExecutionRefForSpellHoleForTest(
-          input.hole,
-        ),
-      },
-    ],
+    spatialFacts: [{ ...request, targetId: input.targetId }],
   };
 }
 

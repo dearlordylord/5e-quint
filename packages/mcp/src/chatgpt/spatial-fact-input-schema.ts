@@ -8,13 +8,17 @@ import {
 } from "../json-schema-sharing.ts";
 import type { McpOutputSchema } from "../schema-codec.ts";
 import { pinFact } from "./battle-target-fact-schema.ts";
+import { touchDeliveryAnswerKinds } from "./target-answer-kinds.ts";
 
 /** The spatial fact a hole asks for, and how many answers it takes. */
 function spatialFactRequest(hole: BattleHole) {
   const onlyFact =
     hole.kind === "abilityCheck"
       ? hole.helperReachRequest
-      : onlyFactRequest(hole);
+      : hole.kind === "spellTargetList" &&
+          hole.sphereTargetsFactRequest !== undefined
+        ? hole.sphereTargetsFactRequest
+        : onlyFactRequest(hole);
   return onlyFact === undefined
     ? { request: chosenTargetFactRequest(hole), count: { minItems: 1 } }
     : { request: onlyFact, count: { minItems: 1, maxItems: 1 } };
@@ -134,6 +138,9 @@ function factsBeside(
     ...(hole.kind === "targetChoice" &&
     hole.targetHearingFactRequest !== undefined
       ? [requestedFactSchema(facts, hole.targetHearingFactRequest, definitions)]
+      : []),
+    ...(hole.kind === "targetChoice"
+      ? ofKinds(touchDeliveryAnswerKinds(hole))
       : []),
     ...(asksForDamageReactionFacts(hole)
       ? ofKinds(["damageSourceWithinReactionRange"])

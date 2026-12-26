@@ -2126,6 +2126,11 @@ export function unitSupportProcedureExecution(
         kind: value.kind,
         breath: value.breath,
       }),
+      giantAncestryAfterHit: (value) => ({
+        kind: value.kind,
+        name: value.name,
+        afterHit: value.afterHit,
+      }),
       d20TestNaturalOneReroll: (value) => ({
         kind: value.kind,
         reroll: value.reroll,
