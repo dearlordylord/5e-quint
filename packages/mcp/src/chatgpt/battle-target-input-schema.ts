@@ -149,6 +149,53 @@ function offersAttackRollNewTarget(
   );
 }
 
+/**
+ * A ward that turns Cleave's or Horde Breaker's attack asks, of the new
+ * target, the same fact that the use's own target question asks.
+ */
+function wardSecondTargetConstraints(
+  outcome: McpOutputSchema,
+  constrained: McpOutputSchema,
+  hole: Extract<
+    BattleHole,
+    { readonly kind: "targetingSaveInterdictionOutcome" }
+  >,
+  definitions: McpOutputSchema,
+): McpOutputSchema {
+  const request =
+    "targetSpatialFactRequest" in hole
+      ? hole.targetSpatialFactRequest
+      : undefined;
+  if (
+    request?.kind !== "cleaveSecondTargetWithin5FeetOfFirstTarget" &&
+    request?.kind !== "hordeBreakerSecondTargetEligible"
+  )
+    return constrained;
+  const facts = targetFactMembers(outcome, definitions);
+  return {
+    ...constrained,
+    allOf: [
+      ...(Array.isArray(constrained.allOf) ? constrained.allOf : []),
+      ...hole.choices.map((targetId) => {
+        const answer = { ...request, secondTargetId: targetId };
+        return {
+          if: {
+            required: ["targetId"],
+            properties: { targetId: { const: targetId } },
+          },
+          then: {
+            properties: {
+              spatialFacts: {
+                contains: requestedFactSchema(facts, answer, definitions),
+              },
+            },
+          },
+        };
+      }),
+    ],
+  };
+}
+
 function replacementTargetInputSchemas(
   members: readonly McpOutputSchema[],
   hole: Extract<
@@ -164,11 +211,16 @@ function replacementTargetInputSchemas(
   ): readonly McpOutputSchema[] => {
     if (!hasKind(outcome, "newTarget", definitions)) return [outcome];
     if (!offersAttackRollNewTarget(outcome, hole)) return [];
-    const constrained = targetSpatialConstraints(
-      rangedSpellTargetSchema(outcome, hole, definitions),
+    const constrained = wardSecondTargetConstraints(
+      outcome,
+      targetSpatialConstraints(
+        rangedSpellTargetSchema(outcome, hole, definitions),
+        hole,
+        definitions,
+        "targetId",
+      ),
       hole,
       definitions,
-      "targetId",
     );
     if (hole.attack?.targetConstraint.kind !== "rangedRange")
       return [constrained];
