@@ -366,6 +366,10 @@
         {
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts"
         }
       ]
     },
@@ -706,6 +710,10 @@
         {
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/adrenaline-rush.mbt.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/adrenaline-rush.test.ts"
         }
       ]
     },
@@ -2498,6 +2506,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-produce-flame.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-produce-flame-selected-identity.test.ts"
         }
       ]
     },
@@ -3415,6 +3427,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dispel-evil-and-good.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
         }
       ]
     },
@@ -4653,6 +4669,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/creature-perception-communication.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/druid-wild-shape-form-lifecycle.test.ts"
         }
       ]
     },
@@ -13044,12 +13064,6 @@
       {
         "joinStatus": "covered",
         "obligations": [
-          {
-            "obligationId": "BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION",
-            "runtime": "battle",
-            "status": "covered",
-            "title": "Battle creature-type protection, Charmed/Frightened/possession prevention, and relevant-effect Saving Throw Advantage"
-          },
           {
             "obligationId": "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
             "runtime": "battle",
@@ -34293,7 +34307,7 @@
           "taskId": "QMBT37"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "extra-attack-count-scaling"
         }
@@ -34324,6 +34338,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts"
             }
           ]
         }
@@ -34385,6 +34403,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts"
             }
           ]
         }
@@ -34443,6 +34465,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts"
             }
           ]
         }
@@ -36014,7 +36040,7 @@
           "taskId": "L5-A01-BARBARIAN-EXTRA-ATTACK"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "extra-attack-count-scaling"
         }
@@ -36045,6 +36071,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts"
             }
           ]
         }
@@ -39748,7 +39778,7 @@
           "taskId": "L12G-FOLLOWUP-DRUID-WILD-SHAPE-D20-STAT-PROJECTION"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/druid-wild-shape-form-lifecycle.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/druid-wild-shape-form-lifecycle.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3MWILD-10-WILD-SHAPE-SELECTED-IDENTITY-AUDIT"
         },
@@ -39938,6 +39968,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/creature-perception-communication.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/druid-wild-shape-form-lifecycle.test.ts"
             }
           ]
         }
@@ -41078,7 +41112,7 @@
           "taskId": "L5-A06-MONK-EXTRA-ATTACK"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "extra-attack-count-scaling"
         }
@@ -41109,6 +41143,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts"
             }
           ]
         }
@@ -44281,7 +44319,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/character-creation-runtime/src/class-feature-projections.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/class-feature-projections.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B6-CLASS-FEATURE-IDENTITY-BATCH-3"
         },
@@ -44551,7 +44589,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/character-creation-runtime/src/class-feature-projections.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/class-feature-projections.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B6-CLASS-FEATURE-IDENTITY-BATCH-3"
         },
@@ -46446,7 +46484,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/character-sheet-runtime/src/spell-slots-pact-slots.mbt.test.ts",
+          "ownerPath": "packages/character-sheet-runtime/src/spell-slots-pact-slots.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B6-CLASS-FEATURE-IDENTITY-BATCH-3"
         },
@@ -49638,7 +49676,7 @@
           "taskId": "QMBT37"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "extra-attack-count-scaling"
         }
@@ -49669,6 +49707,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts"
             }
           ]
         }
@@ -50462,7 +50504,7 @@
           "taskId": "QMBT37"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "extra-attack-count-scaling"
         }
@@ -50493,6 +50535,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/extra-attack-count.test.ts"
             }
           ]
         }
@@ -51920,7 +51966,7 @@
           "taskId": "QMBT53"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/adrenaline-rush.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/adrenaline-rush.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1H-ORC-ADRENALINE-RUSH"
         }
@@ -52013,6 +52059,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/adrenaline-rush.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/adrenaline-rush.test.ts"
             }
           ]
         }
@@ -57154,7 +57204,7 @@
           "taskId": "SRDINV30C"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/animal-friendship-selected-identity.mbt.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1H-ANIMAL-FRIENDSHIP"
         }
@@ -57205,6 +57255,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dispel-evil-and-good.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
             }
           ]
         }
@@ -61152,6 +61206,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dispel-evil-and-good.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
             }
           ]
         }
@@ -67404,7 +67462,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/character-sheet-runtime/src/spell-rest-benefit-application.mbt.test.ts",
+          "ownerPath": "packages/character-sheet-runtime/src/spell-rest-benefit-application.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B12-LEVEL2-PROTECTION-SPELL-IDENTITY-BATCH"
         },
@@ -67603,7 +67661,7 @@
           "taskId": "SRDINV60A"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1H-PROTECTION-EVIL-GOOD"
         }
@@ -67654,6 +67712,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dispel-evil-and-good.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
             }
           ]
         }
@@ -67791,7 +67853,7 @@
           "taskId": "SRDINV87A"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-produce-flame-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "level1-spatial-witness"
         }
@@ -67884,6 +67946,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-produce-flame.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-produce-flame-selected-identity.test.ts"
             }
           ]
         }
@@ -74025,6 +74091,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dispel-evil-and-good.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
             }
           ]
         }
@@ -74136,6 +74206,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dispel-evil-and-good.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
             }
           ]
         }

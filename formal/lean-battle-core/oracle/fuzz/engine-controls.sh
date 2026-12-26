@@ -6,6 +6,9 @@ bash scripts/assert-resource-lock.sh broad
 fuzz="$repo/formal/lean-battle-core/oracle/fuzz"
 mkdir -p "$fuzz/.work/engine-controls"
 logs=$(mktemp -d "$fuzz/.work/engine-controls/run.XXXXXXXX")
+export SURGE_EVIDENCE="$logs/surge"
+export REQUESTED_FACTS_EVIDENCE="$logs/requested-facts.transactions.json"
+export REQUESTED_FACTS_ADAPTER="$repo/formal/lean-battle-core/oracle/adapters/ts.mjs"
 export TMPDIR="$logs/tmp"
 mkdir -p "$TMPDIR"
 summary="$logs/steps.tsv"
@@ -46,6 +49,8 @@ files=(
   downed-source-engine.test.mjs
   opening-law-report.test.mjs
   laws.test.mjs
+  attack-surge-engine.test.mjs
+  requested-facts-engine.test.mjs
 )
 for file in "${files[@]}"; do
   if [[ ! -s "$fuzz/$file" ]]; then
@@ -66,6 +71,8 @@ run port bash -c 'cd formal/lean-battle-core && python3 tools/port/port.py --gen
 mkdir -p "$fuzz/.work"
 run pool bash -c 'cd formal/lean-battle-core && python3 oracle/fuzz/pool.py oracle/fuzz/.work/pool.json'
 [[ -s "$fuzz/.work/pool.json" ]] || { reason="the pool was not written"; exit 66; }
+sha256sum "$REQUESTED_FACTS_ADAPTER" "$fuzz/requested-facts-engine.test.mjs" \
+  "$fuzz/test-support/requested-facts-cases.json" "$ORACLE_ENGINE" > "$logs/requested-facts-inputs.sha256"
 # A red check does not hide the ones after it: all of them run, and the last line names the red ones.
 red=()
 for file in "${files[@]}"; do

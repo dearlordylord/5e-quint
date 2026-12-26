@@ -1,0 +1,242 @@
+{
+  "seed-7-cure-wounds": {
+    "about": "Found by the fuzzer at seed 7, 78, 98, 106, 141, 154, 221, 238.",
+    "leanDeclines": [],
+    "roster": [
+      {
+        "id": "cleric",
+        "sheet": "caster-cleric",
+        "with": {
+          "content": true,
+          "class": "cleric",
+          "level": 6,
+          "abilities": [
+            10,
+            14,
+            14,
+            16,
+            16,
+            16
+          ],
+          "saves": [
+            "wis",
+            "cha"
+          ],
+          "ac": 12,
+          "speed": 30,
+          "maxHp": 45,
+          "features": [
+            "disciple-of-life",
+            "blessed-healer",
+            "preserve-life"
+          ],
+          "slots": [
+            4,
+            3,
+            3
+          ],
+          "subclass": "cleric_life_domain",
+          "answers": [],
+          "weaponUse": "dex",
+          "without": [
+            "stunning-strike",
+            "divine-smite",
+            "deflect-attacks",
+            "uncanny-dodge",
+            "hellish-rebuke",
+            "cutting-words",
+            "cutting-words.damage",
+            "sneak-attack"
+          ],
+          "uses": {},
+          "cantrips": [],
+          "items": [],
+          "spells": [
+            "cure-wounds"
+          ]
+        },
+        "init": 25,
+        "team": "party"
+      },
+      {
+        "id": "sahuaginwarrior",
+        "sheet": "srd-ogre",
+        "init": 10,
+        "team": "foes"
+      }
+    ],
+    "inputs": [
+      "cure-wounds sahuaginwarrior"
+    ]
+  },
+  "seed-16-poison-spray": {
+    "about": "Found by the fuzzer at seed 16, 169, 188.",
+    "leanDeclines": [],
+    "roster": [
+      {
+        "id": "wizard",
+        "sheet": "caster-wizard",
+        "with": {
+          "content": true,
+          "class": "wizard",
+          "level": 11,
+          "abilities": [
+            10,
+            14,
+            14,
+            16,
+            16,
+            16
+          ],
+          "saves": [
+            "int",
+            "wis"
+          ],
+          "ac": 12,
+          "uses": {},
+          "speed": 30,
+          "maxHp": 68,
+          "features": [
+            "empowered-evocation",
+            "potent-cantrip"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1
+          ],
+          "subclass": "wizard_evoker",
+          "answers": [
+            "spell-damage"
+          ],
+          "weaponUse": "dex",
+          "without": [
+            "stunning-strike",
+            "divine-smite",
+            "deflect-attacks",
+            "uncanny-dodge",
+            "hellish-rebuke",
+            "cutting-words",
+            "cutting-words.damage",
+            "sneak-attack"
+          ],
+          "spells": [],
+          "cantrips": [
+            "poison-spray"
+          ]
+        },
+        "init": 25,
+        "team": "party"
+      },
+      {
+        "id": "archmage",
+        "sheet": "srd-ogre",
+        "init": 20,
+        "team": "foes"
+      }
+    ],
+    "inputs": [
+      "poison-spray archmage:far"
+    ]
+  },
+  "seed-31-healing-word": {
+    "about": "Found by the fuzzer at seed 31, 173, 175, 194, 297.",
+    "leanDeclines": [],
+    "roster": [
+      {
+        "id": "cleric",
+        "sheet": "cleric1",
+        "init": 25,
+        "team": "party"
+      },
+      {
+        "id": "nightmare",
+        "sheet": "srd-ogre",
+        "init": 15,
+        "team": "foes"
+      }
+    ],
+    "inputs": [
+      "healing-word cleric"
+    ]
+  },
+  "seed-2-pass-without-trace": {
+    "about": "Found by the fuzzer at seed 2, 18, 89, 107, 106, 132, 206.",
+    "leanDeclines": [],
+    "roster": [
+      {
+        "id": "warlockb",
+        "sheet": "srd-ogre",
+        "init": 10,
+        "team": "party"
+      },
+      {
+        "id": "ranger",
+        "sheet": "caster-ranger",
+        "with": {
+          "content": true,
+          "class": "ranger",
+          "level": 7,
+          "abilities": [
+            10,
+            14,
+            14,
+            16,
+            16,
+            16
+          ],
+          "saves": [
+            "str",
+            "dex"
+          ],
+          "ac": 12,
+          "uses": {},
+          "speed": 30,
+          "maxHp": 60,
+          "features": [
+            "extra-attack",
+            "roving",
+            "defensive-tactics/escape-the-horde",
+            "hunters-prey/colossus-slayer",
+            "favored-enemy"
+          ],
+          "cantrips": [],
+          "slots": [
+            4,
+            3
+          ],
+          "subclass": "ranger_hunter",
+          "answers": [],
+          "huntersPrey": "woundedTargetWeaponDamage",
+          "defense": {
+            "kind": "attackRollDefense",
+            "selection": "opportunityAttackDisadvantage"
+          },
+          "weaponUse": "dex",
+          "without": [
+            "stunning-strike",
+            "divine-smite",
+            "deflect-attacks",
+            "uncanny-dodge",
+            "hellish-rebuke",
+            "cutting-words",
+            "cutting-words.damage",
+            "sneak-attack"
+          ],
+          "items": [],
+          "spells": [
+            "pass-without-trace"
+          ]
+        },
+        "init": 25,
+        "team": "foes"
+      }
+    ],
+    "inputs": [
+      "pass-without-trace"
+    ]
+  }
+}
