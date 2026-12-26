@@ -15,4 +15,7 @@ module unitFeatureOpenHandTechniqueCoreExamples {
       assert(openHandSaveRequirement(OpenHandAddle) == OpenHandNoSave),
     }
   }
+
+  // classes.md:5270: the target is pushed up to 15 feet.
+  run test_open_hand_push_allows_a_shorter_distance = assert(openHandPushDistanceValid(10))
 }

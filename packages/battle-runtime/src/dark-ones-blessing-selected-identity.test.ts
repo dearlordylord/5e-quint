@@ -1,5 +1,4 @@
-// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.enemy-zero-hit-point-temporary-hit-points
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.enemy-zero-hit-point-temporary-hit-points
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3PUTB-02 warlock_dark_ones_blessing
 // UNIT-IDENTITY-REPLAY: L3PUTB-02 warlock_dark_ones_blessing doSelfKill doNearbyOtherKill doRejectOutOfRangeOtherKill doRejectNonEnemyKill doMinimumTemporaryHitPoints doTemporaryHitPointReplacement doGainLowerTemporaryHitPoints
 import { classLevel, Hp } from "@dnd/shared/types";
@@ -18,8 +17,7 @@ import {
   unitLibrary,
 } from "./battle-runtime.test-support.ts";
 import type { BattleDamageRelationshipDecision } from "./battle-state-execution.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { enemyZeroHitPointTemporaryHitPointsProcedures } from "./battle-reducer/enemy-zero-hit-point-temporary-hit-points.ts";
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state.ts";
 import { battleEnemyZeroHitPointTemporaryHitPointsSupportForUnit } from "./unit-feature-support.ts";
@@ -39,17 +37,6 @@ type DarkOnesBlessingLastResult =
   | "temporaryHitPointReplacement"
   | "gainLowerTemporaryHitPoints";
 
-const DARK_ONES_BLESSING_SCENARIO_OUTCOME_BY_TAG = {
-  Init: "init",
-  SelfKill: "selfKill",
-  NearbyOtherKill: "nearbyOtherKill",
-  OutOfRangeRejected: "outOfRangeRejected",
-  NonEnemyRejected: "nonEnemyRejected",
-  MinimumTemporaryHitPoints: "minimumTemporaryHitPoints",
-  TemporaryHitPointReplacement: "temporaryHitPointReplacement",
-  GainLowerTemporaryHitPoints: "gainLowerTemporaryHitPoints",
-} as const;
-
 type DarkOnesBlessingProjection = {
   readonly warlockTempHp: number;
   readonly targetHp: number;
@@ -64,31 +51,25 @@ const unitId = "warlock_dark_ones_blessing";
 const unit = unitLibrary.requireUnit(unitId);
 const supportProfile = requireDarkOnesBlessingSupportProfile();
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Dark One's Blessing selected identity replay",
   taskId: "L3PUTB-02",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-dark-ones-blessing.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: DARK_ONES_BLESSING_SCENARIO_OUTCOME_BY_TAG,
-  },
-  projectionSchema: {
-    warlockTempHp: "int",
-    targetHp: "int",
-    lastResult: "variant",
-  },
   initialProjection: expectedProjection(),
+  expectedInitialProjection: {
+    warlockTempHp: 0,
+    targetHp: 5,
+    lastResult: "init",
+  },
   units: [
     {
       unitId,
       procedures: [
         {
+          projectionAfter: {
+            warlockTempHp: 6,
+            targetHp: 0,
+            lastResult: "selfKill",
+          },
           actionName: "doSelfKill",
           discover: () =>
             projectBattleState(
@@ -103,6 +84,11 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            warlockTempHp: 6,
+            targetHp: 0,
+            lastResult: "nearbyOtherKill",
+          },
           actionName: "doNearbyOtherKill",
           discover: () =>
             projectBattleState(
@@ -117,6 +103,11 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            warlockTempHp: 0,
+            targetHp: 0,
+            lastResult: "outOfRangeRejected",
+          },
           actionName: "doRejectOutOfRangeOtherKill",
           discover: () =>
             projectBattleState(
@@ -132,6 +123,11 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            warlockTempHp: 0,
+            targetHp: 0,
+            lastResult: "nonEnemyRejected",
+          },
           actionName: "doRejectNonEnemyKill",
           discover: () =>
             projectBattleState(
@@ -147,6 +143,11 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            warlockTempHp: 1,
+            targetHp: 0,
+            lastResult: "minimumTemporaryHitPoints",
+          },
           actionName: "doMinimumTemporaryHitPoints",
           discover: () =>
             projectBattleState(
@@ -161,6 +162,11 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            warlockTempHp: 8,
+            targetHp: 0,
+            lastResult: "temporaryHitPointReplacement",
+          },
           actionName: "doTemporaryHitPointReplacement",
           discover: () =>
             projectBattleState(
@@ -177,6 +183,11 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            warlockTempHp: 6,
+            targetHp: 0,
+            lastResult: "gainLowerTemporaryHitPoints",
+          },
           actionName: "doGainLowerTemporaryHitPoints",
           discover: () =>
             projectBattleState(

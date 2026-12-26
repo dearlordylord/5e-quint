@@ -3,12 +3,11 @@ import {
   combatantConditions,
 } from "./battle-reducer/combatant-conditions.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.cunning-strike
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.cunning-strike
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L5-A13-ROGUE-CUNNING-STRIKE-BATTLE-RUNTIME rogue_cunning_strike
 // UNIT-IDENTITY-REPLAY: L5-A13-ROGUE-CUNNING-STRIKE-BATTLE-RUNTIME rogue_cunning_strike doResolveCunningStrikeTripFailedSave doResolveCunningStrikePoisonFailedSave doResolveCunningStrikeWithdrawMove
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { ATTACK_DAMAGE_USE_LABEL } from "./battle-reducer/attack-damage-use-label.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import {
   attackDamageDispositionFill,
   attackDamageUseDecisionFill,
@@ -62,49 +61,63 @@ type CunningStrikeOptionId = "poison" | "trip" | "withdraw";
 
 const cunningStrikeUnitId = "rogue_cunning_strike";
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Cunning Strike selected identity replay",
   taskId: "L5-A13-ROGUE-CUNNING-STRIKE-BATTLE-RUNTIME",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-cunning-strike-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: {
-      Init: "init",
-      TripFailedSave: "tripFailedSave",
-      PoisonFailedSave: "poisonFailedSave",
-      WithdrawMoved: "withdrawMoved",
-    },
-  },
-  projectionSchema: {
-    targetTempHp: "int",
-    targetProne: "bool",
-    targetPoisoned: "bool",
-    actorMovementSpentFeet: "int",
-    sneakAttackDiceRolled: "int",
-    cunningStrikeUnitBound: "bool",
-    sourceDamageRiderUnitBound: "bool",
-    lastResult: "variant",
-  },
   initialProjection: expectedProjection(),
+  expectedInitialProjection: {
+    targetTempHp: 40,
+    targetProne: false,
+    targetPoisoned: false,
+    actorMovementSpentFeet: 0,
+    sneakAttackDiceRolled: 0,
+    cunningStrikeUnitBound: false,
+    sourceDamageRiderUnitBound: false,
+    lastResult: "init",
+  },
   units: [
     {
       unitId: cunningStrikeUnitId,
       procedures: [
         {
+          projectionAfter: {
+            targetTempHp: 22,
+            targetProne: true,
+            targetPoisoned: false,
+            actorMovementSpentFeet: 0,
+            sneakAttackDiceRolled: 2,
+            cunningStrikeUnitBound: true,
+            sourceDamageRiderUnitBound: true,
+            lastResult: "tripFailedSave",
+          },
           actionName: "doResolveCunningStrikeTripFailedSave",
           discover: () => resolveTripFailedSave(),
         },
         {
+          projectionAfter: {
+            targetTempHp: 22,
+            targetProne: false,
+            targetPoisoned: true,
+            actorMovementSpentFeet: 0,
+            sneakAttackDiceRolled: 2,
+            cunningStrikeUnitBound: true,
+            sourceDamageRiderUnitBound: true,
+            lastResult: "poisonFailedSave",
+          },
           actionName: "doResolveCunningStrikePoisonFailedSave",
           discover: () => resolvePoisonFailedSave(),
         },
         {
+          projectionAfter: {
+            targetTempHp: 22,
+            targetProne: false,
+            targetPoisoned: false,
+            actorMovementSpentFeet: 0,
+            sneakAttackDiceRolled: 2,
+            cunningStrikeUnitBound: true,
+            sourceDamageRiderUnitBound: true,
+            lastResult: "withdrawMoved",
+          },
           actionName: "doResolveCunningStrikeWithdrawMove",
           discover: () => resolveWithdrawMove(),
         },

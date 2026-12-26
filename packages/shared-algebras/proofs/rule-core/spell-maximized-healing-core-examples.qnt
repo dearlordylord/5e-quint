@@ -33,4 +33,20 @@ module spellMaximizedHealingCoreExamples {
       assert(not(spellGivesSavingThrowAdvantage(WisdomSave, AbilitySave(ConstitutionSave)))),
     }
   }
+
+  // spells.md:737, Beacon of Hope; spells.md:3756, Mass Healing Word's 2d4.
+  run test_mass_healing_word_dice_shared_between_two_creatures = {
+    val expr = { dice: 2, dieSize: 4 }
+    all {
+      assert(legalHealingRoll(expr, 2)),
+      assert(legalHealingRoll(expr, 3)),
+      assert(legalHealingRoll(expr, 8)),
+      assert(healingDiceTotal(expr, 2, false) == 2),
+      assert(healingDiceTotal(expr, 2, true) == 8),
+      assert(healingDiceTotal(expr, 8, false) == 8),
+      assert(healingDiceTotal(expr, 8, true) == 8),
+      assert(healingDiceTotal(expr, 3, false) == 3),
+      assert(healingDiceTotal(expr, 3, true) == 8),
+    }
+  }
 }
