@@ -12,7 +12,7 @@ import {
   type ClassName,
   type UnitId as UnitIdType,
 } from "@dnd/shared/game-facts";
-import { DAMAGE_TYPES, SpellSlotLevel } from "@dnd/shared/types";
+import { ClassLevel, DAMAGE_TYPES, SpellSlotLevel } from "@dnd/shared/types";
 
 import { exactOptional } from "./schema-helpers.ts";
 import {
@@ -880,7 +880,7 @@ export const ClassLevelChoiceCountSchema = Schema.Union([
     initial: PositiveIntegerSchema,
     increases: Schema.NonEmptyArray(
       Schema.Struct({
-        atLevel: PositiveIntegerSchema,
+        atLevel: ClassLevel,
         choose: PositiveIntegerSchema,
       }),
     ),
@@ -889,7 +889,7 @@ export const ClassLevelChoiceCountSchema = Schema.Union([
     kind: Schema.Literal("class_level_total_choices"),
     levels: Schema.NonEmptyArray(
       Schema.Struct({
-        atLevel: PositiveIntegerSchema,
+        atLevel: ClassLevel,
         total: PositiveIntegerSchema,
       }),
     ),

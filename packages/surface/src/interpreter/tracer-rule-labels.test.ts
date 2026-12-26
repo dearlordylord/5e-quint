@@ -1,7 +1,7 @@
 import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import { UnitId } from "@dnd/shared/game-facts";
-import { DistanceFeet, spellSlotLevel } from "@dnd/shared/types";
+import { ClassLevel, DistanceFeet, spellSlotLevel } from "@dnd/shared/types";
 
 import huntersMarkInput from "../../content/hunters_mark.json";
 import wardingBondInput from "../../content/warding_bond.json";
@@ -360,15 +360,15 @@ describe("Surface trace rule labels", () => {
       describeClassLevelChoiceCount({
         kind: "class_level_additional_choices",
         initial: 2,
-        increases: [{ atLevel: 5, choose: 1 }],
+        increases: [{ atLevel: ClassLevel.make(5), choose: 1 }],
       }),
     ).toBe("choose 2 at acquisition; L5: +1");
     expect(
       describeClassLevelChoiceCount({
         kind: "class_level_total_choices",
         levels: [
-          { atLevel: 1, total: 2 },
-          { atLevel: 5, total: 3 },
+          { atLevel: ClassLevel.make(1), total: 2 },
+          { atLevel: ClassLevel.make(5), total: 3 },
         ],
       }),
     ).toBe("choose by class level: L1: 2, L5: 3");

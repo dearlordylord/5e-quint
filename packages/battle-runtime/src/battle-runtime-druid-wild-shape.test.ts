@@ -3749,7 +3749,7 @@ test("rejects decoded synthetic Wild Shape mechanics outside the admitted suppor
                 knownForms: {
                   kind: "class_level_additional_choices",
                   initial: 1,
-                  increases: [{ atLevel: 3, choose: 1 }],
+                  increases: [{ atLevel: ClassLevel.make(3), choose: 1 }],
                 },
               },
             }
