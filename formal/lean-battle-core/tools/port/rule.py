@@ -168,6 +168,10 @@ class Place:
     def close(self):
         """The instructions of this place in order: effects, damage, the rest."""
         rule, out = self.rule, []
+        bound_prone = self._eff is not None and ".standing" in self._eff.lists.get("bars", []) \
+            and any(what == "prone" for what, _ in self.before)
+        if bound_prone:
+            self._eff.put("conditions", ".prone")
         if self._eff is not None and not self._eff.empty:
             self.before.insert(0, ("effect", self._eff))
         if self.escape:
@@ -175,7 +179,11 @@ class Place:
                 raise Missing("effect:target_effect_escape_action(no effect)")
             rule.escapes.append(self._eff)
         for what, x in self.before:
-            out.append(x if what == "raw" else self.instr(rule.apply(x, self.subject) if what == "effect" else x))
+            if what == "prone":
+                if not bound_prone:
+                    out.append(self.instr(".applyEffect prone .target"))
+            else:
+                out.append(x if what == "raw" else self.instr(rule.apply(x, self.subject) if what == "effect" else x))
         damage = None
         if self.packets and not self.shared:
             if self.drain is not None:
