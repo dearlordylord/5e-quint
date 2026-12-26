@@ -3,6 +3,9 @@
  * battle asks. The module gives no answer of its own. As long as the driver goes on
  * from the latest play, an open question goes away only when the battle accepts an
  * answer or a cancellation.
+ *
+ * For a driver or a test whose acts ask only questions: it throws on a Reaction
+ * window. `battleTable` returns the window and takes the interrupt decision.
  */
 import { findHole } from "./battle-runtime.test-support.ts";
 import {

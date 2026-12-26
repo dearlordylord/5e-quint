@@ -159,8 +159,10 @@ that stops before `maxSteps` fails the test. Set `maxSteps` to the exact length 
 the walk. The run samples only as many traces as it replays, whatever
 `MBT_MAX_SAMPLES` says: with more samples Quint keeps the longest traces, which
 would hide a start that stops early. A rare one still shows only when it is sampled.
-A bound below the length passes and leaves the end unseen, so raise it by one once:
-the test must fail.
+Where the walk ends, a bound below its length passes and leaves the end unseen, so
+raise it by one once: the test must fail. A walk that goes on in a circle, as the
+Death Saving Throw one does after the target's death, passes that too. Its bound has
+to cover what the test asserts.
 
 A result qualifies the inputs and scope it actually exercised. Before reusing it,
 compare source, generated artifacts, configuration, dependencies, and any external

@@ -7,6 +7,9 @@ const root = fileURLToPath(new URL("../../../../../", import.meta.url));
 const lifecycle = "packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts";
 const leaves = "packages/battle-runtime/src/battle-reducer/creature-state-leaves.ts";
 const plants = {
+  "missing-shield-debit": { file: lifecycle,
+    from: 'const activeState = spendInterruptChoiceReaction(\n    stateWithActiveInterrupt,\n    choiceTurnResource,\n    input.fill.value.responderId,\n  );',
+    to: 'const shield = responder.origin.kind === "character" && responder.origin.classLevels.length === 1 && responder.origin.classLevels[0]?.className === "wizard" && Number(responder.origin.classLevels[0].level) === 5 && frame.trigger === "attackHit" && choice.subject.command === "castTriggeredReactionSpell" && responder.origin.execution.procedureBindings.some((binding) => binding.procedureRef === choice.subject.procedureRef && binding.procedure.kind === "spellInvocation" && binding.procedure.execution.procedure === "triggeredArmorDefense" && binding.procedure.execution.spellCombiningKey === "shield" && binding.procedure.execution.access.tag === "prepared" && binding.procedure.execution.resource.tag === "spellSlot" && binding.procedure.execution.resource.slotPool === "spellcasting" && Number(binding.procedure.execution.resource.slotLevel) === 1);\n  const activeState = shield ? (reactionFaultHits++, stateWithActiveInterrupt) : spendInterruptChoiceReaction(\n    stateWithActiveInterrupt,\n    choiceTurnResource,\n    input.fill.value.responderId,\n  );' },
   "missing-debit": { file: lifecycle,
     from: '? spendOpportunityAttackReaction(state, responderId)', to: '? (reactionFaultHits++, state)' },
   "second-use": { file: leaves,

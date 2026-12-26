@@ -105,7 +105,7 @@ Atomic checkpoints live under a fresh `oracle/fuzz/.work/checkpoints-*` director
 
 One candidate fork may submit at most 40 automatic engine operations in total. This includes table-fact replies, queued zone saves, automatic declines and saves, aura membership reports, and recursive retaliation, charge, Grovel and turn continuations. The initial manual command or answer does not spend that allowance. Counting happens immediately before the engine call, including calls the engine refuses. Each proposal and each commit retry uses a fresh fork; several `play` calls on the same fork share its allowance. A returned or refused inner transaction does not reset it. The older local 40-iteration transaction cap and the separate 80-answer-**batch** proposal cap remain; a batch can contain multiple answer lines. The 90-second whole-seed deadline remains independent of the command allowance.
 
-The wrapper's `automatic-work-engine.test.mjs` uses a test-only `ORACLE_ENGINE` facade. It captures an actually offered Grovel subject and repeats its real accepted transaction. The clean control, cumulative allowed edge, rejected excess call, fork isolation, exception origin restoration and normal Duel finding establish this counter wiring. Repeated synthetic Grovel is a deliberately corrupt engine frontier, not a legal battle or a random-path coverage claim. The separate `deadline-engine.test.mjs` facade exercises synchronous hangs before ready, during open/proposal, after accepted fills, in automatic continuation, during commit, and between commands. It checks exact replay boundaries, retained findings, ordinary two-seed summary counts and recovery of the next seed. Engine-free checkpoint and supervisor controls cover malformed evidence, stale messages, duplicate completion, acknowledged pause/resume and seed-expiry or exit between checkpoint publication and command acknowledgement. The [standalone controls route](#standalone-controls) runs `supervisor`, `checkpoint`, `unarmed-start` and `deadline-engine`, as well as [the repeated-question test](REPEATED-QUESTION.md), [the Dodge and Reckless Attack test](OPPOSED-SOURCES.md), the [Reaction ledger's two tests](REACTION-LEDGER.md) (the ledger itself runs in every battle), [the downed-source test](DOWNED-SOURCE.md) and [the opening-law report test](OPENING-LAW-REPORT.md).
+The wrapper's `automatic-work-engine.test.mjs` uses a test-only `ORACLE_ENGINE` facade. It captures an actually offered Grovel subject and repeats its real accepted transaction. The clean control, cumulative allowed edge, rejected excess call, fork isolation, exception origin restoration and normal Duel finding establish this counter wiring. Repeated synthetic Grovel is a deliberately corrupt engine frontier, not a legal battle or a random-path coverage claim. The separate `deadline-engine.test.mjs` facade exercises synchronous hangs before ready, during open/proposal, after accepted fills, in automatic continuation, during commit, and between commands. It checks exact replay boundaries, retained findings, ordinary two-seed summary counts and recovery of the next seed. Engine-free checkpoint and supervisor controls cover malformed evidence, stale messages, duplicate completion, acknowledged pause/resume and seed-expiry or exit between checkpoint publication and command acknowledgement. The [standalone controls route](#standalone-controls) runs `supervisor`, `checkpoint`, `unarmed-start` and `deadline-engine`, as well as [the repeated-question test](REPEATED-QUESTION.md), [the Dodge and Reckless Attack test](OPPOSED-SOURCES.md), the [Reaction ledger's four tests](REACTION-LEDGER.md) (the ledger itself runs in every battle), [the downed-source test](DOWNED-SOURCE.md) and [the opening-law report test](OPENING-LAW-REPORT.md).
 
 The engineering budgets were checked on Node 24.22.3 Linux arm64 with three workers: 15 process-cold starts took at most 1.48 seconds; 323 timed command attempts, including 299 committed commands, took at most 2.62 seconds. The measurement included 24 random seed prefixes and five supported long fixture prefixes: single- and two-target Cloudkill, Spirit Guardians, Grovel continuation and ninth-level Fireball. The five fixtures had no refusal, unsupported operation or law finding. The random prefixes had no law findings, but did include 23 refusals and one unsupported save answer. `deadline-timings.mjs` takes these measurements. These are finite scheduling measurements, not a latency guarantee, OS-cold-cache test, healing coverage, completed MCP games or Lean agreement. Both direct engine smoke tests in `run.sh` also have an external 60-second GNU timeout with a five-second kill fallback.
 
@@ -116,7 +116,7 @@ Current checks cover these parts of #1380:
 | Termination | Parent-owned startup/command/seed deadlines, bounded answer batches and automatic submissions, durable accepted-versus-pending replay, planted synchronous hangs, one repeated attack-roll question and next-seed recovery | Other repeated questions and broader random-path coverage |
 | Concentration | Active effects, stored light emitters and outlined objects cannot outlive their concentration source | Summoned creatures and uniqueness of cast occurrences |
 | Duration | No nonpositive duration, named turn expiration, round countdown of retained effects | A record duration omitted entirely by the engine |
-| Reaction | A spent Reaction returns only on its own turn, or every turn for Reactive | For an Opportunity Attack of the [profiles that the ledger knows](REACTION-LEDGER.md), a Reaction not spent, spent twice or given back early is found from the accepted decisions. Other payments (spells, readied acts, damage reductions) and the other profiles: a Reaction that skips spending, or comes back within the command that spent it |
+| Reaction | A spent Reaction returns only on its own turn, or every turn for Reactive | For an Opportunity Attack, bounded Retaliation or prepared Wizard5 level1 attack-hit Shield of the [profiles that the ledger knows](REACTION-LEDGER.md), a Reaction not spent, spent twice or given back early is found from the accepted decisions. Other payments (other spell profiles, readied acts, damage reductions) and the other profiles: a Reaction that skips spending, or comes back within the command that spent it |
 | Advantage | The adapter combines opposed sources of a question into a normal roll. This checks the harness, not the engine. One fixed case checks the engine: Reckless Attack against Dodge accepts one d20 | Other faults of the engine: its sources are in the question, and the adapter combines them |
 | Uses | Nonnegative uses, spell-slot expenditure within count, resource pools within limits | A use that incorrectly skips spending its resource |
 | Attack actions | A completed character `attack` or `attack-again` weapon attack consumes a credit, counting Extra Attack, Action Surge and single-attack spell actions | Stat Block and interrupted attacks that end the turn |
@@ -139,13 +139,15 @@ sheets and pool once, then runs these files sequentially in fresh Node processes
 2. `repeated-question-engine.test.mjs`
 3. `reaction-ledger.test.mjs`
 4. `reaction-engine.test.mjs`
-5. `supervisor.test.mjs`
-6. `checkpoint.test.mjs`
-7. `unarmed-start.test.mjs`
-8. `deadline-engine.test.mjs`
-9. `downed-source-engine.test.mjs`
-10. `opening-law-report.test.mjs`
-11. `laws.test.mjs` (also `pnpm test:formal-laws`)
+5. `shield-ledger.test.mjs`
+6. `shield-engine.test.mjs`
+7. `supervisor.test.mjs`
+8. `checkpoint.test.mjs`
+9. `unarmed-start.test.mjs`
+10. `deadline-engine.test.mjs`
+11. `downed-source-engine.test.mjs`
+12. `opening-law-report.test.mjs`
+13. `laws.test.mjs` (also `pnpm test:formal-laws`)
 
 The other two test files of this folder, `laws-engine.test.mjs` and
 `automatic-work-engine.test.mjs`, run in `run.sh`, so in the
@@ -168,7 +170,7 @@ MBT job or run a random campaign. Its `formal-engine-controls-nightly` artifact 
 uploaded on success or failure and includes the command log, per-step exits,
 source-file hashes and surviving temporary evidence. A failed or cancelled job also
 uploads `formal-engine-controls-nightly-reactions`, the engines and traces of
-`.engine/reactions-*` (about 50 MB).
+`.engine/reactions-*` and `.engine/shield-*`.
 The runner prints its `.work/engine-controls/run.*` directory. Deadline controls
 can replace `.work/new` and `.work/last.json`; this route is for its own checkout.
 A hard kill can interrupt receipt writing or upload, and partial logs are never a

@@ -8,7 +8,11 @@ import type {
   BattleSubject,
 } from "./index.ts";
 
-/** Plays one transaction at a time, the way a host does. */
+/**
+ * Plays one transaction at a time, the way a host does, Reaction windows included.
+ * Where no window opens, a new test takes `battle-play.test-support.ts`, which
+ * also checks that the act is offered and that no question is dropped.
+ */
 export function battleTable(initial: BattleRuntimeSession) {
   let session = initial;
   let transaction: Parameters<

@@ -37,6 +37,8 @@ files=(
   repeated-question-engine.test.mjs
   reaction-ledger.test.mjs
   reaction-engine.test.mjs
+  shield-ledger.test.mjs
+  shield-engine.test.mjs
   supervisor.test.mjs
   checkpoint.test.mjs
   unarmed-start.test.mjs

@@ -108,7 +108,6 @@ const ACCEPTED_MBT_GROUPS = {
         "src/dragonborn-breath-weapon-runtime.mbt.test.ts",
         "src/eldritch-blast.mbt.test.ts",
         "src/reducer-spine-contract.mbt.test.ts",
-        "src/rogue-steady-aim.mbt.test.ts",
         "src/sleep-repeat-save.mbt.test.ts",
         "src/spiritual-weapon.mbt.test.ts",
         "src/starry-wisp-object.mbt.test.ts",
