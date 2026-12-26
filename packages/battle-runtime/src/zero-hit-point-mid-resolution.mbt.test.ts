@@ -19,6 +19,7 @@ import {
   mbtPickSchemas,
   numberFromQuintInt,
   quintField,
+  quintList,
   quintRecordField,
   quintStateRecord,
   quintVariantMappedValue,
@@ -244,10 +245,15 @@ function afterAttackRoll(play: Play, naturalD20: number): Play {
     attackRollFill(hole, {
       total: naturalD20 + SPELL_ATTACK_BONUS,
       naturalD20,
-      ...(hole.rollMode === undefined ? {} : { rollMode: hole.rollMode }),
+      rollMode: rollModeOf(hole),
     }),
   );
 }
+
+/** The state check has compared it with the model's before the roll. */
+const rollModeOf = ({
+  rollMode = "normal",
+}: Extract<BattleHole, { readonly kind: "attackRoll" }>): RollMode => rollMode;
 
 /** One die, or two for the Critical Hit that the battle names. */
 function afterDamageRoll(play: Play, face: number): Play {
@@ -360,6 +366,8 @@ const unexpectedQuestion = (holes: readonly BattleHole[]) =>
     `Unexpected questions: ${holes.map(({ kind }) => kind).join(", ") || "none"}.`,
   );
 
+type RollMode = "advantage" | "disadvantage" | "normal";
+
 type CreatureProjection = {
   readonly hitPoints: number;
   readonly unconscious: boolean;
@@ -370,9 +378,8 @@ type CreatureProjection = {
 };
 
 type Projection =
-  | {
-      readonly question: "attackRoll" | "concentrationSavingThrow";
-    }
+  | { readonly question: "attackRoll"; readonly rollMode: RollMode }
+  | { readonly question: "concentrationSavingThrow"; readonly dc: number }
   | { readonly question: "rolledDice"; readonly critical: boolean }
   | {
       readonly question: null;
@@ -394,8 +401,10 @@ function projection(play: Play): Projection {
       throw unexpectedQuestion(holes);
     if (hole.kind === "rolledDice")
       return { question: hole.kind, critical: criticalHit(hole) };
-    if (hole.kind === "attackRoll" || hole.kind === "concentrationSavingThrow")
-      return { question: hole.kind };
+    if (hole.kind === "attackRoll")
+      return { question: hole.kind, rollMode: rollModeOf(hole) };
+    if (hole.kind === "concentrationSavingThrow")
+      return { question: hole.kind, dc: Number(hole.dc) };
     throw unexpectedQuestion(holes);
   }
   const { state } = play.session;
@@ -452,9 +461,15 @@ function quintProjection(raw: unknown): Projection {
   const state = quintStateRecord(raw);
   const asked = quintField(state, "qQuestion");
   const tag = quintVariantTag(asked, "qQuestion");
-  if (tag === "BeamAttackRoll") return { question: "attackRoll" };
-  if (tag === "SourceConcentrationSave")
-    return { question: "concentrationSavingThrow" };
+  if (tag === "BeamAttackRoll")
+    return { question: "attackRoll", rollMode: quintRollMode(asked) };
+  if (tag === "SourceConcentrationSave") {
+    const { dc } = quintStateRecord(quintVariantValue(asked, tag));
+    return {
+      question: "concentrationSavingThrow",
+      dc: numberFromQuintInt(dc, "dc"),
+    };
+  }
   if (tag === "BeamDamageRoll") {
     const hit = quintStateRecord(quintVariantValue(asked, tag));
     return {
@@ -463,34 +478,47 @@ function quintProjection(raw: unknown): Projection {
     };
   }
   const beams = quintRecordField(state, "qBeams");
-  const shieldUp = booleanField(beams, "shieldUp");
-  const source = quintCreature(quintRecordField(beams, "source"));
-  const acting = quintVariantMappedValue(
-    state["qActing"],
-    "qActing",
-    {
-      SourceActs: "SourceActs",
-      BlasterActs: "BlasterActs",
-      AllyActs: "AllyActs",
-    } as const,
-    "acting creature",
-  );
-  const turnToStart = booleanField(state, "qTurnToStart");
   return {
     question: null,
-    acting,
-    source,
+    acting: quintVariantMappedValue(
+      state["qActing"],
+      "qActing",
+      {
+        SourceActs: "SourceActs",
+        BlasterActs: "BlasterActs",
+        AllyActs: "AllyActs",
+      } as const,
+      "acting creature",
+    ),
+    source: quintCreature(quintRecordField(beams, "source")),
     ally: quintCreature(quintRecordField(beams, "ally")),
-    sourceConcentrating: shieldUp,
-    allyArmorClassBonuses: shieldUp ? [2] : [],
-    shieldOffered:
-      acting === "SourceActs" &&
-      !turnToStart &&
-      source.hitPoints > 0 &&
-      !booleanField(state, "qHasCast") &&
-      numberFromQuintInt(state["qShieldSlots"], "qShieldSlots") > 0,
-    turnToStart,
+    sourceConcentrating: booleanField(beams, "shieldUp"),
+    allyArmorClassBonuses: quintList(
+      state["qAllyArmorClassBonuses"],
+      "qAllyArmorClassBonuses",
+    ).map((bonus) => numberFromQuintInt(bonus, "qAllyArmorClassBonuses")),
+    shieldOffered: booleanField(state, "qShieldOffered"),
+    turnToStart: booleanField(state, "qTurnToStart"),
   };
+}
+
+function quintRollMode(beamAttackRoll: unknown): RollMode {
+  const { mode: result } = quintStateRecord(
+    quintVariantValue(beamAttackRoll, "BeamAttackRoll"),
+  );
+  const { mode } = quintStateRecord(
+    quintVariantValue(result, "AttackRollModeResolved"),
+  );
+  return quintVariantMappedValue(
+    mode,
+    "mode",
+    {
+      NormalD20TestRoll: "normal",
+      AdvantageD20TestRoll: "advantage",
+      DisadvantageD20TestRoll: "disadvantage",
+    } as const,
+    "roll mode",
+  );
 }
 
 function quintCreature(

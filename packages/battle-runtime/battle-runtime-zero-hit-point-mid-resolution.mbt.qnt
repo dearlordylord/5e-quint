@@ -14,6 +14,7 @@ module battleRuntimeZeroHitPointMidResolutionMbt {
   import hitPointDamage.* from "../shared-algebras/proofs/rule-core/hit-point-damage"
   import zeroHitPointLifecycle.* from "../shared-algebras/proofs/rule-core/zero-hit-point-lifecycle"
   import attackRollDamageDiceCore.* from "../shared-algebras/proofs/rule-core/attack-roll-damage-dice-core"
+  import d20TestCircumstanceCore.* from "../shared-algebras/proofs/rule-core/d20-test-circumstance-core"
   import spellIndependentAttackSequenceCore.* from "../shared-algebras/proofs/rule-core/spell-independent-attack-sequence-core"
 
   // In Initiative order.
@@ -21,9 +22,9 @@ module battleRuntimeZeroHitPointMidResolutionMbt {
 
   type Question =
     | NoQuestion
-    | BeamAttackRoll
+    | BeamAttackRoll({ mode: AttackRollModeResult })
     | BeamDamageRoll({ critical: bool })
-    | SourceConcentrationSave({ critical: bool, damage: int })
+    | SourceConcentrationSave({ critical: bool, damage: int, dc: int })
 
   var qBeams: BeamSequenceState
   var qBlasterLevel: int
@@ -36,12 +37,16 @@ module battleRuntimeZeroHitPointMidResolutionMbt {
   // The beams still to resolve. The first is the one that the question is about.
   var qAimed: List[BeamTarget]
   var qQuestion: Question
+  // What the battle shows of the shield and offers to its caster.
+  var qAllyArmorClassBonuses: List[int]
+  var qShieldOffered: bool
 
   pure val HIT_POINT_MAXIMUM: int = 20
   // Some fall to one beam, and some stay up long enough to fail a save.
   pure val OPENING_HIT_POINTS: Set[int] = Set(1, 2, 3, 12, 20)
   pure val OWN_ARMOR_CLASS: int = 10
   pure val SPELL_ATTACK_BONUS: int = 5
+  pure val BEAM_DISTANCE_FEET: int = 30
   pure val SHIELD_SLOTS: int = 4
   // 5 and 6 miss an Armor Class of 12 and hit one of 10.
   pure val ATTACK_D20S: Set[int] = Set(1, 4, 5, 6, 7, 20)
@@ -49,22 +54,41 @@ module battleRuntimeZeroHitPointMidResolutionMbt {
 
   pure def isUp(creature: BeamCreature): bool = creature.vitals.hitPoints > 0
 
-  action sameBattle: bool = all {
+  pure def canCastShield(
+    beams: BeamSequenceState,
+    acting: Acting,
+    turnToStart: bool,
+    slots: int,
+  ): bool =
+    acting == SourceActs and not(turnToStart) and isUp(beams.source) and slots > 0
+
+  pure def attackRollQuestion(beams: BeamSequenceState, target: BeamTarget): Question =
+    BeamAttackRoll({ mode: beamAttackRollMode(beams, target, BEAM_DISTANCE_FEET) })
+
+  action becomeBeams(beams: BeamSequenceState): bool = all {
+    qBeams' = beams,
+    qAllyArmorClassBonuses' = beamArmorClassBonuses(beams, ShieldedAlly),
+  }
+
+  // For the steps after which the source has cast its spell or the blaster acts.
+  action sameTurn: bool = all {
     qBlasterLevel' = qBlasterLevel,
     qActing' = qActing,
     qTurnToStart' = qTurnToStart,
+    qShieldOffered' = false,
   }
 
   action init = {
     nondet sourceHitPoints = OPENING_HIT_POINTS.oneOf()
     nondet allyHitPoints = OPENING_HIT_POINTS.oneOf()
     nondet blasterLevel = Set(5, 11).oneOf()
+    val beams = {
+      source: standingBeamCreature(sourceHitPoints, HIT_POINT_MAXIMUM),
+      ally: standingBeamCreature(allyHitPoints, HIT_POINT_MAXIMUM),
+      shieldUp: false,
+    }
     all {
-      qBeams' = {
-        source: standingBeamCreature(sourceHitPoints, HIT_POINT_MAXIMUM),
-        ally: standingBeamCreature(allyHitPoints, HIT_POINT_MAXIMUM),
-        shieldUp: false,
-      },
+      becomeBeams(beams),
       qBlasterLevel' = blasterLevel,
       qActing' = SourceActs,
       qTurnToStart' = false,
@@ -72,22 +96,19 @@ module battleRuntimeZeroHitPointMidResolutionMbt {
       qShieldSlots' = SHIELD_SLOTS,
       qAimed' = [],
       qQuestion' = NoQuestion,
+      qShieldOffered' = canCastShield(beams, SourceActs, false, SHIELD_SLOTS),
     }
   }
 
   // A new cast replaces the shield that is still up.
   action doCastShield = all {
-    qActing == SourceActs,
-    not(qTurnToStart),
-    not(qHasCast),
-    qShieldSlots > 0,
-    isUp(qBeams.source),
-    qBeams' = { ...qBeams, shieldUp: true },
+    qShieldOffered,
+    becomeBeams({ ...qBeams, shieldUp: true }),
     qHasCast' = true,
     qShieldSlots' = qShieldSlots - 1,
     qAimed' = qAimed,
     qQuestion' = qQuestion,
-    sameBattle,
+    sameTurn,
   }
 
   // The blaster aims every beam before the first roll, only at creatures that
@@ -106,37 +127,41 @@ module battleRuntimeZeroHitPointMidResolutionMbt {
       not(qTurnToStart),
       not(qHasCast),
       aimed.foldl(true, (up, target) => up and isUp(beamCreature(qBeams, target))),
-      qBeams' = qBeams,
+      becomeBeams(qBeams),
       qHasCast' = true,
       qShieldSlots' = qShieldSlots,
       qAimed' = aimed,
-      qQuestion' = BeamAttackRoll,
-      sameBattle,
+      qQuestion' = attackRollQuestion(qBeams, first),
+      sameTurn,
     }
   }
 
   action afterBeam(beams: BeamSequenceState): bool = all {
-    qBeams' = beams,
+    becomeBeams(beams),
     qHasCast' = qHasCast,
     qShieldSlots' = qShieldSlots,
     qAimed' = qAimed.tail(),
-    qQuestion' = if (qAimed.length() > 1) BeamAttackRoll else NoQuestion,
-    sameBattle,
+    qQuestion' =
+      if (qAimed.length() > 1) attackRollQuestion(beams, qAimed.nth(1)) else NoQuestion,
+    sameTurn,
   }
 
   action ask(question: Question): bool = all {
-    qBeams' = qBeams,
+    becomeBeams(qBeams),
     qHasCast' = qHasCast,
     qShieldSlots' = qShieldSlots,
     qAimed' = qAimed,
     qQuestion' = question,
-    sameBattle,
+    sameTurn,
   }
 
   action doRollAttack = {
     nondet naturalD20 = ATTACK_D20S.oneOf()
     all {
-      qQuestion == BeamAttackRoll,
+      match qQuestion {
+        | BeamAttackRoll(_) => true
+        | _ => false
+      },
       match beamAttackOutcome(
         qBeams,
         qAimed.head(),
@@ -152,13 +177,19 @@ module battleRuntimeZeroHitPointMidResolutionMbt {
   }
 
   // Every die of the roll shows the same face.
+  // A beam deals 20 at most, so the DC to keep Concentration stays 10 here. The
+  // Cloudkill replay reaches the higher ones.
   action doRollDamage = {
     nondet face = 1.to(10).oneOf()
     match qQuestion {
       | BeamDamageRoll(hit) => {
           val damage = if (hit.critical) 2 * face else face
           if (beamNeedsConcentrationSave(qBeams, qAimed.head()))
-            ask(SourceConcentrationSave({ critical: hit.critical, damage: damage }))
+            ask(SourceConcentrationSave({
+              critical: hit.critical,
+              damage: damage,
+              dc: concentrationSavingThrowDc(damage),
+            }))
           else
             afterBeam(
               resolveBeamDamage(qBeams, qAimed.head(), damage, hit.critical, false)
@@ -191,7 +222,11 @@ module battleRuntimeZeroHitPointMidResolutionMbt {
       creature.deathSavingThrows,
       unmodifiedDeathSavingThrowRoll(naturalD20),
     )
-    { vitals: result.vitals, deathSavingThrows: result.deathSavingThrows }
+    {
+      ...creature,
+      vitals: result.vitals,
+      deathSavingThrows: result.deathSavingThrows,
+    }
   }
 
   // Initiative passes over the dead. The blaster is never harmed.
@@ -221,15 +256,17 @@ module battleRuntimeZeroHitPointMidResolutionMbt {
       | BlasterActs => qBeams
     }
     val died = isDead(beams, acting)
+    val turnOf = if (died) nextActing(beams, acting) else acting
     all {
-      qBeams' = beams,
-      qActing' = if (died) nextActing(beams, acting) else acting,
+      becomeBeams(beams),
+      qActing' = turnOf,
       qTurnToStart' = died,
       qHasCast' = false,
       qBlasterLevel' = qBlasterLevel,
       qShieldSlots' = qShieldSlots,
       qAimed' = qAimed,
       qQuestion' = qQuestion,
+      qShieldOffered' = canCastShield(beams, turnOf, died, qShieldSlots),
     }
   }
 
@@ -239,10 +276,11 @@ module battleRuntimeZeroHitPointMidResolutionMbt {
     all {
       qQuestion == NoQuestion,
       not(qTurnToStart),
-      qHasCast or qActing == AllyActs or not(match qActing {
-        | SourceActs => isUp(qBeams.source) and qShieldSlots > 0
-        | _ => isUp(qBeams.source) or isUp(qBeams.ally)
-      }),
+      match qActing {
+        | SourceActs => not(qShieldOffered)
+        | BlasterActs => qHasCast or not(isUp(qBeams.source) or isUp(qBeams.ally))
+        | AllyActs => true
+      },
       startTurn(nextActing(qBeams, qActing), deathSaveD20),
     }
   }

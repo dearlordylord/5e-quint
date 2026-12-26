@@ -13,19 +13,24 @@
 //   creature +2 to AC.
 // - rules-glossary.md:457: damage calls for a Concentration save.
 // - rules-glossary.md:459: Concentration ends with the Incapacitated condition.
-// - rules-glossary.md:1507: an Unconscious creature is Incapacitated.
+// - rules-glossary.md:1507-1511: an Unconscious creature is Incapacitated and
+//   Prone, and stays Prone when it wakes. Attack rolls against it have
+//   Advantage.
+// - rules-glossary.md:1189: an attack roll against a Prone creature has
+//   Disadvantage unless the attacker is within 5 feet.
 // - playing-the-game.md:1229: a creature at 0 Hit Points that doesn't die is
 //   Unconscious.
 //
-// The attack roll, Armor Class, damage and Death Saving Throws come from their
-// own cores. Out of scope: aiming the beams, Temporary Hit Points, Resistance
-// and an attacker within 5 feet.
+// The attack roll and its mode, Armor Class, damage and Death Saving Throws come
+// from their own cores. Out of scope: aiming the beams, Temporary Hit Points,
+// Resistance, an attacker within 5 feet and a creature that rights itself.
 module battleRuntimeZeroHitPointMidResolution {
   import hitPointDamage.* from "../shared-algebras/proofs/rule-core/hit-point-damage"
   import zeroHitPointLifecycle.* from "../shared-algebras/proofs/rule-core/zero-hit-point-lifecycle"
   import coverDefenseCore.* from "../shared-algebras/proofs/rule-core/cover-defense-core"
   import armorClassCollectorCore.* from "../shared-algebras/proofs/rule-core/armor-class-collector-core"
   import attackRollDamageDiceCore.* from "../shared-algebras/proofs/rule-core/attack-roll-damage-dice-core"
+  import d20TestCircumstanceCore.* from "../shared-algebras/proofs/rule-core/d20-test-circumstance-core"
 
   type BeamTarget =
     | ShieldSource
@@ -34,6 +39,7 @@ module battleRuntimeZeroHitPointMidResolution {
   type BeamCreature = {
     vitals: CreatureVitals,
     deathSavingThrows: DeathSavingThrowLifecycle,
+    prone: bool,
   }
 
   // shieldUp: the source concentrates on Shield of Faith on the ally.
@@ -56,6 +62,7 @@ module battleRuntimeZeroHitPointMidResolution {
       unconscious: false,
     },
     deathSavingThrows: resetDeathSavingThrowLifecycle,
+    prone: false,
   }
 
   pure def beamCreature(state: BeamSequenceState, target: BeamTarget): BeamCreature =
@@ -63,6 +70,25 @@ module battleRuntimeZeroHitPointMidResolution {
       | ShieldSource => state.source
       | ShieldedAlly => state.ally
     }
+
+  // What the creature has besides its own Armor Class.
+  pure def beamArmorClassBonuses(state: BeamSequenceState, target: BeamTarget): List[int] =
+    if (target == ShieldedAlly and state.shieldUp) [shieldOfFaithArmorClassBonus]
+    else []
+
+  pure def beamAttackRollMode(
+    state: BeamSequenceState,
+    target: BeamTarget,
+    distanceFeet: int,
+  ): AttackRollModeResult = {
+    val creature = beamCreature(state, target)
+    d20TestRollModeWithConditions(
+      { advantage: creature.vitals.unconscious, disadvantage: false },
+      noAttackerAttackRollConditions,
+      { ...noTargetAttackRollConditions, prone: creature.prone },
+      distanceFeet,
+    )
+  }
 
   pure def beamTargetArmorClass(
     state: BeamSequenceState,
@@ -73,9 +99,7 @@ module battleRuntimeZeroHitPointMidResolution {
       ownBaseCalculation: ownArmorClass,
       wearingArmor: false,
       spellBaseCalculations: [],
-      modifiers:
-        if (target == ShieldedAlly and state.shieldUp) [shieldOfFaithArmorClassBonus]
-        else [],
+      modifiers: beamArmorClassBonuses(state, target),
       floors: [],
       cover: NoCover,
     })
@@ -110,6 +134,7 @@ module battleRuntimeZeroHitPointMidResolution {
           creature.deathSavingThrows,
           result,
         ),
+        prone: creature.prone or result.vitals.unconscious,
       }
     } else {
       val result = applyDamageToZeroHitPointCreature(
@@ -118,7 +143,11 @@ module battleRuntimeZeroHitPointMidResolution {
         damage,
         critical,
       )
-      { vitals: result.vitals, deathSavingThrows: result.deathSavingThrows }
+      {
+        ...creature,
+        vitals: result.vitals,
+        deathSavingThrows: result.deathSavingThrows,
+      }
     }
 
   // A successful save keeps the spell only for a source who stays conscious.

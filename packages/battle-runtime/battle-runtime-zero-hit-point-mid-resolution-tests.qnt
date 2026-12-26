@@ -4,6 +4,11 @@ module battleRuntimeZeroHitPointMidResolutionTests {
   import battleRuntimeZeroHitPointMidResolution.* from "./battle-runtime-zero-hit-point-mid-resolution"
   import zeroHitPointLifecycle.* from "../shared-algebras/proofs/rule-core/zero-hit-point-lifecycle"
   import attackRollDamageDiceCore.* from "../shared-algebras/proofs/rule-core/attack-roll-damage-dice-core"
+  import d20TestCircumstanceCore.* from "../shared-algebras/proofs/rule-core/d20-test-circumstance-core"
+  import d20TestRollMode.* from "../shared-algebras/proofs/rule-core/d20-test-roll-mode"
+  import battleRuntimeModel.* from "./battle-runtime-model"
+  import battleRuntimeHitPoints.* from "./battle-runtime-hit-points"
+  import battleRuntimeArmorClass.* from "./battle-runtime-armor-class"
 
   pure val shielded: BeamSequenceState = {
     source: standingBeamCreature(4, 12),
@@ -55,6 +60,37 @@ module battleRuntimeZeroHitPointMidResolutionTests {
       assert(not(beamNeedsConcentrationSave(dropped, ShieldSource))),
       assert(deathSavingThrowFailures(struck.source.deathSavingThrows) == 1),
       assert(dead.source.vitals.dead),
+    }
+  }
+
+  run test_unconscious_and_prone_cancel_at_range_and_only_prone_outlasts_the_drop = {
+    val dropped = resolveBeamDamage(shielded, ShieldSource, 6, false, true)
+    val awake = {
+      ...dropped,
+      source: { ...dropped.source, vitals: { ...dropped.source.vitals, unconscious: false } },
+    }
+    pure def modeIs(state: BeamSequenceState, mode: D20TestRollMode): bool =
+      attackRollModeMatches(beamAttackRollMode(state, ShieldSource, 30), mode)
+    all {
+      assert(modeIs(shielded, NormalD20TestRoll)),
+      assert(modeIs(dropped, NormalD20TestRoll)),
+      assert(modeIs(awake, DisadvantageD20TestRoll)),
+    }
+  }
+
+  // The battle model owns these two rules too: battleRuntimeHitPoints ends
+  // Concentration, and battleRuntimeArmorClass adds the shield's bonus.
+  run test_the_battle_model_agrees_on_concentration_and_the_shield = {
+    val concentrating = { ...initialState.fighter, hp: 4, concentrating: true }
+    all {
+      assert(Set(1, 3, 4, 6, 20).forall(damage => Set(true, false).forall(succeeded =>
+        resolveBeamDamage(shielded, ShieldSource, damage, false, succeeded).shieldUp ==
+          applyDamage(concentrating, damage, 1, succeeded).concentrating
+      ))),
+      assert(Set(true, false).forall(up =>
+        beamTargetArmorClass({ ...shielded, shieldUp: up }, ShieldedAlly, 10) ==
+          activeEffectArmorClass(10, 0, if (up) Set(ShieldOfFaithArmorClassBonus) else Set())
+      )),
     }
   }
 
