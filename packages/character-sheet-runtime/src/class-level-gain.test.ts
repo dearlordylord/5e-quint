@@ -9,12 +9,7 @@ import {
   type CharacterBuildClassLevelGain,
 } from "@dnd/character-creation-runtime";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
-import {
-  deathSaveCount,
-  Hp,
-  resourceCount,
-  spellSlotLevel,
-} from "@dnd/shared/types";
+import { Hp, resourceCount, spellSlotLevel } from "@dnd/shared/types";
 import {
   buildFor,
   listPreparedSpellGainForNextLevel,
@@ -374,10 +369,12 @@ describe("gaining a class level on a live Character Sheet", () => {
       ...base.build,
       spellcasting: {
         ...base.build.spellcasting,
-        sources: base.build.spellcasting.sources.map((source) => ({
-          ...source,
-          bookOfShadows: book,
-        })),
+        sources: [
+          { ...base.build.spellcasting.sources[0], bookOfShadows: book },
+          ...base.build.spellcasting.sources
+            .slice(1)
+            .map((source) => ({ ...source, bookOfShadows: book })),
+        ],
       },
     };
     const sheet = success(
@@ -426,7 +423,7 @@ describe("gaining a class level on a live Character Sheet", () => {
       throw new Error("Expected stored Pact Magic slot state");
     const retained: StoredCharacterSheet = {
       ...canonicalSave.sheet,
-      bookOfShadowsPresence: { tag: "notOnPerson" },
+      bookOfShadowsPresence: { tag: "notOnPerson" as const },
     };
     expect(
       success(
