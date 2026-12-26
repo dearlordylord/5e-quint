@@ -18,6 +18,9 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 //   turn.
 // - .references/srd-5.2.1/rules-glossary.md#Concentration: a Concentration
 //   effect ends when its creator loses Concentration.
+// - .references/srd-5.2.1/playing-the-game.md#Dropping-to-0-Hit-Points: a
+//   caster that hasted itself and drops to 0 Hit Points still gets the
+//   lethargy.
 // - UBIQUITOUS_LANGUAGE.md: Concentration, Incapacitated, Speed, Spell Effect.
 // Boundary: literal lifecycle projection witness. Haste positive-effect
 // arithmetic remains owned by BATTLE.SPELL.HASTE_POSITIVE_EFFECTS.
@@ -28,6 +31,7 @@ import {
 } from "@dnd/shared-algebras/conditions-algebra";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 
+import { applyBattleHitPointLoss } from "./battle-reducer/damage-apply.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import {
   MBT_TEST_TIMEOUT_MS,
@@ -79,7 +83,8 @@ type HasteLethargyScenario =
   | "durationExpired"
   | "recastReplacement"
   | "targetConcentrationBroken"
-  | "targetTurnCleanupPreserved";
+  | "targetTurnCleanupPreserved"
+  | "selfDroppedToZero";
 
 const hasteLethargyScenarioByQuintTag = {
   Init: "init",
@@ -89,6 +94,7 @@ const hasteLethargyScenarioByQuintTag = {
   RecastReplacement: "recastReplacement",
   TargetConcentrationBroken: "targetConcentrationBroken",
   TargetTurnCleanupPreserved: "targetTurnCleanupPreserved",
+  SelfDroppedToZero: "selfDroppedToZero",
 } as const satisfies Readonly<Record<string, HasteLethargyScenario>>;
 
 type HasteLethargyHole = "hasteLethargyLifecycle";
@@ -114,6 +120,7 @@ type HasteLethargyRuntimeState = {
   readonly battle: BattleState;
   readonly scenario: HasteLethargyScenario;
   readonly preexistingIncapacitatedPreserved: boolean;
+  readonly hastedId: CombatantId;
 };
 
 type HasteLethargyDriverAction =
@@ -122,7 +129,8 @@ type HasteLethargyDriverAction =
   | "doExpireDuration"
   | "doRecastReplacement"
   | "doBreakTargetConcentration"
-  | "doCleanupWithPreexistingIncapacitated";
+  | "doCleanupWithPreexistingIncapacitated"
+  | "doDropSelfHastedCasterToZero";
 
 type HasteLethargyReplaySequence = {
   readonly name: string;
@@ -138,6 +146,7 @@ const driverSchema = {
   doRecastReplacement: {},
   doBreakTargetConcentration: {},
   doCleanupWithPreexistingIncapacitated: {},
+  doDropSelfHastedCasterToZero: {},
   step: {},
 } as const;
 
@@ -215,6 +224,18 @@ const replaySequences = [
       preexistingIncapacitatedPreserved: true,
     }),
   },
+  {
+    name: "self-hasted-caster-dropping-to-zero-gets-lethargy",
+    actions: ["doDropSelfHastedCasterToZero"],
+    expected: expectedProjection({
+      scenario: "selfDroppedToZero",
+      lethargyConditionActive: true,
+      lethargySpeedZeroActive: true,
+      targetIncapacitated: true,
+      targetWalkSpeedFeet: 0,
+      spellSlotExpended: 1,
+    }),
+  },
 ] as const satisfies readonly HasteLethargyReplaySequence[];
 
 const hasteLethargyStateCheck = stateCheck(
@@ -289,6 +310,9 @@ function createHasteLethargyDriver() {
       doCleanupWithPreexistingIncapacitated: () => {
         state = cleanupWithPreexistingIncapacitatedState();
       },
+      doDropSelfHastedCasterToZero: () => {
+        state = selfDroppedToZeroState();
+      },
       step: () => {},
       getState: () => hasteLethargyProjection(state),
     };
@@ -300,6 +324,7 @@ function initialRuntimeState(): HasteLethargyRuntimeState {
     battle: hasteBattle(),
     scenario: "init",
     preexistingIncapacitatedPreserved: false,
+    hastedId: spellTargetId,
   };
 }
 
@@ -309,6 +334,7 @@ function concentrationEndedState(): HasteLethargyRuntimeState {
     battle: breakBattleConcentration(cast, spellCasterId),
     scenario: "concentrationEnded",
     preexistingIncapacitatedPreserved: false,
+    hastedId: spellTargetId,
   };
 }
 
@@ -354,6 +380,7 @@ function dispelEndedState(): HasteLethargyRuntimeState {
     battle: resolved.state,
     scenario: "dispelEnded",
     preexistingIncapacitatedPreserved: false,
+    hastedId: spellTargetId,
   };
 }
 
@@ -367,6 +394,7 @@ function durationExpiredState(): HasteLethargyRuntimeState {
     ),
     scenario: "durationExpired",
     preexistingIncapacitatedPreserved: false,
+    hastedId: spellTargetId,
   };
 }
 
@@ -380,6 +408,7 @@ function recastReplacementState(): HasteLethargyRuntimeState {
     battle: castHaste(nextCasterTurn),
     scenario: "recastReplacement",
     preexistingIncapacitatedPreserved: false,
+    hastedId: spellTargetId,
   };
 }
 
@@ -389,6 +418,7 @@ function targetConcentrationBrokenState(): HasteLethargyRuntimeState {
     battle: breakBattleConcentration(cast, spellCasterId),
     scenario: "targetConcentrationBroken",
     preexistingIncapacitatedPreserved: false,
+    hastedId: spellTargetId,
   };
 }
 
@@ -404,6 +434,23 @@ function cleanupWithPreexistingIncapacitatedState(): HasteLethargyRuntimeState {
     battle: cleaned,
     scenario: "targetTurnCleanupPreserved",
     preexistingIncapacitatedPreserved: true,
+    hastedId: spellTargetId,
+  };
+}
+
+function selfDroppedToZeroState(): HasteLethargyRuntimeState {
+  const cast = castHaste(hasteBattle(), spellCasterId);
+  const caster = requireCombatant(cast, spellCasterId);
+  return {
+    battle: applyBattleHitPointLoss({
+      state: cast,
+      target: caster,
+      hitPoints: Number(caster.hp),
+      disposition: { kind: "ordinaryDamage" },
+    }),
+    scenario: "selfDroppedToZero",
+    preexistingIncapacitatedPreserved: false,
+    hastedId: spellCasterId,
   };
 }
 
@@ -414,7 +461,10 @@ function hasteBattle(): BattleState {
   }).state;
 }
 
-function castHaste(state: BattleState): BattleState {
+function castHaste(
+  state: BattleState,
+  targetId: CombatantId = spellTargetId,
+): BattleState {
   const act = discoverBattleActCandidates(state).find(
     (candidate) =>
       candidate.subject.tag === "actionSpell" &&
@@ -433,7 +483,7 @@ function castHaste(state: BattleState): BattleState {
           targetHole,
           hasteUnitId,
           spellCasterId,
-          spellTargetId,
+          targetId,
         ),
       ],
     }),
@@ -450,7 +500,7 @@ function hasteLethargyProjection(
   state: HasteLethargyRuntimeState,
 ): HasteLethargyProjection {
   const caster = requireCombatant(state.battle, spellCasterId);
-  const target = requireCombatant(state.battle, spellTargetId);
+  const target = requireCombatant(state.battle, state.hastedId);
   const hasteEffect = target.activeEffects.find(
     (effect) => isHastePositiveEffect(effect) && effectIsOwnedByHaste(effect),
   );

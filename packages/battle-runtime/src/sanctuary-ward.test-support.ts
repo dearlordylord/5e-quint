@@ -1,4 +1,17 @@
 // The Sanctuary battle shared by the identity table and the route replay.
+
+import { expect } from "vitest";
+import {
+  battleReducerStartRouteEvent,
+  type BattleReducerRouteEvent,
+} from "./index.ts";
+
+import { type ReducerRouteEvent } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  attackRollFill,
+  attackTargetFill,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
+import { spellTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
   battleResolutionHolesForTest,
   resolveBattleSubject,
@@ -541,4 +554,376 @@ export function sanctuaryWard(
   return effect === undefined
     ? undefined
     : boundTargetingSaveInterdictionEffect(state, effect);
+}
+
+export const sanctuaryRouteSurfaceByTag = {
+  FreshRouteSurface: "fresh",
+  WardCreationRouteSurface: "wardCreation",
+  DirectAttackFailedSaveLossRouteSurface: "directAttackFailedSaveLoss",
+  DirectSpellSuccessfulSavePassThroughRouteSurface:
+    "directSpellSuccessfulSavePassThrough",
+  LegalReplacementTargetRouteSurface: "legalReplacementTarget",
+  IllegalReplacementTargetRouteSurface: "illegalReplacementTarget",
+  AreaEffectExcludedRouteSurface: "areaEffectExcluded",
+  WardedAttackRollEarlyEndRouteSurface: "wardedAttackRollEarlyEnd",
+  WardedSpellCastEarlyEndRouteSurface: "wardedSpellCastEarlyEnd",
+  WardedDamageEarlyEndRouteSurface: "wardedDamageEarlyEnd",
+} as const satisfies Readonly<Record<string, string>>;
+
+type SanctuaryRouteSurface =
+  (typeof sanctuaryRouteSurfaceByTag)[keyof typeof sanctuaryRouteSurfaceByTag];
+
+export type SanctuaryRouteProjection = {
+  readonly surface: SanctuaryRouteSurface;
+  readonly route: readonly ReducerRouteEvent[];
+};
+
+type PresentedBonusActionSpellAct = AvailableBattleAct & {
+  readonly subject: Extract<
+    BattleSubject,
+    { readonly tag: "bonusActionSpell" }
+  >;
+};
+
+export function observeWardCreationRoute(): SanctuaryRouteProjection {
+  const battle = battleSessionWithSanctuary();
+  const act = presentedBonusActionSanctuaryAct(battle);
+  const resolved = requireResolved(
+    resolveBattleSubject({
+      state: battle.state,
+      subject: act.subject,
+      fills: [
+        spellTargetListFill(
+          requireHole(act.initialHoles, "spellTargetList"),
+          casterId,
+          sanctuaryUnitId,
+          [wardedId],
+        ),
+      ],
+    }),
+  );
+  return routeProjection("wardCreation", [
+    battleReducerStartRouteEvent(),
+    ...requirePublicRouteEvents(act.routeEvents, "Sanctuary discovery"),
+    ...requirePublicRouteEvents(resolved.routeEvents, "Sanctuary resolution"),
+  ]);
+}
+
+export function observeDirectAttackLostRoute(): SanctuaryRouteProjection {
+  const warded = advanceToAttacker(
+    castSanctuary(battleWithSanctuary(), wardedId),
+  );
+  const attack = attackAct(warded, wardedId);
+  const targetHole = requireHole(attack.initialHoles, "targetChoice");
+  const targetFill = attackTargetFill(targetHole, attackerId, wardedId);
+  const needsSanctuary = requireNeedsHoles(
+    resolveBattleSubject({
+      state: warded,
+      subject: attack.subject,
+      fills: [targetFill],
+    }),
+    "Expected direct attack to request Sanctuary outcome.",
+  );
+  const lost = requireResolved(
+    resolveBattleSubject({
+      state: warded,
+      subject: attack.subject,
+      fills: [
+        targetFill,
+        sanctuaryOutcomeFill(sanctuaryInterdictionHole(needsSanctuary), {
+          succeeded: false,
+          withoutRoll: true,
+          failedOutcome: { kind: "loseAttackOrSpell" },
+        }),
+      ],
+    }),
+  );
+  return routeProjection("directAttackFailedSaveLoss", [
+    battleReducerStartRouteEvent(),
+    ...requirePublicRouteEvents(lost.routeEvents, "Sanctuary attack loss"),
+  ]);
+}
+
+export function observeDirectSpellSuccessfulSaveRoute(): SanctuaryRouteProjection {
+  const battle = battleSessionWithSanctuary();
+  const warded = castSanctuary(battle.state, wardedId);
+  const act = actionSpellAct(
+    battleRuntimeSessionWithState(battle, warded),
+    fireBoltUnitId,
+  );
+  const targetFill = spellTargetFill(
+    requireHole(act.initialHoles, "targetChoice"),
+    fireBoltUnitId,
+    casterId,
+    wardedId,
+  );
+  const needsSanctuary = requireNeedsHoles(
+    resolveBattleSubject({
+      state: warded,
+      subject: act.subject,
+      fills: [targetFill],
+    }),
+    "Expected direct spell to request Sanctuary outcome.",
+  );
+  const afterSave = requireNeedsHoles(
+    resolveBattleSubject({
+      state: warded,
+      subject: act.subject,
+      fills: [
+        targetFill,
+        sanctuaryOutcomeFill(sanctuaryInterdictionHole(needsSanctuary), {
+          succeeded: true,
+          withoutRoll: true,
+        }),
+      ],
+    }),
+    "Expected successful Sanctuary save to continue to the spell attack roll.",
+  );
+  return routeProjection("directSpellSuccessfulSavePassThrough", [
+    battleReducerStartRouteEvent(),
+    ...requirePublicRouteEvents(afterSave.routeEvents, "Sanctuary spell save"),
+  ]);
+}
+
+export function observeLegalReplacementTargetRoute(): SanctuaryRouteProjection {
+  const warded = advanceToAttacker(
+    castSanctuary(battleWithSanctuary(), wardedId),
+  );
+  const attack = attackAct(warded, wardedId);
+  const targetHole = requireHole(attack.initialHoles, "targetChoice");
+  const targetFill = attackTargetFill(targetHole, attackerId, wardedId);
+  const needsSanctuary = requireNeedsHoles(
+    resolveBattleSubject({
+      state: warded,
+      subject: attack.subject,
+      fills: [targetFill],
+    }),
+    "Expected original attack target to request Sanctuary outcome.",
+  );
+  const retargeted = requireNeedsHoles(
+    resolveBattleSubject({
+      state: warded,
+      subject: attack.subject,
+      fills: [
+        targetFill,
+        sanctuaryOutcomeFill(sanctuaryInterdictionHole(needsSanctuary), {
+          succeeded: false,
+          withoutRoll: true,
+          failedOutcome: {
+            kind: "newTarget",
+            targetId: replacementId,
+            spatialFacts:
+              attackTargetFill(targetHole, attackerId, replacementId)
+                .spatialFacts ?? [],
+            replacementTargetKind: "attackRoll",
+          },
+        }),
+      ],
+    }),
+    "Expected legal Sanctuary replacement target to continue to attack roll.",
+  );
+  return routeProjection("legalReplacementTarget", [
+    battleReducerStartRouteEvent(),
+    ...requirePublicRouteEvents(
+      retargeted.routeEvents,
+      "Sanctuary legal replacement",
+    ),
+  ]);
+}
+
+export function observeIllegalReplacementTargetRoute(): SanctuaryRouteProjection {
+  const warded = advanceToAttacker(
+    castSanctuary(battleWithSanctuary(), wardedId),
+  );
+  const attack = attackAct(warded, wardedId);
+  const targetHole = requireHole(attack.initialHoles, "targetChoice");
+  const targetFill = attackTargetFill(targetHole, attackerId, wardedId);
+  const needsSanctuary = requireNeedsHoles(
+    resolveBattleSubject({
+      state: warded,
+      subject: attack.subject,
+      fills: [targetFill],
+    }),
+    "Expected original attack target to request Sanctuary outcome.",
+  );
+  const rejected = resolveBattleSubject({
+    state: warded,
+    subject: attack.subject,
+    fills: [
+      targetFill,
+      sanctuaryOutcomeFill(sanctuaryInterdictionHole(needsSanctuary), {
+        succeeded: false,
+        withoutRoll: true,
+        failedOutcome: {
+          kind: "newTarget",
+          targetId: attackerId,
+          spatialFacts:
+            attackTargetFill(targetHole, attackerId, attackerId).spatialFacts ??
+            [],
+          replacementTargetKind: "attackRoll",
+        },
+      }),
+    ],
+  });
+  expect(rejected).toMatchObject({
+    tag: "invalid",
+    reason: "invalidFill",
+    message:
+      "sanctuary-selected-identity-attacker isn't one of the creatures that the attack or spell can target instead.",
+  });
+  return routeProjection("illegalReplacementTarget", [
+    battleReducerStartRouteEvent(),
+    ...requirePublicRouteEvents(
+      rejected.routeEvents,
+      "Sanctuary illegal replacement",
+    ),
+  ]);
+}
+
+export function observeAreaEffectExclusionRoute(): SanctuaryRouteProjection {
+  const battle = battleSessionWithSanctuary();
+  const warded = advanceRoundToCaster(castSanctuary(battle.state, wardedId));
+  const act = actionSpellAct(
+    battleRuntimeSessionWithState(battle, warded),
+    burningHandsUnitId,
+  );
+  const needsDamage = requireNeedsHoles(
+    resolveBattleSubject({
+      state: warded,
+      subject: act.subject,
+      fills: [
+        savingThrowOutcomeFill(
+          requireHole(act.initialHoles, "savingThrowOutcome"),
+          [
+            {
+              targetId: wardedId,
+              succeeded: false,
+              withoutRoll: true as const,
+            },
+          ],
+        ),
+      ],
+    }),
+    "Expected area-effect spell to continue to damage roll.",
+  );
+  return routeProjection("areaEffectExcluded", [
+    battleReducerStartRouteEvent(),
+    ...requirePublicRouteEvents(
+      act.routeEvents,
+      "Sanctuary area-effect discovery",
+    ),
+    ...requirePublicRouteEvents(
+      needsDamage.routeEvents,
+      "Sanctuary area-effect resolution",
+    ),
+  ]);
+}
+
+export function observeAttackRollEarlyEndRoute(): SanctuaryRouteProjection {
+  const selfWarded = advanceToAttacker(
+    castSanctuary(battleWithSanctuary(), attackerId),
+  );
+  const attack = attackAct(selfWarded, wardedId);
+  const targetFill = attackTargetFill(
+    requireHole(attack.initialHoles, "targetChoice"),
+    attackerId,
+    wardedId,
+  );
+  const needsAttackRoll = requireNeedsHoles(
+    resolveBattleSubject({
+      state: selfWarded,
+      subject: attack.subject,
+      fills: [targetFill],
+    }),
+    "Expected warded attacker to reach attack roll.",
+  );
+  const afterAttackRoll = resolveBattleSubject({
+    state: selfWarded,
+    subject: attack.subject,
+    fills: [
+      targetFill,
+      attackRollFill(
+        requireHole(
+          battleResolutionHolesForTest(needsAttackRoll),
+          "attackRoll",
+        ),
+        {
+          total: 1,
+          naturalD20: 1,
+        },
+      ),
+    ],
+  });
+  progressedState(afterAttackRoll);
+  return routeProjection("wardedAttackRollEarlyEnd", [
+    battleReducerStartRouteEvent(),
+    ...requirePublicRouteEvents(
+      afterAttackRoll.routeEvents,
+      "Sanctuary Attack Roll early end",
+    ),
+  ]);
+}
+
+export function observeSpellCastEarlyEndRoute(): SanctuaryRouteProjection {
+  const battle = battleSessionWithSanctuary();
+  const selfWarded = advanceRoundToCaster(
+    castSanctuary(battle.state, casterId),
+  );
+  const act = actionSpellAct(
+    battleRuntimeSessionWithState(battle, selfWarded),
+    longstriderUnitId,
+  );
+  const resolved = requireResolved(
+    resolveBattleSubject({
+      state: selfWarded,
+      subject: act.subject,
+      fills: [
+        spellTargetFill(
+          requireHole(act.initialHoles, "targetChoice"),
+          longstriderUnitId,
+          casterId,
+          casterId,
+        ),
+      ],
+    }),
+  );
+  return routeProjection("wardedSpellCastEarlyEnd", [
+    battleReducerStartRouteEvent(),
+    ...requirePublicRouteEvents(
+      resolved.routeEvents,
+      "Sanctuary spell-cast early end",
+    ),
+  ]);
+}
+
+export function routeProjection(
+  surface: SanctuaryRouteSurface,
+  route: readonly BattleReducerRouteEvent[],
+): SanctuaryRouteProjection {
+  return { surface, route };
+}
+
+export function requirePublicRouteEvents(
+  routeEvents: readonly BattleReducerRouteEvent[] | undefined,
+  label: string,
+): readonly BattleReducerRouteEvent[] {
+  if (routeEvents === undefined || routeEvents.length === 0) {
+    throw new Error(`Expected public reducer route events for ${label}.`);
+  }
+  return routeEvents;
+}
+
+function presentedBonusActionSanctuaryAct(
+  session: BattleRuntimeSession,
+): PresentedBonusActionSpellAct {
+  const act = discoverBattleActs(session).find(
+    (candidate): candidate is PresentedBonusActionSpellAct =>
+      candidate.subject.tag === "bonusActionSpell" &&
+      battleActSpellPresentation(candidate)?.invocation.spellId ===
+        sanctuaryUnitId,
+  );
+  if (act === undefined) {
+    throw new Error("Expected presented Sanctuary Bonus Action spell act.");
+  }
+  return act;
 }

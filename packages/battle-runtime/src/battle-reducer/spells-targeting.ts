@@ -825,9 +825,19 @@ function spellTargetListFactRequest(
   invocation: BattleExecutableSpellInvocation<MechanicalTargetListSpellInvocation>,
 ): Pick<
   BattleSpellTargetListHole,
-  "spellTargetSpatialFactRequest" | "targetSpatialFactRequest"
+  | "spellTargetSpatialFactRequest"
+  | "targetSpatialFactRequest"
+  | "sphereTargetsFactRequest"
 > {
-  if (invocation.targeting.kind === "pointOriginSphereTargetList") return {};
+  if (invocation.targeting.kind === "pointOriginSphereTargetList")
+    return {
+      sphereTargetsFactRequest: {
+        kind: "spellTargetsInPointOriginSphere",
+        casterId: actorId,
+        sourceProcedureRef: invocation.sourceProcedureRef,
+        radiusFeet: invocation.targeting.area.radiusFeet,
+      },
+    };
   return invocation.procedure === "fallingCreatureMitigationReaction"
     ? {
         targetSpatialFactRequest: fallingCreatureTargetFactRequest(

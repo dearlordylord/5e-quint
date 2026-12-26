@@ -150,7 +150,11 @@ import { resolvePreparedSlotSpellRelease } from "./spells-resolve-prepared-slot.
 import { resolveSaveGateDamageSpellRelease } from "./spells-resolve-save-gates.ts";
 import { spellFillSet, type SpellFillSet } from "./spells-resolve-fill-set.ts";
 import { resolveReadiedSpellObjectTarget } from "./spells-resolve-object-target.ts";
-import { readiedSpellTargetSelection } from "./spells-resolve-readied-target.ts";
+import {
+  readiedSpellTargetSelection,
+  type ReadiedCreatureSpellFillSet,
+} from "./spells-resolve-readied-target.ts";
+import { readiedSpellAttackWard } from "./readied-spell-attack-ward.ts";
 import { fillsBelongToSpellCastHoles } from "./fill-hole-protocol.ts";
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import {
@@ -1035,14 +1039,12 @@ function resolveNonSpiritualSelectedInvocation(input: {
               : []),
           ]),
         creature: (selection) =>
-          resolveTargetedSpellRelease(
-            input.input,
+          resolveWardedTargetedSpellRelease({
+            input: input.input,
+            request: input.request,
             invocation,
-            selection.fillSet,
-            selection.fillSet.targetId,
-            input.request.kind === "storedGlyphTriggeringCreature" &&
-              selection.fillSet.targetId === input.request.targetId,
-          ),
+            fillSet: selection.fillSet,
+          }),
         object: (selection) =>
           resolveReadiedSpellObjectTarget({
             input: input.input,
@@ -1054,6 +1056,46 @@ function resolveNonSpiritualSelectedInvocation(input: {
     );
   }
   return invocation;
+}
+
+/**
+ * A released readied spell attack meets its target's ward first: the save
+ * keeps it, loses it, or moves it to another creature that it can target.
+ */
+function resolveWardedTargetedSpellRelease(input: {
+  readonly input: ActionSpellBattleResolutionInput;
+  readonly request: NonSpiritualSpellReleaseRequest;
+  readonly invocation: Extract<
+    TargetedSpellReleaseInvocation,
+    { readonly procedure: "spellAttackDamage" }
+  >;
+  readonly fillSet: ReadiedCreatureSpellFillSet;
+}): BattleResolutionResult {
+  const { request, fillSet } = input;
+  const ward =
+    request.kind === "readiedSpell"
+      ? readiedSpellAttackWard({
+          input: input.input,
+          invocation: input.invocation,
+          targetId: fillSet.targetId,
+          targetSpatialFacts: fillSet.targetSpatialFacts,
+        })
+      : null;
+  if (ward?.tag === "result") return ward.result;
+  if (ward?.tag === "moved") {
+    return resolveNonSpiritualSpellRelease(
+      { ...input.input, fills: ward.fills },
+      request,
+    );
+  }
+  return resolveTargetedSpellRelease(
+    input.input,
+    input.invocation,
+    fillSet,
+    fillSet.targetId,
+    request.kind === "storedGlyphTriggeringCreature" &&
+      fillSet.targetId === request.targetId,
+  );
 }
 
 function resolveStoredGlyphDirectTargetRelease(

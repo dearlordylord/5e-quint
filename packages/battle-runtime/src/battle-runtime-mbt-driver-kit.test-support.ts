@@ -11,7 +11,11 @@ import {
   unitId as parseSharedUnitId,
 } from "@dnd/shared/game-facts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
-import * as path from "node:path";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  positiveIntegerFromEnvironment,
+} from "@dnd/shared/mbt-runner";
 import {
   battleActSpellPresentation,
   battleActSpellSlotPresentation,
@@ -178,6 +182,8 @@ function requireAdmittedCharacterProcedureSubject(
 }
 
 export {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
   ITFBigInt,
   ITFList,
   ITFMap,
@@ -204,7 +210,6 @@ export {
  */
 
 export const MBT_DEFAULT_TRACE_COUNT = 1;
-export const MBT_TEST_TIMEOUT_MS = 120_000;
 
 export const MBT_WITNESS_LAST_RESULTS = [
   "init",
@@ -266,19 +271,17 @@ export const mbtPickSchemas = {
 } as const;
 
 export function mbtTraceCount(): number {
-  return numberFromEnv("MBT_TRACES", MBT_DEFAULT_TRACE_COUNT);
+  return (
+    positiveIntegerFromEnvironment(process.env, "MBT_TRACES") ??
+    MBT_DEFAULT_TRACE_COUNT
+  );
 }
 
 export function focusedMbtMaxSteps(domainMaxSteps: number): number {
-  const requestedSteps = numberFromEnv("MBT_STEPS", domainMaxSteps);
-  return Math.min(requestedSteps, domainMaxSteps);
-}
-
-export function mbtSpecPath(
-  importMetaDirname: string,
-  specFileName: string,
-): string {
-  return path.resolve(importMetaDirname, "..", specFileName);
+  return Math.min(
+    positiveIntegerFromEnvironment(process.env, "MBT_STEPS") ?? domainMaxSteps,
+    domainMaxSteps,
+  );
 }
 
 export function quintStateRecord(
@@ -12226,22 +12229,6 @@ function mbtLastInvalidReason(raw: unknown): MbtLastInvalidReason {
   }
 
   throw new Error(`Unknown Quint invalid reason: ${String(raw)}.`);
-}
-
-function numberFromEnv(
-  name: "MBT_STEPS" | "MBT_TRACES",
-  fallback: number,
-): number {
-  const raw = process.env[name];
-  if (raw === undefined) {
-    return fallback;
-  }
-  const parsed = Number(raw);
-  if (Number.isInteger(parsed) && parsed > 0) {
-    return parsed;
-  }
-
-  throw new Error(`Expected positive integer ${name}.`);
 }
 
 function isRecord(raw: unknown): raw is Readonly<Record<string, unknown>> {

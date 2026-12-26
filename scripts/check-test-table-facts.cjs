@@ -6,19 +6,42 @@
 // The one way up is --refresh. It is for the integrator, who lands several
 // branches together whose tests were written before they met this check; an
 // author who is refused changes the test instead.
+//
+// An MBT driver calls the resolver through test support, and a fact moved to test
+// support left the count. So MBT and test support files are read in every package,
+// and there the resolver counts from whatever module it is imported, wrappers in
+// test support included (check-test-table-facts-resolvers.cjs finds them). The test
+// support of packages/mcp is left out: no MBT file uses it, and it answers through
+// the tools, where the engine itself refuses a fact that nobody asked for.
+//
+// Accepted limits, which review has to catch:
+// - a fact built without a literal `kind`, outside a list named as a fact list;
+// - a call to a fact helper whose own facts are already listed;
+// - one fact that replaces another in the same file, as only their number counts;
+// - a parameter named `request`, or `...Request`, is believed to hold one unless a
+//   call in the same file passes something else. Other files aren't followed;
+// - a helper such as `required` or `fail` is believed by its name.
 
 const fs = require("node:fs");
 const path = require("node:path");
 const assert = require("node:assert/strict");
 const ts = require("typescript");
+const {
+  ENGINE_DIRECTORY,
+  ENGINE_SOURCE,
+  ENTRY_MODULES,
+  MBT_SUFFIX,
+  SUPPORT_SUFFIX,
+  requiredEntryPoints,
+  resolverIndex,
+  runSelfTest: runResolverSelfTest,
+  visit,
+} = require("./check-test-table-facts-resolvers.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
-const PACKAGES = ["battle-runtime", "character-battle-runtime", "mcp"];
-const ENGINE_PACKAGE = "@dnd/battle-runtime";
-const ENGINE_SOURCE = "packages/battle-runtime/src/";
+const TEST_PACKAGES = ["battle-runtime", "character-battle-runtime", "mcp"];
 const FACT_TYPES_PATH = `${ENGINE_SOURCE}battle-state-execution.ts`;
 const BASELINE_PATH = "scripts/check-test-table-facts.baseline.json";
-const RESOLVERS = new Set(["resolveBattleSubject", "resolveBattleInterrupt"]);
 const EXCEPTION_MARKER = "refused-fact";
 const FACT_LISTS = new Set(["spatialFacts", "relationshipFacts"]);
 // What the engine's holes call the properties that carry their requests.
@@ -26,6 +49,11 @@ const REQUEST_PROPERTY = /^(?:[a-z]\w*Requests?|questions)$/;
 // Array methods that hand a callback one request of a list, or keep some.
 const EACH_METHODS = new Set(["map", "flatMap", "forEach", "find"]);
 const KEEPING_METHODS = new Set(["filter", "find", "slice", "at"]);
+const REQUEST_PARAMETER = /^(?:request|[a-z]\w*Request)$/;
+// Helpers that hand back what they are given, and helpers that only throw.
+const PASSING_HELPER =
+  /^(?:required?|requireDefined|assertDefined|defined|present)$/;
+const THROWING_HELPER = /^(?:fail|raise|throw|missing|unreachable)(?![a-z])/;
 const USAGE = [
   "Usage: node scripts/check-test-table-facts.cjs [--shrink | --refresh]",
   "  --shrink   lower the listed counts to the real ones; never adds or raises one.",
@@ -53,15 +81,24 @@ const ASSERTION_MATCHERS = new Set([
 ]);
 const RULES = {
   handWrittenFacts: "table facts written by hand",
-  directEngineImports: "direct imports of the engine's resolver",
+  directEngineImports: "imports of the engine's resolver",
 };
 const ADVICE = [
-  "Do not write the fact or call the engine's resolver yourself. " +
-    "Take the act from what the engine offers, as attackSubject does in packages/character-battle-runtime/src/sdk-integration.test-support.ts " +
-    "(resolvedRuntimeSubject there resolves it), and answer only what the engine asks, as reportsAsAsked does in " +
-    "packages/mcp/src/damage-reaction-answers.test-support.ts. A fact that spreads the hole's request and writes no `kind` after it, " +
-    "such as { ...hole.targetSpatialFactRequest, targetId }, passes. If no helper answers your question yet, add one to test support that reads the question. " +
+  "Do not write the fact or call the engine's resolver yourself, nor a helper that passes your answers to it. " +
+    "Take the act from what the engine offers, as activations does in packages/battle-runtime/src/battle-reducer/held-item-charge-activation.test-support.ts, " +
+    "and answer only what the engine asks, as damageSourceFactsAsAsked does in " +
+    "packages/battle-runtime/src/damage-source-facts.test-support.ts. A fact that spreads the hole's request, or takes its `kind` from it, and writes no `kind` of its own, " +
+    "such as { ...hole.targetSpatialFactRequest, targetId }, passes. If no helper answers your question yet, add one to test support that spreads the question's request; " +
+    "name the parameter that takes it `request`. " +
     'See CONTRIBUTING.md: a play "volunteers no fact that they don\'t ask for".',
+  "Does the hole that you answer carry no request at all? Then no form of the fact passes. Don't disguise it: write the fact plainly, " +
+    "name the open issue about that question in the pull request (open one if there is none), and leave this check red. " +
+    "The integrator adds the count; don't edit the list yourself.",
+  "An MBT driver plays through settleBattleRuntimeTransaction, which refuses a fact that nobody asked for; the resolver doesn't. " +
+    "See packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts. To end a turn, send it the operation " +
+    '{ kind: "ordinarySubject", subject: { tag: "runtimeCommand", command: "endTurn", actorId }, fills: [] }, as that test does. ' +
+    "While a question stays open, battleTable from packages/battle-runtime/src/battle-table.test-support.ts keeps the session and transaction for you; " +
+    "it throws on an answer that settles, so don't finish an action or end a turn with it.",
   `Only a test that expects a wrong fact to be refused may write it, under a "// ${EXCEPTION_MARKER}: <reason>" line directly above the object.`,
   `Renamed a file? Rename its entry in ${BASELINE_PATH}.`,
 ].join("\n");
@@ -74,11 +111,6 @@ function parse(fileName, source) {
     true,
     ts.ScriptKind.TS,
   );
-}
-
-function visit(node, visitor) {
-  visitor(node);
-  ts.forEachChild(node, (child) => visit(child, visitor));
 }
 
 function propertyName(node) {
@@ -299,6 +331,69 @@ function declarationOf(use) {
   return undefined;
 }
 
+/** The last name of what a call calls: `answer` in `kit.answer(request)`. */
+function calleeName(call) {
+  const callee = unwrapped(call.expression);
+  return propertyName(
+    ts.isPropertyAccessExpression(callee) ? callee.name : callee,
+  );
+}
+
+// Guards against a helper that passes its own parameter on to itself.
+const judgedParameters = new Map();
+
+/** Whether every call in the same file passes a request for this parameter. */
+function callersPassRequest(parameter) {
+  if (judgedParameters.has(parameter)) return judgedParameters.get(parameter);
+  judgedParameters.set(parameter, true);
+  const helper = parameter.parent;
+  const name = propertyName(helper.name ?? helper.parent.name);
+  const index = helper.parameters.indexOf(parameter);
+  let passes = true;
+  if (name !== undefined) {
+    visit(parameter.getSourceFile(), (node) => {
+      if (!ts.isCallExpression(node) || calleeName(node) !== name) return;
+      const argument = node.arguments[index];
+      if (argument === undefined || !isRequest(argument)) passes = false;
+    });
+  }
+  judgedParameters.set(parameter, passes);
+  return passes;
+}
+
+/** Whether a parameter is given one request of a list, or is named as one. */
+function parameterHoldsRequest(parameter) {
+  const callback = parameter.parent;
+  const call = callback.parent;
+  if (
+    ts.isCallExpression(call) &&
+    call.arguments[0] === callback &&
+    ts.isPropertyAccessExpression(call.expression) &&
+    EACH_METHODS.has(call.expression.name.text)
+  ) {
+    return (
+      callback.parameters[0] === parameter &&
+      isRequest(call.expression.expression)
+    );
+  }
+  return (
+    ts.isIdentifier(parameter.name) &&
+    REQUEST_PARAMETER.test(parameter.name.text) &&
+    callersPassRequest(parameter)
+  );
+}
+
+/** Whether what stands behind `??` can add no fact: nothing, or a throw. */
+function addsNothing(expression) {
+  const node = unwrapped(expression);
+  return (
+    (ts.isArrayLiteralExpression(node) && node.elements.length === 0) ||
+    (ts.isObjectLiteralExpression(node) && node.properties.length === 0) ||
+    (ts.isIdentifier(node) && node.text === "undefined") ||
+    (ts.isCallExpression(node) && THROWING_HELPER.test(calleeName(node) ?? ""))
+  );
+}
+
 /** Whether a bound identifier holds a request, or a list of requests. */
 function bindsRequest(bound) {
   const parent = bound.parent;
@@ -313,18 +408,7 @@ function bindsRequest(bound) {
   }
   // `bound` is now an identifier's declaration, or a whole pattern.
   const declaration = ts.isIdentifier(bound) ? parent : bound.parent;
-  if (ts.isParameter(declaration)) {
-    const callback = declaration.parent;
-    const call = callback.parent;
-    return (
-      callback.parameters[0] === declaration &&
-      ts.isCallExpression(call) &&
-      call.arguments[0] === callback &&
-      ts.isPropertyAccessExpression(call.expression) &&
-      EACH_METHODS.has(call.expression.name.text) &&
-      isRequest(call.expression.expression)
-    );
-  }
+  if (ts.isParameter(declaration)) return parameterHoldsRequest(declaration);
   if (!ts.isVariableDeclaration(declaration)) return false;
   const loop = declaration.parent.parent;
   if (ts.isForOfStatement(loop)) return isRequest(loop.expression);
@@ -335,7 +419,8 @@ function bindsRequest(bound) {
 
 /**
  * Whether the expression is a request the engine put in a hole: decided by the
- * property it was read from, never by the name of a variable.
+ * property it was read from, or by the name of a helper's parameter, never by the
+ * name of a variable.
  */
 function isRequest(expression) {
   const node = unwrapped(expression);
@@ -347,7 +432,18 @@ function isRequest(expression) {
     const bound = declarationOf(node);
     return bound !== undefined && bindsRequest(bound);
   }
+  if (
+    ts.isBinaryExpression(node) &&
+    node.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken
+  ) {
+    return (
+      isRequest(node.left) && (isRequest(node.right) || addsNothing(node.right))
+    );
+  }
   if (!ts.isCallExpression(node)) return false;
+  if (PASSING_HELPER.test(calleeName(node) ?? "")) {
+    return node.arguments.length > 0 && isRequest(node.arguments[0]);
+  }
   const callee = node.expression;
   if (ts.isPropertyAccessExpression(callee)) {
     return (
@@ -360,6 +456,31 @@ function isRequest(expression) {
     callee.expression.getText().includes("decodeUnknown") &&
     node.arguments.length === 1 &&
     isRequest(node.arguments[0])
+  );
+}
+
+/** Whether a property is a fact's `kind`, taken from the request it answers. */
+function isRequestedKind(property) {
+  if (propertyName(property.name) !== "kind") return false;
+  const node = ts.isShorthandPropertyAssignment(property)
+    ? property.name
+    : ts.isPropertyAssignment(property)
+      ? unwrapped(property.initializer)
+      : undefined;
+  if (node === undefined) return false;
+  if (ts.isPropertyAccessExpression(node)) {
+    return node.name.text === "kind" && isRequest(node.expression);
+  }
+  const element = ts.isIdentifier(node)
+    ? declarationOf(node)?.parent
+    : undefined;
+  return (
+    element !== undefined &&
+    ts.isBindingElement(element) &&
+    ts.isObjectBindingPattern(element.parent) &&
+    element.dotDotDotToken === undefined &&
+    propertyName(element.propertyName ?? element.name) === "kind" &&
+    bindsRequest(element.parent)
   );
 }
 
@@ -379,22 +500,25 @@ function spreadOfAnswer(expression) {
     return node.properties.every((property, index) =>
       ts.isSpreadAssignment(property)
         ? spreadOfAnswer(property.expression)
-        : propertyName(property.name) !== "kind" || index < firstRequest,
+        : propertyName(property.name) !== "kind" ||
+          index < firstRequest ||
+          isRequestedKind(property),
     );
   }
   return isRequest(node);
 }
 
 /**
- * Whether a literal only answers a question's request: it spreads that request,
- * spreads no other fact, and writes no `kind` behind it.
+ * Whether a literal only answers a question's request: it spreads that request
+ * or takes its `kind` from it, spreads no other fact, and writes no other `kind`.
  */
 function answersRequest(node) {
   return (
     spreadOfAnswer(node) &&
-    node.properties.some(
-      (property) =>
-        ts.isSpreadAssignment(property) && isRequest(property.expression),
+    node.properties.some((property) =>
+      ts.isSpreadAssignment(property)
+        ? isRequest(property.expression)
+        : isRequestedKind(property),
     )
   );
 }
@@ -409,42 +533,16 @@ function exceptionAbove(lines, line) {
   return undefined;
 }
 
-function isEngineSpecifier(relativePath, specifier) {
-  if (specifier === ENGINE_PACKAGE) return true;
-  if (!specifier.startsWith(".")) return false;
-  const target = path.posix.join(path.posix.dirname(relativePath), specifier);
-  return target.startsWith(ENGINE_SOURCE) && !target.includes(".test-support");
+/** What an import of a resolver takes: its name, or the whole module. */
+function importedName(node) {
+  return node.moduleSpecifier === undefined
+    ? node.getText()
+    : `all of ${node.moduleSpecifier.getText()}`;
 }
 
-/** The resolvers a file imports from the engine, as values. */
-function importedResolvers(relativePath, sourceFile) {
-  return sourceFile.statements.flatMap((statement) => {
-    if (
-      !ts.isImportDeclaration(statement) ||
-      !isEngineSpecifier(relativePath, statement.moduleSpecifier.text)
-    ) {
-      return [];
-    }
-    const clause = statement.importClause;
-    const bindings = clause?.namedBindings;
-    if (
-      clause?.isTypeOnly ||
-      bindings === undefined ||
-      !ts.isNamedImports(bindings)
-    ) {
-      return [];
-    }
-    return bindings.elements.filter(
-      (element) =>
-        !element.isTypeOnly &&
-        RESOLVERS.has((element.propertyName ?? element.name).text),
-    );
-  });
-}
-
-function inspect(relativePath, source, shapes) {
-  const sourceFile = parse(relativePath, source);
-  const lines = source.split("\n");
+function inspect(sourceFile, shapes, resolvers) {
+  const relativePath = sourceFile.fileName;
+  const lines = sourceFile.text.split("\n");
   const lineOf = (node) =>
     sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line;
   const usedExceptions = new Set();
@@ -497,9 +595,9 @@ function inspect(relativePath, source, shapes) {
   });
   return {
     handWrittenFacts,
-    directEngineImports: importedResolvers(relativePath, sourceFile).map(
-      (node) => lineOf(node) + 1,
-    ),
+    directEngineImports: resolvers
+      .taken(relativePath, sourceFile)
+      .map((node) => `${lineOf(node) + 1}: ${importedName(node)}`),
     badExceptions,
     exceptions: usedExceptions.size,
   };
@@ -521,10 +619,57 @@ function baselineFailures(baseline, lineNumbers) {
               `${file}: ${lines.length} ${RULES[rule]}, ${allowed} allowed (lines ${lines.join(", ")}).`,
             ]
           : [
-              `${file}: ${lines.length} ${RULES[rule]}, ${allowed} listed. Run "pnpm check:test-table-facts --shrink".`,
+              `${file}: ${lines.length} ${RULES[rule]}, ${allowed} listed. ` +
+                `${lines.length === 0 ? "Delete" : "Lower"} the line "${file}": ${allowed} under "${rule}" in ${BASELINE_PATH}, ` +
+                `or run "pnpm check:test-table-facts --shrink".`,
             ];
       });
   });
+}
+
+/** The list as it is written: one entry per line, sorted by file. */
+function baselineText(baseline) {
+  const sorted = Object.fromEntries(
+    Object.keys(RULES).map((rule) => [
+      rule,
+      Object.fromEntries(
+        Object.entries(baseline[rule] ?? {}).sort(([left], [right]) =>
+          left < right ? -1 : 1,
+        ),
+      ),
+    ]),
+  );
+  return `${JSON.stringify(sorted, null, 2)}\n`;
+}
+
+/** The list, or what to do when a merge left it unreadable. */
+function readBaseline(text) {
+  if (/^(?:<{7}|={7}|>{7}|\|{7})/m.test(text)) {
+    return {
+      problem:
+        `${BASELINE_PATH} holds merge conflict markers. Resolve the conflict, ` +
+        'then run "pnpm check:test-table-facts --shrink".',
+    };
+  }
+  try {
+    return { baseline: JSON.parse(text) };
+  } catch (error) {
+    return {
+      problem:
+        `${BASELINE_PATH} is not valid JSON: ${error.message}. Repair it, ` +
+        'then run "pnpm check:test-table-facts --shrink".',
+    };
+  }
+}
+
+/** A merge can leave a file listed twice, of which JSON keeps only the last. */
+function layoutFailures(text) {
+  return text === baselineText(JSON.parse(text))
+    ? []
+    : [
+        `${BASELINE_PATH} must hold one line per file, sorted, and no file twice. ` +
+          'Run "pnpm check:test-table-facts --shrink".',
+      ];
 }
 
 /** The listed counts, lowered to the real ones. Never adds or raises one. */
@@ -568,8 +713,12 @@ function refreshed(baseline, lineNumbers) {
 }
 
 /** What the check prints. The advice is only for something newly written. */
-function report(baseline, { lineNumbers, badExceptions, exceptions }) {
+function report(text, { lineNumbers, badExceptions, exceptions, badExamples }) {
+  const { baseline, problem } = readBaseline(text);
+  if (problem !== undefined) return { passed: false, text: problem };
   const failures = [
+    ...badExamples,
+    ...layoutFailures(text),
     ...baselineFailures(baseline, lineNumbers),
     ...badExceptions,
   ];
@@ -593,40 +742,86 @@ function report(baseline, { lineNumbers, badExceptions, exceptions }) {
   };
 }
 
-function testFiles(directory) {
-  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    const absolutePath = path.join(directory, entry.name);
-    if (entry.isDirectory()) {
-      return entry.name === "node_modules" || entry.name === "dist"
-        ? []
-        : testFiles(absolutePath);
-    }
-    return entry.name.endsWith(".test.ts") &&
-      !entry.name.endsWith(".mbt.test.ts")
-      ? [absolutePath]
-      : [];
-  });
+function isScanned(file) {
+  const packageName = file.split("/")[1];
+  if (file.endsWith(MBT_SUFFIX)) return true;
+  return file.endsWith(SUPPORT_SUFFIX)
+    ? packageName !== "mcp"
+    : file.endsWith(".test.ts") && TEST_PACKAGES.includes(packageName);
+}
+
+function scannedFiles(directory) {
+  return fs
+    .readdirSync(path.join(ROOT, directory), { withFileTypes: true })
+    .flatMap((entry) => {
+      const file = `${directory}/${entry.name}`;
+      if (entry.isDirectory()) {
+        return entry.name === "node_modules" || entry.name === "dist"
+          ? []
+          : scannedFiles(file);
+      }
+      return isScanned(file) ? [file] : [];
+    });
+}
+
+/** The files that the advice sends an author to: none may break a rule. */
+const EXAMPLES = [...new Set(ADVICE.match(/packages\/[\w./-]+\.ts\b/g))].filter(
+  (file) => file !== BASELINE_PATH,
+);
+
+function exampleFailures(file, result) {
+  return Object.keys(RULES)
+    .filter((rule) => result[rule].length > 0)
+    .map(
+      (rule) =>
+        `The advice of this check names ${file}, which has ${RULES[rule]} (lines ${result[rule].join(", ")}). Name a clean example.`,
+    );
+}
+
+function readParsed(file) {
+  return parse(file, fs.readFileSync(path.join(ROOT, file), "utf8"));
 }
 
 function scan() {
   const shapes = requiredFactShapes(
     fs.readFileSync(path.join(ROOT, FACT_TYPES_PATH), "utf8"),
   );
+  const files = [...new Set([...scannedFiles("packages"), ...EXAMPLES])];
+  const supportFiles = new Map(
+    files
+      .filter((file) => file.endsWith(SUPPORT_SUFFIX))
+      .map((file) => [file, readParsed(file)]),
+  );
+  const resolvers = resolverIndex({
+    engineNames: requiredEntryPoints(ENTRY_MODULES.map(readParsed)),
+    supportFiles,
+    readModule: (file) =>
+      fs.existsSync(path.join(ROOT, file)) ? readParsed(file) : undefined,
+    packageExports: JSON.parse(
+      fs.readFileSync(
+        path.join(ROOT, ENGINE_DIRECTORY, "package.json"),
+        "utf8",
+      ),
+    ).exports,
+  });
   const lineNumbers = { handWrittenFacts: {}, directEngineImports: {} };
   const badExceptions = [];
+  const badExamples = [];
   let exceptions = 0;
-  for (const absolutePath of PACKAGES.flatMap((name) =>
-    testFiles(path.join(ROOT, "packages", name)),
-  )) {
-    const file = path.relative(ROOT, absolutePath).replaceAll("\\", "/");
-    const result = inspect(file, fs.readFileSync(absolutePath, "utf8"), shapes);
+  for (const file of files) {
+    const sourceFile = supportFiles.get(file) ?? readParsed(file);
+    const result = inspect(sourceFile, shapes, resolvers);
+    if (EXAMPLES.includes(file)) {
+      badExamples.push(...exampleFailures(file, result));
+    }
+    if (!isScanned(file)) continue;
     for (const rule of Object.keys(RULES)) {
       if (result[rule].length > 0) lineNumbers[rule][file] = result[rule];
     }
     badExceptions.push(...result.badExceptions);
     exceptions += result.exceptions;
   }
-  return { lineNumbers, badExceptions, exceptions };
+  return { lineNumbers, badExceptions, exceptions, badExamples };
 }
 
 function runSelfTest() {
@@ -653,7 +848,10 @@ function runSelfTest() {
   );
 
   const file = "packages/mcp/src/a.test.ts";
-  const facts = (source) => inspect(file, source, shapes).handWrittenFacts;
+  const noResolvers = { taken: () => [] };
+  const inspected = (source, from = file) =>
+    inspect(parse(from, source), shapes, noResolvers);
+  const facts = (source) => inspected(source).handWrittenFacts;
   assert.deepEqual(
     facts('const a = { kind: "distance", targetId, feet: 5 };'),
     [1],
@@ -707,6 +905,19 @@ function runSelfTest() {
     "fill({ spatialFacts: [{ ...Schema.decodeUnknownSync(S)(hole.sightRequest), targetId }] });",
     "fill({ spatialFacts: [{ ...hole.sightRequest, ...(far ? { feet: 5 } : {}) }] });",
     "const asked = hole.sightRequest; fill({ spatialFacts: [{ ...asked, targetId }] });",
+    "const answer = (request, targetId) => ({ spatialFacts: [{ ...request, targetId }] });",
+    "function answer(id, sightRequest) { return { spatialFacts: [{ ...sightRequest, id }] }; } answer(id, hole.sightRequest);",
+    "const answer = (request) => ({ spatialFacts: [{ ...request }] }); const again = (request) => answer(request);",
+    "const answer = (request) => answer(request) ?? { spatialFacts: [{ ...request }] };",
+    "fill({ spatialFacts: [{ ...required(hole.sightRequest), targetId }] });",
+    "const asked = required(hole.sightRequest); fill({ spatialFacts: [{ ...asked }] });",
+    'const asked = hole.sightRequest ?? fail("none"); fill({ spatialFacts: [{ ...asked, targetId }] });',
+    "fill({ spatialFacts: (hole.rangeRequests ?? []).map((one) => ({ ...one })) });",
+    "(hole.rangeRequests ?? []).map((one) => ({ spatialFacts: [{ ...one }] }));",
+    "const { kind, feet } = hole.sightRequest; fill({ spatialFacts: [{ kind, feet, ...(far ? { seen } : {}) }] });",
+    "const { kind: asked } = hole.sightRequest; fill({ spatialFacts: [{ kind: asked, targetId }] });",
+    "fill({ spatialFacts: [{ kind: hole.sightRequest.kind, targetId }] });",
+    "hole.rangeRequests.map(({ kind, id }) => ({ spatialFacts: [{ kind, id }] }));",
     'fill({ spatialFacts: [{ kind: "near", ...hole.sightRequest, targetId }] });',
     "const { sightRequest: asked } = hole; fill({ spatialFacts: [{ ...asked }] });",
     "const { feet, ...rest } = hole.sightRequest; fill({ spatialFacts: [{ ...rest }] });",
@@ -722,7 +933,19 @@ function runSelfTest() {
     "fill({ spatialFacts: [{ ...near, targetId }] });",
     "fill({ spatialFacts: [{ ...request, targetId }] });",
     "const request = nearRequest(); fill({ spatialFacts: [{ ...request }] });",
-    "const help = (request) => fill({ spatialFacts: [{ ...request }] });",
+    "const help = (asked) => fill({ spatialFacts: [{ ...asked }] });",
+    "const help = (request) => fill({ spatialFacts: [{ ...request }] }); help(near);",
+    "function help(id, request) { fill({ spatialFacts: [{ ...request }] }); } kit.help(hole.sightRequest, near);",
+    "fill({ spatialFacts: [{ ...(hole.sightRequest ?? near), targetId }] });",
+    "fill({ spatialFacts: [{ ...(near ?? hole.sightRequest), targetId }] });",
+    "fill({ spatialFacts: [{ ...required(near), targetId }] });",
+    // A `kind` from something other than the request.
+    "const { kind } = near; fill({ spatialFacts: [{ kind, targetId }] });",
+    "const { feet: kind } = hole.sightRequest; fill({ spatialFacts: [{ kind, targetId }] });",
+    "fill({ spatialFacts: [{ kind: hole.kind, targetId }] });",
+    "const { kind } = hole.sightRequest; fill({ spatialFacts: [{ kind, ...near }] });",
+    // `thrown...` is no helper that throws.
+    "fill({ spatialFacts: [{ ...(hole.sightRequest ?? thrownWeaponLandingFactsForTest(hole)) }] });",
     "others.map((request) => ({ spatialFacts: [{ ...request }] }));",
     "const { sight: sightRequest } = hole; fill({ spatialFacts: [{ ...sightRequest }] });",
     "fill({ spatialFacts: [{ ...hole.attack.selection, targetId }] });",
@@ -739,55 +962,56 @@ function runSelfTest() {
     counts(source);
   }
 
-  const excepted = inspect(
-    file,
+  const excepted = inspected(
     '// refused-fact: the target is out of reach.\nconst a = { kind: "cover" };',
-    shapes,
   );
   assert.deepEqual(excepted.handWrittenFacts, []);
   assert.deepEqual(excepted.badExceptions, []);
   assert.match(
-    inspect(file, '// refused-fact\nconst a = { kind: "cover" };', shapes)
-      .badExceptions[0],
+    inspected('// refused-fact\nconst a = { kind: "cover" };').badExceptions[0],
     /<reason>/,
   );
   assert.match(
-    inspect(file, "// refused-fact: nothing here.\nconst a = 1;", shapes)
-      .badExceptions[0],
+    inspected("// refused-fact: nothing here.\nconst a = 1;").badExceptions[0],
     /covers no table fact\. It belongs on the line directly above/,
   );
   assert.equal(excepted.exceptions, 1);
 
-  const imports = (source, from = file) =>
-    inspect(from, source, shapes).directEngineImports.length;
-  assert.equal(
-    imports(
-      'import { resolveBattleSubject, resolveBattleInterrupt as r } from "@dnd/battle-runtime";',
+  runResolverSelfTest(parse);
+  assert.deepEqual(
+    inspect(
+      parse(file, '\nimport { endTurn as end } from "a";\nexport * from "b";'),
+      shapes,
+      {
+        taken: (from, { statements: [named, whole] }) =>
+          from === file
+            ? [...named.importClause.namedBindings.elements, whole]
+            : [],
+      },
+    ).directEngineImports,
+    ["2: endTurn as end", '3: all of "b"'],
+  );
+  assert.deepEqual(
+    baselineFailures(
+      {},
+      { handWrittenFacts: {}, directEngineImports: { a: ["2: endTurn"] } },
     ),
-    2,
+    ["a: 1 imports of the engine's resolver, 0 allowed (lines 2: endTurn)."],
   );
-  assert.equal(
-    imports(
-      'import { resolveBattleSubject } from "../index.ts";',
-      "packages/battle-runtime/src/battle-reducer/a.test.ts",
-    ),
-    1,
-  );
-  assert.equal(
-    imports(
-      'import { resolveBattleSubject } from "./battle-runtime.test-support.ts";',
-      "packages/battle-runtime/src/a.test.ts",
-    ),
-    0,
-  );
-  assert.equal(
-    imports('import type { resolveBattleSubject } from "@dnd/battle-runtime";'),
-    0,
-  );
-  assert.equal(
-    imports('import { resolveBattleSubject } from "./index.ts";'),
-    0,
-  );
+
+  const scanned = {
+    "packages/battle-runtime/src/a.mbt.test.ts": true,
+    "packages/character-sheet-runtime/src/a.mbt.test.ts": true,
+    "packages/battle-runtime/src/a.test-support.ts": true,
+    "packages/battle-runtime/src/a.qnt-replay.test-support.ts": true,
+    "packages/mcp/src/a.test.ts": true,
+    "packages/mcp/src/a.test-support.ts": false,
+    "packages/character-sheet-runtime/src/a.test.ts": false,
+    "packages/battle-runtime/src/a.ts": false,
+  };
+  for (const [name, expected] of Object.entries(scanned)) {
+    assert.equal(isScanned(name), expected, name);
+  }
 
   const baseline = { handWrittenFacts: { a: 2, gone: 1 } };
   const found = (counts) => ({
@@ -803,7 +1027,36 @@ function runSelfTest() {
       .length,
     2,
   );
-  assert.equal(baselineFailures(baseline, found({ a: [1] })).length, 2);
+  // A stale entry names the line to edit and its file.
+  const stale = baselineFailures(baseline, found({ a: [1] }));
+  assert.equal(stale.length, 2);
+  for (const [index, edit] of [
+    'Lower the line "a": 2',
+    'Delete the line "gone": 1',
+  ].entries()) {
+    assert.ok(
+      stale[index].includes(
+        `${edit} under "handWrittenFacts" in ${BASELINE_PATH}, or run`,
+      ),
+    );
+  }
+
+  assert.deepEqual(layoutFailures(baselineText(baseline)), []);
+  assert.equal(
+    baselineText({ handWrittenFacts: { b: 1, a: 2 } }),
+    baselineText({ handWrittenFacts: { a: 2, b: 1 } }),
+  );
+  for (const broken of [
+    baselineText(baseline).replace('"gone"', '"a"'),
+    baselineText(baseline).replace('"gone"', '"Gone"'),
+    JSON.stringify(baseline),
+  ]) {
+    assert.match(
+      layoutFailures(broken)[0],
+      /baseline\.json must hold one line/,
+    );
+  }
+
   assert.deepEqual(
     shrunk(baseline, found({ a: [1, 2, 3], new: [1] })).handWrittenFacts,
     { a: 2 },
@@ -817,17 +1070,58 @@ function runSelfTest() {
   assert.match(refresh.text, /by hand: 3 listed before, 4 now\./);
 
   const said = (counts) =>
-    report(baseline, {
+    report(baselineText(baseline), {
       lineNumbers: found(counts),
       badExceptions: [],
+      badExamples: [],
       exceptions: 3,
     });
   const added = said({ a: [1, 2, 3], gone: [3] }).text;
-  assert.match(added, /attackSubject .*reportsAsAsked /);
+  assert.match(added, /activations .*damageSourceFactsAsAsked /);
+  assert.match(
+    added,
+    /carry no request.*open issue.*integrator adds the count/,
+  );
+  assert.match(added, /end a turn.*command: "endTurn", actorId/);
   assert.match(added, /Renamed a file\? Rename its entry/);
   assert.doesNotMatch(added, /--refresh/);
-  assert.doesNotMatch(said({ a: [1], gone: [3] }).text, /attackSubject/);
+  assert.doesNotMatch(
+    said({ a: [1], gone: [3] }).text,
+    /damageSourceFactsAsAsked/,
+  );
   assert.match(said({ a: [1, 2], gone: [3] }).text, /exceptions: 3\./);
+
+  const clean = {
+    lineNumbers: found({ a: [1, 2], gone: [3] }),
+    badExceptions: [],
+    badExamples: [],
+    exceptions: 0,
+  };
+  const listed = baselineText(baseline);
+  assert.equal(report(listed, clean).passed, true);
+  // A list in another layout fails although every count is right.
+  const twice = report(listed.replace('"a": 2', '"a": 9,\n    "a": 2'), clean);
+  assert.equal(twice.passed, false);
+  assert.match(twice.text, /no file twice/);
+  for (const [unreadable, advice] of [
+    [`<<<<<<< HEAD\n${listed}=======\n${listed}>>>>>>> b\n`, /Resolve the con/],
+    [listed.slice(1), /is not valid JSON.*Repair it/],
+  ]) {
+    const said = report(unreadable, clean);
+    assert.equal(said.passed, false);
+    assert.match(said.text, advice);
+    assert.match(said.text, /then run "pnpm check:test-table-facts --shrink"/);
+  }
+
+  assert.equal(EXAMPLES.length, 4);
+  const example = { handWrittenFacts: [], directEngineImports: [7] };
+  assert.match(exampleFailures("b.ts", example)[0], /names b\.ts.*lines 7/);
+  example.directEngineImports = [];
+  assert.deepEqual(exampleFailures("b.ts", example), []);
+  assert.equal(
+    report(listed, { ...clean, badExamples: ["bad"] }).passed,
+    false,
+  );
 }
 
 function main(args) {
@@ -840,26 +1134,30 @@ function main(args) {
     return;
   }
   const baselinePath = path.join(ROOT, BASELINE_PATH);
-  let baseline = JSON.parse(fs.readFileSync(baselinePath, "utf8"));
+  let text = fs.readFileSync(baselinePath, "utf8");
+  const { baseline, problem } = readBaseline(text);
+  if (problem !== undefined) {
+    console.error(problem);
+    process.exitCode = 1;
+    return;
+  }
   // Throws when a named fact type is gone, before either option writes.
   const scanned = scan();
-  const write = () =>
-    fs.writeFileSync(baselinePath, `${JSON.stringify(baseline, null, 2)}\n`);
-  if (option === "--shrink") {
-    baseline = shrunk(baseline, scanned.lineNumbers);
-    write();
-  }
+  const write = (list) => {
+    text = baselineText(list);
+    fs.writeFileSync(baselinePath, text);
+  };
+  if (option === "--shrink") write(shrunk(baseline, scanned.lineNumbers));
   if (option === "--refresh") {
     const refresh = refreshed(baseline, scanned.lineNumbers);
-    baseline = refresh.list;
-    write();
+    write(refresh.list);
     console.log(refresh.text);
   }
-  const { passed, text } = report(baseline, scanned);
-  if (passed) {
-    console.log(text);
+  const result = report(text, scanned);
+  if (result.passed) {
+    console.log(result.text);
   } else {
-    console.error(text);
+    console.error(result.text);
     process.exitCode = 1;
   }
 }

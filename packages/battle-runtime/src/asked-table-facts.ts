@@ -19,7 +19,6 @@ import type {
   BattleTargetSpatialFact,
 } from "./battle-state-execution.ts";
 import { factAnswersRequest } from "./battle-reducer/chosen-target-fact.ts";
-import { COMPANION_TOUCH_DELIVERY_TARGET_LABEL } from "./companion-subjects.ts";
 import type { BattleAttackExecutionSelection } from "./battle-subjects.ts";
 
 type TableFact =
@@ -416,7 +415,7 @@ const FACTS_BY_FIELD: FactsByField<BattleHole> = {
     "trigger",
     "eligibleResponders",
     "sourceTurn",
-    // A Sphere of targets: see UNNAMED_FACTS.
+    // A Sphere of targets: sphereTargetsFactRequest asks for it.
     "spatialTargeting",
     "speedKinds",
   ),
@@ -428,6 +427,11 @@ const FACTS_BY_FIELD: FactsByField<BattleHole> = {
     ...factsByField(request, SPELL_TARGET_FACTS),
   ],
   requiresKnownWillingTargets: () => ["spellTargetKnownWilling"],
+  // A Touch spell that a familiar delivers asks these of its target.
+  requiresKnownWillingTarget: () => ["spellTargetKnownWilling"],
+  asksWhetherTargetIsWilling: () => ["spellTargetKnownWilling"],
+  requiresSpiritDecision: () => ["spellTargetSpiritDecision"],
+  sphereTargetsFactRequest: kindOf,
   requiresCasterSight: () => ["casterSightFacts"],
   spellAttackFactRequests: kindsAndFieldsOf,
   spellLeapTargetSpatialFactRequest: (request) => [
@@ -446,7 +450,8 @@ const FACTS_BY_FIELD: FactsByField<BattleHole> = {
     ...factsByField(request, OBJECT_CONTACT_FACTS),
   ],
   targetSpatialFactRequest: ({ kind }) =>
-    kind === "spatialMeleeSpellAttackProxyTargetWithinReach"
+    kind === "spatialMeleeSpellAttackProxyTargetWithinReach" ||
+    kind === "spawnedCompanionTouchSpellTarget"
       ? [kind, `${kind}.cover`]
       : [kind],
   // A spell's list of creatures has no fact of its own for the sight of them.
@@ -670,42 +675,6 @@ const reactionReports = (fill: BattleFill) =>
   );
 
 /**
- * Facts that the engine still needs and that their question can't name yet. An
- * entry goes when the question names the fact: asked-table-facts.test.ts then
- * fails.
- */
-export const UNNAMED_FACTS: readonly {
-  readonly fact: AskedTableFact;
-  readonly at: string;
-  readonly isNeededBy: (hole: BattleHole) => boolean;
-}[] = [
-  {
-    fact: "spellTargetsInPointOriginSphere",
-    at: "healing in a Sphere",
-    isNeededBy: (hole) =>
-      hole.kind === "spellTargetList" &&
-      hole.spatialTargeting.kind === "pointOriginSphere",
-  },
-  {
-    fact: "spawnedCompanionTouchSpellTarget",
-    at: "a familiar that delivers a Touch spell",
-    isNeededBy: deliversTouchSpell,
-  },
-  {
-    fact: "spawnedCompanionTouchSpellTarget.cover",
-    at: "the cover from such a familiar",
-    isNeededBy: deliversTouchSpell,
-  },
-];
-
-function deliversTouchSpell(hole: BattleHole): boolean {
-  return (
-    hole.kind === "targetChoice" &&
-    hole.label === COMPANION_TOUCH_DELIVERY_TARGET_LABEL
-  );
-}
-
-/**
  * An Opportunity Attack has no question for its target, so these come with the
  * decision to take it, as the tools say of the straight move.
  */
@@ -737,9 +706,6 @@ export function unaskedTableFactIssue(
   const asked = new Set<string>([
     ...tableFactsAskedBy(hole),
     ...(standing === undefined ? [] : tableFactsSaidBy(standing)),
-    ...UNNAMED_FACTS.flatMap(({ fact, isNeededBy }) =>
-      isNeededBy(hole) ? [fact] : [],
-    ),
   ]);
   const unasked =
     tableFactsSaidBy(fill).find((fact) => !asked.has(fact)) ??

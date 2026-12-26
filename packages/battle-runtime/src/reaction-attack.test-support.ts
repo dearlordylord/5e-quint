@@ -96,11 +96,14 @@ export function beginReaction(
   targetState?: (state: BattleState) => BattleState,
   retaliationWitness = false,
   weapon: string = WEAPON,
+  /** The battle, when not the usual one of the kind. */
+  battle?: BattleState,
 ) {
   const initial =
-    kind === "retaliationAttack"
+    battle ??
+    (kind === "retaliationAttack"
       ? retaliationBattle()
-      : fighterVsGoblinBattle(grazeSeed);
+      : fighterVsGoblinBattle(grazeSeed));
   const state = targetState === undefined ? initial : targetState(initial);
   const selection = attackExecutionSelectionForSubjectForTest(
     fighterAttackSubject(state, weapon),

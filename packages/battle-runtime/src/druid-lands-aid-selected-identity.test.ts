@@ -248,7 +248,7 @@ defineSelectedIdentityReplayWitness({
           actionName: "doRejectMissingAreaMembership",
           discover: () => {
             const state = landsAidBattle();
-            recordInvalidResult(
+            expectRefusal(
               resolveLandsAid(state, {
                 outcomes: [
                   {
@@ -262,6 +262,7 @@ defineSelectedIdentityReplayWitness({
                 damageRolls: [4, 4],
                 healingRolls: [3, 4],
               }),
+              "The Sphere area requires a creature available for the mandatory healing target.",
             );
             return projectBattleState(state, "rejectMissingAreaMembership");
           },
@@ -278,7 +279,7 @@ defineSelectedIdentityReplayWitness({
           actionName: "doRejectDuplicateSaveFill",
           discover: () => {
             const state = landsAidBattle();
-            recordInvalidResult(
+            expectRefusal(
               resolveLandsAid(state, {
                 outcomes: [
                   {
@@ -297,6 +298,7 @@ defineSelectedIdentityReplayWitness({
                 damageRolls: [4, 4],
                 healingRolls: [3, 4],
               }),
+              "Magic Action damage and healing target Saving Throw was filled twice.",
             );
             return projectBattleState(state, "rejectDuplicateSaveFill");
           },
@@ -313,7 +315,7 @@ defineSelectedIdentityReplayWitness({
           actionName: "doRejectInvalidHealingTarget",
           discover: () => {
             const state = landsAidBattle();
-            recordInvalidResult(
+            expectRefusal(
               resolveLandsAid(state, {
                 outcomes: [
                   {
@@ -327,6 +329,7 @@ defineSelectedIdentityReplayWitness({
                 damageRolls: [4, 4],
                 healingRolls: [3, 4],
               }),
+              "Magic Action damage and healing target must be in the supplied Sphere area.",
             );
             return projectBattleState(state, "rejectInvalidHealingTarget");
           },
@@ -343,7 +346,7 @@ defineSelectedIdentityReplayWitness({
           actionName: "doRejectInvalidDamageRoll",
           discover: () => {
             const state = landsAidBattle();
-            recordInvalidResult(
+            expectRefusal(
               resolveLandsAid(state, {
                 outcomes: [
                   {
@@ -357,6 +360,7 @@ defineSelectedIdentityReplayWitness({
                 damageRolls: [4],
                 healingRolls: [3, 4],
               }),
+              "filled dice count does not match current phase",
             );
             return projectBattleState(state, "rejectInvalidDamageRoll");
           },
@@ -373,7 +377,7 @@ defineSelectedIdentityReplayWitness({
           actionName: "doRejectInvalidHealingRoll",
           discover: () => {
             const state = landsAidBattle();
-            recordInvalidResult(
+            expectRefusal(
               resolveLandsAid(state, {
                 outcomes: [
                   {
@@ -387,6 +391,7 @@ defineSelectedIdentityReplayWitness({
                 damageRolls: [4, 4],
                 healingRolls: [3, 7],
               }),
+              "filled die roll 7 is outside d6",
             );
             return projectBattleState(state, "rejectInvalidHealingRoll");
           },
@@ -612,10 +617,12 @@ function recordResolvedState(result: BattleResolutionResult): BattleState {
   return result.state;
 }
 
-function recordInvalidResult(result: BattleResolutionResult): void {
-  if (result.tag !== "invalid") {
-    throw new Error(`Expected Land's Aid to reject: ${result.tag}`);
-  }
+function expectRefusal(result: BattleResolutionResult, message: string): void {
+  expect(result).toMatchObject({
+    tag: "invalid",
+    reason: "invalidFill",
+    message: expect.stringContaining(message),
+  });
 }
 
 function currentHp(state: BattleState, combatantId: CombatantId): number {

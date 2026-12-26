@@ -7,6 +7,7 @@ const {
   findViolations,
   validateWitnessGates,
 } = require("./rules-kernel-coverage-witness-gates.cjs");
+const { parityWitnessKinds } = require("./evidence-witness-kind-config.cjs");
 
 const productionFiles = {
   "packages/sample/package.json": JSON.stringify({
@@ -135,13 +136,19 @@ function witnessPath(name) {
   return `packages/sample/src/${name}.mbt.test.ts`;
 }
 
-function obligation(id, name, spec, owners = ["spec/owner.qnt"]) {
+function obligation(
+  id,
+  name,
+  spec,
+  owners = ["spec/owner.qnt"],
+  kind = "focused-mbt",
+) {
   return {
     id,
     qntOwners: owners,
     parityWitnesses: [
       {
-        kind: "focused-mbt",
+        kind,
         ownerPath: witnessPath(name),
         qntSpecPath: `spec/${spec}.mbt.qnt`,
       },
@@ -188,11 +195,12 @@ function testProductionImportGate(rootPath) {
       .map((name) => `${name} ${witnessPath(name)}`)
       .sort(),
   );
-  const replay = obligation("REPLAY", "noImport", "copy");
-  replay.parityWitnesses[0].kind = "deterministic-qnt-replay";
-  const replayViolations = findViolations(rootPath, [replay]);
-  assert.equal(replayViolations.engineLess.size, 1);
-  assert.equal(replayViolations.disconnected.size, 0);
+  const ofKind = (kind) =>
+    findViolations(rootPath, [
+      obligation("KIND", "noImport", "direct", undefined, kind),
+    ]).engineLess.size;
+  assert.equal(ofKind("deterministic-qnt-replay"), 1);
+  assert.equal(ofKind("runtime-test"), 0);
 }
 
 function testOwnerReachabilityGate(rootPath) {
@@ -216,26 +224,54 @@ function testOwnerReachabilityGate(rootPath) {
   );
 }
 
+function testOwnerReachabilityCoversEveryKind(rootPath) {
+  for (const kind of parityWitnessKinds) {
+    const violations = (spec) =>
+      findViolations(rootPath, [
+        obligation("KIND", "direct", spec, undefined, kind),
+      ]).disconnected;
+    assert.deepEqual(
+      [...violations("copy")],
+      [`KIND ${witnessPath("direct")} spec/copy.mbt.qnt`],
+      kind,
+    );
+    assert.equal(violations("transitive").size, 0, kind);
+  }
+  const withoutSpec = obligation("NONE", "direct", "copy");
+  withoutSpec.parityWitnesses = [
+    { kind: "runtime-test", ownerPath: witnessPath("direct") },
+  ];
+  assert.equal(findViolations(rootPath, [withoutSpec]).disconnected.size, 0);
+}
+
 function testShrinkingLists(rootPath) {
+  for (const kind of ["focused-mbt", "deterministic-qnt-replay"]) {
+    testShrinkingListsOf(rootPath, kind);
+  }
+}
+
+function testShrinkingListsOf(rootPath, kind) {
+  const claimOf = (id, name, spec) =>
+    obligation(id, name, spec, undefined, kind);
   const engineLess = `OLD ${witnessPath("noImport")}`;
   const disconnected = `OLD ${witnessPath("noImport")} spec/copy.mbt.qnt`;
   const legacy = { engineLess: [engineLess], disconnected: [disconnected] };
   const issues = (obligations, lists = legacy) =>
     validateWitnessGates({ rootPath, obligations, legacy: lists });
-  const listed = obligation("OLD", "noImport", "copy");
+  const listed = claimOf("OLD", "noImport", "copy");
 
   assert.deepEqual(issues([listed]), []);
 
   // A listed file does not cover the same file under another obligation.
-  const newClaim = issues([listed, obligation("NEW", "noImport", "copy")]);
+  const newClaim = issues([listed, claimOf("NEW", "noImport", "copy")]);
   assert.equal(newClaim.length, 2);
   assert.match(newClaim[0], /^Production Import Gate: "NEW /);
   assert.match(newClaim[1], /^QNT Owner Reachability Gate: "NEW /);
 
   const staleCases = {
-    fixed: [obligation("OLD", "direct", "direct")],
+    fixed: [claimOf("OLD", "direct", "direct")],
     claimGone: [],
-    fileGone: [obligation("OLD", "deleted", "copy")],
+    fileGone: [claimOf("OLD", "deleted", "copy")],
   };
   for (const [label, obligations] of Object.entries(staleCases)) {
     const stale = issues(obligations).filter((issue) =>
@@ -265,6 +301,7 @@ function runSelfTest() {
   const rootPath = writeFixture();
   testProductionImportGate(rootPath);
   testOwnerReachabilityGate(rootPath);
+  testOwnerReachabilityCoversEveryKind(rootPath);
   testShrinkingLists(rootPath);
   fs.rmSync(rootPath, { recursive: true, force: true });
 }

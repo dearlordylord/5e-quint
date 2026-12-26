@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 246,
-      "numerator": 241,
+      "denominator": 247,
+      "numerator": 242,
       "percent": "98%"
     },
     "qntProofCoverage": {
-      "denominator": 246,
-      "numerator": 235,
+      "denominator": 247,
+      "numerator": 236,
       "percent": "95.5%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 292,
-      "numerator": 268,
+      "denominator": 293,
+      "numerator": 269,
       "percent": "91.8%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 292,
-      "numerator": 290,
+      "denominator": 293,
+      "numerator": 291,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "86.7%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 246,
-      "numerator": 241,
+      "denominator": 247,
+      "numerator": 242,
       "percent": "98%"
     },
     "runtimeParityCoverage": {
-      "denominator": 246,
-      "numerator": 241,
+      "denominator": 247,
+      "numerator": 242,
       "percent": "98%"
     },
     "selectedIdentityReplayCoverage": {
@@ -11080,7 +11080,7 @@
         "packages/character-creation-runtime/src/finalization.ts",
         "packages/character-creation-runtime/src/support-gates.ts"
       ],
-      "sourceBoundary": "Character Creation consumes the selected species' species_ancestry_benefit_choice trait. It discovers one benefit choice hole keyed by the trait's own choice key, admits only the Surface-listed options, and retains the selected benefit as CharacterBuild speciesChoiceFacts. The benefits' effects are not in battle, so the trait's use-count resource is no CharacterBuild resource yet.",
+      "sourceBoundary": "Character Creation consumes the selected species' species_ancestry_benefit_choice trait. It discovers one benefit choice hole keyed by the trait's own choice key, admits only the Surface-listed options, and retains the selected benefit as CharacterBuild speciesChoiceFacts. The trait's use-count resource is a CharacterBuild resource only when the chosen benefit runs in a battle.",
       "taskRefs": [
         "SPECIES-GOLIATH-GIANT-ANCESTRY"
       ],
@@ -11129,18 +11129,49 @@
           "ownerPath": "packages/mcp/src/paladin-lay-on-hands.test.ts"
         }
       ]
+    },
+    {
+      "id": "unit-feature.giant-ancestry-after-hit",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/battle-reducer/giant-ancestry-after-hit.ts",
+        "packages/battle-runtime/src/battle-reducer/hills-tumble.ts"
+      ],
+      "sourceBoundary": "Species trait Unit authored as a species_ancestry_benefit_choice whose chosen option carries an afterHit record: extra damage dice and a damage type, a Speed reduction until the start of the creature's next turn, or a condition with a largest target size. The battle offers the benefit at each hit with an attack roll while a use is left: the dice join the hit's damage roll, the Speed reduction needs damage dealt, and the condition comes once the damage is dealt. Spell attacks and hits on objects don't offer it, nor does Tumble a creature immune to Prone.",
+      "taskRefs": [
+        "SPECIES-GOLIATH-GIANT-ANCESTRY-AFTER-HIT"
+      ],
+      "title": "Unit feature offers a species trait's chosen benefit when the creature hits with an attack roll, spending one of its Proficiency Bonus uses: extra damage dice with the hit, a Speed reduction, or the Prone condition",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/goliath-giant-ancestry-sdk.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/mcp/src/giant-ancestry-after-hit-play.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 292,
-        "numerator": 268,
+        "denominator": 293,
+        "numerator": 269,
         "percent": "91.8%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 292,
-        "numerator": 290,
+        "denominator": 293,
+        "numerator": 291,
         "percent": "99.3%"
       }
     },
@@ -16206,6 +16237,22 @@
         "profileKind": "bonus-action",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+          }
+        ],
+        "profileId": "unit-feature.giant-ancestry-after-hit",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt"
         ]
       }
     ],
@@ -26158,7 +26205,9 @@
         "sourceRecordPath": "packages/surface/content/species_goliath_giant_ancestry.json",
         "support": {
           "profileIds": [
-            "character-creation.species-ancestry-benefit-choice"
+            "character-creation.species-ancestry-benefit-choice",
+            "character-sheet.class-feature-use-count-resource",
+            "unit-feature.giant-ancestry-after-hit"
           ],
           "tag": "profile-subset-supported"
         },
@@ -32478,6 +32527,22 @@
         "character-creation.skill-expertise-choice"
       ],
       "taskId": "AT-L1-03S"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Giant Ancestry after-hit Quint facts cover uses equal to the Proficiency Bonus, a Long Rest refill, Fire's Burn and Frost's Chill dice on a hit with an attack roll, Chill's Speed reduction that needs damage and doesn't add up, and Hill's Tumble on a Large or smaller target once damage is dealt.",
+      "profileIds": [
+        "unit-feature.giant-ancestry-after-hit"
+      ],
+      "taskId": "SPECIES-GOLIATH-GIANT-ANCESTRY-AFTER-HIT"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Focused character-battle-runtime tests and an MCP play on both surfaces cover created Goliaths with Fire's Burn, Frost's Chill and Hill's Tumble: each offered on a hit and spent when taken, none at 0 uses, two Chills lowering the Speed once, Burn's die doubled by a Critical Hit, Tumble not offered against a Huge creature or one immune to Prone, every wrong answer refused, a declined benefit spending nothing, and the uses kept spent on the sheet until a Long Rest restores them.",
+      "profileIds": [
+        "unit-feature.giant-ancestry-after-hit"
+      ],
+      "taskId": "SPECIES-GOLIATH-GIANT-ANCESTRY-AFTER-HIT"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -53389,15 +53454,15 @@
       "claim": {
         "battleReadinessClosure": {
           "kind": "selection-grant-container",
-          "owner": "character-creation-runtime species ancestry benefit owner",
-          "reason": "Character Creation owns the benefit selection; no battle procedure runs a benefit or spends a use yet."
+          "owner": "character-creation-runtime species ancestry benefit owner plus battle-runtime Giant Ancestry after-hit owner",
+          "reason": "Character Creation owns the benefit selection; the battle runs Fire's Burn, Frost's Chill and Hill's Tumble after a hit and spends their uses, and no battle procedure runs the other three yet."
         },
         "deferredMechanics": [
           {
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
               "owner": "future Giant Ancestry benefit battle owner",
-              "reason": "The benefit options carry only their identity; no battle procedure runs a chosen benefit or spends a use yet."
+              "reason": "The option carries only its identity; no battle procedure runs it or spends a use yet, so the sheet counts no uses of it."
             },
             "mechanic": "Cloud's Jaunt: a Bonus Action teleport of up to 30 feet to an unoccupied space the Goliath can see"
           },
@@ -53405,31 +53470,7 @@
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
               "owner": "future Giant Ancestry benefit battle owner",
-              "reason": "The benefit options carry only their identity; no battle procedure runs a chosen benefit or spends a use yet."
-            },
-            "mechanic": "Fire's Burn: 1d10 extra Fire damage on an attack roll hit that deals damage"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future Giant Ancestry benefit battle owner",
-              "reason": "The benefit options carry only their identity; no battle procedure runs a chosen benefit or spends a use yet."
-            },
-            "mechanic": "Frost's Chill: 1d6 extra Cold damage on an attack roll hit that deals damage and the target's Speed reduced by 10 feet until the start of the Goliath's next turn"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future Giant Ancestry benefit battle owner",
-              "reason": "The benefit options carry only their identity; no battle procedure runs a chosen benefit or spends a use yet."
-            },
-            "mechanic": "Hill's Tumble: the Prone condition on a Large or smaller creature hit by an attack roll that deals damage"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future Giant Ancestry benefit battle owner",
-              "reason": "The benefit options carry only their identity; no battle procedure runs a chosen benefit or spends a use yet."
+              "reason": "The option carries only its identity; no battle procedure runs it or spends a use yet, so the sheet counts no uses of it."
             },
             "mechanic": "Stone's Endurance: a Reaction on taking damage to reduce it by 1d12 plus the Constitution modifier"
           },
@@ -53437,7 +53478,7 @@
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
               "owner": "future Giant Ancestry benefit battle owner",
-              "reason": "The benefit options carry only their identity; no battle procedure runs a chosen benefit or spends a use yet."
+              "reason": "The option carries only its identity; no battle procedure runs it or spends a use yet, so the sheet counts no uses of it."
             },
             "mechanic": "Storm's Thunder: a Reaction on taking damage from a creature within 60 feet to deal it 1d8 Thunder damage"
           },
@@ -53445,19 +53486,26 @@
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
               "owner": "future Giant Ancestry benefit battle owner",
-              "reason": "Nothing can spend a use yet, so the sheet lists none. The Surface record keeps the count and the reset."
+              "reason": "Spell attacks resolve their damage through the spell's own procedure, and attacks on objects take no attack damage rider or after-hit use yet; the creation question tells the player that the table applies the benefit then."
             },
-            "mechanic": "The benefit's Proficiency Bonus uses per Long Rest on the Character Sheet"
+            "mechanic": "Fire's Burn, Frost's Chill and Hill's Tumble on a hit with a spell attack or on an object"
           }
         ],
         "profileIds": [
-          "character-creation.species-ancestry-benefit-choice"
+          "character-creation.species-ancestry-benefit-choice",
+          "character-sheet.class-feature-use-count-resource",
+          "unit-feature.giant-ancestry-after-hit"
         ],
-        "rawRequirementIds": [],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
         "supportedMechanics": [
-          "Surface authors Giant Ancestry as a species_ancestry_benefit_choice with the six benefits Cloud's Jaunt, Fire's Burn, Frost's Chill, Hill's Tumble, Stone's Endurance and Storm's Thunder, a Proficiency Bonus use-count resource and a Long Rest reset",
+          "Surface authors Giant Ancestry as a species_ancestry_benefit_choice with the six benefits Cloud's Jaunt, Fire's Burn, Frost's Chill, Hill's Tumble, Stone's Endurance and Storm's Thunder, a Proficiency Bonus use-count resource and a Long Rest reset; Fire's Burn, Frost's Chill and Hill's Tumble carry their after-hit dice, Speed reduction and condition",
           "Character Creation discovers one benefit choice hole from the selected Giant Ancestry trait Unit, refuses any other option and retains the selection on CharacterBuild.speciesChoiceFacts",
-          "The creation question and the inspection of the Character Sheet say, over MCP on both tool surfaces, that no battle runs the chosen benefit yet, and that the table applies it and counts its uses"
+          "A battle offers Fire's Burn (1d10 Fire damage) and Frost's Chill (1d6 Cold damage) with the damage of a hit with a weapon, an Unarmed Strike or a stat block attack while a use is left; the die joins the damage roll, and Chill lowers the target's Speed by 10 feet until the start of the Goliath's next turn once damage is dealt, once however many Chills it takes",
+          "A battle offers Hill's Tumble once a hit with a weapon, an Unarmed Strike or a stat block attack deals damage to a Large or smaller creature while a use is left, and gives the target the Prone condition",
+          "Each benefit spends one use when it is taken, over MCP on both tool surfaces, including on an Opportunity Attack; the uses spent in a battle stay spent on the Character Sheet until a Long Rest, and the sheet refuses to spend them outside a battle",
+          "The creation question and the inspection of the Character Sheet say, over MCP on both tool surfaces, which benefits no battle runs yet, and that the table applies those and counts their uses"
         ],
         "tag": "profile-subset-supported"
       },
@@ -53467,6 +53515,11 @@
           "ownerPath": "packages/character-battle-runtime/src/goliath-giant-ancestry-sdk.test.ts",
           "tag": "deterministic-admission-projection",
           "taskId": "SPECIES-GOLIATH-GIANT-ANCESTRY"
+        },
+        {
+          "ownerPath": "packages/character-battle-runtime/src/goliath-giant-ancestry-sdk.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPECIES-GOLIATH-GIANT-ANCESTRY-AFTER-HIT"
         }
       ],
       "executableMechanics": true,
@@ -53481,7 +53534,7 @@
             "packages/character-creation-runtime/src/finalization.ts",
             "packages/character-creation-runtime/src/support-gates.ts"
           ],
-          "sourceBoundary": "Character Creation consumes the selected species' species_ancestry_benefit_choice trait. It discovers one benefit choice hole keyed by the trait's own choice key, admits only the Surface-listed options, and retains the selected benefit as CharacterBuild speciesChoiceFacts. The benefits' effects are not in battle, so the trait's use-count resource is no CharacterBuild resource yet.",
+          "sourceBoundary": "Character Creation consumes the selected species' species_ancestry_benefit_choice trait. It discovers one benefit choice hole keyed by the trait's own choice key, admits only the Surface-listed options, and retains the selected benefit as CharacterBuild speciesChoiceFacts. The trait's use-count resource is a CharacterBuild resource only when the chosen benefit runs in a battle.",
           "taskRefs": [
             "SPECIES-GOLIATH-GIANT-ANCESTRY"
           ],
@@ -53496,6 +53549,94 @@
               "ownerPath": "packages/character-battle-runtime/src/goliath-giant-ancestry-sdk.test.ts"
             }
           ]
+        },
+        {
+          "id": "character-sheet.class-feature-use-count-resource",
+          "profileKind": "character-sheet",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt",
+            "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resources.ts",
+            "packages/character-sheet-runtime/src/limited-use-spend.ts",
+            "packages/app/src/components/character-creation/characterCreationRuntime.ts",
+            "packages/mcp/src/session-store.ts",
+            "packages/mcp/src/character-tools.ts",
+            "packages/character-battle-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "CharacterBuild class-feature and species-trait resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature or trait and the build's progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Outside a battle it spends one use of a feature or trait that its character uses on itself with a Bonus Action and that only has effects the table tracks or Temporary Hit Points equal to the Proficiency Bonus (ASSUMPTIONS A178). Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "taskRefs": [
+            "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
+            "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS",
+            "GH1216-LIMITED-USE-OUTSIDE-BATTLE"
+          ],
+          "title": "Character Sheet tracks rest-reset class-feature and species-trait use-count resources",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resources.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/limited-use-spend.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/limited-use-outside-battle.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/app/src/components/character-creation/characterCreationRuntime.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/session-store.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/limited-use-cross-battle-sdk.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.giant-ancestry-after-hit",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-reducer/giant-ancestry-after-hit.ts",
+            "packages/battle-runtime/src/battle-reducer/hills-tumble.ts"
+          ],
+          "sourceBoundary": "Species trait Unit authored as a species_ancestry_benefit_choice whose chosen option carries an afterHit record: extra damage dice and a damage type, a Speed reduction until the start of the creature's next turn, or a condition with a largest target size. The battle offers the benefit at each hit with an attack roll while a use is left: the dice join the hit's damage roll, the Speed reduction needs damage dealt, and the condition comes once the damage is dealt. Spell attacks and hits on objects don't offer it, nor does Tumble a creature immune to Prone.",
+          "taskRefs": [
+            "SPECIES-GOLIATH-GIANT-ANCESTRY-AFTER-HIT"
+          ],
+          "title": "Unit feature offers a species trait's chosen benefit when the creature hits with an attack roll, spending one of its Proficiency Bonus uses: extra damage dice with the hit, a Speed reduction, or the Prone condition",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/goliath-giant-ancestry-sdk.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/giant-ancestry-after-hit-play.test.ts"
+            }
+          ]
         }
       ],
       "sourceRecordPath": "packages/surface/content/species_goliath_giant_ancestry.json",
@@ -53504,7 +53645,8 @@
         "missing": [],
         "status": "played",
         "testPaths": [
-          "packages/mcp/src/created-dwarf-and-goliath-play.test.ts"
+          "packages/mcp/src/created-dwarf-and-goliath-play.test.ts",
+          "packages/mcp/src/giant-ancestry-after-hit-play.test.ts"
         ]
       },
       "unitId": "species_goliath_giant_ancestry"
@@ -70758,6 +70900,7 @@
           "packages/mcp/src/fighter-two-extra-attacks-play.test.ts",
           "packages/mcp/src/limited-use-outside-battle.test.ts",
           "packages/mcp/src/monk-unarmored-movement-speed.test.ts",
+          "packages/mcp/src/named-hit-uses-play.test.ts",
           "packages/mcp/src/primal-knowledge-battle-checks.test.ts",
           "packages/mcp/src/prone-after-battle-play.test.ts",
           "packages/mcp/src/radiant-strikes-play.test.ts"

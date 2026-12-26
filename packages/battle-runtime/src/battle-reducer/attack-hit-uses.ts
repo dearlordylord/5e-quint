@@ -185,12 +185,13 @@ function offeredAttackDamageUse(
   useRef: BattleProcedureExecutionRef,
   actorId: CombatantId,
   targetId: CombatantId,
+  label: string = ATTACK_DAMAGE_USE_LABEL,
 ): OfferedTriggeredUse {
   return offeredTriggeredUse({
     useRef,
     actorId,
     actsOn: [targetId],
-    label: ATTACK_DAMAGE_USE_LABEL,
+    label,
   });
 }
 
@@ -205,7 +206,12 @@ function offeredAttackDamageRiderUses(
   return damageRiders
     .filter((rider) => rider.optional)
     .map((rider) => ({
-      ...offeredAttackDamageUse(rider.procedureRef, rider.attackerId, targetId),
+      ...offeredAttackDamageUse(
+        rider.procedureRef,
+        rider.attackerId,
+        targetId,
+        rider.useLabel,
+      ),
       choices: attackDamageRiderUseChoices(rider),
     }));
 }
@@ -257,7 +263,8 @@ function takenAttackDamageRider(
   chosen: ChosenAttackDamageUse | undefined,
 ): readonly AttackDamageRider[] {
   if (rider.damageTypeOptions === undefined) {
-    return !rider.optional || chosen !== undefined ? [rider] : [];
+    const { useLabel: _useLabel, ...taken } = rider;
+    return !rider.optional || chosen !== undefined ? [taken] : [];
   }
   // The decision offered only the rider's damage types (or decline).
   const damageType = rider.damageTypeOptions.find(

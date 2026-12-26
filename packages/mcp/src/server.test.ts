@@ -42,7 +42,7 @@ import {
   type BattleSubject,
   type BattleRuntimeSession,
   type BattleState,
-  ATTACK_DAMAGE_USE_LABEL,
+  namedAttackDamageUseLabel,
 } from "@dnd/battle-runtime";
 import {
   battleRuntimeContextForTest,
@@ -3783,7 +3783,7 @@ describe("MCP server route", () => {
           holes: [
             {
               kind: "triggeredUseDecision",
-              label: ATTACK_DAMAGE_USE_LABEL,
+              label: namedAttackDamageUseLabel("Savage Attacker"),
               actorId: "fighter",
               choices: ["use", "decline"],
             },
@@ -4265,17 +4265,20 @@ describe("MCP server route", () => {
 
     // Sneak Attack and the Soldier's Savage Attacker are offered as uses at
     // the hit, before the damage roll.
-    const damageUse = {
+    const damageUse = (feature: string) => ({
       kind: "triggeredUseDecision",
-      label: ATTACK_DAMAGE_USE_LABEL,
+      label: namedAttackDamageUseLabel(feature),
       useRef: expect.any(String),
       actorId: "fighter",
       choices: ["use", "decline"],
-    };
+    });
     expect(afterAttackRoll).toMatchObject({
       result: { tag: "needsHoles" },
       envelope: {
-        frontier: { kind: "holes", holes: [damageUse, damageUse] },
+        frontier: {
+          kind: "holes",
+          holes: [damageUse("Sneak Attack"), damageUse("Savage Attacker")],
+        },
       },
     });
     const sneakAttackUse = afterAttackRoll.envelope.frontier.holes[0] as {
@@ -6222,6 +6225,12 @@ describe("MCP server route", () => {
     expect(targetHole).toMatchObject({
       label: "Familiar touch delivery target",
       requiresTableSpatialFact: true,
+      targetSpatialFactRequest: {
+        kind: "spawnedCompanionTouchSpellTarget",
+        ownerId: "wizard",
+        familiarId: "wizard-familiar",
+        sourceProcedureRef: deliveryAct.subject.procedureRef,
+      },
     });
     if (targetHole === undefined) return;
 
@@ -6233,13 +6242,7 @@ describe("MCP server route", () => {
           holeId: targetHole.holeId,
           value: "goblin",
           spatialFacts: [
-            {
-              kind: "spawnedCompanionTouchSpellTarget",
-              ownerId: "wizard",
-              familiarId: "wizard-familiar",
-              targetId: "goblin",
-              sourceProcedureRef: deliveryAct.subject.procedureRef,
-            },
+            { ...targetHole.targetSpatialFactRequest, targetId: "goblin" },
           ],
         },
       }),

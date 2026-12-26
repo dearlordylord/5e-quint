@@ -8,8 +8,9 @@
 // compares, calculates, loops or switches, itself or in a repository function it
 // calls. Making, decoding or branding a value does none of that.
 //
-// QNT Owner Reachability Gate: a focused-mbt spec must import, transitively, a
-// declared qntOwner other than itself.
+// QNT Owner Reachability Gate: the spec of a witness, of whatever kind, must
+// import, transitively, a declared qntOwner other than itself. Runtime and
+// contract tests that name no spec have none to check.
 //
 // Both gates are static. They do not show that the call runs, that its result
 // is used or compared with the owner's state, or that it is the obligation's own
@@ -348,11 +349,14 @@ function findViolations(rootPath, obligations) {
   const disconnected = new Set();
   for (const obligation of obligations) {
     for (const witness of obligation.parityWitnesses ?? []) {
-      if (!engineGatedKinds.has(witness.kind)) continue;
       if (!fileExists(rootPath, witness.ownerPath)) continue;
       const claim = `${obligation.id} ${witness.ownerPath}`;
-      if (!callsEngine(witness.ownerPath)) engineLess.add(claim);
-      if (witness.kind !== "focused-mbt") continue;
+      if (
+        engineGatedKinds.has(witness.kind) &&
+        !callsEngine(witness.ownerPath)
+      ) {
+        engineLess.add(claim);
+      }
       if (!fileExists(rootPath, witness.qntSpecPath)) continue;
       const owners = obligation.qntOwners ?? [];
       if (!reachesQntOwner(rootPath, witness.qntSpecPath, owners)) {

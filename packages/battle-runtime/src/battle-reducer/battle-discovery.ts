@@ -1367,7 +1367,10 @@ function spawnedCompanionTouchSpellProxyAct(
           companionId: input.companionId,
           rangeFeet: input.lifecycle.touchSpellProxy.companionRangeFeet,
         }),
-        ...spawnedCompanionTouchDeliveryTargetHoles(act.initialHoles),
+        ...spawnedCompanionTouchDeliveryTargetHoles(
+          act.initialHoles,
+          input.companionId,
+        ),
       ],
     },
   ];
