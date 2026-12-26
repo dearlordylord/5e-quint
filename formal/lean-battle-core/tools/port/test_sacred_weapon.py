@@ -1,8 +1,3 @@
-"""Sacred Weapon stays generatable when its shared pool scales with Paladin level.
-
-Run with Python's unittest runner. ``--lean`` also checks the generated grants in
-Lean after ``lake build Dnd.Content.Support``.
-"""
 import copy
 import os
 import subprocess
@@ -72,7 +67,6 @@ def grant (c : Creature) : Creature :=
   | [(_, give)] => give c
   | _ => c
 
--- An existing pool is neither refilled nor duplicated, including at zero uses.
 example : (grant {{ creature 11 with resources := [(⟨{pool}⟩, 1)] }}).resources = [(⟨{pool}⟩, 1)] := by decide +kernel
 example : (grant {{ creature 11 with resources := [(⟨{pool}⟩, 0)] }}).resources = [(⟨{pool}⟩, 0)] := by decide +kernel
 example : (grant (grant (creature 11))).resources = (grant (creature 11)).resources := by decide +kernel
