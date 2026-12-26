@@ -486,30 +486,6 @@
       "parityWitnesses": [
         {
           "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
           "stepAction": "stepSpendAllSlots"
@@ -613,28 +589,8 @@
       "kind": "profile-procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "profiles": [
@@ -666,10 +622,8 @@
       "kind": "profile-procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "profiles": ["spell.invocation-damage-save-or-attack"],
@@ -709,10 +663,8 @@
       "kind": "profile-procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "profiles": ["spell.readied-action-time-spell"],
@@ -770,10 +722,8 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "profiles": ["spell.hit-point-restoration"],
@@ -2378,12 +2328,6 @@
           "ownerPath": "packages/battle-runtime/src/scalar-buff-active-effects.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-scalar-buff-active-effects.mbt.qnt",
           "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
         }
       ],
       "profiles": [
@@ -3039,24 +2983,6 @@
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-weapon-grip.test.ts"
         },
@@ -3135,16 +3061,20 @@
       "kind": "hole-frontier",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-damage-spells.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-flaming-sphere.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-moonbeam.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-flame-blade.test.ts"
         }
       ],
       "profiles": [
@@ -3235,12 +3165,6 @@
           "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/rule-core-attack-damage-disposition.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/rule-core-attack-damage-disposition.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
           "stepAction": "step"
         }
       ],

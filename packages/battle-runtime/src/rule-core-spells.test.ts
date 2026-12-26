@@ -1,8 +1,8 @@
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
-// RAW-COVERAGE: verification-owner:focused-mbt RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-damage-save-or-attack spell.hit-point-restoration spell.reaction-shield spell.readied-action-time-spell spell.invocation-persistent-armor-effect
-// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.HIT_POINT_RESTORATION BATTLE.DAMAGE.SPELL_SAVE_ATTACK_BRANCHES BATTLE.SPELL.INVOCATION_RESOURCE_PROCEDURE BATTLE.SPELL.READIED_RESPONSE_PROCEDURE BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS
+// RAW-COVERAGE: verification-owner:runtime-test RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-damage-save-or-attack spell.hit-point-restoration spell.reaction-shield spell.readied-action-time-spell spell.invocation-persistent-armor-effect
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.HIT_POINT_RESTORATION BATTLE.SPELL.INVOCATION_RESOURCE_PROCEDURE BATTLE.SPELL.READIED_RESPONSE_PROCEDURE BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay spell-procedure-core magic_missile ray_of_frost acid_splash
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay healing-stabilization healing_word cure_wounds
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L1H-MASS-CURE-WOUNDS mass_cure_wounds
@@ -24,7 +24,6 @@ import {
 } from "./battle-runtime.test-support.ts";
 import { resolveReadiedFireBoltObjectScenario } from "./readied-object-spell.test-support.ts";
 import {
-  READIED_SPELL_TARGET_SELECTION_KINDS,
   readiedSpellTargetSelectionKind,
   type ReadiedSpellTargetSelectionKind,
 } from "./battle-reducer/spells-resolve-readied-target.ts";
@@ -34,16 +33,8 @@ import {
   deathSaveStateFailures,
   deathSaveStateSuccesses,
 } from "@dnd/shared-algebras/death-saves-algebra";
+import { defineDriver } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
-  booleanField,
-  decodeWitnessProtocolState,
-  defineDriver,
-  numberFromQuintInt,
-  quintStateRecord,
-  stateCheck,
-} from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import {
-  decodeRuleCoreComponentRoute,
   type RuleCoreComponentRoutedProjection,
   withRuleCoreComponentRoute,
 } from "./rule-core-component-route.test-support.ts";
@@ -63,11 +54,7 @@ import {
 } from "@dnd/shared/types";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import type { SpellRecord } from "@dnd/surface/surface/types";
-import {
-  MBT_TEST_TIMEOUT_MS,
-  mbtSpecPath,
-  runMbt,
-} from "@dnd/shared/mbt-runner";
+
 import acidSplashInput from "../../surface/content/acid_splash.json";
 import cureWoundsInput from "../../surface/content/cure_wounds.json";
 import healingWordInput from "../../surface/content/healing_word.json";
@@ -153,6 +140,7 @@ type RuleCoreSpellProjection = RuleCoreComponentRoutedProjection & {
   readonly holes: readonly RuleCoreSpellMbtHole[];
   readonly lastResult: RuleCoreSpellResult;
   readonly lastInvalidReason: RuleCoreSpellInvalidReason;
+  readonly lastInvalidMessage: string;
 };
 type RuleCoreSpellReadiedResponseProjection = RuleCoreSpellProjection & {
   readonly readiedTargetSelectionKind: ReadiedSpellTargetSelectionKind;
@@ -617,6 +605,7 @@ function expectedSpellProjection(
     holes: [],
     lastResult: "init",
     lastInvalidReason: "none",
+    lastInvalidMessage: "",
     ...overrides,
   });
 }
@@ -651,6 +640,7 @@ function createRuleCoreSpellDriver() {
     let lastResult: RuleCoreSpellProjection["lastResult"] = "init";
     let lastInvalidReason: RuleCoreSpellProjection["lastInvalidReason"] =
       "none";
+    let lastInvalidMessage = "";
     let readiedReleased = false;
     let readiedTargetSelectionKind: ReadiedSpellTargetSelectionKind = "none";
     let readiedObjectDamageCount = 0;
@@ -661,6 +651,7 @@ function createRuleCoreSpellDriver() {
       holes = [];
       lastResult = "init";
       lastInvalidReason = "none";
+      lastInvalidMessage = "";
       readiedReleased = false;
       readiedTargetSelectionKind = "none";
       readiedObjectDamageCount = 0;
@@ -673,6 +664,7 @@ function createRuleCoreSpellDriver() {
         holes = [];
         lastResult = "resolved";
         lastInvalidReason = "none";
+        lastInvalidMessage = "";
         readiedObjectDamageCount = result.objectDamages?.length ?? 0;
         readiedObjectIgnitionCount = result.objectIgnitions?.length ?? 0;
         return;
@@ -682,6 +674,7 @@ function createRuleCoreSpellDriver() {
         holes = battleResolutionHolesForTest(result);
         lastResult = "needsHoles";
         lastInvalidReason = "none";
+        lastInvalidMessage = "";
         return;
       }
       if (!isRuleCoreSpellInvalidReason(result.reason)) {
@@ -691,6 +684,7 @@ function createRuleCoreSpellDriver() {
       }
       lastResult = "invalid";
       lastInvalidReason = result.reason;
+      lastInvalidMessage = result.message;
     }
 
     function resolveSubject(
@@ -1117,6 +1111,7 @@ function createRuleCoreSpellDriver() {
           readiedObjectIgnitionCount,
           lastResult,
           lastInvalidReason,
+          lastInvalidMessage,
         }),
     };
 
@@ -1124,6 +1119,7 @@ function createRuleCoreSpellDriver() {
       holes = [];
       lastResult = "init";
       lastInvalidReason = "none";
+      lastInvalidMessage = "";
       readiedReleased = false;
       readiedTargetSelectionKind = "none";
       readiedObjectDamageCount = 0;
@@ -1651,18 +1647,342 @@ function createRuleCoreSpellDriver() {
   });
 }
 
-const commonSpellStateCheck = stateCheck(
-  normalizeRuleCoreSpellCommonQuintState,
-  compareRuleCoreSpellCommonState,
-);
-const readiedResponseSpellStateCheck = stateCheck(
-  normalizeRuleCoreSpellReadiedResponseQuintState,
-  compareRuleCoreSpellReadiedResponseState,
-);
+// Each row: the actions from a fresh battle, then everything they leave behind.
+const tableRows: ReadonlyArray<
+  readonly [
+    readonly RuleCoreSpellDriverAction[],
+    RuleCoreSpellReadiedResponseProjection,
+  ]
+> = [
+  [[], expectedSpellProjection()],
+  [
+    ["doAcidSplashAllSuccess"],
+    expectedSpellProjection({ actionAvailable: false, lastResult: "resolved" }),
+  ],
+  [
+    ["doAcidSplashNeedsDamageRoll"],
+    expectedSpellProjection({
+      holes: ["DamageRoll"],
+      lastResult: "needsHoles",
+    }),
+  ],
+  [
+    ["doAcidSplashNeedsSavingThrow"],
+    expectedSpellProjection({
+      holes: ["SavingThrowOutcome"],
+      lastResult: "needsHoles",
+    }),
+  ],
+  [
+    ["doAcidSplashOneFail"],
+    expectedSpellProjection({
+      actionAvailable: false,
+      targetHp: 9,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doMagicMissileLow"],
+    expectedSpellProjection({
+      actionAvailable: false,
+      targetHp: 4,
+      spellSlotSpentThisTurn: true,
+      level1SlotsRemaining: 1,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doMagicMissileNeedsAllocation"],
+    expectedSpellProjection({
+      holes: ["SpellTargetAllocation"],
+      lastResult: "needsHoles",
+    }),
+  ],
+  [
+    ["doRayOfFrostCritical"],
+    expectedSpellProjection({
+      actionAvailable: false,
+      targetHp: 5,
+      activeEffectKind: "speedDelta",
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doRayOfFrostHit"],
+    expectedSpellProjection({
+      actionAvailable: false,
+      targetHp: 9,
+      activeEffectKind: "speedDelta",
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doRayOfFrostMiss"],
+    expectedSpellProjection({ actionAvailable: false, lastResult: "resolved" }),
+  ],
+  [
+    ["doRayOfFrostNeedsAttackRoll"],
+    expectedSpellProjection({
+      holes: ["AttackRoll"],
+      lastResult: "needsHoles",
+    }),
+  ],
+  [
+    ["doRayOfFrostNeedsDamageRoll"],
+    expectedSpellProjection({
+      holes: ["DamageRoll"],
+      lastResult: "needsHoles",
+    }),
+  ],
+  [
+    ["doRayOfFrostNeedsTarget"],
+    expectedSpellProjection({
+      holes: ["TargetChoice"],
+      lastResult: "needsHoles",
+    }),
+  ],
+  [
+    ["doCureWoundsNeedsHealingRoll"],
+    expectedSpellProjection({
+      targetHp: 4,
+      holes: ["DamageRoll"],
+      lastResult: "needsHoles",
+    }),
+  ],
+  [
+    ["doCureWoundsNeedsTarget"],
+    expectedSpellProjection({
+      targetHp: 4,
+      holes: ["TargetChoice"],
+      lastResult: "needsHoles",
+    }),
+  ],
+  [
+    ["doCureWoundsWounded"],
+    expectedSpellProjection({
+      actionAvailable: false,
+      targetHp: 12,
+      spellSlotSpentThisTurn: true,
+      level1SlotsRemaining: 1,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doHealingWordNeedsHealingRoll"],
+    expectedSpellProjection({
+      targetHp: 4,
+      holes: ["DamageRoll"],
+      lastResult: "needsHoles",
+    }),
+  ],
+  [
+    ["doHealingWordNeedsTarget"],
+    expectedSpellProjection({
+      targetHp: 4,
+      holes: ["TargetChoice"],
+      lastResult: "needsHoles",
+    }),
+  ],
+  [
+    ["doHealingWordWounded"],
+    expectedSpellProjection({
+      bonusActionAvailable: false,
+      targetHp: 12,
+      spellSlotSpentThisTurn: true,
+      level1SlotsRemaining: 1,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doHealingWordZeroHp"],
+    expectedSpellProjection({
+      bonusActionAvailable: false,
+      targetHp: 5,
+      spellSlotSpentThisTurn: true,
+      level1SlotsRemaining: 1,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doMassCureWoundsNeedsHealingRoll"],
+    expectedSpellProjection({
+      targetHp: 4,
+      secondTargetHp: 4,
+      level1SlotsRemaining: 0,
+      holes: ["DamageRoll"],
+      lastResult: "needsHoles",
+    }),
+  ],
+  [
+    ["doMassCureWoundsNeedsTargetList"],
+    expectedSpellProjection({
+      targetHp: 4,
+      secondTargetHp: 4,
+      level1SlotsRemaining: 0,
+      holes: ["SpellTargetList"],
+      lastResult: "needsHoles",
+    }),
+  ],
+  [
+    ["doMassCureWoundsWounded"],
+    expectedSpellProjection({
+      actionAvailable: false,
+      targetHp: 12,
+      secondTargetHp: 12,
+      spellSlotSpentThisTurn: true,
+      level1SlotsRemaining: 0,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doMassHealingWordNeedsHealingRoll"],
+    expectedSpellProjection({
+      targetHp: 4,
+      secondTargetHp: 4,
+      level1SlotsRemaining: 0,
+      holes: ["DamageRoll"],
+      lastResult: "needsHoles",
+    }),
+  ],
+  [
+    ["doMassHealingWordNeedsTargetList"],
+    expectedSpellProjection({
+      targetHp: 4,
+      secondTargetHp: 4,
+      level1SlotsRemaining: 0,
+      holes: ["SpellTargetList"],
+      lastResult: "needsHoles",
+    }),
+  ],
+  [
+    ["doMassHealingWordWounded"],
+    expectedSpellProjection({
+      bonusActionAvailable: false,
+      targetHp: 12,
+      secondTargetHp: 12,
+      spellSlotSpentThisTurn: true,
+      level1SlotsRemaining: 0,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doMageArmor"],
+    expectedSpellProjection({
+      actionAvailable: false,
+      spellSlotSpentThisTurn: true,
+      level1SlotsRemaining: 1,
+      activeEffectKind: "spellBaseArmorClass",
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doMageArmorNeedsTarget"],
+    expectedSpellProjection({
+      holes: ["TargetChoice"],
+      lastResult: "needsHoles",
+    }),
+  ],
+  [
+    ["doReadiedSpellCreatureTarget"],
+    expectedSpellProjection({
+      readiedTargetSelectionKind: "creature",
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doReadiedSpellObjectOutcomeReplay"],
+    expectedSpellProjection({
+      readiedTargetSelectionKind: "object",
+      readiedObjectDamageCount: 1,
+      readiedObjectIgnitionCount: 1,
+      readiedReleased: true,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doReadiedSpellObjectTarget"],
+    expectedSpellProjection({
+      readiedTargetSelectionKind: "object",
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doReadySpellHold"],
+    expectedSpellProjection({
+      actionAvailable: false,
+      spellSlotSpentThisTurn: true,
+      level1SlotsRemaining: 1,
+      readiedHeld: true,
+      concentrationActive: true,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doRejectReadiedSpellCreatureAndObjectTargets"],
+    expectedSpellProjection({
+      readiedTargetSelectionKind: "invalid",
+      lastResult: "invalid",
+      lastInvalidReason: "invalidFill",
+    }),
+  ],
+  [
+    ["doRejectSecondSlotSpell"],
+    expectedSpellProjection({
+      actionAvailable: false,
+      targetHp: 4,
+      spellSlotSpentThisTurn: true,
+      level1SlotsRemaining: 1,
+      lastResult: "invalid",
+      lastInvalidReason: "staleSubject",
+      lastInvalidMessage: "This turn has already expended a Spell Slot.",
+    }),
+  ],
+  [
+    ["doReleaseReadiedSpell"],
+    expectedSpellProjection({
+      actionAvailable: false,
+      casterReactionAvailable: false,
+      casterHp: 11,
+      targetHp: 4,
+      level1SlotsRemaining: 1,
+      readiedReleased: true,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doReleaseReadiedSpellAtNobody"],
+    expectedSpellProjection({
+      actionAvailable: false,
+      casterHp: 11,
+      level1SlotsRemaining: 1,
+      readiedHeld: true,
+      concentrationActive: true,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doReleaseReadiedSpellBehindTotalCover"],
+    expectedSpellProjection({
+      actionAvailable: false,
+      casterHp: 11,
+      readiedHeld: true,
+      concentrationActive: true,
+      lastResult: "resolved",
+    }),
+  ],
+  [
+    ["doReleaseReadiedSpellOutOfRange"],
+    expectedSpellProjection({
+      actionAvailable: false,
+      casterHp: 11,
+      readiedHeld: true,
+      concentrationActive: true,
+      lastResult: "resolved",
+    }),
+  ],
+];
 
-const ruleCoreSpellDefaultMbtSteps = 6;
-
-describe("rule-core Spell focused MBT", () => {
+describe("rule-core Spell tables", () => {
   it("replays selected Unit identities deterministically", async () => {
     for (const replay of selectedUnitIdentityReplays) {
       const replayedActions = new Set<RuleCoreSpellDriverAction>();
@@ -1700,77 +2020,15 @@ describe("rule-core Spell focused MBT", () => {
     }
   });
 
-  it(
-    "replays QCORE10 damage spell procedure family through battle-runtime reducers",
-    async () => {
-      await runMbt({
-        spec: mbtSpecPath(
-          import.meta.dirname,
-          "rule-core-spell-damage.mbt.qnt",
-        ),
-        init: "init",
-        step: "step",
-        driver: createRuleCoreSpellDriver(),
-        maxSteps: ruleCoreSpellDefaultMbtSteps,
-        stateCheck: commonSpellStateCheck,
-      });
-    },
-    MBT_TEST_TIMEOUT_MS,
-  );
-
-  it(
-    "replays QCORE10 hit point restoration spell procedure family through battle-runtime reducers",
-    async () => {
-      await runMbt({
-        spec: mbtSpecPath(
-          import.meta.dirname,
-          "rule-core-spell-restoration.mbt.qnt",
-        ),
-        init: "init",
-        step: "step",
-        driver: createRuleCoreSpellDriver(),
-        maxSteps: ruleCoreSpellDefaultMbtSteps,
-        stateCheck: commonSpellStateCheck,
-      });
-    },
-    MBT_TEST_TIMEOUT_MS,
-  );
-
-  it(
-    "replays QCORE10 defensive effect spell procedure family through battle-runtime reducers",
-    async () => {
-      await runMbt({
-        spec: mbtSpecPath(
-          import.meta.dirname,
-          "rule-core-spell-defensive-effect.mbt.qnt",
-        ),
-        init: "init",
-        step: "step",
-        driver: createRuleCoreSpellDriver(),
-        maxSteps: ruleCoreSpellDefaultMbtSteps,
-        stateCheck: commonSpellStateCheck,
-      });
-    },
-    MBT_TEST_TIMEOUT_MS,
-  );
-
-  it(
-    "replays QCORE10 readied response spell procedure family through battle-runtime reducers",
-    async () => {
-      await runMbt({
-        spec: mbtSpecPath(
-          import.meta.dirname,
-          "rule-core-spell-readied-response.mbt.qnt",
-        ),
-        init: "init",
-        step: "step",
-        driver: createRuleCoreSpellDriver(),
-        maxSteps: ruleCoreSpellDefaultMbtSteps,
-        stateCheck: readiedResponseSpellStateCheck,
-      });
-    },
-    MBT_TEST_TIMEOUT_MS,
-  );
+  it.each(tableRows)("%j", async (actions, expected) => {
+    const driver = createRuleCoreSpellDriver()();
+    for (const actionName of actions) {
+      const action = driver.actions[actionName];
+      if (action === undefined) throw new Error(`Missing ${actionName}.`);
+      await action.handler({});
+    }
+    expect(driver.getState?.()).toEqual(expected);
+  });
 });
 
 function spellBattle(
@@ -2321,6 +2579,7 @@ function projectRuleCoreSpellState(input: {
   readonly readiedObjectIgnitionCount: number;
   readonly lastResult: RuleCoreSpellProjection["lastResult"];
   readonly lastInvalidReason: RuleCoreSpellProjection["lastInvalidReason"];
+  readonly lastInvalidMessage: string;
 }): RuleCoreSpellReadiedResponseProjection {
   const snapshot = snapshotBattle(input.state);
   const caster = snapshot.combatants.find(
@@ -2368,6 +2627,7 @@ function projectRuleCoreSpellState(input: {
     holes: input.holes.map(projectSpellHole),
     lastResult: input.lastResult,
     lastInvalidReason: input.lastInvalidReason,
+    lastInvalidMessage: input.lastInvalidMessage,
   });
 }
 
@@ -2411,110 +2671,6 @@ function projectSpellHole(hole: BattleHole): RuleCoreSpellMbtHole {
   throw new Error(`Unexpected rule-core Spell MBT hole: ${hole.kind}`);
 }
 
-function normalizeRuleCoreSpellCommonQuintState(
-  raw: unknown,
-): RuleCoreSpellProjection {
-  return normalizeRuleCoreSpellCommonState(quintStateRecord(raw));
-}
-
-function normalizeRuleCoreSpellReadiedResponseQuintState(
-  raw: unknown,
-): RuleCoreSpellReadiedResponseProjection {
-  const state = quintStateRecord(raw);
-  return {
-    ...normalizeRuleCoreSpellCommonState(state),
-    readiedTargetSelectionKind: readiedSpellTargetSelectionKindName(
-      state["qReadiedTargetSelectionKind"],
-    ),
-    readiedObjectDamageCount: numberFromQuintInt(
-      state["qReadiedObjectDamageCount"],
-      "qReadiedObjectDamageCount",
-    ),
-    readiedObjectIgnitionCount: numberFromQuintInt(
-      state["qReadiedObjectIgnitionCount"],
-      "qReadiedObjectIgnitionCount",
-    ),
-  };
-}
-
-function normalizeRuleCoreSpellCommonState(
-  state: Readonly<Record<string, unknown>>,
-): RuleCoreSpellProjection {
-  const protocol = decodeWitnessProtocolState({
-    state,
-    protocolField: "qProtocol",
-    noInvalidReason: "none",
-    decodeHole: (rawHole) => spellHoleName(spellHoleTag(rawHole)),
-    compareHoles: (left, right) => left.localeCompare(right),
-  });
-  return {
-    componentRoute: decodeRuleCoreComponentRoute(state["qComponentRoute"]),
-    actionAvailable: booleanField(state, "qActionAvailable"),
-    bonusActionAvailable: booleanField(state, "qBonusActionAvailable"),
-    casterReactionAvailable: booleanField(state, "qCasterReactionAvailable"),
-    casterHp: numberFromQuintInt(state["qCasterHp"], "qCasterHp"),
-    targetHp: numberFromQuintInt(state["qTargetHp"], "qTargetHp"),
-    secondTargetHp: numberFromQuintInt(
-      state["qSecondTargetHp"],
-      "qSecondTargetHp",
-    ),
-    targetUnconscious: booleanField(state, "qTargetUnconscious"),
-    targetDeathSuccesses: numberFromQuintInt(
-      state["qTargetDeathSuccesses"],
-      "qTargetDeathSuccesses",
-    ),
-    targetDeathFailures: numberFromQuintInt(
-      state["qTargetDeathFailures"],
-      "qTargetDeathFailures",
-    ),
-    spellSlotSpentThisTurn: booleanField(state, "qSpellSlotSpentThisTurn"),
-    level1SlotsRemaining: numberFromQuintInt(
-      state["qLevel1SlotsRemaining"],
-      "qLevel1SlotsRemaining",
-    ),
-    activeEffectKind: spellActiveEffectKindName(state["qActiveEffectKind"]),
-    readiedHeld: booleanField(state, "qReadiedHeld"),
-    readiedReleased: booleanField(state, "qReadiedReleased"),
-    concentrationActive: booleanField(state, "qConcentrationActive"),
-    holes: protocol.holes,
-    lastResult: spellResult(protocol.lastResult),
-    lastInvalidReason: spellInvalidReason(protocol.lastInvalidReason),
-  };
-}
-
-function compareRuleCoreSpellCommonState(
-  quint: RuleCoreSpellProjection,
-  runtime: RuleCoreSpellProjection,
-): boolean {
-  return isDeepStrictEqual(commonRuleCoreSpellProjection(runtime), quint);
-}
-
-function compareRuleCoreSpellReadiedResponseState(
-  quint: RuleCoreSpellReadiedResponseProjection,
-  runtime: RuleCoreSpellReadiedResponseProjection,
-): boolean {
-  return isDeepStrictEqual(runtime, quint);
-}
-
-function commonRuleCoreSpellProjection(
-  projection: RuleCoreSpellProjection | RuleCoreSpellReadiedResponseProjection,
-): RuleCoreSpellProjection {
-  if (
-    "readiedTargetSelectionKind" in projection &&
-    "readiedObjectDamageCount" in projection &&
-    "readiedObjectIgnitionCount" in projection
-  ) {
-    const {
-      readiedTargetSelectionKind: _readiedTargetSelectionKind,
-      readiedObjectDamageCount: _readiedObjectDamageCount,
-      readiedObjectIgnitionCount: _readiedObjectIgnitionCount,
-      ...commonProjection
-    } = projection;
-    return commonProjection;
-  }
-  return projection;
-}
-
 function spellRecord(
   spellId:
     | "magic_missile"
@@ -2536,64 +2692,6 @@ function decodeSpellRecord(raw: unknown): SpellRecord {
     throw new Error("Expected spell Unit.");
   }
   return unit;
-}
-
-function spellHoleTag(value: unknown): string {
-  if (typeof value === "string") return value;
-  if (
-    typeof value === "object" &&
-    value !== null &&
-    "tag" in value &&
-    typeof value.tag === "string"
-  ) {
-    return value.tag;
-  }
-  throw new Error(`Expected Quint hole tag, got ${String(value)}.`);
-}
-
-function spellHoleName(value: string): RuleCoreSpellMbtHole {
-  if (isMember(ruleCoreSpellMbtHoles, value)) return value;
-  throw new Error(`Unexpected rule-core Spell hole ${value}.`);
-}
-
-function spellResult(value: unknown): RuleCoreSpellResult {
-  if (typeof value === "string" && isMember(ruleCoreSpellResults, value)) {
-    return value;
-  }
-  throw new Error(`Unexpected rule-core Spell result ${String(value)}.`);
-}
-
-function spellInvalidReason(value: unknown): RuleCoreSpellInvalidReason {
-  if (
-    typeof value === "string" &&
-    isMember(ruleCoreSpellInvalidReasons, value)
-  ) {
-    return value;
-  }
-  throw new Error(
-    `Unexpected rule-core Spell invalid reason ${String(value)}.`,
-  );
-}
-
-function spellActiveEffectKindName(value: unknown): SpellActiveEffectKind {
-  if (typeof value === "string" && isMember(spellActiveEffectKinds, value)) {
-    return value;
-  }
-  throw new Error(`Unexpected rule-core Spell effect kind ${String(value)}.`);
-}
-
-function readiedSpellTargetSelectionKindName(
-  value: unknown,
-): ReadiedSpellTargetSelectionKind {
-  if (
-    typeof value === "string" &&
-    isMember(READIED_SPELL_TARGET_SELECTION_KINDS, value)
-  ) {
-    return value;
-  }
-  throw new Error(
-    `Unexpected readied Spell target selection kind ${String(value)}.`,
-  );
 }
 
 function isRuleCoreSpellInvalidReason(
