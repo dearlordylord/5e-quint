@@ -7666,7 +7666,7 @@
       "joinStatus": "covered",
       "obligationId": "BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE",
       "obligationStatus": "covered",
-      "obligationTitle": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, hurl cleanup, duration cleanup, and table-presentation boundary",
+      "obligationTitle": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, persistence after hurl, duration cleanup, and table-presentation boundary",
       "parityWitnesses": [
         {
           "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",

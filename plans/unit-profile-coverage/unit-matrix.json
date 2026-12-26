@@ -12252,7 +12252,7 @@
             "obligationId": "BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE",
             "runtime": "battle",
             "status": "covered",
-            "title": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, hurl cleanup, duration cleanup, and table-presentation boundary"
+            "title": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, persistence after hurl, duration cleanup, and table-presentation boundary"
           }
         ],
         "profileId": "spell.invocation-held-light-emitter",
@@ -22689,7 +22689,7 @@
                   "obligationId": "BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, hurl cleanup, duration cleanup, and table-presentation boundary"
+                  "title": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, persistence after hurl, duration cleanup, and table-presentation boundary"
                 }
               ],
               "profileId": "spell.invocation-held-light-emitter",
@@ -66727,7 +66727,7 @@
           "Bonus Action held-flame state",
           "source-owned held Bright Light 20-foot radius plus Dim Light for an additional 20 feet",
           "held-state-gated later Magic action hurl",
-          "hurl, recast, and duration cleanup of the held light emitter",
+          "held light persists after hurl; recast and duration cleanup of the held light emitter",
           "creature-or-object target boundary with combatant target choice or typed caller-supplied object identity",
           "caller-supplied object range, Armor Class, Hit Points or table-resolved damage disposition facts",
           "ranged spell attack hit/miss adjudication against combatant and object targets",

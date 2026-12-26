@@ -2046,7 +2046,7 @@
       ],
       "status": "covered",
       "surfaceEvidence": [".references/srd-5.2.1/spells.md#Produce Flame"],
-      "title": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, hurl cleanup, duration cleanup, and table-presentation boundary"
+      "title": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, persistence after hurl, duration cleanup, and table-presentation boundary"
     },
     {
       "id": "BATTLE.SPELL.SPELL_CREATED_HELD_OBJECT_LIFECYCLE",
