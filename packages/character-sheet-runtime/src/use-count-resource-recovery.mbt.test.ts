@@ -22,7 +22,7 @@ import {
 import { exchangeCharacterSheetResource } from "./resource-exchange.ts";
 import { characterSheetSpellSlots } from "./spell-slots.ts";
 
-const actions = { init: {}, exchange: {}, shortRest: {}, step: {} } as const;
+const actions = { init: {}, exchange: {}, shortRest: {} } as const;
 function projected(sheet: ReturnType<typeof bardSheet>, phase: number) {
   const useExpended = inspirationExpended(sheet);
   const slotExpended = characterSheetSpellSlots(sheet)?.find(
@@ -72,7 +72,6 @@ test(
           sheet = requireSuccess(completeShortRest({ sheet, unitLibrary }));
           phase = 2;
         },
-        step: () => {},
         getState: () => projected(sheet, phase),
       };
     });

@@ -289,7 +289,6 @@ const driverSchema = {
   doCombatProwessMissToHit: {},
   doSavageAttackerDamage: {},
   doZeroHitPointReplacement: {},
-  step: {},
 } as const;
 type RuleCoreFeatureDriverAction = Exclude<
   keyof typeof driverSchema,
@@ -1490,7 +1489,6 @@ function createRuleCoreFeatureDriver(
         featureUsesRemaining = combatProwessUsesRemaining(state);
         lastDamageAmount = 4;
       },
-      step: () => {},
       getState: () =>
         projectRuleCoreFeatureState({
           state,

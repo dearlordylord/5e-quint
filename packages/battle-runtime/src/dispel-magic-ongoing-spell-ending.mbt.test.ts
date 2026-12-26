@@ -161,7 +161,6 @@ const driverSchema = {
   doUpcastAutoEnd: {},
   doTargetAntimagicAura: {},
   doStutter: {},
-  step: {},
 } as const;
 
 function createDispelMagicOngoingSpellEndingDriver() {
@@ -195,7 +194,6 @@ function createDispelMagicOngoingSpellEndingDriver() {
         state = targetAntimagicAura(state);
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => dispelProjection(state),
     };
   });
@@ -435,11 +433,8 @@ function requestHigherLevelCheck(
       contestedSpellLevel: HIGHER_LEVEL_SOURCE_SPELL_LEVEL,
     },
   });
-  return {
-    battle: battleRuntimeSessionForTest({
-      ...state.battle,
-      state: result.state,
-    }),
+  const pending: DispelMagicPendingHigherLevelCheckState = {
+    battle: state.battle,
     pendingHigherLevelCheck: {
       subject: act.subject,
       targetFill,
@@ -447,6 +442,16 @@ function requestHigherLevelCheck(
     },
     lastResult: "needsHigherLevelCheck",
   };
+  // The paused battle offers no new act, so the replay goes on from the battle
+  // before the question. The question itself must not have spent or ended anything.
+  const paused = battleRuntimeSessionForTest({
+    ...state.battle,
+    state: result.state,
+  });
+  expect(dispelProjection({ ...pending, battle: paused })).toEqual(
+    dispelProjection(pending),
+  );
+  return pending;
 }
 
 function resolveHigherLevelCheck(

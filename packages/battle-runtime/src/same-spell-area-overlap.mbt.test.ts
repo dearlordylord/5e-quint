@@ -56,7 +56,6 @@ const driverSchema = {
     fact: mbtPickSchemas.stringLiteral(...FACTS),
     priorOtherSave: mbtPickSchemas.bool,
   },
-  step: {},
 } as const;
 
 type TriggerPicks = {
@@ -132,7 +131,6 @@ function createOverlapDriver() {
       doTrigger: (picks: TriggerPicks) => {
         projection = { outcome: triggerOutcome(picks) };
       },
-      step: () => {},
       getState: () => projection,
     };
   });

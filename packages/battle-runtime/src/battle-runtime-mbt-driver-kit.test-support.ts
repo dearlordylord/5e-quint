@@ -854,6 +854,7 @@ type DeathSavingThrowMbtTurnRole =
   (typeof DEATH_SAVING_THROW_MBT_TURN_ROLES)[number];
 type DeathSavingThrowProjection = {
   readonly currentTurnRole: DeathSavingThrowMbtTurnRole;
+  readonly currentTurnStarted: boolean;
   readonly targetHp: number;
   readonly targetUnconscious: boolean;
   readonly targetStable: boolean;
@@ -1221,7 +1222,6 @@ const driverSchema = {
   doResolveSkeletonMultiattack: {},
   doRejectRecursiveSkeletonMultiattack: {},
   doSpendSkeletonMultiattackDispatch: {},
-  step: {},
 } as const;
 
 const weaponAttackOrderingDriverSchema = {
@@ -1233,7 +1233,6 @@ const weaponAttackOrderingDriverSchema = {
   doFillAttackRollMiss: {},
   doFillAttackRollHit: {},
   doFillDamageDice: {},
-  step: {},
 } as const;
 
 const saveGatedSpellOrderingDriverSchema = {
@@ -1248,7 +1247,6 @@ const saveGatedSpellOrderingDriverSchema = {
   doFillConditionChoiceBeforeTargetList: {},
   doFillTargetListAfterConditionChoice: {},
   doFillConditionSavingThrow: {},
-  step: {},
 } as const;
 
 const spellAttackOrderingDriverSchema = {
@@ -1265,7 +1263,6 @@ const spellAttackOrderingDriverSchema = {
   doFillTargetChoiceBeforeDamageType: {},
   doFillDamageTypeAfterTargetChoice: {},
   doFillTargetChoiceAfterDamageType: {},
-  step: {},
 } as const;
 
 const chainedAttackProcedureRouteDriverSchema = {
@@ -1280,7 +1277,6 @@ const chainedAttackProcedureRouteDriverSchema = {
   doResolveStep1AttackHit: {},
   doResolveStep1DuplicateDamageSlot1Limit: {},
   doResolveStep1DuplicateDamageSlot2AllowsLeap: {},
-  step: {},
 } as const;
 
 const independentSpellAttackSequenceRouteDriverSchema = {
@@ -1293,7 +1289,6 @@ const independentSpellAttackSequenceRouteDriverSchema = {
   doFillSecondAttackHit: {},
   doFillSecondDamageLow: {},
   doRejectStaleAfterResolved: {},
-  step: {},
 } as const;
 
 const interruptStackResumeRouteDriverSchema = {
@@ -1301,7 +1296,6 @@ const interruptStackResumeRouteDriverSchema = {
   doNestedDeclineResumesOuterInterrupt: {},
   doShieldMutationResumesInterruptedAttack: {},
   doReplayRecordedProcedureFromRoot: {},
-  step: {},
 } as const;
 
 const hitPointRestorationOrderingDriverSchema = {
@@ -1315,17 +1309,17 @@ const hitPointRestorationOrderingDriverSchema = {
   doFillSpellHealingRoll: {},
   doDiscoverFeatureHealingPool: {},
   doFillFeatureHealingDistribution: {},
-  step: {},
 } as const;
 
 const deathSavingThrowRouteDriverSchema = {
   init: {},
   doDiscoverEndTurnDeathSavingThrow: {},
+  doStartActorTurnAfterDeath: {},
+  doEndTurnPastDeadTarget: {},
   doFillDeathSavingThrow: {
     roll: mbtPickSchemas.int,
   },
   doRejectWrongActorEndTurnAfterResolved: {},
-  step: {},
 } as const;
 
 const concentrationBreakTeardownRouteDriverSchema = {
@@ -1339,7 +1333,6 @@ const concentrationBreakTeardownRouteDriverSchema = {
   },
   doVoluntaryEndConcentration: {},
   doCastReplacementConcentrationSpell: {},
-  step: {},
 } as const;
 
 const commandOrderingDriverSchema = {
@@ -1363,14 +1356,12 @@ const commandOrderingDriverSchema = {
   doRejectFleePartialMovement: {},
   doFleeNoMovement: {},
   doFleeOpportunityAttack: {},
-  step: {},
 } as const;
 
 const magicMissileDriverSchema = {
   init: {},
   doFillMagicMissileAllocation: {},
   doFillMagicMissileDamage: { dartRollTotal: mbtPickSchemas.int },
-  step: {},
 } as const;
 
 const reducerSpineContractDriverSchema = {
@@ -1384,7 +1375,6 @@ const reducerSpineContractDriverSchema = {
   doResolveWeaponTarget: {},
   doResolveWeaponAttackHit: {},
   doResolveWeaponDamage: {},
-  step: {},
 } as const;
 
 const extraAttackDriverSchema = {
@@ -1397,21 +1387,18 @@ const extraAttackDriverSchema = {
   doResolveSecondExtraAttackMiss: {},
   doRejectThirdExtraAttack: {},
   doEndTurnClosesExtraAttackSlot: {},
-  step: {},
 } as const;
 
 const adrenalineRushDriverSchema = {
   init: {},
   doAdrenalineRushDash: {},
   doRejectSecondDash: {},
-  step: {},
 } as const;
 const activeFeatureSpellBenefitRouteDriverSchema = {
   init: {},
   doRouteActiveFeatureSpellSaveDcBenefit: {},
   doRouteActiveFeatureSpellAttackBenefit: {},
   doRouteNonSourceSpellExcluded: {},
-  step: {},
 } as const;
 
 const rogueSteadyAimDriverSchema = {
@@ -1421,14 +1408,12 @@ const rogueSteadyAimDriverSchema = {
   doRejectSecondAim: {},
   doAttackConsumesAdvantage: {},
   doEndTurnCleanup: {},
-  step: {},
 } as const;
 
 const scalarBuffDriverSchema = {
   init: {},
   doFillLongstriderTarget: {},
   doRejectStaleAfterResolved: {},
-  step: {},
 } as const;
 
 export type ExtraAttackDriverAction = Exclude<
@@ -1591,12 +1576,14 @@ export function createBattleRuntimeDriver() {
     let session = fighterVsSkeletonBattleSession();
     let state = session.state;
     let subject: BattleSubject = fighterAttackSubject(session);
+    let multiattackSubject: BattleSubject | undefined;
     let fills: readonly BattleFill[] = [];
     let holes: readonly BattleHole[] = discoverAttackHoles(session, subject);
     let lastResult: MbtProjection["lastResult"] = "init";
     let lastInvalidReason: MbtProjection["lastInvalidReason"] = "";
 
     function reset(): void {
+      multiattackSubject = undefined;
       session = fighterVsSkeletonBattleSession();
       state = session.state;
       subject = fighterAttackSubject(session);
@@ -1729,13 +1716,18 @@ export function createBattleRuntimeDriver() {
         recordResult(resolveBattleSubject({ state, subject, fills }));
       },
       doResolveSkeletonMultiattack: () => {
-        subject = skeletonMultiattackSubject(
+        multiattackSubject = skeletonMultiattackSubject(
           battleRuntimeSessionForTest({ state, context: session.context }),
         );
+        subject = multiattackSubject;
         fills = [];
         recordResult(resolveBattleSubject({ state, subject, fills }));
       },
       doRejectRecursiveSkeletonMultiattack: () => {
+        if (multiattackSubject === undefined) {
+          throw new Error("Expected a resolved Skeleton Multiattack.");
+        }
+        subject = multiattackSubject;
         fills = [];
         recordResult(resolveBattleSubject({ state, subject, fills }));
       },
@@ -1761,7 +1753,6 @@ export function createBattleRuntimeDriver() {
         ];
         recordResult(resolveBattleSubject({ state, subject, fills }));
       },
-      step: () => {},
       getState: () =>
         projectMbtState({
           state,
@@ -1778,6 +1769,7 @@ export function createBattleRuntimeRouteDriver() {
     let session = fighterVsSkeletonBattleSession();
     let state = session.state;
     let subject: BattleSubject = fighterAttackSubject(session);
+    let multiattackSubject: BattleSubject | undefined;
     let fills: readonly BattleFill[] = [];
     let holes: readonly BattleHole[] = discoverAttackHoles(session, subject);
     let route: readonly ReducerRouteEvent[] = [];
@@ -1785,6 +1777,7 @@ export function createBattleRuntimeRouteDriver() {
     let lastInvalidReason: MbtProjection["lastInvalidReason"] = "";
 
     function reset(): void {
+      multiattackSubject = undefined;
       session = fighterVsSkeletonBattleSession();
       state = session.state;
       subject = fighterAttackSubject(session);
@@ -1847,6 +1840,7 @@ export function createBattleRuntimeRouteDriver() {
       damageFill: (damage: BattleHole) => BattleFill,
       taken: readonly BattleProcedureExecutionRef[] = [],
     ): void {
+      // Issue #1516: the Sneak Attack choice answer's routeEvents are dropped.
       const decided = withAttackDamageUseDecisions(
         { state, subject, fills },
         taken,
@@ -1956,13 +1950,18 @@ export function createBattleRuntimeRouteDriver() {
         resolveWithoutFill();
       },
       doResolveSkeletonMultiattack: () => {
-        subject = skeletonMultiattackSubject(
+        multiattackSubject = skeletonMultiattackSubject(
           battleRuntimeSessionForTest({ state, context: session.context }),
         );
+        subject = multiattackSubject;
         fills = [];
         resolveWithoutFill();
       },
       doRejectRecursiveSkeletonMultiattack: () => {
+        if (multiattackSubject === undefined) {
+          throw new Error("Expected a resolved Skeleton Multiattack.");
+        }
+        subject = multiattackSubject;
         fills = [];
         resolveWithoutFill();
       },
@@ -2003,7 +2002,6 @@ export function createBattleRuntimeRouteDriver() {
           context: "weapon Attack skeleton stat-block attack-roll resolution",
         });
       },
-      step: () => {},
       getState: () => ({
         ...projectMbtState({
           state,
@@ -2165,7 +2163,6 @@ export function createWeaponAttackOrderingDriver() {
           "resolved",
         );
       },
-      step: () => {},
       getState: () =>
         projectWeaponAttackOrderingState({
           holes,
@@ -2381,7 +2378,6 @@ export function createSaveGatedSpellOrderingDriver() {
           "resolved",
         );
       },
-      step: () => {},
       getState: () =>
         projectSaveGatedSpellOrderingState({
           holes,
@@ -2562,7 +2558,6 @@ export function createWeaponAttackOrderingRouteDriver() {
           "resolved",
         );
       },
-      step: () => {},
       getState: () => ({
         ...projectWeaponAttackOrderingState({
           holes,
@@ -2991,7 +2986,6 @@ export function createSaveGatedSpellOrderingRouteDriver() {
           "battleHoleFrontier",
         );
       },
-      step: () => {},
       getState: () => ({
         ...projectSaveGatedSpellOrderingState({
           holes,
@@ -3201,7 +3195,6 @@ export function createSpellAttackOrderingDriver() {
           "attackRoll",
         );
       },
-      step: () => {},
       getState: () =>
         projectSpellAttackOrderingState({
           holes,
@@ -3424,7 +3417,6 @@ export function createSpellAttackOrderingRouteDriver() {
           "attackRoll",
         );
       },
-      step: () => {},
       getState: () => ({
         ...projectSpellAttackOrderingState({
           holes,
@@ -3600,7 +3592,6 @@ export function createChainedAttackProcedureRouteDriver() {
           expectedTag: "needsHoles",
         });
       },
-      step: () => {},
       getState: () => ({ route }),
     };
   });
@@ -3760,7 +3751,6 @@ export function createIndependentSpellAttackSequenceRouteDriver() {
           ...requireIndependentSpellAttackSequenceRouteEvents(result),
         ];
       },
-      step: () => {},
       getState: () => ({ route }),
     };
   });
@@ -3958,7 +3948,6 @@ export function createInterruptStackResumeRouteDriver() {
         }
         appendInterruptRouteEvents(replayFromRoot);
       },
-      step: () => {},
       getState: (): ReducerRoutedInterruptStackResumeProjection => ({
         route,
       }),
@@ -4245,7 +4234,6 @@ export function createHitPointRestorationOrderingDriver() {
         featureTargetZeroHpLifecycleCleared =
           zeroHpLifecycleClearedByHealing(healedTarget);
       },
-      step: () => {},
       getState: () =>
         projectHitPointRestorationOrderingState({
           holes,
@@ -4521,7 +4509,6 @@ export function createHitPointRestorationOrderingRouteDriver() {
         featureTargetZeroHpLifecycleCleared =
           zeroHpLifecycleClearedByHealing(healedTarget);
       },
-      step: () => {},
       getState: () => ({
         ...projectHitPointRestorationOrderingState({
           holes,
@@ -4575,6 +4562,16 @@ export function createDeathSavingThrowRouteDriver() {
       recorder.record(result);
     }
 
+    function recordTurnCommand(turnCommand: BattleSubject): void {
+      const result = resolveBattleSubject({
+        state: recorder.snapshot().state,
+        subject: turnCommand,
+        fills: [],
+      });
+      route = [...route, ...(result.routeEvents ?? [])];
+      recorder.record(result);
+    }
+
     function fillDeathSavingThrow(roll: number): void {
       const deathSavingThrow = requireTypedHole(
         recorder.snapshot().holes,
@@ -4591,13 +4588,18 @@ export function createDeathSavingThrowRouteDriver() {
       doDiscoverEndTurnDeathSavingThrow: () => {
         recordDeathSavingThrowResolution([]);
       },
+      doStartActorTurnAfterDeath: () => {
+        recordTurnCommand({ ...subject, command: "startTurn" });
+      },
+      doEndTurnPastDeadTarget: () => {
+        recordTurnCommand(subject);
+      },
       doFillDeathSavingThrow: ({ roll }) => {
         fillDeathSavingThrow(roll);
       },
       doRejectWrongActorEndTurnAfterResolved: () => {
         recordDeathSavingThrowResolution(fills);
       },
-      step: () => {},
       getState: () => ({
         ...projectDeathSavingThrowState(recorder.snapshot()),
         route,
@@ -4726,7 +4728,6 @@ export function createConcentrationBreakTeardownRouteDriver() {
             blurredEffectCount(replaced.battle.state) === 1,
         };
       },
-      step: () => {},
       getState: () => ({
         ...projectConcentrationBreakTeardownState(state),
         route,
@@ -5140,7 +5141,6 @@ function createCommandOrderingDriverWithRoute<
         recordAccepted(result, "resolved");
         appendCommandOrderingRouteEvents(result);
       },
-      step: () => {},
       getState: (): IncludeRoute extends true
         ? ReducerRoutedCommandOrderingProjection
         : CommandOrderingProjection => {
@@ -5272,7 +5272,6 @@ export function createExtraAttackDriver(
         subject = endTurnSubject();
         recordResult(resolveBattleSubject({ state, subject, fills: [] }));
       },
-      step: () => {},
       getState: () =>
         projectExtraAttackMbtState({
           state,
@@ -5346,7 +5345,6 @@ export function createMagicMissileDriver() {
           ]),
         ]);
       },
-      step: () => {},
       getState: () =>
         projectMbtState({
           state,
@@ -5429,7 +5427,6 @@ export function createMagicMissileRouteDriver() {
           ]),
         ]);
       },
-      step: () => {},
       getState: () => ({
         ...projectMbtState({
           state,
@@ -5653,7 +5650,6 @@ export function createReducerSpineContractDriver() {
         entrypoint = "resolveBattleSubject";
         subjectKind = "weaponAttack";
       },
-      step: () => {},
       getState: () =>
         projectReducerSpineContractState({
           state,
@@ -5768,7 +5764,6 @@ function createScalarBuffDriverWithRoute<const IncludeRoute extends boolean>(
       doRejectStaleAfterResolved: () => {
         recordResult(resolveBattleSubject({ state, subject, fills }));
       },
-      step: () => {},
       getState: (): IncludeRoute extends true
         ? ReducerRoutedScalarBuffProjection
         : ScalarBuffMbtProjection => {
@@ -5829,7 +5824,6 @@ function createAdrenalineRushDriverWithRoute<
   return defineDriver(schema, () => {
     let session = adrenalineRushBattle();
     let state = session.state;
-    let subject = adrenalineRushDashSubject(session);
     let lastResult: AdrenalineRushMbtProjection["lastResult"] = "init";
     let lastInvalidReason: AdrenalineRushMbtProjection["lastInvalidReason"] =
       "";
@@ -5838,7 +5832,6 @@ function createAdrenalineRushDriverWithRoute<
     function reset(): void {
       session = adrenalineRushBattle();
       state = session.state;
-      subject = adrenalineRushDashSubject(session);
       lastResult = "init";
       lastInvalidReason = "";
       route = initialAdrenalineRushRoute();
@@ -5901,7 +5894,7 @@ function createAdrenalineRushDriverWithRoute<
         recordResult(
           resolveBattleSubject({
             state,
-            subject,
+            subject: adrenalineRushDashSubject(session),
             fills: [],
           }),
           FEATURE_DASH_TEMPORARY_HIT_POINT_RESOLVED_OWNERS,
@@ -5911,13 +5904,12 @@ function createAdrenalineRushDriverWithRoute<
         recordResult(
           resolveBattleSubject({
             state,
-            subject,
+            subject: adrenalineRushDashSubject(session),
             fills: [],
           }),
           FEATURE_DASH_TEMPORARY_HIT_POINT_STALE_OWNERS,
         );
       },
-      step: () => {},
       getState: () => {
         const projection = projectAdrenalineRushMbtState({
           state,
@@ -6162,7 +6154,6 @@ export function createActiveFeatureSpellBenefitRouteDriver() {
         project("wizard");
         route = activeFeatureSpellAttackRollModeRoute();
       },
-      step: () => {},
       getState: (): ActiveFeatureSpellBenefitRouteProjection => ({
         route,
         spellSaveDc,
@@ -6178,7 +6169,7 @@ export function createRogueSteadyAimDriver(
   return defineDriver(schema, () => {
     let session = rogueSteadyAimBattle();
     let state = session.state;
-    let steadyAimSubject = rogueSteadyAimSubject(session);
+    let steadyAimRef = rogueSteadyAimSubject(session).procedureRef;
     let lastResult: RogueSteadyAimMbtProjection["lastResult"] = "init";
     let lastInvalidReason: RogueSteadyAimMbtProjection["lastInvalidReason"] =
       "";
@@ -6186,7 +6177,7 @@ export function createRogueSteadyAimDriver(
     function reset(): void {
       session = rogueSteadyAimBattle();
       state = session.state;
-      steadyAimSubject = rogueSteadyAimSubject(session);
+      steadyAimRef = rogueSteadyAimSubject(session).procedureRef;
       lastResult = "init";
       lastInvalidReason = "";
     }
@@ -6246,12 +6237,13 @@ export function createRogueSteadyAimDriver(
         recordResult(
           resolveBattleSubject({
             state,
-            subject: steadyAimSubject,
+            subject: rogueSteadyAimSubject(session),
             fills: [],
           }),
         );
       },
       doRejectAfterMoved: () => {
+        const steadyAimSubject = rogueSteadyAimSubject(session);
         session = rogueSteadyAimBattleWithMovementSpent();
         state = session.state;
         recordResult(
@@ -6266,7 +6258,7 @@ export function createRogueSteadyAimDriver(
         recordResult(
           resolveBattleSubject({
             state,
-            subject: steadyAimSubject,
+            subject: rogueSteadyAimSubject(session),
             fills: [],
           }),
         );
@@ -6290,10 +6282,10 @@ export function createRogueSteadyAimDriver(
           );
         }
       },
-      step: () => {},
       getState: () =>
         projectRogueSteadyAimMbtState({
           state,
+          steadyAimRef,
           lastResult,
           lastInvalidReason,
         }),
@@ -6990,6 +6982,7 @@ function normalizeDeathSavingThrowQuintState(
       "qState.currentTurnRole",
       DEATH_SAVING_THROW_MBT_TURN_ROLES,
     ),
+    currentTurnStarted: booleanField(state, "currentTurnStarted"),
     targetHp: numberFromQuintInt(
       quintField(state, "targetHp"),
       "qState.targetHp",
@@ -7741,6 +7734,7 @@ function projectDeathSavingThrowState(
   return {
     currentTurnRole:
       snapshot.currentActorId === deathSavingThrowTargetId ? "target" : "actor",
+    currentTurnStarted: input.state.currentTurnStart === "started",
     targetHp: target.hp,
     targetUnconscious: target.conditions.includes("unconscious"),
     targetStable: deathSaveStateIsStable(target.zeroHpLifecycle.deathSaves),
@@ -8250,6 +8244,7 @@ function projectAdrenalineRushMbtState(input: {
 
 function projectRogueSteadyAimMbtState(input: {
   readonly state: BattleState;
+  readonly steadyAimRef: BattleProcedureExecutionRef;
   readonly lastResult: RogueSteadyAimMbtProjection["lastResult"];
   readonly lastInvalidReason: RogueSteadyAimMbtProjection["lastInvalidReason"];
 }): RogueSteadyAimMbtProjection {
@@ -8264,16 +8259,14 @@ function projectRogueSteadyAimMbtState(input: {
   const nextAttackAdvantageActive = actorState.activeEffects.some(
     (effect) =>
       effect.kind === "nextAttackRollBySelf" &&
-      "sourceUnitId" in effect &&
-      // authored-id-dispatch-allow: battle-runtime-mbt-fixture-boundary
-      effect.sourceUnitId === "rogue_steady_aim" &&
+      effect.sourceProcedureRef === input.steadyAimRef &&
       effect.mode === "advantage",
   );
   const speedZeroActive = actorState.activeEffects.some(
     (effect) =>
       effect.kind === "speedModifier" &&
-      effect.sourceProcedureRef ===
-        battleProcedureExecutionRefForTest("rogue_steady_aim"),
+      effect.sourceProcedureRef === input.steadyAimRef &&
+      effect.change.kind === "zero",
   );
   return {
     bonusActionAvailable: snapshot.turn.bonusActionQuotaAvailable,

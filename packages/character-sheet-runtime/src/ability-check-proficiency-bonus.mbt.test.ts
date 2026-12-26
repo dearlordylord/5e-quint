@@ -81,7 +81,6 @@ const driverSchema = {
   doProjectExpertise: {},
   doRejectOtherProficiencyBonus: {},
   doRejectMissingBardLevelTwo: {},
-  step: {},
 } as const;
 
 function createAbilityCheckProficiencyBonusDriver() {
@@ -146,7 +145,6 @@ function createAbilityCheckProficiencyBonusDriver() {
           replayIndex: 6,
         });
       },
-      step: () => {},
       getState: () => projection,
     };
   });

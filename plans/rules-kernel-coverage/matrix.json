@@ -521,13 +521,6 @@
           "stepAction": "step"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
           "kind": "contract-test",
           "ownerPath": "packages/character-battle-runtime/src/barbarian-level7-sdk-handoff.test.ts"
         },
@@ -560,7 +553,6 @@
         "packages/battle-runtime/battle-runtime-weapon-attacks.qnt",
         "packages/battle-runtime/battle-runtime-timed-effects.qnt",
         "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-        "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
         "packages/battle-runtime/battle-runtime-remarkable-athlete-roll-modes.qnt",
         "packages/battle-runtime/battle-runtime-remarkable-athlete-critical-movement.qnt",
         "packages/battle-runtime/battle-runtime-open-hand-technique.qnt",
@@ -907,11 +899,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ],
       "profiles": ["spell.invocation-attack-roll-advantage-save"],
@@ -1639,11 +1628,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-subtle-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-sorcerer-metamagic-subtle-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-subtle-selected-identity.test.ts"
         }
       ],
       "profiles": ["unit-feature.metamagic-cast-component-suppression"],
@@ -1861,11 +1847,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ],
       "profiles": ["spell.invocation-grease-ground-hazard"],
@@ -1889,11 +1872,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ],
       "profiles": ["spell.invocation-fog-cloud-obscurement"],
@@ -1945,11 +1925,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ],
       "profiles": ["spell.invocation-object-light"],
@@ -2027,7 +2004,7 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "deterministicReplayRationale": "The generic step samples one fixed scenario by default, not every spatial row. The driver additionally runs replayProduceFlameHurlPersistence from init through its fixed cast, hurl, retained-emitter, and duration-cleanup case and asserts that the Produce Flame action was observed. This checks fixed transitions, not a sequence search.",
           "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
@@ -2046,7 +2023,7 @@
       ],
       "status": "covered",
       "surfaceEvidence": [".references/srd-5.2.1/spells.md#Produce Flame"],
-      "title": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, hurl cleanup, duration cleanup, and table-presentation boundary"
+      "title": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, persistence after hurl, duration cleanup, and table-presentation boundary"
     },
     {
       "id": "BATTLE.SPELL.SPELL_CREATED_HELD_OBJECT_LIFECYCLE",
@@ -2084,11 +2061,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ],
       "profiles": ["spell.invocation-dancing-lights-movable-dim-light"],
@@ -2143,11 +2117,8 @@
       "kind": "reaction-continuation",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ],
       "profiles": ["spell.invocation-feather-fall-mitigation"],
@@ -2170,11 +2141,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ],
       "profiles": ["spell.invocation-jump-movement-replacement"],
@@ -2508,11 +2476,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
         }
       ],
       "profiles": [
@@ -2785,11 +2750,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-mark-and-hex.test.ts"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
         }
       ],
       "profiles": ["spell.invocation-marked-damage-rider"],
@@ -2972,11 +2934,8 @@
       "kind": "profile-procedure",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/sanctuary-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-sanctuary-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sanctuary-selected-identity.test.ts"
         }
       ],
       "profiles": ["spell.invocation-sanctuary-targeting-interdiction"],
@@ -3258,11 +3217,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-roll-modifier-buff-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts"
         }
       ],
       "profiles": [
@@ -4392,7 +4348,7 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "DRP-T16 keeps Character Sheet Spell Slot/Pact Slot transitions as a deterministic replay. The replay is a closed fixture for typed slot-capacity validation, ordinary Spell Slot current expenditure, created Spell Slot delta state and Long Rest expiry, Pact Slot current expenditure, Short Rest Pact Slot recovery, Arcane Recovery ordinary Spell Slot refund and Pact Slot rejection, Long Rest ordinary/Pact Slot restoration, interrupted-rest no-benefit versus Short Rest benefit outcomes imported from the HP/rest owner, and Magical Cunning Pact Slot recovery. The reusable semantic core owns the slot-state facts, validation predicates, rest transition reducers, Arcane Recovery refund reducer, and Magical Cunning recovery count/reducer; the TS witness projects from Character Sheet state, Character Build slot pools, rest feature-use state, and package entrypoints instead of storing a parallel slot table or feature-resource model. Random action interleavings would duplicate those source facts rather than add coverage at this sheet state boundary.",
+          "deterministicReplayRationale": "DRP-T16 keeps Character Sheet Spell Slot/Pact Slot transitions as a deterministic replay. The replay is a closed fixture for typed slot-capacity validation, ordinary Spell Slot current expenditure, created Spell Slot delta state and Long Rest expiry, Pact Slot current expenditure, Short Rest Pact Slot recovery, Arcane Recovery ordinary Spell Slot refund and Pact Slot rejection, Long Rest ordinary/Pact Slot restoration, interrupted-rest no-benefit versus Short Rest benefit outcomes imported from the HP/rest owner, and Magical Cunning Pact Slot recovery. The reusable semantic core owns the slot-state facts, validation predicates, rest transition reducers, Arcane Recovery refund reducer, and Magical Cunning recovery count/reducer; steps 1 and 2 build no sheet, so the TS witness tests only the refusal and its message there; the other steps project from Character Sheet state, Character Build slot pools, rest feature-use state, and package entrypoints instead of storing a parallel slot table or feature-resource model. Random action interleavings would duplicate those source facts rather than add coverage at this sheet state boundary.",
           "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-sheet-runtime/src/spell-slots-pact-slots.mbt.test.ts",
           "qntSpecPath": "packages/character-sheet-runtime/character-sheet-spell-slots-pact-slots.mbt.qnt",
@@ -4430,7 +4386,7 @@
       "kind": "projection-scalar",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "DRP-T16 keeps Character Sheet Spell Slot table derivation as a deterministic replay. The replay is a closed projection fixture over the covered table subset: full-caster levels 1-4, replayed at levels 1, 2, and 4, plus Pact Magic levels 1 and 2. The QNT semantic core computes the table facts, while the TS witness reads existing Surface class spellcasting facts through character-creation projection helpers and then exercises the resulting typed Character Build slot pools through sheet expenditure and recovery state. No separate runtime table, copied Pact Slot capacity, or duplicate Spell Slot derivation is introduced; random interleavings are not the risk for this scalar table projection.",
+          "deterministicReplayRationale": "DRP-T16 keeps Character Sheet Spell Slot table derivation as a deterministic replay. The replay is a closed projection fixture over the covered table subset: full-caster levels 1-4, replayed at levels 1, 2, and 4, plus Pact Magic levels 1 and 2. The QNT semantic core computes those table facts; steps 12 and 13 use Warlock 19 and 20 with Pact Slot numbers written by hand in the QNT replay. The TS witness reads existing Surface class spellcasting facts through character-creation projection helpers to build typed Character Build slot pools; steps 1 and 2 test only a refusal and its message without a sheet, and the other steps exercise sheet expenditure and recovery state. No separate runtime table, copied Pact Slot capacity, or duplicate Spell Slot derivation is introduced; random interleavings are not the risk for this scalar table projection.",
           "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-sheet-runtime/src/spell-slots-pact-slots.mbt.test.ts",
           "qntSpecPath": "packages/character-sheet-runtime/character-sheet-spell-slots-pact-slots.mbt.qnt",
@@ -8932,7 +8888,7 @@
         },
         {
           "kind": "contract-test",
-          "ownerPath": "packages/battle-runtime/src/dragonborn-breath-weapon-runtime.mbt.test.ts"
+          "ownerPath": "packages/battle-runtime/src/dragonborn-breath-weapon-selected-identity.test.ts"
         },
         {
           "kind": "contract-test",
@@ -14808,12 +14764,6 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt is the focused Disciple of Life literal projection witness for slot-cast healing modifier application, non-slot healing exclusion, non-modifier slot healing, and each-creature-healed multi-target restoration.",
-      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
-      "ownerPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-      "role": "mbt-fixture"
-    },
-    {
       "evidence": "packages/battle-runtime/battle-runtime-creature-type-protection.qnt is the covered obligation QNT owner carrying executable reducer semantics.",
       "obligationIds": [
         "BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION"
@@ -15118,7 +15068,7 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "packages/battle-runtime/battle-runtime-light-shield-reaction-resolution.qnt owns Shield continuation admission and resume for Produce Flame hurl and Flame Blade attack frames, including the consumed-held-light boundary.",
+      "evidence": "packages/battle-runtime/battle-runtime-light-shield-reaction-resolution.qnt owns Shield continuation admission and resume for Produce Flame hurl and Flame Blade attack frames, including the held light that stays through the Shield window.",
       "obligationIds": ["BATTLE.REACTION.OFFER_DECLINE_RESUME"],
       "ownerPath": "packages/battle-runtime/battle-runtime-light-shield-reaction-resolution.qnt",
       "role": "semantic-core"

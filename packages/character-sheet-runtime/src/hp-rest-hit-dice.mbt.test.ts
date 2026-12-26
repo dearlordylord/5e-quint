@@ -102,7 +102,6 @@ const driverSchema = {
   doRejectLongRestPhysicalExertionTooShort: {},
   doSpendShortRestHitPointDiceSequentially: {},
   doRejectLongRestInterruptionAtRequiredDuration: {},
-  step: {},
 } as const;
 
 function createHpRestHitDiceDriver() {
@@ -155,7 +154,6 @@ function createHpRestHitDiceDriver() {
       doRejectLongRestInterruptionAtRequiredDuration: () => {
         projection = rejectLongRestInterruptionAtRequiredDurationProjection();
       },
-      step: () => {},
       getState: () => projection,
     };
   });

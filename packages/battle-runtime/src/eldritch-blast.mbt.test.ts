@@ -104,7 +104,6 @@ const eldritchBlastDriverSchema = {
   doFillSecondAttackHit: {},
   doFillSecondDamageLow: {},
   doRejectStaleAfterResolved: {},
-  step: {},
 } as const;
 
 function createEldritchBlastDriver() {
@@ -215,7 +214,6 @@ function createEldritchBlastDriver() {
       doRejectStaleAfterResolved: () => {
         recordResult(resolveBattleSubject({ state, subject, fills }));
       },
-      step: () => {},
       getState: () =>
         projectEldritchBlastMbtState({
           state: projectionState,

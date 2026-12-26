@@ -16992,7 +16992,7 @@
                 "obligationId": "BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE",
                 "runtime": "battle",
                 "status": "covered",
-                "title": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, hurl cleanup, duration cleanup, and table-presentation boundary"
+                "title": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, persistence after hurl, duration cleanup, and table-presentation boundary"
               }
             ],
             "profileId": "spell.invocation-held-light-emitter",

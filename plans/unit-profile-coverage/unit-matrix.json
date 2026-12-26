@@ -1022,6 +1022,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts"
         }
       ]
     },
@@ -1125,11 +1129,7 @@
         },
         {
           "kind": "runtime-test",
-          "ownerPath": "packages/battle-runtime/src/dragonborn-breath-weapon-runtime.mbt.test.ts"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/dragonborn-breath-weapon-runtime.mbt.test.ts"
+          "ownerPath": "packages/battle-runtime/src/dragonborn-breath-weapon-selected-identity.test.ts"
         }
       ]
     },
@@ -2294,6 +2294,10 @@
         {
           "kind": "qnt-proof",
           "ownerPath": "packages/battle-runtime/battle-runtime-grease-ground-hazard-tests.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ]
     },
@@ -2321,6 +2325,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime.test-support.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ]
     },
@@ -2384,6 +2392,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-object-light-spells.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ]
     },
@@ -2450,7 +2462,7 @@
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-state-execution.ts"
       ],
-      "sourceBoundary": "Runtime owns the spell source, combatant attachment, Bright/Dim radii, timed duration, recast replacement, hurl cleanup, duration cleanup, and caller-supplied emitter projection facts for derived Bright/Dim/Darkness illumination to sight-obscurement and Darkvision-adjusted sight consequences. Map illumination rendering, opaque-cover suppression, automatic line-of-sight drawing, automatic map geometry/pathfinding derivation, and colored-light presentation remain outside this runtime boundary.",
+      "sourceBoundary": "Runtime owns the spell source, combatant attachment, Bright/Dim radii, timed duration, recast replacement, persistence after a hurl, duration cleanup, and caller-supplied emitter projection facts for derived Bright/Dim/Darkness illumination to sight-obscurement and Darkvision-adjusted sight consequences. Map illumination rendering, opaque-cover suppression, automatic line-of-sight drawing, automatic map geometry/pathfinding derivation, and colored-light presentation remain outside this runtime boundary.",
       "taskRefs": [
         "SRDINV87A",
         "SRDINV89C"
@@ -2548,6 +2560,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dancing-lights.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ]
     },
@@ -2718,6 +2734,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/feather-fall-reaction-spell.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ]
     },
@@ -2821,6 +2841,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-movement-buff-spells.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ]
     },
@@ -2871,6 +2895,10 @@
         {
           "kind": "qnt-proof",
           "ownerPath": "packages/battle-runtime/battle-runtime-spell-save-and-rider-facts-tests.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts"
         }
       ]
     },
@@ -3126,6 +3154,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
         }
       ]
     },
@@ -3389,6 +3421,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-faerie-fire.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ]
     },
@@ -3413,6 +3449,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
         }
       ]
     },
@@ -3583,6 +3623,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/sanctuary-targeting-interdiction.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sanctuary-selected-identity.test.ts"
         }
       ]
     },
@@ -4375,6 +4419,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-roll-modifier-and-resistance-spells.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts"
         }
       ]
     },
@@ -5111,6 +5159,10 @@
         {
           "kind": "qnt-proof",
           "ownerPath": "packages/battle-runtime/battle-runtime-metamagic-options-and-quickened-restoration-tests.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-subtle-selected-identity.test.ts"
         }
       ]
     },
@@ -5769,8 +5821,8 @@
           "ownerPath": "packages/battle-runtime/src/disciple-of-life-healing-modifier.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.test.ts"
         }
       ]
     },
@@ -12252,7 +12304,7 @@
             "obligationId": "BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE",
             "runtime": "battle",
             "status": "covered",
-            "title": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, hurl cleanup, duration cleanup, and table-presentation boundary"
+            "title": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, persistence after hurl, duration cleanup, and table-presentation boundary"
           }
         ],
         "profileId": "spell.invocation-held-light-emitter",
@@ -22689,7 +22741,7 @@
                   "obligationId": "BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, hurl cleanup, duration cleanup, and table-presentation boundary"
+                  "title": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, persistence after hurl, duration cleanup, and table-presentation boundary"
                 }
               ],
               "profileId": "spell.invocation-held-light-emitter",
@@ -28063,7 +28115,7 @@
     },
     {
       "claimKind": "qnt-proof",
-      "note": "Promoted battle-runtime Quint facts for Produce Flame's source-owned held Bright Light 20-foot radius plus Dim Light for an additional 20 feet emitter projection, recast replacement, duration cleanup, and hurl cleanup.",
+      "note": "Promoted battle-runtime Quint facts for Produce Flame's source-owned held Bright Light 20-foot radius plus Dim Light for an additional 20 feet emitter projection, recast replacement, duration cleanup, and persistence after a hurl.",
       "profileIds": [
         "spell.invocation-held-light-emitter"
       ],
@@ -28071,7 +28123,7 @@
     },
     {
       "claimKind": "completed-runtime-parity",
-      "note": "Focused battle-runtime admission tests cover Produce Flame held-light emitter projection, recast replacement, hurl cleanup for combatant and object target paths, duration cleanup, and no stale emitter facts after the held flame ends.",
+      "note": "Focused battle-runtime admission tests cover Produce Flame held-light emitter projection, recast replacement, persistence after a hurl at a combatant or an object, duration cleanup, and no stale emitter facts after the held flame ends.",
       "profileIds": [
         "spell.invocation-held-light-emitter"
       ],
@@ -37323,7 +37375,7 @@
           "taskId": "L13UG-A16"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3PUTB-03"
         }
@@ -37358,8 +37410,8 @@
               "ownerPath": "packages/battle-runtime/src/disciple-of-life-healing-modifier.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.test.ts"
             }
           ]
         }
@@ -38988,6 +39040,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts"
             }
           ]
         }
@@ -41932,6 +41988,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
             }
           ]
         }
@@ -43925,7 +43985,7 @@
           "taskId": "L3MMETA-16-EXTENDED-CAST-DURATION-CONCENTRATION-SLICE"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-subtle-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-subtle-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "PPW-T05-SUBTLE-METAMAGIC-FOCUSED-MBT"
         },
@@ -44328,6 +44388,10 @@
             {
               "kind": "qnt-proof",
               "ownerPath": "packages/battle-runtime/battle-runtime-metamagic-options-and-quickened-restoration-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-subtle-selected-identity.test.ts"
             }
           ]
         },
@@ -45059,6 +45123,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts"
             }
           ]
         },
@@ -45529,6 +45597,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts"
             }
           ]
         }
@@ -51697,7 +51769,7 @@
           "taskId": "L3MSPEC-02-DRAGONBORN-BREATH-WEAPON-SURFACE"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/dragonborn-breath-weapon-runtime.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/dragonborn-breath-weapon-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3MSPEC-03-DRAGONBORN-BREATH-WEAPON-RUNTIME"
         }
@@ -51791,11 +51863,7 @@
             },
             {
               "kind": "runtime-test",
-              "ownerPath": "packages/battle-runtime/src/dragonborn-breath-weapon-runtime.mbt.test.ts"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/dragonborn-breath-weapon-runtime.mbt.test.ts"
+              "ownerPath": "packages/battle-runtime/src/dragonborn-breath-weapon-selected-identity.test.ts"
             }
           ]
         }
@@ -51887,6 +51955,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts"
             }
           ]
         }
@@ -52151,6 +52223,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts"
             }
           ]
         },
@@ -53933,6 +54009,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts"
             }
           ]
         },
@@ -57278,7 +57358,7 @@
           "taskId": "SRDINV30B"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "roll-modifier-buff"
         }
@@ -57542,7 +57622,7 @@
           "taskId": "SRDINV30B"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "roll-modifier-buff"
         }
@@ -57736,7 +57816,7 @@
           "taskId": "SRDINV29A"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-damage-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-damage-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "level1-damage-spell-selected-identity"
         }
@@ -58109,7 +58189,7 @@
           "taskId": "SRDINV29F3"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-damage-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-damage-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "level1-damage-spell-selected-identity"
         }
@@ -58931,6 +59011,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-object-light-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
             }
           ]
         }
@@ -59550,7 +59634,7 @@
           "taskId": "QMBT22"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/reaction-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/reaction-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "reaction-interruption"
         }
@@ -59846,7 +59930,7 @@
           "taskId": "SRDINV88A"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "level1-spatial-witness"
         }
@@ -59885,6 +59969,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dancing-lights.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
             }
           ]
         }
@@ -60479,7 +60567,7 @@
           "taskId": "SRDINV31A"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1E-DIVINE-FAVOR"
         }
@@ -60553,7 +60641,7 @@
           "taskId": "SRDINV31C"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1E-DIVINE-SMITE"
         }
@@ -61184,7 +61272,7 @@
           "taskId": "SRDINV31D"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1E-ENSNARING-STRIKE"
         }
@@ -61543,7 +61631,7 @@
           "taskId": "SRDINV58C"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "level1-spatial-witness"
         }
@@ -61580,6 +61668,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-faerie-fire.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
             }
           ]
         }
@@ -61631,7 +61723,7 @@
           "taskId": "SRDINV56A"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "level1-spatial-witness"
         }
@@ -61664,6 +61756,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/feather-fall-reaction-spell.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
             }
           ]
         }
@@ -61705,7 +61801,7 @@
           "taskId": "SRDINV30A"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1E-FALSE-LIFE"
         }
@@ -62643,7 +62739,7 @@
           "taskId": "SRDINV84E"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "level1-spatial-witness"
         }
@@ -62675,6 +62771,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-runtime.test-support.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
             }
           ]
         }
@@ -62842,7 +62942,7 @@
           "taskId": "SRDINV30B"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "roll-modifier-buff"
         }
@@ -62932,7 +63032,7 @@
           "taskId": "SRDINV40"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "level1-spatial-witness"
         }
@@ -62970,6 +63070,10 @@
             {
               "kind": "qnt-proof",
               "ownerPath": "packages/battle-runtime/battle-runtime-grease-ground-hazard-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
             }
           ]
         }
@@ -63681,7 +63785,7 @@
           "taskId": "SRDINV30D"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1E-HEROISM"
         }
@@ -63710,6 +63814,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
             }
           ]
         }
@@ -63760,7 +63868,7 @@
           "taskId": "SRDINV84D"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1E-HEX"
         }
@@ -63805,6 +63913,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
             }
           ]
         }
@@ -63855,7 +63967,7 @@
           "taskId": "SRDINV31B"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1E-HUNTERS-MARK"
         }
@@ -63900,6 +64012,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
             }
           ]
         }
@@ -63941,7 +64057,7 @@
           "taskId": "SRDINV29E"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-damage-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-damage-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "level1-damage-spell-selected-identity"
         }
@@ -64380,7 +64496,7 @@
           "taskId": "SRDINV53"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "level1-spatial-witness"
         }
@@ -64414,6 +64530,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-movement-buff-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
             }
           ]
         }
@@ -64978,7 +65098,7 @@
           "taskId": "SRDINV70B"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "level1-spatial-witness"
         }
@@ -65016,6 +65136,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-object-light-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
             }
           ]
         }
@@ -65057,7 +65181,7 @@
           "taskId": "SRDINV30A"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1E-LONGSTRIDER"
         }
@@ -66219,7 +66343,7 @@
           "taskId": "SRDINV28B"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-damage-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-damage-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "level1-damage-spell-selected-identity"
         }
@@ -66505,6 +66629,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-roll-modifier-and-resistance-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts"
             }
           ]
         }
@@ -66727,7 +66855,7 @@
           "Bonus Action held-flame state",
           "source-owned held Bright Light 20-foot radius plus Dim Light for an additional 20 feet",
           "held-state-gated later Magic action hurl",
-          "hurl, recast, and duration cleanup of the held light emitter",
+          "held light persists after hurl; recast and duration cleanup of the held light emitter",
           "creature-or-object target boundary with combatant target choice or typed caller-supplied object identity",
           "caller-supplied object range, Armor Class, Hit Points or table-resolved damage disposition facts",
           "ranged spell attack hit/miss adjudication against combatant and object targets",
@@ -66819,7 +66947,7 @@
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-state-execution.ts"
           ],
-          "sourceBoundary": "Runtime owns the spell source, combatant attachment, Bright/Dim radii, timed duration, recast replacement, hurl cleanup, duration cleanup, and caller-supplied emitter projection facts for derived Bright/Dim/Darkness illumination to sight-obscurement and Darkvision-adjusted sight consequences. Map illumination rendering, opaque-cover suppression, automatic line-of-sight drawing, automatic map geometry/pathfinding derivation, and colored-light presentation remain outside this runtime boundary.",
+          "sourceBoundary": "Runtime owns the spell source, combatant attachment, Bright/Dim radii, timed duration, recast replacement, persistence after a hurl, duration cleanup, and caller-supplied emitter projection facts for derived Bright/Dim/Darkness illumination to sight-obscurement and Darkvision-adjusted sight consequences. Map illumination rendering, opaque-cover suppression, automatic line-of-sight drawing, automatic map geometry/pathfinding derivation, and colored-light presentation remain outside this runtime boundary.",
           "taskRefs": [
             "SRDINV87A",
             "SRDINV89C"
@@ -66844,18 +66972,11 @@
       "sourceRecordPath": "packages/surface/content/produce_flame.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-damage-save-or-attack"
-          },
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-held-light-emitter"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/produce-flame-play.test.ts"
+        ]
       },
       "unitId": "produce_flame"
     },
@@ -67170,7 +67291,7 @@
           "taskId": "SRDINV28D"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-damage-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-damage-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "level1-damage-spell-selected-identity"
         }
@@ -67498,7 +67619,7 @@
           "taskId": "SRDINV30F"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "roll-modifier-buff"
         }
@@ -67528,6 +67649,10 @@
             {
               "kind": "qnt-proof",
               "ownerPath": "packages/battle-runtime/battle-runtime-spell-save-and-rider-facts-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts"
             }
           ]
         }
@@ -67815,7 +67940,7 @@
           "taskId": "SRDINV28B"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-damage-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-damage-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "level1-damage-spell-selected-identity"
         }
@@ -67960,7 +68085,7 @@
           "taskId": "SRDINV84G"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/sanctuary-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/sanctuary-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1H-SANCTUARY"
         }
@@ -67991,6 +68116,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/sanctuary-targeting-interdiction.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sanctuary-selected-identity.test.ts"
             }
           ]
         }
@@ -68328,7 +68457,7 @@
           "taskId": "SRDINV31E"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1E-SEARING-SMITE"
         }
@@ -68654,7 +68783,7 @@
           "taskId": "SRDINV84B"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-damage-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-damage-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "level1-damage-spell-selected-identity"
         }
@@ -68831,7 +68960,7 @@
           "taskId": "SRDINV59B"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-damage-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-damage-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "level1-damage-spell-selected-identity"
         }
@@ -69398,7 +69527,7 @@
           "taskId": "SRDINV28D"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-damage-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-damage-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "level1-damage-spell-selected-identity"
         }
@@ -70680,7 +70809,7 @@
           "taskId": "QMBT22"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/reaction-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/reaction-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "reaction-interruption"
         }
@@ -70795,7 +70924,7 @@
           "taskId": "SRDINV30A"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "roll-modifier-buff"
         }
@@ -70999,7 +71128,7 @@
           "taskId": "SRDINV84H"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1E-SHILLELAGH"
         }
@@ -72624,7 +72753,7 @@
           "taskId": "SRDINV51"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "level1-spatial-witness"
         }
@@ -72726,7 +72855,7 @@
           "taskId": "SRDINV31F"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1E-TRUE-STRIKE"
         }
@@ -73333,7 +73462,7 @@
           "taskId": "SRDINV69B"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/reaction-spell-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/reaction-spell-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "reaction-interruption"
         }

@@ -209,7 +209,6 @@ const starryWispObjectDriverSchema = {
   doFillObjectDamageLow: {},
   doFillObjectDamageHigh: {},
   doRejectStaleAfterResolved: {},
-  step: {},
 } as const;
 
 const starryWispObjectRouteDriverSchema = {
@@ -220,7 +219,6 @@ const starryWispObjectRouteDriverSchema = {
   doRouteObjectAttackHit: {},
   doRouteObjectDamageAndLight: {},
   doRouteRejectStaleAfterResolved: {},
-  step: {},
 } as const;
 
 function createStarryWispObjectDriver() {
@@ -313,7 +311,6 @@ function createStarryWispObjectDriver() {
       doRejectStaleAfterResolved: () => {
         recordResult(resolveBattleSubject({ state, subject, fills }));
       },
-      step: () => {},
       getState: () =>
         projectStarryWispObjectMbtState({
           state,
@@ -361,7 +358,6 @@ function createStarryWispObjectRouteDriver() {
       doRouteRejectStaleAfterResolved: () => {
         route = routeRejectStaleAfterResolved();
       },
-      step: () => {},
       getState: (): StarryWispObjectRouteState => ({ route }),
     };
   });

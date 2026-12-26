@@ -112,7 +112,6 @@ const driverSchema = {
   },
   doBeginInsectPlagueLaterTurn: {},
   doEndInsectPlagueConcentration: {},
-  step: {},
 } as const;
 
 function createInsectPlagueAreaHazardDriver() {
@@ -144,7 +143,6 @@ function createInsectPlagueAreaHazardDriver() {
       doEndInsectPlagueConcentration: () => {
         state = endInsectPlagueConcentration(state);
       },
-      step: () => {},
       getState: () => persistentAreaSaveDamageRuntimeProjection(state),
     };
   });

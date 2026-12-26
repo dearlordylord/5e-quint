@@ -151,6 +151,8 @@ module battleRuntimeSleepRepeatSaveRouteMbt {
     ),
   }
 
+  // The save ends Sleep on its only target, which ends the caster's
+  // Concentration (A85).
   action doFillRepeatSaveSuccess = all {
     qSurface == RepeatSaveFrontierRouteSurface,
     recordSurface(
@@ -163,7 +165,8 @@ module battleRuntimeSleepRepeatSaveRouteMbt {
             BattleConditionLifecycleOwner,
           )
         )
-        .append(resolveRepeatSaveWithoutFill(BattleActiveEffectOwner)),
+        .append(resolveRepeatSaveWithoutFill(BattleActiveEffectOwner))
+        .append(resolveRepeatSaveWithoutFill(BattleConcentrationOwner)),
     ),
   }
 

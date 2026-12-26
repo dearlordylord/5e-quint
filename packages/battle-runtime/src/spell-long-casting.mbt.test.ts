@@ -60,7 +60,6 @@ const driver = defineDriver(
     doMinuteReady: {},
     doSkipped: {},
     doCompleted: {},
-    step: {},
   } as const,
   () => {
     let observed = {
@@ -105,7 +104,6 @@ const driver = defineDriver(
           ),
         );
       },
-      step: () => {},
       getState: () => observed,
     };
   },

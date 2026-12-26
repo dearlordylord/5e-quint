@@ -112,7 +112,6 @@ const driverSchema = {
   doCylinderExit: {},
   doSpellCleanup: {},
   doShapeShift: {},
-  step: {},
 } as const;
 
 function createMoonbeamMovableZoneDriver() {
@@ -159,7 +158,6 @@ function createMoonbeamMovableZoneDriver() {
           };
         }
       },
-      step: () => {},
       getState: () => state,
     };
   });

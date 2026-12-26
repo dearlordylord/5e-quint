@@ -173,7 +173,6 @@ const driverSchema = {
     concentrationSucceeded: mbtPickSchemas.bool,
   },
   doBreakConcentration: {},
-  step: {},
 } as const;
 
 function createDragonsBreathGrantedActionDriver() {
@@ -213,7 +212,6 @@ function createDragonsBreathGrantedActionDriver() {
       doBreakConcentration: () => {
         state = breakDragonsBreathConcentration(state);
       },
-      step: () => {},
       getState: () => grantedAreaSaveDamageActionGrantedActionProjection(state),
     };
   });

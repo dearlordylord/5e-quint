@@ -154,7 +154,7 @@ function initializationRequirements(input: {
               damageType: Schema.Literals(resilienceDamageTypes),
             }),
             instruction:
-              "Choose the damage type Fiendish Resilience resists: a new character has already rested. It is retained Character Sheet state and can change when a Short or Long Rest finishes. A Warlock who gains level 10 in play has none until the next rest.",
+              "Choose the damage type Fiendish Resilience resists: a new character has already rested. It is retained Character Sheet state and can change when a Short or Long Rest finishes. A Warlock who gains level 10 in play chooses it at the level gain.",
           },
   } as const satisfies Record<
     InitializationArgument,

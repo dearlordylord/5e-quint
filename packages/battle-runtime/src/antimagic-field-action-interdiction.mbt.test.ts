@@ -89,7 +89,6 @@ const antimagicActionInterdictionDriverSchema = {
   doRejectStaleActionSpell: {},
   doRejectStaleMagicAction: {},
   doRejectTriggeredReactionSpell: {},
-  step: {},
 } as const;
 
 describe("Antimagic Field action interdiction MBT", () => {
@@ -216,7 +215,6 @@ function createAntimagicActionInterdictionDriver() {
         projection = initProjection();
       },
       ...actionHandlers,
-      step: () => {},
       getState: () => projection,
     };
   });

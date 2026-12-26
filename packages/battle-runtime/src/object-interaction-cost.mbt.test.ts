@@ -52,7 +52,6 @@ const objectInteractionDriverSchema = {
   doPickUpWeaponToCarryNeedingUtilize: {},
   doEndOwnTurn: {},
   doEndOtherTurn: {},
-  step: {},
 } as const;
 
 /**
@@ -164,7 +163,6 @@ function createObjectInteractionDriver() {
       doPickUpWeaponToCarryNeedingUtilize: () => interact(true, pickup),
       doEndOwnTurn: () => endTurn(fighterId),
       doEndOtherTurn: () => endTurn(goblinId),
-      step: () => {},
       getState: () => projectObjectInteraction(state, lastCharge),
     };
   });

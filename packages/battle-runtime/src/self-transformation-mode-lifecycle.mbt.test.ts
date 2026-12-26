@@ -135,7 +135,6 @@ const driverSchema = {
   doReplaceChangeAppearance: {},
   doReplaceNaturalWeapons: {},
   doStutter: {},
-  step: {},
 } as const;
 
 function createSelfTransformationModeLifecycleDriver() {
@@ -175,7 +174,6 @@ function createSelfTransformationModeLifecycleDriver() {
         });
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => selfTransformationProjection(state),
     };
   });

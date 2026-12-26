@@ -157,7 +157,6 @@ const driverSchema = {
   doProjectVersatileWeaponTwoHanded: {},
   doProjectTwoHandedWeapon: {},
   doProjectNonVersatileWeaponTwoHanded: {},
-  step: {},
 } as const;
 
 const unitCatalogResult = buildUnitCatalog({
@@ -259,7 +258,6 @@ function createBattleInitProjectionDriver() {
           grip: "two_handed",
         });
       },
-      step: () => {},
       getState: () => projection,
     };
   });

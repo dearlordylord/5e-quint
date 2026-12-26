@@ -147,7 +147,6 @@ const driverSchema = {
   doCastAid: {},
   doCastFalseLife: {},
   doStutter: {},
-  step: {},
 } as const;
 
 function createScalarBuffActiveEffectsDriver() {
@@ -173,7 +172,6 @@ function createScalarBuffActiveEffectsDriver() {
         state = castFalseLife();
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => state.projection,
     };
   });
@@ -222,7 +220,6 @@ function createScalarBuffActiveEffectsRouteDriver() {
         );
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => state,
     };
   });

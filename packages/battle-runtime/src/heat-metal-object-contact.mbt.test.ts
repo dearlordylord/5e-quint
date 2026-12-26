@@ -106,7 +106,6 @@ const driverSchema = {
   doEndTargetTurn: {},
   doRepeatContactDamage: {},
   doBreakConcentration: {},
-  step: {},
 } as const;
 
 function createHeatMetalObjectContactDriver() {
@@ -137,7 +136,6 @@ function createHeatMetalObjectContactDriver() {
       doBreakConcentration: () => {
         state = breakHeatMetalConcentration(state);
       },
-      step: () => {},
       getState: () => heatMetalProjection(state),
     };
   });

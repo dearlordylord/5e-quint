@@ -146,7 +146,6 @@ const reactionCastingTimeRouteDriverSchema = {
   doCounterspellEndsSpellCast: {},
   doCounterspellAllowsSpellCastResume: {},
   doHellishRebukeAfterDamage: {},
-  step: {},
 } as const;
 
 const interruptStackResumeRouteDriverSchema = {
@@ -154,7 +153,6 @@ const interruptStackResumeRouteDriverSchema = {
   doNestedDeclineResumesOuterInterrupt: {},
   doShieldMutationResumesInterruptedAttack: {},
   doReplayRecordedProcedureFromRoot: {},
-  step: {},
 } as const;
 
 const reactionInterruptPayloadRouteDriverSchema = {
@@ -164,7 +162,6 @@ const reactionInterruptPayloadRouteDriverSchema = {
   doRouteSpellInterruptionEnded: {},
   doRouteSpellInterruptionResumed: {},
   doRouteFallMitigation: {},
-  step: {},
 } as const;
 
 type ReactionCastingTimeRouteDriverAction = Exclude<
@@ -222,11 +219,7 @@ function routeHoles(
 function routeDriverActionSet(
   schema: Readonly<Record<string, unknown>>,
 ): ReadonlySet<string> {
-  return new Set(
-    Object.keys(schema).filter(
-      (action) => action !== "init" && action !== "step",
-    ),
-  );
+  return new Set(Object.keys(schema).filter((action) => action !== "init"));
 }
 
 function startRoute(): ReducerRouteEvent {
@@ -412,7 +405,6 @@ function createReactionCastingTimeRouteDriver() {
       doHellishRebukeAfterDamage: () => {
         state = hellishRebukeAfterDamageRouteState();
       },
-      step: () => {},
       getState: () => state,
     };
   });
@@ -505,6 +497,11 @@ function nestedDeclineResumedOuterInterruptRouteState(): RouteState<"nestedDecli
     saveGatedSpellResolve(
       "savingThrowOutcome",
       routeHoles("interruptDecision"),
+      "battleHoleFrontier",
+    ),
+    saveGatedSpellResolve(
+      "savingThrowOutcome",
+      routeHoles("interruptDecision"),
       "battleInterruptStack",
     ),
     interruptResumeDecision(routeHoles("rolledDice"), "battleInterruptStack"),
@@ -548,7 +545,6 @@ function createInterruptStackResumeRouteDriver() {
       doReplayRecordedProcedureFromRoot: () => {
         state = procedureContinuationResolvedRouteState();
       },
-      step: () => {},
       getState: () => state,
     };
   });
@@ -832,7 +828,6 @@ function createReactionInterruptPayloadRouteDriver() {
       doRouteFallMitigation: () => {
         state = fallMitigationRouteState();
       },
-      step: () => {},
       getState: () => state,
     };
   });

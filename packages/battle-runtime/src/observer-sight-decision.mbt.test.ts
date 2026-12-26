@@ -87,7 +87,6 @@ const driverSchema = {
     sharedSurfaceContact: mbtPickSchemas.bool,
     observerTouchingStone: mbtPickSchemas.bool,
   },
-  step: {},
 } as const;
 
 type DecidePicks = {
@@ -211,7 +210,6 @@ function createObserverSightDriver() {
       doDecide: (picks: DecidePicks) => {
         projection = runtimeAnswers(factsFor(picks));
       },
-      step: () => {},
       getState: () => projection,
     };
   });

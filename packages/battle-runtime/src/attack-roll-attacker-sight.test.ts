@@ -63,7 +63,10 @@ import {
   requireCombatant,
   requireHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
-import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
+import {
+  withRetainedSpellCastingForTest,
+  spellBattle,
+} from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   spellAct,
   spellObjectTargetFill,
@@ -220,12 +223,18 @@ function outlinedByFaerieFire(
   targetId: CombatantId,
   casterId: CombatantId,
 ): BattleState {
-  return battleStateWithAllocatedEffectForTest({
+  const retained = withRetainedSpellCastingForTest(
     state,
+    casterId,
+    spellRecord("faerie_fire"),
+    1,
+  );
+  return battleStateWithAllocatedEffectForTest({
+    state: retained.state,
     ownerId: targetId,
     effect: {
       kind: "saveGatedTargetProjection",
-      sourceProcedureRef: battleProcedureExecutionRefForTest("faerie-fire"),
+      sourceProcedureRef: retained.sourceProcedureRef,
       sourceCombatantId: casterId,
       expiresAt: finiteConcentrationForTest(casterId, {
         unit: "minute",
@@ -500,12 +509,18 @@ function withOutlinedObject(
   session: BattleRuntimeSession,
   casterId: CombatantId,
 ): BattleRuntimeSession {
+  const retained = withRetainedSpellCastingForTest(
+    session.state,
+    casterId,
+    spellRecord("faerie_fire"),
+    1,
+  );
   return battleRuntimeSessionForTest({
     ...session,
     state: withOutlinedObjectForTest(
-      session.state,
+      retained.state,
       casterId,
-      battleProcedureExecutionRefForTest("faerie-fire"),
+      retained.sourceProcedureRef,
       objectId,
     ),
   });

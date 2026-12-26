@@ -135,7 +135,6 @@ const driverSchema = {
   doRejectActiveBattleStateHandoff: {},
   doRejectStableRecoveryProgressHandoff: {},
   doSettleZeroHpStableLifecycle: {},
-  step: {},
 } as const;
 
 const unitCatalogResult = buildUnitCatalog({
@@ -220,7 +219,6 @@ function createSettlementDriver() {
       doSettleZeroHpStableLifecycle: () => {
         projection = settleZeroHpStableLifecycle();
       },
-      step: () => {},
       getState: () => projection,
     };
   });

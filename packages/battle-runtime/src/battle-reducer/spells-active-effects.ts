@@ -1089,12 +1089,12 @@ function boundCombatantIlluminationLightEmitter(
   const procedure = spellProcedureBoundToOccurrenceSource(state, effect);
   const illumination = Match.value(effect).pipe(
     Match.when({ kind: "saveGatedTargetProjection" }, () =>
-      procedure?.procedure === "saveGatedAttackRollAdvantage"
+      procedure.procedure === "saveGatedAttackRollAdvantage"
         ? procedure.illumination
         : null,
     ),
     Match.when({ kind: "afterHitDamageAndIllumination" }, () =>
-      procedure?.procedure === "afterHitDamageAndIllumination"
+      procedure.procedure === "afterHitDamageAndIllumination"
         ? procedure.illumination
         : null,
     ),
@@ -1157,7 +1157,7 @@ function boundObjectIlluminationLightEmitter(
   outline: BattleObjectOutline,
 ): readonly BattleLightEmitter[] {
   const procedure = spellProcedureBoundToOccurrenceSource(state, outline);
-  return procedure?.procedure !== "saveGatedAttackRollAdvantage"
+  return procedure.procedure !== "saveGatedAttackRollAdvantage"
     ? []
     : [
         projectBoundIlluminationLightEmitter({
@@ -1322,7 +1322,7 @@ function persistentAreaSaveDamageObscurementZone(
   effect: PersistentAreaSaveDamageEffect,
 ): readonly BattleObscurementZone[] {
   const procedure = spellProcedureBoundToActiveEffect(state, effect);
-  if (procedure?.procedure !== "persistentAreaSaveDamage") {
+  if (procedure.procedure !== "persistentAreaSaveDamage") {
     return [];
   }
   const obscuredArea =
@@ -4184,36 +4184,6 @@ export function activeEffectExpirationForPostDamageRider(
     targetId,
     expiresAt,
   );
-}
-
-export function endHeldLightSpellEffect(
-  state: BattleState,
-  actorId: CombatantId,
-  invocation: Extract<
-    BattleExecutableSpellInvocation,
-    { readonly procedure: "heldLightHurl" }
-  >,
-): BattleState {
-  const caster = state.combatants.get(actorId);
-  /* v8 ignore start -- @preserve -- Defensive internal guard: the admitted held-light hurl subject retains its caster through effect teardown. */
-  if (caster === undefined) {
-    return state;
-  }
-  /* v8 ignore stop -- @preserve */
-  return {
-    ...state,
-    combatants: new Map(state.combatants).set(actorId, {
-      ...caster,
-      activeEffects: caster.activeEffects.filter(
-        (effect) =>
-          !(
-            effect.kind === "heldLight" &&
-            effect.effectRef === invocation.sourceEffectRef &&
-            activeEffectHasSourceCombatant(effect, actorId)
-          ),
-      ),
-    }),
-  };
 }
 
 export function applyGrantedAreaSaveDamageActionSpellEffect(

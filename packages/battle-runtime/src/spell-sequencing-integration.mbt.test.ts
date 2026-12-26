@@ -67,6 +67,7 @@ import {
   battleObjectId,
   discoverBattleActs,
   endTurn,
+  snapshotBattle,
   type AvailableBattleAct,
   type BattleFill,
   type BattleHole,
@@ -118,7 +119,6 @@ type SpellSequencingProjection = {
 
 type SpellSequencingRuntimeState = {
   readonly battle: BattleRuntimeSession;
-  readonly turnRole: SpellSequencingTurnRole;
   readonly lastResult: SpellSequencingLastResult;
 };
 
@@ -151,7 +151,6 @@ const driverSchema = {
   doEndCasterTurnForHeatMetal: {},
   doEndTargetTurnForHeatMetal: {},
   doRepeatHeatMetalContactDamage: {},
-  step: {},
 } as const;
 
 function createSpellSequencingIntegrationDriver() {
@@ -185,7 +184,6 @@ function createSpellSequencingIntegrationDriver() {
       doRepeatHeatMetalContactDamage: () => {
         state = repeatHeatMetalContactDamage(state);
       },
-      step: () => {},
       getState: () => spellSequencingProjection(state),
     };
   });
@@ -295,7 +293,6 @@ function initialRuntimeState(): SpellSequencingRuntimeState {
         }),
       },
     }),
-    turnRole: "caster",
     lastResult: "init",
   };
 }
@@ -331,7 +328,6 @@ function castDragonsBreath(
       ...state.battle,
       state: result.state,
     }),
-    turnRole: "caster",
     lastResult: "castDragonsBreath",
   };
 }
@@ -348,7 +344,6 @@ function endCasterTurnForDragonsBreath(
       ...state.battle,
       state: result.state,
     }),
-    turnRole: "target",
     lastResult: "targetTurnWithBreath",
   };
 }
@@ -416,7 +411,6 @@ function exhaleDragonsBreathAndMaintainConcentration(
       ...state.battle,
       state: result.state,
     }),
-    turnRole: "target",
     lastResult: "exhaledBreath",
   };
 }
@@ -433,7 +427,6 @@ function endTargetTurnAfterBreath(
       ...state.battle,
       state: result.state,
     }),
-    turnRole: "caster",
     lastResult: "casterTurnAfterBreath",
   };
 }
@@ -489,7 +482,6 @@ function castHeatMetalContact(
       ...state.battle,
       state: result.state,
     }),
-    turnRole: "caster",
     lastResult: "castHeatMetal",
   };
 }
@@ -506,7 +498,6 @@ function endCasterTurnForHeatMetal(
       ...state.battle,
       state: result.state,
     }),
-    turnRole: "target",
     lastResult: "targetTurnWithHeatMetal",
   };
 }
@@ -523,7 +514,6 @@ function endTargetTurnForHeatMetalRepeat(
       ...state.battle,
       state: result.state,
     }),
-    turnRole: "caster",
     lastResult: "casterTurnWithHeatMetalRepeat",
   };
 }
@@ -563,7 +553,6 @@ function repeatHeatMetalContactDamage(
       ...state.battle,
       state: result.state,
     }),
-    turnRole: "caster",
     lastResult: "repeatHeatMetal",
   };
 }
@@ -577,7 +566,10 @@ function spellSequencingProjection(
     grantedAreaSaveDamageActionTargetEffect(state.battle.state) !== undefined;
   const heatMetalActive = heatMetalEffect(state.battle.state) !== undefined;
   const projection = {
-    turnRole: state.turnRole,
+    turnRole:
+      snapshotBattle(state.battle.state).currentActorId === spellCasterId
+        ? "caster"
+        : "target",
     magicActionAvailable: canSpendAction(
       state.battle.state.currentTurnResources,
       "magic",
@@ -741,7 +733,7 @@ function normalizeSpellSequencingQuintState(
     bonusActionAvailable: booleanField(state, "bonusActionAvailable"),
     grantedAreaSaveDamageActionActive: booleanField(
       state,
-      "grantedAreaSaveDamageActionActive",
+      "dragonsBreathActive",
     ),
     heatMetalActive: booleanField(state, "heatMetalActive"),
     concentrationSpell: concentrationSpellName(state["concentrationSpell"]),
@@ -775,13 +767,8 @@ function turnRole(raw: unknown): SpellSequencingTurnRole {
 function concentrationSpellName(
   raw: unknown,
 ): SpellSequencingConcentrationSpell {
-  if (
-    raw === "none" ||
-    raw === "grantedAreaSaveDamageAction" ||
-    raw === "heatMetal"
-  ) {
-    return raw;
-  }
+  if (raw === "none" || raw === "heatMetal") return raw;
+  if (raw === "dragonsBreath") return "grantedAreaSaveDamageAction";
   throw new Error(
     `Unknown spell sequencing Concentration spell: ${String(raw)}.`,
   );

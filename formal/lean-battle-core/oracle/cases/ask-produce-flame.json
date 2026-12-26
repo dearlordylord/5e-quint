@@ -34,9 +34,5 @@
    "dice 1 1 1 1"
   ],
   "end"
- ],
- "known": {
-  "finding": "F44",
-  "says": "at input 2 \"produce-flame.again ogre & d20 19 & dice 1 1 1 1\": TS [- druid has produce-flame] Lean []"
- }
+ ]
 }

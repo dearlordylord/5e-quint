@@ -73,7 +73,6 @@ const driverSchema = {
   doMeleeKnockOut: {},
   doRejectRangedKnockOut: {},
   doMeleeHitOnDyingTarget: {},
-  step: {},
 } as const;
 
 const targetCharacterId = combatantId("attack-disposition-target");
@@ -116,7 +115,6 @@ function createDriver() {
       doMeleeKnockOut: () => runAction("doMeleeKnockOut"),
       doRejectRangedKnockOut: () => runAction("doRejectRangedKnockOut"),
       doMeleeHitOnDyingTarget: () => runAction("doMeleeHitOnDyingTarget"),
-      step: () => {},
       getState: () => projection,
     };
   });

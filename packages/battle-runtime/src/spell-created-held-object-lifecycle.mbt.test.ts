@@ -135,7 +135,6 @@ const driverSchema = {
   doBreakConcentration: {},
   doExpireDuration: {},
   doStutter: {},
-  step: {},
 } as const;
 
 function createSpellCreatedHeldObjectLifecycleDriver() {
@@ -173,7 +172,6 @@ function createSpellCreatedHeldObjectLifecycleDriver() {
         state = expireHeldObjectDuration(state);
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => spellCreatedHeldObjectProjection(state),
     };
   });

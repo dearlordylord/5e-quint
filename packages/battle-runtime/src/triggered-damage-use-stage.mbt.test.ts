@@ -191,22 +191,18 @@ describe("Triggered damage use stage canonical-core parity", () => {
     "compares actual order and decision frontiers for every bounded scenario",
     async () => {
       const visited = new Set<number>();
-      const driver = defineDriver(
-        { init: {}, doNext: {}, step: {} } as const,
-        () => {
-          let scenario = 0;
-          return {
-            init: () => {
-              scenario = 0;
-            },
-            doNext: () => {
-              scenario += 1;
-            },
-            step: () => {},
-            getState: () => projectRuntime(scenario),
-          };
-        },
-      );
+      const driver = defineDriver({ init: {}, doNext: {} } as const, () => {
+        let scenario = 0;
+        return {
+          init: () => {
+            scenario = 0;
+          },
+          doNext: () => {
+            scenario += 1;
+          },
+          getState: () => projectRuntime(scenario),
+        };
+      });
       await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,

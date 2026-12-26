@@ -134,7 +134,6 @@ const driverSchema = {
   doResolveProcedureOneDispatch: {},
   doResolveProcedureTwoDispatch: {},
   doEndTurnClosesDispatches: {},
-  step: {},
 } as const;
 
 function createRuleCoreStatBlockMultiattackDriver() {
@@ -264,7 +263,6 @@ function createRuleCoreStatBlockMultiattackDriver() {
           assertNoPendingDispatchesAfterEndTurn(result.state);
         }
       },
-      step: () => {},
       getState: () =>
         projectRuleCoreStatBlockMultiattackState({
           state,

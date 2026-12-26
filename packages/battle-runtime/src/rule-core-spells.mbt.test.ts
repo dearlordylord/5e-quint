@@ -20,6 +20,7 @@ import {
   characterAttackSubjectForTest,
   concentrationSavingThrowFill,
   resolveBattleSubject,
+  targetFill as targetFillAsAsked,
 } from "./battle-runtime.test-support.ts";
 import { resolveReadiedFireBoltObjectScenario } from "./readied-object-spell.test-support.ts";
 import {
@@ -216,7 +217,6 @@ const driverSchema = {
   doReadiedSpellObjectTarget: {},
   doReadiedSpellObjectOutcomeReplay: {},
   doRejectReadiedSpellCreatureAndObjectTargets: {},
-  step: {},
 } as const;
 type RuleCoreSpellDriverAction = Exclude<
   keyof typeof driverSchema,
@@ -895,9 +895,7 @@ function createRuleCoreSpellDriver() {
           resolveBattleSubject({ state, subject, fills: [] }),
           "targetChoice",
         );
-        resolveSubject(subject, [
-          spellTargetFill(target, subject.procedureRef, casterId, casterId),
-        ]);
+        resolveSubject(subject, [targetFillAsAsked(target, casterId)]);
       },
       doMageArmorNeedsTarget: () => {
         state = spellBattle({
@@ -1112,7 +1110,6 @@ function createRuleCoreSpellDriver() {
       },
       doRejectReadiedSpellCreatureAndObjectTargets: () =>
         recordReadiedSpellTargetSelectionKind(true, true),
-      step: () => {},
       getState: () =>
         projectRuleCoreSpellState({
           state,
@@ -1236,12 +1233,7 @@ function createRuleCoreSpellDriver() {
         resolveBattleSubject({ state, subject, fills: [] }),
         "targetChoice",
       );
-      const targetFill = spellTargetFill(
-        target,
-        subject.procedureRef,
-        casterId,
-        targetId,
-      );
+      const targetFill = targetFillAsAsked(target, targetId);
       const roll = requireHole(
         resolveBattleSubject({ state, subject, fills: [targetFill] }),
         "attackRoll",
@@ -1299,12 +1291,7 @@ function createRuleCoreSpellDriver() {
         return;
       }
       const target = requireHole(targetResult, "targetChoice");
-      const targetFill = spellTargetFill(
-        target,
-        subject.procedureRef,
-        casterId,
-        targetId,
-      );
+      const targetFill = targetFillAsAsked(target, targetId);
       const attackRollResult = resolveBattleSubject({
         state,
         subject,
@@ -1450,9 +1437,7 @@ function createRuleCoreSpellDriver() {
         resolveBattleSubject({
           state,
           subject,
-          fills: [
-            spellTargetFill(target, subject.procedureRef, casterId, targetId),
-          ],
+          fills: [targetFillAsAsked(target, targetId)],
         }),
       );
     }
@@ -1472,12 +1457,7 @@ function createRuleCoreSpellDriver() {
         throw new Error(`Expected ${input.spellId} healing spell act.`);
       }
       const target = requireHoleFromList(act.initialHoles, "targetChoice");
-      const targetFill = spellTargetFill(
-        target,
-        input.subject.procedureRef,
-        casterId,
-        targetId,
-      );
+      const targetFill = targetFillAsAsked(target, targetId);
       const healing = requireHole(
         resolveBattleSubject({
           state,
@@ -2137,7 +2117,7 @@ function spellTargetFill(
   place: Pick<
     Extract<BattleTargetSpatialFact, { readonly kind: "spellTarget" }>,
     "distanceFeet" | "cover"
-  > = {},
+  >,
 ): BattleFill {
   if (hole.kind !== "targetChoice") {
     throw new Error("Expected targetChoice hole.");
