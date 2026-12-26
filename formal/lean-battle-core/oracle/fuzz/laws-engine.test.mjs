@@ -39,4 +39,13 @@ assert.equal(failure.status, "crash");
 assert.equal(failure.diffs[0].independentLaw, true, "law findings bypass differential known-pattern suppression");
 assert.deepEqual(failure.diffs[0].lines, [fixture.inputs[0]], "law finding retains the attempted input for replay");
 
+// The hooks that `Duel` sets itself: a fault that is already in the engine's state, with nothing overridden.
+let wired;
+wired = new Duel({ ask: async () => ({ log: wired.log }) }, fixture, {});
+await wired.open();
+const { state } = wired.battle.session, victim = fixture.roster[1].id, broken = state.combatants.get(victim);
+wired.battle.session = { ...wired.battle.session, state: { ...state, combatants: new Map(state.combatants).set(victim, { ...broken, hp: Number(broken.maxHp) + 1 }) } };
+const seen = await wired.step(fixture.roster[0].id, fixture.inputs[0], () => []);
+assert.match(seen.text, /hp-bounds/, `Duel checks what the engine answers: ${seen.status} ${seen.text}`);
+
 console.log(`Real engine wiring: ${accepted} accepted transitions and ${rolls} attack rolls checked; corrupt engine-result HP rejected.`);

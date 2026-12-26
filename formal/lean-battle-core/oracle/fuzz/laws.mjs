@@ -56,14 +56,16 @@ function checkEffect(state, owner, effect) {
   }
 }
 
-export function checkTransition(before, after, operation, beforeSnapshot, afterSnapshot) {
+/** `stepStart`: the battle before the whole command. A Reaction that the engine finds unable to reach its target is given back ("not taken after all"),
+in a later transaction than the one that spent it. So who had it when the command began may have it again. */
+export function checkTransition(before, after, operation, beforeSnapshot, afterSnapshot, stepStart = before) {
   checkState(after);
   const subject = operation.subject;
   const starts = subject?.command === "startTurn" ? subject.actorId : null;
   const changedActor = beforeSnapshot.currentActorId !== afterSnapshot.currentActorId || beforeSnapshot.round !== afterSnapshot.round;
   for (const [id, c] of after.combatants) {
     const old = before.combatants.get(id);
-    if (!old || old.reactionAvailable || !c.reactionAvailable) continue;
+    if (!old || old.reactionAvailable || !c.reactionAvailable || stepStart.combatants.get(id)?.reactionAvailable) continue;
     const ownTurn = starts === id || changedActor && afterSnapshot.currentActorId === id;
     const reactive = c.origin.kind === "statBlock" && c.origin.mechanics.reactionOnEveryTurn;
     if (!ownTurn && !(reactive && changedActor)) fail("reaction", `${id} regains a spent Reaction before its turn`);
@@ -97,9 +99,11 @@ export function checkCommand(before, after, beforeSnapshot, afterSnapshot, comma
     const expiry = old.expiresAt;
     const remaining = retained.find((e) => sameRef(e.effectRef, old.effectRef));
     if (!remaining || old.effectRef === undefined) continue;
-    const endedTurn = expiry?.kind === "endOfTurn" && expiry.combatantId === beforeSnapshot.currentActorId
-      && Number(expiry.round) <= Number(beforeSnapshot.round);
-    const startedTurn = expiry?.kind === "startOfTurn" && expiry.combatantId === afterSnapshot.currentActorId;
+    // The boundary that the effect names now: the command may have renewed it.
+    const until = remaining.expiresAt;
+    const endedTurn = until?.kind === "endOfTurn" && until.combatantId === beforeSnapshot.currentActorId
+      && Number(until.round) <= Number(beforeSnapshot.round);
+    const startedTurn = until?.kind === "startOfTurn" && until.combatantId === afterSnapshot.currentActorId;
     if (endedTurn || startedTurn) fail("duration", `${old.kind} remains after its named turn boundary`);
     if (elapsed > 0 && expiry?.durationTicks !== undefined
       && Number(remaining.expiresAt.durationTicks) > Number(expiry.durationTicks) - elapsed) {

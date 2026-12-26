@@ -69,7 +69,8 @@ export class Duel {
   /** The first line of both logs. */
   async open() {
     this.battle = new Battle(this.setup);
-    this.battle.onAccepted = checkTransition;
+    // `this.battle` is the battle before the command: a command is tried on a fork of it.
+    this.battle.onAccepted = (...args) => checkTransition(...args, this.battle.session.state);
     this.battle.onRoll = checkRoll;
     this.battle.onQuestionCount = checkQuestionCount;
     this.log = [opening(this.battle)];
@@ -189,6 +190,7 @@ export class Duel {
       for (let k = now.length - 1; k >= commands && !found && block.refused; k--) {
         if (now[k].startsWith("?") || k >= asked.length) continue;
         const less = now.map((x, n) => (n === k ? `?${x}` : x)), got = await this.commit(by, [less], less);
+        if (got.error instanceof LawViolation) return this.crash(by, less, got.error);
         if (got.status !== "ok" && (got.status !== "DIFF" || got.refused || this.leanState?.ask.kind !== "command")) continue;
         const ask = asked[k];
         differs(last.block, last.lines, true, `${word}: the engine alone asks ${ask?.kind === "reaction" ? `about ${ask.options.join("|")}` : `for ${ask?.kind} ${ask?.concentration ? "concentration" : ask?.ability ?? ""}${this.lifeOf(ask?.by, got.life)}`}`.trim());
@@ -200,6 +202,7 @@ export class Duel {
       const names = [...new Set(now.flatMap((x) => /^dice .*(for=\S+)/.exec(x)?.[1] ?? []))];
       for (const name of found || !block.refused || !names.length ? [] : [...names, ""]) {
         const spare = now.map((x) => (x.startsWith("dice") && x.endsWith(name) ? `?${x}` : x)), got = await this.commit(by, [spare], spare);
+        if (got.error instanceof LawViolation) return this.crash(by, spare, got.error);
         if (got.status !== "ok") continue;
         differs(block, now, true, `${word}: the engine alone asks for dice`);
         block = got;
