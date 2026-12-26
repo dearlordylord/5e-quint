@@ -116,6 +116,7 @@ import {
   ATTACK_DAMAGE_DIE_FLOOR_CHOICE_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
   type BattleAttackDamageDisposition,
   type BattleCreatureState,
+  type BattleCompelledBehaviorOption,
   type BattleDamageRelationshipDecisions,
   type BattleD20RollModifierSkillFilter,
   type BattleFill,
@@ -149,6 +150,7 @@ import {
   type SpellTargetDamageRider,
   type SpellTargeting,
   type SpellFailedSaveConditionChoiceEffect,
+  type SpellFailedSaveConditionEffect,
   type SupportedDamageSpellInvocation,
   validateRolledDiceFillForDiceExpr,
 } from "../battle-state-execution.ts";
@@ -170,6 +172,8 @@ import {
   MINOR_WONDER_ACTIVE_ONE_MINUTE_EFFECT_COUNT_HOLE_ID,
   MINOR_WONDER_ACTIVE_ONE_MINUTE_EFFECT_COUNT_HOLE_INSTANCE,
   TEMPORARY_ABILITY_CHECK_ROLL_MODE_MAX_ACTIVE_EFFECTS,
+  STAGED_SAVE_CONDITION_AUTHORED_FACTS,
+  SAVE_GATED_CONDITION_WITH_REPEAT_AUTHORED_FACTS,
 } from "./domain-constants.ts";
 import { spellAttackSequencePartName } from "./spells-execution-facts.ts";
 
@@ -1485,6 +1489,8 @@ export function spellSavingThrowOutcomeHole(
     readonly targetSelection?: SpellSaveTargetSelection | undefined;
     /** Advantage or Disadvantage that only this spell's procedure gives. */
     readonly procedureRollModes?: readonly BattleSavingThrowRollModeProjection[];
+    /** The validated command chosen before Command's save. */
+    readonly compelledBehaviorOption?: BattleCompelledBehaviorOption;
   },
 ): BattleSpellSavingThrowOutcomeHole {
   const { relationshipFacts = [] } = context;
@@ -1568,7 +1574,12 @@ export function spellSavingThrowOutcomeHole(
       {
         ability,
         against: SPELL_MAGICAL_EFFECT_SOURCE,
-        ...spellSaveRollModeContext(actorId, invocation, relationshipFacts),
+        ...spellSaveRollModeContext(
+          actorId,
+          invocation,
+          relationshipFacts,
+          context.compelledBehaviorOption,
+        ),
         procedureSources: {
           rollModes: [
             ...metamagicSources.rollModes,
@@ -1722,25 +1733,72 @@ function spellSavingThrowAreaInput(
   );
 }
 
-// The condition a spell's save avoids, and the spell's own Advantage or
-// Disadvantage rule, for the spells that have them.
+function fixedFailedSaveConditions(
+  effect: SpellFailedSaveConditionEffect,
+): readonly Condition[] {
+  return effect.kind === "choice" ? [] : [effect.condition];
+}
+
+/** The named conditions this particular save avoids, before any later save. */
+function spellSaveAvoidedConditions(
+  invocation: Parameters<typeof spellSavingThrowOutcomeHole>[2],
+  command: BattleCompelledBehaviorOption | undefined,
+): readonly Condition[] {
+  return Match.value(invocation).pipe(
+    Match.discriminatorsExhaustive("procedure")({
+      attackBurstSaveDamage: () => [],
+      abilityD20TestRollModeSaveGate: () => [],
+      afterHitSaveGatedCondition: ({ effect }) =>
+        fixedFailedSaveConditions(effect),
+      rollModifier: () => [],
+      creatureSizeIncrease: () => [],
+      creatureSizeDecrease: () => [],
+      controlledVerticalSuspension: () => [],
+      saveGatedDamage: ({ failedSaveConditionEffects }) =>
+        failedSaveConditionEffects.flatMap(fixedFailedSaveConditions),
+      saveGatedCondition: ({ effect }) => fixedFailedSaveConditions(effect),
+      saveGatedConditionImmunity: () => [],
+      saveGatedAttackRollAdvantage: () => [],
+      spellCastInterruptionReaction: () => [],
+      stagedSaveCondition: () => [
+        STAGED_SAVE_CONDITION_AUTHORED_FACTS.phase.failureEffects.condition
+          .condition,
+      ],
+      saveGatedConditionWithRepeat: () => [
+        SAVE_GATED_CONDITION_WITH_REPEAT_AUTHORED_FACTS.phase.failureEffects
+          .prone.condition,
+        SAVE_GATED_CONDITION_WITH_REPEAT_AUTHORED_FACTS.phase.failureEffects
+          .incapacitated.condition,
+      ],
+      // SRD spells.md:3255: while Charmed by the pattern, also Incapacitated.
+      saveGatedAreaControl: () => ["charmed", "incapacitated"] as const,
+      saveGatedTurnConstraintBundle: () => [],
+      saveGatedRolledTurnBehavior: () => [],
+      compelledNextTurnBehavior: () =>
+        command === "grovel" ? (["prone"] as const) : [],
+      saveGatedCurse: () => [],
+      persistentAreaSaveCondition: () => ["prone"] as const,
+      directionalPersistentArea: () => [],
+    }),
+  );
+}
+
+// Condition avoidance and the spell's own roll rule are independent sources.
 function spellSaveRollModeContext(
   actorId: CombatantId,
   invocation: Parameters<typeof spellSavingThrowOutcomeHole>[2],
   relationshipFacts: readonly BattleSpellTargetListRelationshipFact[],
+  command: BattleCompelledBehaviorOption | undefined,
 ): Omit<SavingThrowContext, "ability" | "against" | "procedureSources"> {
-  if (
-    invocation.procedure !== "saveGatedCondition" &&
-    invocation.procedure !== "saveGatedDamage"
-  ) {
-    return {};
-  }
   return {
-    ...(invocation.procedure === "saveGatedCondition" &&
-    invocation.effect.kind !== "choice"
-      ? { avoidsConditions: [invocation.effect.condition] }
+    ...nonEmptyArrayProperty(
+      "avoidsConditions",
+      spellSaveAvoidedConditions(invocation, command),
+    ),
+    ...(invocation.procedure === "saveGatedCondition" ||
+    invocation.procedure === "saveGatedDamage"
+      ? { spellSaveRollModeRule: { actorId, invocation, relationshipFacts } }
       : {}),
-    spellSaveRollModeRule: { actorId, invocation, relationshipFacts },
   };
 }
 
@@ -2067,6 +2125,7 @@ export function validateSpellDamageFill(
             invocation.procedure === "spellAttackSequence" ||
             invocation.procedure === "spellAttackDamage" ||
             invocation.procedure === "spellCreatedHeldObjectAttack" ||
+            invocation.procedure === "spatialMeleeSpellAttackProxy" ||
             invocation.procedure === "attackBurstSaveDamage") &&
           critical
             ? 2
