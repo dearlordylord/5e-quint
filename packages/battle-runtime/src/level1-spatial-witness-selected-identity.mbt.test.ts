@@ -16,7 +16,7 @@ import {
 // UNIT-IDENTITY-REPLAY: level1-spatial-witness grease doGreaseCastGroundHazardSavingThrows doGreaseMovementAndTurnTriggers
 // UNIT-IDENTITY-REPLAY: level1-spatial-witness jump doJumpMovementReplacementLandingWitness
 // UNIT-IDENTITY-REPLAY: level1-spatial-witness light doLightObjectEmitterProjectionReplacementCleanup
-// UNIT-IDENTITY-REPLAY: level1-spatial-witness produce_flame doProduceFlameHeldLightProjectionHurlCleanup
+// UNIT-IDENTITY-REPLAY: level1-spatial-witness produce_flame doProduceFlameHeldLightProjectionHurlPersistence
 // UNIT-IDENTITY-REPLAY: level1-spatial-witness thunderwave doThunderwaveSavePushObjectsBoom
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.SAVE_GATED_ATTACK_ROLL_ADVANTAGE BATTLE.SPELL.GREASE_GROUND_HAZARD_LIFECYCLE BATTLE.SPELL.FOG_CLOUD_OBSCUREMENT_LIFECYCLE BATTLE.SPELL.OBJECT_LIGHT_EMITTER_LIFECYCLE BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE BATTLE.SPELL.DANCING_LIGHTS_EMITTER_LIFECYCLE BATTLE.SPELL.FEATHER_FALL_MITIGATION_LIFECYCLE BATTLE.SPELL.JUMP_MOVEMENT_REPLACEMENT_LIFECYCLE
 import { Result } from "effect";
@@ -192,7 +192,7 @@ type Level1SpatialWitnessSelectedIdentityProjection = {
   readonly produceFlameBrightProjectionIllumination: BattleIllumination;
   readonly produceFlameHurlOffered: boolean;
   readonly produceFlameHurlTargetDamaged: boolean;
-  readonly produceFlameHurlCleanupClearedEmitter: boolean;
+  readonly produceFlameHurlPreservedEmitter: boolean;
   readonly produceFlameDurationCleanupClearedEmitter: boolean;
   readonly thunderwaveAffectedTargetOutcomeCount: number;
   readonly thunderwaveFailedPushedTargetDamaged: boolean;
@@ -224,7 +224,7 @@ type Level1SpatialWitnessSelectedIdentityProjection = {
     | "greaseMovementAndTurnTriggers"
     | "fixedCostMovementReplacementLandingWitness"
     | "lightObjectEmitterProjectionReplacementCleanup"
-    | "produceFlameHeldLightProjectionHurlCleanup"
+    | "produceFlameHeldLightProjectionHurlPersistence"
     | "thunderwaveSavePushObjectsBoom";
 };
 type Level1SpatialWitnessSelectedIdentityAction =
@@ -236,7 +236,7 @@ type Level1SpatialWitnessSelectedIdentityAction =
   | "doGreaseMovementAndTurnTriggers"
   | "doJumpMovementReplacementLandingWitness"
   | "doLightObjectEmitterProjectionReplacementCleanup"
-  | "doProduceFlameHeldLightProjectionHurlCleanup"
+  | "doProduceFlameHeldLightProjectionHurlPersistence"
   | "doThunderwaveSavePushObjectsBoom";
 type ProjectedAttackRollMode = AttackRollMode;
 const dancingLightsUnitId = "dancing_lights";
@@ -422,7 +422,7 @@ type ProduceFlameProjection = {
   readonly brightProjectionIllumination: BattleIllumination;
   readonly hurlOffered: boolean;
   readonly hurlTargetDamaged: boolean;
-  readonly hurlCleanupClearedEmitter: boolean;
+  readonly hurlPreservedEmitter: boolean;
   readonly durationCleanupClearedEmitter: boolean;
 };
 type ThunderwaveAreaChoice = Extract<
@@ -796,11 +796,11 @@ const selectedUnitIdentityReplays = [
   {
     taskId: "level1-spatial-witness",
     unitId: "produce_flame",
-    actions: ["doProduceFlameHeldLightProjectionHurlCleanup"],
+    actions: ["doProduceFlameHeldLightProjectionHurlPersistence"],
     sequences: [
       {
         name: "held-flame-emitter-projection-hurl-and-cleanup",
-        actions: ["doProduceFlameHeldLightProjectionHurlCleanup"],
+        actions: ["doProduceFlameHeldLightProjectionHurlPersistence"],
         expected: expectedProjection({
           lightEmitterCount: 1,
           produceFlameHeldLightInstalled: true,
@@ -808,14 +808,14 @@ const selectedUnitIdentityReplays = [
           produceFlameBrightProjectionIllumination: "brightLight",
           produceFlameHurlOffered: true,
           produceFlameHurlTargetDamaged: true,
-          produceFlameHurlCleanupClearedEmitter: true,
+          produceFlameHurlPreservedEmitter: true,
           produceFlameDurationCleanupClearedEmitter: true,
           projectedIllumination: "dimLight",
           ordinarySightObscurement: "lightlyObscured",
           darkvisionSightObscurement: "unobscured",
           magicActionAvailable: true,
           bonusActionAvailable: false,
-          lastResult: "produceFlameHeldLightProjectionHurlCleanup",
+          lastResult: "produceFlameHeldLightProjectionHurlPersistence",
         }),
       },
     ],
@@ -864,8 +864,8 @@ const LEVEL1_SPATIAL_WITNESS_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG = {
     "fixedCostMovementReplacementLandingWitness",
   LightObjectEmitterProjectionReplacementCleanup:
     "lightObjectEmitterProjectionReplacementCleanup",
-  ProduceFlameHeldLightProjectionHurlCleanup:
-    "produceFlameHeldLightProjectionHurlCleanup",
+  ProduceFlameHeldLightProjectionHurlPersistence:
+    "produceFlameHeldLightProjectionHurlPersistence",
   ThunderwaveSavePushObjectsBoom: "thunderwaveSavePushObjectsBoom",
 } as const satisfies Readonly<
   Record<
@@ -879,7 +879,7 @@ const LEVEL1_SPATIAL_WITNESS_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG = {
     | "greaseMovementAndTurnTriggers"
     | "fixedCostMovementReplacementLandingWitness"
     | "lightObjectEmitterProjectionReplacementCleanup"
-    | "produceFlameHeldLightProjectionHurlCleanup"
+    | "produceFlameHeldLightProjectionHurlPersistence"
     | "thunderwaveSavePushObjectsBoom"
   >
 >;
@@ -972,7 +972,7 @@ defineSelectedIdentityReplayAndQntReplay({
     produceFlameBrightProjectionIllumination: "str",
     produceFlameHurlOffered: "bool",
     produceFlameHurlTargetDamaged: "bool",
-    produceFlameHurlCleanupClearedEmitter: "bool",
+    produceFlameHurlPreservedEmitter: "bool",
     produceFlameDurationCleanupClearedEmitter: "bool",
     thunderwaveAffectedTargetOutcomeCount: "int",
     thunderwaveFailedPushedTargetDamaged: "bool",
@@ -2731,7 +2731,7 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
       state = recast.state;
       lastResult = "lightObjectEmitterProjectionReplacementCleanup";
     },
-    doProduceFlameHeldLightProjectionHurlCleanup: () => {
+    doProduceFlameHeldLightProjectionHurlPersistence: () => {
       state = produceFlameBattle();
       retainedLightIdentityCount = 0;
       const act = produceFlameHeldLightAct(state);
@@ -2815,15 +2815,15 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
         hurlOffered,
         hurlTargetDamaged:
           produceFlameCombatant(hurled.state, observerId).hp === Hp(7),
-        hurlCleanupClearedEmitter:
-          produceFlameHeldLightEffect(hurled.state) === undefined &&
-          produceFlameHeldLightEmitters(hurled.state).length === 0,
+        hurlPreservedEmitter:
+          produceFlameHeldLightEffect(hurled.state) !== undefined &&
+          produceFlameHeldLightEmitters(hurled.state).length === 1,
         durationCleanupClearedEmitter:
           produceFlameHeldLightEffect(cleanupSecondTurn) === undefined &&
           produceFlameHeldLightEmitters(cleanupSecondTurn).length === 0,
       };
       state = lit.state;
-      lastResult = "produceFlameHeldLightProjectionHurlCleanup";
+      lastResult = "produceFlameHeldLightProjectionHurlPersistence";
     },
     doThunderwaveSavePushObjectsBoom: () => {
       state = thunderwaveBattle();
@@ -3019,7 +3019,7 @@ function expectedProjection(
     produceFlameBrightProjectionIllumination: "darkness",
     produceFlameHurlOffered: false,
     produceFlameHurlTargetDamaged: false,
-    produceFlameHurlCleanupClearedEmitter: false,
+    produceFlameHurlPreservedEmitter: false,
     produceFlameDurationCleanupClearedEmitter: false,
     thunderwaveAffectedTargetOutcomeCount: 0,
     thunderwaveFailedPushedTargetDamaged: false,
@@ -3131,7 +3131,7 @@ function emptyProduceFlameProjection(): ProduceFlameProjection {
     brightProjectionIllumination: "darkness",
     hurlOffered: false,
     hurlTargetDamaged: false,
-    hurlCleanupClearedEmitter: false,
+    hurlPreservedEmitter: false,
     durationCleanupClearedEmitter: false,
   };
 }
@@ -5066,8 +5066,8 @@ function projectLevel1SpatialWitnessSelectedIdentityState(
       produceFlameProjection.brightProjectionIllumination,
     produceFlameHurlOffered: produceFlameProjection.hurlOffered,
     produceFlameHurlTargetDamaged: produceFlameProjection.hurlTargetDamaged,
-    produceFlameHurlCleanupClearedEmitter:
-      produceFlameProjection.hurlCleanupClearedEmitter,
+    produceFlameHurlPreservedEmitter:
+      produceFlameProjection.hurlPreservedEmitter,
     produceFlameDurationCleanupClearedEmitter:
       produceFlameProjection.durationCleanupClearedEmitter,
     thunderwaveAffectedTargetOutcomeCount:
@@ -5121,7 +5121,7 @@ function selectedLightEmitters(
   if (lastResult === "lightObjectEmitterProjectionReplacementCleanup") {
     return lightObjectEmitters(state);
   }
-  if (lastResult === "produceFlameHeldLightProjectionHurlCleanup") {
+  if (lastResult === "produceFlameHeldLightProjectionHurlPersistence") {
     return produceFlameHeldLightEmitters(state);
   }
   return [];
@@ -5133,7 +5133,7 @@ function dimLightRadiusFeet(
   if (lastResult === "lightObjectEmitterProjectionReplacementCleanup") {
     return lightDimProjectionDistanceFeet;
   }
-  if (lastResult === "produceFlameHeldLightProjectionHurlCleanup") {
+  if (lastResult === "produceFlameHeldLightProjectionHurlPersistence") {
     return produceFlameDimProjectionDistanceFeet;
   }
   return lastResult === "saveGatedTargetProjectionAdvantageInvisibleDimLight"
@@ -5156,7 +5156,7 @@ function casterConcentratingOnSelectedUnit(
     lastResult === "greaseMovementAndTurnTriggers" ||
     lastResult === "fixedCostMovementReplacementLandingWitness" ||
     lastResult === "lightObjectEmitterProjectionReplacementCleanup" ||
-    lastResult === "produceFlameHeldLightProjectionHurlCleanup" ||
+    lastResult === "produceFlameHeldLightProjectionHurlPersistence" ||
     lastResult === "thunderwaveSavePushObjectsBoom"
   ) {
     return false;
@@ -5239,7 +5239,7 @@ function matchingProjectionFacts(
       ),
     ];
   }
-  if (lastResult === "produceFlameHeldLightProjectionHurlCleanup") {
+  if (lastResult === "produceFlameHeldLightProjectionHurlPersistence") {
     return [
       produceFlameProjectionFact(
         casterId,
@@ -5276,7 +5276,7 @@ function mismatchedProjectionFacts(
       ),
     ];
   }
-  if (lastResult === "produceFlameHeldLightProjectionHurlCleanup") {
+  if (lastResult === "produceFlameHeldLightProjectionHurlPersistence") {
     return [
       produceFlameProjectionFact(
         combatantId("level1-produce-flame-stale-combatant"),

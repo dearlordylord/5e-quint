@@ -5,7 +5,7 @@ module battleRuntimeLevel1SpatialWitnessSelectedIdentityMbt {
 
   type WitnessHole = | WitnessProtocolHole
 
-  type Level1SpatialWitnessSelectedIdentityScenarioOutcome = | Init | DancingLightsMovableDimLight | FaerieFireOutlineAdvantageInvisibleDimLight | FeatherFallReactionMitigationLanding | FogCloudAreaIdentityObscurementStrongWindCleanup | GreaseCastGroundHazardSavingThrows | GreaseMovementAndTurnTriggers | JumpMovementReplacementLandingWitness | LightObjectEmitterProjectionReplacementCleanup | ProduceFlameHeldLightProjectionHurlCleanup | ThunderwaveSavePushObjectsBoom
+  type Level1SpatialWitnessSelectedIdentityScenarioOutcome = | Init | DancingLightsMovableDimLight | FaerieFireOutlineAdvantageInvisibleDimLight | FeatherFallReactionMitigationLanding | FogCloudAreaIdentityObscurementStrongWindCleanup | GreaseCastGroundHazardSavingThrows | GreaseMovementAndTurnTriggers | JumpMovementReplacementLandingWitness | LightObjectEmitterProjectionReplacementCleanup | ProduceFlameHeldLightProjectionHurlPersistence | ThunderwaveSavePushObjectsBoom
 
   type Level1SpatialWitnessSelectedIdentityWitnessState = {
     qLightEmitterCount: int,
@@ -76,7 +76,7 @@ module battleRuntimeLevel1SpatialWitnessSelectedIdentityMbt {
     qProduceFlameBrightProjectionIllumination: str,
     qProduceFlameHurlOffered: bool,
     qProduceFlameHurlTargetDamaged: bool,
-    qProduceFlameHurlCleanupClearedEmitter: bool,
+    qProduceFlameHurlPreservedEmitter: bool,
     qProduceFlameDurationCleanupClearedEmitter: bool,
     qThunderwaveAffectedTargetOutcomeCount: int,
     qThunderwaveFailedPushedTargetDamaged: bool,
@@ -172,7 +172,7 @@ module battleRuntimeLevel1SpatialWitnessSelectedIdentityMbt {
   pure def qProduceFlameBrightProjectionIllumination: str = qState.qProduceFlameBrightProjectionIllumination
   pure def qProduceFlameHurlOffered: bool = qState.qProduceFlameHurlOffered
   pure def qProduceFlameHurlTargetDamaged: bool = qState.qProduceFlameHurlTargetDamaged
-  pure def qProduceFlameHurlCleanupClearedEmitter: bool = qState.qProduceFlameHurlCleanupClearedEmitter
+  pure def qProduceFlameHurlPreservedEmitter: bool = qState.qProduceFlameHurlPreservedEmitter
   pure def qProduceFlameDurationCleanupClearedEmitter: bool = qState.qProduceFlameDurationCleanupClearedEmitter
   pure def qThunderwaveAffectedTargetOutcomeCount: int = qState.qThunderwaveAffectedTargetOutcomeCount
   pure def qThunderwaveFailedPushedTargetDamaged: bool = qState.qThunderwaveFailedPushedTargetDamaged
@@ -288,7 +288,7 @@ module battleRuntimeLevel1SpatialWitnessSelectedIdentityMbt {
     produceFlameBrightProjectionIllumination: str,
     produceFlameHurlOffered: bool,
     produceFlameHurlTargetDamaged: bool,
-    produceFlameHurlCleanupClearedEmitter: bool,
+    produceFlameHurlPreservedEmitter: bool,
     produceFlameDurationCleanupClearedEmitter: bool,
     thunderwaveAffectedTargetOutcomeCount: int,
     thunderwaveFailedPushedTargetDamaged: bool,
@@ -381,7 +381,7 @@ module battleRuntimeLevel1SpatialWitnessSelectedIdentityMbt {
       qProduceFlameBrightProjectionIllumination: produceFlameBrightProjectionIllumination,
       qProduceFlameHurlOffered: produceFlameHurlOffered,
       qProduceFlameHurlTargetDamaged: produceFlameHurlTargetDamaged,
-      qProduceFlameHurlCleanupClearedEmitter: produceFlameHurlCleanupClearedEmitter,
+      qProduceFlameHurlPreservedEmitter: produceFlameHurlPreservedEmitter,
       qProduceFlameDurationCleanupClearedEmitter: produceFlameDurationCleanupClearedEmitter,
       qThunderwaveAffectedTargetOutcomeCount: thunderwaveAffectedTargetOutcomeCount,
       qThunderwaveFailedPushedTargetDamaged: thunderwaveFailedPushedTargetDamaged,
@@ -589,7 +589,7 @@ module battleRuntimeLevel1SpatialWitnessSelectedIdentityMbt {
     ),
   }
 
-  action doProduceFlameHeldLightProjectionHurlCleanup = all {
+  action doProduceFlameHeldLightProjectionHurlPersistence = all {
     scenarioOutcome == Init,
     recordProjection(
       1, 0, 0,
@@ -606,7 +606,7 @@ module battleRuntimeLevel1SpatialWitnessSelectedIdentityMbt {
       0, false, false, false, 0, 0, 0, 0, false, false, false, false,
       "dimLight", "lightlyObscured", "unobscured", "darkness",
       0, false, true, false,
-      ProduceFlameHeldLightProjectionHurlCleanup,
+      ProduceFlameHeldLightProjectionHurlPersistence,
     ),
   }
 
@@ -645,7 +645,7 @@ module battleRuntimeLevel1SpatialWitnessSelectedIdentityMbt {
     doGreaseMovementAndTurnTriggers,
     doJumpMovementReplacementLandingWitness,
     doLightObjectEmitterProjectionReplacementCleanup,
-    doProduceFlameHeldLightProjectionHurlCleanup,
+    doProduceFlameHeldLightProjectionHurlPersistence,
     doThunderwaveSavePushObjectsBoom,
   }
 }
