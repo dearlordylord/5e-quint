@@ -3,11 +3,25 @@
 `repeated-question-engine.test.mjs` qualifies one bounded part of #1380 law1.
 It does not add a game capability or change an engineering allowance.
 
-Build the engine and generated oracle fixtures with the existing fuzz setup.
-With `ORACLE_ENGINE` naming that built bundle, run the test under the repository
-resource lock with `pnpm exec node formal/lean-battle-core/oracle/fuzz/repeated-question-engine.test.mjs`.
-The test prints its temporary evidence directory and retains checkpoints,
-facade traces, worker results and timing measurements there.
+From the repository root, with Node 24 and frozen pnpm dependencies installed:
+
+```sh
+pnpm exec bash formal/lean-battle-core/oracle/setup-ts.sh
+pnpm exec python3 formal/lean-battle-core/tools/port/port.py --generate
+mkdir -p formal/lean-battle-core/oracle/fuzz/.work
+pnpm exec python3 formal/lean-battle-core/oracle/fuzz/pool.py \
+  formal/lean-battle-core/oracle/fuzz/.work/pool.json
+export ORACLE_ENGINE="$PWD/formal/lean-battle-core/oracle/.engine/engine.mjs"
+. scripts/resource-lock-owner.sh
+with_resource_lock_owner scripts/with-broad-workspace-lock.sh \
+  pnpm exec node formal/lean-battle-core/oracle/fuzz/repeated-question-engine.test.mjs
+```
+
+The worker reads `.work/pool.json`, so the test needs it even though its battles
+are fixed cases. The test leaves `.work/new` and `.work/last.json` of an earlier
+run alone. It prints its temporary evidence directory, outside the repository,
+and keeps checkpoints, facade traces, worker results and timing measurements
+there.
 
 The test-only engine facade captures an actually offered attack-roll question.
 Each supplied miss first settles in the real engine. The facade then reissues
