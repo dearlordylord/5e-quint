@@ -13065,12 +13065,6 @@
         "joinStatus": "covered",
         "obligations": [
           {
-            "obligationId": "BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION",
-            "runtime": "battle",
-            "status": "covered",
-            "title": "Battle creature-type protection, Charmed/Frightened/possession prevention, and relevant-effect Saving Throw Advantage"
-          },
-          {
             "obligationId": "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
             "runtime": "battle",
             "status": "covered",
@@ -57210,7 +57204,7 @@
           "taskId": "SRDINV30C"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/animal-friendship-selected-identity.mbt.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1H-ANIMAL-FRIENDSHIP"
         }
