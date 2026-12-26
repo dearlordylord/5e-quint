@@ -71,7 +71,10 @@ source.onAutomaticWork = checkAutomaticWork;
 apply(source, "cloudkill ogre fighter");
 assert.ok(source.queue.length > 0, "real zone command retained a queued save");
 const sourceSession = source.session, sourcePending = source.pending, sourceWork = source.automaticWork;
-const pendingBefore = structuredClone(source.pending);
+// The transaction is an opaque immutable engine token: preserve its identity,
+// deeply snapshot the adapter-owned answer fields without erasing its prototype.
+const { transaction, ...pendingFields } = source.pending;
+const pendingBefore = { ...structuredClone(pendingFields), transaction };
 const queued = source.fork();
 for (let answers = 0; queued.pending; answers++) {
   assert.ok(answers < 20, "the clean queued-save fixture must complete");
