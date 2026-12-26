@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 process.env.ORACLE_REAL_ENGINE = process.env.ORACLE_ENGINE;
 process.env.ORACLE_ENGINE = fileURLToPath(new URL("./test-support/repeated-grovel-engine.mjs", import.meta.url));
 const { repeatGrovel } = await import("./test-support/repeated-grovel-engine.mjs");
-const { Battle, play } = await import("../adapters/ts.mjs");
+const { Battle, play, apply } = await import("../adapters/ts.mjs");
 const { Duel } = await import("./duel.mjs");
 const { checkAutomaticWork, LawViolation } = await import("./laws.mjs");
 const fixture = JSON.parse(fs.readFileSync(new URL("../cases/port-command-grovel.json", import.meta.url), "utf8"));
@@ -49,6 +49,26 @@ repeatGrovel(1);
 assert.equal(play(retry, "end").result, "accepted");
 assert.equal(retry.automaticWork, clean.automaticWork);
 assert.equal(retry.fork().automaticWork, 0, "the next command begins with a fresh allowance");
+
+// A real zone command queues its target saves. Fork before its dice are supplied:
+// the copied task must submit against the fork, leaving the source pending.
+repeatGrovel(1);
+const zoneFixture = JSON.parse(fs.readFileSync(new URL("../cases/port-cloudkill.json", import.meta.url), "utf8"));
+const source = new Battle(zoneFixture);
+source.onAutomaticWork = checkAutomaticWork;
+apply(source, "cloudkill ogre");
+assert.ok(source.queue.length > 0, "real zone command retained a queued save");
+const sourceSession = source.session, sourcePending = source.pending, sourceWork = source.automaticWork;
+const queued = source.fork();
+const outcome = play(queued, ["dice 1 1 1 1 1", "d20 2"]);
+assert.equal(outcome.result, "accepted", outcome.raw);
+assert.equal(queued.pending, null, "the fork completed its queued target save");
+assert.equal(queued.queue.length, 0);
+assert.ok(queued.automaticWork > 0, "queued engine work spends the executing fork allowance");
+assert.equal(source.session, sourceSession);
+assert.equal(source.pending, sourcePending);
+assert.equal(source.automaticWork, sourceWork);
+assert.ok(source.queue.length > 0, "draining the fork did not drain the source queue");
 
 // The normal Duel installs the new guard; no replaced law callback is needed.
 repeatGrovel(1);

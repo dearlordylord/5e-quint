@@ -391,13 +391,13 @@ class Battle {
   }
 
   /** What still has to be given to the engine for the command of the case. */
-  drain() { if (!this.pending) this.automatically(() => this.queue.shift()?.()); }
+  drain() { if (!this.pending) this.automatically(() => this.queue.shift()?.call(this)); }
 
   use(word, targets, facts) {
     const cloud = this.effects().find((e) => e.kind === "persistentAreaSaveComposite" && e.areaId === AREA);
     if (word === "end" && cloud) {
       // The save is due when the turn of the next creature starts, and the engine has a command for it.
-      this.queue = [() => {
+      this.queue = [function () {
         const live = this.effects().find((e) => e.effectRef === cloud.effectRef);
         if (live && this.zoneFacts.some((z) => z.target === this.actor))
           this.submit({ word: "zone", targets: [this.actor] }, { tag: "runtimeCommand", actorId: br.combatantId(this.actor),
@@ -408,15 +408,15 @@ class Battle {
     const zone = (this.zoneFacts ?? []).filter((z) => z.target === this.actor && !z.zone.includes("aura"));
     if (vocabulary.zones.includes(word.split("/")[0])) {
       this.areaDice = undefined;
-      this.queue = targets.map((t) => () => this.zoneSave(t, "appearsInArea"));
+      this.queue = targets.map((t) => function () { return this.zoneSave(t, "appearsInArea"); });
       targets = [];
     } else if (word === "end" && zone.length && !this.zoneDone) {
       const actor = this.actor;
       // The engine ends the turn with the save. If it refuses the save, the turn is still to be ended.
-      this.queue = [() => { this.zoneDone = true; if (this.actor === actor) this.use("end", [], facts); }];
+      this.queue = [function () { this.zoneDone = true; if (this.actor === actor) this.use("end", [], facts); }];
       return this.zoneSave(this.actor, "endsTurnInArea");
     } else if (word === "move" && zone.length) {
-      this.queue = zone.map((z) => () => this.zoneSave(z.target, "entersArea"));
+      this.queue = zone.map((z) => function () { return this.zoneSave(z.target, "entersArea"); });
     }
     // The engine has one Attack subject and picks the action or an owed attack itself. The case says which.
     if (word === "attack-again" && this.reckless) word = "attack";  // Reckless Attack has opened the Attack action in Lean only
