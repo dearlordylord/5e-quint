@@ -6,6 +6,10 @@ import type { ClassLevel } from "@dnd/shared/types";
 import {
   ClassLevelChoiceCountSchema,
   GrantedSpellDurationOverrideSchema,
+  GrantedSpellTargetRestrictionSchema,
+  SpellAccessModeSchema,
+  WeaponPropertyDetailSchema,
+  WeaponRangeSchema,
   isSurfaceSchemaRole,
   ProficiencyGrantSchema,
   ProficiencyGrantSubjectSchema,
@@ -20,6 +24,95 @@ const decode = <A>(schema: Schema.ConstraintDecoder<A>, input: unknown): A =>
   Schema.decodeUnknownSync(schema)(input);
 
 describe("Surface base schemas", () => {
+  for (const field of ["feet", "normal", "long"] as const) {
+    test.each([-1, 1.5, Number.MAX_SAFE_INTEGER + 1])(
+      "rejects invalid " + field + " distance %s",
+      (value) => {
+        const input =
+          field === "feet"
+            ? {
+                kind: "visible_target_within_feet",
+                feet: value,
+                origin: "caster",
+              }
+            : {
+                normal: field === "normal" ? value : 30,
+                long: field === "long" ? value : 60,
+              };
+        expect(() =>
+          field === "feet"
+            ? decode(GrantedSpellTargetRestrictionSchema, input)
+            : decode(WeaponRangeSchema, input),
+        ).toThrow();
+      },
+    );
+  }
+  for (const field of ["minLevel", "maxLevel"] as const) {
+    test.each([-1, 1.5, 10])(
+      "rejects invalid charge casting " + field + " %s",
+      (value) => {
+        expect(() =>
+          decode(SpellAccessModeSchema, {
+            kind: "charge_cast",
+            baseCharges: 1,
+            perLevelCharges: 0,
+            minLevel: field === "minLevel" ? value : 0,
+            maxLevel: field === "maxLevel" ? value : 9,
+          }),
+        ).toThrow();
+      },
+    );
+  }
+  test("round trips valid distances and casting levels", () => {
+    for (const feet of [0, 30, Number.MAX_SAFE_INTEGER])
+      for (const origin of ["caster", "spell_sensor"]) {
+        const input = { kind: "visible_target_within_feet", feet, origin };
+        expect(
+          Schema.encodeSync(GrantedSpellTargetRestrictionSchema)(
+            decode(GrantedSpellTargetRestrictionSchema, input),
+          ),
+        ).toEqual(input);
+      }
+    const self = { kind: "self_only" };
+    expect(
+      Schema.encodeSync(GrantedSpellTargetRestrictionSchema)(
+        decode(GrantedSpellTargetRestrictionSchema, self),
+      ),
+    ).toEqual(self);
+    for (const input of [
+      { kind: "thrown", range: { normal: 20, long: 60 } },
+      {
+        kind: "ammunition",
+        range: { normal: 30, long: 120 },
+        ammunition: "arrow",
+      },
+    ]) {
+      expect(
+        Schema.encodeSync(WeaponPropertyDetailSchema)(
+          decode(WeaponPropertyDetailSchema, input),
+        ),
+      ).toEqual(input);
+    }
+    for (const [minLevel, maxLevel, perLevelCharges] of [
+      [0, 9, 1],
+      [2, 2, 0],
+      [1, 9, 2],
+    ]) {
+      const input = {
+        kind: "charge_cast",
+        baseCharges: 1,
+        perLevelCharges,
+        minLevel,
+        maxLevel,
+      };
+      expect(
+        Schema.encodeSync(SpellAccessModeSchema)(
+          decode(SpellAccessModeSchema, input),
+        ),
+      ).toEqual(input);
+    }
+  });
+
   test.each([-1, 0, 1.5, 21])(
     "rejects additional choice threshold %s",
     (atLevel) => {
