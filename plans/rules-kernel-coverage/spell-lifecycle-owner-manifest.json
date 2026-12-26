@@ -11,7 +11,7 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "813a54680861d4aaa37ac2353b7de880377df7e687a256d83775d9417a09e721"
+        "sha256": "a72ab7bbb5769f361c5407b531a52cd4f54b99490092496795ce4be36ba1d2a1"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
@@ -850,6 +850,7 @@
     "packages/battle-runtime/src/unit-profile-admission-fire-shield.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-flame-blade.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-flaming-sphere.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-forced-movement-spells.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-freedom-of-movement.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-glyph-of-warding.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-guardian-of-faith.test.ts",
@@ -860,6 +861,7 @@
     "packages/battle-runtime/src/unit-profile-admission-insect-plague-area-hazard.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-levitate.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-moonbeam.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-movement-buff-spells.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-phantasmal-killer.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-roll-modifier-and-resistance-spells.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-save-condition-spells.test.ts",
@@ -1165,7 +1167,7 @@
   "pathCounts": {
     "obligationCount": 78,
     "sourceOrPure": 313,
-    "parityOrFixture": 135,
+    "parityOrFixture": 137,
     "qntFixtureSpec": 41,
     "deferredLaterIssue": 2
   },

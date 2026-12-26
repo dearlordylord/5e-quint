@@ -64,7 +64,7 @@ if (unitCatalogResult.tag !== "ok") {
   throw new Error("Weapon Mastery selected identity Unit catalog must build.");
 }
 
-export const unitLibrary = unitCatalogResult.catalog;
+const unitLibrary = unitCatalogResult.catalog;
 
 export const weaponMasteryPropertyScenarios = {
   mastery_sap: {

@@ -2074,6 +2074,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-movement-buff-spells.test.ts"
         }
       ],
       "profiles": ["spell.invocation-expeditious-retreat-dash"],
@@ -2146,6 +2150,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-forced-movement-spells.test.ts"
         }
       ],
       "profiles": ["spell.invocation-forced-reaction-movement"],
@@ -5218,7 +5226,7 @@
       "qntOwners": [
         "packages/battle-runtime/battle-runtime-relationship-discovery.qnt"
       ],
-      "reason": "Dedicated Help ally and enemy decision holes carry contextual pair decisions without creating a generic relationship partition; Help proximity remains a dedicated decision field. Cleave discovers any distinct second creature rather than requiring an enemy. battle-runtime-relationship-discovery.qnt is the single rule owner. The former replay compared two fixed cases of a constant table, so it explored nothing; relationship-discovery.test.ts now checks those cases on every change, and battle-reducer/help-attack.test.ts and battle-runtime-weapon-mastery.test.ts check Help and Cleave in play. No Unit profile maps to this row, so a runtime test cannot stand as its witness; it needs an MBT that uses the rule owner.",
+      "reason": "Dedicated Help ally and enemy decision holes carry contextual pair decisions without creating a generic relationship partition; Help proximity remains a dedicated decision field. Cleave discovers any distinct second creature rather than requiring an enemy. battle-runtime-relationship-discovery.qnt is the single rule owner. The former replay compared two fixed cases of a constant table, so it explored nothing; relationship-discovery.test.ts now checks those cases on every change, and battle-runtime-movement-grapple-hide.test.ts and battle-runtime-weapon-mastery.test.ts check Help and Cleave in play. No Unit profile maps to this row, so a runtime test cannot stand as its witness; it needs an MBT that uses the rule owner.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/attack-resolution.ts",

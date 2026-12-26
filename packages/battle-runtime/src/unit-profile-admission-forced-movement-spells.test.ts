@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.FORCED_REACTION_MOVEMENT_LIFECYCLE
 import {
   expectRouteKeepsFromFrightenedSource,
   frightenedState,
