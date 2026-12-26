@@ -59,7 +59,10 @@ import {
   requireCombatant,
   requireHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
-import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
+import {
+  withRetainedSpellCastingForTest,
+  spellBattle,
+} from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   spellAct,
   spellObjectTargetFill,
@@ -490,15 +493,21 @@ function withOutlinedObject(
   session: BattleRuntimeSession,
   casterId: CombatantId,
 ): BattleRuntimeSession {
+  const retained = withRetainedSpellCastingForTest(
+    session.state,
+    casterId,
+    spellRecord("faerie_fire"),
+    1,
+  );
   return battleRuntimeSessionForTest({
     ...session,
     state: {
-      ...session.state,
+      ...retained.state,
       objectOutlines: [
         {
           kind: "saveGatedTargetProjectionObject",
           objectId,
-          sourceProcedureRef: battleProcedureExecutionRefForTest("faerie-fire"),
+          sourceProcedureRef: retained.sourceProcedureRef,
           sourceCombatantId: casterId,
           expiresAt: { kind: "concentration", combatantId: casterId },
         },
