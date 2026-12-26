@@ -283,9 +283,11 @@ export function resolveReleaseReadiedSpellCommand(
 }
 
 /**
- * A Reaction window that the released spell opens after its damage holds the
- * release as the work it interrupted, not the spell. The release has ended by
- * then: a spell being released is no longer held (ASSUMPTIONS.md A190).
+ * A Reaction window that the released spell opens once its damage is dealt holds
+ * the release as the work it interrupted, not the spell: the Reactions to that
+ * damage, or an Opportunity Attack on a target that the spell sends away
+ * (Dissonant Whispers). The release has ended by then: a spell being released
+ * is no longer held (ASSUMPTIONS.md A190).
  */
 function withReleaseAsInterruptedWork(
   result: BattleResolutionResult,
@@ -309,13 +311,14 @@ function withReleaseAsInterruptedWork(
   return { ...result, state, snapshot: snapshotBattle(state) };
 }
 
-/** The spell's window after its damage, with the release as its work. */
+/** The window that the spell opens after its damage, with the release as its work. */
 function releaseWindow(
   frame: BattleInterruptCheckpoint,
   spellSubject: BattleSubject,
   release: BattleSubject,
 ): BattleInterruptCheckpoint | undefined {
-  if (frame.trigger !== "afterDamage") return undefined;
+  if (frame.trigger !== "afterDamage" && frame.trigger !== "opportunityAttack")
+    return undefined;
   const continuation = releaseWork(frame.continuation, spellSubject, release);
   if (continuation === undefined) return undefined;
   const next = { ...frame, continuation };
