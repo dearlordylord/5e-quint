@@ -530,7 +530,7 @@ The hit's damage is counted with the benefit's own die in it: a Longsword's hit 
 
 A Wild Shape form keeps no species trait (`classes.md`, "Level 2: Wild Shape", "Game Statistics"), so damage to a Goliath in a form offers no Stone's Endurance.
 
-**Implementation limit:** A Battle offers Stone's Endurance only on the rolled damage of an attack roll that hits the Goliath, from a weapon or a stat block attack, an Opportunity Attack included. It doesn't offer it on damage without an attack roll (a saving throw, an area, falling, an ongoing effect), on a character's spell attack, or on fixed damage such as Graze's. The creation question and the Character Sheet say so.
+**Implementation limit:** A Battle offers Stone's Endurance only on the rolled damage of an attack roll that hits the Goliath, from a weapon or a stat block attack, True Strike's weapon attack and an Opportunity Attack included. It doesn't offer it on damage without an attack roll (a saving throw, an area, falling, an ongoing effect), on a character's spell attack, or on fixed damage such as Graze's. The creation question and the Character Sheet say so.
 
 ### Stat Block Attacks and On-Hit Effects
 
