@@ -2444,6 +2444,7 @@ function settleSaveGateDamageCast(cast: {
   );
   const forcedMovement = resolveFailedSaveForcedReactionMovement({
     state: granted.state,
+    checkpointState: input.input.state,
     subject: input.input.subject,
     failedTargets: cast.failedTargets,
     invocation: input.invocation,
@@ -2682,7 +2683,7 @@ function resolveForcedReactionMovementWithoutRoute(
   movementHole: ReturnType<typeof readiedMovementHole>,
 ): BattleResolutionResult {
   if (canMove(movementHole) && input.movementFill === undefined) {
-    return needsHolesResult(input.state, input.subject, [
+    return needsHolesResult(input.checkpointState, input.subject, [
       { ...movementHole, acceptsNotTaken: true },
     ]);
   }
@@ -2709,6 +2710,11 @@ function resolveForcedReactionMovementWithoutRoute(
 
 function resolveFailedSaveForcedReactionMovement(input: {
   readonly state: BattleState;
+  /**
+   * The battle before the cast. The answer about the route resolves the cast
+   * again from its start, so this is what the question keeps, not the damage.
+   */
+  readonly checkpointState: BattleState;
   readonly subject:
     | ActionSpellBattleResolutionInput["subject"]
     | BonusActionSpellBattleResolutionInput["subject"];
