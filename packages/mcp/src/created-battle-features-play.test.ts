@@ -36,6 +36,7 @@ const RANGER = {
   classPath: ["class_ranger"],
   abilityScores: { str: 15, dex: 14, con: 13, int: 8, wis: 12, cha: 10 },
   options: ["background_soldier", "species_human", "two_and_one:str:con"],
+  byQuestion: { equipment_purchase: ["weapon_longsword"] },
 } as const satisfies CharacterWishes;
 const MONK = {
   name: HERO,
@@ -66,6 +67,7 @@ const FIGHTER = {
   classPath: ["class_fighter"],
   abilityScores: { str: 15, dex: 12, con: 14, int: 8, wis: 13, cha: 10 },
   options: ["background_soldier", "species_halfling", "two_and_one:str:con"],
+  byQuestion: { equipment_purchase: ["weapon_longsword"] },
 } as const satisfies CharacterWishes;
 
 async function starts(table: Table, wishes: CharacterWishes, heroFirst = true) {
