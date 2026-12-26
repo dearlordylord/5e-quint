@@ -113,6 +113,7 @@ describe("runMbt", () => {
     options: {
       readonly minimumSamples?: number;
       readonly needsAllSteps?: boolean;
+      readonly everyTraceTakesAllSteps?: boolean;
     } = {},
   ) =>
     runMbt({
@@ -149,6 +150,18 @@ describe("runMbt", () => {
     await replay({ needsAllSteps: true });
     expect(run).toHaveBeenLastCalledWith(
       expect.objectContaining({ maxSteps: 3 }),
+    );
+  });
+
+  it("fails a fixed walk when a trace stops early", async () => {
+    const report = vi.spyOn(console, "error").mockReturnValue(undefined);
+    onTestFinished(() => {
+      report.mockRestore();
+    });
+    // Two states in each trace, where three steps make four.
+    replaysTraces(4);
+    await expect(replay({ everyTraceTakesAllSteps: true })).rejects.toThrow(
+      "stopped before its 3 steps: 4 traces checked 8 states.",
     );
   });
 

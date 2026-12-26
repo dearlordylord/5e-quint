@@ -64,6 +64,11 @@ export type MbtRunOptions<S, Actions extends SimpleActionMap> = MbtSpec &
     readonly maxSteps: number;
     /** For a test that expects the end of the trace, so that `MBT_STEPS` does not lower it. */
     readonly needsAllSteps?: boolean;
+    /**
+     * For a fixed walk that no trace may leave early. Fails the test when a dead
+     * end in the spec shortens a trace. Implies `needsAllSteps`.
+     */
+    readonly everyTraceTakesAllSteps?: boolean;
     /** Raises the default samples for an action that few samples reach. */
     readonly minimumSamples?: number | undefined;
   };
@@ -126,6 +131,7 @@ export async function runMbt<S, Actions extends SimpleActionMap>({
   stateCheck,
   maxSteps,
   needsAllSteps = false,
+  everyTraceTakesAllSteps = false,
   minimumSamples,
   ...spec
 }: MbtRunOptions<S, Actions>): Promise<void> {
@@ -172,9 +178,10 @@ export async function runMbt<S, Actions extends SimpleActionMap>({
       seed: settings.seed,
       nTraces: settings.nTraces,
       maxSamples: settings.maxSamples,
-      maxSteps: needsAllSteps
-        ? maxSteps
-        : Math.min(settings.requestedSteps ?? maxSteps, maxSteps),
+      maxSteps:
+        needsAllSteps || everyTraceTakesAllSteps
+          ? maxSteps
+          : Math.min(settings.requestedSteps ?? maxSteps, maxSteps),
       ...(compiled === undefined
         ? { backend: "typescript" }
         : { compiledCacheDir: MBT_CACHE_DIR }),
@@ -189,6 +196,15 @@ export async function runMbt<S, Actions extends SimpleActionMap>({
     if (statesChecked <= tracesReplayed) {
       throw new Error(
         `No trace of ${spec.spec} got past init, so no step was checked. Is ${spec.step ?? "step"} ever enabled?`,
+      );
+    }
+    // No trace checks more than its initial state and one for each step.
+    if (
+      everyTraceTakesAllSteps &&
+      statesChecked < tracesReplayed * (maxSteps + 1)
+    ) {
+      throw new Error(
+        `A trace of ${spec.spec} stopped before its ${maxSteps} steps: ${tracesReplayed} traces checked ${statesChecked} states.`,
       );
     }
     const reachFile = process.env["MBT_REACH_FILE"];
