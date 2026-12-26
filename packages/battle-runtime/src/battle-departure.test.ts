@@ -169,8 +169,12 @@ describe("the time left that the table is told", () => {
     [{ kind: "duration", durationTicks: ticks(0, 1) }, "1 round"],
     [{ kind: "duration", durationTicks: ticks(1, 601) }, "1 day 1 hour"],
     [
-      { kind: "concentration", combatantId: goblinId },
-      "while Concentration lasts",
+      {
+        kind: "concentration",
+        combatantId: goblinId,
+        durationTicks: ticks(0, 1),
+      },
+      "up to 1 round, while Concentration lasts",
     ],
     [
       {

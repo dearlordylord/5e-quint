@@ -1,5 +1,6 @@
 import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
+import { elapsedTimeTicksFromTimeSpanDuration } from "@dnd/shared-algebras/elapsed-time-algebra";
 
 import {
   PerceptionGatedAttackRollDefenseTemplateSchema,
@@ -18,6 +19,10 @@ const duration = { kind: "duration", durationTicks: 10 } as const;
 const concentration = {
   kind: "concentration",
   combatantId: "template-source",
+  // These synthetic encoded templates have a one-minute maximum.
+  durationTicks: Result.getOrThrow(
+    elapsedTimeTicksFromTimeSpanDuration({ unit: "minute", amount: 1 }),
+  ),
 } as const;
 
 const templateSchemas = [
