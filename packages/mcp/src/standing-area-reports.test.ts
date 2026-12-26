@@ -4,11 +4,20 @@ import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { combatantId, type BattleRuntimeSession } from "@dnd/battle-runtime";
+import type { CharacterSheet } from "@dnd/character-sheet-runtime";
+import { unitId } from "@dnd/shared/game-facts";
 import { Result, Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import { spellBattle } from "../../battle-runtime/src/unit-profile-admission-spell-battle.test-support.ts";
 import { spellRecord } from "../../battle-runtime/src/unit-profile-admission-spell-record.test-support.ts";
 import { POINT_IN_PLAIN_VIEW } from "../../battle-runtime/src/unit-profile-admission.test-support.ts";
+import {
+  characterSheet,
+  legalFighterBuild,
+  levelFiveWizardBuild,
+} from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
+import { battleOf } from "./damage-reaction-battle.test-support.ts";
+import { EndBattleOutputSchema } from "./battle-tool-output.ts";
 import { createMcpApplicationServices } from "./composition-root.ts";
 import { BattleActionCancellationGuidanceSchema } from "./battle-action-cancellation-guidance.ts";
 import { decodePrincipalId } from "./play-session-access.ts";
@@ -199,12 +208,22 @@ class Table {
     surface: Surface,
     session: BattleRuntimeSession,
     game: (table: Table) => Promise<void>,
+    sheets: readonly CharacterSheet[] = [],
   ): Promise<void> {
     await Table.#open(surface, null, async (table) => {
       const dealt = await table.#live.playSessions.run(
         Schema.decodeUnknownSync(PlaySessionIdSchema)(table.#playSessionId),
         LOCAL_HOST,
-        (root) => root.sessionStore.storeActiveBattle(session),
+        (root) => {
+          for (const sheet of sheets) {
+            root.sessionStore.characters.set({
+              tag: "inBattle",
+              sheet,
+              battleId: session.state.battleId,
+            });
+          }
+          return root.sessionStore.storeActiveBattle(session);
+        },
       );
       expect(Result.isSuccess(dealt)).toBe(true);
       await game(table);
@@ -421,6 +440,29 @@ function heroCasts(
   });
 }
 
+/** These characters have sheets to return to when their battle ends. */
+function standingAreaBattle(spellId: string) {
+  return battleOf({
+    battleIdText: `battle:later-start-${spellId}`,
+    characters: [
+      {
+        id: CASTER,
+        initiative: 20,
+        build: levelFiveWizardBuild({ preparedSpells: [unitId(spellId)] }),
+      },
+      { id: TARGET, initiative: 10, build: legalFighterBuild(5) },
+      { id: BYSTANDER, initiative: 5, build: legalFighterBuild(5) },
+    ].map(({ id, ...character }) =>
+      characterSheet({
+        characterIdText: `character:${id}`,
+        combatantId: combatantId(id),
+        ...character,
+      }),
+    ),
+    monsters: [],
+  });
+}
+
 const insectPlague = (creatures: number) =>
   goblinsAndCaster("insect_plague", 5, creatures);
 const wallOfFire = () => goblinsAndCaster("wall_of_fire", 4, 4);
@@ -453,15 +495,16 @@ const LOCUSTS = {
 
 describe.each(SURFACES)("standing areas on the %s surface", (surface) => {
   it.each([
-    ["web", "Web", 2, "pointOriginCubeArea"],
-    ["sleet_storm", "Sleet Storm", 3, "anchoredPointOriginCylinderArea"],
-    ["stinking_cloud", "Stinking Cloud", 3, "anchoredPointOriginSphereArea"],
+    ["web", "Web", "pointOriginCubeArea"],
+    ["sleet_storm", "Sleet Storm", "anchoredPointOriginCylinderArea"],
+    ["stinking_cloud", "Stinking Cloud", "anchoredPointOriginSphereArea"],
   ] as const)(
     "%s waits for a later turn's start and plays to end_battle",
-    async (spellId, name, level, kind) => {
+    async (spellId, name, kind) => {
+      const { session, sheets } = standingAreaBattle(spellId);
       await Table.withBattle(
         surface,
-        heroCasts(spellId, level),
+        session,
         async (table) => {
           await table.act(name, {
             spellAreaChoice: {
@@ -528,8 +571,16 @@ describe.each(SURFACES)("standing areas on the %s surface", (surface) => {
               ],
             },
           });
-          expect((await table.call("end_battle", {})).refused).toBe(false);
+          const ended = await table.call("end_battle", {});
+          expect(ended.refused, ended.text).toBe(false);
+          expect(
+            Schema.decodeUnknownSync(EndBattleOutputSchema)(ended.json),
+          ).toMatchObject({
+            endedBattleId: session.state.battleId,
+            session: { battleState: { tag: "none" } },
+          });
         },
+        sheets,
       );
     },
   );
