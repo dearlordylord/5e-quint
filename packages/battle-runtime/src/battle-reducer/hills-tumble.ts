@@ -4,20 +4,18 @@
 // Hill's Tumble, the Giant Ancestry benefit that comes once a Goliath's hit
 // with an attack roll deals damage (SRD 5.2.1 character-origins.md, Goliath;
 // ASSUMPTIONS.md A199).
-import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import type {
   BattleAttackOutcomePoint,
   BattleCreatureState,
   BattleState,
 } from "../battle-state-execution.ts";
-import type { CombatantId } from "../identity.ts";
 import { creatureSizeIsAtMost } from "../statblock-attack-hit-condition-support.ts";
-import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-state-execution.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import {
   giantAncestryAfterHit,
   stateWithUseSpent,
 } from "./giant-ancestry-after-hit.ts";
+import { applyProneToTarget } from "./spells-active-effects.ts";
 import { resourceHasUsesRemaining } from "../character-battle-resource-execution.ts";
 import { conditionApplicationPreventedByConditionImmunity } from "./spell-condition-effects-helpers.ts";
 import {
@@ -68,31 +66,10 @@ export function hillsTumbleDamageDealtEntry(input: {
       followUps: [],
       run: (state) => ({
         tag: "ok",
-        state: stateWithTargetProne(
-          stateWithUseSpent(state, benefit),
-          targetId,
-        ),
+        state: applyProneToTarget(stateWithUseSpent(state, benefit), targetId),
         shovePushes: [],
         movedCreatureIds: [],
       }),
     }),
   );
-}
-
-function stateWithTargetProne(
-  state: BattleState,
-  targetId: CombatantId,
-): BattleState {
-  const target = state.combatants.get(targetId);
-  if (target === undefined) return state;
-  return {
-    ...state,
-    combatants: new Map(state.combatants).set(
-      targetId,
-      battleCreatureStateWithKnockOutPreservedConditions(
-        target,
-        applyCondition(target.standaloneConditions, "prone"),
-      ),
-    ),
-  };
 }
