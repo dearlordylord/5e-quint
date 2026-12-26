@@ -150,6 +150,7 @@ sheets and pool once, then runs these files sequentially in fresh Node processes
 13. `laws.test.mjs` (also `pnpm test:formal-laws`)
 14. `attack-surge-engine.test.mjs`
 15. `requested-facts-engine.test.mjs`
+16. `opposed-roll-adapter.test.mjs`
 
 The Action Surge fixture checks one offered and paid Fighter5 Surge immediately
 after the ordinary action is exhausted. Four subprocesses compare the clean
@@ -161,6 +162,12 @@ The requested-fact fixture checks eleven real-engine target-answer paths, includ
 separate distance/cover requests, willingness, the current Hellish Rebuke requests
 and a sphere target list. It retains actual questions, submitted fills and refusals;
 it does not count these paths as completed battles or qualify all spell targets.
+
+The opposed-roll fixture checks four circumstances through the normal driver:
+plain, Dodge alone, Reckless Attack alone, and both together. It checks wrong-shape
+refusal and recovery, replay, and fork isolation. Eight additional projection
+controls are synthetic, including explicit normal and Brutal suppression. They
+do not qualify accepted table circumstances or actual Brutal Strike play.
 
 The other two test files of this folder, `laws-engine.test.mjs` and
 `automatic-work-engine.test.mjs`, run in `run.sh`, so in the
@@ -175,6 +182,12 @@ with this checkout's adapter and sets `REQUESTED_FACTS_EVIDENCE` to
 `run.*/requested-facts.transactions.json`. That same artifact retains the raw
 requested-fact transactions and the adapter, test, saved-input and engine hashes
 in `requested-facts-inputs.sha256`.
+
+The opposed-roll control's per-file log retains driver results, accepted operations,
+final observations, and its terminal summary. `opposed-roll-inputs.sha256` binds
+its adapter, test, roster, and engine. Both files
+are inside the same normal nightly artifact on success or failure.
+
 A missing file or a setup error stops the route at once. A red file does not: every
 later file still runs, and the last lines name the red ones. A file is red when it
 exits nonzero or prints nothing, so each one has to end by saying what it checked.
