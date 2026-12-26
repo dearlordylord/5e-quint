@@ -4,7 +4,7 @@
     "plans/rules-kernel-coverage/qnt-owner-roles.jsonl"
   ],
   "provenance": {
-    "registryCommit": "8feed9bf037f744c488bca25603364fb596d2c74",
+    "registryCommit": "6467751bd5b9a3accfcce165474c1c95c108219b",
     "generator": {
       "path": "scripts/spell-lifecycle-owner-manifest.cjs",
       "sha256": "ba903bab8bc134d711ea81052abfbf0c0ec78df56db45a273c909adbdda6d15f"
@@ -12,11 +12,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "c2e4a60ff3ae881a0ee2f0ac39897bf1ae3504cd9d2ff040f9741c102a0ba88a"
+        "sha256": "8528c05aad97e00cdfd708ea6bc6e820e779853877a7c1ba0bc06b37b22cf166"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "99fb2e225ac2199c035baac9f49f700dda4bca114a7fa0f3376de4876877d54c"
+        "sha256": "fc83932575e8204f5e42c332de4f09bcffe023840e0aa76ff7602407455c113d"
       }
     ]
   },
@@ -801,8 +801,9 @@
     "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
     "packages/battle-runtime/src/insect-plague-area-hazard.mbt.test.ts",
     "packages/battle-runtime/src/interrupt-stack-resume.mbt.test.ts",
-    "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
+    "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts",
     "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
+    "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts",
     "packages/battle-runtime/src/levitated-creature-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/magical-darkness-point-origin-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/mirror-image-attack-routes.test.ts",
@@ -903,7 +904,6 @@
     "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
     "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.mbt.qnt",
     "packages/battle-runtime/battle-runtime-interrupt-stack-resume.mbt.qnt",
-    "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
     "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
     "packages/battle-runtime/battle-runtime-levitated-creature-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-magic-suppression-action-interdiction.mbt.qnt",
@@ -1171,8 +1171,8 @@
   "pathCounts": {
     "obligationCount": 78,
     "sourceOrPure": 313,
-    "parityOrFixture": 135,
-    "qntFixtureSpec": 45,
+    "parityOrFixture": 136,
+    "qntFixtureSpec": 44,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {
