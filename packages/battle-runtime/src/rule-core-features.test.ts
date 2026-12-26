@@ -464,7 +464,7 @@ const selectedUnitIdentityReplays = [
         actions: ["doEvasionFailure"],
         expected: expectedProjection({
           actionAvailable: false,
-          actorHp: 9,
+          actorHp: 10,
           lastResult: "resolved",
         }),
       },
@@ -488,7 +488,7 @@ const selectedUnitIdentityReplays = [
         actions: ["doEvasionFailure"],
         expected: expectedProjection({
           actionAvailable: false,
-          actorHp: 9,
+          actorHp: 10,
           lastResult: "resolved",
         }),
       },
@@ -1582,7 +1582,8 @@ function createRuleCoreFeatureDriver(
         resolveBattleSubject({
           state,
           subject,
-          fills: [...fills, damageRollFillWithGroups(damage, [[6]])],
+          // An odd roll, so that rounding shows: half of 5 is 2.
+          fills: [...fills, damageRollFillWithGroups(damage, [[5]])],
         }),
       );
     }
@@ -1998,7 +1999,7 @@ const tableRows: ReadonlyArray<
     ["doEvasionFailure"],
     expectedProjection({
       actionAvailable: false,
-      actorHp: 9,
+      actorHp: 10,
       lastResult: "resolved",
     }),
   ],
