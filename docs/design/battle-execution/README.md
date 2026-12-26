@@ -1,5 +1,47 @@
 # How does an action continue after a Reaction?
 
+## Resume the design session
+
+[Issue #1349](https://github.com/dearlordylord/5e-quint/issues/1349) began with Reactions. The goal grew broader. **Core authors should be able to write ordinary procedures that call one another without knowing how execution pauses, persists or resumes.** The execution mechanism should know nothing about D&D Reactions.
+
+**Where we stopped.** Should we include automatic build-time transformation of TypeScript in the comparison? A compiler could derive what to save from sequential code. Would that justify maintaining the transformation, diagnostics, source maps and debugging support?
+
+Next, compare [ways to write and restore the same procedure](#which-decisions-remain). Examine precedents for replay, saved continuations, source transformation, interpreters and hybrids. Then choose which candidates merit a prototype. The [three-ray experiment](#how-to-test-a-candidate-after-comparison) comes after that choice. No mechanism has been selected.
+
+### What we agreed to require
+
+These constraints guide the design session. [ADR 0009](../../adr/0009-battle-continuation-checkpoints-and-frontiers.md) and [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md) still govern the current engine.
+
+- [Surface expresses each Unit's specific rules](#what-does-each-layer-need-to-know). Core owns shared procedures and decides when to read facts, apply consequences and offer Reactions.
+- Procedures compose at any depth the rules permit. A rule cannot inspect or rewrite another call's stack, position or recovery history.
+- [The procedure that needs an external fact asks for it](#who-checks-visibility-for-hellish-rebuke-and-what-goes-in-the-log). The table chooses how creatures move and reports relevant events. Early answers stay invisible until requested and accepted.
+- Battle Runtime owns accepted answers, their order and committed costs. We can redesign execution throughout Battle Runtime and restrict the authoring language when a restriction buys a specific guarantee.
+
+### What a restart must preserve
+
+For a procedure `P` starting in world `S`, let `A` be the answers up to a question and `B` the subsequent inputs, including rejected attempts and retries. Give both runs the same external observations.
+
+```text
+execute(P, S, A ++ B) ≡ resume(save(execute(P, S, A)), B)
+```
+
+At every step the table must see the same questions in the same order, available choices, chances to correct errors, battle state, resource use and future possibilities. Apply the law again at any later question. Execution must be deterministic given complete inputs. [Choosing a replay root](#where-should-replay-begin) matters only if the implementation replays.
+
+### What the evidence supports
+
+Our working hypothesis is that ordinary nested calls, typed game values, controlled world changes and questions to the table suffice. The [eight rule sketches](#what-did-the-eight-rules-require) found no counterexample. The [VM probe](#what-did-a-new-process-restore) shows that a nested call can return after a restart. It leaves the full battle scenario unverified.
+
+### What still needs a decision
+
+The authoring model and the storage mechanism remain open. Evaluate [Effect, operation handlers and access to BattleState](#what-the-study-left-open) separately. Keep these questions from #1349 on the agenda.
+
+- Which mistakes can types, language restrictions or lint prevent, especially reading a stale battle or accepting an answer for the wrong occurrence?
+- What does a saved battle contain? Can MCP restore an open Reaction and reject a bad answer without losing progress?
+- What should Quint model about pending calls and accepted answers? [The comparison in #1344](https://github.com/dearlordylord/5e-quint/pull/1344) remains useful under any architecture. Existing [replay projections](../../../packages/battle-runtime/battle-runtime-replay-equivalence.qnt) take target HP as an input, so they cannot independently establish that damage happened exactly once.
+- What evidence would stop the experiment? If we proceed, how can we replace the old paths while other features change the same files, and when can we remove them?
+
+## Find a worked example
+
 A Reaction can change the conditions under which an action began. The engine has to remember what happened and use the new conditions for the steps ahead. In the historical example below, a turn went wrong even though the caster declined the Reaction and nobody closed the game.
 
 | If you're looking for…                                      | Start here                                                                                                                                        |
@@ -136,7 +178,14 @@ The general attack procedure could wait for the Shield decision and compare the 
 
 If someone checked visibility before the pause, replay might need [a record of that check](https://github.com/dearlordylord/5e-quint/blob/a910b6815a/packages/battle-runtime/src/battle-reducer/subject-continuation-phase.ts#L37-L110) (`acceptedSubjectReplayEvidence`).
 
-The first proposal was to replay from the start of the action while keeping Battle Runtime in control. But which start?
+Who owns the history and how the engine restores execution are separate decisions.
+
+| Restoration method                        | Caller owns the history | Battle Runtime owns the history  |
+| ----------------------------------------- | ----------------------- | -------------------------------- |
+| Replay from a root                        | Original ADR 0006       | Action journal proposed in #1349 |
+| Resume an explicit interrupt continuation | Unexplored here         | ADR 0009                         |
+
+Battle Runtime can keep control of accepted answers, Reaction order and resource use even if it reconstructs a call by replay. A replay implementation needs the battle at a starting point and the inputs accepted since then. Which starting point should it use?
 
 | Starting point              | Consequence                                                                                    |
 | --------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -146,7 +195,7 @@ The first proposal was to replay from the start of the action while keeping Batt
 | The selected Battle Act     | Replay includes every Reaction the act provoked. This is a candidate for the root of a replay. |
 | A nested procedure          | The engine must also restore the waiting callers, such as `endTurn` and `flee`.                |
 
-Issue #1349 uses replay from the root as a baseline for comparison. It requires the battle state at the chosen boundary and all answers accepted since then. The boundary remains open. Another option is to save the computation where it paused and resume there. We haven't chosen between replay and saving the computation.
+Replay from a root gives us a reference for what the table should observe. **Only an implementation that replays needs to choose a root.** Rule authors should see the same behavior whichever boundary the engine picks. An engine that saves the computation where it paused can resume without a replay root at all.
 
 ## What does the engine need from the table?
 
@@ -389,7 +438,25 @@ In every branch the first two rays have already dealt 14 damage. Both refusals o
 
 These are expected outcomes. Each branch needs comparison with uninterrupted play using the same answers. There is no record of a complete run of this scene.
 
-Eight analyses of rules against SRD 5.2.1, project rulings, and the code at `9438820f7` found no case where one procedure needed to inspect another's stack or change where it would resume. Those analyses examined sketches. A rule that cannot be expressed through changes to the world and returned game values would force us to revisit the hypothesis.
+### What did the eight rules require?
+
+We sketched Shield, Counterspell, Cutting Words, Uncanny Dodge, Ready, Holy Aura, Brutal Strike and Scorching Ray against SRD 5.2.1, project rulings and the code at `9438820f7`. Five capabilities sufficed for the rule authors in these sketches.
+
+1. Compute a value from known inputs.
+2. Read a fact from the current battle.
+3. Apply a consequence to the battle.
+4. Ask the table for an external input.
+5. Call another procedure and receive a typed game value. The call can finish without asking the table anything.
+
+| Did the sketches need this?                                     | Finding                                                      |
+| --------------------------------------------------------------- | ------------------------------------------------------------ |
+| Nested calls and local values that survive a pause              | Yes. The attack still has its roll when Shield returns.      |
+| Access to another call's stack or control over where it resumes | No. Counterspell returns an outcome to its caller.           |
+| A special interrupt operation in the execution mechanism        | No. Core calls the procedure at the point the rules specify. |
+| A rule that checks whether execution is replaying               | No. Brutal Strike uses the choice made before the roll.      |
+| Arbitrary closures stored in the battle                         | No. Ready leaves a held spell in the world.                  |
+
+This is evidence from sketches. A rule that requires a sixth capability would force us to revisit the hypothesis.
 
 ## How do we know what to save?
 
@@ -474,7 +541,9 @@ For a TypeScript transformation, the question is whether the convenience for rul
 - A **Free Monad** can represent a program as operations and continuations. **Tagless Final** describes it through an interface of operations with different implementations. Both leave continuation storage open. Having a language for individual Units in Surface doesn't by itself require another language in Core.
 - **Delimited continuations** give access to part of the remaining computation. For Counterspell, returning `Countered` was enough. No example so far requires exposing delimited continuations to rule authors. The engine could still use them internally.
 
-### The next experiment
+### How to test a candidate after comparison
+
+First compare the restoration methods and decide which merit a prototype. For each selected candidate, use the same [three-ray scenario](#how-can-three-rays-test-restoration).
 
 1. Play every Scorching Ray branch without restarting. Check hits, damage, Reactions, and slots against the tables. Two identical runs can share a mistake, as the rejected save in #1335 illustrates.
 2. Repeat each branch with the same answers. Restart the process at each question in turn. Check the outcomes against the tables. Report the first difference in questions, battle state, or resource use compared with uninterrupted play.
