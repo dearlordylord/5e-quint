@@ -15,11 +15,14 @@
 let DiceAmount : Type =
       { kind : Text, expr : { dice : Natural, dieSize : Natural } }
 
+let Span : Type = { unit : Text, amount : Natural }
+
 let ChildEffect : Type =
       { kind : Text
       , damageType : Optional Text
       , amount : Optional DiceAmount
       , condition : Optional Text
+      , duration : Optional Span
       }
 
 let Effect : Type =
@@ -35,6 +38,7 @@ let radiantDamage : ChildEffect =
       , damageType = Some "radiant"
       , amount = Some { kind = "fixed", expr = { dice = 12, dieSize = 6 } }
       , condition = None Text
+      , duration = None Span
       }
 
 let blinded : ChildEffect =
@@ -42,6 +46,7 @@ let blinded : ChildEffect =
       , damageType = None Text
       , amount = None DiceAmount
       , condition = Some "blinded"
+      , duration = Some { unit = "minute", amount = 1 }
       }
 
 let failedSave : Effect =
