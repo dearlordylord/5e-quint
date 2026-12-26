@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   createRogueSteadyAimDriver,
   runSelectedUnitIdentityReplay,
-  type RogueSteadyAimMbtProjection,
+  type RogueSteadyAimProjection,
   type RogueSteadyAimSelectedUnitIdentityReplay,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 
@@ -75,8 +75,8 @@ const selectedUnitIdentityReplays = [
 ] as const satisfies ReadonlyArray<RogueSteadyAimSelectedUnitIdentityReplay>;
 
 function expectedSteadyAim(
-  overrides: Partial<RogueSteadyAimMbtProjection> = {},
-): RogueSteadyAimMbtProjection {
+  overrides: Partial<RogueSteadyAimProjection> = {},
+): RogueSteadyAimProjection {
   return {
     ...{
       bonusActionAvailable: true,
@@ -96,7 +96,7 @@ function expectedSteadyAim(
 const tableRows: ReadonlyArray<
   readonly [
     readonly (keyof typeof rogueSteadyAimDriverSchema)[],
-    RogueSteadyAimMbtProjection,
+    RogueSteadyAimProjection,
   ]
 > = [
   [[], expectedSteadyAim()],
