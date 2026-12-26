@@ -1,9 +1,11 @@
 import { expect } from "vitest";
 import { Match } from "effect";
-import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
+import {
+  endTurn,
+  resolveBattleSubject,
+} from "./battle-runtime.test-support.ts";
 import {
   discoverBattleActCandidates,
-  endTurn,
   snapshotBattle,
   type BattleActiveEffect,
   type BattleResolutionResult,
