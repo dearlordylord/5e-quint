@@ -51,12 +51,12 @@ let radiantDamage : ChildEffect =
       , damageType = Some "radiant"
       , amount =
           Some
-            { kind = "linear_per_level"
-            , axis = Some "slot"
-            , base = Some { dice = 6, dieSize = 8 }
-            , perLevel = Some { dice = 1, dieSize = Some 8 }
-            , startingAtLevel = Some 1
-            , expr = None DiceExpr
+            { kind = "fixed"
+            , axis = None Text
+            , base = None DiceExpr
+            , perLevel = None DiceExprDelta
+            , startingAtLevel = None Natural
+            , expr = Some { dice = 6, dieSize = 8 }
             }
       , condition = None Text
       }

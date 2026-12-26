@@ -35,7 +35,16 @@
         "value": {
           "kind": "target",
           "selection": {
-            "mode": "one"
+            "mode": "one",
+            "relativePosition": {
+              "attachmentHoleId": "arcane_sword",
+              "feet": 5,
+              "kind": "within_feet_of_attachment"
+            },
+            "targetKinds": [
+              "creature",
+              "object"
+            ]
           }
         }
       },
@@ -65,45 +74,67 @@
     "operations": [
       {
         "effect": {
-          "kind": "reposition_attachment",
-          "maxMoveFeet": 30
-        },
-        "trigger": {
-          "cost": {
-            "kind": "bonus_action"
-          },
-          "kind": "on_caster_spends_action"
-        }
-      },
-      {
-        "effect": {
-          "attackKind": "melee_spell_attack",
-          "kind": "attack_roll",
-          "onHit": [
+          "effects": [
             {
-              "amount": {
-                "expr": {
-                  "dice": 4,
-                  "dieSize": 12,
-                  "spellcastingMod": true
-                },
-                "kind": "fixed"
+              "destination": {
+                "chooser": "caster",
+                "kind": "visible_space"
               },
-              "damageType": "force",
-              "kind": "damage"
+              "kind": "reposition_attachment",
+              "maxMoveFeet": 30
+            },
+            {
+              "attachment": {
+                "holeId": "arcane_sword_attack_target",
+                "kind": "hole",
+                "label": "target within 5 feet of the sword",
+                "value": {
+                  "kind": "target",
+                  "selection": {
+                    "mode": "one",
+                    "relativePosition": {
+                      "attachmentHoleId": "arcane_sword",
+                      "feet": 5,
+                      "kind": "within_feet_of_attachment"
+                    },
+                    "targetKinds": [
+                      "creature",
+                      "object"
+                    ]
+                  }
+                }
+              },
+              "attackKind": "melee_spell_attack",
+              "kind": "attack_roll",
+              "onHit": [
+                {
+                  "amount": {
+                    "expr": {
+                      "dice": 4,
+                      "dieSize": 12,
+                      "spellcastingMod": true
+                    },
+                    "kind": "fixed"
+                  },
+                  "damageType": "force",
+                  "kind": "damage"
+                }
+              ],
+              "onMiss": [
+                {
+                  "kind": "none"
+                }
+              ]
             }
           ],
-          "onMiss": [
-            {
-              "kind": "none"
-            }
-          ]
+          "kind": "composite_ongoing"
         },
         "trigger": {
           "cost": {
             "kind": "bonus_action"
           },
-          "kind": "on_caster_spends_action"
+          "kind": "on_caster_spends_action",
+          "laterTurnsOnly": true
         }
       }
     ],

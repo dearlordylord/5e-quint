@@ -52,6 +52,10 @@
             },
             {
               "condition": "blinded",
+              "duration": {
+                "amount": 1,
+                "unit": "minute"
+              },
               "kind": "apply_condition"
             }
           ],

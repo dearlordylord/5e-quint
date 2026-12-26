@@ -11,12 +11,8 @@
 --    its space and when it enters the Sphere or ends its turn there."
 --   "A creature makes this save only once per turn."
 --
--- PARTIAL: the recurring save is represented by the same
--- on_attached_turn_start convention used for Cloudkill. The
--- sphere-moving-into-space and creature-entering-space triggers
--- require the pending multi-operation area-trigger widening. The
--- strong-wind dispersal and Heavily Obscured visibility clauses are
--- caller-owned/DM-agenda at this surface layer.
+-- Area movement and strong-wind dispersal need table spatial and
+-- environmental witnesses when an execution profile is built.
 
 let fireDamage =
       { kind = "damage"
@@ -35,13 +31,53 @@ let area =
           }
       }
 
-let recurringSave =
-      { kind = "save_gate"
-      , ability = "dex"
-      , dc = { kind = "caster_spell_save_dc" }
-      , onFail = fireDamage
-      , onSuccess = { kind = "half_damage" }
+let sharedSaveLimit =
+      { kind = "once_per_turn"
+      , limitGroup = Some "incendiary_cloud_save_per_turn"
       }
+
+let OperationEffect =
+      { kind : Text
+      , ability : Optional Text
+      , dc : Optional { kind : Text }
+      , onFail : Optional
+          { kind : Text
+          , damageType : Text
+          , amount : { kind : Text, expr : { dice : Natural, dieSize : Natural } }
+          }
+      , onSuccess : Optional { kind : Text }
+      , distanceFeet : Optional Natural
+      , direction : Optional Text
+      }
+
+let emptyEffect : OperationEffect =
+      { kind = ""
+      , ability = None Text
+      , dc = None { kind : Text }
+      , onFail = None { kind : Text, damageType : Text, amount : { kind : Text, expr : { dice : Natural, dieSize : Natural } } }
+      , onSuccess = None { kind : Text }
+      , distanceFeet = None Natural
+      , direction = None Text
+      }
+
+let Operation =
+      { trigger : { kind : Text }
+      , usageLimit : Optional { kind : Text, limitGroup : Optional Text }
+      , effect : OperationEffect
+      }
+
+let saveOn =
+      \(trigger : Text) ->
+        { trigger = { kind = trigger }
+        , usageLimit = Some sharedSaveLimit
+        , effect = emptyEffect //
+            { kind = "save_gate"
+            , ability = Some "dex"
+            , dc = Some { kind = "caster_spell_save_dc" }
+            , onFail = Some fireDamage
+            , onSuccess = Some { kind = "half_damage" }
+            }
+        } : Operation
 
 let incendiaryCloud =
       { kind = "spell"
@@ -62,6 +98,7 @@ let incendiaryCloud =
           , duration =
               { kind = "concentration"
               , upTo = { unit = "minute", amount = 1 }
+              , earlyEnd = [ { kind = "area_dispersed_by_strong_wind" } ]
               }
           , attachment = area
           , initialPhase =
@@ -71,11 +108,24 @@ let incendiaryCloud =
               , dc = { kind = "caster_spell_save_dc" }
               , onFail = fireDamage
               , onSuccess = { kind = "half_damage" }
+              , usageLimit = sharedSaveLimit
               }
           , operations =
-              [ { trigger = { kind = "on_attached_turn_start" }
-                , effect = recurringSave
+              [ { trigger = { kind = "passive" }
+                , usageLimit = None { kind : Text, limitGroup : Optional Text }
+                , effect = emptyEffect // { kind = "area_is_heavily_obscured" }
                 }
+              , { trigger = { kind = "on_caster_turn_start" }
+                , usageLimit = None { kind : Text, limitGroup : Optional Text }
+                , effect = emptyEffect //
+                    { kind = "move_area"
+                    , distanceFeet = Some 10
+                    , direction = Some "away_from_caster"
+                    }
+                }
+              , saveOn "on_area_moves_into_creature_space"
+              , saveOn "on_creature_enters_area"
+              , saveOn "on_creature_ends_turn_in_area"
               ]
           }
       }
