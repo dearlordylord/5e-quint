@@ -1086,6 +1086,11 @@ const NoSpellLeapTargetFactFields = {
   sourceProcedureRef: BattleProcedureExecutionRef,
   rangeFeet: MovementFeet,
 };
+const GrappleRangeAfterPushRequestSchema = Schema.Struct({
+  kind: Schema.Literal("grappleRangeAfterPush"),
+  grapplerId: CombatantId,
+  targetId: CombatantId,
+});
 const BattleTargetSpatialFactSchema = Schema.Union([
   BattleAttackObjectTargetSpatialFactSchema,
   BattleDamageSourceWithinReactionRangeFactSchema,
@@ -1497,6 +1502,10 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     sourceProcedureRef: BattleProcedureExecutionRef,
     originalTargetId: CombatantId,
     secondTargetId: CombatantId,
+  }),
+  Schema.Struct({
+    ...GrappleRangeAfterPushRequestSchema.fields,
+    withinRange: Schema.Boolean,
   }),
 ]);
 const BattleTargetSpatialFactsSchema = Schema.Array(
@@ -3860,6 +3869,9 @@ const BattleHolePayloadMembers = [
         pusherId: CombatantId,
         targetId: CombatantId,
         upToFeet: MovementFeet,
+        grappleRangeRequests: Schema.optionalKey(
+          Schema.NonEmptyArray(GrappleRangeAfterPushRequestSchema),
+        ),
       }),
     ),
     attack: Schema.optionalKey(

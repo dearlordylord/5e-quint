@@ -158,6 +158,7 @@ function pushedTarget(input: {
   const { push, step } = input;
   const answer = straightAwayPushAnswer(
     { ...push, name: REPELLING_BLAST, pusherId: input.actorId },
+    input.state,
     input.fills,
     step,
   );
@@ -166,12 +167,12 @@ function pushedTarget(input: {
   const state =
     disposition.kind === "pushed"
       ? endGrapplesAfterStraightAwayPush(
-          input.state,
+          answer.state,
           input.actorId,
           push.targetId,
           movementFeet(push.distanceBeforeFeet + disposition.distanceFeet),
         )
-      : input.state;
+      : answer.state;
   return {
     tag: "ok",
     state,
