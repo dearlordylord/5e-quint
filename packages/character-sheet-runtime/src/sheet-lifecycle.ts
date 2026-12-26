@@ -702,25 +702,14 @@ function retainedSlotsForRebuild(
     input.kind === "gain" &&
     isNonSpellcastingBuild(input.retained.build) &&
     isSpellcastingBuild(input.build);
-  if (!gainsSpellcasting)
-    return retainedSpellSlots({
-      ...state,
-      build: input.build,
-      unitLibrary: input.unitLibrary,
-    });
-  if (
-    state.spellSlotExpenditures !== undefined ||
-    state.createdSpellSlots !== undefined
-  )
-    return characterSheetIssue(
-      "Non-spellcasting Character Sheet cannot carry Spell Slot state.",
-    );
   return retainedSpellSlots({
+    ...state,
+    // The first caster level has no Spell Slots spent or created yet.
+    ...(gainsSpellcasting
+      ? { spellSlotExpenditures: [], createdSpellSlots: [] }
+      : {}),
     build: input.build,
     unitLibrary: input.unitLibrary,
-    spellSlotExpenditures: [],
-    createdSpellSlots: [],
-    restFeatureUses: state.restFeatureUses,
   });
 }
 
