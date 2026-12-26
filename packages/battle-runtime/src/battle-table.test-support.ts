@@ -1,5 +1,6 @@
+import { submitToBattle } from "./battle-play.test-support.ts";
 import { findHole } from "./battle-runtime.test-support.ts";
-import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
+import type { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
 import type {
   BattleFill,
   BattleHole,
@@ -17,7 +18,7 @@ export function battleTable(initial: BattleRuntimeSession) {
     typeof settleBattleRuntimeTransaction
   >[0]["operation"];
   const attempt = (operation: Operation) =>
-    settleBattleRuntimeTransaction({ session, transaction, operation });
+    submitToBattle(session, transaction, operation);
   const settle = (operation: Operation) => {
     const result = attempt(operation);
     if (result.tag !== "needsHoles")
