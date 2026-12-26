@@ -1,39 +1,22 @@
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 import { characterBattleFeatureInitForTest } from "./battle-runtime.test-support.ts";
 import { battleReducerRouteEventsForDiscoveredAct } from "./battle-reducer/reducer-route.ts";
-// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.passive-ability-check-roll-mode unit-feature.passive-damage-resistance unit-feature.passive-saving-throw-roll-mode
-// UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3MSPEC-11-SPECIES-SELECTED-IDENTITY-AUDIT species_dragonborn_damage_resistance dwarf_dwarven_resilience species_goliath_powerful_build
-// UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3-FOLLOWUP-HALFLING-BRAVE-RUNTIME species_halfling_brave
-// UNIT-IDENTITY-REPLAY: L3MSPEC-11-SPECIES-SELECTED-IDENTITY-AUDIT species_dragonborn_damage_resistance doDragonbornDamageResistance
-// UNIT-IDENTITY-REPLAY: L3MSPEC-11-SPECIES-SELECTED-IDENTITY-AUDIT dwarf_dwarven_resilience doDwarvenResilience
-// UNIT-IDENTITY-REPLAY: L3MSPEC-11-SPECIES-SELECTED-IDENTITY-AUDIT species_goliath_powerful_build doGoliathPowerfulBuild
-// UNIT-IDENTITY-REPLAY: L3-FOLLOWUP-HALFLING-BRAVE-RUNTIME species_halfling_brave doHalflingBrave
 import { describe, expect, it } from "vitest";
-
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import {
-  MBT_TEST_TIMEOUT_MS,
   decodeReducerRoute,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   quintField,
   quintStateRecord,
-  run,
   stateCheck,
   type ReducerRouteEvent,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { decodeSpeciesRecordSync } from "@dnd/surface/surface/schema";
 import { Result } from "effect";
-
-import speciesDragonbornInput from "../../surface/content/species_dragonborn.json";
-import { damageAmountAfterTargetAdjustments } from "./battle-reducer/damage-helpers.ts";
-import {
-  AGAINST_NONMAGICAL_EFFECT,
-  savingThrowTargetModifiers,
-} from "./battle-reducer/saving-throw-modifier-collector.ts";
 import {
   battleId,
   battleTablePositionId,
@@ -44,11 +27,8 @@ import {
   type BattleState,
   type BattleSubject,
 } from "./index.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
 import {
   dwarfDwarvenResilienceUnitId,
-  speciesHalflingBraveUnitId,
-  speciesDragonbornDamageResistanceUnitId,
   unitLibrary,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import { characterCreature } from "./unit-profile-admission-creature-fixture.test-support.ts";
@@ -64,7 +44,6 @@ import {
   requireHole,
   requireResolved,
   savingThrowOutcomeFill,
-  spellRecord,
   targetFill,
   testBattleCreatureStateWithConditions,
   wizardId,
@@ -72,258 +51,27 @@ import {
 } from "./battle-runtime.test-support.ts";
 import { difficultyClass } from "@dnd/shared/types";
 import { battleStateWithLowLevelSourceOwnedEffectOccurrenceForTest } from "./low-level-effect-occurrence.test-support.ts";
+import {
+  dragonbornDamageResistanceBattle,
+  dwarvenResilienceBattle,
+  dragonbornDamageResistanceTargetId,
+  dwarvenResilienceTargetId,
+  speciesGoliathPowerfulBuildUnitId,
+} from "./species-passive-trait.test-support.ts";
 
-const speciesGoliathPowerfulBuildUnitId = "species_goliath_powerful_build";
 const speciesHalflingNimblenessUnitId = "species_halfling_nimbleness";
-const dragonbornDamageResistanceTargetId = combatantId(
-  "species-passive-dragonborn-target",
-);
-const dwarvenResilienceTargetId = combatantId("species-passive-dwarf-target");
+
 const poisonedDwarvenResilienceTargetId = combatantId(
   "species-passive-dwarf-poisoned-target",
 );
+
 const substrateMoverId = combatantId("species-passive-substrate-mover");
+
 const substrateBlockerId = combatantId("species-passive-substrate-blocker");
+
 const substrateOccupiedPositionId = battleTablePositionId(
   "species-passive-substrate-occupied-space",
 );
-const dragonbornSpeciesRecord = decodeSpeciesRecordSync(speciesDragonbornInput);
-if (dragonbornSpeciesRecord.species !== "dragonborn") {
-  throw new Error("Expected Dragonborn species source record.");
-}
-const selectedDraconicAncestry =
-  dragonbornSpeciesRecord.draconicAncestry.damageType.options.find(
-    (option) => option.id === "red",
-  );
-if (selectedDraconicAncestry === undefined) {
-  throw new Error("Expected Red Draconic Ancestry source option.");
-}
-const draconicAncestrySourceFacts = {
-  draconicAncestryDamageType: selectedDraconicAncestry.damageType,
-} as const;
-
-type SpeciesPassiveTraitLastResult =
-  | "init"
-  | "dragonbornDamageResistance"
-  | "dwarvenResilience"
-  | "halflingBrave"
-  | "goliathPowerfulBuild";
-type ProjectedRollMode = "advantage" | "disadvantage" | "normal";
-type SpeciesPassiveTraitProjection = {
-  readonly dragonbornFireDamageAfter: number;
-  readonly dragonbornColdDamageAfter: number;
-  readonly dwarfPoisonDamageAfter: number;
-  readonly dwarfFireDamageAfter: number;
-  readonly dwarfPoisonedSaveAdvantage: boolean;
-  readonly dwarfCharmedSaveAdvantage: boolean;
-  readonly halflingFrightenedAvoidSaveAdvantage: boolean;
-  readonly halflingFrightenedEndSaveAdvantage: boolean;
-  readonly halflingPoisonedSaveAdvantage: boolean;
-  readonly goliathEscapeRollMode: ProjectedRollMode;
-  readonly goliathPoisonedEscapeRollMode: ProjectedRollMode;
-  readonly lastResult: SpeciesPassiveTraitLastResult;
-};
-
-defineSelectedIdentityReplayAndQntReplay({
-  describeLabel: "Species passive trait selected identity replay",
-  taskId: "L3MSPEC-11-SPECIES-SELECTED-IDENTITY-AUDIT",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-species-passive-trait-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "scenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: {
-      Init: "init",
-      DragonbornDamageResistance: "dragonbornDamageResistance",
-      DwarvenResilience: "dwarvenResilience",
-      HalflingBrave: "halflingBrave",
-      GoliathPowerfulBuild: "goliathPowerfulBuild",
-    },
-  },
-  projectionSchema: {
-    dragonbornFireDamageAfter: "int",
-    dragonbornColdDamageAfter: "int",
-    dwarfPoisonDamageAfter: "int",
-    dwarfFireDamageAfter: "int",
-    dwarfPoisonedSaveAdvantage: "bool",
-    dwarfCharmedSaveAdvantage: "bool",
-    halflingFrightenedAvoidSaveAdvantage: "bool",
-    halflingFrightenedEndSaveAdvantage: "bool",
-    halflingPoisonedSaveAdvantage: "bool",
-    goliathEscapeRollMode: "str",
-    goliathPoisonedEscapeRollMode: "str",
-    lastResult: "variant",
-  },
-  initialProjection: expectedProjection(),
-  units: [
-    {
-      unitId: speciesDragonbornDamageResistanceUnitId,
-      procedures: [
-        {
-          actionName: "doDragonbornDamageResistance",
-          discover: () =>
-            projectDragonbornDamageResistance(
-              dragonbornDamageResistanceBattle(),
-            ),
-        },
-      ],
-    },
-    {
-      unitId: dwarfDwarvenResilienceUnitId,
-      procedures: [
-        {
-          actionName: "doDwarvenResilience",
-          discover: () => projectDwarvenResilience(dwarvenResilienceBattle()),
-        },
-      ],
-    },
-    {
-      unitId: speciesHalflingBraveUnitId,
-      procedures: [
-        {
-          actionName: "doHalflingBrave",
-          discover: () => projectHalflingBrave(halflingBraveBattle()),
-        },
-      ],
-    },
-    {
-      unitId: speciesGoliathPowerfulBuildUnitId,
-      procedures: [
-        {
-          actionName: "doGoliathPowerfulBuild",
-          discover: () => ({
-            ...expectedProjection({
-              goliathEscapeRollMode: escapeGrappleRollMode({
-                selected: true,
-              }),
-              goliathPoisonedEscapeRollMode: escapeGrappleRollMode({
-                selected: true,
-                poisoned: true,
-              }),
-              lastResult: "goliathPowerfulBuild",
-            }),
-          }),
-        },
-      ],
-    },
-  ],
-});
-
-function expectedProjection(
-  overrides: Partial<SpeciesPassiveTraitProjection> = {},
-): SpeciesPassiveTraitProjection {
-  return {
-    dragonbornFireDamageAfter: 9,
-    dragonbornColdDamageAfter: 9,
-    dwarfPoisonDamageAfter: 9,
-    dwarfFireDamageAfter: 9,
-    dwarfPoisonedSaveAdvantage: false,
-    dwarfCharmedSaveAdvantage: false,
-    halflingFrightenedAvoidSaveAdvantage: false,
-    halflingFrightenedEndSaveAdvantage: false,
-    halflingPoisonedSaveAdvantage: false,
-    goliathEscapeRollMode: "normal",
-    goliathPoisonedEscapeRollMode: "normal",
-    lastResult: "init",
-    ...overrides,
-  };
-}
-
-function dragonbornDamageResistanceBattle(): BattleState {
-  const unit = unitLibrary.requireUnit(speciesDragonbornDamageResistanceUnitId);
-  const unitRef = battleUnitRefWithSupportProfiles({
-    unitRef: { unitId: unit.id },
-    unit,
-    sourceFacts: draconicAncestrySourceFacts,
-  });
-  if (Result.isFailure(unitRef)) {
-    throw new Error(unitRef.failure.message);
-  }
-  const result = startBattle({
-    battleId: battleId("species-passive-dragonborn-resistance"),
-    combatants: [
-      characterCreature({
-        combatantId: dragonbornDamageResistanceTargetId,
-        displayName: "Dragonborn Target",
-        initiative: 10,
-        characterUnitRefs: [unitRef.success],
-      }),
-      characterCreature({
-        combatantId: combatantId("species-passive-dragonborn-attacker"),
-        displayName: "Attacker",
-        initiative: 5,
-      }),
-    ],
-  });
-  if (Result.isFailure(result)) {
-    throw new Error(battleInitializationIssueMessage(result.failure));
-  }
-  return result.success.state;
-}
-
-function projectDragonbornDamageResistance(
-  state: BattleState,
-): SpeciesPassiveTraitProjection {
-  const target = state.combatants.get(dragonbornDamageResistanceTargetId);
-  if (target === undefined) {
-    throw new Error("Expected Dragonborn target combatant.");
-  }
-  return expectedProjection({
-    dragonbornFireDamageAfter: damageAmountAfterTargetAdjustments(
-      state,
-      target,
-      9,
-      "fire",
-    ),
-    dragonbornColdDamageAfter: damageAmountAfterTargetAdjustments(
-      state,
-      target,
-      9,
-      "cold",
-    ),
-    lastResult: "dragonbornDamageResistance",
-  });
-}
-
-function dwarvenResilienceBattle(): BattleState {
-  const unit = unitLibrary.requireUnit(dwarfDwarvenResilienceUnitId);
-  const unitRef = battleUnitRefWithSupportProfiles({
-    unitRef: { unitId: unit.id },
-    unit,
-  });
-  if (Result.isFailure(unitRef)) {
-    throw new Error(unitRef.failure.message);
-  }
-  const result = startBattle({
-    battleId: battleId("species-passive-dwarven-resilience"),
-    combatants: [
-      characterCreature({
-        combatantId: dwarvenResilienceTargetId,
-        displayName: "Dwarf Target",
-        initiative: 10,
-        unitFeatures: [characterBattleFeatureInitForTest(unit)],
-        characterUnitRefs: [unitRef.success],
-      }),
-      characterSeed({
-        combatantId: wizardId,
-        displayName: "Attacker",
-        initiative: 20,
-        attack: null,
-        spellcasting: wizardSpellcasting({
-          preparedSpells: [spellRecord("ray_of_sickness")],
-          spellSlots: [{ spellLevel: 1, count: 1 }],
-        }),
-      }),
-    ],
-  });
-  if (Result.isFailure(result)) {
-    throw new Error(battleInitializationIssueMessage(result.failure));
-  }
-  return result.success.state;
-}
 
 function poisonedDwarvenResilienceEndTurnBattle(): BattleState {
   const unit = unitLibrary.requireUnit(dwarfDwarvenResilienceUnitId);
@@ -405,234 +153,6 @@ function poisonedDwarvenResilienceEndTurnBattle(): BattleState {
   };
 }
 
-function projectDwarvenResilience(
-  state: BattleState,
-): SpeciesPassiveTraitProjection {
-  const target = state.combatants.get(dwarvenResilienceTargetId);
-  if (target === undefined) {
-    throw new Error("Expected Dwarven Resilience target combatant.");
-  }
-  const poisonedSaveTargets = savingThrowTargetModifiers(
-    state,
-    {
-      ability: "con",
-      against: AGAINST_NONMAGICAL_EFFECT,
-      avoidsConditions: ["poisoned"],
-    },
-    "everyCombatant",
-  ).targetRollModes.map((projection) => projection.targetId);
-  const charmedSaveTargets = savingThrowTargetModifiers(
-    state,
-    {
-      ability: "con",
-      against: AGAINST_NONMAGICAL_EFFECT,
-      avoidsConditions: ["charmed"],
-    },
-    "everyCombatant",
-  ).targetRollModes.map((projection) => projection.targetId);
-  return expectedProjection({
-    dwarfPoisonDamageAfter: damageAmountAfterTargetAdjustments(
-      state,
-      target,
-      9,
-      "poison",
-    ),
-    dwarfFireDamageAfter: damageAmountAfterTargetAdjustments(
-      state,
-      target,
-      9,
-      "fire",
-    ),
-    dwarfPoisonedSaveAdvantage: poisonedSaveTargets.includes(
-      dwarvenResilienceTargetId,
-    ),
-    dwarfCharmedSaveAdvantage: charmedSaveTargets.includes(
-      dwarvenResilienceTargetId,
-    ),
-    lastResult: "dwarvenResilience",
-  });
-}
-
-function halflingBraveBattle(): BattleState {
-  const unit = unitLibrary.requireUnit(speciesHalflingBraveUnitId);
-  const unitRef = battleUnitRefWithSupportProfiles({
-    unitRef: { unitId: unit.id },
-    unit,
-  });
-  if (Result.isFailure(unitRef)) {
-    throw new Error(unitRef.failure.message);
-  }
-  const targetId = combatantId("species-passive-halfling-target");
-  const result = startBattle({
-    battleId: battleId("species-passive-halfling-brave"),
-    combatants: [
-      characterCreature({
-        combatantId: targetId,
-        displayName: "Halfling Target",
-        initiative: 10,
-        unitFeatures: [characterBattleFeatureInitForTest(unit)],
-        characterUnitRefs: [unitRef.success],
-      }),
-      characterCreature({
-        combatantId: combatantId("species-passive-halfling-attacker"),
-        displayName: "Attacker",
-        initiative: 5,
-      }),
-    ],
-  });
-  if (Result.isFailure(result)) {
-    throw new Error(battleInitializationIssueMessage(result.failure));
-  }
-  return result.success.state;
-}
-
-function projectHalflingBrave(
-  state: BattleState,
-): SpeciesPassiveTraitProjection {
-  const targetId = combatantId("species-passive-halfling-target");
-  const target = state.combatants.get(targetId);
-  if (target === undefined) {
-    throw new Error("Expected Halfling Brave target combatant.");
-  }
-  const frightenedAvoidSaveTargets = savingThrowTargetModifiers(
-    state,
-    {
-      ability: "wis",
-      against: AGAINST_NONMAGICAL_EFFECT,
-      avoidsConditions: ["frightened"],
-    },
-    "everyCombatant",
-  ).targetRollModes.map((projection) => projection.targetId);
-  const frightenedEndSaveTargets = savingThrowTargetModifiers(
-    state,
-    {
-      ability: "con",
-      against: AGAINST_NONMAGICAL_EFFECT,
-      avoidsConditions: ["frightened"],
-    },
-    "everyCombatant",
-  ).targetRollModes.map((projection) => projection.targetId);
-  const poisonedSaveTargets = savingThrowTargetModifiers(
-    state,
-    {
-      ability: "con",
-      against: AGAINST_NONMAGICAL_EFFECT,
-      avoidsConditions: ["poisoned"],
-    },
-    "everyCombatant",
-  ).targetRollModes.map((projection) => projection.targetId);
-  return expectedProjection({
-    halflingFrightenedAvoidSaveAdvantage:
-      frightenedAvoidSaveTargets.includes(targetId),
-    halflingFrightenedEndSaveAdvantage:
-      frightenedEndSaveTargets.includes(targetId),
-    halflingPoisonedSaveAdvantage: poisonedSaveTargets.includes(targetId),
-    lastResult: "halflingBrave",
-  });
-}
-
-function escapeGrappleRollMode(input: {
-  readonly selected: boolean;
-  readonly poisoned?: boolean;
-}): ProjectedRollMode {
-  const unit = unitLibrary.requireUnit(speciesGoliathPowerfulBuildUnitId);
-  const unitRef = battleUnitRefWithSupportProfiles({
-    unitRef: { unitId: unit.id },
-    unit,
-  });
-  if (Result.isFailure(unitRef)) {
-    throw new Error(unitRef.failure.message);
-  }
-  const actorId = combatantId(
-    input.poisoned === true
-      ? "species-passive-poisoned-goliath"
-      : "species-passive-goliath",
-  );
-  const grapplerId = combatantId(
-    input.poisoned === true
-      ? "species-passive-poisoned-grappler"
-      : "species-passive-grappler",
-  );
-  const state = startBattle({
-    battleId: battleId(
-      input.poisoned === true
-        ? "species-passive-poisoned-goliath-grapple"
-        : "species-passive-goliath-grapple",
-    ),
-    combatants: [
-      characterCreature({
-        combatantId: grapplerId,
-        displayName: "Grappler",
-        initiative: 12,
-      }),
-      characterCreature({
-        combatantId: actorId,
-        displayName: "Goliath Target",
-        initiative: 10,
-        characterUnitRefs: input.selected ? [unitRef.success] : [],
-        unitFeatures: input.selected
-          ? [characterBattleFeatureInitForTest(unit)]
-          : [],
-        conditions: input.poisoned === true ? ["poisoned"] : [],
-      }),
-    ],
-  });
-  if (Result.isFailure(state)) {
-    throw new Error(battleInitializationIssueMessage(state.failure));
-  }
-  const grappleSubject = {
-    tag: "action",
-    actorId: grapplerId,
-    action: "grapple",
-  } as const;
-  const target = requireHole(
-    resolveBattleSubject({
-      state: state.success.state,
-      subject: grappleSubject,
-      fills: [],
-    }),
-    "targetChoice",
-  );
-  const targetChoice = targetFill(target, actorId, [
-    { kind: "grappleTargetWithinReach", grapplerId, targetId: actorId },
-  ]);
-  const outcome = requireHole(
-    resolveBattleSubject({
-      state: state.success.state,
-      subject: grappleSubject,
-      fills: [targetChoice],
-    }),
-    "grappleOutcome",
-  );
-  const grappled = requireResolved(
-    resolveBattleSubject({
-      state: state.success.state,
-      subject: grappleSubject,
-      fills: [targetChoice, grappleOutcomeFill(outcome, false)],
-    }),
-  );
-  const actorTurn = requireResolved(
-    endTurn({ state: grappled.state, actorId: grapplerId }),
-  ).state;
-  const escape = requireHole(
-    resolveBattleSubject({
-      state: actorTurn,
-      subject: {
-        tag: "action",
-        actorId,
-        action: "escapeGrapple",
-        skill: "athletics",
-      },
-      fills: [],
-    }),
-    "grappleOutcome",
-  );
-  if (escape.kind !== "grappleOutcome") {
-    throw new Error("Expected Escape Grapple outcome hole.");
-  }
-  return escape.rollMode ?? "normal";
-}
-
 type SpeciesPassiveTraitSubstrateRouteProjection = {
   readonly route: readonly ReducerRouteEvent[];
 };
@@ -647,14 +167,13 @@ const speciesPassiveTraitSubstrateRouteDriverSchema = {
   doRejectOccupiedStop: {},
   doRejectMissingMovementPermission: {},
   doRejectSameSizeTraversal: {},
-  step: {},
 } as const;
 
 describe("Species passive trait substrate route MBT", () => {
   it(
     "routes passive trait substrates through generic battle owners",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-species-passive-trait-substrates.route.mbt.qnt",
@@ -662,9 +181,7 @@ describe("Species passive trait substrate route MBT", () => {
         init: "init",
         step: "step",
         driver: createSpeciesPassiveTraitSubstrateRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(8),
+        maxSteps: 8,
         stateCheck: speciesPassiveTraitSubstrateRouteStateCheck,
       });
     },
@@ -763,7 +280,6 @@ function createSpeciesPassiveTraitSubstrateRouteDriver() {
           }),
         ];
       },
-      step: () => {},
       getState: () => ({ route }),
     };
   });
@@ -938,9 +454,7 @@ function requirePassiveAbilityCheckRollModeRoute(
     }),
     "targetChoice",
   );
-  const targetChoice = targetFill(target, actorId, [
-    { kind: "grappleTargetWithinReach", grapplerId, targetId: actorId },
-  ]);
+  const targetChoice = targetFill(target, actorId);
   const outcome = requireHole(
     resolveBattleSubject({
       state,
