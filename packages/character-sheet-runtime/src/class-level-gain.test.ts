@@ -40,6 +40,7 @@ import {
   rebuildRetainedCharacterSheet,
 } from "./sheet-lifecycle.ts";
 import type { StoredCharacterSheet } from "./stored-character-sheet.ts";
+import { parseCharacterProgressionShape } from "../../character-creation-runtime/src/character-progression-algebra.ts";
 import { druidWarlockCircleLandBookBuild } from "./test-support.test-support.ts";
 import { success } from "./prepared-spell-rest-replacement.test-support.ts";
 
@@ -372,6 +373,21 @@ describe("gaining a class level on a live Character Sheet", () => {
       }),
     );
     expect(playFacts(projected)).toStrictEqual(playFacts(snapshot));
+    const acquired = success(
+      rebuildRetainedCharacterSheet({
+        kind: "gain",
+        retained: base,
+        build,
+        choices: {},
+        unitLibrary,
+      }),
+    );
+    expect(acquired.bookOfShadowsPresence).toEqual({ tag: "onPerson" });
+    const { bookOfShadowsPresence: _priorBook, ...priorFacts } =
+      playFacts(base);
+    const { bookOfShadowsPresence: _newBook, ...acquiredFacts } =
+      playFacts(acquired);
+    expect(acquiredFacts).toStrictEqual(priorFacts);
     const canonicalSave = success(
       retainCharacterSheet({ sheet: base, unitLibrary }),
     );
@@ -409,7 +425,24 @@ describe("gaining a class level on a live Character Sheet", () => {
 
   test("the shared gain projection initializes a first caster's slot arrays while strict restore rejects their absence", () => {
     const sheet = woundedSheet(buildFor("fighter", 1));
-    const build = buildFor("wizard", 1);
+    const draft = completeSupportedProgressionDraft({
+      draftId: "draft:first-caster-projection",
+      unitLibrary,
+      progression: success(
+        parseCharacterProgressionShape({
+          startingClass: classId("fighter"),
+          advancements: [
+            {
+              classUnitId: classId("wizard"),
+              hitPointRule: { tag: "fixedHigherLevelGain" },
+            },
+          ],
+        }),
+      ),
+    });
+    const finalized = finalizeCharacterDraft({ draft, unitLibrary });
+    if (finalized.tag !== "ready") throw new Error(JSON.stringify(finalized));
+    const build = finalized.build;
     const gained = success(
       rebuildRetainedCharacterSheet({
         kind: "gain",
