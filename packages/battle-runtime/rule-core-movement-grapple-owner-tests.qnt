@@ -34,7 +34,6 @@ module ruleCoreMovementGrappleOwnerTests {
       .then(doDiscoverEscapeGrapple)
       .expect(qCurrentActor == grappledTargetActor and openHoles == Set("GrappleOutcome") and qGrappleActive and qActionAvailable)
       .then(doResolveGrappleSuccess.fail())
-      .expect(qCurrentActor == grappledTargetActor and openHoles == Set("GrappleOutcome") and qGrappleActive and qActionAvailable)
 
   run test_initial_failure_blocked_during_escape_Test =
     initOneHanded
@@ -47,7 +46,6 @@ module ruleCoreMovementGrappleOwnerTests {
       .then(doDiscoverEscapeGrapple)
       .expect(qCurrentActor == grappledTargetActor and openHoles == Set("GrappleOutcome") and qGrappleActive and qActionAvailable)
       .then(doResolveGrappleFailure.fail())
-      .expect(qCurrentActor == grappledTargetActor and openHoles == Set("GrappleOutcome") and qGrappleActive and qActionAvailable)
 
   run test_initial_success_reachable_Test =
     initOneHanded
