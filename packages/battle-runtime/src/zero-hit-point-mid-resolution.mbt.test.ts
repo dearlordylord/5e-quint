@@ -31,6 +31,14 @@ import {
   BATTLE_WITHOUT_AURAS,
   combatantConditions,
 } from "./battle-reducer/combatant-conditions.ts";
+import {
+  answered,
+  askedHole,
+  begun,
+  commandAct,
+  openedPlay,
+  type BattlePlay,
+} from "./battle-play.test-support.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
   concentrationSavingThrowFill,
@@ -40,13 +48,7 @@ import {
 import {
   battleReducerStartRouteEvent,
   combatantId,
-  discoverBattleActs,
-  settleBattleRuntimeTransaction,
-  type AvailableBattleAct,
-  type BattleFill,
   type BattleHole,
-  type BattleRuntimeSession,
-  type BattleSubject,
 } from "./index.ts";
 import {
   eldritchBlastUnitId,
@@ -95,17 +97,9 @@ const BEAMS_BY_BLASTER_LEVEL: Readonly<Record<number, number>> = {
   11: 3,
 };
 
-type SettlementInput = Parameters<typeof settleBattleRuntimeTransaction>[0];
-
-/** The battle, and the question it waits on. */
 type Play = {
-  readonly session: BattleRuntimeSession;
+  readonly battle: BattlePlay;
   readonly beams: number;
-  readonly asked: {
-    readonly transaction: SettlementInput["transaction"];
-    readonly subject: BattleSubject;
-    readonly holes: readonly BattleHole[];
-  } | null;
 };
 
 const driverSchema = {
@@ -177,77 +171,87 @@ function openedBattle({
   if (beams === undefined)
     throw new Error(`Unexpected blaster level ${blasterLevel}.`);
   return {
-    session: spellBattle({
-      preparedSpells: [spellRecord(shieldOfFaithUnitId)],
-      spellSlots: [{ spellLevel: 1, count: SHIELD_SLOTS }],
-      casterHp: sourceHitPoints,
-      casterMaxHp: HIT_POINT_MAXIMUM,
-      targetSpellcasting: wizardSpellcasting({
-        cantrips: [spellRecord(eldritchBlastUnitId)],
-        preparedSpells: [],
+    battle: openedPlay(
+      spellBattle({
+        preparedSpells: [spellRecord(shieldOfFaithUnitId)],
+        spellSlots: [{ spellLevel: 1, count: SHIELD_SLOTS }],
+        casterHp: sourceHitPoints,
+        casterMaxHp: HIT_POINT_MAXIMUM,
+        targetSpellcasting: wizardSpellcasting({
+          cantrips: [spellRecord(eldritchBlastUnitId)],
+          preparedSpells: [],
+        }),
+        targetClassLevels: [{ className: "wizard", level: blasterLevel }],
+        extraTargetIds: [allyId],
+        extraTargetHp: allyHitPoints,
+        extraTargetMaxHp: HIT_POINT_MAXIMUM,
       }),
-      targetClassLevels: [{ className: "wizard", level: blasterLevel }],
-      extraTargetIds: [allyId],
-      extraTargetHp: allyHitPoints,
-      extraTargetMaxHp: HIT_POINT_MAXIMUM,
-    }),
+    ),
     beams,
-    asked: null,
   };
 }
 
 function afterShieldCast(play: Play): Play {
   const act = shieldAct(play);
   if (act === undefined) throw new Error("Expected Shield of Faith.");
-  const asked = begun(play, act);
-  return answered(
-    asked,
-    spellTargetFill(
-      question(asked, "targetChoice"),
-      shieldOfFaithUnitId,
-      sourceId,
-      allyId,
+  const asked = begun(play.battle, act);
+  return {
+    ...play,
+    battle: answered(
+      asked,
+      spellTargetFill(
+        askedHole(asked, "targetChoice"),
+        shieldOfFaithUnitId,
+        sourceId,
+        allyId,
+      ),
     ),
-  );
+  };
 }
 
-const shieldAct = ({ session }: Play) =>
+const shieldAct = ({ battle: { session } }: Play) =>
   maybeBonusSpellAct({ session, spellId: shieldOfFaithUnitId });
 
 /** Aims as many of the picks as the blaster has beams. */
 function afterAim(play: Play, picks: readonly Target[]): Play {
   const act = maybeSpellAct({
-    session: play.session,
+    session: play.battle.session,
     spellId: eldritchBlastUnitId,
   });
   if (act === undefined) throw new Error("Expected Eldritch Blast.");
-  return picks
-    .slice(0, play.beams)
-    .reduce(
-      (asked, target) =>
-        answered(
-          asked,
-          spellTargetFill(
-            question(asked, "targetChoice"),
-            eldritchBlastUnitId,
-            blasterId,
-            TARGET_IDS[target],
+  return {
+    ...play,
+    battle: picks
+      .slice(0, play.beams)
+      .reduce(
+        (asked, target) =>
+          answered(
+            asked,
+            spellTargetFill(
+              askedHole(asked, "targetChoice"),
+              eldritchBlastUnitId,
+              blasterId,
+              TARGET_IDS[target],
+            ),
           ),
-        ),
-      begun(play, act),
-    );
+        begun(play.battle, act),
+      ),
+  };
 }
 
 function afterAttackRoll(play: Play, naturalD20: number): Play {
-  const hole = question(play, "attackRoll");
-  return answered(
-    play,
-    attackRollFill(hole, {
-      total: naturalD20 + SPELL_ATTACK_BONUS,
-      naturalD20,
-      rollMode: rollModeOf(hole),
-    }),
-  );
+  const hole = askedHole(play.battle, "attackRoll");
+  return {
+    ...play,
+    battle: answered(
+      play.battle,
+      attackRollFill(hole, {
+        total: naturalD20 + SPELL_ATTACK_BONUS,
+        naturalD20,
+        rollMode: rollModeOf(hole),
+      }),
+    ),
+  };
 }
 
 /** The state check has compared it with the model's before the roll. */
@@ -257,13 +261,16 @@ const rollModeOf = ({
 
 /** One die, or two for the Critical Hit that the battle names. */
 function afterDamageRoll(play: Play, face: number): Play {
-  const hole = question(play, "rolledDice");
-  return answered(
-    play,
-    damageRollFillWithGroups(hole, [
-      Array.from({ length: criticalHit(hole) ? 2 : 1 }, () => face),
-    ]),
-  );
+  const hole = askedHole(play.battle, "rolledDice");
+  return {
+    ...play,
+    battle: answered(
+      play.battle,
+      damageRollFillWithGroups(hole, [
+        Array.from({ length: criticalHit(hole) ? 2 : 1 }, () => face),
+      ]),
+    ),
+  };
 }
 
 function criticalHit(
@@ -274,13 +281,16 @@ function criticalHit(
 }
 
 function afterConcentrationSave(play: Play, succeeded: boolean): Play {
-  return answered(
-    play,
-    concentrationSavingThrowFill(
-      question(play, "concentrationSavingThrow"),
-      succeeded,
+  return {
+    ...play,
+    battle: answered(
+      play.battle,
+      concentrationSavingThrowFill(
+        askedHole(play.battle, "concentrationSavingThrow"),
+        succeeded,
+      ),
     ),
-  );
+  };
 }
 
 /** Rolls the Death Saving Throw only if the battle asks for one. */
@@ -289,77 +299,25 @@ function afterTurnBoundary(
   boundary: TurnBoundary,
   deathSaveD20: number,
 ): Play {
-  const act = turnBoundaryAct(play, boundary);
+  const act = commandAct(play.battle, boundary);
   if (act === undefined) throw new Error(`Expected the act ${boundary}.`);
-  const ended = begun(play, act);
-  return ended.asked === null
-    ? ended
-    : answered(
-        ended,
-        deathSavingThrowFill(question(ended, "deathSavingThrow"), deathSaveD20),
-      );
-}
-
-type TurnBoundary = "endTurn" | "startTurn";
-
-const turnBoundaryAct = ({ session }: Play, boundary: TurnBoundary) =>
-  discoverBattleActs(session).find(
-    ({ subject }) =>
-      subject.tag === "runtimeCommand" && subject.command === boundary,
-  );
-
-function begun(play: Play, { subject }: AvailableBattleAct): Play {
-  if (play.asked !== null) throw unexpectedQuestion(play.asked.holes);
-  return submitted(play, null, subject, []);
-}
-
-function answered(play: Play, fill: BattleFill): Play {
-  if (play.asked === null) throw new Error("Expected a question.");
-  const { transaction, subject } = play.asked;
-  return submitted(play, transaction, subject, [fill]);
-}
-
-function submitted(
-  play: Play,
-  transaction: SettlementInput["transaction"],
-  subject: BattleSubject,
-  fills: readonly BattleFill[],
-): Play {
-  const result = settleBattleRuntimeTransaction({
-    session: play.session,
-    transaction,
-    operation: { kind: "ordinarySubject", subject, fills },
-  });
-  if (result.tag === "settled")
-    return { ...play, session: result.session, asked: null };
-  if (result.tag !== "needsHoles")
-    throw new Error(
-      result.tag === "invalid"
-        ? `Refused: ${result.resolution.message}`
-        : `Defect: ${JSON.stringify(result.issue)}`,
-    );
-  const { frontier } = result.resolution.envelope;
-  if (frontier.kind !== "holes")
-    throw new Error(`Unexpected Reaction window: ${JSON.stringify(frontier)}.`);
+  const ended = begun(play.battle, act);
   return {
     ...play,
-    session: result.resolution.session,
-    asked: { transaction: result.transaction, subject, holes: frontier.holes },
+    battle:
+      ended.pending === null
+        ? ended
+        : answered(
+            ended,
+            deathSavingThrowFill(
+              askedHole(ended, "deathSavingThrow"),
+              deathSaveD20,
+            ),
+          ),
   };
 }
 
-/** The first question of the kind: a beam can also be aimed at an object. */
-function question<Kind extends BattleHole["kind"]>(
-  { asked }: Play,
-  kind: Kind,
-): Extract<BattleHole, { readonly kind: Kind }> {
-  const hole = asked?.holes.find(
-    (candidate): candidate is Extract<BattleHole, { readonly kind: Kind }> =>
-      candidate.kind === kind,
-  );
-  if (hole === undefined) throw unexpectedQuestion(asked?.holes ?? []);
-  return hole;
-}
+type TurnBoundary = "endTurn" | "startTurn";
 
 const unexpectedQuestion = (holes: readonly BattleHole[]) =>
   new Error(
@@ -394,8 +352,9 @@ type Projection =
 
 /** Between two beams the battle shows only its question. */
 function projection(play: Play): Projection {
-  if (play.asked !== null) {
-    const { holes } = play.asked;
+  const { pending, session } = play.battle;
+  if (pending !== null) {
+    const { holes } = pending;
     const [hole] = holes;
     if (holes.length !== 1 || hole === undefined)
       throw unexpectedQuestion(holes);
@@ -407,7 +366,7 @@ function projection(play: Play): Projection {
       return { question: hole.kind, dc: Number(hole.dc) };
     throw unexpectedQuestion(holes);
   }
-  const { state } = play.session;
+  const { state } = session;
   const actorId = currentActorId(state);
   const acting = (["SourceActs", "BlasterActs", "AllyActs"] as const).find(
     (name) => ACTOR_IDS[name] === actorId,
@@ -427,12 +386,12 @@ function projection(play: Play): Projection {
       effect.kind === "spellArmorClassBonus" ? [effect.bonus] : [],
     ),
     shieldOffered: shieldAct(play) !== undefined,
-    turnToStart: turnBoundaryAct(play, "startTurn") !== undefined,
+    turnToStart: commandAct(play.battle, "startTurn") !== undefined,
   };
 }
 
 function creatureProjection(
-  { session }: Play,
+  { battle: { session } }: Play,
   target: Target,
 ): CreatureProjection {
   const creature = requireCombatant(session.state, TARGET_IDS[target]);

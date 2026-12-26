@@ -17,7 +17,11 @@ import {
   vi,
 } from "vitest";
 
-import { MBT_TEST_TIMEOUT_MS, runMbt } from "./mbt-runner.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  runMbt,
+  type MbtSampling,
+} from "./mbt-runner.test-support.ts";
 import {
   compileMbtSpec,
   REPOSITORY_ROOT,
@@ -94,6 +98,7 @@ function sumReplay(addToTotal: AddToTotal) {
 async function replaySums(
   spec: string,
   addToTotal: AddToTotal,
+  sampling: MbtSampling = {},
 ): Promise<readonly (readonly bigint[])[]> {
   const { traces, ...replay } = sumReplay(addToTotal);
   await runMbt({
@@ -101,6 +106,7 @@ async function replaySums(
     init: "init",
     step: "step",
     maxSteps: STEPS,
+    ...sampling,
     ...replay,
   });
   return traces;
@@ -168,6 +174,20 @@ describe.skipIf(isFailingRun)("runMbt", () => {
       await expect(
         replaySums(sumSpec("stuck", { step: "total < 0" }), add),
       ).rejects.toThrow(/No trace of .+stuck\.mbt\.qnt got past init/);
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
+
+  it.each(["rust", "typescript"])(
+    "finds the traces that stop early among full ones on %s",
+    async (backend) => {
+      vi.stubEnv("MBT_BACKEND", backend);
+      vi.stubEnv("MBT_TRACES", "32");
+      // Half of the traces stop after their first step.
+      const spec = sumSpec("halfStop", { step: "total % 2 == 0" });
+      await expect(
+        replaySums(spec, add, { needsAllSteps: true }),
+      ).rejects.toThrow(/halfStop\.mbt\.qnt stopped before its 3 steps/);
     },
     MBT_TEST_TIMEOUT_MS,
   );
