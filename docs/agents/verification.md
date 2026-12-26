@@ -27,7 +27,7 @@ another broad run can repeat or worsen the same resource failure.
 Heavy commands go through [the resource lock](../../scripts/with-resource-lock.sh),
 which gives each of them one of the machine's places:
 
-- The machine has one place for each 10 GiB of memory or 3 cores, whichever
+- The machine has one place for each 10 GiB of memory or 4 cores, whichever
   gives fewer, and at least one. CI has one. `DND_VERIFICATION_PLACES` sets
   another number, 16 at most. [verification-places.mjs](../../scripts/verification-places.mjs)
   has the reasons.

@@ -2,11 +2,13 @@ import { availableParallelism, totalmem } from "node:os";
 
 /** The most places a machine can have, and what a whole-machine command takes. */
 export const MAXIMUM_PLACES = 16;
-// The shared typecheck, the largest command, may keep 6 GiB of heap. The rest
-// covers its other processes and whatever else the machine runs.
+// The shared typecheck, the largest command measured, took 5.7 GiB. The rest is
+// for whatever else the machine runs.
 const MEMORY_PER_PLACE = 10 * 1024 ** 3;
-// GOMAXPROCS and the MBT workers are 2 by default, and each has helpers.
-const CORES_PER_PLACE = 3;
+// GOMAXPROCS and the MBT workers are 2 by default, and each has helpers. With 3
+// cores for each of four commands on a shared host, two tests that take
+// milliseconds alone ran into Vitest's limit of 5 s.
+const CORES_PER_PLACE = 4;
 
 function thisMachine() {
   return {

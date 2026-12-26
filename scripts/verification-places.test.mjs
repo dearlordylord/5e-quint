@@ -9,8 +9,8 @@ const machine = (gibibytes, cores) => ({
 const places = (env, host) => readVerificationPlaces(env, host).places;
 
 test("places follow the scarcer of memory and cores, and never reach zero", () => {
-  assert.equal(places({}, machine(58, 12)), 4);
-  assert.equal(places({}, machine(32, 12)), 3);
+  assert.equal(places({}, machine(58, 12)), 3);
+  assert.equal(places({}, machine(25, 12)), 2);
   assert.equal(places({}, machine(64, 8)), 2);
   assert.equal(places({}, machine(15, 12)), 1);
   assert.equal(places({}, machine(4, 2)), 1);
