@@ -1,3 +1,5 @@
+// The buff, mark and smite battles shared by the identity table and the route
+// replays.
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import type { BattleSpellSpeedModifierEffect } from "./active-effect/types.ts";
 import { givesCondition } from "./active-effect/condition-ledger.ts";
@@ -10,31 +12,7 @@ import {
   characterSpellProcedureRefMatchesSpellForTest,
   type MembersOf,
 } from "./battle-runtime.test-support.ts";
-// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.MARKED_DAMAGE_RIDER_TRANSFER BATTLE.SPELL.CONDITION_IMMUNITY_TURN_START_TEMPORARY_HIT_POINTS
-// UNIT-IDENTITY-EVIDENCE: selected-identity-replay L1E-DIVINE-FAVOR divine_favor
-// UNIT-IDENTITY-EVIDENCE: selected-identity-replay L1E-DIVINE-SMITE divine_smite
-// UNIT-IDENTITY-EVIDENCE: selected-identity-replay L1E-ENSNARING-STRIKE ensnaring_strike
-// UNIT-IDENTITY-EVIDENCE: selected-identity-replay L1E-FALSE-LIFE false_life
-// UNIT-IDENTITY-EVIDENCE: selected-identity-replay L1E-HEROISM heroism
-// UNIT-IDENTITY-EVIDENCE: selected-identity-replay L1E-HUNTERS-MARK hunters_mark
-// UNIT-IDENTITY-EVIDENCE: selected-identity-replay L1E-HEX hex
-// UNIT-IDENTITY-EVIDENCE: selected-identity-replay L1E-LONGSTRIDER longstrider
-// UNIT-IDENTITY-EVIDENCE: selected-identity-replay L1E-SEARING-SMITE searing_smite
-// UNIT-IDENTITY-EVIDENCE: selected-identity-replay L1E-SHILLELAGH shillelagh
-// UNIT-IDENTITY-EVIDENCE: selected-identity-replay L1E-TRUE-STRIKE true_strike
-// UNIT-IDENTITY-REPLAY: L1E-DIVINE-FAVOR divine_favor doDivineFavorWeaponDamageRider
-// UNIT-IDENTITY-REPLAY: L1E-DIVINE-SMITE divine_smite doDivineSmiteAfterHitDamage
-// UNIT-IDENTITY-REPLAY: L1E-ENSNARING-STRIKE ensnaring_strike doEnsnaringStrikeAfterHitRestraintTurnStartDamageAndEscape
-// UNIT-IDENTITY-REPLAY: L1E-FALSE-LIFE false_life doFalseLifeTemporaryHitPoints
-// UNIT-IDENTITY-REPLAY: L1E-HEROISM heroism doHeroismFrightenedImmunityTurnStartTemporaryHitPoints doHeroismFrightenedImmunityTurnStartTemporaryHitPointsCleanup
-// UNIT-IDENTITY-REPLAY: L1E-HUNTERS-MARK hunters_mark doHuntersMarkMarkedDamageRiderConcentrationAndSameTurnTransfer
-// UNIT-IDENTITY-REPLAY: L1E-HEX hex doHexMarkedDamageRiderAndLaterTurnTransfer
-// UNIT-IDENTITY-REPLAY: L1E-LONGSTRIDER longstrider doLongstriderSpeedIncrease
-// UNIT-IDENTITY-REPLAY: L1E-SEARING-SMITE searing_smite doSearingSmiteAfterHitTimedDamageAndSaveCleanup
-// UNIT-IDENTITY-REPLAY: L1E-SHILLELAGH shillelagh doShillelaghWeaponAttackOverride
-// UNIT-IDENTITY-REPLAY: L1E-TRUE-STRIKE true_strike doTrueStrikeSpellHostedWeaponAttack
 import { Result } from "effect";
-import { describe, expect, it } from "vitest";
 import {
   attackDamageSpellUseFill,
   resolveBattleSubject,
@@ -42,14 +20,12 @@ import {
 } from "./battle-runtime.test-support.ts";
 import { admitCharacterWeaponAttackExecutionWeapon } from "./battle-runtime.test-support.ts";
 import { battleObjectId } from "./identity.ts";
-
 import { defaultArmorClassState } from "@dnd/shared-algebras/armor-class-algebra";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
   Hp,
   abilityModifier,
   attackBonus,
-  difficultyClass,
   movementFeet,
   proficiencyBonus,
   resourceCount,
@@ -65,7 +41,6 @@ import type {
   SpellRecord,
   WeaponProficiency,
 } from "@dnd/surface/surface/types";
-
 import {
   battleId,
   battleReducerStartRouteEvent,
@@ -107,29 +82,9 @@ import {
 import { attackActionOptionForSubject } from "./battle-reducer/attack-damage-apply.ts";
 import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import { attackActionOptionName } from "./battle-reducer/statblock-attacks.ts";
-import {
-  assertWitnessProtocolConsistentWithScenario,
-  booleanField,
-  decodeReducerRoute,
-  decodeWitnessProtocolState,
-  focusedMbtMaxSteps,
-  MBT_TEST_TIMEOUT_MS,
-  mbtSpecPath,
-  mbtTraceCount,
-  numberFromQuintInt,
-  quintField,
-  quintRecordField,
-  quintStateRecord,
-  quintVariantTag,
-  reducerRoutedLevel1WeaponHostedSelectedRouteStateCheck,
-  run,
-  stateCheck,
-} from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
 import { battleActsWithReducerRouteEvents } from "./battle-act-composition.ts";
 import { characterSpellProcedureExecution } from "./character-execution-admission.ts";
 import {
-  attackDamageDispositionFill,
   attackRollFill,
   attackTargetFill,
   damageRollFillWithGroups,
@@ -140,7 +95,7 @@ import {
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 
-type Level1BuffMarkSmiteSelectedIdentityAction =
+export type Level1BuffMarkSmiteSelectedIdentityAction =
   | "doDivineFavorWeaponDamageRider"
   | "doDivineSmiteAfterHitDamage"
   | "doEnsnaringStrikeAfterHitRestraintTurnStartDamageAndEscape"
@@ -154,18 +109,29 @@ type Level1BuffMarkSmiteSelectedIdentityAction =
   | "doShillelaghWeaponAttackOverride"
   | "doTrueStrikeSpellHostedWeaponAttack";
 
-const divineFavorUnitId = "divine_favor";
-const divineSmiteUnitId = "divine_smite";
-const ensnaringStrikeUnitId = "ensnaring_strike";
-const falseLifeUnitId = "false_life";
-const heroismUnitId = "heroism";
-const huntersMarkUnitId = "hunters_mark";
-const hexUnitId = "hex";
-const longstriderUnitId = "longstrider";
-const searingSmiteUnitId = "searing_smite";
-const shillelaghUnitId = "shillelagh";
-const trueStrikeUnitId = "true_strike";
-type Level1BuffMarkSmiteSpellId =
+export const divineFavorUnitId = "divine_favor";
+
+export const divineSmiteUnitId = "divine_smite";
+
+export const ensnaringStrikeUnitId = "ensnaring_strike";
+
+export const falseLifeUnitId = "false_life";
+
+export const heroismUnitId = "heroism";
+
+export const huntersMarkUnitId = "hunters_mark";
+
+export const hexUnitId = "hex";
+
+export const longstriderUnitId = "longstrider";
+
+export const searingSmiteUnitId = "searing_smite";
+
+export const shillelaghUnitId = "shillelagh";
+
+export const trueStrikeUnitId = "true_strike";
+
+export type Level1BuffMarkSmiteSpellId =
   | typeof divineFavorUnitId
   | typeof divineSmiteUnitId
   | typeof ensnaringStrikeUnitId
@@ -177,98 +143,151 @@ type Level1BuffMarkSmiteSpellId =
   | typeof searingSmiteUnitId
   | typeof shillelaghUnitId
   | typeof trueStrikeUnitId;
-type SpellWeaponDamageRiderSourceSpellId = MembersOf<
+
+export type SpellWeaponDamageRiderSourceSpellId = MembersOf<
   Level1BuffMarkSmiteSpellId,
   | typeof divineFavorUnitId
   | typeof divineSmiteUnitId
   | typeof searingSmiteUnitId
 >;
-const damageRiderSourceSpellIds = [
+
+export const damageRiderSourceSpellIds = [
   divineFavorUnitId,
   divineSmiteUnitId,
 ] as const satisfies ReadonlyArray<SpellWeaponDamageRiderSourceSpellId>;
-type DamageRiderSourceSpellId =
+
+export type DamageRiderSourceSpellId =
   | (typeof damageRiderSourceSpellIds)[number]
   | "none";
-type HexSourceSpellId =
+
+export type HexSourceSpellId =
   | MembersOf<Level1BuffMarkSmiteSpellId, typeof hexUnitId>
   | "none";
-type MarkedDamageRiderSourceSpellId = MembersOf<
+
+export type MarkedDamageRiderSourceSpellId = MembersOf<
   Level1BuffMarkSmiteSpellId,
   typeof huntersMarkUnitId | typeof hexUnitId
 >;
-type HuntersMarkSourceSpellId = typeof huntersMarkUnitId | "none";
-type EnsnaringStrikeSourceSpellId = typeof ensnaringStrikeUnitId | "none";
-type BonusActionCastSpellId = MembersOf<
+
+export type HuntersMarkSourceSpellId = typeof huntersMarkUnitId | "none";
+
+export type EnsnaringStrikeSourceSpellId =
+  | typeof ensnaringStrikeUnitId
+  | "none";
+
+export type BonusActionCastSpellId = MembersOf<
   Level1BuffMarkSmiteSpellId,
   | typeof divineFavorUnitId
   | typeof huntersMarkUnitId
   | typeof hexUnitId
   | typeof shillelaghUnitId
 >;
-type ActionCastSpellId = MembersOf<
+
+export type ActionCastSpellId = MembersOf<
   Level1BuffMarkSmiteSpellId,
   | typeof falseLifeUnitId
   | typeof heroismUnitId
   | typeof longstriderUnitId
   | typeof trueStrikeUnitId
 >;
-type TemporaryHitPointsSourceSpellId = typeof falseLifeUnitId | "none";
-type HeroismSourceSpellId = typeof heroismUnitId | "none";
-type LongstriderSourceSpellId = typeof longstriderUnitId | "none";
-type LongstriderSpeedEffectTarget = "target" | "none";
-const shillelaghQuarterstaffUnitId = "weapon_quarterstaff";
-type ShillelaghQuarterstaffUnitId = typeof shillelaghQuarterstaffUnitId;
-const shillelaghQuarterstaffForceAttackName = "Quarterstaff (force)";
-type ShillelaghForceAttackName =
+
+export type TemporaryHitPointsSourceSpellId = typeof falseLifeUnitId | "none";
+
+export type HeroismSourceSpellId = typeof heroismUnitId | "none";
+
+export type LongstriderSourceSpellId = typeof longstriderUnitId | "none";
+
+export type LongstriderSpeedEffectTarget = "target" | "none";
+
+export const shillelaghQuarterstaffUnitId = "weapon_quarterstaff";
+
+export type ShillelaghQuarterstaffUnitId = typeof shillelaghQuarterstaffUnitId;
+
+export const shillelaghQuarterstaffForceAttackName = "Quarterstaff (force)";
+
+export type ShillelaghForceAttackName =
   | typeof shillelaghQuarterstaffForceAttackName
   | "none";
-const trueStrikeDaggerUnitId = "weapon_dagger";
-type TrueStrikeDaggerUnitId = typeof trueStrikeDaggerUnitId;
-const trueStrikeDaggerItemId = `main:${trueStrikeDaggerUnitId}`;
-const trueStrikeDaggerObjectId = battleObjectId(trueStrikeDaggerItemId);
-type TrueStrikeDaggerObjectId = typeof trueStrikeDaggerObjectId;
-const trueStrikeDaggerAttackName = "Dagger";
-type TrueStrikeDaggerAttackName = typeof trueStrikeDaggerAttackName | "none";
-type HeroismFrightenedImmunityEffect = Extract<
+
+export const trueStrikeDaggerUnitId = "weapon_dagger";
+
+export type TrueStrikeDaggerUnitId = typeof trueStrikeDaggerUnitId;
+
+export const trueStrikeDaggerItemId = `main:${trueStrikeDaggerUnitId}`;
+
+export const trueStrikeDaggerObjectId = battleObjectId(trueStrikeDaggerItemId);
+
+export type TrueStrikeDaggerObjectId = typeof trueStrikeDaggerObjectId;
+
+export const trueStrikeDaggerAttackName = "Dagger";
+
+export type TrueStrikeDaggerAttackName =
+  | typeof trueStrikeDaggerAttackName
+  | "none";
+
+export type HeroismFrightenedImmunityEffect = Extract<
   BattleActiveEffect,
   { readonly kind: "conditionImmunity" }
 >;
-type HeroismTurnStartTemporaryHitPointsEffect = Extract<
+
+export type HeroismTurnStartTemporaryHitPointsEffect = Extract<
   BattleActiveEffect,
   { readonly kind: "turnStartTemporaryHitPoints" }
 >;
-type LongstriderSpeedDeltaEffect = BattleSpellSpeedModifierEffect<"delta">;
-type SearingSmiteTurnStartDamageAndSaveEffect = Extract<
+
+export type LongstriderSpeedDeltaEffect =
+  BattleSpellSpeedModifierEffect<"delta">;
+
+export type SearingSmiteTurnStartDamageAndSaveEffect = Extract<
   BattleActiveEffect,
   { readonly kind: "spellTurnStartDamageAndSave" }
 >;
-type ShillelaghWeaponAttackOverrideEffect = Extract<
+
+export type ShillelaghWeaponAttackOverrideEffect = Extract<
   BattleActiveEffect,
   { readonly kind: "spellWeaponAttackOverride" }
 >;
-type HexMarkedTarget = "target" | "transferTarget" | "none";
-type HexTransferKind = "awaitingTargetDrop" | "availableAfterTurn" | "none";
-type HexRetargetTiming = "laterTurn" | "none";
-type HexAbilityCheckAbility = "wis" | "none";
-type HexAbilityCheckRollMode = "disadvantage" | "normal" | "none";
-type MarkedDamageRiderActiveEffect = Extract<
+
+export type HexMarkedTarget = "target" | "transferTarget" | "none";
+
+export type HexTransferKind =
+  | "awaitingTargetDrop"
+  | "availableAfterTurn"
+  | "none";
+
+export type HexRetargetTiming = "laterTurn" | "none";
+
+export type HexAbilityCheckAbility = "wis" | "none";
+
+export type HexAbilityCheckRollMode = "disadvantage" | "normal" | "none";
+
+export type MarkedDamageRiderActiveEffect = Extract<
   BattleActiveEffect,
   { readonly kind: "spellMarkedDamageRider" }
 >;
-type HexActiveMarkEffect = MarkedDamageRiderActiveEffect;
-type HuntersMarkActiveMarkEffect = MarkedDamageRiderActiveEffect;
-type HuntersMarkMarkedTarget = "target" | "transferTarget" | "none";
-type HuntersMarkTransferKind = "awaitingTargetDrop" | "available" | "none";
-type HuntersMarkRetargetTiming = "sameTurn" | "none";
-type CharacterCreatureInit = Extract<
+
+export type HexActiveMarkEffect = MarkedDamageRiderActiveEffect;
+
+export type HuntersMarkActiveMarkEffect = MarkedDamageRiderActiveEffect;
+
+export type HuntersMarkMarkedTarget = "target" | "transferTarget" | "none";
+
+export type HuntersMarkTransferKind =
+  | "awaitingTargetDrop"
+  | "available"
+  | "none";
+
+export type HuntersMarkRetargetTiming = "sameTurn" | "none";
+
+export type CharacterCreatureInit = Extract<
   CharacterBattleCombatantInit["creatureInit"],
   { readonly kind: "character" }
 >;
-type CharacterClassName =
+
+export type CharacterClassName =
   CharacterCreatureInit["classLevels"][number]["className"];
 
-type Level1BuffMarkSmiteSelectedIdentityProjection = {
+export type Level1BuffMarkSmiteSelectedIdentityProjection = {
   readonly divineFavorActiveRiderCount: number;
   readonly targetHp: number;
   readonly longstriderTargetSpeedFeet: number;
@@ -345,7 +364,8 @@ type Level1BuffMarkSmiteSelectedIdentityProjection = {
     | "shillelagh"
     | "trueStrike";
 };
-type EnsnaringStrikeLifecycleProjection = Pick<
+
+export type EnsnaringStrikeLifecycleProjection = Pick<
   Level1BuffMarkSmiteSelectedIdentityProjection,
   | "ensnaringStrikeRestrainedBeforeEscape"
   | "ensnaringStrikeSaveSourceSpellId"
@@ -357,35 +377,40 @@ type EnsnaringStrikeLifecycleProjection = Pick<
   | "escapeCheckAbility"
   | "escapeCheckSkill"
 >;
-type FalseLifeTemporaryHitPointsProjection = Pick<
+
+export type FalseLifeTemporaryHitPointsProjection = Pick<
   Level1BuffMarkSmiteSelectedIdentityProjection,
   | "temporaryHitPointsSourceSpellId"
   | "temporaryHitPointsDice"
   | "temporaryHitPointsDieSize"
   | "temporaryHitPointsFlat"
 >;
-type HeroismEffectsProjection = Pick<
+
+export type HeroismEffectsProjection = Pick<
   Level1BuffMarkSmiteSelectedIdentityProjection,
   | "frightenedImmunitySourceSpellId"
   | "frightenedImmunityCondition"
   | "turnStartTemporaryHitPointsSourceSpellId"
   | "turnStartTemporaryHitPointsAmount"
 >;
-type HexDamageHoleProjection = Pick<
+
+export type HexDamageHoleProjection = Pick<
   Level1BuffMarkSmiteSelectedIdentityProjection,
   | "hexDamageHoleSourceSpellId"
   | "hexDamageHoleDamageType"
   | "hexDamageHoleDice"
   | "hexDamageHoleDieSize"
 >;
-type HuntersMarkDamageHoleProjection = Pick<
+
+export type HuntersMarkDamageHoleProjection = Pick<
   Level1BuffMarkSmiteSelectedIdentityProjection,
   | "huntersMarkDamageHoleSourceSpellId"
   | "huntersMarkDamageHoleDamageType"
   | "huntersMarkDamageHoleDice"
   | "huntersMarkDamageHoleDieSize"
 >;
-type HuntersMarkActiveMarkProjection = Pick<
+
+export type HuntersMarkActiveMarkProjection = Pick<
   Level1BuffMarkSmiteSelectedIdentityProjection,
   | "huntersMarkActiveMarkSourceSpellId"
   | "huntersMarkActiveMarkTarget"
@@ -393,7 +418,8 @@ type HuntersMarkActiveMarkProjection = Pick<
   | "huntersMarkActiveMarkTransferKind"
   | "huntersMarkActiveMarkRetargetTiming"
 >;
-type HexActiveMarkProjection = Pick<
+
+export type HexActiveMarkProjection = Pick<
   Level1BuffMarkSmiteSelectedIdentityProjection,
   | "hexActiveMarkSourceSpellId"
   | "hexActiveMarkTarget"
@@ -404,18 +430,21 @@ type HexActiveMarkProjection = Pick<
   | "hexActiveMarkTransferKind"
   | "hexActiveMarkRetargetTiming"
 >;
-type SearingSmiteDamageProjection = {
+
+export type SearingSmiteDamageProjection = {
   readonly sourceSpellId: typeof searingSmiteUnitId;
   readonly damageType: "fire";
   readonly dice: number;
   readonly dieSize: number;
 };
-type SearingSmiteTurnStartSaveProjection = {
+
+export type SearingSmiteTurnStartSaveProjection = {
   readonly sourceSpellId: typeof searingSmiteUnitId;
   readonly ability: "con";
   readonly successEnds: "spell";
 };
-type SearingSmiteLifecycleProjection =
+
+export type SearingSmiteLifecycleProjection =
   | { readonly tag: "none" }
   | {
       readonly tag: "afterHitTimedDamageAndSaveCleanup";
@@ -425,7 +454,8 @@ type SearingSmiteLifecycleProjection =
       readonly turnStartSave: SearingSmiteTurnStartSaveProjection;
       readonly activeAfterSuccessfulSave: false;
     };
-type ShillelaghWeaponAttackOverrideProjection =
+
+export type ShillelaghWeaponAttackOverrideProjection =
   | { readonly tag: "none" }
   | {
       readonly tag: "quarterstaffForceAttack";
@@ -442,7 +472,8 @@ type ShillelaghWeaponAttackOverrideProjection =
       readonly damageDieSize: number;
       readonly damageModifier: number;
     };
-type TrueStrikeSpellHostedWeaponAttackProjection =
+
+export type TrueStrikeSpellHostedWeaponAttackProjection =
   | { readonly tag: "none" }
   | {
       readonly tag: "materialDaggerRadiantAttack";
@@ -456,36 +487,15 @@ type TrueStrikeSpellHostedWeaponAttackProjection =
       readonly damageDieSize: number;
       readonly damageModifier: number;
     };
-type SelectedUnitIdentityReplaySequence = {
-  readonly name: string;
-  readonly actions: readonly Level1BuffMarkSmiteSelectedIdentityAction[];
-  readonly expected: Level1BuffMarkSmiteSelectedIdentityProjection;
-};
-type SelectedUnitIdentityReplay = {
-  readonly taskId:
-    | "L1E-DIVINE-FAVOR"
-    | "L1E-DIVINE-SMITE"
-    | "L1E-ENSNARING-STRIKE"
-    | "L1E-FALSE-LIFE"
-    | "L1E-HEROISM"
-    | "L1E-HUNTERS-MARK"
-    | "L1E-HEX"
-    | "L1E-LONGSTRIDER"
-    | "L1E-SEARING-SMITE"
-    | "L1E-SHILLELAGH"
-    | "L1E-TRUE-STRIKE";
-  readonly unitId: Level1BuffMarkSmiteSpellId;
-  readonly actions: readonly Level1BuffMarkSmiteSelectedIdentityAction[];
-  readonly sequences: readonly SelectedUnitIdentityReplaySequence[];
-};
 
-type PublicBonusActionSpellAct = AvailableBattleAct & {
+export type PublicBonusActionSpellAct = AvailableBattleAct & {
   readonly subject: Extract<
     BattleSubject,
     { readonly tag: "bonusActionSpell" }
   >;
 };
-type MechanicalBonusActionSpellAct = ReturnType<
+
+export type MechanicalBonusActionSpellAct = ReturnType<
   typeof discoverBattleActCandidates
 >[number] & {
   readonly subject: Extract<
@@ -493,952 +503,48 @@ type MechanicalBonusActionSpellAct = ReturnType<
     { readonly tag: "bonusActionSpell" }
   >;
 };
-type PublicActionSpellAct = AvailableBattleAct & {
+
+export type PublicActionSpellAct = AvailableBattleAct & {
   readonly subject: Extract<BattleSubject, { readonly tag: "actionSpell" }>;
 };
-type ScalarBuffTemporaryHitPointsRollHole = BattleSpellHealingRollHole;
 
-const casterId = combatantId("level1-buff-mark-smite-caster");
-const targetId = combatantId("level1-buff-mark-smite-target");
-const markedDamageTransferTargetId = combatantId(
+export type ScalarBuffTemporaryHitPointsRollHole = BattleSpellHealingRollHole;
+
+export const casterId = combatantId("level1-buff-mark-smite-caster");
+
+export const targetId = combatantId("level1-buff-mark-smite-target");
+
+export const markedDamageTransferTargetId = combatantId(
   "level1-buff-mark-smite-marked-damage-transfer-target",
 );
 
-const unitCatalogResult = buildUnitCatalog({
+export const unitCatalogResult = buildUnitCatalog({
   collections: [srdUnitCollection],
 });
+
 if (unitCatalogResult.tag !== "ok") {
   throw new Error(
     "Level 1 buff mark smite selected identity Unit catalog must build.",
   );
 }
-const unitLibrary = unitCatalogResult.catalog;
-const statBlockCatalogResult = buildStatBlockCatalog({
+
+export const unitLibrary = unitCatalogResult.catalog;
+
+export const statBlockCatalogResult = buildStatBlockCatalog({
   collections: [srdStatBlockCollection],
 });
+
 if (statBlockCatalogResult.tag !== "ok") {
   throw new Error(
     "Level 1 buff mark smite selected identity Stat Block catalog must build.",
   );
 }
-const statBlockLibrary = statBlockCatalogResult.catalog;
 
-const selectedUnitIdentityReplays = [
-  {
-    taskId: "L1E-DIVINE-FAVOR",
-    unitId: "divine_favor",
-    actions: ["doDivineFavorWeaponDamageRider"],
-    sequences: [
-      {
-        name: "self-bonus-action-radiant-weapon-damage-rider",
-        actions: ["doDivineFavorWeaponDamageRider"],
-        expected: expectedProjection({
-          divineFavorActiveRiderCount: 1,
-          targetHp: 5,
-          spellSlotSpentThisTurn: true,
-          level1SlotsRemaining: 1,
-          damageRiderSourceSpellId: "divine_favor",
-          damageRiderDamageType: "radiant",
-          damageRiderDice: 1,
-          damageRiderDieSize: 4,
-          lastResult: "divineFavor",
-        }),
-      },
-    ],
-  },
-  {
-    taskId: "L1E-DIVINE-SMITE",
-    unitId: "divine_smite",
-    actions: ["doDivineSmiteAfterHitDamage"],
-    sequences: [
-      {
-        name: "after-hit-radiant-damage-uses-selected-spell-identity",
-        actions: ["doDivineSmiteAfterHitDamage"],
-        expected: expectedProjection({
-          targetHp: 1,
-          spellSlotSpentThisTurn: true,
-          level1SlotsRemaining: 1,
-          damageRiderSourceSpellId: "divine_smite",
-          damageRiderDamageType: "radiant",
-          damageRiderDice: 2,
-          damageRiderDieSize: 8,
-          lastResult: "divineSmite",
-        }),
-      },
-    ],
-  },
-  {
-    taskId: "L1E-ENSNARING-STRIKE",
-    unitId: "ensnaring_strike",
-    actions: ["doEnsnaringStrikeAfterHitRestraintTurnStartDamageAndEscape"],
-    sequences: [
-      {
-        name: "after-hit-restraint-turn-start-damage-and-escape",
-        actions: ["doEnsnaringStrikeAfterHitRestraintTurnStartDamageAndEscape"],
-        expected: expectedProjection({
-          targetHp: 5,
-          spellSlotSpentThisTurn: false,
-          level1SlotsRemaining: 1,
-          ensnaringStrikeRestrainedBeforeEscape: true,
-          targetRestrained: false,
-          casterConcentrating: false,
-          ensnaringStrikeSaveSourceSpellId: "ensnaring_strike",
-          ensnaringStrikeSaveAbility: "str",
-          turnStartDamageSourceSpellId: "ensnaring_strike",
-          turnStartDamageDamageType: "piercing",
-          turnStartDamageDice: 1,
-          turnStartDamageDieSize: 6,
-          escapeCheckAbility: "str",
-          escapeCheckSkill: "athletics",
-          lastResult: "ensnaringStrike",
-        }),
-      },
-    ],
-  },
-  {
-    taskId: "L1E-FALSE-LIFE",
-    unitId: "false_life",
-    actions: ["doFalseLifeTemporaryHitPoints"],
-    sequences: [
-      {
-        name: "self-action-temporary-hit-points",
-        actions: ["doFalseLifeTemporaryHitPoints"],
-        expected: expectedProjection({
-          casterTempHp: 11,
-          spellSlotSpentThisTurn: true,
-          level1SlotsRemaining: 1,
-          temporaryHitPointsSourceSpellId: "false_life",
-          temporaryHitPointsDice: 2,
-          temporaryHitPointsDieSize: 4,
-          temporaryHitPointsFlat: 4,
-          lastResult: "falseLife",
-        }),
-      },
-    ],
-  },
-  {
-    taskId: "L1E-HEROISM",
-    unitId: "heroism",
-    actions: [
-      "doHeroismFrightenedImmunityTurnStartTemporaryHitPoints",
-      "doHeroismFrightenedImmunityTurnStartTemporaryHitPointsCleanup",
-    ],
-    sequences: [
-      {
-        name: "frightened-immunity-and-turn-start-temporary-hit-points",
-        actions: ["doHeroismFrightenedImmunityTurnStartTemporaryHitPoints"],
-        expected: expectedProjection({
-          casterTempHp: 3,
-          casterFrightened: false,
-          level1SlotsRemaining: 1,
-          casterConcentrating: true,
-          frightenedImmunitySourceSpellId: "heroism",
-          frightenedImmunityCondition: "frightened",
-          turnStartTemporaryHitPointsSourceSpellId: "heroism",
-          turnStartTemporaryHitPointsAmount: 3,
-          lastResult: "heroism",
-        }),
-      },
-      {
-        name: "frightened-immunity-turn-start-temporary-hit-points-cleanup",
-        actions: [
-          "doHeroismFrightenedImmunityTurnStartTemporaryHitPointsCleanup",
-        ],
-        expected: expectedProjection({
-          casterTempHp: 3,
-          casterFrightened: true,
-          level1SlotsRemaining: 1,
-          casterConcentrating: false,
-          frightenedImmunitySourceSpellId: "none",
-          frightenedImmunityCondition: "none",
-          turnStartTemporaryHitPointsSourceSpellId: "none",
-          turnStartTemporaryHitPointsAmount: 0,
-          lastResult: "heroism",
-        }),
-      },
-    ],
-  },
-  {
-    taskId: "L1E-HEX",
-    unitId: "hex",
-    actions: ["doHexMarkedDamageRiderAndLaterTurnTransfer"],
-    sequences: [
-      {
-        name: "marked-necrotic-damage-and-later-turn-transfer",
-        actions: ["doHexMarkedDamageRiderAndLaterTurnTransfer"],
-        expected: expectedProjection({
-          targetHp: 0,
-          spellSlotSpentThisTurn: false,
-          level1SlotsRemaining: 1,
-          casterConcentrating: true,
-          hexDamageHoleSourceSpellId: "hex",
-          hexDamageHoleDamageType: "necrotic",
-          hexDamageHoleDice: 1,
-          hexDamageHoleDieSize: 6,
-          hexActiveMarkSourceSpellId: "hex",
-          hexActiveMarkTarget: "transferTarget",
-          hexAbilityCheckAbility: "wis",
-          hexMatchingTargetAbilityRollMode: "disadvantage",
-          hexNonmatchingAbilityRollMode: "normal",
-          hexNonmarkedActorAbilityRollMode: "normal",
-          hexAfterCleanupAbilityRollMode: "normal",
-          hexTransferKindOnDropTurn: "availableAfterTurn",
-          hexActiveMarkTransferKind: "awaitingTargetDrop",
-          hexActiveMarkRetargetTiming: "laterTurn",
-          hexTransferVisibleOnDropTurn: false,
-          lastResult: "hex",
-        }),
-      },
-    ],
-  },
-  {
-    taskId: "L1E-HUNTERS-MARK",
-    unitId: "hunters_mark",
-    actions: ["doHuntersMarkMarkedDamageRiderConcentrationAndSameTurnTransfer"],
-    sequences: [
-      {
-        name: "marked-force-damage-concentration-and-same-turn-transfer",
-        actions: [
-          "doHuntersMarkMarkedDamageRiderConcentrationAndSameTurnTransfer",
-        ],
-        expected: expectedProjection({
-          targetHp: 0,
-          spellSlotSpentThisTurn: false,
-          level1SlotsRemaining: 1,
-          casterConcentrating: true,
-          huntersMarkDamageHoleSourceSpellId: "hunters_mark",
-          huntersMarkDamageHoleDamageType: "force",
-          huntersMarkDamageHoleDice: 1,
-          huntersMarkDamageHoleDieSize: 6,
-          huntersMarkActiveMarkSourceSpellId: "hunters_mark",
-          huntersMarkActiveMarkTarget: "transferTarget",
-          huntersMarkConcentrationSourceSpellId: "hunters_mark",
-          huntersMarkTransferKindOnDropTurn: "available",
-          huntersMarkActiveMarkTransferKind: "awaitingTargetDrop",
-          huntersMarkActiveMarkRetargetTiming: "sameTurn",
-          huntersMarkTransferVisibleOnDropTurn: true,
-          lastResult: "huntersMark",
-        }),
-      },
-    ],
-  },
-  {
-    taskId: "L1E-LONGSTRIDER",
-    unitId: "longstrider",
-    actions: ["doLongstriderSpeedIncrease"],
-    sequences: [
-      {
-        name: "target-speed-increase-uses-selected-spell-identity",
-        actions: ["doLongstriderSpeedIncrease"],
-        expected: expectedProjection({
-          longstriderTargetSpeedFeet: 40,
-          longstriderSpeedEffectSourceSpellId: "longstrider",
-          longstriderSpeedEffectTarget: "target",
-          longstriderSpeedDeltaFeet: 10,
-          spellSlotSpentThisTurn: true,
-          level1SlotsRemaining: 1,
-          lastResult: "longstrider",
-        }),
-      },
-    ],
-  },
-  {
-    taskId: "L1E-SEARING-SMITE",
-    unitId: "searing_smite",
-    actions: ["doSearingSmiteAfterHitTimedDamageAndSaveCleanup"],
-    sequences: [
-      {
-        name: "after-hit-fire-damage-turn-start-damage-and-save-cleanup",
-        actions: ["doSearingSmiteAfterHitTimedDamageAndSaveCleanup"],
-        expected: expectedProjection({
-          targetHp: 1,
-          spellSlotSpentThisTurn: false,
-          level1SlotsRemaining: 1,
-          searingSmiteLifecycle: {
-            tag: "afterHitTimedDamageAndSaveCleanup",
-            immediateDamage: {
-              sourceSpellId: "searing_smite",
-              damageType: "fire",
-              dice: 1,
-              dieSize: 6,
-            },
-            activeBeforeSuccessfulSave: true,
-            turnStartDamage: {
-              sourceSpellId: "searing_smite",
-              damageType: "fire",
-              dice: 1,
-              dieSize: 6,
-            },
-            turnStartSave: {
-              sourceSpellId: "searing_smite",
-              ability: "con",
-              successEnds: "spell",
-            },
-            activeAfterSuccessfulSave: false,
-          },
-          lastResult: "searingSmite",
-        }),
-      },
-    ],
-  },
-  {
-    taskId: "L1E-SHILLELAGH",
-    unitId: "shillelagh",
-    actions: ["doShillelaghWeaponAttackOverride"],
-    sequences: [
-      {
-        name: "held-quarterstaff-force-attack-override",
-        actions: ["doShillelaghWeaponAttackOverride"],
-        expected: expectedProjection({
-          targetHp: 5,
-          spellSlotSpentThisTurn: false,
-          level1SlotsRemaining: 2,
-          shillelaghWeaponAttackOverride: {
-            tag: "quarterstaffForceAttack",
-            sourceSpellId: shillelaghUnitId,
-            weaponUnitId: shillelaghQuarterstaffUnitId,
-            spellcastingAbilityModifier: 3,
-            effectAttackBonus: 5,
-            effectDamageDice: 1,
-            effectDamageDieSize: 8,
-            attackName: shillelaghQuarterstaffForceAttackName,
-            attackBonus: 5,
-            damageType: "force",
-            damageDice: 1,
-            damageDieSize: 8,
-            damageModifier: 3,
-          },
-          lastResult: "shillelagh",
-        }),
-      },
-    ],
-  },
-  {
-    taskId: "L1E-TRUE-STRIKE",
-    unitId: "true_strike",
-    actions: ["doTrueStrikeSpellHostedWeaponAttack"],
-    sequences: [
-      {
-        name: "material-dagger-radiant-spell-hosted-weapon-attack",
-        actions: ["doTrueStrikeSpellHostedWeaponAttack"],
-        expected: expectedProjection({
-          targetHp: 5,
-          spellSlotSpentThisTurn: false,
-          level1SlotsRemaining: 2,
-          trueStrikeSpellHostedWeaponAttack: {
-            tag: "materialDaggerRadiantAttack",
-            sourceSpellId: trueStrikeUnitId,
-            componentWeaponObjectId: trueStrikeDaggerObjectId,
-            weaponUnitId: trueStrikeDaggerUnitId,
-            attackName: trueStrikeDaggerAttackName,
-            attackBonus: 5,
-            damageType: "radiant",
-            damageDice: 1,
-            damageDieSize: 4,
-            damageModifier: 3,
-          },
-          lastResult: "trueStrike",
-        }),
-      },
-    ],
-  },
-] as const satisfies ReadonlyArray<SelectedUnitIdentityReplay>;
+export const statBlockLibrary = statBlockCatalogResult.catalog;
 
-defineSelectedIdentityReplayAndQntReplay({
-  describeLabel: "Level 1 buff mark smite selected identity replay",
-  taskId: "level1-buff-mark-smite-selected-identity",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  projectionSchema: {},
-  initialProjection:
-    createLevel1BuffMarkSmiteSelectedIdentityRuntime().getState(),
-  normalizeQuintState: normalizeLevel1BuffMarkSmiteSelectedIdentityQuintState,
-  units: selectedUnitIdentityReplays.map((replay) => ({
-    unitId: replay.unitId,
-    procedures: replay.sequences.map((sequence) => {
-      const actionName = singleReplayAction(
-        replay.unitId,
-        sequence.name,
-        sequence.actions,
-      );
-      return {
-        actionName,
-        discover: () => replayLevel1BuffMarkSmiteAction(actionName),
-      };
-    }),
-  })),
-});
-
-describe("Level 1 buff mark smite copied qRoute connector replay", () => {
-  it(
-    "matches copied weapon-hosted qRoute through public reducer entrypoints",
-    async () => {
-      await run({
-        spec: mbtSpecPath(
-          import.meta.dirname,
-          "battle-runtime-level1-weapon-hosted-selected-identity.route.mbt.qnt",
-        ),
-        init: "init",
-        step: "step",
-        driver: createPublicLevel1WeaponHostedSelectedRouteDriver,
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(2),
-        stateCheck: reducerRoutedLevel1WeaponHostedSelectedRouteStateCheck,
-      });
-    },
-    MBT_TEST_TIMEOUT_MS,
-  );
-  it(
-    "matches copied marked/immunity qRoute through public reducer entrypoints",
-    async () => {
-      await run({
-        spec: mbtSpecPath(
-          import.meta.dirname,
-          "battle-runtime-marked-damage-immunity-active-effects.route.mbt.qnt",
-        ),
-        init: "init",
-        step: "step",
-        driver: createPublicMarkedDamageImmunityRouteDriver,
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(5),
-        stateCheck: reducerRoutedMarkedDamageImmunityPublicRouteStateCheck,
-      });
-    },
-    MBT_TEST_TIMEOUT_MS,
-  );
-});
-
-function createPublicLevel1WeaponHostedSelectedRouteDriver() {
-  let route: readonly BattleReducerRouteEvent[] = [
-    battleReducerStartRouteEvent(),
-  ];
-  const replay = (
-    actionName: Extract<
-      Level1BuffMarkSmiteSelectedIdentityAction,
-      | "doDivineFavorWeaponDamageRider"
-      | "doShillelaghWeaponAttackOverride"
-      | "doTrueStrikeSpellHostedWeaponAttack"
-    >,
-  ): void => {
-    const runtime = createLevel1BuffMarkSmiteSelectedIdentityRuntime();
-    runtime[actionName]();
-    route = publicConnectorRouteProjection(runtime.getRoute());
-  };
-  return {
-    actions: {
-      init: {
-        picks: {},
-        handler: () => {
-          route = [battleReducerStartRouteEvent()];
-        },
-      },
-      doDivineFavorWeaponDamageRider: {
-        picks: {},
-        handler: () => replay("doDivineFavorWeaponDamageRider"),
-      },
-      doShillelaghWeaponAttackOverride: {
-        picks: {},
-        handler: () => replay("doShillelaghWeaponAttackOverride"),
-      },
-      doTrueStrikeSpellHostedWeaponAttack: {
-        picks: {},
-        handler: () => replay("doTrueStrikeSpellHostedWeaponAttack"),
-      },
-      doStutterAfterTerminalSurface: {
-        picks: {},
-        handler: () => {},
-      },
-      step: { picks: {}, handler: () => {} },
-    },
-    getState: () => ({ route }),
-  };
-}
-
-type PublicReducerRouteProjection = {
-  readonly route: readonly unknown[];
-};
-
-const reducerRoutedMarkedDamageImmunityPublicRouteStateCheck = stateCheck(
-  (raw: unknown): PublicReducerRouteProjection => {
-    if (isPublicReducerRouteProjection(raw)) {
-      return raw;
-    }
-    const state = quintStateRecord(raw);
-    return {
-      route: decodeReducerRoute(quintField(state, "qRoute")),
-    };
-  },
-  (spec: PublicReducerRouteProjection, impl: PublicReducerRouteProjection) => {
-    expect(impl).toEqual(spec);
-    return true;
-  },
-);
-
-function isPublicReducerRouteProjection(
-  raw: unknown,
-): raw is PublicReducerRouteProjection {
-  return (
-    typeof raw === "object" &&
-    raw !== null &&
-    "route" in raw &&
-    Array.isArray(raw.route)
-  );
-}
-
-type MarkedDamageImmunityRouteAction =
-  | "doAdmitMarkedDamageRider"
-  | "doProjectMarkedDamageRiderOnHit"
-  | "doOpenMarkedDamageRiderTransferAfterTargetDrop"
-  | "doTransferMarkedDamageRiderSameTurn"
-  | "doTransferMarkedDamageRiderLaterTurn"
-  | "doAdmitTargetedAbilityCheckMarkedDamageRider"
-  | "doProjectTargetedAbilityCheckRollMode"
-  | "doCleanupTargetedAbilityCheckRollMode"
-  | "doAdmitConditionImmunityTemporaryHitPoints"
-  | "doProjectConditionImmunity"
-  | "doGrantTurnStartTemporaryHitPoints"
-  | "doCleanupConditionImmunityTemporaryHitPoints";
-
-function createPublicMarkedDamageImmunityRouteDriver() {
-  let route: readonly BattleReducerRouteEvent[] = [
-    battleReducerStartRouteEvent(),
-  ];
-  const segments = createPublicMarkedDamageImmunityRouteSegments();
-  const appendSegment = (action: MarkedDamageImmunityRouteAction): void => {
-    route = [...route, ...segments[action]];
-  };
-  return {
-    actions: {
-      init: {
-        picks: {},
-        handler: () => {
-          route = [battleReducerStartRouteEvent()];
-        },
-      },
-      doAdmitMarkedDamageRider: {
-        picks: {},
-        handler: () => appendSegment("doAdmitMarkedDamageRider"),
-      },
-      doProjectMarkedDamageRiderOnHit: {
-        picks: {},
-        handler: () => appendSegment("doProjectMarkedDamageRiderOnHit"),
-      },
-      doOpenMarkedDamageRiderTransferAfterTargetDrop: {
-        picks: {},
-        handler: () =>
-          appendSegment("doOpenMarkedDamageRiderTransferAfterTargetDrop"),
-      },
-      doTransferMarkedDamageRiderSameTurn: {
-        picks: {},
-        handler: () => appendSegment("doTransferMarkedDamageRiderSameTurn"),
-      },
-      doTransferMarkedDamageRiderLaterTurn: {
-        picks: {},
-        handler: () => appendSegment("doTransferMarkedDamageRiderLaterTurn"),
-      },
-      doAdmitTargetedAbilityCheckMarkedDamageRider: {
-        picks: {},
-        handler: () =>
-          appendSegment("doAdmitTargetedAbilityCheckMarkedDamageRider"),
-      },
-      doProjectTargetedAbilityCheckRollMode: {
-        picks: {},
-        handler: () => appendSegment("doProjectTargetedAbilityCheckRollMode"),
-      },
-      doCleanupTargetedAbilityCheckRollMode: {
-        picks: {},
-        handler: () => appendSegment("doCleanupTargetedAbilityCheckRollMode"),
-      },
-      doAdmitConditionImmunityTemporaryHitPoints: {
-        picks: {},
-        handler: () =>
-          appendSegment("doAdmitConditionImmunityTemporaryHitPoints"),
-      },
-      doProjectConditionImmunity: {
-        picks: {},
-        handler: () => appendSegment("doProjectConditionImmunity"),
-      },
-      doGrantTurnStartTemporaryHitPoints: {
-        picks: {},
-        handler: () => appendSegment("doGrantTurnStartTemporaryHitPoints"),
-      },
-      doCleanupConditionImmunityTemporaryHitPoints: {
-        picks: {},
-        handler: () =>
-          appendSegment("doCleanupConditionImmunityTemporaryHitPoints"),
-      },
-      doStutterAfterTerminalSurface: {
-        picks: {},
-        handler: () => {},
-      },
-      step: { picks: {}, handler: () => {} },
-    },
-    getState: () => ({ route }),
-  };
-}
-
-function createPublicMarkedDamageImmunityRouteSegments(): Record<
-  MarkedDamageImmunityRouteAction,
-  readonly BattleReducerRouteEvent[]
-> {
-  return {
-    doAdmitMarkedDamageRider: observeMarkedRiderAdmissionRoute(),
-    doProjectMarkedDamageRiderOnHit: observeMarkedRiderAttackHitRoute(),
-    doOpenMarkedDamageRiderTransferAfterTargetDrop:
-      observeMarkedRiderTransferAvailabilityRoute(),
-    doTransferMarkedDamageRiderSameTurn:
-      observeMarkedRiderSameTurnTransferRoute(),
-    doTransferMarkedDamageRiderLaterTurn:
-      observeMarkedRiderLaterTurnTransferRoute(),
-    doAdmitTargetedAbilityCheckMarkedDamageRider:
-      observeTargetedAbilityCheckMarkedRiderAdmissionRoute(),
-    doProjectTargetedAbilityCheckRollMode:
-      observeTargetedAbilityCheckRollModeProjectionRoute(),
-    doCleanupTargetedAbilityCheckRollMode:
-      observeTargetedAbilityCheckRollModeCleanupRoute(),
-    doAdmitConditionImmunityTemporaryHitPoints:
-      observeConditionImmunityTemporaryHitPointAdmissionRoute(),
-    doProjectConditionImmunity: observeConditionImmunityProjectionRoute(),
-    doGrantTurnStartTemporaryHitPoints:
-      observeTurnStartTemporaryHitPointRoute(),
-    doCleanupConditionImmunityTemporaryHitPoints:
-      observeConditionImmunityTemporaryHitPointCleanupRoute(),
-  };
-}
-
-function observeMarkedRiderAdmissionRoute(): readonly BattleReducerRouteEvent[] {
-  return castHuntersMarkForRoute().routeEvents;
-}
-
-function observeMarkedRiderAttackHitRoute(): readonly BattleReducerRouteEvent[] {
-  const cast = castHuntersMarkForRoute();
-  const state = advanceMarkedDamageRoundToCasterTurn(cast.state);
-  return markedDamageRiderRouteEvents(
-    resolveMarkedDamageRiderAttack({
-      state,
-      damageGroups: [[4], [1]],
-    }),
-  ).filter(
-    (event) =>
-      event.kind !== "resolveBattleSubjectWithoutFill" &&
-      event.owner !== "battleHitPointAndZeroHpLifecycle",
-  );
-}
-
-function observeMarkedRiderTransferAvailabilityRoute(): readonly BattleReducerRouteEvent[] {
-  const cast = castHuntersMarkForRoute();
-  const state = advanceMarkedDamageRoundToCasterTurn(cast.state);
-  return markedDamageRiderRouteEvents(
-    resolveMarkedDamageRiderAttack({
-      state,
-      damageGroups: [[8], [6]],
-    }),
-  ).filter((event) => event.kind === "resolveBattleSubjectWithoutFill");
-}
-
-function observeMarkedRiderSameTurnTransferRoute(): readonly BattleReducerRouteEvent[] {
-  const cast = castHuntersMarkForRoute();
-  const state = advanceMarkedDamageRoundToCasterTurn(cast.state);
-  const damaged = resolveMarkedDamageRiderAttack({
-    state,
-    damageGroups: [[8], [6]],
-  });
-  const transferAct = markedDamageTransferAct(damaged.state, huntersMarkUnitId);
-  const transferTarget = requireHole(transferAct.initialHoles, "targetChoice");
-  const transferred = resolveBattleSubject({
-    state: damaged.state,
-    subject: transferAct.subject,
-    fills: [
-      spellTargetFill(
-        transferTarget,
-        transferAct.subject.procedureRef,
-        casterId,
-        markedDamageTransferTargetId,
-      ),
-    ],
-  });
-  return markedDamageRiderRouteEvents(transferAct, transferred);
-}
-
-function observeMarkedRiderLaterTurnTransferRoute(): readonly BattleReducerRouteEvent[] {
-  const cast = castHexForRoute();
-  const state = advanceMarkedDamageRoundToCasterTurn(cast.state);
-  const damaged = resolveMarkedDamageRiderAttack({
-    state,
-    damageGroups: [[8], [6]],
-  });
-  const advanced = advanceMarkedDamageRoundToCasterTurnWithRoute(damaged.state);
-  const transferAct = markedDamageTransferAct(advanced.state, hexUnitId);
-  const transferTarget = requireHole(transferAct.initialHoles, "targetChoice");
-  const transferred = resolveBattleSubject({
-    state: advanced.state,
-    subject: transferAct.subject,
-    fills: [
-      spellTargetFill(
-        transferTarget,
-        transferAct.subject.procedureRef,
-        casterId,
-        markedDamageTransferTargetId,
-      ),
-    ],
-  });
-  return [
-    ...advanced.routeEvents.filter(
-      (event) =>
-        event.kind === "resolveBattleSubjectWithoutFill" &&
-        event.owner === "battleTurnBoundary",
-    ),
-    ...markedDamageRiderRouteEvents(transferAct, transferred),
-  ];
-}
-
-function observeTargetedAbilityCheckMarkedRiderAdmissionRoute(): readonly BattleReducerRouteEvent[] {
-  return castHexForRoute().routeEvents;
-}
-
-function observeTargetedAbilityCheckRollModeProjectionRoute(): readonly BattleReducerRouteEvent[] {
-  const cast = castHexForRoute();
-  const state = withHiddenCasterForSearch(
-    requireResolvedResult(
-      endTurn({ state: cast.state, actorId: casterId }),
-      "Expected caster turn to end before Hex target Search.",
-    ).state,
-  );
-  const searchAct = searchActForActor(state, targetId);
-  const target = requireHole(searchAct.initialHoles, "targetChoice");
-  const targetFill = targetChoiceFill(target, casterId);
-  const awaitingCheck = resolveBattleSubject({
-    state,
-    subject: searchAct.subject,
-    fills: [targetFill],
-  });
-  const check = requireResultHole(awaitingCheck, "abilityCheck");
-  const resolved = resolveBattleSubject({
-    state,
-    subject: searchAct.subject,
-    fills: [targetFill, abilityCheckFill(check, 12)],
-  });
-  return routeEventsFrom(searchAct, awaitingCheck, resolved);
-}
-
-function observeTargetedAbilityCheckRollModeCleanupRoute(): readonly BattleReducerRouteEvent[] {
-  const cast = castHexForRoute();
-  const endConcentration = endConcentrationAct(cast.state);
-  const ended = resolveBattleSubject({
-    state: cast.state,
-    subject: endConcentration.subject,
-    fills: [],
-  });
-  return markedDamageRiderRouteEvents(ended);
-}
-
-function observeConditionImmunityTemporaryHitPointAdmissionRoute(): readonly BattleReducerRouteEvent[] {
-  return castHeroismForRoute({ frightenedBeforeCast: false }).routeEvents;
-}
-
-function observeConditionImmunityProjectionRoute(): readonly BattleReducerRouteEvent[] {
-  const cast = castHeroismForRoute({ frightenedBeforeCast: true });
-  const routeEvents = conditionImmunityTemporaryHitPointRouteEvents(
-    ...cast.sources,
-  );
-  const conditionLifecycleIndex = routeEvents.findIndex(
-    (event) =>
-      event.kind === "resolveBattleSubjectWithoutFill" &&
-      event.owner === "battleConditionLifecycle",
-  );
-  return conditionLifecycleIndex === -1
-    ? []
-    : routeEvents.slice(conditionLifecycleIndex);
-}
-
-function observeTurnStartTemporaryHitPointRoute(): readonly BattleReducerRouteEvent[] {
-  const cast = castHeroismForRoute({ frightenedBeforeCast: false });
-  const targetTurn = endTurn({
-    state: cast.state,
-    actorId: casterId,
-  });
-  const refreshed = endTurn({
-    state: requireResolvedResult(
-      targetTurn,
-      "Expected Heroism caster turn to end before target turn.",
-    ).state,
-    actorId: targetId,
-  });
-  return conditionImmunityTemporaryHitPointRouteEvents(refreshed);
-}
-
-function observeConditionImmunityTemporaryHitPointCleanupRoute(): readonly BattleReducerRouteEvent[] {
-  const cast = castHeroismForRoute({ frightenedBeforeCast: false });
-  const endConcentration = endConcentrationAct(cast.state);
-  const ended = resolveBattleSubject({
-    state: cast.state,
-    subject: endConcentration.subject,
-    fills: [],
-  });
-  return conditionImmunityTemporaryHitPointRouteEvents(ended);
-}
-
-function castHuntersMarkForRoute(): {
-  readonly state: BattleState;
-  readonly routeEvents: readonly BattleReducerRouteEvent[];
-} {
-  const session = level1BuffMarkSmiteSession({
-    preparedSpells: [spellRecord(huntersMarkUnitId)],
-    sourceClassName: "ranger",
-    targetKind: "statBlock",
-    includeMarkedDamageTransferTarget: true,
-  });
-  const state = session.state;
-  const act = publicBonusActionSpellAct(session, huntersMarkUnitId);
-  const target = requireHole(act.initialHoles, "targetChoice");
-  const cast = resolveBattleSubject({
-    state,
-    subject: act.subject,
-    fills: [
-      spellTargetFill(target, act.subject.procedureRef, casterId, targetId),
-    ],
-  });
-  return {
-    state: requireResolvedResult(
-      cast,
-      "Expected Hunter's Mark public cast route to resolve.",
-    ).state,
-    routeEvents: markedDamageRiderRouteEvents(act, cast),
-  };
-}
-
-function castHexForRoute(): {
-  readonly state: BattleState;
-  readonly routeEvents: readonly BattleReducerRouteEvent[];
-} {
-  const session = level1BuffMarkSmiteSession({
-    preparedSpells: [spellRecord(hexUnitId)],
-    sourceClassName: "warlock",
-    targetKind: "statBlock",
-    includeMarkedDamageTransferTarget: true,
-  });
-  const state = session.state;
-  const act = publicBonusActionSpellAct(session, hexUnitId);
-  const target = requireHole(act.initialHoles, "targetChoice");
-  const targetFill = spellTargetFill(
-    target,
-    act.subject.procedureRef,
-    casterId,
-    targetId,
-  );
-  const awaitingAbility = resolveBattleSubject({
-    state,
-    subject: act.subject,
-    fills: [targetFill],
-  });
-  const ability = requireResultHole(awaitingAbility, "abilityChoice");
-  const cast = resolveBattleSubject({
-    state,
-    subject: act.subject,
-    fills: [targetFill, abilityChoiceFill(ability, "wis")],
-  });
-  return {
-    state: requireResolvedResult(
-      cast,
-      "Expected Hex public cast route to resolve.",
-    ).state,
-    routeEvents: markedDamageRiderRouteEvents(act, awaitingAbility, cast),
-  };
-}
-
-function castHeroismForRoute(input: {
-  readonly frightenedBeforeCast: boolean;
-}): {
-  readonly state: BattleState;
-  readonly sources: readonly RouteEventSource[];
-  readonly routeEvents: readonly BattleReducerRouteEvent[];
-} {
-  const session = level1BuffMarkSmiteSession({
-    preparedSpells: [spellRecord(heroismUnitId)],
-  });
-  const initial = session.state;
-  const state = input.frightenedBeforeCast
-    ? withFrightenedCaster(initial)
-    : initial;
-  const act = publicActionSpellAct(
-    battleRuntimeSessionForTest({ ...session, state }),
-    heroismUnitId,
-  );
-  const target = requireHole(act.initialHoles, "targetChoice");
-  const cast = resolveBattleSubject({
-    state,
-    subject: act.subject,
-    fills: [
-      spellTargetFill(target, act.subject.procedureRef, casterId, casterId),
-    ],
-  });
-  const sources = [act, cast] as const;
-  return {
-    state: requireResolvedResult(
-      cast,
-      "Expected Heroism public cast route to resolve.",
-    ).state,
-    sources,
-    routeEvents: conditionImmunityTemporaryHitPointRouteEvents(...sources),
-  };
-}
-
-function resolveMarkedDamageRiderAttack(input: {
-  readonly state: BattleState;
-  readonly damageGroups: readonly (readonly number[])[];
-}): {
-  readonly state: BattleState;
-  readonly routeEvents: readonly BattleReducerRouteEvent[];
-} {
-  const hit = resolveLongswordHitWithAttackRoll({ state: input.state });
-  const damage = requireDamageRollHole(requireNeedsHoles(hit.afterAttackRoll));
-  const damageFill = damageRollFillWithGroups(damage, input.damageGroups);
-  const baseFills = [hit.targetFill, hit.attackFill, damageFill] as const;
-  let damaged = resolveBattleSubject({
-    state: input.state,
-    subject: hit.subject,
-    fills: baseFills,
-  });
-  const routeEvents = [...hit.routeEvents, ...(damaged.routeEvents ?? [])];
-  if (damaged.tag === "needsHoles") {
-    const disposition = battleResolutionHolesForTest(damaged).find(
-      (
-        hole,
-      ): hole is Extract<
-        BattleHole,
-        { readonly kind: "attackDamageDisposition" }
-      > => hole.kind === "attackDamageDisposition",
-    );
-    if (disposition !== undefined) {
-      damaged = resolveBattleSubject({
-        state: input.state,
-        subject: hit.subject,
-        fills: [
-          ...baseFills,
-          attackDamageDispositionFill(disposition, { kind: "ordinaryDamage" }),
-        ],
-      });
-      routeEvents.push(...(damaged.routeEvents ?? []));
-    }
-  }
-  return {
-    state: requireResolvedResult(
-      damaged,
-      "Expected marked damage rider attack route to resolve.",
-    ).state,
-    routeEvents,
-  };
-}
-
-function advanceMarkedDamageRoundToCasterTurnWithRoute(state: BattleState): {
+export function advanceMarkedDamageRoundToCasterTurnWithRoute(
+  state: BattleState,
+): {
   readonly state: BattleState;
   readonly routeEvents: readonly BattleReducerRouteEvent[];
 } {
@@ -1470,96 +576,11 @@ function advanceMarkedDamageRoundToCasterTurnWithRoute(state: BattleState): {
   );
 }
 
-function withFrightenedCaster(state: BattleState): BattleState {
-  const caster = state.combatants.get(casterId);
-  if (caster === undefined) {
-    throw new Error("Expected Heroism caster.");
-  }
-  return {
-    ...state,
-    combatants: new Map(state.combatants).set(casterId, {
-      ...caster,
-      standaloneConditions: KnockedOutConditionState(
-        applyCondition(caster.standaloneConditions, "frightened"),
-      ),
-    }),
-  };
-}
-
-function withHiddenCasterForSearch(state: BattleState): BattleState {
-  const caster = state.combatants.get(casterId);
-  if (caster === undefined) {
-    throw new Error("Expected hidden Search target caster.");
-  }
-  return {
-    ...state,
-    combatants: new Map(state.combatants).set(casterId, {
-      ...caster,
-      hidden: { discoveryDc: difficultyClass(15) },
-    }),
-  };
-}
-
-function searchActForActor(state: BattleState, actorId: CombatantId) {
-  const act = routedActs(state).find(
-    (candidate) =>
-      candidate.subject.tag === "action" &&
-      candidate.subject.action === "search" &&
-      candidate.subject.actorId === actorId,
-  );
-  if (act === undefined) {
-    throw new Error("Expected public Search act for Hex ability-check route.");
-  }
-  return act;
-}
-
-function targetChoiceFill(
-  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
-  value: CombatantId,
-): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value,
-  };
-}
-
-const publicConnectorRouteSubjects = [
-  "afterHitSpell",
-  "scalarBuffEffect",
-  "weaponDamageRider",
-  "spellHostedWeaponAttack",
-  "heldWeaponActiveEffect",
-  "markedDamageRiderEffect",
-  "conditionImmunityTemporaryHitPointEffect",
-] as const satisfies ReadonlyArray<
-  Extract<BattleReducerRouteEvent, { readonly subject: string }>["subject"]
->;
-
-function publicConnectorRouteProjection(
-  route: readonly BattleReducerRouteEvent[],
-): readonly BattleReducerRouteEvent[] {
-  return route.filter(
-    (event) =>
-      event.kind === "startBattle" ||
-      publicConnectorRouteSubjects.some(
-        (subject) =>
-          "subject" in event &&
-          event.subject === subject &&
-          (event.subject !== "heldWeaponActiveEffect" ||
-            !(
-              event.kind === "resolveBattleSubject" &&
-              event.fill === "targetChoice"
-            )),
-      ),
-  );
-}
-
-type RouteEventSource = {
+export type RouteEventSource = {
   readonly routeEvents?: readonly BattleReducerRouteEvent[];
 };
 
-function markedDamageRiderRouteEvents(
+export function markedDamageRiderRouteEvents(
   ...sources: readonly RouteEventSource[]
 ): readonly BattleReducerRouteEvent[] {
   return routeEventsFrom(...sources).filter(
@@ -1568,44 +589,13 @@ function markedDamageRiderRouteEvents(
   );
 }
 
-function conditionImmunityTemporaryHitPointRouteEvents(
-  ...sources: readonly RouteEventSource[]
-): readonly BattleReducerRouteEvent[] {
-  return routeEventsFrom(...sources).filter(
-    (event) =>
-      "subject" in event &&
-      event.subject === "conditionImmunityTemporaryHitPointEffect",
-  );
-}
-
-function routeEventsFrom(
+export function routeEventsFrom(
   ...sources: readonly RouteEventSource[]
 ): readonly BattleReducerRouteEvent[] {
   return sources.flatMap((source) => source.routeEvents ?? []);
 }
 
-function singleReplayAction(
-  unitId: Level1BuffMarkSmiteSpellId,
-  sequenceName: string,
-  actions: readonly Level1BuffMarkSmiteSelectedIdentityAction[],
-): Level1BuffMarkSmiteSelectedIdentityAction {
-  if (actions.length !== 1 || actions[0] === undefined) {
-    throw new Error(
-      `Expected single Level 1 buff mark smite selected identity replay action for ${unitId}:${sequenceName}.`,
-    );
-  }
-  return actions[0];
-}
-
-function replayLevel1BuffMarkSmiteAction(
-  actionName: Level1BuffMarkSmiteSelectedIdentityAction,
-): Level1BuffMarkSmiteSelectedIdentityProjection {
-  const runtime = createLevel1BuffMarkSmiteSelectedIdentityRuntime();
-  runtime[actionName]();
-  return runtime.getState();
-}
-
-function createLevel1BuffMarkSmiteSelectedIdentityRuntime() {
+export function createLevel1BuffMarkSmiteSelectedIdentityRuntime() {
   let session = level1BuffMarkSmiteSession();
   let state = session.state;
   let route: readonly BattleReducerRouteEvent[] = [
@@ -2406,80 +1396,7 @@ function createLevel1BuffMarkSmiteSelectedIdentityRuntime() {
   };
 }
 
-function expectedProjection(
-  overrides: Partial<Level1BuffMarkSmiteSelectedIdentityProjection> = {},
-): Level1BuffMarkSmiteSelectedIdentityProjection {
-  return {
-    divineFavorActiveRiderCount: 0,
-    targetHp: 12,
-    longstriderTargetSpeedFeet: 30,
-    longstriderSpeedEffectSourceSpellId: "none",
-    longstriderSpeedEffectTarget: "none",
-    longstriderSpeedDeltaFeet: 0,
-    casterTempHp: 0,
-    casterFrightened: false,
-    spellSlotSpentThisTurn: false,
-    level1SlotsRemaining: 2,
-    damageRiderSourceSpellId: "none",
-    damageRiderDamageType: "none",
-    damageRiderDice: 0,
-    damageRiderDieSize: 0,
-    temporaryHitPointsSourceSpellId: "none",
-    temporaryHitPointsDice: 0,
-    temporaryHitPointsDieSize: 0,
-    temporaryHitPointsFlat: 0,
-    frightenedImmunitySourceSpellId: "none",
-    frightenedImmunityCondition: "none",
-    turnStartTemporaryHitPointsSourceSpellId: "none",
-    turnStartTemporaryHitPointsAmount: 0,
-    ensnaringStrikeRestrainedBeforeEscape: false,
-    targetRestrained: false,
-    casterConcentrating: false,
-    ensnaringStrikeSaveSourceSpellId: "none",
-    ensnaringStrikeSaveAbility: "none",
-    turnStartDamageSourceSpellId: "none",
-    turnStartDamageDamageType: "none",
-    turnStartDamageDice: 0,
-    turnStartDamageDieSize: 0,
-    escapeCheckAbility: "none",
-    escapeCheckSkill: "none",
-    huntersMarkDamageHoleSourceSpellId: "none",
-    huntersMarkDamageHoleDamageType: "none",
-    huntersMarkDamageHoleDice: 0,
-    huntersMarkDamageHoleDieSize: 0,
-    huntersMarkActiveMarkSourceSpellId: "none",
-    huntersMarkActiveMarkTarget: "none",
-    huntersMarkConcentrationSourceSpellId: "none",
-    huntersMarkTransferKindOnDropTurn: "none",
-    huntersMarkActiveMarkTransferKind: "none",
-    huntersMarkActiveMarkRetargetTiming: "none",
-    huntersMarkTransferVisibleOnDropTurn: false,
-    hexDamageHoleSourceSpellId: "none",
-    hexDamageHoleDamageType: "none",
-    hexDamageHoleDice: 0,
-    hexDamageHoleDieSize: 0,
-    hexActiveMarkSourceSpellId: "none",
-    hexActiveMarkTarget: "none",
-    hexAbilityCheckAbility: "none",
-    hexMatchingTargetAbilityRollMode: "none",
-    hexNonmatchingAbilityRollMode: "none",
-    hexNonmarkedActorAbilityRollMode: "none",
-    hexAfterCleanupAbilityRollMode: "none",
-    hexTransferKindOnDropTurn: "none",
-    hexActiveMarkTransferKind: "none",
-    hexActiveMarkRetargetTiming: "none",
-    hexTransferVisibleOnDropTurn: false,
-    searingSmiteLifecycle: defaultSearingSmiteLifecycleProjection(),
-    shillelaghWeaponAttackOverride:
-      defaultShillelaghWeaponAttackOverrideProjection(),
-    trueStrikeSpellHostedWeaponAttack:
-      defaultTrueStrikeSpellHostedWeaponAttackProjection(),
-    lastResult: "init",
-    ...overrides,
-  };
-}
-
-function defaultEnsnaringStrikeLifecycleProjection(): EnsnaringStrikeLifecycleProjection {
+export function defaultEnsnaringStrikeLifecycleProjection(): EnsnaringStrikeLifecycleProjection {
   return {
     ensnaringStrikeRestrainedBeforeEscape: false,
     ensnaringStrikeSaveSourceSpellId: "none",
@@ -2493,7 +1410,7 @@ function defaultEnsnaringStrikeLifecycleProjection(): EnsnaringStrikeLifecyclePr
   };
 }
 
-function defaultFalseLifeTemporaryHitPointsProjection(): FalseLifeTemporaryHitPointsProjection {
+export function defaultFalseLifeTemporaryHitPointsProjection(): FalseLifeTemporaryHitPointsProjection {
   return {
     temporaryHitPointsSourceSpellId: "none",
     temporaryHitPointsDice: 0,
@@ -2502,7 +1419,7 @@ function defaultFalseLifeTemporaryHitPointsProjection(): FalseLifeTemporaryHitPo
   };
 }
 
-function defaultHeroismEffectsProjection(): HeroismEffectsProjection {
+export function defaultHeroismEffectsProjection(): HeroismEffectsProjection {
   return {
     frightenedImmunitySourceSpellId: "none",
     frightenedImmunityCondition: "none",
@@ -2511,19 +1428,19 @@ function defaultHeroismEffectsProjection(): HeroismEffectsProjection {
   };
 }
 
-function defaultSearingSmiteLifecycleProjection(): SearingSmiteLifecycleProjection {
+export function defaultSearingSmiteLifecycleProjection(): SearingSmiteLifecycleProjection {
   return { tag: "none" };
 }
 
-function defaultShillelaghWeaponAttackOverrideProjection(): ShillelaghWeaponAttackOverrideProjection {
+export function defaultShillelaghWeaponAttackOverrideProjection(): ShillelaghWeaponAttackOverrideProjection {
   return { tag: "none" };
 }
 
-function defaultTrueStrikeSpellHostedWeaponAttackProjection(): TrueStrikeSpellHostedWeaponAttackProjection {
+export function defaultTrueStrikeSpellHostedWeaponAttackProjection(): TrueStrikeSpellHostedWeaponAttackProjection {
   return { tag: "none" };
 }
 
-type Level1BuffMarkSmiteBattleInput = {
+export type Level1BuffMarkSmiteBattleInput = {
   readonly cantrips?: readonly SpellRecord[];
   readonly preparedSpells?: readonly SpellRecord[];
   readonly sourceClassName?: CharacterClassName;
@@ -2538,7 +1455,7 @@ type Level1BuffMarkSmiteBattleInput = {
   readonly includeMarkedDamageTransferTarget?: boolean;
 };
 
-function level1BuffMarkSmiteSession(
+export function level1BuffMarkSmiteSession(
   input: Level1BuffMarkSmiteBattleInput = {},
 ): BattleRuntimeSession {
   const sourceClassName = input.sourceClassName ?? "paladin";
@@ -2602,7 +1519,7 @@ function level1BuffMarkSmiteSession(
   return result.success;
 }
 
-function level1BuffMarkSmiteCreature(input: {
+export function level1BuffMarkSmiteCreature(input: {
   readonly combatantId: CombatantId;
   readonly displayName: string;
   readonly initiative: number;
@@ -2683,7 +1600,7 @@ function level1BuffMarkSmiteCreature(input: {
   };
 }
 
-function level1BuffMarkSmiteStatBlockCreature(input: {
+export function level1BuffMarkSmiteStatBlockCreature(input: {
   readonly combatantId: CombatantId;
   readonly displayName: string;
   readonly initiative: number;
@@ -2702,7 +1619,7 @@ function level1BuffMarkSmiteStatBlockCreature(input: {
   };
 }
 
-function spellRecord(spellId: Level1BuffMarkSmiteSpellId): SpellRecord {
+export function spellRecord(spellId: Level1BuffMarkSmiteSpellId): SpellRecord {
   const unit = unitLibrary.requireUnit(spellId);
   if (unit.kind !== "spell") {
     throw new Error(`Expected SRD catalog unit ${spellId} to be a Spell.`);
@@ -2710,7 +1627,7 @@ function spellRecord(spellId: Level1BuffMarkSmiteSpellId): SpellRecord {
   return unit;
 }
 
-function publicBonusActionSpellAct(
+export function publicBonusActionSpellAct(
   session: BattleRuntimeSession,
   spellId: BonusActionCastSpellId,
 ): PublicBonusActionSpellAct {
@@ -2730,7 +1647,7 @@ function publicBonusActionSpellAct(
   return act;
 }
 
-function publicActionSpellAct(
+export function publicActionSpellAct(
   session: BattleRuntimeSession,
   spellId: ActionCastSpellId,
 ): PublicActionSpellAct {
@@ -2750,7 +1667,7 @@ function publicActionSpellAct(
   return act;
 }
 
-function resolveLongswordHit(input: {
+export function resolveLongswordHit(input: {
   readonly session: BattleRuntimeSession;
 }): {
   readonly damageRider: NonNullable<
@@ -2782,7 +1699,7 @@ function resolveLongswordHit(input: {
   };
 }
 
-function resolveLongswordHitWithAttackRoll(input: {
+export function resolveLongswordHitWithAttackRoll(input: {
   readonly state: BattleState;
 }): ReturnType<typeof resolveWeaponHitWithAttackRoll> {
   return resolveWeaponHitWithAttackRoll({
@@ -2791,12 +1708,12 @@ function resolveLongswordHitWithAttackRoll(input: {
   });
 }
 
-type Level1WeaponUnitId =
+export type Level1WeaponUnitId =
   | "weapon_longsword"
   | TrueStrikeDaggerUnitId
   | ShillelaghQuarterstaffUnitId;
 
-function resolveWeaponHitWithAttackRoll(input: {
+export function resolveWeaponHitWithAttackRoll(input: {
   readonly state: BattleState;
   readonly weaponUnitId: Level1WeaponUnitId;
 }): {
@@ -2842,7 +1759,7 @@ function resolveWeaponHitWithAttackRoll(input: {
   };
 }
 
-function zeroAbilityLongswordAttack(): NonNullable<
+export function zeroAbilityLongswordAttack(): NonNullable<
   Extract<
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
@@ -2851,7 +1768,7 @@ function zeroAbilityLongswordAttack(): NonNullable<
   return zeroAbilityWeaponAttack("weapon_longsword");
 }
 
-function zeroAbilityWeaponAttack(
+export function zeroAbilityWeaponAttack(
   unitId:
     | "weapon_longsword"
     | ShillelaghQuarterstaffUnitId
@@ -2877,7 +1794,7 @@ function zeroAbilityWeaponAttack(
   };
 }
 
-function weaponAttackAct(
+export function weaponAttackAct(
   state: BattleState,
   weaponUnitId: Level1WeaponUnitId,
 ): ReturnType<typeof discoverBattleActCandidates>[number] & {
@@ -2910,7 +1827,7 @@ function weaponAttackAct(
   return { ...act, subject: act.subject };
 }
 
-function savingThrowOutcomeFill(
+export function savingThrowOutcomeFill(
   hole: Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>,
   outcomes: readonly {
     readonly targetId: CombatantId;
@@ -2925,14 +1842,14 @@ function savingThrowOutcomeFill(
   };
 }
 
-function abilityChoiceFill(
+export function abilityChoiceFill(
   hole: Extract<BattleHole, { readonly kind: "abilityChoice" }>,
   value: Exclude<HexAbilityCheckAbility, "none">,
 ): Extract<BattleFill, { readonly kind: "abilityChoice" }> {
   return { kind: "abilityChoice", holeId: hole.holeId, value };
 }
 
-function abilityCheckFill(
+export function abilityCheckFill(
   hole: Extract<BattleHole, { readonly kind: "abilityCheck" }>,
   total: number,
 ): Extract<BattleFill, { readonly kind: "abilityCheck" }> {
@@ -2943,7 +1860,7 @@ function abilityCheckFill(
   };
 }
 
-function spellWeaponDamageRider(
+export function spellWeaponDamageRider(
   session: BattleRuntimeSession,
   hole: BattleDamageRollHole,
   spellId: SpellWeaponDamageRiderSourceSpellId,
@@ -2962,7 +1879,7 @@ function spellWeaponDamageRider(
   return rider;
 }
 
-function spellMarkedDamageRider(
+export function spellMarkedDamageRider(
   session: BattleRuntimeSession,
   hole: BattleDamageRollHole,
   spellId: MarkedDamageRiderSourceSpellId,
@@ -2981,7 +1898,7 @@ function spellMarkedDamageRider(
   return rider;
 }
 
-function requireScalarBuffTemporaryHitPointsRollHole(
+export function requireScalarBuffTemporaryHitPointsRollHole(
   hole: Extract<BattleHole, { readonly kind: "rolledDice" }>,
 ): ScalarBuffTemporaryHitPointsRollHole {
   if (!isScalarBuffTemporaryHitPointsRollHole(hole)) {
@@ -2990,13 +1907,13 @@ function requireScalarBuffTemporaryHitPointsRollHole(
   return hole;
 }
 
-function isScalarBuffTemporaryHitPointsRollHole(
+export function isScalarBuffTemporaryHitPointsRollHole(
   hole: Extract<BattleHole, { readonly kind: "rolledDice" }>,
 ): hole is ScalarBuffTemporaryHitPointsRollHole {
   return !("critical" in hole) && !("spell" in hole);
 }
 
-function requireResultHole<K extends BattleHole["kind"]>(
+export function requireResultHole<K extends BattleHole["kind"]>(
   result: BattleResolutionResult,
   kind: K,
 ): Extract<BattleHole, { readonly kind: K }> {
@@ -3006,7 +1923,7 @@ function requireResultHole<K extends BattleHole["kind"]>(
   );
 }
 
-function requireNeedsHoles(
+export function requireNeedsHoles(
   result: BattleResolutionResult,
 ): Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> {
   if (result.tag !== "needsHoles") {
@@ -3015,7 +1932,7 @@ function requireNeedsHoles(
   return result;
 }
 
-function requireBattleAttackRollHole(
+export function requireBattleAttackRollHole(
   hole: Extract<BattleHole, { readonly kind: "attackRoll" }>,
 ): BattleAttackRollHole {
   if (!("attack" in hole)) {
@@ -3024,7 +1941,7 @@ function requireBattleAttackRollHole(
   return hole;
 }
 
-function requireDamageRollHole(
+export function requireDamageRollHole(
   result: Extract<BattleResolutionResult, { readonly tag: "needsHoles" }>,
 ): BattleDamageRollHole {
   const hole = requireHole(battleResolutionHolesForTest(result), "rolledDice");
@@ -3034,7 +1951,7 @@ function requireDamageRollHole(
   return hole;
 }
 
-function requireSpellTurnStartDamageRollHole(
+export function requireSpellTurnStartDamageRollHole(
   result: Extract<BattleResolutionResult, { readonly tag: "needsHoles" }>,
 ): BattleSpellTurnStartDamageRollHole {
   const hole = requireHole(battleResolutionHolesForTest(result), "rolledDice");
@@ -3044,7 +1961,7 @@ function requireSpellTurnStartDamageRollHole(
   return hole;
 }
 
-function requireSpellTurnStartSavingThrowOutcomeHole(
+export function requireSpellTurnStartSavingThrowOutcomeHole(
   result: Extract<BattleResolutionResult, { readonly tag: "needsHoles" }>,
 ): BattleSpellTurnStartSavingThrowOutcomeHole {
   const hole = requireHole(
@@ -3057,7 +1974,7 @@ function requireSpellTurnStartSavingThrowOutcomeHole(
   return hole;
 }
 
-function requireHole<K extends BattleHole["kind"]>(
+export function requireHole<K extends BattleHole["kind"]>(
   holes: readonly BattleHole[],
   kind: K,
 ): Extract<BattleHole, { readonly kind: K }> {
@@ -3071,11 +1988,13 @@ function requireHole<K extends BattleHole["kind"]>(
   return hole;
 }
 
-function advanceMarkedDamageRoundToCasterTurn(state: BattleState): BattleState {
+export function advanceMarkedDamageRoundToCasterTurn(
+  state: BattleState,
+): BattleState {
   return advanceMarkedDamageRoundToCasterTurnWithRoute(state).state;
 }
 
-function requireResolvedResult(
+export function requireResolvedResult(
   result: BattleResolutionResult,
   message: string,
 ): Extract<BattleResolutionResult, { readonly tag: "resolved" }> {
@@ -3091,13 +2010,13 @@ function requireResolvedResult(
   return result;
 }
 
-function markedDamageTransferActVisible(state: BattleState): boolean {
+export function markedDamageTransferActVisible(state: BattleState): boolean {
   return routedActs(state).some((candidate) =>
     isMarkedDamageTransferAct(state, candidate),
   );
 }
 
-function markedDamageTransferAct(
+export function markedDamageTransferAct(
   state: BattleState,
   spellId: MarkedDamageRiderSourceSpellId,
 ): MechanicalBonusActionSpellAct {
@@ -3111,7 +2030,7 @@ function markedDamageTransferAct(
 }
 
 // Casting the spell again is a Bonus Action too.
-function isMarkedDamageTransferAct(
+export function isMarkedDamageTransferAct(
   state: BattleState,
   candidate: ReturnType<typeof discoverBattleActCandidates>[number],
 ): candidate is MechanicalBonusActionSpellAct {
@@ -3132,14 +2051,16 @@ function isMarkedDamageTransferAct(
   );
 }
 
-function routedActs(state: BattleState) {
+export function routedActs(state: BattleState) {
   return battleActsWithReducerRouteEvents(
     state,
     discoverBattleActCandidates(state),
   );
 }
 
-function spellRestraintEscapeAct(state: BattleState): AvailableBattleAct & {
+export function spellRestraintEscapeAct(
+  state: BattleState,
+): AvailableBattleAct & {
   readonly subject: Extract<
     BattleSubject,
     { readonly tag: "action"; readonly action: "escapeSpellRestraint" }
@@ -3165,7 +2086,7 @@ function spellRestraintEscapeAct(state: BattleState): AvailableBattleAct & {
   return act;
 }
 
-function endConcentrationAct(state: BattleState): AvailableBattleAct & {
+export function endConcentrationAct(state: BattleState): AvailableBattleAct & {
   readonly subject: Extract<
     BattleSubject,
     { readonly tag: "runtimeCommand"; readonly command: "endConcentration" }
@@ -3190,7 +2111,7 @@ function endConcentrationAct(state: BattleState): AvailableBattleAct & {
   return act;
 }
 
-function ensnaringStrikeRestrainsTarget(state: BattleState): boolean {
+export function ensnaringStrikeRestrainsTarget(state: BattleState): boolean {
   const target = state.combatants.get(targetId);
   return (
     target !== undefined &&
@@ -3212,13 +2133,13 @@ function ensnaringStrikeRestrainsTarget(state: BattleState): boolean {
   );
 }
 
-function ensnaringStrikeSaveSourceSpellId(
+export function ensnaringStrikeSaveSourceSpellId(
   hole: Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>,
 ): EnsnaringStrikeSourceSpellId {
   return "spell" in hole ? "none" : ensnaringStrikeUnitId;
 }
 
-function ensnaringStrikeTurnStartDamageSourceSpellId(
+export function ensnaringStrikeTurnStartDamageSourceSpellId(
   session: BattleRuntimeSession,
   hole: BattleSpellTurnStartDamageRollHole,
 ): EnsnaringStrikeSourceSpellId {
@@ -3233,7 +2154,7 @@ function ensnaringStrikeTurnStartDamageSourceSpellId(
     : "none";
 }
 
-function searingSmiteActiveEffect(
+export function searingSmiteActiveEffect(
   state: BattleState,
 ): SearingSmiteTurnStartDamageAndSaveEffect | undefined {
   const target = state.combatants.get(targetId);
@@ -3247,7 +2168,7 @@ function searingSmiteActiveEffect(
   );
 }
 
-function searingSmiteSource(
+export function searingSmiteSource(
   session: BattleRuntimeSession,
   sourceProcedureRef: BattleProcedureExecutionRef | undefined,
 ): typeof searingSmiteUnitId {
@@ -3265,7 +2186,7 @@ function searingSmiteSource(
   throw new Error(`${sourceProcedureRef} is not Searing Smite's procedure.`);
 }
 
-function searingSmiteLifecycleProjection(input: {
+export function searingSmiteLifecycleProjection(input: {
   readonly session: BattleRuntimeSession;
   readonly immediateDamage: NonNullable<
     BattleDamageRollHole["spellWeaponDamageRiders"]
@@ -3302,7 +2223,7 @@ function searingSmiteLifecycleProjection(input: {
   };
 }
 
-function searingSmiteDamageProjectionFromRider(
+export function searingSmiteDamageProjectionFromRider(
   session: BattleRuntimeSession,
   rider: NonNullable<BattleDamageRollHole["spellWeaponDamageRiders"]>[number],
 ): SearingSmiteDamageProjection {
@@ -3314,7 +2235,7 @@ function searingSmiteDamageProjectionFromRider(
   });
 }
 
-function searingSmiteTurnStartDamageProjection(
+export function searingSmiteTurnStartDamageProjection(
   session: BattleRuntimeSession,
   hole: BattleSpellTurnStartDamageRollHole,
 ): SearingSmiteDamageProjection {
@@ -3329,7 +2250,7 @@ function searingSmiteTurnStartDamageProjection(
   });
 }
 
-function searingSmiteDamageProjection(input: {
+export function searingSmiteDamageProjection(input: {
   readonly sourceSpellId: typeof searingSmiteUnitId;
   readonly damageType: string;
   readonly dice: number;
@@ -3348,7 +2269,7 @@ function searingSmiteDamageProjection(input: {
   };
 }
 
-function searingSmiteTurnStartSaveProjection(
+export function searingSmiteTurnStartSaveProjection(
   session: BattleRuntimeSession,
   hole: BattleSpellTurnStartSavingThrowOutcomeHole,
 ): SearingSmiteTurnStartSaveProjection {
@@ -3369,7 +2290,7 @@ function searingSmiteTurnStartSaveProjection(
   };
 }
 
-function shillelaghWeaponAttackOverrideProjection(input: {
+export function shillelaghWeaponAttackOverrideProjection(input: {
   readonly session: BattleRuntimeSession;
   readonly attackRoll: BattleAttackRollHole;
   readonly damage: BattleDamageRollHole;
@@ -3398,7 +2319,7 @@ function shillelaghWeaponAttackOverrideProjection(input: {
   };
 }
 
-function shillelaghWeaponAttackOverrideEffect(
+export function shillelaghWeaponAttackOverrideEffect(
   state: BattleState,
 ): ShillelaghWeaponAttackOverrideEffect | undefined {
   const caster = state.combatants.get(casterId);
@@ -3412,7 +2333,7 @@ function shillelaghWeaponAttackOverrideEffect(
   );
 }
 
-function shillelaghEffectWeaponUnitId(
+export function shillelaghEffectWeaponUnitId(
   state: BattleState,
   effect: ShillelaghWeaponAttackOverrideEffect,
 ): ShillelaghQuarterstaffUnitId {
@@ -3429,7 +2350,7 @@ function shillelaghEffectWeaponUnitId(
   );
 }
 
-function shillelaghForceAttackProjection(
+export function shillelaghForceAttackProjection(
   attackRoll: BattleAttackRollHole,
   damage: BattleDamageRollHole,
 ): Pick<
@@ -3477,7 +2398,7 @@ function shillelaghForceAttackProjection(
   };
 }
 
-function trueStrikeSpellHostedWeaponAttackProjection(input: {
+export function trueStrikeSpellHostedWeaponAttackProjection(input: {
   readonly session: BattleRuntimeSession;
   readonly state: BattleState;
   readonly act: PublicActionSpellAct;
@@ -3504,7 +2425,7 @@ function trueStrikeSpellHostedWeaponAttackProjection(input: {
   };
 }
 
-function trueStrikeComponentWeaponObjectId(
+export function trueStrikeComponentWeaponObjectId(
   state: BattleState,
   act: PublicActionSpellAct,
 ): TrueStrikeDaggerObjectId {
@@ -3528,7 +2449,9 @@ function trueStrikeComponentWeaponObjectId(
   );
 }
 
-function trueStrikeWeaponUnitId(state: BattleState): TrueStrikeDaggerUnitId {
+export function trueStrikeWeaponUnitId(
+  state: BattleState,
+): TrueStrikeDaggerUnitId {
   const selectedWeaponUnitId = selectedLoadoutWeaponUnitIdForItem({
     state,
     itemId: trueStrikeDaggerItemId,
@@ -3542,7 +2465,7 @@ function trueStrikeWeaponUnitId(state: BattleState): TrueStrikeDaggerUnitId {
   );
 }
 
-function trueStrikeRadiantAttackProjection(
+export function trueStrikeRadiantAttackProjection(
   attackRoll: BattleAttackRollHole,
   damage: BattleDamageRollHole,
 ): Pick<
@@ -3590,7 +2513,7 @@ function trueStrikeRadiantAttackProjection(
   };
 }
 
-function selectedLoadoutWeaponUnitIdForItem(input: {
+export function selectedLoadoutWeaponUnitIdForItem(input: {
   readonly state: BattleState;
   readonly itemId: string;
   readonly sourceName: "Shillelagh" | "True Strike";
@@ -3611,7 +2534,7 @@ function selectedLoadoutWeaponUnitIdForItem(input: {
   return selectedWeapon.unitId;
 }
 
-function projectLevel1BuffMarkSmiteSelectedIdentityState(
+export function projectLevel1BuffMarkSmiteSelectedIdentityState(
   session: BattleRuntimeSession,
   damageRider:
     | NonNullable<BattleDamageRollHole["spellWeaponDamageRiders"]>[number]
@@ -3688,7 +2611,7 @@ function projectLevel1BuffMarkSmiteSelectedIdentityState(
   };
 }
 
-function falseLifeTemporaryHitPointsProjection(
+export function falseLifeTemporaryHitPointsProjection(
   hole: ScalarBuffTemporaryHitPointsRollHole,
 ): FalseLifeTemporaryHitPointsProjection {
   return {
@@ -3699,7 +2622,7 @@ function falseLifeTemporaryHitPointsProjection(
   };
 }
 
-function temporaryHitPointsSourceSpellId(
+export function temporaryHitPointsSourceSpellId(
   hole: ScalarBuffTemporaryHitPointsRollHole,
 ): TemporaryHitPointsSourceSpellId {
   if (!("spell" in hole)) {
@@ -3710,7 +2633,7 @@ function temporaryHitPointsSourceSpellId(
   );
 }
 
-function heroismEffectsProjection(
+export function heroismEffectsProjection(
   session: BattleRuntimeSession,
 ): HeroismEffectsProjection {
   const state = session.state;
@@ -3743,7 +2666,7 @@ function heroismEffectsProjection(
   };
 }
 
-function heroismFrightenedImmunityCondition(
+export function heroismFrightenedImmunityCondition(
   effect:
     | {
         readonly condition: Condition;
@@ -3759,7 +2682,7 @@ function heroismFrightenedImmunityCondition(
   throw new Error(`Unexpected Heroism immunity condition ${effect.condition}.`);
 }
 
-function heroismSourceSpellId(
+export function heroismSourceSpellId(
   session: BattleRuntimeSession,
   effect:
     | { readonly sourceProcedureRef: BattleProcedureExecutionRef }
@@ -3783,7 +2706,7 @@ function heroismSourceSpellId(
   );
 }
 
-function longstriderSpeedEffectProjection(
+export function longstriderSpeedEffectProjection(
   session: BattleRuntimeSession,
 ): Pick<
   Level1BuffMarkSmiteSelectedIdentityProjection,
@@ -3804,7 +2727,7 @@ function longstriderSpeedEffectProjection(
   };
 }
 
-function longstriderSpeedEffect(state: BattleState):
+export function longstriderSpeedEffect(state: BattleState):
   | {
       readonly target: Exclude<LongstriderSpeedEffectTarget, "none">;
       readonly effect: LongstriderSpeedDeltaEffect;
@@ -3824,7 +2747,7 @@ function longstriderSpeedEffect(state: BattleState):
   return effect === undefined ? undefined : { target: "target", effect };
 }
 
-function longstriderSourceSpellId(
+export function longstriderSourceSpellId(
   session: BattleRuntimeSession,
   effect:
     | { readonly sourceProcedureRef: BattleProcedureExecutionRef }
@@ -3848,7 +2771,7 @@ function longstriderSourceSpellId(
   );
 }
 
-function huntersMarkDamageHoleProjection(
+export function huntersMarkDamageHoleProjection(
   session: BattleRuntimeSession,
   rider:
     | NonNullable<BattleDamageRollHole["spellTargetDamageRiders"]>[number]
@@ -3867,7 +2790,7 @@ function huntersMarkDamageHoleProjection(
 }
 
 // Hunter's Mark and Hex leave the same kind of mark.
-function markFromSpell<
+export function markFromSpell<
   Mark extends { readonly sourceProcedureRef: BattleProcedureExecutionRef },
 >(
   session: BattleRuntimeSession,
@@ -3885,7 +2808,7 @@ function markFromSpell<
     : undefined;
 }
 
-function huntersMarkActiveMarkProjection(
+export function huntersMarkActiveMarkProjection(
   session: BattleRuntimeSession,
 ): HuntersMarkActiveMarkProjection {
   const effect = markFromSpell(
@@ -3910,7 +2833,7 @@ function huntersMarkActiveMarkProjection(
   };
 }
 
-function huntersMarkActiveMarkEffect(
+export function huntersMarkActiveMarkEffect(
   state: BattleState,
 ): HuntersMarkActiveMarkEffect | undefined {
   const caster = state.combatants.get(casterId);
@@ -3924,7 +2847,7 @@ function huntersMarkActiveMarkEffect(
   );
 }
 
-function huntersMarkSourceSpellId(
+export function huntersMarkSourceSpellId(
   session: BattleRuntimeSession,
   effect:
     | { readonly sourceProcedureRef: BattleProcedureExecutionRef }
@@ -3948,7 +2871,7 @@ function huntersMarkSourceSpellId(
   );
 }
 
-function huntersMarkActiveMarkTarget(
+export function huntersMarkActiveMarkTarget(
   effect: Pick<HuntersMarkActiveMarkEffect, "targetCombatantId"> | undefined,
 ): HuntersMarkMarkedTarget {
   if (effect === undefined) {
@@ -3965,7 +2888,7 @@ function huntersMarkActiveMarkTarget(
   );
 }
 
-function huntersMarkConcentrationSourceSpellId(
+export function huntersMarkConcentrationSourceSpellId(
   session: BattleRuntimeSession,
 ): HuntersMarkSourceSpellId {
   const state = session.state;
@@ -3991,7 +2914,7 @@ function huntersMarkConcentrationSourceSpellId(
   );
 }
 
-function huntersMarkActiveMarkTransferKind(
+export function huntersMarkActiveMarkTransferKind(
   effect: Pick<HuntersMarkActiveMarkEffect, "transfer"> | undefined,
 ): HuntersMarkTransferKind {
   if (effect === undefined) {
@@ -4008,7 +2931,7 @@ function huntersMarkActiveMarkTransferKind(
   );
 }
 
-function huntersMarkActiveMarkRetargetTiming(
+export function huntersMarkActiveMarkRetargetTiming(
   effect: Pick<HuntersMarkActiveMarkEffect, "transfer"> | undefined,
 ): HuntersMarkRetargetTiming {
   if (effect === undefined) {
@@ -4022,7 +2945,7 @@ function huntersMarkActiveMarkRetargetTiming(
   );
 }
 
-function hexDamageHoleProjection(
+export function hexDamageHoleProjection(
   session: BattleRuntimeSession,
   rider:
     | NonNullable<BattleDamageRollHole["spellTargetDamageRiders"]>[number]
@@ -4037,7 +2960,7 @@ function hexDamageHoleProjection(
   };
 }
 
-function hexActiveMarkProjection(
+export function hexActiveMarkProjection(
   session: BattleRuntimeSession,
 ): HexActiveMarkProjection {
   const state = session.state;
@@ -4078,7 +3001,7 @@ function hexActiveMarkProjection(
   };
 }
 
-function hexAbilityCheckRollModeFor(
+export function hexAbilityCheckRollModeFor(
   state: BattleState,
   actorId: CombatantId | undefined,
   ability: "str" | "wis",
@@ -4096,7 +3019,7 @@ function hexAbilityCheckRollModeFor(
   throw new Error(`Unexpected Hex ability-check roll mode ${mode}.`);
 }
 
-function hexActiveMarkEffect(
+export function hexActiveMarkEffect(
   state: BattleState,
 ): HexActiveMarkEffect | undefined {
   const caster = state.combatants.get(casterId);
@@ -4110,7 +3033,7 @@ function hexActiveMarkEffect(
   );
 }
 
-function hexSourceSpellId(
+export function hexSourceSpellId(
   session: BattleRuntimeSession,
   effect:
     | { readonly sourceProcedureRef: BattleProcedureExecutionRef }
@@ -4134,7 +3057,7 @@ function hexSourceSpellId(
   );
 }
 
-function hexActiveMarkTarget(
+export function hexActiveMarkTarget(
   effect: Pick<HexActiveMarkEffect, "targetCombatantId"> | undefined,
 ): HexMarkedTarget {
   if (effect === undefined) {
@@ -4151,7 +3074,7 @@ function hexActiveMarkTarget(
   );
 }
 
-function hexAbilityCheckAbility(
+export function hexAbilityCheckAbility(
   effect: Pick<HexActiveMarkEffect, "abilityCheckBehavior"> | undefined,
 ): HexAbilityCheckAbility {
   if (effect === undefined || effect.abilityCheckBehavior.kind === "none") {
@@ -4166,7 +3089,7 @@ function hexAbilityCheckAbility(
   throw new Error("Unexpected Hex ability check behavior.");
 }
 
-function hexActiveMarkTransferKind(
+export function hexActiveMarkTransferKind(
   effect: Pick<HexActiveMarkEffect, "transfer"> | undefined,
 ): HexTransferKind {
   if (effect === undefined) {
@@ -4181,7 +3104,7 @@ function hexActiveMarkTransferKind(
   throw new Error(`Unexpected Hex transfer kind ${effect.transfer.kind}.`);
 }
 
-function hexActiveMarkRetargetTiming(
+export function hexActiveMarkRetargetTiming(
   effect: Pick<HexActiveMarkEffect, "transfer"> | undefined,
 ): HexRetargetTiming {
   if (effect === undefined) {
@@ -4195,20 +3118,14 @@ function hexActiveMarkRetargetTiming(
   );
 }
 
-function isDamageRiderSourceSpellId(
-  value: string,
-): value is Exclude<DamageRiderSourceSpellId, "none"> {
-  return damageRiderSourceSpellIds.some((spellId) => spellId === value);
-}
-
-function snapshotHasCondition(
+export function snapshotHasCondition(
   conditions: readonly Condition[],
   condition: Condition,
 ): boolean {
   return conditions.includes(condition);
 }
 
-function divineFavorActiveRiderCount(state: BattleState): number {
+export function divineFavorActiveRiderCount(state: BattleState): number {
   return (
     state.combatants
       .get(casterId)
@@ -4220,7 +3137,7 @@ function divineFavorActiveRiderCount(state: BattleState): number {
   );
 }
 
-function level1SlotsRemaining(state: BattleState): number {
+export function level1SlotsRemaining(state: BattleState): number {
   const actor = state.combatants.get(casterId);
   if (actor?.origin.kind !== "character") {
     throw new Error("Expected character spellcaster.");
@@ -4229,880 +3146,4 @@ function level1SlotsRemaining(state: BattleState): number {
     (candidate) => Number(candidate.spellLevel) === 1,
   );
   return slot === undefined ? 0 : Number(slot.count) - Number(slot.expended);
-}
-
-function normalizeLevel1BuffMarkSmiteSelectedIdentityQuintState(
-  raw: unknown,
-): Level1BuffMarkSmiteSelectedIdentityProjection {
-  const state = quintRecordField(quintStateRecord(raw), "qState");
-  const protocol = decodeWitnessProtocolState({
-    state,
-    protocolField: "protocol",
-    noInvalidReason: "",
-    decodeHole: level1BuffMarkSmiteUnexpectedHole,
-  });
-  if (protocol.holes.length !== 0) {
-    throw new Error(
-      "Expected level-1 buff/mark/smite witness holes to be empty.",
-    );
-  }
-  const scenarioResult = mbtLastResult(state["qScenarioOutcome"]);
-  assertWitnessProtocolConsistentWithScenario({
-    label: "level-1 buff/mark/smite selected identity",
-    scenarioOutcome: scenarioResult,
-    protocol,
-  });
-  return {
-    divineFavorActiveRiderCount: numberFromQuintInt(
-      state["qDivineFavorActiveRiderCount"],
-      "qDivineFavorActiveRiderCount",
-    ),
-    targetHp: numberFromQuintInt(state["qTargetHp"], "qTargetHp"),
-    longstriderTargetSpeedFeet: numberFromQuintInt(
-      state["qLongstriderTargetSpeedFeet"],
-      "qLongstriderTargetSpeedFeet",
-    ),
-    longstriderSpeedEffectSourceSpellId: longstriderSourceSpellIdFromQuint(
-      state["qLongstriderSpeedEffectSourceSpellId"],
-    ),
-    longstriderSpeedEffectTarget: longstriderSpeedEffectTargetFromQuint(
-      state["qLongstriderSpeedEffectTarget"],
-    ),
-    longstriderSpeedDeltaFeet: numberFromQuintInt(
-      state["qLongstriderSpeedDeltaFeet"],
-      "qLongstriderSpeedDeltaFeet",
-    ),
-    casterTempHp: numberFromQuintInt(state["qCasterTempHp"], "qCasterTempHp"),
-    casterFrightened: booleanField(state, "qCasterFrightened"),
-    spellSlotSpentThisTurn: booleanField(state, "qSpellSlotSpentThisTurn"),
-    level1SlotsRemaining: numberFromQuintInt(
-      state["qLevel1SlotsRemaining"],
-      "qLevel1SlotsRemaining",
-    ),
-    damageRiderSourceSpellId: damageRiderSourceSpellIdFromQuint(
-      state["qDamageRiderSourceSpellId"],
-    ),
-    damageRiderDamageType: damageRiderDamageType(
-      state["qDamageRiderDamageType"],
-    ),
-    damageRiderDice: numberFromQuintInt(
-      state["qDamageRiderDice"],
-      "qDamageRiderDice",
-    ),
-    damageRiderDieSize: numberFromQuintInt(
-      state["qDamageRiderDieSize"],
-      "qDamageRiderDieSize",
-    ),
-    temporaryHitPointsSourceSpellId: temporaryHitPointsSourceSpellIdFromQuint(
-      state["qTemporaryHitPointsSourceSpellId"],
-    ),
-    temporaryHitPointsDice: numberFromQuintInt(
-      state["qTemporaryHitPointsDice"],
-      "qTemporaryHitPointsDice",
-    ),
-    temporaryHitPointsDieSize: numberFromQuintInt(
-      state["qTemporaryHitPointsDieSize"],
-      "qTemporaryHitPointsDieSize",
-    ),
-    temporaryHitPointsFlat: numberFromQuintInt(
-      state["qTemporaryHitPointsFlat"],
-      "qTemporaryHitPointsFlat",
-    ),
-    frightenedImmunitySourceSpellId: heroismSourceSpellIdFromQuint(
-      state["qFrightenedImmunitySourceSpellId"],
-    ),
-    frightenedImmunityCondition: frightenedImmunityConditionFromQuint(
-      state["qFrightenedImmunityCondition"],
-    ),
-    turnStartTemporaryHitPointsSourceSpellId: heroismSourceSpellIdFromQuint(
-      state["qTurnStartTemporaryHitPointsSourceSpellId"],
-    ),
-    turnStartTemporaryHitPointsAmount: numberFromQuintInt(
-      state["qTurnStartTemporaryHitPointsAmount"],
-      "qTurnStartTemporaryHitPointsAmount",
-    ),
-    ensnaringStrikeRestrainedBeforeEscape: booleanField(
-      state,
-      "qEnsnaringStrikeRestrainedBeforeEscape",
-    ),
-    targetRestrained: booleanField(state, "qTargetRestrained"),
-    casterConcentrating: booleanField(state, "qCasterConcentrating"),
-    ensnaringStrikeSaveSourceSpellId: ensnaringStrikeSourceSpellIdFromQuint(
-      state["qEnsnaringStrikeSaveSourceSpellId"],
-    ),
-    ensnaringStrikeSaveAbility: strengthAbilityFromQuint(
-      state["qEnsnaringStrikeSaveAbility"],
-      "saving throw",
-    ),
-    turnStartDamageSourceSpellId: ensnaringStrikeSourceSpellIdFromQuint(
-      state["qTurnStartDamageSourceSpellId"],
-    ),
-    turnStartDamageDamageType: turnStartDamageDamageType(
-      state["qTurnStartDamageDamageType"],
-    ),
-    turnStartDamageDice: numberFromQuintInt(
-      state["qTurnStartDamageDice"],
-      "qTurnStartDamageDice",
-    ),
-    turnStartDamageDieSize: numberFromQuintInt(
-      state["qTurnStartDamageDieSize"],
-      "qTurnStartDamageDieSize",
-    ),
-    escapeCheckAbility: strengthAbilityFromQuint(
-      state["qEscapeCheckAbility"],
-      "escape check",
-    ),
-    escapeCheckSkill: athleticsSkillFromQuint(state["qEscapeCheckSkill"]),
-    huntersMarkDamageHoleSourceSpellId: huntersMarkSourceSpellIdFromQuint(
-      state["qHuntersMarkDamageHoleSourceSpellId"],
-    ),
-    huntersMarkDamageHoleDamageType: huntersMarkDamageTypeFromQuint(
-      state["qHuntersMarkDamageHoleDamageType"],
-    ),
-    huntersMarkDamageHoleDice: numberFromQuintInt(
-      state["qHuntersMarkDamageHoleDice"],
-      "qHuntersMarkDamageHoleDice",
-    ),
-    huntersMarkDamageHoleDieSize: numberFromQuintInt(
-      state["qHuntersMarkDamageHoleDieSize"],
-      "qHuntersMarkDamageHoleDieSize",
-    ),
-    huntersMarkActiveMarkSourceSpellId: huntersMarkSourceSpellIdFromQuint(
-      state["qHuntersMarkActiveMarkSourceSpellId"],
-    ),
-    huntersMarkActiveMarkTarget: huntersMarkMarkedTargetFromQuint(
-      state["qHuntersMarkActiveMarkTarget"],
-    ),
-    huntersMarkConcentrationSourceSpellId: huntersMarkSourceSpellIdFromQuint(
-      state["qHuntersMarkConcentrationSourceSpellId"],
-    ),
-    huntersMarkTransferKindOnDropTurn: huntersMarkTransferKindFromQuint(
-      state["qHuntersMarkTransferKindOnDropTurn"],
-    ),
-    huntersMarkActiveMarkTransferKind: huntersMarkTransferKindFromQuint(
-      state["qHuntersMarkActiveMarkTransferKind"],
-    ),
-    huntersMarkActiveMarkRetargetTiming: huntersMarkRetargetTimingFromQuint(
-      state["qHuntersMarkActiveMarkRetargetTiming"],
-    ),
-    huntersMarkTransferVisibleOnDropTurn: booleanField(
-      state,
-      "qHuntersMarkTransferVisibleOnDropTurn",
-    ),
-    hexDamageHoleSourceSpellId: hexSourceSpellIdFromQuint(
-      state["qHexDamageHoleSourceSpellId"],
-    ),
-    hexDamageHoleDamageType: hexDamageTypeFromQuint(
-      state["qHexDamageHoleDamageType"],
-    ),
-    hexDamageHoleDice: numberFromQuintInt(
-      state["qHexDamageHoleDice"],
-      "qHexDamageHoleDice",
-    ),
-    hexDamageHoleDieSize: numberFromQuintInt(
-      state["qHexDamageHoleDieSize"],
-      "qHexDamageHoleDieSize",
-    ),
-    hexActiveMarkSourceSpellId: hexSourceSpellIdFromQuint(
-      state["qHexActiveMarkSourceSpellId"],
-    ),
-    hexActiveMarkTarget: hexMarkedTargetFromQuint(
-      state["qHexActiveMarkTarget"],
-    ),
-    hexAbilityCheckAbility: hexAbilityFromQuint(
-      state["qHexAbilityCheckAbility"],
-    ),
-    hexMatchingTargetAbilityRollMode: hexAbilityCheckRollModeFromQuint(
-      state["qHexMatchingTargetAbilityRollMode"],
-    ),
-    hexNonmatchingAbilityRollMode: hexAbilityCheckRollModeFromQuint(
-      state["qHexNonmatchingAbilityRollMode"],
-    ),
-    hexNonmarkedActorAbilityRollMode: hexAbilityCheckRollModeFromQuint(
-      state["qHexNonmarkedActorAbilityRollMode"],
-    ),
-    hexAfterCleanupAbilityRollMode: hexAbilityCheckRollModeFromQuint(
-      state["qHexAfterCleanupAbilityRollMode"],
-    ),
-    hexTransferKindOnDropTurn: hexTransferKindFromQuint(
-      state["qHexTransferKindOnDropTurn"],
-    ),
-    hexActiveMarkTransferKind: hexTransferKindFromQuint(
-      state["qHexActiveMarkTransferKind"],
-    ),
-    hexActiveMarkRetargetTiming: hexRetargetTimingFromQuint(
-      state["qHexActiveMarkRetargetTiming"],
-    ),
-    hexTransferVisibleOnDropTurn: booleanField(
-      state,
-      "qHexTransferVisibleOnDropTurn",
-    ),
-    searingSmiteLifecycle: searingSmiteLifecycleFromQuint(state),
-    shillelaghWeaponAttackOverride:
-      shillelaghWeaponAttackOverrideFromQuint(state),
-    trueStrikeSpellHostedWeaponAttack:
-      trueStrikeSpellHostedWeaponAttackFromQuint(state),
-    lastResult: scenarioResult,
-  };
-}
-
-function level1BuffMarkSmiteUnexpectedHole(raw: unknown): never {
-  throw new Error(
-    `Unexpected level-1 buff/mark/smite witness hole ${String(raw)}.`,
-  );
-}
-
-function damageRiderSourceSpellIdFromQuint(
-  raw: unknown,
-): Level1BuffMarkSmiteSelectedIdentityProjection["damageRiderSourceSpellId"] {
-  if (raw === "none") {
-    return raw;
-  }
-  if (typeof raw === "string" && isDamageRiderSourceSpellId(raw)) {
-    return raw;
-  }
-  throw new Error(`Unexpected damage rider source spell id ${String(raw)}.`);
-}
-
-function damageRiderDamageType(
-  raw: unknown,
-): Level1BuffMarkSmiteSelectedIdentityProjection["damageRiderDamageType"] {
-  if (raw === "radiant" || raw === "none") {
-    return raw;
-  }
-  throw new Error(`Unexpected damage rider damage type ${String(raw)}.`);
-}
-
-function temporaryHitPointsSourceSpellIdFromQuint(
-  raw: unknown,
-): TemporaryHitPointsSourceSpellId {
-  if (raw === "none" || raw === falseLifeUnitId) {
-    return raw;
-  }
-  throw new Error(
-    `Unexpected Temporary Hit Points source spell id ${String(raw)}.`,
-  );
-}
-
-function heroismSourceSpellIdFromQuint(raw: unknown): HeroismSourceSpellId {
-  if (raw === "none" || raw === heroismUnitId) {
-    return raw;
-  }
-  throw new Error(`Unexpected Heroism source spell id ${String(raw)}.`);
-}
-
-function longstriderSourceSpellIdFromQuint(
-  raw: unknown,
-): LongstriderSourceSpellId {
-  if (raw === "none" || raw === longstriderUnitId) {
-    return raw;
-  }
-  throw new Error(`Unexpected Longstrider source spell id ${String(raw)}.`);
-}
-
-function longstriderSpeedEffectTargetFromQuint(
-  raw: unknown,
-): LongstriderSpeedEffectTarget {
-  if (raw === "target" || raw === "none") {
-    return raw;
-  }
-  throw new Error(`Unexpected Longstrider speed target ${String(raw)}.`);
-}
-
-function frightenedImmunityConditionFromQuint(
-  raw: unknown,
-): Level1BuffMarkSmiteSelectedIdentityProjection["frightenedImmunityCondition"] {
-  if (raw === "frightened" || raw === "none") {
-    return raw;
-  }
-  throw new Error(`Unexpected Frightened immunity condition ${String(raw)}.`);
-}
-
-function ensnaringStrikeSourceSpellIdFromQuint(
-  raw: unknown,
-): EnsnaringStrikeSourceSpellId {
-  if (raw === "none" || raw === ensnaringStrikeUnitId) {
-    return raw;
-  }
-  throw new Error(
-    `Unexpected Ensnaring Strike source spell id ${String(raw)}.`,
-  );
-}
-
-function strengthAbilityFromQuint(raw: unknown, label: string): "str" | "none" {
-  if (raw === "str" || raw === "none") {
-    return raw;
-  }
-  throw new Error(
-    `Unexpected Ensnaring Strike ${label} ability ${String(raw)}.`,
-  );
-}
-
-function turnStartDamageDamageType(
-  raw: unknown,
-): Level1BuffMarkSmiteSelectedIdentityProjection["turnStartDamageDamageType"] {
-  if (raw === "piercing" || raw === "none") {
-    return raw;
-  }
-  throw new Error(`Unexpected turn-start damage type ${String(raw)}.`);
-}
-
-function athleticsSkillFromQuint(raw: unknown): "athletics" | "none" {
-  if (raw === "athletics" || raw === "none") {
-    return raw;
-  }
-  throw new Error(`Unexpected escape check skill ${String(raw)}.`);
-}
-
-function huntersMarkSourceSpellIdFromQuint(
-  raw: unknown,
-): HuntersMarkSourceSpellId {
-  if (raw === "none" || raw === huntersMarkUnitId) {
-    return raw;
-  }
-  throw new Error(`Unexpected Hunter's Mark source spell id ${String(raw)}.`);
-}
-
-function huntersMarkDamageTypeFromQuint(
-  raw: unknown,
-): Level1BuffMarkSmiteSelectedIdentityProjection["huntersMarkDamageHoleDamageType"] {
-  if (raw === "force" || raw === "none") {
-    return raw;
-  }
-  throw new Error(`Unexpected Hunter's Mark damage type ${String(raw)}.`);
-}
-
-function huntersMarkMarkedTargetFromQuint(
-  raw: unknown,
-): HuntersMarkMarkedTarget {
-  if (raw === "target" || raw === "transferTarget" || raw === "none") {
-    return raw;
-  }
-  throw new Error(`Unexpected Hunter's Mark target ${String(raw)}.`);
-}
-
-function huntersMarkTransferKindFromQuint(
-  raw: unknown,
-): HuntersMarkTransferKind {
-  if (raw === "awaitingTargetDrop" || raw === "available" || raw === "none") {
-    return raw;
-  }
-  throw new Error(`Unexpected Hunter's Mark transfer kind ${String(raw)}.`);
-}
-
-function huntersMarkRetargetTimingFromQuint(
-  raw: unknown,
-): HuntersMarkRetargetTiming {
-  if (raw === "sameTurn" || raw === "none") {
-    return raw;
-  }
-  throw new Error(`Unexpected Hunter's Mark retarget timing ${String(raw)}.`);
-}
-
-function hexSourceSpellIdFromQuint(raw: unknown): HexSourceSpellId {
-  if (raw === "none" || raw === hexUnitId) {
-    return raw;
-  }
-  throw new Error(`Unexpected Hex source spell id ${String(raw)}.`);
-}
-
-function hexDamageTypeFromQuint(
-  raw: unknown,
-): Level1BuffMarkSmiteSelectedIdentityProjection["hexDamageHoleDamageType"] {
-  if (raw === "necrotic" || raw === "none") {
-    return raw;
-  }
-  throw new Error(`Unexpected Hex damage type ${String(raw)}.`);
-}
-
-function hexMarkedTargetFromQuint(raw: unknown): HexMarkedTarget {
-  if (raw === "target" || raw === "transferTarget" || raw === "none") {
-    return raw;
-  }
-  throw new Error(`Unexpected Hex marked target ${String(raw)}.`);
-}
-
-function hexAbilityFromQuint(raw: unknown): HexAbilityCheckAbility {
-  if (raw === "wis" || raw === "none") {
-    return raw;
-  }
-  throw new Error(`Unexpected Hex ability ${String(raw)}.`);
-}
-
-function hexAbilityCheckRollModeFromQuint(
-  raw: unknown,
-): HexAbilityCheckRollMode {
-  if (raw === "disadvantage" || raw === "normal" || raw === "none") {
-    return raw;
-  }
-  throw new Error(`Unexpected Hex ability-check roll mode ${String(raw)}.`);
-}
-
-function hexTransferKindFromQuint(raw: unknown): HexTransferKind {
-  if (
-    raw === "awaitingTargetDrop" ||
-    raw === "availableAfterTurn" ||
-    raw === "none"
-  ) {
-    return raw;
-  }
-  throw new Error(`Unexpected Hex transfer kind ${String(raw)}.`);
-}
-
-function hexRetargetTimingFromQuint(raw: unknown): HexRetargetTiming {
-  if (raw === "laterTurn" || raw === "none") {
-    return raw;
-  }
-  throw new Error(`Unexpected Hex retarget timing ${String(raw)}.`);
-}
-
-function searingSmiteLifecycleFromQuint(
-  state: Readonly<Record<string, unknown>>,
-): SearingSmiteLifecycleProjection {
-  const immediateSource = state["qSearingSmiteImmediateDamageSourceSpellId"];
-  if (immediateSource === "none") {
-    assertSearingSmiteNoLifecycleFromQuint(state);
-    return { tag: "none" };
-  }
-  return {
-    tag: "afterHitTimedDamageAndSaveCleanup",
-    immediateDamage: {
-      sourceSpellId: searingSmiteRequiredSourceSpellIdFromQuint(
-        immediateSource,
-        "immediate damage",
-      ),
-      damageType: searingSmiteRequiredDamageTypeFromQuint(
-        state["qSearingSmiteImmediateDamageDamageType"],
-        "immediate damage",
-      ),
-      dice: numberFromQuintInt(
-        state["qSearingSmiteImmediateDamageDice"],
-        "qSearingSmiteImmediateDamageDice",
-      ),
-      dieSize: numberFromQuintInt(
-        state["qSearingSmiteImmediateDamageDieSize"],
-        "qSearingSmiteImmediateDamageDieSize",
-      ),
-    },
-    activeBeforeSuccessfulSave: searingSmiteRequiredBooleanFromQuint(
-      state,
-      "qSearingSmiteActiveBeforeSuccessfulSave",
-      true,
-    ),
-    turnStartDamage: {
-      sourceSpellId: searingSmiteRequiredSourceSpellIdFromQuint(
-        state["qSearingSmiteTurnStartDamageSourceSpellId"],
-        "turn-start damage",
-      ),
-      damageType: searingSmiteRequiredDamageTypeFromQuint(
-        state["qSearingSmiteTurnStartDamageDamageType"],
-        "turn-start damage",
-      ),
-      dice: numberFromQuintInt(
-        state["qSearingSmiteTurnStartDamageDice"],
-        "qSearingSmiteTurnStartDamageDice",
-      ),
-      dieSize: numberFromQuintInt(
-        state["qSearingSmiteTurnStartDamageDieSize"],
-        "qSearingSmiteTurnStartDamageDieSize",
-      ),
-    },
-    turnStartSave: {
-      sourceSpellId: searingSmiteRequiredSourceSpellIdFromQuint(
-        state["qSearingSmiteTurnStartSaveSourceSpellId"],
-        "turn-start save",
-      ),
-      ability: searingSmiteRequiredSaveAbilityFromQuint(
-        state["qSearingSmiteTurnStartSaveAbility"],
-      ),
-      successEnds: searingSmiteRequiredSaveSuccessEndsFromQuint(
-        state["qSearingSmiteTurnStartSaveSuccessEnds"],
-      ),
-    },
-    activeAfterSuccessfulSave: searingSmiteRequiredBooleanFromQuint(
-      state,
-      "qSearingSmiteActiveAfterSuccessfulSave",
-      false,
-    ),
-  };
-}
-
-function assertSearingSmiteNoLifecycleFromQuint(
-  state: Readonly<Record<string, unknown>>,
-): void {
-  assertQuintField(
-    state["qSearingSmiteImmediateDamageDamageType"],
-    "none",
-    "qSearingSmiteImmediateDamageDamageType",
-  );
-  assertQuintIntField(state, "qSearingSmiteImmediateDamageDice", 0);
-  assertQuintIntField(state, "qSearingSmiteImmediateDamageDieSize", 0);
-  assertQuintField(
-    state["qSearingSmiteActiveBeforeSuccessfulSave"],
-    false,
-    "qSearingSmiteActiveBeforeSuccessfulSave",
-  );
-  assertQuintField(
-    state["qSearingSmiteTurnStartDamageSourceSpellId"],
-    "none",
-    "qSearingSmiteTurnStartDamageSourceSpellId",
-  );
-  assertQuintField(
-    state["qSearingSmiteTurnStartDamageDamageType"],
-    "none",
-    "qSearingSmiteTurnStartDamageDamageType",
-  );
-  assertQuintIntField(state, "qSearingSmiteTurnStartDamageDice", 0);
-  assertQuintIntField(state, "qSearingSmiteTurnStartDamageDieSize", 0);
-  assertQuintField(
-    state["qSearingSmiteTurnStartSaveSourceSpellId"],
-    "none",
-    "qSearingSmiteTurnStartSaveSourceSpellId",
-  );
-  assertQuintField(
-    state["qSearingSmiteTurnStartSaveAbility"],
-    "none",
-    "qSearingSmiteTurnStartSaveAbility",
-  );
-  assertQuintField(
-    state["qSearingSmiteTurnStartSaveSuccessEnds"],
-    "none",
-    "qSearingSmiteTurnStartSaveSuccessEnds",
-  );
-  assertQuintField(
-    state["qSearingSmiteActiveAfterSuccessfulSave"],
-    false,
-    "qSearingSmiteActiveAfterSuccessfulSave",
-  );
-}
-
-function searingSmiteRequiredSourceSpellIdFromQuint(
-  raw: unknown,
-  label: string,
-): typeof searingSmiteUnitId {
-  if (raw === searingSmiteUnitId) {
-    return raw;
-  }
-  throw new Error(
-    `Unexpected Searing Smite ${label} source spell id ${String(raw)}.`,
-  );
-}
-
-function searingSmiteRequiredDamageTypeFromQuint(
-  raw: unknown,
-  label: string,
-): "fire" {
-  if (raw === "fire") {
-    return raw;
-  }
-  throw new Error(
-    `Unexpected Searing Smite ${label} damage type ${String(raw)}.`,
-  );
-}
-
-function searingSmiteRequiredSaveAbilityFromQuint(raw: unknown): "con" {
-  if (raw === "con") {
-    return raw;
-  }
-  throw new Error(
-    `Unexpected Searing Smite turn-start save ability ${String(raw)}.`,
-  );
-}
-
-function searingSmiteRequiredSaveSuccessEndsFromQuint(raw: unknown): "spell" {
-  if (raw === "spell") {
-    return raw;
-  }
-  throw new Error(
-    `Unexpected Searing Smite turn-start save success end ${String(raw)}.`,
-  );
-}
-
-function searingSmiteRequiredBooleanFromQuint<const T extends boolean>(
-  state: Readonly<Record<string, unknown>>,
-  field: string,
-  expected: T,
-): T {
-  const value = booleanField(state, field);
-  if (value === expected) {
-    return expected;
-  }
-  throw new Error(`Expected Quint field ${field} to be ${String(expected)}.`);
-}
-
-function assertQuintIntField(
-  state: Readonly<Record<string, unknown>>,
-  field: string,
-  expected: number,
-): void {
-  const value = numberFromQuintInt(state[field], field);
-  if (value !== expected) {
-    throw new Error(`Expected Quint field ${field} to be ${expected}.`);
-  }
-}
-
-function assertQuintField(
-  raw: unknown,
-  expected: string | boolean,
-  field: string,
-): void {
-  if (raw !== expected) {
-    throw new Error(`Expected Quint field ${field} to be ${String(expected)}.`);
-  }
-}
-
-function shillelaghWeaponAttackOverrideFromQuint(
-  state: Readonly<Record<string, unknown>>,
-): ShillelaghWeaponAttackOverrideProjection {
-  const source = state["qShillelaghOverrideSourceSpellId"];
-  if (source === "none") {
-    assertShillelaghNoWeaponAttackOverrideFromQuint(state);
-    return { tag: "none" };
-  }
-  return {
-    tag: "quarterstaffForceAttack",
-    sourceSpellId: shillelaghRequiredSourceSpellIdFromQuint(source),
-    weaponUnitId: shillelaghWeaponUnitIdFromQuint(
-      state["qShillelaghOverrideWeaponUnitId"],
-    ),
-    spellcastingAbilityModifier: numberFromQuintInt(
-      state["qShillelaghSpellcastingAbilityModifier"],
-      "qShillelaghSpellcastingAbilityModifier",
-    ),
-    effectAttackBonus: numberFromQuintInt(
-      state["qShillelaghOverrideAttackBonus"],
-      "qShillelaghOverrideAttackBonus",
-    ),
-    effectDamageDice: numberFromQuintInt(
-      state["qShillelaghOverrideDamageDice"],
-      "qShillelaghOverrideDamageDice",
-    ),
-    effectDamageDieSize: numberFromQuintInt(
-      state["qShillelaghOverrideDamageDieSize"],
-      "qShillelaghOverrideDamageDieSize",
-    ),
-    attackName: shillelaghForceAttackNameFromQuint(
-      state["qShillelaghForceAttackName"],
-    ),
-    attackBonus: numberFromQuintInt(
-      state["qShillelaghForceAttackBonus"],
-      "qShillelaghForceAttackBonus",
-    ),
-    damageType: shillelaghForceDamageTypeFromQuint(
-      state["qShillelaghForceDamageType"],
-    ),
-    damageDice: numberFromQuintInt(
-      state["qShillelaghForceDamageDice"],
-      "qShillelaghForceDamageDice",
-    ),
-    damageDieSize: numberFromQuintInt(
-      state["qShillelaghForceDamageDieSize"],
-      "qShillelaghForceDamageDieSize",
-    ),
-    damageModifier: numberFromQuintInt(
-      state["qShillelaghForceDamageModifier"],
-      "qShillelaghForceDamageModifier",
-    ),
-  };
-}
-
-function assertShillelaghNoWeaponAttackOverrideFromQuint(
-  state: Readonly<Record<string, unknown>>,
-): void {
-  assertQuintField(
-    state["qShillelaghOverrideWeaponUnitId"],
-    "none",
-    "qShillelaghOverrideWeaponUnitId",
-  );
-  assertQuintIntField(state, "qShillelaghSpellcastingAbilityModifier", 0);
-  assertQuintIntField(state, "qShillelaghOverrideAttackBonus", 0);
-  assertQuintIntField(state, "qShillelaghOverrideDamageDice", 0);
-  assertQuintIntField(state, "qShillelaghOverrideDamageDieSize", 0);
-  assertQuintField(
-    state["qShillelaghForceAttackName"],
-    "none",
-    "qShillelaghForceAttackName",
-  );
-  assertQuintIntField(state, "qShillelaghForceAttackBonus", 0);
-  assertQuintField(
-    state["qShillelaghForceDamageType"],
-    "none",
-    "qShillelaghForceDamageType",
-  );
-  assertQuintIntField(state, "qShillelaghForceDamageDice", 0);
-  assertQuintIntField(state, "qShillelaghForceDamageDieSize", 0);
-  assertQuintIntField(state, "qShillelaghForceDamageModifier", 0);
-}
-
-function shillelaghRequiredSourceSpellIdFromQuint(
-  raw: unknown,
-): typeof shillelaghUnitId {
-  if (raw === shillelaghUnitId) {
-    return raw;
-  }
-  throw new Error(`Unexpected Shillelagh source spell id ${String(raw)}.`);
-}
-
-function shillelaghWeaponUnitIdFromQuint(
-  raw: unknown,
-): ShillelaghQuarterstaffUnitId {
-  if (raw === shillelaghQuarterstaffUnitId) {
-    return shillelaghQuarterstaffUnitId;
-  }
-  throw new Error(`Unexpected Shillelagh weapon Unit id ${String(raw)}.`);
-}
-
-function shillelaghForceAttackNameFromQuint(
-  raw: unknown,
-): Exclude<ShillelaghForceAttackName, "none"> {
-  if (raw === shillelaghQuarterstaffForceAttackName) {
-    return raw;
-  }
-  throw new Error(`Unexpected Shillelagh force attack ${String(raw)}.`);
-}
-
-function shillelaghForceDamageTypeFromQuint(raw: unknown): "force" {
-  if (raw === "force") {
-    return raw;
-  }
-  throw new Error(`Unexpected Shillelagh damage type ${String(raw)}.`);
-}
-
-function trueStrikeSpellHostedWeaponAttackFromQuint(
-  state: Readonly<Record<string, unknown>>,
-): TrueStrikeSpellHostedWeaponAttackProjection {
-  const source = state["qTrueStrikeSourceSpellId"];
-  if (source === "none") {
-    assertTrueStrikeNoSpellHostedWeaponAttackFromQuint(state);
-    return { tag: "none" };
-  }
-  return {
-    tag: "materialDaggerRadiantAttack",
-    sourceSpellId: trueStrikeRequiredSourceSpellIdFromQuint(source),
-    componentWeaponObjectId: trueStrikeComponentWeaponObjectIdFromQuint(
-      state["qTrueStrikeComponentWeaponItemId"],
-    ),
-    weaponUnitId: trueStrikeWeaponUnitIdFromQuint(
-      state["qTrueStrikeWeaponUnitId"],
-    ),
-    attackName: trueStrikeAttackNameFromQuint(state["qTrueStrikeAttackName"]),
-    attackBonus: numberFromQuintInt(
-      state["qTrueStrikeAttackBonus"],
-      "qTrueStrikeAttackBonus",
-    ),
-    damageType: trueStrikeDamageTypeFromQuint(state["qTrueStrikeDamageType"]),
-    damageDice: numberFromQuintInt(
-      state["qTrueStrikeDamageDice"],
-      "qTrueStrikeDamageDice",
-    ),
-    damageDieSize: numberFromQuintInt(
-      state["qTrueStrikeDamageDieSize"],
-      "qTrueStrikeDamageDieSize",
-    ),
-    damageModifier: numberFromQuintInt(
-      state["qTrueStrikeDamageModifier"],
-      "qTrueStrikeDamageModifier",
-    ),
-  };
-}
-
-function assertTrueStrikeNoSpellHostedWeaponAttackFromQuint(
-  state: Readonly<Record<string, unknown>>,
-): void {
-  assertQuintField(
-    state["qTrueStrikeComponentWeaponItemId"],
-    "none",
-    "qTrueStrikeComponentWeaponItemId",
-  );
-  assertQuintField(
-    state["qTrueStrikeWeaponUnitId"],
-    "none",
-    "qTrueStrikeWeaponUnitId",
-  );
-  assertQuintField(
-    state["qTrueStrikeAttackName"],
-    "none",
-    "qTrueStrikeAttackName",
-  );
-  assertQuintIntField(state, "qTrueStrikeAttackBonus", 0);
-  assertQuintField(
-    state["qTrueStrikeDamageType"],
-    "none",
-    "qTrueStrikeDamageType",
-  );
-  assertQuintIntField(state, "qTrueStrikeDamageDice", 0);
-  assertQuintIntField(state, "qTrueStrikeDamageDieSize", 0);
-  assertQuintIntField(state, "qTrueStrikeDamageModifier", 0);
-}
-
-function trueStrikeRequiredSourceSpellIdFromQuint(
-  raw: unknown,
-): typeof trueStrikeUnitId {
-  if (raw === trueStrikeUnitId) {
-    return raw;
-  }
-  throw new Error(`Unexpected True Strike source spell id ${String(raw)}.`);
-}
-
-function trueStrikeComponentWeaponObjectIdFromQuint(
-  raw: unknown,
-): TrueStrikeDaggerObjectId {
-  if (raw === trueStrikeDaggerItemId) {
-    return trueStrikeDaggerObjectId;
-  }
-  throw new Error(
-    `Unexpected True Strike component weapon item ${String(raw)}.`,
-  );
-}
-
-function trueStrikeWeaponUnitIdFromQuint(raw: unknown): TrueStrikeDaggerUnitId {
-  if (raw === trueStrikeDaggerUnitId) {
-    return trueStrikeDaggerUnitId;
-  }
-  throw new Error(`Unexpected True Strike weapon Unit id ${String(raw)}.`);
-}
-
-function trueStrikeAttackNameFromQuint(
-  raw: unknown,
-): Exclude<TrueStrikeDaggerAttackName, "none"> {
-  if (raw === trueStrikeDaggerAttackName) {
-    return raw;
-  }
-  throw new Error(`Unexpected True Strike attack name ${String(raw)}.`);
-}
-
-function trueStrikeDamageTypeFromQuint(raw: unknown): "radiant" {
-  if (raw === "radiant") {
-    return raw;
-  }
-  throw new Error(`Unexpected True Strike damage type ${String(raw)}.`);
-}
-
-const LEVEL1_BUFF_MARK_SMITE_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG: Readonly<
-  Record<string, Level1BuffMarkSmiteSelectedIdentityProjection["lastResult"]>
-> = {
-  Init: "init",
-  DivineFavor: "divineFavor",
-  DivineSmite: "divineSmite",
-  EnsnaringStrike: "ensnaringStrike",
-  FalseLife: "falseLife",
-  Heroism: "heroism",
-  HuntersMark: "huntersMark",
-  Hex: "hex",
-  Longstrider: "longstrider",
-  SearingSmite: "searingSmite",
-  Shillelagh: "shillelagh",
-  TrueStrike: "trueStrike",
-};
-
-function mbtLastResult(
-  raw: unknown,
-): Level1BuffMarkSmiteSelectedIdentityProjection["lastResult"] {
-  const tag = quintVariantTag(raw, "qScenarioOutcome");
-  const value =
-    LEVEL1_BUFF_MARK_SMITE_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG[tag];
-  if (value !== undefined) {
-    return value;
-  }
-  throw new Error(`Unexpected level-1 buff/mark/smite result ${tag}.`);
 }
