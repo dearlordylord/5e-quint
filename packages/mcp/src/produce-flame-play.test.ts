@@ -49,8 +49,12 @@ describe.each(SURFACES)("Produce Flame through %s MCP tools", (surface) => {
           rolls(25),
           rollsSpellDamage(4, 5),
         ]);
+        const initialHp = hitPointsOf(started, OGRE);
         const priorHp = hitPointsOf(first, OGRE);
-        expect(priorHp).toBeLessThan(hitPointsOf(started, OGRE));
+        if (initialHp === undefined || priorHp === undefined) {
+          throw new Error("Expected the Ogre's Hit Points.");
+        }
+        expect(priorHp).toBeLessThan(initialHp);
         await table.endTurn();
         await table.endTurn();
         const second = await table.act(
@@ -67,9 +71,7 @@ describe.each(SURFACES)("Produce Flame through %s MCP tools", (surface) => {
             rollsSpellDamage(4, 5),
           ],
         );
-        expect(hitPointsOf(second, OGRE)).toBe(
-          priorHp - (hitPointsOf(started, OGRE) - priorHp),
-        );
+        expect(hitPointsOf(second, OGRE)).toBe(priorHp - (initialHp - priorHp));
         table.actPlayed("produce_flame", [
           "spell.invocation-damage-save-or-attack",
           "spell.invocation-held-light-emitter",
