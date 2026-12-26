@@ -54,10 +54,9 @@ source collection then loses Dodge: the expected single d20 is refused while an
 unopposed advantaged pair is accepted. The independent acceptance check must
 report this planted source omission. A later healthy replay must still agree.
 
-This file is not invoked by `pnpm test:formal-laws` or the existing fuzz wrapper.
-To make it canonical, a later coordinated change can invoke the standalone test
-after the wrapper has built the engine and generated sheets. That integration
-is separate from this additive fixture. No new CI coverage is claimed here.
+`pnpm test:formal-engine-controls` runs this file after building the engine and
+generating its inputs. The separate nightly controls job runs that route and
+retains its logs. Neither `pnpm test:formal-laws` nor the fuzz wrapper runs it.
 
 The existing adapter's Reckless roll-shape calculation replaces its baseline
 Dodge mode, so its ordinary `d20` command currently cannot replay this opposed

@@ -63,7 +63,9 @@ setup errors do not count. Logs, hashes, actual exits and reached observations s
 in a unique oracle/.engine/reactions-* directory (about 50 MB a run, which
 nothing removes). Production source bytes are
 checked before/after; source variants never edit them or clone opaque sessions.
-These are standalone checks; no package script or CI wrapper runs them implicitly.
+`pnpm test:formal-engine-controls` runs both checks in separate Node processes.
+The separate nightly controls job runs that route and retains its logs and
+surviving evidence directories, including `.engine/reactions-*`.
 
 For generated encounter prefixes, create oracle/fuzz/.work, run pool.py with its
 pool.json path there, then run reaction-generated.mjs FIRST LAST COMMANDS under
