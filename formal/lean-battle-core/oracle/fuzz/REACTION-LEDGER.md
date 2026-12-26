@@ -60,7 +60,8 @@ Each plant fails the Reaction law with the ledger, passes with the new fold
 disconnected and all old predicates retained, and makes the new expected-finding
 assertion fail when disconnected. The source-off child is deliberately exit1;
 setup errors do not count. Logs, hashes, actual exits and reached observations stay
-in a unique oracle/.engine/reactions-* directory. Production source bytes are
+in a unique oracle/.engine/reactions-* directory (about 50 MB a run, which
+nothing removes). Production source bytes are
 checked before/after; source variants never edit them or clone opaque sessions.
 These are standalone checks; no package script or CI wrapper runs them implicitly.
 
@@ -88,6 +89,8 @@ This measurement is not the supervised fuzz campaign or its completion threshold
 The ordinal belongs to explicit decisions on the chosen branch, including
 declines. It is not a global ID and replay fills are never scanned to create it.
 Hidden double writes, an entire spend/refund inside one returned state, unexposed
-refund causes and unclassified profiles remain gaps. Generated prefixes show only
+refund causes and unclassified profiles remain gaps. The ledger does not check
+that an Incapacitated creature takes no Reaction. The older Reaction law of
+`laws.mjs` runs first and reports, in its own words, an early return that it sees. Generated prefixes show only
 the paths and supported debits they actually reach. No result here establishes
 all law4, whole #1380, Lean agreement, a completed battle or public MCP play.
