@@ -47,6 +47,7 @@ const KNOWN_NEEDS_GIB = [
   [/\btsconfig\.workspace\.json\b/, 7],
   // The types of several packages. Measured: 5.7 for the whole workspace.
   [/\b(typecheck:turbo|typecheck-workspace|affected-typecheck)\b/, 6],
+  [/\bpnpm (-s |--silent )?(run )?typecheck(?![\w.:-])/, 6],
   [/\s(-r|--recursive)\s.*\btypecheck\b|\bturbo\b.*\stypecheck\b/, 6],
   [/(--filter|-F)[ =].*(--filter|-F)[ =].*\stypecheck\b/, 6],
   [/(--filter|-F)[ =]["']?(\S*[*{]|\.{3}|\S+\.{3})\S*.*\stypecheck\b/, 6],

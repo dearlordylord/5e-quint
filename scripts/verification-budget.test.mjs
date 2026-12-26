@@ -115,6 +115,8 @@ test("a chain needs what its largest known step needs, or 6 GiB", () => {
     ["pnpm --filter ...@dnd/shared typecheck", 6],
     ["pnpm --filter './packages/*' typecheck", 6],
     ["turbo run typecheck", 6],
+    ["pnpm lint && pnpm typecheck", 6],
+    ["pnpm --filter @dnd/surface typecheck", 4],
     ["pnpm exec tsc --noEmit -p tsconfig.workspace.json", 7],
     ["pnpm mbt", 4],
     ["pnpm mbt:warm-cache", 4],
