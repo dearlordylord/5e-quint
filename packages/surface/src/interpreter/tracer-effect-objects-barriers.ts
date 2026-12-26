@@ -356,7 +356,14 @@ export function traceObjectAndBarrierEffectAtom(
           `death window: ${e.deathWindow.amount} ${e.deathWindow.unit}`,
           `returns with ${e.hitPoints} Hit Point`,
           `spirit consent: ${e.spiritConsent}`,
-          `excludes: ${e.excludedDeathCauses.join(", ")}`,
+          ...(e.excludedDeathCauses === undefined
+            ? []
+            : [`excludes death causes: ${e.excludedDeathCauses.join(", ")}`]),
+          ...(e.excludedCreatureTypes === undefined
+            ? []
+            : [
+                `excludes creature types: ${e.excludedCreatureTypes.join(", ")}`,
+              ]),
           `missing body parts: ${e.missingBodyParts}`,
           `conditions: ${e.returningOngoingEffects.conditions}`,
           `magical contagions: ${e.returningOngoingEffects.magicalContagions}`,

@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
+import { Result } from "effect";
 import { decodeUnitRecordSync } from "./schema.ts";
+import { traceUnit } from "../interpreter/tracer.ts";
 import dominatePerson from "../../content/dominate_person.json";
 import raiseDead from "../../content/raise_dead.json";
 import revivify from "../../content/revivify.json";
@@ -46,11 +48,29 @@ describe("sheet-facing spell record fidelity", () => {
       },
     });
     expect(JSON.stringify(raised)).not.toContain("excludedDeathCauses");
+    const raisedTrace = traceUnit(raised);
+    expect(Result.isSuccess(raisedTrace)).toBe(true);
+    if (Result.isSuccess(raisedTrace)) {
+      const revival = raisedTrace.success.nodes.find(
+        (node) => node.atomKind === "revive_dead_creature",
+      );
+      expect(revival?.label).toContain("excludes creature types: undead");
+      expect(revival?.label).not.toContain("old_age");
+    }
     expect(decodeUnitRecordSync(revivify)).toMatchObject({
       mechanics: {
         phases: [{ effects: [{ excludedDeathCauses: ["old_age"] }] }],
       },
     });
+    const revivifyTrace = traceUnit(decodeUnitRecordSync(revivify));
+    expect(Result.isSuccess(revivifyTrace)).toBe(true);
+    if (Result.isSuccess(revivifyTrace)) {
+      const revival = revivifyTrace.success.nodes.find(
+        (node) => node.atomKind === "revive_dead_creature",
+      );
+      expect(revival?.label).toContain("excludes death causes: old_age");
+      expect(revival?.label).not.toContain("undead");
+    }
   });
 
   test("Water Breathing chooses up to ten willing creatures", () => {
