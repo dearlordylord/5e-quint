@@ -541,6 +541,14 @@ function intrinsicActPresentationText(
     subject,
   );
   if (statBlockText !== undefined) return statBlockText;
+  return intrinsicFallbackPresentationText(state, context, subject);
+}
+
+function intrinsicFallbackPresentationText(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  subject: IntrinsicBattleSubject,
+): { readonly label: string; readonly summary: string } {
   if (
     subject.tag === "action" &&
     subject.action === "dash" &&
