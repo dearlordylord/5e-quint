@@ -422,6 +422,84 @@ const LOCUSTS = {
 };
 
 describe.each(SURFACES)("standing areas on the %s surface", (surface) => {
+  it.each([
+    ["web", "Web", 2, "pointOriginCubeArea"],
+    ["sleet_storm", "Sleet Storm", 3, "anchoredPointOriginCylinderArea"],
+    ["stinking_cloud", "Stinking Cloud", 3, "anchoredPointOriginSphereArea"],
+  ] as const)(
+    "%s waits for a later turn's start and plays to end_battle",
+    async (spellId, name, level, kind) => {
+      await Table.withBattle(
+        surface,
+        heroCasts(spellId, level),
+        async (table) => {
+          await table.act(name, {
+            spellAreaChoice: {
+              kind,
+              areaId: "later-start",
+              originAnchor: { kind: "tableSelectedPoint" },
+            },
+          });
+          const reports = await table.reports(name, CASTER);
+          expect(reports).toEqual(
+            spellId === "stinking_cloud" ? [] : [`${CASTER} Enters ${name}`],
+          );
+          const offers = await table.offers();
+          expect(
+            new Set(offers.map(({ label, summary }) => `${label}:${summary}`))
+              .size,
+          ).toBe(offers.length);
+          await table.endTurn(CASTER);
+          const label = `${TARGET} Starts Its Turn in ${name}`;
+          const offer = await table.offer(label);
+          const answers = {
+            savingThrowOutcome: {
+              outcomes: [
+                { targetId: TARGET, succeeded: true, withoutRoll: true },
+              ],
+            },
+          };
+          const wrong = {
+            savingThrowOutcome: {
+              outcomes: [
+                { targetId: BYSTANDER, succeeded: true, withoutRoll: true },
+              ],
+            },
+          };
+          const started = await table.start(offer, wrong);
+          if (surface === "chatgpt") {
+            const rejected = await table.call("provide_battle_input", {
+              fill: { ...askedBy(started), value: wrong.savingThrowOutcome },
+            });
+            expect(rejected.refused).toBe(true);
+            expect((await table.call("cancel_battle_action", {})).refused).toBe(
+              false,
+            );
+          } else {
+            expect(started.refused).toBe(true);
+            // A refused answer did not begin a pending action on the regular surface.
+            await table.call("cancel_battle_action", {});
+          }
+          await table.act(label, answers);
+          expect(await table.reports(name, TARGET)).toEqual([]);
+          await table.endTurn(TARGET);
+          await table.endTurn(BYSTANDER);
+          expect(await table.reports(name, CASTER)).toContain(
+            `${CASTER} Starts Its Turn in ${name}`,
+          );
+          await table.act(`${CASTER} Starts Its Turn in ${name}`, {
+            savingThrowOutcome: {
+              outcomes: [
+                { targetId: CASTER, succeeded: true, withoutRoll: true },
+              ],
+            },
+          });
+          expect((await table.call("end_battle", {})).refused).toBe(false);
+        },
+      );
+    },
+  );
+
   // SRD 5.2.1 "Wall of Fire"; ASSUMPTIONS.md A152. The Efreeti's is level 7: 8d8.
   it("Wall of Fire burns as it appears, on entry and at the end of a turn, and nobody the table doesn't name", async () => {
     const eightDice = { rolledDice: rolls(2, 2, 2, 2, 2, 2, 2, 2) };
