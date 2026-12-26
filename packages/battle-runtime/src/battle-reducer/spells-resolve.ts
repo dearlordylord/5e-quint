@@ -78,14 +78,12 @@ import { Result, Match } from "effect";
 import {
   belongsToMarkedSecondaryDamage,
   settleAttributedCreatureDamage,
-  type BattleDeferredMarkedSecondaryDamage,
 } from "./marked-secondary-damage.ts";
 import {
   applyLinkedSpellSelfHealing,
   resolvedSpellDamageApplication,
   spellDamageApplication,
 } from "./spells-damage-fills.ts";
-import { openAfterDamageSequenceInterruptWindow } from "./interrupt-execution.ts";
 import {
   cantripDamageTemporaryHitPointsFillsReceived,
   creaturesDealtDamage,
@@ -97,7 +95,6 @@ import {
   type AdmittedBonusActionDashSpellBattleResolutionInput,
   type AdmittedBonusActionSpellBattleResolutionInput,
   type ActionSpellBattleResolutionInput,
-  type BattleAfterDamageEvent,
   type BattleAttackRollResult,
   type BattleSpellAttackRerollDecision,
   type BattleCreatureState,
@@ -136,17 +133,14 @@ import {
 } from "./melee-hit-on-creature.ts";
 import { triggeredUseFillsOutsidePoint } from "./triggered-use-stage.ts";
 import {
-  maybeOpenInterruptWindow,
   maybeOpenSpellCastInterruptWindow,
   maybeOpenAttackHitReactionWindow,
 } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
+import { openSpellAttackAfterDamageWindow } from "./spell-attack-after-damage-window.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
-import {
-  nonEmptyArrayProperty,
-  optionalProperty,
-} from "../optional-property.ts";
+import { optionalProperty } from "../optional-property.ts";
 import {
   characterSpellProcedure,
   type BattleSpellProcedureExecution,
@@ -4134,55 +4128,6 @@ function resolveSpellActInternal(
     },
     deferredMarkedSecondary: applied.deferredMarkedSecondary,
   });
-}
-
-/** The reactions to a resolved spell attack's damage, or the resolved cast. */
-function openSpellAttackAfterDamageWindow(after: {
-  readonly input: Pick<
-    SpellActInternalInput,
-    "subject" | "handledInterruptTrigger"
-  >;
-  readonly state: BattleState;
-  readonly primaryEvent: BattleAfterDamageEvent;
-  readonly deferredMarkedSecondary:
-    | BattleDeferredMarkedSecondaryDamage
-    | undefined;
-  /** The creatures the hit pushed (Repelling Blast). */
-  readonly shovePushes: readonly BattleShovePushOutcome[];
-}): BattleResolutionResult {
-  const { input, state, primaryEvent, shovePushes } = after;
-  // The sequence keeps the pushes for the result after a Reaction's window.
-  if (after.deferredMarkedSecondary !== undefined || shovePushes.length > 0) {
-    return openAfterDamageSequenceInterruptWindow({
-      state,
-      subject: input.subject,
-      events: [primaryEvent],
-      ...optionalProperty(
-        "deferredMarkedSecondary",
-        after.deferredMarkedSecondary,
-      ),
-      ...nonEmptyArrayProperty("shovePushesBeforeDamage", shovePushes),
-      objectDamages: [],
-      objectIgnitions: [],
-      droppedObjects: [],
-      handledInterruptTrigger: input.handledInterruptTrigger,
-    });
-  }
-  return (
-    maybeOpenInterruptWindow(
-      state,
-      {
-        trigger: "afterDamage",
-        ...primaryEvent,
-        continuation: { kind: "resolved", subject: input.subject },
-      },
-      input.handledInterruptTrigger,
-    ) ?? {
-      tag: "resolved",
-      state,
-      snapshot: snapshotBattle(state),
-    }
-  );
 }
 
 function spellMissToHitReplacementIssue(

@@ -41,7 +41,10 @@ import {
 } from "../battle-state-execution.ts";
 import { spellAttackRollHitIsCritical } from "./attack-resolution.ts";
 import { maybeOpenSpellCastInterruptWindow } from "./interrupt-execution.ts";
-import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
+import {
+  goesOffAsReaction,
+  spellReplayContinuation,
+} from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
 import {
@@ -110,7 +113,13 @@ import { revealHidden } from "./hole-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
-import { cantripHitPushOfferFor } from "./cantrip-hit-push.ts";
+import {
+  cantripHitPushOfferFor,
+  distanceAfterCantripPushes,
+} from "./cantrip-hit-push.ts";
+import { damageAmount as toDamageAmount } from "@dnd/shared/types";
+import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
+import { openSpellAttackAfterDamageWindow } from "./spell-attack-after-damage-window.ts";
 import { spellAttackMeleeHit } from "./melee-hit-on-creature.ts";
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
 import { expendSpellSlot } from "./spell-effects.ts";
@@ -2235,10 +2244,54 @@ function applyTargetedSpellDamageLifecycle(
       input.input.subject.actorId,
     ),
   };
+  return afterReleasedSpellDamage(input, resolvedState);
+}
+
+/**
+ * The Reactions to a readied spell's damage, or the resolved release. A
+ * Glyph of Warding's stored spell opens no window here.
+ */
+function afterReleasedSpellDamage(
+  input: TargetedSpellDamageResolvedLifecycleInput,
+  state: BattleState,
+): BattleResolutionResult {
+  return goesOffAsReaction(input.input)
+    ? openSpellAttackAfterDamageWindow({
+        input: input.input,
+        state,
+        ...releasedSpellDamage(input),
+        deferredMarkedSecondary: undefined,
+      })
+    : {
+        tag: "resolved",
+        state,
+        snapshot: snapshotBattle(state),
+        ...optionalProperty("shovePushes", input.shovePushes),
+      };
+}
+
+/** The released spell's damage to its target, which Reactions can answer. */
+function releasedSpellDamage(input: TargetedSpellDamageResolvedLifecycleInput) {
+  const casterId = input.input.subject.actorId;
+  const damagedId = input.target.combatantId;
+  const shovePushes = input.shovePushes ?? [];
   return {
-    tag: "resolved",
-    state: resolvedState,
-    snapshot: snapshotBattle(resolvedState),
-    ...optionalProperty("shovePushes", input.shovePushes),
+    shovePushes,
+    primaryEvent: {
+      damageSourceId: casterId,
+      damagedId,
+      damageAmount: toDamageAmount(input.spellDamageAmount),
+      reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
+        facts: input.fillSet.targetSpatialFacts,
+        damagedId,
+        damageSourceId: casterId,
+      }),
+      ...distanceAfterCantripPushes({
+        casterId,
+        damagedId,
+        facts: input.fillSet.targetSpatialFacts,
+        pushes: shovePushes,
+      }),
+    },
   };
 }
