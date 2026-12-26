@@ -1090,6 +1090,7 @@ const GrappleRangeAfterPushRequestSchema = Schema.Struct({
   kind: Schema.Literal("grappleRangeAfterPush"),
   grapplerId: CombatantId,
   targetId: CombatantId,
+  rangeFeet: MovementFeet,
 });
 const BattleTargetSpatialFactSchema = Schema.Union([
   BattleAttackObjectTargetSpatialFactSchema,

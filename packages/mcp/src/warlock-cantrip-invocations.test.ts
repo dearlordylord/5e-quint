@@ -807,6 +807,7 @@ describe.each(SURFACES)("Warlock invocations on the %s surface", (surface) => {
               kind: "grappleRangeAfterPush",
               grapplerId: BUGBEAR,
               targetId: BARBARIAN,
+              rangeFeet: 10,
             },
           ],
         });

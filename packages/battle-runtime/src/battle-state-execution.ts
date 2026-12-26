@@ -6558,6 +6558,8 @@ export type BattleGrappleRangeAfterPushRequest = {
   readonly kind: "grappleRangeAfterPush";
   readonly grapplerId: CombatantId;
   readonly targetId: CombatantId;
+  /** The grapple's range: farther apart, the grapple ends. */
+  readonly rangeFeet: MovementFeet;
 };
 export type BattleSpellLeapTargetSpatialFactRequest = {
   readonly previousTargetId: CombatantId;

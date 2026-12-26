@@ -155,6 +155,7 @@ describe.each([
             kind: "grappleRangeAfterPush",
             grapplerId: link.grapplerId,
             targetId: link.targetId,
+            rangeFeet: link.reachFeet,
           },
         ],
       },

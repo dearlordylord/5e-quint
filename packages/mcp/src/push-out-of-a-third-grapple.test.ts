@@ -170,6 +170,8 @@ async function pushQuestion(table: Table): Promise<Json> {
           kind: "grappleRangeAfterPush",
           grapplerId: BUGBEAR,
           targetId: BARBARIAN,
+          // monsters-A-Z.md, Bugbear Warrior, Grab: "reach 10 ft."
+          rangeFeet: 10,
         },
       ],
     },
@@ -185,7 +187,7 @@ const berserkerOf = (played: Played) =>
 const REFUSAL =
   "Push: state one grappleRangeAfterPush fact for each grapple in pushRequest.grappleRangeRequests, and no other.";
 
-/** The wrong answers to the push question: no range, two ranges, the range of a grapple it doesn't ask about, a range for a blocked push. */
+/** The wrong answers to the push question: no range, two ranges, another range than the grapple's, the range of a grapple it doesn't ask about, a range for a blocked push. */
 async function refusesWrongRanges(table: Table, question: Json): Promise<void> {
   const twice = pushAnswer(question, true);
   const said = Array.isArray(twice.spatialFacts) ? twice.spatialFacts : [];
@@ -197,11 +199,16 @@ async function refusesWrongRanges(table: Table, question: Json): Promise<void> {
     ],
     [
       said[0],
+      ...said.slice(1).map((fact) => ({ ...Object(fact), rangeFeet: 5 })),
+    ],
+    [
+      said[0],
       // refused-fact: the question doesn't ask about the Fighter's grapple.
       {
         kind: "grappleRangeAfterPush",
         grapplerId: FIGHTER,
         targetId: BARBARIAN,
+        rangeFeet: 5,
         withinRange: false,
       },
     ],

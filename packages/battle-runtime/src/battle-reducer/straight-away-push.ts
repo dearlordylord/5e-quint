@@ -86,6 +86,7 @@ function grapplesWithOthers(
       kind: "grappleRangeAfterPush",
       grapplerId: link.grapplerId,
       targetId: link.targetId,
+      rangeFeet: link.reachFeet,
     }));
 }
 
@@ -166,7 +167,11 @@ function grappleRangeIssue(
     ranges.length === grapples.length &&
     grapples.every(
       (grapple) =>
-        ranges.filter((range) => sameGrapple(range, grapple)).length === 1,
+        ranges.filter(
+          (range) =>
+            sameGrapple(range, grapple) &&
+            range.rangeFeet === grapple.rangeFeet,
+        ).length === 1,
     );
   return answered
     ? null
