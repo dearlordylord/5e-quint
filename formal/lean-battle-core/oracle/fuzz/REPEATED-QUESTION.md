@@ -1,0 +1,36 @@
+# Repeated manual-question qualification
+
+`repeated-question-engine.test.mjs` qualifies one bounded part of #1380 law1.
+It does not add a game capability or change an engineering allowance.
+
+Build the engine and generated oracle fixtures with the existing fuzz setup.
+With `ORACLE_ENGINE` naming that built bundle, run the test under the repository
+resource lock with `pnpm exec node formal/lean-battle-core/oracle/fuzz/repeated-question-engine.test.mjs`.
+The test prints its temporary evidence directory and retains checkpoints,
+facade traces, worker results and timing measurements there.
+
+The test-only engine facade captures an actually offered attack-roll question.
+Each supplied miss first settles in the real engine. The facade then reissues
+the captured valid operation through the real engine and returns that old
+question again. This is a deliberately corrupt engine return, not a legal
+battle or a driver that repeatedly calls its own answer callback. Trace records
+distinguish supplied-answer settlements from the extra frontier reissues.
+
+The existing guard rejects the 81st answer batch before requesting another
+answer. The worker saves its committed prefix and 80 actual accepted answers.
+The failed candidate remains uncommitted. Exact diagnostic replay reproduces
+the same finding. A pass-through replay completes after the first miss because
+the clean engine no longer asks the repeated questions. Unrequested recorded
+answers are not claimed as accepted.
+
+A separate plant blocks the third answer before real settlement, after two
+accepted answers. The existing 15-second command deadline kills the worker.
+Its checkpoint retains the pending answer separately from accepted operations.
+Exact replay reaches that same pending operation. Both failures are followed by
+a fresh seed that completes real engine work. The pass-through hit control also
+reaches real attack-roll and damage fills.
+
+Startup 20s, command 15s, seed 90s, answer 80 and automatic 40 limits are unchanged.
+These fixtures do not show all generator paths, legal battle completion,
+MCP play, Lean agreement or whole #1380 completion. No existing wrapper or CI
+job automatically runs this new standalone test.

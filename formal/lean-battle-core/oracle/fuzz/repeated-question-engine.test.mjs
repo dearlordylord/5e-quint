@@ -1,0 +1,112 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { crew } from "./supervisor.mjs";
+import { atomic, readCheckpoint } from "./checkpoint.mjs";
+import { failedBattle } from "./fuzz.mjs";
+
+const root = fs.mkdtempSync(path.join(os.tmpdir(), "oracle-repeated-question-"));
+console.log(`Repeated-question evidence ${root}`);
+const fixture = JSON.parse(fs.readFileSync(new URL("../cases/attack-hit.json", import.meta.url), "utf8"));
+const miss = { ...fixture, inputs: ["end", "attack goblin"], generatedAnswers: true };
+const hit = { ...fixture, inputs: ["end", ["attack goblin", "d20 19", "dice 4"]] };
+assert.ok(process.env.ORACLE_ENGINE, "run with the actual built ORACLE_ENGINE");
+process.env.ORACLE_REAL_ENGINE = process.env.ORACLE_ENGINE;
+process.env.ORACLE_ENGINE = fileURLToPath(new URL("./test-support/repeated-question-engine.mjs", import.meta.url));
+process.env.FUZZ_ENGINE_ONLY = "1";
+const workerURL = fileURLToPath(new URL("./fuzz.mjs", import.meta.url));
+const measurements = [];
+const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
+
+async function run(label, jobs, branch = "control") {
+  const directory = path.join(root, label);
+  fs.mkdirSync(directory);
+  const marker = path.join(directory, "marker.json"), trace = path.join(directory, "trace.jsonl");
+  process.env.ORACLE_REPEAT_CONFIGURATION = JSON.stringify({ branch, seed: jobs[0].seed, marker, trace });
+  const results = [];
+  // These are the existing production budgets, not larger test allowances.
+  await crew(jobs, { workerURL, parallel: 1, startupMilliseconds: 20_000, commandMilliseconds: 15_000, seedMilliseconds: 90_000, checkpointRoot: directory, measurements, done(job, value, failure) { results.push({ job, value, failure, result: value ?? failedBattle(job, failure) }); } });
+  atomic(path.join(directory, "results.json"), results);
+  return { directory, marker, events: fs.readFileSync(trace, "utf8").trim().split("\n").map(JSON.parse), results };
+}
+
+const control = await run("control", [{ seed: 1, fixture: hit }]);
+assert.equal(control.results[0].value?.steps, 2);
+assert.deepEqual(control.results[0].value?.found, []);
+assert.deepEqual(control.results[0].value?.failures, []);
+assert.equal(fs.existsSync(control.marker), false);
+for (const kind of ["attackRoll", "rolledDice"]) assert.ok(control.events.some((event) => event.event === "real-return" && event.fills.some((fill) => fill.kind === kind) && ["settled", "needsHoles"].includes(event.tag)), `pass-through reaches a real accepted ${kind} fill`);
+
+const repeated = await run("repeat", [{ seed: 11, fixture: miss }, { seed: 12, fixture: miss }], "repeat");
+assert.equal(repeated.results.length, 2);
+const [failed, following] = repeated.results;
+assert.equal(failed.failure.cause, undefined, "the batch guard returns before a parent timeout");
+assert.equal(failed.value?.broken, undefined);
+const finding = failed.value?.found.find((item) => item.independentLaw && /81 question batches exceed command bound 80/.test(item.text));
+assert.ok(finding, "the repeated real question must produce the owning 80-batch finding");
+assert.equal(finding.steps.length, 2, "the finding retains its committed prefix and failed candidate");
+assert.deepEqual(finding.steps[0].lines, ["end"]);
+assert.deepEqual(following.value?.found, []);
+assert.deepEqual(following.value?.failures, []);
+assert.equal(following.value?.steps, 2, "the next seed completes actual engine work");
+const diagnosticFile = fs.readdirSync(failed.failure.checkpointDir).find((name) => /^returned-law-2-.*-diagnostics\.json$/.test(name));
+assert.ok(diagnosticFile, "the real worker publishes the returned-law checkpoint");
+const evidence = read(path.join(failed.failure.checkpointDir, diagnosticFile));
+const { current } = evidence;
+assert.equal(current.snapshot.steps.length, 1);
+assert.equal(current.candidateCommitted, false);
+assert.equal(current.mode, "proposal");
+assert.equal(current.batchEnds.length, 81, "one command batch plus exactly 80 answer batches");
+assert.deepEqual(current.batchEnds, Array.from({ length: 81 }, (_, i) => i + 1));
+assert.deepEqual(current.inputs, [["attack goblin", ...Array(80).fill("d20 1")]]);
+assert.equal(current.pendingOperation, null, "the guard fires between calls, with no unreturned settlement");
+assert.equal(current.pendingLine, null);
+const replay = read(evidence.replayPath);
+assert.deepEqual(replay.inputs, ["end", ...current.inputs]);
+const returns = repeated.events.filter((event) => event.job === failed.failure.id && event.attempt === 2 && event.mode === "proposal" && event.event === "real-return");
+assert.deepEqual(current.acceptedOperations.map((operation) => operation.ordinal), returns.filter((event) => ["settled", "needsHoles"].includes(event.tag)).map((event) => event.operation.ordinal), "every checkpoint acceptance has an actual accepted real-engine return");
+const reissues = repeated.events.filter((event) => event.job === failed.failure.id && event.event === "reissued-frontier");
+assert.equal(reissues.length, 80, "80 actual accepted answers precede 80 corrupt repeated frontiers");
+assert.equal(new Set(reissues.map((event) => event.holeId)).size, 1);
+assert.equal(returns.filter((event) => event.fills.some((fill) => fill.kind === "attackRoll") && event.tag === "settled").length, 80);
+
+const exact = await run("repeat-exact-replay", [{ seed: 21, replay: evidence }], "repeat");
+assert.equal(exact.results[0].value?.status, "crash");
+assert.match(exact.results[0].value.got.text, /81 question batches exceed command bound 80/);
+assert.equal(exact.results[0].value.steps, 1);
+assert.equal(exact.events.filter((event) => event.event === "reissued-frontier").length, 80);
+const clean = await run("repeat-clean-replay", [{ seed: 22, replay: evidence }]);
+assert.equal(clean.results[0].value?.status, "ok");
+assert.equal(clean.results[0].value.steps, 2);
+assert.equal(clean.events.filter((event) => event.event === "reissued-frontier").length, 0);
+
+// An in-flight answer is distinct from the 80 already returned answers above.
+const pending = await run("pending", [{ seed: 31, fixture: miss }, { seed: 32, fixture: miss }], "pending");
+const [blocked, recovered] = pending.results;
+assert.equal(blocked.failure?.cause, "command-timeout");
+assert.equal(recovered.value?.steps, 2);
+assert.deepEqual(recovered.value?.found, []);
+assert.deepEqual(recovered.value?.failures, []);
+const pendingEvidence = readCheckpoint(blocked.failure.checkpointDir, blocked.failure.id, blocked.failure.attempt);
+assert.ok(fs.existsSync(blocked.result.replayPath), "the parent publishes the pending-call replay");
+assert.deepEqual(read(blocked.result.replayPath).inputs, ["end", ...pendingEvidence.current.inputs]);
+const marker = read(pending.marker), p = pendingEvidence.current;
+assert.equal(p.snapshot.steps.length, 1);
+assert.equal(p.candidateCommitted, false);
+assert.deepEqual(p.inputs, [["attack goblin", "d20 1", "d20 1", "d20 1"]]);
+assert.deepEqual(p.batchEnds, [1, 2, 3, 4]);
+assert.deepEqual(p.pendingOperation, marker.operation);
+assert.equal(p.pendingLine.index, 3);
+assert.equal(p.acceptedOperations.some((operation) => operation.ordinal === p.pendingOperation.ordinal), false);
+assert.equal(pending.events.filter((event) => event.job === blocked.failure.id && event.event === "reissued-frontier").length, 2);
+assert.equal(pending.events.some((event) => event.job === blocked.failure.id && event.event === "real-return" && event.operation.ordinal === p.pendingOperation.ordinal && event.attempt === 2), false, "the pending answer has not returned from the real engine");
+const pendingReplay = await run("pending-exact-replay", [{ seed: 41, replay: pendingEvidence }], "pending");
+assert.equal(pendingReplay.results[0].failure?.cause, "command-timeout");
+assert.deepEqual(read(pendingReplay.marker).operation, marker.operation);
+const pendingClean = await run("pending-clean-replay", [{ seed: 42, replay: pendingEvidence }]);
+assert.equal(pendingClean.results[0].value?.status, "ok");
+assert.equal(pendingClean.results[0].value.steps, 2);
+atomic(path.join(root, "measurements.json"), measurements);
+console.log(`Repeated real manual question: 80-batch guard, exact accepted/pending replay and following-seed recovery passed. Evidence ${root}`);
