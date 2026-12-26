@@ -8,15 +8,19 @@ import {
 } from "./damage-reaction-answers.test-support.ts";
 import { SURFACES, Table } from "./damage-reaction-table.test-support.ts";
 
+const PresentedCheckpointSchema = Schema.toCodecIso(
+  BattlePresentedSnapshotSchema,
+);
+
 async function environmentalCheckpoint(table: Table) {
   const {
     envelope: { checkpoint },
   } = Schema.decodeUnknownSync(
     Schema.Struct({
-      envelope: Schema.Struct({ checkpoint: BattlePresentedSnapshotSchema }),
+      envelope: Schema.Struct({ checkpoint: PresentedCheckpointSchema }),
     }),
   )(await accepted(table, "read_battle_state", {}));
-  const encoded = Schema.encodeSync(BattlePresentedSnapshotSchema)(checkpoint);
+  const encoded = Schema.encodeSync(PresentedCheckpointSchema)(checkpoint);
   const caster = checkpoint.combatants.find(
     ({ combatantId }) => combatantId === "caster",
   );
@@ -35,7 +39,7 @@ async function environmentalCheckpoint(table: Table) {
   ]) {
     expect(
       Result.isFailure(
-        Schema.decodeUnknownResult(BattlePresentedSnapshotSchema)({
+        Schema.decodeUnknownResult(PresentedCheckpointSchema)({
           ...encoded,
           obscurementZones: encoded.obscurementZones.map((zone) => ({
             ...zone,
