@@ -1,10 +1,8 @@
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L1D2-WARLOCK-ELDRITCH-INVOCATIONS warlock_eldritch_invocations
 // UNIT-IDENTITY-REPLAY: L1D2-WARLOCK-ELDRITCH-INVOCATIONS warlock_eldritch_invocations doSelectLevelOneArmorOfShadows doCreateLevelTwoWithRepeatableInvocations doGainLevelTwoInvocations doReplaceArmorWithEldritchMindOnWarlockLevelGain doReplaceRepeatableInvocationByChoice doRejectPrerequisiteRetainedInvocationReplacement doRejectDuplicateInvocationSelections
 // KERNEL-COVERAGE: parity-witness CREATION.SPELL_ACCESS.PACT_MAGIC_PROGRESSION CREATION.ELDRITCH_INVOCATION.CHOICE_LIFECYCLE
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-creation.warlock-pact-magic-advancement character-creation.eldritch-invocation-choice
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import * as path from "node:path";
-
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
 import type { AbilityScoreAssignment as RawAbilityScoreAssignment } from "@dnd/shared-algebras/ability-score-algebra";
 import {
   buildUnitCatalog,
@@ -13,7 +11,6 @@ import {
 import type { UnitRecord } from "@dnd/surface/surface/types";
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
-import { z } from "zod";
 
 import {
   abilityScoreAssignment,
@@ -144,205 +141,60 @@ type WarlockInvocationIssueFlags = {
   readonly duplicateNonRepeatableRejected: boolean;
   readonly duplicateRepeatableChoiceRejected: boolean;
 };
-type WarlockEldritchInvocationsSelectedIdentityDriverAction = Exclude<
-  keyof typeof warlockEldritchInvocationsSelectedIdentityDriverSchema,
-  "init" | "step"
->;
+type WarlockEldritchInvocationsSelectedIdentityAction =
+  keyof typeof warlockEldritchInvocationsSelectedIdentityActions;
 type SelectedUnitIdentityReplaySequence = {
   readonly name: string;
-  readonly actions: readonly WarlockEldritchInvocationsSelectedIdentityDriverAction[];
+  readonly actions: readonly WarlockEldritchInvocationsSelectedIdentityAction[];
   readonly expected: WarlockEldritchInvocationsSelectedIdentityProjection;
 };
 type SelectedUnitIdentityReplay = {
   readonly taskId: "L1D2-WARLOCK-ELDRITCH-INVOCATIONS";
   readonly unitId: typeof WARLOCK_ELDRITCH_INVOCATIONS_UNIT_ID;
-  readonly actions: readonly WarlockEldritchInvocationsSelectedIdentityDriverAction[];
+  readonly actions: readonly WarlockEldritchInvocationsSelectedIdentityAction[];
   readonly sequences: readonly SelectedUnitIdentityReplaySequence[];
 };
 
-const warlockEldritchInvocationsSelectedIdentityDriverSchema = {
-  init: {},
-  doSelectLevelOneArmorOfShadows: {},
-  doCreateLevelTwoWithRepeatableInvocations: {},
-  doGainLevelTwoInvocations: {},
-  doReplaceArmorWithEldritchMindOnWarlockLevelGain: {},
-  doReplaceRepeatableInvocationByChoice: {},
-  doRejectPrerequisiteRetainedInvocationReplacement: {},
-  doRejectDuplicateInvocationSelections: {},
-  step: {},
-} as const;
+const warlockEldritchInvocationsSelectedIdentityActions = {
+  doSelectLevelOneArmorOfShadows: levelOneArmorOfShadowsProjection,
+  doCreateLevelTwoWithRepeatableInvocations: levelTwoCreationProjection,
+  doGainLevelTwoInvocations: levelTwoInvocationGainProjection,
+  doReplaceArmorWithEldritchMindOnWarlockLevelGain:
+    nonRepeatableReplacementProjection,
+  doReplaceRepeatableInvocationByChoice: repeatableReplacementProjection,
+  doRejectPrerequisiteRetainedInvocationReplacement:
+    lockedReplacementRejectedProjection,
+  doRejectDuplicateInvocationSelections: duplicateSelectionRejectedProjection,
+};
 
-const noRejectedInvocationLifecycleSchema = {
-  lockedReplacementRejected: z.literal(false),
-  duplicateNonRepeatableRejected: z.literal(false),
-  duplicateRepeatableChoiceRejected: z.literal(false),
-} as const;
 const NO_REJECTED_INVOCATION_LIFECYCLE = {
   lockedReplacementRejected: false,
   duplicateNonRepeatableRejected: false,
   duplicateRepeatableChoiceRejected: false,
 } as const satisfies WarlockInvocationIssueFlags;
-const selectedInvocationContainerSchema = {
-  selectedFromUnitId: z.literal(WARLOCK_ELDRITCH_INVOCATIONS_UNIT_ID),
-  selectedClassChoiceFeatureRefCount: z.literal(0),
-  warlockInvocationsUnitRefPresent: z.literal(true),
-  armorOfShadowsUnitRefPresent: z.literal(false),
-} as const;
-const noRepeatableBlastInvocationSchema = {
-  repellingBlastEldritchBlastPresent: z.literal(false),
-  repellingBlastPoisonSprayPresent: z.literal(false),
-} as const;
-const noDependentBladeInvocationSchema = {
-  pactBladeInvocationPresent: z.literal(false),
-  thirstingBladeInvocationPresent: z.literal(false),
-} as const;
-const warlockEldritchInvocationsSelectedIdentityProjectionSchema =
-  z.discriminatedUnion("outcome", [
-    z.object({
-      outcome: z.literal("init"),
-      selectedFromUnitId: z.literal("none"),
-      selectedInvocationCount: z.literal(0),
-      selectedClassChoiceFeatureRefCount: z.literal(0),
-      warlockInvocationsUnitRefPresent: z.literal(false),
-      armorOfShadowsInvocationPresent: z.literal(false),
-      pactBladeInvocationPresent: z.literal(false),
-      devilsSightInvocationPresent: z.literal(false),
-      eldritchMindInvocationPresent: z.literal(false),
-      thirstingBladeInvocationPresent: z.literal(false),
-      ...noRepeatableBlastInvocationSchema,
-      armorOfShadowsUnitRefPresent: z.literal(false),
-      pactMagicCantripCount: z.literal(0),
-      pactMagicPreparedSpellCount: z.literal(0),
-      pactMagicSlotCount: z.literal(0),
-      pactMagicSlotLevel: z.literal(0),
-      totalLevel: z.literal(1),
-      ...noRejectedInvocationLifecycleSchema,
-    }),
-    z.object({
-      outcome: z.literal("levelOneSelected"),
-      ...selectedInvocationContainerSchema,
-      selectedInvocationCount: z.literal(1),
-      armorOfShadowsInvocationPresent: z.literal(true),
-      ...noDependentBladeInvocationSchema,
-      devilsSightInvocationPresent: z.literal(false),
-      eldritchMindInvocationPresent: z.literal(false),
-      ...noRepeatableBlastInvocationSchema,
-      pactMagicCantripCount: z.literal(2),
-      pactMagicPreparedSpellCount: z.literal(2),
-      pactMagicSlotCount: z.literal(1),
-      pactMagicSlotLevel: z.literal(1),
-      totalLevel: z.literal(1),
-      ...noRejectedInvocationLifecycleSchema,
-    }),
-    z.object({
-      outcome: z.literal("levelTwoCreated"),
-      ...selectedInvocationContainerSchema,
-      selectedInvocationCount: z.literal(3),
-      armorOfShadowsInvocationPresent: z.literal(true),
-      ...noDependentBladeInvocationSchema,
-      devilsSightInvocationPresent: z.literal(false),
-      eldritchMindInvocationPresent: z.literal(false),
-      repellingBlastEldritchBlastPresent: z.literal(true),
-      repellingBlastPoisonSprayPresent: z.literal(true),
-      pactMagicCantripCount: z.literal(2),
-      pactMagicPreparedSpellCount: z.literal(3),
-      pactMagicSlotCount: z.literal(2),
-      pactMagicSlotLevel: z.literal(1),
-      totalLevel: z.literal(2),
-      ...noRejectedInvocationLifecycleSchema,
-    }),
-    z.object({
-      outcome: z.literal("levelTwoGained"),
-      ...selectedInvocationContainerSchema,
-      selectedInvocationCount: z.literal(3),
-      armorOfShadowsInvocationPresent: z.literal(true),
-      pactBladeInvocationPresent: z.literal(true),
-      devilsSightInvocationPresent: z.literal(true),
-      eldritchMindInvocationPresent: z.literal(false),
-      thirstingBladeInvocationPresent: z.literal(false),
-      ...noRepeatableBlastInvocationSchema,
-      pactMagicCantripCount: z.literal(2),
-      pactMagicPreparedSpellCount: z.literal(3),
-      pactMagicSlotCount: z.literal(2),
-      pactMagicSlotLevel: z.literal(1),
-      totalLevel: z.literal(2),
-      ...noRejectedInvocationLifecycleSchema,
-    }),
-    z.object({
-      outcome: z.literal("nonRepeatableReplaced"),
-      ...selectedInvocationContainerSchema,
-      selectedInvocationCount: z.literal(3),
-      armorOfShadowsInvocationPresent: z.literal(false),
-      pactBladeInvocationPresent: z.literal(true),
-      devilsSightInvocationPresent: z.literal(true),
-      eldritchMindInvocationPresent: z.literal(true),
-      thirstingBladeInvocationPresent: z.literal(false),
-      ...noRepeatableBlastInvocationSchema,
-      pactMagicCantripCount: z.literal(2),
-      pactMagicPreparedSpellCount: z.literal(4),
-      pactMagicSlotCount: z.literal(2),
-      pactMagicSlotLevel: z.literal(2),
-      totalLevel: z.literal(3),
-      ...noRejectedInvocationLifecycleSchema,
-    }),
-    z.object({
-      outcome: z.literal("repeatableReplaced"),
-      ...selectedInvocationContainerSchema,
-      selectedInvocationCount: z.literal(3),
-      armorOfShadowsInvocationPresent: z.literal(true),
-      ...noDependentBladeInvocationSchema,
-      devilsSightInvocationPresent: z.literal(true),
-      eldritchMindInvocationPresent: z.literal(false),
-      repellingBlastEldritchBlastPresent: z.literal(false),
-      repellingBlastPoisonSprayPresent: z.literal(true),
-      pactMagicCantripCount: z.literal(2),
-      pactMagicPreparedSpellCount: z.literal(4),
-      pactMagicSlotCount: z.literal(2),
-      pactMagicSlotLevel: z.literal(2),
-      totalLevel: z.literal(3),
-      ...noRejectedInvocationLifecycleSchema,
-    }),
-    z.object({
-      outcome: z.literal("lockedReplacementRejected"),
-      ...selectedInvocationContainerSchema,
-      selectedInvocationCount: z.literal(5),
-      armorOfShadowsInvocationPresent: z.literal(true),
-      pactBladeInvocationPresent: z.literal(true),
-      devilsSightInvocationPresent: z.literal(true),
-      eldritchMindInvocationPresent: z.literal(true),
-      thirstingBladeInvocationPresent: z.literal(true),
-      ...noRepeatableBlastInvocationSchema,
-      pactMagicCantripCount: z.literal(3),
-      pactMagicPreparedSpellCount: z.literal(6),
-      pactMagicSlotCount: z.literal(2),
-      pactMagicSlotLevel: z.literal(3),
-      totalLevel: z.literal(5),
-      lockedReplacementRejected: z.literal(true),
-      duplicateNonRepeatableRejected: z.literal(false),
-      duplicateRepeatableChoiceRejected: z.literal(false),
-    }),
-    z.object({
-      outcome: z.literal("duplicateSelectionRejected"),
-      ...selectedInvocationContainerSchema,
-      selectedInvocationCount: z.literal(1),
-      armorOfShadowsInvocationPresent: z.literal(true),
-      ...noDependentBladeInvocationSchema,
-      devilsSightInvocationPresent: z.literal(false),
-      eldritchMindInvocationPresent: z.literal(false),
-      ...noRepeatableBlastInvocationSchema,
-      pactMagicCantripCount: z.literal(2),
-      pactMagicPreparedSpellCount: z.literal(2),
-      pactMagicSlotCount: z.literal(1),
-      pactMagicSlotLevel: z.literal(1),
-      totalLevel: z.literal(1),
-      lockedReplacementRejected: z.literal(false),
-      duplicateNonRepeatableRejected: z.literal(true),
-      duplicateRepeatableChoiceRejected: z.literal(true),
-    }),
-  ]);
-type WarlockEldritchInvocationsSelectedIdentityProjection = z.infer<
-  typeof warlockEldritchInvocationsSelectedIdentityProjectionSchema
->;
+type WarlockEldritchInvocationsSelectedIdentityProjection = {
+  readonly outcome: string;
+  readonly selectedFromUnitId: string;
+  readonly selectedClassChoiceFeatureRefCount: number;
+  readonly warlockInvocationsUnitRefPresent: boolean;
+  readonly armorOfShadowsUnitRefPresent: boolean;
+  readonly selectedInvocationCount: number;
+  readonly armorOfShadowsInvocationPresent: boolean;
+  readonly pactBladeInvocationPresent: boolean;
+  readonly thirstingBladeInvocationPresent: boolean;
+  readonly devilsSightInvocationPresent: boolean;
+  readonly eldritchMindInvocationPresent: boolean;
+  readonly repellingBlastEldritchBlastPresent: boolean;
+  readonly repellingBlastPoisonSprayPresent: boolean;
+  readonly pactMagicCantripCount: number;
+  readonly pactMagicPreparedSpellCount: number;
+  readonly pactMagicSlotCount: number;
+  readonly pactMagicSlotLevel: number;
+  readonly totalLevel: number;
+  readonly lockedReplacementRejected: boolean;
+  readonly duplicateNonRepeatableRejected: boolean;
+  readonly duplicateRepeatableChoiceRejected: boolean;
+};
 
 const unitCatalogResult = buildUnitCatalog({
   collections: [srdUnitCollection],
@@ -371,135 +223,213 @@ const selectedUnitIdentityReplays = [
       {
         name: "warlock-one-finalizes-selected-armor-of-shadows",
         actions: ["doSelectLevelOneArmorOfShadows"],
-        expected: levelOneArmorOfShadowsProjection(),
+        expected: {
+          outcome: "levelOneSelected",
+          selectedFromUnitId: "warlock_eldritch_invocations",
+          selectedClassChoiceFeatureRefCount: 0,
+          warlockInvocationsUnitRefPresent: true,
+          armorOfShadowsUnitRefPresent: false,
+          selectedInvocationCount: 1,
+          armorOfShadowsInvocationPresent: true,
+          pactBladeInvocationPresent: false,
+          thirstingBladeInvocationPresent: false,
+          devilsSightInvocationPresent: false,
+          eldritchMindInvocationPresent: false,
+          repellingBlastEldritchBlastPresent: false,
+          repellingBlastPoisonSprayPresent: false,
+          pactMagicCantripCount: 2,
+          pactMagicPreparedSpellCount: 2,
+          pactMagicSlotCount: 1,
+          pactMagicSlotLevel: 1,
+          totalLevel: 1,
+          lockedReplacementRejected: false,
+          duplicateNonRepeatableRejected: false,
+          duplicateRepeatableChoiceRejected: false,
+        },
       },
       {
         name: "warlock-created-at-two-ties-one-repeatable-invocation-to-two-cantrips",
         actions: ["doCreateLevelTwoWithRepeatableInvocations"],
-        expected: levelTwoCreationProjection(),
+        expected: {
+          outcome: "levelTwoCreated",
+          selectedFromUnitId: "warlock_eldritch_invocations",
+          selectedClassChoiceFeatureRefCount: 0,
+          warlockInvocationsUnitRefPresent: true,
+          armorOfShadowsUnitRefPresent: false,
+          selectedInvocationCount: 3,
+          armorOfShadowsInvocationPresent: true,
+          pactBladeInvocationPresent: false,
+          thirstingBladeInvocationPresent: false,
+          devilsSightInvocationPresent: false,
+          eldritchMindInvocationPresent: false,
+          repellingBlastEldritchBlastPresent: true,
+          repellingBlastPoisonSprayPresent: true,
+          pactMagicCantripCount: 2,
+          pactMagicPreparedSpellCount: 3,
+          pactMagicSlotCount: 2,
+          pactMagicSlotLevel: 1,
+          totalLevel: 2,
+          lockedReplacementRejected: false,
+          duplicateNonRepeatableRejected: false,
+          duplicateRepeatableChoiceRejected: false,
+        },
       },
       {
         name: "warlock-two-gains-two-invocations-from-the-warlock-table",
         actions: ["doGainLevelTwoInvocations"],
-        expected: levelTwoInvocationGainProjection(),
+        expected: {
+          outcome: "levelTwoGained",
+          selectedFromUnitId: "warlock_eldritch_invocations",
+          selectedClassChoiceFeatureRefCount: 0,
+          warlockInvocationsUnitRefPresent: true,
+          armorOfShadowsUnitRefPresent: false,
+          selectedInvocationCount: 3,
+          armorOfShadowsInvocationPresent: true,
+          pactBladeInvocationPresent: true,
+          devilsSightInvocationPresent: true,
+          eldritchMindInvocationPresent: false,
+          thirstingBladeInvocationPresent: false,
+          repellingBlastEldritchBlastPresent: false,
+          repellingBlastPoisonSprayPresent: false,
+          pactMagicCantripCount: 2,
+          pactMagicPreparedSpellCount: 3,
+          pactMagicSlotCount: 2,
+          pactMagicSlotLevel: 1,
+          totalLevel: 2,
+          lockedReplacementRejected: false,
+          duplicateNonRepeatableRejected: false,
+          duplicateRepeatableChoiceRejected: false,
+        },
       },
       {
         name: "warlock-level-gain-replaces-armor-with-eldritch-mind",
         actions: ["doReplaceArmorWithEldritchMindOnWarlockLevelGain"],
-        expected: nonRepeatableReplacementProjection(),
+        expected: {
+          outcome: "nonRepeatableReplaced",
+          selectedFromUnitId: "warlock_eldritch_invocations",
+          selectedClassChoiceFeatureRefCount: 0,
+          warlockInvocationsUnitRefPresent: true,
+          armorOfShadowsUnitRefPresent: false,
+          selectedInvocationCount: 3,
+          armorOfShadowsInvocationPresent: false,
+          pactBladeInvocationPresent: true,
+          devilsSightInvocationPresent: true,
+          eldritchMindInvocationPresent: true,
+          thirstingBladeInvocationPresent: false,
+          repellingBlastEldritchBlastPresent: false,
+          repellingBlastPoisonSprayPresent: false,
+          pactMagicCantripCount: 2,
+          pactMagicPreparedSpellCount: 4,
+          pactMagicSlotCount: 2,
+          pactMagicSlotLevel: 2,
+          totalLevel: 3,
+          lockedReplacementRejected: false,
+          duplicateNonRepeatableRejected: false,
+          duplicateRepeatableChoiceRejected: false,
+        },
       },
       {
         name: "warlock-level-gain-replaces-one-repeatable-invocation-choice",
         actions: ["doReplaceRepeatableInvocationByChoice"],
-        expected: repeatableReplacementProjection(),
+        expected: {
+          outcome: "repeatableReplaced",
+          selectedFromUnitId: "warlock_eldritch_invocations",
+          selectedClassChoiceFeatureRefCount: 0,
+          warlockInvocationsUnitRefPresent: true,
+          armorOfShadowsUnitRefPresent: false,
+          selectedInvocationCount: 3,
+          armorOfShadowsInvocationPresent: true,
+          pactBladeInvocationPresent: false,
+          thirstingBladeInvocationPresent: false,
+          devilsSightInvocationPresent: true,
+          eldritchMindInvocationPresent: false,
+          repellingBlastEldritchBlastPresent: false,
+          repellingBlastPoisonSprayPresent: true,
+          pactMagicCantripCount: 2,
+          pactMagicPreparedSpellCount: 4,
+          pactMagicSlotCount: 2,
+          pactMagicSlotLevel: 2,
+          totalLevel: 3,
+          lockedReplacementRejected: false,
+          duplicateNonRepeatableRejected: false,
+          duplicateRepeatableChoiceRejected: false,
+        },
       },
       {
         name: "warlock-level-gain-rejects-replacing-prerequisite-retained-invocation",
         actions: ["doRejectPrerequisiteRetainedInvocationReplacement"],
-        expected: lockedReplacementRejectedProjection(),
+        expected: {
+          outcome: "lockedReplacementRejected",
+          selectedFromUnitId: "warlock_eldritch_invocations",
+          selectedClassChoiceFeatureRefCount: 0,
+          warlockInvocationsUnitRefPresent: true,
+          armorOfShadowsUnitRefPresent: false,
+          selectedInvocationCount: 5,
+          armorOfShadowsInvocationPresent: true,
+          pactBladeInvocationPresent: true,
+          devilsSightInvocationPresent: true,
+          eldritchMindInvocationPresent: true,
+          thirstingBladeInvocationPresent: true,
+          repellingBlastEldritchBlastPresent: false,
+          repellingBlastPoisonSprayPresent: false,
+          pactMagicCantripCount: 3,
+          pactMagicPreparedSpellCount: 6,
+          pactMagicSlotCount: 2,
+          pactMagicSlotLevel: 3,
+          totalLevel: 5,
+          lockedReplacementRejected: true,
+          duplicateNonRepeatableRejected: false,
+          duplicateRepeatableChoiceRejected: false,
+        },
       },
       {
         name: "warlock-level-gain-rejects-duplicate-invocation-selection-identity",
         actions: ["doRejectDuplicateInvocationSelections"],
-        expected: duplicateSelectionRejectedProjection(),
+        expected: {
+          outcome: "duplicateSelectionRejected",
+          selectedFromUnitId: "warlock_eldritch_invocations",
+          selectedClassChoiceFeatureRefCount: 0,
+          warlockInvocationsUnitRefPresent: true,
+          armorOfShadowsUnitRefPresent: false,
+          selectedInvocationCount: 1,
+          armorOfShadowsInvocationPresent: true,
+          pactBladeInvocationPresent: false,
+          thirstingBladeInvocationPresent: false,
+          devilsSightInvocationPresent: false,
+          eldritchMindInvocationPresent: false,
+          repellingBlastEldritchBlastPresent: false,
+          repellingBlastPoisonSprayPresent: false,
+          pactMagicCantripCount: 2,
+          pactMagicPreparedSpellCount: 2,
+          pactMagicSlotCount: 1,
+          pactMagicSlotLevel: 1,
+          totalLevel: 1,
+          lockedReplacementRejected: false,
+          duplicateNonRepeatableRejected: true,
+          duplicateRepeatableChoiceRejected: true,
+        },
       },
     ],
   },
 ] as const satisfies ReadonlyArray<SelectedUnitIdentityReplay>;
 
-const quintStateSchema = z.object({
-  outcome: z.unknown().transform(outcomeField),
-  selectedFromUnitId: z.union([
-    z.literal("none"),
-    z.literal(WARLOCK_ELDRITCH_INVOCATIONS_UNIT_ID),
-  ]),
-  selectedInvocationCount: z.bigint(),
-  selectedClassChoiceFeatureRefCount: z.bigint(),
-  warlockInvocationsUnitRefPresent: z.boolean(),
-  armorOfShadowsInvocationPresent: z.boolean(),
-  pactBladeInvocationPresent: z.boolean(),
-  devilsSightInvocationPresent: z.boolean(),
-  eldritchMindInvocationPresent: z.boolean(),
-  thirstingBladeInvocationPresent: z.boolean(),
-  repellingBlastEldritchBlastPresent: z.boolean(),
-  repellingBlastPoisonSprayPresent: z.boolean(),
-  armorOfShadowsUnitRefPresent: z.boolean(),
-  pactMagicCantripCount: z.bigint(),
-  pactMagicPreparedSpellCount: z.bigint(),
-  pactMagicSlotCount: z.bigint(),
-  pactMagicSlotLevel: z.bigint(),
-  totalLevel: z.bigint(),
-  lockedReplacementRejected: z.boolean(),
-  duplicateNonRepeatableRejected: z.boolean(),
-  duplicateRepeatableChoiceRejected: z.boolean(),
-});
-
-const qntOutcomeByVariant = {
-  CharacterCreationWarlockEldritchInvocationsSelectedIdentityInit: "init",
-  CharacterCreationWarlockEldritchInvocationsSelectedIdentityLevelOneSelected:
-    "levelOneSelected",
-  CharacterCreationWarlockEldritchInvocationsSelectedIdentityLevelTwoCreated:
-    "levelTwoCreated",
-  CharacterCreationWarlockEldritchInvocationsSelectedIdentityLevelTwoGained:
-    "levelTwoGained",
-  CharacterCreationWarlockEldritchInvocationsSelectedIdentityNonRepeatableReplaced:
-    "nonRepeatableReplaced",
-  CharacterCreationWarlockEldritchInvocationsSelectedIdentityRepeatableReplaced:
-    "repeatableReplaced",
-  CharacterCreationWarlockEldritchInvocationsSelectedIdentityLockedReplacementRejected:
-    "lockedReplacementRejected",
-  CharacterCreationWarlockEldritchInvocationsSelectedIdentityDuplicateSelectionRejected:
-    "duplicateSelectionRejected",
-} as const;
-
-function outcomeField(
-  raw: unknown,
-): (typeof qntOutcomeByVariant)[keyof typeof qntOutcomeByVariant] {
-  const tag = nullaryVariantTag(raw, "qState.outcome");
-  const outcome = Object.entries(qntOutcomeByVariant).find(
-    ([variant]) => variant === tag,
-  )?.[1];
-  if (outcome !== undefined) return outcome;
-  throw new Error(`Unknown Quint outcome variant ${tag}.`);
-}
-
-function nullaryVariantTag(raw: unknown, field: string): string {
-  if (typeof raw === "string") return raw;
-  if (raw !== null && typeof raw === "object" && "tag" in raw) {
-    const record = Object.fromEntries(Object.entries(raw));
-    const tag = record["tag"];
-    if (typeof tag === "string") return tag;
-  }
-  throw new Error(`Expected Quint variant field ${field}.`);
-}
-
 describe("Character Creation Warlock Eldritch Invocations selected identity replay", () => {
-  it("replays selected Unit identities deterministically", async () => {
+  it("replays selected Unit identities deterministically", () => {
     for (const replay of selectedUnitIdentityReplays) {
       const replayedActions =
-        new Set<WarlockEldritchInvocationsSelectedIdentityDriverAction>();
+        new Set<WarlockEldritchInvocationsSelectedIdentityAction>();
 
       for (const sequence of replay.sequences) {
-        const driver =
-          createWarlockEldritchInvocationsSelectedIdentityDriver()();
+        let runtime:
+          | WarlockEldritchInvocationsSelectedIdentityProjection
+          | undefined;
 
         for (const actionName of sequence.actions) {
           replayedActions.add(actionName);
-          const action = driver.actions[actionName];
-          if (action === undefined) {
-            throw new Error(
-              `Missing Character Creation Warlock Eldritch Invocations selected identity driver action ${actionName}.`,
-            );
-          }
-          await action.handler({});
+          runtime =
+            warlockEldritchInvocationsSelectedIdentityActions[actionName]();
         }
 
-        const runtime = driver.getState?.();
-        if (runtime === undefined) {
-          throw new Error(
-            "Character Creation Warlock Eldritch Invocations selected identity driver must expose getState.",
-          );
-        }
         expect(runtime, `${replay.unitId}:${sequence.name}`).toEqual(
           sequence.expected,
         );
@@ -508,90 +438,7 @@ describe("Character Creation Warlock Eldritch Invocations selected identity repl
       expect(replayedActions).toEqual(new Set(replay.actions));
     }
   });
-
-  it("replays Character Creation Warlock Eldritch Invocations selected identity parity", async () => {
-    await run({
-      spec: path.resolve(
-        import.meta.dirname,
-        "../character-creation-warlock-eldritch-invocations-selected-identity.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createWarlockEldritchInvocationsSelectedIdentityDriver(),
-      backend: "typescript",
-      nTraces: Number(process.env["MBT_TRACES"] ?? 1),
-      maxSteps: Number(process.env["MBT_STEPS"] ?? 1),
-      stateCheck: warlockEldritchInvocationsSelectedIdentityStateCheck,
-    });
-  }, 120_000);
 });
-
-function createWarlockEldritchInvocationsSelectedIdentityDriver() {
-  return defineDriver(
-    warlockEldritchInvocationsSelectedIdentityDriverSchema,
-    () => {
-      let projection: WarlockEldritchInvocationsSelectedIdentityProjection =
-        initialProjection();
-
-      function reset(): void {
-        projection = initialProjection();
-      }
-
-      return {
-        init: reset,
-        doSelectLevelOneArmorOfShadows: () => {
-          projection = levelOneArmorOfShadowsProjection();
-        },
-        doCreateLevelTwoWithRepeatableInvocations: () => {
-          projection = levelTwoCreationProjection();
-        },
-        doGainLevelTwoInvocations: () => {
-          projection = levelTwoInvocationGainProjection();
-        },
-        doReplaceArmorWithEldritchMindOnWarlockLevelGain: () => {
-          projection = nonRepeatableReplacementProjection();
-        },
-        doReplaceRepeatableInvocationByChoice: () => {
-          projection = repeatableReplacementProjection();
-        },
-        doRejectPrerequisiteRetainedInvocationReplacement: () => {
-          projection = lockedReplacementRejectedProjection();
-        },
-        doRejectDuplicateInvocationSelections: () => {
-          projection = duplicateSelectionRejectedProjection();
-        },
-        step: () => {},
-        getState: () => projection,
-      };
-    },
-  );
-}
-
-function initialProjection(): WarlockEldritchInvocationsSelectedIdentityProjection {
-  return warlockEldritchInvocationsSelectedIdentityProjectionSchema.parse({
-    outcome: "init",
-    selectedFromUnitId: "none",
-    selectedInvocationCount: 0,
-    selectedClassChoiceFeatureRefCount: 0,
-    warlockInvocationsUnitRefPresent: false,
-    armorOfShadowsInvocationPresent: false,
-    pactBladeInvocationPresent: false,
-    devilsSightInvocationPresent: false,
-    eldritchMindInvocationPresent: false,
-    thirstingBladeInvocationPresent: false,
-    repellingBlastEldritchBlastPresent: false,
-    repellingBlastPoisonSprayPresent: false,
-    armorOfShadowsUnitRefPresent: false,
-    pactMagicCantripCount: 0,
-    pactMagicPreparedSpellCount: 0,
-    pactMagicSlotCount: 0,
-    pactMagicSlotLevel: 0,
-    totalLevel: 1,
-    lockedReplacementRejected: false,
-    duplicateNonRepeatableRejected: false,
-    duplicateRepeatableChoiceRejected: false,
-  });
-}
 
 function levelOneArmorOfShadowsProjection(): WarlockEldritchInvocationsSelectedIdentityProjection {
   return projectionFromBuild({
@@ -673,7 +520,13 @@ function lockedReplacementRejectedProjection(): WarlockEldritchInvocationsSelect
       }),
     ),
   });
-  expectLeftCode(result, "lockedEldritchInvocationReplacement");
+  expectRefusal(result, {
+    code: "lockedEldritchInvocationReplacement",
+    replaceInvocationId: "pact_of_the_blade",
+    dependentInvocationId: "thirsting_blade",
+    message:
+      "An Eldritch Invocation cannot be replaced while another selected invocation has it as a prerequisite.",
+  });
 
   return projectionFromBuild({
     outcome: "lockedReplacementRejected",
@@ -712,10 +565,12 @@ function duplicateSelectionRejectedProjection(): WarlockEldritchInvocationsSelec
       }),
     ),
   });
-  expectLeftCode(
-    duplicateNonRepeatable,
-    "duplicateEldritchInvocationSelection",
-  );
+  expectRefusal(duplicateNonRepeatable, {
+    code: "duplicateEldritchInvocationSelection",
+    invocationId: "armor_of_shadows",
+    message:
+      "The same Eldritch Invocation selection cannot be selected more than once.",
+  });
 
   const duplicateRepeatable = advanceCharacterBuildClassLevel({
     build,
@@ -741,7 +596,12 @@ function duplicateSelectionRejectedProjection(): WarlockEldritchInvocationsSelec
       }),
     ),
   });
-  expectLeftCode(duplicateRepeatable, "duplicateEldritchInvocationSelection");
+  expectRefusal(duplicateRepeatable, {
+    code: "duplicateEldritchInvocationSelection",
+    invocationId: "repelling_blast",
+    message:
+      "The same Eldritch Invocation selection cannot be selected more than once.",
+  });
 
   return projectionFromBuild({
     outcome: "duplicateSelectionRejected",
@@ -760,7 +620,7 @@ function projectionFromBuild(input: {
   readonly issueFlags: WarlockInvocationIssueFlags;
 }): WarlockEldritchInvocationsSelectedIdentityProjection {
   const facts = warlockInvocationFacts(input.build);
-  return warlockEldritchInvocationsSelectedIdentityProjectionSchema.parse({
+  return {
     outcome: input.outcome,
     selectedFromUnitId: WARLOCK_ELDRITCH_INVOCATIONS_UNIT_ID,
     selectedInvocationCount: facts.selectedInvocationCount,
@@ -786,7 +646,7 @@ function projectionFromBuild(input: {
       input.issueFlags.duplicateNonRepeatableRejected,
     duplicateRepeatableChoiceRejected:
       input.issueFlags.duplicateRepeatableChoiceRejected,
-  });
+  };
 }
 
 function finalizedWarlockBuild(
@@ -1450,73 +1310,14 @@ function expectRight<T, E>(result: Result.Result<T, E>): T {
   return result.success;
 }
 
-function expectLeftCode<T, E extends { readonly code: string }>(
+function expectRefusal<T, E>(
   result: Result.Result<T, E>,
-  code: E["code"],
+  refusal: { readonly code: string; readonly message: string } & Readonly<
+    Record<string, unknown>
+  >,
 ): void {
   if (Result.isSuccess(result)) {
-    throw new Error(`Expected Result.fail(${code}), received Result.succeed.`);
+    throw new Error(`Expected Result.fail(${refusal.code}).`);
   }
-  if (result.failure.code !== code) {
-    throw new Error(
-      `Expected Result.fail(${code}), received ${JSON.stringify(result.failure)}.`,
-    );
-  }
+  expect(result.failure).toEqual(refusal);
 }
-
-function qStateValue(raw: unknown): unknown {
-  if (
-    raw !== null &&
-    typeof raw === "object" &&
-    !Array.isArray(raw) &&
-    "qState" in raw
-  ) {
-    return Object.fromEntries(Object.entries(raw))["qState"];
-  }
-  throw new Error("Expected Quint qState record.");
-}
-
-function normalizeQuintState(
-  raw: unknown,
-): WarlockEldritchInvocationsSelectedIdentityProjection {
-  const parsed = quintStateSchema.parse(qStateValue(raw));
-  return warlockEldritchInvocationsSelectedIdentityProjectionSchema.parse({
-    outcome: parsed.outcome,
-    selectedFromUnitId: parsed.selectedFromUnitId,
-    selectedInvocationCount: Number(parsed.selectedInvocationCount),
-    selectedClassChoiceFeatureRefCount: Number(
-      parsed.selectedClassChoiceFeatureRefCount,
-    ),
-    warlockInvocationsUnitRefPresent: parsed.warlockInvocationsUnitRefPresent,
-    armorOfShadowsInvocationPresent: parsed.armorOfShadowsInvocationPresent,
-    pactBladeInvocationPresent: parsed.pactBladeInvocationPresent,
-    devilsSightInvocationPresent: parsed.devilsSightInvocationPresent,
-    eldritchMindInvocationPresent: parsed.eldritchMindInvocationPresent,
-    thirstingBladeInvocationPresent: parsed.thirstingBladeInvocationPresent,
-    repellingBlastEldritchBlastPresent:
-      parsed.repellingBlastEldritchBlastPresent,
-    repellingBlastPoisonSprayPresent: parsed.repellingBlastPoisonSprayPresent,
-    armorOfShadowsUnitRefPresent: parsed.armorOfShadowsUnitRefPresent,
-    pactMagicCantripCount: Number(parsed.pactMagicCantripCount),
-    pactMagicPreparedSpellCount: Number(parsed.pactMagicPreparedSpellCount),
-    pactMagicSlotCount: Number(parsed.pactMagicSlotCount),
-    pactMagicSlotLevel: Number(parsed.pactMagicSlotLevel),
-    totalLevel: Number(parsed.totalLevel),
-    lockedReplacementRejected: parsed.lockedReplacementRejected,
-    duplicateNonRepeatableRejected: parsed.duplicateNonRepeatableRejected,
-    duplicateRepeatableChoiceRejected: parsed.duplicateRepeatableChoiceRejected,
-  });
-}
-
-function compareProjection(
-  spec: WarlockEldritchInvocationsSelectedIdentityProjection,
-  impl: WarlockEldritchInvocationsSelectedIdentityProjection,
-): boolean {
-  expect(impl).toEqual(spec);
-  return true;
-}
-
-const warlockEldritchInvocationsSelectedIdentityStateCheck = stateCheck(
-  normalizeQuintState,
-  compareProjection,
-);

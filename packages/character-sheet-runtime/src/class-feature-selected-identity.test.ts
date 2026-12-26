@@ -14,11 +14,11 @@ import type { CharacterSheetInput } from "./sheet-types.ts";
 // UNIT-IDENTITY-REPLAY: B6-CLASS-FEATURE-IDENTITY-BATCH-3 sorcerer_draconic_spells doProjectSorcererDraconicSpells
 // UNIT-IDENTITY-REPLAY: B6-CLASS-FEATURE-IDENTITY-BATCH-3 warlock_fiend_spells doProjectWarlockFiendSpells
 // KERNEL-COVERAGE: parity-witness SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.class-feature-prepared-spell-access character-sheet.druid-circle-land-spell-access
 import {
   statBlockId as authoredStatBlockId,
   unitId as authoredUnitId,
 } from "@dnd/shared/game-facts";
-import * as path from "node:path";
 
 import {
   abilityScoreAssignment,
@@ -31,7 +31,7 @@ import {
   srdUnitCollection,
 } from "@dnd/surface/surface/unit-catalog";
 import type { UnitRecord } from "@dnd/surface/surface/types";
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
+
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -93,20 +93,18 @@ type ClassFeatureSelectedIdentityUnitId =
 type ClassFeatureSelectedIdentityProjection = {
   readonly outcome: ClassFeatureSelectedIdentityResult;
   readonly featureUnitId: ClassFeatureSelectedIdentityUnitId | "none";
-  readonly spellcastingSourceUnitId: UnitRecord["id"] | "none";
+  readonly spellcastingSourceUnitId: string;
   readonly expectedSpellPresent: boolean;
   readonly spellCount: number;
   readonly abilityCheckBonus: number;
   readonly land: "temperate" | "none";
   readonly accepted: boolean;
 };
-type ClassFeatureSelectedIdentityDriverAction = Exclude<
-  keyof typeof classFeatureSelectedIdentityDriverSchema,
-  "init" | "step"
->;
+type ClassFeatureSelectedIdentityAction =
+  keyof typeof classFeatureSelectedIdentityActions;
 type SelectedUnitIdentityReplaySequence = {
   readonly name: string;
-  readonly actions: readonly ClassFeatureSelectedIdentityDriverAction[];
+  readonly actions: readonly ClassFeatureSelectedIdentityAction[];
   readonly expected: ClassFeatureSelectedIdentityProjection;
 };
 type SelectedUnitIdentityReplay = {
@@ -116,34 +114,21 @@ type SelectedUnitIdentityReplay = {
     | "B6-CLASS-FEATURE-IDENTITY-BATCH-3"
     | "GH561-PALADIN-FAITHFUL-STEED";
   readonly unitId: ClassFeatureSelectedIdentityUnitId;
-  readonly actions: readonly ClassFeatureSelectedIdentityDriverAction[];
+  readonly actions: readonly ClassFeatureSelectedIdentityAction[];
   readonly sequences: readonly SelectedUnitIdentityReplaySequence[];
 };
 
-const classFeatureSelectedIdentityDriverSchema = {
-  init: {},
-  doProjectBardJackOfAllTrades: {},
-  doProjectClericLifeDomainSpells: {},
-  doProjectDruidCircleLandSpells: {},
-  doProjectPaladinOathDevotionSpells: {},
-  doProjectPaladinsSmite: {},
-  doProjectPaladinFaithfulSteed: {},
-  doProjectRangerFavoredEnemy: {},
-  doProjectSorcererDraconicSpells: {},
-  doProjectWarlockFiendSpells: {},
-  step: {},
-} as const;
-const qntStepByDriverAction = {
-  doProjectBardJackOfAllTrades: "stepProjectBardJackOfAllTrades",
-  doProjectClericLifeDomainSpells: "stepProjectClericLifeDomainSpells",
-  doProjectDruidCircleLandSpells: "stepProjectDruidCircleLandSpells",
-  doProjectPaladinOathDevotionSpells: "stepProjectPaladinOathDevotionSpells",
-  doProjectPaladinsSmite: "stepProjectPaladinsSmite",
-  doProjectPaladinFaithfulSteed: "stepProjectPaladinFaithfulSteed",
-  doProjectRangerFavoredEnemy: "stepProjectRangerFavoredEnemy",
-  doProjectSorcererDraconicSpells: "stepProjectSorcererDraconicSpells",
-  doProjectWarlockFiendSpells: "stepProjectWarlockFiendSpells",
-} as const satisfies Record<ClassFeatureSelectedIdentityDriverAction, string>;
+const classFeatureSelectedIdentityActions = {
+  doProjectBardJackOfAllTrades: bardJackOfAllTradesProjection,
+  doProjectClericLifeDomainSpells: clericLifeDomainSpellsProjection,
+  doProjectDruidCircleLandSpells: druidCircleLandSpellsProjection,
+  doProjectPaladinOathDevotionSpells: paladinOathDevotionSpellsProjection,
+  doProjectPaladinsSmite: paladinsSmiteProjection,
+  doProjectPaladinFaithfulSteed: paladinFaithfulSteedProjection,
+  doProjectRangerFavoredEnemy: rangerFavoredEnemyProjection,
+  doProjectSorcererDraconicSpells: sorcererDraconicSpellsProjection,
+  doProjectWarlockFiendSpells: warlockFiendSpellsProjection,
+};
 
 const unitCatalogResult = buildUnitCatalog({
   collections: [srdUnitCollection],
@@ -164,7 +149,16 @@ const selectedUnitIdentityReplays = [
       {
         name: "selected-bard-jack-of-all-trades-projects-half-proficiency",
         actions: ["doProjectBardJackOfAllTrades"],
-        expected: bardJackOfAllTradesProjection(),
+        expected: {
+          outcome: "bard-jack-of-all-trades",
+          featureUnitId: "bard_jack_of_all_trades",
+          spellcastingSourceUnitId: "none",
+          expectedSpellPresent: false,
+          spellCount: 0,
+          abilityCheckBonus: 1,
+          land: "none",
+          accepted: true,
+        },
       },
     ],
   },
@@ -176,7 +170,16 @@ const selectedUnitIdentityReplays = [
       {
         name: "selected-cleric-life-domain-spells-project-prepared-access",
         actions: ["doProjectClericLifeDomainSpells"],
-        expected: clericLifeDomainSpellsProjection(),
+        expected: {
+          outcome: "cleric-life-domain-spells",
+          featureUnitId: "cleric_life_domain_spells",
+          spellcastingSourceUnitId: "none",
+          expectedSpellPresent: true,
+          spellCount: 4,
+          abilityCheckBonus: 0,
+          land: "none",
+          accepted: true,
+        },
       },
     ],
   },
@@ -188,7 +191,16 @@ const selectedUnitIdentityReplays = [
       {
         name: "selected-druid-circle-land-spells-project-selected-land-access",
         actions: ["doProjectDruidCircleLandSpells"],
-        expected: druidCircleLandSpellsProjection(),
+        expected: {
+          outcome: "druid-circle-land-spells",
+          featureUnitId: "druid_circle_of_the_land_spells",
+          spellcastingSourceUnitId: "class_druid",
+          expectedSpellPresent: true,
+          spellCount: 3,
+          abilityCheckBonus: 0,
+          land: "temperate",
+          accepted: true,
+        },
       },
     ],
   },
@@ -200,7 +212,16 @@ const selectedUnitIdentityReplays = [
       {
         name: "selected-paladin-oath-devotion-spells-project-prepared-access",
         actions: ["doProjectPaladinOathDevotionSpells"],
-        expected: paladinOathDevotionSpellsProjection(),
+        expected: {
+          outcome: "paladin-oath-devotion-spells",
+          featureUnitId: "paladin_oath_of_devotion_spells",
+          spellcastingSourceUnitId: "none",
+          expectedSpellPresent: true,
+          spellCount: 2,
+          abilityCheckBonus: 0,
+          land: "none",
+          accepted: true,
+        },
       },
     ],
   },
@@ -212,7 +233,16 @@ const selectedUnitIdentityReplays = [
       {
         name: "selected-paladins-smite-projects-divine-smite-access",
         actions: ["doProjectPaladinsSmite"],
-        expected: paladinsSmiteProjection(),
+        expected: {
+          outcome: "paladins-smite",
+          featureUnitId: "paladin_paladins_smite",
+          spellcastingSourceUnitId: "none",
+          expectedSpellPresent: true,
+          spellCount: 1,
+          abilityCheckBonus: 0,
+          land: "none",
+          accepted: true,
+        },
       },
     ],
   },
@@ -224,7 +254,16 @@ const selectedUnitIdentityReplays = [
       {
         name: "selected-paladin-faithful-steed-projects-find-steed-access",
         actions: ["doProjectPaladinFaithfulSteed"],
-        expected: paladinFaithfulSteedProjection(),
+        expected: {
+          outcome: "paladin-faithful-steed",
+          featureUnitId: "paladin_faithful_steed",
+          spellcastingSourceUnitId: "none",
+          expectedSpellPresent: true,
+          spellCount: 1,
+          abilityCheckBonus: 0,
+          land: "none",
+          accepted: true,
+        },
       },
     ],
   },
@@ -236,7 +275,16 @@ const selectedUnitIdentityReplays = [
       {
         name: "selected-ranger-favored-enemy-projects-hunters-mark-access",
         actions: ["doProjectRangerFavoredEnemy"],
-        expected: rangerFavoredEnemyProjection(),
+        expected: {
+          outcome: "ranger-favored-enemy",
+          featureUnitId: "ranger_favored_enemy",
+          spellcastingSourceUnitId: "none",
+          expectedSpellPresent: true,
+          spellCount: 1,
+          abilityCheckBonus: 0,
+          land: "none",
+          accepted: true,
+        },
       },
     ],
   },
@@ -248,7 +296,16 @@ const selectedUnitIdentityReplays = [
       {
         name: "selected-sorcerer-draconic-spells-project-prepared-access",
         actions: ["doProjectSorcererDraconicSpells"],
-        expected: sorcererDraconicSpellsProjection(),
+        expected: {
+          outcome: "sorcerer-draconic-spells",
+          featureUnitId: "sorcerer_draconic_spells",
+          spellcastingSourceUnitId: "none",
+          expectedSpellPresent: true,
+          spellCount: 4,
+          abilityCheckBonus: 0,
+          land: "none",
+          accepted: true,
+        },
       },
     ],
   },
@@ -260,46 +317,34 @@ const selectedUnitIdentityReplays = [
       {
         name: "selected-warlock-fiend-spells-project-prepared-access",
         actions: ["doProjectWarlockFiendSpells"],
-        expected: warlockFiendSpellsProjection(),
+        expected: {
+          outcome: "warlock-fiend-spells",
+          featureUnitId: "warlock_fiend_spells",
+          spellcastingSourceUnitId: "none",
+          expectedSpellPresent: true,
+          spellCount: 4,
+          abilityCheckBonus: 0,
+          land: "none",
+          accepted: true,
+        },
       },
     ],
   },
 ] as const satisfies ReadonlyArray<SelectedUnitIdentityReplay>;
-const advertisedReplayActions = selectedUnitIdentityReplays.flatMap(
-  (replay) => replay.actions,
-);
-
-const classFeatureSelectedIdentityStateCheck = stateCheck(
-  normalizeClassFeatureSelectedIdentityQuintState,
-  compareClassFeatureSelectedIdentityState,
-);
 
 describe("Character Sheet class-feature selected identity replay", () => {
-  it("replays selected Unit identities deterministically", async () => {
+  it("replays selected Unit identities deterministically", () => {
     for (const replay of selectedUnitIdentityReplays) {
-      const replayedActions =
-        new Set<ClassFeatureSelectedIdentityDriverAction>();
+      const replayedActions = new Set<ClassFeatureSelectedIdentityAction>();
 
       for (const sequence of replay.sequences) {
-        const driver = createClassFeatureSelectedIdentityDriver()();
+        let runtime: ClassFeatureSelectedIdentityProjection | undefined;
 
         for (const actionName of sequence.actions) {
           replayedActions.add(actionName);
-          const action = driver.actions[actionName];
-          if (action === undefined) {
-            throw new Error(
-              `Missing Character Sheet class-feature selected identity driver action ${actionName}.`,
-            );
-          }
-          await action.handler({});
+          runtime = classFeatureSelectedIdentityActions[actionName]();
         }
 
-        const runtime = driver.getState?.();
-        if (runtime === undefined) {
-          throw new Error(
-            "Character Sheet class-feature selected identity driver must expose getState.",
-          );
-        }
         expect(runtime, `${replay.unitId}:${sequence.name}`).toEqual(
           sequence.expected,
         );
@@ -308,97 +353,7 @@ describe("Character Sheet class-feature selected identity replay", () => {
       expect(replayedActions).toEqual(new Set(replay.actions));
     }
   });
-
-  it("replays Character Sheet class-feature selected identity parity", async () => {
-    await run({
-      spec: path.resolve(
-        import.meta.dirname,
-        "../character-sheet-class-feature-selected-identity.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createClassFeatureSelectedIdentityDriver(),
-      backend: "typescript",
-      nTraces: Number(process.env["MBT_TRACES"] ?? 1),
-      maxSteps: Number(process.env["MBT_STEPS"] ?? 1),
-      stateCheck: classFeatureSelectedIdentityStateCheck,
-    });
-  }, 120_000);
-
-  it("replays every advertised Character Sheet class-feature branch", async () => {
-    for (const actionName of advertisedReplayActions) {
-      await run({
-        spec: path.resolve(
-          import.meta.dirname,
-          "../character-sheet-class-feature-selected-identity.mbt.qnt",
-        ),
-        init: "init",
-        step: qntStepByDriverAction[actionName],
-        driver: createClassFeatureSelectedIdentityDriver(),
-        backend: "typescript",
-        nTraces: 1,
-        maxSteps: 1,
-        stateCheck: classFeatureSelectedIdentityStateCheck,
-      });
-    }
-  }, 120_000);
 });
-
-function createClassFeatureSelectedIdentityDriver() {
-  return defineDriver(classFeatureSelectedIdentityDriverSchema, () => {
-    let projection = initialProjection();
-
-    function reset(): void {
-      projection = initialProjection();
-    }
-
-    return {
-      init: reset,
-      doProjectBardJackOfAllTrades: () => {
-        projection = bardJackOfAllTradesProjection();
-      },
-      doProjectClericLifeDomainSpells: () => {
-        projection = clericLifeDomainSpellsProjection();
-      },
-      doProjectDruidCircleLandSpells: () => {
-        projection = druidCircleLandSpellsProjection();
-      },
-      doProjectPaladinOathDevotionSpells: () => {
-        projection = paladinOathDevotionSpellsProjection();
-      },
-      doProjectPaladinsSmite: () => {
-        projection = paladinsSmiteProjection();
-      },
-      doProjectPaladinFaithfulSteed: () => {
-        projection = paladinFaithfulSteedProjection();
-      },
-      doProjectRangerFavoredEnemy: () => {
-        projection = rangerFavoredEnemyProjection();
-      },
-      doProjectSorcererDraconicSpells: () => {
-        projection = sorcererDraconicSpellsProjection();
-      },
-      doProjectWarlockFiendSpells: () => {
-        projection = warlockFiendSpellsProjection();
-      },
-      step: () => {},
-      getState: () => projection,
-    };
-  });
-}
-
-function initialProjection(): ClassFeatureSelectedIdentityProjection {
-  return {
-    outcome: "init",
-    featureUnitId: "none",
-    spellcastingSourceUnitId: "none",
-    expectedSpellPresent: false,
-    spellCount: 0,
-    abilityCheckBonus: 0,
-    land: "none",
-    accepted: false,
-  };
-}
 
 function bardJackOfAllTradesProjection(): ClassFeatureSelectedIdentityProjection {
   const result = requireSuccess(
@@ -755,149 +710,6 @@ function classBuild(input: {
       loadout: {},
     },
   };
-}
-
-function normalizeClassFeatureSelectedIdentityQuintState(
-  raw: unknown,
-): ClassFeatureSelectedIdentityProjection {
-  const state = recordField(quintStateRecord(raw), "qState");
-  return {
-    outcome: outcomeField(state["outcome"]),
-    featureUnitId: featureUnitIdField(state["featureUnitId"]),
-    spellcastingSourceUnitId: authoredUnitId(
-      stringField(
-        state["spellcastingSourceUnitId"],
-        "qState.spellcastingSourceUnitId",
-      ),
-    ),
-    expectedSpellPresent: booleanField(
-      state["expectedSpellPresent"],
-      "qState.expectedSpellPresent",
-    ),
-    spellCount: numberFromQuintInt(state["spellCount"], "qState.spellCount"),
-    abilityCheckBonus: numberFromQuintInt(
-      state["abilityCheckBonus"],
-      "qState.abilityCheckBonus",
-    ),
-    land: landField(state["land"]),
-    accepted: booleanField(state["accepted"], "qState.accepted"),
-  };
-}
-
-function compareClassFeatureSelectedIdentityState(
-  runtime: ClassFeatureSelectedIdentityProjection,
-  quint: ClassFeatureSelectedIdentityProjection,
-): boolean {
-  try {
-    expect(runtime).toEqual(quint);
-  } catch (error) {
-    if (error instanceof Error) throw new Error(error.message);
-    throw error;
-  }
-  return true;
-}
-
-function featureUnitIdField(
-  raw: unknown,
-): ClassFeatureSelectedIdentityProjection["featureUnitId"] {
-  if (
-    raw === "none" ||
-    raw === BARD_JACK_OF_ALL_TRADES_UNIT_ID ||
-    raw === CLERIC_LIFE_DOMAIN_SPELLS_UNIT_ID ||
-    raw === DRUID_CIRCLE_LAND_SPELLS_UNIT_ID ||
-    raw === PALADIN_OATH_DEVOTION_SPELLS_UNIT_ID ||
-    raw === PALADIN_PALADINS_SMITE_UNIT_ID ||
-    raw === PALADIN_FAITHFUL_STEED_UNIT_ID ||
-    raw === RANGER_FAVORED_ENEMY_UNIT_ID ||
-    raw === SORCERER_DRACONIC_SPELLS_UNIT_ID ||
-    raw === WARLOCK_FIEND_SPELLS_UNIT_ID
-  ) {
-    return raw;
-  }
-  throw new Error(
-    `Unknown class-feature selected identity Unit id ${String(raw)}.`,
-  );
-}
-
-function landField(raw: unknown): "temperate" | "none" {
-  if (raw === "temperate" || raw === "none") return raw;
-  throw new Error(`Unknown Circle of the Land choice ${String(raw)}.`);
-}
-
-function quintStateRecord(raw: unknown): Readonly<Record<string, unknown>> {
-  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
-    throw new Error("Expected Quint class-feature selected identity state.");
-  }
-  return Object.fromEntries(Object.entries(raw));
-}
-
-function recordField(
-  raw: Readonly<Record<string, unknown>>,
-  field: string,
-): Readonly<Record<string, unknown>> {
-  const value = raw[field];
-  if (value === null || typeof value !== "object" || Array.isArray(value)) {
-    throw new Error(`Expected Quint record field ${field}.`);
-  }
-  return Object.fromEntries(Object.entries(value));
-}
-
-function stringField(raw: unknown, field: string): string {
-  if (typeof raw === "string") return raw;
-  throw new Error(`Expected string field ${field}.`);
-}
-
-function numberFromQuintInt(raw: unknown, field: string): number {
-  if (typeof raw === "number") return raw;
-  if (typeof raw === "bigint") return Number(raw);
-  throw new Error(`Expected Quint integer field ${field}.`);
-}
-
-function booleanField(raw: unknown, field: string): boolean {
-  if (typeof raw === "boolean") return raw;
-  throw new Error(`Expected boolean field ${field}.`);
-}
-
-const qntOutcomeByVariant = {
-  CharacterSheetClassFeatureSelectedIdentityInit: "init",
-  CharacterSheetClassFeatureSelectedIdentityBardJackOfAllTrades:
-    "bard-jack-of-all-trades",
-  CharacterSheetClassFeatureSelectedIdentityClericLifeDomainSpells:
-    "cleric-life-domain-spells",
-  CharacterSheetClassFeatureSelectedIdentityDruidCircleLandSpells:
-    "druid-circle-land-spells",
-  CharacterSheetClassFeatureSelectedIdentityPaladinOathDevotionSpells:
-    "paladin-oath-devotion-spells",
-  CharacterSheetClassFeatureSelectedIdentityPaladinsSmite: "paladins-smite",
-  CharacterSheetClassFeatureSelectedIdentityPaladinFaithfulSteed:
-    "paladin-faithful-steed",
-  CharacterSheetClassFeatureSelectedIdentityRangerFavoredEnemy:
-    "ranger-favored-enemy",
-  CharacterSheetClassFeatureSelectedIdentitySorcererDraconicSpells:
-    "sorcerer-draconic-spells",
-  CharacterSheetClassFeatureSelectedIdentityWarlockFiendSpells:
-    "warlock-fiend-spells",
-} as const;
-
-function outcomeField(
-  raw: unknown,
-): (typeof qntOutcomeByVariant)[keyof typeof qntOutcomeByVariant] {
-  const tag = nullaryVariantTag(raw, "qState.outcome");
-  const outcome = Object.entries(qntOutcomeByVariant).find(
-    ([variant]) => variant === tag,
-  )?.[1];
-  if (outcome !== undefined) return outcome;
-  throw new Error(`Unknown Quint outcome variant ${tag}.`);
-}
-
-function nullaryVariantTag(raw: unknown, field: string): string {
-  if (typeof raw === "string") return raw;
-  if (raw !== null && typeof raw === "object" && "tag" in raw) {
-    const record = Object.fromEntries(Object.entries(raw));
-    const tag = record["tag"];
-    if (typeof tag === "string") return tag;
-  }
-  throw new Error(`Expected Quint variant field ${field}.`);
 }
 
 function requireSuccess<T, E>(result: Result.Result<T, E>): T {

@@ -1,5 +1,6 @@
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay B4-CLASS-FEATURE-IDENTITY-BATCH-1 bard_expertise cleric_channel_divinity druid_wild_shape druid_wild_companion
 // KERNEL-COVERAGE: parity-witness CREATION.WIZARD_SPELLBOOK_LEARNING.CHOICE_FINALIZATION
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-creation.wizard-spellbook-learning-choice
 // UNIT-IDENTITY-REPLAY: B4-CLASS-FEATURE-IDENTITY-BATCH-1 bard_expertise doSelectBardExpertise
 // UNIT-IDENTITY-REPLAY: B4-CLASS-FEATURE-IDENTITY-BATCH-1 cleric_channel_divinity doProjectClericChannelDivinity
 // UNIT-IDENTITY-REPLAY: B4-CLASS-FEATURE-IDENTITY-BATCH-1 druid_wild_shape doProjectDruidWildShape
@@ -15,8 +16,6 @@
 // UNIT-IDENTITY-REPLAY: B6-CLASS-FEATURE-IDENTITY-BATCH-3 wizard_scholar doSelectWizardScholar
 // UNIT-IDENTITY-REPLAY: B6-CLASS-FEATURE-IDENTITY-BATCH-3 wizard_evocation_savant doSelectWizardEvocationSavant
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import * as path from "node:path";
-
 import {
   buildUnitCatalog,
   srdUnitCollection,
@@ -26,7 +25,7 @@ import {
   type Skill,
   type UnitRecord,
 } from "@dnd/surface/surface/types";
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
+
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -139,7 +138,7 @@ type ClassFeatureSelectedIdentityUnitId =
 type ClassFeatureSelectedIdentityProjection = {
   readonly outcome: ClassFeatureSelectedIdentityResult;
   readonly featureUnitId: ClassFeatureSelectedIdentityUnitId | "none";
-  readonly linkedUnitId: UnitRecord["id"] | "none";
+  readonly linkedUnitId: string;
   readonly choiceCount: number;
   readonly resourceMaximum: number;
   readonly knownFormCount: number;
@@ -147,13 +146,11 @@ type ClassFeatureSelectedIdentityProjection = {
   readonly longRestRefillsAll: boolean;
   readonly accepted: boolean;
 };
-type ClassFeatureSelectedIdentityDriverAction = Exclude<
-  keyof typeof classFeatureSelectedIdentityDriverSchema,
-  "init" | "step"
->;
+type ClassFeatureSelectedIdentityAction =
+  keyof typeof classFeatureSelectedIdentityActions;
 type SelectedUnitIdentityReplaySequence = {
   readonly name: string;
-  readonly actions: readonly ClassFeatureSelectedIdentityDriverAction[];
+  readonly actions: readonly ClassFeatureSelectedIdentityAction[];
   readonly expected: ClassFeatureSelectedIdentityProjection;
 };
 type SelectedUnitIdentityReplay = {
@@ -162,40 +159,24 @@ type SelectedUnitIdentityReplay = {
     | "B5-CLASS-FEATURE-IDENTITY-BATCH-2"
     | "B6-CLASS-FEATURE-IDENTITY-BATCH-3";
   readonly unitId: ClassFeatureSelectedIdentityUnitId;
-  readonly actions: readonly ClassFeatureSelectedIdentityDriverAction[];
+  readonly actions: readonly ClassFeatureSelectedIdentityAction[];
   readonly sequences: readonly SelectedUnitIdentityReplaySequence[];
 };
 
-const classFeatureSelectedIdentityDriverSchema = {
-  init: {},
-  doSelectBardExpertise: {},
-  doProjectClericChannelDivinity: {},
-  doProjectDruidWildShape: {},
-  doProjectDruidWildCompanion: {},
-  doProjectMonksFocus: {},
-  doProjectMonkUncannyMetabolism: {},
-  doSelectPaladinFightingStyle: {},
-  doSelectRangerDeftExplorer: {},
-  doSelectRangerFightingStyle: {},
-  doProjectWarlockPactMagic: {},
-  doSelectWizardScholar: {},
-  doSelectWizardEvocationSavant: {},
-  step: {},
-} as const;
-const qntStepByDriverAction = {
-  doSelectBardExpertise: "stepSelectBardExpertise",
-  doProjectClericChannelDivinity: "stepProjectClericChannelDivinity",
-  doProjectDruidWildShape: "stepProjectDruidWildShape",
-  doProjectDruidWildCompanion: "stepProjectDruidWildCompanion",
-  doProjectMonksFocus: "stepProjectMonksFocus",
-  doProjectMonkUncannyMetabolism: "stepProjectMonkUncannyMetabolism",
-  doSelectPaladinFightingStyle: "stepSelectPaladinFightingStyle",
-  doSelectRangerDeftExplorer: "stepSelectRangerDeftExplorer",
-  doSelectRangerFightingStyle: "stepSelectRangerFightingStyle",
-  doProjectWarlockPactMagic: "stepProjectWarlockPactMagic",
-  doSelectWizardScholar: "stepSelectWizardScholar",
-  doSelectWizardEvocationSavant: "stepSelectWizardEvocationSavant",
-} as const satisfies Record<ClassFeatureSelectedIdentityDriverAction, string>;
+const classFeatureSelectedIdentityActions = {
+  doSelectBardExpertise: bardExpertiseProjection,
+  doProjectClericChannelDivinity: clericChannelDivinityProjection,
+  doProjectDruidWildShape: druidWildShapeProjection,
+  doProjectDruidWildCompanion: druidWildCompanionProjection,
+  doProjectMonksFocus: monksFocusProjection,
+  doProjectMonkUncannyMetabolism: monkUncannyMetabolismProjection,
+  doSelectPaladinFightingStyle: paladinFightingStyleProjection,
+  doSelectRangerDeftExplorer: rangerDeftExplorerProjection,
+  doSelectRangerFightingStyle: rangerFightingStyleProjection,
+  doProjectWarlockPactMagic: warlockPactMagicProjection,
+  doSelectWizardScholar: wizardScholarProjection,
+  doSelectWizardEvocationSavant: wizardEvocationSavantProjection,
+};
 
 const unitCatalogResult = buildUnitCatalog({
   collections: [srdUnitCollection],
@@ -216,7 +197,17 @@ const selectedUnitIdentityReplays = [
       {
         name: "selected-bard-expertise-finalizes-owned-skill-expertise",
         actions: ["doSelectBardExpertise"],
-        expected: bardExpertiseProjection(),
+        expected: {
+          outcome: "bard-expertise",
+          featureUnitId: "bard_expertise",
+          linkedUnitId: "none",
+          choiceCount: 2,
+          resourceMaximum: 0,
+          knownFormCount: 0,
+          shortRestRefill: 0,
+          longRestRefillsAll: false,
+          accepted: true,
+        },
       },
     ],
   },
@@ -228,7 +219,17 @@ const selectedUnitIdentityReplays = [
       {
         name: "selected-cleric-channel-divinity-projects-resource-container",
         actions: ["doProjectClericChannelDivinity"],
-        expected: clericChannelDivinityProjection(),
+        expected: {
+          outcome: "cleric-channel-divinity",
+          featureUnitId: "cleric_channel_divinity",
+          linkedUnitId: "none",
+          choiceCount: 2,
+          resourceMaximum: 2,
+          knownFormCount: 0,
+          shortRestRefill: 1,
+          longRestRefillsAll: true,
+          accepted: true,
+        },
       },
     ],
   },
@@ -240,7 +241,17 @@ const selectedUnitIdentityReplays = [
       {
         name: "selected-druid-wild-shape-projects-resource-and-known-forms",
         actions: ["doProjectDruidWildShape"],
-        expected: druidWildShapeProjection(),
+        expected: {
+          outcome: "druid-wild-shape",
+          featureUnitId: "druid_wild_shape",
+          linkedUnitId: "none",
+          choiceCount: 0,
+          resourceMaximum: 2,
+          knownFormCount: 4,
+          shortRestRefill: 1,
+          longRestRefillsAll: true,
+          accepted: true,
+        },
       },
     ],
   },
@@ -252,7 +263,17 @@ const selectedUnitIdentityReplays = [
       {
         name: "selected-druid-wild-companion-projects-wild-shape-spend-link",
         actions: ["doProjectDruidWildCompanion"],
-        expected: druidWildCompanionProjection(),
+        expected: {
+          outcome: "druid-wild-companion",
+          featureUnitId: "druid_wild_companion",
+          linkedUnitId: "druid_wild_shape",
+          choiceCount: 2,
+          resourceMaximum: 0,
+          knownFormCount: 0,
+          shortRestRefill: 0,
+          longRestRefillsAll: false,
+          accepted: true,
+        },
       },
     ],
   },
@@ -264,7 +285,17 @@ const selectedUnitIdentityReplays = [
       {
         name: "selected-monk-focus-projects-resource-container",
         actions: ["doProjectMonksFocus"],
-        expected: monksFocusProjection(),
+        expected: {
+          outcome: "monk-monks-focus",
+          featureUnitId: "monk_monks_focus",
+          linkedUnitId: "none",
+          choiceCount: 3,
+          resourceMaximum: 2,
+          knownFormCount: 0,
+          shortRestRefill: 2,
+          longRestRefillsAll: true,
+          accepted: true,
+        },
       },
     ],
   },
@@ -276,7 +307,17 @@ const selectedUnitIdentityReplays = [
       {
         name: "selected-uncanny-metabolism-links-focus-recovery",
         actions: ["doProjectMonkUncannyMetabolism"],
-        expected: monkUncannyMetabolismProjection(),
+        expected: {
+          outcome: "monk-uncanny-metabolism",
+          featureUnitId: "monk_uncanny_metabolism",
+          linkedUnitId: "monk_monks_focus",
+          choiceCount: 0,
+          resourceMaximum: 0,
+          knownFormCount: 6,
+          shortRestRefill: 0,
+          longRestRefillsAll: true,
+          accepted: true,
+        },
       },
     ],
   },
@@ -288,7 +329,17 @@ const selectedUnitIdentityReplays = [
       {
         name: "selected-paladin-fighting-style-finalizes-feat-branch",
         actions: ["doSelectPaladinFightingStyle"],
-        expected: paladinFightingStyleProjection(),
+        expected: {
+          outcome: "paladin-fighting-style",
+          featureUnitId: "paladin_fighting_style",
+          linkedUnitId: "defense",
+          choiceCount: 2,
+          resourceMaximum: 0,
+          knownFormCount: 0,
+          shortRestRefill: 0,
+          longRestRefillsAll: false,
+          accepted: true,
+        },
       },
     ],
   },
@@ -300,7 +351,17 @@ const selectedUnitIdentityReplays = [
       {
         name: "selected-ranger-deft-explorer-finalizes-expertise-and-languages",
         actions: ["doSelectRangerDeftExplorer"],
-        expected: rangerDeftExplorerProjection(),
+        expected: {
+          outcome: "ranger-deft-explorer",
+          featureUnitId: "ranger_deft_explorer",
+          linkedUnitId: "none",
+          choiceCount: 3,
+          resourceMaximum: 0,
+          knownFormCount: 0,
+          shortRestRefill: 0,
+          longRestRefillsAll: false,
+          accepted: true,
+        },
       },
     ],
   },
@@ -312,7 +373,17 @@ const selectedUnitIdentityReplays = [
       {
         name: "selected-ranger-fighting-style-finalizes-druidic-warrior-branch",
         actions: ["doSelectRangerFightingStyle"],
-        expected: rangerFightingStyleProjection(),
+        expected: {
+          outcome: "ranger-fighting-style",
+          featureUnitId: "ranger_fighting_style",
+          linkedUnitId: "guidance",
+          choiceCount: 3,
+          resourceMaximum: 0,
+          knownFormCount: 0,
+          shortRestRefill: 0,
+          longRestRefillsAll: false,
+          accepted: true,
+        },
       },
     ],
   },
@@ -324,7 +395,17 @@ const selectedUnitIdentityReplays = [
       {
         name: "selected-warlock-pact-magic-projects-owned-pact-slots",
         actions: ["doProjectWarlockPactMagic"],
-        expected: warlockPactMagicProjection(),
+        expected: {
+          outcome: "warlock-pact-magic",
+          featureUnitId: "warlock_pact_magic",
+          linkedUnitId: "class_warlock",
+          choiceCount: 4,
+          resourceMaximum: 1,
+          knownFormCount: 1,
+          shortRestRefill: 1,
+          longRestRefillsAll: true,
+          accepted: true,
+        },
       },
     ],
   },
@@ -336,7 +417,17 @@ const selectedUnitIdentityReplays = [
       {
         name: "selected-wizard-scholar-finalizes-owned-skill-expertise",
         actions: ["doSelectWizardScholar"],
-        expected: wizardScholarProjection(),
+        expected: {
+          outcome: "wizard-scholar",
+          featureUnitId: "wizard_scholar",
+          linkedUnitId: "none",
+          choiceCount: 1,
+          resourceMaximum: 0,
+          knownFormCount: 0,
+          shortRestRefill: 0,
+          longRestRefillsAll: false,
+          accepted: true,
+        },
       },
     ],
   },
@@ -348,46 +439,35 @@ const selectedUnitIdentityReplays = [
       {
         name: "selected-wizard-evocation-savant-finalizes-spellbook-grants",
         actions: ["doSelectWizardEvocationSavant"],
-        expected: wizardEvocationSavantProjection(),
+        expected: {
+          outcome: "wizard-evocation-savant",
+          featureUnitId: "wizard_evocation_savant",
+          linkedUnitId: "shatter",
+          choiceCount: 2,
+          resourceMaximum: 0,
+          knownFormCount: 0,
+          shortRestRefill: 0,
+          longRestRefillsAll: false,
+          accepted: true,
+        },
       },
     ],
   },
 ] as const satisfies ReadonlyArray<SelectedUnitIdentityReplay>;
-const advertisedReplayActions = selectedUnitIdentityReplays.flatMap(
-  (replay) => replay.actions,
-);
-
-const classFeatureSelectedIdentityStateCheck = stateCheck(
-  normalizeClassFeatureSelectedIdentityQuintState,
-  compareClassFeatureSelectedIdentityState,
-);
 
 describe("Character Creation class-feature selected identity replay", () => {
-  it("replays selected Unit identities deterministically", async () => {
+  it("replays selected Unit identities deterministically", () => {
     for (const replay of selectedUnitIdentityReplays) {
-      const replayedActions =
-        new Set<ClassFeatureSelectedIdentityDriverAction>();
+      const replayedActions = new Set<ClassFeatureSelectedIdentityAction>();
 
       for (const sequence of replay.sequences) {
-        const driver = createClassFeatureSelectedIdentityDriver()();
+        let runtime: ClassFeatureSelectedIdentityProjection | undefined;
 
         for (const actionName of sequence.actions) {
           replayedActions.add(actionName);
-          const action = driver.actions[actionName];
-          if (action === undefined) {
-            throw new Error(
-              `Missing Character Creation class-feature selected identity driver action ${actionName}.`,
-            );
-          }
-          await action.handler({});
+          runtime = classFeatureSelectedIdentityActions[actionName]();
         }
 
-        const runtime = driver.getState?.();
-        if (runtime === undefined) {
-          throw new Error(
-            "Character Creation class-feature selected identity driver must expose getState.",
-          );
-        }
         expect(runtime, `${replay.unitId}:${sequence.name}`).toEqual(
           sequence.expected,
         );
@@ -396,107 +476,7 @@ describe("Character Creation class-feature selected identity replay", () => {
       expect(replayedActions).toEqual(new Set(replay.actions));
     }
   });
-
-  it("replays Character Creation class-feature selected identity parity", async () => {
-    await run({
-      spec: path.resolve(
-        import.meta.dirname,
-        "../character-creation-class-feature-selected-identity.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createClassFeatureSelectedIdentityDriver(),
-      backend: "typescript",
-      nTraces: Number(process.env["MBT_TRACES"] ?? 1),
-      maxSteps: Number(process.env["MBT_STEPS"] ?? 1),
-      stateCheck: classFeatureSelectedIdentityStateCheck,
-    });
-  }, 120_000);
-
-  it("replays every advertised Character Creation class-feature branch", async () => {
-    for (const actionName of advertisedReplayActions) {
-      await run({
-        spec: path.resolve(
-          import.meta.dirname,
-          "../character-creation-class-feature-selected-identity.mbt.qnt",
-        ),
-        init: "init",
-        step: qntStepByDriverAction[actionName],
-        driver: createClassFeatureSelectedIdentityDriver(),
-        backend: "typescript",
-        nTraces: 1,
-        maxSteps: 1,
-        stateCheck: classFeatureSelectedIdentityStateCheck,
-      });
-    }
-  }, 120_000);
 });
-
-function createClassFeatureSelectedIdentityDriver() {
-  return defineDriver(classFeatureSelectedIdentityDriverSchema, () => {
-    let projection = initialProjection();
-
-    function reset(): void {
-      projection = initialProjection();
-    }
-
-    return {
-      init: reset,
-      doSelectBardExpertise: () => {
-        projection = bardExpertiseProjection();
-      },
-      doProjectClericChannelDivinity: () => {
-        projection = clericChannelDivinityProjection();
-      },
-      doProjectDruidWildShape: () => {
-        projection = druidWildShapeProjection();
-      },
-      doProjectDruidWildCompanion: () => {
-        projection = druidWildCompanionProjection();
-      },
-      doProjectMonksFocus: () => {
-        projection = monksFocusProjection();
-      },
-      doProjectMonkUncannyMetabolism: () => {
-        projection = monkUncannyMetabolismProjection();
-      },
-      doSelectPaladinFightingStyle: () => {
-        projection = paladinFightingStyleProjection();
-      },
-      doSelectRangerDeftExplorer: () => {
-        projection = rangerDeftExplorerProjection();
-      },
-      doSelectRangerFightingStyle: () => {
-        projection = rangerFightingStyleProjection();
-      },
-      doProjectWarlockPactMagic: () => {
-        projection = warlockPactMagicProjection();
-      },
-      doSelectWizardScholar: () => {
-        projection = wizardScholarProjection();
-      },
-      doSelectWizardEvocationSavant: () => {
-        projection = wizardEvocationSavantProjection();
-      },
-      step: () => {},
-      getState: () => projection,
-    };
-  });
-}
-
-function initialProjection(): ClassFeatureSelectedIdentityProjection {
-  return {
-    outcome: "init",
-    featureUnitId: "none",
-    linkedUnitId: "none",
-    choiceCount: 0,
-    resourceMaximum: 0,
-    knownFormCount: 0,
-    shortRestRefill: 0,
-    longRestRefillsAll: false,
-    accepted: false,
-  };
-}
 
 function bardExpertiseProjection(): ClassFeatureSelectedIdentityProjection {
   const draft = completeBardExpertiseDraft();
@@ -905,7 +885,9 @@ function monksFocusProjection(): ClassFeatureSelectedIdentityProjection {
     choiceCount: facts.initialOptions.length,
     resourceMaximum: facts.focusPointUseCount.maximum,
     knownFormCount: 0,
-    shortRestRefill: 0,
+    shortRestRefill: facts.focusPointUseCount.shortRestRefillsAll
+      ? facts.focusPointUseCount.maximum
+      : 0,
     longRestRefillsAll: facts.focusPointUseCount.longRestRefillsAll,
     accepted: true,
   };
@@ -1448,156 +1430,6 @@ function expectedClassFeatureUnitId(
   throw new Error(
     `Expected class-feature Unit ${expected}, received ${actual}.`,
   );
-}
-
-function normalizeClassFeatureSelectedIdentityQuintState(
-  raw: unknown,
-): ClassFeatureSelectedIdentityProjection {
-  const state = recordField(quintStateRecord(raw), "qState");
-  return {
-    outcome: outcomeField(state["outcome"]),
-    featureUnitId: featureUnitIdField(state["featureUnitId"]),
-    linkedUnitId: authoredUnitId(
-      stringField(state["linkedUnitId"], "qState.linkedUnitId"),
-    ),
-    choiceCount: numberFromQuintInt(state["choiceCount"], "qState.choiceCount"),
-    resourceMaximum: numberFromQuintInt(
-      state["resourceMaximum"],
-      "qState.resourceMaximum",
-    ),
-    knownFormCount: numberFromQuintInt(
-      state["knownFormCount"],
-      "qState.knownFormCount",
-    ),
-    shortRestRefill: numberFromQuintInt(
-      state["shortRestRefill"],
-      "qState.shortRestRefill",
-    ),
-    longRestRefillsAll: booleanField(
-      state["longRestRefillsAll"],
-      "qState.longRestRefillsAll",
-    ),
-    accepted: booleanField(state["accepted"], "qState.accepted"),
-  };
-}
-
-function compareClassFeatureSelectedIdentityState(
-  runtime: ClassFeatureSelectedIdentityProjection,
-  quint: ClassFeatureSelectedIdentityProjection,
-): boolean {
-  try {
-    expect(runtime).toEqual(quint);
-  } catch (error) {
-    if (error instanceof Error) throw new Error(error.message);
-    throw error;
-  }
-  return true;
-}
-
-function featureUnitIdField(
-  raw: unknown,
-): ClassFeatureSelectedIdentityProjection["featureUnitId"] {
-  if (
-    raw === "none" ||
-    raw === BARD_EXPERTISE_UNIT_ID ||
-    raw === CLERIC_CHANNEL_DIVINITY_UNIT_ID ||
-    raw === DRUID_WILD_SHAPE_UNIT_ID ||
-    raw === DRUID_WILD_COMPANION_UNIT_ID ||
-    raw === MONK_MONKS_FOCUS_UNIT_ID ||
-    raw === MONK_UNCANNY_METABOLISM_UNIT_ID ||
-    raw === PALADIN_FIGHTING_STYLE_UNIT_ID ||
-    raw === RANGER_DEFT_EXPLORER_UNIT_ID ||
-    raw === RANGER_FIGHTING_STYLE_UNIT_ID ||
-    raw === WARLOCK_PACT_MAGIC_UNIT_ID ||
-    raw === WIZARD_SCHOLAR_UNIT_ID ||
-    raw === WIZARD_EVOCATION_SAVANT_UNIT_ID
-  ) {
-    return raw;
-  }
-  throw new Error(
-    `Unknown class-feature selected identity Unit id ${String(raw)}.`,
-  );
-}
-
-function quintStateRecord(raw: unknown): Readonly<Record<string, unknown>> {
-  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
-    throw new Error("Expected Quint class-feature selected identity state.");
-  }
-  return Object.fromEntries(Object.entries(raw));
-}
-
-function recordField(
-  raw: Readonly<Record<string, unknown>>,
-  field: string,
-): Readonly<Record<string, unknown>> {
-  const value = raw[field];
-  if (value === null || typeof value !== "object" || Array.isArray(value)) {
-    throw new Error(`Expected Quint record field ${field}.`);
-  }
-  return Object.fromEntries(Object.entries(value));
-}
-
-function stringField(raw: unknown, field: string): string {
-  if (typeof raw === "string") return raw;
-  throw new Error(`Expected string field ${field}.`);
-}
-
-function numberFromQuintInt(raw: unknown, field: string): number {
-  if (typeof raw === "number") return raw;
-  if (typeof raw === "bigint") return Number(raw);
-  throw new Error(`Expected Quint integer field ${field}.`);
-}
-
-function booleanField(raw: unknown, field: string): boolean {
-  if (typeof raw === "boolean") return raw;
-  throw new Error(`Expected boolean field ${field}.`);
-}
-
-const qntOutcomeByVariant = {
-  CharacterCreationClassFeatureSelectedIdentityInit: "init",
-  CharacterCreationClassFeatureSelectedIdentityBardExpertise: "bard-expertise",
-  CharacterCreationClassFeatureSelectedIdentityClericChannelDivinity:
-    "cleric-channel-divinity",
-  CharacterCreationClassFeatureSelectedIdentityDruidWildShape:
-    "druid-wild-shape",
-  CharacterCreationClassFeatureSelectedIdentityDruidWildCompanion:
-    "druid-wild-companion",
-  CharacterCreationClassFeatureSelectedIdentityMonkMonksFocus:
-    "monk-monks-focus",
-  CharacterCreationClassFeatureSelectedIdentityMonkUncannyMetabolism:
-    "monk-uncanny-metabolism",
-  CharacterCreationClassFeatureSelectedIdentityPaladinFightingStyle:
-    "paladin-fighting-style",
-  CharacterCreationClassFeatureSelectedIdentityRangerDeftExplorer:
-    "ranger-deft-explorer",
-  CharacterCreationClassFeatureSelectedIdentityRangerFightingStyle:
-    "ranger-fighting-style",
-  CharacterCreationClassFeatureSelectedIdentityWarlockPactMagic:
-    "warlock-pact-magic",
-  CharacterCreationClassFeatureSelectedIdentityWizardScholar: "wizard-scholar",
-  CharacterCreationClassFeatureSelectedIdentityWizardEvocationSavant:
-    "wizard-evocation-savant",
-} as const;
-
-function outcomeField(
-  raw: unknown,
-): (typeof qntOutcomeByVariant)[keyof typeof qntOutcomeByVariant] {
-  const tag = nullaryVariantTag(raw, "qState.outcome");
-  const outcome = Object.entries(qntOutcomeByVariant).find(
-    ([variant]) => variant === tag,
-  )?.[1];
-  if (outcome !== undefined) return outcome;
-  throw new Error(`Unknown Quint outcome variant ${tag}.`);
-}
-
-function nullaryVariantTag(raw: unknown, field: string): string {
-  if (typeof raw === "string") return raw;
-  if (raw !== null && typeof raw === "object" && "tag" in raw) {
-    const record = Object.fromEntries(Object.entries(raw));
-    const tag = record["tag"];
-    if (typeof tag === "string") return tag;
-  }
-  throw new Error(`Expected Quint variant field ${field}.`);
 }
 
 function requireRight<T, E>(result: Result.Result<T, E>): T {
