@@ -3,6 +3,8 @@ import {
   battleEffectExecutionRefForTest,
   battleProcedureExecutionRefForTest,
   battleStateWithAllocatedEffectOccurrencesForTest,
+  requireCharacterSpellProcedureRefForTest,
+  wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
@@ -30,6 +32,7 @@ import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
   battleObjectId,
+  spellSlotInvocationRef,
   type BattleActiveEffect,
   type BattleFill,
   type BattleHole,
@@ -282,6 +285,11 @@ function battleWithLightEmitters(
       spellRecord(continualFlameUnitId),
       spellRecord(heatMetalUnitId),
     ],
+    targetSpellcasting: wizardSpellcasting({
+      cantrips: [],
+      preparedSpells: [spellRecord(heatMetalUnitId)],
+      spellSlots: [{ spellLevel: 2, count: 1 }],
+    }),
     spellSlots: [
       { spellLevel: 2, count: 1 },
       { spellLevel: 3, count: 1 },
@@ -313,50 +321,30 @@ function battleWithActiveEffects(
   activeEffects: readonly BattleActiveEffect[],
 ): BattleRuntimeSession {
   const battle = battleWithLightEmitters([]);
-  // The effect ends only if the engine can find its spell's level, so the
-  // caster's effect and Concentration name the Heat Metal it has prepared.
-  const casterHeatMetalRef = spellAct({
-    session: battle,
-    spellId: heatMetalUnitId,
-    slotLevel: 2,
-  }).subject.procedureRef;
+  // The engine ends only an effect whose spell level it can find, so each one
+  // and its Concentration name the Heat Metal that its own caster prepared.
   const combatants = new Map(battle.state.combatants);
-  const caster = combatants.get(spellCasterId);
-  const target = combatants.get(spellTargetId);
-  if (caster === undefined || target === undefined) {
-    throw new Error("Expected Dispel Magic fixture combatants.");
+  for (const sourceId of [spellCasterId, spellTargetId]) {
+    const source = combatants.get(sourceId);
+    if (source === undefined) {
+      throw new Error("Expected Dispel Magic fixture combatants.");
+    }
+    const sourceProcedureRef = requireCharacterSpellProcedureRefForTest(
+      battle,
+      sourceId,
+      spellSlotInvocationRef(heatMetalUnitId, 2, "objectContactDamage"),
+    );
+    combatants.set(sourceId, {
+      ...source,
+      concentration: { sourceProcedureRef, effectKind: "spellEffect" },
+      activeEffects: [
+        ...source.activeEffects,
+        ...activeEffects
+          .filter((effect) => effect.sourceCombatantId === sourceId)
+          .map((effect) => ({ ...effect, sourceProcedureRef })),
+      ],
+    });
   }
-  combatants.set(spellCasterId, {
-    ...caster,
-    concentration: {
-      sourceProcedureRef: casterHeatMetalRef,
-      effectKind: "spellEffect",
-    },
-    activeEffects: [
-      ...caster.activeEffects,
-      ...activeEffects
-        .filter((effect) => effect.sourceCombatantId === spellCasterId)
-        .map((effect) => ({
-          ...effect,
-          sourceProcedureRef: casterHeatMetalRef,
-        })),
-    ],
-  });
-  combatants.set(spellTargetId, {
-    ...target,
-    concentration: {
-      sourceProcedureRef: battleProcedureExecutionRefForTest(
-        String(heatMetalUnitId),
-      ),
-      effectKind: "spellEffect",
-    },
-    activeEffects: [
-      ...target.activeEffects,
-      ...activeEffects.filter(
-        (effect) => effect.sourceCombatantId === spellTargetId,
-      ),
-    ],
-  });
   return battleRuntimeSessionForTest({
     ...battle,
     state: { ...battle.state, combatants },
