@@ -462,14 +462,14 @@ class Battle {
     const old = [...this.seen.values()].find((a) => a.subject.actorId === this.actor && this.matches(a, word));
     const why = this.lacking[this.actor]?.[word.split("/")[0].replace(/-again$/, "")];
     if (!old) throw new Rejected("not-available", why ? `engine: ${why}` : "adapter: never offered by discoverBattleActs");
-    const session = this.session;
+    const session = this.session, acceptedFold = this.acceptedFold;
     try {
       this.submit({ word, targets, facts }, old.subject);
     } catch (e) {
       if (e instanceof Rejected) throw new Rejected("not-available", e.raw);
       throw e;
     }
-    Object.assign(this, { session, pending: null });
+    Object.assign(this, { session, pending: null, acceptedFold });
     throw new Unsupported(`${word}: not offered by discoverBattleActs, but the engine takes it when submitted`);
   }
 
@@ -536,7 +536,7 @@ class Battle {
   }
 
   transact(p, operation) {
-    const before = { session: this.session, pending: this.pending, targets: new Map(this.targets) };
+    const before = { session: this.session, pending: this.pending, targets: new Map(this.targets), acceptedFold: this.acceptedFold };
     try {
       for (let i = 0; i < 40 && operation; i++) {
         const { again, reroll, ...plain } = operation;
@@ -552,11 +552,11 @@ class Battle {
         if (DEBUG) console.error(p.word, JSON.stringify(operation.fills ?? operation.fill).slice(0, 700), "->", r.tag, frontierText(r));
         if (r.tag === "invalid") throw new Rejected(invalidClass(operation), `${r.resolution.reason}: ${r.resolution.message}`);
         if (r.tag === "settled") {
-          this.onAccepted?.(this.session.state, r.session.state, plain, br.snapshotBattle(this.session.state), br.snapshotBattle(r.session.state));
+          this.accept(r.session.state, plain, { tag: "settled" });
           Object.assign(this, { session: r.session, pending: null, targets: new Map() }); return;
         }
         if (r.tag !== "needsHoles") throw new Unsupported(`transaction ${r.tag}: ${JSON.stringify(r.defect)}`);
-        this.onAccepted?.(this.session.state, r.resolution.session.state, plain, br.snapshotBattle(this.session.state), br.snapshotBattle(r.resolution.session.state));
+        this.accept(r.resolution.session.state, plain, { tag: "needsHoles", frontier: r.frontier });
         this.session = r.resolution.session;
         // The mechanical frontier names the subject. The envelope keeps the labels of its holes.
         const holes = r.resolution.envelope.frontier.holes;
@@ -571,6 +571,16 @@ class Battle {
     } catch (e) {
       Object.assign(this, before);
       throw e;
+    }
+  }
+
+  accept(after, operation, outcome) {
+    const before = this.session.state, beforeSnapshot = br.snapshotBattle(before), afterSnapshot = br.snapshotBattle(after);
+    this.onAccepted?.(before, after, operation, beforeSnapshot, afterSnapshot);
+    if (this.acceptedFold) {
+      const { value, advance } = this.acceptedFold;
+      this.acceptedFold = { advance, value: advance(value, { before, after, beforeSnapshot, afterSnapshot,
+        offered: this.pending?.frontier ?? null, operation, outcome }) };
     }
   }
 
