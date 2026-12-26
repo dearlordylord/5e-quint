@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 import {
+  BACKGROUND_EQUIPMENT_CHOICE_KEY,
   boundedChoiceCardinality,
+  CLASS_EQUIPMENT_CHOICE_KEY,
   CLASS_SKILL_PROFICIENCY_CHOICE_KEY,
   createCharacterDraft,
   creationChoiceOptionId,
   type CreationFill,
   type CreationFinalizationResult,
   type CreationHole,
+  EQUIPMENT_PURCHASE_CHOICE_KEY,
   LOADOUT_WEAPON_SLOT,
   loadoutEquipmentUnitId,
   unitChoiceKey,
@@ -59,6 +62,67 @@ function addLevels(count: number) {
 }
 
 describe("CharacterCreationStepContent", () => {
+  it("names each owned weapon and fills the selected weapon's hole", () => {
+    let draft = createCharacterDraft({})
+    const progression = assessCharacterDraft(draft).holes.find((hole) => hole.kind === "progression")
+    if (!progression) throw new Error("Expected progression")
+    const fighter = progression.classes.find((candidate) => candidate.classUnitId === "class_fighter")
+    if (!fighter) throw new Error("Expected Fighter")
+    draft = acceptFill(draft, {
+      kind: "progression",
+      holeId: progression.holeId,
+      classPath: [fighter.classUnitId]
+    })
+    const fillChoice = (predicate: (hole: Extract<CreationHole, { kind: "choice" }>) => boolean, optionId: string) => {
+      const hole = assessCharacterDraft(draft).holes.find(
+        (candidate) => candidate.kind === "choice" && predicate(candidate)
+      )
+      if (!hole || hole.kind !== "choice") throw new Error(`Expected choice for ${optionId}`)
+      draft = acceptFill(draft, { kind: "choice", holeId: hole.holeId, optionIds: [creationChoiceOptionId(optionId)] })
+    }
+    fillChoice((hole) => hole.source.tag === "draft" && hole.source.path === "draft.background", "background_soldier")
+    fillChoice(
+      (hole) => hole.source.tag === "unitChoice" && hole.source.choiceKey === CLASS_EQUIPMENT_CHOICE_KEY,
+      "option_a"
+    )
+    fillChoice(
+      (hole) => hole.source.tag === "unitChoice" && hole.source.choiceKey === BACKGROUND_EQUIPMENT_CHOICE_KEY,
+      "option_b"
+    )
+    fillChoice(
+      (hole) => hole.source.tag === "unitChoice" && hole.source.choiceKey === EQUIPMENT_PURCHASE_CHOICE_KEY,
+      "weapon_quarterstaff"
+    )
+    const assessment = assessCharacterDraft(draft)
+    const quarterstaff = assessment.holes.find(
+      (hole) => hole.source.tag === "loadout" && hole.source.equipmentUnitId === "weapon_quarterstaff"
+    )
+    if (!quarterstaff) throw new Error("Expected quarterstaff loadout")
+    const onFill = vi.fn()
+    render(
+      <CharacterCreationStepContent
+        currentStep="details"
+        draft={draft}
+        finalization={assessment.finalization}
+        holes={assessment.holes}
+        onFill={onFill}
+      />
+    )
+    expect(screen.getByRole("combobox", { name: "Javelin Weapon" })).toBeTruthy()
+    fireEvent.change(screen.getByRole("combobox", { name: "Quarterstaff Weapon" }), {
+      target: { value: "wielded_one_handed" }
+    })
+    expect(onFill).toHaveBeenCalledWith({
+      kind: "choice",
+      holeId: quarterstaff.holeId,
+      optionIds: ["wielded_one_handed"]
+    })
+    expect(
+      assessCharacterDraft(acceptFill(draft, onFill.mock.calls[0][0])).holes.some(
+        (hole) => hole.source.tag === "loadout" && hole.source.slot === "weapon"
+      )
+    ).toBe(false)
+  })
   it("builds a class path level by level", () => {
     const { onFill, picker, submit } = renderProgressionStep()
     expect(submit).toHaveProperty("disabled", true)
