@@ -1,12 +1,11 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.unarmed-strike-damage-type-choice
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.unarmed-strike-damage-type-choice
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay GH569-MONK-EMPOWERED-STRIKES monk_empowered_strikes
 // UNIT-IDENTITY-REPLAY: GH569-MONK-EMPOWERED-STRIKES monk_empowered_strikes doBludgeoningStrike doForceStrike doForgedFireStrikeRejected
 import { statBlockId } from "@dnd/shared/game-facts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import type { DamageType } from "@dnd/shared/types";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import {
   attackExecutionSelectionForSubjectForTest,
   attackRollFill,
@@ -38,34 +37,15 @@ type EmpoweredStrikesProjection = {
   readonly lastInvalidReason: string;
 };
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Empowered Strikes selected identity replay",
   taskId: "GH569-MONK-EMPOWERED-STRIKES",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-empowered-strikes.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: {
-      Init: "init",
-      BludgeoningStrike: "bludgeoningStrike",
-      ForceStrike: "forceStrike",
-      ForgedFireStrikeRejected: "forgedFireStrikeRejected",
-    },
-  },
-  witnessInvalidScenarioReasons: {
-    forgedFireStrikeRejected: "unsupportedActOption",
-  },
-  projectionSchema: {
-    targetHpLost: "int",
-    lastResult: "variant",
-    lastInvalidReason: "str",
-  },
   initialProjection: {
+    targetHpLost: 0,
+    lastResult: "init",
+    lastInvalidReason: "",
+  },
+  expectedInitialProjection: {
     targetHpLost: 0,
     lastResult: "init",
     lastInvalidReason: "",
@@ -75,14 +55,29 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "monk_empowered_strikes",
       procedures: [
         {
+          projectionAfter: {
+            targetHpLost: 8,
+            lastResult: "bludgeoningStrike",
+            lastInvalidReason: "",
+          },
           actionName: "doBludgeoningStrike",
           discover: () => unarmedStrikeHit("bludgeoning", "bludgeoningStrike"),
         },
         {
+          projectionAfter: {
+            targetHpLost: 4,
+            lastResult: "forceStrike",
+            lastInvalidReason: "",
+          },
           actionName: "doForceStrike",
           discover: () => unarmedStrikeHit("force", "forceStrike"),
         },
         {
+          projectionAfter: {
+            targetHpLost: 0,
+            lastResult: "forgedFireStrikeRejected",
+            lastInvalidReason: "unsupportedActOption",
+          },
           actionName: "doForgedFireStrikeRejected",
           discover: () => unarmedStrikeHit("fire", "forgedFireStrikeRejected"),
         },

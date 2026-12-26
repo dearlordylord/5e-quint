@@ -2024,7 +2024,7 @@ function runSelfTest() {
   );
   const delegatedRunHelperResult = buildKernelCoverage({ root });
   for (const fragment of [
-    "does not call quint-connect run()",
+    "does not call runMbt() or quint-connect run()",
     "does not define a stateCheck()",
     "does not run sample.mbt.qnt with step step and stateCheck",
   ]) {

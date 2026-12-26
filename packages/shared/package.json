@@ -9,6 +9,7 @@
     "./elapsed-time": "./src/elapsed-time.ts",
     "./game-facts": "./src/game-facts.ts",
     "./json-schema": "./src/json-schema.ts",
+    "./mbt-runner": "./src/mbt-runner.test-support.ts",
     "./semantic-refinement": "./src/semantic-refinement.ts",
     "./structural-value": "./src/structural-value.ts",
     "./types": "./src/types.ts",
@@ -19,13 +20,15 @@
     "#/*": "./src/*"
   },
   "scripts": {
-    "test": "vitest run",
+    "test": "vitest run --exclude \"**/*.mbt.test.ts\"",
+    "test:mbt:runner": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/mbt-runner.mbt.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "effect": "4.1.4"
   },
   "devDependencies": {
+    "@firfi/quint-connect": "catalog:",
     "@types/node": "22.19.15",
     "@typescript/native": "npm:typescript@^7.1.2",
     "typescript": "5.9.3",

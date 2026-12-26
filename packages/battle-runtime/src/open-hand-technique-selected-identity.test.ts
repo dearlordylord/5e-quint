@@ -1,13 +1,11 @@
-// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.open-hand-technique
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.open-hand-technique
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3PUTB-06-MONK-OPEN-HAND-TECHNIQUE-RUNTIME monk_open_hand_technique
 // UNIT-IDENTITY-REPLAY: L3PUTB-06-MONK-OPEN-HAND-TECHNIQUE-RUNTIME monk_open_hand_technique doDecline doDenyOpportunityAttacks doPushAwaySaveSucceeded doPushAwaySaveFailed doApplyProneSaveSucceeded doApplyProneSaveFailed doRejectNonFlurry doRejectPushTooFar doRejectApplyPronePushDisposition
 import {
   BATTLE_WITHOUT_AURAS,
   combatantConditions,
 } from "./battle-reducer/combatant-conditions.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { battleTablePositionId } from "./index.ts";
 import type { BattleResolutionResult } from "./index.ts";
 import type { BattlePushAwayOutcome } from "./battle-state-execution.ts";
@@ -53,58 +51,52 @@ const openHandTechniqueUnit = unitLibrary.requireUnit(
 );
 const openHandTechniqueUnitRef = supportedBattleUnitRef(openHandTechniqueUnit);
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Open Hand Technique selected identity replay",
   taskId: "L3PUTB-06-MONK-OPEN-HAND-TECHNIQUE-RUNTIME",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-open-hand-technique.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: {
-      Init: "init",
-      Decline: "decline",
-      DenyOpportunityAttacks: "denyOpportunityAttacks",
-      PushAwaySaveSucceeded: "pushAwaySaveSucceeded",
-      PushAwaySaveFailed: "pushAwaySaveFailed",
-      ApplyProneSaveSucceeded: "applyProneSaveSucceeded",
-      ApplyProneSaveFailed: "applyProneSaveFailed",
-      RejectNonFlurry: "rejectNonFlurry",
-      RejectPushTooFar: "rejectPushTooFar",
-      RejectApplyPronePushDisposition: "rejectApplyPronePushDisposition",
-    },
-  },
-  projectionSchema: {
-    targetOpportunityAttackDenied: "bool",
-    targetProne: "bool",
-    pushDistanceFeet: "int",
-    lastResult: "variant",
-    lastInvalidReason: "str",
-  },
   initialProjection: expectedProjection(),
-  witnessInvalidScenarioReasons: {
-    rejectNonFlurry: "invalidFill",
-    rejectPushTooFar: "invalidFill",
-    rejectApplyPronePushDisposition: "invalidFill",
+  expectedInitialProjection: {
+    targetOpportunityAttackDenied: false,
+    targetProne: false,
+    pushDistanceFeet: 0,
+    lastResult: "init",
+    lastInvalidReason: "",
   },
   units: [
     {
       unitId: "monk_open_hand_technique",
       procedures: [
         {
+          projectionAfter: {
+            targetOpportunityAttackDenied: false,
+            targetProne: false,
+            pushDistanceFeet: 0,
+            lastResult: "decline",
+            lastInvalidReason: "",
+          },
           actionName: "doDecline",
           discover: () => projectChoice("decline", "decline"),
         },
         {
+          projectionAfter: {
+            targetOpportunityAttackDenied: true,
+            targetProne: false,
+            pushDistanceFeet: 0,
+            lastResult: "denyOpportunityAttacks",
+            lastInvalidReason: "",
+          },
           actionName: "doDenyOpportunityAttacks",
           discover: () =>
             projectChoice("denyOpportunityAttacks", "denyOpportunityAttacks"),
         },
         {
+          projectionAfter: {
+            targetOpportunityAttackDenied: false,
+            targetProne: false,
+            pushDistanceFeet: 0,
+            lastResult: "pushAwaySaveSucceeded",
+            lastInvalidReason: "",
+          },
           actionName: "doPushAwaySaveSucceeded",
           discover: () =>
             projectSaveChoice(
@@ -114,6 +106,13 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            targetOpportunityAttackDenied: false,
+            targetProne: false,
+            pushDistanceFeet: 10,
+            lastResult: "pushAwaySaveFailed",
+            lastInvalidReason: "",
+          },
           actionName: "doPushAwaySaveFailed",
           discover: () =>
             projectSaveChoice(
@@ -124,6 +123,13 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            targetOpportunityAttackDenied: false,
+            targetProne: false,
+            pushDistanceFeet: 0,
+            lastResult: "applyProneSaveSucceeded",
+            lastInvalidReason: "",
+          },
           actionName: "doApplyProneSaveSucceeded",
           discover: () =>
             projectSaveChoice(
@@ -133,6 +139,13 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            targetOpportunityAttackDenied: false,
+            targetProne: true,
+            pushDistanceFeet: 0,
+            lastResult: "applyProneSaveFailed",
+            lastInvalidReason: "",
+          },
           actionName: "doApplyProneSaveFailed",
           discover: () =>
             projectSaveChoice(
@@ -142,14 +155,35 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            targetOpportunityAttackDenied: false,
+            targetProne: false,
+            pushDistanceFeet: 0,
+            lastResult: "rejectNonFlurry",
+            lastInvalidReason: "invalidFill",
+          },
           actionName: "doRejectNonFlurry",
           discover: projectRejectNonFlurry,
         },
         {
+          projectionAfter: {
+            targetOpportunityAttackDenied: false,
+            targetProne: false,
+            pushDistanceFeet: 0,
+            lastResult: "rejectPushTooFar",
+            lastInvalidReason: "invalidFill",
+          },
           actionName: "doRejectPushTooFar",
           discover: projectRejectPushTooFar,
         },
         {
+          projectionAfter: {
+            targetOpportunityAttackDenied: false,
+            targetProne: false,
+            pushDistanceFeet: 0,
+            lastResult: "rejectApplyPronePushDisposition",
+            lastInvalidReason: "invalidFill",
+          },
           actionName: "doRejectApplyPronePushDisposition",
           discover: projectRejectApplyPronePushDisposition,
         },

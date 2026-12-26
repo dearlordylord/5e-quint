@@ -1,17 +1,14 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.potent-cantrip
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.potent-cantrip
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3PUTB-05 wizard_potent_cantrip
 // UNIT-IDENTITY-REPLAY: L3PUTB-05 wizard_potent_cantrip doAttackMissHalfDamage doAttackMissNoAdditionalEffect doAttackMissNoLightEmitter doSaveSuccessHalfDamage doSaveSuccessNoAdditionalEffect doRejectObjectMissHalfDamage
 import { classLevel } from "@dnd/shared/types";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import {
   characterBattleFeatureInitForTest,
-  armorClass,
   attackRollFill,
   battleId,
   battleObjectId,
-  battleProcedureExecutionRefForSpellHoleForTest,
   characterSeed,
   damageRollFill,
   findAct,
@@ -19,7 +16,6 @@ import {
   Hp,
   magicSubject,
   movementFeet,
-  objectTargetFill,
   requireHole,
   requireResolved,
   resolveBattleSubject,
@@ -34,10 +30,10 @@ import {
   wizardId,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import { spellObjectTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 import type {
   BattleResolutionResult,
   BattleRuntimeSession,
-  BattleProcedureExecutionRef,
   BattleState,
   CombatantId,
 } from "./index.ts";
@@ -62,42 +58,31 @@ type PotentCantripProjection = {
 const potentCantripUnit = unitLibrary.requireUnit("wizard_potent_cantrip");
 const potentCantripUnitRef = supportedBattleUnitRef(potentCantripUnit);
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Potent Cantrip selected identity replay",
   taskId: "L3PUTB-05",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-potent-cantrip.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: {
-      Init: "init",
-      AttackMissHalfDamage: "attackMissHalfDamage",
-      AttackMissNoAdditionalEffect: "attackMissNoAdditionalEffect",
-      AttackMissNoLightEmitter: "attackMissNoLightEmitter",
-      SaveSuccessHalfDamage: "saveSuccessHalfDamage",
-      SaveSuccessNoAdditionalEffect: "saveSuccessNoAdditionalEffect",
-      RejectObjectMissHalfDamage: "rejectObjectMissHalfDamage",
-    },
-  },
-  projectionSchema: {
-    targetHp: "int",
-    actionResourcesRemaining: "int",
-    targetActiveEffectCount: "int",
-    lightEmitterCount: "int",
-    objectDamageCount: "int",
-    lastResult: "variant",
-  },
   initialProjection: expectedProjection(),
+  expectedInitialProjection: {
+    targetHp: 13,
+    actionResourcesRemaining: 1,
+    targetActiveEffectCount: 0,
+    lightEmitterCount: 0,
+    objectDamageCount: 0,
+    lastResult: "init",
+  },
   units: [
     {
       unitId: "wizard_potent_cantrip",
       procedures: [
         {
+          projectionAfter: {
+            targetHp: 11,
+            actionResourcesRemaining: 0,
+            targetActiveEffectCount: 0,
+            lightEmitterCount: 0,
+            objectDamageCount: 0,
+            lastResult: "attackMissHalfDamage",
+          },
           actionName: "doAttackMissHalfDamage",
           discover: () =>
             projectResolvedResult(
@@ -106,6 +91,14 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            targetHp: 11,
+            actionResourcesRemaining: 0,
+            targetActiveEffectCount: 0,
+            lightEmitterCount: 0,
+            objectDamageCount: 0,
+            lastResult: "attackMissNoLightEmitter",
+          },
           actionName: "doAttackMissNoLightEmitter",
           discover: () =>
             projectResolvedResult(
@@ -114,6 +107,14 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            targetHp: 11,
+            actionResourcesRemaining: 0,
+            targetActiveEffectCount: 0,
+            lightEmitterCount: 0,
+            objectDamageCount: 0,
+            lastResult: "attackMissNoAdditionalEffect",
+          },
           actionName: "doAttackMissNoAdditionalEffect",
           discover: () =>
             projectResolvedResult(
@@ -122,6 +123,14 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            targetHp: 11,
+            actionResourcesRemaining: 0,
+            targetActiveEffectCount: 0,
+            lightEmitterCount: 0,
+            objectDamageCount: 0,
+            lastResult: "saveSuccessHalfDamage",
+          },
           actionName: "doSaveSuccessHalfDamage",
           discover: () =>
             projectResolvedResult(
@@ -130,6 +139,14 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            targetHp: 11,
+            actionResourcesRemaining: 0,
+            targetActiveEffectCount: 0,
+            lightEmitterCount: 0,
+            objectDamageCount: 0,
+            lastResult: "saveSuccessNoAdditionalEffect",
+          },
           actionName: "doSaveSuccessNoAdditionalEffect",
           discover: () =>
             projectResolvedResult(
@@ -138,6 +155,14 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            targetHp: 13,
+            actionResourcesRemaining: 0,
+            targetActiveEffectCount: 0,
+            lightEmitterCount: 0,
+            objectDamageCount: 0,
+            lastResult: "rejectObjectMissHalfDamage",
+          },
           actionName: "doRejectObjectMissHalfDamage",
           discover: () =>
             projectResolvedResult(
@@ -254,15 +279,16 @@ function resolveObjectMissCantrip(spellId: "fire_bolt") {
   const act = findAct(session, magicSubject(spellId));
   const subject = act.subject;
   const objectTargetHole = findHole(act.initialHoles, "objectTargetChoice");
-  const objectTarget = objectTargetFill({
+  const objectTarget = spellObjectTargetFill({
     hole: objectTargetHole,
+    spellId,
+    casterId: wizardId,
+    enemies: [],
     objectId: battleObjectId("potent-cantrip-selected-object-target"),
     rangeFeet: movementFeet(120),
     distanceFeet: movementFeet(30),
     damageDisposition: { kind: "hitPoints", hitPoints: Hp(8) },
-    spatialFacts: objectTargetFacts(
-      battleProcedureExecutionRefForSpellHoleForTest(objectTargetHole),
-    ),
+    ignitionDisposition: { kind: "flammableUnattended" },
   });
   const attack = requireHole(
     resolveBattleSubject({
@@ -277,29 +303,6 @@ function resolveObjectMissCantrip(spellId: "fire_bolt") {
     subject,
     fills: [objectTarget, attackRollFill(attack, { total: 4, naturalD20: 3 })],
   });
-}
-
-function objectTargetFacts(sourceProcedureRef: BattleProcedureExecutionRef) {
-  const objectId = battleObjectId("potent-cantrip-selected-object-target");
-  return [
-    {
-      kind: "spellObjectTarget" as const,
-      casterId: wizardId,
-      objectId,
-      sourceProcedureRef,
-      rangeFeet: movementFeet(120),
-      distanceFeet: movementFeet(30),
-      armorClass: armorClass(13),
-      damageDisposition: { kind: "hitPoints" as const, hitPoints: Hp(8) },
-    },
-    {
-      kind: "spellObjectIgnition" as const,
-      casterId: wizardId,
-      objectId,
-      sourceProcedureRef,
-      disposition: { kind: "flammableUnattended" as const },
-    },
-  ];
 }
 
 function potentCantripBattle(input: {

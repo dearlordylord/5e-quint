@@ -1,9 +1,8 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.class-cantrip-damage-modifier
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.class-cantrip-damage-modifier
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay U581-582 druid_elemental_fury
 // UNIT-IDENTITY-REPLAY: U581-582 druid_elemental_fury doPrimalStrikeFireFormHit doPrimalStrikeDeclinedWeaponHit doPotentSpellcastingCantrip
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import {
   attackRollFill,
@@ -50,31 +49,15 @@ type ElementalFuryProjection = {
 const TARGET_HP = 30;
 const POISON_SPRAY_UNIT_ID = "poison_spray";
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Elemental Fury selected identity replay",
   taskId: "U581-582",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-elemental-fury.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: {
-      Init: "init",
-      PrimalStrikeFireFormHit: "primalStrikeFireFormHit",
-      PrimalStrikeDeclinedWeaponHit: "primalStrikeDeclinedWeaponHit",
-      PotentSpellcastingCantrip: "potentSpellcastingCantrip",
-    },
-  },
-  projectionSchema: {
-    targetHpLost: "int",
-    riderUsesThisTurn: "int",
-    lastResult: "variant",
-  },
   initialProjection: {
+    targetHpLost: 0,
+    riderUsesThisTurn: 0,
+    lastResult: "init",
+  },
+  expectedInitialProjection: {
     targetHpLost: 0,
     riderUsesThisTurn: 0,
     lastResult: "init",
@@ -84,14 +67,29 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "druid_elemental_fury",
       procedures: [
         {
+          projectionAfter: {
+            targetHpLost: 9,
+            riderUsesThisTurn: 1,
+            lastResult: "primalStrikeFireFormHit",
+          },
           actionName: "doPrimalStrikeFireFormHit",
           discover: primalStrikeFireFormHit,
         },
         {
+          projectionAfter: {
+            targetHpLost: 5,
+            riderUsesThisTurn: 0,
+            lastResult: "primalStrikeDeclinedWeaponHit",
+          },
           actionName: "doPrimalStrikeDeclinedWeaponHit",
           discover: primalStrikeDeclinedWeaponHit,
         },
         {
+          projectionAfter: {
+            targetHpLost: 13,
+            riderUsesThisTurn: 0,
+            lastResult: "potentSpellcastingCantrip",
+          },
           actionName: "doPotentSpellcastingCantrip",
           discover: potentSpellcastingCantrip,
         },
