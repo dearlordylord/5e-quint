@@ -76,7 +76,10 @@ import {
   requireOrdinaryFrontier,
   monsterMultiattackStatBlock,
 } from "./battle-runtime.test-support.ts";
-import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
+import {
+  withRetainedSpellCastingForTest,
+  spellBattle,
+} from "./unit-profile-admission-spell-battle.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
   flamingSphereUnitId,
@@ -1062,13 +1065,17 @@ describe("Task 12 deterministic Slow active-penalties admission", () => {
     if (casterTurn.tag !== "resolved") {
       throw new Error("Expected failed Slow repeat save to resolve.");
     }
-    const unrelatedSource = battleProcedureExecutionRefForTest(
-      "synthetic-slow-unrelated",
+    const retained = withRetainedSpellCastingForTest(
+      casterTurn.state,
+      spellTargetId,
+      spellRecord(slowUnitId),
+      3,
     );
-    const target = requireCombatant(casterTurn.state, spellTargetId);
+    const unrelatedSource = retained.sourceProcedureRef;
+    const target = requireCombatant(retained.state, spellTargetId);
     const targetConcentratingState = {
-      ...casterTurn.state,
-      combatants: new Map(casterTurn.state.combatants).set(spellTargetId, {
+      ...retained.state,
+      combatants: new Map(retained.state.combatants).set(spellTargetId, {
         ...target,
         concentration: {
           sourceProcedureRef: unrelatedSource,

@@ -42,7 +42,8 @@ module battleRuntimeCommandOrderingRouteMbt {
   ): WitnessProtocol[BattleHoleFamilyKind] =
     if (lastResult == "init") witnessInit(witnessHoleType)
     else if (lastResult == "invalid") witnessInvalidWithHoles(holes, WInvalidFill)
-    else if (holes != Set()) witnessNeedsHoles(holes)
+    // The held-object question is open, but it has no hole family here.
+    else if (lastResult == "needsHoles") witnessNeedsHoles(holes)
     else witnessResolved(witnessHoleType)
 
   pure def orderingErrorLabel(error: CommandFillOrderingError): str =
@@ -92,6 +93,35 @@ module battleRuntimeCommandOrderingRouteMbt {
       fill,
       commandHoleFrontier(stage),
       owner,
+    )
+
+  // spells.md, "Command": "The target spends its turn moving away from you by
+  // the fastest available means." No action is spent: the creature moves up to
+  // its Speed and its turn ends. This spec only matches a route event owned by
+  // the action economy.
+  pure def fleeCompelledMovementRoute: List[ReducerRouteEvent] =
+    List(
+      routeResolveBattleSubject(
+        CompelledMovementRouteSubject,
+        MovementFillKind,
+        Set(),
+        BattleMovementResourceOwner,
+      ),
+    ).concat(
+      List(
+        BattleActionEconomyOwner,
+        BattleInterruptStackOwner,
+        BattleActiveEffectOwner,
+        BattleTurnBoundaryOwner,
+      ).foldl(List(), (route, owner) =>
+        route.append(
+          routeResolveBattleSubjectWithoutFill(
+            CompelledMovementRouteSubject,
+            Set(),
+            owner,
+          )
+        )
+      )
     )
 
   pure def runtimeCommandDiscoverRoute(
@@ -572,7 +602,9 @@ module battleRuntimeCommandOrderingRouteMbt {
       30,
       "Caster",
       false,
-      qRoute.append(resolveRoute(MovementFillKind, stage, BattleMovementResourceOwner)),
+      qRoute
+        .append(resolveRoute(MovementFillKind, stage, BattleMovementResourceOwner))
+        .concat(fleeCompelledMovementRoute),
     ),
   }
 

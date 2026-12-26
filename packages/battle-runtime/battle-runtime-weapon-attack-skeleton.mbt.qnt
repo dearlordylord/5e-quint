@@ -22,6 +22,8 @@ module battleRuntimeWeaponAttackSkeletonMbt {
 
   pure val skeletonInitialHp: int = 13
   pure val rogueAttackModifier: int = 3
+  // The fixture's Multiattack makes two Shortsword attacks.
+  pure val skeletonMultiattackAttacks: int = 2
 
   pure def weaponAttackSkeletonProtocolForProjection(
     holes: Set[Hole],
@@ -150,8 +152,11 @@ module battleRuntimeWeaponAttackSkeletonMbt {
     qProtocol' = weaponAttackSkeletonProtocolForProjection(Set(), WResolved),
   }
 
+  // While a Multiattack attack is left, the same attack is a new attack, not a
+  // stale one: doSpendSkeletonMultiattackDispatch covers it.
   action doRejectStaleAfterResolved = all {
     not(qActionAvailable),
+    qMultiattackDispatchesAvailable == 0,
     openHoles == Set(),
     qSkeletonHp' = qSkeletonHp,
     qSkeletonDead' = qSkeletonDead,
@@ -179,7 +184,7 @@ module battleRuntimeWeaponAttackSkeletonMbt {
     qSkeletonHp' = qSkeletonHp,
     qSkeletonDead' = qSkeletonDead,
     qActionAvailable' = false,
-    qMultiattackDispatchesAvailable' = 1,
+    qMultiattackDispatchesAvailable' = skeletonMultiattackAttacks,
     qSneakAttackUsedThisTurn' = qSneakAttackUsedThisTurn,
     qProtocol' = weaponAttackSkeletonProtocolForProjection(Set(), WResolved),
   }
