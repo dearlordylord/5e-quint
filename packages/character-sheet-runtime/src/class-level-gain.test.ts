@@ -601,6 +601,9 @@ describe("gaining a class level on a live Character Sheet", () => {
       ...playFacts(sheet),
       fiendishResilience: { damageType: "cold" },
     });
+    // The next gain carries the type by the same list as this restore.
+    const saved = success(retainCharacterSheet({ sheet: ten, unitLibrary }));
+    expect(success(parseCharacterSheet(saved, unitLibrary))).toStrictEqual(ten);
   });
 
   test("a Druid who gains Wild Shape names every known form, and more forms never replace a known one", () => {
