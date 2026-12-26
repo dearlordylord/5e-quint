@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { checkState, checkTransition, checkRoll, checkQuestionCount, checkCommand, checkAttackAction, attackCapacity, LawViolation } from "./laws.mjs";
 
-const creature = () => ({ hp: 10, maxHp: 10, tempHp: 0, activeEffects: [], reactionAvailable: false,
+const creature = () => ({ hp: 10, maxHp: 10, hitPointMaximumReduction: 0, tempHp: 0, activeEffects: [], reactionAvailable: false,
   concentration: null, origin: { kind: "character", resources: [{ usesRemaining: 1 }], spellcasting: { spellSlots: [{ count: 1, expended: 0 }] } } });
 const state = () => ({ combatants: new Map([["hero", creature()]]), lightEmitters: [], objectOutlines: [] });
 const snap = { currentActorId: "other", round: 1 };
 const cases = [
   ["hp-bounds", (s) => { s.combatants.get("hero").hp = 11; }],
+  ["hp-bounds", (s) => { s.combatants.get("hero").hitPointMaximumReduction = 6; }],
   ["duration", (s) => { s.combatants.get("hero").activeEffects = [{ kind: "light", expiresAt: { kind: "duration", durationTicks: 0 } }]; }],
   ["resources", (s) => { s.combatants.get("hero").origin.resources[0].usesRemaining = -1; }],
   ["resources", (s) => { s.combatants.get("hero").origin.spellcasting.spellSlots[0].expended = 2; }],
@@ -39,4 +40,4 @@ assert.equal(attackCapacity(surge, fighter), 4);
 for (const command of ["attack foe", "attack-again foe"]) {
   assert.throws(() => checkAttackAction(surge, surge, { actor: "hero", round: 1 }, { actor: "hero", round: 1 }, command, fighter), (e) => e.law === "attack-budget");
 }
-console.log("Independent law predicates: clean controls and twelve planted faults passed. Engine wiring is not qualified by these unit checks.");
+console.log("Independent law predicates: clean controls and thirteen planted faults passed. Engine wiring is not qualified by these unit checks.");

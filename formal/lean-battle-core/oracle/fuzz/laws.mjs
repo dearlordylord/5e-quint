@@ -14,7 +14,8 @@ export function checkState(state) {
     for (const [name, value] of [["hp", c.hp], ["tempHp", c.tempHp]]) {
       if (!Number.isFinite(Number(value)) || Number(value) < 0) fail("hp-bounds", `${id}.${name}=${value}`);
     }
-    if (Number(c.hp) > Number(c.maxHp)) fail("hp-bounds", `${id}.hp exceeds maximum`);
+    const maximum = Math.max(0, Number(c.maxHp) - Number(c.hitPointMaximumReduction));
+    if (Number(c.hp) > maximum) fail("hp-bounds", `${id}.hp exceeds maximum`);
     for (const effect of c.activeEffects) checkEffect(state, id, effect);
     for (const resource of c.origin.resources ?? []) {
       if (Number(resource.usesRemaining) < 0) fail("resources", `${id} has negative uses`);
