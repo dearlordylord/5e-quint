@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+set -euo pipefail
+repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)
+cd "$repo"
+bash scripts/assert-resource-lock.sh broad
+fuzz="$repo/formal/lean-battle-core/oracle/fuzz"
+mkdir -p "$fuzz/.work/engine-controls"
+logs=$(mktemp -d "$fuzz/.work/engine-controls/run.XXXXXXXX")
+export TMPDIR="$logs/tmp"
+mkdir -p "$TMPDIR"
+summary="$logs/steps.tsv"
+reason=""
+printf 'step\texit\n' > "$summary"
+finish() {
+  code=$?
+  trap - EXIT
+  printf '%s\n' "$code" > "$logs/runner.exit"
+  printf 'Controls runner exit %s%s; durable evidence: %s\n' "$code" "${reason:+; $reason}" "$logs"
+  exit "$code"
+}
+trap finish EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+run() {
+  local name=$1 code=0
+  shift
+  printf 'START %s\n' "$name"
+  if "$@" > "$logs/$name.log" 2>&1; then code=0; else code=$?; fi
+  printf '%s\t%s\n' "$name" "$code" >> "$summary"
+  cat "$logs/$name.log"
+  if (( code != 0 )); then reason="step $name failed"; return "$code"; fi
+}
+export DND_REPO="$repo"
+export ORACLE_ENGINE="$repo/formal/lean-battle-core/oracle/.engine/engine.mjs"
+files=(
+  opposed-sources-engine.test.mjs
+  repeated-question-engine.test.mjs
+  reaction-ledger.test.mjs
+  reaction-engine.test.mjs
+  supervisor.test.mjs
+  checkpoint.test.mjs
+  unarmed-start.test.mjs
+  deadline-engine.test.mjs
+  downed-source-engine.test.mjs
+  opening-law-report.test.mjs
+  laws.test.mjs
+)
+for file in "${files[@]}"; do
+  if [[ ! -s "$fuzz/$file" ]]; then
+    reason="missing or empty control $file"
+    printf 'Missing or empty control: %s\n' "$file" | tee "$logs/preflight.log"
+    printf 'preflight\t66\n' >> "$summary"
+    exit 66
+  fi
+done
+run node-version pnpm exec node --version
+[[ $(cat "$logs/node-version.log") =~ ^v24\. ]] || { reason="Node 24 is required"; exit 65; }
+run pnpm-version pnpm --version
+run head git rev-parse HEAD
+sha256sum "${files[@]/#/$fuzz/}" > "$logs/control-inputs.sha256"
+run bundle bash formal/lean-battle-core/oracle/setup-ts.sh
+[[ -s "$ORACLE_ENGINE" ]] || { reason="the engine was not built"; exit 66; }
+run port bash -c 'cd formal/lean-battle-core && python3 tools/port/port.py --generate'
+mkdir -p "$fuzz/.work"
+run pool bash -c 'cd formal/lean-battle-core && python3 oracle/fuzz/pool.py oracle/fuzz/.work/pool.json'
+[[ -s "$fuzz/.work/pool.json" ]] || { reason="the pool was not written"; exit 66; }
+# A red check does not hide the ones after it: all of them run, and the last line names the red ones.
+red=()
+for file in "${files[@]}"; do
+  name=${file%.test.mjs}
+  if ! run "$name" pnpm exec node "$fuzz/$file"; then
+    red+=("$name")
+  # Every control ends by saying what it checked. `node --test` would not notice an emptied file:
+  # it counts a file without tests as one passed test.
+  elif [[ ! -s "$logs/$name.log" ]]; then
+    printf '%s-no-report\t65\n' "$name" >> "$summary"
+    red+=("$name")
+  fi
+done
+reason=""
+if (( ${#red[@]} )); then
+  reason="${#red[@]} of ${#files[@]} control files red: ${red[*]}"
+  exit 1
+fi
+printf 'Completed %s explicit control files.\n' "${#files[@]}" | tee "$logs/completed.txt"
