@@ -9,10 +9,13 @@ const {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
+  readlinkSync,
   rmSync,
   writeFileSync,
 } = require("node:fs");
-const { tmpdir } = require("node:os");
+const { once } = require("node:events");
+const { constants, tmpdir } = require("node:os");
 const path = require("node:path");
 
 const repositoryRoot = path.resolve(__dirname, "..");
@@ -26,6 +29,7 @@ const fixtureScriptNames = [
   ...wrapperNames,
   "process-supervision.sh",
   "verification-deadline-policy.mjs",
+  "verification-budget.mjs",
   "raw-swarm/process-supervisor.c",
 ];
 const retiredLockNames = [
@@ -41,6 +45,9 @@ const resourceLockEnvironmentKeys = [
   "DND_VERIFICATION_LOCK_ACQUISITION_TIMEOUT_MS",
   "DND_VERIFICATION_EXECUTION_TIMEOUT_MS",
   "DND_VERIFICATION_STAGE_TIMEOUT_MS",
+  "DND_VERIFICATION_BUDGET_GIB",
+  "DND_VERIFICATION_COMMANDS",
+  "DND_VERIFICATION_NEED_GIB",
 ];
 const childDiagnostics = new WeakMap();
 
@@ -209,12 +216,19 @@ function guardedSpawn(root, wrapperName, probeArgs) {
   );
 }
 
-function guardedCommandSpawn(root, wrapperName, command, args, env) {
+function guardedCommandSpawn(
+  root,
+  wrapperName,
+  command,
+  args,
+  env,
+  shellSetup = "",
+) {
   const child = spawn(
     "bash",
     [
       "-c",
-      '. scripts/resource-lock-owner.sh && with_resource_lock_owner "$@"',
+      `${shellSetup}. scripts/resource-lock-owner.sh && with_resource_lock_owner "$@"`,
       "resource-lock-self-test",
       `scripts/${wrapperName}`,
       command,
@@ -274,9 +288,400 @@ async function assertResourceBudgets(root, temporaryRoot) {
 function independentFixtureEnvironment(overrides) {
   const environment = { ...process.env };
   for (const key of resourceLockEnvironmentKeys) delete environment[key];
-  return overrides === undefined
-    ? environment
-    : { ...environment, ...overrides };
+  return { ...environment, DND_VERIFICATION_COMMANDS: "1", ...overrides };
+}
+
+/** The wrapper of an older revision, reduced to how it takes its first lock. */
+const OLDER_REVISION_WRAPPER = `#!/usr/bin/env bash
+set -euo pipefail
+exec {lock_fd}>"$(git rev-parse --path-format=absolute --git-common-dir)/dnd-heavy-verification.lock"
+echo "older revision waits" >&2
+until flock --exclusive --nonblock "$lock_fd"; do sleep 0.1; done
+"$@"
+`;
+
+/**
+ * Commands that run until the test releases them, so that the assertions about
+ * who runs beside whom don't depend on how fast the host is.
+ */
+function queueScenario(name, temporaryRoot, commands) {
+  const directory = path.join(temporaryRoot, `queue-${name}`);
+  mkdirSync(directory);
+  const logPath = path.join(directory, "log");
+  const children = [];
+  const start = (label, worktree, { wrapper, env, shellSetup } = {}) => {
+    const child = guardedCommandSpawn(
+      worktree,
+      wrapper ?? "with-broad-workspace-lock.sh",
+      "scripts/queue-probe.sh",
+      [label, logPath, path.join(directory, label)],
+      {
+        DND_VERIFICATION_COMMANDS: String(commands),
+        DND_VERIFICATION_BUDGET_GIB: "10",
+        DND_VERIFICATION_NEED_GIB: "1",
+        ...env,
+      },
+      shellSetup,
+    );
+    children.push(child);
+    return {
+      child,
+      runs: () =>
+        waitForProbeLine(child, logPath, `${label}-start`, `${label} to run`),
+      says: (text) =>
+        waitFor(() => {
+          if (childDiagnostics.get(child).join("").includes(text)) return true;
+          assertFixtureChildRunning(child, `${label} waiting`);
+          return false;
+        }, `${label} to say "${text}"`),
+      release: async () => {
+        writeFileSync(path.join(directory, label), "");
+        assert.equal(await waitForExit(child, label), 0);
+      },
+    };
+  };
+  return {
+    start,
+    assertLog: (...lines) => assert.deepEqual(logLines(logPath), lines),
+    stop: async () => {
+      for (const child of children)
+        if (child.exitCode === null && child.signalCode === null) {
+          killWithDescendants(child.pid);
+          await waitForExit(child, "a stopped queue fixture");
+        }
+    },
+  };
+}
+
+function childPids(pid) {
+  return readFileSync(`/proc/${pid}/task/${pid}/children`, "utf8")
+    .split(" ")
+    .filter(Boolean)
+    .map(Number);
+}
+
+/**
+ * The wrapper of an older revision outlives its owner. It would keep the output
+ * open, so that a failed scenario hangs instead of failing.
+ */
+function killWithDescendants(pid) {
+  try {
+    const children = childPids(pid);
+    process.kill(pid, "SIGKILL");
+    children.forEach(killWithDescendants);
+  } catch (error) {
+    if (error.code !== "ENOENT" && error.code !== "ESRCH") throw error;
+  }
+}
+
+function wrapperPid(owner) {
+  const children = childPids(owner.pid);
+  assert.equal(children.length, 1, "the owner shell runs only its wrapper");
+  return children[0];
+}
+
+function ignoresTerminalStop(pid) {
+  const status = readFileSync(`/proc/${pid}/status`, "utf8");
+  const ignored = BigInt(`0x${/^SigIgn:\s+(\w+)$/m.exec(status)[1]}`);
+  return ((ignored >> BigInt(constants.signals.SIGTSTP - 1)) & 1n) === 1n;
+}
+
+function holdsShare(pid) {
+  const directory = `/proc/${pid}/fd`;
+  return readdirSync(directory).some((fd) => {
+    try {
+      return /\/share-\d+-\d+$/.test(readlinkSync(path.join(directory, fd)));
+    } catch (error) {
+      if (error.code === "ENOENT") return false;
+      throw error;
+    }
+  });
+}
+
+const QUEUE_SCENARIOS = {
+  "three worktrees run side by side": [
+    3,
+    async ({ start }, worktrees) => {
+      const commands = worktrees
+        .slice(0, 3)
+        .map((worktree, index) => start(`c${index}`, worktree));
+      for (const command of commands) await command.runs();
+      for (const command of commands) await command.release();
+    },
+  ],
+  "no more commands run than the limit": [
+    2,
+    async ({ start, assertLog }, [one, two, three]) => {
+      const a = start("a", one);
+      await a.runs();
+      const b = start("b", two);
+      await b.runs();
+      const c = start("c", three);
+      await c.says("2 of 2 commands are taken");
+      assertLog("a-start", "b-start");
+      await a.release();
+      await c.runs();
+      assertLog("a-start", "b-start", "a-end", "c-start");
+      await b.release();
+      await c.release();
+    },
+  ],
+  "a worktree runs one command": [
+    4,
+    async ({ start, assertLog }, [one, two]) => {
+      const a = start("a", one);
+      await a.runs();
+      const second = start("second", one);
+      await second.says("position 2 in the queue of this worktree");
+      const other = start("other", two);
+      await other.runs();
+      assertLog("a-start", "other-start");
+      await a.release();
+      await second.runs();
+      await second.release();
+      await other.release();
+    },
+  ],
+  "waiters run in order of arrival, past one that died": [
+    1,
+    async ({ start, assertLog }, [one, two, three, four]) => {
+      const a = start("a", one);
+      await a.runs();
+      const b = start("b", two);
+      await b.says("position 1 in the queue of this machine");
+      const dead = start("dead", three);
+      await dead.says("position 2 in the queue of this machine");
+      const d = start("d", four);
+      await d.says("position 3 in the queue of this machine");
+      process.kill(wrapperPid(dead.child), "SIGKILL");
+      await d.says("position 2 in the queue of this machine");
+      await a.release();
+      await b.runs();
+      await d.says("position 1 in the queue of this machine");
+      assertLog("a-start", "a-end", "b-start");
+      await b.release();
+      await d.runs();
+      await d.release();
+    },
+  ],
+  "Ctrl-Z does not stop a waiting command": [
+    1,
+    async ({ start }, [one, two, three]) => {
+      const a = start("a", one);
+      await a.runs();
+      // The kernel drops the signal in a process group without a parent in its
+      // session, so the waiter needs a group of its own below its shell.
+      const waiter = start("waiter", two, { shellSetup: "set -m; " });
+      await waiter.says("position 1 in the queue of this machine");
+      const later = start("later", three);
+      await later.says("position 2 in the queue of this machine");
+      const pid = wrapperPid(waiter.child);
+      process.kill(pid, "SIGTSTP");
+      await a.release();
+      await waiter.runs();
+      assert.equal(ignoresTerminalStop(pid), false, "a running one can stop");
+      await waiter.release();
+      await later.runs();
+      await later.release();
+    },
+  ],
+  "the head keeps its ticket until it has the shared locks": [
+    3,
+    async ({ start, assertLog }, [one, two]) => {
+      const gitDirectory = path.join(one, ".git");
+      const holder = spawn(
+        "flock",
+        [path.join(gitDirectory, retiredLockNames.at(-1)), "cat"],
+        { stdio: ["pipe", "pipe", "inherit"] },
+      );
+      try {
+        holder.stdin.write("held\n");
+        await once(holder.stdout, "data");
+        const head = start("head", one);
+        await head.says("waiting");
+        const pid = wrapperPid(head.child);
+        await waitFor(() => holdsShare(pid), "the head to take its share");
+        const later = start("later", two);
+        await later.says("position 2 in the queue of this machine");
+        assertLog();
+        holder.stdin.end();
+        await head.runs();
+        await later.runs();
+        await head.release();
+        await later.release();
+      } finally {
+        holder.kill("SIGKILL");
+      }
+    },
+  ],
+  "a command waits for its memory, and smaller ones stay behind it": [
+    4,
+    async ({ start, assertLog }, [one, two, three, four]) => {
+      const need = (gib) => ({ env: { DND_VERIFICATION_NEED_GIB: gib } });
+      const a = start("a", one, need("6"));
+      await a.runs();
+      const b = start("b", two, need("4"));
+      await b.runs();
+      const large = start("large", three, need("7"));
+      await large.says("needs 7 GiB: 10 of 10 GiB");
+      const small = start("small", four, need("1"));
+      await small.says("position 2 in the queue of this machine");
+      await b.release();
+      await large.says("needs 7 GiB: 6 of 10 GiB");
+      assertLog("a-start", "b-start", "b-end");
+      await a.release();
+      await large.runs();
+      await small.runs();
+      await large.release();
+      await small.release();
+    },
+  ],
+  "the share of a dead command is freed": [
+    4,
+    async ({ start }, [one, two]) => {
+      const env = { DND_VERIFICATION_NEED_GIB: "all" };
+      const dead = start("dead", one, { env });
+      await dead.runs();
+      const next = start("next", two, { env });
+      await next.says("10 of 10 GiB");
+      process.kill(wrapperPid(dead.child), "SIGKILL");
+      await next.runs();
+      await next.release();
+    },
+  ],
+  "a whole-machine command runs alone and later ones stay behind it": [
+    2,
+    async ({ start, assertLog }, [one, two, three]) => {
+      const a = start("a", one);
+      await a.runs();
+      const whole = start("whole", two, {
+        env: { DND_VERIFICATION_NEED_GIB: "all" },
+      });
+      await whole.says("needs 10 GiB: 1 of 10 GiB");
+      const later = start("later", three);
+      await later.says("position 2 in the queue of this machine");
+      assertLog("a-start");
+      await a.release();
+      await whole.runs();
+      assertLog("a-start", "a-end", "whole-start");
+      await whole.release();
+      await later.runs();
+      assertLog("a-start", "a-end", "whole-start", "whole-end", "later-start");
+      await later.release();
+    },
+  ],
+  "a command of an older revision runs alone, in its turn": [
+    2,
+    async ({ start, assertLog }, [one, two, three]) => {
+      const a = start("a", one);
+      await a.runs();
+      const older = start("older", two, {
+        wrapper: "older/with-resource-lock.sh",
+      });
+      await older.says("older revision waits");
+      const later = start("later", three);
+      await later.says("after an older revision's command");
+      assertLog("a-start");
+      await a.release();
+      await older.runs();
+      assertLog("a-start", "a-end", "older-start");
+      await older.release();
+      await later.runs();
+      await later.release();
+    },
+  ],
+  "a stopped command of an older revision holds up nobody": [
+    2,
+    async ({ start, assertLog }, [one, two, three]) => {
+      const a = start("a", one);
+      await a.runs();
+      const older = start("older", two, {
+        wrapper: "older/with-resource-lock.sh",
+      });
+      await older.says("older revision waits");
+      const pid = wrapperPid(older.child);
+      process.kill(pid, "SIGSTOP");
+      try {
+        const later = start("later", three);
+        await later.runs();
+        assertLog("a-start", "later-start");
+        await later.release();
+      } finally {
+        process.kill(pid, "SIGCONT");
+      }
+      await a.release();
+      await older.runs();
+      await older.release();
+    },
+  ],
+  "commands that overlap do not use up the wait for an older revision": [
+    2,
+    async ({ start, assertLog }, [one, two, three]) => {
+      const a = start("a", one);
+      await a.runs();
+      const older = start("older", two, {
+        wrapper: "older/with-resource-lock.sh",
+      });
+      await older.says("older revision waits");
+      const later = start("later", three, {
+        wrapper: "with-impatient-lock.sh",
+      });
+      await later.says("after an older revision's command");
+      // Longer than the wait of the impatient wrapper.
+      await new Promise((resolve) => setTimeout(resolve, 4_000));
+      assertLog("a-start");
+      await a.release();
+      await older.runs();
+      assertLog("a-start", "a-end", "older-start");
+      await older.release();
+      await later.runs();
+      await later.release();
+    },
+  ],
+  "the head gives way to older revisions for a limited time": [
+    2,
+    async ({ start, assertLog }, [one, two, three]) => {
+      const wrapper = "older/with-resource-lock.sh";
+      const first = start("first", one, { wrapper });
+      await first.runs();
+      const second = start("second", two, { wrapper });
+      await second.says("older revision waits");
+      const later = start("later", three, {
+        wrapper: "with-impatient-lock.sh",
+      });
+      await later.says("waits no longer for commands of older revisions");
+      assertLog("first-start");
+      // Either can take the free lock: the older one looks every 0.1 s, and
+      // `later` pauses between its attempts.
+      await Promise.all([
+        first.release(),
+        second.release(),
+        later.runs().then(later.release),
+      ]);
+    },
+  ],
+};
+
+async function assertQueueScenarios(root, linked, temporaryRoot) {
+  const worktrees = [root, linked];
+  for (const name of ["third", "fourth"]) {
+    const worktree = path.join(temporaryRoot, name);
+    run("git", ["worktree", "add", "-b", name, worktree, "master"], root);
+    worktrees.push(worktree);
+  }
+  for (const [index, [name, [commands, scenario]]] of Object.entries(
+    QUEUE_SCENARIOS,
+  ).entries()) {
+    const fixture = queueScenario(index, temporaryRoot, commands);
+    try {
+      await scenario(fixture, worktrees);
+    } catch (error) {
+      throw new Error(`Queue scenario failed: ${name}`, { cause: error });
+    } finally {
+      await fixture.stop();
+    }
+    console.log(`Queue scenario passed: ${name}.`);
+  }
 }
 
 function fixtureChildFailure(child, description) {
@@ -412,6 +817,42 @@ async function runSelfTest() {
       ].join("\n"),
     );
     chmodSync(probePath, 0o755);
+    const queueProbePath = path.join(root, "scripts", "queue-probe.sh");
+    writeFileSync(
+      queueProbePath,
+      [
+        "#!/usr/bin/env bash",
+        "set -euo pipefail",
+        'printf "%s-start\\n" "$1" >>"$2"',
+        'until [[ -e "$3" ]]; do sleep 0.05; done',
+        'printf "%s-end\\n" "$1" >>"$2"',
+        "",
+      ].join("\n"),
+    );
+    chmodSync(queueProbePath, 0o755);
+    const olderWrapperPath = path.join(
+      root,
+      "scripts/older/with-resource-lock.sh",
+    );
+    mkdirSync(path.dirname(olderWrapperPath));
+    writeFileSync(olderWrapperPath, OLDER_REVISION_WRAPPER);
+    chmodSync(olderWrapperPath, 0o755);
+    const patience = "older_revision_patience_seconds=900";
+    assert.ok(guardSource.includes(patience));
+    for (const [name, source] of [
+      [
+        "with-impatient-resource-lock.sh",
+        guardSource.replace(patience, "older_revision_patience_seconds=2"),
+      ],
+      [
+        "with-impatient-lock.sh",
+        '#!/usr/bin/env bash\nexec "$(dirname -- "$0")/with-impatient-resource-lock.sh" broad "$@"\n',
+      ],
+    ]) {
+      const destination = path.join(root, "scripts", name);
+      writeFileSync(destination, source);
+      chmodSync(destination, 0o755);
+    }
     const detachedProbePath = path.join(root, "scripts", "detached-probe.cjs");
     writeFileSync(
       detachedProbePath,
@@ -452,6 +893,8 @@ async function runSelfTest() {
       ...fixtureScriptNames,
       "lock-probe.sh",
       "detached-probe.cjs",
+      "queue-probe.sh",
+      "older/with-resource-lock.sh",
     ]) {
       const destination = path.join(linked, "scripts", scriptName);
       mkdirSync(path.dirname(destination), { recursive: true });
@@ -473,6 +916,7 @@ async function runSelfTest() {
 
     assertNestedLocksAreRejected(root, temporaryRoot);
     await assertResourceBudgets(root, temporaryRoot);
+    await assertQueueScenarios(root, linked, temporaryRoot);
 
     for (const variable of resourceLockEnvironmentKeys.filter((key) =>
       key.startsWith("DND_VERIFICATION_"),

@@ -13,6 +13,8 @@ const indexFile = path.join(repoRoot, indexPath);
 const baseRef = process.argv[2] ?? null;
 
 const EXPECTED_EXPORTS = [
+  "advanceCharacterSheetClassLevel",
+  "CharacterSheetClassLevelGainInput",
   "CharacterSheetAttunementFocus",
   "characterSheetWithEquipment",
   "characterSheetAfterEquipmentChange",
@@ -335,6 +337,16 @@ const EXPECTED_MOVED_FUNCTIONS = [
   },
 ];
 const EXPECTED_EXPORT_RECONCILIATION_REASONS = [
+  {
+    name: "advanceCharacterSheetClassLevel",
+    reason:
+      "Sheet runtime owns level gain and preserves the live sheet state through the same projection as restore.",
+  },
+  {
+    name: "CharacterSheetClassLevelGainInput",
+    reason:
+      "SDK and MCP callers supply a live sheet, a resolved gain and newly acquired class choices to the sheet operation.",
+  },
   {
     name: "CharacterSheetAttunementFocus",
     reason:

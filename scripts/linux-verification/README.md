@@ -10,6 +10,12 @@ leave only partial evidence. Inspect the result for the exact
 snapshot and command before reusing it. The [adapter](run.mjs) and
 [tests](runner.test.mjs) own current budgets and signal handling.
 
-Cross-revision lock aliases keep older worktrees in the same admission queue.
-Removing an alias can let an older checkout run a second broad job. The
-[resource wrapper](../with-resource-lock.sh) owns that coordination.
+The containers share the queue and the memory budget of the
+[resource wrapper](../with-resource-lock.sh) through the Git common directory.
+The budget is three quarters of the container's memory limit, not of the
+machine's memory. As in CI, one container runs at a time by default. The
+variables that change this are passed on. Each container has a private worktree
+queue, because it works on its own snapshot.
+
+The older lock names keep worktrees on older revisions apart from commands with
+a queue. Removing one can let an older checkout run beside them.

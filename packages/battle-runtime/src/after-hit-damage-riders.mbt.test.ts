@@ -1296,6 +1296,7 @@ describe("After-hit damage riders MBT parity", () => {
         step: "step",
         driver: createAfterHitSpellsDriver({ actionLog }),
         maxSteps: 60,
+        needsAllSteps: true,
         stateCheck: afterHitStateCheck,
       });
       for (const action of REQUIRED_AFTER_HIT_ACTIONS) {

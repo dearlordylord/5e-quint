@@ -40,6 +40,7 @@ import {
 } from "@dnd/battle-runtime";
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
 import {
+  advanceCharacterSheetClassLevel,
   characterSheetResources,
   parseCharacterSheet,
   retainCharacterSheet,
@@ -238,9 +239,9 @@ describe("Hunter Ranger public SDK route", () => {
     );
     if (gainedSpell === undefined)
       throw new Error("Expected an additional Ranger preparation choice.");
-    const build = Result.getOrThrow(
-      advanceCharacterBuildClassLevel({
-        build: before.sheet.build,
+    const sheet = Result.getOrThrow(
+      advanceCharacterSheetClassLevel({
+        sheet: before.sheet,
         unitLibrary,
         levelGain: {
           tag: "classLevelGainWithListPreparedSpellcasting",
@@ -252,13 +253,7 @@ describe("Hunter Ranger public SDK route", () => {
         },
       }),
     );
-    const advanced = characterSheet({
-      characterIdText: before.sheet.characterId,
-      combatantId: rangerId,
-      build,
-      initiative: before.initiative,
-      resourceExpenditures: before.sheet.resourceExpenditures,
-    });
+    const advanced = { ...before, sheet };
     const monsters = [
       monsterBattleInput(
         preyId,

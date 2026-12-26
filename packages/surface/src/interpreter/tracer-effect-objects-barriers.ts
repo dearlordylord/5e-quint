@@ -356,7 +356,7 @@ export function traceObjectAndBarrierEffectAtom(
           `death window: ${e.deathWindow.amount} ${e.deathWindow.unit}`,
           `returns with ${e.hitPoints} Hit Point`,
           `spirit consent: ${e.spiritConsent}`,
-          `excludes: ${e.excludedDeathCauses.join(", ")}`,
+          ...describeRevivalExclusions(e),
           `missing body parts: ${e.missingBodyParts}`,
           `conditions: ${e.returningOngoingEffects.conditions}`,
           `magical contagions: ${e.returningOngoingEffects.magicalContagions}`,
@@ -690,4 +690,22 @@ export function traceObjectAndBarrierEffectAtom(
     );
   }
   /* v8 ignore stop -- @preserve */
+}
+
+function describeRevivalExclusions(
+  effect: Extract<
+    AreaDirectEffectAtom,
+    { readonly kind: "revive_dead_creature" }
+  >,
+): readonly string[] {
+  return [
+    ...(effect.excludedDeathCauses === undefined
+      ? []
+      : [`excludes death causes: ${effect.excludedDeathCauses.join(", ")}`]),
+    ...(effect.excludedCreatureTypes === undefined
+      ? []
+      : [
+          `excludes creature types: ${effect.excludedCreatureTypes.join(", ")}`,
+        ]),
+  ];
 }
