@@ -131,6 +131,33 @@ describe("Character Sheet runtime / Dominate Person", () => {
       expect(sheet.spellSlotExpenditures).toEqual([]);
     }
   });
+  test("only the chosen slot is spent; a low or spent one is refused", () => {
+    const base = dominatePersonWizardSheet({
+      preparedSpells: ["dominate_person"],
+      slots: 1,
+      slotLevel: [4, 5, 6],
+    });
+    const cast = (sheet: typeof base, level: number) =>
+      castDominatePerson({
+        sheet,
+        unitLibrary: dominatePersonUnitLibrary,
+        castLevel: spellSlotLevel(level),
+        target: dominatePersonTarget({ savingThrowOutcome: { tag: "failed" } }),
+      });
+
+    expect(cast(base, 4)).toEqual(
+      Result.fail({
+        tag: "characterSheetIssue",
+        message: "Dominate Person requires a level-5 or higher spell slot.",
+      }),
+    );
+    const spent = requireSuccess(cast(base, 6)).sheet;
+    expect(spent.spellSlotExpenditures).toEqual([
+      { spellLevel: 6, expended: 1 },
+    ]);
+    expect(Result.isFailure(cast(spent, 6))).toBe(true);
+  });
+
   it("replays selected Unit identities deterministically", () => {
     for (const replay of selectedUnitIdentityReplays) {
       const replayedActions =
@@ -330,7 +357,7 @@ function dominatePersonTarget(input: {
 function dominatePersonWizardSheet(input: {
   readonly preparedSpells: readonly string[];
   readonly slots: number;
-  readonly slotLevel?: number;
+  readonly slotLevel?: number | readonly number[];
 }): CharacterSheet<undefined> {
   return {
     tag: "available",
@@ -358,7 +385,10 @@ function dominatePersonWizardSheet(input: {
         slotPools: {
           spellcasting: {
             kind: "spellcasting",
-            slots: [{ spellLevel: input.slotLevel ?? 5, count: input.slots }],
+            slots: [input.slotLevel ?? 5].flat().map((spellLevel) => ({
+              spellLevel,
+              count: input.slots,
+            })),
           },
         },
       },
