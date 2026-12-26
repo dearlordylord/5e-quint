@@ -1,4 +1,4 @@
-import { ATTACK_DAMAGE_USE_LABEL } from "@dnd/battle-runtime";
+import { isAttackDamageUseLabel } from "@dnd/battle-runtime";
 
 /** The fill that declines a use the hit offers to join its damage roll. */
 export type DeclinedAttackDamageUseFill = {
@@ -23,7 +23,8 @@ export function declinedAttackDamageUseFill(
     (hole) =>
       isRecord(hole) &&
       hole.kind === "triggeredUseDecision" &&
-      hole.label === ATTACK_DAMAGE_USE_LABEL,
+      typeof hole.label === "string" &&
+      isAttackDamageUseLabel(hole.label),
   );
   return isRecord(use)
     ? {

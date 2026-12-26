@@ -120,7 +120,7 @@ const replacesMastery =
 /** Savage Attacker, from the Soldier background, is not taken. */
 const declinesSavageAttacker: Answer = (hole) =>
   hole.kind === "triggeredUseDecision" &&
-  hole.label === "Use with this hit's damage roll"
+  hole.label === "Use Savage Attacker with this hit's damage roll"
     ? { value: "decline" }
     : undefined;
 

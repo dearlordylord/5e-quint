@@ -211,6 +211,8 @@ function chosenTargetFactInstructions(hole: BattleHole): readonly string[] {
             "it is within 5 feet of sourceId",
           rangedRedirectTargetWithin60FeetWithoutTotalCover: () =>
             "it is within 60 feet of sourceId and not behind Total Cover from it",
+          spawnedCompanionTouchSpellTarget: () =>
+            "the familiar can deliver the touch to it; cover, if any, is the cover between the familiar and it",
           hordeBreakerSecondTargetEligible: () =>
             "it is within 5 feet of the original target and the attacker hasn't attacked it this turn; secondTargetId is its id",
         }),
@@ -391,6 +393,7 @@ function replacementTargetNeedsFreshProximity(hole: BattleHole): boolean {
   return (
     hole.kind === "targetingSaveInterdictionOutcome" &&
     hole.replacementTargetKind === "attackRoll" &&
+    hole.choices.length > 0 &&
     (hole.attack?.targetConstraint.kind === "rangedRange" ||
       hole.spellTargetSpatialFactRequest
         ?.requiresEnemyProximityQualification === true)

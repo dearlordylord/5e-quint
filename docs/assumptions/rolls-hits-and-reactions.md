@@ -506,6 +506,16 @@ A move is different. It has done nothing yet when an Opportunity Attack comes, s
 
 **Implementation limit:** Cloudkill's fog moves at the start of its caster's turn. When a Reaction to a save against it there ends the spell, the rest of that save is lost: the creature takes no damage.
 
+## A199: A Giant Ancestry benefit after a hit is offered while a use is left, and spends it when taken
+
+**Assumption:** Fire's Burn and Frost's Chill are offered with a hit's damage, as Sneak Attack is (A88). Their die joins the hit's damage roll, so a Critical Hit doubles it too. Frost's Chill lowers the target's Speed only if the hit dealt damage, and each of its reductions applies, as each Stunning Strike's halving does (A82). Hill's Tumble is offered once the hit has dealt damage, as Slow is, and only against a Large or smaller creature that can have the Prone condition. Each is offered at every such hit while a use is left, with no limit per turn, and a use is spent when the benefit is taken, even if the damage then comes to 0 or the target is already Prone.
+
+**Rules basis / gap:** `character-origins.md`, "Goliath", says "When you hit a target with an attack roll and deal damage to it, you can also deal" the damage, but not whether the choice comes before the damage is known, how often it can be made, or when a use is spent. `spells.md`, "Combining Spell Effects", covers only spells, and Frost's Chill names no cap, while Slow (`equipment.md`) and Hamstring Blow (`classes.md`) name theirs.
+
+The hit's damage is counted with the benefit's own die in it: a Longsword's hit on an Ochre Jelly, which is immune to Slashing damage, still deals Fire's Burn's Fire damage. A Wild Shape form keeps no species trait, so its hits offer none of these benefits (`classes.md`, "Level 2: Wild Shape", "Game Statistics").
+
+**Implementation limit:** A Battle offers these benefits on a creature hit by a weapon or an Unarmed Strike, True Strike's weapon attack included, not on other spell attacks or on hits on objects. The creation question and the Character Sheet say so. It doesn't offer Hill's Tumble on the second creature that Cleave hits.
+
 ### Stat Block Attacks and On-Hit Effects
 
 ## A110: The table says how far an attacker moved straight at its target
