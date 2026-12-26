@@ -892,6 +892,12 @@ defineSelectedIdentityReplayAndQntReplay({
     import.meta.dirname,
     "battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
   ),
+  qntStepActions: [
+    {
+      stepAction: "replayProduceFlameHurlPersistence",
+      observedAction: "doProduceFlameHeldLightProjectionHurlPersistence",
+    },
+  ],
   quintStateField: "qState",
   quintStateFieldPrefix: "q",
   witnessProtocolField: "protocol",

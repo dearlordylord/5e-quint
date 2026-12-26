@@ -636,6 +636,10 @@ module battleRuntimeLevel1SpatialWitnessSelectedIdentityMbt {
   val qPersistentAreaTraitAreaIdentityInvariant =
     qPersistentAreaTraitActiveEffectAreaId == qPersistentAreaTraitProjectedZoneAreaId
 
+  action replayProduceFlameHurlPersistence = any {
+    doProduceFlameHeldLightProjectionHurlPersistence,
+  }
+
   action step = any {
     doDancingLightsMovableDimLight,
     doFaerieFireOutlineAdvantageInvisibleDimLight,
