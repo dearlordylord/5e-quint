@@ -362,12 +362,14 @@ module ruleCoreMovementMbt {
   }
 
   action doResolveGrappleSuccess = all {
+    qCurrentActor == fighterActor,
     openHoles == Set("GrappleOutcome"),
     qActionAvailable,
     recordGrappleState(true, runtimeGrappleEscapeDc, false),
   }
 
   action doResolveGrappleFailure = all {
+    qCurrentActor == fighterActor,
     openHoles == Set("GrappleOutcome"),
     qActionAvailable,
     recordGrappleState(false, 0, false),
