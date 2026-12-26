@@ -21,7 +21,7 @@ describe.each(SURFACES)("Produce Flame through %s MCP tools", (surface) => {
     async () => {
       await Table.open(surface, async (table) => {
         await createsCaster(table, "druid", { alsoPrefers: ["produce_flame"] });
-        await table.played("start_battle", {
+        const started = await table.played("start_battle", {
           battleId: "battle:produce-flame",
           initiativeMode: "direct",
           companionAdmissions: [],
@@ -50,20 +50,30 @@ describe.each(SURFACES)("Produce Flame through %s MCP tools", (surface) => {
           rollsSpellDamage(4, 5),
         ]);
         const priorHp = hitPointsOf(first, OGRE);
+        expect(priorHp).toBeLessThan(hitPointsOf(started, OGRE));
         await table.endTurn();
         await table.endTurn();
         const second = await table.act(
           (act) =>
             casts("Produce Flame")(act) &&
-            act.initialHoles?.some((hole) => hole.kind === "targetChoice") ===
-              true,
+            (act.initialHoles?.some((hole) => hole.kind === "targetChoice") ===
+              true ||
+              act.readyCalls?.some(
+                (call) => call.tool === "hurl_spell_light",
+              ) === true),
           [
             castsAt(OGRE, () => [], { distanceFeet: 30 }),
             rolls(25),
             rollsSpellDamage(4, 5),
           ],
         );
-        expect(hitPointsOf(second, OGRE)).toBe(priorHp - 9);
+        expect(hitPointsOf(second, OGRE)).toBe(
+          priorHp - (hitPointsOf(started, OGRE) - priorHp),
+        );
+        table.actPlayed("produce_flame", [
+          "spell.invocation-damage-save-or-attack",
+          "spell.invocation-held-light-emitter",
+        ]);
         await table.goesOn();
       });
     },
