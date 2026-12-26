@@ -14,7 +14,8 @@
 // Limits: this follows the shapes these files use, not every way to defeat it.
 // It does not see a renamed describe, it or test, a condition around a test, a
 // brand constructor that computes, a value changed after it was built, a
-// callback parameter it can't trace, or a replay table whose rows have no
+// callback parameter it can't trace, a getter, a loop variable, a namespace
+// import of test support, or a replay table whose rows have no
 // expected value. It reads only replay tables and witnesses, not other
 // assertions in the file. It can't see a fixture that copies a number from the
 // engine's own question into its answer: the expected value is then a literal,
@@ -242,7 +243,7 @@ function createReader(readText) {
   };
 
   // What a name in test code stands for, or undefined when it isn't found there.
-  function testCodeExport(moduleSpecifier, name) {
+  function testCodeExport(moduleSpecifier, name, visited = new Set()) {
     const filePath = path.resolve(
       path.dirname(moduleSpecifier.getSourceFile().fileName),
       moduleSpecifier.text,
@@ -251,7 +252,7 @@ function createReader(readText) {
       moduleSpecifier.text.startsWith(".") && testCodePattern.test(filePath)
         ? sourceOf(filePath)
         : undefined;
-    if (source === undefined) return undefined;
+    if (source === undefined || visited.has(filePath)) return undefined;
     const declared = (localName) => {
       for (const statement of source.statements) {
         const declaration = declarationInStatement(statement, localName);
@@ -275,7 +276,9 @@ function createReader(readText) {
     if (own !== undefined) return own;
     for (const { exportClause, moduleSpecifier: from } of exports) {
       const found =
-        exportClause === undefined ? testCodeExport(from, name) : undefined;
+        exportClause === undefined
+          ? testCodeExport(from, name, new Set([...visited, filePath]))
+          : undefined;
       if (found !== undefined) return found;
     }
     return undefined;
@@ -296,7 +299,12 @@ function createReader(readText) {
       return { kind: "external", name: declaration.name.text };
     }
     if (ts.isParameter(declaration)) {
-      return bindings?.get(declaration) ?? { kind: "parameter" };
+      const { initializer } = declaration;
+      const fallback =
+        initializer === undefined
+          ? { kind: "parameter" }
+          : { kind: "value", node: unwrap(initializer) };
+      return bindings?.get(declaration) ?? fallback;
     }
     if (ts.isFunctionDeclaration(declaration)) {
       return { kind: "value", node: declaration };

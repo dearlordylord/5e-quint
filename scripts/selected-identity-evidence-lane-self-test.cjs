@@ -25,7 +25,7 @@ const table = (expected, before = "", matcher = "toEqual(sequence.expected)") =>
     'import { resolve, Hp, MAXIMUM, MAXIMUM as maximumId, featherFallUnitId, SLOW_KIND, profile } from "./index.ts";',
     'import * as rules from "./index.ts";',
     'import content from "./content.json";',
-    'import { supportRow, supportRuntimeRow, copiedMaximum, reexportedId, starRow, starMaximum, supportUnitId } from "./rows.test-support.ts";',
+    'import { supportRow, supportRuntimeRow, copiedMaximum, reexportedId, starRow, starMaximum, supportUnitId, missingRow } from "./rows.test-support.ts";',
     "function runtimeRow<T>() { return { hp: resolve({ hp: 6 }) }; }",
     before,
     `const ${replays} = [`,
@@ -67,6 +67,7 @@ const support = [
 ].join("\n");
 
 const starSupport = [
+  'export * from "./rows.test-support.ts";',
   'import { MAXIMUM } from "./index.ts";',
   "export const starRow = { hp: 5 };",
   "const local = MAXIMUM;",
@@ -142,7 +143,13 @@ const computed = [
   [table("{ hp: copiedMaximum }"), "MAXIMUM"],
   [table("{ hp: reexportedId }"), "MAXIMUM"],
   [table("{ hp: starMaximum }"), "MAXIMUM"],
+  // Both support files export each other, and neither has this name.
+  [table("{ hp: missingRow }"), "missingRow"],
   [table("row(MAXIMUM)", "const row = (maximum) => ({ maximum });"), "MAXIMUM"],
+  [
+    table("row()", "const row = (maximum = MAXIMUM) => ({ maximum });"),
+    "MAXIMUM",
+  ],
   [table("{ ids: ['a'].map((id) => resolve({ id })) }"), "resolve"],
   [table("['a'].map(runtimeRow)[0]"), "resolve"],
   [table("['a'].map(resolve)[0]"), "resolve"],
