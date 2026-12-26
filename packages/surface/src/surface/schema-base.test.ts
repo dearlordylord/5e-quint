@@ -1,6 +1,7 @@
 import { Schema } from "effect";
-import { describe, expect, test } from "vitest";
+import { describe, expect, expectTypeOf, test } from "vitest";
 import { UnitId } from "@dnd/shared/game-facts";
+import type { ClassLevel } from "@dnd/shared/types";
 
 import {
   ClassLevelChoiceCountSchema,
@@ -19,6 +20,86 @@ const decode = <A>(schema: Schema.ConstraintDecoder<A>, input: unknown): A =>
   Schema.decodeUnknownSync(schema)(input);
 
 describe("Surface base schemas", () => {
+  test.each([-1, 0, 1.5, 21])(
+    "rejects additional choice threshold %s",
+    (atLevel) => {
+      expect(() =>
+        decode(ClassLevelChoiceCountSchema, {
+          kind: "class_level_additional_choices",
+          initial: 1,
+          increases: [{ atLevel, choose: 1 }],
+        }),
+      ).toThrow();
+    },
+  );
+
+  test.each([-1, 0, 1.5, 21])(
+    "rejects total choice threshold %s",
+    (atLevel) => {
+      expect(() =>
+        decode(ClassLevelChoiceCountSchema, {
+          kind: "class_level_total_choices",
+          levels: [{ atLevel, total: 1 }],
+        }),
+      ).toThrow();
+    },
+  );
+
+  test.each([1, 20])(
+    "round trips class choice threshold %s and preserves counts",
+    (atLevel) => {
+      const inputs = [
+        {
+          kind: "class_level_additional_choices",
+          initial: 99,
+          increases: [{ atLevel, choose: 99 }],
+        },
+        { kind: "class_level_total_choices", levels: [{ atLevel, total: 99 }] },
+      ];
+      for (const input of inputs) {
+        const decoded = decode(ClassLevelChoiceCountSchema, input);
+        const encoded = Schema.encodeSync(ClassLevelChoiceCountSchema)(decoded);
+        expect(encoded).toEqual(input);
+        if (decoded.kind === "class_level_additional_choices") {
+          expectTypeOf<
+            (typeof decoded.increases)[number]["atLevel"]
+          >().toEqualTypeOf<ClassLevel>();
+        } else {
+          expectTypeOf<
+            (typeof decoded.levels)[number]["atLevel"]
+          >().toEqualTypeOf<ClassLevel>();
+        }
+        if (encoded.kind === "class_level_additional_choices") {
+          expectTypeOf<
+            (typeof encoded.increases)[number]["atLevel"]
+          >().toEqualTypeOf<number>();
+        } else {
+          expectTypeOf<
+            (typeof encoded.levels)[number]["atLevel"]
+          >().toEqualTypeOf<number>();
+        }
+      }
+    },
+  );
+
+  test("rejects zero choice counts", () => {
+    for (const input of [
+      {
+        kind: "class_level_additional_choices",
+        initial: 0,
+        increases: [{ atLevel: 1, choose: 1 }],
+      },
+      {
+        kind: "class_level_additional_choices",
+        initial: 1,
+        increases: [{ atLevel: 1, choose: 0 }],
+      },
+      { kind: "class_level_total_choices", levels: [{ atLevel: 1, total: 0 }] },
+    ]) {
+      expect(() => decode(ClassLevelChoiceCountSchema, input)).toThrow();
+    }
+  });
+
   test("decodes granted-spell duration links through the UnitId boundary", () => {
     const encoded = {
       removeConcentration: true,
