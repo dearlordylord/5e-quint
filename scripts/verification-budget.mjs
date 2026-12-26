@@ -22,6 +22,8 @@ const KNOWN_NEEDS_GIB = [
   // Coverage: reported from that machine, with five workers.
   [/(\s|--|:)coverage(?![\w./-])|\bworkspace-quality-harness\.mjs\b/, 15],
   [/\brun quality:(repair:)?body\b/, 15],
+  // Measured: 6.3 for a single test of it, which builds and packs the client.
+  [/\bconsumer-distribution\.test\.ts\b/, 7],
   // Named test files. Measured: 0.9 for one and 0.7 for three.
   [/(^|[\s"'=])[^\s"'*]+\.(test|spec)\.[cm]?[jt]sx?(?![\w.-])/, 3],
   // The full suite of battle-runtime. Measured: 2.0 with its one worker.
@@ -35,8 +37,14 @@ const KNOWN_NEEDS_GIB = [
     /(?<![\w.-])vitest(?![\w.-])|\b(p?npm|yarn|turbo)\b.*\s(t|test(:turbo)?)(?![\w.:-])|\s--test\b/,
     15,
   ],
+  // The model-based suite. Measured: 3.2 with the default number of workers.
+  [/\bpnpm (-s |--silent )?(run )?mbt(:body)?(?![\w.:/-])/, 4],
+  // The types of the whole workspace in one process. Measured: 6.8.
+  [
+    /\btsconfig\.workspace\.json\b|\b(typecheck:turbo|typecheck-workspace|affected-typecheck)\b/,
+    7,
+  ],
   // The types of several packages. Reported from the machine above.
-  [/\b(typecheck:turbo|typecheck-workspace|affected-typecheck)\b/, 6],
   [/\s(-r|--recursive)\s.*\btypecheck\b|\bturbo\b.*\stypecheck\b/, 6],
   [/(--filter|-F)[ =].*(--filter|-F)[ =].*\stypecheck\b/, 6],
   [/(--filter|-F)[ =]["']?(\S*[*{]|\.{3}|\S+\.{3})\S*.*\stypecheck\b/, 6],

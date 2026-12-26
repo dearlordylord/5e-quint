@@ -50,15 +50,15 @@ test("known heavy commands state their need, and focused ones do not", () => {
     readFileSync(new URL("../package.json", import.meta.url), "utf8"),
   );
   for (const [name, expected] of [
-    ["typecheck", 6],
-    ["typecheck:affected", 6],
+    ["typecheck", 7],
+    ["typecheck:affected", 7],
     ["test", 15],
     ["coverage", 15],
     ["coverage:diagnose", 15],
     ["quality:milestone", 15],
     ["quality:repair", 15],
     ["mbt:warm-cache", 6],
-    ["mbt", 6],
+    ["mbt", 4],
   ])
     assert.equal(need(scripts[name].split("-lock.sh ").at(-1)), expected, name);
   assert.equal(
@@ -93,6 +93,10 @@ test("a test run that names no test file is a full suite", () => {
     ["pnpm --filter @dnd/mcp exec vitest run src/a.test.ts 2>&1 | tail", 3],
     ["vitest run src/a.mbt.test.ts -t 'one name'", 3],
     ["node --test scripts/a.test.mjs", 3],
+    [
+      "vitest run scripts/raw-swarm/sdk-player/consumer-distribution.test.ts",
+      7,
+    ],
   ])
     assert.equal(need(command), expected, command);
 });
@@ -110,6 +114,9 @@ test("a chain needs what its largest known step needs, or 6 GiB", () => {
     ["pnpm --filter ...@dnd/shared typecheck", 6],
     ["pnpm --filter './packages/*' typecheck", 6],
     ["turbo run typecheck", 6],
+    ["pnpm exec tsc --noEmit -p tsconfig.workspace.json", 7],
+    ["pnpm mbt", 4],
+    ["pnpm mbt:warm-cache", 6],
     ["bash -c set -e; git status; node scripts/x.mjs", 6],
     ["bash /somewhere/latest/run.sh", 6],
     ["pnpm run check:x:self-test", 6],
