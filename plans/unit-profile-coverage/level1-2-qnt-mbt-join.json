@@ -490,13 +490,6 @@
           "stepAction": "step"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
           "kind": "contract-test",
           "ownerPath": "packages/character-battle-runtime/src/barbarian-level7-sdk-handoff.test.ts"
         },
@@ -610,13 +603,6 @@
           "stepAction": "step"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
           "kind": "contract-test",
           "ownerPath": "packages/character-battle-runtime/src/barbarian-level7-sdk-handoff.test.ts"
         },
@@ -679,13 +665,6 @@
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {
@@ -927,13 +906,6 @@
           "stepAction": "step"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
           "kind": "contract-test",
           "ownerPath": "packages/character-battle-runtime/src/barbarian-level7-sdk-handoff.test.ts"
         },
@@ -1000,13 +972,6 @@
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {
@@ -2441,11 +2406,8 @@
       "obligationTitle": "Battle Dancing Lights source-owned emitter identities, Dim Light projection, Bonus Action reposition, spacing and range expiry, Concentration, and cleanup",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3261,11 +3223,8 @@
       "obligationTitle": "Battle failed-save spell attack-roll Advantage effects from Saving Throw holes through active-effect application, Dim Light emitter projection, and Attack Roll projection",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3471,11 +3430,8 @@
       "obligationTitle": "Battle Feather Fall falling Reaction, target admission, per-target mitigation effect, descent-rate projection, landing cleanup, and table-elevation boundary",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3584,13 +3540,6 @@
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {
@@ -3763,13 +3712,6 @@
           "stepAction": "step"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
           "kind": "contract-test",
           "ownerPath": "packages/character-battle-runtime/src/barbarian-level7-sdk-handoff.test.ts"
         },
@@ -3881,13 +3823,6 @@
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {
@@ -4152,11 +4087,8 @@
       "obligationTitle": "Battle Fog Cloud area identity, slot-scaled Heavily Obscured projection, Concentration ownership, strong-wind cleanup, and table-spatial boundary",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -4239,11 +4171,8 @@
       "obligationTitle": "Battle Grease ground hazard lifecycle, Difficult Terrain movement evidence, recurring Dexterity saves, Prone application, and cleanup",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -4995,11 +4924,8 @@
       "obligationTitle": "Battle spell condition immunity with start-turn Temporary Hit Point refresh and concentration cleanup",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -5035,11 +4961,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-mark-and-hex.test.ts"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -5188,11 +5111,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-mark-and-hex.test.ts"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -5768,11 +5688,8 @@
       "obligationTitle": "Battle Jump target admission, one-minute active effect, once-per-target-turn jump movement replacement, landing witnesses, Prone result, and cleanup",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -5800,11 +5717,8 @@
       "obligationTitle": "Battle object-attached light emitter target admission, Bright and Dim Light projection, duration or until-dispelled persistence, recast replacement, and opaque-cover boundary",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -6617,13 +6531,6 @@
           "stepAction": "step"
         },
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
           "kind": "contract-test",
           "ownerPath": "packages/character-battle-runtime/src/barbarian-level7-sdk-handoff.test.ts"
         },
@@ -6722,13 +6629,6 @@
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {
@@ -7022,13 +6922,6 @@
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {
@@ -8564,11 +8457,8 @@
       "obligationTitle": "Battle damage type choice and Resistance spell damage-reduction rolls feed by-type damage math and once-per-turn use state",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-roll-modifier-buff-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -8637,13 +8527,6 @@
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {
@@ -8746,13 +8629,6 @@
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {
@@ -9186,11 +9062,8 @@
       "obligationTitle": "Battle Sanctuary ward creation, direct-targeting interdiction, replacement target selection, area-effect exclusion, and target-action early end",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/sanctuary-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-sanctuary-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sanctuary-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -10010,13 +9883,6 @@
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {

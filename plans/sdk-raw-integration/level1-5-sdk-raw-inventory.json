@@ -20882,7 +20882,7 @@
           "packages/battle-runtime/src/sorcerer-metamagic-selected-identity.mbt.test.ts",
           "packages/battle-runtime/src/sorcerer-metamagic-spell-attack-selected-identity.mbt.test.ts",
           "packages/battle-runtime/src/sorcerer-metamagic-spell-attack-sequence-selected-identity.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-subtle-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-subtle-selected-identity.test.ts",
           "packages/battle-runtime/src/sorcerer-metamagic-transmuted-selected-identity.test.ts",
           "packages/battle-runtime/src/sorcerer-metamagic-twinned-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-enlarge-reduce.test.ts",
