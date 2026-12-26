@@ -121,9 +121,9 @@ async function opensSave(
       played: await table.played(ready.tool, ready.arguments),
     };
   };
-  const opened = await open();
-  if (opened.kind === "offered") return opened;
-  let selected = opened.played;
+  const initial = await open();
+  if (initial.kind === "offered") return initial;
+  let selected = initial.played;
   const { actionCancellation } = Schema.decodeUnknownSync(CancellationSchema)(
     (await table.call("read_battle_state", {})).json,
   ).operation.result;
@@ -179,7 +179,7 @@ function saveAnswer(hole: Json, spell: string, roll: Json): Json {
 }
 
 // character-origins.md:172,229. Hypnotic Pattern (spells.md:3255) applies
-// Charmed, Contagion (:1313) Poisoned, and Hold Person (:3204) Paralyzed.
+// Charmed, Contagion (:1313) Poisoned, and Hold Person (:3207) Paralyzed.
 describe.each(SURFACES)("a species' spell save on %s", (surface) => {
   it.each(CASES)("$species saves against $spell", async (scenario) => {
     await Table.open(surface, async (table) => {
