@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { SKILLS } from "@dnd/shared/game-facts";
+import { SKILLS } from "@dnd/surface/surface/types";
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import {
@@ -175,12 +175,10 @@ describe.each(SURFACES)(
             );
             expect(eligible.length).toBeGreaterThanOrEqual(2);
             const chosen = eligible.slice(0, 2);
-            const unproficient = SKILLS.find(
-              (skill) =>
-                !proficient.includes(skill) && !previous.includes(skill),
-            );
-            if (unproficient === undefined)
-              throw new Error("An unproficient skill control is required.");
+            const unproficient = "animal_handling";
+            expect(SKILLS).toContain(unproficient);
+            expect(proficient).not.toContain(unproficient);
+            expect(previous).not.toContain(unproficient);
             const gain = (
               optionIds: readonly string[],
               featureUnitId = source.unitId,
