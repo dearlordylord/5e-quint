@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
 import { crew } from "./supervisor.mjs";
 import { Checkpoint, atomic, readCheckpoint } from "./checkpoint.mjs";
 import { failedBattle } from "./fuzz.mjs";
@@ -104,6 +105,44 @@ for (const branch of ["before-ready", "open", "proposal", "accepted-fill", "auto
     } else assert.equal(clean.results[0].value?.status, "ok");
   }
 }
+
+// Exercise the published CLI path too: timeout publication must survive summary deduplication and output cleanup.
+const mainDirectory = path.join(root, "main");
+fs.mkdirSync(mainDirectory);
+const mainMarker = path.join(mainDirectory, "marker.json");
+process.env.ORACLE_HANG_CONFIGURATION = JSON.stringify({ branch: "proposal", marker: mainMarker });
+process.env.FUZZ_JOBS = "1";
+process.env.FUZZ_SHRINK = "0";
+const main = spawnSync(process.execPath, [workerURL, "1", "2"], { encoding: "utf8", timeout: 90_000, maxBuffer: 10_000_000 });
+fs.writeFileSync(path.join(mainDirectory, "stdout.log"), main.stdout ?? "");
+fs.writeFileSync(path.join(mainDirectory, "stderr.log"), main.stderr ?? "");
+assert.equal(main.error, undefined);
+assert.equal(main.signal, null);
+assert.equal(main.status, 1, "an actual command-timeout finding fails the normal CLI run");
+assert.equal(JSON.parse(fs.readFileSync(mainMarker)).branch, "proposal");
+const work = fileURLToPath(new URL("./.work/", import.meta.url));
+const last = JSON.parse(fs.readFileSync(path.join(work, "last.json")));
+assert.equal(last.mode, "engine-only");
+assert.equal(last.total.battles, 2);
+assert.equal(last.total.timedOut, 1);
+assert.equal(last.total.newBattles, 1);
+assert.equal(last.total.reached, 1);
+assert.equal(last.all.length, 2);
+const timed = last.all.find((battle) => battle.seed === 1), recovered = last.all.find((battle) => battle.seed === 2);
+assert.equal(timed.found.filter((finding) => finding.independentLaw && finding.sig === "termination: command-timeout").length, 1);
+assert.equal(timed.steps, 0);
+assert.equal(recovered.timedOut, undefined);
+assert.deepEqual(recovered.found, []);
+assert.ok(["won", "last step"].includes(recovered.end));
+assert.ok(fs.existsSync(timed.replayPath), "the per-seed receipt survives deletion of the normal cases directory");
+const cases = fs.readdirSync(path.join(work, "new")).filter((file) => file.endsWith(".json"));
+assert.equal(cases.length, 1);
+const saved = JSON.parse(fs.readFileSync(path.join(work, "new", cases[0]))), receipt = JSON.parse(fs.readFileSync(timed.replayPath));
+assert.deepEqual(saved.inputs, receipt.inputs);
+assert.deepEqual(saved.roster, receipt.roster);
+assert.equal(saved.known, undefined);
+atomic(path.join(mainDirectory, "last.json"), last);
+atomic(path.join(mainDirectory, "case.json"), saved);
 
 // Checkpoint corruption is an explicit infrastructure error, never an invented saved replay.
 const corrupt = path.join(root, "corrupt");
