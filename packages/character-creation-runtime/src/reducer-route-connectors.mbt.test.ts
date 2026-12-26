@@ -13,6 +13,7 @@ import {
   MBT_TEST_TIMEOUT_MS,
   mbtSpecPath,
   runMbt,
+  type MbtSampling,
 } from "@dnd/shared/mbt-runner";
 
 import {
@@ -403,7 +404,7 @@ describe("character creation reducer route connector MBT", () => {
         step: "manifestPathStep",
         driver: createRuntimeRouteDriver(),
         maxSteps: 4,
-        everyTraceTakesAllSteps: true,
+        needsAllSteps: true,
       });
     },
     MBT_TEST_TIMEOUT_MS,
@@ -418,7 +419,7 @@ describe("character creation reducer route connector MBT", () => {
         driver: createRuntimeRouteDriver(),
         // Nine actions, and a new draft between two of the seven drafts.
         maxSteps: 15,
-        everyTraceTakesAllSteps: true,
+        needsAllSteps: true,
       });
     },
     MBT_TEST_TIMEOUT_MS,
@@ -2460,22 +2461,21 @@ function finalizeCharacterDraft(input: {
   };
 }
 
-async function runRouteMbt<Actions extends SimpleActionMap>(input: {
+async function runRouteMbt<Actions extends SimpleActionMap>({
+  specFileName,
+  step = "step",
+  ...options
+}: {
   readonly specFileName: string;
   readonly step?: string;
   readonly driver: () => SimpleDriver<RouteProjection, Actions>;
   readonly maxSteps: number;
-  readonly minimumSamples?: number;
-  readonly everyTraceTakesAllSteps?: boolean;
-}): Promise<void> {
+} & MbtSampling): Promise<void> {
   await runMbt({
-    spec: mbtSpecPath(import.meta.dirname, input.specFileName),
+    ...options,
+    spec: mbtSpecPath(import.meta.dirname, specFileName),
     init: "init",
-    step: input.step ?? "step",
-    driver: input.driver,
-    maxSteps: input.maxSteps,
-    minimumSamples: input.minimumSamples,
-    everyTraceTakesAllSteps: input.everyTraceTakesAllSteps ?? false,
+    step,
     stateCheck: routeStateCheck,
   });
 }
