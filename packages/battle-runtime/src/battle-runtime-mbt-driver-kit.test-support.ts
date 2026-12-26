@@ -19,7 +19,6 @@ import {
 } from "./battle-act-composition.ts";
 import {
   defineDriver,
-  run,
   stateCheck,
   transformITFValue,
 } from "@firfi/quint-connect";
@@ -187,7 +186,6 @@ export {
   ITFTuple,
   ITFVariant,
   defineDriver,
-  run,
   stateCheck,
   transformITFValue,
 };
