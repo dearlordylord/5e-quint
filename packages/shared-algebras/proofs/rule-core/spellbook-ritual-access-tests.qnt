@@ -22,6 +22,8 @@ module spellbook_ritual_access_tests {
       requiresReadingSpellbook: true,
     } }))
 
+  // Ritual Adept doesn't admit it. The general rule for a prepared Ritual spell
+  // (spells.md:97) does, and no model states that rule yet (#1524).
   run rejectsAPreparedSpellThatIsNotInTheBook_test =
     assert(applySpellbookRitualAccess({ ...ritualInTheBook, accessPath: SpellbookRitualPreparedOnlyNotInSpellbook }) == SpellbookRitualRejected)
 

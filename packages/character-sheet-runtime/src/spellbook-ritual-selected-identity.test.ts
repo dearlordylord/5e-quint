@@ -114,6 +114,8 @@ const selectedUnitIdentityReplays = [
           },
         },
       },
+      // Wrong by spells.md:97: a prepared Ritual spell needs no spellbook. The
+      // refusal stays until #1524 repairs the runtime.
       {
         name: "selected-wizard-ritual-adept-rejects-prepared-only-ritual",
         actions: ["doRejectPreparedOnlyRitual"],
