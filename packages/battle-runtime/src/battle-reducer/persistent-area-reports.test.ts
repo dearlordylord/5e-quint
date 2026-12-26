@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { Hp } from "@dnd/shared/types";
+import { deathSaveCount, Hp } from "@dnd/shared/types";
 import {
   magicSuppressionEmanationEffectTemplateForTest,
   magicSuppressionEmanationMembershipForTest,
@@ -451,6 +451,64 @@ test.each(entryStartAreas)(
           ({ subject }) => subject.actorId === CASTER,
         ),
       ).toBe(true);
+    }
+  },
+);
+
+// playing-the-game.md, "Falling Unconscious": it makes Death Saving Throws and
+// isn't dead. spells.md, "Antimagic Field" suppresses spells "in the area", and
+// the caster's area lies outside it.
+test.each(entryStartAreas)(
+  "%s: asks a dying creature too, and does so while its caster is in an Antimagic Field",
+  (spellId, slotLevel, area) => {
+    const standing = nextTurn(
+      cast(battleWith([[spellId, slotLevel]]), spellId, area),
+      CASTER,
+    );
+    const target = standing.state.combatants.get(TARGET)!;
+    if (target.positiveHpUnconscious !== null) {
+      throw new Error("Expected an area-report target that isn't knocked out.");
+    }
+    const dying = {
+      ...standing.state,
+      combatants: new Map(standing.state.combatants).set(TARGET, {
+        ...target,
+        hp: Hp(0),
+        zeroHpLifecycle: {
+          policy: "usesDeathSavingThrows" as const,
+          deathSaves: {
+            tag: "dying" as const,
+            deathSaves: {
+              successes: deathSaveCount(0),
+              failures: deathSaveCount(0),
+            },
+          },
+        },
+      }),
+    };
+    const casterInField = battleStateWithAllocatedEffectForTest({
+      state: standing.state,
+      ownerId: allyId,
+      effect: magicSuppressionEmanationEffectTemplateForTest({
+        areaId: battleAreaId("around-the-caster"),
+        aura: magicSuppressionEmanationMembershipForTest({
+          sourceCombatantId: allyId,
+          originIncluded: false,
+          nonOriginCombatantIds: [CASTER],
+        }),
+      }),
+    });
+    const start = offeredReports(standing).find(
+      ({ subject }) => subject.actorId === TARGET && isStartReport(subject),
+    );
+    if (start === undefined) throw new Error("Expected the target's start.");
+    for (const state of [dying, casterInField]) {
+      expect(
+        offeredReports(at(standing, state)).map(({ subject }) => subject),
+      ).toContainEqual(start.subject);
+      expect(
+        resolveBattleSubject({ state, subject: start.subject, fills: [] }).tag,
+      ).toBe("needsHoles");
     }
   },
 );
