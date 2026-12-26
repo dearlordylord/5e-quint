@@ -123,16 +123,18 @@ describe("an open question", () => {
     const play = opened();
     const asked = begun(play, wardingBond(play));
     const hole = askedHole(asked, "targetChoice");
-    const answer = tryAnswer(
-      asked,
-      spellTargetFill(
-        hole,
-        wardingBondId,
-        spellCasterId,
-        combatantId("nobody"),
-      ),
+    const fill = spellTargetFill(
+      hole,
+      wardingBondId,
+      spellCasterId,
+      combatantId("nobody"),
     );
-    expect(answer.tag).toBe("refused");
+    const answer = tryAnswer(asked, fill);
+    if (answer.tag !== "refused") throw new Error("Expected a refusal.");
+    // A caller that expects no refusal gets it as a failure.
+    expect(() => answered(asked, fill)).toThrow(
+      `Refused (${answer.reason}): ${answer.message}`,
+    );
     expect(onlyHole(answer.play)).toEqual(hole);
     expect(() => openedPlay(answer.play.session)).toThrow(
       "Expected a battle without an open question.",
