@@ -23,6 +23,12 @@ module weapon_mastery_choice_tests {
     assert(chooseWeaponMastery(ProficientWeaponMastery, 1, rogueWeapons, ["spear", "quarterstaff"]) == WeaponMasteryChosen(Set("spear", "quarterstaff"))),
   }
 
+  run choosesTheNumberOfTheClassLevel_test = all {
+    assert(chooseWeaponMastery(FighterWeaponMastery, 4, warriorWeapons, ["longsword", "spear", "flail", "longbow"]) == WeaponMasteryChosen(Set("longsword", "spear", "flail", "longbow"))),
+    assert(chooseWeaponMastery(FighterWeaponMastery, 4, warriorWeapons, ["longsword", "spear", "flail"]) == WeaponMasteryChoiceRejected),
+    assert(chooseWeaponMastery(BarbarianWeaponMastery, 10, warriorWeapons, ["longsword", "spear", "flail", "quarterstaff"]) == WeaponMasteryChosen(Set("longsword", "spear", "flail", "quarterstaff"))),
+  }
+
   run countsFollowTheClassTables_test = all {
     assert([1, 3, 4, 9, 10, 20].foldl([], (counts, level) => counts.append(weaponMasteryCount(BarbarianWeaponMastery, level))) == [2, 2, 3, 3, 4, 4]),
     assert([1, 3, 4, 9, 10, 15, 16, 20].foldl([], (counts, level) => counts.append(weaponMasteryCount(FighterWeaponMastery, level))) == [3, 3, 4, 4, 5, 5, 6, 6]),

@@ -58,10 +58,17 @@ module class_feature_option_choice_tests {
     })),
   }
 
+  // Each option comes with the number of cantrips that it teaches, so that only
+  // the feature can refuse it.
+  pure def rejectsEach(facts: OptionChoiceFacts, options: Set[FeatureOption]): bool =
+    options.forall(option =>
+      chooseFeatureOption(facts, option, [4, 5].slice(0, optionGrant(option).cantripCount)) == OptionChoiceRejected)
+
   run rejectsAnOptionOfAnotherFeature_test = all {
-    assert(chooseFeatureOption(clericOne, Warden, []) == OptionChoiceRejected),
-    assert(chooseFeatureOption(druidOne, Protector, []) == OptionChoiceRejected),
-    assert(chooseFeatureOption(paladinTwo, DruidicWarrior, [1, 2]) == OptionChoiceRejected),
+    assert(rejectsEach(clericOne, Set(Magician, Warden, BlessedWarrior, DruidicWarrior))),
+    assert(rejectsEach(druidOne, Set(Protector, Thaumaturge, BlessedWarrior, DruidicWarrior))),
+    assert(rejectsEach(paladinTwo, Set(Protector, Thaumaturge, Magician, Warden, DruidicWarrior))),
+    assert(rejectsEach(rangerTwo, Set(Protector, Thaumaturge, Magician, Warden, BlessedWarrior))),
   }
 
   run rejectsAWrongCantripChoice_test = all {

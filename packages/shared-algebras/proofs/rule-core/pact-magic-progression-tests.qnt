@@ -13,6 +13,7 @@ module pact_magic_progression_tests {
   pure val noSpells: PactMagicSpells = { cantrips: Set(), preparedSpells: Set() }
   pure val levelOne: PactMagicSpells = { cantrips: Set(1, 2), preparedSpells: Set(11, 12) }
   pure val levelTwo: PactMagicSpells = { cantrips: Set(1, 2), preparedSpells: Set(11, 12, 13) }
+  pure val levelThree: PactMagicSpells = { cantrips: Set(1, 2), preparedSpells: Set(11, 12, 13, 21) }
 
   pure def gains(cantrips: List[int], preparedSpells: List[int]): PactMagicLevelGain = {
     gainedCantrips: cantrips,
@@ -94,7 +95,19 @@ module pact_magic_progression_tests {
     assert(gainPactMagicLevel(levelOne, 2, warlockList, gains([], [11])) == PactMagicRejected)
 
   run rejectsAHeldCantrip_test =
-    assert(gainPactMagicLevel({ cantrips: Set(1, 2), preparedSpells: Set(11, 12, 13, 21) }, 4, warlockList, gains([1], [22])) == PactMagicRejected)
+    assert(gainPactMagicLevel(levelThree, 4, warlockList, gains([1], [22])) == PactMagicRejected)
+
+  // One pick can't be both the gained spell and the replacement.
+  run rejectsAGainThatIsTheReplacement_test = all {
+    assert(gainPactMagicLevel(levelThree, 4, warlockList, {
+      ...gains([3], [22]),
+      cantripReplacement: ReplaceSpell({ removed: 1, added: 3 }),
+    }) == PactMagicRejected),
+    assert(gainPactMagicLevel(levelThree, 4, warlockList, {
+      ...gains([3], [22]),
+      preparedSpellReplacement: ReplaceSpell({ removed: 11, added: 22 }),
+    }) == PactMagicRejected),
+  }
 
   run rejectsTheSameGainedSpellTwice_test =
     assert(gainPactMagicLevel(noSpells, 1, warlockList, gains([1, 2], [11, 11])) == PactMagicRejected)

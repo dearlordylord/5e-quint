@@ -59,6 +59,10 @@ module eldritch_invocation_choice_tests {
     assert(gainInvocations(options, 2, Set(armorOfShadows), [pactOfTheBlade, devilsSight], KeepInvocations) == InvocationsAccepted(levelTwo)),
   }
 
+  run learnsAPrerequisiteWithItsDependent_test =
+    assert(gainInvocations(options, 5, Set(armorOfShadows, pactOfTheChain, devilsSight), [pactOfTheBlade, thirstingBlade], KeepInvocations)
+      == InvocationsAccepted(Set(armorOfShadows, pactOfTheChain, devilsSight, pactOfTheBlade, thirstingBlade)))
+
   run takesARepeatableInvocationForTwoCantrips_test =
     assert(gainInvocations(options, 2, Set(armorOfShadows), [repellingBlast(eldritchBlast), repellingBlast(poisonSpray)], KeepInvocations)
       == InvocationsAccepted(Set(armorOfShadows, repellingBlast(eldritchBlast), repellingBlast(poisonSpray))))
@@ -106,6 +110,10 @@ module eldritch_invocation_choice_tests {
         ReplaceInvocation({ removed: armorOfShadows, added: thirstingBlade }))
       == InvocationsRejected),
   }
+
+  run rejectsReplacingThePrerequisiteOfAGain_test =
+    assert(gainInvocations(options, 5, levelTwo, [eldritchMind, thirstingBlade], ReplaceInvocation({ removed: pactOfTheBlade, added: pactOfTheChain }))
+      == InvocationsRejected)
 
   run rejectsAnUnknownInvocation_test =
     assert(gainInvocations(options, 1, Set(), [plain(99)], KeepInvocations) == InvocationsRejected)
