@@ -3,6 +3,7 @@ import {
   combatantConditions,
 } from "./battle-reducer/combatant-conditions.ts";
 import { ordinaryMovementPath } from "./battle-reducer/movement-path.ts";
+import { spellTargetFill as admittedSpellTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import {
   battleEffectExecutionRefForTest,
@@ -2751,9 +2752,9 @@ function createLevel1SpatialWitnessSelectedIdentityRuntime() {
         (hole) => hole.kind === "targetChoice",
       );
       const target = requireHole(hurlAct.initialHoles, "targetChoice");
-      const targetFill = spellTargetFill(
+      const targetFill = admittedSpellTargetFill(
         target,
-        hurlAct.subject.procedureRef,
+        produceFlameUnitId,
         casterId,
         observerId,
       );
