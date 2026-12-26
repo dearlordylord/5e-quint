@@ -16,17 +16,12 @@ import {
 } from "./battle-runtime.test-support.ts";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
@@ -44,6 +39,11 @@ import {
   Hp,
   movementFeet,
 } from "@dnd/shared/types";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import {
   battleId,
@@ -432,15 +432,12 @@ describe("rule-core Reaction focused MBT", () => {
   it(
     "replays QCORE8 Reaction, continuation, Readied Movement, and Concentration parity",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(import.meta.dirname, "rule-core-reactions.mbt.qnt"),
         init: "init",
         step: "step",
         driver: createRuleCoreReactionDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(ruleCoreReactionDefaultMbtSteps),
+        maxSteps: ruleCoreReactionDefaultMbtSteps,
         stateCheck: reactionStateCheck,
       });
     },

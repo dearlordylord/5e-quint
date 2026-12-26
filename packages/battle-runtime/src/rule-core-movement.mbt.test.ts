@@ -8,18 +8,13 @@ import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
 // KERNEL-COVERAGE: parity-witness BATTLE.EQUIPMENT.WEAPON_GRIP_CHANGE
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
   mbtPickSchemas,
-  mbtTraceCount,
   numberFromQuintInt,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
   stringLiteralField,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
@@ -44,6 +39,11 @@ import {
   WEAPON_GRIPS,
   type WeaponGrip,
 } from "@dnd/shared/types";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import {
   battleId,
@@ -427,14 +427,12 @@ describe("rule-core Movement focused MBT", () => {
   it(
     "replays QCORE7 Movement, Grapple, and OA-decline against battle-runtime reducers",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(import.meta.dirname, "rule-core-movement.mbt.qnt"),
         init: "init",
         step: "step",
         driver: createRuleCoreMovementDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(ruleCoreMovementDefaultMbtSteps),
+        maxSteps: ruleCoreMovementDefaultMbtSteps,
         stateCheck: movementStateCheck,
       });
     },
