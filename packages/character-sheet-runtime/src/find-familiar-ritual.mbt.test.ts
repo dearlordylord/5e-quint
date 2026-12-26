@@ -394,6 +394,11 @@ test.each([
     ],
   },
   {
+    step: "earlyStep",
+    maxSteps: 5,
+    expected: ["started", "rejected", "casting", "rejected", "rejected"],
+  },
+  {
     step: "restartStep",
     maxSteps: 7,
     expected: [

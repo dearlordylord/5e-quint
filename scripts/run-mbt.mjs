@@ -47,7 +47,11 @@ export function judgeRun({
   const redFiles = new Set();
   const notes = [];
   for (const { file, errors, tests } of modules) {
-    problems.push(...errors.map((error) => `${file} failed to load: ${error}`));
+    problems.push(
+      ...errors.map(
+        (error) => `${file} has an error outside its tests: ${error}`,
+      ),
+    );
     if (errors.length > 0) redFiles.add(file);
     else if (tests.length === 0) notes.push(`No test in the file: ${file}`);
     for (const { name, state, fails } of tests) {

@@ -438,7 +438,11 @@ function createSheetDerivedBattleActsDriver(input: {
           subject,
           fills: [],
         });
-        expect(result).toMatchObject({ tag: "invalid" });
+        expect(result).toMatchObject({
+          tag: "invalid",
+          reason: "staleSubject",
+          message: "Magic action is no longer available for the current actor.",
+        });
         expect(levelOneSlotsRemaining(requireCharacterCombatant(state))).toBe(
           1,
         );
@@ -466,7 +470,11 @@ function createSheetDerivedBattleActsDriver(input: {
           subject,
           fills: acceptedSpellFills,
         });
-        expect(result).toMatchObject({ tag: "invalid" });
+        expect(result).toMatchObject({
+          tag: "invalid",
+          reason: "staleSubject",
+          message: "Magic action is no longer available for the current actor.",
+        });
         expect(levelOneSlotsRemaining(requireCharacterCombatant(state))).toBe(
           1,
         );

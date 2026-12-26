@@ -100,15 +100,11 @@ const commandOptionNextTurnReplayScenarios = [
   "flee-opportunity-attack-declined-continuation",
 ] as const;
 
-const commandOptionNextTurnScenarioNames = [
-  "init",
-  ...commandOptionNextTurnReplayScenarios,
-] as const;
-
-type CommandOptionNextTurnScenario =
-  (typeof commandOptionNextTurnScenarioNames)[number];
 type CommandOptionNextTurnReplayScenario =
   (typeof commandOptionNextTurnReplayScenarios)[number];
+type CommandOptionNextTurnScenario =
+  | "init"
+  | CommandOptionNextTurnReplayScenario;
 
 const commandOptionNextTurnScenarioByQuintTag = {
   CommandOptionNextTurnInit: "init",
@@ -207,7 +203,6 @@ const driverSchema = {
   doFleeOpportunityAttackWindow: {},
   doFleeOpportunityAttackDeclinedContinuation: {},
   doComplete: {},
-  step: {},
 } as const;
 
 function createDriver() {
@@ -220,16 +215,6 @@ function createDriver() {
 
     function replay(scenario: CommandOptionNextTurnReplayScenario): void {
       projection = applyScenario(scenario);
-    }
-
-    function replayNext(): void {
-      const currentIndex = commandOptionNextTurnScenarioNames.indexOf(
-        projection.scenario,
-      );
-      const nextScenario = commandOptionNextTurnScenarioNames[currentIndex + 1];
-      if (nextScenario !== undefined && nextScenario !== "init") {
-        replay(nextScenario);
-      }
     }
 
     return {
@@ -256,7 +241,6 @@ function createDriver() {
       doFleeOpportunityAttackDeclinedContinuation: () =>
         replay("flee-opportunity-attack-declined-continuation"),
       doComplete: () => {},
-      step: replayNext,
       getState: () => projection,
     };
   });
@@ -482,20 +466,12 @@ const physicalDropDriverSchema = {
   placeAndAwaitEndTurn: {},
   finishEndTurn: {},
   complete: {},
-  step: {},
 } as const;
 
 function physicalDropDriver() {
   return defineDriver(physicalDropDriverSchema, () => {
     const fixture = physicalDropFixture();
     let observation = fixture.initial();
-    const next = {
-      init: fixture.openPosition,
-      needsPosition: fixture.rejectWrongPosition,
-      invalidPosition: fixture.placeAndAwaitEndTurn,
-      needsEndTurnSave: fixture.finishEndTurn,
-      resolved: () => observation,
-    } satisfies Record<PhysicalDropStatus, () => PhysicalDropObservation>;
     return {
       init: () => {
         observation = fixture.initial();
@@ -513,9 +489,6 @@ function physicalDropDriver() {
         observation = fixture.finishEndTurn();
       },
       complete: () => {},
-      step: () => {
-        observation = next[observation.status]();
-      },
       getState: () => observation,
     };
   });
