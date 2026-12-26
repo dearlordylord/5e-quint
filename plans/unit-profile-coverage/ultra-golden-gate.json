@@ -110,7 +110,7 @@
               "contract-test": 21,
               "deterministic-qnt-replay": 3,
               "focused-mbt": 13,
-              "runtime-test": 59
+              "runtime-test": 61
             }
           },
           "id": "mbt-parity-evidence",
@@ -571,7 +571,7 @@
               "contract-test": 21,
               "deterministic-qnt-replay": 6,
               "focused-mbt": 13,
-              "runtime-test": 59
+              "runtime-test": 61
             }
           },
           "id": "mbt-parity-evidence",
@@ -1051,7 +1051,7 @@
               "contract-test": 23,
               "deterministic-qnt-replay": 10,
               "focused-mbt": 33,
-              "runtime-test": 95
+              "runtime-test": 97
             }
           },
           "id": "mbt-parity-evidence",
@@ -1446,7 +1446,7 @@
               "contract-test": 23,
               "deterministic-qnt-replay": 11,
               "focused-mbt": 33,
-              "runtime-test": 97
+              "runtime-test": 99
             }
           },
           "id": "mbt-parity-evidence",
@@ -1855,7 +1855,7 @@
               "contract-test": 25,
               "deterministic-qnt-replay": 13,
               "focused-mbt": 35,
-              "runtime-test": 108
+              "runtime-test": 110
             }
           },
           "id": "mbt-parity-evidence",
@@ -2300,7 +2300,7 @@
               "contract-test": 32,
               "deterministic-qnt-replay": 14,
               "focused-mbt": 35,
-              "runtime-test": 110
+              "runtime-test": 112
             }
           },
           "id": "mbt-parity-evidence",
@@ -2760,7 +2760,7 @@
               "contract-test": 35,
               "deterministic-qnt-replay": 14,
               "focused-mbt": 35,
-              "runtime-test": 113
+              "runtime-test": 115
             }
           },
           "id": "mbt-parity-evidence",
@@ -3234,7 +3234,7 @@
               "contract-test": 35,
               "deterministic-qnt-replay": 14,
               "focused-mbt": 35,
-              "runtime-test": 113
+              "runtime-test": 115
             }
           },
           "id": "mbt-parity-evidence",
@@ -3709,7 +3709,7 @@
               "contract-test": 35,
               "deterministic-qnt-replay": 14,
               "focused-mbt": 35,
-              "runtime-test": 113
+              "runtime-test": 115
             }
           },
           "id": "mbt-parity-evidence",
@@ -4181,7 +4181,7 @@
               "contract-test": 35,
               "deterministic-qnt-replay": 14,
               "focused-mbt": 35,
-              "runtime-test": 115
+              "runtime-test": 117
             }
           },
           "id": "mbt-parity-evidence",

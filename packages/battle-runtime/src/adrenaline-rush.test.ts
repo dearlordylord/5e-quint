@@ -46,6 +46,16 @@ const selectedUnitIdentityReplays = [
 
 describe("Adrenaline Rush", () => {
   it("replays selected Unit identities deterministically", async () => {
+    expect(
+      createAdrenalineRushDriver()().getState?.(),
+      "initial projection",
+    ).toMatchObject({
+      actorTempHp: 1,
+      bonusActionAvailable: true,
+      dashBonusFeet: 0,
+      featureUsesRemaining: 3,
+    });
+
     for (const replay of selectedUnitIdentityReplays) {
       for (const sequence of replay.sequences) {
         expect(sequence.actions.length).toBeGreaterThan(0);

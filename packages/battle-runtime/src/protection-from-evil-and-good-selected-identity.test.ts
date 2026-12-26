@@ -1,6 +1,8 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.creature-type-protection-and-charm
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L1H-PROTECTION-EVIL-GOOD protection_from_evil_and_good
 // UNIT-IDENTITY-REPLAY: L1H-PROTECTION-EVIL-GOOD protection_from_evil_and_good doResolveProtectionFromEvilAndGoodKnownWillingTargetProtection doProjectProtectionFromEvilAndGoodScopedAttackDisadvantage doPreventProtectionFromEvilAndGoodScopedCharmAndPossession doResolveProtectionFromEvilAndGoodRelevantCharmSaveAdvantage
+import type { BattleState } from "./index.ts";
 import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
 import { Schema } from "effect";
@@ -13,13 +15,10 @@ import {
 } from "./index.ts";
 import { battleStateWithLowLevelSourceOwnedEffectOccurrenceForTest } from "./low-level-effect-occurrence.test-support.ts";
 import {
-  type SelectedUnitIdentityReplay,
   casterId,
   protectedTargetId,
   feySourceId,
-  creatureTypeProtectionAndCharmDiscoveries,
   protectionRelevantCharmSaveSubject,
-  expectedProjection,
   resolveProtectionFromEvilAndGood,
   resolveProtectionFromEvilAndGoodRelevantCharmSave,
   protectionFromEvilAndGoodProtectedTargetTurn,
@@ -27,6 +26,13 @@ import {
   requireResultHole,
   protectionRelevantCharmEffect,
   stateWithProtectionRelevantCharmOccurrences,
+  projectProtectionFromEvilAndGoodAttackRollModes,
+  projectProtectionFromEvilAndGoodCharmBoundary,
+  protectionFromEvilAndGoodBattle,
+  protectionFromEvilAndGoodSpellAct,
+  spellTargetChoiceFill,
+  requireHole,
+  expendedSlotsForSpellLevel,
 } from "./creature-type-protection-and-charm-selected-identity.test-support.ts";
 
 const selectedUnitIdentityReplays = [
@@ -45,19 +51,18 @@ const selectedUnitIdentityReplays = [
         actions: [
           "doResolveProtectionFromEvilAndGoodKnownWillingTargetProtection",
         ],
-        expected: expectedProjection({
+        expected: {
           knownWillingProtectionTargetAdmitted: true,
           plainProtectionTargetRejected: true,
           protectionEffectPresent: true,
           actionAvailable: false,
           firstLevelSlotsExpended: 1,
-          lastResult: "protectionResolved",
-        }),
+        },
       },
       {
         name: "scoped-creature-type-attacker-rolls-with-disadvantage",
         actions: ["doProjectProtectionFromEvilAndGoodScopedAttackDisadvantage"],
-        expected: expectedProjection({
+        expected: {
           knownWillingProtectionTargetAdmitted: true,
           plainProtectionTargetRejected: true,
           protectionEffectPresent: true,
@@ -65,13 +70,12 @@ const selectedUnitIdentityReplays = [
           unscopedAttackRollNormal: true,
           actionAvailable: false,
           firstLevelSlotsExpended: 1,
-          lastResult: "protectionAttackProjected",
-        }),
+        },
       },
       {
         name: "scoped-creature-type-charm-and-possession-are-prevented",
         actions: ["doPreventProtectionFromEvilAndGoodScopedCharmAndPossession"],
-        expected: expectedProjection({
+        expected: {
           knownWillingProtectionTargetAdmitted: true,
           plainProtectionTargetRejected: true,
           protectionEffectPresent: true,
@@ -81,15 +85,14 @@ const selectedUnitIdentityReplays = [
           unscopedPossessionUnprevented: true,
           actionAvailable: false,
           firstLevelSlotsExpended: 1,
-          lastResult: "protectionCharmPrevented",
-        }),
+        },
       },
       {
         name: "already-applied-scoped-charm-save-has-advantage",
         actions: [
           "doResolveProtectionFromEvilAndGoodRelevantCharmSaveAdvantage",
         ],
-        expected: expectedProjection({
+        expected: {
           knownWillingProtectionTargetAdmitted: true,
           plainProtectionTargetRejected: true,
           protectionEffectPresent: true,
@@ -98,23 +101,70 @@ const selectedUnitIdentityReplays = [
           relevantCharmSiblingPreserved: true,
           actionAvailable: false,
           firstLevelSlotsExpended: 1,
-          lastResult: "protectionRelevantSaveResolved",
-        }),
+        },
       },
     ],
   },
-] as const satisfies ReadonlyArray<SelectedUnitIdentityReplay>;
+] as const satisfies ReadonlyArray<{
+  readonly taskId: "L1H-PROTECTION-EVIL-GOOD";
+  readonly unitId: "protection_from_evil_and_good";
+  readonly actions: readonly `do${string}`[];
+  readonly sequences: readonly {
+    readonly name: string;
+    readonly actions: readonly `do${string}`[];
+    readonly expected: Readonly<Record<string, boolean | number>>;
+  }[];
+}>;
+
+type ProtectionAction =
+  (typeof selectedUnitIdentityReplays)[number]["actions"][number];
+
+const protectionResolutions = {
+  doResolveProtectionFromEvilAndGoodKnownWillingTargetProtection:
+    resolveProtectionFromEvilAndGood,
+  doProjectProtectionFromEvilAndGoodScopedAttackDisadvantage:
+    projectProtectionFromEvilAndGoodAttackRollModes,
+  doPreventProtectionFromEvilAndGoodScopedCharmAndPossession:
+    projectProtectionFromEvilAndGoodCharmBoundary,
+  doResolveProtectionFromEvilAndGoodRelevantCharmSaveAdvantage:
+    resolveProtectionFromEvilAndGoodRelevantCharmSave,
+} as const satisfies Record<ProtectionAction, unknown>;
+
+// Only what the action's resolutions answer, and what the battle itself holds.
+function protectionBattleFacts(state: BattleState) {
+  return {
+    actionAvailable: snapshotBattle(state).turn.actionResources.some(
+      (resource) => resource.source === "turn",
+    ),
+    firstLevelSlotsExpended: expendedSlotsForSpellLevel(state, casterId, 1),
+  };
+}
+
+function protectionRow(actionName: ProtectionAction): ProtectionRow {
+  const { state, evidence } = protectionResolutions[actionName]();
+  return { ...evidence, ...protectionBattleFacts(state) };
+}
+
+type ProtectionRow = Readonly<Record<string, boolean | number>>;
+
+const startingBattle: ProtectionRow = protectionBattleFacts(
+  protectionFromEvilAndGoodBattle(),
+);
 
 defineSelectedIdentityReplayWitness({
   describeLabel: "Protection from Evil and Good selected identity replay",
   taskId: "L1H-PROTECTION-EVIL-GOOD",
-  initialProjection: expectedProjection(),
+  initialProjection: startingBattle,
+  expectedInitialProjection: {
+    actionAvailable: true,
+    firstLevelSlotsExpended: 0,
+  },
   units: selectedUnitIdentityReplays.map((replay) => ({
     unitId: replay.unitId,
     procedures: replay.sequences.map((sequence) => ({
       actionName: sequence.actions[0],
       projectionAfter: sequence.expected,
-      discover: creatureTypeProtectionAndCharmDiscoveries[sequence.actions[0]],
+      discover: () => protectionRow(sequence.actions[0]),
     })),
   })),
 });
@@ -465,5 +515,32 @@ describe("Protection relevant-effect selected occurrence identity", () => {
     expect(() =>
       Schema.decodeUnknownSync(BattleSnapshotSchema)(crossOwnerDuplicate),
     ).toThrow();
+  });
+});
+
+describe("Protection from Evil and Good target admission", () => {
+  it("says why it refuses a target that is not known to be willing", () => {
+    const state = protectionFromEvilAndGoodBattle();
+    const act = protectionFromEvilAndGoodSpellAct(state);
+
+    expect(
+      resolveBattleSubject({
+        state,
+        subject: act.subject,
+        fills: [
+          spellTargetChoiceFill(
+            requireHole(act.initialHoles, "targetChoice"),
+            act.subject.procedureRef,
+            casterId,
+            protectedTargetId,
+          ),
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message:
+        "Spell target must be willing: its answer needs a spellTargetKnownWilling fact.",
+    });
   });
 });

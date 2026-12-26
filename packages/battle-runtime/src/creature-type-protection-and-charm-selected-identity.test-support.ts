@@ -141,11 +141,7 @@ export type CreatureTypeProtectionAndCharmSelectedIdentityProjection = {
 export type CreatureTypeProtectionAndCharmSelectedIdentityAction =
   | "doDiscoverAnimalFriendshipBeastTargetAdmission"
   | "doResolveAnimalFriendshipFailedSaveCharmed"
-  | "doResolveAnimalFriendshipCasterDamageBreak"
-  | "doResolveProtectionFromEvilAndGoodKnownWillingTargetProtection"
-  | "doProjectProtectionFromEvilAndGoodScopedAttackDisadvantage"
-  | "doPreventProtectionFromEvilAndGoodScopedCharmAndPossession"
-  | "doResolveProtectionFromEvilAndGoodRelevantCharmSaveAdvantage";
+  | "doResolveAnimalFriendshipCasterDamageBreak";
 
 export type SelectedUnitIdentityReplaySequence = {
   readonly name: string;
@@ -154,7 +150,7 @@ export type SelectedUnitIdentityReplaySequence = {
 };
 
 export type SelectedUnitIdentityReplay = {
-  readonly taskId: "L1H-ANIMAL-FRIENDSHIP" | "L1H-PROTECTION-EVIL-GOOD";
+  readonly taskId: "L1H-ANIMAL-FRIENDSHIP";
   readonly unitId: SelectedCreatureTypeProtectionAndCharmSpellUnitId;
   readonly actions: readonly CreatureTypeProtectionAndCharmSelectedIdentityAction[];
   readonly sequences: readonly SelectedUnitIdentityReplaySequence[];
@@ -287,26 +283,6 @@ export const creatureTypeProtectionAndCharmDiscoveries = {
       "damageBreakResolved",
     );
   },
-  doResolveProtectionFromEvilAndGoodKnownWillingTargetProtection: () =>
-    protectionProjection(
-      resolveProtectionFromEvilAndGood(),
-      "protectionResolved",
-    ),
-  doProjectProtectionFromEvilAndGoodScopedAttackDisadvantage: () =>
-    protectionProjection(
-      projectProtectionFromEvilAndGoodAttackRollModes(),
-      "protectionAttackProjected",
-    ),
-  doPreventProtectionFromEvilAndGoodScopedCharmAndPossession: () =>
-    protectionProjection(
-      projectProtectionFromEvilAndGoodCharmBoundary(),
-      "protectionCharmPrevented",
-    ),
-  doResolveProtectionFromEvilAndGoodRelevantCharmSaveAdvantage: () =>
-    protectionProjection(
-      resolveProtectionFromEvilAndGoodRelevantCharmSave(),
-      "protectionRelevantSaveResolved",
-    ),
 } as const satisfies Record<
   CreatureTypeProtectionAndCharmSelectedIdentityAction,
   () => CreatureTypeProtectionAndCharmSelectedIdentityProjection
@@ -328,24 +304,6 @@ export function protectionRelevantCharmSaveSubject(
     effectRef: spellActiveEffectExecutionRef(effect),
     relevantEffect: "charmed",
   };
-}
-
-export function protectionProjection(
-  result: {
-    readonly state: BattleState;
-    readonly evidence: ProtectionFromEvilAndGoodEvidence;
-  },
-  lastResult: Exclude<
-    CreatureTypeProtectionAndCharmSelectedIdentityLastResult,
-    "init" | "discovered" | "resolved" | "damageBreakResolved"
-  >,
-): CreatureTypeProtectionAndCharmSelectedIdentityProjection {
-  return projectCreatureTypeProtectionAndCharmSelectedIdentityState(
-    result.state,
-    emptyAnimalFriendshipTargetAdmission(),
-    result.evidence,
-    lastResult,
-  );
 }
 
 export function expectedProjection(
@@ -509,7 +467,7 @@ export function protectionFromEvilAndGoodBattle(): BattleState {
 
 export function resolveProtectionFromEvilAndGood(): {
   readonly state: BattleState;
-  readonly evidence: ProtectionFromEvilAndGoodEvidence;
+  readonly evidence: Partial<ProtectionFromEvilAndGoodEvidence>;
 } {
   const state = protectionFromEvilAndGoodBattle();
   const act = protectionFromEvilAndGoodSpellAct(state);
@@ -544,7 +502,6 @@ export function resolveProtectionFromEvilAndGood(): {
   return {
     state: protectedState,
     evidence: {
-      ...emptyProtectionFromEvilAndGoodEvidence(),
       knownWillingProtectionTargetAdmitted:
         targetHole.choices.includes(protectedTargetId),
       plainProtectionTargetRejected: plainTarget.tag === "invalid",
@@ -556,7 +513,7 @@ export function resolveProtectionFromEvilAndGood(): {
 
 export function projectProtectionFromEvilAndGoodAttackRollModes(): {
   readonly state: BattleState;
-  readonly evidence: ProtectionFromEvilAndGoodEvidence;
+  readonly evidence: Partial<ProtectionFromEvilAndGoodEvidence>;
 } {
   const resolved = resolveProtectionFromEvilAndGood();
   const undeadTurn = protectionFromEvilAndGoodUndeadAttackerTurn(
@@ -588,7 +545,7 @@ export function projectProtectionFromEvilAndGoodAttackRollModes(): {
 
 export function projectProtectionFromEvilAndGoodCharmBoundary(): {
   readonly state: BattleState;
-  readonly evidence: ProtectionFromEvilAndGoodEvidence;
+  readonly evidence: Partial<ProtectionFromEvilAndGoodEvidence>;
 } {
   const resolved = resolveProtectionFromEvilAndGood();
   const charmState = protectionFromEvilAndGoodBattle();
@@ -675,7 +632,7 @@ export function selectedFixedConditionEffect(
 
 export function resolveProtectionFromEvilAndGoodRelevantCharmSave(): {
   readonly state: BattleState;
-  readonly evidence: ProtectionFromEvilAndGoodEvidence;
+  readonly evidence: Partial<ProtectionFromEvilAndGoodEvidence>;
 } {
   const resolved = resolveProtectionFromEvilAndGood();
   const targetTurn = protectionFromEvilAndGoodProtectedTargetTurn(

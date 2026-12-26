@@ -104,6 +104,16 @@ const selectedUnitIdentityReplays = [
 
 describe("Extra Attack count", () => {
   it("replays selected Unit identities deterministically", async () => {
+    expect(
+      createExtraAttackDriver("fighter_extra_attack")().getState?.(),
+      "initial projection",
+    ).toMatchObject({
+      skeletonHp: 13,
+      actionAvailable: true,
+      extraAttackSlotsAvailable: 0,
+      movementSpentFeet: 0,
+    });
+
     for (const replay of selectedUnitIdentityReplays) {
       for (const sequence of replay.sequences) {
         expect(sequence.actions.length).toBeGreaterThan(0);

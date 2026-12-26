@@ -35,6 +35,16 @@ const druidWildShapeSelectedIdentityActions = {
     applyDeathReversion(assumeRidingHorse(initialRuntimeState())),
 } as const satisfies Record<`do${string}`, () => unknown>;
 
+// The projection's last result and Shove DC are worked out by the test support,
+// so the table leaves them out.
+function engineFacts({
+  lastResult: _lastResult,
+  shoveDc: _shoveDc,
+  ...facts
+}: ReturnType<typeof druidWildShapeFormProjection>) {
+  return facts;
+}
+
 const selectedUnitIdentityReplays = [
   {
     taskId: "L3MWILD-10-WILD-SHAPE-SELECTED-IDENTITY-AUDIT",
@@ -58,12 +68,10 @@ const selectedUnitIdentityReplays = [
           armorClass: 11,
           creatureSize: "large",
           speedFeet: 60,
-          shoveDc: 13,
           spellAvailable: false,
           activeFormEffectCount: 1,
           mergedEquipmentCount: 2,
           druidAlive: true,
-          lastResult: "assumedRidingHorse",
         },
       },
       {
@@ -77,12 +85,10 @@ const selectedUnitIdentityReplays = [
           armorClass: 12,
           creatureSize: "tiny",
           speedFeet: 40,
-          shoveDc: 6,
           spellAvailable: false,
           activeFormEffectCount: 1,
           mergedEquipmentCount: 2,
           druidAlive: true,
-          lastResult: "reusedCat",
         },
       },
       {
@@ -96,12 +102,10 @@ const selectedUnitIdentityReplays = [
           armorClass: 16,
           creatureSize: "medium",
           speedFeet: 30,
-          shoveDc: 13,
           spellAvailable: true,
           activeFormEffectCount: 0,
           mergedEquipmentCount: 0,
           druidAlive: true,
-          lastResult: "dismissed",
         },
       },
       {
@@ -115,12 +119,10 @@ const selectedUnitIdentityReplays = [
           armorClass: 16,
           creatureSize: "medium",
           speedFeet: 0,
-          shoveDc: 13,
           spellAvailable: false,
           activeFormEffectCount: 0,
           mergedEquipmentCount: 0,
           druidAlive: true,
-          lastResult: "incapacitated",
         },
       },
       {
@@ -134,12 +136,10 @@ const selectedUnitIdentityReplays = [
           armorClass: 16,
           creatureSize: "medium",
           speedFeet: 0,
-          shoveDc: 13,
           spellAvailable: false,
           activeFormEffectCount: 0,
           mergedEquipmentCount: 0,
           druidAlive: false,
-          lastResult: "dead",
         },
       },
     ],
@@ -151,14 +151,14 @@ const selectedUnitIdentityReplays = [
   readonly sequences: readonly {
     readonly name: string;
     readonly actions: readonly (keyof typeof druidWildShapeSelectedIdentityActions)[];
-    readonly expected: ReturnType<typeof druidWildShapeFormProjection>;
+    readonly expected: ReturnType<typeof engineFacts>;
   }[];
 }>;
 
 describe("Druid Wild Shape form lifecycle", () => {
   it("replays selected Unit identities deterministically", () => {
     expect(
-      druidWildShapeFormProjection(initialRuntimeState()),
+      engineFacts(druidWildShapeFormProjection(initialRuntimeState())),
       "initial projection",
     ).toEqual({
       activeForm: "trueForm",
@@ -168,12 +168,10 @@ describe("Druid Wild Shape form lifecycle", () => {
       armorClass: 16,
       creatureSize: "medium",
       speedFeet: 30,
-      shoveDc: 13,
       spellAvailable: true,
       activeFormEffectCount: 0,
       mergedEquipmentCount: 0,
       druidAlive: true,
-      lastResult: "init",
     });
 
     for (const replay of selectedUnitIdentityReplays) {
@@ -182,8 +180,10 @@ describe("Druid Wild Shape form lifecycle", () => {
         for (const actionName of sequence.actions) {
           replayed.add(actionName);
           expect(
-            druidWildShapeFormProjection(
-              druidWildShapeSelectedIdentityActions[actionName](),
+            engineFacts(
+              druidWildShapeFormProjection(
+                druidWildShapeSelectedIdentityActions[actionName](),
+              ),
             ),
             `${replay.unitId}:${sequence.name}`,
           ).toEqual(sequence.expected);
@@ -195,8 +195,10 @@ describe("Druid Wild Shape form lifecycle", () => {
 
   it("gives back the Bonus Action on the next turn and keeps the form", () => {
     expect(
-      druidWildShapeFormProjection(
-        beginNextTurn(assumeRidingHorse(initialRuntimeState())),
+      engineFacts(
+        druidWildShapeFormProjection(
+          beginNextTurn(assumeRidingHorse(initialRuntimeState())),
+        ),
       ),
     ).toEqual({
       activeForm: "ridingHorse",
@@ -206,12 +208,10 @@ describe("Druid Wild Shape form lifecycle", () => {
       armorClass: 11,
       creatureSize: "large",
       speedFeet: 60,
-      shoveDc: 13,
       spellAvailable: false,
       activeFormEffectCount: 1,
       mergedEquipmentCount: 2,
       druidAlive: true,
-      lastResult: "nextTurn",
     });
   });
 });
@@ -228,12 +228,10 @@ describe("Druid Wild Shape form lifecycle rules", () => {
       armorClass: 11,
       creatureSize: "large",
       speedFeet: 60,
-      shoveDc: 13,
       spellAvailable: false,
       activeFormEffectCount: 1,
       mergedEquipmentCount: 2,
       druidAlive: true,
-      lastResult: "assumedRidingHorse",
     });
   });
 
@@ -250,11 +248,9 @@ describe("Druid Wild Shape form lifecycle rules", () => {
       armorClass: 12,
       creatureSize: "tiny",
       speedFeet: 40,
-      shoveDc: 6,
       spellAvailable: false,
       activeFormEffectCount: 1,
       mergedEquipmentCount: 2,
-      lastResult: "reusedCat",
     });
   });
 
@@ -297,7 +293,6 @@ describe("Druid Wild Shape form lifecycle rules", () => {
       activeFormEffectCount: 0,
       mergedEquipmentCount: 0,
       druidAlive: true,
-      lastResult: "dismissed",
     });
     expect(druidWildShapeFormProjection(incapacitated)).toMatchObject({
       activeForm: "trueForm",
@@ -308,7 +303,6 @@ describe("Druid Wild Shape form lifecycle rules", () => {
       activeFormEffectCount: 0,
       mergedEquipmentCount: 0,
       druidAlive: true,
-      lastResult: "incapacitated",
     });
     expect(druidWildShapeFormProjection(dead)).toMatchObject({
       activeForm: "trueForm",
@@ -319,7 +313,6 @@ describe("Druid Wild Shape form lifecycle rules", () => {
       activeFormEffectCount: 0,
       mergedEquipmentCount: 0,
       druidAlive: false,
-      lastResult: "dead",
     });
     expect(routeSubjects(incapacitatedReplay.terminalRouteEvents)).toEqual(
       expect.arrayContaining(["saveGatedSpell", "activeFormLifecycle"]),

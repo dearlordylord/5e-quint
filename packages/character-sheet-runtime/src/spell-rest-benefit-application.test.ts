@@ -12,10 +12,27 @@ import {
 
 type SpellRestBenefitDriverAction = Exclude<keyof typeof driverSchema, "init">;
 
+function engineFacts(
+  lastAction: SpellRestBenefitDriverAction | undefined,
+  projection: SpellRestBenefitProjection,
+): Partial<SpellRestBenefitProjection> {
+  const { longRestLockoutStored } = projection;
+  if (lastAction === "doRejectRecipientLongRestLockout") {
+    return { longRestLockoutStored };
+  }
+  const { slotSpent, shortRestBenefitApplied, healingApplied } = projection;
+  return {
+    slotSpent,
+    shortRestBenefitApplied,
+    healingApplied,
+    longRestLockoutStored,
+  };
+}
+
 type SelectedUnitIdentityReplaySequence = {
   readonly name: string;
   readonly actions: readonly SpellRestBenefitDriverAction[];
-  readonly expected: SpellRestBenefitProjection;
+  readonly expected: Partial<SpellRestBenefitProjection>;
 };
 
 type SelectedUnitIdentityReplay = {
@@ -35,19 +52,23 @@ const selectedUnitIdentityReplays = [
     ],
     sequences: [
       {
+        name: "completed-cast-applies-the-selected-rest-benefit",
+        actions: ["doApplyPrayerOfHealingRestBenefit"],
+        expected: {
+          slotSpent: true,
+          shortRestBenefitApplied: true,
+          healingApplied: true,
+          longRestLockoutStored: true,
+        },
+      },
+      {
         name: "completed-cast-selected-rest-benefit-lockout",
         actions: [
           "doApplyPrayerOfHealingRestBenefit",
           "doRejectRecipientLongRestLockout",
         ],
         expected: {
-          outcome: "recipient-lockout-rejected",
-          slotSpent: false,
-          shortRestBenefitApplied: false,
-          healingApplied: false,
-          healingDiceCount: 0,
           longRestLockoutStored: true,
-          replayIndex: 2,
         },
       },
     ],
@@ -79,9 +100,11 @@ describe("Character Sheet Spell Rest Benefit", () => {
             "Spell Rest Benefit selected identity driver must expose getState.",
           );
         }
-        expect(runtime, `${replay.unitId}:${sequence.name}`).toEqual(
-          sequence.expected,
-        );
+        // A refused cast returns no sheet: only the stored lockout can be read.
+        expect(
+          engineFacts(sequence.actions.at(-1), runtime),
+          `${replay.unitId}:${sequence.name}`,
+        ).toEqual(sequence.expected);
       }
 
       expect(replayedActions).toEqual(new Set(replay.actions));
