@@ -535,18 +535,9 @@ describe.each(SURFACES)("a rest's Resistance on the %s surface", (surface) => {
         ).toBe(false);
         await table.reopen();
         const direct = await lowDruid(table, 3, "direct-druid");
-        const advanced = await accepted(table, "inspect_character_session", {
-          characterId: druid,
-        });
-        const created = await accepted(table, "inspect_character_session", {
-          characterId: direct,
-        });
-        expect(advanced).toMatchObject({
-          detail: { sheetProjection: { druidCircleLand: { land: "arid" } } },
-        });
-        expect(created).toMatchObject({
-          detail: { sheetProjection: { druidCircleLand: { land: "arid" } } },
-        });
+        const advanced = await sheetProjection(table, druid);
+        expect(advanced.druidCircleLand).toMatchObject({ land: "arid" });
+        expect(advanced).toEqual(await sheetProjection(table, direct));
         const query = { kind: "knownForms" };
         const advancedForms = await accepted(
           table,
@@ -647,6 +638,20 @@ describe.each(SURFACES)("a rest's Resistance on the %s surface", (surface) => {
         );
         expect(swapped.refused).toBe(true);
         expect(swapped.text).toContain("A level gain replaces no known form.");
+        const movedLand = await table.call(
+          sheetTool(surface, "advance_class_level"),
+          {
+            characterId: druid,
+            operation: {
+              kind: "advanceClassLevel",
+              levelGain: gain,
+              druidWildShapeKnownFormStatBlockIds: forms,
+              druidCircleLandChoice: "polar",
+            },
+          },
+        );
+        expect(movedLand.refused).toBe(true);
+        expect(movedLand.text).toContain("later changes require a Long Rest");
         await gainsLevel(surface, table, druid, gain, {
           druidWildShapeKnownFormStatBlockIds: forms,
         });
@@ -745,15 +750,11 @@ describe.each(SURFACES)("a rest's Resistance on the %s surface", (surface) => {
         expect(afterGain.pactSlots).toEqual(spentBeforeGain.pactSlots);
         const direct = await fiendWarlock(table, 10, "direct-warlock");
         const directProjection = await sheetProjection(table, direct);
-        expect(afterGain.hitPointMaximum).toEqual(
-          directProjection.hitPointMaximum,
-        );
-        expect(afterGain.passiveDefenses).toEqual(
-          directProjection.passiveDefenses,
-        );
-        expect(afterGain.classSpellBattleSupport).toEqual(
-          directProjection.classSpellBattleSupport,
-        );
+        expect(afterGain).toEqual({
+          ...directProjection,
+          currentHp: spentBeforeGain.currentHp,
+          pactSlots: spentBeforeGain.pactSlots,
+        });
         const chosen = await rest(warlock, "short", {
           fiendishResilienceDamageType: "fire",
         });
