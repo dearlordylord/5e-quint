@@ -18,7 +18,7 @@ const STARTUP_MILLISECONDS = 20_000, COMMAND_MILLISECONDS = 15_000;
 // ---------------------------------------------------------------- one battle, in a process of its own
 
 async function worker() {
-  const { Duel, Lean } = await import("./duel.mjs"), { Dice, Player, roster } = await import("./generate.mjs"), { shrink } = await import("./shrink.mjs"), { REACTIONS } = await import("../adapters/ts.mjs");
+  const { Duel, Lean } = await import("./duel.mjs"), { Dice, Player, roster } = await import("./generate.mjs"), { shrink } = await import("./shrink.mjs"), { REACTIONS } = await import("../adapters/ts.mjs"), { LawViolation } = await import("./laws.mjs");
   const pool = read(path.join(work, "pool.json")), lean = process.env.FUZZ_ENGINE_ONLY === "1" ? null : new Lean(process.env.FUZZ_LEAN, path.join(work, "sheets.json"));
 
   let job, checkpoint, waiting = null, inCommand = false;
@@ -77,7 +77,16 @@ async function worker() {
       trial.evidence = checkpoint;
       trial.commandBoundary = boundary;
       trial.operationEvidence = (event, detail) => checkpoint.operation(event, detail);
-      try { first = await trial.open(); } catch (e) { out.failures.push({ kind: "roster", text: e.message.slice(0, 300) }); continue; }
+      try { first = await trial.open(); } catch (e) {
+        if (e instanceof LawViolation) {
+          out.roster = setup.roster.map((c) => `${c.id}/${c.team?.[0] ?? "-"}`).join(" ");
+          out.found.push({ independentLaw: true, sig: `${e.law}: opening`, text: e.message, setup, steps: [] });
+          checkpoint.output(out);
+          const { replayPath } = preserve(job, "opening-law", checkpoint.attempt);
+          return { ...out, end: "opening-law", steps: 0, wanted: 0, words: [], replayPath };
+        }
+        out.failures.push({ kind: "roster", text: e.message.slice(0, 300) }); continue;
+      }
       if (first.status !== "ok") { out.found.push({ ...first, setup, steps: [] }); out.failures.push({ kind: "start", text: first.text, sig: first.sig }); continue; }
       duel = trial;
       player = new Player(dice, creatures, pool);

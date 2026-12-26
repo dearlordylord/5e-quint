@@ -11,7 +11,7 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "ab5984eb7f89de0f8391b9604eefb6f7911f7d5ec0797bb417217651544c9d29"
+        "sha256": "7fcd081e8897f367e3b3236edb07549792585986abee78279de5386a146b49cf"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
@@ -763,7 +763,7 @@
     "packages/battle-runtime/battle-runtime-warding-bond.qnt",
     "packages/battle-runtime/src/acid-arrow-timing.mbt.test.ts",
     "packages/battle-runtime/src/after-hit-damage-riders.mbt.test.ts",
-    "packages/battle-runtime/src/antimagic-field-action-interdiction-table.test.ts",
+    "packages/battle-runtime/src/antimagic-field-action-interdiction.test.ts",
     "packages/battle-runtime/src/antimagic-field-ongoing-suppression.mbt.test.ts",
     "packages/battle-runtime/src/battle-runtime-dead-creature-turns.test.ts",
     "packages/battle-runtime/src/battle-runtime-hunters-mark-and-hex.test.ts",
@@ -799,7 +799,7 @@
     "packages/battle-runtime/src/insect-plague-area-hazard.mbt.test.ts",
     "packages/battle-runtime/src/interrupt-stack-resume.mbt.test.ts",
     "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts",
-    "packages/battle-runtime/src/level1-spatial-witness-produce-flame-selected-identity.test.ts",
+    "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
     "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts",
     "packages/battle-runtime/src/levitated-creature-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/magical-darkness-point-origin-lifecycle.mbt.test.ts",
@@ -807,7 +807,6 @@
     "packages/battle-runtime/src/mirror-image-hit-interception.mbt.test.ts",
     "packages/battle-runtime/src/moonbeam-movable-zone.mbt.test.ts",
     "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
-    "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts",
     "packages/battle-runtime/src/ray-of-enfeeblement-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/reaction-casting-time.test.ts",
     "packages/battle-runtime/src/roll-modifier-active-effects.mbt.test.ts",
@@ -902,6 +901,7 @@
     "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
     "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.mbt.qnt",
     "packages/battle-runtime/battle-runtime-interrupt-stack-resume.mbt.qnt",
+    "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
     "packages/battle-runtime/battle-runtime-levitated-creature-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-magical-darkness-point-origin-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-mirror-image-hit-interception.mbt.qnt",
@@ -1162,8 +1162,8 @@
   "pathCounts": {
     "obligationCount": 78,
     "sourceOrPure": 313,
-    "parityOrFixture": 136,
-    "qntFixtureSpec": 38,
+    "parityOrFixture": 135,
+    "qntFixtureSpec": 39,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {

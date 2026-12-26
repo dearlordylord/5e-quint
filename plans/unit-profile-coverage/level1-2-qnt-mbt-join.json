@@ -430,6 +430,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -513,6 +521,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -548,6 +564,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -740,6 +764,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -779,6 +811,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3173,6 +3213,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3310,6 +3358,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3394,6 +3450,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -5803,6 +5867,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -5867,6 +5939,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -6124,6 +6204,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7524,6 +7612,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7596,6 +7692,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -8716,6 +8820,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",

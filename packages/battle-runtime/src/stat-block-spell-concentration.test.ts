@@ -1,5 +1,5 @@
-// RAW-COVERAGE: verification-owner:runtime-test RAW-STAT-BLOCK-SPELLCASTING-CONCENTRATION-001
-// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test stat-block.spell-invocation.unrestricted
+// RAW-COVERAGE: verification-owner:runtime-test RAW-STAT-BLOCK-SPELLCASTING-CONCENTRATION-001 RAW-STAT-BLOCK-SPELLCASTING-AT-WILL-GROUP-001
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test stat-block.spell-invocation.unrestricted stat-block.spellcasting.at-will-group
 import { Match } from "effect";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
@@ -10,7 +10,7 @@ import {
   spellTargetListFill,
   savingThrowOutcomeFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
-// KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.SPELLCASTING_CONCENTRATION
+// KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.SPELLCASTING_CONCENTRATION BATTLE.STAT_BLOCK.SPELLCASTING_AT_WILL_GROUP BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED
 
 import { describe, expect, it } from "vitest";
 
@@ -85,7 +85,8 @@ function damageState(dead: boolean): BattleState {
   const damageAmount = dead ? Number(caster.maxHp) * 3 : 1;
   const hole = concentrationSavingThrowHole(battle.state, caster, damageAmount);
   if (hole === null) throw new Error("Expected Concentration saving throw.");
-  const fill = concentrationSavingThrowFill(hole, false);
+  // A failed save would end Concentration too, so only death may end it here.
+  const fill = concentrationSavingThrowFill(hole, dead);
   if (fill.kind !== "concentrationSavingThrow")
     throw new Error("Expected typed Concentration saving throw fill.");
   return applyBattleHitPointDamage({

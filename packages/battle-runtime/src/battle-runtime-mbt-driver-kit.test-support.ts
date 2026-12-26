@@ -8229,7 +8229,7 @@ function projectRogueSteadyAimMbtState(input: {
   );
   const actorState = input.state.combatants.get(fighterId);
   if (actor == null || actorState === undefined) {
-    throw new Error("Expected Steady Aim MBT actor.");
+    throw new Error("Expected Steady Aim actor.");
   }
   const nextAttackAdvantageActive = actorState.activeEffects.some(
     (effect) =>
@@ -9257,7 +9257,7 @@ function rogueSteadyAimBattleWithMovementSpent(): BattleRuntimeSession {
   const state = session.state;
   const actor = state.combatants.get(fighterId);
   if (actor === undefined) {
-    throw new Error("Expected Steady Aim MBT actor.");
+    throw new Error("Expected Steady Aim actor.");
   }
   return battleRuntimeSessionForTest({
     state: {

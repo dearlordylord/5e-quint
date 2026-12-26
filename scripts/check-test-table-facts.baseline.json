@@ -6,7 +6,6 @@
     "packages/battle-runtime/src/action-after-reaction.test.ts": 1,
     "packages/battle-runtime/src/ammunition-lifecycle.test.ts": 1,
     "packages/battle-runtime/src/antimagic-field-action-interdiction.test.ts": 1,
-    "packages/battle-runtime/src/antimagic-field-magical-effect-interdiction-table.test.ts": 1,
     "packages/battle-runtime/src/antimagic-field-magical-effect-interdiction.test.ts": 1,
     "packages/battle-runtime/src/attack-execution-references.test.ts": 1,
     "packages/battle-runtime/src/attack-roll-added-dice.test.ts": 1,
