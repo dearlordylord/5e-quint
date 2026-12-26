@@ -91,6 +91,8 @@ run head git rev-parse HEAD
 sha256sum "${files[@]/#/$fuzz/}" > "$logs/control-inputs.sha256"
 run bundle bash formal/lean-battle-core/oracle/setup-ts.sh
 [[ -s "$ORACLE_ENGINE" ]] || { reason="the engine was not built"; exit 66; }
+cp "$ORACLE_ENGINE" "$logs/engine.mjs"
+cp "$repo/formal/lean-battle-core/oracle/.engine/commit" "$logs/engine.commit"
 run port bash -c 'cd formal/lean-battle-core && python3 tools/port/port.py --generate'
 mkdir -p "$fuzz/.work"
 run pool bash -c 'cd formal/lean-battle-core && python3 oracle/fuzz/pool.py oracle/fuzz/.work/pool.json'
