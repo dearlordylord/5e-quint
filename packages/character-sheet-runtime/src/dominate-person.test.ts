@@ -75,6 +75,89 @@ const selectedUnitIdentityReplays = [
 ] as const satisfies ReadonlyArray<SelectedUnitIdentityReplay>;
 
 describe("Character Sheet runtime / Dominate Person", () => {
+  // Internal SDK profile fixtures, not characters reachable through MCP creation.
+  // SRD 5.2.1 spells.md:1974 gives 6=10 min, 7=1 hour, 8+=8 hours.
+  test.each([
+    [5, 1],
+    [6, 10],
+    [7, 60],
+    [8, 480],
+    [9, 480],
+  ] as const)(
+    "a level-%i slot spends that slot and gives %i minutes",
+    (level, minutes) => {
+      const result = requireSuccess(
+        castDominatePerson({
+          sheet: dominatePersonWizardSheet({
+            preparedSpells: ["dominate_person"],
+            slots: 1,
+            slotLevel: level,
+          }),
+          unitLibrary: dominatePersonUnitLibrary,
+          castLevel: spellSlotLevel(level),
+          target: dominatePersonTarget({
+            savingThrowOutcome: { tag: "failed" },
+          }),
+        }),
+      );
+      expect(result.sheet.spellSlotExpenditures).toEqual([
+        { spellLevel: level, expended: 1 },
+      ]);
+      expect(result.invocation.spellSlotCost).toEqual({
+        kind: "ordinary",
+        spellLevel: level,
+      });
+      expect(result.invocation.spellLevel).toBe(5);
+      expect(result.invocation.outcome).toMatchObject({
+        tag: "savingThrowFailed",
+        duration: { kind: "timeSpan", unit: "minute", amount: minutes },
+      });
+    },
+  );
+
+  test("a lower slot is refused and an unavailable higher slot cannot spend the base slot", () => {
+    const sheet = dominatePersonWizardSheet({
+      preparedSpells: ["dominate_person"],
+      slots: 1,
+    });
+    for (const level of [4, 6]) {
+      const result = castDominatePerson({
+        sheet,
+        unitLibrary: dominatePersonUnitLibrary,
+        castLevel: spellSlotLevel(level),
+        target: dominatePersonTarget({ savingThrowOutcome: { tag: "failed" } }),
+      });
+      expect(Result.isFailure(result)).toBe(true);
+      expect(sheet.spellSlotExpenditures).toEqual([]);
+    }
+  });
+  test("only the chosen slot is spent; a low or spent one is refused", () => {
+    const base = dominatePersonWizardSheet({
+      preparedSpells: ["dominate_person"],
+      slots: 1,
+      slotLevel: [4, 5, 6],
+    });
+    const cast = (sheet: typeof base, level: number) =>
+      castDominatePerson({
+        sheet,
+        unitLibrary: dominatePersonUnitLibrary,
+        castLevel: spellSlotLevel(level),
+        target: dominatePersonTarget({ savingThrowOutcome: { tag: "failed" } }),
+      });
+
+    expect(cast(base, 4)).toEqual(
+      Result.fail({
+        tag: "characterSheetIssue",
+        message: "Dominate Person requires a level-5 or higher spell slot.",
+      }),
+    );
+    const spent = requireSuccess(cast(base, 6)).sheet;
+    expect(spent.spellSlotExpenditures).toEqual([
+      { spellLevel: 6, expended: 1 },
+    ]);
+    expect(Result.isFailure(cast(spent, 6))).toBe(true);
+  });
+
   it("replays selected Unit identities deterministically", () => {
     for (const replay of selectedUnitIdentityReplays) {
       const replayedActions =
@@ -274,6 +357,7 @@ function dominatePersonTarget(input: {
 function dominatePersonWizardSheet(input: {
   readonly preparedSpells: readonly string[];
   readonly slots: number;
+  readonly slotLevel?: number | readonly number[];
 }): CharacterSheet<undefined> {
   return {
     tag: "available",
@@ -301,7 +385,10 @@ function dominatePersonWizardSheet(input: {
         slotPools: {
           spellcasting: {
             kind: "spellcasting",
-            slots: [{ spellLevel: 5, count: input.slots }],
+            slots: [input.slotLevel ?? 5].flat().map((spellLevel) => ({
+              spellLevel,
+              count: input.slots,
+            })),
           },
         },
       },

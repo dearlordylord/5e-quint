@@ -37,7 +37,13 @@ let waterBreathing =
                     , label = "targets"
                     , value =
                         { kind = "target"
-                        , selection = { mode = "choose_up_to", count = 10 }
+                        -- SRD 5.2.1 spells.md:5893: up to ten willing creatures.
+                        , selection =
+                            { mode = "choose_up_to"
+                            , count = 10
+                            , targetKinds = [ "creature" ]
+                            , disposition = "willing"
+                            }
                         }
                     }
                 , effects = [ { kind = "water_breathing" } ]
