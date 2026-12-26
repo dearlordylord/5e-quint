@@ -158,7 +158,9 @@ ran, sets `needsAllSteps`. `MBT_STEPS` then does not shorten the walk, and a tra
 that stops before `maxSteps` fails the test. Set `maxSteps` to the exact length of
 the walk. The run samples only as many traces as it replays, whatever
 `MBT_MAX_SAMPLES` says: with more samples Quint keeps the longest traces, which
-would hide a start that stops early.
+would hide a start that stops early. A rare one still shows only when it is sampled.
+A bound below the length passes and leaves the end unseen, so raise it by one once:
+the test must fail.
 
 A result qualifies the inputs and scope it actually exercised. Before reusing it,
 compare source, generated artifacts, configuration, dependencies, and any external

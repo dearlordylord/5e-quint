@@ -98,6 +98,7 @@ describe("an open question", () => {
     const play = opened();
     const again = cancelled(begun(play, wardingBond(play)));
     expect(again.session.state).toEqual(play.session.state);
+    expect(openedPlay(again.session).pending).toBeNull();
     expect(onlyHole(begun(again, wardingBond(again))).kind).toBe(
       "targetChoice",
     );

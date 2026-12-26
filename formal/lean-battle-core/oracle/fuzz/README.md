@@ -105,7 +105,7 @@ Atomic checkpoints live under a fresh `oracle/fuzz/.work/checkpoints-*` director
 
 One candidate fork may submit at most 40 automatic engine operations in total. This includes table-fact replies, queued zone saves, automatic declines and saves, aura membership reports, and recursive retaliation, charge, Grovel and turn continuations. The initial manual command or answer does not spend that allowance. Counting happens immediately before the engine call, including calls the engine refuses. Each proposal and each commit retry uses a fresh fork; several `play` calls on the same fork share its allowance. A returned or refused inner transaction does not reset it. The older local 40-iteration transaction cap and the separate 80-answer-**batch** proposal cap remain; a batch can contain multiple answer lines. The 90-second whole-seed deadline remains independent of the command allowance.
 
-The wrapper's `automatic-work-engine.test.mjs` uses a test-only `ORACLE_ENGINE` facade. It captures an actually offered Grovel subject and repeats its real accepted transaction. The clean control, cumulative allowed edge, rejected excess call, fork isolation, exception origin restoration and normal Duel finding establish this counter wiring. Repeated synthetic Grovel is a deliberately corrupt engine frontier, not a legal battle or a random-path coverage claim. The separate `deadline-engine.test.mjs` facade exercises synchronous hangs before ready, during open/proposal, after accepted fills, in automatic continuation, during commit, and between commands. It checks exact replay boundaries, retained findings, ordinary two-seed summary counts and recovery of the next seed. Engine-free checkpoint and supervisor controls cover malformed evidence, stale messages, duplicate completion, acknowledged pause/resume and seed-expiry or exit between checkpoint publication and command acknowledgement. No wrapper and no CI job runs these: run `node oracle/fuzz/NAME.test.mjs` for `supervisor`, `checkpoint`, `unarmed-start` and, with `ORACLE_ENGINE` set to a built engine and the `.work/pool.json` of an earlier run, `deadline-engine`, which replaces `.work/new` and `.work/last.json`. No wrapper and no CI job runs [the repeated-question test](REPEATED-QUESTION.md) or [the Dodge and Reckless Attack test](OPPOSED-SOURCES.md) either; each file says how to run it. The same holds for the [Reaction ledger's two tests](REACTION-LEDGER.md); the ledger itself runs in every battle.
+The wrapper's `automatic-work-engine.test.mjs` uses a test-only `ORACLE_ENGINE` facade. It captures an actually offered Grovel subject and repeats its real accepted transaction. The clean control, cumulative allowed edge, rejected excess call, fork isolation, exception origin restoration and normal Duel finding establish this counter wiring. Repeated synthetic Grovel is a deliberately corrupt engine frontier, not a legal battle or a random-path coverage claim. The separate `deadline-engine.test.mjs` facade exercises synchronous hangs before ready, during open/proposal, after accepted fills, in automatic continuation, during commit, and between commands. It checks exact replay boundaries, retained findings, ordinary two-seed summary counts and recovery of the next seed. Engine-free checkpoint and supervisor controls cover malformed evidence, stale messages, duplicate completion, acknowledged pause/resume and seed-expiry or exit between checkpoint publication and command acknowledgement. The [standalone controls route](#standalone-controls) runs `supervisor`, `checkpoint`, `unarmed-start` and `deadline-engine`, as well as [the repeated-question test](REPEATED-QUESTION.md), [the Dodge and Reckless Attack test](OPPOSED-SOURCES.md), the [Reaction ledger's two tests](REACTION-LEDGER.md) (the ledger itself runs in every battle), [the downed-source test](DOWNED-SOURCE.md) and [the opening-law report test](OPENING-LAW-REPORT.md).
 
 The engineering budgets were checked on Node 24.22.3 Linux arm64 with three workers: 15 process-cold starts took at most 1.48 seconds; 323 timed command attempts, including 299 committed commands, took at most 2.62 seconds. The measurement included 24 random seed prefixes and five supported long fixture prefixes: single- and two-target Cloudkill, Spirit Guardians, Grovel continuation and ninth-level Fireball. The five fixtures had no refusal, unsupported operation or law finding. The random prefixes had no law findings, but did include 23 refusals and one unsupported save answer. `deadline-timings.mjs` takes these measurements. These are finite scheduling measurements, not a latency guarantee, OS-cold-cache test, healing coverage, completed MCP games or Lean agreement. Both direct engine smoke tests in `run.sh` also have an external 60-second GNU timeout with a five-second kill fallback.
 
@@ -121,8 +121,57 @@ Current checks cover these parts of #1380:
 | Uses | Nonnegative uses, spell-slot expenditure within count, resource pools within limits | A use that incorrectly skips spending its resource |
 | Attack actions | A completed character `attack` or `attack-again` weapon attack consumes a credit, counting Extra Attack, Action Surge and single-attack spell actions | Stat Block and interrupted attacks that end the turn |
 | Damage and healing | Nonnegative Hit Points and Temporary Hit Points, Hit Points within the maximum, with what Aid and its like add | Damage conservation across a form, Temporary Hit Point replacement |
-| Downed creatures | No attack roll at 0 Hit Points | A blow after an intervening Reaction drops its attacker |
+| Downed creatures | No attack roll at 0 Hit Points. One fixed case checks that a Ranger whom Hellish Rebuke drops is not offered Horde Breaker | Other follow-up attacks and other Reactions that drop their attacker, in random battles |
 
 This table describes the predicates, not proof that random generation reached every branch. The planted predicate faults do not replace planted faults in the engine. Keep #1380 open until its requested laws and first full-run evidence are complete.
 
 The last recorded differential run failed before running battles at `Dnd/Combos.lean:325`, which references the missing generated `Content.PaladinSacredWeapon.effect`. The Lean and generator inputs are unchanged between the base `a910b6815a` and master `5072ef73ab`. [Issue #1505](https://github.com/dearlordylord/5e-quint/issues/1505) tracks that baseline failure. The current deadline head has not rerun that differential lane. Engine-only qualification does not qualify or replace it.
+
+
+## Standalone controls
+
+From the repository root with Node 24 and frozen pnpm dependencies installed,
+run `pnpm test:formal-engine-controls`. Its one resource owner takes the broad
+workspace lock. The runner builds this checkout's engine, generates the ported
+sheets and pool once, then runs these files sequentially in fresh Node processes:
+
+1. `opposed-sources-engine.test.mjs`
+2. `repeated-question-engine.test.mjs`
+3. `reaction-ledger.test.mjs`
+4. `reaction-engine.test.mjs`
+5. `supervisor.test.mjs`
+6. `checkpoint.test.mjs`
+7. `unarmed-start.test.mjs`
+8. `deadline-engine.test.mjs`
+9. `downed-source-engine.test.mjs`
+10. `opening-law-report.test.mjs`
+11. `laws.test.mjs` (also `pnpm test:formal-laws`)
+
+The other two test files of this folder, `laws-engine.test.mjs` and
+`automatic-work-engine.test.mjs`, run in `run.sh`, so in the
+[Lean battle core](../../../../.github/workflows/lean-battle-core.yml) job when
+its Lean check passes. A new test file belongs in one of these two places.
+
+The caller's `DND_REPO` and `ORACLE_ENGINE` are replaced with checkout-local paths.
+A missing file or a setup error stops the route at once. A red file does not: every
+later file still runs, and the last lines name the red ones. A file is red when it
+exits nonzero or prints nothing, so each one has to end by saying what it checked.
+The count of files is not a count of assertions, laws or completed battles. Deliberate faults
+and hangs inside these fixtures must meet their own assertions; an unexpected
+runtime failure still fails the route. Existing 20/15/90-second and 80-answer-batch/
+40-automatic-operation allowances are unchanged.
+
+The `formal-engine-controls` job in
+[MBT nightly](../../../../.github/workflows/mbt-nightly.yml) owns a separate
+checkout, full workspace setup and 15-minute ceiling. It does not depend on the
+MBT job or run a random campaign. Its `formal-engine-controls-nightly` artifact is
+uploaded on success or failure and includes the command log, per-step exits,
+source-file hashes and surviving temporary evidence. A failed or cancelled job also
+uploads `formal-engine-controls-nightly-reactions`, the engines and traces of
+`.engine/reactions-*` (about 50 MB).
+The runner prints its `.work/engine-controls/run.*` directory. Deadline controls
+can replace `.work/new` and `.work/last.json`; this route is for its own checkout.
+A hard kill can interrupt receipt writing or upload, and partial logs are never a
+passing result. The separate job's actual run, not unrelated green PR checks,
+establishes CI execution. This route establishes no whole law, Lean agreement,
+random-campaign coverage, completed battle or public MCP capability.

@@ -1,0 +1,7 @@
+{
+  "roster": [
+    { "id": "ranger", "sheet": "ranger1", "init": 20, "hp": 1, "team": "A", "with": { "level": 3, "subclass": "ranger_hunter", "huntersPrey": "nearbyDifferentTargetSameWeaponAttack", "spells": ["hunters-mark"], "slots": [3] } },
+    { "id": "caster", "sheet": "warlock1", "init": 10, "team": "B" },
+    { "id": "second", "sheet": "skeleton", "init": 5, "team": "B" }
+  ]
+}
