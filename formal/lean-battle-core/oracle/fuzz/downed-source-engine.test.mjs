@@ -63,8 +63,9 @@ function run(engine, mode, expectedExit = 0) {
 try {
   const clean = await bundle("clean-engine", false);
   const cleanHash = hash(clean);
-  const fault = await bundle("planted-engine", true);
+  // Before the plant is built: an engine without the guard must fail on the rule, not on the plant's missing anchor.
   run(clean, "clean");
+  const fault = await bundle("planted-engine", true);
   run(fault, "planted");
   run(fault, "property-off", 1);
   run(clean, "restored");
