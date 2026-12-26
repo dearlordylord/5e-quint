@@ -26,6 +26,8 @@ import {
   holdPersonUnitId,
   rayOfEnfeeblementUnitId,
   saveGatedConditionWithRepeatUnitId,
+  sleepUnitId,
+  slowUnitId,
   spellCasterId,
   spellTargetId,
 } from "./unit-profile-admission-catalog.test-support.ts";
@@ -92,6 +94,27 @@ const failsSave = (targetId: CombatantId) => (hole: SaveHole) =>
     { targetId, succeeded: false, withoutRoll: true },
   ]);
 
+/** Slow's save also asks who is in the Cube and whom the caster chose. */
+const failsSaveInSlowsCube = (
+  hole: SaveHole,
+  targetId: CombatantId,
+): BattleFill => ({
+  kind: "savingThrowOutcome",
+  holeId: hole.holeId,
+  value: {
+    area: {
+      kind: "saveGatedTurnConstraintBundleArea",
+      originAnchorId: spellCasterId,
+      affectedTargetIds: [targetId],
+      cubeSideFeet: 40,
+      affectedCreatureWitnesses: [
+        { targetId, inCube: true, chosenByCaster: true },
+      ],
+    },
+    outcomes: [{ targetId, succeeded: false, withoutRoll: true }],
+  },
+});
+
 /** Casts the spell at the target: it hits, and the target fails each save. */
 function casts(
   session: BattleRuntimeSession,
@@ -114,7 +137,10 @@ function casts(
       });
     if (hole.kind === "rolledDice")
       return damageRollFillWithGroups(hole, [[1, 1, 1, 1]]);
-    if (hole.kind === "savingThrowOutcome") return failsSave(targetId)(hole);
+    if (hole.kind === "savingThrowOutcome")
+      return spellId === slowUnitId
+        ? failsSaveInSlowsCube(hole, targetId)
+        : failsSave(targetId)(hole);
     throw new Error(`Unexpected ${hole.kind}.`);
   });
 }
@@ -299,6 +325,50 @@ describe.each([
     expect(currentActorId(after)).not.toBe(spellTargetId);
   });
 });
+
+// Each of these saves has a check of its own. The acid is cast first, since
+// Sleep ends on a creature that takes damage.
+describe.each([
+  { spell: "Sleep", spellId: sleepUnitId, slotLevel: 1 },
+  { spell: "Slow", spellId: slowUnitId, slotLevel: 3 },
+] as const)(
+  "$spell's save for the wrong creatures, beside a roll",
+  ({ spellId, slotLevel }) => {
+    test("is refused when sent first, and the right answers then end the turn", () => {
+      const { session, on } = twoCasters(
+        [acidArrowUnitId],
+        [spellId],
+        [
+          { spellLevel: 1, count: 1 },
+          { spellLevel: 2, count: 1 },
+          { spellLevel: 3, count: 1 },
+        ],
+      );
+      const burning = endedTurn(
+        casts(session, acidArrowUnitId, 2, SHARED_TARGET),
+      );
+      const { asked, resolve } = endTurnAnswers(
+        endedTurn(casts(on(burning), spellId, slotLevel, SHARED_TARGET)),
+        SHARED_TARGET,
+      );
+      expect(asked).toHaveLength(2);
+      const save = requireHole(asked, "savingThrowOutcome");
+      const roll = damageRollFillWithGroups(requireHole(asked, "rolledDice"), [
+        [2, 2],
+      ]);
+      for (const wrong of wrongTargets(save, SHARED_TARGET)) {
+        expect(resolve([wrong])).toMatchObject({
+          tag: "invalid",
+          message: expect.stringMatching(/target/u),
+        });
+      }
+      const after = requireResolved(
+        resolve([failsSave(SHARED_TARGET)(save), roll]),
+      ).state;
+      expect(currentActorId(after)).not.toBe(SHARED_TARGET);
+    });
+  },
+);
 
 describe("two saves at End Turn, asked at once", () => {
   /** Ray of Enfeeblement from one caster and Hold Person from the other. */
