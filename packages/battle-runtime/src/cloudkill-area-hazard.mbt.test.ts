@@ -703,6 +703,20 @@ describe("Cloudkill area-hazard MBT parity", () => {
     });
   });
 
+  it("halves odd damage above 20 down for the Concentration save", () => {
+    const save = afterReport(
+      afterCast(openedBattle({ caster: 40, primary: 40, secondary: 40 }), 5),
+      "caster",
+      "appears",
+    );
+    // 7 and four 4s are 23.
+    const asked = afterDamageRoll(afterSavingThrow(save, false), 7, 4);
+    expect(projection(asked).question).toEqual({
+      kind: "concentration",
+      dc: 11,
+    });
+  });
+
   it.each([
     ["a failed Concentration save", 40, false, 35],
     ["the caster's fall to 0 Hit Points", 5, true, 0],

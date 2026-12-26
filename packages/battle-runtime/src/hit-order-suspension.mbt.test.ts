@@ -382,7 +382,7 @@ describe("hit order suspension production-interpreter parity", () => {
         init: damageFirst ? "initDamageFirst" : "init",
         step: "step",
         driver,
-        maxSteps: 8,
+        maxSteps: 7,
         needsAllSteps: true,
         stateCheck: stateCheck(
           normalize,

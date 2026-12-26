@@ -17,6 +17,7 @@ import {
   mbtReproductionCommand,
   mbtRunSettings,
   runMbt,
+  type MbtSampling,
 } from "./mbt-runner.test-support.ts";
 import { REPOSITORY_ROOT } from "./mbt-spec-cache.test-support.ts";
 
@@ -47,12 +48,17 @@ describe("mbtRunSettings", () => {
   ])(
     "with minimumSamples %i samples %i times",
     (minimumSamples, maxSamples) => {
-      expect(mbtRunSettings({}, minimumSamples).maxSamples).toBe(maxSamples);
+      expect(mbtRunSettings({}, { minimumSamples }).maxSamples).toBe(
+        maxSamples,
+      );
     },
   );
 
   it("lets MBT_MAX_SAMPLES win over minimumSamples", () => {
-    expect(mbtRunSettings({ MBT_MAX_SAMPLES: "30" }, 2000).maxSamples).toBe(30);
+    expect(
+      mbtRunSettings({ MBT_MAX_SAMPLES: "30" }, { minimumSamples: 2000 })
+        .maxSamples,
+    ).toBe(30);
   });
 
   it("refuses fewer samples than traces", () => {
@@ -109,13 +115,7 @@ describe("runMbt", () => {
     vi.unstubAllEnvs();
   });
 
-  const replay = (
-    options: {
-      readonly minimumSamples?: number;
-      readonly needsAllSteps?: boolean;
-      readonly everyTraceTakesAllSteps?: boolean;
-    } = {},
-  ) =>
+  const replay = (options: MbtSampling = {}) =>
     runMbt({
       ...options,
       spec: "sample.mbt.qnt",
@@ -144,26 +144,69 @@ describe("runMbt", () => {
     expect(run).toHaveBeenLastCalledWith(expect.objectContaining({ maxSteps }));
   });
 
-  it("keeps all steps for a test that needs them", async () => {
-    vi.stubEnv("MBT_STEPS", "1");
-    replaysTraces(4);
-    await replay({ needsAllSteps: true });
-    expect(run).toHaveBeenLastCalledWith(
-      expect.objectContaining({ maxSteps: 3 }),
+  /**
+   * Samples as Quint does: the samples take these numbers of steps in turn, up to
+   * `maxSteps`, and only the longest traces come back.
+   */
+  function samplesTraces(...stepsOfSamples: readonly number[]) {
+    vi.mocked(run).mockImplementation(
+      ({ stateCheck, maxSamples = 0, maxSteps = 0, nTraces = 0 }) => {
+        const traces = Array.from({ length: maxSamples }, (_, sample) =>
+          Math.min(
+            stepsOfSamples[sample % stepsOfSamples.length] ?? 0,
+            maxSteps,
+          ),
+        )
+          .sort((left, right) => right - left)
+          .slice(0, nTraces);
+        for (const steps of traces) {
+          for (let state = 0; state <= steps; state += 1) {
+            stateCheck?.deserializeState({});
+          }
+        }
+        return Promise.resolve({ tracesReplayed: traces.length, seed: "0x1" });
+      },
     );
-  });
+  }
 
-  it("fails a fixed walk when a trace stops early", async () => {
-    const report = vi.spyOn(console, "error").mockReturnValue(undefined);
+  it("replays every sample in full when a test needs all steps", async () => {
+    const report = vi.spyOn(console, "info").mockReturnValue(undefined);
     onTestFinished(() => {
       report.mockRestore();
     });
-    // Two states in each trace, where three steps make four.
-    replaysTraces(4);
-    await expect(replay({ everyTraceTakesAllSteps: true })).rejects.toThrow(
-      "stopped before its 3 steps: 4 traces checked 8 states.",
+    vi.stubEnv("MBT_STEPS", "1");
+    vi.stubEnv("MBT_MAX_SAMPLES", "2000");
+    samplesTraces(3);
+    await replay({ needsAllSteps: true });
+    expect(run).toHaveBeenLastCalledWith(
+      expect.objectContaining({ maxSteps: 3, maxSamples: 4, nTraces: 4 }),
+    );
+    expect(report).toHaveBeenCalledWith(
+      expect.stringContaining("MBT_TRACES=4 MBT_MAX_SAMPLES=4 "),
     );
   });
+
+  it.each([
+    ["every trace stops early", undefined, [1], 8],
+    ["a short trace is among long ones", undefined, [3, 3, 1, 3], 14],
+    ["a trace stops early with MBT_STEPS=1", "1", [3, 1], 12],
+  ])(
+    "fails a test that needs all steps when %s",
+    async (_case, requestedSteps, stepsOfSamples, states) => {
+      const report = vi.spyOn(console, "error").mockReturnValue(undefined);
+      onTestFinished(() => {
+        report.mockRestore();
+      });
+      vi.stubEnv("MBT_STEPS", requestedSteps);
+      samplesTraces(...stepsOfSamples);
+      await expect(replay({ needsAllSteps: true })).rejects.toThrow(
+        `stopped before its 3 steps: 4 traces checked ${states} states.`,
+      );
+      expect(report).toHaveBeenCalledWith(
+        expect.stringContaining("MBT_TRACES=4 MBT_MAX_SAMPLES=4 "),
+      );
+    },
+  );
 
   it("runs and reports the samples that minimumSamples raised", async () => {
     const report = vi.spyOn(console, "info").mockReturnValue(undefined);
