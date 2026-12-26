@@ -34,6 +34,8 @@ module battleRuntimeWeaponAttackSkeletonRouteMbt {
 
   pure val skeletonInitialHp: int = 13
   pure val rogueAttackModifier: int = 3
+  // The fixture's Multiattack makes two Shortsword attacks.
+  pure val skeletonMultiattackAttacks: int = 2
 
   pure def weaponAttackSkeletonRouteHoles(
     holes: Set[Hole],
@@ -198,6 +200,9 @@ module battleRuntimeWeaponAttackSkeletonRouteMbt {
     ),
   }
 
+  // classes.md, "Level 1: Sneak Attack": "you can deal an extra 1d6 damage".
+  // The hit asks for that choice before the damage roll. It is the feature's
+  // choice about this attack, not a Mastery Property: the Rogue has none here.
   action doFillAttackRollHit = all {
     qActionAvailable,
     qHoles == Set(AttackRoll),
@@ -214,8 +219,8 @@ module battleRuntimeWeaponAttackSkeletonRouteMbt {
         routeResolveBattleSubject(
           WeaponAttackRouteSubject,
           AttackRollFillKind,
-          Set(RolledDiceHoleKind),
-          BattleAttackRollOwner,
+          Set(TriggeredUseDecisionHoleKind),
+          BattleFeatureResourceOwner,
         )
       ),
     ),
@@ -315,8 +320,11 @@ module battleRuntimeWeaponAttackSkeletonRouteMbt {
     ),
   }
 
+  // While a Multiattack attack is left, the same attack is a new attack, not a
+  // stale one: doSpendSkeletonMultiattackDispatch covers it.
   action doRejectStaleAfterResolved = all {
     not(qActionAvailable),
+    qMultiattackDispatchesAvailable == 0,
     qHoles == Set(),
     recordProjection(
       qSkeletonHp,
@@ -367,7 +375,7 @@ module battleRuntimeWeaponAttackSkeletonRouteMbt {
       qSkeletonHp,
       qSkeletonDead,
       false,
-      1,
+      skeletonMultiattackAttacks,
       qSneakAttackUsedThisTurn,
       Set(),
       "resolved",

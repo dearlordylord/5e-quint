@@ -1575,12 +1575,14 @@ export function createBattleRuntimeDriver() {
     let session = fighterVsSkeletonBattleSession();
     let state = session.state;
     let subject: BattleSubject = fighterAttackSubject(session);
+    let multiattackSubject: BattleSubject | undefined;
     let fills: readonly BattleFill[] = [];
     let holes: readonly BattleHole[] = discoverAttackHoles(session, subject);
     let lastResult: MbtProjection["lastResult"] = "init";
     let lastInvalidReason: MbtProjection["lastInvalidReason"] = "";
 
     function reset(): void {
+      multiattackSubject = undefined;
       session = fighterVsSkeletonBattleSession();
       state = session.state;
       subject = fighterAttackSubject(session);
@@ -1713,13 +1715,18 @@ export function createBattleRuntimeDriver() {
         recordResult(resolveBattleSubject({ state, subject, fills }));
       },
       doResolveSkeletonMultiattack: () => {
-        subject = skeletonMultiattackSubject(
+        multiattackSubject = skeletonMultiattackSubject(
           battleRuntimeSessionForTest({ state, context: session.context }),
         );
+        subject = multiattackSubject;
         fills = [];
         recordResult(resolveBattleSubject({ state, subject, fills }));
       },
       doRejectRecursiveSkeletonMultiattack: () => {
+        if (multiattackSubject === undefined) {
+          throw new Error("Expected a resolved Skeleton Multiattack.");
+        }
+        subject = multiattackSubject;
         fills = [];
         recordResult(resolveBattleSubject({ state, subject, fills }));
       },
@@ -1761,6 +1768,7 @@ export function createBattleRuntimeRouteDriver() {
     let session = fighterVsSkeletonBattleSession();
     let state = session.state;
     let subject: BattleSubject = fighterAttackSubject(session);
+    let multiattackSubject: BattleSubject | undefined;
     let fills: readonly BattleFill[] = [];
     let holes: readonly BattleHole[] = discoverAttackHoles(session, subject);
     let route: readonly ReducerRouteEvent[] = [];
@@ -1768,6 +1776,7 @@ export function createBattleRuntimeRouteDriver() {
     let lastInvalidReason: MbtProjection["lastInvalidReason"] = "";
 
     function reset(): void {
+      multiattackSubject = undefined;
       session = fighterVsSkeletonBattleSession();
       state = session.state;
       subject = fighterAttackSubject(session);
@@ -1939,13 +1948,18 @@ export function createBattleRuntimeRouteDriver() {
         resolveWithoutFill();
       },
       doResolveSkeletonMultiattack: () => {
-        subject = skeletonMultiattackSubject(
+        multiattackSubject = skeletonMultiattackSubject(
           battleRuntimeSessionForTest({ state, context: session.context }),
         );
+        subject = multiattackSubject;
         fills = [];
         resolveWithoutFill();
       },
       doRejectRecursiveSkeletonMultiattack: () => {
+        if (multiattackSubject === undefined) {
+          throw new Error("Expected a resolved Skeleton Multiattack.");
+        }
+        subject = multiattackSubject;
         fills = [];
         resolveWithoutFill();
       },
