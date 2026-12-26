@@ -6,6 +6,7 @@ bash scripts/assert-resource-lock.sh broad
 fuzz="$repo/formal/lean-battle-core/oracle/fuzz"
 mkdir -p "$fuzz/.work/engine-controls"
 logs=$(mktemp -d "$fuzz/.work/engine-controls/run.XXXXXXXX")
+export SURGE_EVIDENCE="$logs/surge"
 export TMPDIR="$logs/tmp"
 mkdir -p "$TMPDIR"
 summary="$logs/steps.tsv"
@@ -46,6 +47,7 @@ files=(
   downed-source-engine.test.mjs
   opening-law-report.test.mjs
   laws.test.mjs
+  attack-surge-engine.test.mjs
 )
 for file in "${files[@]}"; do
   if [[ ! -s "$fuzz/$file" ]]; then
