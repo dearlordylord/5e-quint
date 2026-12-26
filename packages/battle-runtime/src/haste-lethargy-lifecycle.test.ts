@@ -314,6 +314,8 @@ function dispelEndedState(): HasteLethargyRuntimeState {
     slotLevel: 3,
   });
   const hole = requireHole(dispel.initialHoles, "ongoingSpellTargetChoice");
+  // Dispel Magic's range (spells.md).
+  expect(hole.targetSpatialFactRequest.rangeFeet).toBe(120);
   const target = { kind: "combatant", combatantId: spellTargetId } as const;
   const resolved = requireResolved(
     resolveBattleSubject({

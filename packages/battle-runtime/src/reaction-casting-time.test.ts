@@ -650,15 +650,15 @@ function startMagicMissileWithCounterspell(input: {
     [{ targetId: reactorId, count: input.dartCount }],
     triggerCreatureId,
   );
+  const castingQuestion = requireHole(act.initialHoles, "targetSpatialFacts");
+  // Counterspell's trigger (spells.md): you see the caster within 60 feet.
+  expect(castingQuestion).toMatchObject({
+    spellCastReactionRequests: [{ rangeFeet: 60, requiresVisibleCaster: true }],
+  });
   const result = resolveBattleSubject({
     state: input.session.state,
     subject,
-    fills: [
-      targetAllocationFill,
-      reactorSeesCastingFill(
-        requireHole(act.initialHoles, "targetSpatialFacts"),
-      ),
-    ],
+    fills: [targetAllocationFill, reactorSeesCastingFill(castingQuestion)],
   });
   if (result.tag !== "needsHoles") {
     throw new Error("Expected Counterspell spell-cast Reaction window.");
@@ -702,6 +702,12 @@ function resolveUnarmedStrikeAgainstReactor(
     throw new Error("Expected Unarmed Strike attack act.");
   }
   const target = requireHole(attackAct.initialHoles, "targetChoice");
+  // Hellish Rebuke's trigger (spells.md): you see the source within 60 feet.
+  // The question asks once for each of the two slot levels.
+  expect(target.damageTakenReactionRequests).toMatchObject([
+    { rangeFeet: 60, requiresVisibleSource: true },
+    { rangeFeet: 60, requiresVisibleSource: true },
+  ]);
   const targetFill = attackTargetFill(
     target,
     triggerCreatureId,
