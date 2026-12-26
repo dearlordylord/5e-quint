@@ -4,10 +4,11 @@ import {
   failsSave,
   rollsSpellDamage,
 } from "./damage-reaction-answers.test-support.ts";
+import { accepted } from "./character-over-tools.test-support.ts";
 import { SURFACES, Table } from "./damage-reaction-table.test-support.ts";
 
 async function startsMonsterBattle(table: Table, monster: string) {
-  const listed = await table.call("list_stat_blocks", {
+  const listed = await accepted(table, "list_stat_blocks", {
     query: monster.replace("stat_block_", "").replaceAll("_", " "),
   });
   const summary = Schema.decodeUnknownSync(
@@ -23,7 +24,7 @@ async function startsMonsterBattle(table: Table, monster: string) {
         }),
       ),
     }),
-  )(listed.json).statBlocks.find(({ statBlockId }) => statBlockId === monster);
+  )(listed).statBlocks.find(({ statBlockId }) => statBlockId === monster);
   if (summary === undefined)
     throw new Error(`Missing offered monster ${monster}.`);
   const [size] = summary.size.options ?? [];
