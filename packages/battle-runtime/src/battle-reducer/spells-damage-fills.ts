@@ -150,7 +150,7 @@ import {
   type SpellTargetDamageRider,
   type SpellTargeting,
   type SpellFailedSaveConditionChoiceEffect,
-  type SpellFailedSaveConditionEffect,
+  type SaveGatedConditionSpellEffect,
   type SupportedDamageSpellInvocation,
   validateRolledDiceFillForDiceExpr,
 } from "../battle-state-execution.ts";
@@ -1734,7 +1734,7 @@ function spellSavingThrowAreaInput(
 }
 
 function fixedFailedSaveConditions(
-  effect: SpellFailedSaveConditionEffect,
+  effect: SaveGatedConditionSpellEffect,
 ): readonly Condition[] {
   return effect.kind === "choice" ? [] : [effect.condition];
 }

@@ -12,7 +12,6 @@ import {
   SURFACES,
   Table,
   type Answer,
-  type Json,
 } from "./damage-reaction-table.test-support.ts";
 import { castsSpell } from "./impossible-spell-battle.test-support.ts";
 import { placesForce } from "./nowhere-to-go-battle.test-support.ts";
