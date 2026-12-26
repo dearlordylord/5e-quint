@@ -30,13 +30,16 @@ for (const measurement of measurements.filter((sample) => sample.kind === "comma
   if (bases.length !== 1) throw Error("timing sample must identify one immutable attempt base");
   const base = JSON.parse(fs.readFileSync(path.join(result.metadata.checkpointDir, bases[0]), "utf8"));
   measurement.command = base.commandLines;
+  const next = fs.readdirSync(result.metadata.checkpointDir).find((file) => new RegExp(`^attempt-${measurement.attempt + 1}-[1-9][0-9]*\\.json$`).test(file));
+  const after = next ? JSON.parse(fs.readFileSync(path.join(result.metadata.checkpointDir, next), "utf8")).priorSteps.length : result.value.steps;
+  measurement.committed = after > base.priorSteps.length;
 }
-const distribution = (kind) => {
-  const samples = measurements.filter((sample) => sample.kind === kind).sort((a, b) => a.milliseconds - b.milliseconds);
-  return { count: samples.length, maximum: samples.at(-1), p95: samples[Math.ceil(samples.length * .95) - 1], median: samples[Math.floor(samples.length / 2)] };
+const distribution = (kind, committed = false) => {
+  const samples = measurements.filter((sample) => sample.kind === kind && (!committed || sample.committed)).sort((a, b) => a.milliseconds - b.milliseconds);
+  return { count: samples.length, minimum: samples[0], maximum: samples.at(-1), p95: samples[Math.ceil(samples.length * .95) - 1], median: samples[Math.floor(samples.length / 2)] };
 };
-const failures = results.filter(({ value }) => !value || value.broken || value.steps !== value.wanted || value.found.length);
-const report = { sha: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(), node: process.version, platform: process.platform, architecture: process.arch, cpus: os.cpus().length, availableParallelism: os.availableParallelism(), concurrency: 3, memory: os.totalmem(), load: os.loadavg(), mode: "engine-only", scope: "process-cold worker imports and parent-measured commands, including checkpoints and acknowledgement scheduling; 24 random seeds plus five supported fixture prefixes, not OS-cold caches or MCP games", startup: distribution("startup"), command: distribution("command"), failures, measurements, results };
+const failures = results.filter(({ job, value }) => !value || value.broken || !["won", "last step"].includes(value.end) || value.found.length || job.fixture && (!value.steps || value.failures.length || value.refused));
+const report = { sha: execFileSync("git", ["-c", "gc.auto=0", "rev-parse", "HEAD"], { encoding: "utf8" }).trim(), node: process.version, platform: process.platform, architecture: process.arch, cpus: os.cpus().length, availableParallelism: os.availableParallelism(), concurrency: 3, memory: os.totalmem(), load: os.loadavg(), mode: "engine-only", scope: "process-cold worker imports and parent-measured command attempts, including checkpoints and acknowledgement scheduling; committed subset separately counted; 24 random seeds plus five supported fixture prefixes, not OS-cold caches or MCP games", startup: distribution("startup"), command: distribution("command"), committedCommand: distribution("command", true), refusedAttempts: results.reduce((sum, { value }) => sum + (value?.refused ?? 0), 0), adapterFailures: results.reduce((sum, { value }) => sum + (value?.failures?.length ?? 0), 0), failures, measurements, results };
 atomic(path.join(root, "report.json"), report);
-console.log(JSON.stringify({ sha: report.sha, startup: report.startup, command: report.command, failures: failures.map(({ job, value, metadata }) => ({ seed: job.seed, steps: value?.steps, wanted: value?.wanted, failures: value?.failures, found: value?.found?.map((finding) => finding.sig), cause: metadata.cause })) }, null, 2));
+console.log(JSON.stringify({ sha: report.sha, startup: report.startup, command: report.command, committedCommand: report.committedCommand, refusedAttempts: report.refusedAttempts, adapterFailures: report.adapterFailures, failures: failures.map(({ job, value, metadata }) => ({ seed: job.seed, steps: value?.steps, wanted: value?.wanted, failures: value?.failures, found: value?.found?.map((finding) => finding.sig), cause: metadata.cause })) }, null, 2));
 process.exitCode = failures.length ? 1 : 0;

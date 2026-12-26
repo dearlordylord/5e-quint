@@ -12,7 +12,7 @@ const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const JOBS = Number(process.env.FUZZ_JOBS ?? 3), BATTLE_SECONDS = 90, SHRINK_SECONDS = Number(process.env.FUZZ_SHRINK_SECONDS ?? 60);
 /** The share of the battles that has to reach the last step. Seeds 1 to 300 have 298, and 5001 to 6000 have 993. */
 const REACHED = 0.95;
-// Engineering budgets, not SRD rules. Qualified clean timings are recorded in README.
+// Engineering budgets, not SRD rules; qualification is recorded with the run evidence.
 const STARTUP_MILLISECONDS = 20_000, COMMAND_MILLISECONDS = 15_000;
 
 // ---------------------------------------------------------------- one battle, in a process of its own
@@ -102,6 +102,7 @@ async function worker() {
       out.tried = tried;
       for (const d of got.diffs) {
         out.found.push({ sig: d.sig, text: d.text, raw: d.raw, independentLaw: d.independentLaw, context: d.context, facts: d.facts, setup: duel.setup, steps: [...steps, { by, commands: command.length, lines: d.lines, inputs: d.inputs, block: d.block }] });
+        checkpoint.output(out);
         if (d.independentLaw) preserve(job, "returned-law", checkpoint.attempt);
       }
       if (got.status === "ok") {

@@ -33,6 +33,7 @@ export class Checkpoint {
     this.record.candidateCommitted = true;
     this.phase("committed");
   }
+  output(result) { this.record.snapshot.result = structuredClone(result); this.save(); }
   idle(steps, result) {
     Object.assign(this.record, { state: "idle", mode: "idle", phase: "post-command", candidateCommitted: false, snapshot: { steps: structuredClone(steps), result: structuredClone(result) }, inputs: [], batchEnds: [], completedLines: [], pendingLine: null, acceptedOperations: [], pendingOperation: null, counts: { operations: 0 } });
     this.save();

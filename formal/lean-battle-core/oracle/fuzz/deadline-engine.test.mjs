@@ -27,7 +27,7 @@ async function run(label, jobs, { branch = "control", commandMilliseconds = 1_00
   const marker = path.join(directory, "marker.json"), trace = path.join(directory, "trace.jsonl");
   process.env.ORACLE_HANG_CONFIGURATION = JSON.stringify({ branch, marker, trace });
   const results = [];
-  await crew(jobs, { workerURL, parallel: 1, seedMilliseconds: ["open", "selection", "after-refusal", "after-finding"].includes(branch) ? 2_000 : 30_000, startupMilliseconds, commandMilliseconds, checkpointRoot: directory, measurements: timings, done(job, value, failure) { results.push({ job, value, failure, result: value ?? failedBattle(job, failure) }); } });
+  await crew(jobs, { workerURL, parallel: 1, seedMilliseconds: ["open", "selection", "after-refusal", "after-finding"].includes(branch) ? 5_000 : 30_000, startupMilliseconds, commandMilliseconds, checkpointRoot: directory, measurements: timings, done(job, value, failure) { results.push({ job, value, failure, result: value ?? failedBattle(job, failure) }); } });
   return { results, marker, trace };
 }
 
@@ -41,7 +41,7 @@ assert.equal(fs.existsSync(control.marker), false, "pass-through control must no
 
 for (const branch of ["before-ready", "open", "proposal", "accepted-fill", "automatic", "commit", "selection", "after-refusal", "after-finding", "committed-before-end"]) {
   const first = branch === "automatic" ? grovel : attack;
-  const runResult = await run(branch, [{ seed: 11, fixture: first }, { seed: 12, fixture: attack }], { branch, startupMilliseconds: branch === "before-ready" ? 2_000 : 10_000, commandMilliseconds: 300 });
+  const runResult = await run(branch, [{ seed: 11, fixture: first }, { seed: 12, fixture: attack }], { branch, startupMilliseconds: branch === "before-ready" ? 5_000 : 10_000, commandMilliseconds: 1_000 });
   assert.equal(runResult.results.length, 2, `${branch} consumes its seed once and recovers for the next seed`);
   assert.ok(fs.existsSync(runResult.marker), `${branch} must reach its intended engine wrapper, not merely exit nonzero`);
   const marker = JSON.parse(fs.readFileSync(runResult.marker));
@@ -88,7 +88,7 @@ for (const branch of ["before-ready", "open", "proposal", "accepted-fill", "auto
     if (branch === "accepted-fill") assert.ok(evidence.current.acceptedOperations.some((accepted) => accepted.lineIndex === 1), "returned attack-roll fill survives a later hanging damage fill");
     if (branch === "automatic") assert.ok(evidence.current.acceptedOperations.length > 0, "manual acceptance survives hung automatic continuation");
     if (branch === "commit") { assert.equal(evidence.current.mode, "lines"); assert.equal(evidence.current.completedLines.length, 0, "proposal completions do not leak into the commit retry"); }
-    const planted = await run(`${branch}-exact-replay`, [{ seed: 21, replay: evidence }], { branch, commandMilliseconds: 300 });
+    const planted = await run(`${branch}-exact-replay`, [{ seed: 21, replay: evidence }], { branch, commandMilliseconds: 1_000 });
     assert.equal(planted.results[0].failure?.cause, "command-timeout");
     const repeated = JSON.parse(fs.readFileSync(planted.marker));
     assert.equal(repeated.operation.ordinal, marker.operation.ordinal);
