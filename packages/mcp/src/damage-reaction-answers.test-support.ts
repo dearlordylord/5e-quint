@@ -66,17 +66,25 @@ const ReactionRequestsSchema = Schema.Struct({
   ),
 });
 
+const reportsSources =
+  (seen: boolean) =>
+  (hole: Json): readonly Json[] =>
+    Schema.decodeUnknownSync(ReactionRequestsSchema)(
+      hole,
+    ).damageTakenReactionRequests.map(
+      ({ requiresVisibleSource: _asked, ...fact }) => ({
+        ...fact,
+        reactorCanSeeSource: seen,
+      }),
+    );
+
 /** Reports every damage source the question asks about as near and seen. */
 export function reportsAsAsked(hole: Json): readonly Json[] {
-  return Schema.decodeUnknownSync(ReactionRequestsSchema)(
-    hole,
-  ).damageTakenReactionRequests.map(
-    ({ requiresVisibleSource: _asked, ...fact }) => ({
-      ...fact,
-      reactorCanSeeSource: true,
-    }),
-  );
+  return reportsSources(true)(hole);
 }
+
+/** Reports every damage source the question asks about as near, but unseen. */
+export const reportsAsUnseen = reportsSources(false);
 
 const SpellTargetHoleSchema = Schema.Struct({
   spellTargetSpatialFactRequest: Schema.Struct({
@@ -380,7 +388,7 @@ export function inTurn(...answers: readonly Answer[]): Answer {
   );
 }
 
-const AllocationHoleSchema = Schema.Struct({
+export const AllocationHoleSchema = Schema.Struct({
   allocationCount: Schema.Number,
   spellTargetSpatialFactRequest: Schema.Struct({
     casterId: Schema.String,

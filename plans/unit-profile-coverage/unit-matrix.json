@@ -56874,7 +56874,9 @@
           }
         ],
         "status": "owed",
-        "testPaths": []
+        "testPaths": [
+          "packages/mcp/src/released-spell-rebuke-play.test.ts"
+        ]
       },
       "unitId": "acid_splash"
     },
@@ -59201,7 +59203,9 @@
           }
         ],
         "status": "owed",
-        "testPaths": []
+        "testPaths": [
+          "packages/mcp/src/released-spell-rebuke-play.test.ts"
+        ]
       },
       "unitId": "chromatic_orb"
     },
@@ -62898,14 +62902,11 @@
       "sourceRecordPath": "packages/surface/content/fire_bolt.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-damage-save-or-attack"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/released-spell-rebuke-play.test.ts"
+        ]
       },
       "unitId": "fire_bolt"
     },
@@ -68203,7 +68204,9 @@
           }
         ],
         "status": "owed",
-        "testPaths": []
+        "testPaths": [
+          "packages/mcp/src/released-spell-rebuke-play.test.ts"
+        ]
       },
       "unitId": "ray_of_frost"
     },
@@ -68987,7 +68990,9 @@
           }
         ],
         "status": "owed",
-        "testPaths": []
+        "testPaths": [
+          "packages/mcp/src/released-spell-rebuke-play.test.ts"
+        ]
       },
       "unitId": "sacred_flame"
     },
@@ -70976,7 +70981,9 @@
           }
         ],
         "status": "owed",
-        "testPaths": []
+        "testPaths": [
+          "packages/mcp/src/released-spell-rebuke-play.test.ts"
+        ]
       },
       "unitId": "magic_missile"
     },
@@ -74506,7 +74513,8 @@
         "status": "played",
         "testPaths": [
           "packages/mcp/src/cleric-divine-spark-play.test.ts",
-          "packages/mcp/src/mcp-rest-choice-resistances.test.ts"
+          "packages/mcp/src/mcp-rest-choice-resistances.test.ts",
+          "packages/mcp/src/released-spell-rebuke-play.test.ts"
         ]
       },
       "unitId": "hellish_rebuke"
