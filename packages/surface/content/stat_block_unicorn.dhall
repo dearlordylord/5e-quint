@@ -13,7 +13,18 @@ in  { challengeRating = 5
     [ T.executable { procedureOrdinal = 1, procedure = T.multiattack { name = "Multiattack", dispatches = { first = { procedureOrdinal = 2, count = { kind = "literal", value = +1 } }, rest = [ { procedureOrdinal = 3, count = { kind = "literal", value = +1 } } ] : List T.Dispatch } } }
     , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Hooves", attackAbility = "str", attackBonus = +7, reachFeet = 5, onHit = { first = T.damage { damageType = "bludgeoning", dice = 2, dieSize = 6, flat = Some +4, static = 11 }, rest = [] : List T.Effect } } }
     , T.executable { procedureOrdinal = 3, procedure = T.meleeAttack { name = "Radiant Horn", attackAbility = "str", attackBonus = +7, reachFeet = 5, onHit = { first = T.damage { damageType = "radiant", dice = 1, dieSize = 10, flat = Some +4, static = 9 }, rest = [] : List T.Effect } } }
-    , T.textOnly { procedureOrdinal = 4, name = "Spellcasting", description = "The unicorn casts one of the following spells, requiring no spell components and using Charisma as the spellcasting ability (spell save DC 14): At Will: Detect Evil and Good, Druidcraft 1/Day Each: Calm Emotions, Dispel Evil and Good, Entangle, Pass without Trace, Word of Recall", reason = "unsupported_action_shape" }
+    -- SRD monsters-A-Z.md:17423–17425. Daily uses belong to each spell.
+    , T.executable { procedureOrdinal = 4, procedure = T.spellcasting
+        { name = "Spellcasting", ability = "cha"
+        , spellSaveDc = Some { kind = "fixed", dc = 14 }
+        , spellAttackBonus = None { kind : Text, value : Integer }
+        , components = Some { v = False, s = False, m = False }
+        , groups =
+          { first = T.atWill { spells = { first = T.spellRef { spellId = "detect_evil_and_good", count = None Natural, castAtLevel = None Natural }, rest = [ T.spellRef { spellId = "druidcraft", count = None Natural, castAtLevel = None Natural } ] } }
+          , rest = [ T.limited { resourceOrdinals = { first = 2, rest = [] : List Natural }, spells = { first = T.spellRef { spellId = "calm_emotions", count = None Natural, castAtLevel = None Natural }, rest = [ T.spellRef { spellId = "dispel_evil_and_good", count = None Natural, castAtLevel = None Natural }, T.spellRef { spellId = "entangle", count = None Natural, castAtLevel = None Natural }, T.spellRef { spellId = "pass_without_trace", count = None Natural, castAtLevel = None Natural }, T.spellRef { spellId = "word_of_recall", count = None Natural, castAtLevel = None Natural } ] } } ]
+          }
+        }
+      }
     ]
   , alignment = { morality = "good", order = "lawful" }
   , bonusActions =
@@ -66,6 +77,7 @@ in  { challengeRating = 5
       , ordinal = 1
       , ownership = "shared"
       }
+    , { limit = { kind = "daily", uses = 1 }, ordinal = 2, ownership = "each" }
     ]
   , savingThrowModifiers =
     [ { ability = "cha", modifier = 3 }

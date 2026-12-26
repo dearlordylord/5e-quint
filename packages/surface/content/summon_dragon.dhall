@@ -46,7 +46,7 @@ let summonDragon =
           , castingTime = { kind = "action" }
           , range = { kind = "point", feet = 60 }
           , components =
-              { v = True, s = True, m = Some "an object with the image of a dragon engraved on it worth 500+ GP" }
+              { v = True, s = True, m = Some "an object with the image of a dragon engraved on it worth 500+ GP", materialCostGp = Some 500 }
           , duration =
               { kind = "concentration"
               , upTo = { unit = "hour", amount = 1 }

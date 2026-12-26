@@ -62,7 +62,13 @@ const expectLimitedUse = (
   expect(requireAnimal(id).statBlock.resources).toEqual([
     { ordinal: 1, ownership: "shared", limit },
   ]);
-  expect(requireEntry(id, section, name).resourceRefs).toEqual({
+  const entry = requireEntry(id, section, name);
+  const refs =
+    entry.kind === "executable" && entry.procedure.kind === "spellcasting"
+      ? entry.procedure.groups.find((group) => group.kind === "limited")
+          ?.resourceRefs
+      : entry.resourceRefs;
+  expect(refs).toEqual({
     kind: "some",
     ordinals: [1],
   });
@@ -310,10 +316,12 @@ describe("Animals Stat Block procedure fidelity", () => {
     expect(
       requireEntry("stat_block_giant_owl", "actions", "Spellcasting"),
     ).toMatchObject({
-      kind: "textOnly",
-      description: expect.stringContaining(
-        "At Will: *Detect Evil and Good*, *Detect Magic*\n1/Day: *Clairvoyance*",
-      ),
+      kind: "executable",
+      procedure: {
+        kind: "spellcasting",
+        ability: "wis",
+        components: { v: false, s: false, m: false },
+      },
     });
   });
 

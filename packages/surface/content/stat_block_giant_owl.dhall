@@ -31,17 +31,19 @@ in  { challengeRating = 0.25
                     }
                   }
             }
-        , S.resourceTextOnly
+        -- SRD animals.md:2963–2965 prints no save DC.
+        , S.executable
             { procedureOrdinal = 2
-            , name = "Spellcasting"
-            , description =
-                ''
-                The owl casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability:
-
-                At Will: *Detect Evil and Good*, *Detect Magic*
-                1/Day: *Clairvoyance*''
-            , reason = "unsupported_procedure_family"
-            , resourceOrdinals = { first = 1, rest = [] : List Natural }
+            , procedure = S.spellcasting
+                { name = "Spellcasting", ability = "wis"
+                , spellSaveDc = None { kind : Text, dc : Natural }
+                , spellAttackBonus = None { kind : Text, value : Integer }
+                , components = Some { v = False, s = False, m = False }
+                , groups =
+                  { first = S.atWill { spells = { first = S.spellRef { spellId = "detect_evil_and_good", count = None Natural, castAtLevel = None Natural }, rest = [ S.spellRef { spellId = "detect_magic", count = None Natural, castAtLevel = None Natural } ] } }
+                  , rest = [ S.limited { resourceOrdinals = { first = 1, rest = [] : List Natural }, spells = { first = S.spellRef { spellId = "clairvoyance", count = None Natural, castAtLevel = None Natural }, rest = [] : List S.SpellRef } } ]
+                  }
+                }
             }
         ]
       , alignment = { morality = "neutral", order = "neutral" }

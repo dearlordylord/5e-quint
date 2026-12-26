@@ -19,7 +19,7 @@ let projectImage =
           , castingTime = { kind = "action" }
           , range = { kind = "point", feet = 2640000 }
           , components =
-              { v = True, s = True, m = "a statuette of yourself worth 5+ GP" }
+              { v = True, s = True, m = "a statuette of yourself worth 5+ GP", materialCostGp = Some 5 }
           , duration =
               { kind = "concentration"
               , upTo = { unit = "day", amount = 1 }

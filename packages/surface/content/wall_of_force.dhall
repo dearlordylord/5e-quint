@@ -15,6 +15,10 @@
 --    extends into the Ethereal Plane and blocks ethereal travel through
 --    the wall."
 --
+-- SRD spells.md:5811: a creature whose space the wall cuts is pushed to
+-- one side, chosen by the caster. No fixed movement distance is specified.
+-- The surface cannot express this intersection/destination geometry, so
+-- displacement is omitted rather than inventing a 5-foot push.
 -- PARTIAL: panel arrangement and chosen push side are player/DM geometry
 -- choices. The flat panel option is represented as its maximum rectangular
 -- envelope; dome/globe is represented as a radius-10 sphere shape option.
@@ -87,13 +91,6 @@ let createWall : EffectLeaf =
             , shape = Some forceWallShape
             }
 
-let pushCreatures : EffectLeaf =
-      noneLeaf
-        //  { kind = "force_move"
-            , movementKind = Some "push"
-            , distanceFeet = Some 5
-            }
-
 let Effect : Type =
       { kind : Text
       , movementKind : Optional Text
@@ -111,7 +108,7 @@ let noneEffect =
 let createAndPush : Effect =
       noneEffect
         //  { kind = "composite"
-            , effects = Some [ createWall, pushCreatures ]
+            , effects = Some [ createWall ]
             }
 
 let blockPhysicalPassage : Effect =

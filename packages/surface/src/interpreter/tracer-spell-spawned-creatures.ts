@@ -3,7 +3,11 @@ import type {
   TemplatedMultiSpawnMechanics,
 } from "../surface/types.ts";
 import type { TraceEdge, TraceNode } from "./tracer-model.ts";
-import { describeRange, formatElapsedHours } from "./tracer-rule-labels.ts";
+import {
+  describeAbilityCheck,
+  describeRange,
+  formatElapsedHours,
+} from "./tracer-rule-labels.ts";
 import type { IdGen } from "./tracer-rule-labels.ts";
 import type { SpellCtx } from "./tracer-spell-context.ts";
 
@@ -62,11 +66,16 @@ export function traceReanimatedCreature(
   edges.push({ from: createId, to: compId, relation: "attaches_to" });
 
   const cmdId = ids("eff");
+  const limit = m.reassertWindow.maxReassertPerCast;
+  const reassertLimit =
+    typeof limit === "number"
+      ? `up to ${limit}`
+      : `current cast's slot menu: base slot up to ${m.menu[0].options[0].count} previously animated creatures; higher slots use the named creature/count alternatives above`;
   nodes.push({
     id: cmdId,
     category: "effect",
     atomKind: "command_companion",
-    label: `command_companion\ncost: ${describeCommandCost(m.control)}\n${describeCommandRange(m.control)}\nreassert within ${formatElapsedHours(m.reassertWindow.hours)} (up to ${m.reassertWindow.maxReassertPerCast})`,
+    label: `command_companion\ncost: ${describeCommandCost(m.control)}\n${describeCommandRange(m.control)}\nreassert within ${formatElapsedHours(m.reassertWindow.hours)} (${reassertLimit})`,
   });
   edges.push({ from: ctx.procId, to: cmdId, relation: "grants" });
   edges.push({ from: cmdId, to: compId, relation: "attaches_to" });
@@ -97,7 +106,7 @@ export function traceTemplatedMultiSpawn(
     id: capId,
     category: "procedure",
     atomKind: "choose",
-    label: `choose (capacity = ${m.capacity.ability.toUpperCase()} mod)\n${tiers}`,
+    label: `choose (capacity = ${describeAbilityCheck(m.capacity.ability, undefined)} mod)\n${tiers}`,
   });
   edges.push({ from: ctx.procId, to: capId, relation: "prompts" });
   edges.push({ from: capId, to: compId, relation: "modifies" });

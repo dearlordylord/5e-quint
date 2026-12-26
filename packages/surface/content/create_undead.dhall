@@ -57,8 +57,12 @@ let createUndead =
               , defaultBehavior = "dodge_and_avoid"
               }
           , reassertWindow =
+              -- SRD spells.md:1540–1542: use the current cast's slot menu.
+              -- At level 6 only the count (3) applies: reassertion is over
+              -- creatures previously animated by this spell, not only Ghouls.
+              -- Higher slots use the named creature/count alternatives.
               { hours = 24
-              , maxReassertPerCast = 3
+              , maxReassertPerCast = { kind = "creation_menu" }
               }
           }
       }

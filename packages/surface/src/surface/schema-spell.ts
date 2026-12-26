@@ -9013,7 +9013,7 @@ export const SpawnedCreatureMountSchema = Schema.Struct({
 
 export const TemplatedCapacitySchema = Schema.Struct({
   kind: Schema.Literal("caster_ability_modifier"),
-  ability: AbilitySchema,
+  ability: SpellcastingAbilityCheckAbilitySchema,
 });
 
 export const TemplatedSizeTierSchema = Schema.Struct({
@@ -9060,12 +9060,14 @@ export const ReanimationSlotEntrySchema = Schema.Struct({
 export const ReanimationMenuSchema = nonEmpty(ReanimationSlotEntrySchema);
 
 export const ReanimationReassertWindowSchema = Schema.Struct({
-  hours: Schema.Number.pipe(
-    Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(1)),
-  ),
-  maxReassertPerCast: Schema.Number.pipe(
-    Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(1)),
-  ),
+  hours: PositiveIntegerSchema,
+  // The current cast's slot selects the sibling mechanics.menu row. At the
+  // base slot only its count applies to reassertion; higher slots retain the
+  // named creature/count alternatives (SRD spells.md:1540–1542).
+  maxReassertPerCast: Schema.Union([
+    PositiveIntegerSchema,
+    Schema.Struct({ kind: Schema.Literal("creation_menu") }),
+  ]),
 });
 
 export const ReanimatedCreatureMechanicsSchema =

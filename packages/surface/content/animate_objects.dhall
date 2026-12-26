@@ -34,7 +34,7 @@ let animateObjects =
               }
           , capacity =
               { kind = "caster_ability_modifier"
-              , ability = "cha"
+              , ability = "caster_spellcasting_ability"
               }
           , baseStatBlock =
               { displayName = "Animated Object"

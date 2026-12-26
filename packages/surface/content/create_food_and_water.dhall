@@ -10,22 +10,17 @@
 -- Family: activation, direct phase — instantaneous unconditional
 -- creation, no resolution gate (no attack roll, no saving throw).
 --
--- Two create_object effects in the same direct phase:
---   1. Food (medium, consumable=true — spoils after 24h per RAW)
---   2. Water (large, no consumable flag — water does not expire)
---
--- The `consumable` flag is documented in types.ts as "flags output
--- that expires on its own SRD timer (food at 24h)" — exact match.
---
--- DHALL HOMOGENEITY NOTE: Both effects are `create_object`. To unify
--- them in a homogeneous list, `consumable` is typed as Optional Bool
--- in both records; `None Bool` is stripped by dhall-to-json --omit-empty.
+-- SRD spells.md:1508 specifies mass and volume, not object sizes.
+-- The current create_object shape requires a size and cannot express
+-- 45 pounds of food, 30 gallons of fresh water, or food spoiling after
+-- 24 hours if uneaten. Those effects are omitted, not approximated by
+-- Medium/Large objects or an unspecified consumable timer.
 --
 -- ATTACHMENT NOTE: The spell places items "on the ground or in
 -- containers within range." There is no "point within range" attachment
--- variant for object placement; attachment = self is the closest honest
--- approximation (caster conjures provisions in their vicinity). The 30-
--- foot placement radius is not mechanically captured on this surface.
+-- variant for object placement. The required self attachment below is a
+-- placeholder for the empty phase, not a claim that provisions target the
+-- caster. Ground/container placement within 30 feet is not represented.
 
 let createFoodAndWater =
       { kind = "spell"
@@ -47,17 +42,7 @@ let createFoodAndWater =
           , phases =
               [ { kind = "direct"
                 , attachment = { kind = "self" }
-                , effects =
-                    -- Homogeneous list via Optional superset on `consumable`.
-                    [ { kind = "create_object"
-                      , maxSize = "medium"
-                      , consumable = Some True
-                      }
-                    , { kind = "create_object"
-                      , maxSize = "large"
-                      , consumable = None Bool
-                      }
-                    ]
+                , effects = [ { kind = "none" } ]
                 }
               ]
           }
