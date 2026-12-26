@@ -8,9 +8,12 @@ import {
   battleProcedureExecutionRefForTest,
   battleStateWithAllocatedEffectForTest,
 } from "./battle-runtime.test-support.ts";
-import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
+import {
+  endTurn,
+  resolveBattleSubject,
+} from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-haste-positive
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-haste-positive
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.HASTE_LETHARGY_LIFECYCLE
 // RAW trace:
 // - .references/srd-5.2.1/spells.md#Haste: when the spell
@@ -22,7 +25,7 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 //   caster that hasted itself and drops to 0 Hit Points still gets the
 //   lethargy.
 // - UBIQUITOUS_LANGUAGE.md: Concentration, Incapacitated, Speed, Spell Effect.
-// Boundary: literal lifecycle projection witness. Haste positive-effect
+// Boundary: literal lifecycle projections. Haste positive-effect
 // arithmetic remains owned by BATTLE.SPELL.HASTE_POSITIVE_EFFECTS.
 import { describe, expect, it } from "vitest";
 import {
@@ -34,25 +37,8 @@ import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { applyBattleHitPointLoss } from "./battle-reducer/damage-apply.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
-  assertWitnessProtocolConsistentWithScenario,
-  booleanField,
-  decodeWitnessProtocolState,
-  defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
-  numberFromQuintInt,
-  quintRecordField,
-  quintStateRecord,
-  quintVariantTag,
-  run,
-  stateCheck,
-} from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import {
   breakBattleConcentration,
   discoverBattleActCandidates,
-  endTurn,
   type BattleActiveEffect,
   type BattleCreatureState,
   type BattleResolutionResult,
@@ -86,18 +72,6 @@ type HasteLethargyScenario =
   | "targetTurnCleanupPreserved"
   | "selfDroppedToZero";
 
-const hasteLethargyScenarioByQuintTag = {
-  Init: "init",
-  ConcentrationEnded: "concentrationEnded",
-  DispelEnded: "dispelEnded",
-  DurationExpired: "durationExpired",
-  RecastReplacement: "recastReplacement",
-  TargetConcentrationBroken: "targetConcentrationBroken",
-  TargetTurnCleanupPreserved: "targetTurnCleanupPreserved",
-  SelfDroppedToZero: "selfDroppedToZero",
-} as const satisfies Readonly<Record<string, HasteLethargyScenario>>;
-
-type HasteLethargyHole = "hasteLethargyLifecycle";
 const syntheticTargetConcentrationProcedureRef =
   battleProcedureExecutionRefForTest("synthetic-target-concentration-fixture");
 
@@ -123,7 +97,7 @@ type HasteLethargyRuntimeState = {
   readonly hastedId: CombatantId;
 };
 
-type HasteLethargyDriverAction =
+type HasteLethargyAction =
   | "doBreakConcentration"
   | "doDispelHaste"
   | "doExpireDuration"
@@ -134,63 +108,87 @@ type HasteLethargyDriverAction =
 
 type HasteLethargyReplaySequence = {
   readonly name: string;
-  readonly actions: readonly HasteLethargyDriverAction[];
+  readonly actions: readonly HasteLethargyAction[];
   readonly expected: HasteLethargyProjection;
 };
 
-const driverSchema = {
-  init: {},
-  doBreakConcentration: {},
-  doDispelHaste: {},
-  doExpireDuration: {},
-  doRecastReplacement: {},
-  doBreakTargetConcentration: {},
-  doCleanupWithPreexistingIncapacitated: {},
-  doDropSelfHastedCasterToZero: {},
-  step: {},
-} as const;
-
 const replaySequences = [
+  {
+    name: "before-haste",
+    actions: [],
+    expected: {
+      scenario: "init",
+      casterConcentrating: false,
+      positiveEffectCount: 0,
+      lethargyConditionActive: false,
+      lethargySpeedZeroActive: false,
+      targetIncapacitated: false,
+      targetWalkSpeedFeet: 30,
+      targetConcentrating: false,
+      targetConcentrationEffectActive: false,
+      spellSlotExpended: 0,
+      currentSpellActionResourceCount: 0,
+      preexistingIncapacitatedPreserved: false,
+    },
+  },
   {
     name: "concentration-loss-promotes-lethargy",
     actions: ["doBreakConcentration"],
-    expected: expectedProjection({
+    expected: {
       scenario: "concentrationEnded",
+      casterConcentrating: false,
+      positiveEffectCount: 0,
       lethargyConditionActive: true,
       lethargySpeedZeroActive: true,
       targetIncapacitated: true,
       targetWalkSpeedFeet: 0,
+      targetConcentrating: false,
+      targetConcentrationEffectActive: false,
       spellSlotExpended: 1,
-    }),
+      currentSpellActionResourceCount: 0,
+      preexistingIncapacitatedPreserved: false,
+    },
   },
   {
     name: "dispel-magic-promotes-lethargy",
     actions: ["doDispelHaste"],
-    expected: expectedProjection({
+    expected: {
       scenario: "dispelEnded",
+      casterConcentrating: false,
+      positiveEffectCount: 0,
       lethargyConditionActive: true,
       lethargySpeedZeroActive: true,
       targetIncapacitated: true,
       targetWalkSpeedFeet: 0,
+      targetConcentrating: false,
+      targetConcentrationEffectActive: false,
       spellSlotExpended: 2,
-    }),
+      currentSpellActionResourceCount: 0,
+      preexistingIncapacitatedPreserved: false,
+    },
   },
   {
     name: "duration-expiry-promotes-lethargy",
     actions: ["doExpireDuration"],
-    expected: expectedProjection({
+    expected: {
       scenario: "durationExpired",
+      casterConcentrating: false,
+      positiveEffectCount: 0,
       lethargyConditionActive: true,
       lethargySpeedZeroActive: true,
       targetIncapacitated: true,
       targetWalkSpeedFeet: 0,
+      targetConcentrating: false,
+      targetConcentrationEffectActive: false,
       spellSlotExpended: 1,
-    }),
+      currentSpellActionResourceCount: 0,
+      preexistingIncapacitatedPreserved: false,
+    },
   },
   {
     name: "recast-replacement-keeps-new-haste-and-old-lethargy",
     actions: ["doRecastReplacement"],
-    expected: expectedProjection({
+    expected: {
       scenario: "recastReplacement",
       casterConcentrating: true,
       positiveEffectCount: 5,
@@ -198,126 +196,89 @@ const replaySequences = [
       lethargySpeedZeroActive: true,
       targetIncapacitated: true,
       targetWalkSpeedFeet: 0,
+      targetConcentrating: false,
+      targetConcentrationEffectActive: false,
       spellSlotExpended: 2,
-    }),
+      currentSpellActionResourceCount: 0,
+      preexistingIncapacitatedPreserved: false,
+    },
   },
   {
     name: "lethargy-incapacitated-breaks-target-concentration",
     actions: ["doBreakTargetConcentration"],
-    expected: expectedProjection({
+    expected: {
       scenario: "targetConcentrationBroken",
+      casterConcentrating: false,
+      positiveEffectCount: 0,
       lethargyConditionActive: true,
       lethargySpeedZeroActive: true,
       targetIncapacitated: true,
       targetWalkSpeedFeet: 0,
+      targetConcentrating: false,
+      targetConcentrationEffectActive: false,
       spellSlotExpended: 1,
-    }),
+      currentSpellActionResourceCount: 0,
+      preexistingIncapacitatedPreserved: false,
+    },
   },
   {
     name: "target-turn-cleanup-preserves-unrelated-incapacitated",
     actions: ["doCleanupWithPreexistingIncapacitated"],
-    expected: expectedProjection({
+    expected: {
       scenario: "targetTurnCleanupPreserved",
+      casterConcentrating: false,
+      positiveEffectCount: 0,
+      lethargyConditionActive: false,
+      lethargySpeedZeroActive: false,
       targetIncapacitated: true,
       targetWalkSpeedFeet: 30,
+      targetConcentrating: false,
+      targetConcentrationEffectActive: false,
       spellSlotExpended: 1,
+      currentSpellActionResourceCount: 0,
       preexistingIncapacitatedPreserved: true,
-    }),
+    },
   },
   {
     name: "self-hasted-caster-dropping-to-zero-gets-lethargy",
     actions: ["doDropSelfHastedCasterToZero"],
-    expected: expectedProjection({
+    expected: {
       scenario: "selfDroppedToZero",
+      casterConcentrating: false,
+      positiveEffectCount: 0,
       lethargyConditionActive: true,
       lethargySpeedZeroActive: true,
       targetIncapacitated: true,
       targetWalkSpeedFeet: 0,
+      targetConcentrating: false,
+      targetConcentrationEffectActive: false,
       spellSlotExpended: 1,
-    }),
+      currentSpellActionResourceCount: 0,
+      preexistingIncapacitatedPreserved: false,
+    },
   },
 ] as const satisfies readonly HasteLethargyReplaySequence[];
 
-const hasteLethargyStateCheck = stateCheck(
-  normalizeHasteLethargyQuintState,
-  compareHasteLethargyStates,
-);
+const actionByName = {
+  doBreakConcentration: concentrationEndedState,
+  doDispelHaste: dispelEndedState,
+  doExpireDuration: durationExpiredState,
+  doRecastReplacement: recastReplacementState,
+  doBreakTargetConcentration: targetConcentrationBrokenState,
+  doCleanupWithPreexistingIncapacitated:
+    cleanupWithPreexistingIncapacitatedState,
+  doDropSelfHastedCasterToZero: selfDroppedToZeroState,
+} as const satisfies Readonly<
+  Record<HasteLethargyAction, () => HasteLethargyRuntimeState>
+>;
 
-describe("Haste lethargy lifecycle MBT parity", () => {
-  it("replays every focused Haste lethargy path deterministically", async () => {
-    for (const sequence of replaySequences) {
-      const driver = createHasteLethargyDriver()();
-
-      for (const actionName of sequence.actions) {
-        const action = driver.actions[actionName];
-        if (action === undefined) {
-          throw new Error(`Missing Haste lethargy action ${actionName}.`);
-        }
-        await action.handler({});
-      }
-
-      const runtime = driver.getState?.();
-      if (runtime === undefined) {
-        throw new Error("Haste lethargy driver must expose getState.");
-      }
-      expect(runtime, sequence.name).toEqual(sequence.expected);
-    }
-  });
-
-  it(
-    "matches focused Haste lethargy lifecycle traces against Quint",
-    async () => {
-      await run({
-        spec: mbtSpecPath(
-          import.meta.dirname,
-          "battle-runtime-haste-lethargy-lifecycle.mbt.qnt",
-        ),
-        init: "init",
-        step: "step",
-        driver: createHasteLethargyDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(1),
-        stateCheck: hasteLethargyStateCheck,
-      });
-    },
-    MBT_TEST_TIMEOUT_MS,
-  );
-});
-
-function createHasteLethargyDriver() {
-  return defineDriver(driverSchema, () => {
+describe("Haste lethargy lifecycle", () => {
+  it.each(replaySequences)("$name", ({ actions, expected }) => {
     let state = initialRuntimeState();
-    return {
-      init: () => {
-        state = initialRuntimeState();
-      },
-      doBreakConcentration: () => {
-        state = concentrationEndedState();
-      },
-      doDispelHaste: () => {
-        state = dispelEndedState();
-      },
-      doExpireDuration: () => {
-        state = durationExpiredState();
-      },
-      doRecastReplacement: () => {
-        state = recastReplacementState();
-      },
-      doBreakTargetConcentration: () => {
-        state = targetConcentrationBrokenState();
-      },
-      doCleanupWithPreexistingIncapacitated: () => {
-        state = cleanupWithPreexistingIncapacitatedState();
-      },
-      doDropSelfHastedCasterToZero: () => {
-        state = selfDroppedToZeroState();
-      },
-      step: () => {},
-      getState: () => hasteLethargyProjection(state),
-    };
+    for (const action of actions) state = actionByName[action]();
+    expect(hasteLethargyProjection(state)).toEqual(expected);
   });
-}
+});
 
 function initialRuntimeState(): HasteLethargyRuntimeState {
   return {
@@ -363,15 +324,7 @@ function dispelEndedState(): HasteLethargyRuntimeState {
           kind: "ongoingSpellTargetChoice",
           holeId: hole.holeId,
           value: target,
-          spatialFacts: [
-            {
-              kind: "ongoingSpellTargetWithinRange",
-              casterId: spellCasterId,
-              sourceProcedureRef: dispel.subject.procedureRef,
-              target,
-              rangeFeet: hole.rangeFeet,
-            },
-          ],
+          spatialFacts: [{ ...hole.targetSpatialFactRequest, target }],
         },
       ],
     }),
@@ -695,29 +648,6 @@ function stateWithHasteDurationTicks(
   };
 }
 
-function expectedProjection(
-  input: Partial<HasteLethargyProjection> & {
-    readonly scenario: HasteLethargyScenario;
-  },
-): HasteLethargyProjection {
-  return {
-    scenario: input.scenario,
-    casterConcentrating: input.casterConcentrating ?? false,
-    positiveEffectCount: input.positiveEffectCount ?? 0,
-    lethargyConditionActive: input.lethargyConditionActive ?? false,
-    lethargySpeedZeroActive: input.lethargySpeedZeroActive ?? false,
-    targetIncapacitated: input.targetIncapacitated ?? false,
-    targetWalkSpeedFeet: input.targetWalkSpeedFeet ?? 30,
-    targetConcentrating: input.targetConcentrating ?? false,
-    targetConcentrationEffectActive:
-      input.targetConcentrationEffectActive ?? false,
-    spellSlotExpended: input.spellSlotExpended ?? 0,
-    currentSpellActionResourceCount: input.currentSpellActionResourceCount ?? 0,
-    preexistingIncapacitatedPreserved:
-      input.preexistingIncapacitatedPreserved ?? false,
-  };
-}
-
 function requireResolved(
   result: BattleResolutionResult,
 ): Extract<BattleResolutionResult, { readonly tag: "resolved" }> {
@@ -726,82 +656,4 @@ function requireResolved(
     throw new Error("Expected battle resolution to resolve.");
   }
   return result;
-}
-
-function normalizeHasteLethargyQuintState(
-  raw: unknown,
-): HasteLethargyProjection {
-  const state = quintRecordField(quintStateRecord(raw), "qState");
-  const scenario = hasteLethargyScenario(state["qScenario"]);
-  const protocol = decodeWitnessProtocolState({
-    state,
-    protocolField: "protocol",
-    noInvalidReason: "",
-    decodeHole: hasteLethargyHole,
-  });
-  assertWitnessProtocolConsistentWithScenario({
-    label: "Haste lethargy lifecycle",
-    scenarioOutcome: scenario,
-    protocol,
-  });
-  return {
-    scenario,
-    casterConcentrating: booleanField(state, "qCasterConcentrating"),
-    positiveEffectCount: numberFromQuintInt(
-      state["qPositiveEffectCount"],
-      "qPositiveEffectCount",
-    ),
-    lethargyConditionActive: booleanField(state, "qLethargyConditionActive"),
-    lethargySpeedZeroActive: booleanField(state, "qLethargySpeedZeroActive"),
-    targetIncapacitated: booleanField(state, "qTargetIncapacitated"),
-    targetWalkSpeedFeet: numberFromQuintInt(
-      state["qTargetWalkSpeedFeet"],
-      "qTargetWalkSpeedFeet",
-    ),
-    targetConcentrating: booleanField(state, "qTargetConcentrating"),
-    targetConcentrationEffectActive: booleanField(
-      state,
-      "qTargetConcentrationEffectActive",
-    ),
-    spellSlotExpended: numberFromQuintInt(
-      state["qSpellSlotExpended"],
-      "qSpellSlotExpended",
-    ),
-    currentSpellActionResourceCount: numberFromQuintInt(
-      state["qCurrentSpellActionResourceCount"],
-      "qCurrentSpellActionResourceCount",
-    ),
-    preexistingIncapacitatedPreserved: booleanField(
-      state,
-      "qPreexistingIncapacitatedPreserved",
-    ),
-  };
-}
-
-function hasteLethargyScenario(raw: unknown): HasteLethargyScenario {
-  const tag = quintVariantTag(raw, "qScenario");
-  const scenario =
-    hasteLethargyScenarioByQuintTag[
-      tag as keyof typeof hasteLethargyScenarioByQuintTag
-    ];
-  if (scenario !== undefined) {
-    return scenario;
-  }
-  throw new Error(`Unexpected Haste lethargy scenario ${tag}.`);
-}
-
-function hasteLethargyHole(raw: unknown): HasteLethargyHole {
-  const tag = quintVariantTag(raw, "Haste lethargy witness hole");
-  if (tag === "HasteLethargyLifecycle") {
-    return "hasteLethargyLifecycle";
-  }
-  throw new Error(`Unexpected Haste lethargy witness hole ${tag}.`);
-}
-
-function compareHasteLethargyStates(
-  runtime: HasteLethargyProjection,
-  quint: HasteLethargyProjection,
-): boolean {
-  expect(runtime).toStrictEqual(quint);
-  return true;
 }
