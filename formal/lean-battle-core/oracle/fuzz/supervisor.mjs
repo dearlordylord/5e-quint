@@ -12,9 +12,9 @@ export async function crew(jobs, { workerURL, parallel, seedMilliseconds, startu
       let id, directory, seedDeadline, clock, active = null, attempt = 0, failure = null, finished = false;
       const startupStarted = performance.now(), startupDeadline = startupStarted + startupMilliseconds;
       await new Promise((over) => {
-        function fail(cause) {
+        function fail(cause, message) {
           if (failure || finished) return;
-          failure = { cause, id, checkpointDir: directory, attempt, active, seed: job.seed };
+          failure = { cause, message, id, checkpointDir: directory, attempt, active, seed: job.seed };
           clearTimeout(clock);
           child.kill("SIGKILL");
         }
@@ -80,7 +80,7 @@ export async function crew(jobs, { workerURL, parallel, seedMilliseconds, startu
           arm();
           child.send({ type: "armed", boundary: message.type, id, attempt });
         });
-        child.on("error", (error) => fail(`worker-error: ${error.message}`));
+        child.on("error", (error) => fail("worker-error", error.message));
         child.on("exit", (code, signal) => {
           clearTimeout(clock);
           if (!finished && job) done(job, null, failure ?? { cause: "worker-exit", id, checkpointDir: directory, attempt, active, code, signal });

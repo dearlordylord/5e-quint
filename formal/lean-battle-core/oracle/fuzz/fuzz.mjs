@@ -161,7 +161,7 @@ async function worker() {
 
 // ---------------------------------------------------------------- all battles
 
-/** Gives the jobs to `JOBS` processes. One that is silent for too long is killed, and its job counts as timed out. */
+/** Keeps what the checkpoint of an attempt holds: the case to replay, and the diagnostics. */
 export function preserve(job, cause, attempt) {
   const unarmedAfter = job.active === null && cause !== "command-timeout" ? attempt : undefined;
   const evidence = readCheckpoint(job.checkpointDir, job.id, attempt, { unarmedAfter }), { base, current } = evidence;
@@ -174,7 +174,11 @@ export function preserve(job, cause, attempt) {
   return { ...evidence, replayPath };
 }
 
-export function failedBattle(job, failure) {
+/** The result of a battle that gave none: `failure` is what the parent knows, `broken` the stack of a worker that caught its own exception. */
+export function failedBattle(job, failure, broken) {
+  // The cause names files, so it has no part of an exception in it.
+  if (broken) failure = { ...failure, cause: "worker-error" };
+  const said = broken ?? failure.message, detail = said ? `${said}\n` : "";
   const out = { seed: job.seed, found: [], failures: [], contents: [], words: [], end: failure.cause, steps: 0, wanted: 0, timedOut: true };
   try {
     const { base, current, replayPath } = preserve({ ...job, ...failure }, failure.cause, failure.attempt);
@@ -185,8 +189,8 @@ export function failedBattle(job, failure) {
       const attempted = current.state === "active" && current.inputs.length > 0 && !current.candidateCommitted;
       out.found.push({ independentLaw: true, sig: "termination: command-timeout", text, setup: base.setup, steps: attempted ? [...steps, { by: base.by, lines: current.inputs.flat(), inputs: current.inputs, block: current.mode !== "lines" }] : steps });
     }
-    out.failures.push({ kind: failure.cause, text: `replay ${replayPath}` });
-  } catch (error) { out.failures.push({ kind: "checkpoint-error", text: error.message }); }
+    out.failures.push({ kind: failure.cause, text: `${detail}replay ${replayPath}` });
+  } catch (error) { out.failures.push({ kind: "checkpoint-error", text: `${detail}${failure.cause}, ${error.message}` }); }
   return out;
 }
 
@@ -201,7 +205,7 @@ async function main(first, last) {
   const options = { workerURL: fileURLToPath(import.meta.url), parallel: JOBS, startupMilliseconds: STARTUP_MILLISECONDS, commandMilliseconds: COMMAND_MILLISECONDS, checkpointRoot, measurements };
   await crew(seeds, { ...options, seedMilliseconds: BATTLE_SECONDS * 1000, done: (job, r, failure) => {
     total.battles++;
-    if (!r || r.broken) r = failedBattle(job, { ...failure, cause: r?.broken ? `worker-error: ${r.broken}` : failure.cause });
+    if (!r || r.broken) r = failedBattle(job, failure, r?.broken);
     if (r.timedOut) { total.timedOut++; console.log(`${String(job.seed).padStart(6)}  ${r.end}; ${r.failures.map((f) => f.text).join("; ")}`); }
     all.push(r);
     ends[r.end] = (ends[r.end] ?? 0) + 1;

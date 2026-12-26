@@ -147,4 +147,13 @@ invalidUnarmed("rewritten committed history rejected", (base, current) => {
   base.priorSteps[0] = { by: "fighter", lines: ["dodge"], inputs: ["dodge"] };
   current.snapshot.steps = structuredClone(base.priorSteps);
 });
+// A worker that catches its own exception keeps its replay, and the report says what was thrown.
+const thrown = fresh(["end"]);
+const stack = "Error: boom/of the worker\n    at file:///some/engine.mjs:1:1";
+const broken = failedBattle({ seed: 1 }, { id: thrown.id, checkpointDir: thrown.directory, attempt: thrown.attempt, active: null }, stack);
+assert.equal(broken.end, "worker-error");
+assert.deepEqual(broken.failures.map((failure) => failure.kind), ["worker-error"]);
+assert.ok(broken.failures[0].text.startsWith(stack));
+assert.deepEqual(JSON.parse(fs.readFileSync(broken.replayPath)).inputs, [["end"]]);
+
 console.log(`Checkpoint controls passed. Committed/refused/selection boundaries, durable finding, reordered/buffered/rejected lines, malformed shapes, exact/adjacent unarmed recovery and invalid parent/phase/history rejection. Evidence ${root}`);
