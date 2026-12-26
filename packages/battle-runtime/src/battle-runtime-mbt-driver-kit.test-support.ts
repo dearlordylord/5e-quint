@@ -11,11 +11,7 @@ import {
   unitId as parseSharedUnitId,
 } from "@dnd/shared/game-facts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
-import {
-  MBT_TEST_TIMEOUT_MS,
-  mbtSpecPath,
-  positiveIntegerFromEnvironment,
-} from "@dnd/shared/mbt-runner";
+import { MBT_TEST_TIMEOUT_MS, mbtSpecPath } from "@dnd/shared/mbt-runner";
 import {
   battleActSpellPresentation,
   battleActSpellSlotPresentation,
@@ -23,7 +19,6 @@ import {
 } from "./battle-act-composition.ts";
 import {
   defineDriver,
-  run,
   stateCheck,
   transformITFValue,
 } from "@firfi/quint-connect";
@@ -191,7 +186,6 @@ export {
   ITFTuple,
   ITFVariant,
   defineDriver,
-  run,
   stateCheck,
   transformITFValue,
 };
@@ -208,8 +202,6 @@ export {
  * - BattleResolutionResult recording is battle-runtime-specific, so this kit
  *   folds the production union into the witness protocol in one place.
  */
-
-export const MBT_DEFAULT_TRACE_COUNT = 1;
 
 export const MBT_WITNESS_LAST_RESULTS = [
   "init",
@@ -269,20 +261,6 @@ export const mbtPickSchemas = {
     ...values: Values
   ) => Schema.toStandardSchemaV1(Schema.Literals(values)),
 } as const;
-
-export function mbtTraceCount(): number {
-  return (
-    positiveIntegerFromEnvironment(process.env, "MBT_TRACES") ??
-    MBT_DEFAULT_TRACE_COUNT
-  );
-}
-
-export function focusedMbtMaxSteps(domainMaxSteps: number): number {
-  return Math.min(
-    positiveIntegerFromEnvironment(process.env, "MBT_STEPS") ?? domainMaxSteps,
-    domainMaxSteps,
-  );
-}
 
 export function quintStateRecord(
   raw: unknown,
@@ -1078,7 +1056,7 @@ type ActiveFeatureSpellBenefitRouteProjection = {
 };
 type ActiveFeatureSpellBenefitSourceClassName = "sorcerer" | "wizard";
 
-export type RogueSteadyAimMbtProjection = {
+export type RogueSteadyAimProjection = {
   readonly bonusActionAvailable: boolean;
   readonly actorSpeedFeet: number;
   readonly nextAttackAdvantageActive: boolean;
@@ -1485,7 +1463,7 @@ export type RogueSteadyAimSelectedUnitIdentityReplay = {
   readonly actions: readonly RogueSteadyAimDriverAction[];
   readonly sequences: readonly SelectedUnitIdentityReplaySequence<
     RogueSteadyAimDriverAction,
-    RogueSteadyAimMbtProjection
+    RogueSteadyAimProjection
   >[];
 };
 export type SelectedUnitIdentityReplay =
@@ -6184,9 +6162,8 @@ export function createRogueSteadyAimDriver(
     let session = rogueSteadyAimBattle();
     let state = session.state;
     let steadyAimRef = rogueSteadyAimSubject(session).procedureRef;
-    let lastResult: RogueSteadyAimMbtProjection["lastResult"] = "init";
-    let lastInvalidReason: RogueSteadyAimMbtProjection["lastInvalidReason"] =
-      "";
+    let lastResult: RogueSteadyAimProjection["lastResult"] = "init";
+    let lastInvalidReason: RogueSteadyAimProjection["lastInvalidReason"] = "";
     let lastInvalidMessage = "";
 
     function reset(): void {
@@ -6302,7 +6279,7 @@ export function createRogueSteadyAimDriver(
         }
       },
       getState: () =>
-        projectRogueSteadyAimMbtState({
+        projectRogueSteadyAimState({
           state,
           steadyAimRef,
           lastResult,
@@ -8217,13 +8194,13 @@ function projectAdrenalineRushMbtState(input: {
   };
 }
 
-function projectRogueSteadyAimMbtState(input: {
+function projectRogueSteadyAimState(input: {
   readonly state: BattleState;
   readonly steadyAimRef: BattleProcedureExecutionRef;
-  readonly lastResult: RogueSteadyAimMbtProjection["lastResult"];
-  readonly lastInvalidReason: RogueSteadyAimMbtProjection["lastInvalidReason"];
+  readonly lastResult: RogueSteadyAimProjection["lastResult"];
+  readonly lastInvalidReason: RogueSteadyAimProjection["lastInvalidReason"];
   readonly lastInvalidMessage: string;
-}): RogueSteadyAimMbtProjection {
+}): RogueSteadyAimProjection {
   const snapshot = snapshotBattle(input.state);
   const actor = snapshot.combatants.find(
     (combatant) => combatant.combatantId === fighterId,

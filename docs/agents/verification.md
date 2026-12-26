@@ -83,9 +83,8 @@ prefix:
 . scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-mbt-lock.sh env PRINTED_LINE
 ```
 
-`cloudkill-area-hazard`, `zero-hit-point-mid-resolution` and `reducer-algebras`
-still call quint-connect directly. They replay 1 trace by default and read only
-some of these variables.
+`reducer-algebras` still calls quint-connect directly. It replays 1 trace by
+default and reads only some of these variables.
 
 `pnpm mbt` takes the MBT lock, fills the cache and runs every `*.mbt.test.ts`
 file of the packages. It passes its arguments to Vitest, for example `--shard=1/4`

@@ -1742,7 +1742,7 @@ function quickenedTargetListActiveEffectPublicRoute(): readonly BattleReducerRou
 
 function metamagicBattle(input?: MetamagicBattleInput): BattleRuntimeSession {
   return startBattleSessionRight({
-    battleId: battleId("battle:quickened-spell-governor-mbt"),
+    battleId: battleId("battle:quickened-spell-governor"),
     combatants: [
       characterSeed({
         combatantId: wizardId,

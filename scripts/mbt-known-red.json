@@ -8,7 +8,7 @@
   {
     "file": "packages/battle-runtime/src/reaction-interrupt-routes.mbt.test.ts",
     "test": "reaction and interrupt reducer route connectors > routes interrupt stack resume through explicit battle owners",
-    "issue": 1442,
+    "issue": 1585,
     "onlySomeSeeds": true
   },
   {
