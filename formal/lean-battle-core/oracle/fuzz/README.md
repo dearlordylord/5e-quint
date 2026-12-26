@@ -166,7 +166,9 @@ The `formal-engine-controls` job in
 checkout, full workspace setup and 15-minute ceiling. It does not depend on the
 MBT job or run a random campaign. Its `formal-engine-controls-nightly` artifact is
 uploaded on success or failure and includes the command log, per-step exits,
-source-file hashes, surviving temporary evidence and Reaction source plants.
+source-file hashes and surviving temporary evidence. A failed or cancelled job also
+uploads `formal-engine-controls-nightly-reactions`, the engines and traces of
+`.engine/reactions-*` (about 50 MB).
 The runner prints its `.work/engine-controls/run.*` directory. Deadline controls
 can replace `.work/new` and `.work/last.json`; this route is for its own checkout.
 A hard kill can interrupt receipt writing or upload, and partial logs are never a
