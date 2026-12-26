@@ -1,3 +1,4 @@
+import { appendFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
@@ -343,8 +344,8 @@ test.each(statExpectations)(
   },
 );
 
-// Each tuple's citation covers every leaf of its expected mechanics. The
-// author identifiers (holeId/label) bind repeated attachments; they are not SRD numbers.
+// Citations support rule facts; author bindings and disclosed approximations
+// remain distinct from SRD rules. Summon Dragon retains the named baseline defects.
 const expectations = [
   [
     animate,
@@ -623,7 +624,7 @@ const expectations = [
   ],
   [
     dragon,
-    "spells.md:5262–5343; KNOWN-INCORRECT BASELINE Rend scaling and missing Draconic retained",
+    "spells.md:5262–5343; KNOWN-INCORRECT BASELINE Rend scaling, Resistances, and missing Draconic retained",
     {
       ...header(
         "spawned_creature",
@@ -935,103 +936,173 @@ function* leaves(
 const objectAt = (value: unknown): Record<string | number, unknown> =>
   value as Record<string | number, unknown>;
 
-test.each(statExpectations)(
-  "$0.id: every Stat Block leaf changed/deleted is rejected or detected ($1)",
-  (record, _source, expected) => {
-    expect(record.statBlock).toEqual(expected);
-    const outcomes: { path: string; result: string }[] = [];
-    for (const path of leaves(expected)) {
-      for (const operation of ["change", "delete"]) {
-        const mutant = structuredClone(record);
-        let parent = objectAt(mutant.statBlock);
-        for (const key of path.slice(0, -1)) parent = objectAt(parent[key]);
-        const key = path.at(-1)!;
-        const old = parent[key];
-        if (operation === "delete") delete parent[key];
-        else
-          parent[key] =
-            typeof old === "number"
-              ? old + 1
-              : typeof old === "boolean"
-                ? !old
-                : `${String(old)}_mutant`;
-        const label = `${operation}:${path.join(".")}`;
-        try {
-          decodeStatBlockRecordSync(mutant);
-        } catch {
-          outcomes.push({ path: label, result: "codec-rejected" });
-          continue;
-        }
-        outcomes.push({
-          path: label,
-          result: isDeepStrictEqual(mutant.statBlock, expected)
-            ? "SURVIVED"
-            : "fidelity-assertion-red",
-        });
-      }
-    }
-    console.info(JSON.stringify({ record: record.id, outcomes }));
-    expect(outcomes.filter(({ result }) => result === "SURVIVED")).toEqual([]);
-    expect(outcomes).toHaveLength([...leaves(expected)].length * 2);
-  },
-);
+type MutationRow = {
+  operation: string;
+  path: string;
+  source: string;
+  mutantValue: unknown;
+  classification: string;
+  result:
+    | "codec-rejected"
+    | "fidelity-assertion-red"
+    | "baseline-retention-red"
+    | "SURVIVED";
+};
 
-test.each(expectations)(
-  "$0.id: every mechanics leaf changed/deleted is rejected or detected ($1)",
-  (record, _source, expected) => {
-    expect(record.mechanics).toEqual(expected);
-    let codecRejected = 0;
-    let assertionRed = 0;
-    let baselineRetentionRed = 0;
-    const survivors: string[] = [];
-    for (const path of leaves(expected)) {
-      for (const operation of ["change", "delete"]) {
-        const mutant = structuredClone(record);
-        let parent = objectAt(mutant.mechanics);
-        for (const key of path.slice(0, -1)) parent = objectAt(parent[key]);
-        const key = path.at(-1)!;
-        const old = parent[key];
-        if (operation === "delete") delete parent[key];
-        else
-          parent[key] =
-            typeof old === "number"
-              ? old + 1
-              : typeof old === "boolean"
-                ? !old
-                : `${String(old)}_mutant`;
-        try {
-          decodeSpellRecordSync(mutant);
-        } catch {
-          codecRejected++;
-          continue;
-        }
-        if (!isDeepStrictEqual(mutant.mechanics, expected)) {
-          const baselinePath =
-            record.id === "summon_dragon" &&
-            (path.join(".") === "creature.statBlock.languages" ||
-              path.join(".").startsWith("creature.statBlock.resistances.") ||
-              path
-                .join(".")
-                .startsWith(
-                  "creature.statBlock.actions.multiattacks.0.dispatches.0.count.",
-                ));
-          if (baselinePath) baselineRetentionRed++;
-          else assertionRed++;
-        } else survivors.push(`${operation}:${path.join(".")}`);
-      }
+function classification(id: string, path: string): string {
+  if (
+    id === "summon_dragon" &&
+    (path === "creature.statBlock.languages" ||
+      path.startsWith("creature.statBlock.resistances.") ||
+      path.startsWith(
+        "creature.statBlock.actions.multiattacks.0.dispatches.0.count.",
+      ))
+  )
+    return "known-incorrect-baseline-1215-1556";
+  if (/holeId|label|procedureOrdinal|resourceRefs|ordinal/.test(path))
+    return "authored-binding";
+  if (
+    id === "wall_of_force" &&
+    /maxSize|maxLengthFeet|maxHeightFeet|sphere/.test(path)
+  )
+    return "disclosed-geometry-approximation";
+  if (id === "create_food_and_water" && /phases/.test(path))
+    return "disclosed-empty-phase-placeholder";
+  return "SRD-rule";
+}
+
+function changedValue(value: unknown): unknown {
+  if (typeof value === "number") return value + 1;
+  if (typeof value === "boolean") return !value;
+  const alternatives: Record<string, string> = {
+    cha: "int",
+    int: "wis",
+    wis: "cha",
+    str: "dex",
+    dex: "con",
+    con: "str",
+    acid: "cold",
+    cold: "fire",
+    fire: "poison",
+    radiant: "necrotic",
+    poison: "psychic",
+    shared: "each",
+    each: "shared",
+  };
+  return alternatives[String(value)] ?? `${String(value)}_mutant`;
+}
+
+function audit(
+  record: unknown,
+  section: "mechanics" | "statBlock",
+  expected: unknown,
+  source: string,
+): void {
+  const root = objectAt(record);
+  expect(root[section]).toEqual(expected);
+  const id = String(root.id);
+  const rows: MutationRow[] = [];
+  const decode =
+    section === "mechanics" ? decodeSpellRecordSync : decodeStatBlockRecordSync;
+  const mutations = [...leaves(expected)].flatMap((path) => [
+    { operation: "change", path, source, value: undefined as unknown },
+    { operation: "delete", path, source, value: undefined as unknown },
+  ]);
+  const absent = (
+    path: (string | number)[],
+    value: unknown,
+    citation: string,
+  ) =>
+    mutations.push({ operation: "add-absent", path, value, source: citation });
+  if (section === "mechanics")
+    absent(
+      ["components", "materialConsumed"],
+      true,
+      `${source}; components do not state consumption`,
+    );
+  if (id === "wall_of_force")
+    absent(
+      ["initialPhase", "effects", 0, "effects", 1],
+      { kind: "force_move", movementKind: "push", distanceFeet: 5 },
+      "spells.md:5811 has no fixed distance",
+    );
+  if (id === "create_food_and_water") {
+    absent(
+      ["phases", 0, "effects", 1],
+      { kind: "create_object", maxSize: "medium", consumable: true },
+      "spells.md:1508 mass is not Medium size",
+    );
+    absent(
+      ["phases", 0, "effects", 1],
+      { kind: "create_object", maxSize: "large" },
+      "spells.md:1508 volume is not Large size",
+    );
+  }
+  if (section === "statBlock") {
+    const index = id === "stat_block_unicorn" ? 3 : 1;
+    absent(
+      ["actions", index, "procedure", "spellAttackBonus"],
+      { kind: "literal", value: 4 },
+      source,
+    );
+    if (id === "stat_block_giant_owl")
+      absent(
+        ["actions", index, "procedure", "spellSaveDc"],
+        { kind: "fixed", dc: 14 },
+        "animals.md:2963 prints no DC",
+      );
+  }
+  for (const mutation of mutations) {
+    const mutant = structuredClone(root);
+    let parent = objectAt(mutant[section]);
+    for (const key of mutation.path.slice(0, -1))
+      parent = objectAt(parent[key]);
+    const key = mutation.path.at(-1)!;
+    if (mutation.operation === "add-absent") {
+      expect(parent[key]).toBeUndefined();
+      parent[key] = mutation.value;
+    } else if (mutation.operation === "delete") delete parent[key];
+    else parent[key] = changedValue(parent[key]);
+    const kind = classification(id, mutation.path.join("."));
+    const row: MutationRow = {
+      operation: mutation.operation,
+      path: `${section}.${mutation.path.join(".")}`,
+      source: mutation.source,
+      mutantValue: mutation.operation === "delete" ? "<deleted>" : parent[key],
+      classification: kind,
+      result: "SURVIVED",
+    };
+    try {
+      decode(mutant);
+    } catch {
+      row.result = "codec-rejected";
+      rows.push(row);
+      continue;
     }
-    console.info(
-      JSON.stringify({
-        record: record.id,
-        codecRejected,
-        assertionRed,
-        baselineRetentionRed,
-        survivors,
-      }),
+    if (!isDeepStrictEqual(mutant[section], expected))
+      row.result = kind.startsWith("known-incorrect")
+        ? "baseline-retention-red"
+        : "fidelity-assertion-red";
+    rows.push(row);
+  }
+  const receipt = JSON.stringify({ record: id, rows });
+  console.info(receipt);
+  const receiptFile = process.env.DND_RECORD_MUTATION_RECEIPT_FILE;
+  if (receiptFile !== undefined)
+    appendFileSync(
+      receiptFile,
+      `${receipt}
+`,
     );
-    expect(survivors).toEqual([]);
-    expect(codecRejected + assertionRed + baselineRetentionRed).toBe(
-      [...leaves(expected)].length * 2,
-    );
-  },
+  expect(rows.filter(({ result }) => result === "SURVIVED")).toEqual([]);
+  expect(rows).toHaveLength(mutations.length);
+}
+
+test.each(statExpectations)(
+  "$0.id: per-path Stat Block mutation receipt ($1)",
+  (record, source, expected) => audit(record, "statBlock", expected, source),
+);
+test.each(expectations)(
+  "$0.id: per-path mechanics mutation receipt ($1)",
+  (record, source, expected) => audit(record, "mechanics", expected, source),
 );

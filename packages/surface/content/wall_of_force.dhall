@@ -105,7 +105,7 @@ let Effect : Type =
 let noneEffect =
       noneLeaf // { effects = None (List EffectLeaf) }
 
-let createAndPush : Effect =
+let createBarrier : Effect =
       noneEffect
         //  { kind = "composite"
             , effects = Some [ createWall ]
@@ -173,7 +173,7 @@ let wallOfForce =
           , initialPhase =
               { kind = "direct"
               , attachment = wallAttachment
-              , effects = [ createAndPush ]
+              , effects = [ createBarrier ]
               }
           , operations =
               [ { trigger = { kind = "passive" }

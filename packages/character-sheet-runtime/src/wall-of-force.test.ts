@@ -5,6 +5,13 @@
 // UNIT-IDENTITY-REPLAY: L19E-04-L5-BARRIER-WALL wall_of_force doCastWallOfForce
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import { describe, expect, it, test } from "vitest";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import {
+  buildUnitCatalog,
+  srdUnitCollection,
+} from "@dnd/surface/surface/unit-catalog";
+import { decodeSpellRecordSync } from "@dnd/surface/surface/schema";
 
 import {
   Result,
@@ -16,7 +23,6 @@ import {
   rebuildCharacterSheetFixture,
   requireSuccess,
   spellSlotLevel,
-  unitLibrary,
 } from "./test-support.test-support.ts";
 import {
   type CharacterSheetWallOfForcePlacement,
@@ -24,6 +30,44 @@ import {
 } from "./sheet-types.ts";
 
 type WallOfForceSelectedIdentityDriverAction = "doCastWallOfForce";
+
+function compiledWallCatalog(
+  transform: (record: unknown) => unknown = (record) => record,
+) {
+  const compiled = spawnSync(
+    "dhall-to-json",
+    [
+      "--omit-empty",
+      "--file",
+      fileURLToPath(
+        new URL("../../surface/content/wall_of_force.dhall", import.meta.url),
+      ),
+    ],
+    { encoding: "utf8" },
+  );
+  if (compiled.status !== 0) throw new Error(compiled.stderr);
+  const decoded = decodeSpellRecordSync(transform(JSON.parse(compiled.stdout)));
+  if (decoded.provenance.kind !== "srd-5.2.1")
+    throw new Error("Expected SRD record");
+  const corrected = {
+    ...decoded,
+    provenance: { ...decoded.provenance, kind: "srd-5.2.1" as const },
+  };
+  const built = buildUnitCatalog({
+    collections: [
+      {
+        ...srdUnitCollection,
+        units: srdUnitCollection.units.map((unit) =>
+          unit.id === corrected.id ? corrected : unit,
+        ),
+      },
+    ],
+  });
+  if (built.tag !== "ok")
+    throw new Error("Corrected Wall of Force catalog must build");
+  return built.catalog;
+}
+const unitLibrary = compiledWallCatalog();
 
 type WallOfForceSelectedIdentityProjection = {
   readonly spellId: string;
@@ -74,6 +118,69 @@ const selectedUnitIdentityReplays = [
 ] as const satisfies ReadonlyArray<SelectedUnitIdentityReplay>;
 
 describe("Character Sheet runtime / Wall of Force", () => {
+  test.each(["missing creation", "invented push", "missing ethereal block"])(
+    "rejects %s without spending a slot",
+    (corruption) => {
+      const corrupted = compiledWallCatalog((input) => {
+        const record = input as {
+          mechanics: {
+            initialPhase: { effects: unknown[] };
+            operations: { effect: { kind: string } }[];
+          };
+        };
+        if (corruption === "missing creation")
+          record.mechanics.initialPhase.effects = [{ kind: "none" }];
+        if (corruption === "invented push")
+          record.mechanics.initialPhase.effects.push({
+            kind: "force_move",
+            movementKind: "push",
+            distanceFeet: 5,
+          });
+        if (corruption === "missing ethereal block")
+          record.mechanics.operations = record.mechanics.operations.filter(
+            ({ effect }) => effect.kind !== "block_ethereal_travel",
+          );
+        return record;
+      });
+      const sheet = wallOfForceWizardSheet({
+        preparedSpells: ["wall_of_force"],
+        slots: 1,
+      });
+      const result = castWallOfForce({
+        sheet,
+        unitLibrary: corrupted,
+        placement: wallOfForcePlacement,
+        shape: wallOfForceFlatPanels,
+      });
+      expect(Result.isFailure(result)).toBe(true);
+      expect(sheet.spellSlotExpenditures).toEqual([]);
+    },
+  );
+  test("admits the actual corrected Dhall record, spends its slot, and states no push distance", () => {
+    const correctedCatalog = compiledWallCatalog();
+    const sheet = wallOfForceWizardSheet({
+      preparedSpells: ["wall_of_force"],
+      slots: 1,
+    });
+    const result = castWallOfForce({
+      sheet,
+      unitLibrary: correctedCatalog,
+      placement: wallOfForcePlacement,
+      shape: wallOfForceFlatPanels,
+    });
+    expect(
+      Result.isSuccess(result),
+      Result.isFailure(result) ? result.failure.message : "",
+    ).toBe(true);
+    const success = requireSuccess(result);
+    expect(success.sheet.spellSlotExpenditures).toEqual([
+      { spellLevel: 5, expended: 1 },
+    ]);
+    expect(success.invocation.barrier.initialCreaturePush).toEqual({
+      trigger: "wall_cuts_through_creature_space",
+      sideChoiceOwner: "caster_and_table",
+    });
+  });
   it("replays selected Unit identities deterministically", () => {
     for (const replay of selectedUnitIdentityReplays) {
       const replayedActions =
@@ -130,7 +237,6 @@ describe("Character Sheet runtime / Wall of Force", () => {
         geometryOwner: "table",
         initialCreaturePush: {
           trigger: "wall_cuts_through_creature_space",
-          distanceFeet: 5,
           sideChoiceOwner: "caster_and_table",
         },
         damageImmunity: "all_damage",
