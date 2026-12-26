@@ -66,6 +66,14 @@ describe("Surface base schemas", () => {
   }
   test("round trips valid distances and casting levels", () => {
     const range = decode(WeaponRangeSchema, { normal: 0, long: 30 });
+    const restriction = decode(GrantedSpellTargetRestrictionSchema, {
+      kind: "visible_target_within_feet",
+      feet: 30,
+      origin: "caster",
+    });
+    if (restriction.kind === "visible_target_within_feet") {
+      expectTypeOf<typeof restriction.feet>().toEqualTypeOf<DistanceFeet>();
+    }
     expectTypeOf<typeof range.normal>().toEqualTypeOf<DistanceFeet>();
     expectTypeOf<typeof range.long>().toEqualTypeOf<DistanceFeet>();
     const encodedRange = Schema.encodeSync(WeaponRangeSchema)(range);
@@ -80,6 +88,18 @@ describe("Surface base schemas", () => {
     if (typeof mode !== "string" && mode.kind === "charge_cast") {
       expectTypeOf<typeof mode.minLevel>().toEqualTypeOf<SurfaceSpellLevel>();
       expectTypeOf<typeof mode.maxLevel>().toEqualTypeOf<SurfaceSpellLevel>();
+      const encodedMode = Schema.encodeSync(SpellAccessModeSchema)(mode);
+      if (
+        typeof encodedMode !== "string" &&
+        encodedMode.kind === "charge_cast"
+      ) {
+        expectTypeOf<
+          typeof encodedMode.minLevel
+        >().toEqualTypeOf<SurfaceSpellLevel>();
+        expectTypeOf<
+          typeof encodedMode.maxLevel
+        >().toEqualTypeOf<SurfaceSpellLevel>();
+      }
     }
     for (const feet of [0, 30, Number.MAX_SAFE_INTEGER])
       for (const origin of ["caster", "spell_sensor"]) {
