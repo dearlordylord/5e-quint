@@ -75,6 +75,13 @@ const HEROES: readonly Hero[] = [
   },
   {
     classId: "class_fighter",
+    option: "option_a",
+    weapon: "weapon_greatsword",
+    name: "Greatsword",
+    grip: "two_handed",
+  },
+  {
+    classId: "class_fighter",
     option: "option_b",
     weapon: "weapon_longbow",
     name: "Longbow",
@@ -87,6 +94,14 @@ const HEROES: readonly Hero[] = [
     weapon: "weapon_spear",
     name: "Spear",
     grip: "one_handed",
+  },
+  {
+    classId: "class_monk",
+    option: "option_a",
+    weapon: "weapon_dagger",
+    name: "Dagger",
+    grip: "one_handed",
+    count: 5,
   },
   {
     classId: "class_paladin",
