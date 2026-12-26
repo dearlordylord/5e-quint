@@ -9,7 +9,7 @@ module characterSheetSpellSlotsPactSlotsMbt {
 
   type CharacterSheetSpellSlotsPactSlotsOutcome =
     | CharacterSheetSpellSlotsPactSlotsInit
-    | CharacterSheetSpellSlotsPactSlotsOrdinaryCapacityMismatchRejected
+    | CharacterSheetSpellSlotsPactSlotsOrdinaryExpenditureOverCapacityRejected
     | CharacterSheetSpellSlotsPactSlotsPactExpenditureOverCapacityRejected
     | CharacterSheetSpellSlotsPactSlotsShortRestRestoresPactSlotsOnly
     | CharacterSheetSpellSlotsPactSlotsShortRestArcaneRecoveryRefundsOrdinarySpellSlot
@@ -129,10 +129,10 @@ module characterSheetSpellSlotsPactSlotsMbt {
       0,
     )
 
-  action doRejectMismatchedOrdinarySpellSlotCapacity = all {
+  action doRejectOrdinarySpellSlotExpenditureOverCapacity = all {
     qState.replayIndex == 0,
     recordProjection(
-      CharacterSheetSpellSlotsPactSlotsOrdinaryCapacityMismatchRejected,
+      CharacterSheetSpellSlotsPactSlotsOrdinaryExpenditureOverCapacityRejected,
       false,
       "Spell Slot state does not match build capacity for level 1.",
       ordinarySlotExpendedOverCapacity,
@@ -290,7 +290,7 @@ module characterSheetSpellSlotsPactSlotsMbt {
   }
 
   action step = any {
-    doRejectMismatchedOrdinarySpellSlotCapacity,
+    doRejectOrdinarySpellSlotExpenditureOverCapacity,
     doRejectPactSlotExpenditureOverCapacity,
     doShortRestRestoresPactSlotsOnly,
     doShortRestArcaneRecoveryRefundsOrdinarySpellSlot,

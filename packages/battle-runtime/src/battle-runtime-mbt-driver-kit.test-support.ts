@@ -1839,6 +1839,7 @@ export function createBattleRuntimeRouteDriver() {
       damageFill: (damage: BattleHole) => BattleFill,
       taken: readonly BattleProcedureExecutionRef[] = [],
     ): void {
+      // Issue #1516: the Sneak Attack choice answer's routeEvents are dropped.
       const decided = withAttackDamageUseDecisions(
         { state, subject, fills },
         taken,

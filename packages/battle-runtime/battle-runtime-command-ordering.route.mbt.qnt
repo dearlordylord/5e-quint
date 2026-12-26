@@ -96,8 +96,9 @@ module battleRuntimeCommandOrderingRouteMbt {
     )
 
   // spells.md, "Command": "The target spends its turn moving away from you by
-  // the fastest available means." The movement takes the action and ends the
-  // turn, as in battle-runtime-command-option-next-turn.mbt.qnt.
+  // the fastest available means." No action is spent: the creature moves up to
+  // its Speed and its turn ends. This spec only matches a route event owned by
+  // the action economy.
   pure def fleeCompelledMovementRoute: List[ReducerRouteEvent] =
     List(
       routeResolveBattleSubject(
