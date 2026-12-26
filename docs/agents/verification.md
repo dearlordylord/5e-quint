@@ -48,8 +48,9 @@ of these variables.
 
 `pnpm mbt` takes the MBT lock, fills the cache and runs every `*.mbt.test.ts`
 file of the packages. It passes its arguments to Vitest, for example `--shard=1/4`
-or a file name. `MBT_WORKERS` sets the number of workers, 2 by default. The files
-of a worker share their imported modules
+or a file name. If a spec doesn't compile, it stops before any test.
+`MBT_WORKERS` sets the number of workers, 2 by default. The files of a worker
+share their imported modules
 ([vitest.mbt.config.ts](../../vitest.mbt.config.ts)), so a file must restore the
 globals and the shared state that it changes. To see whether a failure depends on
 other files, compare the run with one that has `--isolate` and the same

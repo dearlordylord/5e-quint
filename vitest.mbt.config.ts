@@ -11,7 +11,7 @@ export default defineConfig({
     include: ["packages/*/src/**/*.mbt.test.ts"],
     isolate: false,
     maxConcurrency: 1,
-    maxWorkers: process.env["MBT_WORKERS"] ?? 2,
+    maxWorkers: process.env["MBT_WORKERS"] || 2,
     pool: "forks",
   },
 });
