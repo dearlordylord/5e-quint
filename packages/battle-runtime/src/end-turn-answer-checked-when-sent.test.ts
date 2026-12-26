@@ -1,0 +1,401 @@
+// End Turn can ask several questions at once. Each answer is checked when it
+// is sent: a wrong one is refused while the other question is still open, and
+// the open questions stay as they were. Kept, it would make every later answer
+// wrong and the battle could not go on (#1476).
+import { describe, expect, test } from "vitest";
+import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import {
+  requireResolved,
+  wizardSpellcasting,
+} from "./battle-runtime.test-support.ts";
+import { type CombatantId, combatantId } from "./identity.ts";
+import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
+import type {
+  BattleFill,
+  BattleHole,
+  BattleResolutionResult,
+  BattleState,
+} from "./battle-state-execution.ts";
+import type { BattleSubject } from "./battle-subjects.ts";
+import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
+import {
+  acidArrowUnitId,
+  holdPersonUnitId,
+  rayOfEnfeeblementUnitId,
+  saveGatedConditionWithRepeatUnitId,
+  spellCasterId,
+  spellTargetId,
+} from "./unit-profile-admission-catalog.test-support.ts";
+import {
+  attackRollFill,
+  damageRollFillWithGroups,
+  requireCombatant,
+  requireHole,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
+import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
+import {
+  savingThrowOutcomeFill,
+  spellAct,
+  spellTargetFill,
+  spellTargetListFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
+import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
+import {
+  endTurn,
+  resolveBattleSubject,
+} from "./unit-profile-admission.test-support.ts";
+
+const OUTSIDE_D4 = "filled die roll 9 is outside d4";
+const WRONG_COUNT = "filled dice count does not match current phase";
+
+type RolledDiceHole = Extract<BattleHole, { readonly kind: "rolledDice" }>;
+type SaveHole = Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>;
+
+const endTurnOf = (actorId: CombatantId): BattleSubject => ({
+  tag: "runtimeCommand",
+  actorId,
+  command: "endTurn",
+});
+
+function endedTurn(state: BattleState): BattleState {
+  return requireResolved(endTurn({ state, actorId: currentActorId(state) }))
+    .state;
+}
+
+function openHoles(result: BattleResolutionResult): readonly BattleHole[] {
+  if (result.tag !== "needsHoles" || result.frontier.kind !== "holes") {
+    throw new Error(`Expected questions, got ${JSON.stringify(result)}.`);
+  }
+  return result.frontier.holes;
+}
+
+/** Answers each question of an act as it comes. */
+function settles(
+  state: BattleState,
+  subject: BattleSubject,
+  answer: (hole: BattleHole) => BattleFill,
+  fills: readonly BattleFill[] = [],
+): BattleState {
+  const result = resolveBattleSubject({ state, subject, fills });
+  if (result.tag !== "needsHoles") return requireResolved(result).state;
+  const [hole] = openHoles(result);
+  if (hole === undefined) throw new Error("Expected a question.");
+  return settles(state, subject, answer, [...fills, answer(hole)]);
+}
+
+/** The target fails each save it is asked for. */
+const failsSave = (targetId: CombatantId) => (hole: SaveHole) =>
+  savingThrowOutcomeFill(hole, [
+    { targetId, succeeded: false, withoutRoll: true },
+  ]);
+
+/** Casts the spell at the target: it hits, and the target fails each save. */
+function casts(
+  session: BattleRuntimeSession,
+  spellId: string,
+  slotLevel: number,
+  targetId: CombatantId,
+): BattleState {
+  const act = spellAct({ session, spellId, slotLevel });
+  const casterId = act.subject.actorId;
+  return settles(session.state, act.subject, (hole) => {
+    if (hole.kind === "targetChoice")
+      return spellTargetFill(hole, spellId, casterId, targetId);
+    if (hole.kind === "spellTargetList")
+      return spellTargetListFill(hole, casterId, spellId, [targetId]);
+    if (hole.kind === "attackRoll")
+      return attackRollFill(hole, {
+        total: 18,
+        naturalD20: 12,
+        rollMode: hole.rollMode ?? "normal",
+      });
+    if (hole.kind === "rolledDice")
+      return damageRollFillWithGroups(hole, [[1, 1, 1, 1]]);
+    if (hole.kind === "savingThrowOutcome") return failsSave(targetId)(hole);
+    throw new Error(`Unexpected ${hole.kind}.`);
+  });
+}
+
+/** Ends the target's turn: it fails each save it is asked for. */
+function endsItsTurn(state: BattleState, targetId: CombatantId): BattleState {
+  return settles(state, endTurnOf(targetId), (hole) => {
+    if (hole.kind === "savingThrowOutcome") return failsSave(targetId)(hole);
+    throw new Error(`Unexpected ${hole.kind}.`);
+  });
+}
+
+const SHARED_TARGET = combatantId("end-turn-answer-shared-target");
+
+/**
+ * The caster and a second caster (the fixture's target), then the shared
+ * target, in the order of their turns.
+ */
+function twoCasters(
+  first: readonly string[],
+  second: readonly string[],
+  slots: readonly { readonly spellLevel: 1 | 2 | 3; readonly count: number }[],
+) {
+  const session = spellBattle({
+    preparedSpells: first.map(spellRecord),
+    spellSlots: slots,
+    targetSpellcasting: wizardSpellcasting({
+      preparedSpells: second.map(spellRecord),
+      spellSlots: slots,
+    }),
+    extraTargetIds: [SHARED_TARGET],
+    extraTargetHp: 40,
+    extraTargetMaxHp: 40,
+  });
+  const on = (state: BattleState) =>
+    battleRuntimeSessionForTest({ state, context: session.context });
+  return { session, on };
+}
+
+/** The End Turn of the creature, sent with these answers. */
+function endTurnAnswers(state: BattleState, targetId: CombatantId) {
+  const resolve = (fills: readonly BattleFill[]) =>
+    resolveBattleSubject({ state, subject: endTurnOf(targetId), fills });
+  const hp = (after: BattleState) =>
+    Number(requireCombatant(after, targetId).hp);
+  return { state, resolve, hp, asked: openHoles(resolve([])) };
+}
+
+/** Two casters hit one creature with Acid Arrow before its turn ends. */
+function twoAcidArrows() {
+  const { session, on } = twoCasters(
+    [acidArrowUnitId],
+    [acidArrowUnitId],
+    [{ spellLevel: 2, count: 1 }],
+  );
+  const first = endedTurn(casts(session, acidArrowUnitId, 2, SHARED_TARGET));
+  const second = casts(on(first), acidArrowUnitId, 2, SHARED_TARGET);
+  const answers = endTurnAnswers(endedTurn(second), SHARED_TARGET);
+  const rolls = answers.asked.filter(
+    (hole): hole is RolledDiceHole => hole.kind === "rolledDice",
+  );
+  const [one, other] = rolls;
+  if (one === undefined || other === undefined || rolls.length !== 2) {
+    throw new Error("Expected the two 2d4 of acid.");
+  }
+  return { ...answers, one, other };
+}
+
+/**
+ * The spell's save at the end of each turn, and Acid Arrow's acid, at the
+ * end of one turn.
+ */
+function saveAndAcid(spellId: string) {
+  const session = spellBattle({
+    preparedSpells: [spellRecord(spellId), spellRecord(acidArrowUnitId)],
+    spellSlots: [{ spellLevel: 2, count: 2 }],
+    targetHp: 100,
+    targetMaxHp: 100,
+  });
+  const held = endedTurn(casts(session, spellId, 2, spellTargetId));
+  const stillHeld = endsItsTurn(held, spellTargetId);
+  const burning = casts(
+    battleRuntimeSessionForTest({ state: stillHeld, context: session.context }),
+    acidArrowUnitId,
+    2,
+    spellTargetId,
+  );
+  const answers = endTurnAnswers(endedTurn(burning), spellTargetId);
+  expect(answers.asked.map((hole) => hole.kind).sort()).toEqual([
+    "rolledDice",
+    "savingThrowOutcome",
+  ]);
+  return {
+    ...answers,
+    save: requireHole(answers.asked, "savingThrowOutcome"),
+    acid: requireHole(answers.asked, "rolledDice"),
+  };
+}
+
+describe("a wrong die at End Turn, beside another roll", () => {
+  test("a roll outside the die is refused when sent first, and the rolls stay open", () => {
+    const { resolve, one, other } = twoAcidArrows();
+    expect(resolve([damageRollFillWithGroups(one, [[9, 9]])])).toMatchObject({
+      tag: "invalid",
+      message: OUTSIDE_D4,
+    });
+    expect(
+      openHoles(resolve([damageRollFillWithGroups(one, [[2, 2]])])),
+    ).toEqual([other]);
+  });
+
+  test("a roll outside the die is refused when sent last", () => {
+    const { resolve, one, other } = twoAcidArrows();
+    expect(
+      resolve([
+        damageRollFillWithGroups(one, [[2, 2]]),
+        damageRollFillWithGroups(other, [[9, 9]]),
+      ]),
+    ).toMatchObject({ tag: "invalid", message: OUTSIDE_D4 });
+  });
+
+  test("the wrong count of dice is refused when sent first and when sent last", () => {
+    const { state, resolve, one, other, hp } = twoAcidArrows();
+    expect(resolve([damageRollFillWithGroups(one, [[2]])])).toMatchObject({
+      tag: "invalid",
+      message: WRONG_COUNT,
+    });
+    expect(
+      resolve([
+        damageRollFillWithGroups(one, [[2, 2]]),
+        damageRollFillWithGroups(other, [[2, 2, 2]]),
+      ]),
+    ).toMatchObject({ tag: "invalid", message: WRONG_COUNT });
+    const after = requireResolved(
+      resolve([
+        damageRollFillWithGroups(one, [[2, 2]]),
+        damageRollFillWithGroups(other, [[3, 1]]),
+      ]),
+    ).state;
+    expect(hp(after)).toBe(hp(state) - 8);
+  });
+});
+
+/** A save for another creature, and a save for two. */
+const wrongTargets = (hole: SaveHole, targetId: CombatantId) => [
+  savingThrowOutcomeFill(hole, [
+    { targetId: spellCasterId, succeeded: false, withoutRoll: true },
+  ]),
+  savingThrowOutcomeFill(hole, [
+    { targetId, succeeded: false, withoutRoll: true },
+    { targetId: spellCasterId, succeeded: false, withoutRoll: true },
+  ]),
+];
+
+describe.each([
+  { spell: "Ray of Enfeeblement", spellId: rayOfEnfeeblementUnitId },
+  { spell: "Hold Person", spellId: holdPersonUnitId },
+])("$spell's save for the wrong creatures, beside a roll", ({ spellId }) => {
+  test("is refused when sent first, and both questions stay open", () => {
+    const { resolve, save, acid } = saveAndAcid(spellId);
+    for (const wrong of wrongTargets(save, spellTargetId)) {
+      expect(resolve([wrong])).toMatchObject({ tag: "invalid" });
+      expect(resolve([wrong])).toMatchObject({
+        message: expect.stringMatching(/target/u),
+      });
+    }
+    expect(
+      openHoles(resolve([damageRollFillWithGroups(acid, [[2, 2]])])),
+    ).toEqual([save]);
+  });
+
+  test("is refused when sent last, and the right save then ends the turn", () => {
+    const { state, resolve, hp, save, acid } = saveAndAcid(spellId);
+    const roll = damageRollFillWithGroups(acid, [[2, 2]]);
+    for (const wrong of wrongTargets(save, spellTargetId)) {
+      expect(resolve([roll, wrong])).toMatchObject({ tag: "invalid" });
+    }
+    const after = requireResolved(
+      resolve([roll, failsSave(spellTargetId)(save)]),
+    ).state;
+    expect(hp(after)).toBe(hp(state) - 4);
+    expect(currentActorId(after)).not.toBe(spellTargetId);
+  });
+});
+
+describe("two saves at End Turn, asked at once", () => {
+  /** Ray of Enfeeblement from one caster and Hold Person from the other. */
+  function enfeebledAndHeld() {
+    const { session, on } = twoCasters(
+      [rayOfEnfeeblementUnitId],
+      [holdPersonUnitId],
+      [{ spellLevel: 2, count: 1 }],
+    );
+    const enfeebled = endedTurn(
+      casts(session, rayOfEnfeeblementUnitId, 2, SHARED_TARGET),
+    );
+    const held = endedTurn(
+      casts(on(enfeebled), holdPersonUnitId, 2, SHARED_TARGET),
+    );
+    const answers = endTurnAnswers(held, SHARED_TARGET);
+    const saves = answers.asked.filter(
+      (hole): hole is SaveHole => hole.kind === "savingThrowOutcome",
+    );
+    const [one, other] = saves;
+    if (one === undefined || other === undefined || saves.length !== 2) {
+      throw new Error("Expected the two saves.");
+    }
+    return { ...answers, one, other };
+  }
+
+  test("a save for the wrong creatures is refused when sent first, and the other stays open", () => {
+    const { resolve, one, other } = enfeebledAndHeld();
+    for (const hole of [one, other]) {
+      for (const wrong of wrongTargets(hole, SHARED_TARGET)) {
+        expect(resolve([wrong])).toMatchObject({ tag: "invalid" });
+      }
+    }
+    expect(openHoles(resolve([failsSave(SHARED_TARGET)(one)]))).toEqual([
+      other,
+    ]);
+  });
+
+  test("a save for the wrong creatures is refused when sent last", () => {
+    const { resolve, one, other } = enfeebledAndHeld();
+    for (const wrong of wrongTargets(other, SHARED_TARGET)) {
+      expect(resolve([failsSave(SHARED_TARGET)(one), wrong])).toMatchObject({
+        tag: "invalid",
+      });
+    }
+    const after = requireResolved(
+      resolve([failsSave(SHARED_TARGET)(one), failsSave(SHARED_TARGET)(other)]),
+    ).state;
+    expect(currentActorId(after)).not.toBe(SHARED_TARGET);
+  });
+});
+
+describe("the saves that damage at End Turn asks for", () => {
+  /**
+   * spells.md, Hideous Laughter: "At the end of each of its turns and each
+   * time it takes damage, it makes another Wisdom saving throw." Two Acid
+   * Arrows end at once on a laughing creature.
+   */
+  function laughingAndBurning() {
+    const { session, on } = twoCasters(
+      [saveGatedConditionWithRepeatUnitId, acidArrowUnitId],
+      [acidArrowUnitId],
+      [
+        { spellLevel: 1, count: 1 },
+        { spellLevel: 2, count: 1 },
+      ],
+    );
+    const laughing = endedTurn(
+      casts(session, saveGatedConditionWithRepeatUnitId, 1, SHARED_TARGET),
+    );
+    const roundTwo = endsItsTurn(endedTurn(laughing), SHARED_TARGET);
+    const first = endedTurn(
+      casts(on(roundTwo), acidArrowUnitId, 2, SHARED_TARGET),
+    );
+    const second = endedTurn(
+      casts(on(first), acidArrowUnitId, 2, SHARED_TARGET),
+    );
+    const answers = endTurnAnswers(second, SHARED_TARGET);
+    const initial = answers.asked.map((hole) =>
+      hole.kind === "savingThrowOutcome"
+        ? failsSave(SHARED_TARGET)(hole)
+        : damageRollFillWithGroups(requireHole([hole], "rolledDice"), [[2, 2]]),
+    );
+    const repeats = openHoles(answers.resolve(initial)).filter(
+      (hole): hole is SaveHole => hole.kind === "savingThrowOutcome",
+    );
+    return { ...answers, initial, repeats };
+  }
+
+  test("a save for the wrong creatures is refused when sent first, and the other stays open", () => {
+    const { resolve, initial, repeats } = laughingAndBurning();
+    const [one, other] = repeats;
+    if (one === undefined || other === undefined || repeats.length !== 2) {
+      throw new Error(`Expected two saves, got ${JSON.stringify(repeats)}.`);
+    }
+    for (const wrong of wrongTargets(one, SHARED_TARGET)) {
+      expect(resolve([...initial, wrong])).toMatchObject({ tag: "invalid" });
+    }
+    expect(
+      openHoles(resolve([...initial, failsSave(SHARED_TARGET)(one)])),
+    ).toEqual([other]);
+  });
+});
