@@ -34,11 +34,11 @@ import {
   casterId,
   dyingTargetTemporaryHp,
   recordResolvedState,
-  requireHole,
   spareTheDyingAct,
   spareTheDyingBattle,
   targetId,
 } from "./healing-stabilization.test-support.ts";
+import { requireHole } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 
 type ZeroHitPointStabilizationRouteProjection = {

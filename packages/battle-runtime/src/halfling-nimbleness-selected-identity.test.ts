@@ -28,6 +28,7 @@ import {
   movementFill,
   requireHole,
   startBattleRight,
+  testMovementPath,
 } from "./battle-runtime.test-support.ts";
 import {
   battleAttackExecutionScopeRefForProcedureRef,
@@ -220,7 +221,7 @@ defineSelectedIdentityReplayWitness({
         {
           projectionAfter: {
             traversalAccepted: true,
-            acceptedMovementSpentFeet: 10,
+            acceptedMovementSpentFeet: 15,
             occupiedStopRejected: false,
             missingProfileRejected: false,
             sameSizeRejected: false,
@@ -454,28 +455,37 @@ function resolveMovement(
     subject,
     fills: [
       movementFill(hole, {
-        distanceFeet: 10,
+        ...walkAcrossBlocker(input.destination),
         provokedOpportunityAttacks: [],
-        creatureSpaceTraversal: walkAcrossBlocker(input.destination),
       }),
     ],
   });
 }
 
-/** The table's report of a walk through the blocker's space. */
+/**
+ * The table's report of a walk through the blocker's space: its first 5 feet
+ * are that space, which is Difficult Terrain.
+ */
 function walkAcrossBlocker(
   destination: Parameters<typeof resolveMovement>[1]["destination"],
+  distanceFeet = 10,
 ) {
   const crossing = crossesSpaceOf(blockerId).creatureSpaceTraversal;
   if (crossing === undefined) {
     throw new Error("Expected a creature-space crossing.");
   }
   return {
-    ...crossing,
-    occupiedSpaces: [
-      { occupantId: blockerId, positionId: occupiedPositionId },
-    ] as const,
-    destination,
+    path: testMovementPath(
+      { distanceFeet: 5, difficultTerrain: "tableTerrain" },
+      { distanceFeet: distanceFeet - 5 },
+    ),
+    creatureSpaceTraversal: {
+      ...crossing,
+      occupiedSpaces: [
+        { occupantId: blockerId, positionId: occupiedPositionId },
+      ] as const,
+      destination,
+    },
   };
 }
 
@@ -542,9 +552,8 @@ function observeMovementRouteResult(
     subject,
     fills: [
       movementFill(hole, {
-        distanceFeet: input.distanceFeet ?? 10,
+        ...walkAcrossBlocker(input.destination, input.distanceFeet),
         provokedOpportunityAttacks: input.provokedOpportunityAttacks ?? [],
-        creatureSpaceTraversal: walkAcrossBlocker(input.destination),
       }),
     ],
   });

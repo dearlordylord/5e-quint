@@ -239,13 +239,17 @@ defineSelectedIdentityReplayWitness({
                 subject: preserveLifeAct(preserveLifeBattle()).subject,
               }),
             );
-            recordInvalidResult(
+            expect(
               resolveBattleSubject({
                 state,
                 subject: preserveLifeAct(preserveLifeBattle()).subject,
                 fills: [],
               }),
-            );
+            ).toMatchObject({
+              tag: "invalid",
+              reason: "staleSubject",
+              message: "Magic Action healing has no resource uses remaining.",
+            });
             return projectBattleState(state, "rejectMissingResource");
           },
         },
@@ -276,7 +280,7 @@ defineSelectedIdentityReplayWitness({
             expect(discoverBattleActCandidates(state)).not.toContainEqual(
               expect.objectContaining({ subject: act.subject }),
             );
-            recordInvalidResult(
+            expect(
               resolveBattleSubject({
                 state,
                 subject: act.subject,
@@ -286,7 +290,11 @@ defineSelectedIdentityReplayWitness({
                   ]),
                 ],
               }),
-            );
+            ).toMatchObject({
+              tag: "invalid",
+              reason: "staleSubject",
+              message: "Magic Action healing is no longer available.",
+            });
             return projectBattleState(state, "rejectMissingMagicAction");
           },
         },
