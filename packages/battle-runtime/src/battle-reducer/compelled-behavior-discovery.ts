@@ -133,6 +133,7 @@ export function compelledMovementHole(
           actorId,
           battleObserverSenses,
           option === "flee" ? sourceId : undefined,
+          false,
         )
       : null;
   return hole === null
