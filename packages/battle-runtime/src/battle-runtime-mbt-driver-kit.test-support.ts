@@ -5245,6 +5245,7 @@ export function createExtraAttackDriver(
       },
       doResolveFirstExtraAttackMiss: resolveAttackMiss,
       doMoveBetweenExtraAttackSlots: () => {
+        recordExtraAttackBoundaryFromState(state, currentUnitId);
         subject = moveSubject();
         const result = resolveBattleSubject({ state, subject, fills: [] });
         if (result.tag !== "needsHoles") {

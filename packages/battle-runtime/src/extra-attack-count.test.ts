@@ -1,10 +1,10 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.attack-action-attack-count-scaling
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay extra-attack-count-scaling barbarian_extra_attack fighter_extra_attack monk_extra_attack paladin_extra_attack ranger_extra_attack
-// UNIT-IDENTITY-REPLAY: extra-attack-count-scaling barbarian_extra_attack doResolveFirstExtraAttackMiss doResolveSecondExtraAttackMiss
-// UNIT-IDENTITY-REPLAY: extra-attack-count-scaling fighter_extra_attack doResolveFirstExtraAttackMiss doResolveSecondExtraAttackMiss
-// UNIT-IDENTITY-REPLAY: extra-attack-count-scaling monk_extra_attack doResolveFirstExtraAttackMiss doResolveSecondExtraAttackMiss
-// UNIT-IDENTITY-REPLAY: extra-attack-count-scaling paladin_extra_attack doResolveFirstExtraAttackMiss doResolveSecondExtraAttackMiss
-// UNIT-IDENTITY-REPLAY: extra-attack-count-scaling ranger_extra_attack doResolveFirstExtraAttackMiss doResolveSecondExtraAttackMiss
+// UNIT-IDENTITY-REPLAY: extra-attack-count-scaling barbarian_extra_attack doResolveFirstExtraAttackMiss doMoveBetweenExtraAttackSlots doResolveSecondExtraAttackMiss
+// UNIT-IDENTITY-REPLAY: extra-attack-count-scaling fighter_extra_attack doResolveFirstExtraAttackMiss doMoveBetweenExtraAttackSlots doResolveSecondExtraAttackMiss
+// UNIT-IDENTITY-REPLAY: extra-attack-count-scaling monk_extra_attack doResolveFirstExtraAttackMiss doMoveBetweenExtraAttackSlots doResolveSecondExtraAttackMiss
+// UNIT-IDENTITY-REPLAY: extra-attack-count-scaling paladin_extra_attack doResolveFirstExtraAttackMiss doMoveBetweenExtraAttackSlots doResolveSecondExtraAttackMiss
+// UNIT-IDENTITY-REPLAY: extra-attack-count-scaling ranger_extra_attack doResolveFirstExtraAttackMiss doMoveBetweenExtraAttackSlots doResolveSecondExtraAttackMiss
 import { describe, expect, it } from "vitest";
 
 import {
@@ -33,13 +33,14 @@ const extraAttackSelectedIdentitySequences = [
     name: "extra-attack-slot-spent-without-action-cost",
     actions: [
       "doResolveFirstExtraAttackMiss",
+      "doMoveBetweenExtraAttackSlots",
       "doResolveSecondExtraAttackMiss",
     ],
     expected: {
       skeletonHp: 13,
       actionAvailable: false,
       extraAttackSlotsAvailable: 0,
-      movementSpentFeet: 0,
+      movementSpentFeet: 5,
       lastResult: "resolved",
       lastInvalidReason: "",
     },
@@ -56,6 +57,7 @@ const selectedUnitIdentityReplays = [
     driver: "extraAttack",
     actions: [
       "doResolveFirstExtraAttackMiss",
+      "doMoveBetweenExtraAttackSlots",
       "doResolveSecondExtraAttackMiss",
     ],
     sequences: [...extraAttackSelectedIdentitySequences],
@@ -66,6 +68,7 @@ const selectedUnitIdentityReplays = [
     driver: "extraAttack",
     actions: [
       "doResolveFirstExtraAttackMiss",
+      "doMoveBetweenExtraAttackSlots",
       "doResolveSecondExtraAttackMiss",
     ],
     sequences: [...extraAttackSelectedIdentitySequences],
@@ -76,6 +79,7 @@ const selectedUnitIdentityReplays = [
     driver: "extraAttack",
     actions: [
       "doResolveFirstExtraAttackMiss",
+      "doMoveBetweenExtraAttackSlots",
       "doResolveSecondExtraAttackMiss",
     ],
     sequences: [...extraAttackSelectedIdentitySequences],
@@ -86,6 +90,7 @@ const selectedUnitIdentityReplays = [
     driver: "extraAttack",
     actions: [
       "doResolveFirstExtraAttackMiss",
+      "doMoveBetweenExtraAttackSlots",
       "doResolveSecondExtraAttackMiss",
     ],
     sequences: [...extraAttackSelectedIdentitySequences],
@@ -96,6 +101,7 @@ const selectedUnitIdentityReplays = [
     driver: "extraAttack",
     actions: [
       "doResolveFirstExtraAttackMiss",
+      "doMoveBetweenExtraAttackSlots",
       "doResolveSecondExtraAttackMiss",
     ],
     sequences: [...extraAttackSelectedIdentitySequences],
