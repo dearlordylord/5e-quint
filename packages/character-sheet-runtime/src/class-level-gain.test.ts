@@ -8,7 +8,11 @@ import {
   type CharacterBuild,
   type CharacterBuildClassLevelGain,
 } from "@dnd/character-creation-runtime";
-import { statBlockId, unitId } from "@dnd/shared/game-facts";
+import {
+  characterClassLevel,
+  statBlockId,
+  unitId,
+} from "@dnd/shared/game-facts";
 import { Hp, resourceCount, spellSlotLevel } from "@dnd/shared/types";
 import {
   buildFor,
@@ -25,7 +29,10 @@ import {
   rebuildCharacterSheet,
   retainCharacterSheet,
   type CharacterSheet,
+  type CharacterSheetInput,
 } from "./index.ts";
+import { createClassLevelPathBuild } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
+import { warlockLevelPathScenario } from "../../character-creation-runtime/src/warlock-level-path-scenario.test-support.ts";
 import {
   completeSupportedProgressionDraft,
   testProgression,
@@ -38,6 +45,7 @@ import type { StoredCharacterSheet } from "./stored-character-sheet.ts";
 import {
   CLASS_CANTRIP_CHOICE_KEY,
   CLASS_PREPARED_SPELL_CHOICE_KEY,
+  CLASS_SUBCLASS_CHOICE_KEY,
 } from "../../character-creation-runtime/src/phase1-manifest.ts";
 import { parseCharacterProgressionShape } from "../../character-creation-runtime/src/character-progression-algebra.ts";
 import { druidWarlockCircleLandBookBuild } from "./test-support.test-support.ts";
@@ -79,12 +87,19 @@ function listGain(build: CharacterBuild): CharacterBuildClassLevelGain {
   };
 }
 
-function woundedSheet(build: CharacterBuild): CharacterSheet {
+function woundedSheet(
+  build: CharacterBuild,
+  choices: Pick<
+    CharacterSheetInput,
+    "druidCircleLand" | "druidWildShapeKnownFormStatBlockIds"
+  > = {},
+): CharacterSheet {
   return success(
     rebuildCharacterSheet({
       characterId: characterSheetId("character:gain-carry"),
       build,
       unitLibrary,
+      ...choices,
       currentHp: Hp(3),
       tempHp: Hp(4),
       hitPointMaximumReduction: Hp(2),
@@ -536,6 +551,244 @@ describe("gaining a class level on a live Character Sheet", () => {
       expect(sheet).toStrictEqual(snapshot);
     },
   );
+
+  test("first Wild Shape acquisition requires four eligible forms and preserves wounded play state", () => {
+    const sheet = woundedSheet(buildFor("druid", 1));
+    const snapshot = structuredClone(sheet);
+    const input = { sheet, levelGain: listGain(sheet.build), unitLibrary };
+    const forms = ["rat", "cat", "frog", "weasel"].map((name) =>
+      statBlockId(`stat_block_${name}`),
+    );
+    expect(advanceCharacterSheetClassLevel(input)).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        message: expect.stringContaining("all 4 distinct beast forms"),
+      },
+    });
+    for (const [invalid, message] of [
+      [
+        [forms[0], forms[0], forms[2], forms[3]],
+        "must match the Druid's known-form count",
+      ],
+      [
+        [...forms.slice(0, 3), statBlockId("stat_block_missing")],
+        "require available Stat Blocks",
+      ],
+      [[...forms.slice(0, 3), statBlockId("stat_block_owl")], "Fly"],
+      [
+        [...forms.slice(0, 3), statBlockId("stat_block_brown_bear")],
+        "Challenge",
+      ],
+    ] as const) {
+      expect(
+        advanceCharacterSheetClassLevel({
+          ...input,
+          druidWildShapeKnownFormStatBlockIds: invalid,
+        }),
+      ).toMatchObject({
+        _tag: "Failure",
+        failure: { message: expect.stringContaining(message) },
+      });
+      expect(sheet).toStrictEqual(snapshot);
+    }
+    const gained = success(
+      advanceCharacterSheetClassLevel({
+        ...input,
+        druidWildShapeKnownFormStatBlockIds: forms,
+      }),
+    );
+    expect(gained.druidWildShapeKnownForms).toEqual({ statBlockIds: forms });
+    const { druidWildShapeKnownForms: _forms, ...retained } = playFacts(gained);
+    expect(retained).toStrictEqual(playFacts(snapshot));
+    expect(sheet).toStrictEqual(snapshot);
+    expect(
+      success(
+        parseCharacterSheet(
+          success(retainCharacterSheet({ sheet: gained, unitLibrary })),
+          unitLibrary,
+        ),
+      ),
+    ).toStrictEqual(gained);
+  });
+
+  test("Circle of the Land acquisition requires its first land without replacing the known forms", () => {
+    const sheet = woundedSheet(buildFor("druid", 2), {
+      druidWildShapeKnownFormStatBlockIds: ["rat", "cat", "frog", "weasel"].map(
+        (name) => statBlockId(`stat_block_${name}`),
+      ),
+    });
+    const snapshot = structuredClone(sheet);
+    const levelGain: CharacterBuildClassLevelGain = {
+      ...listGain(sheet.build),
+      gainedChoices: [
+        {
+          kind: "unitChoice",
+          featureUnitId: unitId("class_druid"),
+          choiceKey: CLASS_SUBCLASS_CHOICE_KEY,
+          optionIds: [
+            creationChoiceOptionId("subclass_druid_circle_of_the_land"),
+          ],
+        },
+      ],
+    };
+    const input = { sheet, levelGain, unitLibrary };
+    expect(advanceCharacterSheetClassLevel(input)).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        message: expect.stringContaining(
+          "Choose druidCircleLandChoice at the level gain",
+        ),
+      },
+    });
+    expect(sheet).toStrictEqual(snapshot);
+    const gained = success(
+      advanceCharacterSheetClassLevel({
+        ...input,
+        druidCircleLandChoice: "polar",
+      }),
+    );
+    expect(gained.druidCircleLand).toEqual({ land: "polar" });
+    const { druidCircleLand: _land, ...retained } = playFacts(gained);
+    expect(retained).toStrictEqual(playFacts(snapshot));
+    expect(sheet).toStrictEqual(snapshot);
+  });
+
+  test("known-form growth adds two forms, refuses replacements, and leaves every other played fact intact", () => {
+    const forms = ["rat", "cat", "frog", "weasel", "wolf", "ape"].map((name) =>
+      statBlockId(`stat_block_${name}`),
+    );
+    const sheet = woundedSheet(buildFor("druid", 7), {
+      druidCircleLand: { land: "polar" },
+      druidWildShapeKnownFormStatBlockIds: forms,
+    });
+    const snapshot = structuredClone(sheet);
+    const levelGain: CharacterBuildClassLevelGain = {
+      ...listGain(sheet.build),
+      gainedChoices: [
+        {
+          kind: "feat",
+          featureUnitId: unitId("druid_ability_score_improvement_l4"),
+          grantLevel: characterClassLevel(8),
+          selectedFeatUnitId: unitId("feat_ability_score_improvement"),
+          abilityScoreIncreaseOptionId: creationChoiceOptionId(
+            "ability_score:con:+2:max20",
+          ),
+        },
+      ],
+    };
+    const input = { sheet, levelGain, unitLibrary };
+    const expanded = [
+      ...forms,
+      statBlockId("stat_block_lizard"),
+      statBlockId("stat_block_owl"),
+    ];
+    for (const [choices, message] of [
+      [{}, "all 8 distinct beast forms"],
+      [
+        { druidWildShapeKnownFormStatBlockIds: forms },
+        "must match the Druid's known-form count",
+      ],
+      [
+        {
+          druidWildShapeKnownFormStatBlockIds: [
+            ...expanded.slice(1),
+            statBlockId("stat_block_badger"),
+          ],
+        },
+        "replaces no known form",
+      ],
+      [
+        { druidCircleLandChoice: "temperate" },
+        "later changes require a Long Rest",
+      ],
+    ] as const) {
+      expect(
+        advanceCharacterSheetClassLevel({ ...input, ...choices }),
+      ).toMatchObject({
+        _tag: "Failure",
+        failure: { message: expect.stringContaining(message) },
+      });
+      expect(sheet).toStrictEqual(snapshot);
+    }
+    const gained = success(
+      advanceCharacterSheetClassLevel({
+        ...input,
+        druidWildShapeKnownFormStatBlockIds: expanded,
+      }),
+    );
+    expect(gained.druidWildShapeKnownForms).toEqual({ statBlockIds: expanded });
+    const { druidWildShapeKnownForms: _beforeForms, ...before } =
+      playFacts(snapshot);
+    const { druidWildShapeKnownForms: _afterForms, ...after } =
+      playFacts(gained);
+    expect(after).toStrictEqual(before);
+    expect(sheet).toStrictEqual(snapshot);
+  });
+
+  test("a Fiend reaching level 10 must choose non-Force resilience and keeps its Pact spending and wounds", () => {
+    const base = woundedSheet(
+      createClassLevelPathBuild(warlockLevelPathScenario, unitLibrary, 9),
+    );
+    if (base.spellSlotExpenditures === undefined)
+      throw new Error("Expected Warlock slot state");
+    const sheet: CharacterSheet = {
+      ...base,
+      pactSlotExpenditure: { expended: resourceCount(1) },
+    };
+    const snapshot = structuredClone(sheet);
+    const levelGain = success(
+      warlockLevelGain({
+        unitLibrary,
+        classUnitId: classId("warlock"),
+        hitPointRule: { tag: "fixedHigherLevelGain" },
+        gainedInvocations: [],
+        pactMagic: {
+          gainedCantrips: [unitId("mage_hand")],
+          gainedPreparedSpells: [],
+        },
+      }),
+    );
+    const input = { sheet, levelGain, unitLibrary };
+    expect(advanceCharacterSheetClassLevel(input)).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        message: expect.stringContaining(
+          "Choose fiendishResilienceDamageType at the level gain",
+        ),
+      },
+    });
+    expect(
+      advanceCharacterSheetClassLevel({
+        ...input,
+        fiendishResilienceDamageType: "force",
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        message:
+          "Fiendish Resilience damage type must be a non-Force damage type.",
+      },
+    });
+    expect(sheet).toStrictEqual(snapshot);
+    const gained = success(
+      advanceCharacterSheetClassLevel({
+        ...input,
+        fiendishResilienceDamageType: "cold",
+      }),
+    );
+    expect(gained.fiendishResilience).toEqual({ damageType: "cold" });
+    const { fiendishResilience: _resilience, ...retained } = playFacts(gained);
+    expect(retained).toStrictEqual(playFacts(snapshot));
+    expect(sheet).toStrictEqual(snapshot);
+    expect(
+      success(
+        parseCharacterSheet(
+          success(retainCharacterSheet({ sheet: gained, unitLibrary })),
+          unitLibrary,
+        ),
+      ),
+    ).toStrictEqual(gained);
+  });
 
   test("a rejected build gain exposes the same advancement code and cause to SDK callers", () => {
     const sheet = woundedSheet(buildFor("fighter", 2));
