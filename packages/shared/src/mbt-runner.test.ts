@@ -1,3 +1,5 @@
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { run } from "@firfi/quint-connect";
@@ -177,5 +179,79 @@ describe("runMbt", () => {
     expect(report).toHaveBeenCalledWith(
       expect.stringContaining("Reproduce from the repository root: QUINT_SEED"),
     );
+  });
+
+  describe("with MBT_REACH_FILE", () => {
+    function reachFile() {
+      const directory = mkdtempSync(path.join(tmpdir(), "mbt-reach-"));
+      onTestFinished(() => {
+        rmSync(directory, { recursive: true });
+      });
+      const file = path.join(directory, "reach.jsonl");
+      vi.stubEnv("MBT_REACH_FILE", file);
+      return file;
+    }
+
+    /** Each trace takes only `add`, with the amount 5. */
+    function takesAdd(tracesReplayed: number) {
+      vi.mocked(run).mockImplementation(async ({ driver, stateCheck }) => {
+        for (let trace = 0; trace < tracesReplayed; trace += 1) {
+          const { actions } = await driver();
+          stateCheck?.deserializeState({});
+          await actions["add"]?.handler({ amount: 5 });
+          stateCheck?.deserializeState({});
+        }
+        return { tracesReplayed, seed: "0x1" };
+      });
+    }
+
+    const replayAdd = (added: unknown[]) =>
+      runMbt({
+        spec: "sample.mbt.qnt",
+        maxSteps: 3,
+        driver: () => ({
+          actions: {
+            add: {
+              picks: {},
+              handler: (picks: unknown) => {
+                added.push(picks);
+              },
+            },
+            remove: { picks: {}, handler: () => {} },
+          },
+        }),
+        stateCheck: { deserializeState: () => 0, compareState: () => true },
+      });
+
+    it("records the driver's actions and those that a trace took", async () => {
+      const file = reachFile();
+      takesAdd(4);
+      const added: unknown[] = [];
+      await replayAdd(added);
+      await replayAdd(added);
+      expect(added).toEqual(Array.from({ length: 8 }, () => ({ amount: 5 })));
+      const record = {
+        file: "packages/shared/src/mbt-runner.test.ts",
+        actions: ["add", "remove"],
+        reached: ["add"],
+      };
+      expect(
+        readFileSync(file, "utf8")
+          .trimEnd()
+          .split("\n")
+          .map((line): unknown => JSON.parse(line)),
+      ).toEqual([record, record]);
+    });
+
+    it("records nothing for a call that fails", async () => {
+      const file = reachFile();
+      const report = vi.spyOn(console, "error").mockReturnValue(undefined);
+      onTestFinished(() => {
+        report.mockRestore();
+      });
+      takesAdd(3);
+      await expect(replayAdd([])).rejects.toThrow("but replayed 3");
+      expect(existsSync(file)).toBe(false);
+    });
   });
 });
