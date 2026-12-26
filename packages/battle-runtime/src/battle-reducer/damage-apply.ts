@@ -394,11 +394,24 @@ function battleStateAfterCombatantConcentrationBreak(input: {
   readonly priorConcentration: BattleConcentration;
   readonly priorCombatant: BattleCreatureState;
 }): BattleState {
-  const broken = breakCombatantConcentration(
+  const ownExpiringEffects = input.priorCombatant.activeEffects.filter(
+    (effect) =>
+      concentrationBrokenEffectFrom(
+        effect,
+        input.combatantId,
+        input.priorConcentration,
+      ),
+  );
+  const broken = withOwnSpellEndTargetStates(
     input.state,
-    input.state.combatants,
     input.combatantId,
-    input.priorConcentration,
+    ownExpiringEffects,
+    breakCombatantConcentration(
+      input.state,
+      input.state.combatants,
+      input.combatantId,
+      input.priorConcentration,
+    ),
   );
   const brokenFlySpeedGrantEffects = broken.grantedFlightEndFallCleanupFrames
     .map((frame) => frame.endedGrant)
@@ -406,24 +419,18 @@ function battleStateAfterCombatantConcentrationBreak(input: {
     .map((grant) => grant.effect);
   const priorFrames = grantedFlightEndFallCleanupFramesForExpiredEffects(
     input.priorCombatant.combatantId,
-    input.priorCombatant.activeEffects
-      .filter((effect) =>
-        concentrationBrokenEffectFrom(
-          effect,
-          input.combatantId,
-          input.priorConcentration,
-        ),
-      )
-      .filter(
-        (effect) =>
-          !brokenFlySpeedGrantEffects.some((ended) => ended === effect),
-      ),
+    ownExpiringEffects.filter(
+      (effect) => !brokenFlySpeedGrantEffects.some((ended) => ended === effect),
+    ),
     broken.value.get(input.priorCombatant.combatantId)?.activeEffects ?? [],
   );
   const brokenState = battleStateWithFlySpeedGrantEndFallCleanupFrames(
     {
       ...input.state,
       combatants: broken.value,
+      objectOutlines: input.state.objectOutlines.filter(
+        (outline) => outline.expiresAt.combatantId !== input.combatantId,
+      ),
     },
     [...broken.grantedFlightEndFallCleanupFrames, ...priorFrames],
   );
@@ -444,6 +451,32 @@ function battleStateAfterCombatantConcentrationBreak(input: {
       broken.spellEndTargetStatePromotionIds,
     ),
   );
+}
+
+/**
+ * The drop to 0 Hit Points took the creature's own effects of its spell, so a
+ * spell that it cast on itself leaves its end state here (Haste's lethargy).
+ */
+function withOwnSpellEndTargetStates(
+  state: BattleState,
+  combatantId: CombatantId,
+  ownExpiringEffects: readonly BattleActiveEffect[],
+  broken: BreakCombatantConcentrationResult,
+): BreakCombatantConcentrationResult {
+  const combatant = broken.value.get(combatantId);
+  if (combatant === undefined) return broken;
+  return {
+    ...broken,
+    value: new Map(broken.value).set(
+      combatantId,
+      battleCreatureWithSpellEndTargetStatePromotions({
+        state,
+        combatant,
+        expiringEffects: ownExpiringEffects,
+        timing: END_OF_NEXT_TURN_DURING_TURN,
+      }),
+    ),
+  };
 }
 
 export function resolveBattleConcentrationDamage(input: {
@@ -1477,13 +1510,20 @@ export function finishAttackDamageApplication(
   input: AttackDamageApplication,
   afterDamage: BattleState,
 ): BattleState {
+  const riders = input.attackDamageRiders.map((rider) => ({
+    ...rider,
+    attackerId: input.attackerId,
+  }));
   return normalizeBattleGrapples(
     recordAttackDamageUnitsUsed(
-      battleAfterHitRidersWithDamage(input, afterDamage),
-      input.attackDamageRiders.map((rider) => ({
-        ...rider,
+      stateAfterFrostsChill({
+        state: battleAfterHitRidersWithDamage(input, afterDamage),
         attackerId: input.attackerId,
-      })),
+        targetId: input.targetId,
+        riders,
+        damageAmount: Number(input.damageAmount),
+      }),
+      riders,
       input.weaponDamageDiceRollChoice === undefined
         ? []
         : [
@@ -1575,10 +1615,14 @@ export function recordAttackDamageUnitsUsed(
   ) {
     return state;
   }
+  const spent = stateWithGiantAncestryDamageUsesSpent(
+    state,
+    attackDamageRiders,
+  );
   return {
-    ...state,
+    ...spent,
     currentTurnResources: {
-      ...state.currentTurnResources,
+      ...spent.currentTurnResources,
       attackDamageRidersUsedThisTurn: [
         ...state.currentTurnResources.attackDamageRidersUsedThisTurn,
         ...attackDamageRiders.map((rider) => ({
@@ -1961,6 +2005,10 @@ function applyDamageToZeroHitPointCreature(
 }
 
 import type { HpDamageProjection } from "./battle-runtime-protocol.ts";
+import {
+  stateAfterFrostsChill,
+  stateWithGiantAncestryDamageUsesSpent,
+} from "./giant-ancestry-after-hit.ts";
 
 export function hpDamageProjection(
   combatant: BattleCreatureState,

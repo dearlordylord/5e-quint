@@ -27,6 +27,7 @@ import { discoverBattleActCandidates } from "./battle-execution-composition.ts";
 import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
 import { battleReducerRouteEventsForDiscoveredAct } from "./battle-reducer/reducer-route.ts";
 import { supportedSpellInvocationRef } from "./battle-reducer/spells-invocation-ref.ts";
+import { spellCastingCost } from "./spell-casting-cost.ts";
 import { spellEffectProcedureSource } from "./identity.ts";
 import type {
   BattleAreaId,
@@ -608,6 +609,34 @@ export function battleProcedureSourceName(
   return isCharacterBattleCreatureState(source)
     ? characterFeatureName(source, context, procedureRef)
     : statBlockProcedureName(state, context, sourceId, procedureRef);
+}
+
+/**
+ * The name of the source behind a use, and for a spell also what this casting
+ * spends, so two castings of one spell never read the same.
+ */
+export function battleUseSourceName(
+  { state, context }: BattleRuntimeSession,
+  actorId: CombatantId,
+  useRef: BattleProcedureExecutionRef,
+): string | undefined {
+  const name = battleProcedureSourceName(state, context, actorId, useRef);
+  const invocation = spellPresentationInvocationForProcedure(
+    state,
+    context,
+    actorId,
+    useRef,
+  );
+  if (
+    name === undefined ||
+    invocation === undefined ||
+    invocation.procedure === "spawnedCompanionLifecycle"
+  )
+    return name;
+  const cost = spellCastingCost(
+    supportedSpellInvocationRef(invocation, state.combatants.get(actorId)),
+  );
+  return cost === undefined ? name : `${name} (${cost})`;
 }
 
 /** The item in somebody's hand whose own activation this procedure is, such as a potion. */

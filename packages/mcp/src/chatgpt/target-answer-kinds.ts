@@ -24,3 +24,23 @@ export function targetAnswerKinds(
     ...(bond ?? []).map(({ kind }) => kind),
   ];
 }
+
+/** What a familiar's touch asks of the target, beside the familiar's own fact. */
+export function touchDeliveryAnswerKinds(
+  hole: Pick<
+    TargetChoiceHole,
+    | "requiresKnownWillingTarget"
+    | "asksWhetherTargetIsWilling"
+    | "requiresSpiritDecision"
+  >,
+): readonly string[] {
+  return [
+    ...(hole.requiresKnownWillingTarget === true ||
+    hole.asksWhetherTargetIsWilling === true
+      ? ["spellTargetKnownWilling"]
+      : []),
+    ...(hole.requiresSpiritDecision === true
+      ? ["spellTargetSpiritDecision"]
+      : []),
+  ];
+}

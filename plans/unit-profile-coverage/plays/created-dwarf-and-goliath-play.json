@@ -35,11 +35,14 @@
       "by": "difference",
       "unitId": "species_goliath_giant_ancestry",
       "place": "sheet",
+      "profileIds": [
+        "character-creation.species-ancestry-benefit-choice"
+      ],
       "withRecord": [
         {
           "unitId": "species_goliath_giant_ancestry",
           "name": "Giant Ancestry",
-          "benefit": "Fire's Burn",
+          "benefit": "Cloud's Jaunt",
           "instruction": "No Battle runs this benefit yet. The table applies it and counts its uses: as many as the character's Proficiency Bonus, all of them back after a Long Rest."
         }
       ],

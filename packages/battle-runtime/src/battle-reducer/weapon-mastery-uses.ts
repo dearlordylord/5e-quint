@@ -49,6 +49,7 @@ import {
   type TriggeredUseBodyEntry,
 } from "./triggered-use-stage.ts";
 import { weaponMasteryToppleSavingThrowHole } from "./weapon-mastery-topple-hole.ts";
+import { hillsTumbleDamageDealtEntry } from "./hills-tumble.ts";
 import {
   WEAPON_MASTERY_PUSH_SUPPORT_PROFILE,
   WEAPON_MASTERY_SLOW_SUPPORT_PROFILE,
@@ -308,41 +309,65 @@ function toppleUseEntry(
 }
 
 /**
- * Slow when the attack deals damage to the creature it hit. Damage of 0, or a
- * participant the damage removed, offers nothing.
+ * Slow and Hill's Tumble when the attack deals damage to the creature it hit.
+ * Damage of 0, or a participant the damage removed, offers nothing.
  */
 export function resolveWeaponMasteryDamageDealtUses(
   input: WeaponMasteryUseInput & { readonly damageAmount: number },
 ): WeaponMasteryUsesResult<object> {
   const point = damageDealtPoint(input.attackRollHoleId);
-  const offered = offeredDamageDealtUse(input, point);
   const result = resolveTriggeredUsesAtPoint({
     state: input.state,
     fills: input.fills,
     point,
-    entries:
-      offered === null
-        ? []
-        : [
-            triggeredUseEntry(offered.use, () => ({
-              followUps: [],
-              run: (state) => ({
-                tag: "ok",
-                state: applyWeaponMasterySlowAfterDamage({
-                  state,
-                  attacker: offered.attacker,
-                  target: offered.target,
-                  attack: input.attack,
-                  grantedBy: input.grantedBy,
-                  damageAmount: input.damageAmount,
-                }),
-                shovePushes: [],
-                movedCreatureIds: [],
-              }),
-            })),
-          ],
+    entries: damageDealtEntries(input, point),
   });
   return result.tag === "ok" ? { tag: "ok", state: result.state } : result;
+}
+
+function damageDealtEntries(
+  input: WeaponMasteryUseInput & { readonly damageAmount: number },
+  point: BattleAttackOutcomePoint,
+): readonly TriggeredUseBodyEntry[] {
+  const attacker = participantAfterDamage(input.state, input.attacker);
+  const target = participantAfterDamage(input.state, input.target);
+  if (attacker === null || target === null || input.damageAmount <= 0) {
+    return [];
+  }
+  const masteryUse = offeredWeaponMasteryUse(
+    { ...input, attacker, target },
+    WEAPON_MASTERY_SLOW_SUPPORT_PROFILE,
+    point,
+  );
+  const tumble = hillsTumbleDamageDealtEntry({
+    state: input.state,
+    attacker,
+    target,
+    point,
+  });
+  return [
+    ...(masteryUse === null
+      ? []
+      : [
+          triggeredUseEntry(masteryUse, () => ({
+            followUps: [],
+            run: (state) => ({
+              tag: "ok",
+              state: applyWeaponMasterySlowAfterDamage({
+                state,
+                attacker,
+                target,
+                attack: input.attack,
+                grantedBy: input.grantedBy,
+                damageAmount: input.damageAmount,
+              }),
+              shovePushes: [],
+              movedCreatureIds: [],
+            }),
+          })),
+        ]),
+    ...(tumble === null ? [] : [tumble]),
+  ];
 }
 
 type VexWeaponAttack = Pick<
@@ -419,13 +444,16 @@ export function stateAfterVexDamage({
   };
 }
 
-/** Whether the attack's damage-dealt point offers a use (Slow) for this damage. */
+/**
+ * Whether the attack's damage-dealt point offers a use (Slow, Hill's Tumble)
+ * for this damage.
+ */
 export function weaponMasteryDamageDealtUseOffered(
   input: WeaponMasteryUseInput & { readonly damageAmount: number },
 ): boolean {
   return (
-    offeredDamageDealtUse(input, damageDealtPoint(input.attackRollHoleId)) !==
-    null
+    damageDealtEntries(input, damageDealtPoint(input.attackRollHoleId)).length >
+    0
   );
 }
 
@@ -433,28 +461,6 @@ function damageDealtPoint(
   attackRollHoleId: BattleHoleId,
 ): BattleAttackOutcomePoint {
   return { attackRollHoleId, outcome: "attackDamageDealt" };
-}
-
-/** The use offered at the damage-dealt point, with the participants it acts on. */
-function offeredDamageDealtUse(
-  input: WeaponMasteryUseInput & { readonly damageAmount: number },
-  point: BattleAttackOutcomePoint,
-): {
-  readonly use: OfferedWeaponMasteryUse;
-  readonly attacker: BattleCreatureState;
-  readonly target: BattleCreatureState;
-} | null {
-  const attacker = participantAfterDamage(input.state, input.attacker);
-  const target = participantAfterDamage(input.state, input.target);
-  if (attacker === null || target === null || input.damageAmount <= 0) {
-    return null;
-  }
-  const use = offeredWeaponMasteryUse(
-    { ...input, attacker, target },
-    WEAPON_MASTERY_SLOW_SUPPORT_PROFILE,
-    point,
-  );
-  return use === null ? null : { use, attacker, target };
 }
 
 /**

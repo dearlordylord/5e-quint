@@ -23,6 +23,7 @@ import type {
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-nick
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.combat-turn-start-heroic-inspiration
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.giant-ancestry-after-hit
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura unit-feature.emanation-aura-radius
 import { d20TestFeatureDieOwnUse } from "@dnd/surface/surface/mechanics-admission";
 import {
@@ -101,6 +102,7 @@ import type {
   RestChoiceResistanceFacts,
   RestChoiceResistanceHoleId,
   SpeciesLineageChoiceMechanics,
+  SpeciesAncestryBenefitId,
   SpellDamageRollAbilityModifierMechanics,
   SpellSaveProtectedCreaturesMechanics,
   Skill,
@@ -185,6 +187,7 @@ export const ATTACK_ACTION_AREA_SAVE_DAMAGE_REPLACEMENT_SUPPORT_PROFILE =
   "attackActionAreaSaveDamageReplacement";
 export const D20_TEST_NATURAL_ONE_REROLL_SUPPORT_PROFILE =
   "d20TestNaturalOneReroll";
+export const GIANT_ANCESTRY_AFTER_HIT_SUPPORT_PROFILE = "giantAncestryAfterHit";
 export const PASSIVE_SAVING_THROW_ROLL_MODE_SUPPORT_PROFILE =
   "passiveSavingThrowRollMode";
 export const PASSIVE_ABILITY_CHECK_ROLL_MODE_SUPPORT_PROFILE =
@@ -358,14 +361,23 @@ export type BattleUnitSupportProfileSourceFacts = (
   | {
       readonly draconicAncestryDamageType: DraconicAncestryDamageType;
       readonly speciesLineageId?: never;
+      readonly giantAncestryBenefitId?: never;
     }
   | {
       readonly speciesLineageId: BattleSpeciesLineageId;
       readonly draconicAncestryDamageType?: never;
+      readonly giantAncestryBenefitId?: never;
+    }
+  | {
+      /** The Giant Ancestry benefit a Goliath chose. */
+      readonly giantAncestryBenefitId: SpeciesAncestryBenefitId;
+      readonly draconicAncestryDamageType?: never;
+      readonly speciesLineageId?: never;
     }
   | {
       readonly draconicAncestryDamageType?: never;
       readonly speciesLineageId?: never;
+      readonly giantAncestryBenefitId?: never;
     }
 ) & { readonly restChoices?: RestChoiceResistanceFacts };
 const BARDIC_INSPIRATION_DIE_TIERS = [
@@ -459,6 +471,7 @@ export const BATTLE_UNIT_SUPPORT_PROFILES = [
   WEAPON_MASTERY_NICK_SUPPORT_PROFILE,
   TACTICAL_MASTER_REPLACEMENT_SUPPORT_PROFILE,
   ZERO_HIT_POINT_REPLACEMENT_SUPPORT_PROFILE,
+  GIANT_ANCESTRY_AFTER_HIT_SUPPORT_PROFILE,
 ] as const;
 export type PassiveRangedAttackRollBonusProfile = {
   readonly bonus: 2;
@@ -541,6 +554,28 @@ export type AttackActionAreaSaveDamageReplacementProfile = {
 export type BattleAttackActionAreaSaveDamageReplacementSupportProfile = {
   readonly kind: typeof ATTACK_ACTION_AREA_SAVE_DAMAGE_REPLACEMENT_SUPPORT_PROFILE;
   readonly breath: AttackActionAreaSaveDamageReplacementProfile;
+};
+/**
+ * What a Giant Ancestry benefit does when its Goliath hits with an attack roll
+ * and deals damage: more damage, which may lower the target's Speed until the
+ * start of the Goliath's next turn, or the Prone condition.
+ */
+export type GiantAncestryAfterHitProfile =
+  | {
+      readonly kind: "extraDamage";
+      readonly damage: {
+        readonly dice: 1;
+        readonly dieSize: 6 | 10;
+        readonly damageType: "cold" | "fire";
+      };
+      readonly speedReductionFeet: 0 | 10;
+    }
+  | { readonly kind: "prone"; readonly targetSizeAtMost: "large" };
+export type BattleGiantAncestryAfterHitSupportProfile = {
+  readonly kind: typeof GIANT_ANCESTRY_AFTER_HIT_SUPPORT_PROFILE;
+  /** The benefit's name, such as Fire's Burn. */
+  readonly name: string;
+  readonly afterHit: GiantAncestryAfterHitProfile;
 };
 export type D20TestNaturalOneRerollProfile = {
   readonly optional: true;
@@ -1492,6 +1527,7 @@ export type BattleUnitSupportProfile =
   | BattlePaladinSacredWeaponSupportProfile
   | BattlePaladinDivineSenseSupportProfile
   | BattleHuntersPreySupportProfile
+  | BattleGiantAncestryAfterHitSupportProfile
   | BattleAttackRollDefenseSupportProfile
   | BattleRogueSteadyAimSupportProfile
   | BattlePotentCantripSupportProfile
@@ -1516,6 +1552,7 @@ export type BattleUnitSupportProfile =
       | "initiativeProficiencyAndSwap"
       | "attackRollMissToHitReplacement"
       | "attackActionAreaSaveDamageReplacement"
+      | "giantAncestryAfterHit"
       | "d20TestNaturalOneReroll"
       | "passiveSavingThrowRollMode"
       | "passiveAbilityCheckRollMode"
@@ -2181,6 +2218,13 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
   if (attackActionAreaSaveDamageReplacementSupport !== null) {
     supportProfiles.push(attackActionAreaSaveDamageReplacementSupport);
   }
+
+  supportProfiles.push(
+    ...battleGiantAncestryAfterHitSupportsForUnit(
+      input.unit,
+      input.sourceFacts,
+    ),
+  );
 
   const atomicSpeciesTraitProcedure = Match.value(
     admitAtomicSpeciesTraitProcedure(input.unit),
@@ -4235,6 +4279,65 @@ export function battleAttackActionAreaSaveDamageReplacementSupportForUnit(input:
         kind: ATTACK_ACTION_AREA_SAVE_DAMAGE_REPLACEMENT_SUPPORT_PROFILE,
         breath: profile.breath,
       };
+}
+
+/**
+ * The Giant Ancestry benefit a Goliath chose, if a battle runs it: one that
+ * acts when the Goliath hits with an attack roll and deals damage (SRD 5.2.1
+ * character-origins.md, Goliath).
+ */
+function battleGiantAncestryAfterHitSupportsForUnit(
+  unit: AuthoredUnitSource,
+  sourceFacts: BattleUnitSupportProfileSourceFacts | undefined,
+): readonly BattleGiantAncestryAfterHitSupportProfile[] {
+  if (
+    unit.kind !== "species_trait" ||
+    unit.mechanics.family !== "species_ancestry_benefit_choice"
+  ) {
+    return [];
+  }
+  const chosen = unit.mechanics.options.find(
+    (option) => option.id === sourceFacts?.giantAncestryBenefitId,
+  );
+  if (chosen === undefined || !("afterHit" in chosen)) return [];
+  return [giantAncestryAfterHitSupport(chosen.displayName, chosen.afterHit)];
+}
+
+type GiantAncestryAfterHitSource = Extract<
+  Extract<
+    Extract<
+      AuthoredUnitSource,
+      { readonly kind: "species_trait" }
+    >["mechanics"],
+    { readonly family: "species_ancestry_benefit_choice" }
+  >["options"][number],
+  { readonly afterHit: unknown }
+>["afterHit"];
+
+function giantAncestryAfterHitSupport(
+  name: string,
+  afterHit: GiantAncestryAfterHitSource,
+): BattleGiantAncestryAfterHitSupportProfile {
+  return {
+    kind: GIANT_ANCESTRY_AFTER_HIT_SUPPORT_PROFILE,
+    name,
+    afterHit:
+      "condition" in afterHit
+        ? {
+            kind: "prone",
+            targetSizeAtMost: afterHit.condition.targetSizeAtMost,
+          }
+        : {
+            kind: "extraDamage",
+            damage: {
+              dice: afterHit.damage.dice.dice,
+              dieSize: afterHit.damage.dice.dieSize,
+              damageType: afterHit.damage.damageType,
+            },
+            speedReductionFeet:
+              "speed" in afterHit ? afterHit.speed.change.feet : 0,
+          },
+  };
 }
 
 export function battleD20TestNaturalOneRerollSupportForUnit(
