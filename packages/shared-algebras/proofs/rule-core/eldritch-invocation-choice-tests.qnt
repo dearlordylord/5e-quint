@@ -31,10 +31,28 @@ module eldritch_invocation_choice_tests {
   pure val levelTwo = Set(armorOfShadows, pactOfTheBlade, devilsSight)
   pure val levelFive = Set(armorOfShadows, pactOfTheBlade, devilsSight, eldritchMind, thirstingBlade)
 
-  run countsFollowTheTable_test =
-    assert([1, 2, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 17, 18, 20]
-      .foldl([], (counts, level) => counts.append(invocationCount(level)))
-      == [1, 3, 3, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10])
+  run countsFollowTheTable_test = all {
+    assert(invocationCount(1) == 1),
+    assert(invocationCount(2) == 3),
+    assert(invocationCount(3) == 3),
+    assert(invocationCount(4) == 3),
+    assert(invocationCount(5) == 5),
+    assert(invocationCount(6) == 5),
+    assert(invocationCount(7) == 6),
+    assert(invocationCount(8) == 6),
+    assert(invocationCount(9) == 7),
+    assert(invocationCount(10) == 7),
+    assert(invocationCount(11) == 7),
+    assert(invocationCount(12) == 8),
+    assert(invocationCount(13) == 8),
+    assert(invocationCount(14) == 8),
+    assert(invocationCount(15) == 9),
+    assert(invocationCount(16) == 9),
+    assert(invocationCount(17) == 9),
+    assert(invocationCount(18) == 10),
+    assert(invocationCount(19) == 10),
+    assert(invocationCount(20) == 10),
+  }
 
   run gainsInvocations_test = all {
     assert(gainInvocations(options, 1, Set(), [armorOfShadows], KeepInvocations) == InvocationsAccepted(Set(armorOfShadows))),
@@ -79,6 +97,18 @@ module eldritch_invocation_choice_tests {
     assert(gainInvocations(options, 1, Set(), [devilsSight], KeepInvocations) == InvocationsRejected),
     assert(gainInvocations(options, 5, Set(armorOfShadows, pactOfTheChain, devilsSight), [eldritchMind, thirstingBlade], KeepInvocations) == InvocationsRejected),
   }
+
+  run rejectsAReplacementWithAnUnmetPrerequisite_test = all {
+    // Thirsting Blade needs level 5.
+    assert(gainInvocations(options, 3, levelTwo, [], ReplaceInvocation({ removed: armorOfShadows, added: thirstingBlade })) == InvocationsRejected),
+    // It also needs Pact of the Blade, which this Warlock lacks.
+    assert(gainInvocations(options, 5, Set(armorOfShadows, pactOfTheChain, devilsSight, eldritchMind, repellingBlast(eldritchBlast)), [],
+        ReplaceInvocation({ removed: armorOfShadows, added: thirstingBlade }))
+      == InvocationsRejected),
+  }
+
+  run rejectsAnUnknownInvocation_test =
+    assert(gainInvocations(options, 1, Set(), [plain(99)], KeepInvocations) == InvocationsRejected)
 
   run rejectsAWrongTie_test = all {
     assert(gainInvocations(options, 2, Set(armorOfShadows), [devilsSight, repellingBlast(103)], KeepInvocations) == InvocationsRejected),

@@ -27,11 +27,20 @@ module pact_magic_progression_tests {
     assert(pactMagicRow(3) == { cantrips: 2, preparedSpells: 4, slots: 2, slotLevel: 2 }),
     assert(pactMagicRow(4) == { cantrips: 3, preparedSpells: 5, slots: 2, slotLevel: 2 }),
     assert(pactMagicRow(5) == { cantrips: 3, preparedSpells: 6, slots: 2, slotLevel: 3 }),
+    assert(pactMagicRow(6) == { cantrips: 3, preparedSpells: 7, slots: 2, slotLevel: 3 }),
     assert(pactMagicRow(7) == { cantrips: 3, preparedSpells: 8, slots: 2, slotLevel: 4 }),
+    assert(pactMagicRow(8) == { cantrips: 3, preparedSpells: 9, slots: 2, slotLevel: 4 }),
     assert(pactMagicRow(9) == { cantrips: 3, preparedSpells: 10, slots: 2, slotLevel: 5 }),
     assert(pactMagicRow(10) == { cantrips: 4, preparedSpells: 10, slots: 2, slotLevel: 5 }),
     assert(pactMagicRow(11) == { cantrips: 4, preparedSpells: 11, slots: 3, slotLevel: 5 }),
+    assert(pactMagicRow(12) == { cantrips: 4, preparedSpells: 11, slots: 3, slotLevel: 5 }),
+    assert(pactMagicRow(13) == { cantrips: 4, preparedSpells: 12, slots: 3, slotLevel: 5 }),
+    assert(pactMagicRow(14) == { cantrips: 4, preparedSpells: 12, slots: 3, slotLevel: 5 }),
+    assert(pactMagicRow(15) == { cantrips: 4, preparedSpells: 13, slots: 3, slotLevel: 5 }),
+    assert(pactMagicRow(16) == { cantrips: 4, preparedSpells: 13, slots: 3, slotLevel: 5 }),
     assert(pactMagicRow(17) == { cantrips: 4, preparedSpells: 14, slots: 4, slotLevel: 5 }),
+    assert(pactMagicRow(18) == { cantrips: 4, preparedSpells: 14, slots: 4, slotLevel: 5 }),
+    assert(pactMagicRow(19) == { cantrips: 4, preparedSpells: 15, slots: 4, slotLevel: 5 }),
     assert(pactMagicRow(20) == { cantrips: 4, preparedSpells: 15, slots: 4, slotLevel: 5 }),
   }
 
@@ -48,6 +57,11 @@ module pact_magic_progression_tests {
     assert(gainPactMagicLevel(levelTwo, 3, warlockList, gains([], [21]))
       == PactMagicGained({ row: { cantrips: 2, preparedSpells: 4, slots: 2, slotLevel: 2 }, spells: { cantrips: Set(1, 2), preparedSpells: Set(11, 12, 13, 21) } })),
   }
+
+  // A level 1 spell is still eligible once the slots are level 2.
+  run gainsASpellBelowTheSlotLevel_test =
+    assert(gainPactMagicLevel(levelTwo, 3, warlockList, gains([], [14]))
+      == PactMagicGained({ row: { cantrips: 2, preparedSpells: 4, slots: 2, slotLevel: 2 }, spells: { cantrips: Set(1, 2), preparedSpells: Set(11, 12, 13, 14) } }))
 
   run replacesOneCantripAndOneSpell_test =
     assert(gainPactMagicLevel(levelTwo, 3, warlockList, {
@@ -78,6 +92,28 @@ module pact_magic_progression_tests {
 
   run rejectsAHeldSpell_test =
     assert(gainPactMagicLevel(levelOne, 2, warlockList, gains([], [11])) == PactMagicRejected)
+
+  run rejectsAHeldCantrip_test =
+    assert(gainPactMagicLevel({ cantrips: Set(1, 2), preparedSpells: Set(11, 12, 13, 21) }, 4, warlockList, gains([1], [22])) == PactMagicRejected)
+
+  run rejectsTheSameGainedSpellTwice_test =
+    assert(gainPactMagicLevel(noSpells, 1, warlockList, gains([1, 2], [11, 11])) == PactMagicRejected)
+
+  // Spell 31 is above the level 2 slots of level 3; 99 is not on the list.
+  run rejectsAnIneligibleReplacement_test = all {
+    assert(gainPactMagicLevel(levelTwo, 3, warlockList, {
+      ...gains([], [21]),
+      preparedSpellReplacement: ReplaceSpell({ removed: 11, added: 31 }),
+    }) == PactMagicRejected),
+    assert(gainPactMagicLevel(levelTwo, 3, warlockList, {
+      ...gains([], [21]),
+      preparedSpellReplacement: ReplaceSpell({ removed: 11, added: 99 }),
+    }) == PactMagicRejected),
+    assert(gainPactMagicLevel(levelTwo, 3, warlockList, {
+      ...gains([], [21]),
+      cantripReplacement: ReplaceSpell({ removed: 1, added: 99 }),
+    }) == PactMagicRejected),
+  }
 
   run rejectsAReplacementOfASpellThatIsNotHeld_test =
     assert(gainPactMagicLevel(levelOne, 2, warlockList, {

@@ -34,6 +34,13 @@ module weapon_mastery_choice_tests {
     assert(chooseWeaponMastery(FighterWeaponMastery, 1, warriorWeapons, ["longsword", "spear", "longbow"]) == WeaponMasteryChosen(Set("longsword", "spear", "longbow"))),
   }
 
+  // classes.md:7051 names Shortbows for the Rogue and 6422 Longbows for the
+  // Ranger. The Paladin's text (5647) has the same wording, with no Melee limit.
+  run choosesRangedWeaponsWithProficiency_test = all {
+    assert(chooseWeaponMastery(ProficientWeaponMastery, 1, rogueWeapons, ["spear", "shortbow"]) == WeaponMasteryChosen(Set("spear", "shortbow"))),
+    assert(chooseWeaponMastery(ProficientWeaponMastery, 1, warriorWeapons, ["longbow", "shortbow"]) == WeaponMasteryChosen(Set("longbow", "shortbow"))),
+  }
+
   run rejectsAWeaponWithoutProficiency_test =
     assert(chooseWeaponMastery(ProficientWeaponMastery, 1, rogueWeapons, ["spear", "longsword"]) == WeaponMasteryChoiceRejected)
 
