@@ -43,7 +43,7 @@ const characterIdOf = (draft: string) =>
   `character:${encodeURIComponent(draft)}`;
 
 /** A Soldier Rogue 3 with the Rogue's own kit and a Dagger more. */
-function createRogue(table: Table) {
+function createRogue(table: Table, species = "species_orc") {
   return createAndFinalizeIteratively(table.connection.client, ROGUE_DRAFT, {
     classPath: ["class_rogue", "class_rogue", "class_rogue"],
     abilityScores: { str: 10, dex: 15, con: 13, int: 8, wis: 14, cha: 12 },
@@ -51,7 +51,7 @@ function createRogue(table: Table) {
     optionIdsForReturnedHole: (holeId) =>
       new Map<string, readonly string[]>([
         ["cc:draft:draft.background", ["background_soldier"]],
-        ["cc:draft:draft.species", ["species_orc"]],
+        ["cc:draft:draft.species", [species]],
         ["cc:draft:draft.languages", ["Dwarvish", "Goblin"]],
         ["cc:draft:draft.alignment", ["lawful_good"]],
         [
@@ -69,10 +69,13 @@ function createRogue(table: Table) {
 }
 
 /** Makes the characters through the tools and starts the battle. */
-async function startBattle(table: Table): Promise<void> {
+async function startBattle(
+  table: Table,
+  species = "species_orc",
+): Promise<void> {
   const { client, playSessionId } = table.connection;
   retainAcceptancePlaySessionAccess(client, { playSessionId });
-  expect(await createRogue(table)).toMatchObject({
+  expect(await createRogue(table, species)).toMatchObject({
     finalization: { tag: "ready" },
   });
   expect(
@@ -254,7 +257,7 @@ describe.each(SURFACES)("the uses of a hit on the %s surface", (surface) => {
       let withoutCunningAction: readonly string[] = [];
       for (const bonusAction of [false, true]) {
         await Table.open(surface, async (table) => {
-          await startBattle(table);
+          await startBattle(table, "species_human");
           const summary = bonusAction ? "Dash as a Bonus Action." : "Use Dash.";
           await table.act((act) => act.summary === summary, []);
           expect(await accepted(table, "read_battle_state", {})).toMatchObject({

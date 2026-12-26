@@ -258,6 +258,7 @@ describe.each(SURFACES)(
       { timeout: 300_000 },
       async () => {
         let withoutEndurance = Number.NaN;
+        let withoutEnduranceSheet: unknown;
         for (const use of [false, true]) {
           await Table.open(surface, async (table) => {
             const characterId = await starts(
@@ -308,11 +309,12 @@ describe.each(SURFACES)(
               });
             else withoutEndurance = hp;
             await table.goesOn();
-            expect(
-              await accepted(table, "inspect_character_session", {
-                characterId,
-              }),
-            ).toMatchObject({
+            const inspected = await accepted(
+              table,
+              "inspect_character_session",
+              { characterId },
+            );
+            expect(inspected).toMatchObject({
               detail: {
                 sheetProjection: {
                   currentHp: hp,
@@ -325,13 +327,28 @@ describe.each(SURFACES)(
                 },
               },
             });
+            const {
+              detail: { sheetProjection },
+            } = Schema.decodeUnknownSync(
+              Schema.Struct({
+                detail: Schema.Struct({
+                  sheetProjection: Schema.Struct({
+                    currentHp: Schema.Number,
+                    resources: Schema.Array(
+                      Schema.Record(Schema.String, Schema.Unknown),
+                    ),
+                  }),
+                }),
+              }),
+            )(inspected);
             if (use)
               table.shows({
                 unitId: "orc_relentless_endurance",
                 place: "sheet",
-                withRecord: hp,
-                withoutRecord: withoutEndurance,
+                withRecord: sheetProjection,
+                withoutRecord: withoutEnduranceSheet,
               });
+            else withoutEnduranceSheet = sheetProjection;
           });
         }
       },
