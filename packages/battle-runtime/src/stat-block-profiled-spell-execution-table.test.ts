@@ -150,71 +150,69 @@ const driver = defineDriver(schema, () => {
     getState: () => state,
   };
 });
-describe("profiled Stat Block production spell parity", () => {
-  function expectedCast(
-    overrides: Partial<ReturnType<typeof execute>> = {},
-  ): ReturnType<typeof execute> {
-    return {
-      ...{
-        actionAvailable: true,
-        bonusActionAvailable: true,
-        temporaryHitPoints: 0,
-        admitted: true,
-        refusal: { reason: "", message: "" },
+function expectedCast(
+  overrides: Partial<ReturnType<typeof execute>> = {},
+): ReturnType<typeof execute> {
+  return {
+    ...{
+      actionAvailable: true,
+      bonusActionAvailable: true,
+      temporaryHitPoints: 0,
+      admitted: true,
+      refusal: { reason: "", message: "" },
+    },
+    ...overrides,
+  };
+}
+
+// Each row: the actions from a fresh battle, then everything they leave behind.
+const tableRows: ReadonlyArray<
+  readonly [readonly (keyof typeof schema)[], ReturnType<typeof execute>]
+> = [
+  [[], expectedCast()],
+  [
+    ["doActionCast"],
+    expectedCast({ actionAvailable: false, temporaryHitPoints: 11 }),
+  ],
+  [
+    ["doBonusCast"],
+    expectedCast({ bonusActionAvailable: false, temporaryHitPoints: 11 }),
+  ],
+  [
+    ["doRejectSpentAction"],
+    expectedCast({
+      actionAvailable: false,
+      temporaryHitPoints: 11,
+      admitted: false,
+      refusal: {
+        reason: "staleSubject",
+        message: "Magic action is no longer available for the current actor.",
       },
-      ...overrides,
-    };
-  }
+    }),
+  ],
+  [
+    ["doRejectSpentBonus"],
+    expectedCast({
+      bonusActionAvailable: false,
+      temporaryHitPoints: 11,
+      admitted: false,
+      refusal: {
+        reason: "staleSubject",
+        message:
+          "Bonus Action spell is no longer available for the current actor.",
+      },
+    }),
+  ],
+];
 
-  // Each row: the actions from a fresh battle, then everything they leave behind.
-  const tableRows: ReadonlyArray<
-    readonly [readonly (keyof typeof schema)[], ReturnType<typeof execute>]
-  > = [
-    [[], expectedCast()],
-    [
-      ["doActionCast"],
-      expectedCast({ actionAvailable: false, temporaryHitPoints: 11 }),
-    ],
-    [
-      ["doBonusCast"],
-      expectedCast({ bonusActionAvailable: false, temporaryHitPoints: 11 }),
-    ],
-    [
-      ["doRejectSpentAction"],
-      expectedCast({
-        actionAvailable: false,
-        temporaryHitPoints: 11,
-        admitted: false,
-        refusal: {
-          reason: "staleSubject",
-          message: "Magic action is no longer available for the current actor.",
-        },
-      }),
-    ],
-    [
-      ["doRejectSpentBonus"],
-      expectedCast({
-        bonusActionAvailable: false,
-        temporaryHitPoints: 11,
-        admitted: false,
-        refusal: {
-          reason: "staleSubject",
-          message:
-            "Bonus Action spell is no longer available for the current actor.",
-        },
-      }),
-    ],
-  ];
-
-  describe("profiled Stat Block production spell", () => {
-    it.each(tableRows)("%j", async (actions, expected) => {
-      const replay = driver();
-      for (const actionName of actions) {
-        const action = replay.actions[actionName];
-        if (action === undefined) throw new Error(`Missing ${actionName}.`);
-        await action.handler({});
-      }
-      expect(replay.getState?.()).toEqual(expected);
-    });
+describe("profiled Stat Block production spell", () => {
+  it.each(tableRows)("%j", async (actions, expected) => {
+    const replay = driver();
+    for (const actionName of actions) {
+      const action = replay.actions[actionName];
+      if (action === undefined) throw new Error(`Missing ${actionName}.`);
+      await action.handler({});
+    }
+    expect(replay.getState?.()).toEqual(expected);
   });
 });

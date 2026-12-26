@@ -77,56 +77,54 @@ const driver = defineDriver(schema, () => {
   };
 });
 
-describe("at-will Stat Block spellcasting action-cost parity", () => {
-  function expectedCast(
-    overrides: Partial<ReturnType<typeof projection>> = {},
-  ): ReturnType<typeof projection> {
-    return {
-      ...{
-        actionAvailable: true,
-        bonusActionAvailable: true,
-        admitted: true,
-        refusal: "",
-      },
-      ...overrides,
-    };
-  }
+function expectedCast(
+  overrides: Partial<ReturnType<typeof projection>> = {},
+): ReturnType<typeof projection> {
+  return {
+    ...{
+      actionAvailable: true,
+      bonusActionAvailable: true,
+      admitted: true,
+      refusal: "",
+    },
+    ...overrides,
+  };
+}
 
-  // Each row: the actions from a fresh battle, then everything they leave behind.
-  const tableRows: ReadonlyArray<
-    readonly [readonly (keyof typeof schema)[], ReturnType<typeof projection>]
-  > = [
-    [[], expectedCast()],
-    [["doActionCast"], expectedCast({ actionAvailable: false })],
-    [["doBonusCast"], expectedCast({ bonusActionAvailable: false })],
-    [
-      ["doRejectSpentAction"],
-      expectedCast({
-        actionAvailable: false,
-        admitted: false,
-        refusal: "Magic action is no longer available for the current actor.",
-      }),
-    ],
-    [
-      ["doRejectSpentBonus"],
-      expectedCast({
-        bonusActionAvailable: false,
-        admitted: false,
-        refusal:
-          "Bonus Action spell is no longer available for the current actor.",
-      }),
-    ],
-  ];
+// Each row: the actions from a fresh battle, then everything they leave behind.
+const tableRows: ReadonlyArray<
+  readonly [readonly (keyof typeof schema)[], ReturnType<typeof projection>]
+> = [
+  [[], expectedCast()],
+  [["doActionCast"], expectedCast({ actionAvailable: false })],
+  [["doBonusCast"], expectedCast({ bonusActionAvailable: false })],
+  [
+    ["doRejectSpentAction"],
+    expectedCast({
+      actionAvailable: false,
+      admitted: false,
+      refusal: "Magic action is no longer available for the current actor.",
+    }),
+  ],
+  [
+    ["doRejectSpentBonus"],
+    expectedCast({
+      bonusActionAvailable: false,
+      admitted: false,
+      refusal:
+        "Bonus Action spell is no longer available for the current actor.",
+    }),
+  ],
+];
 
-  describe("at-will Stat Block spellcasting action cost", () => {
-    it.each(tableRows)("%j", async (actions, expected) => {
-      const replay = driver();
-      for (const actionName of actions) {
-        const action = replay.actions[actionName];
-        if (action === undefined) throw new Error(`Missing ${actionName}.`);
-        await action.handler({});
-      }
-      expect(replay.getState?.()).toEqual(expected);
-    });
+describe("at-will Stat Block spellcasting action cost", () => {
+  it.each(tableRows)("%j", async (actions, expected) => {
+    const replay = driver();
+    for (const actionName of actions) {
+      const action = replay.actions[actionName];
+      if (action === undefined) throw new Error(`Missing ${actionName}.`);
+      await action.handler({});
+    }
+    expect(replay.getState?.()).toEqual(expected);
   });
 });
