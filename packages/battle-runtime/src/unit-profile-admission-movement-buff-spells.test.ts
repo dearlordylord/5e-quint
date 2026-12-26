@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.EXPEDITIOUS_RETREAT_DASH_LIFECYCLE
 import { expectActsDecode } from "./movement-question-facts.test-support.ts";
 import { expectRouteKeepsFromFrightenedSource } from "./frightened.test-support.ts";
 import { expectRouteReadsReactorSenses } from "./opportunity-attack-sight.test-support.ts";

@@ -1,0 +1,23 @@
+{
+  "testPath": "packages/mcp/src/command-move-end-turn-save-play.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "blindness_deafness",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "command",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

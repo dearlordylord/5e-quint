@@ -159,8 +159,8 @@
     },
     "rulesKernelCoveredProfileCoverage": {
       "denominator": 293,
-      "numerator": 269,
-      "percent": "91.8%"
+      "numerator": 279,
+      "percent": "95.2%"
     },
     "rulesKernelProfileJoinCoverage": {
       "denominator": 293,
@@ -169,8 +169,8 @@
     },
     "rulesKernelSupportedUnitCoverage": {
       "denominator": 308,
-      "numerator": 267,
-      "percent": "86.7%"
+      "numerator": 302,
+      "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
       "denominator": 247,
@@ -1682,8 +1682,7 @@
       "id": "character-sheet.spellbook-ritual-invocation",
       "profileKind": "character-sheet",
       "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/spellbook-ritual-access.qnt",
-        "packages/character-sheet-runtime/character-sheet-spellbook-ritual-selected-identity.mbt.qnt"
+        "packages/shared-algebras/proofs/rule-core/spellbook-ritual-access.qnt"
       ],
       "runtimeOwners": [
         "packages/character-sheet-runtime/src/spell-invocation.ts"
@@ -1695,8 +1694,16 @@
       "title": "Character Sheet admits ritual spell invocation from spellbook Spell Access and ritual-tagged Spell Definitions",
       "verificationOwners": [
         {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spellbook-ritual-access-tests.qnt"
+        },
+        {
           "kind": "runtime-test",
           "ownerPath": "packages/character-sheet-runtime/src/spell-invocation.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/spellbook-ritual-selected-identity.test.ts"
         }
       ]
     },
@@ -1704,8 +1711,7 @@
       "id": "character-sheet.weapon-mastery-reselection",
       "profileKind": "character-sheet",
       "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt",
-        "packages/character-sheet-runtime/character-sheet-weapon-mastery-containers-selected-identity.mbt.qnt"
+        "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt"
       ],
       "runtimeOwners": [
         "packages/character-sheet-runtime/src/rests.ts"
@@ -1717,8 +1723,16 @@
       "title": "Character Sheet applies Long Rest Weapon Mastery reselection to selected class-choice refs",
       "verificationOwners": [
         {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection-tests.qnt"
+        },
+        {
           "kind": "runtime-test",
           "ownerPath": "packages/character-sheet-runtime/src/rests.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
         }
       ]
     },
@@ -1739,8 +1753,12 @@
       "title": "Character Sheet applies Long Rest Weapon Mastery reselection using class-level choice counts",
       "verificationOwners": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-class-level-reselection.mbt.test.ts"
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection-tests.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-class-level-reselection.test.ts"
         }
       ]
     },
@@ -2706,6 +2724,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-movement-buff-spells.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
         }
       ]
     },
@@ -2768,8 +2790,8 @@
           "ownerPath": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/reaction-casting-time.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/reaction-casting-time.test.ts"
         }
       ]
     },
@@ -2810,8 +2832,8 @@
           "ownerPath": "packages/battle-runtime/src/counterspell-reaction-spell.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/reaction-casting-time.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/reaction-casting-time.test.ts"
         }
       ]
     },
@@ -2870,6 +2892,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-forced-movement-spells.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
         }
       ]
     },
@@ -3522,7 +3548,9 @@
     {
       "id": "character-sheet.armor-class-base-formula",
       "profileKind": "character-sheet",
-      "qntOwners": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/armor-class-base.qnt"
+      ],
       "runtimeOwners": [
         "packages/character-sheet-runtime/src/armor-class.ts"
       ],
@@ -3533,8 +3561,16 @@
       "title": "Character Sheet projects exactly one active Armor Class base formula from build, equipment, and class features",
       "verificationOwners": [
         {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-class-base-examples.qnt"
+        },
+        {
           "kind": "runtime-test",
           "ownerPath": "packages/character-sheet-runtime/src/armor-class.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/armor-class-base-selected-identity.test.ts"
         }
       ]
     },
@@ -3665,7 +3701,9 @@
     {
       "id": "character-creation.class-feature-feat-choice",
       "profileKind": "character-creation",
-      "qntOwners": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+      ],
       "runtimeOwners": [
         "packages/character-creation-runtime/src/index.ts"
       ],
@@ -3676,15 +3714,25 @@
       "title": "Character Creation finalizes class-feature feat choices as selected build feature refs",
       "verificationOwners": [
         {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice-tests.qnt"
+        },
+        {
           "kind": "runtime-test",
           "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
         }
       ]
     },
     {
       "id": "character-creation.class-feature-advancement-replacement",
       "profileKind": "character-creation",
-      "qntOwners": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/class-feature-replacement.qnt"
+      ],
       "runtimeOwners": [
         "packages/character-creation-runtime/src/character-build-advancement.ts"
       ],
@@ -3695,6 +3743,10 @@
       "title": "Character Creation advances Sorcerer Metamagic option ownership during class-level gains",
       "verificationOwners": [
         {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-replacement-tests.qnt"
+        },
+        {
           "kind": "runtime-test",
           "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
         }
@@ -3703,7 +3755,9 @@
     {
       "id": "character-creation.fighter-fighting-style-advancement-replacement",
       "profileKind": "character-creation",
-      "qntOwners": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/class-feature-replacement.qnt"
+      ],
       "runtimeOwners": [
         "packages/character-creation-runtime/src/character-build-advancement.ts"
       ],
@@ -3714,8 +3768,12 @@
       "title": "Character Creation advances Fighter levels with Fighting Style feat replacement",
       "verificationOwners": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.mbt.test.ts"
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-replacement-tests.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
         }
       ]
     },
@@ -3741,7 +3799,9 @@
     {
       "id": "character-creation.warlock-pact-magic-advancement",
       "profileKind": "character-creation",
-      "qntOwners": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/pact-magic-progression.qnt"
+      ],
       "runtimeOwners": [
         "packages/character-creation-runtime/src/index.ts"
       ],
@@ -3752,15 +3812,25 @@
       "title": "Character Creation advances Warlock Pact Magic build facts from Surface progression",
       "verificationOwners": [
         {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/pact-magic-progression-tests.qnt"
+        },
+        {
           "kind": "runtime-test",
           "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/warlock-eldritch-invocations-selected-identity.test.ts"
         }
       ]
     },
     {
       "id": "character-creation.weapon-mastery-choice",
       "profileKind": "character-creation",
-      "qntOwners": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt"
+      ],
       "runtimeOwners": [
         "packages/character-creation-runtime/src/index.ts"
       ],
@@ -3772,8 +3842,16 @@
       "title": "Character Creation finalizes Weapon Mastery weapon choices as selected class-choice refs",
       "verificationOwners": [
         {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice-tests.qnt"
+        },
+        {
           "kind": "runtime-test",
           "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
         }
       ]
     },
@@ -3793,15 +3871,25 @@
       "title": "Character Creation advances Fighter and Barbarian Weapon Mastery selected weapon refs during class-level gains",
       "verificationOwners": [
         {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection-tests.qnt"
+        },
+        {
           "kind": "runtime-test",
           "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-level-gain.test.ts"
         }
       ]
     },
     {
       "id": "character-creation.eldritch-invocation-choice",
       "profileKind": "character-creation",
-      "qntOwners": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/eldritch-invocation-choice.qnt"
+      ],
       "runtimeOwners": [
         "packages/character-creation-runtime/src/index.ts"
       ],
@@ -3814,15 +3902,25 @@
       "title": "Character Creation finalizes and advances Eldritch Invocation choices as selected Eldritch Invocation ownership",
       "verificationOwners": [
         {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/eldritch-invocation-choice-tests.qnt"
+        },
+        {
           "kind": "runtime-test",
           "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/warlock-eldritch-invocations-selected-identity.test.ts"
         }
       ]
     },
     {
       "id": "character-creation.class-feature-option-projection",
       "profileKind": "character-creation",
-      "qntOwners": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt"
+      ],
       "runtimeOwners": [
         "packages/character-creation-runtime/src/index.ts"
       ],
@@ -3833,8 +3931,16 @@
       "title": "Character Creation projects class-feature option choices into build facts",
       "verificationOwners": [
         {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-option-choice-tests.qnt"
+        },
+        {
           "kind": "runtime-test",
           "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts"
         }
       ]
     },
@@ -3926,6 +4032,7 @@
       "id": "character-creation.wizard-spellbook-learning-choice",
       "profileKind": "character-creation",
       "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/wizard-spellbook-learning.qnt",
         "packages/character-creation-runtime/character-creation-wizard-evocation-savant.mbt.qnt"
       ],
       "runtimeOwners": [
@@ -3939,8 +4046,16 @@
       "title": "Character Creation finalizes Wizard spellbook learning choices from class-feature grants",
       "verificationOwners": [
         {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/wizard-spellbook-learning-tests.qnt"
+        },
+        {
           "kind": "runtime-test",
           "ownerPath": "packages/character-creation-runtime/src/wizard-scholar.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts"
         }
       ]
     },
@@ -4948,8 +5063,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-careful-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-careful-selected-identity.test.ts"
         },
         {
           "kind": "qnt-proof",
@@ -4993,8 +5108,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.test.ts"
         },
         {
           "kind": "qnt-proof",
@@ -5028,8 +5143,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-transmuted-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-transmuted-selected-identity.test.ts"
         },
         {
           "kind": "qnt-proof",
@@ -5060,8 +5175,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-twinned-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-twinned-selected-identity.test.ts"
         },
         {
           "kind": "qnt-proof",
@@ -5093,8 +5208,8 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-object-light-spells.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-distant-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-distant-selected-identity.test.ts"
         },
         {
           "kind": "qnt-proof",
@@ -5127,8 +5242,8 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-enlarge-reduce.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-extended-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-extended-selected-identity.test.ts"
         },
         {
           "kind": "qnt-proof",
@@ -5552,7 +5667,9 @@
     {
       "id": "character-sheet.class-feature-prepared-spell-access",
       "profileKind": "character-sheet",
-      "qntOwners": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells.qnt"
+      ],
       "runtimeOwners": [
         "packages/character-sheet-runtime/src/class-feature-spells.ts",
         "packages/character-creation-runtime/src/finalization.ts"
@@ -5564,8 +5681,16 @@
       "title": "Character Sheet derives prepared Spell Access from retained class-feature grants",
       "verificationOwners": [
         {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells-tests.qnt"
+        },
+        {
           "kind": "runtime-test",
           "ownerPath": "packages/character-sheet-runtime/src/class-feature-spells.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts"
         }
       ]
     },
@@ -5654,7 +5779,9 @@
     {
       "id": "character-sheet.druid-circle-land-spell-access",
       "profileKind": "character-sheet",
-      "qntOwners": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells.qnt"
+      ],
       "runtimeOwners": [
         "packages/character-sheet-runtime/src/druid-features-core.ts"
       ],
@@ -5665,12 +5792,20 @@
       "title": "Character Sheet derives Circle of the Land prepared Spell Access from selected land state",
       "verificationOwners": [
         {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells-tests.qnt"
+        },
+        {
           "kind": "runtime-test",
           "ownerPath": "packages/character-sheet-runtime/src/druid-features.test.ts"
         },
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts"
         }
       ]
     },
@@ -6441,8 +6576,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-seeking-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-seeking-selected-identity.test.ts"
         },
         {
           "kind": "qnt-proof",
@@ -6474,8 +6609,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-empowered-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-empowered-selected-identity.test.ts"
         },
         {
           "kind": "qnt-proof",
@@ -6671,8 +6806,7 @@
       "profileKind": "spell-invocation",
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/composite-target-buff-core.qnt",
-        "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath.qnt",
-        "packages/battle-runtime/battle-runtime-haste-lethargy-lifecycle.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath.qnt"
       ],
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-state-execution.ts",
@@ -6710,8 +6844,8 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-haste-positive.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/haste-lethargy-lifecycle.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/haste-lethargy-lifecycle.test.ts"
         }
       ]
     },
@@ -11166,8 +11300,8 @@
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
         "denominator": 293,
-        "numerator": 269,
-        "percent": "91.8%"
+        "numerator": 279,
+        "percent": "95.2%"
       },
       "rulesKernelProfileJoinCoverage": {
         "denominator": 293,
@@ -12000,7 +12134,6 @@
         "profileId": "character-sheet.spellbook-ritual-invocation",
         "profileKind": "character-sheet",
         "qntOwners": [
-          "packages/character-sheet-runtime/character-sheet-spellbook-ritual-selected-identity.mbt.qnt",
           "packages/shared-algebras/proofs/rule-core/spellbook-ritual-access.qnt"
         ]
       },
@@ -12017,7 +12150,6 @@
         "profileId": "character-sheet.weapon-mastery-reselection",
         "profileKind": "character-sheet",
         "qntOwners": [
-          "packages/character-sheet-runtime/character-sheet-weapon-mastery-containers-selected-identity.mbt.qnt",
           "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt"
         ]
       },
@@ -12940,7 +13072,9 @@
         ],
         "profileId": "character-sheet.armor-class-base-formula",
         "profileKind": "character-sheet",
-        "qntOwners": []
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/armor-class-base.qnt"
+        ]
       },
       {
         "joinStatus": "covered",
@@ -13008,7 +13142,7 @@
         ]
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "obligations": [
           {
             "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
@@ -13019,10 +13153,12 @@
         ],
         "profileId": "character-creation.class-feature-feat-choice",
         "profileKind": "character-creation",
-        "qntOwners": []
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+        ]
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "obligations": [
           {
             "obligationId": "CREATION.ADVANCEMENT.CLASS_FEATURE_REPLACEMENT",
@@ -13033,10 +13169,12 @@
         ],
         "profileId": "character-creation.class-feature-advancement-replacement",
         "profileKind": "character-creation",
-        "qntOwners": []
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/class-feature-replacement.qnt"
+        ]
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "obligations": [
           {
             "obligationId": "CREATION.ADVANCEMENT.CLASS_FEATURE_REPLACEMENT",
@@ -13047,10 +13185,12 @@
         ],
         "profileId": "character-creation.fighter-fighting-style-advancement-replacement",
         "profileKind": "character-creation",
-        "qntOwners": []
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/class-feature-replacement.qnt"
+        ]
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "obligations": [
           {
             "obligationId": "CREATION.SPELL_ACCESS.PACT_MAGIC_PROGRESSION",
@@ -13061,10 +13201,12 @@
         ],
         "profileId": "character-creation.warlock-pact-magic-advancement",
         "profileKind": "character-creation",
-        "qntOwners": []
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/pact-magic-progression.qnt"
+        ]
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "obligations": [
           {
             "obligationId": "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
@@ -13075,7 +13217,9 @@
         ],
         "profileId": "character-creation.weapon-mastery-choice",
         "profileKind": "character-creation",
-        "qntOwners": []
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt"
+        ]
       },
       {
         "joinStatus": "covered",
@@ -13094,7 +13238,7 @@
         ]
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "obligations": [
           {
             "obligationId": "CREATION.ELDRITCH_INVOCATION.CHOICE_LIFECYCLE",
@@ -13105,10 +13249,12 @@
         ],
         "profileId": "character-creation.eldritch-invocation-choice",
         "profileKind": "character-creation",
-        "qntOwners": []
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/eldritch-invocation-choice.qnt"
+        ]
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "obligations": [
           {
             "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
@@ -13119,7 +13265,9 @@
         ],
         "profileId": "character-creation.class-feature-option-projection",
         "profileKind": "character-creation",
-        "qntOwners": []
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt"
+        ]
       },
       {
         "joinStatus": "covered",
@@ -13166,7 +13314,7 @@
         "qntOwners": []
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "obligations": [
           {
             "obligationId": "CREATION.WIZARD_SPELLBOOK_LEARNING.CHOICE_FINALIZATION",
@@ -13178,7 +13326,8 @@
         "profileId": "character-creation.wizard-spellbook-learning-choice",
         "profileKind": "character-creation",
         "qntOwners": [
-          "packages/character-creation-runtime/character-creation-wizard-evocation-savant.mbt.qnt"
+          "packages/character-creation-runtime/character-creation-wizard-evocation-savant.mbt.qnt",
+          "packages/shared-algebras/proofs/rule-core/wizard-spellbook-learning.qnt"
         ]
       },
       {
@@ -13979,7 +14128,7 @@
         ]
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "obligations": [
           {
             "obligationId": "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
@@ -13990,7 +14139,9 @@
         ],
         "profileId": "character-sheet.class-feature-prepared-spell-access",
         "profileKind": "character-sheet",
-        "qntOwners": []
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells.qnt"
+        ]
       },
       {
         "joinStatus": "covered",
@@ -14009,7 +14160,7 @@
         ]
       },
       {
-        "joinStatus": "mapped-open",
+        "joinStatus": "covered",
         "obligations": [
           {
             "obligationId": "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
@@ -14020,7 +14171,9 @@
         ],
         "profileId": "character-sheet.druid-circle-land-spell-access",
         "profileKind": "character-sheet",
-        "qntOwners": []
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells.qnt"
+        ]
       },
       {
         "joinStatus": "covered",
@@ -14423,7 +14576,6 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath.qnt",
-          "packages/battle-runtime/battle-runtime-haste-lethargy-lifecycle.mbt.qnt",
           "packages/shared-algebras/proofs/rule-core/composite-target-buff-core.qnt"
         ],
         "semanticOwnerPolicy": "profile-local-semantic-core"
@@ -16264,8 +16416,8 @@
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
           "denominator": 308,
-          "numerator": 267,
-          "percent": "86.7%"
+          "numerator": 302,
+          "percent": "98.1%"
         }
       },
       "units": [
@@ -16469,10 +16621,10 @@
           "unitId": "bane"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
@@ -16483,7 +16635,9 @@
               ],
               "profileId": "character-creation.class-feature-feat-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+              ]
             },
             {
               "joinStatus": "covered",
@@ -16821,16 +16975,18 @@
               ],
               "profileId": "character-sheet.armor-class-base-formula",
               "profileKind": "character-sheet",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/armor-class-base.qnt"
+              ]
             }
           ],
           "unitId": "barbarian_unarmored_defense"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
@@ -16841,7 +16997,9 @@
               ],
               "profileId": "character-creation.weapon-mastery-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt"
+              ]
             },
             {
               "joinStatus": "covered",
@@ -16879,10 +17037,10 @@
           "unitId": "barbarian_weapon_mastery"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
@@ -16893,7 +17051,9 @@
               ],
               "profileId": "character-creation.class-feature-feat-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+              ]
             },
             {
               "joinStatus": "covered",
@@ -17385,10 +17545,10 @@
           "unitId": "chromatic_orb"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
@@ -17399,7 +17559,9 @@
               ],
               "profileId": "character-creation.class-feature-feat-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+              ]
             },
             {
               "joinStatus": "covered",
@@ -17449,10 +17611,10 @@
           "unitId": "cleric_blessed_healer"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
@@ -17463,7 +17625,9 @@
               ],
               "profileId": "character-creation.class-feature-option-projection",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt"
+              ]
             },
             {
               "joinStatus": "covered",
@@ -17544,10 +17708,10 @@
           "unitId": "cleric_disciple_of_life"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
@@ -17558,16 +17722,18 @@
               ],
               "profileId": "character-creation.class-feature-option-projection",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt"
+              ]
             }
           ],
           "unitId": "cleric_divine_order"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
@@ -17578,7 +17744,9 @@
               ],
               "profileId": "character-sheet.class-feature-prepared-spell-access",
               "profileKind": "character-sheet",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells.qnt"
+              ]
             }
           ],
           "unitId": "cleric_life_domain_spells"
@@ -17994,10 +18162,10 @@
           "unitId": "dragons_breath"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
@@ -18008,7 +18176,9 @@
               ],
               "profileId": "character-creation.class-feature-feat-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+              ]
             },
             {
               "joinStatus": "covered",
@@ -18030,10 +18200,10 @@
           "unitId": "druid_ability_score_improvement_l4"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
@@ -18044,16 +18214,18 @@
               ],
               "profileId": "character-sheet.druid-circle-land-spell-access",
               "profileKind": "character-sheet",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells.qnt"
+              ]
             }
           ],
           "unitId": "druid_circle_of_the_land_spells"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
@@ -18064,7 +18236,9 @@
               ],
               "profileId": "character-creation.class-feature-option-projection",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt"
+              ]
             },
             {
               "joinStatus": "covered",
@@ -18125,10 +18299,10 @@
           "unitId": "druid_lands_aid"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
@@ -18139,7 +18313,9 @@
               ],
               "profileId": "character-sheet.druid-circle-land-spell-access",
               "profileKind": "character-sheet",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells.qnt"
+              ]
             },
             {
               "joinStatus": "covered",
@@ -18215,10 +18391,10 @@
           "unitId": "druid_natures_ward"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
@@ -18229,7 +18405,9 @@
               ],
               "profileId": "character-creation.class-feature-option-projection",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt"
+              ]
             }
           ],
           "unitId": "druid_primal_order"
@@ -18736,10 +18914,10 @@
           "unitId": "feather_fall"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
@@ -18750,7 +18928,9 @@
               ],
               "profileId": "character-creation.class-feature-feat-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+              ]
             },
             {
               "joinStatus": "covered",
@@ -18855,10 +19035,10 @@
           "unitId": "fighter_extra_attack"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
@@ -18869,10 +19049,12 @@
               ],
               "profileId": "character-creation.class-feature-feat-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+              ]
             },
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.ADVANCEMENT.CLASS_FEATURE_REPLACEMENT",
@@ -18883,7 +19065,9 @@
               ],
               "profileId": "character-creation.fighter-fighting-style-advancement-replacement",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-replacement.qnt"
+              ]
             }
           ],
           "unitId": "fighter_fighting_style"
@@ -19117,10 +19301,10 @@
           "unitId": "fighter_two_extra_attacks"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
@@ -19131,7 +19315,9 @@
               ],
               "profileId": "character-creation.weapon-mastery-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt"
+              ]
             },
             {
               "joinStatus": "covered",
@@ -19602,7 +19788,6 @@
               "profileKind": "spell-invocation",
               "qntOwners": [
                 "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath.qnt",
-                "packages/battle-runtime/battle-runtime-haste-lethargy-lifecycle.mbt.qnt",
                 "packages/shared-algebras/proofs/rule-core/composite-target-buff-core.qnt"
               ],
               "semanticOwnerPolicy": "profile-local-semantic-core"
@@ -21701,10 +21886,10 @@
           "unitId": "misty_step"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
@@ -21715,7 +21900,9 @@
               ],
               "profileId": "character-creation.class-feature-feat-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+              ]
             },
             {
               "joinStatus": "covered",
@@ -21997,7 +22184,9 @@
               ],
               "profileId": "character-sheet.armor-class-base-formula",
               "profileKind": "character-sheet",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/armor-class-base.qnt"
+              ]
             }
           ],
           "unitId": "monk_unarmored_defense"
@@ -22236,10 +22425,10 @@
           "unitId": "orc_relentless_endurance"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
@@ -22250,7 +22439,9 @@
               ],
               "profileId": "character-creation.class-feature-feat-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+              ]
             },
             {
               "joinStatus": "covered",
@@ -22424,10 +22615,10 @@
           "unitId": "paladin_extra_attack"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
@@ -22438,10 +22629,12 @@
               ],
               "profileId": "character-creation.class-feature-feat-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+              ]
             },
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
@@ -22452,7 +22645,9 @@
               ],
               "profileId": "character-creation.class-feature-option-projection",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt"
+              ]
             }
           ],
           "unitId": "paladin_fighting_style"
@@ -22499,10 +22694,10 @@
           "unitId": "paladin_lay_on_hands"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
@@ -22513,7 +22708,9 @@
               ],
               "profileId": "character-sheet.class-feature-prepared-spell-access",
               "profileKind": "character-sheet",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells.qnt"
+              ]
             }
           ],
           "unitId": "paladin_oath_of_devotion_spells"
@@ -22586,10 +22783,10 @@
           "unitId": "paladin_sacred_weapon"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
@@ -22600,7 +22797,9 @@
               ],
               "profileId": "character-creation.weapon-mastery-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt"
+              ]
             },
             {
               "joinStatus": "covered",
@@ -22615,7 +22814,6 @@
               "profileId": "character-sheet.weapon-mastery-reselection",
               "profileKind": "character-sheet",
               "qntOwners": [
-                "packages/character-sheet-runtime/character-sheet-weapon-mastery-containers-selected-identity.mbt.qnt",
                 "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt"
               ]
             }
@@ -22822,10 +23020,10 @@
           "unitId": "protection_from_poison"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
@@ -22836,16 +23034,18 @@
               ],
               "profileId": "character-creation.class-feature-feat-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+              ]
             }
           ],
           "unitId": "ranger_ability_score_improvement_l12"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
@@ -22856,7 +23056,9 @@
               ],
               "profileId": "character-creation.class-feature-feat-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+              ]
             },
             {
               "joinStatus": "covered",
@@ -22878,10 +23080,10 @@
           "unitId": "ranger_ability_score_improvement_l4"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
@@ -22892,7 +23094,9 @@
               ],
               "profileId": "character-creation.class-feature-feat-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+              ]
             }
           ],
           "unitId": "ranger_ability_score_improvement_l8"
@@ -22986,10 +23190,10 @@
           "unitId": "ranger_extra_attack"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
@@ -23000,10 +23204,12 @@
               ],
               "profileId": "character-creation.class-feature-feat-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+              ]
             },
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
@@ -23014,7 +23220,9 @@
               ],
               "profileId": "character-creation.class-feature-option-projection",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt"
+              ]
             }
           ],
           "unitId": "ranger_fighting_style"
@@ -23130,10 +23338,10 @@
           "unitId": "ranger_superior_hunters_prey"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
@@ -23144,7 +23352,9 @@
               ],
               "profileId": "character-creation.weapon-mastery-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt"
+              ]
             },
             {
               "joinStatus": "covered",
@@ -23159,7 +23369,6 @@
               "profileId": "character-sheet.weapon-mastery-reselection",
               "profileKind": "character-sheet",
               "qntOwners": [
-                "packages/character-sheet-runtime/character-sheet-weapon-mastery-containers-selected-identity.mbt.qnt",
                 "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt"
               ]
             }
@@ -23356,10 +23565,10 @@
           "unitId": "resistance"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
@@ -23370,16 +23579,18 @@
               ],
               "profileId": "character-creation.class-feature-feat-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+              ]
             }
           ],
           "unitId": "rogue_ability_score_improvement_l10"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
@@ -23390,7 +23601,9 @@
               ],
               "profileId": "character-creation.class-feature-feat-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+              ]
             },
             {
               "joinStatus": "covered",
@@ -23598,10 +23811,10 @@
           "unitId": "rogue_uncanny_dodge"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
@@ -23612,7 +23825,9 @@
               ],
               "profileId": "character-creation.weapon-mastery-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt"
+              ]
             },
             {
               "joinStatus": "covered",
@@ -23627,7 +23842,6 @@
               "profileId": "character-sheet.weapon-mastery-reselection",
               "profileKind": "character-sheet",
               "qntOwners": [
-                "packages/character-sheet-runtime/character-sheet-weapon-mastery-containers-selected-identity.mbt.qnt",
                 "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt"
               ]
             }
@@ -24038,10 +24252,10 @@
           "unitId": "slow"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
@@ -24052,7 +24266,9 @@
               ],
               "profileId": "character-creation.class-feature-feat-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+              ]
             },
             {
               "joinStatus": "covered",
@@ -24102,16 +24318,18 @@
               ],
               "profileId": "character-sheet.armor-class-base-formula",
               "profileKind": "character-sheet",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/armor-class-base.qnt"
+              ]
             }
           ],
           "unitId": "sorcerer_draconic_resilience"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
@@ -24122,7 +24340,9 @@
               ],
               "profileId": "character-sheet.class-feature-prepared-spell-access",
               "profileKind": "character-sheet",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells.qnt"
+              ]
             }
           ],
           "unitId": "sorcerer_draconic_spells"
@@ -24777,10 +24997,10 @@
           "unitId": "warding_bond"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
@@ -24791,7 +25011,9 @@
               ],
               "profileId": "character-creation.class-feature-feat-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+              ]
             },
             {
               "joinStatus": "covered",
@@ -24863,10 +25085,10 @@
           "unitId": "warlock_dark_ones_own_luck"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.ELDRITCH_INVOCATION.CHOICE_LIFECYCLE",
@@ -24877,10 +25099,12 @@
               ],
               "profileId": "character-creation.eldritch-invocation-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/eldritch-invocation-choice.qnt"
+              ]
             },
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.SPELL_ACCESS.PACT_MAGIC_PROGRESSION",
@@ -24891,16 +25115,18 @@
               ],
               "profileId": "character-creation.warlock-pact-magic-advancement",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/pact-magic-progression.qnt"
+              ]
             }
           ],
           "unitId": "warlock_eldritch_invocations"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
@@ -24911,7 +25137,9 @@
               ],
               "profileId": "character-sheet.class-feature-prepared-spell-access",
               "profileKind": "character-sheet",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells.qnt"
+              ]
             }
           ],
           "unitId": "warlock_fiend_spells"
@@ -24960,10 +25188,10 @@
           "unitId": "warlock_magical_cunning"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.SPELL_ACCESS.PACT_MAGIC_PROGRESSION",
@@ -24974,7 +25202,9 @@
               ],
               "profileId": "character-creation.warlock-pact-magic-advancement",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/pact-magic-progression.qnt"
+              ]
             }
           ],
           "unitId": "warlock_pact_magic"
@@ -25002,10 +25232,10 @@
           "unitId": "web"
         },
         {
-          "joinStatus": "mapped-open",
+          "joinStatus": "covered",
           "profiles": [
             {
-              "joinStatus": "mapped-open",
+              "joinStatus": "covered",
               "obligations": [
                 {
                   "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
@@ -25016,7 +25246,9 @@
               ],
               "profileId": "character-creation.class-feature-feat-choice",
               "profileKind": "character-creation",
-              "qntOwners": []
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+              ]
             },
             {
               "joinStatus": "covered",
@@ -25117,7 +25349,6 @@
               "profileId": "character-sheet.spellbook-ritual-invocation",
               "profileKind": "character-sheet",
               "qntOwners": [
-                "packages/character-sheet-runtime/character-sheet-spellbook-ritual-selected-identity.mbt.qnt",
                 "packages/shared-algebras/proofs/rule-core/spellbook-ritual-access.qnt"
               ]
             }
@@ -28105,7 +28336,7 @@
     },
     {
       "claimKind": "completed-runtime-parity",
-      "note": "Focused Character Sheet Long Rest tests cover Weapon Mastery reselection for Fighter, Barbarian, Paladin, Ranger, and Rogue by replacing selected class-choice refs from Surface feature eligibility while leaving mastery-property execution to selected Mastery Property Unit profiles. The class-level reselection profile now has focused MBT evidence for Fighter and Barbarian class-level choice counts, separate from the fixed two-choice selected-identity replay witness that advertises only Paladin, Ranger, and Rogue.",
+      "note": "Focused Character Sheet Long Rest tests cover Weapon Mastery reselection for Fighter, Barbarian, Paladin, Ranger, and Rogue by replacing selected class-choice refs from Surface feature eligibility while leaving mastery-property execution to selected Mastery Property Unit profiles. The class-level reselection profile has its own runtime test for Fighter and Barbarian class-level choice counts, separate from the fixed two-choice selected-identity test that advertises only Paladin, Ranger, and Rogue.",
       "profileIds": [
         "character-creation.weapon-mastery-choice",
         "character-sheet.weapon-mastery-reselection",
@@ -29795,7 +30026,7 @@
     },
     {
       "claimKind": "completed-runtime-parity",
-      "note": "Focused Character Sheet MBT covers Fighter and Barbarian Weapon Mastery reselection using the Surface class-level choice count tables and one-choice Long Rest change count. This profile intentionally uses the shared semantic core plus a focused class-level reselection witness, not the fixed two-choice selected-identity replay witness that advertises only Paladin, Ranger, and Rogue.",
+      "note": "A focused Character Sheet runtime test covers Fighter and Barbarian Weapon Mastery reselection using the Surface class-level choice count tables and one-choice Long Rest change count. This profile intentionally uses the shared semantic core plus a focused class-level reselection witness, not the fixed two-choice selected-identity test that advertises only Paladin, Ranger, and Rogue.",
       "profileIds": [
         "character-sheet.weapon-mastery-class-level-reselection"
       ],
@@ -32543,6 +32774,87 @@
         "unit-feature.giant-ancestry-after-hit"
       ],
       "taskId": "SPECIES-GOLIATH-GIANT-ANCESTRY-AFTER-HIT"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "profileIds": [
+        "character-creation.class-feature-feat-choice",
+        "character-creation.weapon-mastery-choice",
+        "character-creation.eldritch-invocation-choice",
+        "character-creation.class-feature-option-projection"
+      ],
+      "taskId": "AT-L1-03S"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "profileIds": [
+        "character-sheet.weapon-mastery-reselection",
+        "character-sheet.weapon-mastery-class-level-reselection"
+      ],
+      "taskId": "AT-L1-04"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "profileIds": [
+        "character-sheet.druid-circle-land-spell-access"
+      ],
+      "taskId": "L12G-FOLLOWUP-DRUID-CIRCLE-LAND-SPELL-ACCESS"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "profileIds": [
+        "character-creation.class-feature-advancement-replacement"
+      ],
+      "taskId": "L12G-FOLLOWUP-SORCERER-METAMAGIC-ADVANCEMENT-REPLACEMENT"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "profileIds": [
+        "character-creation.wizard-spellbook-learning-choice"
+      ],
+      "taskId": "L12G-FOLLOWUP-WIZARD-EVOKER-EVOCATION-SAVANT"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "profileIds": [
+        "character-creation.fighter-fighting-style-advancement-replacement"
+      ],
+      "taskId": "L1C-CHARACTER-ADVANCEMENT-REPLACEMENT-LIFECYCLE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "profileIds": [
+        "character-creation.warlock-pact-magic-advancement"
+      ],
+      "taskId": "L1C-WARLOCK-PACT-MAGIC-ADVANCEMENT"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "profileIds": [
+        "character-sheet.class-feature-prepared-spell-access"
+      ],
+      "taskId": "L3-SUBCLASS-SPELL-ACCESS-PROGRESSION-SPLIT"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "profileIds": [
+        "character-creation.weapon-mastery-level-gain"
+      ],
+      "taskId": "L3MCHAR-01"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "profileIds": [
+        "character-sheet.armor-class-base-formula"
+      ],
+      "taskId": "SRDINV23"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "profileIds": [
+        "character-sheet.spellbook-ritual-invocation"
+      ],
+      "taskId": "SRDINV26"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -33407,7 +33719,7 @@
           "taskId": "AT-L1-03"
         },
         {
-          "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1D2-FIGHTER-FIGHTING-STYLE"
         }
@@ -33418,7 +33730,9 @@
         {
           "id": "character-creation.class-feature-feat-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -33429,15 +33743,25 @@
           "title": "Character Creation finalizes class-feature feat choices as selected build feature refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
             }
           ]
         },
         {
           "id": "character-creation.fighter-fighting-style-advancement-replacement",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-replacement.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts"
           ],
@@ -33448,8 +33772,12 @@
           "title": "Character Creation advances Fighter levels with Fighting Style feat replacement",
           "verificationOwners": [
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.mbt.test.ts"
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-replacement-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
             }
           ]
         }
@@ -33643,7 +33971,7 @@
           "taskId": "AT-L1-04"
         },
         {
-          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1D2-WEAPON-MASTERY-CONTAINERS"
         }
@@ -33654,7 +33982,9 @@
         {
           "id": "character-creation.weapon-mastery-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -33666,8 +33996,16 @@
           "title": "Character Creation finalizes Weapon Mastery weapon choices as selected class-choice refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
             }
           ]
         },
@@ -33687,8 +34025,16 @@
           "title": "Character Creation advances Fighter and Barbarian Weapon Mastery selected weapon refs during class-level gains",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-level-gain.test.ts"
             }
           ]
         },
@@ -33709,8 +34055,12 @@
           "title": "Character Sheet applies Long Rest Weapon Mastery reselection using class-level choice counts",
           "verificationOwners": [
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-class-level-reselection.mbt.test.ts"
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-class-level-reselection.test.ts"
             }
           ]
         }
@@ -34515,7 +34865,9 @@
         {
           "id": "character-creation.class-feature-feat-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -34526,8 +34878,16 @@
           "title": "Character Creation finalizes class-feature feat choices as selected build feature refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
             }
           ]
         },
@@ -34956,7 +35316,9 @@
         {
           "id": "character-creation.class-feature-feat-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -34967,8 +35329,16 @@
           "title": "Character Creation finalizes class-feature feat choices as selected build feature refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
             }
           ]
         },
@@ -35355,7 +35725,7 @@
           "taskId": "SRDINV91B"
         },
         {
-          "ownerPath": "packages/character-sheet-runtime/src/armor-class-base-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-sheet-runtime/src/armor-class-base-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "armor-class-base-formula"
         }
@@ -35366,7 +35736,9 @@
         {
           "id": "character-sheet.armor-class-base-formula",
           "profileKind": "character-sheet",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/armor-class-base.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-sheet-runtime/src/armor-class.ts"
           ],
@@ -35377,8 +35749,16 @@
           "title": "Character Sheet projects exactly one active Armor Class base formula from build, equipment, and class features",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-class-base-examples.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/armor-class.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/armor-class-base-selected-identity.test.ts"
             }
           ]
         }
@@ -35496,7 +35876,7 @@
           "taskId": "L12G-CLASS-BARBARIAN-DANGER-SENSE"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/danger-sense-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/danger-sense-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "CRPI-BLOCK-007"
         }
@@ -35655,7 +36035,7 @@
           "taskId": "QMBT40"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "movement-forced-movement"
         }
@@ -36069,7 +36449,7 @@
           "taskId": "AT-L1-04"
         },
         {
-          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1D2-WEAPON-MASTERY-CONTAINERS"
         }
@@ -36080,7 +36460,9 @@
         {
           "id": "character-creation.weapon-mastery-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -36092,8 +36474,16 @@
           "title": "Character Creation finalizes Weapon Mastery weapon choices as selected class-choice refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
             }
           ]
         },
@@ -36113,8 +36503,16 @@
           "title": "Character Creation advances Fighter and Barbarian Weapon Mastery selected weapon refs during class-level gains",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-level-gain.test.ts"
             }
           ]
         },
@@ -36135,8 +36533,12 @@
           "title": "Character Sheet applies Long Rest Weapon Mastery reselection using class-level choice counts",
           "verificationOwners": [
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-class-level-reselection.mbt.test.ts"
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-class-level-reselection.test.ts"
             }
           ]
         }
@@ -36840,7 +37242,7 @@
           "taskId": "L3MCHAR-02-BARD-EXPERTISE-L9-CLOSURE"
         },
         {
-          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B4-CLASS-FEATURE-IDENTITY-BATCH-1"
         }
@@ -36931,7 +37333,7 @@
           "taskId": "L12G-CLASS-BARD-JACK-OF-ALL-TRADES"
         },
         {
-          "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B4-CLASS-FEATURE-IDENTITY-BATCH-1"
         }
@@ -37015,7 +37417,9 @@
         {
           "id": "character-creation.class-feature-feat-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -37026,8 +37430,16 @@
           "title": "Character Creation finalizes class-feature feat choices as selected build feature refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
             }
           ]
         },
@@ -37202,7 +37614,9 @@
         {
           "id": "character-creation.class-feature-feat-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -37213,8 +37627,16 @@
           "title": "Character Creation finalizes class-feature feat choices as selected build feature refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
             }
           ]
         },
@@ -37300,7 +37722,7 @@
           "taskId": "L12G-AUTHOR-CLERIC-CHANNEL-DIVINITY"
         },
         {
-          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B4-CLASS-FEATURE-IDENTITY-BATCH-1"
         }
@@ -37556,7 +37978,9 @@
         {
           "id": "character-creation.class-feature-option-projection",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -37567,8 +37991,16 @@
           "title": "Character Creation projects class-feature option choices into build facts",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-option-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts"
             }
           ]
         },
@@ -37697,7 +38129,7 @@
           "taskId": "AT-L1-06"
         },
         {
-          "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1D2-CLERIC-DRUID-ORDER"
         }
@@ -37708,7 +38140,9 @@
         {
           "id": "character-creation.class-feature-option-projection",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -37719,8 +38153,16 @@
           "title": "Character Creation projects class-feature option choices into build facts",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-option-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts"
             }
           ]
         }
@@ -37765,7 +38207,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B4-CLASS-FEATURE-IDENTITY-BATCH-1"
         }
@@ -37776,7 +38218,9 @@
         {
           "id": "character-sheet.class-feature-prepared-spell-access",
           "profileKind": "character-sheet",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-sheet-runtime/src/class-feature-spells.ts",
             "packages/character-creation-runtime/src/finalization.ts"
@@ -37788,8 +38232,16 @@
           "title": "Character Sheet derives prepared Spell Access from retained class-feature grants",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/class-feature-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts"
             }
           ]
         }
@@ -38319,7 +38771,9 @@
         {
           "id": "character-creation.class-feature-feat-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -38330,8 +38784,16 @@
           "title": "Character Creation finalizes class-feature feat choices as selected build feature refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
             }
           ]
         },
@@ -38420,7 +38882,7 @@
           "taskId": "L12G-FOLLOWUP-DRUID-CIRCLE-LAND-SPELL-ACCESS"
         },
         {
-          "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B4-CLASS-FEATURE-IDENTITY-BATCH-1"
         }
@@ -38431,7 +38893,9 @@
         {
           "id": "character-sheet.druid-circle-land-spell-access",
           "profileKind": "character-sheet",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-sheet-runtime/src/druid-features-core.ts"
           ],
@@ -38442,12 +38906,20 @@
           "title": "Character Sheet derives Circle of the Land prepared Spell Access from selected land state",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/druid-features.test.ts"
             },
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts"
             }
           ]
         }
@@ -38532,7 +39004,9 @@
         {
           "id": "character-creation.class-feature-option-projection",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -38543,8 +39017,16 @@
           "title": "Character Creation projects class-feature option choices into build facts",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-option-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts"
             }
           ]
         },
@@ -38773,7 +39255,9 @@
         {
           "id": "character-sheet.druid-circle-land-spell-access",
           "profileKind": "character-sheet",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-sheet-runtime/src/druid-features-core.ts"
           ],
@@ -38784,12 +39268,20 @@
           "title": "Character Sheet derives Circle of the Land prepared Spell Access from selected land state",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/druid-features.test.ts"
             },
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts"
             }
           ]
         },
@@ -39085,7 +39577,7 @@
           "taskId": "AT-L1-06"
         },
         {
-          "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1D2-CLERIC-DRUID-ORDER"
         }
@@ -39096,7 +39588,9 @@
         {
           "id": "character-creation.class-feature-option-projection",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -39107,8 +39601,16 @@
           "title": "Character Creation projects class-feature option choices into build facts",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-option-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts"
             }
           ]
         }
@@ -39200,7 +39702,7 @@
           "taskId": "L3MWILD-10-WILD-SHAPE-SELECTED-IDENTITY-AUDIT"
         },
         {
-          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B4-CLASS-FEATURE-IDENTITY-BATCH-1"
         },
@@ -39441,7 +39943,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B4-CLASS-FEATURE-IDENTITY-BATCH-1"
         }
@@ -39808,7 +40310,7 @@
           "taskId": "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS"
         },
         {
-          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B5-CLASS-FEATURE-IDENTITY-BATCH-2"
         },
@@ -40083,7 +40585,7 @@
           "taskId": "SRDINV91B"
         },
         {
-          "ownerPath": "packages/character-sheet-runtime/src/armor-class-base-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-sheet-runtime/src/armor-class-base-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "armor-class-base-formula"
         }
@@ -40094,7 +40596,9 @@
         {
           "id": "character-sheet.armor-class-base-formula",
           "profileKind": "character-sheet",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/armor-class-base.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-sheet-runtime/src/armor-class.ts"
           ],
@@ -40105,8 +40609,16 @@
           "title": "Character Sheet projects exactly one active Armor Class base formula from build, equipment, and class features",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-class-base-examples.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/armor-class.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/armor-class-base-selected-identity.test.ts"
             }
           ]
         }
@@ -40158,7 +40670,7 @@
           "taskId": "L12G-AUTHOR-MONK-UNARMORED-MOVEMENT"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B5-CLASS-FEATURE-IDENTITY-BATCH-2"
         }
@@ -40241,7 +40753,7 @@
           "taskId": "L12G-FOLLOWUP-MONK-UNCANNY-METABOLISM-CHARACTER-FACTS"
         },
         {
-          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B5-CLASS-FEATURE-IDENTITY-BATCH-2"
         },
@@ -40608,7 +41120,9 @@
         {
           "id": "character-creation.class-feature-feat-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -40619,8 +41133,16 @@
           "title": "Character Creation finalizes class-feature feat choices as selected build feature refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
             }
           ]
         },
@@ -41495,7 +42017,9 @@
         {
           "id": "character-creation.class-feature-feat-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -41506,8 +42030,16 @@
           "title": "Character Creation finalizes class-feature feat choices as selected build feature refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
             }
           ]
         }
@@ -41568,7 +42100,9 @@
         {
           "id": "character-creation.class-feature-feat-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -41579,8 +42113,16 @@
           "title": "Character Creation finalizes class-feature feat choices as selected build feature refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
             }
           ]
         },
@@ -41678,7 +42220,9 @@
         {
           "id": "character-creation.class-feature-feat-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -41689,8 +42233,16 @@
           "title": "Character Creation finalizes class-feature feat choices as selected build feature refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
             }
           ]
         }
@@ -41737,7 +42289,7 @@
           "taskId": "L12G-AUTHOR-RANGER-FIGHTING-STYLE"
         },
         {
-          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B5-CLASS-FEATURE-IDENTITY-BATCH-2"
         }
@@ -41938,7 +42490,7 @@
           "taskId": "SRDINV87C"
         },
         {
-          "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B5-CLASS-FEATURE-IDENTITY-BATCH-2"
         },
@@ -42045,7 +42597,7 @@
           "taskId": "L12G-AUTHOR-RANGER-FIGHTING-STYLE"
         },
         {
-          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B5-CLASS-FEATURE-IDENTITY-BATCH-2"
         }
@@ -42056,7 +42608,9 @@
         {
           "id": "character-creation.class-feature-feat-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -42067,15 +42621,25 @@
           "title": "Character Creation finalizes class-feature feat choices as selected build feature refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
             }
           ]
         },
         {
           "id": "character-creation.class-feature-option-projection",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -42086,8 +42650,16 @@
           "title": "Character Creation projects class-feature option choices into build facts",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-option-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts"
             }
           ]
         },
@@ -42258,7 +42830,9 @@
         {
           "id": "character-creation.class-feature-feat-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -42269,8 +42843,16 @@
           "title": "Character Creation finalizes class-feature feat choices as selected build feature refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
             }
           ]
         },
@@ -42371,7 +42953,9 @@
         {
           "id": "character-creation.class-feature-feat-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -42382,8 +42966,16 @@
           "title": "Character Creation finalizes class-feature feat choices as selected build feature refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
             }
           ]
         }
@@ -43940,12 +44532,12 @@
           "taskId": "L14G-D03-SORCERER-METAMAGIC-PARTIAL-PROFILE"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3META-01-SORCERER-METAMAGIC-QUICKENED-SAVE-DAMAGE"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-spell-attack-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-spell-attack-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3META-02-SORCERER-METAMAGIC-QUICKENED-SPELL-ATTACKS"
         },
@@ -43965,22 +44557,22 @@
           "taskId": "L3META-07-TWINNED-SPELL-UPCAST-TARGETING"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-careful-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-careful-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3META-04-SORCERER-METAMAGIC-CAREFUL-SAVE-PROFILES"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3META-05-HEIGHTENED-SPELL-SAVE-PROFILES"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-distant-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-distant-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3MMETA-15-DISTANT-OBJECT-LIGHT"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-extended-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-extended-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3MMETA-16-EXTENDED-CAST-DURATION-CONCENTRATION-SLICE"
         },
@@ -43990,17 +44582,17 @@
           "taskId": "PPW-T05-SUBTLE-METAMAGIC-FOCUSED-MBT"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-seeking-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-seeking-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3MMETA-18-SEEKING-SPELL-ATTACK-REROLL-SLICE"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-empowered-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-empowered-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3MMETA-19-EMPOWERED-SPELL-DAMAGE-REROLL-SLICE"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3MMETA-22-HEIGHTENED-SAVE-GATED-CONDITION-MULTITARGET-REPEAT-SAVE-SLICE"
         }
@@ -44011,7 +44603,9 @@
         {
           "id": "character-creation.class-feature-option-projection",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -44022,8 +44616,16 @@
           "title": "Character Creation projects class-feature option choices into build facts",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-option-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts"
             }
           ]
         },
@@ -44050,7 +44652,9 @@
         {
           "id": "character-creation.class-feature-advancement-replacement",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-replacement.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/character-build-advancement.ts"
           ],
@@ -44060,6 +44664,10 @@
           ],
           "title": "Character Creation advances Sorcerer Metamagic option ownership during class-level gains",
           "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-replacement-tests.qnt"
+            },
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
@@ -44177,8 +44785,8 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-careful-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-careful-selected-identity.test.ts"
             },
             {
               "kind": "qnt-proof",
@@ -44222,8 +44830,8 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.test.ts"
             },
             {
               "kind": "qnt-proof",
@@ -44257,8 +44865,8 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-transmuted-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-transmuted-selected-identity.test.ts"
             },
             {
               "kind": "qnt-proof",
@@ -44289,8 +44897,8 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-twinned-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-twinned-selected-identity.test.ts"
             },
             {
               "kind": "qnt-proof",
@@ -44322,8 +44930,8 @@
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-object-light-spells.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-distant-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-distant-selected-identity.test.ts"
             },
             {
               "kind": "qnt-proof",
@@ -44356,8 +44964,8 @@
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-enlarge-reduce.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-extended-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-extended-selected-identity.test.ts"
             },
             {
               "kind": "qnt-proof",
@@ -44418,8 +45026,8 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-seeking-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-seeking-selected-identity.test.ts"
             },
             {
               "kind": "qnt-proof",
@@ -44451,8 +45059,8 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-empowered-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-empowered-selected-identity.test.ts"
             },
             {
               "kind": "qnt-proof",
@@ -44769,7 +45377,9 @@
         {
           "id": "character-creation.class-feature-feat-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -44780,8 +45390,16 @@
           "title": "Character Creation finalizes class-feature feat choices as selected build feature refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
             }
           ]
         },
@@ -44904,7 +45522,9 @@
         {
           "id": "character-sheet.armor-class-base-formula",
           "profileKind": "character-sheet",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/armor-class-base.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-sheet-runtime/src/armor-class.ts"
           ],
@@ -44915,8 +45535,16 @@
           "title": "Character Sheet projects exactly one active Armor Class base formula from build, equipment, and class features",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-class-base-examples.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/armor-class.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/armor-class-base-selected-identity.test.ts"
             }
           ]
         }
@@ -44973,7 +45601,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B6-CLASS-FEATURE-IDENTITY-BATCH-3"
         }
@@ -44984,7 +45612,9 @@
         {
           "id": "character-sheet.class-feature-prepared-spell-access",
           "profileKind": "character-sheet",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-sheet-runtime/src/class-feature-spells.ts",
             "packages/character-creation-runtime/src/finalization.ts"
@@ -44996,8 +45626,16 @@
           "title": "Character Sheet derives prepared Spell Access from retained class-feature grants",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/class-feature-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts"
             }
           ]
         }
@@ -45075,7 +45713,9 @@
         {
           "id": "character-creation.class-feature-option-projection",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -45086,8 +45726,16 @@
           "title": "Character Creation projects class-feature option choices into build facts",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-option-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts"
             }
           ]
         },
@@ -45251,7 +45899,7 @@
           "taskId": "L1C-WARLOCK-ELDRITCH-INVOCATION-LIFECYCLE"
         },
         {
-          "ownerPath": "packages/character-creation-runtime/src/warlock-eldritch-invocations-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/warlock-eldritch-invocations-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1D2-WARLOCK-ELDRITCH-INVOCATIONS"
         }
@@ -45262,7 +45910,9 @@
         {
           "id": "character-creation.eldritch-invocation-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/eldritch-invocation-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -45275,15 +45925,25 @@
           "title": "Character Creation finalizes and advances Eldritch Invocation choices as selected Eldritch Invocation ownership",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/eldritch-invocation-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/warlock-eldritch-invocations-selected-identity.test.ts"
             }
           ]
         },
         {
           "id": "character-creation.warlock-pact-magic-advancement",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/pact-magic-progression.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -45294,8 +45954,16 @@
           "title": "Character Creation advances Warlock Pact Magic build facts from Surface progression",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/pact-magic-progression-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/warlock-eldritch-invocations-selected-identity.test.ts"
             }
           ]
         }
@@ -45651,7 +46319,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B6-CLASS-FEATURE-IDENTITY-BATCH-3"
         },
@@ -45667,7 +46335,9 @@
         {
           "id": "character-creation.warlock-pact-magic-advancement",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/pact-magic-progression.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -45678,8 +46348,16 @@
           "title": "Character Creation advances Warlock Pact Magic build facts from Surface progression",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/pact-magic-progression-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/warlock-eldritch-invocations-selected-identity.test.ts"
             }
           ]
         }
@@ -45808,7 +46486,9 @@
         {
           "id": "character-creation.class-feature-feat-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -45819,8 +46499,16 @@
           "title": "Character Creation finalizes class-feature feat choices as selected build feature refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
             }
           ]
         },
@@ -45903,7 +46591,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B6-CLASS-FEATURE-IDENTITY-BATCH-3"
         }
@@ -45914,7 +46602,9 @@
         {
           "id": "character-sheet.class-feature-prepared-spell-access",
           "profileKind": "character-sheet",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-sheet-runtime/src/class-feature-spells.ts",
             "packages/character-creation-runtime/src/finalization.ts"
@@ -45926,8 +46616,16 @@
           "title": "Character Sheet derives prepared Spell Access from retained class-feature grants",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/class-feature-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts"
             }
           ]
         }
@@ -46002,7 +46700,9 @@
         {
           "id": "character-sheet.class-feature-prepared-spell-access",
           "profileKind": "character-sheet",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-sheet-runtime/src/class-feature-spells.ts",
             "packages/character-creation-runtime/src/finalization.ts"
@@ -46014,8 +46714,16 @@
           "title": "Character Sheet derives prepared Spell Access from retained class-feature grants",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/class-feature-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts"
             }
           ]
         },
@@ -46106,7 +46814,7 @@
           "taskId": "SRDINV91B"
         },
         {
-          "ownerPath": "packages/character-sheet-runtime/src/spellbook-ritual-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-sheet-runtime/src/spellbook-ritual-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "spellbook-ritual-invocation"
         }
@@ -46118,8 +46826,7 @@
           "id": "character-sheet.spellbook-ritual-invocation",
           "profileKind": "character-sheet",
           "qntOwners": [
-            "packages/shared-algebras/proofs/rule-core/spellbook-ritual-access.qnt",
-            "packages/character-sheet-runtime/character-sheet-spellbook-ritual-selected-identity.mbt.qnt"
+            "packages/shared-algebras/proofs/rule-core/spellbook-ritual-access.qnt"
           ],
           "runtimeOwners": [
             "packages/character-sheet-runtime/src/spell-invocation.ts"
@@ -46131,8 +46838,16 @@
           "title": "Character Sheet admits ritual spell invocation from spellbook Spell Access and ritual-tagged Spell Definitions",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spellbook-ritual-access-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/spell-invocation.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/spellbook-ritual-selected-identity.test.ts"
             }
           ]
         }
@@ -46172,7 +46887,7 @@
           "taskId": "SRDINV91B"
         },
         {
-          "ownerPath": "packages/character-sheet-runtime/src/arcane-recovery-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-sheet-runtime/src/arcane-recovery-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "short-rest-spell-slot-recovery"
         }
@@ -46242,7 +46957,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B6-CLASS-FEATURE-IDENTITY-BATCH-3"
         },
@@ -46353,7 +47068,9 @@
         {
           "id": "character-creation.class-feature-feat-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -46364,8 +47081,16 @@
           "title": "Character Creation finalizes class-feature feat choices as selected build feature refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
             }
           ]
         },
@@ -46630,7 +47355,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B6-CLASS-FEATURE-IDENTITY-BATCH-3"
         },
@@ -46647,6 +47372,7 @@
           "id": "character-creation.wizard-spellbook-learning-choice",
           "profileKind": "character-creation",
           "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/wizard-spellbook-learning.qnt",
             "packages/character-creation-runtime/character-creation-wizard-evocation-savant.mbt.qnt"
           ],
           "runtimeOwners": [
@@ -46660,8 +47386,16 @@
           "title": "Character Creation finalizes Wizard spellbook learning choices from class-feature grants",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/wizard-spellbook-learning-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/wizard-scholar.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts"
             }
           ]
         }
@@ -48285,7 +49019,7 @@
           "taskId": "L12G-CLASS-PALADIN-FIGHTING-STYLE"
         },
         {
-          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B5-CLASS-FEATURE-IDENTITY-BATCH-2"
         }
@@ -48296,7 +49030,9 @@
         {
           "id": "character-creation.class-feature-feat-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -48307,15 +49043,25 @@
           "title": "Character Creation finalizes class-feature feat choices as selected build feature refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
             }
           ]
         },
         {
           "id": "character-creation.class-feature-option-projection",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -48326,8 +49072,16 @@
           "title": "Character Creation projects class-feature option choices into build facts",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-option-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts"
             }
           ]
         },
@@ -48402,7 +49156,7 @@
           "taskId": "L12G-CLASS-PALADINS-SMITE"
         },
         {
-          "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B5-CLASS-FEATURE-IDENTITY-BATCH-2"
         }
@@ -48475,7 +49229,7 @@
       "collectionId": "srd-5.2.1",
       "evidence": [
         {
-          "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B5-CLASS-FEATURE-IDENTITY-BATCH-2"
         }
@@ -48486,7 +49240,9 @@
         {
           "id": "character-sheet.class-feature-prepared-spell-access",
           "profileKind": "character-sheet",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-sheet-runtime/src/class-feature-spells.ts",
             "packages/character-creation-runtime/src/finalization.ts"
@@ -48498,8 +49254,16 @@
           "title": "Character Sheet derives prepared Spell Access from retained class-feature grants",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/class-feature-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts"
             }
           ]
         }
@@ -48922,7 +49686,7 @@
           "taskId": "GH561-PALADIN-FAITHFUL-STEED"
         },
         {
-          "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "GH561-PALADIN-FAITHFUL-STEED"
         }
@@ -48933,7 +49697,9 @@
         {
           "id": "character-sheet.class-feature-prepared-spell-access",
           "profileKind": "character-sheet",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-sheet-runtime/src/class-feature-spells.ts",
             "packages/character-creation-runtime/src/finalization.ts"
@@ -48945,8 +49711,16 @@
           "title": "Character Sheet derives prepared Spell Access from retained class-feature grants",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/class-feature-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts"
             }
           ]
         },
@@ -49035,7 +49809,9 @@
         {
           "id": "character-creation.class-feature-feat-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -49046,8 +49822,16 @@
           "title": "Character Creation finalizes class-feature feat choices as selected build feature refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
             }
           ]
         },
@@ -49515,12 +50299,12 @@
           "taskId": "AT-L1-04"
         },
         {
-          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1D2-WEAPON-MASTERY-CONTAINERS"
         },
         {
-          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-containers-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1D2-WEAPON-MASTERY-CONTAINERS"
         }
@@ -49531,7 +50315,9 @@
         {
           "id": "character-creation.weapon-mastery-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -49543,8 +50329,16 @@
           "title": "Character Creation finalizes Weapon Mastery weapon choices as selected class-choice refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
             }
           ]
         },
@@ -49552,8 +50346,7 @@
           "id": "character-sheet.weapon-mastery-reselection",
           "profileKind": "character-sheet",
           "qntOwners": [
-            "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt",
-            "packages/character-sheet-runtime/character-sheet-weapon-mastery-containers-selected-identity.mbt.qnt"
+            "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt"
           ],
           "runtimeOwners": [
             "packages/character-sheet-runtime/src/rests.ts"
@@ -49565,8 +50358,16 @@
           "title": "Character Sheet applies Long Rest Weapon Mastery reselection to selected class-choice refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/rests.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
             }
           ]
         }
@@ -50091,7 +50892,7 @@
           "taskId": "QMBT44"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "movement-forced-movement"
         }
@@ -50173,12 +50974,12 @@
           "taskId": "AT-L1-04"
         },
         {
-          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1D2-WEAPON-MASTERY-CONTAINERS"
         },
         {
-          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-containers-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1D2-WEAPON-MASTERY-CONTAINERS"
         }
@@ -50189,7 +50990,9 @@
         {
           "id": "character-creation.weapon-mastery-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -50201,8 +51004,16 @@
           "title": "Character Creation finalizes Weapon Mastery weapon choices as selected class-choice refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
             }
           ]
         },
@@ -50210,8 +51021,7 @@
           "id": "character-sheet.weapon-mastery-reselection",
           "profileKind": "character-sheet",
           "qntOwners": [
-            "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt",
-            "packages/character-sheet-runtime/character-sheet-weapon-mastery-containers-selected-identity.mbt.qnt"
+            "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt"
           ],
           "runtimeOwners": [
             "packages/character-sheet-runtime/src/rests.ts"
@@ -50223,8 +51033,16 @@
           "title": "Character Sheet applies Long Rest Weapon Mastery reselection to selected class-choice refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/rests.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
             }
           ]
         }
@@ -50278,12 +51096,12 @@
           "taskId": "AT-L1-04"
         },
         {
-          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1D2-WEAPON-MASTERY-CONTAINERS"
         },
         {
-          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-containers-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L1D2-WEAPON-MASTERY-CONTAINERS"
         }
@@ -50294,7 +51112,9 @@
         {
           "id": "character-creation.weapon-mastery-choice",
           "profileKind": "character-creation",
-          "qntOwners": [],
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt"
+          ],
           "runtimeOwners": [
             "packages/character-creation-runtime/src/index.ts"
           ],
@@ -50306,8 +51126,16 @@
           "title": "Character Creation finalizes Weapon Mastery weapon choices as selected class-choice refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
             }
           ]
         },
@@ -50315,8 +51143,7 @@
           "id": "character-sheet.weapon-mastery-reselection",
           "profileKind": "character-sheet",
           "qntOwners": [
-            "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt",
-            "packages/character-sheet-runtime/character-sheet-weapon-mastery-containers-selected-identity.mbt.qnt"
+            "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt"
           ],
           "runtimeOwners": [
             "packages/character-sheet-runtime/src/rests.ts"
@@ -50328,8 +51155,16 @@
           "title": "Character Sheet applies Long Rest Weapon Mastery reselection to selected class-choice refs",
           "verificationOwners": [
             {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection-tests.qnt"
+            },
+            {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/rests.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
             }
           ]
         }
@@ -50375,7 +51210,7 @@
           "taskId": "SRDINV91B"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/weapon-mastery-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/weapon-mastery-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "weapon-mastery-properties"
         }
@@ -50698,7 +51533,7 @@
           "taskId": "SRDINV91B"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/weapon-mastery-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/weapon-mastery-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "weapon-mastery-properties"
         },
@@ -50868,7 +51703,7 @@
           "taskId": "SRDINV91B"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/weapon-mastery-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/weapon-mastery-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "weapon-mastery-properties"
         }
@@ -51915,7 +52750,7 @@
           "taskId": "L3MSPEC-04-DRAGONBORN-DAMAGE-RESISTANCE"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/species-passive-trait-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/species-passive-trait-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3MSPEC-11-SPECIES-SELECTED-IDENTITY-AUDIT"
         }
@@ -52183,7 +53018,7 @@
           "taskId": "L3MSPEC-06-DWARVEN-RESILIENCE-SAVE-MODE"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/species-passive-trait-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/species-passive-trait-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3MSPEC-11-SPECIES-SELECTED-IDENTITY-AUDIT"
         }
@@ -52824,7 +53659,7 @@
           "taskId": "L3-FOLLOWUP-HALFLING-BRAVE-RUNTIME"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/species-passive-trait-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/species-passive-trait-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3-FOLLOWUP-HALFLING-BRAVE-RUNTIME"
         }
@@ -53821,7 +54656,7 @@
           "taskId": "L3MSPEC-07-GOLIATH-POWERFUL-BUILD-GRAPPLE"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/species-passive-trait-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/species-passive-trait-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3MSPEC-11-SPECIES-SELECTED-IDENTITY-AUDIT"
         }
@@ -57324,14 +58159,11 @@
       "sourceRecordPath": "packages/surface/content/blindness_deafness.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-condition-save"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/command-move-end-turn-save-play.test.ts"
+        ]
       },
       "unitId": "blindness_deafness"
     },
@@ -58531,7 +59363,7 @@
           "taskId": "SRDINV50D2"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "movement-forced-movement"
         }
@@ -58679,7 +59511,9 @@
           }
         ],
         "status": "owed",
-        "testPaths": []
+        "testPaths": [
+          "packages/mcp/src/command-move-end-turn-save-play.test.ts"
+        ]
       },
       "unitId": "command"
     },
@@ -59679,8 +60513,8 @@
               "ownerPath": "packages/battle-runtime/src/counterspell-reaction-spell.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/reaction-casting-time.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/reaction-casting-time.test.ts"
             }
           ]
         }
@@ -60413,7 +61247,7 @@
           "taskId": "SRDINV52"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "movement-forced-movement"
         }
@@ -60499,6 +61333,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-forced-movement-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
             }
           ]
         }
@@ -61550,7 +62388,7 @@
           "taskId": "SRDINV49"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "movement-forced-movement"
         }
@@ -61580,6 +62418,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-movement-buff-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
             }
           ]
         }
@@ -63604,8 +64446,7 @@
           "profileKind": "spell-invocation",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/composite-target-buff-core.qnt",
-            "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath.qnt",
-            "packages/battle-runtime/battle-runtime-haste-lethargy-lifecycle.mbt.qnt"
+            "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath.qnt"
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-state-execution.ts",
@@ -63643,8 +64484,8 @@
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-haste-positive.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/haste-lethargy-lifecycle.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/haste-lethargy-lifecycle.test.ts"
             }
           ]
         }
@@ -73497,8 +74338,8 @@
               "ownerPath": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/reaction-casting-time.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/reaction-casting-time.test.ts"
             }
           ]
         },
