@@ -11,11 +11,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "7fcd081e8897f367e3b3236edb07549792585986abee78279de5386a146b49cf"
+        "sha256": "0577295abc5fd9bb2b6815f06803ef874da528ca21f0c80b4955d2a2747bfef3"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "f4c45015a8aebfbfc7f74cc94cdf52d8387d8957142bad2e27361d6ae1598dfa"
+        "sha256": "9bc5c1b0d8700a7b4116b267ea313fdd8aef8f6d4b3fd0c6e79e8bd82e197326"
       }
     ]
   },
@@ -797,7 +797,6 @@
     "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts",
     "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
     "packages/battle-runtime/src/insect-plague-area-hazard.mbt.test.ts",
-    "packages/battle-runtime/src/interrupt-stack-resume.mbt.test.ts",
     "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts",
     "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
     "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts",
@@ -900,7 +899,6 @@
     "packages/battle-runtime/battle-runtime-heat-metal-object-contact.mbt.qnt",
     "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
     "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.mbt.qnt",
-    "packages/battle-runtime/battle-runtime-interrupt-stack-resume.mbt.qnt",
     "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
     "packages/battle-runtime/battle-runtime-levitated-creature-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-magical-darkness-point-origin-lifecycle.mbt.qnt",
@@ -1162,8 +1160,8 @@
   "pathCounts": {
     "obligationCount": 78,
     "sourceOrPure": 313,
-    "parityOrFixture": 135,
-    "qntFixtureSpec": 39,
+    "parityOrFixture": 134,
+    "qntFixtureSpec": 38,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {
