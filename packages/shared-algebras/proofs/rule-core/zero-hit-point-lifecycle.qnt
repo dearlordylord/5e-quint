@@ -277,4 +277,22 @@ module zeroHitPointLifecycle {
       previous
     }
 
+  // Damage to a creature that makes Death Saving Throws, at any Hit Points.
+  pure def applyDamageToDeathSavingThrowCreature(
+    vitals: CreatureVitals,
+    lifecycle: DeathSavingThrowLifecycle,
+    damage: int,
+    criticalHitDamage: bool
+  ): { vitals: CreatureVitals, deathSavingThrows: DeathSavingThrowLifecycle } =
+    if (vitals.hitPoints > 0) {
+      val result = applyResolvedDamageToPositiveHitPoints(vitals, damage)
+      {
+        vitals: result.vitals,
+        deathSavingThrows: deathSavingThrowLifecycleAfterPositiveHitPointDamage(lifecycle, result),
+      }
+    } else {
+      val result = applyDamageToZeroHitPointCreature(vitals, lifecycle, damage, criticalHitDamage)
+      { vitals: result.vitals, deathSavingThrows: result.deathSavingThrows }
+    }
+
 }
