@@ -1,0 +1,96 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { crew } from "./supervisor.mjs";
+import { Checkpoint, atomic, readCheckpoint } from "./checkpoint.mjs";
+import { failedBattle } from "./fuzz.mjs";
+
+const root = fs.mkdtempSync(path.join(os.tmpdir(), "oracle-deadline-test-"));
+const fixture = (name) => JSON.parse(fs.readFileSync(new URL(`../cases/${name}.json`, import.meta.url), "utf8"));
+const attack = fixture("attack-hit");
+attack.inputs = [["attack goblin", "d20 10", "dice 4"], "end"];
+const grovel = fixture("port-command-grovel");
+grovel.inputs = grovel.inputs.slice(0, 2);
+const realEngine = process.env.ORACLE_ENGINE;
+assert.ok(realEngine, "run with the actual built ORACLE_ENGINE");
+process.env.ORACLE_REAL_ENGINE = realEngine;
+process.env.ORACLE_ENGINE = fileURLToPath(new URL("./test-support/hanging-engine.mjs", import.meta.url));
+process.env.FUZZ_ENGINE_ONLY = "1";
+const workerURL = fileURLToPath(new URL("./fuzz.mjs", import.meta.url));
+const timings = [];
+
+async function run(label, jobs, { branch = "control", commandMilliseconds = 1_000, startupMilliseconds = 10_000 } = {}) {
+  const directory = path.join(root, label);
+  fs.mkdirSync(directory);
+  const marker = path.join(directory, "marker.json"), trace = path.join(directory, "trace.jsonl");
+  process.env.ORACLE_HANG_CONFIGURATION = JSON.stringify({ branch, marker, trace });
+  const results = [];
+  await crew(jobs, { workerURL, parallel: 1, seedMilliseconds: branch === "open" ? 2_000 : 30_000, startupMilliseconds, commandMilliseconds, checkpointRoot: directory, measurements: timings, done(job, value, failure) { results.push({ job, value, failure, result: value ?? failedBattle(job, failure) }); } });
+  return { results, marker, trace };
+}
+
+const control = await run("control", [{ seed: 1, fixture: attack }, { seed: 2, fixture: grovel }], { commandMilliseconds: 10_000 });
+for (const { value } of control.results) {
+  assert.equal(value?.broken, undefined);
+  assert.equal(value.steps, value.wanted);
+  assert.deepEqual(value.found, []);
+}
+assert.equal(fs.existsSync(control.marker), false, "pass-through control must not plant a hang");
+
+for (const branch of ["before-ready", "open", "proposal", "accepted-fill", "automatic", "commit"]) {
+  const first = branch === "automatic" ? grovel : attack;
+  const runResult = await run(branch, [{ seed: 11, fixture: first }, { seed: 12, fixture: attack }], { branch, startupMilliseconds: branch === "before-ready" ? 2_000 : 10_000, commandMilliseconds: 300 });
+  assert.equal(runResult.results.length, 2, `${branch} consumes its seed once and recovers for the next seed`);
+  assert.ok(fs.existsSync(runResult.marker), `${branch} must reach its intended engine wrapper, not merely exit nonzero`);
+  const marker = JSON.parse(fs.readFileSync(runResult.marker));
+  assert.equal(marker.branch, branch);
+  const [failed, next] = runResult.results;
+  const expected = branch === "before-ready" ? "startup-timeout" : branch === "open" ? "seed-timeout" : "command-timeout";
+  assert.equal(failed.failure?.cause, expected);
+  assert.equal(next.value?.steps, attack.inputs.length, `${branch} fresh seed completes real engine work`);
+  assert.equal(next.value?.broken, undefined);
+  assert.equal(failed.result.found.filter((finding) => finding.sig === "termination: command-timeout").length, expected === "command-timeout" ? 1 : 0);
+  if (branch === "before-ready") {
+    assert.match(failed.result.failures[0].text, /checkpoint error/);
+    assert.equal(failed.result.replayPath, undefined);
+    continue;
+  }
+  const evidence = readCheckpoint(failed.failure.checkpointDir, failed.failure.id, failed.failure.attempt);
+  assert.ok(fs.existsSync(failed.result.replayPath));
+  const replay = JSON.parse(fs.readFileSync(failed.result.replayPath));
+  assert.deepEqual(replay.inputs, [...evidence.base.priorSteps.flatMap((step) => step.inputs), ...evidence.current.inputs]);
+  assert.equal(failed.result.steps, evidence.base.priorSteps.length, "only committed commands enter the summary");
+  if (expected === "command-timeout") {
+    assert.ok(evidence.current.pendingOperation, "hang leaves one operation pending");
+    assert.equal(evidence.current.acceptedOperations.some((accepted) => accepted.ordinal === evidence.current.pendingOperation.ordinal), false);
+    assert.equal(marker.operation.ordinal, evidence.current.pendingOperation.ordinal);
+    assert.deepEqual(marker.line, evidence.current.pendingLine);
+    if (branch === "accepted-fill") assert.ok(evidence.current.acceptedOperations.some((accepted) => accepted.lineIndex === 1), "returned attack-roll fill survives a later hanging damage fill");
+    if (branch === "automatic") assert.ok(evidence.current.acceptedOperations.length > 0, "manual acceptance survives hung automatic continuation");
+    if (branch === "commit") { assert.equal(evidence.current.mode, "lines"); assert.equal(evidence.current.completedLines.length, 0, "proposal completions do not leak into the commit retry"); }
+    const planted = await run(`${branch}-exact-replay`, [{ seed: 21, replay: evidence }], { branch, commandMilliseconds: 300 });
+    assert.equal(planted.results[0].failure?.cause, "command-timeout");
+    const repeated = JSON.parse(fs.readFileSync(planted.marker));
+    assert.equal(repeated.operation.ordinal, marker.operation.ordinal);
+    assert.equal(repeated.line.index, marker.line.index);
+    const clean = await run(`${branch}-clean-replay`, [{ seed: 22, replay: evidence }], { commandMilliseconds: 10_000 });
+    assert.equal(clean.results[0].value?.broken, undefined, "the clean real engine can replay the stored candidate");
+    assert.equal(clean.results[0].value?.status, "ok");
+  }
+}
+
+// Checkpoint corruption is an explicit infrastructure error, never an invented saved replay.
+const corrupt = path.join(root, "corrupt");
+const checkpoint = new Checkpoint(corrupt, "expected", 1);
+checkpoint.begin({ setup: attack });
+for (const mutation of [() => fs.rmSync(path.join(corrupt, "current.json")), () => fs.writeFileSync(path.join(corrupt, "current.json"), "{"), () => atomic(path.join(corrupt, "current.json"), { ...checkpoint.record, id: "stale-same-seed" })]) {
+  mutation();
+  const failed = failedBattle({ seed: 1 }, { cause: "command-timeout", id: "expected", checkpointDir: corrupt, attempt: 0 });
+  assert.match(failed.failures[0].text, /checkpoint error/);
+  assert.equal(failed.replayPath, undefined);
+  assert.deepEqual(failed.found, []);
+}
+atomic(path.join(root, "timings.json"), timings);
+console.log(`Actual supervisor hanging-engine qualification passed. Evidence ${root}`);
