@@ -37,7 +37,9 @@ const KNOWN_NEEDS_GIB = [
   ],
   // The types of several packages. Reported from the machine above.
   [/\b(typecheck:turbo|typecheck-workspace|affected-typecheck)\b/, 6],
-  [/\s(-r|--recursive)\s.*\btypecheck\b/, 6],
+  [/\s(-r|--recursive)\s.*\btypecheck\b|\bturbo\b.*\stypecheck\b/, 6],
+  [/(--filter|-F)[ =].*(--filter|-F)[ =].*\stypecheck\b/, 6],
+  [/(--filter|-F)[ =]["']?(\S*[*{]|\.{3}|\S+\.{3})\S*.*\stypecheck\b/, 6],
   // The types of one package. Measured: 3.6 for battle-runtime.
   [/\stypecheck(?![\w.:-])|(?<![\w.-])tsc(?![\w.-])/, 4],
 ];

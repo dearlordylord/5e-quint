@@ -178,7 +178,12 @@ is_my_turn() {
 # with-resource-lock.sh without the queue.
 older_revision_patience_seconds=900
 older_revisions_are_served() {
-  local pid start_time file has_shared_lock
+  local pid start_time file has_shared_lock path
+  # Beside a command with a share no older one could run, so that time doesn't count.
+  for path in "$queue_directory"/share-*; do
+    [[ -e "$path" ]] || continue
+    flock --exclusive --nonblock "$path" true || head_since=$SECONDS
+  done
   if (( SECONDS - head_since >= older_revision_patience_seconds )); then
     announce "waits no longer for commands of older revisions to go first"
     return 0

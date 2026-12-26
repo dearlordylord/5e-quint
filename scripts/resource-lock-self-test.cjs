@@ -574,7 +574,7 @@ const QUEUE_SCENARIOS = {
       await later.release();
     },
   ],
-  "the head gives way to older revisions for a limited time": [
+  "commands that overlap do not use up the wait for an older revision": [
     2,
     async ({ start, assertLog }, [one, two, three]) => {
       const a = start("a", one);
@@ -587,12 +587,36 @@ const QUEUE_SCENARIOS = {
         wrapper: "with-impatient-lock.sh",
       });
       await later.says("after an older revision's command");
-      await later.runs();
-      assertLog("a-start", "later-start");
+      // Longer than the wait of the impatient wrapper.
+      await new Promise((resolve) => setTimeout(resolve, 4_000));
+      assertLog("a-start");
       await a.release();
-      await later.release();
       await older.runs();
+      assertLog("a-start", "a-end", "older-start");
       await older.release();
+      await later.runs();
+      await later.release();
+    },
+  ],
+  "the head gives way to older revisions for a limited time": [
+    2,
+    async ({ start, assertLog }, [one, two, three]) => {
+      const wrapper = "older/with-resource-lock.sh";
+      const first = start("first", one, { wrapper });
+      await first.runs();
+      const second = start("second", two, { wrapper });
+      await second.says("older revision waits");
+      const later = start("later", three, {
+        wrapper: "with-impatient-lock.sh",
+      });
+      await later.says("waits no longer for commands of older revisions");
+      assertLog("first-start");
+      await first.release();
+      await later.runs();
+      assertLog("first-start", "first-end", "later-start");
+      await later.release();
+      await second.runs();
+      await second.release();
     },
   ],
 };
