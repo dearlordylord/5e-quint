@@ -108,30 +108,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -146,30 +122,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
@@ -213,30 +165,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -251,30 +179,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
@@ -375,30 +279,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -413,30 +293,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
@@ -487,30 +343,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -525,30 +357,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
@@ -590,30 +398,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -628,30 +412,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
@@ -693,30 +453,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -731,30 +467,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
@@ -796,30 +508,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -834,30 +522,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
@@ -899,30 +563,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -937,30 +577,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
@@ -1006,30 +622,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -1044,30 +636,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
@@ -1202,30 +770,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -1240,30 +784,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
@@ -1362,30 +882,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -1400,30 +896,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
@@ -1465,30 +937,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -1503,30 +951,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
@@ -1568,30 +992,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -1606,30 +1006,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
@@ -1730,30 +1106,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -1768,30 +1120,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
@@ -1842,30 +1170,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -1880,30 +1184,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
@@ -1945,30 +1225,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -1983,30 +1239,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
@@ -2048,30 +1280,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -2086,30 +1294,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
@@ -2206,30 +1390,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -2244,30 +1404,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
@@ -2309,30 +1445,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -2347,30 +1459,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
@@ -2412,30 +1500,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -2450,30 +1514,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
@@ -2515,30 +1555,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -2553,30 +1569,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
@@ -2618,30 +1610,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -2656,30 +1624,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
@@ -2721,30 +1665,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -2759,30 +1679,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
@@ -2828,30 +1724,6 @@
           "obligationQntMbtWitnesses": [
             {
               "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
               "stepAction": "stepSpendAllSlots"
@@ -2866,30 +1738,6 @@
           "obligationStatus": "covered",
           "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
           "parityWitnesses": [
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-              "stepAction": "step"
-            },
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
