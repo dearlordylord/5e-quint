@@ -68,7 +68,6 @@ const LEGACY_DISCONNECTED_QNT_WITNESSES = [
   "BATTLE.SPELL.SPIKE_GROWTH_MOVEMENT_HAZARD packages/battle-runtime/src/spike-growth-movement-hazard.mbt.test.ts packages/battle-runtime/battle-runtime-spike-growth-movement-hazard.mbt.qnt",
   "BATTLE.SPELL.SPIRITUAL_WEAPON_ATTACK_PROXY packages/battle-runtime/src/spiritual-weapon.mbt.test.ts packages/battle-runtime/battle-runtime-spiritual-weapon.mbt.qnt",
   "BATTLE.SPELL.WEAPON_HOSTED_ATTACK_AND_RIDERS packages/battle-runtime/src/weapon-hosted-attack-and-riders.mbt.test.ts packages/battle-runtime/battle-runtime-weapon-hosted-attack-and-riders.mbt.qnt",
-  "BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE packages/battle-runtime/src/web-restraint-hazard.mbt.test.ts packages/battle-runtime/battle-runtime-web-restraint-hazard.mbt.qnt",
   "BATTLE.STAT_BLOCK.SPELLCASTING_AT_WILL_GROUP packages/battle-runtime/src/stat-block-at-will-spellcasting-group.mbt.test.ts packages/battle-runtime/stat-block-at-will-spellcasting-group.mbt.qnt",
   "BATTLE.STAT_BLOCK.SPELLCASTING_AT_WILL_GROUP packages/battle-runtime/src/stat-block-profiled-spell-execution.mbt.test.ts packages/battle-runtime/stat-block-profiled-spell-execution.mbt.qnt",
   "BATTLE.STAT_BLOCK.SPELLCASTING_CONCENTRATION packages/battle-runtime/src/stat-block-spell-concentration.mbt.test.ts packages/battle-runtime/stat-block-spell-concentration.mbt.qnt",

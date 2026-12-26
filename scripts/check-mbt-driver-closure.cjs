@@ -195,6 +195,7 @@ const BATTLE_RUNTIME_LEAF_MODULES = new Set([
   "battle-runtime-stat-block-action-ordering.qnt",
   "battle-runtime-subject-kinds.qnt",
   "battle-runtime-sorcerous-burst-damage-choice.qnt",
+  "battle-runtime-web-battle.qnt",
   "battle-runtime-witness-protocol.qnt",
   "battle-runtime-weapon-attack-ordering.qnt",
   "battle-runtime-zero-hit-point-mid-resolution.qnt",
