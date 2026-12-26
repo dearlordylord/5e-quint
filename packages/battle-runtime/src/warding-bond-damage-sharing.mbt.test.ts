@@ -17,6 +17,7 @@ import {
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
   begun,
+  cancelled,
   commandAct,
   onlyHole,
   openedPlay,
@@ -241,7 +242,7 @@ function afterDistanceMeasured(
     throw new Error(
       `Unexpected refusal of ${distanceFeet} feet (${reason}): ${message}`,
     );
-  return openedPlay(answer.play.session);
+  return cancelled(answer.play);
 }
 
 function distanceFill(hole: BattleHole, distanceFeet: number): BattleFill {

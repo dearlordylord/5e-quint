@@ -1,10 +1,15 @@
 /**
  * Plays a battle the way a host does: take an offered act, then answer what the
- * battle asks. The module gives no answer of its own, so it can neither hide a
- * question nor decide a rule.
+ * battle asks. The module gives no answer of its own, and an open question goes
+ * away only when the battle accepts an answer or a cancellation. So it can neither
+ * hide a question nor decide a rule.
  */
 import { findHole } from "./battle-runtime.test-support.ts";
-import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
+import {
+  battlePendingActionCancellationForSession,
+  settleBattleRuntimeTransaction,
+} from "./battle-runtime-transaction.ts";
+import { sameBattleSubject } from "./battle-subjects.ts";
 import {
   discoverBattleActs,
   type AvailableBattleAct,
@@ -19,7 +24,7 @@ import {
 type SettlementInput = Parameters<typeof settleBattleRuntimeTransaction>[0];
 type PendingTransaction = SettlementInput["transaction"];
 
-/** The one place where a test hands the battle something to settle. */
+/** What this module and `battleTable` give the battle to settle goes through here. */
 export function submitToBattle(
   session: BattleRuntimeSession,
   transaction: PendingTransaction,
@@ -38,7 +43,7 @@ export type BattlePlay = {
   } | null;
 };
 
-export type BattleAnswer =
+type BattleAnswer =
   | { readonly tag: "accepted"; readonly play: BattlePlay }
   | {
       readonly tag: "refused";
@@ -48,12 +53,19 @@ export type BattleAnswer =
       readonly message: string;
     };
 
-export const openedPlay = (session: BattleRuntimeSession): BattlePlay => ({
-  session,
-  pending: null,
-});
+/** The battles in which this module opened a question. */
+const askingSessions = new WeakSet<BattleRuntimeSession>();
 
-/** Takes an offered act, so that a test can't invent a subject. */
+/** Only for a battle that waits for nothing: `cancelled` drops an open act. */
+export function openedPlay(session: BattleRuntimeSession): BattlePlay {
+  if (askingSessions.has(session))
+    throw new Error(
+      "Expected a battle without an open question. Go on from its play, or use cancelled.",
+    );
+  return settledPlay(session);
+}
+
+/** Refuses an act that the battle does not offer now: an invented or a stale one. */
 export function begun(
   play: BattlePlay,
   { subject }: AvailableBattleAct,
@@ -62,7 +74,25 @@ export function begun(
     throw new Error(
       `Expected no open question before an act, got ${kinds(play.pending.holes)}.`,
     );
+  if (!offers(play.session, subject))
+    throw new Error(
+      `Expected an act that the battle offers, got ${JSON.stringify(subject)}.`,
+    );
   return accepted(submitted(play.session, null, subject, []));
+}
+
+/** Drops the open act the way a host does, where the battle allows it. */
+export function cancelled({ session, pending }: BattlePlay): BattlePlay {
+  if (pending === null) throw new Error("Expected an open act to cancel.");
+  const cancellation = battlePendingActionCancellationForSession(
+    pending.transaction,
+    session,
+  );
+  if (cancellation.kind === "unavailable")
+    throw new Error(`Can't cancel the open act: ${cancellation.reason}.`);
+  if (!offers(session, pending.subject))
+    throw new Error("Expected the battle to offer the cancelled act again.");
+  return settledPlay(session);
 }
 
 export function answered(play: BattlePlay, fill: BattleFill): BattlePlay {
@@ -77,7 +107,7 @@ export function tryAnswer(play: BattlePlay, fill: BattleFill): BattleAnswer {
   const answer = submitted(play.session, transaction, subject, [fill]);
   return answer.tag === "accepted"
     ? answer
-    : { ...answer, play: { ...play, session: answer.play.session } };
+    : { ...answer, play: askingPlay(answer.play.session, play.pending) };
 }
 
 /** Answers one question at a time until the act settles. */
@@ -97,7 +127,10 @@ export function askedHole<Kind extends BattleHole["kind"]>(
   play: BattlePlay,
   kind: Kind,
 ): Extract<BattleHole, { readonly kind: Kind }> {
-  return findHole(play.pending?.holes ?? [], kind);
+  const holes = play.pending?.holes ?? [];
+  if (!holes.some((hole) => hole.kind === kind))
+    throw new Error(`Expected the question ${kind}, got ${kinds(holes)}.`);
+  return findHole(holes, kind);
 }
 
 export function onlyHole({ pending }: BattlePlay): BattleHole {
@@ -120,6 +153,24 @@ export function commandAct(
   );
 }
 
+const settledPlay = (session: BattleRuntimeSession): BattlePlay => ({
+  session,
+  pending: null,
+});
+
+function askingPlay(
+  session: BattleRuntimeSession,
+  pending: NonNullable<BattlePlay["pending"]>,
+): BattlePlay {
+  askingSessions.add(session);
+  return { session, pending };
+}
+
+const offers = (session: BattleRuntimeSession, subject: BattleSubject) =>
+  discoverBattleActs(session).some((act) =>
+    sameBattleSubject(act.subject, subject),
+  );
+
 const kinds = (holes: readonly BattleHole[]) =>
   holes.map(({ kind }) => kind).join(", ") || "none";
 
@@ -140,12 +191,12 @@ function submitted(
     fills,
   });
   if (result.tag === "settled")
-    return { tag: "accepted", play: openedPlay(result.session) };
+    return { tag: "accepted", play: settledPlay(result.session) };
   if (result.tag === "invalid") {
     const { reason, message, session: refusing } = result.resolution;
     return {
       tag: "refused",
-      play: openedPlay(refusing),
+      play: settledPlay(refusing),
       reason,
       message,
     };
@@ -157,13 +208,10 @@ function submitted(
     throw new Error(`Unexpected Reaction window: ${JSON.stringify(frontier)}.`);
   return {
     tag: "accepted",
-    play: {
-      session: result.resolution.session,
-      pending: {
-        transaction: result.transaction,
-        subject,
-        holes: frontier.holes,
-      },
-    },
+    play: askingPlay(result.resolution.session, {
+      transaction: result.transaction,
+      subject,
+      holes: frontier.holes,
+    }),
   };
 }
