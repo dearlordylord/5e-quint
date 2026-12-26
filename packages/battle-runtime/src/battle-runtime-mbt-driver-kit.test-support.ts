@@ -6167,7 +6167,7 @@ export function createRogueSteadyAimDriver(
   return defineDriver(schema, () => {
     let session = rogueSteadyAimBattle();
     let state = session.state;
-    let steadyAimSubject = rogueSteadyAimSubject(session);
+    let steadyAimRef = rogueSteadyAimSubject(session).procedureRef;
     let lastResult: RogueSteadyAimMbtProjection["lastResult"] = "init";
     let lastInvalidReason: RogueSteadyAimMbtProjection["lastInvalidReason"] =
       "";
@@ -6175,7 +6175,7 @@ export function createRogueSteadyAimDriver(
     function reset(): void {
       session = rogueSteadyAimBattle();
       state = session.state;
-      steadyAimSubject = rogueSteadyAimSubject(session);
+      steadyAimRef = rogueSteadyAimSubject(session).procedureRef;
       lastResult = "init";
       lastInvalidReason = "";
     }
@@ -6235,12 +6235,13 @@ export function createRogueSteadyAimDriver(
         recordResult(
           resolveBattleSubject({
             state,
-            subject: steadyAimSubject,
+            subject: rogueSteadyAimSubject(session),
             fills: [],
           }),
         );
       },
       doRejectAfterMoved: () => {
+        const steadyAimSubject = rogueSteadyAimSubject(session);
         session = rogueSteadyAimBattleWithMovementSpent();
         state = session.state;
         recordResult(
@@ -6255,7 +6256,7 @@ export function createRogueSteadyAimDriver(
         recordResult(
           resolveBattleSubject({
             state,
-            subject: steadyAimSubject,
+            subject: rogueSteadyAimSubject(session),
             fills: [],
           }),
         );
@@ -6282,6 +6283,7 @@ export function createRogueSteadyAimDriver(
       getState: () =>
         projectRogueSteadyAimMbtState({
           state,
+          steadyAimRef,
           lastResult,
           lastInvalidReason,
         }),
@@ -8240,6 +8242,7 @@ function projectAdrenalineRushMbtState(input: {
 
 function projectRogueSteadyAimMbtState(input: {
   readonly state: BattleState;
+  readonly steadyAimRef: BattleProcedureExecutionRef;
   readonly lastResult: RogueSteadyAimMbtProjection["lastResult"];
   readonly lastInvalidReason: RogueSteadyAimMbtProjection["lastInvalidReason"];
 }): RogueSteadyAimMbtProjection {
@@ -8254,16 +8257,14 @@ function projectRogueSteadyAimMbtState(input: {
   const nextAttackAdvantageActive = actorState.activeEffects.some(
     (effect) =>
       effect.kind === "nextAttackRollBySelf" &&
-      "sourceUnitId" in effect &&
-      // authored-id-dispatch-allow: battle-runtime-mbt-fixture-boundary
-      effect.sourceUnitId === "rogue_steady_aim" &&
+      effect.sourceProcedureRef === input.steadyAimRef &&
       effect.mode === "advantage",
   );
   const speedZeroActive = actorState.activeEffects.some(
     (effect) =>
       effect.kind === "speedModifier" &&
-      effect.sourceProcedureRef ===
-        battleProcedureExecutionRefForTest("rogue_steady_aim"),
+      effect.sourceProcedureRef === input.steadyAimRef &&
+      effect.change.kind === "zero",
   );
   return {
     bonusActionAvailable: snapshot.turn.bonusActionQuotaAvailable,
