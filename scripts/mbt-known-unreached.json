@@ -3,7 +3,6 @@
     "doFirstLeapFindsNobody",
     "doResolveStep0DamageNoDuplicate"
   ],
-  "packages/battle-runtime/src/death-saving-throw.mbt.test.ts": ["retryStep"],
   "packages/battle-runtime/src/ray-of-enfeeblement-lifecycle.mbt.test.ts": [
     "doFillRepeatSaveSuccess"
   ],
@@ -26,8 +25,5 @@
   ],
   "packages/battle-runtime/src/spiritual-weapon.mbt.test.ts": [
     "doFillRepeatDamageLow"
-  ],
-  "packages/battle-runtime/src/wild-shape-ground-object-lifecycle.mbt.test.ts": [
-    "stepOwnedCopy"
   ]
 }
