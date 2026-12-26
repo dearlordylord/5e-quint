@@ -572,7 +572,7 @@ answer. The healing that answers it has no slot, so it is not answered again. -/
 theorem healed_with_slot {dice : DiceSource} {b : Bonus} {g : Guard} {n : Nat} (hc : s.creature? ctx.source = some c)
     (hd : s.creature? ctx.target = some d) :
     ((resolve rs s ctx { op := .heal dice b, guard := g } (.dice [n])).2.2 = some .healed ↔
-      ctx.facts.slot.isSome = true ∧ 0 < rs.healing ctx c d dice b n) ∧
+      ctx.facts.slot.isSome = true ∧ d.hp < (heal d (rs.healing ctx c d dice b n)).hp) ∧
       ∀ (r : CreatureId) (spec : ReactionSpec) (fs : Facts), spec.magic.casts = false →
         ∃ x, reaction s ctx r spec fs = .proc x spec.body ∧ x.facts.slot = none := by
   refine ⟨?_, fun r spec fs h => ⟨_, rfl, by simp [h]⟩⟩
