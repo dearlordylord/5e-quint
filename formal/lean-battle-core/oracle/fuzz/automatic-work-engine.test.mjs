@@ -18,7 +18,7 @@ function prepared() {
   assert.equal(play(battle, fixture.inputs[0]).result, "accepted");
   return battle;
 }
-const base = prepared();
+const base = prepared(), baseWork = base.automaticWork;
 assert.equal(base.automaticOrigin, undefined, "scope is restored after normal automatic work");
 const clean = base.fork(), control = repeatGrovel(1);
 assert.equal(play(clean, "end").result, "accepted");
@@ -42,13 +42,25 @@ assert.throws(() => play(exceeded, "end"), (error) => {
 });
 assert.equal(fault.calls, 40 - overhead, "excess submission is rejected before calling the engine");
 assert.equal(exceeded.automaticOrigin, false, "nested exception restores manual origin");
-assert.equal(base.automaticWork ?? 0, 0, "another candidate cannot spend the base allowance");
+assert.equal(base.automaticWork, baseWork, "another candidate cannot spend the base allowance");
 const retry = base.fork();
 assert.equal(retry.automaticWork, 0, "refused or failed candidate has no shared allowance");
 repeatGrovel(1);
 assert.equal(play(retry, "end").result, "accepted");
 assert.equal(retry.automaticWork, clean.automaticWork);
 assert.equal(retry.fork().automaticWork, 0, "the next command begins with a fresh allowance");
+
+// Real manual commands are not automatic work: this intentionally exceeds 40
+// engine submissions without taking a new fork or resetting its allowance.
+repeatGrovel(1);
+const attackFixture = JSON.parse(fs.readFileSync(new URL("../cases/attack-hit.json", import.meta.url), "utf8"));
+const manual = new Battle(attackFixture).fork();
+manual.onAutomaticWork = checkAutomaticWork;
+for (let i = 0; i < 81; i++) {
+  const ended = play(manual, "end");
+  assert.equal(ended.result, "accepted", `manual turn ${i + 1}: ${ended.raw}`);
+}
+assert.equal(manual.automaticWork, 0, "81 genuine manual turn submissions do not spend the automatic allowance");
 
 // A real zone command queues its target saves. Fork before its dice are supplied:
 // the copied task must submit against the fork, leaving the source pending.
