@@ -2,6 +2,7 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-creation.wizard-spellcasting-advancement
 import { combatantId, resolveBattleSubject } from "@dnd/battle-runtime";
 import {
+  advanceCharacterBuildClassLevel,
   classUnitIdFromUnitId,
   creationChoiceOptionId,
 } from "@dnd/character-creation-runtime";
