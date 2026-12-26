@@ -66844,18 +66844,11 @@
       "sourceRecordPath": "packages/surface/content/produce_flame.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-damage-save-or-attack"
-          },
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-held-light-emitter"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/produce-flame-play.test.ts"
+        ]
       },
       "unitId": "produce_flame"
     },
