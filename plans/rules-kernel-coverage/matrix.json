@@ -15118,7 +15118,7 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "packages/battle-runtime/battle-runtime-light-shield-reaction-resolution.qnt owns Shield continuation admission and resume for Produce Flame hurl and Flame Blade attack frames, including the consumed-held-light boundary.",
+      "evidence": "packages/battle-runtime/battle-runtime-light-shield-reaction-resolution.qnt owns Shield continuation admission and resume for Produce Flame hurl and Flame Blade attack frames, including the held light that stays through the Shield window.",
       "obligationIds": ["BATTLE.REACTION.OFFER_DECLINE_RESUME"],
       "ownerPath": "packages/battle-runtime/battle-runtime-light-shield-reaction-resolution.qnt",
       "role": "semantic-core"
