@@ -4,13 +4,23 @@ import {
   failsSave,
   rollsSpellDamage,
 } from "./damage-reaction-answers.test-support.ts";
-import { accepted } from "./character-over-tools.test-support.ts";
 import { SURFACES, Table } from "./damage-reaction-table.test-support.ts";
 
 async function startsMonsterBattle(table: Table, monster: string) {
-  const listed = await accepted(table, "list_stat_blocks", {
-    query: monster.replace("stat_block_", "").replaceAll("_", " "),
-  });
+  const listed = Schema.decodeUnknownSync(
+    Schema.Struct({
+      isError: Schema.optionalKey(Schema.Boolean),
+      content: Schema.Tuple([Schema.Struct({ text: Schema.String })]),
+    }),
+  )(
+    await table.connection.client.callTool({
+      name: "list_stat_blocks",
+      arguments: {
+        query: monster.replace("stat_block_", "").replaceAll("_", " "),
+      },
+    }),
+  );
+  expect(listed.isError, listed.content[0].text).not.toBe(true);
   const summary = Schema.decodeUnknownSync(
     Schema.Struct({
       statBlocks: Schema.Array(
@@ -24,7 +34,9 @@ async function startsMonsterBattle(table: Table, monster: string) {
         }),
       ),
     }),
-  )(listed).statBlocks.find(({ statBlockId }) => statBlockId === monster);
+  )(JSON.parse(listed.content[0].text)).statBlocks.find(
+    ({ statBlockId }) => statBlockId === monster,
+  );
   if (summary === undefined)
     throw new Error(`Missing offered monster ${monster}.`);
   const [size] = summary.size.options ?? [];
