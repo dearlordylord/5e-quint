@@ -40,6 +40,9 @@ files=(
   checkpoint.test.mjs
   unarmed-start.test.mjs
   deadline-engine.test.mjs
+  downed-source-engine.test.mjs
+  opening-law-report.test.mjs
+  laws.test.mjs
 )
 for file in "${files[@]}"; do
   if [[ ! -s "$fuzz/$file" ]]; then

@@ -85,7 +85,7 @@ jobs:
       - name: Set up the workspace
         uses: ./.github/actions/setup-workspace
 
-      - name: Run eight sequential standalone controls
+      - name: Run the standalone controls
         run: |
           set -euo pipefail
           pnpm test:formal-engine-controls 2>&1 | tee "$RUNNER_TEMP/formal-engine-controls.log"
