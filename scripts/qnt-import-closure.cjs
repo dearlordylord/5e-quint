@@ -1,7 +1,8 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const IMPORT_RE = /from "((?:\.\/|\.\.\/)[A-Za-z0-9/_.-]+)"/g;
+// Quint takes any space, or none, before the path, and a path without "./".
+const IMPORT_RE = /\bfrom\s*"([^"]+)"/g;
 const STRING_OR_COMMENT_RE = /"[^"]*"|\/\*[\s\S]*?\*\/|\/\/.*/g;
 const RUN_RE = /^\s*run\s+([A-Za-z_][A-Za-z0-9_]*)\b/gm;
 
@@ -35,7 +36,7 @@ function stripCommentsPreserveLines(source) {
 }
 
 // The `var`, `action` and `run` keywords in the code, not in comments or strings.
-// Quint reserves them, so any occurrence outside those is a declaration.
+// A record field with such a name counts too: refusing it is the safe side.
 function runtimeDeclarations(source) {
   const code = source.replace(STRING_OR_COMMENT_RE, " ");
   return ["var", "action", "run"].filter((keyword) =>

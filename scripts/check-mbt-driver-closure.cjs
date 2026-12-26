@@ -12,7 +12,7 @@
 // barrel import alone took a 0.6s spec to 85s).
 //
 // THE RULE
-//   - A driver may import a battle module if nothing that module reaches has
+//   - A driver may import a module if nothing that module reaches has
 //     `var`, `action` or `run`, or is the model file battle-runtime-model.qnt.
 //     The gate computes this from the sources; no module needs registering.
 //   - A driver's transitive imports stay <= BUDGET_FILES files (a stable proxy
@@ -234,33 +234,18 @@ function formatImportPath(root, chain) {
   return chain.map((file) => toRepoPath(root, file)).join(" -> ");
 }
 
-// Why one file may not be reached through a battle module, or undefined.
+const MISSING_FILE = "does not exist";
+
+// Why a driver may not reach this file, or undefined.
 function impurityOf(root, file) {
   if (toRepoPath(root, file) === MODEL_FILE) return "is the model file";
-  if (!fs.existsSync(file)) return "does not exist";
+  if (!fs.existsSync(file)) return MISSING_FILE;
   const declarations = runtimeDeclarations(fs.readFileSync(file, "utf8"));
   if (declarations.length === 0) return undefined;
   return `has ${declarations.join(", ")}`;
 }
 
-// Shortest import chain from `start` to a file that makes it impure.
-function findImpurity(root, start) {
-  const queue = [[start]];
-  const visited = new Set([start]);
-  for (const chain of queue) {
-    const file = chain[chain.length - 1];
-    const reason = impurityOf(root, file);
-    if (reason) return { chain, reason };
-    for (const dep of depsOf(file)) {
-      if (visited.has(dep)) continue;
-      visited.add(dep);
-      queue.push([...chain, dep]);
-    }
-  }
-  return undefined;
-}
-
-// One finding for each battle module that the driver reaches and may not import.
+// One finding, with the shortest import chain, for each impure file that the driver reaches.
 function findForbiddenImports(root, driver) {
   const found = [];
   const queue = [[driver]];
@@ -269,17 +254,10 @@ function findForbiddenImports(root, driver) {
     for (const dep of depsOf(chain[chain.length - 1])) {
       if (visited.has(dep)) continue;
       visited.add(dep);
-      if (!toRepoPath(root, dep).startsWith("packages/battle-runtime/")) {
-        queue.push([...chain, dep]);
-        continue;
-      }
-      const impurity = findImpurity(root, dep);
-      if (impurity) {
-        found.push({
-          chain: [...chain, ...impurity.chain],
-          reason: impurity.reason,
-        });
-      }
+      const next = [...chain, dep];
+      const reason = impurityOf(root, dep);
+      if (reason) found.push({ chain: next, reason });
+      else queue.push(next);
     }
   }
   return found;
@@ -287,7 +265,9 @@ function findForbiddenImports(root, driver) {
 
 function formatForbiddenImport(root, base, { chain, reason }) {
   const culprit = toRepoPath(root, chain[chain.length - 1]);
-  return `${base}: forbidden import: ${culprit} ${reason} (path: ${formatImportPath(root, chain)}). A driver may import a battle module only if nothing it reaches has var, action or run, or is ${path.basename(MODEL_FILE)}. Move the rule you need into a module that meets this, and import it from both sides.`;
+  const finding = `${base}: forbidden import: ${culprit} ${reason} (path: ${formatImportPath(root, chain)}).`;
+  if (reason === MISSING_FILE) return `${finding} Correct the import path.`;
+  return `${finding} A driver may import a module only if nothing it reaches has var, action or run, or is ${path.basename(MODEL_FILE)}. Move the rule you need into a module that meets this, and import it from both sides.`;
 }
 
 function formatOverBudget(root, base, stats) {
@@ -461,6 +441,52 @@ function runImportRuleSelfTest() {
     ),
     [forbidden("impure", "has var", ["middle", "impure"])],
   );
+  // Quint reads all of these as an import of ./impure.
+  for (const from of [
+    'from  "./impure"',
+    'from\t"./impure"',
+    'from\n    "./impure"',
+    'from /* here */ "./impure"',
+    'from"./impure"',
+    'from "impure"',
+  ]) {
+    expectFailures(
+      `import written as ${JSON.stringify(from)}`,
+      fixtureDriverFailures(
+        {
+          middle: { body: [`import x.* ${from}`] },
+          impure: { body: ["var x: int"] },
+        },
+        ["middle"],
+      ),
+      [forbidden("impure", "has var", ["middle", "impure"])],
+    );
+  }
+  expectFailures(
+    "path with a space and a plus sign",
+    fixtureDriverFailures({ "im pure+1": { body: ["var x: int"] } }, [
+      "im pure+1",
+    ]),
+    [forbidden("im pure+1", "has var", ["im pure+1"])],
+  );
+  expectFailures(
+    "impure module outside the battle package",
+    fixtureDriverFailures({ "../impure": { body: ["var x: int"] } }, [
+      "../impure",
+    ]),
+    [
+      `fixture.mbt.qnt: forbidden import: packages/impure.qnt has var (path: ${br}/fixture.mbt.qnt -> packages/impure.qnt).`,
+    ],
+  );
+  const [missing, ...others] = fixtureDriverFailures({}, ["absent"]);
+  expectFailures(
+    "missing file",
+    [missing, ...others],
+    [forbidden("absent", "does not exist", ["absent"])],
+  );
+  if (!missing.endsWith("Correct the import path.")) {
+    throw new Error(`Self-test failed: missing file advice: ${missing}`);
+  }
   const model = { "battle-runtime-model": {} };
   expectFailures(
     "model file reached directly",
