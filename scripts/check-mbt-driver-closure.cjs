@@ -173,6 +173,8 @@ const BATTLE_RUNTIME_LEAF_MODULES = new Set([
   "battle-runtime-hit-point-restoration-ordering.qnt",
   "battle-runtime-magic-missile-facts.qnt",
   "battle-runtime-mirror-image-constants.qnt",
+  "battle-runtime-moonbeam-facts.qnt",
+  "battle-runtime-moonbeam-movable-zone.qnt",
   "battle-runtime-marked-damage-immunity-route-facts.qnt",
   "battle-runtime-marked-secondary-damage.qnt",
   "battle-runtime-movement-presentation-route-facts.qnt",
@@ -231,11 +233,6 @@ const ALLOWLIST = {
     classification: "computed oracle",
     rationale:
       "duplicate interception depends on mutable remaining-duplicate count and attack context",
-  },
-  "battle-runtime-moonbeam-movable-zone.mbt.qnt": {
-    classification: "computed oracle",
-    rationale:
-      "zone lifecycle, saved-this-turn, reposition, vitals, and shapeshift projection depend on mutable reducer state",
   },
   "battle-runtime-warding-bond-damage-sharing.mbt.qnt": {
     classification: "computed oracle",
