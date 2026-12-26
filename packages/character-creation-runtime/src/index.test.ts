@@ -2538,6 +2538,7 @@ describe("character creation hole discovery", () => {
       weaponHoleIds(discoverCreationHoles({ draft, unitLibrary })),
     ).toEqual(
       [
+        testLoadoutHoleId("weapon_flail", "weapon"),
         testLoadoutHoleId("weapon_javelin", "weapon"),
         testLoadoutHoleId("weapon_quarterstaff", "weapon"),
       ].sort(),

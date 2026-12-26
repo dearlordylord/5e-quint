@@ -110,8 +110,8 @@
       "id": "option_a",
       "items": [
         {
-          "itemName": "Greataxe",
-          "kind": "draft_owned_item"
+          "kind": "unit_ref",
+          "unitId": "weapon_greataxe"
         },
         {
           "kind": "unit_ref",
