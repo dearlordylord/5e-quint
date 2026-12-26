@@ -1,0 +1,1251 @@
+{
+  "files": [
+    {
+      "path": "1574-rogue-expertise/base-sha.txt",
+      "bytes": 41,
+      "sha256": "35cd1a5ff22ea905365366bf13f3614d92076df4062bfbed123e13b23f5745c5"
+    },
+    {
+      "path": "1574-rogue-expertise/install.log",
+      "bytes": 4360,
+      "sha256": "8914676a61c6edac86e1dd5ec50378b736357c82eac719920422267e426aa11b"
+    },
+    {
+      "path": "1574-rogue-expertise/diagnostic-plan.md",
+      "bytes": 2682,
+      "sha256": "67c7dfe2e786ae63b964e0ed2af2b8104af1c5cc748cb0a5fdea76271585fdff"
+    },
+    {
+      "path": "1574-rogue-expertise/install.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/base-runtime.log",
+      "bytes": 2780,
+      "sha256": "233bf318fa5e70ca2619753b63d2df144df3f1985e3a68fa1130688a1bfc5656"
+    },
+    {
+      "path": "1574-rogue-expertise/base-diagnostic-manifest.sha256",
+      "bytes": 403,
+      "sha256": "3d0bbc858fabac466498b3a3db4b02ae7475fb714abe4bb7cc7d88934c3f0f8d"
+    },
+    {
+      "path": "1574-rogue-expertise/base-runtime.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "1574-rogue-expertise/base-public.log",
+      "bytes": 5930,
+      "sha256": "9101a0dfb7739bd44c72ff54c92087bbcab10f761903aee06898d03e8cc1ea62"
+    },
+    {
+      "path": "1574-rogue-expertise/base-runtime-receipt.json",
+      "bytes": 1228,
+      "sha256": "c13feec5dc83968743489ebf3152561f7fc3f4da07f5b68753da0aa4ad150633"
+    },
+    {
+      "path": "1574-rogue-expertise/readonly-transfer-manifest.json",
+      "bytes": 4894,
+      "sha256": "f538afe7f43b38e2329ca6db710aff9510e17a1cfda949bd567d8ad82c845f62"
+    },
+    {
+      "path": "1574-rogue-expertise/base-public.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "1574-rogue-expertise/base-public-receipt.json",
+      "bytes": 3849,
+      "sha256": "1dae87d21aa37387dfa54e903f19604540701d43d03f6ddaef5a5ec311d84873"
+    },
+    {
+      "path": "1574-rogue-expertise/candidate-before-tests.sha256",
+      "bytes": 403,
+      "sha256": "4732a3ecd15d3a319b395da61ca671c340175ce7998ac24fcfb339b321ef8c91"
+    },
+    {
+      "path": "1574-rogue-expertise/candidate-static-receipt.json",
+      "bytes": 1556,
+      "sha256": "f8e6a8fa02bd00aecae30c90893c87ffc9257a412dbf89eb8f503f3337766973"
+    },
+    {
+      "path": "1574-rogue-expertise/candidate-runtime.log",
+      "bytes": 2824,
+      "sha256": "6286e00ef9c10e76d4ae99059588d62695523df5963bea4d592f9fe440b873d7"
+    },
+    {
+      "path": "1574-rogue-expertise/full-code-review.md",
+      "bytes": 4732,
+      "sha256": "d7298a952517dba0b3166cd99cb0fb573d24aeefa92a735e962a6069ecd1b3bb"
+    },
+    {
+      "path": "1574-rogue-expertise/full-rule-review.md",
+      "bytes": 5098,
+      "sha256": "7b4bfef8099f82942f45673db8e6a5fcd8043e87b864268be52606b1f7b96bae"
+    },
+    {
+      "path": "1574-rogue-expertise/candidate-runtime.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "1574-rogue-expertise/candidate-fixture-repair.sha256",
+      "bytes": 403,
+      "sha256": "5c3f1ec3d5ec357e009c848aaad57605dcbbbe9dc191240006fad739d5fe11ea"
+    },
+    {
+      "path": "1574-rogue-expertise/candidate-runtime-receipt.json",
+      "bytes": 1360,
+      "sha256": "a313a317d4c6977cc75fb06d2ea6a100bb7c5bffc13d6144075a778b09f57635"
+    },
+    {
+      "path": "1574-rogue-expertise/fixture-repair-delta.md",
+      "bytes": 1706,
+      "sha256": "da1ee0d34d0a71b7fb596c48ecbbe3fffbb3fd2ae03f8bc903666d7a8c1e2fe5"
+    },
+    {
+      "path": "1574-rogue-expertise/fixture-code-carry.md",
+      "bytes": 2379,
+      "sha256": "98e03cf0625ffbcf74a7d3fb6df96e666aa78968eb52078f6c4a2651cbfca8b0"
+    },
+    {
+      "path": "1574-rogue-expertise/fixture-rule-carry.md",
+      "bytes": 3447,
+      "sha256": "d2ae29dad890284812a6119c61696000453cad2e1c1c9061e5bee9f2b5f7f866"
+    },
+    {
+      "path": "1574-rogue-expertise/candidate-fixture-repair-v2.sha256",
+      "bytes": 403,
+      "sha256": "2c587d7bb24c7dd4c2559dd8cb32b01476f8194da5c9ba3aa1f1897b06c1db56"
+    },
+    {
+      "path": "1574-rogue-expertise/candidate-runtime-v2.log",
+      "bytes": 874,
+      "sha256": "139eb4a1793eadb2cbd1a3b02d803835d42ff31f08d67f4cdbb494801059ba3a"
+    },
+    {
+      "path": "1574-rogue-expertise/fixture-v2-code-carry.md",
+      "bytes": 1981,
+      "sha256": "6df16bb04b6ca1dfd491bc522a818e596efe46a8a63987db5488eef36c49748c"
+    },
+    {
+      "path": "1574-rogue-expertise/fixture-v2-rule-carry.md",
+      "bytes": 2282,
+      "sha256": "73baa9b2ff9b7a0b7d630a64f29782c3bbc11fac84a5704452ed30259cea9bed"
+    },
+    {
+      "path": "1574-rogue-expertise/owed-choice-boundary-code.md",
+      "bytes": 4215,
+      "sha256": "7b9a7edbe0c97d94eb436120b583886f94077ab59c6894c7efe66fc0838603a3"
+    },
+    {
+      "path": "1574-rogue-expertise/candidate-runtime-v2.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/debt-pre-fix-manifest.sha256",
+      "bytes": 403,
+      "sha256": "1ef2f0d7add80826754ea348146f25f7ef48ba5863c3cf009e4b55e6033cc957"
+    },
+    {
+      "path": "1574-rogue-expertise/debt-pre-fix-runtime.log",
+      "bytes": 3303,
+      "sha256": "e616b7a2228b603fa18e8a1905c7ed46b7428b48bd9714f497630a39cc10afac"
+    },
+    {
+      "path": "1574-rogue-expertise/candidate-runtime-v2-receipt.json",
+      "bytes": 1072,
+      "sha256": "4cd453b44ae4ae41c8baf6165ae06ac2cc2ab4db6b823aa98fcda293a57aa23b"
+    },
+    {
+      "path": "1574-rogue-expertise/worker-state.json",
+      "bytes": 1536,
+      "sha256": "17ccb47595d41d815c7d9d7d0bacffbe516d45098cc94166fa01222d0f622835"
+    },
+    {
+      "path": "1574-rogue-expertise/debt-pre-fix-runtime.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "1574-rogue-expertise/debt-order-repair-manifest.sha256",
+      "bytes": 403,
+      "sha256": "dc92c26b6f7af56cc088af23364e155827daac3183382cbe4abbdb1b803f7d4a"
+    },
+    {
+      "path": "1574-rogue-expertise/debt-pre-fix-runtime-receipt.json",
+      "bytes": 907,
+      "sha256": "c39d79d6183ad9efb65d00a6d16b10263d41689a8b8541a61bbc2ad128ab58f3"
+    },
+    {
+      "path": "1574-rogue-expertise/debt-ordered-pre-fix-runtime.log",
+      "bytes": 12505,
+      "sha256": "7239bbc1d52374caa950b37847a6414172e1e520683d8a10548c4e7d7467563e"
+    },
+    {
+      "path": "1574-rogue-expertise/debt-ordered-pre-fix-runtime.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "1574-rogue-expertise/debt-disjoint-languages-manifest.sha256",
+      "bytes": 403,
+      "sha256": "356c470dc755d64207edccdeb32be7d30a8364f9db5cd5e5cdaa1a0e3a7eee77"
+    },
+    {
+      "path": "1574-rogue-expertise/debt-ordered-pre-fix-runtime-receipt.json",
+      "bytes": 846,
+      "sha256": "e23de16b70b47ac1e3e8169988d369d30770fc41d359164b79649ab4ee3f73fe"
+    },
+    {
+      "path": "1574-rogue-expertise/owed-boundary-smaller-alternative.md",
+      "bytes": 1551,
+      "sha256": "4ba944104eb38ec583c5c1b78b3b1668e0abe17cbf7e32b94ea34436c5513f8a"
+    },
+    {
+      "path": "1574-rogue-expertise/debt-disjoint-pre-fix-runtime.log",
+      "bytes": 10484,
+      "sha256": "4b7a0f2c5781ac02810e19a82ef245dc42b547a4d3d5faea2779477cbb683b1f"
+    },
+    {
+      "path": "1574-rogue-expertise/debt-disjoint-pre-fix-runtime.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "1574-rogue-expertise/owed-guard-manifest.sha256",
+      "bytes": 403,
+      "sha256": "a50dc11e6f81ffceb0ca87fa53241a94d97421510009d094713f1dbe51706300"
+    },
+    {
+      "path": "1574-rogue-expertise/debt-disjoint-pre-fix-runtime-receipt.json",
+      "bytes": 842,
+      "sha256": "a04807cd5c27c237ce6d6a84a1987df1a477ad8fcc784991a709ffbcc8ad27de"
+    },
+    {
+      "path": "1574-rogue-expertise/owed-guard-only.diff",
+      "bytes": 1750,
+      "sha256": "40033db669b58a3750baedf35f78328a805a55e80b84858cecac3968ea11b689"
+    },
+    {
+      "path": "1574-rogue-expertise/owed-guard-full-code-review.md",
+      "bytes": 7421,
+      "sha256": "f9421b90d627038453d23cddf5d466649546175fa04ecdd2950e33d5f003c070"
+    },
+    {
+      "path": "1574-rogue-expertise/issue-1574-current.json",
+      "bytes": 2858,
+      "sha256": "fea36eb90bd1590a8edaa2976e72cfdc232a19290073b0e4273b6fc69d0acd2c"
+    },
+    {
+      "path": "1574-rogue-expertise/owed-guard-full-rule-review.md",
+      "bytes": 9563,
+      "sha256": "b3b3e059e2a4ccfe36bd22c23e93ba7c352587f44f7d36352f7440ead4d95a29"
+    },
+    {
+      "path": "1574-rogue-expertise/root-owed-guard-binding.json",
+      "bytes": 853,
+      "sha256": "e5237658f1bd9662e4e7c5597a19ad4d035ab593b8fe9dffc7f2f832a8d1b308"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-preflight.log",
+      "bytes": 286,
+      "sha256": "70abd34a52d80af3746517048bcd49e4248525e1a7336fbb5e4c737fbc5f7b39"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-deps-preflight.log",
+      "bytes": 2678,
+      "sha256": "cc8a2a5c182d1196d00a2c95a3d1c34b3bbaf8f324eea9719ef688c45bc9dc40"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-sync.log",
+      "bytes": 71,
+      "sha256": "9b1e3a7a5bc15d96351dbddf8247e09e34890d2c22c8b694ab113eb538d1293c"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-sync.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-before-manifest.log",
+      "bytes": 596,
+      "sha256": "0d327946354a4a82b0e1bc41eb5f6dc7fc457c022bccfa43fbc1eec58b0f6d01"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-owed-guard-runtime.log",
+      "bytes": 7265,
+      "sha256": "cc3b372525fbf4737415706c042324fa15e8868e20e243850a360240840f2f23"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-owed-guard-runtime.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-after-manifest.log",
+      "bytes": 403,
+      "sha256": "a50dc11e6f81ffceb0ca87fa53241a94d97421510009d094713f1dbe51706300"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-owed-guard-runtime-receipt.json",
+      "bytes": 1032,
+      "sha256": "b6a95868037a2c7b71cb28411274bbd2f15a5e654a5aafb5ab12ee8170a61491"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-public-owed-guard.log",
+      "bytes": 969,
+      "sha256": "53c5dad8960f3f009c6e96a162b7e498218b8f5473fcd9a2c5c89742c574b61e"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-public-before-manifest.log",
+      "bytes": 579,
+      "sha256": "04c03053783d3afdc1f2b6ff1181ce445a1c9abbfa7ee1a9cf7a89e9ca20331b"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-public-owed-guard.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-public-after-manifest.log",
+      "bytes": 579,
+      "sha256": "04c03053783d3afdc1f2b6ff1181ce445a1c9abbfa7ee1a9cf7a89e9ca20331b"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-public-owed-guard-receipt.json",
+      "bytes": 1458,
+      "sha256": "bffaa723748818ea5d3a9a75be552e79048018bf51205bbec79bad9700d68e63"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-whole-fix-control.log",
+      "bytes": 80,
+      "sha256": "67945c5681f74f9390cd026c6df3e6bf7923bd33f554683c0a67ed02c77009c0"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-whole-fix-control.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-whole-fix-control-receipt.json",
+      "bytes": 935,
+      "sha256": "eb75491e67e3030849f142f0748e124559c09fe2ada41ec8e729b4a17b6510f4"
+    },
+    {
+      "path": "1574-rogue-expertise/regen-preflight.log",
+      "bytes": 839,
+      "sha256": "3a4d162576ca1e3676072d90a2c4447abe1c557b20d37a9697d65a21046cdadd"
+    },
+    {
+      "path": "1574-rogue-expertise/regen-authored-id-readonly.log",
+      "bytes": 693,
+      "sha256": "9a0f782efb7136b214ec0778644dac93e515460329550721f395f540f76571d6"
+    },
+    {
+      "path": "1574-rogue-expertise/root-public-raw-hash-verification.json",
+      "bytes": 1024,
+      "sha256": "ab725aeb903220750932cc92ed30593598a2b91c7c92f0aa88e09526f79ef235"
+    },
+    {
+      "path": "1574-rogue-expertise/regen-authored-id-readonly.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-regen-first.log",
+      "bytes": 5320,
+      "sha256": "7081316ead12400a4f5304933a8be7bb8222a1b5e62f3dae0fdc756c44445892"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-regen-first.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/regen-first-receipt.json",
+      "bytes": 1132,
+      "sha256": "c731a2e7a180361944bc98c30f5b2e21be9f7890953986cc15e8be325cb88fc8"
+    },
+    {
+      "path": "1574-rogue-expertise/root-first-regeneration-verification.json",
+      "bytes": 337,
+      "sha256": "b66c69929c67adcde068ba4ef9c58663fb2801f9731ce638fb7437e5ab936803"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-regen-second.log",
+      "bytes": 5718,
+      "sha256": "60f217c063c705212fa29bde319c8ad1afd1349b048f2df5bb01bdc7644d0869"
+    },
+    {
+      "path": "1574-rogue-expertise/final-three-file-qualifier.json",
+      "bytes": 2127,
+      "sha256": "39389d90b4c60d07c6a5c615bc7783434be97c622e1aa287955bb611b9250e9c"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-regen-second.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/regen-pair-receipt.json",
+      "bytes": 942,
+      "sha256": "f86ec8e4bab09f2730e53e8fed0ca92b4218502894a299ae86242f70989215f8"
+    },
+    {
+      "path": "1574-rogue-expertise/types-before-manifest.log",
+      "bytes": 930,
+      "sha256": "05840908ee99bed67ba7445aa1dc45b6f5fb16ed2dec15647fa0232fc88ae845"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-types-batch.log",
+      "bytes": 24897,
+      "sha256": "0fd25c81458ec05cd12888014eae42970f9ff0141fbff15ad62d5859d32e1797"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-types-batch.exit",
+      "bytes": 2,
+      "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+    },
+    {
+      "path": "1574-rogue-expertise/test-types-repair-manifest.sha256",
+      "bytes": 403,
+      "sha256": "66544b9e299d849d24cd100a84c501aaa6a8befa3ed9d411f9b536f603a59554"
+    },
+    {
+      "path": "1574-rogue-expertise/test-types-repair-only.diff",
+      "bytes": 2504,
+      "sha256": "b13226c7ff84c9e771a42cc82b59b80f3a8744ebca68df9b3812e22f7ca68d9e"
+    },
+    {
+      "path": "1574-rogue-expertise/test-types-repair-sync.log",
+      "bytes": 71,
+      "sha256": "cd991ecf3360101ac1b76f29f31da1d121c21e5cd802908e595139a6ee346be5"
+    },
+    {
+      "path": "1574-rogue-expertise/test-types-repair-sync.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/test-types-repair-before.sha256",
+      "bytes": 579,
+      "sha256": "a3b54aa8f2795bceb0a107d16ba350f93acaf3a6c2cf0a34944881bd817c92b8"
+    },
+    {
+      "path": "1574-rogue-expertise/test-types-repair-runtime.log",
+      "bytes": 7674,
+      "sha256": "c603b711bdf080673170336007fd3fa785bbe67c745e6eb4ceaa7235b36f53f5"
+    },
+    {
+      "path": "1574-rogue-expertise/test-types-repair-runtime.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/test-types-repair-batch.log",
+      "bytes": 1632,
+      "sha256": "30a22404a66704e51f6d5c17247cecbdc4fcb2f218db3183d3b4db370182043f"
+    },
+    {
+      "path": "1574-rogue-expertise/test-types-repair-batch.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/test-types-repair-receipt.json",
+      "bytes": 1247,
+      "sha256": "322cedb3a5173bd62df53bf6e36cff95c47a42043335ce4ee602078f5c3e34a3"
+    },
+    {
+      "path": "1574-rogue-expertise/final-prettier.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": "1574-rogue-expertise/final-quality.log",
+      "bytes": 2163,
+      "sha256": "3e6d1e2ae10c77d91bde8e560993652a2968a4b030a219fbcd82daf7d284e298"
+    },
+    {
+      "path": "1574-rogue-expertise/final-prettier.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/pr-body.md",
+      "bytes": 2147,
+      "sha256": "316d6bc020ca0e7ca18815404d24386bb1d2a8634739eb75c205fc705ef814c1"
+    },
+    {
+      "path": "1574-rogue-expertise/final-quality.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "1574-rogue-expertise/final-source.sha256",
+      "bytes": 403,
+      "sha256": "66544b9e299d849d24cd100a84c501aaa6a8befa3ed9d411f9b536f603a59554"
+    },
+    {
+      "path": "1574-rogue-expertise/final-ready-candidate.json",
+      "bytes": 2572,
+      "sha256": "1031926176aa1e2bc7d5b37d03327184b9dae35f6d4d529986c36cf2b6f777f5"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-before.ts",
+      "bytes": 182905,
+      "sha256": "f978685d63610846ac8e4e310d3d91765070a0b787b6dd0c7b8659a452d7fc17"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-full.diff",
+      "bytes": 4335,
+      "sha256": "afa717284456c17c17b0cf210f85a8a6b4c6434d044794c0dd7bd8eb2fdc5e70"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-only.diff",
+      "bytes": 2316,
+      "sha256": "8c1954b5d573083e5173fdf8dfc4c091e22faa88e8d54b88086060aebcd57371"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-after.log",
+      "bytes": 952,
+      "sha256": "9a6f29f3284cb702159e6479842c5cbb9e4ffaf51adf82456131def7fb16e96c"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-sync.log",
+      "bytes": 71,
+      "sha256": "cd991ecf3360101ac1b76f29f31da1d121c21e5cd802908e595139a6ee346be5"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-runtime.log",
+      "bytes": 7957,
+      "sha256": "72694497a737924b9ce67f96d1f26345de5a3075d920bca39da0755cd10d19ce"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-prettier.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-prettier.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-final.log",
+      "bytes": 951,
+      "sha256": "31fbc3308f8feafb7317ac443ffcd53a35f0614f1a3497ead5b3cdfb01fda279"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-final-source.sha256",
+      "bytes": 403,
+      "sha256": "1cbde17650896d7efb4a3e19ef8a9e5700986855af5bd32246e0fe7d0d0f8d12"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-code-delta-review.md",
+      "bytes": 5610,
+      "sha256": "119d94a90d49f1666009c379a23186598912f89c953ebc423e7a7c6fb4e84ca5"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-rule-delta-review.md",
+      "bytes": 5430,
+      "sha256": "c7d98f398597cf52a5c6147fb70d82fb139057f5a26e4ba3acf1504a91eeb29b"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-final.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-targeted.json",
+      "bytes": 190885,
+      "sha256": "63bff1db575d2ad1a585efe67d99d2e2914e64a7304516751fd8490cdf114137"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-targeted.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-final-approved.log",
+      "bytes": 373,
+      "sha256": "d4c0a7402e9c6084dba6a42de49c35747983297c5f48604fbadc7eeeb9ab9b00"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-runtime.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-final-sync.log",
+      "bytes": 71,
+      "sha256": "cd991ecf3360101ac1b76f29f31da1d121c21e5cd802908e595139a6ee346be5"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-final-runtime.log",
+      "bytes": 7940,
+      "sha256": "a5152e551952e8a7a13e888177fb8683ced7bcd02b15cd3dfd55797e12c10ccc"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-final-types.log",
+      "bytes": 910,
+      "sha256": "3dcd5ff26bfeec0b33acffcec2b1083bf18fe842cc6f579e4c4efecbf958aaab"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-final-approved.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-final-runtime.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-final-types.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/complexity-reduction-receipt.json",
+      "bytes": 2864,
+      "sha256": "eccac4bbda7241df5784563256ec1ee36a79f37f2bc8e7708ccdd27e63a52df5"
+    },
+    {
+      "path": "1574-rogue-expertise/committed-binding.json",
+      "bytes": 752,
+      "sha256": "ca8ea7f6126cebc291ff86edfd8800479565645cca5b709cdf474a2dbd4a699a"
+    },
+    {
+      "path": "1574-rogue-expertise/source-pr.json",
+      "bytes": 224,
+      "sha256": "7804c519fbef521d043d4655aeb670a0bed8e323cf9bbee2d463b08abaaa0b0f"
+    },
+    {
+      "path": "1574-rogue-expertise/soft-stop-source-ci.json",
+      "bytes": 506,
+      "sha256": "5a78a35502c9d0e966045120ea46ad8552e69753e4ae56ad0613bfe85cd9498f"
+    },
+    {
+      "path": "1574-rogue-expertise/readonly-transfer-inputs/packages/character-creation-runtime/src/rogue-expertise-advancement.test.ts",
+      "bytes": 3739,
+      "sha256": "4a92030d07beab0222fddfad25954ffda3e825158ac0dad3bae6a1a1190457c2"
+    },
+    {
+      "path": "1574-rogue-expertise/readonly-transfer-inputs/packages/mcp/src/rogue-expertise-advancement-play.test.ts",
+      "bytes": 7876,
+      "sha256": "3791e4ae4e447eddda88411832ef2922a119396298ecef8915fcf82ee5c1032f"
+    },
+    {
+      "path": "1574-rogue-expertise/base-public/regular.json",
+      "bytes": 1278462,
+      "sha256": "596d9588c0580628f0b56aed8ebe8705b2b3789449e40fcd61d3da8b5adc4d02"
+    },
+    {
+      "path": "1574-rogue-expertise/base-public/chatgpt.json",
+      "bytes": 1689310,
+      "sha256": "cbcaede973682bcdb9e05ea00984180837f16bc4349abd7f638862ffd05311e6"
+    },
+    {
+      "path": "1574-rogue-expertise/frozen-fixture-repair/packages/character-creation-runtime/src/character-build-advancement.ts",
+      "bytes": 182602,
+      "sha256": "1ac5dcf086b1a5d5b4b5c72947453eadc40f4a26640190d607f086bd0dd9de10"
+    },
+    {
+      "path": "1574-rogue-expertise/frozen-fixture-repair/packages/character-creation-runtime/src/rogue-expertise-advancement.test.ts",
+      "bytes": 9604,
+      "sha256": "23fd69b9986cd75308eb0964eefa0e9211ab770c6ddd4b8e82a720d70673e2cc"
+    },
+    {
+      "path": "1574-rogue-expertise/frozen-fixture-repair/packages/mcp/src/rogue-expertise-advancement-play.test.ts",
+      "bytes": 12281,
+      "sha256": "802d0e7e6082a58cc23c3c4387254f9d785d2c4905d8f42c87e7a9cb02c1f321"
+    },
+    {
+      "path": "1574-rogue-expertise/frozen-fixture-repair-v2/packages/character-creation-runtime/src/character-build-advancement.ts",
+      "bytes": 182602,
+      "sha256": "1ac5dcf086b1a5d5b4b5c72947453eadc40f4a26640190d607f086bd0dd9de10"
+    },
+    {
+      "path": "1574-rogue-expertise/frozen-fixture-repair-v2/packages/character-creation-runtime/src/rogue-expertise-advancement.test.ts",
+      "bytes": 9754,
+      "sha256": "dd31a2c63a45d746e97f6848a647883c5cb410efe252e91210c56d2da7651d08"
+    },
+    {
+      "path": "1574-rogue-expertise/frozen-fixture-repair-v2/packages/mcp/src/rogue-expertise-advancement-play.test.ts",
+      "bytes": 12281,
+      "sha256": "802d0e7e6082a58cc23c3c4387254f9d785d2c4905d8f42c87e7a9cb02c1f321"
+    },
+    {
+      "path": "1574-rogue-expertise/debt-pre-fix-inputs/packages/character-creation-runtime/src/character-build-advancement.ts",
+      "bytes": 182602,
+      "sha256": "1ac5dcf086b1a5d5b4b5c72947453eadc40f4a26640190d607f086bd0dd9de10"
+    },
+    {
+      "path": "1574-rogue-expertise/debt-pre-fix-inputs/packages/character-creation-runtime/src/rogue-expertise-advancement.test.ts",
+      "bytes": 14479,
+      "sha256": "a765ad1163a2c6d92bab877ea7416c9907019d152ca41d52cac3d975d6b0c17b"
+    },
+    {
+      "path": "1574-rogue-expertise/debt-pre-fix-inputs/packages/mcp/src/rogue-expertise-advancement-play.test.ts",
+      "bytes": 12281,
+      "sha256": "802d0e7e6082a58cc23c3c4387254f9d785d2c4905d8f42c87e7a9cb02c1f321"
+    },
+    {
+      "path": "1574-rogue-expertise/debt-order-repair-inputs/packages/character-creation-runtime/src/character-build-advancement.ts",
+      "bytes": 182602,
+      "sha256": "1ac5dcf086b1a5d5b4b5c72947453eadc40f4a26640190d607f086bd0dd9de10"
+    },
+    {
+      "path": "1574-rogue-expertise/debt-order-repair-inputs/packages/character-creation-runtime/src/rogue-expertise-advancement.test.ts",
+      "bytes": 16251,
+      "sha256": "b9bd04330ccc38fa6267c4533bf8d60e8a298867dc4ba4d9a6ca4ff085f82812"
+    },
+    {
+      "path": "1574-rogue-expertise/debt-order-repair-inputs/packages/mcp/src/rogue-expertise-advancement-play.test.ts",
+      "bytes": 12281,
+      "sha256": "802d0e7e6082a58cc23c3c4387254f9d785d2c4905d8f42c87e7a9cb02c1f321"
+    },
+    {
+      "path": "1574-rogue-expertise/debt-disjoint-languages-inputs/packages/character-creation-runtime/src/character-build-advancement.ts",
+      "bytes": 182602,
+      "sha256": "1ac5dcf086b1a5d5b4b5c72947453eadc40f4a26640190d607f086bd0dd9de10"
+    },
+    {
+      "path": "1574-rogue-expertise/debt-disjoint-languages-inputs/packages/character-creation-runtime/src/rogue-expertise-advancement.test.ts",
+      "bytes": 16555,
+      "sha256": "12c5ae06946a10d7efe8479f2cb528dc86644ff4742af2a0ca8c7fde32cda530"
+    },
+    {
+      "path": "1574-rogue-expertise/debt-disjoint-languages-inputs/packages/mcp/src/rogue-expertise-advancement-play.test.ts",
+      "bytes": 12281,
+      "sha256": "802d0e7e6082a58cc23c3c4387254f9d785d2c4905d8f42c87e7a9cb02c1f321"
+    },
+    {
+      "path": "1574-rogue-expertise/owed-guard-inputs/packages/character-creation-runtime/src/character-build-advancement.ts",
+      "bytes": 182905,
+      "sha256": "f978685d63610846ac8e4e310d3d91765070a0b787b6dd0c7b8659a452d7fc17"
+    },
+    {
+      "path": "1574-rogue-expertise/owed-guard-inputs/packages/character-creation-runtime/src/rogue-expertise-advancement.test.ts",
+      "bytes": 16555,
+      "sha256": "12c5ae06946a10d7efe8479f2cb528dc86644ff4742af2a0ca8c7fde32cda530"
+    },
+    {
+      "path": "1574-rogue-expertise/owed-guard-inputs/packages/mcp/src/rogue-expertise-advancement-play.test.ts",
+      "bytes": 12281,
+      "sha256": "802d0e7e6082a58cc23c3c4387254f9d785d2c4905d8f42c87e7a9cb02c1f321"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-public-raw/chatgpt-control.json",
+      "bytes": 1773065,
+      "sha256": "57c8ebe58ade18bef3593b7a6f068b6b4840c787671797ac73bd2430c33457c0"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-public-raw/chatgpt.json",
+      "bytes": 1802370,
+      "sha256": "55dff165d03b6ed63d4f0154c89fc98cd80d3134a08de1d8f43c6e31e7f44ec5"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-public-raw/regular-control.json",
+      "bytes": 1759041,
+      "sha256": "9a5fb038aca2d1cd669c17c1d578a37e91f9c2c9734defbf0ddb5bf29544a62a"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-public-raw/regular.json",
+      "bytes": 1383808,
+      "sha256": "4eb4b665f1eb08f751007668fa421fd8dcc1074c2320604463797fcc2e45c4ef"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-whole-fix-control/base-source.sha256",
+      "bytes": 137,
+      "sha256": "4502f75cb2bf56d52a53862121ed1ecb68e78b0d4290fb36115cb7a310b8add3"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-whole-fix-control/restored-before.sha256",
+      "bytes": 403,
+      "sha256": "a50dc11e6f81ffceb0ca87fa53241a94d97421510009d094713f1dbe51706300"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-whole-fix-control/restored.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-whole-fix-control/restored.log",
+      "bytes": 7168,
+      "sha256": "4d2d8d6f38faaaaeaef4c983d5d2a4267de0242505ffcbb6d2b6cadd826db5e1"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-whole-fix-control/source-off.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-whole-fix-control/source-off.log",
+      "bytes": 12757,
+      "sha256": "8372e10a8f190a1a6c23f9babc7cc84318959bdeb578136292943cad41258ec2"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-regen/after-first-source.sha256",
+      "bytes": 511,
+      "sha256": "99804636097425512462ea6c64e87db5f38f44da51362cecef0de94bccaca5a3"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-regen/after-first.json",
+      "bytes": 2153242,
+      "sha256": "7d061b7c5a233b4811f492c30923f53df67c6988866d90cc5ca1e3a77a4ed7ce"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-regen/after-first.patch",
+      "bytes": 4271,
+      "sha256": "946b550dca9ef27ef61ea8b4fae1c4e0c5038e058bc1a54ddd6e0111ad8977dc"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-regen/after-second-source.sha256",
+      "bytes": 511,
+      "sha256": "99804636097425512462ea6c64e87db5f38f44da51362cecef0de94bccaca5a3"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-regen/after-second.json",
+      "bytes": 2153242,
+      "sha256": "7d061b7c5a233b4811f492c30923f53df67c6988866d90cc5ca1e3a77a4ed7ce"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-regen/after-second.patch",
+      "bytes": 4271,
+      "sha256": "946b550dca9ef27ef61ea8b4fae1c4e0c5038e058bc1a54ddd6e0111ad8977dc"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-types/character-creation-runtime.exit",
+      "bytes": 2,
+      "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-types/character-creation-runtime.log",
+      "bytes": 23863,
+      "sha256": "bc805f61c695fea8cd1d37bee9b29996feb2af416f38b7f4bc92ca63315ccd01"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-types/mcp.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-types/mcp.log",
+      "bytes": 948,
+      "sha256": "480282db1d2f12c37433ebbd03f7aea01a9399629e01b6398401f66bbd6d344f"
+    },
+    {
+      "path": "1574-rogue-expertise/test-types-repair-inputs/packages/character-creation-runtime/src/character-build-advancement.ts",
+      "bytes": 182905,
+      "sha256": "f978685d63610846ac8e4e310d3d91765070a0b787b6dd0c7b8659a452d7fc17"
+    },
+    {
+      "path": "1574-rogue-expertise/test-types-repair-inputs/packages/character-creation-runtime/src/rogue-expertise-advancement.test.ts",
+      "bytes": 16531,
+      "sha256": "9eb88e46692b9be642855d4660bac40c5ded3937c22b508ee3d96d19b75f100b"
+    },
+    {
+      "path": "1574-rogue-expertise/test-types-repair-inputs/packages/mcp/src/rogue-expertise-advancement-play.test.ts",
+      "bytes": 12281,
+      "sha256": "802d0e7e6082a58cc23c3c4387254f9d785d2c4905d8f42c87e7a9cb02c1f321"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-types-repair/character-creation-runtime.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-types-repair/character-creation-runtime.log",
+      "bytes": 651,
+      "sha256": "4d2ab1c2b9f4b427651a8e807030e8755309c10dc01687393477850422f87077"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-types-repair/mcp.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-types-repair/mcp.log",
+      "bytes": 877,
+      "sha256": "782e26d4422ee95503b224c31ad1c0727597b38479c626be72aa9315f01079b7"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/attempt1-path-setup-cancel143.log",
+      "bytes": 513,
+      "sha256": "1a4f271f1e47255653932daceff390971f5b05020ddf3b60c1a5b43d9478dfd0"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/run.log",
+      "bytes": 2245,
+      "sha256": "57d7f2499c34305e0e6b74a024db70d22ffe1629907701be52842f8c5e2a4d0f"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/canonical-skill.patch",
+      "bytes": 1403,
+      "sha256": "b89f805f7f8f24fa2033f05b0ad544b551eaeb351956e1e8d90dc6639cbf2f74"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/remote-inputs.txt",
+      "bytes": 882,
+      "sha256": "23ceede90adb0dbf984e82b35902ceec1cf2383b2c2d137d3694dbf53ecfc302"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/status.md",
+      "bytes": 1406,
+      "sha256": "8f8b74c7c304ff96c0d654f69b1f0d05068d0c9fc8e270229fd83aae66b3d357"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/run.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/receipt.json",
+      "bytes": 1828,
+      "sha256": "dcdd96cb6e1c480dc5e38554ef1bb1f6440b58ea3273e3055f684d8b9cc3cea7"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/soft-stop-checkpoint.json",
+      "bytes": 607,
+      "sha256": "4d9712f93499060b14e839d1f048518d99e9e537a14f0cf61411abcdefcd9d7c"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/delta-code-review.md",
+      "bytes": 4585,
+      "sha256": "9b5733773eb5a2d288532c8f8fb73fedae2ed6ca693880a5770c1bf7fa9a0881"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/delta-rule-review.md",
+      "bytes": 5483,
+      "sha256": "b015bdcf7c066671a249b13df188e9c99f4258c1df713c1436e74e679a1db419"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/repair-pr-body.md",
+      "bytes": 1752,
+      "sha256": "9a9224a84cd45f85ebb21d627e54f02b15e0426df4f4000ed477bf3a526ad289"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/source-pr.json",
+      "bytes": 550,
+      "sha256": "4b183f6a4f37c0698950703fe34f06fd5c4779745113304e49541e9e5e278353"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/final-execution-summary.md",
+      "bytes": 856,
+      "sha256": "31584ad0e9fe58f998bc33a21df37ee7ea19a750ae302f3b0cb464d7135fd543"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/install.log",
+      "bytes": 1783,
+      "sha256": "d8470a498d0d173c9eb560bad9efbd05d7dd871c6a40dea47d686d4e97b66a7d"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/install.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/preflight.md",
+      "bytes": 1059,
+      "sha256": "440e1c1c321cf64e0027dbf3e3c0b693cef7e10640028777a77f3ebe11bb8a37"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/head.txt",
+      "bytes": 41,
+      "sha256": "eaa73385aa37a88cd5ac1a7e13697634353bf16d8e9c0b0c7a57f14a3b7b7052"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/environment.txt",
+      "bytes": 17,
+      "sha256": "c279b552b66057bac27fc5384926834fa8d5b430667514d7848f0244459bcb2d"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/run.log",
+      "bytes": 2386,
+      "sha256": "7187e5ed905ed8c3e03b28e65910a3ae0d583b9e5caac60b5e4c8481d42d4a2b"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/run.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/status-after.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/retry-preflight.md",
+      "bytes": 1060,
+      "sha256": "e616ad76b2cc17085ca81e5d211eca86b0080a84a3dced6528600cede3d032f0"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/retry-4aa/head.txt",
+      "bytes": 41,
+      "sha256": "de2a68d8d2a45217dd5f784b62bde0b706ab78551a36072c409df7f818625760"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/retry-4aa/status-before.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/retry-4aa/environment.txt",
+      "bytes": 17,
+      "sha256": "c279b552b66057bac27fc5384926834fa8d5b430667514d7848f0244459bcb2d"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/retry-4aa/run.log",
+      "bytes": 868,
+      "sha256": "417942b5f4408e66e67aa3e11b137ece1b990d6cf1880bd604fef8ab4ad79e7c"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/retry-4aa/run.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/retry-4aa/status-after.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/typecheck-4aa/head.txt",
+      "bytes": 41,
+      "sha256": "de2a68d8d2a45217dd5f784b62bde0b706ab78551a36072c409df7f818625760"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/typecheck-4aa/status-before.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/typecheck-4aa/environment.txt",
+      "bytes": 17,
+      "sha256": "c279b552b66057bac27fc5384926834fa8d5b430667514d7848f0244459bcb2d"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/typecheck-4aa/run.log",
+      "bytes": 517,
+      "sha256": "1eed6d6c4976febcebb4554cde30ef2c6386d120682ec57d48157aba753fe189"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/typecheck-4aa/run.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/typecheck-4aa/status-after.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/source-off-4aa/batch.sh",
+      "bytes": 1349,
+      "sha256": "4f2aed1ebd09ad807a826e2288b63c9d9a62b9f447a38d2607a352e00efb825b"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/source-off-4aa/head.txt",
+      "bytes": 41,
+      "sha256": "de2a68d8d2a45217dd5f784b62bde0b706ab78551a36072c409df7f818625760"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/source-off-4aa/status-before.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/source-off-4aa/environment.txt",
+      "bytes": 17,
+      "sha256": "c279b552b66057bac27fc5384926834fa8d5b430667514d7848f0244459bcb2d"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/source-off-4aa/wrapper.log",
+      "bytes": 153,
+      "sha256": "3e4e35d98e08e949a318567c691216cfcd33f0e11092ecdce114eabf28e9a60b"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/source-off-4aa/current.ts",
+      "bytes": 183173,
+      "sha256": "304c09261b960da9c999e378973aa15ab7ce5dfd2121cc60a9659a41c28d2ee0"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/source-off-4aa/base.sha256",
+      "bytes": 137,
+      "sha256": "4502f75cb2bf56d52a53862121ed1ecb68e78b0d4290fb36115cb7a310b8add3"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/source-off-4aa/base.log",
+      "bytes": 5324,
+      "sha256": "ddd6b33d19099a0527ce40b56bcf72ed31bd95301c382a3ce608de5b002a7dff"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/source-off-4aa/base.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/source-off-4aa/restored.sha256",
+      "bytes": 137,
+      "sha256": "fb2f45ffb5f6d6454ea9614a44c09214c64e15bc68fe86f20f6ea4342c00e4e6"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/source-off-4aa/restored.log",
+      "bytes": 708,
+      "sha256": "2cc7d65e962bd8f75ae0b704e9e5f3c5710e59da4150458e850f5573f9e353c1"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/source-off-4aa/restored.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/source-off-4aa/batch.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/source-off-4aa/status-after.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/source-ci-binding/snapshot-captured-at.txt",
+      "bytes": 21,
+      "sha256": "9c758e75dd3268e91cb479f3b685b58a0680f98fbfac6758def207b85cde01bc"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/source-ci-binding/pr-1631-status-snapshot.json",
+      "bytes": 3885,
+      "sha256": "d2dd1266d8cc086a6f7835f374a14065b4fdf94ac297edc7af419279fd61e15d"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/source-ci-binding/mbt-run-52015956309-job-160828940939.log",
+      "bytes": 572353,
+      "sha256": "57118e68d90631d677dddcdc4f2ec904219218d09d24415288b9f14c5234599e"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/source-ci-binding/list-coverage-run-52015956296-job-160828940567.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/source-ci-binding/list-coverage-job-160828940567-direct.log",
+      "bytes": 21294,
+      "sha256": "2bd53139536030001299cf274a5192af4cca42e2a433bd75275a1d09c9a4b2c2"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/source-ci-binding/source-blob-binding.json",
+      "bytes": 4011,
+      "sha256": "5e6c155daabe9ad2d2b7a4780e62837800de7afbf91cbd682d414bfbb32cedc5"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/source-ci-binding/summary.md",
+      "bytes": 1270,
+      "sha256": "943141cfdaa15009801c13c45d9803b7b6bee4192693b5d0565fd4343bb98689"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/source-ci-binding/log-retrieval-notes.md",
+      "bytes": 394,
+      "sha256": "67795df6c760a68a92dbdeef187b2cff8a03fe00477bed32e87722e0c1034ae9"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/source-ci-binding/public-summary.md",
+      "bytes": 561,
+      "sha256": "65a645e6cb02ff2e2accd2730d64cc211c081eae6dbaff9ad08eb078b23f8c9f"
+    }
+  ],
+  "omitted": [
+    {
+      "path": "1574-rogue-expertise/regen-tracked-map.py",
+      "bytes": 619,
+      "reason": "nonessential duplicate/cache/rebuildable output or historical bulk; not claimed newly verified"
+    },
+    {
+      "path": "1574-rogue-expertise/regen-map-before.log",
+      "bytes": 19,
+      "reason": "nonessential duplicate/cache/rebuildable output or historical bulk; not claimed newly verified"
+    },
+    {
+      "path": "1574-rogue-expertise/regen-first-map-delta.json",
+      "bytes": 3,
+      "reason": "nonessential duplicate/cache/rebuildable output or historical bulk; not claimed newly verified"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-whole-fix-control/after.sha256",
+      "bytes": 403,
+      "reason": "nonessential duplicate/cache/rebuildable output or historical bulk; not claimed newly verified"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-whole-fix-control/before.sha256",
+      "bytes": 403,
+      "reason": "nonessential duplicate/cache/rebuildable output or historical bulk; not claimed newly verified"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-regen/before.json",
+      "bytes": 2153242,
+      "reason": "nonessential duplicate/cache/rebuildable output or historical bulk; not claimed newly verified"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-regen/tracked-map.py",
+      "bytes": 619,
+      "reason": "nonessential duplicate/cache/rebuildable output or historical bulk; not claimed newly verified"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-types/after.sha256",
+      "bytes": 706,
+      "reason": "nonessential duplicate/cache/rebuildable output or historical bulk; not claimed newly verified"
+    },
+    {
+      "path": "1574-rogue-expertise/remote-types-repair/after.sha256",
+      "bytes": 579,
+      "reason": "nonessential duplicate/cache/rebuildable output or historical bulk; not claimed newly verified"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/before.sha256",
+      "bytes": 284,
+      "reason": "nonessential duplicate/cache/rebuildable output or historical bulk; not claimed newly verified"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/after.sha256",
+      "bytes": 284,
+      "reason": "nonessential duplicate/cache/rebuildable output or historical bulk; not claimed newly verified"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/retry-4aa/before.sha256",
+      "bytes": 284,
+      "reason": "nonessential duplicate/cache/rebuildable output or historical bulk; not claimed newly verified"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/retry-4aa/after.sha256",
+      "bytes": 284,
+      "reason": "nonessential duplicate/cache/rebuildable output or historical bulk; not claimed newly verified"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/typecheck-4aa/before.sha256",
+      "bytes": 376,
+      "reason": "nonessential duplicate/cache/rebuildable output or historical bulk; not claimed newly verified"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/typecheck-4aa/after.sha256",
+      "bytes": 376,
+      "reason": "nonessential duplicate/cache/rebuildable output or historical bulk; not claimed newly verified"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/source-off-4aa/before.sha256",
+      "bytes": 421,
+      "reason": "nonessential duplicate/cache/rebuildable output or historical bulk; not claimed newly verified"
+    },
+    {
+      "path": "1574-rogue-expertise/canonical-public-negative/resumed/source-off-4aa/after.sha256",
+      "bytes": 421,
+      "reason": "nonessential duplicate/cache/rebuildable output or historical bulk; not claimed newly verified"
+    }
+  ]
+}
