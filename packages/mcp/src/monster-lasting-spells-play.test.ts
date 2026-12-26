@@ -1,10 +1,56 @@
 import { describe, expect, it } from "vitest";
-import { Schema } from "effect";
+import { Result, Schema } from "effect";
+import { BattleSnapshotSchema } from "@dnd/battle-runtime";
+import { accepted } from "./character-over-tools.test-support.ts";
 import {
   failsSave,
   rollsSpellDamage,
 } from "./damage-reaction-answers.test-support.ts";
 import { SURFACES, Table } from "./damage-reaction-table.test-support.ts";
+
+async function environmentalCheckpoint(table: Table) {
+  const {
+    envelope: { checkpoint },
+  } = Schema.decodeUnknownSync(
+    Schema.Struct({
+      envelope: Schema.Struct({ checkpoint: BattleSnapshotSchema }),
+    }),
+  )(await accepted(table, "read_battle_state", {}));
+  const encoded = Schema.encodeSync(BattleSnapshotSchema)(checkpoint);
+  const caster = checkpoint.combatants.find(
+    ({ combatantId }) => combatantId === "caster",
+  );
+  const nonspell =
+    caster?.origin.kind === "statBlock"
+      ? caster.origin.execution.procedureBindings.find(
+          ({ procedure }) => procedure.kind === "attack",
+        )
+      : undefined;
+  if (nonspell === undefined)
+    throw new Error("Expected an offered monster attack binding.");
+  for (const invalid of [
+    { sourceCombatantId: "missing-caster" },
+    { sourceProcedureRef: "missing-casting" },
+    { sourceProcedureRef: nonspell.procedureRef },
+  ]) {
+    expect(
+      Result.isFailure(
+        Schema.decodeUnknownResult(BattleSnapshotSchema)({
+          ...encoded,
+          obscurementZones: encoded.obscurementZones.map((zone) => ({
+            ...zone,
+            ...invalid,
+          })),
+          lightEmitters: encoded.lightEmitters.map((emitter) => ({
+            ...emitter,
+            ...invalid,
+          })),
+        }),
+      ),
+    ).toBe(true);
+  }
+  return checkpoint;
+}
 
 async function startsMonsterBattle(table: Table, monster: string) {
   const listed = Schema.decodeUnknownSync(
@@ -118,8 +164,26 @@ describe.each(SURFACES)("monster lasting spells on %s", (surface) => {
                 : undefined,
           ],
         );
-        const state = await table.call("read_battle_state", {});
-        expect(state.text).toContain(expected);
+        expect(
+          cast.operation.result.envelope.checkpoint.obscurementZones,
+        ).toEqual([
+          expect.objectContaining({
+            kind:
+              spell === "Darkness"
+                ? "spellMagicalDarknessZone"
+                : "spellObscurementZone",
+            sourceCombatantId: "caster",
+            ...(spell === "Darkness" ? {} : { obscurement: expected }),
+            area:
+              spell === "Web"
+                ? { kind: "pointOriginCube", areaId: "fog", sideFeet: 20 }
+                : {
+                    kind: "pointOriginSphere",
+                    areaId: "fog",
+                    radiusFeet: spell === "Darkness" ? 15 : 20,
+                  },
+          }),
+        ]);
         if (spell === "Web") {
           await table.endTurn();
           const acts = await table.acts();
@@ -193,8 +257,14 @@ describe.each(SURFACES)("monster lasting spells on %s", (surface) => {
           }),
         ],
       );
-      const state = await table.call("read_battle_state", {});
-      expect(JSON.stringify(state.json)).toContain('"kind":"dim"');
+      expect((await environmentalCheckpoint(table)).lightEmitters).toEqual([
+        expect.objectContaining({
+          kind: "spellLightEmitter",
+          sourceCombatantId: "caster",
+          attachment: { kind: "combatant", combatantId: "ogre" },
+          emission: { kind: "dim", radiusFeet: 10 },
+        }),
+      ]);
       await table.goesOn();
     });
   });

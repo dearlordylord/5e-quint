@@ -10907,31 +10907,56 @@ function serializedRuntimeCommandReferencePolicy(
   );
 }
 
+function serializedStatBlockSpellInvocationProcedureRefs(
+  execution: Schema.Schema.Type<typeof StatBlockExecutionSnapshotSchema>,
+): readonly BattleProcedureExecutionRef[] {
+  return execution.procedureBindings.flatMap((binding) =>
+    binding.procedure.kind !== "spellcasting"
+      ? []
+      : binding.procedure.groups.flatMap((group) =>
+          group.invocations.flatMap((invocation) =>
+            invocation.dispatch.kind !== "executable"
+              ? []
+              : invocation.dispatch.executions.map((facts) =>
+                  statBlockSpellInvocationProcedureRef(
+                    {
+                      procedureRef: binding.procedureRef,
+                      groupOrdinal: group.groupOrdinal,
+                      invocationOrdinal: invocation.invocationOrdinal,
+                    },
+                    facts.procedure,
+                  ),
+                ),
+          ),
+        ),
+  );
+}
+
+function serializedCombatantOwnsSpellInvocation(
+  combatants: readonly EncodedBattleCreatureSnapshot[],
+  combatantId: CombatantId,
+  procedureRef: BattleProcedureExecutionRef,
+): boolean {
+  const combatant = combatants.find(
+    (candidate) => candidate.combatantId === combatantId,
+  );
+  if (combatant?.origin.kind === "statBlock") {
+    return serializedStatBlockSpellInvocationProcedureRefs(
+      combatant.origin.execution,
+    ).includes(procedureRef);
+  }
+  return (
+    characterProcedureBindingKind(combatants, combatantId, procedureRef) ===
+    "spellInvocation"
+  );
+}
+
 function serializedStatBlockAuthoritativeExecutionReferences(
   execution: Schema.Schema.Type<typeof StatBlockExecutionSnapshotSchema>,
 ): readonly string[] {
   return [
     execution.scopeRef,
-    ...execution.procedureBindings.flatMap((binding) =>
-      binding.procedure.kind !== "spellcasting"
-        ? []
-        : binding.procedure.groups.flatMap((group) =>
-            group.invocations.flatMap((invocation) =>
-              invocation.dispatch.kind !== "executable"
-                ? []
-                : invocation.dispatch.executions.map((facts) =>
-                    statBlockSpellInvocationProcedureRef(
-                      {
-                        procedureRef: binding.procedureRef,
-                        groupOrdinal: group.groupOrdinal,
-                        invocationOrdinal: invocation.invocationOrdinal,
-                      },
-                      facts.procedure,
-                    ),
-                  ),
-            ),
-          ),
-    ),
+    ...serializedStatBlockSpellInvocationProcedureRefs(execution),
     ...execution.procedureBindings.map((binding) => binding.procedureRef),
     ...execution.resourcePools.map((pool) => pool.resourcePoolRef),
   ];
@@ -11151,11 +11176,11 @@ function serializedLightEmitterOwnsSource(
   return Match.value(serializedLightEmitterSource(emitter)).pipe(
     Match.discriminatorsExhaustive("kind")({
       spellLightEmitter: (source) =>
-        characterProcedureBindingKind(
+        serializedCombatantOwnsSpellInvocation(
           combatants,
           source.sourceCombatantId,
           source.sourceProcedureRef,
-        ) === "spellInvocation",
+        ),
       unitFeatureLightEmitter: (source) =>
         characterProcedureBindingKind(
           combatants,
@@ -11163,11 +11188,11 @@ function serializedLightEmitterOwnsSource(
           source.sourceProcedureRef,
         ) === "unitFeature",
       objectInvisibleRevealLightEmitter: (source) =>
-        characterProcedureBindingKind(
+        serializedCombatantOwnsSpellInvocation(
           combatants,
           source.sourceCombatantId,
           source.sourceProcedureRef,
-        ) === "spellInvocation",
+        ),
     }),
   );
 }
@@ -11179,17 +11204,17 @@ function serializedObscurementZoneOwnsSource(
   return Match.value(zone).pipe(
     Match.discriminatorsExhaustive("kind")({
       spellObscurementZone: (source) =>
-        characterProcedureBindingKind(
+        serializedCombatantOwnsSpellInvocation(
           combatants,
           source.sourceCombatantId,
           source.sourceProcedureRef,
-        ) === "spellInvocation",
+        ),
       spellMagicalDarknessZone: (source) =>
-        characterProcedureBindingKind(
+        serializedCombatantOwnsSpellInvocation(
           combatants,
           source.sourceCombatantId,
           source.sourceProcedureRef,
-        ) === "spellInvocation",
+        ),
     }),
   );
 }
