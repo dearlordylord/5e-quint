@@ -11,9 +11,11 @@ const root = process.env.FUZZ_TIMING_DIRECTORY;
 if (!root || process.env.FUZZ_ENGINE_ONLY !== "1") throw Error("set FUZZ_TIMING_DIRECTORY and FUZZ_ENGINE_ONLY=1 for this engineering measurement");
 fs.mkdirSync(root, { recursive: true });
 const measurements = [], results = [];
+let batchNumber = 0;
 const workerURL = fileURLToPath(new URL("./fuzz.mjs", import.meta.url));
 async function batch(jobs, label) {
-  await crew(jobs, { workerURL, parallel: 3, startupMilliseconds: 30_000, commandMilliseconds: 60_000, seedMilliseconds: 90_000, checkpointRoot: root, measurements, done(job, value, metadata) { results.push({ label, job, value, metadata }); } });
+  const checkpointRoot = path.join(root, `batch-${++batchNumber}`);
+  await crew(jobs, { workerURL, parallel: 3, startupMilliseconds: 30_000, commandMilliseconds: 60_000, seedMilliseconds: 90_000, checkpointRoot, measurements, done(job, value, metadata) { results.push({ label, job, value, metadata }); } });
   atomic(path.join(root, "progress.json"), { measurements, results });
 }
 for (let start = 1; start <= 24; start += 6) await batch(Array.from({ length: 6 }, (_, index) => ({ seed: start + index })), "random-seeds");
@@ -25,11 +27,13 @@ await batch(fixtures.map(({ name, command }, index) => {
   if (name === "port-fireball-slot-9") fixture.inputs = fixture.inputs.slice(0, -1); // Deliberate refused second level-nine cast is not a clean timing sample.
   return { seed: 300_001 + index, fixture };
 }), "supported-multitarget-and-continuation-fixtures");
+if (new Set(results.map(({ metadata }) => metadata.checkpointDir)).size !== results.length) throw Error("timing jobs must retain distinct checkpoint directories");
 for (const measurement of measurements.filter((sample) => sample.kind === "command")) {
   const result = results.find((entry) => entry.job.seed === measurement.seed);
   const bases = fs.readdirSync(result.metadata.checkpointDir).filter((file) => new RegExp(`^attempt-${measurement.attempt}-[1-9][0-9]*\\.json$`).test(file));
   if (bases.length !== 1) throw Error("timing sample must identify one immutable attempt base");
   const base = JSON.parse(fs.readFileSync(path.join(result.metadata.checkpointDir, bases[0]), "utf8"));
+  if (base.seed !== measurement.seed || base.attempt !== measurement.attempt) throw Error("timing sample checkpoint identity mismatch");
   measurement.command = base.commandLines;
   const next = fs.readdirSync(result.metadata.checkpointDir).find((file) => new RegExp(`^attempt-${measurement.attempt + 1}-[1-9][0-9]*\\.json$`).test(file));
   const after = next ? JSON.parse(fs.readFileSync(path.join(result.metadata.checkpointDir, next), "utf8")).priorSteps.length : result.value.steps;
