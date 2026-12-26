@@ -494,13 +494,24 @@ function attackWeaponPhrase(
   subject: IntrinsicBattleSubject,
   name: string,
 ): string {
-  if ("weaponDelivery" in subject && subject.weaponDelivery === "thrown") {
-    return `by throwing ${name}`;
-  }
-  return "statBlockAttackType" in subject &&
-    subject.statBlockAttackType !== undefined
-    ? `with ${name} as a ${subject.statBlockAttackType} attack`
-    : `with ${name}`;
+  const weapon =
+    "weaponDelivery" in subject && subject.weaponDelivery === "thrown"
+      ? `by throwing ${name}`
+      : "statBlockAttackType" in subject &&
+          subject.statBlockAttackType !== undefined
+        ? `with ${name} as a ${subject.statBlockAttackType} attack`
+        : `with ${name}`;
+  if (
+    !("statBlockDamageSelection" in subject) ||
+    subject.statBlockDamageSelection === undefined
+  )
+    return weapon;
+  const damage = subject.statBlockDamageSelection
+    .map(({ notation }) =>
+      notation === "rolled" ? "roll damage" : "listed damage",
+    )
+    .join(", ");
+  return `${weapon} (${damage})`;
 }
 
 function intrinsicActPresentationText(
