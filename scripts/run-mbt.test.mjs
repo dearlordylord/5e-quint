@@ -62,6 +62,13 @@ test("names skipped tests and tests that Vitest expects to fail", () => {
   );
 });
 
+test("names a file without a test, which a skipped empty suite leaves", () => {
+  const modules = [{ file: FILE, errors: [], tests: [] }];
+  assert.deepEqual(judge({ modules, knownRed: [] }).notes, [
+    `No test in the file: ${FILE}`,
+  ]);
+});
+
 test("a skipped known red test fails the run, unless -t left it out", () => {
   assert.match(judge({ state: "skipped" }).problems[0], /is skipped/);
   const { problems, notes } = judge({ state: "skipped", filteredByName: true });
@@ -194,6 +201,11 @@ test("an error of a hook, of a file or outside the tests exits with 1", () => {
     const { status, stdout } = runScript(modules, options);
     assert.equal(status, 1);
     assert.match(stdout, /bad hook/);
+    // An error outside the tests names no file.
+    assert.equal(
+      stdout.includes(`pnpm mbt ${passing.file}\n`),
+      options === undefined,
+    );
   }
 });
 
