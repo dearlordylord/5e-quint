@@ -1,18 +1,18 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.LINKED_EFFECT_DAMAGE_SHARING
 import { movementFeet } from "@dnd/shared/types";
 import { describe, expect, it } from "vitest";
-
 import {
   MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
+
+import {
   booleanField,
   defineDriver,
-  focusedMbtMaxSteps,
   mbtPickSchemas,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintStateRecord,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
@@ -94,7 +94,6 @@ const driverSchema = {
   doRivalCast: {
     target: mbtPickSchemas.stringLiteral("ward", "source", "bystander"),
   },
-  step: {},
 } as const;
 
 function createWardingBondDriver() {
@@ -121,7 +120,6 @@ function createWardingBondDriver() {
           RIVAL_TARGET_IDS[target],
         );
       },
-      step: () => {},
       getState: () => projection(current()),
     };
   });
@@ -464,7 +462,7 @@ describe("Warding Bond damage-sharing MBT parity", () => {
   it(
     "matches production battles against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-warding-bond-damage-sharing.mbt.qnt",
@@ -472,9 +470,7 @@ describe("Warding Bond damage-sharing MBT parity", () => {
         init: "init",
         step: "step",
         driver: createWardingBondDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(MAX_STEPS),
+        maxSteps: MAX_STEPS,
         stateCheck: stateCheck(quintProjection, (runtime, quint) => {
           expect(runtime).toEqual(quint);
           return true;

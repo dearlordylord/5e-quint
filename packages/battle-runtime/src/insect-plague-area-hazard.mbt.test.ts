@@ -20,16 +20,11 @@ import { describe, expect, it } from "vitest";
 
 import { battleObscurementZones } from "./battle-reducer/spells-active-effects.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanValue,
   defineDriver,
-  focusedMbtMaxSteps,
   mbtPickSchemas,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -64,6 +59,11 @@ import {
   spellCasterId,
   spellTargetId,
 } from "./unit-profile-admission-catalog.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 type InsectPlagueEffect = Extract<
   BattleActiveEffect,
@@ -112,7 +112,6 @@ const driverSchema = {
   },
   doBeginInsectPlagueLaterTurn: {},
   doEndInsectPlagueConcentration: {},
-  step: {},
 } as const;
 
 function createInsectPlagueAreaHazardDriver() {
@@ -144,7 +143,6 @@ function createInsectPlagueAreaHazardDriver() {
       doEndInsectPlagueConcentration: () => {
         state = endInsectPlagueConcentration(state);
       },
-      step: () => {},
       getState: () => persistentAreaSaveDamageRuntimeProjection(state),
     };
   });
@@ -289,7 +287,7 @@ describe("Insect Plague area-hazard MBT parity", () => {
   it(
     "matches production runtime against bounded semantic traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-insect-plague-area-hazard.mbt.qnt",
@@ -297,9 +295,7 @@ describe("Insect Plague area-hazard MBT parity", () => {
         init: "init",
         step: "step",
         driver: createInsectPlagueAreaHazardDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(5),
+        maxSteps: 5,
         stateCheck: persistentAreaSaveDamageStateCheck,
       });
     },

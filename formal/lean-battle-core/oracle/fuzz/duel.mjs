@@ -1,5 +1,6 @@
 // One battle in both engines, step by step, and the first disagreement of each step.
 import fs from "node:fs";
+import { checkTransition, checkRoll, checkQuestionCount, checkCommand, checkAttackAction, LawViolation } from "./laws.mjs";
 import { spawn } from "node:child_process";
 import readline from "node:readline";
 import { compareCase } from "../compare.mjs";
@@ -54,6 +55,7 @@ export function signature(roster, command, { ts, lean }) {
 export class Duel {
   constructor(lean, setup, levels) {
     this.lean = lean;
+    this.engineOnly = lean === null;
     this.levels = levels; // of the spells
     this.setup = setup; // {roster, leanDeclines}
     this.steps = [];
@@ -67,11 +69,19 @@ export class Duel {
   /** The first line of both logs. */
   async open() {
     this.battle = new Battle(this.setup);
+    // `this.battle` is the battle before the command: a command is tried on a fork of it.
+    this.battle.onAccepted = (...args) => checkTransition(...args, this.battle.session.state);
+    this.battle.onRoll = checkRoll;
+    this.battle.onQuestionCount = checkQuestionCount;
     this.log = [opening(this.battle)];
     return this.judge([], "start", this.log);
   }
 
   async judge(inputs, command, log) {
+    if (this.engineOnly) {
+      this.leanState = log.at(-1).state;
+      return { status: "ok", finished: this.leanState.ask.kind === "finished" };
+    }
     const testCase = this.testCase(inputs), l = await this.lean.ask(testCase);
     const found = compareCase(testCase, { log }, l);
     this.leanState = l.log.at(-1)?.state;
@@ -120,12 +130,14 @@ export class Duel {
     try {
       trial.brutal = lines.some((x) => x.startsWith("brutal-strike/"));
       Object.assign(trial, { moreDice: false, radiant: false });
+      this.progress?.(this.testCase([...this.inputs, [...lines]]));
       for (const line of lines) apply(trial, line);
       for (let i = 0; trial.pending; i++) {
-        if (i > 80) return fail("endless", "80 answers and no end");
+        checkQuestionCount(i + 1);
         const ask = trial.ask(), more = answers(trial);
         lines.push(...more);
         asked.push(...more.map(() => ask));
+        this.progress?.(this.testCase([...this.inputs, [...lines]]));
         answerAll(trial, more);
       }
     } catch (e) {
@@ -141,7 +153,7 @@ export class Duel {
 
   crash(by, lines, e) {
     const text = `${lines[0]}: ${e.message.slice(0, 300)}`;
-    return { status: "crash", text, diffs: [{ sig: crashed(lines[0], e), text, lines, block: true, context: this.context(by, this.log, lines) }] };
+    return { status: "crash", text, diffs: [{ sig: crashed(lines[0], e), independentLaw: e instanceof LawViolation, text, lines, block: true, context: this.context(by, this.log, lines) }] };
   }
 
   /** One line after the other compares every question. A block compares what came of it. What one side alone asks is left to it by a `?`. */
@@ -149,6 +161,12 @@ export class Duel {
     const word = lines[0].split(" ")[0], diffs = [], differs = (got, own, block, sig = got.sig) => diffs.push({ sig, text: got.text, raw: got.raw, lines: own, block, context: got.context, facts: got.facts });
     const alone = await this.commit(by, lines, lines);
     if (alone.error) return this.crash(by, lines, alone.error);
+    if (this.engineOnly) {
+      // Nothing to compare. But the engine may take the rolls for several targets only as one block, as they were given.
+      const got = alone.accepted ? alone : await this.commit(by, [lines], lines);
+      if (got.error) return this.crash(by, lines, got.error);
+      return { ...got, status: got.accepted ? "ok" : "refused", diffs };
+    }
     if (alone.status === "ok") return { ...alone, diffs };
     if (lines.length === 1 && this.leanState?.ask.kind !== "reaction") { differs(alone, lines, false); return { ...alone, diffs }; }
     let now = [...lines], block, last = null, renamed = false;
@@ -178,6 +196,7 @@ export class Duel {
       for (let k = now.length - 1; k >= commands && !found && block.refused; k--) {
         if (now[k].startsWith("?") || k >= asked.length) continue;
         const less = now.map((x, n) => (n === k ? `?${x}` : x)), got = await this.commit(by, [less], less);
+        if (got.error instanceof LawViolation) return this.crash(by, less, got.error);
         if (got.status !== "ok" && (got.status !== "DIFF" || got.refused || this.leanState?.ask.kind !== "command")) continue;
         const ask = asked[k];
         differs(last.block, last.lines, true, `${word}: the engine alone asks ${ask?.kind === "reaction" ? `about ${ask.options.join("|")}` : `for ${ask?.kind} ${ask?.concentration ? "concentration" : ask?.ability ?? ""}${this.lifeOf(ask?.by, got.life)}`}`.trim());
@@ -189,6 +208,7 @@ export class Duel {
       const names = [...new Set(now.flatMap((x) => /^dice .*(for=\S+)/.exec(x)?.[1] ?? []))];
       for (const name of found || !block.refused || !names.length ? [] : [...names, ""]) {
         const spare = now.map((x) => (x.startsWith("dice") && x.endsWith(name) ? `?${x}` : x)), got = await this.commit(by, [spare], spare);
+        if (got.error instanceof LawViolation) return this.crash(by, spare, got.error);
         if (got.status !== "ok") continue;
         differs(block, now, true, `${word}: the engine alone asks for dice`);
         block = got;
@@ -215,8 +235,12 @@ export class Duel {
     let log;
     try {
       log = [...this.log, ...inputs.map((input) => play(battle, input))];
+      if (!battle.pending && log.at(-1).result === "accepted") {
+        checkAttackAction(this.battle.session.state, battle.session.state, this.log.at(-1).state, log.at(-1).state, lines[0], this.battle.sheets[by]);
+        checkCommand(this.battle.session.state, battle.session.state, { ...this.log.at(-1).state, currentActorId: this.log.at(-1).state.actor }, { ...log.at(-1).state, currentActorId: log.at(-1).state.actor }, lines[0]);
+      }
     } catch (error) { return { status: "crash", error }; }
-    const context = this.context(by, log, lines), found = { ...await this.judge([...this.inputs, ...inputs], lines[0], log), inputs, context, facts: this.facts(by, log, lines),
+    const context = this.context(by, log, lines), found = { ...await this.judge([...this.inputs, ...inputs], lines[0], log), inputs, context, facts: this.facts(by, log, lines), accepted: log.at(-1).result === "accepted",
       life: Object.fromEntries(Object.entries(log.at(-1).state.creatures).map(([id, c]) => [id, c.life])) };
     if (found.status === "ok" && log.at(-1).result === "accepted") {
       Object.assign(this, { battle, log });

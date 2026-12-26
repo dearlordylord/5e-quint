@@ -339,7 +339,6 @@ function interpreter(damageFirst: boolean) {
       phase = "Done";
       pending = null;
     },
-    step: () => {},
     getState: (): Projection => ({ phase, ...executions }),
   };
 }
@@ -372,7 +371,6 @@ describe("hit order suspension production-interpreter parity", () => {
           doResumeSave: {},
           doDamage: {},
           doResumeLast: {},
-          step: {},
         } as const,
         () => interpreter(damageFirst),
       );

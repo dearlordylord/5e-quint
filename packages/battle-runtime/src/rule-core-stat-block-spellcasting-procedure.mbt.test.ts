@@ -7,20 +7,20 @@ import { StatBlockProcedureResourceOrdinalSchema } from "@dnd/surface/surface/sc
 import { isDeepStrictEqual } from "node:util";
 import * as Result from "effect/Result";
 import { describe, it } from "vitest";
-
 import {
   MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
+
+import {
   booleanField,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintList,
   quintStateRecord,
   quintVariantMappedValue,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { projectAuthoredStatBlock } from "./stat-block-authored-projection.ts";
@@ -45,7 +45,6 @@ const driverSchema = {
   init: {},
   doActionProjection: {},
   doBonusProjection: {},
-  step: {},
 } as const;
 
 function createRuleCoreStatBlockSpellcastingProcedureDriver() {
@@ -62,7 +61,6 @@ function createRuleCoreStatBlockSpellcastingProcedureDriver() {
       doBonusProjection: () => {
         state = projectSpellcastingProcedure("bonusActions");
       },
-      step: () => {},
       getState: () => state,
     };
   });
@@ -79,7 +77,7 @@ describe("rule-core Stat Block spellcasting procedure focused MBT", () => {
   it(
     "replays generic procedure projection parity through battle-runtime admission",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "rule-core-stat-block-spellcasting-procedure.mbt.qnt",
@@ -87,12 +85,7 @@ describe("rule-core Stat Block spellcasting procedure focused MBT", () => {
         init: "init",
         step: "step",
         driver: createRuleCoreStatBlockSpellcastingProcedureDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(
-          ruleCoreStatBlockSpellcastingProcedureDefaultMbtSteps,
-        ),
+        maxSteps: ruleCoreStatBlockSpellcastingProcedureDefaultMbtSteps,
         stateCheck: spellcastingProcedureStateCheck,
       });
     },

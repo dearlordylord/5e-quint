@@ -3,19 +3,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   decodeReducerRoute,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintStateRecord,
   quintVariantMappedValue,
   quintVariantTag,
   quintVariantValue,
-  run,
   stateCheck,
   type ReducerRouteEvent,
   type ReducerRouteFill,
@@ -23,6 +18,11 @@ import {
   type ReducerRouteOwnerGroup,
   type ReducerRouteSubjectFamily,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 type RouteState<Surface extends string> = {
   readonly surface: Surface;
@@ -146,7 +146,6 @@ const reactionCastingTimeRouteDriverSchema = {
   doCounterspellEndsSpellCast: {},
   doCounterspellAllowsSpellCastResume: {},
   doHellishRebukeAfterDamage: {},
-  step: {},
 } as const;
 
 const interruptStackResumeRouteDriverSchema = {
@@ -154,7 +153,6 @@ const interruptStackResumeRouteDriverSchema = {
   doNestedDeclineResumesOuterInterrupt: {},
   doShieldMutationResumesInterruptedAttack: {},
   doReplayRecordedProcedureFromRoot: {},
-  step: {},
 } as const;
 
 const reactionInterruptPayloadRouteDriverSchema = {
@@ -164,7 +162,6 @@ const reactionInterruptPayloadRouteDriverSchema = {
   doRouteSpellInterruptionEnded: {},
   doRouteSpellInterruptionResumed: {},
   doRouteFallMitigation: {},
-  step: {},
 } as const;
 
 type ReactionCastingTimeRouteDriverAction = Exclude<
@@ -222,11 +219,7 @@ function routeHoles(
 function routeDriverActionSet(
   schema: Readonly<Record<string, unknown>>,
 ): ReadonlySet<string> {
-  return new Set(
-    Object.keys(schema).filter(
-      (action) => action !== "init" && action !== "step",
-    ),
-  );
+  return new Set(Object.keys(schema).filter((action) => action !== "init"));
 }
 
 function startRoute(): ReducerRouteEvent {
@@ -412,7 +405,6 @@ function createReactionCastingTimeRouteDriver() {
       doHellishRebukeAfterDamage: () => {
         state = hellishRebukeAfterDamageRouteState();
       },
-      step: () => {},
       getState: () => state,
     };
   });
@@ -548,7 +540,6 @@ function createInterruptStackResumeRouteDriver() {
       doReplayRecordedProcedureFromRoot: () => {
         state = procedureContinuationResolvedRouteState();
       },
-      step: () => {},
       getState: () => state,
     };
   });
@@ -832,7 +823,6 @@ function createReactionInterruptPayloadRouteDriver() {
       doRouteFallMitigation: () => {
         state = fallMitigationRouteState();
       },
-      step: () => {},
       getState: () => state,
     };
   });
@@ -970,7 +960,7 @@ describe("reaction and interrupt reducer route connectors", () => {
   it(
     "routes Reaction casting time through explicit battle owners",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-reaction-casting-time.route.mbt.qnt",
@@ -978,9 +968,7 @@ describe("reaction and interrupt reducer route connectors", () => {
         init: "init",
         step: "step",
         driver: createReactionCastingTimeRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(1),
+        maxSteps: 1,
         stateCheck: reactionCastingTimeRouteStateCheck,
       });
     },
@@ -1015,7 +1003,7 @@ describe("reaction and interrupt reducer route connectors", () => {
   it(
     "routes interrupt stack resume through explicit battle owners",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-interrupt-stack-resume.route.mbt.qnt",
@@ -1023,9 +1011,7 @@ describe("reaction and interrupt reducer route connectors", () => {
         init: "init",
         step: "step",
         driver: createInterruptStackResumeRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(1),
+        maxSteps: 1,
         stateCheck: interruptStackResumeRouteStateCheck,
       });
     },
@@ -1061,7 +1047,7 @@ describe("reaction and interrupt reducer route connectors", () => {
   it(
     "routes reaction payload taxonomy through generic trigger families and owners",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-reaction-interrupt-payload-taxonomy.route.mbt.qnt",
@@ -1069,9 +1055,7 @@ describe("reaction and interrupt reducer route connectors", () => {
         init: "init",
         step: "step",
         driver: createReactionInterruptPayloadRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(1),
+        maxSteps: 1,
         stateCheck: reactionInterruptPayloadRouteStateCheck,
       });
     },

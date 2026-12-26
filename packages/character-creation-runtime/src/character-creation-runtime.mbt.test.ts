@@ -644,7 +644,6 @@ const driverSchema = {
   doRejectUnsupportedMixedClassPath: {},
   doRejectClosedInitialProgressionHole: {},
   doRejectUnknownLoadoutArmor: {},
-  step: {},
 } as const;
 
 function createCharacterCreationDriver() {
@@ -736,7 +735,6 @@ function createCharacterCreationDriver() {
         submit(draft.revision, [
           choiceFillForKnownProtocolHole("HLoadoutArmor", ["worn"]),
         ]),
-      step: () => {},
       getState: () => ({
         draft: projectDraft(draft),
         holes: openHoleVariants(holes),

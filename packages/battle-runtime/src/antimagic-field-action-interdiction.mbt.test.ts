@@ -50,19 +50,19 @@ import {
 import { battleMagicActionHealingPoolSupportForUnit } from "./unit-feature-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   quintRecordField,
   quintStateRecord,
-  run,
   stateCheck,
   type MbtWitnessLastResult,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 type AntimagicActionInterdictionProjection = {
   readonly actionSpellDiscovered: boolean;
@@ -89,14 +89,13 @@ const antimagicActionInterdictionDriverSchema = {
   doRejectStaleActionSpell: {},
   doRejectStaleMagicAction: {},
   doRejectTriggeredReactionSpell: {},
-  step: {},
 } as const;
 
 describe("Antimagic Field action interdiction MBT", () => {
   it(
     "replays action spell, Bonus Action spell, Reaction spell, and Magic Action interdiction",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-magic-suppression-action-interdiction.mbt.qnt",
@@ -104,9 +103,7 @@ describe("Antimagic Field action interdiction MBT", () => {
         init: "init",
         step: "step",
         driver: createAntimagicActionInterdictionDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(3),
+        maxSteps: 3,
         stateCheck: antimagicActionInterdictionStateCheck,
       });
     },
@@ -218,7 +215,6 @@ function createAntimagicActionInterdictionDriver() {
         projection = initProjection();
       },
       ...actionHandlers,
-      step: () => {},
       getState: () => projection,
     };
   });

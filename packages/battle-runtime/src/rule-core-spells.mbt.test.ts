@@ -37,13 +37,8 @@ import {
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  MBT_TEST_TIMEOUT_MS,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintStateRecord,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
@@ -67,6 +62,11 @@ import {
 } from "@dnd/shared/types";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import type { SpellRecord } from "@dnd/surface/surface/types";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 import acidSplashInput from "../../surface/content/acid_splash.json";
 import cureWoundsInput from "../../surface/content/cure_wounds.json";
 import healingWordInput from "../../surface/content/healing_word.json";
@@ -216,7 +216,6 @@ const driverSchema = {
   doReadiedSpellObjectTarget: {},
   doReadiedSpellObjectOutcomeReplay: {},
   doRejectReadiedSpellCreatureAndObjectTargets: {},
-  step: {},
 } as const;
 type RuleCoreSpellDriverAction = Exclude<
   keyof typeof driverSchema,
@@ -1112,7 +1111,6 @@ function createRuleCoreSpellDriver() {
       },
       doRejectReadiedSpellCreatureAndObjectTargets: () =>
         recordReadiedSpellTargetSelectionKind(true, true),
-      step: () => {},
       getState: () =>
         projectRuleCoreSpellState({
           state,
@@ -1726,7 +1724,7 @@ describe("rule-core Spell focused MBT", () => {
   it(
     "replays QCORE10 damage spell procedure family through battle-runtime reducers",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "rule-core-spell-damage.mbt.qnt",
@@ -1734,10 +1732,7 @@ describe("rule-core Spell focused MBT", () => {
         init: "init",
         step: "step",
         driver: createRuleCoreSpellDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(ruleCoreSpellDefaultMbtSteps),
+        maxSteps: ruleCoreSpellDefaultMbtSteps,
         stateCheck: commonSpellStateCheck,
       });
     },
@@ -1747,7 +1742,7 @@ describe("rule-core Spell focused MBT", () => {
   it(
     "replays QCORE10 hit point restoration spell procedure family through battle-runtime reducers",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "rule-core-spell-restoration.mbt.qnt",
@@ -1755,10 +1750,7 @@ describe("rule-core Spell focused MBT", () => {
         init: "init",
         step: "step",
         driver: createRuleCoreSpellDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(ruleCoreSpellDefaultMbtSteps),
+        maxSteps: ruleCoreSpellDefaultMbtSteps,
         stateCheck: commonSpellStateCheck,
       });
     },
@@ -1768,7 +1760,7 @@ describe("rule-core Spell focused MBT", () => {
   it(
     "replays QCORE10 defensive effect spell procedure family through battle-runtime reducers",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "rule-core-spell-defensive-effect.mbt.qnt",
@@ -1776,10 +1768,7 @@ describe("rule-core Spell focused MBT", () => {
         init: "init",
         step: "step",
         driver: createRuleCoreSpellDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(ruleCoreSpellDefaultMbtSteps),
+        maxSteps: ruleCoreSpellDefaultMbtSteps,
         stateCheck: commonSpellStateCheck,
       });
     },
@@ -1789,7 +1778,7 @@ describe("rule-core Spell focused MBT", () => {
   it(
     "replays QCORE10 readied response spell procedure family through battle-runtime reducers",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "rule-core-spell-readied-response.mbt.qnt",
@@ -1797,10 +1786,7 @@ describe("rule-core Spell focused MBT", () => {
         init: "init",
         step: "step",
         driver: createRuleCoreSpellDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(ruleCoreSpellDefaultMbtSteps),
+        maxSteps: ruleCoreSpellDefaultMbtSteps,
         stateCheck: readiedResponseSpellStateCheck,
       });
     },

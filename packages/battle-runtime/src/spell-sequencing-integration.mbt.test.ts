@@ -25,17 +25,18 @@ import {
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 import grantedAreaSaveDamageActionInput from "../../surface/content/dragons_breath.json";
 
 import type { BattleActiveEffect } from "./active-effect/types.ts";
@@ -150,7 +151,6 @@ const driverSchema = {
   doEndCasterTurnForHeatMetal: {},
   doEndTargetTurnForHeatMetal: {},
   doRepeatHeatMetalContactDamage: {},
-  step: {},
 } as const;
 
 function createSpellSequencingIntegrationDriver() {
@@ -184,7 +184,6 @@ function createSpellSequencingIntegrationDriver() {
       doRepeatHeatMetalContactDamage: () => {
         state = repeatHeatMetalContactDamage(state);
       },
-      step: () => {},
       getState: () => spellSequencingProjection(state),
     };
   });
@@ -251,21 +250,23 @@ describe("Spell sequencing integration MBT", () => {
     });
   });
 
-  it("matches the bounded fixture sequence against Quint-owned traces", async () => {
-    await run({
-      spec: mbtSpecPath(
-        import.meta.dirname,
-        "battle-runtime-spell-sequencing-integration.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createSpellSequencingIntegrationDriver(),
-      backend: "typescript",
-      nTraces: mbtTraceCount(),
-      maxSteps: focusedMbtMaxSteps(8),
-      stateCheck: spellSequencingStateCheck,
-    });
-  }, 120_000);
+  it(
+    "matches the bounded fixture sequence against Quint-owned traces",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "battle-runtime-spell-sequencing-integration.mbt.qnt",
+        ),
+        init: "init",
+        step: "step",
+        driver: createSpellSequencingIntegrationDriver(),
+        maxSteps: 8,
+        stateCheck: spellSequencingStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 });
 
 function initialRuntimeState(): SpellSequencingRuntimeState {

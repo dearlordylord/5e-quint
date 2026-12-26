@@ -1,10 +1,14 @@
 // KERNEL-COVERAGE: parity-witness SHEET.SPELL_ACCESS.FREE_CAST_LIFECYCLE
-import * as path from "node:path";
 
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
+import { defineDriver, stateCheck } from "@firfi/quint-connect";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import { Hp } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import {
   spendCharacterSheetSpellAccessFreeCast,
@@ -78,7 +82,6 @@ const driverSchema = {
   spendFreeCast: {},
   completeShortRest: {},
   completeLongRest: {},
-  step: {},
 } as const;
 
 function createDriver() {
@@ -108,28 +111,29 @@ function createDriver() {
         sheet = requireSuccess(completeLongRest({ sheet, unitLibrary }));
         replayIndex = 3;
       },
-      step: () => {},
       getState: () => runtimeState(sheet, replayIndex),
     };
   });
 }
 
 describe("Character Sheet Spell Access free-cast QNT parity", () => {
-  test("replays exact spend, Short Rest preservation, and Long Rest recovery", async () => {
-    await run({
-      spec: path.resolve(
-        import.meta.dirname,
-        "../character-sheet-spell-access-free-cast.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createDriver(),
-      backend: "typescript",
-      nTraces: 1,
-      maxSteps: 3,
-      stateCheck: stateCheck(normalizeQuintState, compareState),
-    });
-  }, 120_000);
+  test(
+    "replays exact spend, Short Rest preservation, and Long Rest recovery",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "character-sheet-spell-access-free-cast.mbt.qnt",
+        ),
+        init: "init",
+        step: "step",
+        driver: createDriver(),
+        maxSteps: 3,
+        stateCheck: stateCheck(normalizeQuintState, compareState),
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 });
 
 function normalizeQuintState(raw: unknown): ReplayState {

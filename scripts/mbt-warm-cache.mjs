@@ -166,6 +166,10 @@ function filesThatCallTheRunner() {
 }
 
 async function main() {
+  if (process.env.MBT_BACKEND === "typescript") {
+    console.log("Spec cache skipped: MBT_BACKEND=typescript doesn't use it.");
+    return;
+  }
   const started = performance.now();
   const requested = process.argv.slice(2);
   const files =

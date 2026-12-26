@@ -25,22 +25,22 @@ import {
 //   Opportunity Attack, Teleportation, and Holding / Wielding.
 import { canSpendBonusAction } from "@dnd/shared-algebras/action-economy-algebra";
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import type {
   BattleMagicSuppressionTransitWitness,
@@ -125,7 +125,6 @@ const driverSchema = {
   doCastSelfTeleport: {},
   doRejectAntimagicDestinationTransit: {},
   doStutter: {},
-  step: {},
 } as const;
 
 function createSelfTeleportLifecycleDriver() {
@@ -145,7 +144,6 @@ function createSelfTeleportLifecycleDriver() {
         state = castSelfTeleportIntoAntimagicAura(state);
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => selfTeleportProjection(state),
     };
   });
@@ -309,7 +307,7 @@ describe("Self-teleport lifecycle MBT parity", () => {
   it(
     "matches the focused self-teleport lifecycle against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-self-teleport-lifecycle.mbt.qnt",
@@ -317,9 +315,7 @@ describe("Self-teleport lifecycle MBT parity", () => {
         init: "init",
         step: "step",
         driver: createSelfTeleportLifecycleDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(4),
+        maxSteps: 4,
         stateCheck: selfTeleportStateCheck,
       });
     },
