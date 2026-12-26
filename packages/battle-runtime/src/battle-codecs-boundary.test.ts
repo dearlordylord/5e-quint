@@ -591,6 +591,7 @@ function codecFixture() {
         ownerId: wizardId,
         effect: {
           kind: "persistentAreaSaveComposite",
+          castOn: { actorId: wizardId, round: Round(1) },
           sourceProcedureRef: source.procedureRef,
           sourceCombatantId: wizardId,
           areaId: battleAreaId("area:codec-sleet-storm"),

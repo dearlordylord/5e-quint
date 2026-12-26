@@ -4,7 +4,13 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-grease-ground-hazard spell.invocation-web-restraint-hazard spell.invocation-sleet-storm-area-hazard spell.invocation-insect-plague-area-hazard spell.invocation-cloudkill-area-hazard spell.invocation-gust-of-wind-line spell.invocation-flaming-sphere-hazard-ram spell.invocation-moonbeam-movable-zone
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.GREASE_GROUND_HAZARD_LIFECYCLE BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE BATTLE.SPELL.CLOUDKILL_AREA_HAZARD_LIFECYCLE BATTLE.SPELL.GUST_OF_WIND_LINE_LIFECYCLE BATTLE.SPELL.FLAMING_SPHERE_HAZARD_LIFECYCLE BATTLE.SPELL.MOONBEAM_MOVABLE_ZONE_LIFECYCLE
 
-import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
+import {
+  SPELL_MAGICAL_EFFECT_SOURCE,
+  magicalEffectTargetsInterdictedByMagicSuppressionEmanation,
+  MAGIC_SUPPRESSION_MAGICAL_EFFECT_INTERDICTION_MESSAGE,
+} from "./magic-suppression-magical-effect-interdiction.ts";
+import { currentTurnAnchor } from "./spell-casting-turn.ts";
+import { participantTakesNoTurns } from "./turn-order-advance.ts";
 import {
   savingThrowTargetModifiers,
   type SavingThrowContext,
@@ -739,12 +745,14 @@ function resolvePersistentAreaSaveConditionEscapeSaveCommand(
       "PersistentAreaSaveConditionEscape Restraint save is no longer available.",
     );
   }
-  if (effect.savedThisTurn.includes(input.subject.actorId)) {
-    return invalidResult(
-      input.state,
-      "staleSubject",
-      "PersistentAreaSaveConditionEscape Restraint save was already resolved for this target this turn.",
-    );
+  const notDue = persistentAreaEntryOrStartSaveNotDueReason(
+    input.state,
+    effect,
+    input.subject.actorId,
+    input.subject.trigger,
+  );
+  if (notDue !== null) {
+    return invalidResult(input.state, "staleSubject", notDue);
   }
   const hole = persistentAreaSaveConditionEscapeSavingThrowOutcomeHole(
     input.state,
@@ -897,13 +905,6 @@ function validatePersistentAreaSaveCompositeSavingThrowOutcome(
   /* v8 ignore stop -- @preserve */
 }
 
-function persistentAreaSaveCompositeSaveAlreadyResolved(
-  effect: ResolvedPersistentAreaSaveCompositeEffect,
-  targetId: CombatantId,
-): boolean {
-  return effect.savedThisTurn.includes(targetId);
-}
-
 function applyPersistentAreaSaveCompositeOutcome(input: {
   readonly state: BattleState;
   readonly effect: ResolvedPersistentAreaSaveCompositeEffect;
@@ -968,20 +969,56 @@ function resolvePersistentAreaSaveCompositeOutcome(input: {
   };
 }
 
-function persistentAreaSaveCompositeSaveNotDueReason(
-  effect: ResolvedPersistentAreaSaveCompositeEffect,
+function persistentAreaTurnStartNotDueReason(
+  state: BattleState,
+  effect: Pick<PersistentAreaSaveConditionEscapeEffect, "castOn">,
+  actorId: CombatantId,
+): string | null {
+  const current = currentTurnAnchor(state);
+  if (actorId !== current.actorId) {
+    return "Only the creature whose turn it is can report starting its turn in the area.";
+  }
+  return effect.castOn.actorId === current.actorId &&
+    effect.castOn.round === current.round
+    ? "This area appeared after the current turn began."
+    : null;
+}
+
+export function persistentAreaEntryOrStartSaveNotDueReason(
+  state: BattleState,
+  effect:
+    | PersistentAreaSaveConditionEscapeEffect
+    | ResolvedPersistentAreaSaveCompositeEffect,
   actorId: CombatantId,
   trigger: BattlePersistentAreaSaveCompositeTrigger,
 ): string | null {
+  if (participantTakesNoTurns(state, actorId)) {
+    return "This creature cannot make an area entry or turn-start save.";
+  }
   if (
-    effect.hazard.kind === "poisonedWithoutActions" &&
-    trigger !== "startsTurnInArea"
+    magicalEffectTargetsInterdictedByMagicSuppressionEmanation({
+      state,
+      source: SPELL_MAGICAL_EFFECT_SOURCE,
+      targetIds: [actorId],
+    })
+  ) {
+    return MAGIC_SUPPRESSION_MAGICAL_EFFECT_INTERDICTION_MESSAGE;
+  }
+  if (effect.savedThisTurn.includes(actorId)) {
+    return effect.kind === "persistentAreaSaveComposite"
+      ? "persistent-area save-composite save was already resolved for this target this turn."
+      : "PersistentAreaSaveConditionEscape Restraint save was already resolved for this target this turn.";
+  }
+  if (trigger === "startsTurnInArea") {
+    return persistentAreaTurnStartNotDueReason(state, effect, actorId);
+  }
+  if (
+    effect.kind === "persistentAreaSaveComposite" &&
+    effect.hazard.kind === "poisonedWithoutActions"
   ) {
     return "This area asks for a save only from a creature that starts its turn there.";
   }
-  return persistentAreaSaveCompositeSaveAlreadyResolved(effect, actorId)
-    ? "persistent-area save-composite save was already resolved for this target this turn."
-    : null;
+  return null;
 }
 
 /** The save the report asks for, or null when it isn't open. */
@@ -998,7 +1035,8 @@ export function persistentAreaSaveCompositeReportHole(
   const trigger = persistentAreaSaveCompositeTriggerFromMembershipFact(
     areaMembershipTrigger,
   );
-  return persistentAreaSaveCompositeSaveNotDueReason(
+  return persistentAreaEntryOrStartSaveNotDueReason(
+    state,
     effect,
     actorId,
     trigger,
@@ -1046,7 +1084,8 @@ function resolvePersistentAreaSaveCompositeSaveCommand(
   const trigger = persistentAreaSaveCompositeTriggerFromMembershipFact(
     input.subject.areaMembershipTrigger,
   );
-  const notDue = persistentAreaSaveCompositeSaveNotDueReason(
+  const notDue = persistentAreaEntryOrStartSaveNotDueReason(
+    input.state,
     effect,
     input.subject.actorId,
     trigger,
