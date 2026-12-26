@@ -642,8 +642,7 @@ const selectedUnitIdentityReplays = [
           featherFallReactionSpent: true,
           featherFallSlotExpended: true,
           featherFallMitigatedTargetCountBeforeLanding: 2,
-          featherFallLandedTargetDescentRateCapFeetPerRound:
-            FALLING_CREATURE_MITIGATION_DESCENT_RATE_CAP_FEET_PER_ROUND,
+          featherFallLandedTargetDescentRateCapFeetPerRound: 60,
           featherFallLandingFallDamagePrevented: true,
           featherFallLandingFallingPronePrevented: true,
           featherFallLandedTargetMitigationCleared: true,
