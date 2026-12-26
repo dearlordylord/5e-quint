@@ -7,14 +7,9 @@ import { describe, expect, it } from "vitest";
 import { Match } from "effect";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanValue,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
@@ -74,6 +69,11 @@ import {
   type BattleSubject,
   type CombatantId,
 } from "./index.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 type SkillChoiceValue = Extract<
   BattleFill,
@@ -343,7 +343,7 @@ describe("rule-core ability, skill, Search, and Command deterministic QNT replay
     async () => {
       expectGuidanceReplaySkillsMatchRuntimeChoices();
 
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "rule-core-ability-skill-command.mbt.qnt",
@@ -351,9 +351,7 @@ describe("rule-core ability, skill, Search, and Command deterministic QNT replay
         init: "init",
         step: "step",
         driver: createDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(replayStepCount),
+        maxSteps: replayStepCount,
         stateCheck: abilitySkillCommandStateCheck,
       });
     },

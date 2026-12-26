@@ -13,21 +13,16 @@ import { movementFeet, spellSlotLevel } from "@dnd/shared/types";
 import { describe, expect, it } from "vitest";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
   mbtPickSchemas,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
   quintVariantValue,
-  run,
   stateCheck,
   stringLiteralValue,
   type MbtWitnessLastResult,
@@ -68,6 +63,11 @@ import type {
   ConditionActiveEffect,
 } from "./battle-state-execution.ts";
 import { spellProcedureExecution } from "./character-execution-admission.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 type DirectConditionSpellInvocation = Extract<
   SupportedSpellInvocation,
@@ -575,7 +575,7 @@ describe("Direct condition lifecycle MBT parity", () => {
   it(
     "matches the TS reducer slice against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-direct-condition-lifecycle.mbt.qnt",
@@ -583,9 +583,7 @@ describe("Direct condition lifecycle MBT parity", () => {
         init: "init",
         step: "step",
         driver: createDirectConditionLifecycleDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(6),
+        maxSteps: 6,
         stateCheck: directConditionLifecycleStateCheck,
       });
     },

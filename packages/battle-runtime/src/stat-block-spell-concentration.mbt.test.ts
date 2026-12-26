@@ -16,14 +16,16 @@ import { isDeepStrictEqual } from "node:util";
 import { describe, expect, it } from "vitest";
 import {
   MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
+import {
   booleanField,
   defineDriver,
-  mbtSpecPath,
   numberFromQuintInt,
   quintField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 
@@ -303,20 +305,18 @@ describe("Stat Block Concentration source lifecycle", () => {
   it(
     "replays actual admitted casting and generic teardown for each lifecycle cause",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "stat-block-spell-concentration.mbt.qnt",
         ),
         init: "init",
         step: "step",
-        backend: "typescript",
         driver: driver(),
         stateCheck: stateCheck(normalize, (quint, runtime) =>
           isDeepStrictEqual(quint, runtime),
         ),
         maxSteps: 7,
-        nTraces: 1,
       });
     },
     MBT_TEST_TIMEOUT_MS,

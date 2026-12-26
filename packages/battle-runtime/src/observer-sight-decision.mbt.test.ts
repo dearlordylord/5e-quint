@@ -21,12 +21,8 @@ import {
   type ObserverSightFacts,
 } from "./battle-reducer/observer-sight.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
   defineDriver,
-  focusedMbtMaxSteps,
   mbtPickSchemas,
-  mbtSpecPath,
-  mbtTraceCount,
   quintField,
   quintRecordField,
   quintSet,
@@ -34,9 +30,13 @@ import {
   quintVariantMappedValue,
   quintVariantTag,
   quintVariantValue,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 /** One answer in the runtime's words, with the means of sight in order. */
 type Answer = { readonly tag: string; readonly means?: readonly string[] };
@@ -248,7 +248,7 @@ describe("observer sight decision MBT parity", () => {
   it(
     "answers every sight question as the shared model does",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-observer-sight-decision.mbt.qnt",
@@ -256,12 +256,7 @@ describe("observer sight decision MBT parity", () => {
         init: "init",
         step: "step",
         driver: createObserverSightDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        // Every trace has the full length and no invariant is searched for, so
-        // sampling more traces than are replayed only costs time.
-        maxSamples: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(40),
+        maxSteps: 40,
         stateCheck: observerSightStateCheck,
       });
     },

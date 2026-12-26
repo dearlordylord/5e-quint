@@ -6,9 +6,8 @@ import {
   statBlockId as authoredStatBlockId,
   unitId as authoredUnitId,
 } from "@dnd/shared/game-facts";
-import * as path from "node:path";
 
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
+import { defineDriver, stateCheck } from "@firfi/quint-connect";
 import type { SimpleActionMap, SimpleDriver } from "@firfi/quint-connect";
 import {
   abilityScoreAssignment,
@@ -26,6 +25,11 @@ import {
 } from "@dnd/surface/surface/unit-catalog";
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import {
   CHARACTER_SHEET_SHORT_REST_TICKS,
@@ -64,8 +68,6 @@ import { authoredNonEmptyUnitIds } from "./test-support.test-support.ts";
 
 type FixtureSheet = CharacterSheet<undefined>;
 type FixtureBuild = CharacterSheetInput<undefined>["build"];
-
-const MBT_TEST_TIMEOUT_MS = 120_000;
 
 const SUBJECT_BY_TAG = {
   SheetStateRouteSubject: "sheetState",
@@ -2105,27 +2107,14 @@ async function runRouteMbt<Actions extends SimpleActionMap>(input: {
   readonly driver: () => SimpleDriver<RouteProjection, Actions>;
   readonly maxSteps: number;
 }): Promise<void> {
-  await run({
-    spec: path.resolve(import.meta.dirname, "..", input.specFileName),
+  await runMbt({
+    spec: mbtSpecPath(import.meta.dirname, input.specFileName),
     init: "init",
     step: "step",
     driver: input.driver,
-    backend: "typescript",
-    nTraces: mbtTraceCount(),
     maxSteps: input.maxSteps,
     stateCheck: routeStateCheck,
   });
-}
-
-function mbtTraceCount(): number {
-  return numberFromEnv("MBT_TRACES", 1);
-}
-
-function numberFromEnv(name: string, fallback: number): number {
-  const raw = process.env[name];
-  if (raw === undefined) return fallback;
-  const parsed = Number(raw);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
 }
 
 function requireSuccess<T, E>(result: Result.Result<T, E>): T {

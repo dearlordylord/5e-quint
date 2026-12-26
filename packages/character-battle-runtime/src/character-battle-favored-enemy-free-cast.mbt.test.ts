@@ -1,5 +1,4 @@
 // KERNEL-COVERAGE: parity-witness CHARACTER.BATTLE.HANDOFF.SETTLEMENT SHEET.SPELL_ACCESS.FREE_CAST_LIFECYCLE
-import * as path from "node:path";
 
 import {
   battleActSpellPresentation,
@@ -21,9 +20,14 @@ import {
   CHARACTER_SHEET_SHORT_REST_TICKS,
 } from "@dnd/character-sheet-runtime";
 import { statBlockId } from "@dnd/shared/game-facts";
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
+import { defineDriver, stateCheck } from "@firfi/quint-connect";
 import { Result } from "effect";
 import { expect, test } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import { settleCharacterSheetFromBattle } from "./index.ts";
 import {
@@ -295,16 +299,14 @@ test.each([
 ])(
   "$name",
   async ({ reenterAfterSettlement }) => {
-    await run({
-      spec: path.resolve(
+    await runMbt({
+      spec: mbtSpecPath(
         import.meta.dirname,
-        "../character-battle-favored-enemy-free-cast.mbt.qnt",
+        "character-battle-favored-enemy-free-cast.mbt.qnt",
       ),
       init: "init",
       step: "step",
       driver: createDriver({ reenterAfterSettlement }),
-      backend: "typescript",
-      nTraces: 1,
       maxSteps: 5,
       stateCheck: stateCheck(normalizeQuintState, (runtime, quint) => {
         expect(runtime).toEqual(quint);
@@ -312,5 +314,5 @@ test.each([
       }),
     });
   },
-  120_000,
+  MBT_TEST_TIMEOUT_MS,
 );

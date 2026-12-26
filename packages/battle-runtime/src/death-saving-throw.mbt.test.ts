@@ -10,21 +10,16 @@ import {
 } from "@dnd/shared-algebras/death-saves-algebra";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
   mbtPickSchemas,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
   quintVariantValue,
-  run,
   stateCheck,
   stringLiteralValue,
   type MbtWitnessLastResult,
@@ -50,6 +45,11 @@ import {
   type BattleRuntimeSession,
   type CombatantId,
 } from "./index.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 // Runtime path: the session fixture is created through `startBattleSessionRight`;
 // the end-turn command and fills use `resolveBattleRuntimeSubject`, and the
@@ -212,7 +212,7 @@ describe("Death Saving Throw MBT parity", () => {
   it(
     "retries a stale Death Saving Throw through direct and subject SDK paths",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-death-saving-throw.mbt.qnt",
@@ -220,8 +220,6 @@ describe("Death Saving Throw MBT parity", () => {
         init: "init",
         step: "retryStep",
         driver: createDeathSavingThrowDriver(),
-        backend: "typescript",
-        nTraces: 1,
         maxSteps: 3,
         stateCheck: deathSavingThrowStateCheck,
       });
@@ -232,7 +230,7 @@ describe("Death Saving Throw MBT parity", () => {
   it(
     "replays start-turn Death Saving Throw holes for a Character Build combatant",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-death-saving-throw.mbt.qnt",
@@ -240,9 +238,7 @@ describe("Death Saving Throw MBT parity", () => {
         init: "init",
         step: "step",
         driver: createDeathSavingThrowDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(5),
+        maxSteps: 5,
         stateCheck: deathSavingThrowStateCheck,
       });
     },

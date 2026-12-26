@@ -29,17 +29,18 @@ import {
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import type {
   AvailableBattleAct,
@@ -278,21 +279,23 @@ describe("Spell-created held object lifecycle MBT parity", () => {
     });
   });
 
-  it("matches the focused spell-created held object lifecycle against bounded random MBT traces", async () => {
-    await run({
-      spec: mbtSpecPath(
-        import.meta.dirname,
-        "battle-runtime-spell-created-held-object-lifecycle.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createSpellCreatedHeldObjectLifecycleDriver(),
-      backend: "typescript",
-      nTraces: mbtTraceCount(),
-      maxSteps: focusedMbtMaxSteps(6),
-      stateCheck: spellCreatedHeldObjectStateCheck,
-    });
-  }, 120_000);
+  it(
+    "matches the focused spell-created held object lifecycle against bounded random MBT traces",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "battle-runtime-spell-created-held-object-lifecycle.mbt.qnt",
+        ),
+        init: "init",
+        step: "step",
+        driver: createSpellCreatedHeldObjectLifecycleDriver(),
+        maxSteps: 6,
+        stateCheck: spellCreatedHeldObjectStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 });
 
 function initialRuntimeState(): SpellCreatedHeldObjectRuntimeState {

@@ -56,19 +56,14 @@ import {
 } from "./battle-runtime.test-support.ts";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintList,
   quintStateRecord,
   quintVariantTag,
   quintVariantValue,
-  run,
   stateCheck,
   stringLiteralField,
   stringLiteralValue,
@@ -151,6 +146,11 @@ import { mechanicsOnlyMyceliumStepUnit } from "./classic-non-srd-mechanics-fixtu
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 import { frenzyDamageTypeSelection } from "./battle-reducer/statblock-attacks.ts";
 import { abilityCheckValueThatStands } from "./battle-reducer/d20-test-rolls-that-stand.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const ruleCoreFeatureMbtHoles = [
   "DamageRoll",
@@ -1840,15 +1840,12 @@ describe("rule-core Feature focused MBT", () => {
   it(
     "replays QCORE9 aggregate feature family through battle-runtime reducers",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(import.meta.dirname, "rule-core-features.mbt.qnt"),
         init: "init",
         step: "step",
         driver: createRuleCoreFeatureDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(ruleCoreFeatureDefaultMbtSteps),
+        maxSteps: ruleCoreFeatureDefaultMbtSteps,
         stateCheck: featureStateCheck,
       });
     },
@@ -1858,7 +1855,7 @@ describe("rule-core Feature focused MBT", () => {
   it(
     "replays QCORE9 action economy feature family through battle-runtime reducers",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "rule-core-feature-action-economy.mbt.qnt",
@@ -1866,10 +1863,7 @@ describe("rule-core Feature focused MBT", () => {
         init: "init",
         step: "step",
         driver: createRuleCoreFeatureDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(ruleCoreFeatureDefaultMbtSteps),
+        maxSteps: ruleCoreFeatureDefaultMbtSteps,
         stateCheck: featureStateCheck,
       });
     },
@@ -1879,7 +1873,7 @@ describe("rule-core Feature focused MBT", () => {
   it(
     "replays QCORE9 attack rider feature family through battle-runtime reducers",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "rule-core-feature-attack-riders.mbt.qnt",
@@ -1887,10 +1881,7 @@ describe("rule-core Feature focused MBT", () => {
         init: "init",
         step: "step",
         driver: createRuleCoreFeatureDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(ruleCoreFeatureDefaultMbtSteps),
+        maxSteps: ruleCoreFeatureDefaultMbtSteps,
         stateCheck: attackRiderFeatureStateCheck,
       });
     },
@@ -1900,7 +1891,7 @@ describe("rule-core Feature focused MBT", () => {
   it(
     "replays QCORE9 attack rider feature family mixed Frenzy damage-type outcomes",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "rule-core-feature-attack-riders.mbt.qnt",
@@ -1908,8 +1899,6 @@ describe("rule-core Feature focused MBT", () => {
         init: "init",
         step: "stepFrenzyDamageTypeChoice",
         driver: createRuleCoreFeatureDriver(),
-        backend: "typescript",
-        nTraces: 1,
         maxSteps: 5,
         stateCheck: attackRiderFeatureStateCheck,
       });
@@ -1920,7 +1909,7 @@ describe("rule-core Feature focused MBT", () => {
   it(
     "replays QCORE9 save and reaction feature family through battle-runtime reducers",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "rule-core-feature-save-reactions.mbt.qnt",
@@ -1928,10 +1917,7 @@ describe("rule-core Feature focused MBT", () => {
         init: "init",
         step: "step",
         driver: createRuleCoreFeatureDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(ruleCoreFeatureDefaultMbtSteps),
+        maxSteps: ruleCoreFeatureDefaultMbtSteps,
         stateCheck: featureStateCheck,
       });
     },
@@ -1941,7 +1927,7 @@ describe("rule-core Feature focused MBT", () => {
   it(
     "replays QCORE9 passive and zero-Hit-Point feature family through battle-runtime reducers",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "rule-core-feature-passive-zero-hp.mbt.qnt",
@@ -1949,10 +1935,7 @@ describe("rule-core Feature focused MBT", () => {
         init: "init",
         step: "step",
         driver: createRuleCoreFeatureDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(ruleCoreFeatureDefaultMbtSteps),
+        maxSteps: ruleCoreFeatureDefaultMbtSteps,
         stateCheck: featureStateCheck,
       });
     },

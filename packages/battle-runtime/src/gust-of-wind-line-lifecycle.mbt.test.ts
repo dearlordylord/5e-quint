@@ -9,19 +9,14 @@ import { describe, expect, it } from "vitest";
 import type { BattleEffectExecutionRef } from "./identity.ts";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
@@ -61,6 +56,11 @@ import {
   type BattleSubject,
 } from "./index.ts";
 import type { DirectionalPersistentAreaEffect } from "./battle-reducer/persistent-spatial-spell-discovery.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const gustMovementCloserFeet = 5;
 const gustMovementCostFeet = 10;
@@ -257,7 +257,7 @@ describe("Gust of Wind Line lifecycle MBT parity", () => {
   it(
     "matches the TS reducer slice against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-gust-of-wind-line-lifecycle.mbt.qnt",
@@ -265,9 +265,7 @@ describe("Gust of Wind Line lifecycle MBT parity", () => {
         init: "init",
         step: "step",
         driver: createGustOfWindLineDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(7),
+        maxSteps: 7,
         stateCheck: gustStateCheck,
       });
     },

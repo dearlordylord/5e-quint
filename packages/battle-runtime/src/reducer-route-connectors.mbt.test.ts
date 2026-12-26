@@ -3,7 +3,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   createAdrenalineRushRouteDriver,
   createActiveFeatureSpellBenefitRouteDriver,
   createChainedAttackProcedureRouteDriver,
@@ -19,9 +18,6 @@ import {
   createSaveGatedSpellOrderingRouteDriver,
   createSpellAttackOrderingRouteDriver,
   createWeaponAttackOrderingRouteDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   reducerRoutedSpellAttackOrderingStateCheck,
   reducerRoutedConcentrationBreakTeardownStateCheck,
   reducerRoutedDeathSavingThrowStateCheck,
@@ -37,14 +33,18 @@ import {
   reducerRoutedSaveGatedSpellOrderingStateCheck,
   reducerRoutedWeaponAttackOrderingStateCheck,
   reducerRoutedWeaponAttackSkeletonStateCheck,
-  run,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 describe("battle reducer route connector MBT", () => {
   it(
     "routes Magic Missile through the shared reducer surface",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-magic-missile.route.mbt.qnt",
@@ -52,9 +52,7 @@ describe("battle reducer route connector MBT", () => {
         init: "init",
         step: "step",
         driver: createMagicMissileRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(2),
+        maxSteps: 2,
         stateCheck: reducerRoutedMagicMissileStateCheck,
       });
     },
@@ -64,7 +62,7 @@ describe("battle reducer route connector MBT", () => {
   it(
     "routes weapon Attack skeleton replay through the shared reducer surface",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-weapon-attack-skeleton.route.mbt.qnt",
@@ -72,9 +70,7 @@ describe("battle reducer route connector MBT", () => {
         init: "init",
         step: "step",
         driver: createBattleRuntimeRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(4),
+        maxSteps: 4,
         stateCheck: reducerRoutedWeaponAttackSkeletonStateCheck,
       });
     },
@@ -84,7 +80,7 @@ describe("battle reducer route connector MBT", () => {
   it(
     "routes weapon Attack ordering through the shared reducer surface",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-weapon-attack-ordering.route.mbt.qnt",
@@ -92,9 +88,7 @@ describe("battle reducer route connector MBT", () => {
         init: "init",
         step: "step",
         driver: createWeaponAttackOrderingRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(4),
+        maxSteps: 4,
         stateCheck: reducerRoutedWeaponAttackOrderingStateCheck,
       });
     },
@@ -104,7 +98,7 @@ describe("battle reducer route connector MBT", () => {
   it(
     "routes active feature spell benefits through active-effect facts",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-feature-selected-identity.route.mbt.qnt",
@@ -112,9 +106,7 @@ describe("battle reducer route connector MBT", () => {
         init: "init",
         step: "step",
         driver: createActiveFeatureSpellBenefitRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(1),
+        maxSteps: 1,
         stateCheck: reducerRoutedActiveFeatureSpellBenefitStateCheck,
       });
     },
@@ -124,7 +116,7 @@ describe("battle reducer route connector MBT", () => {
   it(
     "routes save-gated spell ordering through the shared reducer surface",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-save-gated-spell-ordering.route.mbt.qnt",
@@ -132,9 +124,7 @@ describe("battle reducer route connector MBT", () => {
         init: "init",
         step: "step",
         driver: createSaveGatedSpellOrderingRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(5),
+        maxSteps: 5,
         stateCheck: reducerRoutedSaveGatedSpellOrderingStateCheck,
       });
     },
@@ -144,7 +134,7 @@ describe("battle reducer route connector MBT", () => {
   it(
     "routes spell Attack ordering through the shared reducer surface",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-spell-attack-ordering.route.mbt.qnt",
@@ -152,9 +142,7 @@ describe("battle reducer route connector MBT", () => {
         init: "init",
         step: "step",
         driver: createSpellAttackOrderingRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(5),
+        maxSteps: 5,
         stateCheck: reducerRoutedSpellAttackOrderingStateCheck,
       });
     },
@@ -164,7 +152,7 @@ describe("battle reducer route connector MBT", () => {
   it(
     "routes chained spell Attack procedures through the shared reducer surface",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-chained-attack-sequence.route.mbt.qnt",
@@ -172,9 +160,7 @@ describe("battle reducer route connector MBT", () => {
         init: "init",
         step: "step",
         driver: createChainedAttackProcedureRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(8),
+        maxSteps: 8,
         stateCheck: reducerRoutedChainedAttackProcedureStateCheck,
       });
     },
@@ -184,7 +170,7 @@ describe("battle reducer route connector MBT", () => {
   it(
     "routes independent spell Attack sequences through the shared reducer surface",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-eldritch-blast.route.mbt.qnt",
@@ -192,9 +178,7 @@ describe("battle reducer route connector MBT", () => {
         init: "init",
         step: "step",
         driver: createIndependentSpellAttackSequenceRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(4),
+        maxSteps: 4,
         stateCheck: reducerRoutedIndependentSpellAttackSequenceStateCheck,
       });
     },
@@ -204,7 +188,7 @@ describe("battle reducer route connector MBT", () => {
   it(
     "routes interrupt stack resume through the shared reducer surface",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-interrupt-stack-resume.route.mbt.qnt",
@@ -212,9 +196,7 @@ describe("battle reducer route connector MBT", () => {
         init: "init",
         step: "step",
         driver: createInterruptStackResumeRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(1),
+        maxSteps: 1,
         stateCheck: reducerRoutedInterruptStackResumeStateCheck,
       });
     },
@@ -224,7 +206,7 @@ describe("battle reducer route connector MBT", () => {
   it(
     "routes Hit Point restoration through the shared reducer surface",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-hit-point-restoration-ordering.route.mbt.qnt",
@@ -232,9 +214,7 @@ describe("battle reducer route connector MBT", () => {
         init: "init",
         step: "step",
         driver: createHitPointRestorationOrderingRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(4),
+        maxSteps: 4,
         stateCheck: reducerRoutedHitPointRestorationOrderingStateCheck,
       });
     },
@@ -244,7 +224,7 @@ describe("battle reducer route connector MBT", () => {
   it(
     "routes Death Saving Throw through the shared reducer surface",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-death-saving-throw.route.mbt.qnt",
@@ -252,9 +232,7 @@ describe("battle reducer route connector MBT", () => {
         init: "init",
         step: "step",
         driver: createDeathSavingThrowRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(3),
+        maxSteps: 3,
         stateCheck: reducerRoutedDeathSavingThrowStateCheck,
       });
     },
@@ -264,7 +242,7 @@ describe("battle reducer route connector MBT", () => {
   it(
     "routes Concentration teardown through the shared reducer surface",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-concentration-break-teardown.route.mbt.qnt",
@@ -272,9 +250,7 @@ describe("battle reducer route connector MBT", () => {
         init: "init",
         step: "step",
         driver: createConcentrationBreakTeardownRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(3),
+        maxSteps: 3,
         stateCheck: reducerRoutedConcentrationBreakTeardownStateCheck,
       });
     },
@@ -416,7 +392,7 @@ describe("battle reducer route connector MBT", () => {
   it(
     "routes Command effect ordering through the shared reducer surface",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-command-ordering.route.mbt.qnt",
@@ -424,9 +400,7 @@ describe("battle reducer route connector MBT", () => {
         init: "init",
         step: "step",
         driver: createCommandOrderingRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(5),
+        maxSteps: 5,
         stateCheck: reducerRoutedCommandOrderingStateCheck,
       });
     },
@@ -462,7 +436,7 @@ describe("battle reducer route connector MBT", () => {
   it(
     "routes scalar buff effects through the shared reducer surface",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-scalar-buff.route.mbt.qnt",
@@ -470,9 +444,7 @@ describe("battle reducer route connector MBT", () => {
         init: "init",
         step: "step",
         driver: createScalarBuffRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(2),
+        maxSteps: 2,
         stateCheck: reducerRoutedScalarBuffStateCheck,
       });
     },
@@ -482,7 +454,7 @@ describe("battle reducer route connector MBT", () => {
   it(
     "routes bonus-action feature Dash with Temporary Hit Points through the shared reducer surface",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-adrenaline-rush.route.mbt.qnt",
@@ -490,9 +462,7 @@ describe("battle reducer route connector MBT", () => {
         init: "init",
         step: "step",
         driver: createAdrenalineRushRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(2),
+        maxSteps: 2,
         stateCheck: reducerRoutedAdrenalineRushStateCheck,
       });
     },

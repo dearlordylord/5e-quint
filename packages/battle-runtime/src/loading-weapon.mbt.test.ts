@@ -1,16 +1,11 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.EQUIPMENT.LOADING_WEAPON
 import { expect, test } from "vitest";
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanField,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintStateRecord,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { attackActionOptionForSubject } from "./battle-reducer/attack-damage-apply.ts";
@@ -23,6 +18,11 @@ import {
   crossbowBattle,
   crossbowSubject,
 } from "./loading-weapon.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const loadingDriverSchema = {
   init: {},
@@ -152,7 +152,7 @@ const loadingStateCheck = stateCheck(
 test(
   "Loading separates accepted fire from attack slots",
   async () => {
-    await run({
+    await runMbt({
       spec: mbtSpecPath(
         import.meta.dirname,
         "battle-runtime-loading-weapon.mbt.qnt",
@@ -160,10 +160,7 @@ test(
       init: "init",
       step: "step",
       driver: loadingDriver(),
-      backend: "typescript",
-      seed: process.env["QUINT_SEED"],
-      nTraces: mbtTraceCount(),
-      maxSteps: focusedMbtMaxSteps(4),
+      maxSteps: 4,
       stateCheck: loadingStateCheck,
     });
   },
