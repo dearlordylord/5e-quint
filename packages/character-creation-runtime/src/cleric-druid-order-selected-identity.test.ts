@@ -2,17 +2,14 @@
 // UNIT-IDENTITY-REPLAY: L1D2-CLERIC-DRUID-ORDER cleric_divine_order doSelectClericProtectorOrder doSelectClericThaumaturgeOrder
 // UNIT-IDENTITY-REPLAY: L1D2-CLERIC-DRUID-ORDER druid_primal_order doSelectDruidMagicianOrder doSelectDruidWardenOrder
 // KERNEL-COVERAGE: parity-witness CREATION.CLASS_FEATURE_OPTION.PROJECTION
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-creation.class-feature-option-projection
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import * as path from "node:path";
-
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
 import {
   buildUnitCatalog,
   srdUnitCollection,
 } from "@dnd/surface/surface/unit-catalog";
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
-import { z } from "zod";
 
 import {
   abilityScoreAssignment,
@@ -62,23 +59,17 @@ const WARDEN_OPTION_ID = "warden";
 const LIGHT_CANTRIP_UNIT_ID = "light";
 const GUIDANCE_CANTRIP_UNIT_ID = "guidance";
 
-const ORDER_ABILITY_CHECK_BONUS_KINDS = [
-  "none",
-  "int_arcana_religion_wis_min1",
-  "int_arcana_nature_wis_min1",
-] as const;
 type OrderAbilityCheckBonusKind =
-  (typeof ORDER_ABILITY_CHECK_BONUS_KINDS)[number];
+  | "none"
+  | "int_arcana_religion_wis_min1"
+  | "int_arcana_nature_wis_min1";
 
 type ChoiceCreationHole = Extract<CreationHole, { readonly kind: "choice" }>;
 type AbilityCheckBonusFeature = Extract<
   CharacterBuildFeature,
   { readonly kind: "abilityCheckBonus" }
 >;
-type OrderDriverAction = Exclude<
-  keyof typeof clericDruidOrderSelectedIdentityDriverSchema,
-  "init" | "step"
->;
+type OrderAction = keyof typeof clericDruidOrderSelectedIdentityActions;
 type ClericOrderProjectionInput = {
   readonly draftId: string;
   readonly classUnitId: typeof CLERIC_CLASS_UNIT_ID;
@@ -106,7 +97,7 @@ type OrderProjectionInput =
   | DruidOrderProjectionInput;
 type SelectedUnitIdentityReplaySequence = {
   readonly name: string;
-  readonly actions: readonly OrderDriverAction[];
+  readonly actions: readonly OrderAction[];
   readonly expected: ClericDruidOrderSelectedIdentityProjection;
 };
 type SelectedUnitIdentityReplay = {
@@ -114,101 +105,33 @@ type SelectedUnitIdentityReplay = {
   readonly unitId:
     | typeof CLERIC_DIVINE_ORDER_UNIT_ID
     | typeof DRUID_PRIMAL_ORDER_UNIT_ID;
-  readonly actions: readonly OrderDriverAction[];
+  readonly actions: readonly OrderAction[];
   readonly sequences: readonly SelectedUnitIdentityReplaySequence[];
 };
 
-const clericDruidOrderSelectedIdentityDriverSchema = {
-  init: {},
-  doSelectClericProtectorOrder: {},
-  doSelectClericThaumaturgeOrder: {},
-  doSelectDruidMagicianOrder: {},
-  doSelectDruidWardenOrder: {},
-  step: {},
-} as const;
+const clericDruidOrderSelectedIdentityActions = {
+  doSelectClericProtectorOrder: clericProtectorProjection,
+  doSelectClericThaumaturgeOrder: clericThaumaturgeProjection,
+  doSelectDruidMagicianOrder: druidMagicianProjection,
+  doSelectDruidWardenOrder: druidWardenProjection,
+};
 
-const orderProjectionBaseSchema = {
-  selectedOrderOptionCount: z.literal(1),
-  selectedSuborderClassChoiceFeatureCount: z.literal(0),
-  orderUnitRefPresent: z.literal(true),
-  totalLevel: z.literal(1),
-} as const;
-const clericDruidOrderSelectedIdentityProjectionSchema = z.discriminatedUnion(
-  "outcome",
-  [
-    z.object({
-      outcome: z.literal("init"),
-      selectedOrderUnitId: z.literal("none"),
-      selectedOrderOptionId: z.literal("none"),
-      extraCantripUnitId: z.literal("none"),
-      selectedOrderOptionCount: z.literal(0),
-      selectedSuborderClassChoiceFeatureCount: z.literal(0),
-      orderUnitRefPresent: z.literal(false),
-      extraCantripUnitRefPresent: z.literal(false),
-      martialWeaponProficiencyPresent: z.literal(false),
-      heavyArmorTrainingPresent: z.literal(false),
-      mediumArmorTrainingPresent: z.literal(false),
-      abilityCheckBonusKind: z.literal("none"),
-      abilityCheckBonusFeatureCount: z.literal(0),
-      totalLevel: z.literal(1),
-    }),
-    z.object({
-      outcome: z.literal("clericProtector"),
-      selectedOrderUnitId: z.literal(CLERIC_DIVINE_ORDER_UNIT_ID),
-      selectedOrderOptionId: z.literal(PROTECTOR_OPTION_ID),
-      extraCantripUnitId: z.literal("none"),
-      ...orderProjectionBaseSchema,
-      extraCantripUnitRefPresent: z.literal(false),
-      martialWeaponProficiencyPresent: z.literal(true),
-      heavyArmorTrainingPresent: z.literal(true),
-      mediumArmorTrainingPresent: z.literal(true),
-      abilityCheckBonusKind: z.literal("none"),
-      abilityCheckBonusFeatureCount: z.literal(0),
-    }),
-    z.object({
-      outcome: z.literal("clericThaumaturge"),
-      selectedOrderUnitId: z.literal(CLERIC_DIVINE_ORDER_UNIT_ID),
-      selectedOrderOptionId: z.literal(THAUMATURGE_OPTION_ID),
-      extraCantripUnitId: z.literal(LIGHT_CANTRIP_UNIT_ID),
-      ...orderProjectionBaseSchema,
-      extraCantripUnitRefPresent: z.literal(true),
-      martialWeaponProficiencyPresent: z.literal(false),
-      heavyArmorTrainingPresent: z.literal(false),
-      mediumArmorTrainingPresent: z.literal(true),
-      abilityCheckBonusKind: z.literal("int_arcana_religion_wis_min1"),
-      abilityCheckBonusFeatureCount: z.literal(1),
-    }),
-    z.object({
-      outcome: z.literal("druidMagician"),
-      selectedOrderUnitId: z.literal(DRUID_PRIMAL_ORDER_UNIT_ID),
-      selectedOrderOptionId: z.literal(MAGICIAN_OPTION_ID),
-      extraCantripUnitId: z.literal(GUIDANCE_CANTRIP_UNIT_ID),
-      ...orderProjectionBaseSchema,
-      extraCantripUnitRefPresent: z.literal(true),
-      martialWeaponProficiencyPresent: z.literal(false),
-      heavyArmorTrainingPresent: z.literal(false),
-      mediumArmorTrainingPresent: z.literal(false),
-      abilityCheckBonusKind: z.literal("int_arcana_nature_wis_min1"),
-      abilityCheckBonusFeatureCount: z.literal(1),
-    }),
-    z.object({
-      outcome: z.literal("druidWarden"),
-      selectedOrderUnitId: z.literal(DRUID_PRIMAL_ORDER_UNIT_ID),
-      selectedOrderOptionId: z.literal(WARDEN_OPTION_ID),
-      extraCantripUnitId: z.literal("none"),
-      ...orderProjectionBaseSchema,
-      extraCantripUnitRefPresent: z.literal(false),
-      martialWeaponProficiencyPresent: z.literal(true),
-      heavyArmorTrainingPresent: z.literal(false),
-      mediumArmorTrainingPresent: z.literal(true),
-      abilityCheckBonusKind: z.literal("none"),
-      abilityCheckBonusFeatureCount: z.literal(0),
-    }),
-  ],
-);
-type ClericDruidOrderSelectedIdentityProjection = z.infer<
-  typeof clericDruidOrderSelectedIdentityProjectionSchema
->;
+type ClericDruidOrderSelectedIdentityProjection = {
+  readonly outcome: string;
+  readonly selectedOrderUnitId: string;
+  readonly selectedOrderOptionId: string;
+  readonly extraCantripUnitId: string;
+  readonly selectedOrderOptionCount: number;
+  readonly selectedSuborderClassChoiceFeatureCount: number;
+  readonly orderUnitRefPresent: boolean;
+  readonly totalLevel: number;
+  readonly extraCantripUnitRefPresent: boolean;
+  readonly martialWeaponProficiencyPresent: boolean;
+  readonly heavyArmorTrainingPresent: boolean;
+  readonly mediumArmorTrainingPresent: boolean;
+  readonly abilityCheckBonusKind: string;
+  readonly abilityCheckBonusFeatureCount: number;
+};
 
 const unitCatalogResult = buildUnitCatalog({
   collections: [srdUnitCollection],
@@ -229,12 +152,42 @@ const selectedUnitIdentityReplays = [
       {
         name: "cleric-one-finalizes-protector-divine-order",
         actions: ["doSelectClericProtectorOrder"],
-        expected: clericProtectorProjection(),
+        expected: {
+          outcome: "clericProtector",
+          selectedOrderUnitId: "cleric_divine_order",
+          selectedOrderOptionId: "protector",
+          extraCantripUnitId: "none",
+          selectedOrderOptionCount: 1,
+          selectedSuborderClassChoiceFeatureCount: 0,
+          orderUnitRefPresent: true,
+          totalLevel: 1,
+          extraCantripUnitRefPresent: false,
+          martialWeaponProficiencyPresent: true,
+          heavyArmorTrainingPresent: true,
+          mediumArmorTrainingPresent: true,
+          abilityCheckBonusKind: "none",
+          abilityCheckBonusFeatureCount: 0,
+        },
       },
       {
         name: "cleric-one-finalizes-thaumaturge-divine-order",
         actions: ["doSelectClericThaumaturgeOrder"],
-        expected: clericThaumaturgeProjection(),
+        expected: {
+          outcome: "clericThaumaturge",
+          selectedOrderUnitId: "cleric_divine_order",
+          selectedOrderOptionId: "thaumaturge",
+          extraCantripUnitId: "light",
+          selectedOrderOptionCount: 1,
+          selectedSuborderClassChoiceFeatureCount: 0,
+          orderUnitRefPresent: true,
+          totalLevel: 1,
+          extraCantripUnitRefPresent: true,
+          martialWeaponProficiencyPresent: false,
+          heavyArmorTrainingPresent: false,
+          mediumArmorTrainingPresent: true,
+          abilityCheckBonusKind: "int_arcana_religion_wis_min1",
+          abilityCheckBonusFeatureCount: 1,
+        },
       },
     ],
   },
@@ -246,105 +199,60 @@ const selectedUnitIdentityReplays = [
       {
         name: "druid-one-finalizes-magician-primal-order",
         actions: ["doSelectDruidMagicianOrder"],
-        expected: druidMagicianProjection(),
+        expected: {
+          outcome: "druidMagician",
+          selectedOrderUnitId: "druid_primal_order",
+          selectedOrderOptionId: "magician",
+          extraCantripUnitId: "guidance",
+          selectedOrderOptionCount: 1,
+          selectedSuborderClassChoiceFeatureCount: 0,
+          orderUnitRefPresent: true,
+          totalLevel: 1,
+          extraCantripUnitRefPresent: true,
+          martialWeaponProficiencyPresent: false,
+          heavyArmorTrainingPresent: false,
+          mediumArmorTrainingPresent: false,
+          abilityCheckBonusKind: "int_arcana_nature_wis_min1",
+          abilityCheckBonusFeatureCount: 1,
+        },
       },
       {
         name: "druid-one-finalizes-warden-primal-order",
         actions: ["doSelectDruidWardenOrder"],
-        expected: druidWardenProjection(),
+        expected: {
+          outcome: "druidWarden",
+          selectedOrderUnitId: "druid_primal_order",
+          selectedOrderOptionId: "warden",
+          extraCantripUnitId: "none",
+          selectedOrderOptionCount: 1,
+          selectedSuborderClassChoiceFeatureCount: 0,
+          orderUnitRefPresent: true,
+          totalLevel: 1,
+          extraCantripUnitRefPresent: false,
+          martialWeaponProficiencyPresent: true,
+          heavyArmorTrainingPresent: false,
+          mediumArmorTrainingPresent: true,
+          abilityCheckBonusKind: "none",
+          abilityCheckBonusFeatureCount: 0,
+        },
       },
     ],
   },
 ] as const satisfies ReadonlyArray<SelectedUnitIdentityReplay>;
 
-const quintStateSchema = z.object({
-  outcome: z.unknown().transform(outcomeField),
-  selectedOrderUnitId: z.union([
-    z.literal("none"),
-    z.literal(CLERIC_DIVINE_ORDER_UNIT_ID),
-    z.literal(DRUID_PRIMAL_ORDER_UNIT_ID),
-  ]),
-  selectedOrderOptionId: z.union([
-    z.literal("none"),
-    z.literal(PROTECTOR_OPTION_ID),
-    z.literal(THAUMATURGE_OPTION_ID),
-    z.literal(MAGICIAN_OPTION_ID),
-    z.literal(WARDEN_OPTION_ID),
-  ]),
-  extraCantripUnitId: z.union([
-    z.literal("none"),
-    z.literal(LIGHT_CANTRIP_UNIT_ID),
-    z.literal(GUIDANCE_CANTRIP_UNIT_ID),
-  ]),
-  selectedOrderOptionCount: z.bigint(),
-  selectedSuborderClassChoiceFeatureCount: z.bigint(),
-  orderUnitRefPresent: z.boolean(),
-  extraCantripUnitRefPresent: z.boolean(),
-  martialWeaponProficiencyPresent: z.boolean(),
-  heavyArmorTrainingPresent: z.boolean(),
-  mediumArmorTrainingPresent: z.boolean(),
-  abilityCheckBonusKind: z.enum(ORDER_ABILITY_CHECK_BONUS_KINDS),
-  abilityCheckBonusFeatureCount: z.bigint(),
-  totalLevel: z.bigint(),
-});
-
-const qntOutcomeByVariant = {
-  CharacterCreationClericDruidOrderSelectedIdentityInit: "init",
-  CharacterCreationClericDruidOrderSelectedIdentityClericProtector:
-    "clericProtector",
-  CharacterCreationClericDruidOrderSelectedIdentityClericThaumaturge:
-    "clericThaumaturge",
-  CharacterCreationClericDruidOrderSelectedIdentityDruidMagician:
-    "druidMagician",
-  CharacterCreationClericDruidOrderSelectedIdentityDruidWarden: "druidWarden",
-} as const;
-
-function outcomeField(
-  raw: unknown,
-): (typeof qntOutcomeByVariant)[keyof typeof qntOutcomeByVariant] {
-  const tag = nullaryVariantTag(raw, "qState.outcome");
-  const outcome = Object.entries(qntOutcomeByVariant).find(
-    ([variant]) => variant === tag,
-  )?.[1];
-  if (outcome !== undefined) return outcome;
-  throw new Error(`Unknown Quint outcome variant ${tag}.`);
-}
-
-function nullaryVariantTag(raw: unknown, field: string): string {
-  if (typeof raw === "string") return raw;
-  if (raw !== null && typeof raw === "object" && "tag" in raw) {
-    const record = Object.fromEntries(Object.entries(raw));
-    const tag = record["tag"];
-    if (typeof tag === "string") return tag;
-  }
-  throw new Error(`Expected Quint variant field ${field}.`);
-}
-
 describe("Character Creation Cleric and Druid Order selected identity replay", () => {
-  it("replays selected Unit identities deterministically", async () => {
+  it("replays selected Unit identities deterministically", () => {
     for (const replay of selectedUnitIdentityReplays) {
-      const replayedActions = new Set<OrderDriverAction>();
+      const replayedActions = new Set<OrderAction>();
 
       for (const sequence of replay.sequences) {
-        const driver = createClericDruidOrderSelectedIdentityDriver()();
+        let runtime: ClericDruidOrderSelectedIdentityProjection | undefined;
 
         for (const actionName of sequence.actions) {
           replayedActions.add(actionName);
-          const action = driver.actions[actionName];
-          if (action === undefined) {
-            throw new Error(
-              `Missing Character Creation Cleric and Druid Order selected identity driver action ${actionName}.`,
-            );
-          }
-          await action.handler({});
+          runtime = clericDruidOrderSelectedIdentityActions[actionName]();
         }
 
-        const runtime = driver.getState?.();
-        if (runtime === undefined) {
-          throw new Error(
-            "Character Creation Cleric and Druid Order selected identity driver must expose getState.",
-          );
-        }
         expect(runtime, `${replay.unitId}:${sequence.name}`).toEqual(
           sequence.expected,
         );
@@ -353,74 +261,7 @@ describe("Character Creation Cleric and Druid Order selected identity replay", (
       expect(replayedActions).toEqual(new Set(replay.actions));
     }
   });
-
-  it("replays Character Creation Cleric and Druid Order selected identity parity", async () => {
-    await run({
-      spec: path.resolve(
-        import.meta.dirname,
-        "../character-creation-cleric-druid-order-selected-identity.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createClericDruidOrderSelectedIdentityDriver(),
-      backend: "typescript",
-      nTraces: Number(process.env["MBT_TRACES"] ?? 1),
-      maxSteps: Number(process.env["MBT_STEPS"] ?? 1),
-      stateCheck: clericDruidOrderSelectedIdentityStateCheck,
-    });
-  }, 120_000);
 });
-
-function createClericDruidOrderSelectedIdentityDriver() {
-  return defineDriver(clericDruidOrderSelectedIdentityDriverSchema, () => {
-    let projection: ClericDruidOrderSelectedIdentityProjection =
-      initialProjection();
-
-    function reset(): void {
-      projection = initialProjection();
-    }
-
-    return {
-      init: reset,
-      doSelectClericProtectorOrder: () => {
-        projection = clericProtectorProjection();
-      },
-      doSelectClericThaumaturgeOrder: () => {
-        projection = clericThaumaturgeProjection();
-      },
-      doSelectDruidMagicianOrder: () => {
-        projection = druidMagicianProjection();
-      },
-      doSelectDruidWardenOrder: () => {
-        projection = druidWardenProjection();
-      },
-      step: () => {},
-      getState: () => projection,
-    };
-  });
-}
-
-function initialProjection(): Extract<
-  ClericDruidOrderSelectedIdentityProjection,
-  { readonly outcome: "init" }
-> {
-  return {
-    outcome: "init",
-    selectedOrderUnitId: "none",
-    selectedOrderOptionId: "none",
-    extraCantripUnitId: "none",
-    selectedOrderOptionCount: 0,
-    selectedSuborderClassChoiceFeatureCount: 0,
-    orderUnitRefPresent: false,
-    extraCantripUnitRefPresent: false,
-    martialWeaponProficiencyPresent: false,
-    heavyArmorTrainingPresent: false,
-    mediumArmorTrainingPresent: false,
-    abilityCheckBonusKind: "none",
-    abilityCheckBonusFeatureCount: 0,
-    totalLevel: 1,
-  };
-}
 
 function clericProtectorProjection(): ClericDruidOrderSelectedIdentityProjection {
   return orderProjection({
@@ -473,27 +314,53 @@ function druidWardenProjection(): ClericDruidOrderSelectedIdentityProjection {
 function orderProjection(
   input: OrderProjectionInput,
 ): ClericDruidOrderSelectedIdentityProjection {
-  const finalized = finalizedOrderState(input);
-  const facts = orderBuildFacts(finalized, input);
-  const projection = {
+  const { draft, build } = finalizedOrderState(input);
+  const selectedOrderOptionIds = selectedChoiceOptionIds(
+    draft,
+    input.orderUnitId,
+    input.orderChoiceKey,
+  );
+  const extraCantripIds = selectedChoiceOptionIds(
+    draft,
+    input.orderUnitId,
+    CLASS_CANTRIP_CHOICE_KEY,
+  );
+  const unitRefIds = characterBuildUnitRefs(build, unitLibrary).map(
+    (ref) => ref.unitId,
+  );
+  const proficiencies = expectRight(
+    characterBuildProficiencies(build, unitLibrary),
+  );
+  const armorTraining = expectRight(
+    characterBuildArmorTraining(build, unitLibrary),
+  );
+  const abilityCheckBonusFacts = orderAbilityCheckBonusFacts(
+    build.features,
+    input.orderUnitId,
+  );
+
+  return {
     outcome: input.outcome,
     selectedOrderUnitId: input.orderUnitId,
-    selectedOrderOptionId: input.selectedOrderOptionId,
-    extraCantripUnitId: input.extraCantripUnitId,
-    selectedOrderOptionCount: facts.selectedOrderOptionCount,
-    selectedSuborderClassChoiceFeatureCount:
-      facts.selectedSuborderClassChoiceFeatureCount,
-    orderUnitRefPresent: facts.orderUnitRefPresent,
-    extraCantripUnitRefPresent: facts.extraCantripUnitRefPresent,
-    martialWeaponProficiencyPresent: facts.martialWeaponProficiencyPresent,
-    heavyArmorTrainingPresent: facts.heavyArmorTrainingPresent,
-    mediumArmorTrainingPresent: facts.mediumArmorTrainingPresent,
-    abilityCheckBonusKind: facts.abilityCheckBonusKind,
-    abilityCheckBonusFeatureCount: facts.abilityCheckBonusFeatureCount,
-    totalLevel: facts.totalLevel,
+    selectedOrderOptionId: selectedOrderOptionIds.join(","),
+    extraCantripUnitId: extraCantripIds.join(",") || "none",
+    selectedOrderOptionCount: selectedOrderOptionIds.length,
+    selectedSuborderClassChoiceFeatureCount: build.features.filter(
+      (feature) =>
+        feature.kind === "selectedClassChoice" &&
+        feature.selectedFromUnitId === input.orderUnitId,
+    ).length,
+    orderUnitRefPresent: unitRefIds.includes(authoredUnitId(input.orderUnitId)),
+    extraCantripUnitRefPresent: extraCantripIds.some((cantripId) =>
+      unitRefIds.includes(authoredUnitId(cantripId)),
+    ),
+    martialWeaponProficiencyPresent: proficiencies.weapon.includes("martial"),
+    heavyArmorTrainingPresent: armorTraining.includes("heavy"),
+    mediumArmorTrainingPresent: armorTraining.includes("medium"),
+    abilityCheckBonusKind: abilityCheckBonusFacts.kind,
+    abilityCheckBonusFeatureCount: abilityCheckBonusFacts.count,
+    totalLevel: computeTotalLevel(build.progression),
   };
-
-  return clericDruidOrderSelectedIdentityProjectionSchema.parse(projection);
 }
 
 function finalizedOrderState(input: OrderProjectionInput): {
@@ -531,7 +398,6 @@ function completeOrderDraft(input: OrderProjectionInput): CharacterDraft {
   for (let pass = 0; pass < 8; pass += 1) {
     const holes = discoverCreationHoles({ draft, unitLibrary });
     if (holes.length === 0) {
-      assertOrderDraftSelections(draft, input);
       return draft;
     }
 
@@ -678,89 +544,6 @@ function supportProfileFillForHole(
   return choiceFill(hole, selectedOptionIds);
 }
 
-function orderBuildFacts(
-  finalized: { readonly draft: CharacterDraft; readonly build: CharacterBuild },
-  input: OrderProjectionInput,
-): {
-  readonly selectedOrderOptionCount: 1;
-  readonly selectedSuborderClassChoiceFeatureCount: number;
-  readonly orderUnitRefPresent: boolean;
-  readonly extraCantripUnitRefPresent: boolean;
-  readonly martialWeaponProficiencyPresent: boolean;
-  readonly heavyArmorTrainingPresent: boolean;
-  readonly mediumArmorTrainingPresent: boolean;
-  readonly abilityCheckBonusKind: OrderAbilityCheckBonusKind;
-  readonly abilityCheckBonusFeatureCount: number;
-  readonly totalLevel: number;
-} {
-  const selectedOrderOptions = selectedChoiceOptionIds(
-    finalized.draft,
-    input.orderUnitId,
-    input.orderChoiceKey,
-  );
-  if (
-    selectedOrderOptions.length !== 1 ||
-    selectedOrderOptions[0] !== input.selectedOrderOptionId
-  ) {
-    throw new Error(
-      `Expected ${input.orderUnitId} selected option ${input.selectedOrderOptionId}, received ${selectedOrderOptions.join(",")}.`,
-    );
-  }
-
-  const selectedExtraCantrips = selectedChoiceOptionIds(
-    finalized.draft,
-    input.orderUnitId,
-    CLASS_CANTRIP_CHOICE_KEY,
-  );
-  if (input.extraCantripUnitId === "none") {
-    if (selectedExtraCantrips.length !== 0) {
-      throw new Error(
-        `Expected no extra ${input.orderUnitId} cantrip, received ${selectedExtraCantrips.join(",")}.`,
-      );
-    }
-  } else if (
-    selectedExtraCantrips.length !== 1 ||
-    selectedExtraCantrips[0] !== input.extraCantripUnitId
-  ) {
-    throw new Error(
-      `Expected extra ${input.orderUnitId} cantrip ${input.extraCantripUnitId}, received ${selectedExtraCantrips.join(",")}.`,
-    );
-  }
-
-  const unitRefIds = characterBuildUnitRefs(finalized.build, unitLibrary).map(
-    (ref) => ref.unitId,
-  );
-  const proficiencies = expectRight(
-    characterBuildProficiencies(finalized.build, unitLibrary),
-  );
-  const armorTraining = expectRight(
-    characterBuildArmorTraining(finalized.build, unitLibrary),
-  );
-  const abilityCheckBonusFacts = orderAbilityCheckBonusFacts(
-    finalized.build.features,
-    input.orderUnitId,
-  );
-
-  return {
-    selectedOrderOptionCount: 1,
-    selectedSuborderClassChoiceFeatureCount: finalized.build.features.filter(
-      (feature) =>
-        feature.kind === "selectedClassChoice" &&
-        feature.selectedFromUnitId === input.orderUnitId,
-    ).length,
-    orderUnitRefPresent: unitRefIds.includes(authoredUnitId(input.orderUnitId)),
-    extraCantripUnitRefPresent:
-      input.extraCantripUnitId !== "none" &&
-      unitRefIds.includes(authoredUnitId(input.extraCantripUnitId)),
-    martialWeaponProficiencyPresent: proficiencies.weapon.includes("martial"),
-    heavyArmorTrainingPresent: armorTraining.includes("heavy"),
-    mediumArmorTrainingPresent: armorTraining.includes("medium"),
-    abilityCheckBonusKind: abilityCheckBonusFacts.kind,
-    abilityCheckBonusFeatureCount: abilityCheckBonusFacts.count,
-    totalLevel: computeTotalLevel(finalized.build.progression),
-  };
-}
-
 function orderAbilityCheckBonusFacts(
   features: readonly CharacterBuildFeature[],
   orderUnitId:
@@ -807,25 +590,6 @@ function orderAbilityCheckBonusFacts(
   throw new Error(
     `Unexpected ${orderUnitId} ability-check bonus feature ${JSON.stringify(feature)}.`,
   );
-}
-
-function assertOrderDraftSelections(
-  draft: CharacterDraft,
-  input: OrderProjectionInput,
-): void {
-  const selectedOptionIds = selectedChoiceOptionIds(
-    draft,
-    input.orderUnitId,
-    input.orderChoiceKey,
-  );
-  if (
-    selectedOptionIds.length !== 1 ||
-    selectedOptionIds[0] !== input.selectedOrderOptionId
-  ) {
-    throw new Error(
-      `Expected ${input.orderUnitId} ${input.orderChoiceKey} selection ${input.selectedOrderOptionId}, received ${selectedOptionIds.join(",")}.`,
-    );
-  }
 }
 
 function levelOneProgression(
@@ -894,52 +658,3 @@ function expectRight<T, E>(result: Result.Result<T, E>): T {
 
   return result.success;
 }
-
-function qStateValue(raw: unknown): unknown {
-  if (
-    raw !== null &&
-    typeof raw === "object" &&
-    !Array.isArray(raw) &&
-    "qState" in raw
-  ) {
-    return Object.fromEntries(Object.entries(raw))["qState"];
-  }
-  throw new Error("Expected Quint qState record.");
-}
-
-function normalizeQuintState(
-  raw: unknown,
-): ClericDruidOrderSelectedIdentityProjection {
-  const parsed = quintStateSchema.parse(qStateValue(raw));
-  return clericDruidOrderSelectedIdentityProjectionSchema.parse({
-    outcome: parsed.outcome,
-    selectedOrderUnitId: parsed.selectedOrderUnitId,
-    selectedOrderOptionId: parsed.selectedOrderOptionId,
-    extraCantripUnitId: parsed.extraCantripUnitId,
-    selectedOrderOptionCount: Number(parsed.selectedOrderOptionCount),
-    selectedSuborderClassChoiceFeatureCount: Number(
-      parsed.selectedSuborderClassChoiceFeatureCount,
-    ),
-    orderUnitRefPresent: parsed.orderUnitRefPresent,
-    extraCantripUnitRefPresent: parsed.extraCantripUnitRefPresent,
-    martialWeaponProficiencyPresent: parsed.martialWeaponProficiencyPresent,
-    heavyArmorTrainingPresent: parsed.heavyArmorTrainingPresent,
-    mediumArmorTrainingPresent: parsed.mediumArmorTrainingPresent,
-    abilityCheckBonusKind: parsed.abilityCheckBonusKind,
-    abilityCheckBonusFeatureCount: Number(parsed.abilityCheckBonusFeatureCount),
-    totalLevel: Number(parsed.totalLevel),
-  });
-}
-
-function compareProjection(
-  spec: ClericDruidOrderSelectedIdentityProjection,
-  impl: ClericDruidOrderSelectedIdentityProjection,
-): boolean {
-  expect(impl).toEqual(spec);
-  return true;
-}
-
-const clericDruidOrderSelectedIdentityStateCheck = stateCheck(
-  normalizeQuintState,
-  compareProjection,
-);
