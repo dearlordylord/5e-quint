@@ -229,8 +229,8 @@ take_share() {
   flock --exclusive "$share_fd"
 }
 
-# Blocking in flock beats the older commands, which only look every 0.1 s. Those
-# that came first have been served or had their time to go first.
+# Blocking in flock mostly beats the older commands, which only look every 0.1 s.
+# Those that came first have been served or had their time to go first.
 share_with_older_revisions() {
   local lock_fd
   for lock_fd in "$shared_lock_fd" "$retired_heavy_lock_fd" \

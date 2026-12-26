@@ -346,22 +346,38 @@ function queueScenario(name, temporaryRoot, commands) {
     stop: async () => {
       for (const child of children)
         if (child.exitCode === null && child.signalCode === null) {
-          child.kill("SIGTERM");
+          killWithDescendants(child.pid);
           await waitForExit(child, "a stopped queue fixture");
         }
     },
   };
 }
 
+function childPids(pid) {
+  return readFileSync(`/proc/${pid}/task/${pid}/children`, "utf8")
+    .split(" ")
+    .filter(Boolean)
+    .map(Number);
+}
+
+/**
+ * The wrapper of an older revision outlives its owner. It would keep the output
+ * open, so that a failed scenario hangs instead of failing.
+ */
+function killWithDescendants(pid) {
+  try {
+    const children = childPids(pid);
+    process.kill(pid, "SIGKILL");
+    children.forEach(killWithDescendants);
+  } catch (error) {
+    if (error.code !== "ENOENT" && error.code !== "ESRCH") throw error;
+  }
+}
+
 function wrapperPid(owner) {
-  const children = readFileSync(
-    `/proc/${owner.pid}/task/${owner.pid}/children`,
-    "utf8",
-  )
-    .trim()
-    .split(" ");
+  const children = childPids(owner.pid);
   assert.equal(children.length, 1, "the owner shell runs only its wrapper");
-  return Number(children[0]);
+  return children[0];
 }
 
 function ignoresTerminalStop(pid) {
@@ -635,12 +651,13 @@ const QUEUE_SCENARIOS = {
       });
       await later.says("waits no longer for commands of older revisions");
       assertLog("first-start");
-      await first.release();
-      await later.runs();
-      assertLog("first-start", "first-end", "later-start");
-      await later.release();
-      await second.runs();
-      await second.release();
+      // Either can take the free lock: the older one looks every 0.1 s, and
+      // `later` pauses between its attempts.
+      await Promise.all([
+        first.release(),
+        second.release(),
+        later.runs().then(later.release),
+      ]);
     },
   ],
 };
