@@ -194,6 +194,16 @@ describe.each(SURFACES)("Lore Magical Discoveries over %s MCP", (surface) => {
         expect(new Set(pairs).size, pairs.join("; ")).toBe(pairs.length);
         expect(
           sourceActs.some(({ label }) =>
+            label.startsWith("Ready Sacred Flame (Bard;"),
+          ),
+        ).toBe(true);
+        expect(
+          sourceActs.some(({ label }) =>
+            label.startsWith("Ready Sacred Flame (Granted spell;"),
+          ),
+        ).toBe(true);
+        expect(
+          sourceActs.some(({ label }) =>
             label.includes("Bard; spellcasting modifier +3"),
           ),
         ).toBe(true);
@@ -207,7 +217,7 @@ describe.each(SURFACES)("Lore Magical Discoveries over %s MCP", (surface) => {
         await rejectsAndCancels(
           table,
           surface,
-          "Sacred Flame",
+          "Sacred Flame (Bard;",
           "targetChoice",
           "nobody",
         );

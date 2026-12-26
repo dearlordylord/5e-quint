@@ -1652,13 +1652,24 @@ function spellCastingSourceSuffix(
       entry.tag === "spellAccess" ? [entry.spellAccessRef] : [],
     ),
   );
-  if (classes.size === 0 || grants.size !== 1) return "";
-  const name =
-    source.tag === "classSpellcasting"
-      ? source.className.charAt(0).toUpperCase() + source.className.slice(1)
-      : "Granted spell";
+  const name = spellCastingSourceName(source, classes.size, grants.size);
+  if (name === undefined) return "";
   const modifier = source.abilityModifier;
   return ` (${name}; spellcasting modifier ${modifier >= 0 ? "+" : ""}${modifier})`;
+}
+
+function spellCastingSourceName(
+  source: Exclude<
+    AuthoredSelectedSpellInvocation["spell"]["castingSource"],
+    { readonly tag: "statBlock" }
+  >,
+  classCount: number,
+  grantCount: number,
+): string | undefined {
+  if (classCount === 0 || grantCount === 0) return undefined;
+  if (source.tag === "spellAccess")
+    return grantCount === 1 ? "Granted spell" : undefined;
+  return source.className.charAt(0).toUpperCase() + source.className.slice(1);
 }
 
 function spawnedCompanionDeliveryPresentationText(
