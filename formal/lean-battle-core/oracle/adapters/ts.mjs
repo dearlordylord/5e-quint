@@ -530,8 +530,12 @@ class Battle {
         });
         if (DEBUG) console.error(p.word, JSON.stringify(operation.fills ?? operation.fill).slice(0, 700), "->", r.tag, frontierText(r));
         if (r.tag === "invalid") throw new Rejected(invalidClass(operation), `${r.resolution.reason}: ${r.resolution.message}`);
-        if (r.tag === "settled") { Object.assign(this, { session: r.session, pending: null, targets: new Map() }); return; }
+        if (r.tag === "settled") {
+          this.onAccepted?.(this.session.state, r.session.state, plain, br.snapshotBattle(this.session.state), br.snapshotBattle(r.session.state));
+          Object.assign(this, { session: r.session, pending: null, targets: new Map() }); return;
+        }
         if (r.tag !== "needsHoles") throw new Unsupported(`transaction ${r.tag}: ${JSON.stringify(r.defect)}`);
+        this.onAccepted?.(this.session.state, r.resolution.session.state, plain, br.snapshotBattle(this.session.state), br.snapshotBattle(r.resolution.session.state));
         this.session = r.resolution.session;
         // The mechanical frontier names the subject. The envelope keeps the labels of its holes.
         const holes = r.resolution.envelope.frontier.holes;
@@ -542,6 +546,7 @@ class Battle {
         if (operation?.again) p = { ...p, failedSave: operation.fills[0] };
         if (operation?.reroll) p = { ...p, rolledFill: operation.fills[0] };
       }
+      if (operation) this.onQuestionCount?.(41, 40);
     } catch (e) {
       Object.assign(this, before);
       throw e;
@@ -644,6 +649,7 @@ class Battle {
       throw new Rejected("unexpected-input", `adapter: awaiting ${hole?.kind ?? "a command"}`);
     if (hole.kind !== "attackRoll" && !SAVES[hole.kind]) throw new Rejected("unexpected-input", `adapter: awaiting ${hole.kind}`);
     const roll = this.rollShape(hole);
+    this.onRoll?.(this.session.state, hole, roll.mode, rollerOf(this.pending), this.brutal ? undefined : this.activation(hole)?.rollMode);
     if ((faces.length === 2) !== (roll.mode !== "normal"))
       throw new Rejected("bad-roll-shape", `adapter: the hole asks for ${roll.mode}`);
     if (roll.extra.length === 0 ? extra !== 0 : extra < roll.lo || extra > roll.hi)

@@ -1,5 +1,6 @@
 // One battle in both engines, step by step, and the first disagreement of each step.
 import fs from "node:fs";
+import { checkTransition, checkRoll, checkQuestionCount, checkCommand, LawViolation } from "./laws.mjs";
 import { spawn } from "node:child_process";
 import readline from "node:readline";
 import { compareCase } from "../compare.mjs";
@@ -67,6 +68,9 @@ export class Duel {
   /** The first line of both logs. */
   async open() {
     this.battle = new Battle(this.setup);
+    this.battle.onAccepted = checkTransition;
+    this.battle.onRoll = checkRoll;
+    this.battle.onQuestionCount = checkQuestionCount;
     this.log = [opening(this.battle)];
     return this.judge([], "start", this.log);
   }
@@ -120,12 +124,14 @@ export class Duel {
     try {
       trial.brutal = lines.some((x) => x.startsWith("brutal-strike/"));
       Object.assign(trial, { moreDice: false, radiant: false });
+      this.progress?.(this.testCase([...this.inputs, [...lines]]));
       for (const line of lines) apply(trial, line);
       for (let i = 0; trial.pending; i++) {
-        if (i > 80) return fail("endless", "80 answers and no end");
+        checkQuestionCount(i);
         const ask = trial.ask(), more = answers(trial);
         lines.push(...more);
         asked.push(...more.map(() => ask));
+        this.progress?.(this.testCase([...this.inputs, [...lines]]));
         answerAll(trial, more);
       }
     } catch (e) {
@@ -141,7 +147,7 @@ export class Duel {
 
   crash(by, lines, e) {
     const text = `${lines[0]}: ${e.message.slice(0, 300)}`;
-    return { status: "crash", text, diffs: [{ sig: crashed(lines[0], e), text, lines, block: true, context: this.context(by, this.log, lines) }] };
+    return { status: "crash", text, diffs: [{ sig: crashed(lines[0], e), independentLaw: e instanceof LawViolation, text, lines, block: true, context: this.context(by, this.log, lines) }] };
   }
 
   /** One line after the other compares every question. A block compares what came of it. What one side alone asks is left to it by a `?`. */
@@ -215,6 +221,9 @@ export class Duel {
     let log;
     try {
       log = [...this.log, ...inputs.map((input) => play(battle, input))];
+      if (!battle.pending && log.at(-1).result === "accepted") {
+        checkCommand(this.battle.session.state, battle.session.state, { ...this.log.at(-1).state, currentActorId: this.log.at(-1).state.actor }, { ...log.at(-1).state, currentActorId: log.at(-1).state.actor }, lines[0]);
+      }
     } catch (error) { return { status: "crash", error }; }
     const context = this.context(by, log, lines), found = { ...await this.judge([...this.inputs, ...inputs], lines[0], log), inputs, context, facts: this.facts(by, log, lines),
       life: Object.fromEntries(Object.entries(log.at(-1).state.creatures).map(([id, c]) => [id, c.life])) };

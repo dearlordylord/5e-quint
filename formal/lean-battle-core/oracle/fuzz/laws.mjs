@@ -1,0 +1,96 @@
+// Independent checks on raw engine transactions, not on the Lean comparison.
+export class LawViolation extends Error {
+  constructor(law, detail) {
+    super(`${law}: ${detail}`);
+    this.law = law;
+  }
+}
+
+const fail = (law, detail) => { throw new LawViolation(law, detail); };
+const sameRef = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+export function checkState(state) {
+  for (const [id, c] of state.combatants) {
+    for (const [name, value] of [["hp", c.hp], ["tempHp", c.tempHp]]) {
+      if (!Number.isFinite(Number(value)) || Number(value) < 0) fail("hp-bounds", `${id}.${name}=${value}`);
+    }
+    if (Number(c.hp) > Number(c.maxHp)) fail("hp-bounds", `${id}.hp exceeds maximum`);
+    for (const effect of c.activeEffects) checkEffect(state, id, effect);
+    for (const resource of c.origin.resources ?? []) {
+      if (Number(resource.usesRemaining) < 0) fail("resources", `${id} has negative uses`);
+    }
+    for (const pool of c.origin.execution?.resourcePools ?? []) {
+      if (pool.usesRemaining !== undefined && (Number(pool.usesRemaining) < 0 || Number(pool.usesRemaining) > Number(pool.usesMax))) {
+        fail("resources", `${id}.${pool.kind} is outside its use limit`);
+      }
+    }
+    for (const slot of c.origin.spellcasting?.spellSlots ?? []) {
+      if (Number(slot.expended) < 0 || Number(slot.expended) > Number(slot.count)) fail("resources", `${id} has a negative spell slot`);
+    }
+  }
+  for (const effect of [...state.lightEmitters, ...state.objectOutlines]) checkEffect(state, "object", effect);
+}
+
+function checkEffect(state, owner, effect) {
+  const expiry = effect.expiresAt;
+  if (expiry?.durationTicks !== undefined && Number(expiry.durationTicks) <= 0) {
+    fail("duration", `${owner}.${effect.kind} remains with ${expiry.durationTicks} ticks`);
+  }
+  if (expiry?.kind !== "concentration") return;
+  const caster = state.combatants.get(expiry.combatantId);
+  if (!caster?.concentration || !sameRef(caster.concentration.sourceProcedureRef, effect.sourceProcedureRef)) {
+    fail("concentration-cleanup", `${owner}.${effect.kind} outlives its concentration source`);
+  }
+}
+
+export function checkTransition(before, after, operation, beforeSnapshot, afterSnapshot) {
+  checkState(after);
+  const subject = operation.subject;
+  const starts = subject?.command === "startTurn" ? subject.actorId : null;
+  const changedActor = beforeSnapshot.currentActorId !== afterSnapshot.currentActorId || beforeSnapshot.round !== afterSnapshot.round;
+  for (const [id, c] of after.combatants) {
+    const old = before.combatants.get(id);
+    if (!old || old.reactionAvailable || !c.reactionAvailable) continue;
+    const ownTurn = starts === id || changedActor && afterSnapshot.currentActorId === id;
+    const reactive = c.origin.kind === "statBlock" && c.origin.mechanics.reactionOnEveryTurn;
+    if (!ownTurn && !(reactive && changedActor)) fail("reaction", `${id} regains a spent Reaction before its turn`);
+  }
+}
+
+export function checkRoll(state, hole, actualMode, actorId, activationMode) {
+  const target = hole.targetId ?? hole.actorId;
+  const modes = [activationMode ?? hole.rollMode,
+    ...(hole.targetRollModes ?? []).filter((m) => m.targetId === undefined || m.targetId === target).map((m) => m.rollMode)];
+  if (modes.includes("advantage") && modes.includes("disadvantage") && actualMode !== "normal") {
+    fail("advantage-cancellation", `conflicting sources produce ${actualMode}`);
+  }
+  if (hole.kind === "attackRoll" && Number(state.combatants.get(actorId)?.hp) === 0) {
+    fail("downed-attack", `${actorId} rolls an attack at 0 Hit Points`);
+  }
+}
+
+export function checkQuestionCount(count, maximum = 80) {
+  if (count > maximum) fail("termination", `${count} answers exceed command bound ${maximum}`);
+}
+
+const effectsOf = (state) => [...state.combatants.values()].flatMap((c) => c.activeEffects)
+  .concat(state.lightEmitters, state.objectOutlines);
+
+export function checkCommand(before, after, beforeSnapshot, afterSnapshot, command) {
+  if (command !== "end") return;
+  const retained = effectsOf(after);
+  const elapsed = Number(afterSnapshot.round) - Number(beforeSnapshot.round);
+  for (const old of effectsOf(before)) {
+    const expiry = old.expiresAt;
+    const remaining = retained.find((e) => sameRef(e.effectRef, old.effectRef));
+    if (!remaining || old.effectRef === undefined) continue;
+    const endedTurn = expiry?.kind === "endOfTurn" && expiry.combatantId === beforeSnapshot.currentActorId
+      && Number(expiry.round) <= Number(beforeSnapshot.round);
+    const startedTurn = expiry?.kind === "startOfTurn" && expiry.combatantId === afterSnapshot.currentActorId;
+    if (endedTurn || startedTurn) fail("duration", `${old.kind} remains after its named turn boundary`);
+    if (elapsed > 0 && expiry?.durationTicks !== undefined
+      && Number(remaining.expiresAt.durationTicks) > Number(expiry.durationTicks) - elapsed) {
+      fail("duration", `${old.kind} failed to count down at the round boundary`);
+    }
+  }
+}

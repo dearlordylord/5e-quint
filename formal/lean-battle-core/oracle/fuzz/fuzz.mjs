@@ -25,6 +25,8 @@ async function worker() {
     for (let i = 0; !duel && i < 8; i++) {
       const creatures = roster(dice, pool), setup = { about: `seed ${seed}`, leanDeclines: [...new Set([...pool.unasked, ...creatures.flatMap((c) => c.kit.leaves ?? [])])], roster: creatures.map((c) => c.entry) };
       const trial = new Duel(lean, setup, pool.levels);
+      trial.progress = (testCase) => fs.writeFileSync(path.join(work, `progress-${seed}.json`), `${JSON.stringify(testCase, null, 1)}\n`);
+      trial.progress(trial.testCase());
       try { first = await trial.open(); } catch (e) { out.failures.push({ kind: "roster", text: e.message.slice(0, 300) }); continue; }
       if (first.status !== "ok") { out.found.push({ ...first, setup, steps: [] }); out.failures.push({ kind: "start", text: first.text, sig: first.sig }); continue; }
       duel = trial;
@@ -43,7 +45,7 @@ async function worker() {
       const command = misses > 9 ? ["end"] : player.command(duel.battle, state);
       const steps = duel.steps.map(packed), got = await duel.step(by, command, player.answers(state));
       tried++;
-      for (const d of got.diffs) out.found.push({ sig: d.sig, text: d.text, raw: d.raw, context: d.context, facts: d.facts, setup: duel.setup, steps: [...steps, { by, commands: command.length, lines: d.lines, block: d.block }] });
+      for (const d of got.diffs) out.found.push({ sig: d.sig, text: d.text, raw: d.raw, independentLaw: d.independentLaw, context: d.context, facts: d.facts, setup: duel.setup, steps: [...steps, { by, commands: command.length, lines: d.lines, block: d.block }] });
       if (got.status === "ok") { misses = 0; finished = got.finished; duel.steps.at(-1).commands = command.length; note(has, duel, command[0], state); continue; }
       misses++;
       if (got.status === "refused") { out.refused = (out.refused ?? 0) + 1; continue; }
@@ -112,13 +114,13 @@ async function main(first, last) {
   const seeds = Array.from({ length: last - first + 1 }, (_, i) => ({ seed: first + i }));
   await crew(seeds, BATTLE_SECONDS, (job, r) => {
     total.battles++;
-    if (!r || r.broken) { total.timedOut++; console.log(`${String(job.seed).padStart(6)}  ${r ? `BROKEN ${r.broken}` : "TIMED OUT"}`); return; }
+    if (!r || r.broken) { total.timedOut++; console.log(`${String(job.seed).padStart(6)}  ${r ? `BROKEN ${r.broken}` : `TIMED OUT; replay ${path.join(work, `progress-${job.seed}.json`)}`}`); return; }
     all.push(r);
     ends[r.end] = (ends[r.end] ?? 0) + 1;
     // Who can only end the turn reaches the last step too, and compares next to nothing.
     const reached = ["won", "last step"].includes(r.end) && r.words.some((w) => w !== "end"), marks = [], fresh = new Set(), old = new Set();
     for (const f of r.found) {
-      const finding = findingOf(f);
+      const finding = f.independentLaw ? null : findingOf(f);
       if (finding) { old.add(finding); if (!again.has(finding)) continue; }
       const key = finding ?? f.sig;
       if (!finding) fresh.add(key);
