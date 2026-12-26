@@ -7,7 +7,8 @@
 //   moves onto a creature, is entered or a turn ends in it, one save a turn,
 //   10 feet at the start of the caster's turn, 1d8 more for each slot level.
 // - playing-the-game.md:1174: half damage rounds down.
-// - rules-glossary.md:453-459: what ends Concentration.
+// - spells.md:244: the spell save DC.
+// - rules-glossary.md:453-459: what ends Concentration, and the DC to keep it.
 // - gameplay-toolbox.md:299: strong wind disperses fog.
 import { describe, expect, it } from "vitest";
 import {
@@ -425,6 +426,9 @@ type Question =
       readonly kind: "savingThrow";
       readonly creature: Creature;
       readonly trigger: Trigger;
+      readonly ability: string;
+      /** What the question shows: a number, not whose spell sets it. */
+      readonly dc: number | string;
     }
   | {
       readonly kind: "damage";
@@ -433,7 +437,7 @@ type Question =
       readonly dice: number;
       readonly damageType: string;
     }
-  | { readonly kind: "concentration" };
+  | { readonly kind: "concentration"; readonly dc: number };
 
 type Projection = {
   readonly hitPoints: HitPoints;
@@ -513,13 +517,15 @@ function projection(play: Play): Projection {
 
 function askedQuestion(hole: BattleHole): Question {
   if (hole.kind === "concentrationSavingThrow")
-    return { kind: "concentration" };
+    return { kind: "concentration", dc: Number(hole.dc) };
   if (hole.kind === "savingThrowOutcome") {
     const { targetId, trigger } = cloudQuestion(hole);
     return {
       kind: "savingThrow",
       creature: creatureOf(targetId),
       trigger: known(TRIGGER_BY_HOLE_TRIGGER, trigger),
+      ability: hole.ability,
+      dc: hole.dc.kind === "fixed" ? Number(hole.dc.dc) : hole.dc.kind,
     };
   }
   if (hole.kind === "rolledDice") {
@@ -574,7 +580,11 @@ function quintProjection(raw: unknown): Projection {
   const state = quintStateRecord(raw);
   const cloudkill = quintRecordField(state, "qCloudkill");
   const cloud = quintCloud(cloudkill);
-  const asked = quintQuestion(cloudkill, cloud);
+  const asked = quintQuestion(
+    cloudkill,
+    cloud,
+    quintField(state, "qSavingThrow"),
+  );
   const int = (field: string) => numberFromQuintInt(cloudkill[field], field);
   return {
     hitPoints: {
@@ -633,19 +643,38 @@ function quintCloud(cloudkill: QuintRecord): QuintRecord | null {
 function quintQuestion(
   cloudkill: QuintRecord,
   cloud: QuintRecord | null,
+  savingThrow: unknown,
 ): Question | null {
   const pending = quintField(cloudkill, "pending");
   const tag = quintVariantTag(pending, "pending");
   if (tag === "NoCloudkillPendingResolution") return null;
-  if (tag === "CloudkillConcentrationSavingThrowPending")
-    return { kind: "concentration" };
+  if (tag === "CloudkillConcentrationSavingThrowPending") {
+    const { dc } = quintStateRecord(
+      quintVariantValue(savingThrow, "ConcentrationSavingThrow"),
+    );
+    return { kind: "concentration", dc: numberFromQuintInt(dc, "dc") };
+  }
   const about = quintStateRecord(quintVariantValue(pending, tag));
   const save = {
     creature: quintCreature(about["target"]),
     trigger: quintTrigger(about["trigger"]),
   };
-  if (tag === "CloudkillSavingThrowPending")
-    return { kind: "savingThrow", ...save };
+  if (tag === "CloudkillSavingThrowPending") {
+    const { ability, dc } = quintStateRecord(
+      quintVariantValue(savingThrow, "SpellSavingThrow"),
+    );
+    return {
+      kind: "savingThrow",
+      ...save,
+      ability: quintVariantMappedValue(
+        ability,
+        "ability",
+        { CloudkillConstitutionSave: "con" },
+        "saving throw ability",
+      ),
+      dc: numberFromQuintInt(dc, "dc"),
+    };
+  }
   if (tag === "CloudkillDamagePending" && cloud !== null)
     return {
       kind: "damage",
@@ -725,7 +754,10 @@ describe("Cloudkill area-hazard MBT parity", () => {
         2,
         2,
       );
-      expect(projection(asked).question).toEqual({ kind: "concentration" });
+      expect(projection(asked).question).toEqual({
+        kind: "concentration",
+        dc: 10,
+      });
       expect(
         projection(afterConcentrationSave(asked, succeeded)),
       ).toMatchObject({

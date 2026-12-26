@@ -5,15 +5,25 @@
 // take turns. One step is one act, one report of the table or one answer, so a
 // trace stops at every question between a trigger and its damage.
 //
-// Every outcome comes from the imported core. This module adds only the turn
+// Every outcome comes from the imported cores. This module adds only the turn
 // order, the slots that are left, and when a report can be made at all.
 //
 // Intentionally out of scope: another effect at the start of the caster's turn,
-// a cloud that lasts its full ten minutes, and damage to a creature that is
-// already at 0 Hit Points.
+// a cloud that lasts its full ten minutes, damage to a creature that is
+// already at 0 Hit Points, and the range of the spell.
+//
+// Known gap: one damage roll should serve all creatures that save at the same
+// time (playing-the-game.md:1168). The battle and the core roll for each
+// creature, and issue #1541 tracks that.
 
 module battleRuntimeCloudkillAreaHazardMbt {
   import battleRuntimeCloudkillAreaHazard.* from "./battle-runtime-cloudkill-area-hazard"
+  import hitPointDamage.* from "../shared-algebras/proofs/rule-core/hit-point-damage"
+
+  type SavingThrowQuestion =
+    | NoSavingThrow
+    | SpellSavingThrow({ ability: CloudkillSavingThrowAbility, dc: int })
+    | ConcentrationSavingThrow({ dc: int })
 
   var qCloudkill: CloudkillSemanticState
   var qActing: CloudkillTarget
@@ -23,10 +33,15 @@ module battleRuntimeCloudkillAreaHazardMbt {
   // What the battle offers: the reports, and the slot levels to cast with.
   var qReports: Set[(CloudkillTarget, CloudkillTrigger)]
   var qCastLevels: Set[int]
+  var qSavingThrow: SavingThrowQuestion
   // Scenario bound only: in half of the traces nothing but damage ends a cloud,
   // so that some clouds move more than once.
   var qCalm: bool
 
+  // spells.md:244, with an ability modifier of 3 and a Proficiency Bonus of 2.
+  pure val SPELL_SAVE_DC: int = 8 + 3 + 2
+  // Halved damage drops the low ones, and the high ones outlast several clouds.
+  pure val OPENING_HIT_POINTS: Set[int] = Set(5, 10, 40, 100)
   pure val CREATURES: Set[CloudkillTarget] =
     Set(CloudkillCaster, PrimaryCloudkillTarget, SecondaryCloudkillTarget)
   pure val MOVEMENT_ORDERS: Set[List[CloudkillTarget]] =
@@ -69,6 +84,19 @@ module battleRuntimeCloudkillAreaHazardMbt {
       | _ => 0
     }
 
+  pure def savingThrowQuestion(cloudkill: CloudkillSemanticState): SavingThrowQuestion =
+    match cloudkill.pending {
+      | CloudkillSavingThrowPending(_) =>
+          SpellSavingThrow({ ability: CloudkillConstitutionSave, dc: SPELL_SAVE_DC })
+      | CloudkillConcentrationSavingThrowPending(data) =>
+          ConcentrationSavingThrow({
+            dc: concentrationSavingThrowDc(
+              cloudkillTransactionResolution(data.transaction).casterDamage
+            ),
+          })
+      | _ => NoSavingThrow
+    }
+
   pure def rolledDice(count: int, firstDie: int, otherDice: int): List[CloudkillD8Pip] =
     range(1, count).foldl(
       List(D8.nth(firstDie - 1)),
@@ -102,6 +130,7 @@ module battleRuntimeCloudkillAreaHazardMbt {
       qSlotLevels' = slotLevels,
       qAppeared' = appeared,
       qCalm' = calm,
+      qSavingThrow' = savingThrowQuestion(cloudkill),
       qReports' = tuples(CREATURES, REPORTED_TRIGGERS).filter(((creature, trigger)) =>
         settled and
           isReportTime(creature, trigger, acting, appeared) and
@@ -124,9 +153,9 @@ module battleRuntimeCloudkillAreaHazardMbt {
     become(cloudkill, qActing, qSlotLevels, qAppeared, qCalm)
 
   action init = {
-    nondet casterHitPoints = 5.to(100).oneOf()
-    nondet primaryHitPoints = 5.to(100).oneOf()
-    nondet secondaryHitPoints = 5.to(100).oneOf()
+    nondet casterHitPoints = OPENING_HIT_POINTS.oneOf()
+    nondet primaryHitPoints = OPENING_HIT_POINTS.oneOf()
+    nondet secondaryHitPoints = OPENING_HIT_POINTS.oneOf()
     nondet calm = Set(true, false).oneOf()
     become(
       {
@@ -285,6 +314,9 @@ module battleRuntimeCloudkillAreaHazardMbt {
     becomeSameTurn(endCloudkillConcentration(qCloudkill)),
   }
 
+  // Quint picks among the enabled branches. The end of a turn stands here more
+  // than once, so that the table reports less often and the cloud moves more. A
+  // rare `nondet` guard in doReport can't do that: Quint picks again until it holds.
   action step = any {
     doCast,
     doReport,
@@ -292,6 +324,10 @@ module battleRuntimeCloudkillAreaHazardMbt {
     doAnswerDamage,
     doAnswerConcentration,
     doEndTurn,
+    doEndTurn,
+    doEndTurn,
+    doCloudMoves,
+    doCloudMoves,
     doCloudMoves,
     doMeasureWind,
     doEndConcentration,

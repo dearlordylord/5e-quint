@@ -49,6 +49,7 @@ module battleRuntimeCloudkillAreaHazard {
   type CloudkillTurnRole = CloudkillCasterTurn | CloudkillTargetTurn
 
   type CloudkillDamageType = | CloudkillPoisonDamage
+  type CloudkillSavingThrowAbility = | CloudkillConstitutionSave
 
   type CloudkillStartTurnOrder =
     | CloudkillMovementBeforeOtherOccurrence
