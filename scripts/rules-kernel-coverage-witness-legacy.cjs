@@ -30,7 +30,6 @@ const LEGACY_DISCONNECTED_QNT_WITNESSES = [
   "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS packages/battle-runtime/src/rule-core-features.mbt.test.ts packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
   "BATTLE.FEATURE.WILD_SHAPE_FORM_LIFECYCLE packages/battle-runtime/src/druid-wild-shape-form-lifecycle.mbt.test.ts packages/battle-runtime/battle-runtime-druid-wild-shape-form-lifecycle.mbt.qnt",
   "BATTLE.FEATURE.WILD_SHAPE_FORM_LIFECYCLE packages/battle-runtime/src/wild-shape-ground-object-lifecycle.mbt.test.ts packages/battle-runtime/battle-runtime-wild-shape-ground-object-lifecycle.mbt.qnt",
-  "BATTLE.PROTOCOL.CONCENTRATION_BREAK_TEARDOWN packages/battle-runtime/src/concentration-break-teardown.mbt.test.ts packages/battle-runtime/battle-runtime-concentration-break-teardown.mbt.qnt",
   "BATTLE.REACTION.OFFER_DECLINE_RESUME packages/battle-runtime/src/hit-order-suspension.mbt.test.ts packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
   "BATTLE.SPELL.AFTER_HIT_DAMAGE_RIDERS packages/battle-runtime/src/after-hit-damage-riders.mbt.test.ts packages/battle-runtime/battle-runtime-after-hit-damage-riders.mbt.qnt",
   "BATTLE.SPELL.ANTIMAGIC_FIELD_ACTION_INTERDICTION packages/battle-runtime/src/antimagic-field-action-interdiction.mbt.test.ts packages/battle-runtime/battle-runtime-magic-suppression-action-interdiction.mbt.qnt",

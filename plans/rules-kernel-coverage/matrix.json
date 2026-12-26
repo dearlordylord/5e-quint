@@ -5012,12 +5012,14 @@
         }
       ],
       "profiles": [],
-      "qntOwners": ["packages/battle-runtime/battle-runtime-concentration.qnt"],
-      "reason": "This bounded composition witness covers the reducer seam where damage to a concentrating combatant opens a Concentration Saving Throw continuation, a failed save breaks Concentration and tears down the active Spell Effect before any next command surface is inspected, voluntary Concentration end uses the same teardown owner, and casting another Concentration spell removes the prior Concentration Spell Effect before the replacement effect is active. Incapacitated and death-triggered breaks remain outside this slice; PPW-T14 owns the death path.",
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-concentration-lifecycle.qnt"
+      ],
+      "reason": "One Quint core says who concentrates on what, and derives every effect from that. The model plays two casters and a creature that damages them over several turns, and the production battle must ask the same questions and show the same Concentration, effects, Armor Class and offered acts. It covers the start of Concentration, a second Concentration spell that ends the first even if its target resists it, the save against damage with its DC, 0 Hit Points, Paralyzed, death, and the end by choice on the caster's own turn. The spells are Bless, Shield of Faith and Hold Person, and the damage is Cone of Cold's. Damage by weapon attacks, other spells and other Concentration effects isn't covered, and neither are an end on another creature's turn (#1540), an old Bless or Bane on the save against the caster's next spell (#1454) and features that ask for no save (#1427).",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
-        "packages/battle-runtime/src/battle-reducer/attack-main.ts",
+        "packages/battle-runtime/src/battle-reducer/concentration-procedures.ts",
         "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
         "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
         "packages/battle-runtime/src/battle-reducer/spells-resolve-resources.ts"
@@ -5025,11 +5027,16 @@
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/rules-glossary.md#Concentration",
+        ".references/srd-5.2.1/rules-glossary.md#Incapacitated",
+        ".references/srd-5.2.1/spells.md#Combining Spell Effects",
+        ".references/srd-5.2.1/spells.md#Bless",
+        ".references/srd-5.2.1/spells.md#Shield of Faith",
+        ".references/srd-5.2.1/spells.md#Hold Person",
         "UBIQUITOUS_LANGUAGE.md#Concentration",
         "UBIQUITOUS_LANGUAGE.md#Spell Effect",
         "UBIQUITOUS_LANGUAGE.md#Saving Throw"
       ],
-      "title": "Battle protocol Concentration break teardown removes the broken Spell Effect before the next command or replacement Concentration effect proceeds"
+      "title": "Battle protocol Concentration over several turns ends every effect of the spell, and no effect of another caster's spell, when its caster loses Concentration"
     },
     {
       "id": "BATTLE.PROTOCOL.ZERO_HIT_POINT_MID_RESOLUTION",
@@ -14679,7 +14686,6 @@
     {
       "evidence": "packages/battle-runtime/battle-runtime-concentration.qnt is the covered obligation QNT owner carrying executable reducer semantics.",
       "obligationIds": [
-        "BATTLE.PROTOCOL.CONCENTRATION_BREAK_TEARDOWN",
         "BATTLE.PROTOCOL.ZERO_HIT_POINT_MID_RESOLUTION",
         "BATTLE.SPELL.AFTER_HIT_DAMAGE_RIDERS",
         "BATTLE.SPELL.CONDITION_IMMUNITY_TURN_START_TEMPORARY_HIT_POINTS",
@@ -16816,7 +16822,19 @@
       "role": "proof-only"
     },
     {
-      "evidence": "packages/battle-runtime/battle-runtime-concentration-break-teardown.mbt.qnt is the focused Concentration-break teardown literal projection witness for damage-save failure, voluntary end, and replacement by a second Concentration spell. It is MBT-only parity evidence, not qnt-proof verification evidence.",
+      "evidence": "packages/battle-runtime/battle-runtime-concentration-lifecycle.qnt is the rule core for who concentrates on which spell and what ends it.",
+      "obligationIds": ["BATTLE.PROTOCOL.CONCENTRATION_BREAK_TEARDOWN"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-concentration-lifecycle.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run-test proof owner for the Concentration core.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-concentration-lifecycle-tests.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "packages/battle-runtime/battle-runtime-concentration-break-teardown.mbt.qnt replays the Concentration core against production battles.",
       "obligationIds": [],
       "ownerPath": "packages/battle-runtime/battle-runtime-concentration-break-teardown.mbt.qnt",
       "role": "mbt-fixture"
@@ -20098,6 +20116,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-concentration-lifecycle.qnt",
       "role": "semantic-core"
     },
     {
@@ -27488,20 +27511,22 @@
         "arithmetic",
         "comparison",
         "boolean-connective",
-        "all-block",
         "pattern-match",
         "set",
         "filter",
+        "map",
+        "fold",
         "exists",
         "set-operators",
         "membership"
       ],
       "obligationId": "BATTLE.PROTOCOL.CONCENTRATION_BREAK_TEARDOWN",
       "proofOnly": [
+        "packages/battle-runtime/battle-runtime-concentration-lifecycle-tests.qnt",
         "packages/battle-runtime/battle-runtime-concentration-break-teardown.mbt.qnt"
       ],
       "semanticCore": [
-        "packages/battle-runtime/battle-runtime-concentration.qnt"
+        "packages/battle-runtime/battle-runtime-concentration-lifecycle.qnt"
       ],
       "status": "generation-subset-clean"
     },

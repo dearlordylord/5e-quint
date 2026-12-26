@@ -314,7 +314,6 @@
     "packages/battle-runtime/src/chromatic-orb-chained-spell.test.ts": 1,
     "packages/battle-runtime/src/cloudkill-turn-boundary-movement.test.ts": 3,
     "packages/battle-runtime/src/command-option-next-turn.mbt.test.ts": 3,
-    "packages/battle-runtime/src/concentration-break-teardown.mbt.test.ts": 2,
     "packages/battle-runtime/src/confusion.test-support.ts": 2,
     "packages/battle-runtime/src/conjure-woodland-beings-caster-sight.test-support.ts": 2,
     "packages/battle-runtime/src/conjure-woodland-beings-caster-sight.test.ts": 1,

@@ -11,11 +11,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "54bd29208f83c9e66faf9dcf80a87131ecd4fb38304a1835a9e32fc565230215"
+        "sha256": "b17a84fe8a49b0ef38c2c0384fb55916ba5f4278a739cb610acab4c46daf5ba4"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "597acb6d47cde345ea391599de9904b5ca302adbd03724173e1f04edcc2d2d6c"
+        "sha256": "8e397ef5cd5348008eda4ede42fb4d8c68b2be8972348cb7ecbd9e0fc8ec1db4"
       }
     ]
   },
@@ -438,6 +438,7 @@
     "packages/battle-runtime/battle-runtime-blur-attack-roll-defense.qnt",
     "packages/battle-runtime/battle-runtime-call-lightning.qnt",
     "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath.qnt",
+    "packages/battle-runtime/battle-runtime-concentration-lifecycle.qnt",
     "packages/battle-runtime/battle-runtime-concentration.qnt",
     "packages/battle-runtime/battle-runtime-controlled-vertical-suspension.qnt",
     "packages/battle-runtime/battle-runtime-counterspell-reaction-decision.qnt",
@@ -576,6 +577,7 @@
     "packages/battle-runtime/src/battle-reducer/companion-routes.ts",
     "packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts",
     "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts",
+    "packages/battle-runtime/src/battle-reducer/concentration-procedures.ts",
     "packages/battle-runtime/src/battle-reducer/controlled-vertical-suspension.ts",
     "packages/battle-runtime/src/battle-reducer/creature-size-change-application.ts",
     "packages/battle-runtime/src/battle-reducer/creature-size-change-effects.ts",
@@ -927,13 +929,13 @@
   "qntOwnerAccounting": {
     "unit": "Unique qntOwners resolved through qnt-owner-roles.jsonl; semantic-core is the only QNT authority class.",
     "counts": {
-      "semanticCore": 154,
+      "semanticCore": 155,
       "bridge": 4,
       "mbtFixture": 2,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 172
+      "totalResolvedOwnerPaths": 173
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -944,6 +946,7 @@
       "packages/battle-runtime/battle-runtime-blur-attack-roll-defense.qnt",
       "packages/battle-runtime/battle-runtime-call-lightning.qnt",
       "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath.qnt",
+      "packages/battle-runtime/battle-runtime-concentration-lifecycle.qnt",
       "packages/battle-runtime/battle-runtime-concentration.qnt",
       "packages/battle-runtime/battle-runtime-controlled-vertical-suspension.qnt",
       "packages/battle-runtime/battle-runtime-counterspell-reaction-decision.qnt",
@@ -1164,7 +1167,7 @@
   ],
   "pathCounts": {
     "obligationCount": 78,
-    "sourceOrPure": 313,
+    "sourceOrPure": 315,
     "parityOrFixture": 136,
     "qntFixtureSpec": 40,
     "deferredLaterIssue": 2
