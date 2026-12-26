@@ -303,6 +303,7 @@ const runtimeRouteDriverSchema = {
   doRejectWrongKindPrimaryClass: {},
   doRejectClosedInitialProgressionHole: {},
   doRejectUnknownLoadoutArmor: {},
+  doStartNextDraft: {},
 } as const;
 
 const classFeatureProjectionRouteDriverSchema = {
@@ -389,6 +390,20 @@ describe("character creation reducer route connector MBT", () => {
         maxSteps: 6,
         // About 1 sample in 162 reaches doFillManifestLoadout.
         minimumSamples: 2000,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    "routes the branches that leave an open draft, one draft for each",
+    async () => {
+      await runRouteMbt({
+        specFileName: "character-creation-runtime.route.mbt.qnt",
+        step: "openDraftStep",
+        driver: createRuntimeRouteDriver(),
+        // Nine actions, and a new draft between two of the seven drafts.
+        maxSteps: 15,
       });
     },
     MBT_TEST_TIMEOUT_MS,
@@ -781,6 +796,7 @@ function createRuntimeRouteDriver() {
           owner: "creationHoleFrontier",
         });
       },
+      doStartNextDraft: reset,
       getState: (): RouteProjection => ({ route: session.route }),
     };
   });
@@ -2417,6 +2433,7 @@ function finalizeCharacterDraft(input: {
 
 async function runRouteMbt<Actions extends SimpleActionMap>(input: {
   readonly specFileName: string;
+  readonly step?: string;
   readonly driver: () => SimpleDriver<RouteProjection, Actions>;
   readonly maxSteps: number;
   readonly minimumSamples?: number;
@@ -2424,7 +2441,7 @@ async function runRouteMbt<Actions extends SimpleActionMap>(input: {
   await runMbt({
     spec: mbtSpecPath(import.meta.dirname, input.specFileName),
     init: "init",
-    step: "step",
+    step: input.step ?? "step",
     driver: input.driver,
     maxSteps: input.maxSteps,
     minimumSamples: input.minimumSamples,
