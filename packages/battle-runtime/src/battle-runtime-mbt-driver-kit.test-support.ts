@@ -5795,8 +5795,9 @@ function createScalarBuffDriverWithRoute<const IncludeRoute extends boolean>(
 
 export function createAdrenalineRushDriver(
   schema: typeof adrenalineRushDriverSchema = adrenalineRushDriverSchema,
+  observeRefusal?: (refusal: AdrenalineRushRefusal) => void,
 ) {
-  return createAdrenalineRushDriverWithRoute(false, schema);
+  return createAdrenalineRushDriverWithRoute(false, schema, observeRefusal);
 }
 
 export function createAdrenalineRushRouteDriver(
@@ -5804,6 +5805,11 @@ export function createAdrenalineRushRouteDriver(
 ) {
   return createAdrenalineRushDriverWithRoute(true, schema);
 }
+
+type AdrenalineRushRefusal = Pick<
+  Extract<BattleResolutionResult, { readonly tag: "invalid" }>,
+  "reason" | "message"
+>;
 
 const UNIT_FEATURE_BONUS_ACTION_ROUTE_SUBJECT =
   "unitFeatureBonusAction" satisfies ReducerRouteSubjectFamily;
@@ -5819,7 +5825,11 @@ const FEATURE_DASH_TEMPORARY_HIT_POINT_STALE_OWNERS = [
 
 function createAdrenalineRushDriverWithRoute<
   const IncludeRoute extends boolean,
->(includeRoute: IncludeRoute, schema: typeof adrenalineRushDriverSchema) {
+>(
+  includeRoute: IncludeRoute,
+  schema: typeof adrenalineRushDriverSchema,
+  observeRefusal?: (refusal: AdrenalineRushRefusal) => void,
+) {
   return defineDriver(schema, () => {
     let session = adrenalineRushBattle();
     let state = session.state;
@@ -5900,14 +5910,18 @@ function createAdrenalineRushDriverWithRoute<
         );
       },
       doRejectSecondDash: () => {
-        recordResult(
-          resolveBattleSubject({
-            state,
-            subject: adrenalineRushDashSubject(session),
-            fills: [],
-          }),
-          FEATURE_DASH_TEMPORARY_HIT_POINT_STALE_OWNERS,
-        );
+        const result = resolveBattleSubject({
+          state,
+          subject: adrenalineRushDashSubject(session),
+          fills: [],
+        });
+        if (result.tag === "invalid") {
+          observeRefusal?.({
+            reason: result.reason,
+            message: result.message,
+          });
+        }
+        recordResult(result, FEATURE_DASH_TEMPORARY_HIT_POINT_STALE_OWNERS);
       },
       getState: () => {
         const projection = projectAdrenalineRushMbtState({

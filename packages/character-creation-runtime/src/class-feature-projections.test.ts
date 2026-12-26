@@ -1,0 +1,116 @@
+import { describe, expect, it } from "vitest";
+import {
+  type ClassFeatureProjection,
+  driverSchema,
+  createClassFeatureProjectionDriver,
+} from "./class-feature-projections.test-support.ts";
+
+type ClassFeatureProjectionDriverAction = Exclude<
+  keyof typeof driverSchema,
+  "init"
+>;
+
+type SelectedUnitIdentityReplaySequence = {
+  readonly name: string;
+  readonly actions: readonly ClassFeatureProjectionDriverAction[];
+  readonly expected: ClassFeatureProjection;
+};
+
+type SelectedUnitIdentityReplay = {
+  readonly taskId: "B6-CLASS-FEATURE-IDENTITY-BATCH-3";
+  readonly unitId: "sorcerer_font_of_magic" | "sorcerer_metamagic";
+  readonly actions: readonly ClassFeatureProjectionDriverAction[];
+  readonly sequences: readonly SelectedUnitIdentityReplaySequence[];
+};
+
+const sorcererFontAndMetamagicProjection = {
+  outcome: "sorcerer-font-metamagic",
+  resourceUnitId: "sorcerer_font_of_magic",
+  resourceKind: "point_pool",
+  resourceMaximum: 2,
+  shortRestRefillsAll: false,
+  longRestRefillsAll: true,
+  sourceFactKind: "sorcerer_metamagic",
+  linkedResourceUnitId: "sorcerer_font_of_magic",
+  knownOptionCount: 2,
+  spellUseLimit: "one_per_spell_unless_option_allows_stacking",
+  martialArtsDieSourceUnitId: "none",
+  martialArtsDieDice: 0,
+  martialArtsDieSize: 0,
+  monkLevelBonus: 0,
+  metamagicOwnerClassLevel: 2,
+  metamagicChoiceCount: 2,
+  metamagicSelectionRepeatability: "unique",
+  metamagicSorceryPointPoolId: "sorcery_points",
+  firstMetamagicOptionId: "sorcerer_empowered_spell",
+  firstMetamagicSorceryPointCost: 1,
+  firstMetamagicStackingMode: "can_combine_with_different_metamagic",
+  firstMetamagicEffectKind: "damage_dice_reroll",
+  secondMetamagicOptionId: "sorcerer_heightened_spell",
+  secondMetamagicSorceryPointCost: 2,
+  secondMetamagicStackingMode: "one_per_spell",
+  secondMetamagicEffectKind: "saving_throw_disadvantage",
+  replayIndex: 2,
+} as const;
+
+const selectedUnitIdentityReplays = [
+  {
+    taskId: "B6-CLASS-FEATURE-IDENTITY-BATCH-3",
+    unitId: "sorcerer_font_of_magic",
+    actions: ["doProjectSorcererFontAndMetamagic"],
+    sequences: [
+      {
+        name: "selected-sorcerer-font-projects-shared-point-pool",
+        actions: ["doProjectSorcererFontAndMetamagic"],
+        expected: sorcererFontAndMetamagicProjection,
+      },
+    ],
+  },
+  {
+    taskId: "B6-CLASS-FEATURE-IDENTITY-BATCH-3",
+    unitId: "sorcerer_metamagic",
+    actions: ["doProjectSorcererFontAndMetamagic"],
+    sequences: [
+      {
+        name: "selected-sorcerer-metamagic-projects-option-facts",
+        actions: ["doProjectSorcererFontAndMetamagic"],
+        expected: sorcererFontAndMetamagicProjection,
+      },
+    ],
+  },
+] as const satisfies ReadonlyArray<SelectedUnitIdentityReplay>;
+
+describe("Character Creation class-feature selected Unit identities", () => {
+  it("replays selected Unit identities deterministically", async () => {
+    for (const replay of selectedUnitIdentityReplays) {
+      const replayedActions = new Set<ClassFeatureProjectionDriverAction>();
+
+      for (const sequence of replay.sequences) {
+        const driver = createClassFeatureProjectionDriver()();
+
+        for (const actionName of sequence.actions) {
+          replayedActions.add(actionName);
+          const action = driver.actions[actionName];
+          if (action === undefined) {
+            throw new Error(
+              `Missing Character Creation class-feature projection action ${actionName}.`,
+            );
+          }
+          await action.handler({});
+        }
+
+        const runtime = driver.getState?.();
+        if (runtime === undefined) {
+          throw new Error(
+            "Character Creation class-feature projection driver must expose getState.",
+          );
+        }
+        expect(runtime, `${replay.unitId}:${sequence.name}`).toEqual(
+          sequence.expected,
+        );
+      }
+
+      expect(replayedActions).toEqual(new Set(replay.actions));
+    }
+  });
+});
