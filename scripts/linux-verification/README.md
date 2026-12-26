@@ -12,9 +12,10 @@ snapshot and command before reusing it. The [adapter](run.mjs) and
 
 The containers share the queue and the memory budget of the
 [resource wrapper](../with-resource-lock.sh) through the Git common directory.
-As in CI, one runs at a time by default. The variables that change this are
-passed on. Each container has a private
-worktree queue, because it works on its own snapshot.
+The budget is three quarters of the container's memory limit, not of the
+machine's memory. As in CI, one container runs at a time by default. The
+variables that change this are passed on. Each container has a private worktree
+queue, because it works on its own snapshot.
 
 The older lock names keep worktrees on older revisions apart from commands with
 a queue. Removing one can let an older checkout run beside them.

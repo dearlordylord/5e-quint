@@ -27,21 +27,20 @@ another broad run can repeat or worsen the same resource failure.
 Heavy commands go through [the resource lock](../../scripts/with-resource-lock.sh).
 It starts a command when the machine's memory budget has room for it:
 
-- The budget is three quarters of the memory. One command for each 4 cores can
-  run, and at least one. CI runs one at a time. `DND_VERIFICATION_BUDGET_GIB` and
-  `DND_VERIFICATION_COMMANDS` set other numbers, which every session on the
-  machine should share.
-- A command needs 3 GiB unless
-  [verification-budget.mjs](../../scripts/verification-budget.mjs) knows it as a
-  larger one. That table can't see into a script file or a shell command with
-  several parts, so state the need of a large one, for example
-  `DND_VERIFICATION_NEED_GIB=15`.
+- The budget is three quarters of the machine's memory, or of the memory limit
+  in a container. One command for each 6 cores can run, and at least one. CI runs
+  one at a time. `DND_VERIFICATION_BUDGET_GIB` and `DND_VERIFICATION_COMMANDS`
+  set other numbers, which every session on the machine should share.
+- [verification-budget.mjs](../../scripts/verification-budget.mjs) lists what
+  known commands need. A test run that names no test file counts as a full
+  suite, and a shell chain needs as much as its largest known step. Anything else
+  counts as 6 GiB. The table can't see into a script file, so state a larger
+  need, for example `DND_VERIFICATION_NEED_GIB=15`.
 - `DND_VERIFICATION_NEED_GIB=all` makes a command run alone, for example to
   measure time. Work that doesn't take the lock still runs beside it.
 - Commands start in order of arrival. One that doesn't fit yet holds up the later
   ones, even if they would fit. A waiting command prints its position, and one
-  that dies loses it. Don't stop a waiting command with Ctrl-Z: it keeps its
-  position and holds up everyone behind it.
+  that dies loses it. Ctrl-Z doesn't stop a waiting command.
 - A worktree runs one heavy command at a time, because two can write the same
   generated files. A second one joins the machine's queue when the first ends.
 
@@ -49,8 +48,9 @@ The `broad` and `mbt` locks share the budget and the queues. The two names only
 stop a `:body` script from running under the wrong wrapper.
 
 A worktree whose script is older than the queue still works. Its command runs
-alone. Commands that joined the queue after it started wait for it, and those
-before it go first. Two older commands still win against each other at random.
+alone. Commands that joined the queue after it started let it go first, but each
+for at most 15 minutes at the head of the queue. Those before it go first. Two
+older commands still win against each other at random.
 On macOS each command runs in its own container, where older commands can't be
 seen: if several commands may run, a steady flow of them can keep older ones out.
 
