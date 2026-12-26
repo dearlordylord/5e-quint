@@ -494,13 +494,24 @@ function attackWeaponPhrase(
   subject: IntrinsicBattleSubject,
   name: string,
 ): string {
-  if ("weaponDelivery" in subject && subject.weaponDelivery === "thrown") {
-    return `by throwing ${name}`;
-  }
-  return "statBlockAttackType" in subject &&
-    subject.statBlockAttackType !== undefined
-    ? `with ${name} as a ${subject.statBlockAttackType} attack`
-    : `with ${name}`;
+  const weapon =
+    "weaponDelivery" in subject && subject.weaponDelivery === "thrown"
+      ? `by throwing ${name}`
+      : "statBlockAttackType" in subject &&
+          subject.statBlockAttackType !== undefined
+        ? `with ${name} as a ${subject.statBlockAttackType} attack`
+        : `with ${name}`;
+  if (
+    !("statBlockDamageSelection" in subject) ||
+    subject.statBlockDamageSelection === undefined
+  )
+    return weapon;
+  const damage = subject.statBlockDamageSelection
+    .map(({ notation }) =>
+      notation === "rolled" ? "roll damage" : "listed damage",
+    )
+    .join(", ");
+  return `${weapon} (${damage})`;
 }
 
 function intrinsicActPresentationText(
@@ -530,6 +541,21 @@ function intrinsicActPresentationText(
     subject,
   );
   if (statBlockText !== undefined) return statBlockText;
+  if (
+    subject.tag === "action" &&
+    subject.action === "dash" &&
+    subject.speedKind !== "walk"
+  ) {
+    const movement = {
+      climb: { label: "Climbing", speed: "climbing" },
+      swim: { label: "Swimming", speed: "swimming" },
+      fly: { label: "Flying", speed: "flying" },
+    }[subject.speedKind];
+    return {
+      label: `Dash (${movement.label})`,
+      summary: `Dash using your ${movement.speed} Speed.`,
+    };
+  }
   const label = intrinsicActPresentationLabel(state, subject);
   return {
     label,
