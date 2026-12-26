@@ -190,9 +190,11 @@ function hasSupportedInitialBarrierPhase(
     return false;
   }
   /* v8 ignore stop -- @preserve */
-  const hasSingleBarrierEffect = () =>
-    phase.effects.length === 1 &&
-    phase.effects.every(
+  const hasSingleBarrierEffect = (
+    effects: NonNullable<typeof phase.effects>,
+  ) =>
+    effects.length === 1 &&
+    effects.every(
       (effect) =>
         effect.kind === "composite" &&
         effect.effects.length === 1 &&
@@ -208,7 +210,7 @@ function hasSupportedInitialBarrierPhase(
     phase.attachment.value.kind === "area" &&
     phase.attachment.value.origin.kind === "point_within_range" &&
     hasSupportedShapeChoice(phase.attachment.value.shape) &&
-    hasSingleBarrierEffect()
+    hasSingleBarrierEffect(phase.effects)
   );
 }
 
