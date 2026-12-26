@@ -1,12 +1,14 @@
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay B12-LEVEL2-PROTECTION-SPELL-IDENTITY-BATCH prayer_of_healing
 // UNIT-IDENTITY-REPLAY: B12-LEVEL2-PROTECTION-SPELL-IDENTITY-BATCH prayer_of_healing doApplyPrayerOfHealingRestBenefit doRejectRecipientLongRestLockout
 import { Result } from "effect";
+import { characterSheetCurrentHp } from "./index.ts";
 import { describe, expect, it } from "vitest";
 import {
   type SpellRestBenefitProjection,
   driverSchema,
   createSpellRestBenefitDriver,
   applyPrayerOfHealingTo,
+  applyPrayerOfHealingWithHitDie,
   projectLockedRecipient,
 } from "./spell-rest-benefit-application.test-support.ts";
 
@@ -20,11 +22,10 @@ function engineFacts(
   if (lastAction === "doRejectRecipientLongRestLockout") {
     return { longRestLockoutStored };
   }
-  const { slotSpent, shortRestBenefitApplied, healingApplied } = projection;
+  const { slotSpent, shortRestBenefitApplied } = projection;
   return {
     slotSpent,
     shortRestBenefitApplied,
-    healingApplied,
     longRestLockoutStored,
   };
 }
@@ -57,7 +58,6 @@ const selectedUnitIdentityReplays = [
         expected: {
           slotSpent: true,
           shortRestBenefitApplied: true,
-          healingApplied: true,
           longRestLockoutStored: true,
         },
       },
@@ -109,6 +109,17 @@ describe("Character Sheet Spell Rest Benefit", () => {
 
       expect(replayedActions).toEqual(new Set(replay.actions));
     }
+  });
+
+  it("restores the Hit Die roll and the spell's own rolls", () => {
+    const { recipient, recipientAfter } = applyPrayerOfHealingWithHitDie();
+
+    // A level 1 Fighter with Constitution 13: 3 Hit Points, then the Hit Die
+    // (2 + 1), then the spell's 2d8 (1 + 2). The maximum of 11 is not reached.
+    expect([
+      characterSheetCurrentHp(recipient),
+      characterSheetCurrentHp(recipientAfter),
+    ]).toEqual([3, 9]);
   });
 
   it("says why it refuses a second cast on the same recipient", () => {

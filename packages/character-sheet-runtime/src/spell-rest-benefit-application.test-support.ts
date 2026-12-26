@@ -95,10 +95,11 @@ export function initialProjection(): SpellRestBenefitProjection {
   };
 }
 
-export function projectPrayerOfHealingApplication(): SpellRestBenefitProjection {
+// The rolls are small enough that the recipient stays below its Hit Point maximum.
+export function applyPrayerOfHealingWithHitDie() {
   const caster = prayerCaster();
   const recipient = woundedFighter("character:prayer-recipient");
-  const healingRolls = [DieRollResult(5), DieRollResult(6)] as const;
+  const healingRolls = [DieRollResult(1), DieRollResult(2)] as const;
   const result = requireSuccess(
     applyCharacterSheetSpellRestBenefit({
       caster,
@@ -112,7 +113,7 @@ export function projectPrayerOfHealingApplication(): SpellRestBenefitProjection 
           spendHitDice: [
             {
               classUnitId: authoredUnitId("class_fighter"),
-              roll: DieRollResult(4),
+              roll: DieRollResult(2),
             },
           ],
           healingRolls,
@@ -121,6 +122,13 @@ export function projectPrayerOfHealingApplication(): SpellRestBenefitProjection 
     }),
   );
   const recipientAfter = result.recipients[0] ?? fail("Expected recipient.");
+
+  return { result, recipient, recipientAfter, healingRolls };
+}
+
+export function projectPrayerOfHealingApplication(): SpellRestBenefitProjection {
+  const { result, recipient, recipientAfter, healingRolls } =
+    applyPrayerOfHealingWithHitDie();
 
   return {
     outcome: "applied",
