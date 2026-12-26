@@ -2706,6 +2706,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-movement-buff-spells.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
         }
       ]
     },
@@ -2768,8 +2772,8 @@
           "ownerPath": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/reaction-casting-time.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/reaction-casting-time.test.ts"
         }
       ]
     },
@@ -2810,8 +2814,8 @@
           "ownerPath": "packages/battle-runtime/src/counterspell-reaction-spell.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/reaction-casting-time.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/reaction-casting-time.test.ts"
         }
       ]
     },
@@ -2870,6 +2874,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-forced-movement-spells.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
         }
       ]
     },
@@ -4948,8 +4956,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-careful-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-careful-selected-identity.test.ts"
         },
         {
           "kind": "qnt-proof",
@@ -4993,8 +5001,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.test.ts"
         },
         {
           "kind": "qnt-proof",
@@ -5028,8 +5036,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-transmuted-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-transmuted-selected-identity.test.ts"
         },
         {
           "kind": "qnt-proof",
@@ -5060,8 +5068,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-twinned-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-twinned-selected-identity.test.ts"
         },
         {
           "kind": "qnt-proof",
@@ -5093,8 +5101,8 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-object-light-spells.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-distant-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-distant-selected-identity.test.ts"
         },
         {
           "kind": "qnt-proof",
@@ -5127,8 +5135,8 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-enlarge-reduce.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-extended-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-extended-selected-identity.test.ts"
         },
         {
           "kind": "qnt-proof",
@@ -6441,8 +6449,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-seeking-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-seeking-selected-identity.test.ts"
         },
         {
           "kind": "qnt-proof",
@@ -6474,8 +6482,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-empowered-selected-identity.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-empowered-selected-identity.test.ts"
         },
         {
           "kind": "qnt-proof",
@@ -6671,8 +6679,7 @@
       "profileKind": "spell-invocation",
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/composite-target-buff-core.qnt",
-        "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath.qnt",
-        "packages/battle-runtime/battle-runtime-haste-lethargy-lifecycle.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath.qnt"
       ],
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-state-execution.ts",
@@ -6710,8 +6717,8 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-haste-positive.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/haste-lethargy-lifecycle.mbt.test.ts"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/haste-lethargy-lifecycle.test.ts"
         }
       ]
     },
@@ -14423,7 +14430,6 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath.qnt",
-          "packages/battle-runtime/battle-runtime-haste-lethargy-lifecycle.mbt.qnt",
           "packages/shared-algebras/proofs/rule-core/composite-target-buff-core.qnt"
         ],
         "semanticOwnerPolicy": "profile-local-semantic-core"
@@ -19602,7 +19608,6 @@
               "profileKind": "spell-invocation",
               "qntOwners": [
                 "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath.qnt",
-                "packages/battle-runtime/battle-runtime-haste-lethargy-lifecycle.mbt.qnt",
                 "packages/shared-algebras/proofs/rule-core/composite-target-buff-core.qnt"
               ],
               "semanticOwnerPolicy": "profile-local-semantic-core"
@@ -35496,7 +35501,7 @@
           "taskId": "L12G-CLASS-BARBARIAN-DANGER-SENSE"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/danger-sense-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/danger-sense-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "CRPI-BLOCK-007"
         }
@@ -35655,7 +35660,7 @@
           "taskId": "QMBT40"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "movement-forced-movement"
         }
@@ -40158,7 +40163,7 @@
           "taskId": "L12G-AUTHOR-MONK-UNARMORED-MOVEMENT"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "B5-CLASS-FEATURE-IDENTITY-BATCH-2"
         }
@@ -43940,12 +43945,12 @@
           "taskId": "L14G-D03-SORCERER-METAMAGIC-PARTIAL-PROFILE"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3META-01-SORCERER-METAMAGIC-QUICKENED-SAVE-DAMAGE"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-spell-attack-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-spell-attack-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3META-02-SORCERER-METAMAGIC-QUICKENED-SPELL-ATTACKS"
         },
@@ -43965,22 +43970,22 @@
           "taskId": "L3META-07-TWINNED-SPELL-UPCAST-TARGETING"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-careful-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-careful-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3META-04-SORCERER-METAMAGIC-CAREFUL-SAVE-PROFILES"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3META-05-HEIGHTENED-SPELL-SAVE-PROFILES"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-distant-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-distant-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3MMETA-15-DISTANT-OBJECT-LIGHT"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-extended-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-extended-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3MMETA-16-EXTENDED-CAST-DURATION-CONCENTRATION-SLICE"
         },
@@ -43990,17 +43995,17 @@
           "taskId": "PPW-T05-SUBTLE-METAMAGIC-FOCUSED-MBT"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-seeking-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-seeking-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3MMETA-18-SEEKING-SPELL-ATTACK-REROLL-SLICE"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-empowered-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-empowered-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3MMETA-19-EMPOWERED-SPELL-DAMAGE-REROLL-SLICE"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3MMETA-22-HEIGHTENED-SAVE-GATED-CONDITION-MULTITARGET-REPEAT-SAVE-SLICE"
         }
@@ -44177,8 +44182,8 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-careful-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-careful-selected-identity.test.ts"
             },
             {
               "kind": "qnt-proof",
@@ -44222,8 +44227,8 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.test.ts"
             },
             {
               "kind": "qnt-proof",
@@ -44257,8 +44262,8 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-transmuted-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-transmuted-selected-identity.test.ts"
             },
             {
               "kind": "qnt-proof",
@@ -44289,8 +44294,8 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-twinned-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-twinned-selected-identity.test.ts"
             },
             {
               "kind": "qnt-proof",
@@ -44322,8 +44327,8 @@
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-object-light-spells.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-distant-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-distant-selected-identity.test.ts"
             },
             {
               "kind": "qnt-proof",
@@ -44356,8 +44361,8 @@
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-enlarge-reduce.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-extended-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-extended-selected-identity.test.ts"
             },
             {
               "kind": "qnt-proof",
@@ -44418,8 +44423,8 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-seeking-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-seeking-selected-identity.test.ts"
             },
             {
               "kind": "qnt-proof",
@@ -44451,8 +44456,8 @@
               "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-empowered-selected-identity.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-empowered-selected-identity.test.ts"
             },
             {
               "kind": "qnt-proof",
@@ -50091,7 +50096,7 @@
           "taskId": "QMBT44"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "movement-forced-movement"
         }
@@ -50375,7 +50380,7 @@
           "taskId": "SRDINV91B"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/weapon-mastery-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/weapon-mastery-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "weapon-mastery-properties"
         }
@@ -50698,7 +50703,7 @@
           "taskId": "SRDINV91B"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/weapon-mastery-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/weapon-mastery-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "weapon-mastery-properties"
         },
@@ -50868,7 +50873,7 @@
           "taskId": "SRDINV91B"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/weapon-mastery-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/weapon-mastery-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "weapon-mastery-properties"
         }
@@ -51915,7 +51920,7 @@
           "taskId": "L3MSPEC-04-DRAGONBORN-DAMAGE-RESISTANCE"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/species-passive-trait-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/species-passive-trait-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3MSPEC-11-SPECIES-SELECTED-IDENTITY-AUDIT"
         }
@@ -52183,7 +52188,7 @@
           "taskId": "L3MSPEC-06-DWARVEN-RESILIENCE-SAVE-MODE"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/species-passive-trait-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/species-passive-trait-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3MSPEC-11-SPECIES-SELECTED-IDENTITY-AUDIT"
         }
@@ -52824,7 +52829,7 @@
           "taskId": "L3-FOLLOWUP-HALFLING-BRAVE-RUNTIME"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/species-passive-trait-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/species-passive-trait-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3-FOLLOWUP-HALFLING-BRAVE-RUNTIME"
         }
@@ -53821,7 +53826,7 @@
           "taskId": "L3MSPEC-07-GOLIATH-POWERFUL-BUILD-GRAPPLE"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/species-passive-trait-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/species-passive-trait-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "L3MSPEC-11-SPECIES-SELECTED-IDENTITY-AUDIT"
         }
@@ -58531,7 +58536,7 @@
           "taskId": "SRDINV50D2"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "movement-forced-movement"
         }
@@ -59679,8 +59684,8 @@
               "ownerPath": "packages/battle-runtime/src/counterspell-reaction-spell.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/reaction-casting-time.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/reaction-casting-time.test.ts"
             }
           ]
         }
@@ -60413,7 +60418,7 @@
           "taskId": "SRDINV52"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "movement-forced-movement"
         }
@@ -60499,6 +60504,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-forced-movement-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
             }
           ]
         }
@@ -61550,7 +61559,7 @@
           "taskId": "SRDINV49"
         },
         {
-          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "movement-forced-movement"
         }
@@ -61580,6 +61589,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-movement-buff-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
             }
           ]
         }
@@ -63604,8 +63617,7 @@
           "profileKind": "spell-invocation",
           "qntOwners": [
             "packages/shared-algebras/proofs/rule-core/composite-target-buff-core.qnt",
-            "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath.qnt",
-            "packages/battle-runtime/battle-runtime-haste-lethargy-lifecycle.mbt.qnt"
+            "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath.qnt"
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-state-execution.ts",
@@ -63643,8 +63655,8 @@
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-haste-positive.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/haste-lethargy-lifecycle.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/haste-lethargy-lifecycle.test.ts"
             }
           ]
         }
@@ -73504,8 +73516,8 @@
               "ownerPath": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
             },
             {
-              "kind": "focused-mbt",
-              "ownerPath": "packages/battle-runtime/src/reaction-casting-time.mbt.test.ts"
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/reaction-casting-time.test.ts"
             }
           ]
         },
