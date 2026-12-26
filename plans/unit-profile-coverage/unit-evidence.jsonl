@@ -174,7 +174,7 @@
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-roll-modifier-and-resistance-spells.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV30B"},"unitId":"guidance"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"roll-modifier-buff"},"unitId":"guidance"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-creature-charm-spells.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV30C"},"unitId":"animal_friendship"}
-{"evidence":{"ownerPath":"packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"L1H-ANIMAL-FRIENDSHIP"},"unitId":"animal_friendship"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/animal-friendship-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"L1H-ANIMAL-FRIENDSHIP"},"unitId":"animal_friendship"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-creature-charm-spells.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV37"},"unitId":"charm_person"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-calm-emotions.test.ts","tag":"deterministic-admission-projection","taskId":"L12G-MISSING-CALM-EMOTIONS"},"unitId":"calm_emotions"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-protection-from-evil-and-good.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV60A"},"unitId":"protection_from_evil_and_good"}

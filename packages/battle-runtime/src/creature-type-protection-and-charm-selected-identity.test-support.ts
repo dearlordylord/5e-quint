@@ -87,11 +87,7 @@ export type CreatureTypeProtectionAndCharmSelectedIdentityLastResult =
   | "init"
   | "discovered"
   | "resolved"
-  | "damageBreakResolved"
-  | "protectionResolved"
-  | "protectionAttackProjected"
-  | "protectionCharmPrevented"
-  | "protectionRelevantSaveResolved";
+  | "damageBreakResolved";
 
 export type AnimalFriendshipTargetAdmission = {
   readonly beastTargetAdmitted: boolean;
@@ -119,18 +115,6 @@ export type ProtectionRelevantCharmActiveEffect =
 export type CreatureTypeProtectionAndCharmSelectedIdentityProjection = {
   readonly beastTargetAdmitted: boolean;
   readonly humanoidTargetAdmitted: boolean;
-  readonly knownWillingProtectionTargetAdmitted: boolean;
-  readonly plainProtectionTargetRejected: boolean;
-  readonly protectionEffectPresent: boolean;
-  readonly scopedAttackRollDisadvantage: boolean;
-  readonly unscopedAttackRollNormal: boolean;
-  readonly scopedCharmPrevented: boolean;
-  readonly unscopedCharmApplied: boolean;
-  readonly scopedPossessionPrevented: boolean;
-  readonly unscopedPossessionUnprevented: boolean;
-  readonly relevantCharmSaveHasAdvantage: boolean;
-  readonly relevantCharmSaveCleared: boolean;
-  readonly relevantCharmSiblingPreserved: boolean;
   readonly targetCharmed: boolean;
   readonly animalFriendshipEffectPresent: boolean;
   readonly actionAvailable: boolean;
@@ -252,7 +236,6 @@ export const creatureTypeProtectionAndCharmDiscoveries = {
     return projectCreatureTypeProtectionAndCharmSelectedIdentityState(
       state,
       animalFriendshipTargetAdmission(state),
-      emptyProtectionFromEvilAndGoodEvidence(),
       "discovered",
     );
   },
@@ -261,7 +244,6 @@ export const creatureTypeProtectionAndCharmDiscoveries = {
     return projectCreatureTypeProtectionAndCharmSelectedIdentityState(
       resolveAnimalFriendshipFailedSave(state),
       animalFriendshipTargetAdmission(state),
-      emptyProtectionFromEvilAndGoodEvidence(),
       "resolved",
     );
   },
@@ -279,7 +261,6 @@ export const creatureTypeProtectionAndCharmDiscoveries = {
         },
       ),
       animalFriendshipTargetAdmission(state),
-      emptyProtectionFromEvilAndGoodEvidence(),
       "damageBreakResolved",
     );
   },
@@ -312,48 +293,12 @@ export function expectedProjection(
   return {
     beastTargetAdmitted: false,
     humanoidTargetAdmitted: false,
-    knownWillingProtectionTargetAdmitted: false,
-    plainProtectionTargetRejected: false,
-    protectionEffectPresent: false,
-    scopedAttackRollDisadvantage: false,
-    unscopedAttackRollNormal: false,
-    scopedCharmPrevented: false,
-    unscopedCharmApplied: false,
-    scopedPossessionPrevented: false,
-    unscopedPossessionUnprevented: false,
-    relevantCharmSaveHasAdvantage: false,
-    relevantCharmSaveCleared: false,
-    relevantCharmSiblingPreserved: false,
     targetCharmed: false,
     animalFriendshipEffectPresent: false,
     actionAvailable: true,
     firstLevelSlotsExpended: 0,
     lastResult: "init",
     ...overrides,
-  };
-}
-
-export function emptyProtectionFromEvilAndGoodEvidence(): ProtectionFromEvilAndGoodEvidence {
-  return {
-    knownWillingProtectionTargetAdmitted: false,
-    plainProtectionTargetRejected: false,
-    protectionEffectPresent: false,
-    scopedAttackRollDisadvantage: false,
-    unscopedAttackRollNormal: false,
-    scopedCharmPrevented: false,
-    unscopedCharmApplied: false,
-    scopedPossessionPrevented: false,
-    unscopedPossessionUnprevented: false,
-    relevantCharmSaveHasAdvantage: false,
-    relevantCharmSaveCleared: false,
-    relevantCharmSiblingPreserved: false,
-  };
-}
-
-export function emptyAnimalFriendshipTargetAdmission(): AnimalFriendshipTargetAdmission {
-  return {
-    beastTargetAdmitted: false,
-    humanoidTargetAdmitted: false,
   };
 }
 
@@ -1244,7 +1189,6 @@ export function effectPresentOnProtectedTarget(
 export function projectCreatureTypeProtectionAndCharmSelectedIdentityState(
   state: BattleState,
   targetAdmission: AnimalFriendshipTargetAdmission,
-  protectionEvidence: ProtectionFromEvilAndGoodEvidence,
   lastResult: CreatureTypeProtectionAndCharmSelectedIdentityLastResult,
 ): CreatureTypeProtectionAndCharmSelectedIdentityProjection {
   const snapshot = snapshotBattle(state);
@@ -1254,26 +1198,6 @@ export function projectCreatureTypeProtectionAndCharmSelectedIdentityState(
   return {
     beastTargetAdmitted: targetAdmission.beastTargetAdmitted,
     humanoidTargetAdmitted: targetAdmission.humanoidTargetAdmitted,
-    knownWillingProtectionTargetAdmitted:
-      protectionEvidence.knownWillingProtectionTargetAdmitted,
-    plainProtectionTargetRejected:
-      protectionEvidence.plainProtectionTargetRejected,
-    protectionEffectPresent:
-      protectionEvidence.protectionEffectPresent ||
-      protectionFromEvilAndGoodEffectPresentOnProtectedTarget(state),
-    scopedAttackRollDisadvantage:
-      protectionEvidence.scopedAttackRollDisadvantage,
-    unscopedAttackRollNormal: protectionEvidence.unscopedAttackRollNormal,
-    scopedCharmPrevented: protectionEvidence.scopedCharmPrevented,
-    unscopedCharmApplied: protectionEvidence.unscopedCharmApplied,
-    scopedPossessionPrevented: protectionEvidence.scopedPossessionPrevented,
-    unscopedPossessionUnprevented:
-      protectionEvidence.unscopedPossessionUnprevented,
-    relevantCharmSaveHasAdvantage:
-      protectionEvidence.relevantCharmSaveHasAdvantage,
-    relevantCharmSaveCleared: protectionEvidence.relevantCharmSaveCleared,
-    relevantCharmSiblingPreserved:
-      protectionEvidence.relevantCharmSiblingPreserved,
     targetCharmed:
       target === undefined
         ? false

@@ -1,6 +1,5 @@
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L1H-ANIMAL-FRIENDSHIP animal_friendship
 // UNIT-IDENTITY-REPLAY: L1H-ANIMAL-FRIENDSHIP animal_friendship doDiscoverAnimalFriendshipBeastTargetAdmission doResolveAnimalFriendshipFailedSaveCharmed doResolveAnimalFriendshipCasterDamageBreak
-// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION
 import { describe, it } from "vitest";
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
 import {
@@ -38,10 +37,6 @@ const CREATURE_TYPE_PROTECTION_AND_CHARM_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_T
     Discovered: "discovered",
     Resolved: "resolved",
     DamageBreakResolved: "damageBreakResolved",
-    ProtectionResolved: "protectionResolved",
-    ProtectionAttackProjected: "protectionAttackProjected",
-    ProtectionCharmPrevented: "protectionCharmPrevented",
-    ProtectionRelevantSaveResolved: "protectionRelevantSaveResolved",
   } as const;
 
 const selectedUnitIdentityReplays = [
@@ -153,11 +148,11 @@ describe("Creature Type Protection and Charm public reducer qRoute replay", () =
 });
 
 defineSelectedIdentityReplayAndQntReplay({
-  describeLabel: "Creature Type Protection and Charm selected identity replay",
-  taskId: "creature-type-protection-and-charm-selected-identity",
+  describeLabel: "Animal Friendship selected identity replay",
+  taskId: "animal-friendship-selected-identity",
   specFile: mbtSpecPath(
     import.meta.dirname,
-    "battle-runtime-creature-type-protection-and-charm-selected-identity.mbt.qnt",
+    "battle-runtime-animal-friendship-selected-identity.mbt.qnt",
   ),
   quintStateField: "qState",
   quintStateFieldPrefix: "q",
@@ -170,18 +165,6 @@ defineSelectedIdentityReplayAndQntReplay({
   projectionSchema: {
     beastTargetAdmitted: "bool",
     humanoidTargetAdmitted: "bool",
-    knownWillingProtectionTargetAdmitted: "bool",
-    plainProtectionTargetRejected: "bool",
-    protectionEffectPresent: "bool",
-    scopedAttackRollDisadvantage: "bool",
-    unscopedAttackRollNormal: "bool",
-    scopedCharmPrevented: "bool",
-    unscopedCharmApplied: "bool",
-    scopedPossessionPrevented: "bool",
-    unscopedPossessionUnprevented: "bool",
-    relevantCharmSaveHasAdvantage: "bool",
-    relevantCharmSaveCleared: "bool",
-    relevantCharmSiblingPreserved: "bool",
     targetCharmed: "bool",
     animalFriendshipEffectPresent: "bool",
     actionAvailable: "bool",

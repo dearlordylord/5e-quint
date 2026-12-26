@@ -1,6 +1,6 @@
 [
   {
-    "file": "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
+    "file": "packages/battle-runtime/src/animal-friendship-selected-identity.mbt.test.ts",
     "test": "Creature Type Protection and Charm public reducer qRoute replay > observes copied protection/charm qRoute through public battle runtime entrypoints",
     "issue": 1502,
     "onlySomeSeeds": true

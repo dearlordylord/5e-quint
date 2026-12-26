@@ -1,28 +1,16 @@
 // -*- mode: Bluespec; -*-
 
-module battleRuntimeCreatureTypeProtectionAndCharmSelectedIdentityMbt {
+module battleRuntimeAnimalFriendshipSelectedIdentityMbt {
   import battleRuntimeWitnessProtocol.* from "./battle-runtime-witness-protocol"
 
   type WitnessHole = | CreatureTypeProtectionCharm
 
-  type CreatureTypeProtectionAndCharmSelectedIdentityScenarioOutcome = | Init | Discovered | Resolved | DamageBreakResolved | ProtectionResolved | ProtectionAttackProjected | ProtectionCharmPrevented | ProtectionRelevantSaveResolved
+  type CreatureTypeProtectionAndCharmSelectedIdentityScenarioOutcome = | Init | Discovered | Resolved | DamageBreakResolved
 
 
   type WitnessState = {
     qBeastTargetAdmitted: bool,
     qHumanoidTargetAdmitted: bool,
-    qKnownWillingProtectionTargetAdmitted: bool,
-    qPlainProtectionTargetRejected: bool,
-    qProtectionEffectPresent: bool,
-    qScopedAttackRollDisadvantage: bool,
-    qUnscopedAttackRollNormal: bool,
-    qScopedCharmPrevented: bool,
-    qUnscopedCharmApplied: bool,
-    qScopedPossessionPrevented: bool,
-    qUnscopedPossessionUnprevented: bool,
-    qRelevantCharmSaveHasAdvantage: bool,
-    qRelevantCharmSaveCleared: bool,
-    qRelevantCharmSiblingPreserved: bool,
     qTargetCharmed: bool,
     qAnimalFriendshipEffectPresent: bool,
     qActionAvailable: bool,
@@ -35,18 +23,6 @@ module battleRuntimeCreatureTypeProtectionAndCharmSelectedIdentityMbt {
 
   pure def qBeastTargetAdmitted: bool = qState.qBeastTargetAdmitted
   pure def qHumanoidTargetAdmitted: bool = qState.qHumanoidTargetAdmitted
-  pure def qKnownWillingProtectionTargetAdmitted: bool = qState.qKnownWillingProtectionTargetAdmitted
-  pure def qPlainProtectionTargetRejected: bool = qState.qPlainProtectionTargetRejected
-  pure def qProtectionEffectPresent: bool = qState.qProtectionEffectPresent
-  pure def qScopedAttackRollDisadvantage: bool = qState.qScopedAttackRollDisadvantage
-  pure def qUnscopedAttackRollNormal: bool = qState.qUnscopedAttackRollNormal
-  pure def qScopedCharmPrevented: bool = qState.qScopedCharmPrevented
-  pure def qUnscopedCharmApplied: bool = qState.qUnscopedCharmApplied
-  pure def qScopedPossessionPrevented: bool = qState.qScopedPossessionPrevented
-  pure def qUnscopedPossessionUnprevented: bool = qState.qUnscopedPossessionUnprevented
-  pure def qRelevantCharmSaveHasAdvantage: bool = qState.qRelevantCharmSaveHasAdvantage
-  pure def qRelevantCharmSaveCleared: bool = qState.qRelevantCharmSaveCleared
-  pure def qRelevantCharmSiblingPreserved: bool = qState.qRelevantCharmSiblingPreserved
   pure def qTargetCharmed: bool = qState.qTargetCharmed
   pure def qAnimalFriendshipEffectPresent: bool = qState.qAnimalFriendshipEffectPresent
   pure def qActionAvailable: bool = qState.qActionAvailable
@@ -57,18 +33,6 @@ module battleRuntimeCreatureTypeProtectionAndCharmSelectedIdentityMbt {
   pure val initialProjection: WitnessState = {
     qBeastTargetAdmitted: false,
     qHumanoidTargetAdmitted: false,
-    qKnownWillingProtectionTargetAdmitted: false,
-    qPlainProtectionTargetRejected: false,
-    qProtectionEffectPresent: false,
-    qScopedAttackRollDisadvantage: false,
-    qUnscopedAttackRollNormal: false,
-    qScopedCharmPrevented: false,
-    qUnscopedCharmApplied: false,
-    qScopedPossessionPrevented: false,
-    qUnscopedPossessionUnprevented: false,
-    qRelevantCharmSaveHasAdvantage: false,
-    qRelevantCharmSaveCleared: false,
-    qRelevantCharmSiblingPreserved: false,
     qTargetCharmed: false,
     qAnimalFriendshipEffectPresent: false,
     qActionAvailable: true,
