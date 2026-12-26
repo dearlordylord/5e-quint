@@ -9,7 +9,9 @@
 --     allegiance (DM-agenda; no save-side advantage grammar yet).
 --     Authored save has no advantage granted; caller must impose if
 --     the table rules the fighting-you-or-allies predicate holds.
---   • Telepathic link / command channel is narrative — DM agenda.
+--   • Telepathic link / command channel is narrative — DM agenda. This
+--     includes commanding the target to take a Reaction, which costs the
+--     caster's own Reaction.
 
 let dominatePerson =
       { kind = "spell"
@@ -53,6 +55,7 @@ let dominatePerson =
                             { mode = "one"
                             , targetKinds = [ "creature" ]
                             , typeFilter = [ "humanoid" ]
+                            , visibility = "caster_can_see"
                             }
                         }
                     }
