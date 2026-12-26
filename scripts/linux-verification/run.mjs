@@ -27,6 +27,7 @@ import {
 import { readVerificationDeadlinePolicy } from "../verification-deadline-policy.mjs";
 
 const OWN = import.meta.dirname;
+const QUEUE_DIRECTORY = "dnd-verification-queue";
 const LOCK_FILES = [
   "dnd-heavy-verification.lock",
   "ralph-heavy-verification.lock",
@@ -192,7 +193,7 @@ export function containerArguments({
     ...mount(runner, "/runner"),
     ...mount(dirname(source), "/job"),
     ...mount(output, "/output", false),
-    ...LOCK_FILES.flatMap((file) =>
+    ...[QUEUE_DIRECTORY, ...LOCK_FILES].flatMap((file) =>
       mount(join(common, file), join("/verification-git", file), false),
     ),
     "--mount",
@@ -202,7 +203,14 @@ export function containerArguments({
         ([key]) =>
           /^DND_VERIFICATION_(LOCK_ACQUISITION|EXECUTION|STAGE)_TIMEOUT_MS$/u.test(
             key,
-          ) || ["NODE_OPTIONS", "GOMEMLIMIT", "GOGC"].includes(key),
+          ) ||
+          [
+            "DND_VERIFICATION_PLACES",
+            "DND_VERIFICATION_WHOLE_MACHINE",
+            "NODE_OPTIONS",
+            "GOMEMLIMIT",
+            "GOGC",
+          ].includes(key),
       )
       .flatMap(([key, value]) => ["--env", `${key}=${value}`]),
     image,
@@ -402,6 +410,7 @@ export async function runContainerVerification(
         `io.dnd.verification-repository=${repositoryKey}`,
         store,
       ]);
+    mkdirSync(join(common, QUEUE_DIRECTORY), { recursive: true });
     for (const file of LOCK_FILES) closeSync(openSync(join(common, file), "a"));
     save(join(directory, "input.json"), {
       ...input,

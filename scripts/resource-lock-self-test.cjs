@@ -26,6 +26,7 @@ const fixtureScriptNames = [
   ...wrapperNames,
   "process-supervision.sh",
   "verification-deadline-policy.mjs",
+  "verification-places.mjs",
   "raw-swarm/process-supervisor.c",
 ];
 const retiredLockNames = [
@@ -41,6 +42,8 @@ const resourceLockEnvironmentKeys = [
   "DND_VERIFICATION_LOCK_ACQUISITION_TIMEOUT_MS",
   "DND_VERIFICATION_EXECUTION_TIMEOUT_MS",
   "DND_VERIFICATION_STAGE_TIMEOUT_MS",
+  "DND_VERIFICATION_PLACES",
+  "DND_VERIFICATION_WHOLE_MACHINE",
 ];
 const childDiagnostics = new WeakMap();
 
@@ -274,9 +277,205 @@ async function assertResourceBudgets(root, temporaryRoot) {
 function independentFixtureEnvironment(overrides) {
   const environment = { ...process.env };
   for (const key of resourceLockEnvironmentKeys) delete environment[key];
-  return overrides === undefined
-    ? environment
-    : { ...environment, ...overrides };
+  return { ...environment, DND_VERIFICATION_PLACES: "1", ...overrides };
+}
+
+/** The wrapper of an older revision, reduced to how it takes its first lock. */
+const OLDER_REVISION_WRAPPER = `#!/usr/bin/env bash
+set -euo pipefail
+exec {lock_fd}>"$(git rev-parse --path-format=absolute --git-common-dir)/dnd-heavy-verification.lock"
+echo "older revision waits" >&2
+until flock --exclusive --nonblock "$lock_fd"; do sleep 0.1; done
+"$@"
+`;
+
+/**
+ * Commands that run until the test releases them, so that the assertions about
+ * who runs beside whom don't depend on how fast the host is.
+ */
+function queueScenario(name, temporaryRoot, places) {
+  const directory = path.join(temporaryRoot, `queue-${name}`);
+  mkdirSync(directory);
+  const logPath = path.join(directory, "log");
+  const children = [];
+  const start = (label, worktree, { wrapper, env } = {}) => {
+    const child = guardedCommandSpawn(
+      worktree,
+      wrapper ?? "with-broad-workspace-lock.sh",
+      "scripts/queue-probe.sh",
+      [label, logPath, path.join(directory, label)],
+      { DND_VERIFICATION_PLACES: String(places), ...env },
+    );
+    children.push(child);
+    return {
+      child,
+      runs: () =>
+        waitForProbeLine(child, logPath, `${label}-start`, `${label} to run`),
+      says: (text) =>
+        waitFor(() => {
+          if (childDiagnostics.get(child).join("").includes(text)) return true;
+          assertFixtureChildRunning(child, `${label} waiting`);
+          return false;
+        }, `${label} to say "${text}"`),
+      release: async () => {
+        writeFileSync(path.join(directory, label), "");
+        assert.equal(await waitForExit(child, label), 0);
+      },
+    };
+  };
+  return {
+    start,
+    assertLog: (...lines) => assert.deepEqual(logLines(logPath), lines),
+    stop: async () => {
+      for (const child of children)
+        if (child.exitCode === null && child.signalCode === null) {
+          child.kill("SIGTERM");
+          await waitForExit(child, "a stopped queue fixture");
+        }
+    },
+  };
+}
+
+function wrapperPid(owner) {
+  const children = readFileSync(
+    `/proc/${owner.pid}/task/${owner.pid}/children`,
+    "utf8",
+  )
+    .trim()
+    .split(" ");
+  assert.equal(children.length, 1, "the owner shell runs only its wrapper");
+  return Number(children[0]);
+}
+
+const QUEUE_SCENARIOS = {
+  "three worktrees run side by side": [
+    3,
+    async ({ start }, worktrees) => {
+      const commands = worktrees
+        .slice(0, 3)
+        .map((worktree, index) => start(`c${index}`, worktree));
+      for (const command of commands) await command.runs();
+      for (const command of commands) await command.release();
+    },
+  ],
+  "no more commands run than there are places": [
+    2,
+    async ({ start, assertLog }, [one, two, three]) => {
+      const a = start("a", one);
+      await a.runs();
+      const b = start("b", two);
+      await b.runs();
+      const c = start("c", three);
+      await c.says("position 1 in the queue of this machine, all 2 places");
+      assertLog("a-start", "b-start");
+      await a.release();
+      await c.runs();
+      assertLog("a-start", "b-start", "a-end", "c-start");
+      await b.release();
+      await c.release();
+    },
+  ],
+  "a worktree runs one command": [
+    4,
+    async ({ start, assertLog }, [one, two]) => {
+      const a = start("a", one);
+      await a.runs();
+      const second = start("second", one);
+      await second.says("position 2 in the queue of this worktree");
+      const other = start("other", two);
+      await other.runs();
+      assertLog("a-start", "other-start");
+      await a.release();
+      await second.runs();
+      await second.release();
+      await other.release();
+    },
+  ],
+  "waiters run in order of arrival, past one that died": [
+    1,
+    async ({ start, assertLog }, [one, two, three, four]) => {
+      const a = start("a", one);
+      await a.runs();
+      const b = start("b", two);
+      await b.says("position 1 in the queue of this machine");
+      const dead = start("dead", three);
+      await dead.says("position 2 in the queue of this machine");
+      const d = start("d", four);
+      await d.says("position 3 in the queue of this machine");
+      process.kill(wrapperPid(dead.child), "SIGKILL");
+      await d.says("position 2 in the queue of this machine");
+      await a.release();
+      await b.runs();
+      await d.says("position 1 in the queue of this machine");
+      assertLog("a-start", "a-end", "b-start");
+      await b.release();
+      await d.runs();
+      await d.release();
+    },
+  ],
+  "a whole-machine command runs alone and later ones stay behind it": [
+    2,
+    async ({ start, assertLog }, [one, two, three]) => {
+      const a = start("a", one);
+      await a.runs();
+      const whole = start("whole", two, {
+        env: { DND_VERIFICATION_WHOLE_MACHINE: "1" },
+      });
+      await whole.says("waiting to have it alone");
+      const later = start("later", three);
+      await later.says("position 2 in the queue of this machine");
+      assertLog("a-start");
+      await a.release();
+      await whole.runs();
+      assertLog("a-start", "a-end", "whole-start");
+      await whole.release();
+      await later.runs();
+      assertLog("a-start", "a-end", "whole-start", "whole-end", "later-start");
+      await later.release();
+    },
+  ],
+  "a command of an older revision runs alone, in its turn": [
+    2,
+    async ({ start, assertLog }, [one, two, three]) => {
+      const a = start("a", one);
+      await a.runs();
+      const older = start("older", two, {
+        wrapper: "older/with-resource-lock.sh",
+      });
+      await older.says("older revision waits");
+      const later = start("later", three);
+      await later.says("after an older revision's command");
+      assertLog("a-start");
+      await a.release();
+      await older.runs();
+      assertLog("a-start", "a-end", "older-start");
+      await older.release();
+      await later.runs();
+      await later.release();
+    },
+  ],
+};
+
+async function assertQueueScenarios(root, linked, temporaryRoot) {
+  const worktrees = [root, linked];
+  for (const name of ["third", "fourth"]) {
+    const worktree = path.join(temporaryRoot, name);
+    run("git", ["worktree", "add", "-b", name, worktree, "master"], root);
+    worktrees.push(worktree);
+  }
+  for (const [index, [name, [places, scenario]]] of Object.entries(
+    QUEUE_SCENARIOS,
+  ).entries()) {
+    const fixture = queueScenario(index, temporaryRoot, places);
+    try {
+      await scenario(fixture, worktrees);
+    } catch (error) {
+      throw new Error(`Queue scenario failed: ${name}`, { cause: error });
+    } finally {
+      await fixture.stop();
+    }
+    console.log(`Queue scenario passed: ${name}.`);
+  }
 }
 
 function fixtureChildFailure(child, description) {
@@ -412,6 +611,26 @@ async function runSelfTest() {
       ].join("\n"),
     );
     chmodSync(probePath, 0o755);
+    const queueProbePath = path.join(root, "scripts", "queue-probe.sh");
+    writeFileSync(
+      queueProbePath,
+      [
+        "#!/usr/bin/env bash",
+        "set -euo pipefail",
+        'printf "%s-start\\n" "$1" >>"$2"',
+        'until [[ -e "$3" ]]; do sleep 0.05; done',
+        'printf "%s-end\\n" "$1" >>"$2"',
+        "",
+      ].join("\n"),
+    );
+    chmodSync(queueProbePath, 0o755);
+    const olderWrapperPath = path.join(
+      root,
+      "scripts/older/with-resource-lock.sh",
+    );
+    mkdirSync(path.dirname(olderWrapperPath));
+    writeFileSync(olderWrapperPath, OLDER_REVISION_WRAPPER);
+    chmodSync(olderWrapperPath, 0o755);
     const detachedProbePath = path.join(root, "scripts", "detached-probe.cjs");
     writeFileSync(
       detachedProbePath,
@@ -452,6 +671,8 @@ async function runSelfTest() {
       ...fixtureScriptNames,
       "lock-probe.sh",
       "detached-probe.cjs",
+      "queue-probe.sh",
+      "older/with-resource-lock.sh",
     ]) {
       const destination = path.join(linked, "scripts", scriptName);
       mkdirSync(path.dirname(destination), { recursive: true });
@@ -473,6 +694,7 @@ async function runSelfTest() {
 
     assertNestedLocksAreRejected(root, temporaryRoot);
     await assertResourceBudgets(root, temporaryRoot);
+    await assertQueueScenarios(root, linked, temporaryRoot);
 
     for (const variable of resourceLockEnvironmentKeys.filter((key) =>
       key.startsWith("DND_VERIFICATION_"),

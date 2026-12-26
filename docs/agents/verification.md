@@ -22,6 +22,40 @@ Direct Quint or filtered MBT work uses [the MBT lock](../../scripts/with-mbt-loc
 After exit 137, inspect the named process and memory pressure before retrying;
 another broad run can repeat or worsen the same resource failure.
 
+## Places And Queues
+
+Heavy commands go through [the resource lock](../../scripts/with-resource-lock.sh),
+which gives each of them one of the machine's places:
+
+- The machine has one place for each 10 GiB of memory or 3 cores, whichever
+  gives fewer, and at least one. CI has one. `DND_VERIFICATION_PLACES` sets
+  another number, 16 at most. [verification-places.mjs](../../scripts/verification-places.mjs)
+  has the reasons.
+- A worktree runs one heavy command at a time, because two can write the same
+  generated files. A second one joins the machine's queue when the first ends.
+- Commands get places in order of arrival. A waiting command prints its position,
+  and one that dies loses it. Don't stop a waiting command with Ctrl-Z: it keeps
+  its position and holds up everyone behind it.
+- `DND_VERIFICATION_WHOLE_MACHINE=1` makes a command run alone, for example to
+  measure time. It waits for the commands before it, and later ones wait for it.
+  Work that doesn't take the lock still runs beside it.
+
+The `broad` and `mbt` locks share the places and the queues. The two names only
+stop a `:body` script from running under the wrong wrapper.
+
+A worktree whose script is older than the queue still works. Its command runs
+alone. Commands that joined the queue after it started wait for it, and those
+before it go first. Two older commands still win against each other at random.
+On macOS each command runs in its own container, where older commands can't be
+seen: with more than one place, a steady flow of commands can keep them out.
+
+Tests with a time limit can fail when other places are busy. Before you call such
+a failure a defect or raise a limit, repeat the test with the whole machine. The
+limit for suites that are known to be slow on a shared host is in
+[shared-host-test-policy.mjs](../../scripts/shared-host-test-policy.mjs).
+
+## Model-Based Tests
+
 Call `runMbt` from `@dnd/shared/mbt-runner` in a model-based test. It replays
 traces from Quint's Rust evaluator and keeps compiled specs in `.quint-cache/`,
 one cache for each worktree. `pnpm mbt:warm-cache` compiles the specs before the

@@ -1285,6 +1285,7 @@ function selfTest() {
     run(process.execPath, [
       "--test",
       join(ROOT, "scripts/verification-deadline-policy.test.mjs"),
+      join(ROOT, "scripts/verification-places.test.mjs"),
       join(ROOT, "scripts/affected-typecheck.test.mjs"),
       join(ROOT, "scripts/typecheck-workspace.test.mjs"),
     ]).status,
