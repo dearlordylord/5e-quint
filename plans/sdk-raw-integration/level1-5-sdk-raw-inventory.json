@@ -927,7 +927,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -13354,7 +13354,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -13767,7 +13767,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts"
         ]
       },
@@ -14157,7 +14157,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -19837,7 +19837,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts"
         ]
       },
@@ -20258,7 +20258,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts"
         ]
       },
@@ -20744,7 +20744,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -21632,7 +21632,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -21751,7 +21751,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
+          "packages/battle-runtime/src/rogue-steady-aim.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-level3-attack-movement-features.test.ts"
         ]
       },
@@ -26031,7 +26031,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },

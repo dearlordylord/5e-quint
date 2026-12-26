@@ -208,7 +208,7 @@ function validateLevelSevenRogueEvasionEvidence({
       row.unitId === rogueEvasionUnitId &&
       row.evidence?.tag === selectedIdentityReplayEvidenceTag &&
       row.evidence.ownerPath ===
-        "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+        "packages/battle-runtime/src/rule-core-features.test.ts",
   );
   if (!hasSelectedIdentityReplayEvidence) {
     issues.push(
