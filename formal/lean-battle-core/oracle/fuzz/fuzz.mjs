@@ -182,7 +182,8 @@ export function failedBattle(job, failure) {
     Object.assign(out, current.snapshot.result, { steps: steps.length, end: failure.cause, timedOut: true, words: [...new Set(steps.map((step) => step.lines[0].split(" ")[0]))], replayPath });
     if (failure.cause === "command-timeout") {
       const text = `command exceeded its TypeScript allowance; last phase ${current.phase} (${current.mode}, candidate ${current.candidate})`;
-      out.found.push({ independentLaw: true, sig: "termination: command-timeout", text, setup: base.setup, steps: current.candidateCommitted ? steps : [...steps, { by: base.by, lines: current.inputs.flat(), inputs: current.inputs, block: current.mode !== "lines" }] });
+      const attempted = current.state === "active" && current.inputs.length > 0 && !current.candidateCommitted;
+      out.found.push({ independentLaw: true, sig: "termination: command-timeout", text, setup: base.setup, steps: attempted ? [...steps, { by: base.by, lines: current.inputs.flat(), inputs: current.inputs, block: current.mode !== "lines" }] : steps });
     }
     out.failures.push({ kind: failure.cause, text: `replay ${replayPath}` });
   } catch (error) { out.failures.push({ kind: "checkpoint-error", text: error.message }); }

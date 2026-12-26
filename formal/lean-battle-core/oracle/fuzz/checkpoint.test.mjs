@@ -116,6 +116,12 @@ const unpublished = unarmed();
 assert.equal(readCheckpoint(unpublished.directory, "job", 2).current.state, "unarmed", "an already armed parent can recover before the worker activates");
 assert.equal(readCheckpoint(unpublished.directory, "job", 1, { unarmedAfter: 1 }).current.state, "unarmed");
 assert.throws(() => unpublished.candidate("lines", ["command"]), /before armed acknowledgement/);
+const unactivated = failedBattle({ seed: 1 }, { cause: "command-timeout", id: "job", checkpointDir: unpublished.directory, attempt: 2, active: { attempt: 2 } });
+assert.equal(unactivated.steps, 1);
+assert.deepEqual(unactivated.found.at(-1).steps, [step], "an acknowledged but unactivated attempt has no candidate finding context");
+assert.deepEqual(JSON.parse(fs.readFileSync(unactivated.replayPath)).inputs, step.inputs);
+assert.deepEqual(read(unpublished).current.acceptedOperations, []);
+assert.equal(read(unpublished).current.pendingOperation, null);
 function invalidUnarmed(label, change, active = null, cause = "seed-timeout") {
   const checkpoint = unarmed(), { base, current } = read(checkpoint);
   change(base, current, checkpoint);
