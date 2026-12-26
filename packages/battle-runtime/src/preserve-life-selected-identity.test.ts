@@ -134,10 +134,11 @@ defineSelectedIdentityReplayWitness({
           actionName: "doRejectNonBloodied",
           discover: () => {
             const state = preserveLifeBattle({ targetHp: 11 });
-            recordInvalidResult(
+            expectRefusal(
               resolvePreserveLife(state, [
                 { targetId: spellTargetId, hitPoints: 1 },
               ]),
+              "Magic Action healing target must be Bloodied.",
             );
             return projectBattleState(state, "rejectNonBloodied");
           },
@@ -157,11 +158,12 @@ defineSelectedIdentityReplayWitness({
               targetHp: 0,
               secondTargetHp: 0,
             });
-            recordInvalidResult(
+            expectRefusal(
               resolvePreserveLife(state, [
                 { targetId: spellTargetId, hitPoints: 8 },
                 { targetId: secondTargetId, hitPoints: 8 },
               ]),
+              "Magic Action healing allocations exceed the healing pool.",
             );
             return projectBattleState(state, "rejectOverPool");
           },
@@ -178,10 +180,11 @@ defineSelectedIdentityReplayWitness({
           actionName: "doRejectOverCap",
           discover: () => {
             const state = preserveLifeBattle();
-            recordInvalidResult(
+            expectRefusal(
               resolvePreserveLife(state, [
                 { targetId: spellTargetId, hitPoints: 9 },
               ]),
+              "above half its Hit Point Maximum (10 HP)",
             );
             return projectBattleState(state, "rejectOverCap");
           },
@@ -203,7 +206,7 @@ defineSelectedIdentityReplayWitness({
               act.initialHoles,
               "hitPointHealingDistribution",
             );
-            recordInvalidResult(
+            expectRefusal(
               resolveBattleSubject({
                 state,
                 subject: act.subject,
@@ -216,6 +219,7 @@ defineSelectedIdentityReplayWitness({
                   },
                 ],
               }),
+              "Magic Action healing target must be within range.",
             );
             return projectBattleState(state, "rejectMissingRange");
           },
@@ -432,10 +436,12 @@ function recordResolvedState(result: BattleResolutionResult): BattleState {
   return result.state;
 }
 
-function recordInvalidResult(result: BattleResolutionResult): void {
-  if (result.tag !== "invalid") {
-    throw new Error(`Expected Preserve Life to reject: ${result.tag}`);
-  }
+function expectRefusal(result: BattleResolutionResult, message: string): void {
+  expect(result).toMatchObject({
+    tag: "invalid",
+    reason: "invalidFill",
+    message: expect.stringContaining(message),
+  });
 }
 
 function currentHp(state: BattleState, combatantId: CombatantId): number {
