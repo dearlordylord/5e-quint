@@ -13,6 +13,8 @@ import {
   failsSave,
   hits,
   rollsTwos,
+  rollsSpellDamage,
+  keepsListedOrder,
 } from "./damage-reaction-answers.test-support.ts";
 import {
   type Answer,
@@ -231,7 +233,7 @@ describe.each(SURFACES)(
             };
             const struck = await table.act(
               ({ summary }) =>
-                summary === "Take the Attack action with Longsword.",
+                summary === "Take the Attack action with Javelin.",
               [
                 attacks(OGRE, {}),
                 naturalOne,
@@ -310,7 +312,15 @@ describe.each(SURFACES)(
                 withoutRecord: withoutEndurance,
               });
             else withoutEndurance = hp;
-            await table.goesOn();
+            await table.act(
+              ({ label }) => label === "End Turn",
+              [
+                ifAsked((hole) =>
+                  hole.kind === "deathSavingThrow" ? { value: 10 } : undefined,
+                ),
+              ],
+            );
+            expect((await table.call("end_battle", {})).refused).toBe(false);
             const inspected = await accepted(
               table,
               "inspect_character_session",
@@ -400,7 +410,12 @@ describe.each(SURFACES)(
           await Table.open(surface, async (table) => {
             const characterId = await starts(table, RANGER);
             if (marked)
-              await table.act(casts("Hunter's Mark"), [castsAt(OGRE)]);
+              await table.act(
+                ({ label, summary }) =>
+                  `${label} ${summary}`.includes("Hunter's Mark") &&
+                  `${label} ${summary}`.includes("Free casting"),
+                [castsAt(OGRE)],
+              );
             const struck = await table.act(
               ({ summary }) =>
                 summary === "Take the Attack action with Longsword.",
@@ -457,6 +472,7 @@ describe.each(SURFACES)(
                 attacks(OGRE, {}),
                 hits,
                 choosesStrike,
+                ifAsked(keepsListedOrder),
                 ifAsked(failsSave(OGRE)),
                 ifAsked(rollsTwos),
                 ifAsked(declines),
