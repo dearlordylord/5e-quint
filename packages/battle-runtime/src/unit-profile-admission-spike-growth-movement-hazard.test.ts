@@ -31,7 +31,10 @@ import {
   requireHole,
   requireResultHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
-import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
+import {
+  withRetainedSpellCastingForTest,
+  spellBattle,
+} from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   executeCompelledApproachMovementFill,
   executeCompelledFleeMovementFill,
@@ -1591,15 +1594,19 @@ describe("L12G deterministic Spike Growth movement-hazard admission", () => {
         positiveHpUnconscious: null,
       }),
     };
+    const retained = withRetainedSpellCastingForTest(
+      movementStateWithoutWeb,
+      spellTargetId,
+      spellRecord(webUnitId),
+      2,
+    );
     const movementState = battleStateWithAllocatedEffectForTest({
-      state: movementStateWithoutWeb,
+      state: retained.state,
       ownerId: spellTargetId,
       effect: {
         kind: "persistentAreaSaveConditionEscape",
         sourceCombatantId: spellTargetId,
-        sourceProcedureRef: battleProcedureExecutionRefForTest(
-          String(webUnitId),
-        ),
+        sourceProcedureRef: retained.sourceProcedureRef,
         areaId: webAreaId,
         savedThisTurn: [],
         expiresAt: {

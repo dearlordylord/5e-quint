@@ -559,7 +559,6 @@ function routeDiscoverBaneSave(
   }
   return routeState({
     state,
-    battle: result.state,
     holes: battleResolutionHolesForTest(result),
     lastResult: "needsBaneSave",
     surface: "baneSaveFrontier",

@@ -3489,8 +3489,10 @@ function assertLevelOneProduceFlame(input: {
         effect.kind === "heldLight" &&
         effect.sourceProcedureRef === heldLightAct.subject.procedureRef,
     ),
-  ).toBe(false);
-  expect(snapshotBattle(resolved.state).lightEmitters).toEqual([]);
+  ).toBe(true);
+  expect(snapshotBattle(resolved.state).lightEmitters).toEqual(
+    snapshotBattle(lit.state).lightEmitters,
+  );
   expect(snapshotBattle(resolved.state).turn).toMatchObject({
     actionResources: [],
     bonusActionQuotaAvailable: false,

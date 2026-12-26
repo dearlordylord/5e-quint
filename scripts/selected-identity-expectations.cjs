@@ -459,7 +459,35 @@ const readsOrStatesExpected = (node) =>
       (ts.isPropertyAssignment(child) && child.name.getText() === "expected"),
   ).length > 0;
 
+// `defineSelectedIdentityReplayWitness` compares every projectionAfter with the
+// runtime itself, so a table whose rows it maps to `projectionAfter:
+// sequence.expected` is compared there.
+function witnessComparesTable(source) {
+  return descendants(
+    source,
+    (node) =>
+      ts.isCallExpression(node) &&
+      node.expression.getText() === "defineSelectedIdentityReplayWitness",
+  ).some(
+    ({ arguments: [witness] }) =>
+      witness !== undefined &&
+      descendants(
+        witness,
+        (node) =>
+          ts.isIdentifier(node) && node.text === "selectedUnitIdentityReplays",
+      ).length > 0 &&
+      descendants(
+        witness,
+        (node) =>
+          ts.isPropertyAssignment(node) &&
+          node.name.getText() === "projectionAfter" &&
+          memberName(unwrap(node.initializer)) === "expected",
+      ).length > 0,
+  );
+}
+
 function tableIsCompared(source) {
+  if (witnessComparesTable(source)) return true;
   const replay = descendants(
     source,
     (node) =>

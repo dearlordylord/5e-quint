@@ -29,7 +29,11 @@ module battleRuntimeDruidWildShapeFormLifecycleRouteMbt {
     | FormEndedByDeath
 
   var qStage: DruidWildShapeFormLifecycleRouteStage
+  var qUsesRemaining: int
   var qRoute: List[ReducerRouteEvent]
+
+  // classes.md, "Level 2: Wild Shape": "You can use Wild Shape twice."
+  pure val initialUsesRemaining: int = 2
 
   pure val noHoles: Set[BattleHoleFamilyKind] = Set()
   pure val equipmentDispositionHoles: Set[BattleHoleFamilyKind] =
@@ -108,18 +112,22 @@ module battleRuntimeDruidWildShapeFormLifecycleRouteMbt {
 
   action init = all {
     qStage' = Init,
+    qUsesRemaining' = initialUsesRemaining,
     qRoute' = List(routeStartBattle(BattleActionEconomyOwner)),
   }
 
   action doAssumeForm = all {
     qStage == Init,
+    qUsesRemaining > 0,
     qStage' = FormAssumed,
+    qUsesRemaining' = qUsesRemaining - 1,
     qRoute' = appendAssumeOrReuseFormRoute(qRoute),
   }
 
   action doBeginNextTurn = all {
     qStage == FormAssumed or qStage == FormReused,
     qStage' = NextTurnReady,
+    qUsesRemaining' = qUsesRemaining,
     qRoute' = qRoute
       .append(discoverActiveForm(noHoles, BattleTurnBoundaryOwner))
       .append(resolveActiveFormWithoutFill(BattleTurnBoundaryOwner))
@@ -128,31 +136,37 @@ module battleRuntimeDruidWildShapeFormLifecycleRouteMbt {
 
   action doReuseForm = all {
     qStage == NextTurnReady,
+    qUsesRemaining > 0,
     qStage' = FormReused,
+    qUsesRemaining' = qUsesRemaining - 1,
     qRoute' = appendAssumeOrReuseFormRoute(qRoute),
   }
 
   action doDismissForm = all {
     qStage == NextTurnReady,
     qStage' = FormDismissed,
+    qUsesRemaining' = qUsesRemaining,
     qRoute' = appendDismissalRoute(qRoute),
   }
 
   action doIncapacitatedReversion = all {
     qStage == FormAssumed or qStage == FormReused,
     qStage' = FormEndedByIncapacitated,
+    qUsesRemaining' = qUsesRemaining,
     qRoute' = appendIncapacitatedReversionRoute(qRoute),
   }
 
   action doDeathReversion = all {
     qStage == FormAssumed or qStage == FormReused,
     qStage' = FormEndedByDeath,
+    qUsesRemaining' = qUsesRemaining,
     qRoute' = appendDeathReversionRoute(qRoute),
   }
 
   action doStutter = all {
     qStage.in(Set(FormEndedByIncapacitated, FormEndedByDeath)),
     qStage' = qStage,
+    qUsesRemaining' = qUsesRemaining,
     qRoute' = qRoute,
   }
 
