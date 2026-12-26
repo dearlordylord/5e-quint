@@ -62,6 +62,7 @@ import {
 } from "./stat-block-presentation.ts";
 import type {
   BattleSubject,
+  AttackWeaponChange,
   CharacterProcedureBattleSubject,
   SpellInvocationRef,
 } from "./battle-subjects.ts";
@@ -88,6 +89,7 @@ import {
   spellAttackHasSiphoningRepeat,
 } from "./creature-spell-procedure.ts";
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state.ts";
+import { characterBoundWeaponAttacks } from "./battle-reducer/creature-state-queries.ts";
 import type {
   OngoingFeatureLifecycleProfile,
   OngoingFeatureSenseGrant,
@@ -191,6 +193,7 @@ export function presentBattleActs(
   const { state, context } = session;
   const acts = admitProcedureDiscoveryActs(state, context, candidates);
   return actsWithCastingSummaries(
+    session,
     battleActsWithReducerRouteEvents(state, acts),
   );
 }
@@ -205,6 +208,7 @@ type CastingSummaryInvocation = NonNullable<
  * casts through.
  */
 function actsWithCastingSummaries(
+  session: BattleRuntimeSession,
   acts: readonly AvailableBattleAct[],
 ): readonly AvailableBattleAct[] {
   const text = ({ label, summary }: AvailableBattleAct) =>
@@ -214,13 +218,39 @@ function actsWithCastingSummaries(
   for (const key of acts.map(text)) (seen.has(key) ? repeated : seen).add(key);
   return acts.map((act) => {
     const invocation = battleActSpellPresentation(act)?.invocation;
-    return invocation === undefined || !repeated.has(text(act))
+    if (invocation === undefined) return act;
+    const parts = [
+      ...(repeated.has(text(act)) ? castingParts(invocation) : []),
+      ...movableLightFormSummary(session, act),
+    ];
+    return parts.length === 0
       ? act
-      : {
-          ...act,
-          summary: [act.summary, ...castingParts(invocation)].join(" "),
-        };
+      : { ...act, summary: [act.summary, ...parts].join(" ") };
   });
+}
+
+function movableLightFormSummary(
+  session: BattleRuntimeSession,
+  act: AvailableBattleAct,
+): readonly string[] {
+  const presentation = battleActSpellPresentation(act);
+  if (presentation === undefined || !("actorId" in act.subject)) return [];
+  const invocation = spellPresentationInvocationForProcedure(
+    session.state,
+    session.context,
+    act.subject.actorId,
+    presentation.procedureRef,
+  );
+  if (
+    invocation?.procedure !== "movableLightManifestation" ||
+    invocation.operation !== "create"
+  )
+    return [];
+  return [
+    invocation.form === "separateLights"
+      ? "Create separate lights."
+      : "Create one combined Medium form.",
+  ];
 }
 
 /** The class is named only where the caster has several, as the pool is. */
@@ -360,15 +390,77 @@ function intrinsicActPresentation(
   if (presentation === undefined) return undefined;
   if (presentation.kind === "attack" && isWeaponAttackActSubject(subject)) {
     const weapon = attackWeaponPhrase(subject, presentation.name);
-    return {
+    return withWeaponChangeSummary(state, context, subject, {
       ...attackActText(subject.tag, weapon),
       presentation,
-    };
+    });
   }
-  return {
+  return withWeaponChangeSummary(state, context, subject, {
     ...intrinsicActPresentationText(state, context, subject),
     presentation,
+  });
+}
+
+function withWeaponChangeSummary(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  subject: IntrinsicBattleSubject,
+  text: Pick<AvailableBattleAct, "label" | "summary" | "presentation">,
+): Pick<AvailableBattleAct, "label" | "summary" | "presentation"> {
+  if (
+    subject.tag !== "action" ||
+    !("weaponChange" in subject) ||
+    subject.weaponChange === undefined
+  )
+    return text;
+  const change = subject.weaponChange;
+  const name = changedWeaponPresentationName(
+    state,
+    context,
+    subject.actorId,
+    change,
+  );
+  if (Result.isFailure(name))
+    return {
+      ...text,
+      presentation: { kind: "presentationIssue", issue: name.failure },
+    };
+  const before =
+    subject.action === "attack" ? "the attack" : "the Unarmed Strike";
+  return {
+    ...text,
+    summary: `${text.summary} ${weaponChangeSentence(change, name.success, before)}`,
   };
+}
+
+function changedWeaponPresentationName(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  actorId: CombatantId,
+  change: AttackWeaponChange,
+) {
+  const actor = state.combatants.get(actorId);
+  const weapon = isCharacterBattleCreatureState(actor)
+    ? characterBoundWeaponAttacks(actor).find(
+        (attack) => attack.weaponObjectId === change.objectId,
+      )
+    : undefined;
+  return weapon === undefined
+    ? Result.fail({
+        tag: "attackPresentationJoinIssue" as const,
+        reason: "weaponPresentationMissing" as const,
+      })
+    : attackActionOptionPresentationName(state, context, actorId, weapon);
+}
+
+function weaponChangeSentence(
+  change: AttackWeaponChange,
+  name: string,
+  before: string,
+): string {
+  return change.kind === "equip"
+    ? `Equip ${name} in the ${change.slot === "offWeapon" ? "off" : "main"} hand before ${before}.`
+    : `${change.kind === "stow" ? "Stow" : "Drop"} ${name} before ${before}.`;
 }
 
 function isRuntimeInterruptSpellCommandSubject(
