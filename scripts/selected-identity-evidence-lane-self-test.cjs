@@ -296,12 +296,43 @@ function assertDefaultLaneQuintRule() {
   }
 }
 
+// `pnpm mbt` reads only src, so the lane checker refuses an MBT file elsewhere.
+function assertMbtOutsideSrcRule() {
+  const checker = path.join(__dirname, "check-mbt-test-lanes.cjs");
+  const packageJson = JSON.stringify({
+    name: "@dnd/fixture",
+    scripts: { test: 'vitest run --exclude "**/*.mbt.test.ts"' },
+  });
+  for (const [file, status] of [
+    ["packages/fixture/src/nested/a.mbt.test.ts", 0],
+    ["packages/fixture/test/a.mbt.test.ts", 1],
+  ]) {
+    withFixture(
+      {
+        "scripts/check-mbt-test-lanes.cjs": fs.readFileSync(checker, "utf8"),
+        "packages/fixture/package.json": packageJson,
+        [file]: "",
+      },
+      (root) => {
+        const result = spawnSync(
+          process.execPath,
+          ["scripts/check-mbt-test-lanes.cjs", "test-lane-hygiene"],
+          { cwd: root, encoding: "utf8" },
+        );
+        assert.equal(result.status, status, `${file}\n${result.stderr}`);
+        if (status === 1) assert.match(result.stderr, /is outside src/, file);
+      },
+    );
+  }
+}
+
 function runSelfTest() {
   assertExpectations();
   for (const text of disabled) assert.equal(disablesTests(text), true, text);
   for (const text of enabled) assert.equal(disablesTests(text), false, text);
   assertLane();
   assertDefaultLaneQuintRule();
+  assertMbtOutsideSrcRule();
 }
 
 module.exports = { runSelfTest };
