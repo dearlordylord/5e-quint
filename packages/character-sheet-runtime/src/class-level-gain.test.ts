@@ -40,6 +40,10 @@ import {
   rebuildRetainedCharacterSheet,
 } from "./sheet-lifecycle.ts";
 import type { StoredCharacterSheet } from "./stored-character-sheet.ts";
+import {
+  CLASS_CANTRIP_CHOICE_KEY,
+  CLASS_PREPARED_SPELL_CHOICE_KEY,
+} from "../../character-creation-runtime/src/phase1-manifest.ts";
 import { parseCharacterProgressionShape } from "../../character-creation-runtime/src/character-progression-algebra.ts";
 import { druidWarlockCircleLandBookBuild } from "./test-support.test-support.ts";
 import { success } from "./prepared-spell-rest-replacement.test-support.ts";
@@ -155,7 +159,23 @@ function tomeBuild(level: number) {
             "devils_sight",
             "fiendish_vigor",
           ].map(creationChoiceOptionId)
-        : undefined,
+        : choiceKey === CLASS_PREPARED_SPELL_CHOICE_KEY
+          ? [
+              "charm_person",
+              "hex",
+              "hideous_laughter",
+              "hold_person",
+              "invisibility",
+              "misty_step",
+              "fly",
+              "vampiric_touch",
+              "blight",
+            ].map(creationChoiceOptionId)
+          : choiceKey === CLASS_CANTRIP_CHOICE_KEY
+            ? ["eldritch_blast", "chill_touch", "poison_spray"].map(
+                creationChoiceOptionId,
+              )
+            : undefined,
   });
   const finalized = finalizeCharacterDraft({ draft, unitLibrary });
   if (finalized.tag !== "ready") throw new Error(JSON.stringify(finalized));
@@ -269,7 +289,7 @@ describe("gaining a class level on a live Character Sheet", () => {
   });
 
   test("a Druid keeps known forms and its chosen land when neither is acquired", () => {
-    const build = buildFor("druid", 6);
+    const build = buildFor("druid", 5);
     const sheet = success(
       rebuildCharacterSheet({
         characterId: characterSheetId("character:druid-gain"),
@@ -339,6 +359,17 @@ describe("gaining a class level on a live Character Sheet", () => {
     )?.bookOfShadows;
     if (book === undefined)
       throw new Error("Expected existing Book fixture access");
+    const priorAccess = new Set(
+      base.build.spellcasting.sources.flatMap((source) => [
+        ...source.cantrips,
+        ...source.preparedSpells,
+      ]),
+    );
+    expect(
+      [...book.cantrips, ...book.ritualSpells].filter((id) =>
+        priorAccess.has(id),
+      ),
+    ).toEqual([]);
     const build: CharacterBuild = {
       ...base.build,
       spellcasting: {
