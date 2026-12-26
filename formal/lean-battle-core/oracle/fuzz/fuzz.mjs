@@ -19,8 +19,7 @@ const STARTUP_MILLISECONDS = 20_000, COMMAND_MILLISECONDS = 15_000;
 
 async function worker() {
   const { Duel, Lean } = await import("./duel.mjs"), { Dice, Player, roster } = await import("./generate.mjs"), { shrink } = await import("./shrink.mjs"), { REACTIONS } = await import("../adapters/ts.mjs");
-  let pool;
-  const lean = process.env.FUZZ_ENGINE_ONLY === "1" ? null : new Lean(process.env.FUZZ_LEAN, path.join(work, "sheets.json"));
+  const pool = read(path.join(work, "pool.json")), lean = process.env.FUZZ_ENGINE_ONLY === "1" ? null : new Lean(process.env.FUZZ_LEAN, path.join(work, "sheets.json"));
 
   let job, checkpoint, waiting = null, inCommand = false;
   function boundary(type, detail) {
@@ -152,7 +151,6 @@ async function worker() {
     checkpoint = new Checkpoint(job.checkpointDir, job.id, job.seed);
     inCommand = false;
     try {
-      pool = job.fixture || job.replay ? { levels: {} } : read(path.join(work, "pool.json"));
       const value = job.replay ? await replay(job.replay) : job.shrink ? { shrunk: await shrink(lean, job.shrink, pool.levels, { tries: 600, seconds: SHRINK_SECONDS }) } : await battle(job.seed, job.fixture);
       process.send({ type: "result", id: job.id, value });
     } catch (e) { process.send({ type: "result", id: job.id, value: { seed: job.seed, broken: e.stack } }); }
