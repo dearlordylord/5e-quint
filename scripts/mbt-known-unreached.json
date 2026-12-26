@@ -1,0 +1,29 @@
+{
+  "packages/battle-runtime/src/chained-attack-sequence.mbt.test.ts": [
+    "doFirstLeapFindsNobody",
+    "doResolveStep0DamageNoDuplicate"
+  ],
+  "packages/battle-runtime/src/ray-of-enfeeblement-lifecycle.mbt.test.ts": [
+    "doFillRepeatSaveSuccess"
+  ],
+  "packages/battle-runtime/src/reducer-route-connectors.mbt.test.ts": [
+    "doFillConditionSavingThrow",
+    "doFillDamageHigh",
+    "doFillDamageHighSneakAttack",
+    "doFillDamageLow",
+    "doFillDamageLowSneakAttack",
+    "doRejectRecursiveSkeletonMultiattack",
+    "doResolveSkeletonMultiattack",
+    "doResolveStep0DamageNoDuplicate",
+    "doSpendSkeletonMultiattackDispatch"
+  ],
+  "packages/battle-runtime/src/rule-core-movement.mbt.test.ts": [
+    "doResolveEscapeSuccess"
+  ],
+  "packages/battle-runtime/src/save-gated-spell-ordering.mbt.test.ts": [
+    "doFillConditionSavingThrow"
+  ],
+  "packages/battle-runtime/src/spiritual-weapon.mbt.test.ts": [
+    "doFillRepeatDamageLow"
+  ]
+}

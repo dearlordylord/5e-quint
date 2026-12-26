@@ -102,12 +102,59 @@ In a driver for `runMbt`, add a `step` action only if it replays something.
 The `run` of quint-connect skips such a step and its state check instead, so an
 empty `step` handler in those drivers stays until the file moves to `runMbt`.
 
-CI runs only the model-based files that run in
-[hit-order-mbt.yml](../../.github/workflows/hit-order-mbt.yml). Whoever changes a
-model, its driver or the runtime behavior it checks runs that model's file and
-says in the PR which files ran. Some files already fail on master
-([#1443](https://github.com/dearlordylord/5e-quint/issues/1443)): compare a failure
-with the base before you change a driver or an expectation.
+CI runs the whole suite on every pull request
+([mbt.yml](../../.github/workflows/mbt.yml)). The
+[nightly run](../../.github/workflows/mbt-nightly.yml) replays 32 traces for each
+test. It then repeats the suite with `MBT_STEPS` 1, 2 and 3, because Quint keeps
+the longest traces and so hides a mismatch on a path that ends early. Every run
+draws a new seed. It starts and, if it fails, ends with the line that repeats it.
+A red run also prints a shorter line that repeats only the red files.
+
+A red test that waits for an issue stands in
+[mbt-known-red.json](../../scripts/mbt-known-red.json), with the issue number.
+`pnpm mbt` still runs and names it. The run fails on any other red test, and on
+an entry whose test passes, is skipped, is renamed or is deleted, so a repair also
+removes its entry. The run ignores a passing entry if `MBT_STEPS` is set, because a
+short trace may end before the mismatch. `onlySomeSeeds` marks a test that passes at
+some seeds; only a run with 32 or more traces, such as the nightly one, fails when it
+passes. Do not add an entry for a failure that your change causes.
+
+A new seed can find an old mismatch on your pull request. To see whether a red test
+is yours, run the printed line on the base commit too. If the test is red there, it
+is not yours. Add it to the issue that it belongs to, or to the known list with an
+issue number. Don't just run CI again, because a new seed hides the mismatch. If
+your change touches the spec, one seed gives other traces on the base, so try
+several seeds there before you call the failure yours.
+
+The run also names each skipped test and each test that Vitest expects to fail
+(`fails`), because they prove less than a green run suggests. One skip is normal:
+the test of `runMbt` skips a case that only its child processes run.
+
+The nightly run also prints a table of the actions that no trace took, in the
+summary of the run. A gap is an action that no trace took in 8 seeds of the nightly
+runs. The table never fails the night, because a rare action comes and goes with the
+seed. [mbt-known-unreached.json](../../scripts/mbt-known-unreached.json) lists the
+gaps. Close a gap with an init or a step action that leads to it, then remove its
+entry. To see the unreached actions of one file, replay full and short traces, as the
+nightly run does, because only a short trace takes some actions:
+
+```sh
+export MBT_REACH_FILE=/tmp/reach.jsonl MBT_TRACES=32 MBT_MAX_SAMPLES=2000
+pnpm mbt FILE
+for steps in 1 2 3; do MBT_STEPS=$steps pnpm mbt FILE; done
+node scripts/mbt-reach.mjs "$MBT_REACH_FILE"
+```
+
+Runs add to `MBT_REACH_FILE`, so start with a new file. An action that is not listed
+is rare or a new gap: repeat the runs for 8 seeds before you list it. With `--list`,
+the script prints a new list from the records of all seeds.
+
+The report leaves out calls that fail and tests that call `run` from
+quint-connect. It counts the calls of a file together, so it misses an action that
+only one of several specs with that action name reaches.
+
+A test that needs the end of its trace, for example because it checks that every
+action ran, sets `needsAllSteps`. `MBT_STEPS` then does not shorten it.
 
 A result qualifies the inputs and scope it actually exercised. Before reusing it,
 compare source, generated artifacts, configuration, dependencies, and any external
