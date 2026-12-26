@@ -153,8 +153,12 @@ The report leaves out calls that fail and tests that call `run` from
 quint-connect. It counts the calls of a file together, so it misses an action that
 only one of several specs with that action name reaches.
 
-A test that needs the end of its trace, for example because it checks that every
-action ran, sets `needsAllSteps`. `MBT_STEPS` then does not shorten it.
+A test that replays a fixed walk, for example because it checks that every action
+ran, sets `needsAllSteps`. `MBT_STEPS` then does not shorten the walk, and a trace
+that stops before `maxSteps` fails the test. Set `maxSteps` to the exact length of
+the walk. The run samples only as many traces as it replays, whatever
+`MBT_MAX_SAMPLES` says: with more samples Quint keeps the longest traces, which
+would hide a start that stops early.
 
 A result qualifies the inputs and scope it actually exercised. Before reusing it,
 compare source, generated artifacts, configuration, dependencies, and any external

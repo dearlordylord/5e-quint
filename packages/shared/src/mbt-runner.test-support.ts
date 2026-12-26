@@ -55,6 +55,22 @@ export type MbtRunSettings = {
   readonly requestedSteps: number | undefined;
 };
 
+export type MbtSampling =
+  | {
+      /**
+       * For a fixed walk: `MBT_STEPS` does not lower `maxSteps`, and a trace that stops
+       * before `maxSteps` fails the test. Every sample is replayed, because Quint would
+       * otherwise drop the short traces and keep the long ones.
+       */
+      readonly needsAllSteps: true;
+      readonly minimumSamples?: undefined;
+    }
+  | {
+      readonly needsAllSteps?: false;
+      /** Raises the default samples for an action that few samples reach. */
+      readonly minimumSamples?: number | undefined;
+    };
+
 export type MbtRunOptions<S, Actions extends SimpleActionMap> = MbtSpec &
   Pick<SimpleRunOptions<S, Actions>, "driver"> & {
     readonly stateCheck: NonNullable<
@@ -62,40 +78,34 @@ export type MbtRunOptions<S, Actions extends SimpleActionMap> = MbtSpec &
     >;
     /** The most steps that the test supports. `MBT_STEPS` can only lower it. */
     readonly maxSteps: number;
-    /** For a test that expects the end of the trace, so that `MBT_STEPS` does not lower it. */
-    readonly needsAllSteps?: boolean;
-    /**
-     * For a fixed walk that no trace may leave early. Fails the test when a dead
-     * end in the spec shortens a trace. Implies `needsAllSteps`.
-     */
-    readonly everyTraceTakesAllSteps?: boolean;
-    /** Raises the default samples for an action that few samples reach. */
-    readonly minimumSamples?: number | undefined;
-  };
+  } & MbtSampling;
 
 export function mbtRunSettings(
   environment: Environment,
-  minimumSamples = 0,
+  {
+    needsAllSteps = false,
+    minimumSamples = 0,
+  }: Partial<Pick<MbtSampling, "minimumSamples" | "needsAllSteps">> = {},
 ): MbtRunSettings {
   const nTraces =
     positiveIntegerFromEnvironment(environment, "MBT_TRACES") ?? DEFAULT_TRACES;
-  const maxSamples =
+  const requestedSamples =
     positiveIntegerFromEnvironment(environment, "MBT_MAX_SAMPLES") ??
     Math.max(
       nTraces * SAMPLES_PER_TRACE,
       MINIMUM_DEFAULT_SAMPLES,
       minimumSamples,
     );
-  if (maxSamples < nTraces) {
+  if (requestedSamples < nTraces) {
     throw new Error(
-      `MBT_MAX_SAMPLES (${maxSamples}) must be at least the number of traces (${nTraces}): one sample gives at most one trace.`,
+      `MBT_MAX_SAMPLES (${requestedSamples}) must be at least the number of traces (${nTraces}): one sample gives at most one trace.`,
     );
   }
   return {
     backend: backendFromEnvironment(environment),
     seed: seedFromEnvironment(environment),
     nTraces,
-    maxSamples,
+    maxSamples: needsAllSteps ? nTraces : requestedSamples,
     requestedSteps: positiveIntegerFromEnvironment(environment, "MBT_STEPS"),
   };
 }
@@ -131,11 +141,13 @@ export async function runMbt<S, Actions extends SimpleActionMap>({
   stateCheck,
   maxSteps,
   needsAllSteps = false,
-  everyTraceTakesAllSteps = false,
   minimumSamples,
   ...spec
 }: MbtRunOptions<S, Actions>): Promise<void> {
-  const settings = mbtRunSettings(process.env, minimumSamples);
+  const settings = mbtRunSettings(process.env, {
+    needsAllSteps,
+    minimumSamples,
+  });
   const { testPath } = expect.getState();
   if (testPath === undefined) {
     throw new Error("runMbt must run inside a Vitest test.");
@@ -178,10 +190,9 @@ export async function runMbt<S, Actions extends SimpleActionMap>({
       seed: settings.seed,
       nTraces: settings.nTraces,
       maxSamples: settings.maxSamples,
-      maxSteps:
-        needsAllSteps || everyTraceTakesAllSteps
-          ? maxSteps
-          : Math.min(settings.requestedSteps ?? maxSteps, maxSteps),
+      maxSteps: needsAllSteps
+        ? maxSteps
+        : Math.min(settings.requestedSteps ?? maxSteps, maxSteps),
       ...(compiled === undefined
         ? { backend: "typescript" }
         : { compiledCacheDir: MBT_CACHE_DIR }),
@@ -199,10 +210,7 @@ export async function runMbt<S, Actions extends SimpleActionMap>({
       );
     }
     // No trace checks more than its initial state and one for each step.
-    if (
-      everyTraceTakesAllSteps &&
-      statesChecked < tracesReplayed * (maxSteps + 1)
-    ) {
+    if (needsAllSteps && statesChecked < tracesReplayed * (maxSteps + 1)) {
       throw new Error(
         `A trace of ${spec.spec} stopped before its ${maxSteps} steps: ${tracesReplayed} traces checked ${statesChecked} states.`,
       );
