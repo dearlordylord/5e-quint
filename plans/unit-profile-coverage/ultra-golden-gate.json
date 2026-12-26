@@ -118,7 +118,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 76,
+          "blockingCount": 75,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -127,7 +127,7 @@
             },
             "playedUnits": {
               "denominator": 80,
-              "numerator": 4
+              "numerator": 5
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -422,7 +422,6 @@
             "monk_unarmored_defense",
             "paladin_weapon_mastery",
             "poison_spray",
-            "produce_flame",
             "protection_from_evil_and_good",
             "ranger_weapon_mastery",
             "ray_of_frost",
@@ -581,7 +580,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 92,
+          "blockingCount": 91,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -590,7 +589,7 @@
             },
             "playedUnits": {
               "denominator": 96,
-              "numerator": 4
+              "numerator": 5
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -896,7 +895,6 @@
             "paladin_paladins_smite",
             "paladin_weapon_mastery",
             "poison_spray",
-            "produce_flame",
             "protection_from_evil_and_good",
             "ranger_deft_explorer",
             "ranger_fighting_style",
@@ -1075,7 +1073,7 @@
             ],
             "scopeId": "level-1-3"
           },
-          "blockingCount": 144,
+          "blockingCount": 143,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1084,7 +1082,7 @@
             },
             "playedUnits": {
               "denominator": 148,
-              "numerator": 4
+              "numerator": 5
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1248,7 +1246,6 @@
             "paladin_sacred_weapon",
             "paladin_weapon_mastery",
             "poison_spray",
-            "produce_flame",
             "protection_from_evil_and_good",
             "protection_from_poison",
             "ranger_deft_explorer",
@@ -1473,7 +1470,7 @@
             ],
             "scopeId": "level-1-4"
           },
-          "blockingCount": 157,
+          "blockingCount": 156,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1482,7 +1479,7 @@
             },
             "playedUnits": {
               "denominator": 161,
-              "numerator": 4
+              "numerator": 5
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1654,7 +1651,6 @@
             "paladin_sacred_weapon",
             "paladin_weapon_mastery",
             "poison_spray",
-            "produce_flame",
             "protection_from_evil_and_good",
             "protection_from_poison",
             "ranger_ability_score_improvement_l4",
@@ -1885,7 +1881,7 @@
             ],
             "scopeId": "level-1-5"
           },
-          "blockingCount": 183,
+          "blockingCount": 182,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1894,7 +1890,7 @@
             },
             "playedUnits": {
               "denominator": 187,
-              "numerator": 4
+              "numerator": 5
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2084,7 +2080,6 @@
             "paladin_sacred_weapon",
             "paladin_weapon_mastery",
             "poison_spray",
-            "produce_flame",
             "protection_from_energy",
             "protection_from_evil_and_good",
             "protection_from_poison",
@@ -2333,7 +2328,7 @@
             ],
             "scopeId": "level-1-6"
           },
-          "blockingCount": 192,
+          "blockingCount": 191,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2342,7 +2337,7 @@
             },
             "playedUnits": {
               "denominator": 196,
-              "numerator": 4
+              "numerator": 5
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2539,7 +2534,6 @@
             "paladin_sacred_weapon",
             "paladin_weapon_mastery",
             "poison_spray",
-            "produce_flame",
             "protection_from_energy",
             "protection_from_evil_and_good",
             "protection_from_poison",
@@ -2796,7 +2790,7 @@
             ],
             "scopeId": "level-1-7"
           },
-          "blockingCount": 202,
+          "blockingCount": 201,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2805,7 +2799,7 @@
             },
             "playedUnits": {
               "denominator": 206,
-              "numerator": 4
+              "numerator": 5
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3009,7 +3003,6 @@
             "paladin_sacred_weapon",
             "paladin_weapon_mastery",
             "poison_spray",
-            "produce_flame",
             "protection_from_energy",
             "protection_from_evil_and_good",
             "protection_from_poison",
@@ -3273,7 +3266,7 @@
             ],
             "scopeId": "level-1-8"
           },
-          "blockingCount": 203,
+          "blockingCount": 202,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3282,7 +3275,7 @@
             },
             "playedUnits": {
               "denominator": 207,
-              "numerator": 4
+              "numerator": 5
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3486,7 +3479,6 @@
             "paladin_sacred_weapon",
             "paladin_weapon_mastery",
             "poison_spray",
-            "produce_flame",
             "protection_from_energy",
             "protection_from_evil_and_good",
             "protection_from_poison",
@@ -3739,7 +3731,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 212,
+          "blockingCount": 211,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3748,7 +3740,7 @@
             },
             "playedUnits": {
               "denominator": 217,
-              "numerator": 5
+              "numerator": 6
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3959,7 +3951,6 @@
             "paladin_sacred_weapon",
             "paladin_weapon_mastery",
             "poison_spray",
-            "produce_flame",
             "protection_from_energy",
             "protection_from_evil_and_good",
             "protection_from_poison",
@@ -4214,7 +4205,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 222,
+          "blockingCount": 221,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -4223,7 +4214,7 @@
             },
             "playedUnits": {
               "denominator": 228,
-              "numerator": 6
+              "numerator": 7
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -4441,7 +4432,6 @@
             "paladin_sacred_weapon",
             "paladin_weapon_mastery",
             "poison_spray",
-            "produce_flame",
             "protection_from_energy",
             "protection_from_evil_and_good",
             "protection_from_poison",

@@ -4167,36 +4167,6 @@ export function activeEffectExpirationForPostDamageRider(
   );
 }
 
-export function endHeldLightSpellEffect(
-  state: BattleState,
-  actorId: CombatantId,
-  invocation: Extract<
-    BattleExecutableSpellInvocation,
-    { readonly procedure: "heldLightHurl" }
-  >,
-): BattleState {
-  const caster = state.combatants.get(actorId);
-  /* v8 ignore start -- @preserve -- Defensive internal guard: the admitted held-light hurl subject retains its caster through effect teardown. */
-  if (caster === undefined) {
-    return state;
-  }
-  /* v8 ignore stop -- @preserve */
-  return {
-    ...state,
-    combatants: new Map(state.combatants).set(actorId, {
-      ...caster,
-      activeEffects: caster.activeEffects.filter(
-        (effect) =>
-          !(
-            effect.kind === "heldLight" &&
-            effect.effectRef === invocation.sourceEffectRef &&
-            activeEffectHasSourceCombatant(effect, actorId)
-          ),
-      ),
-    }),
-  };
-}
-
 export function applyGrantedAreaSaveDamageActionSpellEffect(
   state: BattleState,
   actorId: CombatantId,
