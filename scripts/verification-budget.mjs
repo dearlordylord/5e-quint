@@ -23,7 +23,7 @@ const KNOWN_NEEDS_GIB = [
   [/(\s|--|:)coverage(?![\w./-])|\bworkspace-quality-harness\.mjs\b/, 15],
   [/\brun quality:(repair:)?body\b/, 15],
   // Named test files. Measured: 0.9 for one and 0.7 for three.
-  [/(^|[\s"'=])[^\s"'*]+\.(test|spec)\.[cm]?[jt]sx?\b/, 3],
+  [/(^|[\s"'=])[^\s"'*]+\.(test|spec)\.[cm]?[jt]sx?(?![\w.-])/, 3],
   // The full suite of battle-runtime. Measured: 2.0 with its one worker.
   [
     /\bpnpm (--filter|-F|-C|--dir)[ =]["']?(@dnd\/|(\S*\/)?packages\/)battle-runtime["']? (run )?test(?![\w.:-])/,
@@ -32,7 +32,7 @@ const KNOWN_NEEDS_GIB = [
   // Any other test run without a file. Assumed: MCP's suite was at 3.6 after 14
   // minutes and was never measured to its end.
   [
-    /(?<![\w.-])vitest(?![\w.-])|\b(pnpm|turbo)\b.*\stest(:turbo)?(?![\w.:-])|\s--test\b/,
+    /(?<![\w.-])vitest(?![\w.-])|\b(p?npm|yarn|turbo)\b.*\s(t|test(:turbo)?)(?![\w.:-])|\s--test\b/,
     15,
   ],
   // The types of several packages. Reported from the machine above.
