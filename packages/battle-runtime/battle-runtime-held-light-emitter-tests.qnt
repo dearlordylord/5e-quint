@@ -44,8 +44,15 @@ module battleRuntimeHeldLightEmitterTests {
       goblin: { ...lit.goblin, reactionAvailable: false },
     }
     val hit = resolveProduceFlameHurl(nextTurn, 15, 10, 5, true)
+    val missed = resolveProduceFlameHurl(nextTurn, 5, 2, 5, true)
+    val again = resolveProduceFlameHurl({ ...hit, actionAvailable: true }, 15, 10, 3, true)
     all {
       assert(unlit == initialState),
+      assert(missed.goblin.hp == nextTurn.goblin.hp),
+      assert(not(missed.actionAvailable)),
+      assert(battleRuntimeLightEmitters(missed) == battleRuntimeLightEmitters(nextTurn)),
+      assert(again.goblin.hp == 2),
+      assert(battleRuntimeLightEmitters(again) == battleRuntimeLightEmitters(nextTurn)),
       assert(hit.goblin.hp == 5),
       assert(not(hit.actionAvailable)),
       assert(activeEffectsContainProduceFlameHeldLight(hit.fighter.activeEffects)),

@@ -58,8 +58,7 @@ module battleRuntimeLightSpellAttacks {
       state.fighter.unconscious or
       state.fighter.incapacitated or
       fighterHasRage(state) or
-      (shieldOfferBoundary == LightShieldOfferPending and
-       not(activeEffectsContainProduceFlameHeldLight(state.fighter.activeEffects)))
+      not(activeEffectsContainProduceFlameHeldLight(state.fighter.activeEffects))
     )
       state
     else if (not(attackHits(attackTotal, naturalD20, combatantArmorClass(state.goblin), 20))) {
@@ -89,8 +88,7 @@ module battleRuntimeLightSpellAttacks {
     else if (shieldOfferBoundary == LightShieldOfferPending and
              not(state.goblin.activeEffects.contains(ShieldArmorClassBonus)) and
              shieldReactionWindowCanOpen(state, ShieldResumesProduceFlameHurl)) {
-      val rolled = recordFighterAttackRoll(revealFighterHidden(state))
-      val reactionBase = rolled
+      val reactionBase = recordFighterAttackRoll(revealFighterHidden(state))
       openShieldReactionWindow(reactionBase, ShieldResumesProduceFlameHurl)
     }
     else {

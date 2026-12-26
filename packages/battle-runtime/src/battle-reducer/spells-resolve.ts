@@ -2544,11 +2544,6 @@ function resolveSpellActInternal(
     );
   }
   if (
-    !(
-      lane.tag === "action" &&
-      lane.input.replayingInterruptedProcedure === true &&
-      invocation.procedure === "heldLightHurl"
-    ) &&
     !spellAttackCommitAlreadyApplied &&
     !spellInvocationCasterPrerequisiteIsMet(actor, invocation)
   ) {
