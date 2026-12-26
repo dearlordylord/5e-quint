@@ -11,10 +11,10 @@ const CORES_PER_COMMAND = 4;
 const DEFAULT_NEED_GIB = 3;
 /** Estimated peaks, by the command that the lock runs. The first match counts. */
 const KNOWN_NEEDS_GIB = [
+  [/@dnd\/surface\b.*\bcoverage\b|\bcoverage\b.*--shard surface\b/, 9],
   [/\brun (test:turbo|coverage:body|quality:(repair:)?body)\b/, 15],
   [/\bworkspace-quality-harness\.mjs\b/, 15],
   [/@dnd\/(battle-runtime|mcp) (run )?test\s*($|[;&|])/, 15],
-  [/\bsurface\b.*\bcoverage\b/, 9],
   [/\brun typecheck:turbo\b|\b(typecheck-workspace|affected-typecheck)\b/, 6],
 ];
 

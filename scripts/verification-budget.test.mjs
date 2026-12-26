@@ -62,6 +62,10 @@ test("known heavy commands state their need, and focused ones do not", () => {
     need("pnpm --filter @dnd/surface exec vitest run --coverage"),
     9,
   );
+  assert.equal(
+    need("node scripts/workspace-quality-harness.mjs coverage --shard surface"),
+    9,
+  );
 });
 
 test("a stated need wins, and never exceeds the budget", () => {
