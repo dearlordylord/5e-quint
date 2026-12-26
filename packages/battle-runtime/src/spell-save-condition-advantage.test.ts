@@ -49,7 +49,7 @@ describe("a trait follows the condition a spell's failed save applies", () => {
       const act = spellAct({ session, spellId, slotLevel });
       const fills: BattleFill[] = [];
       let result = resolveBattleSubject({
-        session,
+        state: session.state,
         subject: act.subject,
         fills,
       });
@@ -71,7 +71,11 @@ describe("a trait follows the condition a spell's failed save applies", () => {
         else if (hole?.kind === "abilityChoice")
           fills.push(abilityChoiceFill(hole, "wis"));
         else throw new Error(`Unexpected pre-save question ${hole?.kind}.`);
-        result = resolveBattleSubject({ session, subject: act.subject, fills });
+        result = resolveBattleSubject({
+          state: session.state,
+          subject: act.subject,
+          fills,
+        });
       }
       const hole = requireResultHole(result, "savingThrowOutcome");
       const actual =

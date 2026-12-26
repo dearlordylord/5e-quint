@@ -85,7 +85,7 @@ describe("a persistent spell's failed-save condition", () => {
             ]
           : [areaFill(spell, requireHole(act.initialHoles, "spellAreaChoice"))];
       const cast = resolveBattleSubject({
-        session,
+        state: session.state,
         subject: act.subject,
         fills,
       });

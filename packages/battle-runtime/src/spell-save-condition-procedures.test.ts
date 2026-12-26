@@ -126,8 +126,11 @@ describe("every admitted initial spell-save procedure", () => {
       );
       if (binding?.procedure.kind !== "spellInvocation")
         throw new Error(`Expected canonical ${spell}/${procedure} admission.`);
+      const { execution } = binding.procedure;
+      if (!("spellRuleFacts" in execution))
+        throw new Error("Expected the admitted spell's casting facts.");
       const invocation = bindSelectedSpellInvocation(
-        binding.procedure.execution,
+        execution,
         binding.procedureRef,
       );
       if (!isSharedSaveInvocation(invocation))
@@ -171,7 +174,7 @@ describe("every admitted initial spell-save procedure", () => {
         "compelledBehaviorOptionChoice",
       );
       const result = resolveBattleSubject({
-        session,
+        state: session.state,
         subject: act.subject,
         fills: [
           spellTargetListFill(target, spellCasterId, "command", [
