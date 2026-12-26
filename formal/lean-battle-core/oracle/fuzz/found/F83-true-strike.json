@@ -27,9 +27,5 @@
  "inputs": [
   "true-strike/radiant ogre",
   "d20 1"
- ],
- "known": {
-  "finding": "F83",
-  "says": "at input 2 \"d20 1\": TS [turn.action: 1 -> 0; asks: command] Lean [asks: dice 1d4 extra 3..18]"
- }
+ ]
 }
