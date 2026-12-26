@@ -1056,7 +1056,7 @@ type ActiveFeatureSpellBenefitRouteProjection = {
 };
 type ActiveFeatureSpellBenefitSourceClassName = "sorcerer" | "wizard";
 
-export type RogueSteadyAimMbtProjection = {
+export type RogueSteadyAimProjection = {
   readonly bonusActionAvailable: boolean;
   readonly actorSpeedFeet: number;
   readonly nextAttackAdvantageActive: boolean;
@@ -1463,7 +1463,7 @@ export type RogueSteadyAimSelectedUnitIdentityReplay = {
   readonly actions: readonly RogueSteadyAimDriverAction[];
   readonly sequences: readonly SelectedUnitIdentityReplaySequence<
     RogueSteadyAimDriverAction,
-    RogueSteadyAimMbtProjection
+    RogueSteadyAimProjection
   >[];
 };
 export type SelectedUnitIdentityReplay =
@@ -6147,9 +6147,8 @@ export function createRogueSteadyAimDriver(
     let session = rogueSteadyAimBattle();
     let state = session.state;
     let steadyAimRef = rogueSteadyAimSubject(session).procedureRef;
-    let lastResult: RogueSteadyAimMbtProjection["lastResult"] = "init";
-    let lastInvalidReason: RogueSteadyAimMbtProjection["lastInvalidReason"] =
-      "";
+    let lastResult: RogueSteadyAimProjection["lastResult"] = "init";
+    let lastInvalidReason: RogueSteadyAimProjection["lastInvalidReason"] = "";
     let lastInvalidMessage = "";
 
     function reset(): void {
@@ -6265,7 +6264,7 @@ export function createRogueSteadyAimDriver(
         }
       },
       getState: () =>
-        projectRogueSteadyAimMbtState({
+        projectRogueSteadyAimState({
           state,
           steadyAimRef,
           lastResult,
@@ -8180,13 +8179,13 @@ function projectAdrenalineRushMbtState(input: {
   };
 }
 
-function projectRogueSteadyAimMbtState(input: {
+function projectRogueSteadyAimState(input: {
   readonly state: BattleState;
   readonly steadyAimRef: BattleProcedureExecutionRef;
-  readonly lastResult: RogueSteadyAimMbtProjection["lastResult"];
-  readonly lastInvalidReason: RogueSteadyAimMbtProjection["lastInvalidReason"];
+  readonly lastResult: RogueSteadyAimProjection["lastResult"];
+  readonly lastInvalidReason: RogueSteadyAimProjection["lastInvalidReason"];
   readonly lastInvalidMessage: string;
-}): RogueSteadyAimMbtProjection {
+}): RogueSteadyAimProjection {
   const snapshot = snapshotBattle(input.state);
   const actor = snapshot.combatants.find(
     (combatant) => combatant.combatantId === fighterId,
