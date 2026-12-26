@@ -69,6 +69,8 @@ export class Duel {
   /** The first line of both logs. */
   async open() {
     this.battle = new Battle(this.setup);
+    this.battle.onOperation = this.operationEvidence;
+    this.battle.onLine = (...args) => this.evidence?.line(...args);
     // `this.battle` is the battle before the command: a command is tried on a fork of it.
     this.battle.onAccepted = (...args) => checkTransition(...args, this.battle.session.state);
     this.battle.onRoll = checkRoll;
@@ -83,7 +85,11 @@ export class Duel {
       this.leanState = log.at(-1).state;
       return { status: "ok", finished: this.leanState.ask.kind === "finished" };
     }
-    const testCase = this.testCase(inputs), l = await this.lean.ask(testCase);
+    const testCase = this.testCase(inputs);
+    await this.commandBoundary?.("pause");
+    let l;
+    try { l = await this.lean.ask(testCase); }
+    finally { await this.commandBoundary?.("resume"); }
     const found = compareCase(testCase, { log }, l);
     this.leanState = l.log.at(-1)?.state;
     if (found.status === "ok") return { status: "ok", finished: l.log.at(-1).state.ask.kind === "finished" };
@@ -127,19 +133,29 @@ export class Duel {
   `status`: `ok`, `DIFF`, `crash`, `refused` by both, or `unsupported` by the adapter. `diffs`: what they disagree about, also where the battle can go on: another
   order of the questions, or a question that one of them alone asks. */
   async step(by, command, answers) {
+    await this.commandBoundary?.("begin", { by, commandLines: [command].flat() });
+    try { return await this.tryStep(by, command, answers); }
+    finally { await this.commandBoundary?.("end"); }
+  }
+
+  async tryStep(by, command, answers) {
+    const batches = [[command].flat().length];
+    this.evidence?.candidate("proposal", [[command].flat()], batches);
     const trial = this.battle.fork(), lines = [command].flat(), asked = lines.map(() => null), fail = (status, text, more) => ({ status, text: `${lines[0]}: ${text}`, diffs: [], ...more });
     try {
       trial.brutal = lines.some((x) => x.startsWith("brutal-strike/"));
       Object.assign(trial, { moreDice: false, radiant: false });
-      this.progress?.(this.testCase([...this.inputs, [...lines]]));
-      for (const line of lines) apply(trial, line);
+      this.evidence?.proposal(lines, batches);
+      for (const [index, line] of lines.entries()) apply(trial, line, index);
       for (let i = 0; trial.pending; i++) {
         checkQuestionCount(i + 1);
-        const ask = trial.ask(), more = answers(trial);
+        this.evidence?.phase("answer-generation");
+        const ask = trial.ask(), more = answers(trial), offset = lines.length;
         lines.push(...more);
+        batches.push(lines.length);
         asked.push(...more.map(() => ask));
-        this.progress?.(this.testCase([...this.inputs, [...lines]]));
-        answerAll(trial, more);
+        this.evidence?.proposal(lines, batches);
+        answerAll(trial, more, offset);
       }
     } catch (e) {
       if (e instanceof Unsupported) return fail("unsupported", e.message.slice(0, 200));
@@ -154,7 +170,7 @@ export class Duel {
 
   crash(by, lines, e) {
     const text = `${lines[0]}: ${e.message.slice(0, 300)}`;
-    return { status: "crash", text, diffs: [{ sig: crashed(lines[0], e), independentLaw: e instanceof LawViolation, text, lines, block: true, context: this.context(by, this.log, lines) }] };
+    return { status: "crash", text, diffs: [{ sig: crashed(lines[0], e), independentLaw: e instanceof LawViolation, text, lines, inputs: structuredClone(this.evidence?.record.inputs ?? [lines]), block: true, context: this.context(by, this.log, lines) }] };
   }
 
   /** One line after the other compares every question. A block compares what came of it. What one side alone asks is left to it by a `?`. */
@@ -232,10 +248,12 @@ export class Duel {
   lifeOf(id, after) { return id && [this.log.at(-1)?.state.creatures[id]?.life, after?.[id]].some((life) => life && life !== "alive") ? " of who is down" : ""; }
 
   async commit(by, inputs, lines) {
+    this.evidence?.candidate(Array.isArray(inputs[0]) ? "block" : "lines", inputs);
     const battle = this.battle.fork();
     let log;
     try {
-      log = [...this.log, ...inputs.map((input) => play(battle, input))];
+      let offset = 0;
+      log = [...this.log, ...inputs.map((input) => { const result = play(battle, input, offset); offset += [input].flat().length; return result; })];
       if (!battle.pending && log.at(-1).result === "accepted") {
         checkAttackAction(this.battle.session.state, battle.session.state, this.log.at(-1).state, log.at(-1).state, lines[0], this.battle.sheets[by]);
         checkCommand(this.battle.session.state, battle.session.state, { ...this.log.at(-1).state, currentActorId: this.log.at(-1).state.actor }, { ...log.at(-1).state, currentActorId: log.at(-1).state.actor }, lines[0]);

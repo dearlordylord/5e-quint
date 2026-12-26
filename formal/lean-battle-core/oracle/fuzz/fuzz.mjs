@@ -2,31 +2,82 @@
 //   fuzz.mjs <first seed> <last seed>
 import fs from "node:fs";
 import path from "node:path";
-import { fork } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { findingOf } from "./known.mjs";
+import { Checkpoint, atomic, readCheckpoint } from "./checkpoint.mjs";
+import { crew } from "./supervisor.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), work = path.join(here, ".work");
 const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const JOBS = Number(process.env.FUZZ_JOBS ?? 3), BATTLE_SECONDS = 90, SHRINK_SECONDS = Number(process.env.FUZZ_SHRINK_SECONDS ?? 60);
 /** The share of the battles that has to reach the last step. Seeds 1 to 300 have 298, and 5001 to 6000 have 993. */
 const REACHED = 0.95;
+// Engineering budgets, not SRD rules. Qualified clean timings are recorded in README.
+const STARTUP_MILLISECONDS = 20_000, COMMAND_MILLISECONDS = 15_000;
 
 // ---------------------------------------------------------------- one battle, in a process of its own
 
 async function worker() {
   const { Duel, Lean } = await import("./duel.mjs"), { Dice, Player, roster } = await import("./generate.mjs"), { shrink } = await import("./shrink.mjs"), { REACTIONS } = await import("../adapters/ts.mjs");
-  const pool = read(path.join(work, "pool.json")), lean = process.env.FUZZ_ENGINE_ONLY === "1" ? null : new Lean(process.env.FUZZ_LEAN, path.join(work, "sheets.json"));
+  let pool;
+  const lean = process.env.FUZZ_ENGINE_ONLY === "1" ? null : new Lean(process.env.FUZZ_LEAN, path.join(work, "sheets.json"));
 
-  async function battle(seed) {
+  let job, checkpoint, waiting = null, inCommand = false;
+  function boundary(type, detail) {
+    if (!inCommand && type !== "begin") return;
+    if (type === "begin") {
+      inCommand = true;
+      checkpoint.attempt++;
+      checkpoint.begin({ setup: currentDuel.setup, priorSteps: currentDuel.steps.map(packed), priorResult: currentOut, ...detail });
+    }
+    checkpoint.phase(type === "pause" ? "lean-comparison" : type === "resume" ? "typescript-resume" : type);
+    return new Promise((resolve) => {
+      waiting = { type, resolve };
+      process.send({ type, id: job.id, attempt: checkpoint.attempt });
+    }).then(() => { if (type === "end") inCommand = false; });
+  }
+  let currentDuel, currentOut;
+  async function replay({ base, current }) {
+    const duel = new Duel(lean, base.setup, pool.levels);
+    currentDuel = duel;
+    currentOut = { seed: job.seed, failures: [], found: [], contents: [] };
+    checkpoint.begin({ setup: base.setup, priorResult: currentOut });
+    Object.assign(duel, { evidence: checkpoint, commandBoundary: boundary, operationEvidence: (event, detail) => checkpoint.operation(event, detail) });
+    await duel.open();
+    async function committed(by, inputs, lines) {
+      await boundary("begin", { by, commandLines: lines });
+      try { return await duel.commit(by, inputs, lines); }
+      finally { await boundary("end"); }
+    }
+    for (const step of base.priorSteps) {
+      const got = await committed(step.by, step.inputs, step.lines);
+      if (got.status !== "ok" || !got.accepted) throw Error("replay committed prefix was refused");
+    }
+    let got;
+    if (current.mode === "proposal") {
+      let at = 1;
+      const lines = current.inputs.flat();
+      got = await duel.step(base.by, base.commandLines, () => {
+        const start = current.batchEnds[at - 1], end = current.batchEnds[at++];
+        if (end === undefined) throw Error("replay exhausted recorded answer batches");
+        return lines.slice(start, end);
+      });
+    } else got = await committed(base.by, current.inputs, current.inputs.flat());
+    return { ...currentOut, status: got.status, steps: duel.steps.length, got };
+  }
+  async function battle(seed, fixture) {
     const dice = new Dice(seed), out = { seed, failures: [], found: [], contents: [] }, has = new Set();
+    currentOut = out;
     let duel, player, first;
     // Some rosters the engine does not take. The next one is of the same stream.
     for (let i = 0; !duel && i < 8; i++) {
-      const creatures = roster(dice, pool), setup = { about: `seed ${seed}`, leanDeclines: [...new Set([...pool.unasked, ...creatures.flatMap((c) => c.kit.leaves ?? [])])], roster: creatures.map((c) => c.entry) };
+      const creatures = fixture ? [] : roster(dice, pool), setup = fixture ?? { about: `seed ${seed}`, leanDeclines: [...new Set([...pool.unasked, ...creatures.flatMap((c) => c.kit.leaves ?? [])])], roster: creatures.map((c) => c.entry) };
+      checkpoint.begin({ setup, priorResult: out });
       const trial = new Duel(lean, setup, pool.levels);
-      trial.progress = (testCase) => fs.writeFileSync(path.join(work, `progress-${seed}.json`), `${JSON.stringify(testCase, null, 1)}\n`);
-      trial.progress(trial.testCase());
+      currentDuel = trial;
+      trial.evidence = checkpoint;
+      trial.commandBoundary = boundary;
+      trial.operationEvidence = (event, detail) => checkpoint.operation(event, detail);
       try { first = await trial.open(); } catch (e) { out.failures.push({ kind: "roster", text: e.message.slice(0, 300) }); continue; }
       if (first.status !== "ok") { out.found.push({ ...first, setup, steps: [] }); out.failures.push({ kind: "start", text: first.text, sig: first.sig }); continue; }
       duel = trial;
@@ -38,14 +89,19 @@ async function worker() {
       out.roster = creatures.map((c) => `${c.entry.id}/${c.entry.team[0]}`).join(" ");
     }
     if (!duel) return { ...out, end: "no roster", steps: 0, wanted: 0 };
-    const wanted = 5 + dice.below(11);
+    const wanted = fixture ? fixture.inputs.length : 5 + dice.below(11);
+    out.wanted = wanted;
     let misses = 0, tried = 0, finished = false;
     while (duel.steps.length < wanted && !finished && misses < 12) {
       const state = duel.battle.observe(), by = String(state.actor);
-      const command = misses > 9 ? ["end"] : player.command(duel.battle, state);
-      const steps = duel.steps.map(packed), got = await duel.step(by, command, player.answers(state));
+      checkpoint.phase("command-selection");
+      const fixtureInput = fixture?.inputs[duel.steps.length], command = fixture ? [[fixtureInput].flat()[0]] : misses > 9 ? ["end"] : player.command(duel.battle, state);
+      const steps = duel.steps.map(packed), got = await duel.step(by, command, fixture ? () => [fixtureInput].flat().slice(1) : player.answers(state));
       tried++;
-      for (const d of got.diffs) out.found.push({ sig: d.sig, text: d.text, raw: d.raw, independentLaw: d.independentLaw, context: d.context, facts: d.facts, setup: duel.setup, steps: [...steps, { by, commands: command.length, lines: d.lines, block: d.block }] });
+      for (const d of got.diffs) {
+        out.found.push({ sig: d.sig, text: d.text, raw: d.raw, independentLaw: d.independentLaw, context: d.context, facts: d.facts, setup: duel.setup, steps: [...steps, { by, commands: command.length, lines: d.lines, inputs: d.inputs, block: d.block }] });
+        if (d.independentLaw) preserve(job, "returned-law", checkpoint.attempt);
+      }
       if (got.status === "ok") { misses = 0; finished = got.finished; duel.steps.at(-1).commands = command.length; note(has, duel, command[0], state); continue; }
       misses++;
       if (got.status === "refused") { out.refused = (out.refused ?? 0) + 1; continue; }
@@ -54,7 +110,7 @@ async function worker() {
     out.words = [...new Set(duel.steps.map((s) => s.lines[0].split(" ")[0]))];
     return { ...out, end: finished ? "won" : duel.steps.length >= wanted ? "last step" : "no way on", steps: duel.steps.length, wanted, tried, contents: [...has], case: { ...duel.testCase() } };
   }
-  const packed = (s) => ({ by: s.by, commands: s.commands, lines: s.lines, block: s.inputs.some(Array.isArray) });
+  const packed = (s) => ({ by: s.by, commands: s.commands, lines: s.lines, inputs: s.inputs, block: s.inputs.some(Array.isArray) });
 
   /** What a battle has had in it, for the honest count. */
   function note(has, duel, command, before) {
@@ -76,35 +132,50 @@ async function worker() {
     }
   }
 
-  process.on("message", async (job) => {
+  process.on("message", async (message) => {
+    if (message?.type === "armed") {
+      if (waiting && message.id === job.id && message.attempt === checkpoint.attempt && message.boundary === waiting.type) { const { resolve } = waiting; waiting = null; resolve(); }
+      return;
+    }
+    if (message?.type !== "job" || waiting) return;
+    job = message;
+    checkpoint = new Checkpoint(job.checkpointDir, job.id, job.seed);
+    inCommand = false;
     try {
-      process.send(job.shrink ? { shrunk: await shrink(lean, job.shrink, pool.levels, { tries: 600, seconds: SHRINK_SECONDS }) } : await battle(job.seed));
-    } catch (e) { process.send({ seed: job.seed, broken: e.stack }); }
+      pool = job.fixture || job.replay ? { levels: {} } : read(path.join(work, "pool.json"));
+      const value = job.replay ? await replay(job.replay) : job.shrink ? { shrunk: await shrink(lean, job.shrink, pool.levels, { tries: 600, seconds: SHRINK_SECONDS }) } : await battle(job.seed, job.fixture);
+      process.send({ type: "result", id: job.id, value });
+    } catch (e) { process.send({ type: "result", id: job.id, value: { seed: job.seed, broken: e.stack } }); }
   });
-  process.send("ready");
+  process.on("disconnect", () => { lean?.stop(); process.exit(); });
+  process.send({ type: "ready" });
 }
 
 // ---------------------------------------------------------------- all battles
 
 /** Gives the jobs to `JOBS` processes. One that is silent for too long is killed, and its job counts as timed out. */
-function crew(jobs, seconds, done) {
-  return Promise.all(Array.from({ length: Math.min(JOBS, jobs.length) }, async () => {
-    while (jobs.length) {
-      const child = fork(fileURLToPath(import.meta.url), ["--worker"], { stdio: ["ignore", "inherit", "inherit", "ipc"] });
-      let job = null, clock;
-      await new Promise((over) => {
-        const next = () => {
-          clearTimeout(clock);
-          job = jobs.shift();
-          if (!job) { child.kill(); return over(); }
-          clock = setTimeout(() => { child.kill("SIGKILL"); }, seconds * 1000);
-          child.send(job);
-        };
-        child.on("message", (m) => { if (m !== "ready") { done(job, m); job = null; } next(); });
-        child.on("exit", () => { clearTimeout(clock); if (job) done(job, null); over(); });
-      });
+export function preserve(job, cause, attempt) {
+  const evidence = readCheckpoint(job.checkpointDir, job.id, attempt), { base, current } = evidence;
+  const replay = { ...base.setup, inputs: [...base.priorSteps.flatMap((step) => step.inputs), ...current.inputs] };
+  const stem = `${cause}-${base.attempt}-${current.candidate}`;
+  const replayPath = path.join(job.checkpointDir, `${stem}-replay.json`);
+  atomic(replayPath, replay);
+  atomic(path.join(job.checkpointDir, `${stem}-diagnostics.json`), { cause, ...evidence, replayPath });
+  return { ...evidence, replayPath };
+}
+
+export function failedBattle(job, failure) {
+  const out = { seed: job.seed, found: [], failures: [], contents: [], words: [], end: failure.cause, steps: 0, wanted: 0, timedOut: true };
+  try {
+    const { base, current, replayPath } = preserve({ ...job, ...failure }, failure.cause, failure.attempt);
+    Object.assign(out, base.priorResult, { steps: base.priorSteps.length, end: failure.cause, timedOut: true, words: [...new Set(base.priorSteps.map((step) => step.lines[0].split(" ")[0]))], replayPath });
+    if (failure.cause === "command-timeout") {
+      const text = `command exceeded its TypeScript allowance; last phase ${current.phase} (${current.mode}, candidate ${current.candidate})`;
+      out.found.push({ independentLaw: true, sig: "termination: command-timeout", text, setup: base.setup, steps: [...base.priorSteps, { by: base.by, lines: current.inputs.flat(), inputs: current.inputs, block: current.mode !== "lines" }] });
     }
-  }));
+    out.failures.push({ kind: failure.cause, text: `replay ${replayPath}` });
+  } catch (error) { out.failures.push({ kind: "checkpoint-error", text: error.message }); }
+  return out;
 }
 
 async function main(first, last) {
@@ -114,9 +185,12 @@ async function main(first, last) {
   const started = Date.now(), again = new Set((process.env.FUZZ_AGAIN ?? "").split(/[ ,]+/).filter(Boolean));
   const total = { battles: 0, reached: 0, agreed: 0, byFinding: {}, newBattles: 0, stuck: 0, timedOut: 0, refused: 0, steps: 0, unsupported: {} }, news = new Map(), contents = {}, words = {}, ends = {}, all = [];
   const seeds = Array.from({ length: last - first + 1 }, (_, i) => ({ seed: first + i }));
-  await crew(seeds, BATTLE_SECONDS, (job, r) => {
+  const checkpointRoot = fs.mkdtempSync(path.join(work, "checkpoints-")), measurements = [];
+  const options = { workerURL: fileURLToPath(import.meta.url), parallel: JOBS, startupMilliseconds: STARTUP_MILLISECONDS, commandMilliseconds: COMMAND_MILLISECONDS, checkpointRoot, measurements };
+  await crew(seeds, { ...options, seedMilliseconds: BATTLE_SECONDS * 1000, done: (job, r, failure) => {
     total.battles++;
-    if (!r || r.broken) { total.timedOut++; console.log(`${String(job.seed).padStart(6)}  ${r ? `BROKEN ${r.broken}` : `TIMED OUT; replay ${path.join(work, `progress-${job.seed}.json`)}`}`); return; }
+    if (!r || r.broken) r = failedBattle(job, { ...failure, cause: r?.broken ? `worker-error: ${r.broken}` : failure.cause });
+    if (r.timedOut) { total.timedOut++; console.log(`${String(job.seed).padStart(6)}  ${r.end}; ${r.failures.map((f) => f.text).join("; ")}`); }
     all.push(r);
     ends[r.end] = (ends[r.end] ?? 0) + 1;
     // Who can only end the turn reaches the last step too, and compares next to nothing.
@@ -142,7 +216,7 @@ async function main(first, last) {
     if (old.size) marks.push(`known ${[...old].join(" ")}`);
     if (fresh.size) marks.push(`NEW ${fresh.size}`);
     console.log(`${String(r.seed).padStart(6)}  ${`${r.steps}/${r.wanted}`.padEnd(6)} ${r.end.padEnd(10)} ${(r.roster ?? "-").padEnd(60)} ${marks.join(", ") || "ok"}`);
-  });
+  } });
   const fought = Math.round((Date.now() - started) / 1000);
 
   // The new ones as small cases.
@@ -150,13 +224,13 @@ async function main(first, last) {
   if (!process.env.FUZZ_KEEP) fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
   const list = [...news].sort((a, b) => b[1].seeds.length - a[1].seeds.length), small = new Map(), shrinks = list.filter(([, f]) => !f.independentLaw).slice(0, Number(process.env.FUZZ_SHRINK ?? 60)).map(([key, f]) => ({ key, shrink: { sig: f.sig, setup: f.setup, steps: f.steps, text: f.text, raw: f.raw, context: f.context } }));
-  await crew(shrinks, SHRINK_SECONDS + 60, (job, r) => { if (r?.shrunk) small.set(job.key, r.shrunk); });
+  await crew(shrinks, { ...options, seedMilliseconds: (SHRINK_SECONDS + 60) * 1000, done: (job, r) => { if (r?.shrunk) small.set(job.key, r.shrunk); } });
   const used = {};
   for (const [key, f] of list) {
     const s = small.get(key) ?? f, base = f.finding ? `${f.finding}-${f.sig.split(/[:,]/)[0].replace(/[^a-z0-9-]+/g, "-")}` : `seed-${Math.min(...f.seeds)}-${f.sig.split(/[:,]/)[0].replace(/[^a-z0-9-]+/g, "-")}`;
     used[base] = (used[base] ?? 0) + 1;
     const name = base + (used[base] > 1 ? `-${used[base]}` : "");
-    const inputs = s.steps.flatMap((x) => x.block && x.lines.length > 1 ? [x.lines] : x.lines);
+    const inputs = s.steps.flatMap((x) => x.inputs ?? (x.block ? [x.lines] : x.lines));
     fs.writeFileSync(path.join(out, `${name}.json`), `${JSON.stringify({ ...s.setup, ...{ about: `Found by the fuzzer at seed ${f.seeds.slice(0, 8).join(", ")}.` }, inputs, ...(f.finding && { known: { finding: f.finding, says: s.text } }) }, null, 1)}\n`);
     console.log(`\n${f.finding ?? "NEW"}   ${path.relative(process.cwd(), path.join(out, name))}.json  ${f.seeds.length} battles, ${s.steps.length} steps${small.get(key)?.shrunk ? "" : ", NOT SHRUNK"}\n      ${key}\n      ${s.text}\n      TS says: ${s.raw?.[0] || "-"}  Lean says: ${s.raw?.[1] || "-"}\n      On the table: ${s.context ?? "-"}`);
   }
@@ -166,6 +240,7 @@ async function main(first, last) {
   console.log(`Commands that ${engineOnly ? "the engine" : "both engines"} carried out: ${Object.keys(words).length} different: ${lines(words, 40).join(", ")} …`);
   console.log(`Not played, by the adapter:\n  ${lines(total.unsupported, 25).join("\n  ")}`);
   fs.writeFileSync(path.join(work, "last.json"), JSON.stringify({ mode: engineOnly ? "engine-only" : "differential", total, contents, words, ends, all }));
+  atomic(path.join(checkpointRoot, "timings.json"), measurements);
   console.log(`Ends: ${lines(ends).join(", ")}. ${total.steps} steps carried out, ${total.refused} commands refused by ${engineOnly ? "the engine" : "both"}`);
   const findings = Object.entries(total.byFinding).map(([k, v]) => `${k} ${v}`).join(", ");
   const share = total.reached / total.battles, few = share >= REACHED ? "" : `. FAIL: fewer than ${100 * REACHED}% reached the last step, so the engine, its helpers or the adapter do not work, see "Not played"`;
@@ -174,4 +249,4 @@ async function main(first, last) {
 }
 
 if (process.argv.includes("--worker")) await worker();
-else await main(Number(process.argv[2]), Number(process.argv[3] ?? process.argv[2]));
+else if (path.resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) await main(Number(process.argv[2]), Number(process.argv[3] ?? process.argv[2]));
