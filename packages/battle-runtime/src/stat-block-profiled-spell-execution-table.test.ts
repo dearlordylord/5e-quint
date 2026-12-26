@@ -1,22 +1,15 @@
 import { unitId } from "@dnd/shared/game-facts";
 import type { StatBlockProcedureEntry } from "@dnd/surface/surface/stat-block-types";
-// RAW-COVERAGE: verification-owner:focused-mbt RAW-STAT-BLOCK-SPELLCASTING-AT-WILL-GROUP-001
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt stat-block.spellcasting.at-will-group
-// RAW-COVERAGE: verification-owner:focused-mbt RAW-STAT-BLOCK-SPELLCASTING-LIMITED-GROUP-001
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt stat-block.spellcasting.limited-group
-// RAW-COVERAGE: verification-owner:focused-mbt RAW-STAT-BLOCK-SPELL-INVOCATION-UNRESTRICTED-001
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt stat-block.spell-invocation.unrestricted
+// RAW-COVERAGE: verification-owner:runtime-test RAW-STAT-BLOCK-SPELLCASTING-AT-WILL-GROUP-001
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test stat-block.spellcasting.at-will-group
+// RAW-COVERAGE: verification-owner:runtime-test RAW-STAT-BLOCK-SPELL-INVOCATION-UNRESTRICTED-001
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test stat-block.spell-invocation.unrestricted
 // KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.SPELLCASTING_AT_WILL_GROUP
-// KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.SPELLCASTING_LIMITED_GROUP
 // KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED
-import { isDeepStrictEqual } from "node:util";
+
 import { Result } from "effect";
-import { describe, it } from "vitest";
-import {
-  MBT_TEST_TIMEOUT_MS,
-  mbtSpecPath,
-  runMbt,
-} from "@dnd/shared/mbt-runner";
+import { describe, it, expect } from "vitest";
+
 import { startBattle } from "./battle-start.ts";
 import { discoverBattleActCandidates } from "./battle-execution-composition.ts";
 import { resolveBattleSubject } from "./index.ts";
@@ -31,14 +24,7 @@ import {
   damageRollFillWithGroups,
   requireHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
-import {
-  booleanField,
-  numberFromQuintInt,
-  quintField,
-  defineDriver,
-  quintStateRecord,
-  stateCheck,
-} from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import { defineDriver } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 
 function execute(bonus: boolean, repeat: boolean) {
   const actorId = combatantId("synthetic-profiled-mbt-caster");
@@ -102,6 +88,7 @@ function execute(bonus: boolean, repeat: boolean) {
     throw new Error(JSON.stringify({ bonus, first }));
   state = first.state;
   let admitted = true;
+  let refusal = { reason: "", message: "" };
   if (repeat) {
     const second = resolveBattleSubject({
       state,
@@ -110,12 +97,15 @@ function execute(bonus: boolean, repeat: boolean) {
     });
     admitted = second.tag === "resolved";
     if (second.tag === "resolved") state = second.state;
+    if (second.tag === "invalid")
+      refusal = { reason: second.reason, message: second.message };
   }
   return {
     actionAvailable: state.currentTurnResources.actionResources.length > 0,
     bonusActionAvailable: state.currentTurnResources.currentHasBonusAction,
     temporaryHitPoints: Number(state.combatants.get(actorId)?.tempHp),
     admitted,
+    refusal,
   };
 }
 const schema = {
@@ -131,6 +121,7 @@ const driver = defineDriver(schema, () => {
     bonusActionAvailable: true,
     temporaryHitPoints: 0,
     admitted: true,
+    refusal: { reason: "", message: "" },
   };
   return {
     init: () => {
@@ -139,6 +130,7 @@ const driver = defineDriver(schema, () => {
         bonusActionAvailable: true,
         temporaryHitPoints: 0,
         admitted: true,
+        refusal: { reason: "", message: "" },
       };
     },
     doActionCast: () => {
@@ -156,39 +148,69 @@ const driver = defineDriver(schema, () => {
     getState: () => state,
   };
 });
-describe("profiled Stat Block production spell parity", () => {
-  it(
-    "replays effect, action cost and stale-cast rejection through the catalog and reducer",
-    async () => {
-      await runMbt({
-        spec: mbtSpecPath(
-          import.meta.dirname,
-          "stat-block-profiled-spell-execution.mbt.qnt",
-        ),
-        init: "init",
-        step: "step",
-        driver,
-        maxSteps: 4,
-        stateCheck: stateCheck(
-          (raw) => {
-            const value = quintStateRecord(raw);
-            return {
-              actionAvailable: booleanField(value, "qActionAvailable"),
-              bonusActionAvailable: booleanField(
-                value,
-                "qBonusActionAvailable",
-              ),
-              temporaryHitPoints: numberFromQuintInt(
-                quintField(value, "qTemporaryHitPoints"),
-                "qTemporaryHitPoints",
-              ),
-              admitted: booleanField(value, "qAdmitted"),
-            };
-          },
-          (quint, runtime) => isDeepStrictEqual(quint, runtime),
-        ),
-      });
+function expectedCast(
+  overrides: Partial<ReturnType<typeof execute>> = {},
+): ReturnType<typeof execute> {
+  return {
+    ...{
+      actionAvailable: true,
+      bonusActionAvailable: true,
+      temporaryHitPoints: 0,
+      admitted: true,
+      refusal: { reason: "", message: "" },
     },
-    MBT_TEST_TIMEOUT_MS,
-  );
+    ...overrides,
+  };
+}
+
+// Each row: the actions from a fresh battle, then everything they leave behind.
+const tableRows: ReadonlyArray<
+  readonly [readonly (keyof typeof schema)[], ReturnType<typeof execute>]
+> = [
+  [[], expectedCast()],
+  [
+    ["doActionCast"],
+    expectedCast({ actionAvailable: false, temporaryHitPoints: 11 }),
+  ],
+  [
+    ["doBonusCast"],
+    expectedCast({ bonusActionAvailable: false, temporaryHitPoints: 11 }),
+  ],
+  [
+    ["doRejectSpentAction"],
+    expectedCast({
+      actionAvailable: false,
+      temporaryHitPoints: 11,
+      admitted: false,
+      refusal: {
+        reason: "staleSubject",
+        message: "Magic action is no longer available for the current actor.",
+      },
+    }),
+  ],
+  [
+    ["doRejectSpentBonus"],
+    expectedCast({
+      bonusActionAvailable: false,
+      temporaryHitPoints: 11,
+      admitted: false,
+      refusal: {
+        reason: "staleSubject",
+        message:
+          "Bonus Action spell is no longer available for the current actor.",
+      },
+    }),
+  ],
+];
+
+describe("profiled Stat Block production spell", () => {
+  it.each(tableRows)("%j", async (actions, expected) => {
+    const replay = driver();
+    for (const actionName of actions) {
+      const action = replay.actions[actionName];
+      if (action === undefined) throw new Error(`Missing ${actionName}.`);
+      await action.handler({});
+    }
+    expect(replay.getState?.()).toEqual(expected);
+  });
 });

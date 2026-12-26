@@ -11,11 +11,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "6d1dd3f626cc40d6853301eb2910e611bf50aa0d8e9398903a468c03a17af11b"
+        "sha256": "abd4d9bcf77ab52222fb3278aba7481c0bf77ef64d931a982d2374d62f323cbb"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "f774db1e0e1c6e17a3d252bb74015f58262be03e79b6cc9a7970d95af0c49f0d"
+        "sha256": "d9f894e6b4f5a6a86096a3a965075cee1e5b20041aa1982c7653d928188ec900"
       }
     ]
   },
@@ -754,7 +754,6 @@
     "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
     "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.qnt",
     "packages/battle-runtime/battle-runtime-interrupt-bridge.qnt",
-    "packages/battle-runtime/battle-runtime-magic-suppression-action-interdiction.mbt.qnt",
     "packages/battle-runtime/battle-runtime-magic-suppression-tests.qnt",
     "packages/battle-runtime/battle-runtime-prone-movement.qnt",
     "packages/battle-runtime/battle-runtime-save-gated-control-escape-tests.qnt",
@@ -764,7 +763,7 @@
     "packages/battle-runtime/battle-runtime-warding-bond.qnt",
     "packages/battle-runtime/src/acid-arrow-timing.mbt.test.ts",
     "packages/battle-runtime/src/after-hit-damage-riders.mbt.test.ts",
-    "packages/battle-runtime/src/antimagic-field-action-interdiction.mbt.test.ts",
+    "packages/battle-runtime/src/antimagic-field-action-interdiction.test.ts",
     "packages/battle-runtime/src/antimagic-field-ongoing-suppression.mbt.test.ts",
     "packages/battle-runtime/src/battle-runtime-dead-creature-turns.test.ts",
     "packages/battle-runtime/src/battle-runtime-hunters-mark-and-hex.test.ts",
@@ -812,7 +811,6 @@
     "packages/battle-runtime/src/roll-modifier-active-effects.mbt.test.ts",
     "packages/battle-runtime/src/rolled-turn-behavior.test.ts",
     "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
-    "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
     "packages/battle-runtime/src/scalar-buff-active-effects.mbt.test.ts",
     "packages/battle-runtime/src/see-invisibility-observer-sight.mbt.test.ts",
     "packages/battle-runtime/src/self-transformation-mode-lifecycle.mbt.test.ts",
@@ -903,7 +901,6 @@
     "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.mbt.qnt",
     "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
     "packages/battle-runtime/battle-runtime-levitated-creature-lifecycle.mbt.qnt",
-    "packages/battle-runtime/battle-runtime-magic-suppression-action-interdiction.mbt.qnt",
     "packages/battle-runtime/battle-runtime-magical-darkness-point-origin-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-mirror-image-hit-interception.mbt.qnt",
     "packages/battle-runtime/battle-runtime-moonbeam-movable-zone.mbt.qnt",
@@ -921,19 +918,18 @@
     "packages/battle-runtime/battle-runtime-warding-bond-damage-sharing.mbt.qnt",
     "packages/battle-runtime/battle-runtime-weapon-hosted-attack-and-riders.mbt.qnt",
     "packages/battle-runtime/battle-runtime-web-restraint-hazard.mbt.qnt",
-    "packages/battle-runtime/rule-core-reactions.mbt.qnt",
-    "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt"
+    "packages/battle-runtime/rule-core-reactions.mbt.qnt"
   ],
   "qntOwnerAccounting": {
     "unit": "Unique qntOwners resolved through qnt-owner-roles.jsonl; semantic-core is the only QNT authority class.",
     "counts": {
       "semanticCore": 154,
       "bridge": 4,
-      "mbtFixture": 2,
+      "mbtFixture": 1,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 172
+      "totalResolvedOwnerPaths": 171
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -1099,8 +1095,7 @@
         "packages/battle-runtime/battle-runtime-spell-scalar-buff-bridge.qnt"
       ],
       "mbtFixture": [
-        "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
-        "packages/battle-runtime/battle-runtime-magic-suppression-action-interdiction.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt"
       ],
       "proofOnly": [
         "packages/battle-runtime/battle-runtime-actor-combatants.qnt",
@@ -1165,8 +1160,8 @@
   "pathCounts": {
     "obligationCount": 78,
     "sourceOrPure": 313,
-    "parityOrFixture": 136,
-    "qntFixtureSpec": 40,
+    "parityOrFixture": 134,
+    "qntFixtureSpec": 38,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {

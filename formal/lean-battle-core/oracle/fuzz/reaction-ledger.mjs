@@ -27,14 +27,16 @@ function mismatch(ledger, responder, reason, transition, expected, observed) {
 }
 
 /** Opening expectation comes from the admitted sheet's rule, never its availability flag. */
-export function initialReactions(roster, sheets, state, snapshot) {
+export function initialReactions(roster, sheets, state, snapshot, admissions) {
   let ledger = { ordinal: 0, rows: {}, mismatch: null,
     counts: { views: 0, resolves: 0, declines: 0, debits: 0, resets: 0, refunds: 0 }, uncovered: {} };
   for (const { id } of roster) {
     const sheet = sheets[id], ownProfile = profile(sheet);
     const retaliation5 = sheet.class === "barbarian" && sheet.level >= 10
       && sheet.subclass === "barbarian_path_of_the_berserker" && sheet.weapon === "longsword";
-    ledger.rows[id] = { profile: ownProfile, status: ownProfile === "uncovered" ? "uncovered" : "free", retaliation5, pending: null };
+    const shield = admissions.filter((entry) => entry.responder === id).map(({ responder, procedureRef, scopeRef, spellId, access, slotPool, slotLevel, className, classLevel }) =>
+      ({ responder, procedureRef, scopeRef, spellId, access, slotPool, slotLevel, className, classLevel }));
+    ledger.rows[id] = { profile: ownProfile, status: ownProfile === "uncovered" ? "uncovered" : "free", retaliation5, shield, pending: null };
     if (ownProfile === "uncovered") ledger.uncovered[`profile:${sheet.monster ?? sheet.class ?? "unknown"}`] = 1;
     else if (state.combatants.get(id)?.reactionAvailable !== true)
       ledger = mismatch(ledger, id, "opening allowance", { afterSnapshot: snapshot, operation: {} }, true, state.combatants.get(id)?.reactionAvailable);
@@ -130,10 +132,11 @@ function acceptDecision(ledger, transition) {
     ledger = uncovered(ledger, decision.reactionCommand.controllerId, "payment:commanded-controller");
     return uncovered(ledger, id, "payment:commanded-responder");
   }
-  if (!["opportunityAttack", "retaliationAttack"].includes(command)) return uncovered(ledger, id, `payment:${command}`);
+  const shield = command === "castTriggeredReactionSpell" && admittedShield(row, transition);
+  if (!["opportunityAttack", "retaliationAttack"].includes(command) && !shield) return uncovered(ledger, id, `payment:${command}`);
   const matching = choices.filter((choice) => choice.kind === "nestedProcedure" && choice.subject.command === command
     && choice.subject.reactorId === id && sameSelection(choice.subject, decision.choice.selection));
-  if (matching.length !== 1) return mismatch(ledger, id, "accepted weapon selection was not unique", transition, 1, matching.length);
+  if (!shield && matching.length !== 1) return mismatch(ledger, id, "accepted weapon selection was not unique", transition, 1, matching.length);
   if (!row || row.status === "uncovered") return ledger;
   if (row.status !== "free") return mismatch(ledger, id, "second accepted Reaction before reset", transition, "free", row.status);
   if (command === "retaliationAttack" && (!row.retaliation5 || decision.choice.fills.length))
@@ -142,6 +145,30 @@ function acceptDecision(ledger, transition) {
   ledger.rows[id] = { ...row, status: "spent", pending: command === "retaliationAttack"
     ? { ordinal: ledger.ordinal, responder: id, target: matching[0].subject.targetId, selection: selection(decision.choice.selection) } : null };
   return ledger;
+}
+
+function admittedShield(row, { before, offered, operation }) {
+  if (!row || row.shield.length !== 1) return false;
+  const admitted = row.shield[0], decision = operation.fill.value, id = decision.responderId;
+  const origin = before.combatants.get(id)?.origin, frame = before.interruptStack?.at(-1)?.frame;
+  const bindings = origin?.execution?.procedureBindings.filter((binding) => binding.procedureRef === admitted.procedureRef) ?? [];
+  const invocation = bindings.length === 1 && bindings[0].procedure.kind === "spellInvocation" ? bindings[0].procedure.execution : null;
+  // The hit may come from a Reaction attack: then `actorId` is whose turn or movement it interrupts, and `reactorId` rolls.
+  const attack = frame?.continuation?.subject;
+  if (admitted.spellId !== "shield" || admitted.access !== "prepared" || admitted.slotPool !== "spellcasting" || admitted.slotLevel !== 1
+    || admitted.className !== "wizard" || admitted.classLevel !== 5 || origin?.kind !== "character" || origin.execution.scopeRef !== admitted.scopeRef
+    || origin.classLevels.length !== 1 || origin.classLevels[0].className !== "wizard" || Number(origin.classLevels[0].level) !== 5
+    || invocation?.procedure !== "triggeredArmorDefense" || invocation.spellCombiningKey !== admitted.spellId || invocation.access.tag !== admitted.access
+    || invocation.resource.tag !== "spellSlot" || invocation.resource.slotPool !== admitted.slotPool || Number(invocation.resource.slotLevel) !== admitted.slotLevel
+    || invocation.spellRuleFacts.castingSource.tag !== "classSpellcasting" || invocation.spellRuleFacts.castingSource.className !== admitted.className
+    || frame?.trigger !== "attackHit" || frame.targetId !== id || frame.activeInterrupt || offered.decisionHole.trigger !== "attackHit"
+    || typeof frame.attackRollHoleId !== "string" || (attack?.reactorId ?? attack?.actorId) !== frame.attackerId) return false;
+  const subject = { tag: "runtimeCommand", actorId: attack.actorId, command: "castTriggeredReactionSpell", reactorId: id, procedureRef: admitted.procedureRef };
+  const expected = { kind: "nestedProcedure", subject, initialHoles: [] };
+  const chosen = { kind: "resolve", responderId: id, choice: { kind: subject.command, procedureRef: admitted.procedureRef, fills: [] } };
+  return canonical(decision) === canonical(chosen)
+    && offered.choices.filter((choice) => canonical(choice) === canonical(expected)).length === 1
+    && frame.choices.filter((choice) => canonical(choice) === canonical(expected)).length === 1;
 }
 
 /** Pure, fork-local fold of accepted operations; states/frontiers are borrowed, never retained. */
