@@ -3747,7 +3747,7 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt"
       ],
-      "reason": "The semantic core owns opaque selected-ref count, distinctness, eligibility, preservation, and table-delta gain constraints. The Character Creation runtime test covers deriving the current and next choice counts from Fighter and Barbarian Surface class-level tables, accepting exact table-delta selections, rejecting over-count and duplicate selections, and preserving the pre-advancement selected refs on rejection without adding parallel draft state.",
+      "reason": "The semantic core owns opaque selected-ref count, distinctness, eligibility, preservation, and table-delta gain constraints. The Character Creation runtime test covers deriving the current and next choice counts from Fighter and Barbarian Surface class-level tables, accepting exact table-delta selections, rejecting over-count and duplicate selections, and preserving the pre-advancement selected refs on rejection without adding parallel draft state. No replay compares them with the model.",
       "runtime": "character-creation",
       "runtimeOwners": [
         "packages/character-creation-runtime/src/character-build-advancement.ts"
@@ -4441,7 +4441,7 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt"
       ],
-      "reason": "Fighter and Barbarian Weapon Mastery use class-level choice count tables rather than the fixed two-choice selected-identity fixture. The reusable semantic core owns opaque-ref reselection semantics; the Character Sheet runtime test covers deriving the active count from the current Fighter and Barbarian class level, accepting one changed Long Rest choice, preserving unchanged selections, and rejecting over-limit reselection without adding sheet-local Weapon Mastery state.",
+      "reason": "Fighter and Barbarian Weapon Mastery use class-level choice count tables rather than the fixed two-choice selected-identity fixture. The reusable semantic core owns opaque-ref reselection semantics; the Character Sheet runtime test covers deriving the active count from the current Fighter and Barbarian class level, accepting one changed Long Rest choice, preserving unchanged selections, and rejecting over-limit reselection without adding sheet-local Weapon Mastery state. No replay compares them with the model.",
       "runtime": "character-sheet",
       "runtimeOwners": ["packages/character-sheet-runtime/src/rests.ts"],
       "status": "covered",
