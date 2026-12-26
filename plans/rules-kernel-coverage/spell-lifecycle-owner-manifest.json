@@ -11,11 +11,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "6cf10e9803199e2b5a67b443cfcb74cdd31b6ab454140e51f63983866001dde7"
+        "sha256": "813a54680861d4aaa37ac2353b7de880377df7e687a256d83775d9417a09e721"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "66497a311dc9bb9bad8189f3201a74228aec0eaeef8dc0b5da2e495707b1a7c6"
+        "sha256": "934f2158bfa3ad7706d296371d9be3c8b9430d1c7ff1878769ffb6e88618729b"
       }
     ]
   },
@@ -751,7 +751,6 @@
     "packages/battle-runtime/battle-runtime-cloudkill-area-hazard.qnt",
     "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath-tests.qnt",
     "packages/battle-runtime/battle-runtime-glyph-durable-occurrence.qnt",
-    "packages/battle-runtime/battle-runtime-haste-lethargy-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
     "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.qnt",
     "packages/battle-runtime/battle-runtime-interrupt-bridge.qnt",
@@ -793,7 +792,7 @@
     "packages/battle-runtime/src/find-familiar-lifecycle.test.ts",
     "packages/battle-runtime/src/flaming-sphere-hazard-ram.mbt.test.ts",
     "packages/battle-runtime/src/gust-of-wind-line-lifecycle.mbt.test.ts",
-    "packages/battle-runtime/src/haste-lethargy-lifecycle.mbt.test.ts",
+    "packages/battle-runtime/src/haste-lethargy-lifecycle.test.ts",
     "packages/battle-runtime/src/heat-metal-object-contact.mbt.test.ts",
     "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts",
     "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts",
@@ -808,9 +807,9 @@
     "packages/battle-runtime/src/mirror-image-attack-routes.test.ts",
     "packages/battle-runtime/src/mirror-image-hit-interception.mbt.test.ts",
     "packages/battle-runtime/src/moonbeam-movable-zone.mbt.test.ts",
-    "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+    "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
     "packages/battle-runtime/src/ray-of-enfeeblement-lifecycle.mbt.test.ts",
-    "packages/battle-runtime/src/reaction-casting-time.mbt.test.ts",
+    "packages/battle-runtime/src/reaction-casting-time.test.ts",
     "packages/battle-runtime/src/roll-modifier-active-effects.mbt.test.ts",
     "packages/battle-runtime/src/rolled-turn-behavior.test.ts",
     "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
@@ -898,7 +897,6 @@
     "packages/battle-runtime/battle-runtime-find-familiar-companion-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-flaming-sphere-hazard-ram.mbt.qnt",
     "packages/battle-runtime/battle-runtime-gust-of-wind-line-lifecycle.mbt.qnt",
-    "packages/battle-runtime/battle-runtime-haste-lethargy-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-heat-metal-object-contact.mbt.qnt",
     "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
     "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.mbt.qnt",
@@ -909,9 +907,7 @@
     "packages/battle-runtime/battle-runtime-magical-darkness-point-origin-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-mirror-image-hit-interception.mbt.qnt",
     "packages/battle-runtime/battle-runtime-moonbeam-movable-zone.mbt.qnt",
-    "packages/battle-runtime/battle-runtime-movement-forced-movement-selected-identity.mbt.qnt",
     "packages/battle-runtime/battle-runtime-ray-of-enfeeblement-lifecycle.mbt.qnt",
-    "packages/battle-runtime/battle-runtime-reaction-casting-time.mbt.qnt",
     "packages/battle-runtime/battle-runtime-roll-modifier-active-effects.mbt.qnt",
     "packages/battle-runtime/battle-runtime-scalar-buff-active-effects.mbt.qnt",
     "packages/battle-runtime/battle-runtime-see-invisibility-observer-sight.mbt.qnt",
@@ -933,11 +929,11 @@
     "counts": {
       "semanticCore": 154,
       "bridge": 4,
-      "mbtFixture": 3,
+      "mbtFixture": 2,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 173
+      "totalResolvedOwnerPaths": 172
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -1103,7 +1099,6 @@
         "packages/battle-runtime/battle-runtime-spell-scalar-buff-bridge.qnt"
       ],
       "mbtFixture": [
-        "packages/battle-runtime/battle-runtime-haste-lethargy-lifecycle.mbt.qnt",
         "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
         "packages/battle-runtime/battle-runtime-magic-suppression-action-interdiction.mbt.qnt"
       ],
@@ -1170,8 +1165,8 @@
   "pathCounts": {
     "obligationCount": 78,
     "sourceOrPure": 313,
-    "parityOrFixture": 136,
-    "qntFixtureSpec": 44,
+    "parityOrFixture": 135,
+    "qntFixtureSpec": 41,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {
