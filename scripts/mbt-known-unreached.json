@@ -1,0 +1,53 @@
+{
+  "packages/battle-runtime/src/chained-attack-sequence.mbt.test.ts": [
+    "doFirstLeapFindsNobody",
+    "doResolveStep0DamageNoDuplicate"
+  ],
+  "packages/battle-runtime/src/death-saving-throw.mbt.test.ts": ["retryStep"],
+  "packages/battle-runtime/src/ray-of-enfeeblement-lifecycle.mbt.test.ts": [
+    "doFillRepeatSaveSuccess"
+  ],
+  "packages/battle-runtime/src/reducer-route-connectors.mbt.test.ts": [
+    "doFillConditionSavingThrow",
+    "doFillDamageHigh",
+    "doFillDamageHighSneakAttack",
+    "doFillDamageLow",
+    "doFillDamageLowSneakAttack",
+    "doRejectRecursiveSkeletonMultiattack",
+    "doResolveSkeletonMultiattack",
+    "doResolveStep0DamageNoDuplicate",
+    "doSpendSkeletonMultiattackDispatch"
+  ],
+  "packages/battle-runtime/src/rule-core-movement.mbt.test.ts": [
+    "doDiscoverEscapeGrapple",
+    "doMoveThreatSuppressedByDisengage",
+    "doResolveEscapeFailure",
+    "doResolveEscapeSuccess",
+    "doStartGrappledTargetTurn"
+  ],
+  "packages/battle-runtime/src/save-gated-spell-ordering.mbt.test.ts": [
+    "doFillConditionSavingThrow"
+  ],
+  "packages/battle-runtime/src/slow-active-penalties.mbt.test.ts": [
+    "doEndSlowConcentrationAfterAction",
+    "doExpireSlowDurationAfterBonusAction",
+    "doFillEndTurnSaveFailure",
+    "doFillEndTurnSaveSuccess",
+    "doFillSomaticSpellFailure",
+    "doMakeTargetAttack",
+    "doRequestSomaticFailure",
+    "doSpendTargetAction"
+  ],
+  "packages/battle-runtime/src/spell-created-held-object-lifecycle.mbt.test.ts": [
+    "doReEvokeHeldObject"
+  ],
+  "packages/battle-runtime/src/spiritual-weapon.mbt.test.ts": [
+    "doFillRepeatDamageLow"
+  ],
+  "packages/battle-runtime/src/wild-shape-ground-object-lifecycle.mbt.test.ts": [
+    "stepOwnedCopy"
+  ],
+  "packages/battle-runtime/src/weapon-attack-skeleton.mbt.test.ts": [
+    "doFillDamageHigh"
+  ]
+}
