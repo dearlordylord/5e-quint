@@ -13,7 +13,11 @@ import {
   accepted,
   createsCharacter,
 } from "./character-over-tools.test-support.ts";
-import { hits, rollsTwos } from "./damage-reaction-answers.test-support.ts";
+import {
+  declines,
+  hits,
+  rollsTwos,
+} from "./damage-reaction-answers.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   SURFACES,
@@ -23,21 +27,24 @@ import {
 } from "./damage-reaction-table.test-support.ts";
 import { openQuestion, throwsAt } from "./sanctuary-answers.test-support.ts";
 
-const ChoiceSchema = Schema.Struct({
-  source: Schema.Struct({ unitId: Schema.String, choiceKey: Schema.String }),
-  options: Schema.Array(Schema.Struct({ optionId: Schema.String })),
-});
 const SheetSchema = Schema.Struct({
   detail: Schema.Struct({
-    build: Schema.Struct({ choices: Schema.Array(ChoiceSchema) }),
+    build: Schema.Struct({
+      proficiencyChoices: Schema.Array(
+        Schema.Struct({
+          kind: Schema.String,
+          skill: Schema.optionalKey(Schema.String),
+        }),
+      ),
+    }),
   }),
 });
 const expertise = (sheet: unknown) =>
-  Schema.decodeUnknownSync(SheetSchema)(sheet)
-    .detail.build.choices.filter(
-      ({ source }) => source.unitId === "rogue_expertise",
-    )
-    .flatMap(({ options }) => options.map(({ optionId }) => optionId));
+  Schema.decodeUnknownSync(SheetSchema)(
+    sheet,
+  ).detail.build.proficiencyChoices.flatMap(({ kind, skill }) =>
+    kind === "skill_expertise" && skill !== undefined ? [skill] : [],
+  );
 
 async function recorded(table: Table, name: string, play: () => Promise<void>) {
   const calls: unknown[] = [];
@@ -101,13 +108,15 @@ async function startsThrow(table: Table, surface: string) {
   const ready = act.readyCalls?.[0];
   return surface === "regular"
     ? {
-        played: await table.played("resolve_battle_act", {
-          subject: act.subject,
-        }),
+        target: act.initialHoles?.find(({ kind }) => kind === "targetChoice"),
         subject: act.subject,
       }
     : {
-        played: await table.played(ready?.tool ?? "", ready?.arguments ?? {}),
+        target: (
+          await table.played(ready?.tool ?? "", ready?.arguments ?? {})
+        ).operation.result.envelope.frontier.holes?.find(
+          ({ kind }) => kind === "targetChoice",
+        ),
         subject: undefined,
       };
 }
@@ -297,7 +306,9 @@ describe.each(SURFACES)(
             const duplicates: string[] = [];
             await menu(table, menus, duplicates);
             const opened = await startsThrow(table, surface);
-            const target = await openQuestion(table);
+            const target = opened.target;
+            if (target === undefined)
+              throw new Error("No offered target question.");
             expect(target).toMatchObject({
               attack: {
                 targetConstraint: {
@@ -321,19 +332,26 @@ describe.each(SURFACES)(
             );
             expect((await openQuestion(table)).holeId).toBe(holeId);
             await cancel(table);
-            await startsThrow(table, surface);
+            const retry = await startsThrow(table, surface);
+            if (retry.target === undefined)
+              throw new Error("No retry target question.");
+            const valid = throwsAt("wizard", 20)(retry.target);
+            if (valid === undefined) throw new Error("No throw target answer.");
+            await table.answer(retry.subject, {
+              kind: retry.target.kind,
+              holeId: retry.target.holeId,
+              ...valid,
+            });
             const pending = await table.played("read_battle_state", {});
             await table.reopen();
             const restored = await table.played("read_battle_state", {});
             expect(restored.operation.result.envelope.frontier).toEqual(
               pending.operation.result.envelope.frontier,
             );
-            const hit = await table.settle(restored, [
-              throwsAt("wizard", 20),
-              hits,
-            ]);
+            const hit = await table.settle(restored, [hits]);
             // Shield's five AC cannot stop a25, so the same throw still deals damage.
             const dealt = await table.react(hit, "castTriggeredReactionSpell", [
+              declines,
               rollsTwos,
             ]);
             expect(hitPointsOf(dealt, "wizard")).toBeLessThan(full ?? 0);
