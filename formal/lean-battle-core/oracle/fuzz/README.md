@@ -153,9 +153,10 @@ The other two test files of this folder, `laws-engine.test.mjs` and
 its Lean check passes. A new test file belongs in one of these two places.
 
 The caller's `DND_REPO` and `ORACLE_ENGINE` are replaced with checkout-local paths.
-Missing files, setup errors, nonzero children and zero or incomplete TAP summaries
-fail the route before any later file runs. Positive TAP counts identify executed
-file modules, not assertion counts, laws or completed battles. Deliberate faults
+A missing file or a setup error stops the route at once. A red file does not: every
+later file still runs, and the last lines name the red ones. A file is red when it
+exits nonzero or prints nothing, so each one has to end by saying what it checked.
+The count of files is not a count of assertions, laws or completed battles. Deliberate faults
 and hangs inside these fixtures must meet their own assertions; an unexpected
 runtime failure still fails the route. Existing 20/15/90-second and 80-answer-batch/
 40-automatic-operation allowances are unchanged.

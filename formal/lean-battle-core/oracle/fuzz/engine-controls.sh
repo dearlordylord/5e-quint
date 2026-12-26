@@ -9,12 +9,13 @@ logs=$(mktemp -d "$fuzz/.work/engine-controls/run.XXXXXXXX")
 export TMPDIR="$logs/tmp"
 mkdir -p "$TMPDIR"
 summary="$logs/steps.tsv"
+reason=""
 printf 'step\texit\n' > "$summary"
 finish() {
   code=$?
   trap - EXIT
   printf '%s\n' "$code" > "$logs/runner.exit"
-  printf 'Controls runner exit %s; durable evidence: %s\n' "$code" "$logs"
+  printf 'Controls runner exit %s%s; durable evidence: %s\n' "$code" "${reason:+; $reason}" "$logs"
   exit "$code"
 }
 trap finish EXIT
@@ -27,7 +28,7 @@ run() {
   if "$@" > "$logs/$name.log" 2>&1; then code=0; else code=$?; fi
   printf '%s\t%s\n' "$name" "$code" >> "$summary"
   cat "$logs/$name.log"
-  if (( code != 0 )); then return "$code"; fi
+  if (( code != 0 )); then reason="step $name failed"; return "$code"; fi
 }
 export DND_REPO="$repo"
 export ORACLE_ENGINE="$repo/formal/lean-battle-core/oracle/.engine/engine.mjs"
@@ -46,28 +47,39 @@ files=(
 )
 for file in "${files[@]}"; do
   if [[ ! -s "$fuzz/$file" ]]; then
-    printf 'Missing nonempty control: %s\n' "$file" > "$logs/preflight.log"
+    reason="missing or empty control $file"
+    printf 'Missing or empty control: %s\n' "$file" | tee "$logs/preflight.log"
     printf 'preflight\t66\n' >> "$summary"
     exit 66
   fi
 done
 run node-version pnpm exec node --version
-[[ $(cat "$logs/node-version.log") =~ ^v24\. ]] || exit 65
+[[ $(cat "$logs/node-version.log") =~ ^v24\. ]] || { reason="Node 24 is required"; exit 65; }
 run pnpm-version pnpm --version
 run head git rev-parse HEAD
 sha256sum "${files[@]/#/$fuzz/}" > "$logs/control-inputs.sha256"
 run bundle bash formal/lean-battle-core/oracle/setup-ts.sh
-[[ -s "$ORACLE_ENGINE" ]] || exit 66
+[[ -s "$ORACLE_ENGINE" ]] || { reason="the engine was not built"; exit 66; }
 run port bash -c 'cd formal/lean-battle-core && python3 tools/port/port.py --generate'
 mkdir -p "$fuzz/.work"
 run pool bash -c 'cd formal/lean-battle-core && python3 oracle/fuzz/pool.py oracle/fuzz/.work/pool.json'
-[[ -s "$fuzz/.work/pool.json" ]] || exit 66
+[[ -s "$fuzz/.work/pool.json" ]] || { reason="the pool was not written"; exit 66; }
+# A red check does not hide the ones after it: all of them run, and the last line names the red ones.
+red=()
 for file in "${files[@]}"; do
   name=${file%.test.mjs}
-  run "$name" pnpm exec node --test --test-reporter=tap --test-concurrency=1 "$fuzz/$file"
-  if ! awk '/^# tests [0-9]+$/ {tests=$3;seenTests=1} /^# pass [0-9]+$/ {passed=$3;seenPass=1} /^# fail [0-9]+$/ {failed=$3;seenFail=1} /^# cancelled [0-9]+$/ {cancelled=$3;seenCancelled=1} END {exit !(seenTests && seenPass && seenFail && seenCancelled && tests>0 && passed>0 && failed==0 && cancelled==0)}' "$logs/$name.log"; then
-    printf '%s-tap-count\t65\n' "$name" >> "$summary"
-    exit 65
+  if ! run "$name" pnpm exec node "$fuzz/$file"; then
+    red+=("$name")
+  # Every control ends by saying what it checked. `node --test` would not notice an emptied file:
+  # it counts a file without tests as one passed test.
+  elif [[ ! -s "$logs/$name.log" ]]; then
+    printf '%s-no-report\t65\n' "$name" >> "$summary"
+    red+=("$name")
   fi
 done
-printf 'Completed %s explicit control files.\n' "${#files[@]}" > "$logs/completed.txt"
+reason=""
+if (( ${#red[@]} )); then
+  reason="${#red[@]} of ${#files[@]} control files red: ${red[*]}"
+  exit 1
+fi
+printf 'Completed %s explicit control files.\n' "${#files[@]}" | tee "$logs/completed.txt"
