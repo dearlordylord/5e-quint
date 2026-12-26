@@ -739,7 +739,7 @@ function createRuntimeRouteDriver() {
         appendFinalizationRoute(session);
       },
       doRejectStaleInitialManifest: () => {
-        submitCreationFillBatch(session, {
+        submitRejectedFillBatch(session, "staleRevision", {
           fills: initialManifestFills(session.holes),
           owner: "characterDraft",
           expectedRevision: draftRevision(999),
@@ -751,7 +751,7 @@ function createRuntimeRouteDriver() {
         });
       },
       doRejectDuplicateLanguage: () => {
-        submitCreationFillBatch(session, {
+        submitRejectedFillBatch(session, "invalidChoice", {
           fills: [
             choiceFill(
               choiceHoleByDraftPath(session.holes, "draft.languages"),
@@ -762,13 +762,13 @@ function createRuntimeRouteDriver() {
         });
       },
       doRejectDuplicateFill: () => {
-        submitCreationFillBatch(session, {
+        submitRejectedFillBatch(session, "duplicateFill", {
           fills: duplicateLanguageHoleFills(session.holes),
           owner: "characterDraft",
         });
       },
       doRejectTooFewLanguages: () => {
-        submitCreationFillBatch(session, {
+        submitRejectedFillBatch(session, "tooFewChoices", {
           fills: [
             choiceFill(
               choiceHoleByDraftPath(session.holes, "draft.languages"),
@@ -779,19 +779,19 @@ function createRuntimeRouteDriver() {
         });
       },
       doRejectWrongKindPrimaryClass: () => {
-        submitCreationFillBatch(session, {
+        submitRejectedFillBatch(session, "wrongFillKind", {
           fills: [wrongKindAbilityScoreFill()],
           owner: "characterDraft",
         });
       },
       doRejectClosedInitialProgressionHole: () => {
-        submitCreationFillBatch(session, {
+        submitRejectedFillBatch(session, "unknownHole", {
           fills: closedInitialProgressionHoleFills(),
           owner: "creationHoleFrontier",
         });
       },
       doRejectUnknownLoadoutArmor: () => {
-        submitCreationFillBatch(session, {
+        submitRejectedFillBatch(session, "unknownHole", {
           fills: [choiceFillForKnownProtocolLoadoutArmor(["worn"])],
           owner: "creationHoleFrontier",
         });
@@ -800,6 +800,20 @@ function createRuntimeRouteDriver() {
       getState: (): RouteProjection => ({ route: session.route }),
     };
   });
+}
+
+function submitRejectedFillBatch(
+  session: RouteReducerSession,
+  code: string,
+  batch: Parameters<typeof submitCreationFillBatch>[1],
+): void {
+  const { draft } = session;
+  const result = submitCreationFillBatch(session, batch);
+  if (result.tag !== "rejected") {
+    throw new Error(`Expected a rejection with ${code}, got ${result.tag}.`);
+  }
+  expect(result.issues.map((issue) => issue.code)).toEqual([code]);
+  expect(result.draft).toEqual(draft);
 }
 
 function createCompletedReducerRouteDriver<
