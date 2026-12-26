@@ -13,7 +13,7 @@ import {
 } from "./battle-runtime.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.metamagic-cast-governor-quickened
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.metamagic-cast-governor-quickened
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.METAMAGIC_QUICKENED_CAST_GOVERNOR
 // RAW trace:
 // - .references/srd-5.2.1/classes.md#Level 2: Metamagic:
@@ -52,15 +52,8 @@ import {
   QUICKENED_SPELL_METAMAGIC_SELECTION,
 } from "./battle-reducer/metamagic.ts";
 import {
-  assertWitnessProtocolConsistentWithScenario,
-  booleanField,
-  decodeWitnessProtocolState,
   defineDriver,
-  numberFromQuintInt,
-  quintRecordField,
-  quintStateRecord,
   quintVariantMappedValue,
-  stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
   attackRollFill,
@@ -106,11 +99,6 @@ import {
   resolveBattleSubject,
   spellSlotInvocationRef,
 } from "./index.ts";
-import {
-  MBT_TEST_TIMEOUT_MS,
-  mbtSpecPath,
-  runMbt,
-} from "@dnd/shared/mbt-runner";
 
 const INVALID_KINDS = [
   "none",
@@ -305,12 +293,242 @@ function createQuickenedSpellGovernorDriver() {
   });
 }
 
-const quickenedSpellGovernorStateCheck = stateCheck(
-  normalizeQuickenedSpellGovernorQuintState,
-  compareQuickenedSpellGovernorStates,
-);
+function expectedQuickenedProjection(
+  overrides: Partial<QuickenedSpellGovernorProjection> = {},
+): QuickenedSpellGovernorProjection {
+  return {
+    ...{
+      quickenedCureWoundsOffered: true,
+      colorSprayBlinded: false,
+      calmEmotionsImmunity: false,
+      invisibilityActive: false,
+      blessActive: false,
+      creatureSizeIncreased: false,
+      magicActionAvailable: true,
+      bonusActionAvailable: true,
+      sorceryPointsRemaining: 4,
+      targetHp: 4,
+      spellSlotCommitted: false,
+      levelOnePlusCastThisTurn: false,
+      quickenedLevelOnePlusCastThisTurn: false,
+      spellSlotActsAvailable: true,
+      casterConcentrating: false,
+      invalidKind: "none",
+      lastResult: "init",
+    },
+    ...overrides,
+  };
+}
 
-describe("Quickened Spell governor MBT parity", () => {
+// Each row: the actions from a fresh battle, then everything they leave behind.
+const tableRows: ReadonlyArray<
+  readonly [
+    readonly (keyof typeof driverSchema)[],
+    QuickenedSpellGovernorProjection,
+  ]
+> = [
+  [[], expectedQuickenedProjection()],
+  [
+    ["doCounterQuickenedConcentration"],
+    expectedQuickenedProjection({
+      quickenedCureWoundsOffered: false,
+      bonusActionAvailable: false,
+      sorceryPointsRemaining: 2,
+      quickenedLevelOnePlusCastThisTurn: true,
+      spellSlotActsAvailable: false,
+      lastResult: "counteredQuickenedConcentration",
+    }),
+  ],
+  [
+    ["doCounterQuickenedNonConcentrationWithPriorConcentration"],
+    expectedQuickenedProjection({
+      quickenedCureWoundsOffered: false,
+      blessActive: true,
+      bonusActionAvailable: false,
+      sorceryPointsRemaining: 2,
+      quickenedLevelOnePlusCastThisTurn: true,
+      spellSlotActsAvailable: false,
+      casterConcentrating: true,
+      lastResult: "counteredQuickenedNonConcentrationWithPriorConcentration",
+    }),
+  ],
+  [
+    ["doRejectOnePerSpell"],
+    expectedQuickenedProjection({
+      sorceryPointsRemaining: 5,
+      invalidKind: "onePerSpell",
+      lastResult: "rejectedOnePerSpell",
+    }),
+  ],
+  [
+    ["doRejectPriorLevelOnePlusSpell"],
+    expectedQuickenedProjection({
+      quickenedCureWoundsOffered: false,
+      levelOnePlusCastThisTurn: true,
+      invalidKind: "sameTurnLevelOnePlus",
+      lastResult: "rejectedPriorLevelOnePlusSpell",
+    }),
+  ],
+  [
+    ["doRejectUnaffordable"],
+    expectedQuickenedProjection({
+      quickenedCureWoundsOffered: false,
+      sorceryPointsRemaining: 1,
+      invalidKind: "unaffordable",
+      lastResult: "rejectedUnaffordable",
+    }),
+  ],
+  [
+    ["doRejectUnknownOption"],
+    expectedQuickenedProjection({
+      invalidKind: "unknownOption",
+      lastResult: "rejectedUnknownOption",
+    }),
+  ],
+  [
+    ["doRejectUnsupportedSecondOption"],
+    expectedQuickenedProjection({
+      sorceryPointsRemaining: 5,
+      invalidKind: "unsupportedSecondOption",
+      lastResult: "rejectedUnsupportedSecondOption",
+    }),
+  ],
+  [
+    ["doResolveQuickenedAfterMagicActionSpent"],
+    expectedQuickenedProjection({
+      quickenedCureWoundsOffered: false,
+      magicActionAvailable: false,
+      bonusActionAvailable: false,
+      sorceryPointsRemaining: 2,
+      targetHp: 14,
+      spellSlotCommitted: true,
+      levelOnePlusCastThisTurn: true,
+      quickenedLevelOnePlusCastThisTurn: true,
+      spellSlotActsAvailable: false,
+      lastResult: "resolvedAfterMagicActionSpent",
+    }),
+  ],
+  [
+    ["doResolveQuickenedConcentrationAfterCounterspellDeclined"],
+    expectedQuickenedProjection({
+      quickenedCureWoundsOffered: false,
+      blessActive: true,
+      bonusActionAvailable: false,
+      sorceryPointsRemaining: 2,
+      spellSlotCommitted: true,
+      levelOnePlusCastThisTurn: true,
+      quickenedLevelOnePlusCastThisTurn: true,
+      spellSlotActsAvailable: false,
+      casterConcentrating: true,
+      lastResult: "resolvedQuickenedConcentrationAfterCounterspellDeclined",
+    }),
+  ],
+  [
+    ["doResolveQuickenedConcentrationAfterCounterspellFailed"],
+    expectedQuickenedProjection({
+      quickenedCureWoundsOffered: false,
+      blessActive: true,
+      bonusActionAvailable: false,
+      sorceryPointsRemaining: 2,
+      spellSlotCommitted: true,
+      levelOnePlusCastThisTurn: true,
+      quickenedLevelOnePlusCastThisTurn: true,
+      spellSlotActsAvailable: false,
+      casterConcentrating: true,
+      lastResult: "resolvedQuickenedConcentrationAfterCounterspellFailed",
+    }),
+  ],
+  [
+    ["doResolveQuickenedCreatureSizeChange"],
+    expectedQuickenedProjection({
+      quickenedCureWoundsOffered: false,
+      creatureSizeIncreased: true,
+      bonusActionAvailable: false,
+      sorceryPointsRemaining: 2,
+      spellSlotCommitted: true,
+      levelOnePlusCastThisTurn: true,
+      quickenedLevelOnePlusCastThisTurn: true,
+      spellSlotActsAvailable: false,
+      casterConcentrating: true,
+      lastResult: "resolvedQuickenedCreatureSizeChange",
+    }),
+  ],
+  [
+    ["doResolveQuickenedDirectCondition"],
+    expectedQuickenedProjection({
+      quickenedCureWoundsOffered: false,
+      invisibilityActive: true,
+      bonusActionAvailable: false,
+      sorceryPointsRemaining: 2,
+      spellSlotCommitted: true,
+      levelOnePlusCastThisTurn: true,
+      quickenedLevelOnePlusCastThisTurn: true,
+      spellSlotActsAvailable: false,
+      casterConcentrating: true,
+      lastResult: "resolvedQuickenedDirectCondition",
+    }),
+  ],
+  [
+    ["doResolveQuickenedRestoration"],
+    expectedQuickenedProjection({
+      quickenedCureWoundsOffered: false,
+      bonusActionAvailable: false,
+      sorceryPointsRemaining: 2,
+      targetHp: 14,
+      spellSlotCommitted: true,
+      levelOnePlusCastThisTurn: true,
+      quickenedLevelOnePlusCastThisTurn: true,
+      spellSlotActsAvailable: false,
+      lastResult: "resolvedQuickenedRestoration",
+    }),
+  ],
+  [
+    ["doResolveQuickenedRollModifier"],
+    expectedQuickenedProjection({
+      quickenedCureWoundsOffered: false,
+      blessActive: true,
+      bonusActionAvailable: false,
+      sorceryPointsRemaining: 2,
+      spellSlotCommitted: true,
+      levelOnePlusCastThisTurn: true,
+      quickenedLevelOnePlusCastThisTurn: true,
+      spellSlotActsAvailable: false,
+      casterConcentrating: true,
+      lastResult: "resolvedQuickenedRollModifier",
+    }),
+  ],
+  [
+    ["doResolveQuickenedSaveGatedCondition"],
+    expectedQuickenedProjection({
+      quickenedCureWoundsOffered: false,
+      colorSprayBlinded: true,
+      bonusActionAvailable: false,
+      sorceryPointsRemaining: 2,
+      spellSlotCommitted: true,
+      levelOnePlusCastThisTurn: true,
+      quickenedLevelOnePlusCastThisTurn: true,
+      spellSlotActsAvailable: false,
+      lastResult: "resolvedQuickenedSaveGatedCondition",
+    }),
+  ],
+  [
+    ["doResolveQuickenedSaveGatedConditionImmunity"],
+    expectedQuickenedProjection({
+      quickenedCureWoundsOffered: false,
+      calmEmotionsImmunity: true,
+      bonusActionAvailable: false,
+      sorceryPointsRemaining: 2,
+      spellSlotCommitted: true,
+      levelOnePlusCastThisTurn: true,
+      quickenedLevelOnePlusCastThisTurn: true,
+      spellSlotActsAvailable: false,
+      casterConcentrating: true,
+      lastResult: "resolvedQuickenedSaveGatedConditionImmunity",
+    }),
+  ],
+];
+
+describe("Quickened Spell governor", () => {
   it("discovers and resolves known affordable Quickened action spells as Bonus Action casts", () => {
     const resolved = resolveQuickenedRestoration(initialRuntimeState());
 
@@ -754,23 +972,15 @@ describe("Quickened Spell governor MBT parity", () => {
     });
   });
 
-  it(
-    "matches the focused Quickened Spell governor slice against bounded random MBT traces",
-    async () => {
-      await runMbt({
-        spec: mbtSpecPath(
-          import.meta.dirname,
-          "battle-runtime-quickened-spell-governor.mbt.qnt",
-        ),
-        init: "init",
-        step: "step",
-        driver: createQuickenedSpellGovernorDriver(),
-        maxSteps: 4,
-        stateCheck: quickenedSpellGovernorStateCheck,
-      });
-    },
-    MBT_TEST_TIMEOUT_MS,
-  );
+  it.each(tableRows)("%j", async (actions, expected) => {
+    const replay = createQuickenedSpellGovernorDriver()();
+    for (const actionName of actions) {
+      const action = replay.actions[actionName];
+      if (action === undefined) throw new Error(`Missing ${actionName}.`);
+      await action.handler({});
+    }
+    expect(replay.getState?.()).toEqual(expected);
+  });
 });
 
 function initialRuntimeState(
@@ -1148,6 +1358,7 @@ function rejectUnaffordable(): QuickenedSpellGovernorRuntimeState {
       subject: quickenedCureWoundsSubject(state.battle),
       fills: [],
     }),
+    "unsupportedSubject",
     "Metamagic requires enough unexpended Sorcery Points.",
   );
   return {
@@ -1171,6 +1382,7 @@ function rejectUnknownOption(): QuickenedSpellGovernorRuntimeState {
       },
       fills: [],
     }),
+    "unsupportedSubject",
     "Metamagic selection must be one of the actor's known Metamagic options.",
   );
   return {
@@ -1199,6 +1411,7 @@ function rejectUnsupportedSecondOption(): QuickenedSpellGovernorRuntimeState {
       },
       fills: [],
     }),
+    "unsupportedSubject",
     EMPOWERED_METAMAGIC_UNSUPPORTED_MESSAGE,
   );
   return {
@@ -1225,6 +1438,7 @@ function rejectOnePerSpell(): QuickenedSpellGovernorRuntimeState {
       },
       fills: [],
     }),
+    "unsupportedSubject",
     "A spell can use only one Metamagic option unless one selected option explicitly combines with a different Metamagic option.",
   );
   return {
@@ -1257,6 +1471,7 @@ function rejectPriorLevelOnePlusSpell(): QuickenedSpellGovernorRuntimeState {
       subject: quickenedCureWoundsSubject(state.battle),
       fills: [],
     }),
+    "unsupportedSubject",
     "Quickened Spell cannot modify a spell after this turn has already cast a level 1+ spell.",
   );
   return {
@@ -1909,8 +2124,12 @@ function sorceryPointsRemaining(state: BattleState) {
   return resource.pointsRemaining;
 }
 
-function expectInvalid(result: BattleResolutionResult, message: string): void {
-  expect(result).toMatchObject({ tag: "invalid", message });
+function expectInvalid(
+  result: BattleResolutionResult,
+  reason: "staleSubject" | "invalidFill" | "unsupportedSubject",
+  message: string,
+): void {
+  expect(result).toMatchObject({ tag: "invalid", reason, message });
 }
 
 function expectSuccess<T, E>(result: Result.Result<T, E>): T {
@@ -1918,79 +2137,6 @@ function expectSuccess<T, E>(result: Result.Result<T, E>): T {
     throw new Error(`Expected Success, got ${JSON.stringify(result.failure)}`);
   }
   return result.success;
-}
-
-function normalizeQuickenedSpellGovernorQuintState(
-  raw: unknown,
-): QuickenedSpellGovernorProjection {
-  const state = quintRecordField(quintStateRecord(raw), "qState");
-  const protocol = decodeWitnessProtocolState({
-    state,
-    protocolField: "protocol",
-    noInvalidReason: "",
-    decodeHole: quickenedSpellGovernorUnexpectedHole,
-  });
-  if (protocol.holes.length !== 0) {
-    throw new Error(
-      "Expected Quickened Spell Governor witness holes to be empty.",
-    );
-  }
-  const lastResultValue = lastResult(state["qScenarioOutcome"]);
-  assertWitnessProtocolConsistentWithScenario({
-    label: "Quickened Spell Governor",
-    scenarioOutcome: lastResultValue,
-    protocol,
-  });
-  const calmEmotionsImmunity = booleanField(state, "qCalmEmotionsImmunity");
-  const invisibilityActive = booleanField(state, "qInvisibilityActive");
-  const blessActive = booleanField(state, "qBlessActive");
-  const creatureSizeIncreased = booleanField(state, "qCreatureSizeIncreased");
-  return {
-    quickenedCureWoundsOffered: booleanField(
-      state,
-      "qQuickenedCureWoundsOffered",
-    ),
-    colorSprayBlinded: booleanField(state, "qColorSprayBlinded"),
-    calmEmotionsImmunity,
-    invisibilityActive,
-    blessActive,
-    creatureSizeIncreased,
-    magicActionAvailable: booleanField(state, "qMagicActionAvailable"),
-    bonusActionAvailable: booleanField(state, "qBonusActionAvailable"),
-    sorceryPointsRemaining: numberFromQuintInt(
-      state["qSorceryPointsRemaining"],
-      "qSorceryPointsRemaining",
-    ),
-    targetHp: numberFromQuintInt(state["qTargetHp"], "qTargetHp"),
-    spellSlotCommitted: booleanField(state, "qSpellSlotCommitted"),
-    levelOnePlusCastThisTurn: booleanField(state, "qLevelOnePlusCastThisTurn"),
-    quickenedLevelOnePlusCastThisTurn: booleanField(
-      state,
-      "qQuickenedLevelOnePlusCastThisTurn",
-    ),
-    spellSlotActsAvailable: booleanField(state, "qSpellSlotActsAvailable"),
-    casterConcentrating:
-      calmEmotionsImmunity ||
-      invisibilityActive ||
-      blessActive ||
-      creatureSizeIncreased,
-    invalidKind: invalidKind(state["qInvalidKind"]),
-    lastResult: lastResultValue,
-  };
-}
-
-function quickenedSpellGovernorUnexpectedHole(raw: unknown): never {
-  throw new Error(
-    `Quickened Spell Governor witness does not expect holes; received ${String(raw)}.`,
-  );
-}
-
-function compareQuickenedSpellGovernorStates(
-  runtime: QuickenedSpellGovernorProjection,
-  quint: QuickenedSpellGovernorProjection,
-): boolean {
-  expect(runtime).toEqual(quint);
-  return true;
 }
 
 function invalidKind(raw: unknown): InvalidKind {

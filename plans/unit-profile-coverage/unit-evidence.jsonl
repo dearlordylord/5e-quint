@@ -500,7 +500,7 @@
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-level3-attack-movement-features.test.ts","tag":"deterministic-admission-projection","taskId":"L13UG-A18"},"unitId":"ranger_hunters_prey"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/hunters-prey-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"L3PUTB-07-RANGER-HUNTERS-PREY-RUNTIME"},"unitId":"ranger_hunters_prey"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-level3-attack-movement-features.test.ts","tag":"deterministic-admission-projection","taskId":"L13UG-A18"},"unitId":"rogue_steady_aim"}
-{"evidence":{"ownerPath":"packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts","tag":"selected-identity-replay","taskId":"L3PUTB-01-ROGUE-STEADY-AIM-RUNTIME"},"unitId":"rogue_steady_aim"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/rogue-steady-aim.test.ts","tag":"selected-identity-replay","taskId":"L3PUTB-01-ROGUE-STEADY-AIM-RUNTIME"},"unitId":"rogue_steady_aim"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-level3-attack-movement-features.test.ts","tag":"deterministic-admission-projection","taskId":"L13UG-A18"},"unitId":"wizard_potent_cantrip"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/potent-cantrip-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"L3PUTB-05"},"unitId":"wizard_potent_cantrip"}
 {"evidence":{"ownerPath":"packages/character-creation-runtime/src/index.test.ts","tag":"deterministic-admission-projection","taskId":"L3PUTB-07-RANGER-HUNTERS-PREY-RUNTIME"},"unitId":"ranger_hunters_prey"}

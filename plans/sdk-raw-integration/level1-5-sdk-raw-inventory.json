@@ -21751,7 +21751,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
+          "packages/battle-runtime/src/rogue-steady-aim.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-level3-attack-movement-features.test.ts"
         ]
       },

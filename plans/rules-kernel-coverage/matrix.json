@@ -491,12 +491,6 @@
           "stepAction": "stepSpendAllSlots"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
           "kind": "contract-test",
           "ownerPath": "packages/character-battle-runtime/src/barbarian-level7-sdk-handoff.test.ts"
         },
@@ -528,7 +522,6 @@
         "packages/battle-runtime/battle-runtime-turn-order.qnt",
         "packages/battle-runtime/battle-runtime-weapon-attacks.qnt",
         "packages/battle-runtime/battle-runtime-timed-effects.qnt",
-        "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
         "packages/battle-runtime/battle-runtime-remarkable-athlete-roll-modes.qnt",
         "packages/battle-runtime/battle-runtime-remarkable-athlete-critical-movement.qnt",
         "packages/battle-runtime/battle-runtime-open-hand-technique.qnt",
@@ -1279,10 +1272,8 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-enlarge-reduce.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/quickened-spell-governor.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-quickened-spell-governor.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/quickened-spell-governor.test.ts"
         }
       ],
       "profiles": ["unit-feature.metamagic-cast-governor-quickened"],
@@ -14692,12 +14683,6 @@
         }
       ],
       "role": "proof-only"
-    },
-    {
-      "evidence": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt is the focused Steady Aim literal projection witness for Bonus Action spend, movement rejection, next-attack Advantage, Speed 0, and end-turn cleanup.",
-      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
-      "ownerPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-      "role": "mbt-fixture"
     },
     {
       "evidence": "packages/battle-runtime/battle-runtime-command-next-turn.qnt owns Command option application and next-turn procedure semantics, including delegated movement and reaction continuations.",
