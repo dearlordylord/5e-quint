@@ -23,7 +23,6 @@ const rogueSteadyAimDriverSchema = {
   doRejectSecondAim: {},
   doAttackConsumesAdvantage: {},
   doEndTurnCleanup: {},
-  step: {},
 } as const;
 
 const selectedUnitIdentityReplays = [

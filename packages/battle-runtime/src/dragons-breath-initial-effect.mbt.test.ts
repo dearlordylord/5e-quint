@@ -125,7 +125,6 @@ const driverSchema = {
   },
   doEndCasterTurn: {},
   doBreakConcentration: {},
-  step: {},
 } as const;
 
 function createDragonsBreathInitialEffectDriver() {
@@ -151,7 +150,6 @@ function createDragonsBreathInitialEffectDriver() {
       doBreakConcentration: () => {
         state = breakDragonsBreathConcentration(state);
       },
-      step: () => {},
       getState: () => grantedAreaSaveDamageActionEffectProjection(state),
     };
   });

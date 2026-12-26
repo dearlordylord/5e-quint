@@ -31,7 +31,6 @@ const loadingDriverSchema = {
   doTrySameCrossbow: {},
   doUseUnarmedExtraAttack: {},
   doObserveFinishedAttack: {},
-  step: {},
 } as const;
 
 type LoadingProjection = {
@@ -106,7 +105,6 @@ function loadingDriver() {
         );
       },
       doObserveFinishedAttack: () => {},
-      step: () => {},
       getState: (): LoadingProjection => {
         const actionResources = state.currentTurnResources.actionResources;
         const continuation = actionResources.find(

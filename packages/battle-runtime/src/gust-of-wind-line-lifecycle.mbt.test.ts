@@ -130,7 +130,6 @@ const driverSchema = {
   doDiscoverDirectionChange: {},
   doChangeDirectionEast: {},
   doBreakConcentration: {},
-  step: {},
 } as const;
 
 function createGustOfWindLineDriver() {
@@ -176,7 +175,6 @@ function createGustOfWindLineDriver() {
       doBreakConcentration: () => {
         state = breakGustConcentration(state);
       },
-      step: () => {},
       getState: () => gustProjection(state),
     };
   });

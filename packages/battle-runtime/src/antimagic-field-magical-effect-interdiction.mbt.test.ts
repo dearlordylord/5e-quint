@@ -101,7 +101,6 @@ const antimagicMagicalEffectInterdictionDriverSchema = {
   doRejectSpellAreaDeliveryInsideAura: {},
   doRejectObjectContactDeliveryInsideAura: {},
   doRejectOtherMagicalEffectTargetInsideAura: {},
-  step: {},
 } as const;
 
 describe("Antimagic Field magical-effect interdiction MBT", () => {
@@ -188,7 +187,6 @@ function createAntimagicMagicalEffectInterdictionDriver() {
         projection = initProjection();
       },
       ...actionHandlers,
-      step: () => {},
       getState: () => projection,
     };
   });

@@ -123,7 +123,6 @@ const driverSchema = {
   doNoLongerInArea: {},
   doMoveWithDifficultTerrain: {},
   doRemoveArea: {},
-  step: {},
 } as const;
 
 function createWebRestraintHazardDriver() {
@@ -172,7 +171,6 @@ function createWebRestraintHazardDriver() {
       doRemoveArea: () => {
         state = removeArea(state);
       },
-      step: () => {},
       getState: () => webProjection(state),
     };
   });

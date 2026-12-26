@@ -210,7 +210,6 @@ const chainedAttackDriverSchema = {
   doResolveStep1AttackHit: {},
   doResolveStep1DuplicateDamageSlot1Limit: {},
   doResolveStep1DuplicateDamageSlot2AllowsLeap: {},
-  step: {},
 } as const;
 
 type ChainedAttackDriverAction = Exclude<
@@ -456,7 +455,6 @@ function createChainedAttackSequenceDriver() {
       doResolveStep1DuplicateDamageSlot2AllowsLeap: () => {
         state = resolveStep1DuplicateDamageSlot2AllowsLeap(state);
       },
-      step: () => {},
       getState: () => chainedAttackSequenceProjection(state),
     };
   });

@@ -242,7 +242,6 @@ const driverSchema = {
   doCastThaumaturgyCancelled: {},
   doBreakConcentration: {},
   doStutter: {},
-  step: {},
 } as const;
 
 function createRollModifierActiveEffectsDriver() {
@@ -298,7 +297,6 @@ function createRollModifierActiveEffectsDriver() {
         state = breakRollModifierConcentration(state);
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => rollModifierActiveEffectsProjection(state),
     };
   });
@@ -357,7 +355,6 @@ function createRollModifierRouteReplayDriver() {
         state = routeBreakConcentration(state);
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => rollModifierRouteProjection(state),
     };
   });

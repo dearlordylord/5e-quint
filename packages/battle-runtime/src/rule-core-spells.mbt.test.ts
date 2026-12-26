@@ -216,7 +216,6 @@ const driverSchema = {
   doReadiedSpellObjectTarget: {},
   doReadiedSpellObjectOutcomeReplay: {},
   doRejectReadiedSpellCreatureAndObjectTargets: {},
-  step: {},
 } as const;
 type RuleCoreSpellDriverAction = Exclude<
   keyof typeof driverSchema,
@@ -1112,7 +1111,6 @@ function createRuleCoreSpellDriver() {
       },
       doRejectReadiedSpellCreatureAndObjectTargets: () =>
         recordReadiedSpellTargetSelectionKind(true, true),
-      step: () => {},
       getState: () =>
         projectRuleCoreSpellState({
           state,

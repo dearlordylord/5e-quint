@@ -27,7 +27,6 @@ const actions = {
   init: {},
   rejectDuplicate: {},
   gainThree: {},
-  step: {},
 } as const;
 const projection = z.object({
   classLevel: z.coerce.number(),
@@ -91,7 +90,6 @@ test(
         },
         rejectDuplicate: () => apply(true, 1),
         gainThree: () => apply(false, 2),
-        step: () => {},
         getState: () => ({
           classLevel: classLevelForUnit(
             build.progression,

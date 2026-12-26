@@ -70,7 +70,6 @@ const driverSchema = {
   doAdmitUncoveredTarget: {},
   doResolveUncoveredHitRoll: {},
   doApplyUncoveredHitDamage: {},
-  step: {},
 } as const;
 
 function createDriver() {
@@ -98,7 +97,6 @@ function createDriver() {
       doApplyUncoveredHitDamage: () => {
         projection = projectScenario("uncovered-hit-damaged", 6);
       },
-      step: () => {},
       getState: () => projection,
     };
   });

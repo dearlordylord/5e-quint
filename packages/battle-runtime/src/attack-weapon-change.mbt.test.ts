@@ -62,7 +62,6 @@ const attackWeaponChangeDriverSchema = {
   doDropAfterAttack: {},
   doEndOwnTurn: {},
   doEndOtherTurn: {},
-  step: {},
 } as const;
 
 const longswordId = battleObjectId("main:weapon_longsword");
@@ -201,7 +200,6 @@ function createAttackWeaponChangeDriver() {
       doDropAfterAttack: () => changeAfter("drop"),
       doEndOwnTurn: () => endTurn(fighterId),
       doEndOtherTurn: () => endTurn(goblinId),
-      step: () => {},
       getState: () => projectAttackWeaponChange(state),
     };
   });

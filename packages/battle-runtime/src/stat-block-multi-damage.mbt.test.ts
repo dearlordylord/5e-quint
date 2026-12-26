@@ -106,7 +106,6 @@ const driverSchema = {
   doFillTargetChoice: {},
   doFillHitAttackRoll: {},
   doResolveRolledDamage: {},
-  step: {},
 } as const;
 
 function createStatBlockMultiDamageDriver() {
@@ -276,7 +275,6 @@ function createStatBlockMultiDamageDriverWithProjection<State>(
           routeOwner: "battleHitPoint",
         });
       },
-      step: () => {},
       getState: () => {
         const projection = projectStatBlockMultiDamageState({
           state,

@@ -172,7 +172,6 @@ const driverSchema = {
   doBreakConcentration: {},
   doExpireDuration: {},
   doStutter: {},
-  step: {},
 } as const;
 
 function createLevitatedCreatureLifecycleDriver() {
@@ -227,7 +226,6 @@ function createLevitatedCreatureLifecycleDriver() {
         state = expireLevitateDuration(state);
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => levitateCreatureProjection(state),
     };
   });

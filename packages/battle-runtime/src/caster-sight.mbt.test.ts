@@ -63,7 +63,6 @@ const driverSchema = {
     obscuredBy: mbtPickSchemas.stringLiteral(...OBSCURERS),
     sharedSurfaceContact: mbtPickSchemas.bool,
   },
-  step: {},
 } as const;
 
 type TriggerPicks = {
@@ -151,7 +150,6 @@ function createCasterSightDriver() {
       doTrigger: (picks: TriggerPicks) => {
         projection = { outcome: triggerOutcome(picks) };
       },
-      step: () => {},
       getState: () => projection,
     };
   });

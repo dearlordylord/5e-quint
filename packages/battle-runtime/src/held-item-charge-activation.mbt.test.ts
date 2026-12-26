@@ -36,7 +36,6 @@ const driverSchema = {
   doPayFirst: {},
   doRejectEarlierOccurrence: {},
   doPayNext: {},
-  step: {},
 } as const;
 
 function createDriver() {
@@ -115,7 +114,6 @@ function createDriver() {
         session = settle(pending, currentRoll);
         replayIndex = 4;
       },
-      step() {},
       getState() {
         const actor = actorState(session, actorId);
         const pool = actor.origin.heldItemChargePool;
@@ -179,7 +177,6 @@ const terminalDriverSchema = {
   doRestoreDestructionRoll: {},
   doRejectEarlierRoll: {},
   doSettleLastCharge: {},
-  step: {},
 } as const;
 
 function createTerminalDriver() {
@@ -314,7 +311,6 @@ function createTerminalDriver() {
         ).toBe("invalid");
         replayIndex = 4;
       },
-      step() {},
       getState() {
         const actor = actorState(session, actorId);
         const disposition = actor.origin.heldItemChargePool?.disposition;

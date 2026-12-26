@@ -123,7 +123,6 @@ const driverSchema = {
   doIncapacitated: {},
   doDurationExpiry: {},
   doReplacement: {},
-  step: {},
 } as const;
 
 function nextTurn(session: ReturnType<typeof castState>) {
@@ -278,7 +277,6 @@ function driver() {
       doReplacement: () => {
         projection = scenarioProjection("Replacement");
       },
-      step: () => {},
       getState: () => projection,
     };
   });

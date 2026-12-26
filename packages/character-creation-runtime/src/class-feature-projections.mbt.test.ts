@@ -86,7 +86,6 @@ const driverSchema = {
   init: {},
   doProjectMonkFocusAndUncannyMetabolism: {},
   doProjectSorcererFontAndMetamagic: {},
-  step: {},
 } as const;
 type ClassFeatureProjectionDriverAction = Exclude<
   keyof typeof driverSchema,
@@ -147,7 +146,6 @@ function createClassFeatureProjectionDriver() {
       doProjectSorcererFontAndMetamagic: () => {
         projection = projectSorcererFontAndMetamagic();
       },
-      step: () => {},
       getState: () => projection,
     };
   });

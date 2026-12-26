@@ -21,7 +21,6 @@ const adrenalineRushDriverSchema = {
   init: {},
   doAdrenalineRushDash: {},
   doRejectSecondDash: {},
-  step: {},
 } as const;
 
 const selectedUnitIdentityReplays = [

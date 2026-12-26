@@ -70,7 +70,6 @@ const driverSchema = {
   init: {},
   doApplyPrayerOfHealingRestBenefit: {},
   doRejectRecipientLongRestLockout: {},
-  step: {},
 } as const;
 type SpellRestBenefitDriverAction = Exclude<
   keyof typeof driverSchema,
@@ -133,7 +132,6 @@ function createSpellRestBenefitDriver() {
       doRejectRecipientLongRestLockout: () => {
         projection = projectPrayerOfHealingRecipientLockoutRejection();
       },
-      step: () => {},
       getState: () => projection,
     };
   });

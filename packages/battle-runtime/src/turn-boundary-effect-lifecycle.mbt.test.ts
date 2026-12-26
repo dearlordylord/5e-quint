@@ -257,14 +257,12 @@ const driverSchema = {
   doResolveTargetStartTurn: {},
   doDiscoverSourceNextTurn: {},
   doResolveSourceNextTurn: {},
-  step: {},
 } as const;
 
 const routeDriverSchema = {
   init: {},
   doResolveTargetStartTurn: {},
   doResolveSourceNextTurn: {},
-  step: {},
 } as const;
 
 const noOpenFrontier = {
@@ -755,7 +753,6 @@ function createTurnBoundaryLifecycleDriver() {
       doResolveSourceNextTurn: () => {
         state = resolveSourceNextTurn(state);
       },
-      step: () => {},
       getState: () => turnBoundaryLifecycleProjection(state),
     };
   });
@@ -779,7 +776,6 @@ function createTurnBoundaryRouteReplayDriver() {
       doResolveSourceNextTurn: () => {
         state = resolveSourceNextTurnRoute(state);
       },
-      step: () => {},
       getState: (): TurnBoundaryRouteProjection => ({
         surface: state.surface,
         route: state.route,
