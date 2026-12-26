@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { Schema } from "effect";
 import {
   failsSave,
   rollsSpellDamage,
@@ -6,6 +7,27 @@ import {
 import { SURFACES, Table } from "./damage-reaction-table.test-support.ts";
 
 async function startsMonsterBattle(table: Table, monster: string) {
+  const listed = await table.call("list_stat_blocks", {
+    query: monster.replace("stat_block_", "").replaceAll("_", " "),
+  });
+  const summary = Schema.decodeUnknownSync(
+    Schema.Struct({
+      statBlocks: Schema.Array(
+        Schema.Struct({
+          statBlockId: Schema.String,
+          size: Schema.Struct({
+            kind: Schema.String,
+            options: Schema.optionalKey(Schema.Array(Schema.String)),
+          }),
+          usesDependOnLair: Schema.Boolean,
+        }),
+      ),
+    }),
+  )(listed.json).statBlocks.find(({ statBlockId }) => statBlockId === monster);
+  if (summary === undefined)
+    throw new Error(`Missing offered monster ${monster}.`);
+  const [size] = summary.size.options ?? [];
+
   const started = await table.call("start_battle", {
     battleId: "battle:monster-lasting-spells",
     initiativeMode: "direct",
@@ -13,7 +35,9 @@ async function startsMonsterBattle(table: Table, monster: string) {
     initialCombatants: [
       {
         kind: "statBlock",
-        statBlockId: monster,
+        statBlockId: summary.statBlockId,
+        ...(summary.size.kind === "alternatives" ? { size } : {}),
+        ...(summary.usesDependOnLair ? { inLair: false } : {}),
         combatantId: "caster",
         initiative: 20,
         ammunitionStocks: [],
@@ -37,7 +61,7 @@ describe.each(SURFACES)("monster lasting spells on %s", (surface) => {
     {
       monster: "stat_block_cloud_giant",
       spell: "Fog Cloud",
-      kind: "anchoredPointOriginSphereArea",
+      kind: "persistentAreaTraitArea",
       expected: "heavilyObscured",
     },
     {
