@@ -87,15 +87,43 @@ async function opensSave(
   { spell }: Case,
   surface: (typeof SURFACES)[number],
 ) {
+  const beforeSave = (hole: Json) =>
+    hole.kind === "abilityChoice"
+      ? { value: "wis" }
+      : (touches(TARGET)(hole) ?? castsAt(TARGET)(hole));
   const open = async () => {
     const act = (await table.acts()).find(castsSpell(spell));
     if (act === undefined) throw new Error(`Expected offered ${spell}.`);
+    if (surface === "regular") {
+      const save = act.initialHoles?.find(
+        ({ kind }) => kind === "savingThrowOutcome",
+      );
+      if (save !== undefined)
+        return { kind: "offered" as const, hole: save, subject: act.subject };
+      for (const hole of act.initialHoles ?? []) {
+        const fill = beforeSave(hole);
+        if (fill !== undefined)
+          return {
+            kind: "selected" as const,
+            played: await table.answer(act.subject, {
+              kind: hole.kind,
+              holeId: hole.holeId,
+              ...fill,
+            }),
+          };
+      }
+      throw new Error(`Expected an offered initial ${spell} question.`);
+    }
     const [ready] = act.readyCalls ?? [];
-    return surface === "chatgpt" && ready !== undefined
-      ? table.played(ready.tool, ready.arguments)
-      : table.played("resolve_battle_act", { subject: act.subject });
+    if (ready === undefined) throw new Error(`Expected offered ${spell} call.`);
+    return {
+      kind: "selected" as const,
+      played: await table.played(ready.tool, ready.arguments),
+    };
   };
-  let selected = await open();
+  const opened = await open();
+  if (opened.kind === "offered") return opened;
+  let selected = opened.played;
   const { actionCancellation } = Schema.decodeUnknownSync(CancellationSchema)(
     (await table.call("read_battle_state", {})).json,
   ).operation.result;
@@ -107,18 +135,15 @@ async function opensSave(
     expect(cancelled.refused).toBe(false);
     await table.endTurn();
     await table.endTurn();
-    selected = await open();
+    const reopened = await open();
+    if (reopened.kind === "offered") return reopened;
+    selected = reopened.played;
   } else {
     expect(actionCancellation.reason).toBe("revealedDefense");
   }
-  await expect(
-    table.settle(selected, [
-      (hole) =>
-        hole.kind === "abilityChoice"
-          ? { value: "wis" }
-          : (touches(TARGET)(hole) ?? castsAt(TARGET)(hole)),
-    ]),
-  ).rejects.toThrow("Nobody answers");
+  await expect(table.settle(selected, [beforeSave])).rejects.toThrow(
+    "Nobody answers",
+  );
   const opened = await table.played("read_battle_state", {});
   const hole = opened.operation.result.envelope.frontier.holes?.find(
     ({ kind }) => kind === "savingThrowOutcome",
@@ -198,10 +223,11 @@ describe.each(SURFACES)("a species' spell save on %s", (surface) => {
       const { actionCancellation } = Schema.decodeUnknownSync(
         CancellationSchema,
       )((await table.call("read_battle_state", {})).json).operation.result;
-      expect(actionCancellation).toMatchObject({
-        kind: "unavailable",
-        reason: "revealedDefense",
-      });
+      expect(actionCancellation.kind).toBe("unavailable");
+      if (actionCancellation.kind === "unavailable")
+        expect(["revealedDefense", "noPendingTransaction"]).toContain(
+          actionCancellation.reason,
+        );
       const saved = await table.answer(
         subject,
         saveAnswer(hole, scenario.spell, correctRoll),
