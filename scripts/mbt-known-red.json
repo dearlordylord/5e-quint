@@ -7,24 +7,8 @@
   },
   {
     "file": "packages/battle-runtime/src/dragonborn-breath-weapon-runtime.mbt.test.ts",
-    "test": "Dragonborn Breath Weapon runtime > replays paid Ready children before and between marked damage Reactions",
+    "test": "Marked secondary damage replays > replays paid Ready children before and between marked damage Reactions",
     "issue": 1471
-  },
-  {
-    "file": "packages/battle-runtime/src/dragonborn-breath-weapon-runtime.mbt.test.ts",
-    "test": "Dragonborn Breath Weapon runtime > resolves Dexterity saves, rolls selected ancestry damage, and spends one use",
-    "issue": 1440
-  },
-  {
-    "file": "packages/battle-runtime/src/dragonborn-breath-weapon-runtime.mbt.test.ts",
-    "test": "Dragonborn Breath Weapon runtime > restores the Cleave decision after the marked secondary settles without a Reaction",
-    "issue": 1440
-  },
-  {
-    "file": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-    "test": "Level 1 spatial witness selected identity replay QNT parity > replays deterministic QNT parity",
-    "issue": 1440,
-    "onlySomeSeeds": true
   },
   {
     "file": "packages/battle-runtime/src/reaction-interrupt-routes.mbt.test.ts",
@@ -42,17 +26,6 @@
     "file": "packages/battle-runtime/src/reducer-route-connectors.mbt.test.ts",
     "test": "battle reducer route connector MBT > routes weapon Attack skeleton replay through the shared reducer surface",
     "issue": 1516,
-    "onlySomeSeeds": true
-  },
-  {
-    "file": "packages/battle-runtime/src/zero-hit-point-mid-resolution.mbt.test.ts",
-    "test": "zero-Hit-Point mid-resolution MBT parity > does not route readied-spell concentration cleanup as Spell Effect teardown",
-    "issue": 1440
-  },
-  {
-    "file": "packages/battle-runtime/src/zero-hit-point-mid-resolution.mbt.test.ts",
-    "test": "zero-Hit-Point mid-resolution MBT parity > observes the copied zero-Hit-Point qRoute through public reducer entrypoints",
-    "issue": 1440,
     "onlySomeSeeds": true
   }
 ]
