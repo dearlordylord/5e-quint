@@ -3,17 +3,12 @@ import { battleProcedureExecutionRefForTest } from "./battle-runtime.test-suppor
 import { describe, expect, it } from "vitest";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanValue,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
   mbtPickSchemas,
-  mbtTraceCount,
   numberFromQuintInt,
   quintVariantTag,
   quintVariantValue,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
@@ -35,6 +30,11 @@ import {
   trueFormRuntimeState,
   type SpellShapeShiftedFormActiveEffect,
 } from "./index.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const syntheticShapeCasterId = combatantId("synthetic-shape-caster");
 const syntheticShapeTargetId = combatantId("synthetic-shape-target");
@@ -257,7 +257,7 @@ describe("Moonbeam movable zone MBT parity", () => {
   it(
     "matches the TS reducer slice against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-moonbeam-movable-zone.mbt.qnt",
@@ -265,9 +265,7 @@ describe("Moonbeam movable zone MBT parity", () => {
         init: "init",
         step: "step",
         driver: createMoonbeamMovableZoneDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(6),
+        maxSteps: 6,
         stateCheck: persistentAreaSaveDamageMovableZoneStateCheck,
       });
     },

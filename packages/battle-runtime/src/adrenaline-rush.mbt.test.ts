@@ -4,18 +4,18 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   adrenalineRushStateCheck,
   createAdrenalineRushDriver,
   createAdrenalineRushRouteDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   reducerRoutedAdrenalineRushStateCheck,
-  run,
   runSelectedUnitIdentityReplay,
   type AdrenalineRushSelectedUnitIdentityReplay,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const adrenalineRushDriverSchema = {
   init: {},
@@ -72,7 +72,7 @@ describe("Adrenaline Rush MBT", () => {
   it(
     "replays Orc Adrenaline Rush Bonus Action Dash and Temporary Hit Points",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-adrenaline-rush.mbt.qnt",
@@ -80,9 +80,7 @@ describe("Adrenaline Rush MBT", () => {
         init: "init",
         step: "step",
         driver: createAdrenalineRushDriver(adrenalineRushDriverSchema),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(2),
+        maxSteps: 2,
         stateCheck: adrenalineRushStateCheck,
       });
     },
@@ -92,7 +90,7 @@ describe("Adrenaline Rush MBT", () => {
   it(
     "routes Orc Adrenaline Rush through reducer owners",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-adrenaline-rush.route.mbt.qnt",
@@ -100,9 +98,7 @@ describe("Adrenaline Rush MBT", () => {
         init: "init",
         step: "step",
         driver: createAdrenalineRushRouteDriver(adrenalineRushDriverSchema),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(2),
+        maxSteps: 2,
         stateCheck: reducerRoutedAdrenalineRushStateCheck,
       });
     },

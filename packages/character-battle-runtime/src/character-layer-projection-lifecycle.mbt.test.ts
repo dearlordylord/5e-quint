@@ -2,7 +2,6 @@ import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.
 import { movementFeet } from "@dnd/shared/types";
 // KERNEL-COVERAGE: parity-witness CHARACTER.LIFECYCLE.LAYER_PROJECTION
 import { statBlockId, unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import * as path from "node:path";
 
 import {
   battleId,
@@ -55,8 +54,13 @@ import {
   buildUnitCatalog,
   srdUnitCollection,
 } from "@dnd/surface/surface/unit-catalog";
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
+import { defineDriver, stateCheck } from "@firfi/quint-connect";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import {
   characterSheetBattleInit,
@@ -154,21 +158,23 @@ const lifecycleStateCheck = stateCheck(
 );
 
 describe("Character layer projection lifecycle deterministic QNT replay", () => {
-  it("replays Draft to Build to Sheet to battle runtime to settlement", async () => {
-    await run({
-      spec: path.resolve(
-        import.meta.dirname,
-        "../character-layer-projection-lifecycle.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createLifecycleDriver(),
-      backend: "typescript",
-      nTraces: 1,
-      maxSteps: lifecycleReplayStepCount,
-      stateCheck: lifecycleStateCheck,
-    });
-  }, 120_000);
+  it(
+    "replays Draft to Build to Sheet to battle runtime to settlement",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "character-layer-projection-lifecycle.mbt.qnt",
+        ),
+        init: "init",
+        step: "step",
+        driver: createLifecycleDriver(),
+        maxSteps: lifecycleReplayStepCount,
+        stateCheck: lifecycleStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 });
 
 function createLifecycleDriver() {

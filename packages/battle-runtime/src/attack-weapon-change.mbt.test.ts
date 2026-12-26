@@ -4,16 +4,11 @@
 import { canSpendAction } from "@dnd/shared-algebras/action-economy-algebra";
 import { describe, expect, it } from "vitest";
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanField,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   quintField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
@@ -36,6 +31,11 @@ import { loadoutWeaponIsStowed } from "./battle-reducer/character-effective-load
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import type { CombatantId } from "./identity.ts";
 import { resolveBattleSubject } from "./index.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const WEAPON_CUSTODIES = [
   "HeldWeapon",
@@ -242,7 +242,7 @@ describe("Attack weapon change MBT", () => {
   it(
     "equips or unequips one weapon before or after each attack, across turns",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-attack-weapon-change.mbt.qnt",
@@ -250,10 +250,7 @@ describe("Attack weapon change MBT", () => {
         init: "init",
         step: "step",
         driver: createAttackWeaponChangeDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(10),
+        maxSteps: 10,
         stateCheck: attackWeaponChangeStateCheck,
       });
     },

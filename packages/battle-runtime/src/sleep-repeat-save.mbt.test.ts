@@ -7,19 +7,14 @@ import { sameBattleSubject } from "./battle-subjects.ts";
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanField,
   decodeReducerRoute,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   quintField,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
   type ReducerRouteEvent,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
@@ -32,6 +27,11 @@ import {
   movementFeet,
   proficiencyBonus,
 } from "@dnd/shared/types";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import { battleActsWithReducerRouteEvents } from "./battle-act-composition.ts";
@@ -394,7 +394,7 @@ describe("Sleep repeat-save MBT parity", () => {
   it(
     "replays Sleep pending repeat-save lifecycle and concentration cleanup",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-sleep-repeat-save.mbt.qnt",
@@ -402,9 +402,7 @@ describe("Sleep repeat-save MBT parity", () => {
         init: "init",
         step: "step",
         driver: createSleepRepeatSaveDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(4),
+        maxSteps: 4,
         stateCheck: sleepRepeatSaveStateCheck,
       });
     },
@@ -414,7 +412,7 @@ describe("Sleep repeat-save MBT parity", () => {
   it(
     "replays Sleep repeat-save qRoute through public reducer route events",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-sleep-repeat-save.route.mbt.qnt",
@@ -422,9 +420,7 @@ describe("Sleep repeat-save MBT parity", () => {
         init: "init",
         step: "step",
         driver: createSleepRepeatSavePublicRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(5),
+        maxSteps: 5,
         stateCheck: sleepRepeatSaveRouteStateCheck,
       });
     },

@@ -2,14 +2,13 @@
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay B12-LEVEL2-PROTECTION-SPELL-IDENTITY-BATCH prayer_of_healing
 // UNIT-IDENTITY-REPLAY: B12-LEVEL2-PROTECTION-SPELL-IDENTITY-BATCH prayer_of_healing doApplyPrayerOfHealingRestBenefit doRejectRecipientLongRestLockout
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import * as path from "node:path";
 
 import {
   creationChoiceOptionId,
   finalizeCharacterDraft,
   type CharacterBuild,
 } from "@dnd/character-creation-runtime";
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
+import { defineDriver, stateCheck } from "@firfi/quint-connect";
 import {
   buildUnitCatalog,
   srdUnitCollection,
@@ -17,6 +16,11 @@ import {
 import { DieRollResult, Hp, spellSlotLevel } from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import {
@@ -174,21 +178,23 @@ describe("Character Sheet Spell Rest Benefit deterministic QNT replay", () => {
     }
   });
 
-  it("replays Prayer of Healing slot spend, Short Rest benefit, healing, and lockout", async () => {
-    await run({
-      spec: path.resolve(
-        import.meta.dirname,
-        "../character-sheet-spell-rest-benefit-application.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createSpellRestBenefitDriver(),
-      backend: "typescript",
-      nTraces: 1,
-      maxSteps: spellRestBenefitReplayStepCount,
-      stateCheck: spellRestBenefitStateCheck,
-    });
-  }, 120_000);
+  it(
+    "replays Prayer of Healing slot spend, Short Rest benefit, healing, and lockout",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "character-sheet-spell-rest-benefit-application.mbt.qnt",
+        ),
+        init: "init",
+        step: "step",
+        driver: createSpellRestBenefitDriver(),
+        maxSteps: spellRestBenefitReplayStepCount,
+        stateCheck: spellRestBenefitStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 });
 
 function initialProjection(): SpellRestBenefitProjection {

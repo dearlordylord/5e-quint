@@ -21,18 +21,13 @@ import { movementFeet } from "@dnd/shared/types";
 import { describe, expect, it } from "vitest";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   defineDriver,
   decodeWitnessProtocolState,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   quintStateRecord,
   quintVariantTag,
   quintRecordField,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { parseBattleSpellEffectLevel } from "./battle-reducer/spells-effective-level.ts";
@@ -74,6 +69,11 @@ import {
 } from "./index.ts";
 import type { BattleStoredLightEmitterTemplate } from "./battle-state-execution.ts";
 import { tickDurationEffects } from "./battle-reducer/turn-boundary-lifecycle.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 type LastResult =
   | "init"
@@ -222,7 +222,7 @@ describe("Magical Darkness point-origin lifecycle MBT parity", () => {
   it(
     "matches the focused magical Darkness point-origin lifecycle against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-magical-darkness-point-origin-lifecycle.mbt.qnt",
@@ -230,9 +230,7 @@ describe("Magical Darkness point-origin lifecycle MBT parity", () => {
         init: "init",
         step: "step",
         driver: createMagicalDarknessPointOriginLifecycleDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(4),
+        maxSteps: 4,
         stateCheck: darknessStateCheck,
       });
     },

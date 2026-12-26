@@ -27,20 +27,15 @@ import { describe, expect, it } from "vitest";
 import grantedAreaSaveDamageActionInput from "../../surface/content/dragons_breath.json";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
   mbtPickSchemas,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
@@ -70,6 +65,11 @@ import {
   knownWillingSpellTargetListFill,
   maybeBonusSpellAct,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 type DragonsBreathTurnRole = "caster" | "target";
 type DragonsBreathLegalDamageType = MembersOf<
@@ -236,7 +236,7 @@ describe("Dragon's Breath initial-effect MBT parity", () => {
   it(
     "matches the TS reducer slice against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-dragons-breath-initial-effect.mbt.qnt",
@@ -244,9 +244,7 @@ describe("Dragon's Breath initial-effect MBT parity", () => {
         init: "init",
         step: "step",
         driver: createDragonsBreathInitialEffectDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(5),
+        maxSteps: 5,
         stateCheck: grantedAreaSaveDamageActionEffectStateCheck,
       });
     },

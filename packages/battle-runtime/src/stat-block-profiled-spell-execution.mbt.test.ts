@@ -12,6 +12,11 @@ import type { StatBlockProcedureEntry } from "@dnd/surface/surface/stat-block-ty
 import { isDeepStrictEqual } from "node:util";
 import { Result } from "effect";
 import { describe, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 import { startBattle } from "./battle-start.ts";
 import { discoverBattleActCandidates } from "./battle-execution-composition.ts";
 import { resolveBattleSubject } from "./index.ts";
@@ -27,16 +32,11 @@ import {
   requireHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanField,
   numberFromQuintInt,
   quintField,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   quintStateRecord,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 
@@ -162,7 +162,7 @@ describe("profiled Stat Block production spell parity", () => {
   it(
     "replays effect, action cost and stale-cast rejection through the catalog and reducer",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "stat-block-profiled-spell-execution.mbt.qnt",
@@ -170,10 +170,7 @@ describe("profiled Stat Block production spell parity", () => {
         init: "init",
         step: "step",
         driver,
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(4),
+        maxSteps: 4,
         stateCheck: stateCheck(
           (raw) => {
             const value = quintStateRecord(raw);
