@@ -65,7 +65,7 @@
     "check:regenerate": "node --import tsx --test scripts/regenerate.test.mjs scripts/generate-surface-content-json.test.mjs",
     "check:surface-class-json-sync": "pnpm check:surface-content-publication",
     "mbt": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-mbt-lock.sh pnpm run mbt:body",
-    "mbt:body": "scripts/assert-resource-lock.sh mbt && node scripts/mbt-warm-cache.mjs && vitest run --config vitest.mbt.config.ts",
+    "mbt:body": "scripts/assert-resource-lock.sh mbt && node scripts/mbt-warm-cache.mjs && node scripts/run-mbt.mjs",
     "mbt:warm-cache": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-mbt-lock.sh node scripts/mbt-warm-cache.mjs",
     "check:mbt-driver-closure": "node scripts/check-mbt-driver-closure.cjs",
     "check:qnt-proof-closure": "node scripts/check-qnt-proof-closure.cjs --self-test && node scripts/check-qnt-proof-closure.cjs",
@@ -135,7 +135,7 @@
     "wayfinder:frontier": "node scripts/wayfinder-frontier.mjs",
     "check:eslint-rules:self-test": "node --test scripts/eslint-rules/*.test.mjs",
     "check:instruction-audit:self-test": "node --test scripts/instruction-audit/*.test.mjs scripts/srd521/passage.test.mjs",
-    "check:script-contracts": "node --test scripts/mbt-warm-cache.test.mjs scripts/review-report.test.mjs scripts/wayfinder-frontier.test.mjs scripts/qa/classification.test.mjs scripts/semantic-review/traits-review-summary.test.mjs scripts/sdk-raw-integration-*.test.mjs scripts/srd521/*.test.mjs operations/public-mcp/migrations/prepare.test.mjs scripts/plugin-local-tunnel.test.mjs scripts/search-output-report.test.mjs && pnpm check:regenerate",
+    "check:script-contracts": "node --test scripts/run-mbt.test.mjs scripts/mbt-reach.test.mjs scripts/mbt-warm-cache.test.mjs scripts/review-report.test.mjs scripts/wayfinder-frontier.test.mjs scripts/qa/classification.test.mjs scripts/semantic-review/traits-review-summary.test.mjs scripts/sdk-raw-integration-*.test.mjs scripts/srd521/*.test.mjs operations/public-mcp/migrations/prepare.test.mjs scripts/plugin-local-tunnel.test.mjs scripts/search-output-report.test.mjs && pnpm check:regenerate",
     "preinstall": "node scripts/package-manager-policy.mjs",
     "review:report": "node scripts/review-report.mjs"
   },

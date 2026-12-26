@@ -594,7 +594,8 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core.qnt",
         "packages/battle-runtime/battle-runtime-paladin-divine-sense.qnt",
         "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/stones-endurance-core.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -14570,6 +14571,10 @@
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "profileId": "unit-feature.giant-ancestry-after-hit"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "profileId": "unit-feature.giant-ancestry-damage-taken"
     }
   ],
   "qntOwnerRoles": [
@@ -19944,6 +19949,24 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spellbook-ritual-access-tests.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/stones-endurance-core.qnt is the covered obligation QNT owner carrying Stone's Endurance: uses equal to the Proficiency Bonus and a Long Rest refill, one Reaction a round on damage taken, and the damage reduced by a 1d12 roll plus the Constitution modifier, never below 0, without importing authored Unit catalog rows.",
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stones-endurance-core.qnt",
+      "profileScopes": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "profileId": "unit-feature.giant-ancestry-damage-taken"
+        }
+      ],
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/stones-endurance-core-examples.qnt is assessed generator-readiness proofOnly example evidence for Stone's Endurance.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stones-endurance-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -22731,6 +22754,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stones-endurance-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stones-endurance-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/thrown-weapon-attack.qnt",
       "role": "semantic-core"
     },
@@ -23559,6 +23592,16 @@
         {
           "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
           "ownerPath": "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt",
+          "role": "semantic-core"
+        }
+      ]
+    },
+    {
+      "profileId": "unit-feature.giant-ancestry-damage-taken",
+      "qntOwners": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/stones-endurance-core.qnt",
           "role": "semantic-core"
         }
       ]
@@ -24487,7 +24530,8 @@
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core-examples.qnt",
-        "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/stones-endurance-core-examples.qnt"
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt",
@@ -24536,7 +24580,8 @@
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core.qnt",
         "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/giant-ancestry-after-hit-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/stones-endurance-core.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -32003,6 +32048,7 @@
     "unit-feature.fighter-tactical-master",
     "unit-feature.first-attack-roll-reckless-advantage",
     "unit-feature.giant-ancestry-after-hit",
+    "unit-feature.giant-ancestry-damage-taken",
     "unit-feature.grappler",
     "unit-feature.hide-action-obscurement-permission",
     "unit-feature.hunters-prey",

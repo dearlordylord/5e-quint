@@ -6987,7 +6987,9 @@ function speciesTraitBuildResource(
     // The build counts a chosen benefit's uses once a battle can spend them.
     const benefitId = speciesChoiceFacts?.giantAncestry?.benefitId;
     return mechanics.options.some(
-      (option) => option.id === benefitId && "afterHit" in option,
+      (option) =>
+        option.id === benefitId &&
+        ("afterHit" in option || "damageTaken" in option),
     )
       ? { unitId, resource: mechanics.resource }
       : undefined;

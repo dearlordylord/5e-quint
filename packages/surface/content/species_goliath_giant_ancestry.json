@@ -56,6 +56,16 @@
         "id": "hills_tumble"
       },
       {
+        "damageTaken": {
+          "reduction": {
+            "abilityModifier": "con",
+            "dice": {
+              "dice": 1,
+              "dieSize": 12
+            }
+          },
+          "trigger": "reaction_when_you_take_damage"
+        },
         "displayName": "Stone's Endurance",
         "id": "stones_endurance"
       },

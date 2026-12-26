@@ -1,6 +1,6 @@
 // One battle in both engines, step by step, and the first disagreement of each step.
 import fs from "node:fs";
-import { checkTransition, checkRoll, checkQuestionCount, checkCommand, checkAttackAction, LawViolation } from "./laws.mjs";
+import { checkTransition, checkRoll, checkQuestionCount, checkAutomaticWork, checkCommand, checkAttackAction, LawViolation } from "./laws.mjs";
 import { spawn } from "node:child_process";
 import readline from "node:readline";
 import { compareCase } from "../compare.mjs";
@@ -73,6 +73,7 @@ export class Duel {
     this.battle.onAccepted = (...args) => checkTransition(...args, this.battle.session.state);
     this.battle.onRoll = checkRoll;
     this.battle.onQuestionCount = checkQuestionCount;
+    this.battle.onAutomaticWork = checkAutomaticWork;
     this.log = [opening(this.battle)];
     return this.judge([], "start", this.log);
   }

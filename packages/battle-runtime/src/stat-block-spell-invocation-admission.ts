@@ -89,6 +89,9 @@ function notBattleOwnedUnsupportedReason(
           Match.whenOr(
             "saveCoverBenefit",
             "autoFailIfTarget",
+            "conditionDuration",
+            "visibleRepositionDestination",
+            "relativeCreatureOrObjectTarget",
             () => "unsupportedProfile" as const,
           ),
           Match.exhaustive,
