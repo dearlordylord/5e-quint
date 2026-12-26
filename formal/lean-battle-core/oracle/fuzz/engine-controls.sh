@@ -13,10 +13,29 @@ export TMPDIR="$logs/tmp"
 mkdir -p "$TMPDIR"
 summary="$logs/steps.tsv"
 reason=""
+# Only retain Resource directories created by this invocation, never older runs.
+resource_before=()
+for directory in "$fuzz/../.engine"/resource-*; do
+  [[ -d "$directory" ]] && resource_before+=("$directory")
+done
+retain_resource_receipts() {
+  local directory previous existed
+  for directory in "$fuzz/../.engine"/resource-*; do
+    [[ -d "$directory" ]] || continue
+    existed=false
+    for previous in "${resource_before[@]}"; do
+      [[ "$directory" != "$previous" ]] || existed=true
+    done
+    [[ "$existed" == false ]] || continue
+    mkdir -p "$logs/resource"
+    cp -a -- "$directory" "$logs/resource/" || return $?
+  done
+}
 printf 'step\texit\n' > "$summary"
 finish() {
   code=$?
   trap - EXIT
+  retain_resource_receipts || { (( code != 0 )) || code=74; }
   printf '%s\n' "$code" > "$logs/runner.exit"
   printf 'Controls runner exit %s%s; durable evidence: %s\n' "$code" "${reason:+; $reason}" "$logs"
   exit "$code"
@@ -52,6 +71,10 @@ files=(
   attack-surge-engine.test.mjs
   requested-facts-engine.test.mjs
   opposed-roll-adapter.test.mjs
+  accepted-ledgers.test.mjs
+  resource-ledger.test.mjs
+  resource-ledger-source-plants.test.mjs
+  resource-engine.test.mjs
 )
 for file in "${files[@]}"; do
   if [[ ! -s "$fuzz/$file" ]]; then
@@ -76,6 +99,15 @@ sha256sum "$REQUESTED_FACTS_ADAPTER" "$fuzz/requested-facts-engine.test.mjs" \
   "$fuzz/test-support/requested-facts-cases.json" "$ORACLE_ENGINE" > "$logs/requested-facts-inputs.sha256"
 sha256sum "$repo/formal/lean-battle-core/oracle/adapters/ts.mjs" "$fuzz/opposed-roll-adapter.test.mjs" \
   "$fuzz/test-support/opposed-dodge-reckless.json" "$ORACLE_ENGINE" > "$logs/opposed-roll-inputs.sha256"
+sha256sum "$REQUESTED_FACTS_ADAPTER" "$ORACLE_ENGINE" \
+  "$fuzz/accepted-ledgers.mjs" "$fuzz/resource-ledger.mjs" "$fuzz/reaction-ledger.mjs" \
+  "$fuzz/duel.mjs" "$fuzz/laws.mjs" \
+  "$fuzz/test-support/resource-engine-cases.mjs" \
+  "$fuzz/test-support/resource-ledger-source-plants.mjs" \
+  "$repo/formal/lean-battle-core/oracle/adapters/engine-entry.ts" \
+  "$repo/packages/battle-runtime/src/battle-reducer/unit-features.ts" \
+  "$repo/packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts" \
+  > "$logs/resource-inputs.sha256"
 # A red check does not hide the ones after it: all of them run, and the last line names the red ones.
 red=()
 for file in "${files[@]}"; do
