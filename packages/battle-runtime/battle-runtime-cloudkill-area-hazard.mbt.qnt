@@ -40,7 +40,9 @@ module battleRuntimeCloudkillAreaHazardMbt {
 
   // spells.md:244, with an ability modifier of 3 and a Proficiency Bonus of 2.
   pure val SPELL_SAVE_DC: int = 8 + 3 + 2
-  // Halved damage drops the low ones, and the high ones outlast several clouds.
+  // Halved damage drops most casters, and one with 40 can stand after a save of
+  // more than DC 10. A creature with 100 outlasts several clouds.
+  pure val CASTER_OPENING_HIT_POINTS: Set[int] = Set(5, 10, 15, 40)
   pure val OPENING_HIT_POINTS: Set[int] = Set(5, 10, 40, 100)
   pure val CREATURES: Set[CloudkillTarget] =
     Set(CloudkillCaster, PrimaryCloudkillTarget, SecondaryCloudkillTarget)
@@ -153,7 +155,7 @@ module battleRuntimeCloudkillAreaHazardMbt {
     become(cloudkill, qActing, qSlotLevels, qAppeared, qCalm)
 
   action init = {
-    nondet casterHitPoints = OPENING_HIT_POINTS.oneOf()
+    nondet casterHitPoints = CASTER_OPENING_HIT_POINTS.oneOf()
     nondet primaryHitPoints = OPENING_HIT_POINTS.oneOf()
     nondet secondaryHitPoints = OPENING_HIT_POINTS.oneOf()
     nondet calm = Set(true, false).oneOf()
