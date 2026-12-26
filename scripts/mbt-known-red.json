@@ -6,12 +6,6 @@
     "onlySomeSeeds": true
   },
   {
-    "file": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-    "test": "Disciple of Life selected identity replay QNT parity > replays deterministic QNT parity",
-    "issue": 1440,
-    "onlySomeSeeds": true
-  },
-  {
     "file": "packages/battle-runtime/src/dragonborn-breath-weapon-runtime.mbt.test.ts",
     "test": "Dragonborn Breath Weapon runtime > replays paid Ready children before and between marked damage Reactions",
     "issue": 1471
@@ -27,24 +21,6 @@
     "issue": 1440
   },
   {
-    "file": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
-    "test": "Level 1 buff mark smite copied qRoute connector replay > matches copied marked/immunity qRoute through public reducer entrypoints",
-    "issue": 1440,
-    "onlySomeSeeds": true
-  },
-  {
-    "file": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
-    "test": "Level 1 buff mark smite selected identity replay QNT parity > replays deterministic QNT parity",
-    "issue": 1440,
-    "onlySomeSeeds": true
-  },
-  {
-    "file": "packages/battle-runtime/src/level1-damage-spell-selected-identity.mbt.test.ts",
-    "test": "Level 1 damage spell selected identity replay QNT parity > replays deterministic QNT parity",
-    "issue": 1440,
-    "onlySomeSeeds": true
-  },
-  {
     "file": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
     "test": "Level 1 spatial witness selected identity replay QNT parity > replays deterministic QNT parity",
     "issue": 1440,
@@ -54,12 +30,6 @@
     "file": "packages/battle-runtime/src/reaction-interrupt-routes.mbt.test.ts",
     "test": "reaction and interrupt reducer route connectors > routes interrupt stack resume through explicit battle owners",
     "issue": 1442,
-    "onlySomeSeeds": true
-  },
-  {
-    "file": "packages/battle-runtime/src/reaction-spell-selected-identity.mbt.test.ts",
-    "test": "Reaction spell selected identity replay QNT parity > replays deterministic QNT parity",
-    "issue": 1440,
     "onlySomeSeeds": true
   },
   {
@@ -73,35 +43,6 @@
     "test": "battle reducer route connector MBT > routes weapon Attack skeleton replay through the shared reducer surface",
     "issue": 1516,
     "onlySomeSeeds": true
-  },
-  {
-    "file": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.mbt.test.ts",
-    "test": "Roll modifier buff selected identity replay QNT parity > replays deterministic QNT parity",
-    "issue": 1440,
-    "onlySomeSeeds": true
-  },
-  {
-    "file": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.mbt.test.ts",
-    "test": "Spell damage-reduction route MBT > routes Resistance through target, damage-type, active-effect, and reduction-roll owners",
-    "issue": 1440,
-    "onlySomeSeeds": true
-  },
-  {
-    "file": "packages/battle-runtime/src/sanctuary-selected-identity.mbt.test.ts",
-    "test": "Sanctuary selected identity public reducer route replay > observes copied warded-target interdiction qRoute through public reducer entrypoints",
-    "issue": 1440,
-    "onlySomeSeeds": true
-  },
-  {
-    "file": "packages/battle-runtime/src/sanctuary-selected-identity.mbt.test.ts",
-    "test": "Sanctuary selected identity replay QNT parity > replays deterministic QNT parity",
-    "issue": 1440,
-    "onlySomeSeeds": true
-  },
-  {
-    "file": "packages/battle-runtime/src/sorcerer-metamagic-subtle-selected-identity.mbt.test.ts",
-    "test": "labels public Subtle scalar-buff acts as Subtle Spell",
-    "issue": 1440
   },
   {
     "file": "packages/battle-runtime/src/zero-hit-point-mid-resolution.mbt.test.ts",
