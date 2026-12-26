@@ -23,7 +23,7 @@ describe("weapon attack skeleton MBT", () => {
         init: "init",
         step: "step",
         driver: createBattleRuntimeDriver(),
-        maxSteps: 4,
+        maxSteps: 5,
         stateCheck: battleRuntimeStateCheck,
       });
     },

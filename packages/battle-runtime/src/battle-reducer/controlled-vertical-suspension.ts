@@ -78,7 +78,7 @@ export function boundControlledVerticalSuspensionEffect(
   );
   if (effect === undefined) return undefined;
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "controlledVerticalSuspension"
+  return facts.procedure === "controlledVerticalSuspension"
     ? { ...effect, maxAltitudeChangeFeet: facts.maxAltitudeChangeFeet }
     : undefined;
 }

@@ -1,9 +1,8 @@
-// The Produce Flame row stays here until #1328 is fixed: this spec and the
-// engine agree that hurling the flame puts it out, but the light stays until
-// the spell ends (.references/srd-5.2.1/spells.md:4386-4388).
+// Hurling the flame does not put it out: the light stays until the spell ends
+// (.references/srd-5.2.1/spells.md:4386-4388).
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay level1-spatial-witness produce_flame
-// UNIT-IDENTITY-REPLAY: level1-spatial-witness produce_flame doProduceFlameHeldLightProjectionHurlCleanup
+// UNIT-IDENTITY-REPLAY: level1-spatial-witness produce_flame doProduceFlameHeldLightProjectionHurlPersistence
 import { battleEffectExecutionRefForTest } from "./battle-runtime.test-support.ts";
 import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
 import {
@@ -195,8 +194,8 @@ defineSelectedIdentityReplayAndQntReplay({
   quintVariantFieldTags: {
     lastResult: {
       Init: "init",
-      ProduceFlameHeldLightProjectionHurlCleanup:
-        "produceFlameHeldLightProjectionHurlCleanup",
+      ProduceFlameHeldLightProjectionHurlPersistence:
+        "produceFlameHeldLightProjectionHurlPersistence",
     },
   },
   projectionSchema: {
@@ -209,7 +208,7 @@ defineSelectedIdentityReplayAndQntReplay({
     brightProjectionIllumination: "str",
     hurlOffered: "bool",
     hurlTargetDamaged: "bool",
-    hurlCleanupClearedEmitter: "bool",
+    hurlPreservedEmitter: "bool",
     durationCleanupClearedEmitter: "bool",
     projectedIllumination: "str",
     ordinarySightObscurement: "str",
@@ -229,7 +228,7 @@ defineSelectedIdentityReplayAndQntReplay({
       brightProjectionIllumination: "darkness",
       hurlOffered: false,
       hurlTargetDamaged: false,
-      hurlCleanupClearedEmitter: false,
+      hurlPreservedEmitter: false,
       durationCleanupClearedEmitter: false,
     },
     "init",
@@ -239,7 +238,7 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "produce_flame",
       procedures: [
         {
-          actionName: "doProduceFlameHeldLightProjectionHurlCleanup",
+          actionName: "doProduceFlameHeldLightProjectionHurlPersistence",
           discover: replayProduceFlameHeldLight,
         },
       ],
@@ -253,7 +252,7 @@ type ProduceFlameLifecycle = {
   readonly brightProjectionIllumination: BattleIllumination;
   readonly hurlOffered: boolean;
   readonly hurlTargetDamaged: boolean;
-  readonly hurlCleanupClearedEmitter: boolean;
+  readonly hurlPreservedEmitter: boolean;
   readonly durationCleanupClearedEmitter: boolean;
 };
 
@@ -344,9 +343,9 @@ function replayProduceFlameHeldLight() {
     hurlOffered,
     hurlTargetDamaged:
       produceFlameCombatant(hurled.state, observerId).hp === Hp(7),
-    hurlCleanupClearedEmitter:
-      produceFlameHeldLightEffect(hurled.state) === undefined &&
-      produceFlameHeldLightEmitters(hurled.state).length === 0,
+    hurlPreservedEmitter:
+      produceFlameHeldLightEffect(hurled.state) !== undefined &&
+      produceFlameHeldLightEmitters(hurled.state).length === 1,
     durationCleanupClearedEmitter:
       produceFlameHeldLightEffect(cleanupSecondTurn) === undefined &&
       produceFlameHeldLightEmitters(cleanupSecondTurn).length === 0,
@@ -354,14 +353,14 @@ function replayProduceFlameHeldLight() {
   return projectProduceFlameState(
     lit.state,
     lifecycle,
-    "produceFlameHeldLightProjectionHurlCleanup",
+    "produceFlameHeldLightProjectionHurlPersistence",
   );
 }
 
 function projectProduceFlameState(
   state: BattleState,
   lifecycle: ProduceFlameLifecycle,
-  lastResult: "init" | "produceFlameHeldLightProjectionHurlCleanup",
+  lastResult: "init" | "produceFlameHeldLightProjectionHurlPersistence",
 ) {
   const { lightEmitters } = snapshotBattle(state);
   const litPoint = projectionFactsAt(

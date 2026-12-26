@@ -1,4 +1,5 @@
 import {
+  battleResolutionHolesForTest,
   battleStateWithAllocatedEffectForTest,
   resolveBattleSubject,
 } from "./battle-runtime.test-support.ts";
@@ -61,7 +62,10 @@ import {
   battleTablePositionId,
   movementFeet,
 } from "./unit-profile-admission.test-support.ts";
-import { magicSuppressionTransitInvalidReason } from "./battle-reducer/magic-suppression-transit-blocking.ts";
+import {
+  MAGIC_SUPPRESSION_TRANSIT_BLOCKING_MESSAGE,
+  magicSuppressionTransitInvalidReason,
+} from "./battle-reducer/magic-suppression-transit-blocking.ts";
 import {
   mistyStepUnitId,
   spellCasterId,
@@ -270,7 +274,7 @@ describe("Self-teleport lifecycle MBT parity", () => {
           },
         ],
       }),
-    ).toBe("Teleportation into or out of an Antimagic Field aura is blocked.");
+    ).toBe(MAGIC_SUPPRESSION_TRANSIT_BLOCKING_MESSAGE);
   });
 
   it("requires an Antimagic Field transit witness for every active aura", () => {
@@ -340,13 +344,16 @@ function requestDestinationWitness(
 ): SelfTeleportRuntimeState {
   const act = requireSelfTeleportAct(state.battle);
   const destinationHole = requireTeleportDestinationHole(act.initialHoles);
-  expect(
-    resolveBattleSubject({
-      state: state.battle,
-      subject: act.subject,
-      fills: [],
-    }),
-  ).toMatchObject({ tag: "needsHoles", holes: [destinationHole] });
+  const requested = resolveBattleSubject({
+    state: state.battle,
+    subject: act.subject,
+    fills: [],
+  });
+  expect(requested).toMatchObject({ tag: "needsHoles" });
+  if (requested.tag !== "needsHoles") {
+    throw new Error("Expected Misty Step to request its destination.");
+  }
+  expect(battleResolutionHolesForTest(requested)).toEqual([destinationHole]);
   return {
     ...state,
     lastAntimagicTransitWitness: undefined,
@@ -418,7 +425,7 @@ function castSelfTeleportIntoAntimagicAura(
   ).toMatchObject({
     tag: "invalid",
     reason: "invalidFill",
-    message: "Teleportation into or out of an Antimagic Field aura is blocked.",
+    message: MAGIC_SUPPRESSION_TRANSIT_BLOCKING_MESSAGE,
   });
 
   return {

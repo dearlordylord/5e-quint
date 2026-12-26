@@ -29,10 +29,6 @@ import {
   buildUnitCatalog,
   srdUnitCollection,
 } from "@dnd/surface/surface/unit-catalog";
-import {
-  CHAINED_DAMAGE_TYPE_ATTACK_DAMAGE_TYPES,
-  CHAINED_SPELL_ATTACK_LEAP_RANGE_FEET,
-} from "./battle-reducer/domain-constants.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { attackRollFill } from "./unit-profile-admission-creature-fixture.test-support.ts";
@@ -207,6 +203,17 @@ const level1DamageSpellInvocationProfiles = {
   Level1DamageSpellInvocationProfile
 >;
 
+// .references/srd-5.2.1/spells.md:977
+const chromaticOrbDamageTypes = [
+  "acid",
+  "cold",
+  "fire",
+  "lightning",
+  "poison",
+  "thunder",
+] as const satisfies ReadonlyArray<
+  Extract<BattleFill, { readonly kind: "damageTypeChoice" }>["value"]
+>;
 const sorcerousBurstDamageTypes = [
   "acid",
   "cold",
@@ -1253,9 +1260,9 @@ function assertSelectedSpellProcedureProfile(
       targeting: { kind: "singleCombatant" },
       attackKind: "ranged_spell_attack",
       damage: { expr: { dice: 3, dieSize: 8 } },
-      damageTypeChoices: [...CHAINED_DAMAGE_TYPE_ATTACK_DAMAGE_TYPES],
+      damageTypeChoices: [...chromaticOrbDamageTypes],
       rangeFeet: 90,
-      leapRangeFeet: CHAINED_SPELL_ATTACK_LEAP_RANGE_FEET,
+      leapRangeFeet: 30, // .references/srd-5.2.1/spells.md:979
     },
     ice_knife: {
       procedure: "attackBurstSaveDamage",
@@ -1519,7 +1526,7 @@ function assertChromaticOrbDamageTypeChoiceProfile(
   hole: Extract<BattleHole, { readonly kind: "damageTypeChoice" }>,
 ): void {
   if (
-    !sameStringSet(hole.choices, CHAINED_DAMAGE_TYPE_ATTACK_DAMAGE_TYPES) ||
+    !sameStringSet(hole.choices, chromaticOrbDamageTypes) ||
     "spell" in hole
   ) {
     throw new Error("Chromatic Orb damage type choice profile drifted.");

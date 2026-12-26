@@ -3,6 +3,7 @@
 // Resilience (classes.md:9790).
 import { ELAPSED_TIME_TICKS_PER_HOUR } from "@dnd/shared/elapsed-time";
 import { describe, expect, test } from "vitest";
+import { Schema } from "effect";
 
 import {
   accepted,
@@ -33,9 +34,12 @@ const WARLOCK = "warlock";
 const AZER = "azer";
 const CENTIPEDE = "centipede";
 
-const path = (classUnitId: string): readonly [string, ...string[]] => [
+const path = (
+  classUnitId: string,
+  level = 8,
+): readonly [string, ...string[]] => [
   classUnitId,
-  ...Array<string>(7).fill(classUnitId),
+  ...Array<string>(level - 1).fill(classUnitId),
 ];
 const SOLDIER = "background_soldier";
 
@@ -71,11 +75,11 @@ const landDruid = (table: Table) =>
     },
   });
 
-/** A Fiend Warlock 8 with Hellish Rebuke. */
-const fiendWarlock = (table: Table) =>
+/** A Fiend Warlock with Hellish Rebuke. */
+const fiendWarlock = (table: Table, level = 8, name = WARLOCK) =>
   createsCharacter(table, {
-    name: WARLOCK,
-    classPath: path("class_warlock"),
+    name,
+    classPath: path("class_warlock", level),
     abilityScores: { str: 8, dex: 14, con: 13, int: 10, wis: 12, cha: 15 },
     options: [
       SOLDIER,
@@ -100,7 +104,54 @@ const fiendWarlock = (table: Table) =>
       "mask_of_many_faces",
       "misty_visions",
       "agonizing_blast",
+      ...(level >= 9 ? ["hold_monster", "devils_sight"] : []),
+      ...(level >= 10 ? ["mage_hand"] : []),
     ],
+    ...(level >= 10
+      ? { finalize: { fiendishResilience: { damageType: "cold" } } }
+      : {}),
+  });
+
+const lowDruid = (table: Table, level: number, name = DRUID) =>
+  createsCharacter(table, {
+    name,
+    classPath: ["class_druid", ...Array<string>(level - 1).fill("class_druid")],
+    abilityScores: { str: 12, dex: 14, con: 13, int: 10, wis: 15, cha: 8 },
+    options: [
+      SOLDIER,
+      "species_dwarf",
+      "subclass_druid_circle_of_the_land",
+      "druidcraft",
+      "produce_flame",
+      ...(level >= 4 ? ["starry_wisp"] : []),
+      "option_b",
+      "feat_ability_score_improvement",
+      ...[
+        "cure_wounds",
+        "entangle",
+        "healing_word",
+        "thunderwave",
+        "detect_magic",
+        "moonbeam",
+      ].slice(0, level + 3),
+    ],
+    finalize: {
+      ...(level >= 3 ? { druidCircleLand: { land: "arid" } } : {}),
+      ...(level >= 2
+        ? {
+            druidWildShapeKnownFormStatBlockIds: [
+              "rat",
+              "cat",
+              "frog",
+              "weasel",
+              "wolf",
+              "ape",
+            ]
+              .slice(0, level >= 4 ? 6 : 4)
+              .map((form) => `stat_block_${form}`),
+          }
+        : {}),
+    },
   });
 
 const HIT_POINTS = { hitPointRule: { tag: "fixedHigherLevelGain" } };
@@ -130,6 +181,23 @@ const warlockGain = (
   },
 });
 
+const sheetProjection = async (table: Table, characterId: string) =>
+  Schema.decodeUnknownSync(
+    Schema.Struct({
+      detail: Schema.Struct({
+        sheetProjection: Schema.StructWithRest(
+          Schema.Struct({
+            currentHp: Schema.Number,
+            resources: Schema.Array(Schema.Unknown),
+            pactSlots: Schema.optionalKey(Schema.Unknown),
+          }),
+          [Schema.Record(Schema.String, Schema.Unknown)],
+        ),
+      }),
+    }),
+  )(await accepted(table, "inspect_character_session", { characterId })).detail
+    .sheetProjection;
+
 const sheetTool = (surface: Surface, tool: string) =>
   surface === "chatgpt" ? tool : "apply_character_session_operation";
 
@@ -138,10 +206,11 @@ const gainsLevel = (
   table: Table,
   characterId: string,
   levelGain: Json,
+  choices: Json = {},
 ) =>
   accepted(table, sheetTool(surface, "advance_class_level"), {
     characterId,
-    operation: { kind: "advanceClassLevel", levelGain },
+    operation: { kind: "advanceClassLevel", levelGain, ...choices },
   });
 
 /** What the tools answer to a rest that ends with this choice. */
@@ -349,7 +418,272 @@ describe.each(SURFACES)("a rest's Resistance on the %s surface", (surface) => {
   );
 
   test(
-    "a Fiend Warlock 10 chooses at its first rest, takes half of that damage, answers the hit with Hellish Rebuke and chooses again",
+    "a Druid chooses new forms and its first land at the level gain",
+    { timeout: 120_000 },
+    () =>
+      Table.openSaved(surface, async (table) => {
+        const druid = await lowDruid(table, 1);
+        const forms = ["rat", "cat", "frog", "weasel"].map(
+          (form) => `stat_block_${form}`,
+        );
+        const gain = druidGain(["detect_magic"], []);
+        const limits =
+          "all 4 distinct beast forms that the Druid knows from this level on. Each has Challenge Rating at most 0.25; Fly Speed is forbidden.";
+        const withForm = (form: string) => ({
+          druidWildShapeKnownFormStatBlockIds: [form, ...forms.slice(1)],
+        });
+        for (const [choices, says] of [
+          [{}, [limits]],
+          [{ druidWildShapeKnownFormStatBlockIds: [] }, [limits]],
+          [
+            withForm("stat_block_unknown"),
+            ["stat_block_unknown: ", "require available Stat Blocks", limits],
+          ],
+          [
+            withForm("stat_block_brown_bear"),
+            ["stat_block_brown_bear: ", "maximum Challenge Rating", limits],
+          ],
+          [
+            withForm("stat_block_owl"),
+            ["stat_block_owl: ", "Fly Speed at this Druid level", limits],
+          ],
+          [
+            withForm("stat_block_ogre"),
+            ["stat_block_ogre: ", "eligible Beast Stat Blocks", limits],
+          ],
+          [
+            { ...withForm("stat_block_rat"), druidCircleLandChoice: "arid" },
+            ["Circle of the Land at the level gain only when the feature is"],
+          ],
+        ] as const) {
+          const result = await table.call(
+            sheetTool(surface, "advance_class_level"),
+            {
+              characterId: druid,
+              operation: {
+                kind: "advanceClassLevel",
+                levelGain: gain,
+                ...choices,
+              },
+            },
+          );
+          expect(result.refused).toBe(true);
+          for (const part of says) expect(result.text).toContain(part);
+        }
+        await gainsLevel(surface, table, druid, gain, {
+          druidWildShapeKnownFormStatBlockIds: forms,
+        });
+        const thirdLevel = {
+          ...druidGain(["moonbeam"], []),
+          gainedChoices: [
+            {
+              kind: "unitChoice",
+              featureUnitId: "class_druid",
+              choiceKey: "class_subclass_choice",
+              optionIds: ["subclass_druid_circle_of_the_land"],
+            },
+          ],
+        };
+        const missingLand = await table.call(
+          sheetTool(surface, "advance_class_level"),
+          {
+            characterId: druid,
+            operation: { kind: "advanceClassLevel", levelGain: thirdLevel },
+          },
+        );
+        expect(missingLand.refused).toBe(true);
+        expect(missingLand.text).toContain(
+          "druidCircleLandChoice at the level gain when Circle of the Land is gained: arid, polar, temperate, tropical.",
+        );
+        const formsAgain = await table.call(
+          sheetTool(surface, "advance_class_level"),
+          {
+            characterId: druid,
+            operation: {
+              kind: "advanceClassLevel",
+              levelGain: thirdLevel,
+              druidCircleLandChoice: "polar",
+              druidWildShapeKnownFormStatBlockIds: forms,
+            },
+          },
+        );
+        expect(formsAgain.refused).toBe(true);
+        expect(formsAgain.text).toContain(
+          "only when the known-form count increases",
+        );
+        const unknownLand = await table.call(
+          sheetTool(surface, "advance_class_level"),
+          {
+            characterId: druid,
+            operation: {
+              kind: "advanceClassLevel",
+              levelGain: thirdLevel,
+              druidCircleLandChoice: "swamp",
+            },
+          },
+        );
+        expect(unknownLand.refused).toBe(true);
+        await gainsLevel(surface, table, druid, thirdLevel, {
+          druidCircleLandChoice: "polar",
+        });
+        expect(
+          (
+            await rests(surface, table)(druid, "long", {
+              druidCircleLandChoice: "arid",
+            })
+          ).refused,
+        ).toBe(false);
+        await table.reopen();
+        const direct = await lowDruid(table, 3, "direct-druid");
+        const advanced = await sheetProjection(table, druid);
+        expect(advanced.druidCircleLand).toMatchObject({ land: "arid" });
+        expect(advanced).toEqual(await sheetProjection(table, direct));
+        const query = { kind: "knownForms" };
+        const advancedForms = await accepted(
+          table,
+          surface === "chatgpt"
+            ? "query_known_forms"
+            : "query_character_session",
+          { characterId: druid, query },
+        );
+        const createdForms = await accepted(
+          table,
+          surface === "chatgpt"
+            ? "query_known_forms"
+            : "query_character_session",
+          { characterId: direct, query },
+        );
+        expect(advancedForms.query).toEqual(createdForms.query);
+      }),
+  );
+
+  test.each([3, 7])(
+    "a Druid adds forms at level %i without replacing its old forms",
+    { timeout: 120_000 },
+    (level) =>
+      Table.openSaved(surface, async (table) => {
+        const druid = await lowDruid(table, level);
+        await accepted(table, sheetTool(surface, "spend_limited_use"), {
+          characterId: druid,
+          operation: {
+            kind: "spendLimitedUse",
+            unitId: "species_dwarf_stonecunning",
+          },
+        });
+        await accepted(table, sheetTool(surface, "complete_short_rest"), {
+          characterId: druid,
+          operation: {
+            kind: "completeShortRest",
+            restedTicks: ELAPSED_TIME_TICKS_PER_HOUR,
+            spendHitDice: [{ classUnitId: "class_druid", roll: 1 }],
+          },
+        });
+        const spent = await sheetProjection(table, druid);
+        expect(spent.resources).toContainEqual(
+          expect.objectContaining({
+            unitId: "species_dwarf_stonecunning",
+            expended: 1,
+          }),
+        );
+        const forms = [
+          "rat",
+          "cat",
+          "frog",
+          "weasel",
+          "wolf",
+          "ape",
+          "brown_bear",
+          "dire_wolf",
+        ]
+          .slice(0, level === 3 ? 6 : 8)
+          .map((form) => `stat_block_${form}`);
+        const gain = {
+          ...druidGain(
+            [level === 3 ? "barkskin" : "stone_shape"],
+            level === 3 ? ["starry_wisp"] : [],
+          ),
+          gainedChoices: [
+            {
+              kind: "feat",
+              featureUnitId: "druid_ability_score_improvement_l4",
+              grantLevel: level + 1,
+              selectedFeatUnitId: "feat_ability_score_improvement",
+              abilityScoreIncreaseOptionId: "ability_score:wis:+2:max20",
+            },
+          ],
+        };
+        const missing = await table.call(
+          sheetTool(surface, "advance_class_level"),
+          {
+            characterId: druid,
+            operation: { kind: "advanceClassLevel", levelGain: gain },
+          },
+        );
+        expect(missing.refused).toBe(true);
+        const limits = `all ${forms.length} distinct beast forms that the Druid knows from this level on, ${forms.slice(0, level === 3 ? 4 : 6).join(", ")} among them. Each has Challenge Rating at most ${level === 3 ? 0.5 : 1}; Fly Speed is ${level === 3 ? "forbidden" : "allowed"}.`;
+        expect(missing.text).toContain(limits);
+        const swapped = await table.call(
+          sheetTool(surface, "advance_class_level"),
+          {
+            characterId: druid,
+            operation: {
+              kind: "advanceClassLevel",
+              levelGain: gain,
+              druidWildShapeKnownFormStatBlockIds: [
+                ...forms.slice(1),
+                "stat_block_crab",
+              ],
+            },
+          },
+        );
+        expect(swapped.refused).toBe(true);
+        expect(swapped.text).toContain("A level gain replaces no known form.");
+        const movedLand = await table.call(
+          sheetTool(surface, "advance_class_level"),
+          {
+            characterId: druid,
+            operation: {
+              kind: "advanceClassLevel",
+              levelGain: gain,
+              druidWildShapeKnownFormStatBlockIds: forms,
+              druidCircleLandChoice: "polar",
+            },
+          },
+        );
+        expect(movedLand.refused).toBe(true);
+        expect(movedLand.text).toContain("later changes require a Long Rest");
+        await gainsLevel(surface, table, druid, gain, {
+          druidWildShapeKnownFormStatBlockIds: forms,
+        });
+        const known = await accepted(
+          table,
+          surface === "chatgpt"
+            ? "query_known_forms"
+            : "query_character_session",
+          { characterId: druid, query: { kind: "knownForms" } },
+        );
+        expect(known.query).toMatchObject({
+          projection: { statBlockIds: forms },
+        });
+        const after = await sheetProjection(table, druid);
+        expect(after.currentHp).toBe(spent.currentHp);
+        expect(spent.hitDice).toContainEqual(
+          expect.objectContaining({ classUnitId: "class_druid", spent: 1 }),
+        );
+        expect(after.hitDice).toContainEqual(
+          expect.objectContaining({ classUnitId: "class_druid", spent: 1 }),
+        );
+        expect(after.resources).toContainEqual(
+          expect.objectContaining({
+            unitId: "species_dwarf_stonecunning",
+            expended: 1,
+          }),
+        );
+      }),
+  );
+
+  test(
+    "a Fiend Warlock 10 chooses at the level gain, takes half of that damage, answers the hit with Hellish Rebuke and chooses again",
     { timeout: 120_000 },
     () =>
       Table.openSaved(surface, async (table) => {
@@ -361,24 +695,66 @@ describe.each(SURFACES)("a rest's Resistance on the %s surface", (surface) => {
           warlock,
           warlockGain(["hold_monster"], [], ["devils_sight"]),
         );
+        await startsBattle(table, "before-level-gain", [
+          hero(WARLOCK, warlock, 10),
+          statBlock(AZER, "azer_sentinel", 20),
+        ]);
+        const wounded = await strikes(table, HAMMER, WARLOCK);
+        await table.react(wounded, "castTriggeredReactionSpell", [
+          failsSave(AZER),
+          rollsSpellDamage(4, 4, 4, 4, 4, 4),
+        ]);
+        await table.goesOn();
+        const spentBeforeGain = await sheetProjection(table, warlock);
+        expect(spentBeforeGain.pactSlots).toMatchObject({ expended: 1 });
+        const none = { damageResistances: [], conditionImmunities: [] };
+        const unchosen = await defensesOf(table, warlock);
+        expect(unchosen).toMatchObject(none);
+        for (const [wrong, says] of [
+          [
+            {},
+            "Fiendish Resilience is gained: acid, bludgeoning, cold, fire, lightning, necrotic, piercing, poison, psychic, radiant, slashing, thunder.",
+          ],
+          [{ fiendishResilienceDamageType: "force" }, "Fiendish Resilience"],
+          [
+            { fiendishResilienceDamageType: "slime" },
+            "fiendishResilienceDamageType",
+          ],
+        ] as const) {
+          const refused = await table.call(
+            sheetTool(surface, "advance_class_level"),
+            {
+              characterId: warlock,
+              operation: {
+                kind: "advanceClassLevel",
+                levelGain: warlockGain([], ["mage_hand"], []),
+                ...wrong,
+              },
+            },
+          );
+          expect(refused.refused).toBe(true);
+          expect(refused.text).toContain(says);
+        }
         await gainsLevel(
           surface,
           table,
           warlock,
           warlockGain([], ["mage_hand"], []),
+          { fiendishResilienceDamageType: "cold" },
         );
-        // SRD 5.2.1 classes.md:9790: chosen "whenever you finish a Short or
-        // Long Rest".
-        const none = { damageResistances: [], conditionImmunities: [] };
-        const unchosen = await defensesOf(table, warlock);
-        expect(unchosen).toMatchObject(none);
-        for (const wrong of [
-          {},
-          { fiendishResilienceDamageType: "force" },
-          { fiendishResilienceDamageType: "slime" },
-        ])
-          expect((await rest(warlock, "short", wrong)).refused).toBe(true);
-        expect(await defensesOf(table, warlock)).toMatchObject(none);
+        expect(await defensesOf(table, warlock)).toMatchObject({
+          damageResistances: ["cold"],
+        });
+        const afterGain = await sheetProjection(table, warlock);
+        expect(afterGain.currentHp).toBe(spentBeforeGain.currentHp);
+        expect(afterGain.pactSlots).toEqual(spentBeforeGain.pactSlots);
+        const direct = await fiendWarlock(table, 10, "direct-warlock");
+        const directProjection = await sheetProjection(table, direct);
+        expect(afterGain).toEqual({
+          ...directProjection,
+          currentHp: spentBeforeGain.currentHp,
+          pactSlots: spentBeforeGain.pactSlots,
+        });
         const chosen = await rest(warlock, "short", {
           fiendishResilienceDamageType: "fire",
         });

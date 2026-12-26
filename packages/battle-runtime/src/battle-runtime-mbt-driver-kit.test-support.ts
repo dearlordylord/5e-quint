@@ -853,6 +853,7 @@ type DeathSavingThrowMbtTurnRole =
   (typeof DEATH_SAVING_THROW_MBT_TURN_ROLES)[number];
 type DeathSavingThrowProjection = {
   readonly currentTurnRole: DeathSavingThrowMbtTurnRole;
+  readonly currentTurnStarted: boolean;
   readonly targetHp: number;
   readonly targetUnconscious: boolean;
   readonly targetStable: boolean;
@@ -1312,6 +1313,8 @@ const hitPointRestorationOrderingDriverSchema = {
 const deathSavingThrowRouteDriverSchema = {
   init: {},
   doDiscoverEndTurnDeathSavingThrow: {},
+  doStartActorTurnAfterDeath: {},
+  doEndTurnPastDeadTarget: {},
   doFillDeathSavingThrow: {
     roll: mbtPickSchemas.int,
   },
@@ -1572,12 +1575,14 @@ export function createBattleRuntimeDriver() {
     let session = fighterVsSkeletonBattleSession();
     let state = session.state;
     let subject: BattleSubject = fighterAttackSubject(session);
+    let multiattackSubject: BattleSubject | undefined;
     let fills: readonly BattleFill[] = [];
     let holes: readonly BattleHole[] = discoverAttackHoles(session, subject);
     let lastResult: MbtProjection["lastResult"] = "init";
     let lastInvalidReason: MbtProjection["lastInvalidReason"] = "";
 
     function reset(): void {
+      multiattackSubject = undefined;
       session = fighterVsSkeletonBattleSession();
       state = session.state;
       subject = fighterAttackSubject(session);
@@ -1710,13 +1715,18 @@ export function createBattleRuntimeDriver() {
         recordResult(resolveBattleSubject({ state, subject, fills }));
       },
       doResolveSkeletonMultiattack: () => {
-        subject = skeletonMultiattackSubject(
+        multiattackSubject = skeletonMultiattackSubject(
           battleRuntimeSessionForTest({ state, context: session.context }),
         );
+        subject = multiattackSubject;
         fills = [];
         recordResult(resolveBattleSubject({ state, subject, fills }));
       },
       doRejectRecursiveSkeletonMultiattack: () => {
+        if (multiattackSubject === undefined) {
+          throw new Error("Expected a resolved Skeleton Multiattack.");
+        }
+        subject = multiattackSubject;
         fills = [];
         recordResult(resolveBattleSubject({ state, subject, fills }));
       },
@@ -1758,6 +1768,7 @@ export function createBattleRuntimeRouteDriver() {
     let session = fighterVsSkeletonBattleSession();
     let state = session.state;
     let subject: BattleSubject = fighterAttackSubject(session);
+    let multiattackSubject: BattleSubject | undefined;
     let fills: readonly BattleFill[] = [];
     let holes: readonly BattleHole[] = discoverAttackHoles(session, subject);
     let route: readonly ReducerRouteEvent[] = [];
@@ -1765,6 +1776,7 @@ export function createBattleRuntimeRouteDriver() {
     let lastInvalidReason: MbtProjection["lastInvalidReason"] = "";
 
     function reset(): void {
+      multiattackSubject = undefined;
       session = fighterVsSkeletonBattleSession();
       state = session.state;
       subject = fighterAttackSubject(session);
@@ -1827,6 +1839,7 @@ export function createBattleRuntimeRouteDriver() {
       damageFill: (damage: BattleHole) => BattleFill,
       taken: readonly BattleProcedureExecutionRef[] = [],
     ): void {
+      // Issue #1516: the Sneak Attack choice answer's routeEvents are dropped.
       const decided = withAttackDamageUseDecisions(
         { state, subject, fills },
         taken,
@@ -1936,13 +1949,18 @@ export function createBattleRuntimeRouteDriver() {
         resolveWithoutFill();
       },
       doResolveSkeletonMultiattack: () => {
-        subject = skeletonMultiattackSubject(
+        multiattackSubject = skeletonMultiattackSubject(
           battleRuntimeSessionForTest({ state, context: session.context }),
         );
+        subject = multiattackSubject;
         fills = [];
         resolveWithoutFill();
       },
       doRejectRecursiveSkeletonMultiattack: () => {
+        if (multiattackSubject === undefined) {
+          throw new Error("Expected a resolved Skeleton Multiattack.");
+        }
+        subject = multiattackSubject;
         fills = [];
         resolveWithoutFill();
       },
@@ -4543,6 +4561,16 @@ export function createDeathSavingThrowRouteDriver() {
       recorder.record(result);
     }
 
+    function recordTurnCommand(turnCommand: BattleSubject): void {
+      const result = resolveBattleSubject({
+        state: recorder.snapshot().state,
+        subject: turnCommand,
+        fills: [],
+      });
+      route = [...route, ...(result.routeEvents ?? [])];
+      recorder.record(result);
+    }
+
     function fillDeathSavingThrow(roll: number): void {
       const deathSavingThrow = requireTypedHole(
         recorder.snapshot().holes,
@@ -4558,6 +4586,12 @@ export function createDeathSavingThrowRouteDriver() {
       init: reset,
       doDiscoverEndTurnDeathSavingThrow: () => {
         recordDeathSavingThrowResolution([]);
+      },
+      doStartActorTurnAfterDeath: () => {
+        recordTurnCommand({ ...subject, command: "startTurn" });
+      },
+      doEndTurnPastDeadTarget: () => {
+        recordTurnCommand(subject);
       },
       doFillDeathSavingThrow: ({ roll }) => {
         fillDeathSavingThrow(roll);
@@ -5789,7 +5823,6 @@ function createAdrenalineRushDriverWithRoute<
   return defineDriver(schema, () => {
     let session = adrenalineRushBattle();
     let state = session.state;
-    let subject = adrenalineRushDashSubject(session);
     let lastResult: AdrenalineRushMbtProjection["lastResult"] = "init";
     let lastInvalidReason: AdrenalineRushMbtProjection["lastInvalidReason"] =
       "";
@@ -5798,7 +5831,6 @@ function createAdrenalineRushDriverWithRoute<
     function reset(): void {
       session = adrenalineRushBattle();
       state = session.state;
-      subject = adrenalineRushDashSubject(session);
       lastResult = "init";
       lastInvalidReason = "";
       route = initialAdrenalineRushRoute();
@@ -5861,7 +5893,7 @@ function createAdrenalineRushDriverWithRoute<
         recordResult(
           resolveBattleSubject({
             state,
-            subject,
+            subject: adrenalineRushDashSubject(session),
             fills: [],
           }),
           FEATURE_DASH_TEMPORARY_HIT_POINT_RESOLVED_OWNERS,
@@ -5871,7 +5903,7 @@ function createAdrenalineRushDriverWithRoute<
         recordResult(
           resolveBattleSubject({
             state,
-            subject,
+            subject: adrenalineRushDashSubject(session),
             fills: [],
           }),
           FEATURE_DASH_TEMPORARY_HIT_POINT_STALE_OWNERS,
@@ -6136,7 +6168,7 @@ export function createRogueSteadyAimDriver(
   return defineDriver(schema, () => {
     let session = rogueSteadyAimBattle();
     let state = session.state;
-    let steadyAimSubject = rogueSteadyAimSubject(session);
+    let steadyAimRef = rogueSteadyAimSubject(session).procedureRef;
     let lastResult: RogueSteadyAimMbtProjection["lastResult"] = "init";
     let lastInvalidReason: RogueSteadyAimMbtProjection["lastInvalidReason"] =
       "";
@@ -6144,7 +6176,7 @@ export function createRogueSteadyAimDriver(
     function reset(): void {
       session = rogueSteadyAimBattle();
       state = session.state;
-      steadyAimSubject = rogueSteadyAimSubject(session);
+      steadyAimRef = rogueSteadyAimSubject(session).procedureRef;
       lastResult = "init";
       lastInvalidReason = "";
     }
@@ -6204,12 +6236,13 @@ export function createRogueSteadyAimDriver(
         recordResult(
           resolveBattleSubject({
             state,
-            subject: steadyAimSubject,
+            subject: rogueSteadyAimSubject(session),
             fills: [],
           }),
         );
       },
       doRejectAfterMoved: () => {
+        const steadyAimSubject = rogueSteadyAimSubject(session);
         session = rogueSteadyAimBattleWithMovementSpent();
         state = session.state;
         recordResult(
@@ -6224,7 +6257,7 @@ export function createRogueSteadyAimDriver(
         recordResult(
           resolveBattleSubject({
             state,
-            subject: steadyAimSubject,
+            subject: rogueSteadyAimSubject(session),
             fills: [],
           }),
         );
@@ -6251,6 +6284,7 @@ export function createRogueSteadyAimDriver(
       getState: () =>
         projectRogueSteadyAimMbtState({
           state,
+          steadyAimRef,
           lastResult,
           lastInvalidReason,
         }),
@@ -6947,6 +6981,7 @@ function normalizeDeathSavingThrowQuintState(
       "qState.currentTurnRole",
       DEATH_SAVING_THROW_MBT_TURN_ROLES,
     ),
+    currentTurnStarted: booleanField(state, "currentTurnStarted"),
     targetHp: numberFromQuintInt(
       quintField(state, "targetHp"),
       "qState.targetHp",
@@ -7698,6 +7733,7 @@ function projectDeathSavingThrowState(
   return {
     currentTurnRole:
       snapshot.currentActorId === deathSavingThrowTargetId ? "target" : "actor",
+    currentTurnStarted: input.state.currentTurnStart === "started",
     targetHp: target.hp,
     targetUnconscious: target.conditions.includes("unconscious"),
     targetStable: deathSaveStateIsStable(target.zeroHpLifecycle.deathSaves),
@@ -8207,6 +8243,7 @@ function projectAdrenalineRushMbtState(input: {
 
 function projectRogueSteadyAimMbtState(input: {
   readonly state: BattleState;
+  readonly steadyAimRef: BattleProcedureExecutionRef;
   readonly lastResult: RogueSteadyAimMbtProjection["lastResult"];
   readonly lastInvalidReason: RogueSteadyAimMbtProjection["lastInvalidReason"];
 }): RogueSteadyAimMbtProjection {
@@ -8221,16 +8258,14 @@ function projectRogueSteadyAimMbtState(input: {
   const nextAttackAdvantageActive = actorState.activeEffects.some(
     (effect) =>
       effect.kind === "nextAttackRollBySelf" &&
-      "sourceUnitId" in effect &&
-      // authored-id-dispatch-allow: battle-runtime-mbt-fixture-boundary
-      effect.sourceUnitId === "rogue_steady_aim" &&
+      effect.sourceProcedureRef === input.steadyAimRef &&
       effect.mode === "advantage",
   );
   const speedZeroActive = actorState.activeEffects.some(
     (effect) =>
       effect.kind === "speedModifier" &&
-      effect.sourceProcedureRef ===
-        battleProcedureExecutionRefForTest("rogue_steady_aim"),
+      effect.sourceProcedureRef === input.steadyAimRef &&
+      effect.change.kind === "zero",
   );
   return {
     bonusActionAvailable: snapshot.turn.bonusActionQuotaAvailable,

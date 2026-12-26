@@ -129,8 +129,11 @@
   level 10. A new character has already rested, so `finalize_character` asks for
   the damage type of Fiendish Resilience in the new `fiendishResilience`
   argument, `{ damageType }` of any type but Force. A Warlock who gains level 10
-  in play has no type until the next Short or Long Rest, which has to choose one.
+  in play chooses it with `fiendishResilienceDamageType` beside the level gain.
   `fiendishResilienceDamageTypeChoicesForBuild` lists the choices.
+- Fixed: a Druid can gain levels 2, 3, 4 and 8 over MCP. The level gain takes
+  `druidWildShapeKnownFormStatBlockIds` at 2, 4 and 8, and
+  `druidCircleLandChoice` when Circle of the Land is gained.
 - Added: an MCP character sheet projection lists in the new `passiveDefenses`
   the damage types and conditions the character always resists or is immune to,
   by its species, its features and the magic items it wears. The SDK exports

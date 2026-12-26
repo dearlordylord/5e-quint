@@ -391,10 +391,7 @@ import { spellFillSet, type SpellFillSet } from "./spells-resolve-fill-set.ts";
 
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import { resolveReadySpellAct } from "./spells-resolve-release.ts";
-import {
-  resolveDirectCastObjectTarget,
-  stateAfterResolvedHeldLightHurl,
-} from "./spells-resolve-object-target.ts";
+import { resolveDirectCastObjectTarget } from "./spells-resolve-object-target.ts";
 import type { SpellProcedureProfileResolveInput } from "./spell-procedure-profiles/execution-profile.ts";
 import { clearPendingAttackRollMissToHitReplacementSelection } from "./statblock-attacks.ts";
 
@@ -2547,11 +2544,6 @@ function resolveSpellActInternal(
     );
   }
   if (
-    !(
-      lane.tag === "action" &&
-      lane.input.replayingInterruptedProcedure === true &&
-      invocation.procedure === "heldLightHurl"
-    ) &&
     !spellAttackCommitAlreadyApplied &&
     !spellInvocationCasterPrerequisiteIsMet(actor, invocation)
   ) {
@@ -3006,11 +2998,7 @@ function resolveSpellActInternal(
     /* v8 ignore stop -- @preserve */
     if (interdictionCheck.tag === "lost") {
       return spendSpellActResolutionResources({
-        state: stateAfterResolvedHeldLightHurl(
-          castingState,
-          subject.actorId,
-          invocationForResolution,
-        ),
+        state: castingState,
         actorId: subject.actorId,
         invocation: invocationForResolution,
         errorState: input.state,
@@ -3252,15 +3240,10 @@ function resolveSpellActInternal(
         attackRoll: effectiveAttackRoll,
       },
     );
-    const attackRolledStateAfterHurl = stateAfterResolvedHeldLightHurl(
-      attackRolledState,
-      subject.actorId,
-      invocationForResolution,
-    );
     const attackRolledStateWithSpatialMeleeSpellAttackProxyCast = hit
       ? stateAfterSpatialMeleeSpellAttackProxyCastProxyCreatedBeforeImmediateAttack(
           {
-            state: attackRolledStateAfterHurl,
+            state: attackRolledState,
             actorId: subject.actorId,
             invocation: invocationForResolution,
             errorState: input.state,
@@ -3281,10 +3264,10 @@ function resolveSpellActInternal(
         )
       : {
           tag: "resolved" as const,
-          state: attackRolledStateAfterHurl,
-          snapshot: snapshotBattle(attackRolledStateAfterHurl),
+          state: attackRolledState,
+          snapshot: snapshotBattle(attackRolledState),
         };
-    /* v8 ignore start -- @preserve -- Availability is checked before attack resolution; intervening attack-roll and held-hurl reducers do not spend or remove the slot or Bonus Action, so this defensive resource result is unreachable for an admitted replay. */
+    /* v8 ignore start -- @preserve -- Availability is checked before attack resolution; intervening attack-roll reducers do not spend or remove the slot or Bonus Action, so this defensive resource result is unreachable for an admitted replay. */
     if (
       attackRolledStateWithSpatialMeleeSpellAttackProxyCast.tag !== "resolved"
     ) {
@@ -3576,7 +3559,7 @@ function resolveSpellActInternal(
         "spatialMeleeSpellAttackProxy"
         ? stateAfterSpatialMeleeSpellAttackProxyCastProxyCreatedBeforeImmediateAttack(
             {
-              state: attackRolledStateAfterHurl,
+              state: attackRolledState,
               actorId: subject.actorId,
               invocation: invocationForResolution,
               errorState: input.state,
@@ -3596,7 +3579,7 @@ function resolveSpellActInternal(
             },
           )
         : spendSpellActResolutionResources({
-            state: attackRolledStateAfterHurl,
+            state: attackRolledState,
             actorId: subject.actorId,
             invocation: invocationForResolution,
             errorState: input.state,
@@ -4085,14 +4068,9 @@ function resolveSpellActInternal(
         invocationForResolution,
       )
     : damagedWithRiderUses;
-  const stateAfterDamageAndHurl = stateAfterResolvedHeldLightHurl(
-    effected,
-    subject.actorId,
-    invocationForResolution,
-  );
   const spentResources = siphoningInitialCast
     ? finalizePaidSiphoningSpellHit({
-        state: stateAfterDamageAndHurl,
+        state: effected,
         errorState: input.state,
         actorId: subject.actorId,
         empoweredApplication,
@@ -4100,11 +4078,11 @@ function resolveSpellActInternal(
     : invocationForResolution.procedure === "spatialMeleeSpellAttackProxy"
       ? {
           tag: "resolved" as const,
-          state: stateAfterDamageAndHurl,
-          snapshot: snapshotBattle(stateAfterDamageAndHurl),
+          state: effected,
+          snapshot: snapshotBattle(effected),
         }
       : spendSpellActResolutionResources({
-          state: stateAfterDamageAndHurl,
+          state: effected,
           actorId: subject.actorId,
           invocation: invocationForResolution,
           errorState: input.state,

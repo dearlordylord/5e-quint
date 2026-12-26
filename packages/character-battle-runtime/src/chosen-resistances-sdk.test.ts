@@ -349,7 +349,7 @@ describe("Fiendish Resilience in a battle", () => {
     },
   );
 
-  test("a Warlock who has just gained the feature enters battle with no Resistance", () => {
+  test("a Warlock whose sheet names no damage type enters battle with no Resistance", () => {
     const session = battleAgainst(warlockSheet(undefined), warlockId, "wizard");
     expect(battleResistances(session.state, warlockId)).toEqual([]);
     expect(hitPointsLost(session, warlockId, spellAttack("fire_bolt"))).toBe(8);

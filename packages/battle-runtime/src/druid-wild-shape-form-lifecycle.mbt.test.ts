@@ -32,23 +32,23 @@ import { canSpendBonusAction } from "@dnd/shared-algebras/action-economy-algebra
 import { deathSaveStateIsDead } from "@dnd/shared-algebras/death-saves-algebra";
 import type { StatBlockRecord } from "@dnd/surface/surface/types";
 import { describe, expect, it } from "vitest";
-
 import {
   MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
+
+import {
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeReducerRoute,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
   type ReducerRouteEvent,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
@@ -166,7 +166,6 @@ const driverSchema = {
   doIncapacitatedReversion: {},
   doDeathReversion: {},
   doStutter: {},
-  step: {},
 } as const;
 
 function createDruidWildShapeFormLifecycleDriver() {
@@ -195,7 +194,6 @@ function createDruidWildShapeFormLifecycleDriver() {
         state = applyDeathReversion(state);
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => druidWildShapeFormProjection(state),
     };
   });
@@ -246,6 +244,28 @@ describe("Druid Wild Shape form lifecycle MBT parity", () => {
       mergedEquipmentCount: 2,
       lastResult: "reusedCat",
     });
+  });
+
+  it("refuses a third use before a rest", () => {
+    // classes.md, "Level 2: Wild Shape": "You can use Wild Shape twice."
+    // The specs stop at two uses, so no trace tries the third.
+    const secondUse = beginNextTurn(assumeRidingHorse(initialRuntimeState()));
+    const { subject } = wildShapeAct(secondUse.battle, {
+      action: "assumeForm",
+      formStatBlockId: catId,
+    });
+    const spent = beginNextTurn(reuseAsCat(secondUse));
+
+    expect(
+      discoverBattleActs(spent.battle).filter(
+        (act) =>
+          isDruidWildShapeAvailableAct(act) &&
+          act.subject.action === "assumeForm",
+      ),
+    ).toEqual([]);
+    expect(
+      resolveBattleSubject({ state: spent.battle.state, subject, fills: [] }),
+    ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
   });
 
   it("reverts from supported ending conditions", () => {
@@ -300,7 +320,7 @@ describe("Druid Wild Shape form lifecycle MBT parity", () => {
   it(
     "matches the focused form lifecycle against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-druid-wild-shape-form-lifecycle.mbt.qnt",
@@ -308,9 +328,7 @@ describe("Druid Wild Shape form lifecycle MBT parity", () => {
         init: "init",
         step: "step",
         driver: createDruidWildShapeFormLifecycleDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(5),
+        maxSteps: 5,
         stateCheck: druidWildShapeFormStateCheck,
       });
     },
@@ -331,14 +349,13 @@ const druidWildShapeFormLifecycleRouteDriverSchema = {
   doIncapacitatedReversion: {},
   doDeathReversion: {},
   doStutter: {},
-  step: {},
 } as const;
 
 describe("Druid Wild Shape form lifecycle route MBT", () => {
   it(
     "routes active form lifecycle through durable battle owners",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-druid-wild-shape-form-lifecycle.route.mbt.qnt",
@@ -346,9 +363,7 @@ describe("Druid Wild Shape form lifecycle route MBT", () => {
         init: "init",
         step: "step",
         driver: createDruidWildShapeFormLifecycleRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(6),
+        maxSteps: 6,
         stateCheck: druidWildShapeFormLifecycleRouteStateCheck,
       });
     },
@@ -430,7 +445,6 @@ function createDruidWildShapeFormLifecycleRouteDriver() {
         ];
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => ({ route }),
     };
   });

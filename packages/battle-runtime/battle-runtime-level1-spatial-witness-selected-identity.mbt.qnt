@@ -3,9 +3,8 @@
 // The Produce Flame row of the level 1 spatial witness table. The other rows
 // are ordinary tests in src/level1-spatial-witness-selected-identity.test.ts.
 //
-// Issue #1328: qHurlCleanupClearedEmitter is wrong. Hurling the flame does not
-// end the spell (.references/srd-5.2.1/spells.md:4386-4388), so the light must
-// stay. Change it together with the engine.
+// Hurling the flame does not end the spell
+// (.references/srd-5.2.1/spells.md:4386-4388), so the light stays.
 module battleRuntimeLevel1SpatialWitnessSelectedIdentityMbt {
   import battleRuntimeWitnessProtocol.* from "./battle-runtime-witness-protocol"
 
@@ -13,7 +12,7 @@ module battleRuntimeLevel1SpatialWitnessSelectedIdentityMbt {
 
   type ProduceFlameScenarioOutcome =
     | Init
-    | ProduceFlameHeldLightProjectionHurlCleanup
+    | ProduceFlameHeldLightProjectionHurlPersistence
 
   type ProduceFlameWitnessState = {
     qLightEmitterCount: int,
@@ -25,7 +24,7 @@ module battleRuntimeLevel1SpatialWitnessSelectedIdentityMbt {
     qBrightProjectionIllumination: str,
     qHurlOffered: bool,
     qHurlTargetDamaged: bool,
-    qHurlCleanupClearedEmitter: bool,
+    qHurlPreservedEmitter: bool,
     qDurationCleanupClearedEmitter: bool,
     qProjectedIllumination: str,
     qOrdinarySightObscurement: str,
@@ -53,7 +52,7 @@ module battleRuntimeLevel1SpatialWitnessSelectedIdentityMbt {
     qBrightProjectionIllumination: "darkness",
     qHurlOffered: false,
     qHurlTargetDamaged: false,
-    qHurlCleanupClearedEmitter: false,
+    qHurlPreservedEmitter: false,
     qDurationCleanupClearedEmitter: false,
     qProjectedIllumination: "darkness",
     qOrdinarySightObscurement: "heavilyObscured",
@@ -69,7 +68,7 @@ module battleRuntimeLevel1SpatialWitnessSelectedIdentityMbt {
 
   action init = qState' = initialState
 
-  action doProduceFlameHeldLightProjectionHurlCleanup = all {
+  action doProduceFlameHeldLightProjectionHurlPersistence = all {
     qState.qScenarioOutcome == Init,
     qState' = {
       ...initialState,
@@ -79,18 +78,18 @@ module battleRuntimeLevel1SpatialWitnessSelectedIdentityMbt {
       qBrightProjectionIllumination: "brightLight",
       qHurlOffered: true,
       qHurlTargetDamaged: true,
-      qHurlCleanupClearedEmitter: true,
+      qHurlPreservedEmitter: true,
       qDurationCleanupClearedEmitter: true,
       qProjectedIllumination: "dimLight",
       qOrdinarySightObscurement: "lightlyObscured",
       qDarkvisionSightObscurement: "unobscured",
       qBonusActionAvailable: false,
-      qScenarioOutcome: ProduceFlameHeldLightProjectionHurlCleanup,
+      qScenarioOutcome: ProduceFlameHeldLightProjectionHurlPersistence,
       protocol: witnessResolved(WitnessProtocolHole),
     },
   }
 
   action step = any {
-    doProduceFlameHeldLightProjectionHurlCleanup,
+    doProduceFlameHeldLightProjectionHurlPersistence,
   }
 }

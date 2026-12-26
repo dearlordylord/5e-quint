@@ -109,6 +109,7 @@ import {
 } from "./identity.ts";
 import { CreatureRevealEmissionFactsSchema } from "./battle-reducer/domain-constants.ts";
 import {
+  everyLastingSpellHasItsCasting,
   spellAttackRidersIncludeCreatureRevealPair,
   spellOccurrenceSourceIncludesCreatureRevealPair,
   spellProcedureBoundToOccurrenceSource,
@@ -1342,7 +1343,7 @@ function unpairedRetainedRevealIssue(
 ): string | undefined {
   const source = spellProcedureBoundToOccurrenceSource(state, effect);
   if (
-    source?.procedure !== "spellAttackDamage" ||
+    source.procedure !== "spellAttackDamage" ||
     !source.postDamageRiders.some(
       ({ kind }) => kind === "invisibleBenefitDenied",
     )
@@ -1827,6 +1828,9 @@ function validateRetainedSession(
     yield* validateRetainedCombatants(retained);
     yield* validateRetainedAttunements(retained);
     yield* validateRetainedAreaRestraints(retained);
+    // The scopes are read from a snapshot, which reads the castings.
+    if (!everyLastingSpellHasItsCasting(retained.state))
+      return yield* Result.fail("Saved lasting spell has no retained casting.");
     yield* validateRetainedLiveScopes(retained);
     yield* validateRetainedScopeCursors(retained);
     yield* validateRetainedProcedureBindings(retained);

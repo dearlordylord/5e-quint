@@ -26,6 +26,7 @@ module battleRuntimeDeathSavingThrowMbt {
 
   type DeathSavingThrowWitnessState = {
     currentTurnRole: str,
+    currentTurnStarted: bool,
     targetHp: int,
     targetUnconscious: bool,
     targetStable: bool,
@@ -43,6 +44,7 @@ module battleRuntimeDeathSavingThrowMbt {
 
   pure val initialDeathSavingThrowState: DeathSavingThrowWitnessState = {
     currentTurnRole: actorTurnRole,
+    currentTurnStarted: true,
     targetHp: 0,
     targetUnconscious: true,
     targetStable: false,
@@ -69,7 +71,11 @@ module battleRuntimeDeathSavingThrowMbt {
       .with("protocol", witnessResolved(DeathSavingThrow))
 
     if (roll == 1)
+      // A73: a dead creature's turn passes without being taken, so the turn
+      // goes back to the actor, the only living participant.
       resolved
+        .with("currentTurnRole", actorTurnRole)
+        .with("currentTurnStarted", false)
         .with("targetDead", true)
         .with("targetDeathSuccesses", 0)
         .with("targetDeathFailures", 3)
@@ -96,6 +102,7 @@ module battleRuntimeDeathSavingThrowMbt {
 
   action doDiscoverEndTurnDeathSavingThrow = all {
     qState.currentTurnRole == actorTurnRole,
+    not(qState.targetDead),
     qState.protocol.holes == Set(),
     qState' = qState.with(
       "frontier",
@@ -108,6 +115,24 @@ module battleRuntimeDeathSavingThrowMbt {
       "protocol",
       witnessNeedsHoles(Set(DeathSavingThrow))
     ),
+  }
+
+  // The passed turn leaves the actor's next turn waiting for its start.
+  action doStartActorTurnAfterDeath = all {
+    not(qState.currentTurnStarted),
+    qState' = qState
+      .with("currentTurnStarted", true)
+      .with("protocol", witnessResolved(DeathSavingThrow)),
+  }
+
+  // A73: a dead creature makes no rolls, so ending the actor's turn asks for no
+  // Death Saving Throw and gives the actor its next turn.
+  action doEndTurnPastDeadTarget = all {
+    qState.currentTurnRole == actorTurnRole,
+    qState.currentTurnStarted,
+    qState.targetDead,
+    qState.protocol.holes == Set(),
+    qState' = qState.with("protocol", witnessResolved(DeathSavingThrow)),
   }
 
   action doRejectStaleDeathSavingThrow = all {
@@ -139,6 +164,8 @@ module battleRuntimeDeathSavingThrowMbt {
 
   action step = any {
     doDiscoverEndTurnDeathSavingThrow,
+    doStartActorTurnAfterDeath,
+    doEndTurnPastDeadTarget,
     doFillDeathSavingThrow,
     doRejectStaleDeathSavingThrow,
     doRejectWrongActorEndTurnAfterResolved,

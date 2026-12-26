@@ -1421,7 +1421,7 @@ function controlledVerticalSuspensionAltitudeControlActs(
     actorId,
   ).flatMap(({ targetId, effect }) => {
     const sourceProcedure = spellProcedureBoundToActiveEffect(state, effect);
-    return sourceProcedure?.procedure === "controlledVerticalSuspension"
+    return sourceProcedure.procedure === "controlledVerticalSuspension"
       ? [
           {
             subject: {

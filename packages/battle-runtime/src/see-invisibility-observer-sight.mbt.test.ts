@@ -269,7 +269,7 @@ describe("See Invisibility observer-sight MBT parity", () => {
     });
   });
 
-  it("keeps Hidden and caller witness facts authoritative", () => {
+  it("sees a hidden creature but keeps caller witness facts authoritative", () => {
     const cast = castSeeInvisibilityInRuntimeState(
       initialRuntimeState({
         targetHasInvisibleCondition: true,
@@ -288,7 +288,7 @@ describe("See Invisibility observer-sight MBT parity", () => {
     );
 
     expect(seeInvisibilityObserverSightProjection(cast)).toMatchObject({
-      projectedTargetVisibleToObserver: false,
+      projectedTargetVisibleToObserver: true,
       projectedObjectVisibleToObserver: false,
       projectedEtherealVisibleToObserver: false,
     });

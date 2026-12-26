@@ -132,8 +132,9 @@ describe("Contact Patron on a created Fiend Warlock 9", () => {
 });
 
 describe("Fiendish Resilience on a created Fiend Warlock 10", () => {
-  test("a Warlock 10 advanced from 9 has no type until a rest chooses one, and then resists what a created one resists", () => {
-    // The type is chosen "whenever you finish a Short or Long Rest"
+  test("a Warlock 10 advanced from 9 without a type has none until a rest chooses one, and then resists what a created one resists", () => {
+    // The level gain chooses the first type (A189); this sheet leaves it out.
+    // Later types are chosen "whenever you finish a Short or Long Rest"
     // (classes.md:9790).
     const ten = requireSuccess(
       advanceClassLevelPathBuild(

@@ -106,7 +106,7 @@ function controlledVerticalSuspensionContext(
     input.state,
     selectedEffect,
   );
-  if (sourceProcedure?.procedure !== "controlledVerticalSuspension") {
+  if (sourceProcedure.procedure !== "controlledVerticalSuspension") {
     return {
       tag: "invalid",
       message:

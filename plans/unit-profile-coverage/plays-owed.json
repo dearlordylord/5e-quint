@@ -394,8 +394,6 @@
   "poison_spray spell.readied-action-time-spell battle",
   "potion_of_healing magic-item.owned-consumable-healing battle",
   "prayer_of_healing character-sheet.spell-rest-benefit-application sheet subset",
-  "produce_flame spell.invocation-damage-save-or-attack battle",
-  "produce_flame spell.invocation-held-light-emitter battle",
   "protection_from_energy spell.invocation-chosen-damage-resistance battle",
   "protection_from_evil_and_good spell.creature-type-protection-and-charm battle",
   "protection_from_poison spell.invocation-condition-removal-protection battle",
