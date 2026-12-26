@@ -5,7 +5,7 @@ import {
   timeSpanDuration,
   type TimeSpanDuration,
 } from "@dnd/shared/elapsed-time";
-import { spellSlotLevel } from "@dnd/shared/types";
+import { spellSlotLevel, type SpellSlotLevel } from "@dnd/shared/types";
 import type { UnitCatalog } from "@dnd/character-creation-runtime";
 import type { CharacterSheetSpellSource } from "./character-spell-projection.ts";
 import { Result } from "effect";
@@ -33,6 +33,7 @@ export function castDominatePerson<History extends SheetBuildHistory>(input: {
   readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly target: CharacterSheetDominatePersonTarget;
+  readonly castLevel?: SpellSlotLevel;
 }): Result.Result<
   CharacterSheetDominatePersonResult<History>,
   CharacterSheetIssue
@@ -41,15 +42,22 @@ export function castDominatePerson<History extends SheetBuildHistory>(input: {
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,
     spellId: authoredUnitId(DOMINATE_PERSON_SPELL_ID),
-    spellLevel: DOMINATE_PERSON_SPELL_LEVEL,
+    spellLevel: input.castLevel ?? DOMINATE_PERSON_SPELL_LEVEL,
     spellName: "Dominate Person",
     invocation: (spell) => {
+      const castLevel = input.castLevel ?? DOMINATE_PERSON_SPELL_LEVEL;
+      if (castLevel < DOMINATE_PERSON_SPELL_LEVEL) {
+        return characterSheetIssue(
+          "Dominate Person requires a level-5 or higher spell slot.",
+        );
+      }
       const targetIssue = dominatePersonTargetIssue(input.target);
       /* v8 ignore next -- @preserve -- Malformed Dominate Person request: target facts are parsed by the narrowed request contract before invocation projection. */
       if (targetIssue !== null) return characterSheetIssue(targetIssue);
       return dominatePersonInvocationFromSpell({
         spell: spell,
         target: input.target,
+        castLevel,
       });
     },
   });
@@ -78,6 +86,7 @@ function dominatePersonTargetIssue(
 function dominatePersonInvocationFromSpell(input: {
   readonly spell: CharacterSheetSpellSource;
   readonly target: CharacterSheetDominatePersonTarget;
+  readonly castLevel: SpellSlotLevel;
 }): Result.Result<CharacterSheetDominatePersonInvocation, CharacterSheetIssue> {
   const spell = input.spell;
   /* v8 ignore start -- @preserve -- The catalog record failed the exact authored level-5 Dominate Person support profile required by this projector. */
@@ -120,8 +129,15 @@ function dominatePersonInvocationFromSpell(input: {
   }
   /* v8 ignore stop -- @preserve */
 
-  const duration = timeSpanDuration(spell.mechanics.duration.upTo);
-  /* v8 ignore start -- @preserve -- The exact one-minute duration admitted above is always accepted by the elapsed-time parser. */
+  const span = spell.mechanics.duration.upTo;
+  const duration = timeSpanDuration({
+    unit: span.unit,
+    amount: (span.upcastTiers ?? []).reduce(
+      (amount, tier) => (tier.atSlot <= input.castLevel ? tier.amount : amount),
+      span.amount,
+    ),
+  });
+  /* v8 ignore start -- @preserve -- Authored positive duration tiers are accepted by the elapsed-time parser. */
   if (Result.isFailure(duration)) {
     return characterSheetIssue(
       "Dominate Person requires a supported duration.",
@@ -135,7 +151,7 @@ function dominatePersonInvocationFromSpell(input: {
     spellLevel: spell.mechanics.level,
     spellSlotCost: {
       kind: "ordinary",
-      spellLevel: DOMINATE_PERSON_SPELL_LEVEL,
+      spellLevel: input.castLevel,
     },
     preparationRequirement: "prepared",
     requiredSpellAccess: "class_prepared",

@@ -1700,7 +1700,8 @@ type EffectAtom =
       };
       readonly hitPoints: number;
       readonly spiritConsent: "can_refuse";
-      readonly excludedDeathCauses: readonly ["old_age"];
+      readonly excludedDeathCauses?: readonly ["old_age"];
+      readonly excludedCreatureTypes?: readonly ["undead"];
       readonly missingBodyParts: "not_restored";
       readonly returningOngoingEffects: {
         readonly conditions: "preserve_if_duration_ongoing";
@@ -4372,7 +4373,12 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
           }),
           hitPoints: PositiveIntegerSchema,
           spiritConsent: Schema.Literal("can_refuse"),
-          excludedDeathCauses: Schema.Tuple([Schema.Literal("old_age")]),
+          excludedDeathCauses: optionalExact(
+            Schema.Tuple([Schema.Literal("old_age")]),
+          ),
+          excludedCreatureTypes: optionalExact(
+            Schema.Tuple([Schema.Literal("undead")]),
+          ),
           missingBodyParts: Schema.Literal("not_restored"),
           returningOngoingEffects: Schema.Struct({
             conditions: Schema.Literal("preserve_if_duration_ongoing"),

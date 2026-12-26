@@ -43,7 +43,9 @@ let raiseDead =
                       , deathWindow = { unit = "day", amount = 10 }
                       , hitPoints = 1
                       , spiritConsent = "can_refuse"
-                      , excludedDeathCauses = [ "old_age" ]
+                      -- SRD 5.2.1 spells.md:4480 excludes former Undead,
+                      -- without excluding death from old age.
+                      , excludedCreatureTypes = [ "undead" ]
                       , missingBodyParts = "not_restored"
                       , returningOngoingEffects =
                           { conditions = "preserve_if_duration_ongoing"
