@@ -2,9 +2,12 @@
 // is sent: a wrong one is refused while the other question is still open, and
 // the open questions stay as they were. Kept, it would make every later answer
 // wrong and the battle could not go on (#1476).
+import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { describe, expect, test } from "vitest";
+import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
+  battleProcedureExecutionRefForTest,
   requireResolved,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
@@ -397,5 +400,115 @@ describe("the saves that damage at End Turn asks for", () => {
     expect(
       openHoles(resolve([...initial, failsSave(SHARED_TARGET)(one)])),
     ).toEqual([other]);
+  });
+
+  /**
+   * spells.md, Warding Bond: "each time it takes damage, you take the same
+   * amount of damage." The caster of the bond and the bonded creature both
+   * laugh, so one damage asks for two saves at once.
+   */
+  function bondedAndBothLaughing() {
+    const { session, on } = twoCasters(
+      [saveGatedConditionWithRepeatUnitId, acidArrowUnitId],
+      [],
+      [{ spellLevel: 2, count: 2 }],
+    );
+    const laughing = [SHARED_TARGET, spellTargetId];
+    const act = spellAct({
+      session,
+      spellId: saveGatedConditionWithRepeatUnitId,
+      slotLevel: 2,
+    });
+    const bothLaugh = settles(session.state, act.subject, (hole) => {
+      if (hole.kind === "spellTargetList")
+        return spellTargetListFill(
+          hole,
+          spellCasterId,
+          saveGatedConditionWithRepeatUnitId,
+          laughing,
+        );
+      if (hole.kind === "savingThrowOutcome")
+        return savingThrowOutcomeFill(
+          hole,
+          laughing.map((targetId) => ({
+            targetId,
+            succeeded: false,
+            withoutRoll: true as const,
+          })),
+        );
+      throw new Error(`Unexpected ${hole.kind}.`);
+    });
+    const roundTwo = laughing.reduceRight(endsItsTurn, endedTurn(bothLaugh));
+    const bonded = battleStateWithAllocatedEffectForTest({
+      state: roundTwo,
+      ownerId: SHARED_TARGET,
+      effect: {
+        kind: "linkedDefenseResistanceDamageShare",
+        sourceProcedureRef: battleProcedureExecutionRefForTest("warding-bond"),
+        sourceCombatantId: spellTargetId,
+        expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(100) },
+      },
+    });
+    return { bonded, session: on(bonded) };
+  }
+
+  /** The save, failed by the creature that it asks. */
+  const failsItsSave = (hole: SaveHole) => {
+    if (!("saveGatedConditionRepeatSave" in hole))
+      throw new Error("Expected a save that damage asks for.");
+    return failsSave(hole.saveGatedConditionRepeatSave.targetId)(hole);
+  };
+
+  test("one damage asks two creatures: a save for the wrong creature is refused when sent first", () => {
+    const { bonded, session } = bondedAndBothLaughing();
+    const arrow = spellAct({
+      session,
+      spellId: acidArrowUnitId,
+      slotLevel: 2,
+    }).subject;
+    const hit = settles(bonded, arrow, (hole) => {
+      if (hole.kind === "targetChoice")
+        return spellTargetFill(
+          hole,
+          acidArrowUnitId,
+          spellCasterId,
+          SHARED_TARGET,
+        );
+      if (hole.kind === "attackRoll")
+        return attackRollFill(hole, {
+          total: 18,
+          naturalD20: 12,
+          rollMode: hole.rollMode ?? "normal",
+        });
+      if (hole.kind === "rolledDice")
+        return damageRollFillWithGroups(hole, [[1, 1, 1, 1]]);
+      if (hole.kind === "savingThrowOutcome") return failsItsSave(hole);
+      throw new Error(`Unexpected ${hole.kind}.`);
+    });
+    const { asked, resolve } = endTurnAnswers(
+      endsItsTurn(endedTurn(hit), spellTargetId),
+      SHARED_TARGET,
+    );
+    const initial = asked.map((hole) =>
+      hole.kind === "savingThrowOutcome"
+        ? failsSave(SHARED_TARGET)(hole)
+        : damageRollFillWithGroups(requireHole([hole], "rolledDice"), [[4, 4]]),
+    );
+    const [one, other, ...more] = openHoles(resolve(initial)).filter(
+      (hole): hole is SaveHole => hole.kind === "savingThrowOutcome",
+    );
+    if (one === undefined || other === undefined || more.length > 0)
+      throw new Error("Expected the save of each laughing creature.");
+    expect(resolve([...initial, failsSave(spellCasterId)(one)])).toMatchObject({
+      tag: "invalid",
+      message: expect.stringMatching(/affected target/u),
+    });
+    expect(openHoles(resolve([...initial, failsItsSave(one)]))).toEqual([
+      other,
+    ]);
+    const after = requireResolved(
+      resolve([...initial, failsItsSave(one), failsItsSave(other)]),
+    ).state;
+    expect(currentActorId(after)).not.toBe(SHARED_TARGET);
   });
 });
