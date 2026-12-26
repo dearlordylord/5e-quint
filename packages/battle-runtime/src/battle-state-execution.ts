@@ -2919,7 +2919,11 @@ export type BattleTargetSpatialFact =
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
       readonly originalTargetId: CombatantId;
       readonly secondTargetId: CombatantId;
-    };
+    }
+  /** Whether a push left this grapple within its range (BattlePushRequest). */
+  | (BattleGrappleRangeAfterPushRequest & {
+      readonly withinRange: boolean;
+    });
 export type BattleFallingCreatureMitigationTriggerFact = {
   readonly kind: "fallingCreatureMitigationTrigger";
   readonly reactorId: CombatantId;
@@ -6542,6 +6546,20 @@ export type BattlePushRequest = {
   readonly pusherId: CombatantId;
   readonly targetId: CombatantId;
   readonly upToFeet: MovementFeet;
+  /**
+   * The grapples between the target and creatures other than the pusher. The
+   * engine has no positions: a fill that pushes the target states for each
+   * whether it is still within its range, in a grappleRangeAfterPush fact.
+   */
+  readonly grappleRangeRequests?: ReadonlyNonEmptyArray<BattleGrappleRangeAfterPushRequest>;
+};
+/** A grapple that a push can take out of its range. */
+export type BattleGrappleRangeAfterPushRequest = {
+  readonly kind: "grappleRangeAfterPush";
+  readonly grapplerId: CombatantId;
+  readonly targetId: CombatantId;
+  /** The grapple's range: farther apart, the grapple ends. */
+  readonly rangeFeet: MovementFeet;
 };
 export type BattleSpellLeapTargetSpatialFactRequest = {
   readonly previousTargetId: CombatantId;
@@ -6688,6 +6706,13 @@ export type BattleSecondaryDamageTargetRequest = Omit<
 /** Spiritual Weapon: the target is within the reach of the force. */
 export type BattleForceTargetFactRequest =
   BattleChosenTargetFactRequest<"spatialMeleeSpellAttackProxyTargetWithinReach">;
+/** What a ward's question asks of a new target besides its distance. */
+export type BattleWardNewTargetFactRequest =
+  | BattleForceTargetFactRequest
+  | BattleChosenTargetFactRequest<
+      | "cleaveSecondTargetWithin5FeetOfFirstTarget"
+      | "hordeBreakerSecondTargetEligible"
+    >;
 export type BattleTargetChoiceHole = Extract<
   RuntimeHole & { readonly label: string },
   { readonly kind: "targetChoice" }
@@ -10454,7 +10479,7 @@ export type BattleTargetingSaveInterdictionOutcomeHole =
             BattleTargetChoiceRelationshipFactRequest,
             { readonly kind: "attackRollTargetIsEnemy" }
           >;
-          readonly targetSpatialFactRequest?: BattleForceTargetFactRequest;
+          readonly targetSpatialFactRequest?: BattleWardNewTargetFactRequest;
           readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
           readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
           readonly spellAttackFactRequests?: ReadonlyNonEmptyArray<BattleSpellAttackFactRequest>;

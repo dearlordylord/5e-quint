@@ -4,6 +4,7 @@ import { damageAmountAfterTargetAdjustments } from "./battle-reducer/damage-help
 import {
   AGAINST_NONMAGICAL_EFFECT,
   savingThrowTargetModifiers,
+  type SavingThrowTargetModifiers,
 } from "./battle-reducer/saving-throw-modifier-collector.ts";
 import {
   battleId,
@@ -243,24 +244,28 @@ function dragonbornDamage(state: BattleState, targetId: CombatantId) {
 
 function dwarfDamageAndSaves(state: BattleState, targetId: CombatantId) {
   const target = requireCombatant(state, targetId);
-  const poisonedSaveTargets = savingThrowTargetModifiers(
-    state,
-    {
-      ability: "con",
-      against: AGAINST_NONMAGICAL_EFFECT,
-      avoidsConditions: ["poisoned"],
-    },
-    "everyCombatant",
-  ).targetRollModes.map((projection) => projection.targetId);
-  const charmedSaveTargets = savingThrowTargetModifiers(
-    state,
-    {
-      ability: "con",
-      against: AGAINST_NONMAGICAL_EFFECT,
-      avoidsConditions: ["charmed"],
-    },
-    "everyCombatant",
-  ).targetRollModes.map((projection) => projection.targetId);
+  const poisonedSaveTargets = advantageTargetIds(
+    savingThrowTargetModifiers(
+      state,
+      {
+        ability: "con",
+        against: AGAINST_NONMAGICAL_EFFECT,
+        avoidsConditions: ["poisoned"],
+      },
+      "everyCombatant",
+    ),
+  );
+  const charmedSaveTargets = advantageTargetIds(
+    savingThrowTargetModifiers(
+      state,
+      {
+        ability: "con",
+        against: AGAINST_NONMAGICAL_EFFECT,
+        avoidsConditions: ["charmed"],
+      },
+      "everyCombatant",
+    ),
+  );
   return {
     dwarfPoisonDamageAfter: damageAmountAfterTargetAdjustments(
       state,
@@ -277,6 +282,19 @@ function dwarfDamageAndSaves(state: BattleState, targetId: CombatantId) {
     dwarfPoisonedSaveAdvantage: poisonedSaveTargets.includes(targetId),
     dwarfCharmedSaveAdvantage: charmedSaveTargets.includes(targetId),
   };
+}
+
+// Dwarven Resilience and Brave give Advantage (character-origins.md), so another
+// roll mode on a save is a fault and not an absent trait.
+function advantageTargetIds({
+  targetRollModes,
+}: SavingThrowTargetModifiers): readonly CombatantId[] {
+  return targetRollModes.map(({ targetId, rollMode }) => {
+    if (rollMode !== "advantage") {
+      throw new Error(`Expected Advantage, got ${rollMode} for ${targetId}.`);
+    }
+    return targetId;
+  });
 }
 
 function traitlessBattle(): BattleState {
@@ -334,33 +352,39 @@ function halflingBraveBattle(): BattleState {
 }
 
 function halflingSaves(state: BattleState, targetId: CombatantId) {
-  const frightenedAvoidSaveTargets = savingThrowTargetModifiers(
-    state,
-    {
-      ability: "wis",
-      against: AGAINST_NONMAGICAL_EFFECT,
-      avoidsConditions: ["frightened"],
-    },
-    "everyCombatant",
-  ).targetRollModes.map((projection) => projection.targetId);
-  const frightenedEndSaveTargets = savingThrowTargetModifiers(
-    state,
-    {
-      ability: "con",
-      against: AGAINST_NONMAGICAL_EFFECT,
-      avoidsConditions: ["frightened"],
-    },
-    "everyCombatant",
-  ).targetRollModes.map((projection) => projection.targetId);
-  const poisonedSaveTargets = savingThrowTargetModifiers(
-    state,
-    {
-      ability: "con",
-      against: AGAINST_NONMAGICAL_EFFECT,
-      avoidsConditions: ["poisoned"],
-    },
-    "everyCombatant",
-  ).targetRollModes.map((projection) => projection.targetId);
+  const frightenedAvoidSaveTargets = advantageTargetIds(
+    savingThrowTargetModifiers(
+      state,
+      {
+        ability: "wis",
+        against: AGAINST_NONMAGICAL_EFFECT,
+        avoidsConditions: ["frightened"],
+      },
+      "everyCombatant",
+    ),
+  );
+  const frightenedEndSaveTargets = advantageTargetIds(
+    savingThrowTargetModifiers(
+      state,
+      {
+        ability: "con",
+        against: AGAINST_NONMAGICAL_EFFECT,
+        avoidsConditions: ["frightened"],
+      },
+      "everyCombatant",
+    ),
+  );
+  const poisonedSaveTargets = advantageTargetIds(
+    savingThrowTargetModifiers(
+      state,
+      {
+        ability: "con",
+        against: AGAINST_NONMAGICAL_EFFECT,
+        avoidsConditions: ["poisoned"],
+      },
+      "everyCombatant",
+    ),
+  );
   return {
     halflingFrightenedAvoidSaveAdvantage:
       frightenedAvoidSaveTargets.includes(targetId),

@@ -1045,12 +1045,14 @@ export type BattleActiveEffect = (
     })
   | (BattleSpellEffectBase & {
       readonly kind: "persistentAreaSaveConditionEscape";
+      readonly castOn: BattleTurnAnchor;
       readonly areaId: BattleAreaId;
       readonly savedThisTurn: readonly CombatantId[];
       readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
     })
   | (BattleSpellEffectBase & {
       readonly kind: "persistentAreaSaveComposite";
+      readonly castOn: BattleTurnAnchor;
       readonly areaId: BattleAreaId;
       readonly savedThisTurn: readonly CombatantId[];
       readonly expiresAt: Extract<

@@ -3801,7 +3801,8 @@ export async function createAndFinalizeOrcPaladin(
         [unitHoleId("class_paladin", "equipment_purchase")]: [
           "weapon_longsword",
         ],
-        [loadoutHoleId("weapon_longsword", "weapon")]: ["wielded_one_handed"],
+        // The package's Javelins are in hand.
+        [loadoutHoleId("weapon_javelin", "weapon")]: ["wielded_one_handed"],
         // The first option raises Strength again, past its cap of 20.
         [unitHoleId(
           "paladin_ability_score_improvement_l4",
@@ -4172,9 +4173,41 @@ function creationFillsForReturnedHoles(
   payload: JsonObject,
   preferences: CreationPreferences,
 ) {
-  return jsonObjectArrayAt(payload, "holes").map((hole) =>
-    creationFillForReturnedHole(payload, hole, preferences),
-  );
+  return oneLoadoutAnswerPerSlot(
+    jsonObjectArrayAt(payload, "holes"),
+    preferences,
+  ).map((hole) => creationFillForReturnedHole(payload, hole, preferences));
+}
+
+/**
+ * Creation closes a loadout slot after one answer. The question the
+ * preferences name answers its slot; else the first one does.
+ */
+function oneLoadoutAnswerPerSlot(
+  holes: readonly JsonObject[],
+  preferences: CreationPreferences,
+): readonly JsonObject[] {
+  const slotOf = (hole: JsonObject): string | undefined => {
+    const { source } = hole;
+    return typeof source === "object" &&
+      source !== null &&
+      "tag" in source &&
+      source.tag === "loadout" &&
+      "slot" in source &&
+      typeof source.slot === "string"
+      ? source.slot
+      : undefined;
+  };
+  const preferred = (hole: JsonObject) =>
+    preferences.optionIdsForReturnedHole(
+      parseString(hole.holeId, "creation holeId"),
+    ) !== undefined;
+  return holes.filter((hole) => {
+    const slot = slotOf(hole);
+    if (slot === undefined) return true;
+    const inSlot = holes.filter((other) => slotOf(other) === slot);
+    return (inSlot.find(preferred) ?? inSlot[0]) === hole;
+  });
 }
 
 function creationFillForReturnedHole(

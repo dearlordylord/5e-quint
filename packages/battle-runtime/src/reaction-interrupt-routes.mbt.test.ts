@@ -166,15 +166,15 @@ const reactionInterruptPayloadRouteDriverSchema = {
 
 type ReactionCastingTimeRouteDriverAction = Exclude<
   keyof typeof reactionCastingTimeRouteDriverSchema,
-  "init" | "step"
+  "init"
 >;
 type InterruptStackResumeRouteDriverAction = Exclude<
   keyof typeof interruptStackResumeRouteDriverSchema,
-  "init" | "step"
+  "init"
 >;
 type ReactionInterruptPayloadRouteDriverAction = Exclude<
   keyof typeof reactionInterruptPayloadRouteDriverSchema,
-  "init" | "step"
+  "init"
 >;
 type RouteReplaySequence<Surface extends string, Action extends string> = {
   readonly name: string;

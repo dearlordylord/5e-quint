@@ -250,6 +250,7 @@ import {
 } from "./domain-constants.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
+import { followUpAttackWard } from "./follow-up-attack-ward.ts";
 import {
   battleStateAfterTargetActionEarlyEndForActor,
   targetingSaveInterdictionCheck,
@@ -5785,7 +5786,16 @@ function spendAdditionalWeaponAttack(input: {
     actorId: attackerId,
     attack,
   });
-  return Match.value(input.family).pipe(
+  return recordAdditionalWeaponAttackUsed(state, attackerId, input.family);
+}
+
+/** The follow-up attack's use for the turn. */
+function recordAdditionalWeaponAttackUsed(
+  state: BattleState,
+  attackerId: CombatantId,
+  family: AdditionalWeaponAttackFamily,
+): BattleState {
+  return Match.value(family).pipe(
     byKind("weaponMasteryTurn", () =>
       recordWeaponMasteryCleaveUsed(state, attackerId),
     ),
@@ -6030,7 +6040,16 @@ type FollowUpAttackPrepared = {
   readonly secondTarget: BattleCreatureState;
 };
 
-type FollowUpAttackPreparation = FollowUpAttackOutcome | FollowUpAttackPrepared;
+/** A ward moved the follow-up attack: it runs again with these answers. */
+type FollowUpAttackMoved = {
+  readonly tag: "moved";
+  readonly fills: readonly BattleFill[];
+};
+
+type FollowUpAttackPreparation =
+  | FollowUpAttackOutcome
+  | FollowUpAttackPrepared
+  | FollowUpAttackMoved;
 
 /**
  * Cleave's or Horde Breaker's attack, as its use is. Both are attacks with the
@@ -6079,10 +6098,56 @@ function makeFollowUpAttack(
   /* v8 ignore stop -- @preserve */
   if (followUpAttackIsLost(input)) return { tag: "ok", state: input.state };
   const followUp = { ...input, fillSet };
-  const prepared = prepareFollowUpAttack(followUp, procedure);
+  return followUpAttackAfterPreparation(
+    followUp,
+    procedure,
+    prepareFollowUpAttack(followUp, procedure),
+  );
+}
+
+function followUpAttackAfterPreparation(
+  input: FollowUpAttackInput,
+  procedure: FollowUpAttackProcedure,
+  prepared: FollowUpAttackPreparation,
+): FollowUpAttackOutcome {
+  if (prepared.tag === "moved") {
+    return makeFollowUpAttack({ ...input, fills: prepared.fills }, procedure);
+  }
   return prepared.tag === "prepared"
-    ? resolveFollowUpAttackAfterRoll(followUp, procedure, prepared)
+    ? resolveFollowUpAttackAfterRoll(input, procedure, prepared)
     : prepared;
+}
+
+/**
+ * The ward's save as a follow-up attack targets its second creature. A lost
+ * attack is made: its use is spent for the turn, and nothing is fired
+ * (ASSUMPTIONS.md A202).
+ */
+function followUpAttackWardPreparation(input: {
+  readonly followUp: FollowUpAttackInput;
+  readonly family: AdditionalWeaponAttackFamily;
+  readonly targetHole: BattleTargetChoiceHole;
+  readonly targetFill: NonNullable<AdditionalWeaponAttackFills["target"]>;
+}): FollowUpAttackPreparation | null {
+  const { followUp } = input;
+  const ward = followUpAttackWard({
+    state: followUp.state,
+    subject: followUp.subject,
+    procedureRef: followUp.subject.procedureRef,
+    attackerId: followUp.subject.actorId,
+    targetHole: input.targetHole,
+    targetFill: input.targetFill,
+    fills: followUp.fills,
+  });
+  if (ward === null || ward.tag !== "lost") return ward;
+  return {
+    tag: "ok",
+    state: recordAdditionalWeaponAttackUsed(
+      followUp.state,
+      followUp.subject.actorId,
+      input.family,
+    ),
+  };
 }
 
 /**
@@ -7189,21 +7254,20 @@ function prepareWeaponMasteryCleaveAttack(
     decision.family.followUpAttack,
   );
   const targetFill = input.fillSet.weaponMasteryCleaveTarget;
+  const targetHole = withDamageTakenReactionRequests(
+    input,
+    cleaveAttack,
+    weaponMasteryCleaveTargetHole(
+      input.state,
+      input.subject.actorId,
+      input.firstTargetId,
+      cleaveAttack,
+    ),
+  );
   if (targetFill === undefined) {
     return {
       tag: "result",
-      result: needsHolesResult(input.state, input.subject, [
-        withDamageTakenReactionRequests(
-          input,
-          cleaveAttack,
-          weaponMasteryCleaveTargetHole(
-            input.state,
-            input.subject.actorId,
-            input.firstTargetId,
-            cleaveAttack,
-          ),
-        ),
-      ]),
+      result: needsHolesResult(input.state, input.subject, [targetHole]),
     };
   }
   const secondTargetId = targetFill.value;
@@ -7217,7 +7281,6 @@ function prepareWeaponMasteryCleaveAttack(
     attack: cleaveAttack,
     targetSpatialFacts: cleaveTargetFacts,
   });
-  /* v8 ignore start -- @preserve -- Malformed fill: the selected second target must satisfy the spatial constraints encoded by the emitted Cleave target hole. */
   if (targetAdmission === null) {
     return {
       tag: "result",
@@ -7228,7 +7291,13 @@ function prepareWeaponMasteryCleaveAttack(
       ),
     };
   }
-  /* v8 ignore stop -- @preserve */
+  const ward = followUpAttackWardPreparation({
+    followUp: input,
+    family: decision.family,
+    targetHole,
+    targetFill,
+  });
+  if (ward !== null) return ward;
   const secondTarget = targetAdmission.target;
   const cleaveRollMode = qualifiedAttackRollMode(
     input.state,
@@ -7538,6 +7607,56 @@ function hordeBreakerTargetRefusal(
   );
 }
 
+/**
+ * The ward's save as Horde Breaker's attack targets its creature, then the
+ * weapon's mastery for the attack that goes on.
+ */
+function hordeBreakerWardThenMastery({
+  input,
+  decision,
+  originalFollowUpAttack,
+  targetFill,
+}: {
+  readonly input: FollowUpAttackInput;
+  readonly decision: Extract<
+    ReturnType<typeof resolveHuntersPreyHordeBreakerDecision>,
+    { readonly tag: "use" }
+  >;
+  readonly originalFollowUpAttack: Parameters<
+    typeof huntersPreyHordeBreakerTargetHole
+  >[4];
+  readonly targetFill: NonNullable<
+    FollowUpAttackInput["fillSet"]["huntersPreyHordeBreakerTarget"]
+  >;
+}):
+  | FollowUpAttackPreparation
+  | {
+      readonly tag: "mastered";
+      readonly attack: typeof decision.attack;
+    } {
+  const ward = followUpAttackWardPreparation({
+    followUp: input,
+    family: decision.family,
+    targetHole: withDamageTakenReactionRequests(
+      input,
+      originalFollowUpAttack,
+      huntersPreyHordeBreakerTargetHole(
+        input.state,
+        input.subject.actorId,
+        input.firstTargetId,
+        decision.family.procedureRef,
+        originalFollowUpAttack,
+      ),
+    ),
+    targetFill,
+  });
+  if (ward !== null) return ward;
+  const mastery = hordeBreakerAttackMastery(input, decision.attack);
+  return mastery.tag === "result"
+    ? mastery
+    : { tag: "mastered", attack: mastery.attack };
+}
+
 function prepareHuntersPreyHordeBreakerAttack(
   input: FollowUpAttackInput,
 ): FollowUpAttackPreparation {
@@ -7583,8 +7702,13 @@ function prepareHuntersPreyHordeBreakerAttack(
       ),
     };
   }
-  const mastery = hordeBreakerAttackMastery(input, decision.attack);
-  if (mastery.tag === "result") return mastery;
+  const mastery = hordeBreakerWardThenMastery({
+    input,
+    decision,
+    originalFollowUpAttack,
+    targetFill,
+  });
+  if (mastery.tag !== "mastered") return mastery;
   const hordeBreakerAttack = followUpAttackWithSameWeapon(
     mastery.attack,
     decision.family.followUpAttack,

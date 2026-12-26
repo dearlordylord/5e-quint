@@ -218,10 +218,7 @@ const driverSchema = {
   doReadiedSpellObjectOutcomeReplay: {},
   doRejectReadiedSpellCreatureAndObjectTargets: {},
 } as const;
-type RuleCoreSpellDriverAction = Exclude<
-  keyof typeof driverSchema,
-  "init" | "step"
->;
+type RuleCoreSpellDriverAction = Exclude<keyof typeof driverSchema, "init">;
 type SelectedUnitIdentityReplaySequence = {
   readonly name: string;
   readonly actions: readonly RuleCoreSpellDriverAction[];

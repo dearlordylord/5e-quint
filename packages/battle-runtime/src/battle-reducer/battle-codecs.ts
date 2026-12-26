@@ -1086,6 +1086,12 @@ const NoSpellLeapTargetFactFields = {
   sourceProcedureRef: BattleProcedureExecutionRef,
   rangeFeet: MovementFeet,
 };
+const GrappleRangeAfterPushRequestSchema = Schema.Struct({
+  kind: Schema.Literal("grappleRangeAfterPush"),
+  grapplerId: CombatantId,
+  targetId: CombatantId,
+  rangeFeet: MovementFeet,
+});
 const BattleTargetSpatialFactSchema = Schema.Union([
   BattleAttackObjectTargetSpatialFactSchema,
   BattleDamageSourceWithinReactionRangeFactSchema,
@@ -1497,6 +1503,10 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     sourceProcedureRef: BattleProcedureExecutionRef,
     originalTargetId: CombatantId,
     secondTargetId: CombatantId,
+  }),
+  Schema.Struct({
+    ...GrappleRangeAfterPushRequestSchema.fields,
+    withinRange: Schema.Boolean,
   }),
 ]);
 const BattleTargetSpatialFactsSchema = Schema.Array(
@@ -3633,6 +3643,17 @@ const ForceTargetFactRequestSchema = Schema.Struct({
   sourceProcedureRef: BattleProcedureExecutionRef,
   reachFeet: MovementFeet,
 });
+const CleaveSecondTargetFactRequestSchema = Schema.Struct({
+  kind: Schema.Literal("cleaveSecondTargetWithin5FeetOfFirstTarget"),
+  attackerId: CombatantId,
+  firstTargetId: CombatantId,
+});
+const HordeBreakerSecondTargetFactRequestSchema = Schema.Struct({
+  kind: Schema.Literal("hordeBreakerSecondTargetEligible"),
+  attackerId: CombatantId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  originalTargetId: CombatantId,
+});
 
 const BattleAttackTargetRequestFields = {
   actorId: CombatantId,
@@ -3786,11 +3807,7 @@ const BattleHolePayloadMembers = [
           kind: Schema.Literal("heightenedStepOfTheWindCarryEligible"),
           carrierId: CombatantId,
         }),
-        Schema.Struct({
-          kind: Schema.Literal("cleaveSecondTargetWithin5FeetOfFirstTarget"),
-          attackerId: CombatantId,
-          firstTargetId: CombatantId,
-        }),
+        CleaveSecondTargetFactRequestSchema,
         Schema.Struct({
           kind: Schema.Literal("attackTargetDistance"),
           actorId: CombatantId,
@@ -3798,12 +3815,7 @@ const BattleHolePayloadMembers = [
           attackAbility: BattleAttackExecutionAbilitySchema,
           attackDamageType: DamageTypeSchema,
         }),
-        Schema.Struct({
-          kind: Schema.Literal("hordeBreakerSecondTargetEligible"),
-          attackerId: CombatantId,
-          sourceProcedureRef: BattleProcedureExecutionRef,
-          originalTargetId: CombatantId,
-        }),
+        HordeBreakerSecondTargetFactRequestSchema,
         Schema.Struct({
           kind: Schema.Literals([
             "meleeRedirectTargetWithin5Feet",
@@ -3858,6 +3870,9 @@ const BattleHolePayloadMembers = [
         pusherId: CombatantId,
         targetId: CombatantId,
         upToFeet: MovementFeet,
+        grappleRangeRequests: Schema.optionalKey(
+          Schema.NonEmptyArray(GrappleRangeAfterPushRequestSchema),
+        ),
       }),
     ),
     attack: Schema.optionalKey(
@@ -5573,7 +5588,11 @@ const BattleHolePayloadMembers = [
       ),
       ...SpellTargetFactRequestField,
       targetSpatialFactRequest: Schema.optionalKey(
-        ForceTargetFactRequestSchema,
+        Schema.Union([
+          ForceTargetFactRequestSchema,
+          CleaveSecondTargetFactRequestSchema,
+          HordeBreakerSecondTargetFactRequestSchema,
+        ]),
       ),
       spellAttackFactRequests: Schema.optionalKey(
         SpellAttackFactRequestsSchema,
@@ -10673,12 +10692,17 @@ function serializedBattleHoleExecutionReferences(
           : []),
         ...("targetSpatialFactRequest" in value &&
         value.targetSpatialFactRequest !== undefined
-          ? [
-              source(
-                value.targetSpatialFactRequest.sourceProcedureRef,
-                value.targetSpatialFactRequest.casterId,
-              ),
-            ]
+          ? Match.value(value.targetSpatialFactRequest).pipe(
+              Match.discriminatorsExhaustive("kind")({
+                spatialMeleeSpellAttackProxyTargetWithinReach: (request) => [
+                  source(request.sourceProcedureRef, request.casterId),
+                ],
+                hordeBreakerSecondTargetEligible: (request) => [
+                  source(request.sourceProcedureRef, request.attackerId),
+                ],
+                cleaveSecondTargetWithin5FeetOfFirstTarget: () => [],
+              }),
+            )
           : []),
         ...("spellAttackFactRequests" in value
           ? spellAttackRequestReferences(value.spellAttackFactRequests)

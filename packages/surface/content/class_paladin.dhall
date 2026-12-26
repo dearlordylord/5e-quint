@@ -184,10 +184,10 @@
         , quantity = None Natural
         , unitId = None Text
         }
-      , { itemName = Some "Longsword"
-        , kind = "draft_owned_item"
+      , { itemName = None Text
+        , kind = "unit_ref"
         , quantity = None Natural
-        , unitId = None Text
+        , unitId = Some "weapon_longsword"
         }
       , { itemName = None Text
         , kind = "unit_ref"

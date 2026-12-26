@@ -98,12 +98,18 @@ function dangerSenseProjection(
     "dexterityRollModeCount" | "constitutionRollModeCount"
   >,
 ): DangerSenseProjection {
-  const rollModeCount = (ability: "dex" | "con") =>
-    savingThrowTargetModifiers(
+  const rollModeCount = (ability: "dex" | "con") => {
+    const { targetRollModes } = savingThrowTargetModifiers(
       state,
       { ability, against: AGAINST_NONMAGICAL_EFFECT },
       "everyCombatant",
-    ).targetRollModes.length;
+    );
+    // Danger Sense gives Advantage (classes.md), never another roll mode.
+    if (targetRollModes.some(({ rollMode }) => rollMode !== "advantage")) {
+      throw new Error(`Expected only Advantage on the ${ability} save.`);
+    }
+    return targetRollModes.length;
+  };
   return {
     ...scenario,
     dexterityRollModeCount: rollModeCount("dex"),

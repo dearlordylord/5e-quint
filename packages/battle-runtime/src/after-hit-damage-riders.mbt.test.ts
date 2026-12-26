@@ -310,7 +310,7 @@ const afterHitRouteDriverSchema = {
   doRouteIlluminationEffectCleanup: {},
 } as const;
 type AfterHitRouteAction = keyof typeof afterHitRouteDriverSchema;
-type AfterHitRouteStepAction = Exclude<AfterHitRouteAction, "init" | "step">;
+type AfterHitRouteStepAction = Exclude<AfterHitRouteAction, "init">;
 
 const AFTER_HIT_ROUTE_STEP_ACTIONS = [
   "doRouteInterruptDecision",
@@ -1296,6 +1296,7 @@ describe("After-hit damage riders MBT parity", () => {
         step: "step",
         driver: createAfterHitSpellsDriver({ actionLog }),
         maxSteps: 60,
+        needsAllSteps: true,
         stateCheck: afterHitStateCheck,
       });
       for (const action of REQUIRED_AFTER_HIT_ACTIONS) {

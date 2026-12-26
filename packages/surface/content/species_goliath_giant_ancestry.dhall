@@ -13,12 +13,15 @@
 --   Hill's Tumble: "When you hit a Large or smaller creature with an attack
 --    roll and deal damage to it, you can give that target the Prone
 --    condition."
+--   Stone's Endurance: "When you take damage, you can take a Reaction to roll
+--    1d12. Add your Constitution modifier to the number rolled and reduce the
+--    damage by that total."
 --
 -- Encoding:
 --   • one benefit chosen with the species (choiceKey = giant_ancestry)
 --   • Proficiency Bonus uses per Long Rest
---   • the three benefits after a hit carry their effect; Cloud's Jaunt,
---     Stone's Endurance and Storm's Thunder carry only their identity yet
+--   • the three benefits after a hit and Stone's Endurance carry their
+--     effect; Cloud's Jaunt and Storm's Thunder carry only their identity yet
 
 let Dice = { dice : Natural, dieSize : Natural }
 
@@ -30,14 +33,26 @@ let AfterHit =
       , condition : Optional { condition : Text, targetSizeAtMost : Text }
       }
 
-let Benefit = { id : Text, displayName : Text, afterHit : Optional AfterHit }
+let DamageTaken =
+      { trigger : Text, reduction : { dice : Dice, abilityModifier : Text } }
+
+let Benefit =
+      { id : Text
+      , displayName : Text
+      , afterHit : Optional AfterHit
+      , damageTaken : Optional DamageTaken
+      }
 
 let hitDealingDamage = "attack_roll_hit_dealing_damage"
 
 let identity =
       \(id : Text) ->
       \(displayName : Text) ->
-        { id, displayName, afterHit = None AfterHit }
+        { id
+        , displayName
+        , afterHit = None AfterHit
+        , damageTaken = None DamageTaken
+        }
 
 let giantAncestry =
       { kind = "species_trait"
@@ -56,6 +71,7 @@ let giantAncestry =
           [ identity "clouds_jaunt" "Cloud's Jaunt"
           , { id = "fires_burn"
             , displayName = "Fire's Burn"
+            , damageTaken = None DamageTaken
             , afterHit = Some
               { trigger = hitDealingDamage
               , damage = Some
@@ -71,6 +87,7 @@ let giantAncestry =
             }
           , { id = "frosts_chill"
             , displayName = "Frost's Chill"
+            , damageTaken = None DamageTaken
             , afterHit = Some
               { trigger = hitDealingDamage
               , damage = Some
@@ -85,6 +102,7 @@ let giantAncestry =
             }
           , { id = "hills_tumble"
             , displayName = "Hill's Tumble"
+            , damageTaken = None DamageTaken
             , afterHit = Some
               { trigger = hitDealingDamage
               , damage = None { dice : Dice, damageType : Text }
@@ -97,7 +115,15 @@ let giantAncestry =
                 { condition = "prone", targetSizeAtMost = "large" }
               }
             }
-          , identity "stones_endurance" "Stone's Endurance"
+          , { id = "stones_endurance"
+            , displayName = "Stone's Endurance"
+            , afterHit = None AfterHit
+            , damageTaken = Some
+              { trigger = "reaction_when_you_take_damage"
+              , reduction =
+                { dice = { dice = 1, dieSize = 12 }, abilityModifier = "con" }
+              }
+            }
           , identity "storms_thunder" "Storm's Thunder"
           ] : List Benefit
         }

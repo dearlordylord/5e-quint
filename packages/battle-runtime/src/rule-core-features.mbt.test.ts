@@ -290,10 +290,7 @@ const driverSchema = {
   doSavageAttackerDamage: {},
   doZeroHitPointReplacement: {},
 } as const;
-type RuleCoreFeatureDriverAction = Exclude<
-  keyof typeof driverSchema,
-  "init" | "step"
->;
+type RuleCoreFeatureDriverAction = Exclude<keyof typeof driverSchema, "init">;
 type SelectedUnitIdentityReplaySequence = {
   readonly name: string;
   readonly actions: readonly RuleCoreFeatureDriverAction[];

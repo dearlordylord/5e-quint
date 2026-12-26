@@ -20,7 +20,7 @@ import { requireCombatant } from "./unit-profile-admission-creature-fixture.test
 
 export const sanctuaryClericId = combatantId("sanctuary-cleric");
 
-const sanctuaryCleric = () =>
+export const sanctuaryCleric = () =>
   characterSeed({
     combatantId: sanctuaryClericId,
     displayName: "Cleric",

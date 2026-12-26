@@ -356,3 +356,8 @@ export {
   type CharacterSheetOwnedItemDawnRechargeIssue,
   type CheckedDawnOccurrence,
 } from "./owned-item-dawn-recharge.ts";
+
+export {
+  advanceCharacterSheetClassLevel,
+  type CharacterSheetClassLevelGainInput,
+} from "./class-level-gain.ts";

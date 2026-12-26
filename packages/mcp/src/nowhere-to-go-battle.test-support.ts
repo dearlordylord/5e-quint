@@ -133,6 +133,34 @@ export const AWAY = {
   kind: "compelledFleeFastestAvailableRouteAwayFromSource",
 };
 
+const CompelledRouteSchema = Schema.Struct({
+  compelledRoute: Schema.Struct({
+    fact: Schema.Literals(["compelledFlee", "compelledApproach"]),
+  }),
+});
+
+/**
+ * The route that the question's order asks for, past the creatures it
+ * provokes: away from the source, or to within 5 feet of it.
+ */
+export const followsOrder =
+  (distanceFeet: number, provokedOpportunityAttacks: readonly Json[]): Answer =>
+  (hole) => {
+    if (hole.kind !== "movement") return undefined;
+    const { fact } =
+      Schema.decodeUnknownSync(CompelledRouteSchema)(hole).compelledRoute;
+    return goes(distanceFeet, {
+      provokedOpportunityAttacks,
+      [fact]:
+        fact === "compelledFlee"
+          ? AWAY
+          : {
+              kind: "compelledApproachShortestDirectRouteTowardSource",
+              movedWithinFiveFeetOfSource: true,
+            },
+    })(hole);
+  };
+
 const TargetListHoleSchema = Schema.Struct({
   spellTargetSpatialFactRequest: Schema.Struct({
     casterId: Schema.String,

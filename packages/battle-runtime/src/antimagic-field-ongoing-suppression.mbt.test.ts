@@ -113,7 +113,7 @@ const driverSchema = {
 
 type AntimagicFieldOngoingSuppressionReplayAction = Exclude<
   keyof typeof driverSchema,
-  "init" | "step"
+  "init"
 >;
 type SelectedUnitIdentityReplaySequence = {
   readonly name: string;

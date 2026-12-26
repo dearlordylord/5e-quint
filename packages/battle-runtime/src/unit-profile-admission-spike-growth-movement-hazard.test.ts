@@ -1605,6 +1605,10 @@ describe("L12G deterministic Spike Growth movement-hazard admission", () => {
       ownerId: spellTargetId,
       effect: {
         kind: "persistentAreaSaveConditionEscape",
+        castOn: {
+          actorId: spellTargetId,
+          round: movementStateWithoutWeb.initiative.round,
+        },
         sourceCombatantId: spellTargetId,
         sourceProcedureRef: retained.sourceProcedureRef,
         areaId: webAreaId,

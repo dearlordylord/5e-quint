@@ -57,6 +57,7 @@ export type Battle = {
 const REDUCTION_TOOLS = {
   attackDamageReduction: "reduce_attack_damage",
   attackRollReduction: "reduce_attack_roll",
+  damageRollReduction: "reduce_damage_roll",
 } as const;
 
 /** A host that plays one battle through an MCP client. */

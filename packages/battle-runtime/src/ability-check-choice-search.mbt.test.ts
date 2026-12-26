@@ -206,7 +206,6 @@ const driverSchema = {
   doEnhanceAbilityChoiceOpen: {},
   doEnhanceAbilityInvalidSkillFillRejected: {},
   doEnhanceAbilityDex: {},
-  step: {},
 } as const;
 
 function initialRouteProjection(): AbilityCheckChoiceSearchRouteProjection {
@@ -315,16 +314,6 @@ function createDriver() {
       projection = applyScenario(scenario);
     }
 
-    function replayNext(): void {
-      const currentIndex = abilityCheckChoiceSearchScenarios.indexOf(
-        projection.scenario,
-      );
-      const nextScenario = abilityCheckChoiceSearchScenarios[currentIndex + 1];
-      if (nextScenario !== undefined && nextScenario !== "init") {
-        replay(nextScenario);
-      }
-    }
-
     return {
       init: reset,
       doSearchTargetChoiceOpen: () => replay("search-target-choice-open"),
@@ -343,7 +332,6 @@ function createDriver() {
       doEnhanceAbilityInvalidSkillFillRejected: () =>
         replay("enhance-ability-invalid-skill-fill-rejected"),
       doEnhanceAbilityDex: () => replay("enhance-ability-dex"),
-      step: replayNext,
       getState: () => projection,
     };
   });
@@ -361,16 +349,6 @@ function createRouteDriver() {
       projection = applyRouteScenario(scenario);
     }
 
-    function replayNext(): void {
-      const currentIndex = abilityCheckChoiceSearchScenarios.indexOf(
-        projection.surface,
-      );
-      const nextScenario = abilityCheckChoiceSearchScenarios[currentIndex + 1];
-      if (nextScenario !== undefined && nextScenario !== "init") {
-        replay(nextScenario);
-      }
-    }
-
     return {
       init: reset,
       doSearchTargetChoiceOpen: () => replay("search-target-choice-open"),
@@ -389,7 +367,6 @@ function createRouteDriver() {
       doEnhanceAbilityInvalidSkillFillRejected: () =>
         replay("enhance-ability-invalid-skill-fill-rejected"),
       doEnhanceAbilityDex: () => replay("enhance-ability-dex"),
-      step: replayNext,
       getState: () => projection,
     };
   });

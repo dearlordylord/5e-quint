@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "schemaSha256": "f8646d1fe6352af60c85d009f967c3248d9878047793815bb5c40475d297477c",
-  "dependencyContractSha256": "1f148c36f7a768b2cf60ad208a93189cad7f3a668ca5ab5945c86a144541bf2c",
+  "schemaSha256": "78d25642cb9e1c87d301740d10d9b989e465d8503e2d867770801a8c000b7887",
+  "dependencyContractSha256": "221a78f1588867fa3d9978a886c235674fafb22d08a9d4556a7408ae703326ee",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "80241c856f77eda8d7ff9c4580861eaa2b4faa11d71a1ba7fdc83202b48f591e",
+      "inputSha256": "26fa0380ee978ef488ecc23b52101adbd97744e75c8fcac69d44ac095cf42645",
       "expected": {
         "tag": "accepted"
       }
     },
     {
       "name": "unknown field",
-      "inputSha256": "fc84bc10efe4a5a34b416c82a72dc04f835239138cf9b9418eb723040c4ac8e6",
+      "inputSha256": "6ccaa1a97683251eb7f282a90e37b8f2bfafb6597453d9db7403458644ecffd4",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -108,7 +108,7 @@
     },
     {
       "name": "duplicate identity within one family",
-      "inputSha256": "b90c4f5a72b6a4d8ec98a4819a3147cd877b60e83b6ca7cff5115575fb0f5e3a",
+      "inputSha256": "178f3843ac36ee3fb0fc59b579da405368a9aace7ab6fc4e8830d5e5861116ae",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -314,6 +314,20 @@
             "targetKind": "unit",
             "targetId": "class_barbarian",
             "priorPath": "$.units[0].id"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].startingEquipment[0].items[0].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_greataxe",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[1].startingEquipment[0].items[0].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_greataxe",
+            "relation": "item-reference"
           }
         ]
       }
@@ -372,7 +386,7 @@
     },
     {
       "name": "independent record failures accumulate",
-      "inputSha256": "cbd0464029bef687cfef5a60eba447569e5602d4558dcdd16fd651d63a8fd48f",
+      "inputSha256": "4b046fe7d597ba02462d9b7546bd3da80164599a4447b99a8ddaf8a6bc818dd6",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -389,7 +403,7 @@
     },
     {
       "name": "schema and dependency failures accumulate",
-      "inputSha256": "4e273965aae72c9794c02a77797f362a6421cd7714fe6fafbe7945027eeb07a3",
+      "inputSha256": "823efcb2dd865b99b31ac86a30782ba5c79ba1f32f02dff4c9fa4c2ef2f3a65f",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -409,7 +423,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "3681686aef8d5abc75cc50565854ee4eb66be2f72d42a636184d14b04bba2142",
+      "inputSha256": "45a30f65ad5dc96bd38a3921a6a9e803d7394ff067f81bcf0dce43884b45d6cb",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -1353,7 +1367,14 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[73].mechanics.activatesWith.resourceUnitId",
+            "path": "$.units[73].mechanics.phases[0].effects[1].spellId",
+            "targetKind": "unit",
+            "targetId": "magic_missile",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[74].mechanics.activatesWith.resourceUnitId",
             "targetKind": "unit",
             "targetId": "barbarian_rage",
             "relation": "resource-link"
@@ -2263,23 +2284,16 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[74].mechanics.grants[1].spellId",
+            "path": "$.units[75].mechanics.grants[1].spellId",
             "targetKind": "unit",
             "targetId": "magic_missile",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[75].mechanics.effects[1].spellId",
+            "path": "$.units[76].mechanics.effects[1].spellId",
             "targetKind": "unit",
             "targetId": "bless",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[76].mechanics.effects[0].spellId",
-            "targetKind": "unit",
-            "targetId": "enlarge_reduce",
             "relation": "spell-reference"
           },
           {
@@ -2293,61 +2307,68 @@
             "code": "dangling-authored-dependency",
             "path": "$.units[78].mechanics.effects[0].spellId",
             "targetKind": "unit",
-            "targetId": "haste",
+            "targetId": "enlarge_reduce",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[79].mechanics.castings[0].spellId",
+            "path": "$.units[79].mechanics.effects[0].spellId",
             "targetKind": "unit",
-            "targetId": "magic_missile",
+            "targetId": "haste",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[80].mechanics.castings[0].spellId",
             "targetKind": "unit",
-            "targetId": "fireball",
+            "targetId": "magic_missile",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[81].mechanics.castings[0].spellId",
             "targetKind": "unit",
-            "targetId": "lightning_bolt",
+            "targetId": "fireball",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[82].mechanics.castings[0].spellId",
             "targetKind": "unit",
-            "targetId": "command",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[82].mechanics.castings[1].spellId",
-            "targetKind": "unit",
-            "targetId": "fear",
+            "targetId": "lightning_bolt",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[83].mechanics.castings[0].spellId",
             "targetKind": "unit",
-            "targetId": "cure_wounds",
+            "targetId": "command",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[83].mechanics.castings[1].spellId",
             "targetKind": "unit",
+            "targetId": "fear",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[84].mechanics.castings[0].spellId",
+            "targetKind": "unit",
+            "targetId": "cure_wounds",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[84].mechanics.castings[1].spellId",
+            "targetKind": "unit",
             "targetId": "lesser_restoration",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[83].mechanics.castings[2].spellId",
+            "path": "$.units[84].mechanics.castings[2].spellId",
             "targetKind": "unit",
             "targetId": "mass_cure_wounds",
             "relation": "spell-reference"
@@ -2358,6 +2379,146 @@
             "targetKind": "unit",
             "targetId": "cleric_channel_divinity",
             "relation": "resource-link"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].startingEquipment[0].items[0].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_greataxe",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[1].startingEquipment[0].items[1].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_dagger",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[10].startingEquipment[0].items[2].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_dagger",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[3].startingEquipment[0].items[3].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_quarterstaff",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[4].startingEquipment[0].items[1].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_greatsword",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[4].startingEquipment[0].items[2].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_flail",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[4].startingEquipment[1].items[1].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_scimitar",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[4].startingEquipment[1].items[2].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_shortsword",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[4].startingEquipment[1].items[3].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_longbow",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[5].startingEquipment[0].items[0].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_spear",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[5].startingEquipment[0].items[1].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_dagger",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[6].startingEquipment[0].items[2].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_longsword",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[7].startingEquipment[0].items[1].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_scimitar",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[7].startingEquipment[0].items[2].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_shortsword",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[7].startingEquipment[0].items[3].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_longbow",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[8].startingEquipment[0].items[1].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_dagger",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[8].startingEquipment[0].items[2].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_shortsword",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[8].startingEquipment[0].items[3].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_shortbow",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[9].startingEquipment[0].items[0].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_spear",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[9].startingEquipment[0].items[1].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_dagger",
+            "relation": "item-reference"
           }
         ]
       }
@@ -2404,7 +2565,7 @@
     },
     {
       "name": "canonical dependency role: unit.featureGrants[].unitId",
-      "inputSha256": "0ceca890e67a467967ced3a34a2e4822aa0201cb638bf44af13517286617171a",
+      "inputSha256": "ea48d118a3ed04de526b4f059430c3095b2f9dd42493dd3589045d2f9c558116",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2504,6 +2665,13 @@
             "path": "$.units[0].startingEquipment[0].items[1].unitId",
             "targetKind": "unit",
             "targetId": "weapon_handaxe",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].startingEquipment[0].items[0].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_greataxe",
             "relation": "item-reference"
           }
         ]
@@ -3151,6 +3319,22 @@
       }
     },
     {
+      "name": "canonical dependency role: unit.mechanics.phases[].effects[].spellId",
+      "inputSha256": "e94212ceca0579f7e22b478a11f7cfdbe4f75de0f078bc47d26920aa8853a0da",
+      "expected": {
+        "tag": "rejected",
+        "issues": [
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].mechanics.phases[0].effects[1].spellId",
+            "targetKind": "unit",
+            "targetId": "magic_missile",
+            "relation": "spell-reference"
+          }
+        ]
+      }
+    },
+    {
       "name": "canonical dependency role: unit.mechanics.preparedSpellFreeCast.sourceUnitId",
       "inputSha256": "8854204b03348c3267c72ad33614c4711d0e6005ce76ad49ecfcd348607ccd00",
       "expected": {
@@ -3317,7 +3501,7 @@
     },
     {
       "name": "canonical dependency role: unit.startingEquipment[].items[].unitId",
-      "inputSha256": "0ceca890e67a467967ced3a34a2e4822aa0201cb638bf44af13517286617171a",
+      "inputSha256": "ea48d118a3ed04de526b4f059430c3095b2f9dd42493dd3589045d2f9c558116",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -3417,6 +3601,13 @@
             "path": "$.units[0].startingEquipment[0].items[1].unitId",
             "targetKind": "unit",
             "targetId": "weapon_handaxe",
+            "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].startingEquipment[0].items[0].unitId",
+            "targetKind": "unit",
+            "targetId": "weapon_greataxe",
             "relation": "item-reference"
           }
         ]

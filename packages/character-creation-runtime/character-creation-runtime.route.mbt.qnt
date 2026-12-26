@@ -25,6 +25,8 @@ module characterCreationRuntimeRouteMbt {
   type RuntimeRouteState = {
     stage: RuntimeRouteStage,
     qRoute: List[CharacterCreationRouteEvent],
+    // Which draft of openDraftStep this is. The driver does not see it.
+    draft: int,
   }
 
   var qState: RuntimeRouteState
@@ -132,14 +134,13 @@ module characterCreationRuntimeRouteMbt {
     stage: RuntimeRouteStage,
     route: List[CharacterCreationRouteEvent],
   ): bool = all {
-    qState' = {
-      stage: stage,
-      qRoute: route,
-    },
+    qState' = qState.with("stage", stage).with("qRoute", route),
   }
 
-  action init =
-    recordRoute(RuntimeDraftOpen, initialDraftRoute)
+  pure def openDraft(draft: int): RuntimeRouteState =
+    { stage: RuntimeDraftOpen, qRoute: initialDraftRoute, draft: draft }
+
+  action init = qState' = openDraft(0)
 
   action doFillInitialManifest = all {
     qState.stage == RuntimeDraftOpen,
@@ -367,5 +368,28 @@ module characterCreationRuntimeRouteMbt {
     doRejectWrongKindPrimaryClass,
     doRejectClosedInitialProgressionHole,
     doRejectUnknownLoadoutArmor,
+  }
+
+  action doStartNextDraft = all {
+    qState.stage == RuntimeRejected,
+    qState' = openDraft(qState.draft + 1),
+  }
+
+  // One draft for each branch that leaves the longest path of step at once. Quint
+  // keeps the longest traces, so step alone never replays these branches.
+  action openDraftStep = any {
+    all { qState.draft == 0, doFillInitialChoicesOnly },
+    all { qState.draft == 0, doRejectClosedInitialProgressionHole },
+    all { qState.draft == 1, doFillAbilityScoresOnly },
+    all {
+      qState.stage == RuntimeAbilityScoresFilled,
+      doRejectUnknownLoadoutArmor,
+    },
+    all { qState.draft == 2, doRejectStaleInitialManifest },
+    all { qState.draft == 3, doRejectDuplicateLanguage },
+    all { qState.draft == 4, doRejectDuplicateFill },
+    all { qState.draft == 5, doRejectTooFewLanguages },
+    all { qState.draft == 6, doRejectWrongKindPrimaryClass },
+    all { qState.draft < 6, doStartNextDraft },
   }
 }

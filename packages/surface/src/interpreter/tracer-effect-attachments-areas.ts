@@ -455,7 +455,7 @@ export function traceAttachmentAndAreaEffectAtom(
       const destination =
         e.destination === undefined
           ? ""
-          : `\ndest: ${e.destination.chooser} visible unoccupied space`;
+          : `\ndest: ${e.destination.chooser} ${e.destination.kind.replaceAll("_", " ")}`;
       nodes.push({
         id,
         category: "effect",

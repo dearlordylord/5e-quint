@@ -383,6 +383,7 @@ describe("hit order suspension production-interpreter parity", () => {
         step: "step",
         driver,
         maxSteps: 8,
+        needsAllSteps: true,
         stateCheck: stateCheck(
           normalize,
           (spec: Projection, impl: Projection) => {

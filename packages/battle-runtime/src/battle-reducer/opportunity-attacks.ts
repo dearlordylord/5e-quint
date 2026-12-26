@@ -58,6 +58,8 @@ import {
   ongoingFeatureEnemyRelationshipDecisionRequired,
   recordAttackRollOngoingFeatures,
   requiredAttackRollMode,
+  tacticalMasterAttackWithReplacement,
+  tacticalMasterReplacementDecisionHole,
 } from "./attack-roll.ts";
 import { armorClassAgainstAttack } from "./armor-class-collector.ts";
 import {
@@ -511,17 +513,6 @@ function reactionAttackAfterRollResult(input: {
 function prepareReactionAttackRoll(
   input: ReactionAttackCommandContext,
 ): ReactionAttackRollPreparation {
-  const ward = reactionAttackWardResult({
-    state: input.input.state,
-    subject: input.input.subject,
-    fills: input.input.fills,
-    targetHole: fixedReactionAttackTargetHole(
-      input.input.state,
-      input.input.subject,
-      input.attack,
-    ),
-  });
-  if (ward !== null) return { tag: "result", result: ward };
   const requiredRollMode = requiredAttackRollMode(
     input.input.state,
     input.input.subject.reactorId,
@@ -727,30 +718,8 @@ function resolveReactionAttackCommand(
   const binding = reactionAttackBinding(input, commandLabel);
   if (binding.tag === "result") return binding.result;
   const { reactor, target, attack } = binding;
-  const fillSet = attackFillSet(
-    reactionAttackFills(subject, input.fills),
-    subject.reactorId,
-    input.state,
-    ongoingFeatureEnemyRelationshipDecisionRequired(
-      input.state,
-      subject.reactorId,
-      "attackRollAgainstEnemy",
-    ),
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (fillSet.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(input.state, "invalidFill", fillSet.message);
-  }
-  /* v8 ignore stop -- @preserve */
-  const reactionFillIssue = reactionAttackFillIssue(
-    fillSet,
-    commandLabel,
-    subject.targetId,
-  );
-  if (reactionFillIssue !== null) {
-    return invalidResult(input.state, "invalidFill", reactionFillIssue);
-  }
+  const fillSet = reactionAttackFillSet(input, commandLabel);
+  if (fillSet.tag === "result") return fillSet.result;
   const targetSpatialFacts = reactionAttackTargetSpatialFacts({
     state: input.state,
     commandLabel,
@@ -771,11 +740,9 @@ function resolveReactionAttackCommand(
     target,
     targetSpatialFacts: targetSpatialFacts.facts,
   };
-  const context: ReactionAttackCommandContext = {
+  const beforeRoll = reactionAttackBeforeRoll({
     input,
-    commandLabel,
-    reactor,
-    target,
+    fillSet,
     attack: attackWithSettledAlternativeDamage({
       ...attackCircumstances,
       attack: attackWithSettledStraightMovementRider({
@@ -783,6 +750,14 @@ function resolveReactionAttackCommand(
         attack,
       }),
     }),
+  });
+  if (beforeRoll.tag === "result") return beforeRoll.result;
+  const context: ReactionAttackCommandContext = {
+    input,
+    commandLabel,
+    reactor,
+    target,
+    attack: beforeRoll.attack,
     fillSet,
     targetSpatialFacts: targetSpatialFacts.facts,
     targetAdmission: targetSpatialFacts.targetAdmission,
@@ -795,6 +770,109 @@ function resolveReactionAttackCommand(
     pendingAttackDamageReductions,
     rollPreparation,
   });
+}
+
+/** The answers to the Reaction attack's questions, or why they are refused. */
+function reactionAttackFillSet(
+  input: OpportunityAttackResolutionInput,
+  label: ReactionAttackCommandContext["commandLabel"],
+):
+  | { readonly tag: "result"; readonly result: BattleResolutionResult }
+  | ResolvedAttackFillSet {
+  const { subject } = input;
+  const fillSet = attackFillSet(
+    reactionAttackFills(subject, input.fills),
+    subject.reactorId,
+    input.state,
+    ongoingFeatureEnemyRelationshipDecisionRequired(
+      input.state,
+      subject.reactorId,
+      "attackRollAgainstEnemy",
+    ),
+  );
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (fillSet.tag === "invalid") {
+    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+    return {
+      tag: "result",
+      result: invalidResult(input.state, "invalidFill", fillSet.message),
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  const reactionFillIssue = reactionAttackFillIssue(
+    fillSet,
+    label,
+    subject.targetId,
+  );
+  return reactionFillIssue === null
+    ? fillSet
+    : {
+        tag: "result",
+        result: invalidResult(input.state, "invalidFill", reactionFillIssue),
+      };
+}
+
+/**
+ * The ward's save, then Tactical Master's choice, before the roll, as in the
+ * attacker's own attack. classes.md, Tactical Master: "When you attack with a
+ * weapon whose mastery property you can use, you can replace that property".
+ */
+function reactionAttackBeforeRoll({
+  input,
+  fillSet,
+  attack,
+}: {
+  readonly input: OpportunityAttackResolutionInput;
+  readonly fillSet: ResolvedAttackFillSet;
+  readonly attack: ReactionAttackCommandContext["attack"];
+}):
+  | { readonly tag: "result"; readonly result: BattleResolutionResult }
+  | {
+      readonly tag: "ok";
+      readonly attack: ReactionAttackCommandContext["attack"];
+    } {
+  const { state, subject } = input;
+  const ward = reactionAttackWardResult({
+    state,
+    subject,
+    fills: input.fills,
+    targetHole: fixedReactionAttackTargetHole(state, subject, attack),
+  });
+  if (ward !== null) return { tag: "result", result: ward };
+  const grantedBy = attackGrantForHostSubject(subject);
+  const decision = fillSet.tacticalMasterReplacementDecision;
+  const hole = tacticalMasterReplacementDecisionHole(
+    state,
+    subject.reactorId,
+    attack,
+    grantedBy,
+  );
+  if (hole !== null && decision === undefined) {
+    return {
+      tag: "result",
+      result:
+        fillSet.attackRoll != null || fillSet.damageRoll != null
+          ? invalidResult(
+              state,
+              "invalidFill",
+              "Tactical Master replacement must be filled before the attack roll.",
+            )
+          : needsHolesResult(state, subject, [hole]),
+    };
+  }
+  const replaced = tacticalMasterAttackWithReplacement({
+    state,
+    attackerId: subject.reactorId,
+    attack,
+    decision,
+    grantedBy,
+  });
+  return replaced.tag === "invalid"
+    ? {
+        tag: "result",
+        result: invalidResult(state, "invalidFill", replaced.message),
+      }
+    : replaced;
 }
 
 /**

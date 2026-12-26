@@ -43,6 +43,8 @@ _Read when working on:_ D20 rerolls, added dice, saving throws, Magic/Legendary 
 - [A190](docs/assumptions/rolls-hits-and-reactions.md#a190-what-has-begun-goes-on-after-its-creature-drops-to-0-hit-points): What has begun goes on after its creature drops to 0 Hit Points
 - [A199](docs/assumptions/rolls-hits-and-reactions.md#a199-a-giant-ancestry-benefit-after-a-hit-is-offered-while-a-use-is-left-and-spends-it-when-taken): A Giant Ancestry benefit after a hit is offered while a use is left, and spends it when taken
 - [A200](docs/assumptions/rolls-hits-and-reactions.md#a200-fire-shields-damage-is-damage-from-the-shielded-creature): Fire Shield's damage is damage from the shielded creature
+- [A201](docs/assumptions/rolls-hits-and-reactions.md#a201-stones-endurance-is-offered-once-an-attacks-damage-is-rolled-and-reduces-it-before-resistance): Stone's Endurance is offered once an attack's damage is rolled, and reduces it before Resistance
+- [A202](docs/assumptions/rolls-hits-and-reactions.md#a202-cleaves-or-horde-breakers-attack-that-a-ward-makes-its-attacker-lose-is-spent): Cleave's or Horde Breaker's attack that a ward makes its attacker lose is spent
 
 ### Stat Block Attacks and On-Hit Effects
 
@@ -78,6 +80,7 @@ _Read when working on:_ Observer sight, line of sight, light exposure, cover, mo
 - [A160](docs/assumptions/space-sight-movement-and-areas.md#a160-a-hit-that-knocks-a-walking-creature-prone-stops-its-move): A hit that knocks a walking creature Prone stops its move
 - [A196](docs/assumptions/space-sight-movement-and-areas.md#a196-cover-that-the-table-doesnt-name-for-an-attacker-is-none): Cover that the table doesn't name for an attacker is none
 - [A194](docs/assumptions/space-sight-movement-and-areas.md#a194-the-movement-question-names-each-creature-that-could-make-an-opportunity-attack-and-the-table-names-the-reaches-the-walk-leaves): The movement question names each creature that could make an Opportunity Attack, and the table names the reaches the walk leaves
+- [A204](docs/assumptions/space-sight-movement-and-areas.md#a204-a-push-asks-whether-a-third-creatures-grapple-is-still-in-range-and-open-hand-techniques-push-counts-from-5-feet): A push asks whether a third creature's grapple is still in range, and Open Hand Technique's Push counts from 5 feet
 
 ### Auras, Emanations, and Persistent Areas
 

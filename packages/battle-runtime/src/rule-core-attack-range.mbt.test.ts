@@ -204,6 +204,7 @@ describe("rule-core attack range deterministic QNT replay", () => {
         step: "step",
         driver: createDriver(),
         maxSteps: 6,
+        needsAllSteps: true,
         stateCheck: rangeStateCheck,
       });
       expect([...observedCases].sort((a, b) => a - b)).toEqual([

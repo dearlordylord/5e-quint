@@ -20,6 +20,7 @@ import { attackExecutionSelectionForOption } from "./battle-action-options.ts";
 import type { BattleReadiedSpellTrigger } from "./battle-interrupt-triggers.ts";
 import { attackActionOptionsForActor } from "./battle-reducer/attack-damage-apply.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
+import { participantIsDead } from "./battle-reducer/turn-order-advance.ts";
 import {
   battleRuntimeSessionWithState,
   type BattleRuntimeSession,
@@ -490,6 +491,68 @@ describe("An act whose source a Reaction ends", () => {
       );
       expect(conditionsOf(end, targetId)).toEqual(conditions);
       expect(nextTurn(end).interruptStack).toEqual([]);
+    },
+  );
+
+  // The save has failed by then (ASSUMPTIONS.md A190), though a dead creature
+  // isn't asked for a new one.
+  test.each([
+    {
+      spell: "web",
+      area: webAreaFill,
+      command: "persistentAreaSaveConditionEscapeSave",
+      condition: "restrained",
+    },
+    {
+      spell: "sleet_storm",
+      area: sleetStormAreaFill,
+      command: "persistentAreaSaveCompositeSave",
+      condition: "prone",
+    },
+  ] as const)(
+    "is a save in the area of $spell that its creature failed before the Reaction killed it",
+    ({ spell, area, command, condition }) => {
+      const session = battleOf(caster(spell), { currentHp: 1, maxHp: 1 });
+      const cast = castAtNobodyReacting(
+        session,
+        rayReadied(session, "saveFailed", session.state),
+        spell,
+        {
+          own: (question) =>
+            question.kind === "spellAreaChoice" ? area(question) : undefined,
+        },
+      );
+      const { end, offered } = played({
+        session: battleRuntimeSessionWithState(session, nextTurn(cast)),
+        acts: [
+          actWhere(
+            (subject) =>
+              subject.tag === "runtimeCommand" &&
+              subject.command === command &&
+              subject.actorId === targetId,
+          ),
+        ],
+        answers: {
+          total: 30,
+          own: (question) =>
+            question.kind === "targetChoice"
+              ? spellTargetFill(question, "", allyId, targetId)
+              : undefined,
+        },
+        reactions: "taken",
+        savedAtQuestions: true,
+      });
+      expect(offered).toEqual([allyId]);
+      expect(participantIsDead(end, targetId)).toBe(true);
+      expect(conditionsOf(end, targetId)).toContain(condition);
+      expect(end.interruptStack).toEqual([]);
+      const reports = discoverBattleActs(
+        battleRuntimeSessionWithState(session, end),
+      ).filter(
+        ({ subject }) =>
+          subject.tag === "runtimeCommand" && subject.actorId === targetId,
+      );
+      expect(reports).toEqual([]);
     },
   );
 

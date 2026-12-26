@@ -367,7 +367,9 @@ class Battle {
   it happens. The case says it with the command that brings it about. */
   effects() { return this.ids.flatMap((id) => this.session.state.combatants.get(id).activeEffects); }
 
-  zoneSave(target, trigger) {
+  zoneSave(target, trigger) { return this.automatically(() => this.automaticZoneSave(target, trigger)); }
+
+  automaticZoneSave(target, trigger) {
     const effect = this.effects().find((e) => e.areaId === AREA);
     const wind = this.acts().find((a) => a.subject.command === "directionalPersistentAreaSave" && String(a.subject.actorId) === target);
     if (wind && trigger === "endsTurnInArea") return this.submit({ word: "zone", targets: [target] }, wind.subject);
@@ -389,13 +391,13 @@ class Battle {
   }
 
   /** What still has to be given to the engine for the command of the case. */
-  drain() { if (!this.pending) this.queue.shift()?.(); }
+  drain() { if (!this.pending) this.automatically(() => this.queue.shift()?.call(this)); }
 
   use(word, targets, facts) {
     const cloud = this.effects().find((e) => e.kind === "persistentAreaSaveComposite" && e.areaId === AREA);
     if (word === "end" && cloud) {
       // The save is due when the turn of the next creature starts, and the engine has a command for it.
-      this.queue = [() => {
+      this.queue = [function () {
         const live = this.effects().find((e) => e.effectRef === cloud.effectRef);
         if (live && this.zoneFacts.some((z) => z.target === this.actor))
           this.submit({ word: "zone", targets: [this.actor] }, { tag: "runtimeCommand", actorId: br.combatantId(this.actor),
@@ -406,15 +408,15 @@ class Battle {
     const zone = (this.zoneFacts ?? []).filter((z) => z.target === this.actor && !z.zone.includes("aura"));
     if (vocabulary.zones.includes(word.split("/")[0])) {
       this.areaDice = undefined;
-      this.queue = targets.map((t) => () => this.zoneSave(t, "appearsInArea"));
+      this.queue = targets.map((t) => function () { return this.zoneSave(t, "appearsInArea"); });
       targets = [];
     } else if (word === "end" && zone.length && !this.zoneDone) {
       const actor = this.actor;
       // The engine ends the turn with the save. If it refuses the save, the turn is still to be ended.
-      this.queue = [() => { this.zoneDone = true; if (this.actor === actor) this.use("end", [], facts); }];
+      this.queue = [function () { this.zoneDone = true; if (this.actor === actor) this.use("end", [], facts); }];
       return this.zoneSave(this.actor, "endsTurnInArea");
     } else if (word === "move" && zone.length) {
-      this.queue = zone.map((z) => () => this.zoneSave(z.target, "entersArea"));
+      this.queue = zone.map((z) => function () { return this.zoneSave(z.target, "entersArea"); });
     }
     // The engine has one Attack subject and picks the action or an owed attack itself. The case says which.
     if (word === "attack-again" && this.reckless) word = "attack";  // Reckless Attack has opened the Attack action in Lean only
@@ -479,6 +481,11 @@ class Battle {
 
   settle(p, operation) {
     this.transact(p, operation);
+    return this.automatically(() => this.continueSettlement(p));
+  }
+
+  /** Everything after the supplied operation is automatic, including recursive submissions. */
+  continueSettlement(p) {
     const aside = this.reactionChoices();
     if (aside.length && aside.every((c) => (this.sheets[c.responder].without ?? []).includes(c.word) || this.fromHigherSlot(c.choice.subject?.procedureRef))) {
       this.auto.push(`declined ${aside.map((c) => c.word)}`);
@@ -521,14 +528,27 @@ class Battle {
     }
   }
 
+  /** Keep origin explicit across direct, queued and recursive continuations. */
+  automatically(work) {
+    const previous = this.automaticOrigin;
+    this.automaticOrigin = true;
+    try { return work(); } finally { this.automaticOrigin = previous; }
+  }
+
   transact(p, operation) {
     const before = { session: this.session, pending: this.pending, targets: new Map(this.targets) };
     try {
       for (let i = 0; i < 40 && operation; i++) {
         const { again, reroll, ...plain } = operation;
+        if (this.automaticOrigin || i > 0) {
+          this.automaticWork = (this.automaticWork ?? 0) + 1;
+          this.onAutomaticWork?.(this.automaticWork);
+        }
+        this.onOperation?.("begin", { kind: plain.kind, automatic: Boolean(this.automaticOrigin || i > 0) });
         const r = br.settleBattleRuntimeTransaction({
           session: this.session, transaction: this.pending?.transaction ?? null, operation: plain,
         });
+        this.onOperation?.("end", { tag: r.tag });
         if (DEBUG) console.error(p.word, JSON.stringify(operation.fills ?? operation.fill).slice(0, 700), "->", r.tag, frontierText(r));
         if (r.tag === "invalid") throw new Rejected(invalidClass(operation), `${r.resolution.reason}: ${r.resolution.message}`);
         if (r.tag === "settled") {
@@ -619,7 +639,9 @@ class Battle {
 
   /** A save that cannot come out otherwise is made without a die when the case has none for it (Blight at a Plant, where Lean asks for none either).
   If one engine alone asks, the next question differs. */
-  settleSure() {
+  settleSure() { return this.automatically(() => this.automaticSure()); }
+
+  automaticSure() {
     for (let hole = this.hole; hole?.kind === "savingThrowOutcome" && !this.choiceOf(hole); hole = this.hole) {
       const id = this.saver(hole);
       if (!surely(hole.targetAutomaticSuccesses, id) && !surely(hole.targetAutomaticFailures?.map((f) => f.targetId), id)) return;
@@ -762,7 +784,9 @@ class Battle {
   }
 
   /** The engine keeps who is in an aura until the table says something else. A case says it with each command. */
-  reportAuras() {
+  reportAuras() { return this.automatically(() => this.automaticAuras()); }
+
+  automaticAuras() {
     for (const aura of this.auras()) {
       // Of the others (Aura of Authority, Conjure Animals) no case says who is in one.
       if (this.sheets[aura.originId].class !== "paladin" && this.sourceName(aura.auraRef) !== "spirit-guardians") continue;
@@ -1158,7 +1182,7 @@ class Battle {
   /** A battle that goes on from here by itself. The engine's sessions are never changed. */
   fork() {
     const twin = Object.assign(Object.create(Battle.prototype), this);
-    return Object.assign(twin, { targets: new Map(this.targets), seen: new Map(this.seen), queue: [...this.queue], auto: [] });
+    return Object.assign(twin, { pending: this.pending && { ...this.pending }, targets: new Map(this.targets), seen: new Map(this.seen), queue: [...this.queue], auto: [], automaticWork: 0, automaticOrigin: false });
   }
 
   /** Charges of what is held, or 1 for a potion that is still there. */
@@ -1568,7 +1592,14 @@ const SAVES = {
 
 // ---------------------------------------------------------------- running a case
 
-function apply(battle, text) {
+function apply(battle, text, index = null) {
+  battle.onLine?.("begin", index, text);
+  const result = applyInput(battle, text);
+  battle.onLine?.("end", index, text);
+  return result;
+}
+
+function applyInput(battle, text) {
   let [said, ...args] = text.trim().split(/\s+/);
   // `mage:fireball` is the Lean side's word for the entry of a spell list.
   const own = said.replace(/^[a-z-]+:/, "");
@@ -1626,8 +1657,8 @@ const ANSWERS = {
 };
 
 /** The lines that `propose` has given for one question. */
-function answerAll(battle, lines) {
-  lines.forEach((line, i) => { battle.moreDice = i < lines.length - 1; apply(battle, line); });
+function answerAll(battle, lines, offset = 0) {
+  lines.forEach((line, i) => { battle.moreDice = i < lines.length - 1; apply(battle, line, offset + i); });
 }
 
 const whoseSave = (ask) => `for=${ask.by}.${ask.concentration ? "concentration" : ask.ability}`;
@@ -1669,23 +1700,24 @@ function complete(testCase) {
 const opening = (battle) => ({ input: null, result: "start", ...(Object.keys(battle.lacking).length && { lacking: battle.lacking }), state: battle.observe() });
 
 /** One input of a case: a line, or a block of a command and its answers. Its line of the log. */
-function play(battle, input) {
+function play(battle, input, offset = 0) {
   battle.auto = [];
   battle.moreDice = false;
   battle.brutal = [input].flat().some((x) => x.startsWith("brutal-strike/"));
   battle.radiant = [input].flat().includes("sacred-weapon.radiant");
-  const parts = [input].flat(), line = { input: parts.join(" & "), result: "accepted" };
+  const parts = [input].flat().map((text, index) => ({ text, index: offset + index })), line = { input: parts.map((part) => part.text).join(" & "), result: "accepted" };
   try {
-    apply(battle, parts.shift());
+    const first = parts.shift();
+    apply(battle, first.text, first.index);
     // The answers of one block go to whatever is asked, in the engine's own order.
     while (parts.length) {
-      const at = parts.findIndex((x) => answers(battle.ask(), x.replace(/^\?/, "")));
-      const part = parts.splice(Math.max(at, 0), 1)[0].replace(/^\?/, (mark) => (at < 0 ? mark : ""));
+      const at = parts.findIndex((x) => answers(battle.ask(), x.text.replace(/^\?/, "")));
+      const source = parts.splice(Math.max(at, 0), 1)[0], part = source.text.replace(/^\?/, (mark) => (at < 0 ? mark : ""));
       // `?decline shield`: for the engine that asks about it, and nothing to the other one.
       if (part.startsWith("?")) continue;
       if (at < 0 && /^decline |for=/.test(part)) throw new Rejected("unexpected-input", `adapter: awaiting ${battle.ask().kind}, not ${part}`);
-      battle.moreDice = part.startsWith("dice") && parts.some((x) => x.startsWith("dice"));
-      apply(battle, part);
+      battle.moreDice = part.startsWith("dice") && parts.some((x) => x.text.startsWith("dice"));
+      apply(battle, part, source.index);
     }
     if (Array.isArray(input)) battle.settleSure();
   } catch (e) {

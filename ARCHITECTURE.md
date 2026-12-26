@@ -106,10 +106,10 @@ unless it never called the engine and so checked nothing.
 
 This is the target, not yet the state:
 
-- CI runs only the MBT files that the
-  [hit-order workflow](.github/workflows/hit-order-mbt.yml) names. Package tests
-  and coverage skip `*.mbt.test.ts`, so a green PR doesn't show conformance.
-  [Verification](docs/agents/verification.md) says which files to run yourself.
+- CI runs every MBT file on each PR ([workflow](.github/workflows/mbt.yml)), but
+  the [known red tests](scripts/mbt-known-red.json) do not fail it, and the
+  [known unreached actions](scripts/mbt-known-unreached.json) are not checked.
+  [Verification](docs/agents/verification.md) says how to run and repeat it.
 - Many existing drivers don't meet the rules above.
 - The [closure gate](scripts/check-mbt-driver-closure.cjs) limits what a driver
   may import, to keep traces fast, and can push a driver to copy values instead

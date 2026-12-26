@@ -3,20 +3,17 @@ import { Match } from "effect";
 import { describe, expect, it } from "vitest";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanValue,
   decodeWitnessProtocolState,
-  focusedMbtMaxSteps,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import { MBT_TEST_TIMEOUT_MS, runMbt } from "@dnd/shared/mbt-runner";
 
 export type ProjectionFieldKind = "bool" | "int" | "str" | "variant";
 export type ProjectionSchema = Readonly<Record<string, ProjectionFieldKind>>;
@@ -197,7 +194,7 @@ function defineSelectedIdentityQntReplayCore<
     it(
       "replays deterministic QNT parity",
       async () => {
-        await run({
+        await runMbt({
           spec: witness.specFile,
           init: "init",
           step: "step",
@@ -208,16 +205,13 @@ function defineSelectedIdentityQntReplayCore<
                 observedAction,
               });
             }),
-          backend: "typescript",
-          seed: process.env["QUINT_SEED"],
-          nTraces: mbtTraceCount(),
-          maxSteps: focusedMbtMaxSteps(1),
+          maxSteps: 1,
           stateCheck: selectedIdentityStateCheck(witness),
         });
         for (const { stepAction, observedAction } of witness.qntStepActions ??
           []) {
           const observedActions = new Set<string>();
-          await run({
+          await runMbt({
             spec: witness.specFile,
             init: "init",
             step: stepAction,
@@ -229,10 +223,7 @@ function defineSelectedIdentityQntReplayCore<
                   observedAction: actionName,
                 });
               }),
-            backend: "typescript",
-            seed: process.env["QUINT_SEED"],
-            nTraces: mbtTraceCount(),
-            maxSteps: focusedMbtMaxSteps(1),
+            maxSteps: 1,
             stateCheck: selectedIdentityStateCheck(witness),
           });
           expect(observedActions, `QNT step ${stepAction}`).toContain(
@@ -285,7 +276,6 @@ function createSelectedIdentityDriver<P extends ProjectionRecord>(
         projection = witness.initialProjection;
       },
     },
-    step: { picks: {}, handler: () => {} },
   };
   for (const unit of witness.units) {
     for (const procedure of unit.procedures) {

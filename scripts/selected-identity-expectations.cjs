@@ -1,15 +1,25 @@
 // Reads a selected-identity owner's syntax tree for two mistakes: a disabled
-// test, and an expected value that code computes.
+// test, and an expected value that code computes or production code defines.
 //
-// An expected value is written out when it is made of literals, imported
-// constants, test helpers that return such values, array and string methods,
-// and brand constructors called with raw literals, such as Hp(5).
+// An expected value is written out when it is made of literals, test constants,
+// test helpers that return such values, array and string methods, and brand
+// constructors called with raw literals, such as Hp(5).
+//
+// An expected or initial value may use a constant imported from production code
+// only when the constant's name, or the member read from it, ends in Id or Kind.
+// Such a name is a label; any other may hold a rule number that the runtime
+// returns itself, so the test writes the literal. Constants that test support
+// re-exports or copies follow the same rule.
 //
 // Limits: this follows the shapes these files use, not every way to defeat it.
-// It does not see a renamed describe, it or test, a condition around a test, an
-// imported constant or a brand constructor that computes, a value changed after
-// it was built, a callback parameter it can't trace, or a replay table whose
-// rows have no expected value.
+// It does not see a renamed describe, it or test, a condition around a test, a
+// brand constructor that computes, a value changed after it was built, a
+// callback parameter it can't trace, a getter, a loop variable, a namespace
+// import of test support, or a replay table whose rows have no
+// expected value. It reads only replay tables and witnesses, not other
+// assertions in the file. It can't see a fixture that copies a number from the
+// engine's own question into its answer: the expected value is then a literal,
+// but the runtime result can't disagree with the engine.
 const fs = require("node:fs");
 const path = require("node:path");
 const ts = require("typescript");
@@ -53,6 +63,7 @@ const valueGlobals = new Set([
   "Set",
   "String",
 ]);
+const labelNamePattern = /(?:^id|^kind|Id|_ID|Kind|_KIND)$/;
 const testCodePattern = /\.test(?:-support)?\.ts$/;
 const replayTitle = "replays selected Unit identities deterministically";
 
@@ -147,9 +158,14 @@ function declarationInStatement(statement, name) {
   if (ts.isFunctionDeclaration(statement) && statement.name?.text === name) {
     return statement;
   }
-  const bindings = ts.isImportDeclaration(statement)
-    ? statement.importClause?.namedBindings
+  const clause = ts.isImportDeclaration(statement)
+    ? statement.importClause
     : undefined;
+  if (clause?.name?.text === name) return clause;
+  const bindings = clause?.namedBindings;
+  if (bindings !== undefined && ts.isNamespaceImport(bindings)) {
+    return bindings.name.text === name ? bindings : undefined;
+  }
   return bindings !== undefined && ts.isNamedImports(bindings)
     ? bindings.elements.find((element) => element.name.text === name)
     : undefined;
@@ -226,32 +242,69 @@ function createReader(readText) {
     return sources.get(filePath);
   };
 
-  // Test code is followed; an import from anywhere else is `external`.
-  function importedDeclaration(element) {
-    const specifier = element.parent.parent.parent.moduleSpecifier.text;
+  // What a name in test code stands for, or undefined when it isn't found there.
+  function testCodeExport(moduleSpecifier, name, visited = new Set()) {
     const filePath = path.resolve(
-      path.dirname(element.getSourceFile().fileName),
-      specifier,
+      path.dirname(moduleSpecifier.getSourceFile().fileName),
+      moduleSpecifier.text,
     );
     const source =
-      specifier.startsWith(".") && testCodePattern.test(filePath)
+      moduleSpecifier.text.startsWith(".") && testCodePattern.test(filePath)
         ? sourceOf(filePath)
         : undefined;
-    if (source === undefined) return { kind: "external" };
-    const name = (element.propertyName ?? element.name).text;
-    for (const statement of source.statements) {
-      const declaration = declarationInStatement(statement, name);
-      if (declaration !== undefined) return resolveDeclaration(declaration);
+    if (source === undefined || visited.has(filePath)) return undefined;
+    const declared = (localName) => {
+      for (const statement of source.statements) {
+        const declaration = declarationInStatement(statement, localName);
+        if (declaration !== undefined) return resolveDeclaration(declaration);
+      }
+      return undefined;
+    };
+    const exports = source.statements.filter(ts.isExportDeclaration);
+    for (const { exportClause, moduleSpecifier: from } of exports) {
+      if (exportClause === undefined || !ts.isNamedExports(exportClause)) {
+        continue;
+      }
+      const element = exportClause.elements.find(
+        (candidate) => candidate.name.text === name,
+      );
+      if (element === undefined) continue;
+      const original = (element.propertyName ?? element.name).text;
+      return from === undefined ? declared(original) : imported(from, original);
     }
-    return { kind: "external" };
+    const own = declared(name);
+    if (own !== undefined) return own;
+    for (const { exportClause, moduleSpecifier: from } of exports) {
+      const found =
+        exportClause === undefined
+          ? testCodeExport(from, name, new Set([...visited, filePath]))
+          : undefined;
+      if (found !== undefined) return found;
+    }
+    return undefined;
   }
+
+  // Test code is followed; an import from anywhere else is `external`.
+  const imported = (moduleSpecifier, name) =>
+    testCodeExport(moduleSpecifier, name) ?? { kind: "external", name };
 
   function resolveDeclaration(declaration, bindings) {
     if (ts.isImportSpecifier(declaration)) {
-      return importedDeclaration(declaration);
+      return imported(
+        declaration.parent.parent.parent.moduleSpecifier,
+        (declaration.propertyName ?? declaration.name).text,
+      );
+    }
+    if (ts.isImportClause(declaration) || ts.isNamespaceImport(declaration)) {
+      return { kind: "external", name: declaration.name.text };
     }
     if (ts.isParameter(declaration)) {
-      return bindings?.get(declaration) ?? { kind: "parameter" };
+      const { initializer } = declaration;
+      const fallback =
+        initializer === undefined
+          ? { kind: "parameter" }
+          : { kind: "value", node: unwrap(initializer) };
+      return bindings?.get(declaration) ?? fallback;
     }
     if (ts.isFunctionDeclaration(declaration)) {
       return { kind: "value", node: declaration };
@@ -284,6 +337,7 @@ function createReader(readText) {
           ? propertyValue(owner.node, member)
           : undefined;
       if (value !== undefined) return resolve(value, owner.bindings);
+      if (owner.kind === "external") return { ...owner, name: member };
       return owner.kind === "value" ? { ...owner, partial: true } : owner;
     }
     return { kind: "value", node, bindings };
@@ -318,7 +372,7 @@ function createReader(readText) {
     );
   };
 
-  // The code that computes the value, or undefined when it is written out.
+  // The code or production constant that supplies the value, or undefined when it is written out.
   function computedPart(expression, bindings, active = new Set()) {
     const node = unwrap(expression);
     if (active.has(node)) return undefined;
@@ -334,6 +388,9 @@ function createReader(readText) {
     if (ts.isIdentifier(node) || memberName(node) !== undefined) {
       const found = resolve(node, bindings);
       if (found.kind === "mutable") return node.getText();
+      if (found.kind === "external" && !labelNamePattern.test(found.name)) {
+        return found.name;
+      }
       return found.kind === "value"
         ? first([found.node], found.bindings)
         : undefined;
@@ -344,7 +401,13 @@ function createReader(readText) {
         ? first(node.arguments ?? [])
         : node.expression.getText();
     }
-    if (ts.isPropertyAssignment(node)) return first([node.initializer]);
+    if (ts.isPropertyAssignment(node)) {
+      return first(
+        ts.isComputedPropertyName(node.name)
+          ? [node.name, node.initializer]
+          : [node.initializer],
+      );
+    }
     if (ts.isShorthandPropertyAssignment(node)) return first([node.name]);
     const children = [];
     ts.forEachChild(node, (child) => {

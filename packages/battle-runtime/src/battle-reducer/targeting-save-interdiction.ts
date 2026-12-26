@@ -9,7 +9,7 @@ import type {
   BattleAttackRollRelationshipFact,
   BattleCreatureState,
   BattleFill,
-  BattleForceTargetFactRequest,
+  BattleWardNewTargetFactRequest,
   BattleHoleId,
   BattleTargetingSaveInterdictionFailedOutcome,
   BattleTargetingSaveInterdictionOutcomeHole,
@@ -287,7 +287,7 @@ type TargetingSaveInterdictionInput = {
   readonly fills: readonly BattleFill[];
   readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
   readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
-  readonly targetSpatialFactRequest?: BattleForceTargetFactRequest;
+  readonly targetSpatialFactRequest?: BattleWardNewTargetFactRequest;
   readonly spellAttackFactRequests?: BattleTargetChoiceHole["spellAttackFactRequests"];
   /** Those of the question for the first target. */
   readonly damageTakenReactionRequests?: BattleTargetChoiceHole["damageTakenReactionRequests"];
@@ -486,7 +486,7 @@ type TargetingSaveInterdictionOutcomeHoleInput = {
   readonly effect: BoundTargetingSaveInterdictionEffect;
   readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
   readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
-  readonly targetSpatialFactRequest?: BattleForceTargetFactRequest;
+  readonly targetSpatialFactRequest?: BattleWardNewTargetFactRequest;
   readonly spellAttackFactRequests?: BattleTargetChoiceHole["spellAttackFactRequests"];
   /** Those of the question for the first target. */
   readonly damageTakenReactionRequests?: BattleTargetChoiceHole["damageTakenReactionRequests"];

@@ -622,7 +622,6 @@ const ownedCopyDriverSchema = {
   doAssumeAgainWithGroundedCopy: {},
   doRevertFallenCopyAgain: {},
   doStutter: {},
-  stepOwnedCopy: {},
 } as const;
 
 describe("Wild Shape physical copy lifecycle MBT parity", () => {
@@ -775,7 +774,6 @@ function createOwnedCopyDriver() {
       },
       doRevertFallenCopyAgain: revert,
       doStutter: () => {},
-      stepOwnedCopy: () => {},
       getState: () => projectOwnedCopy(state),
     };
   });

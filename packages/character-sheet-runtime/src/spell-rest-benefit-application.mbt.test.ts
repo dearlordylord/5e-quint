@@ -71,10 +71,7 @@ const driverSchema = {
   doApplyPrayerOfHealingRestBenefit: {},
   doRejectRecipientLongRestLockout: {},
 } as const;
-type SpellRestBenefitDriverAction = Exclude<
-  keyof typeof driverSchema,
-  "init" | "step"
->;
+type SpellRestBenefitDriverAction = Exclude<keyof typeof driverSchema, "init">;
 type SelectedUnitIdentityReplaySequence = {
   readonly name: string;
   readonly actions: readonly SpellRestBenefitDriverAction[];

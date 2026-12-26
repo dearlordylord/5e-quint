@@ -231,11 +231,10 @@ const OBJECT_CONTACT_FACTS: FactsByField<RequestOf<"objectContact">> = {
 const SPELL_LEAP_FACTS: FactsByField<
   RequestOf<"spellLeapTargetSpatialFactRequest">
 > = askForNothing("previousTargetId", "rangeFeet");
-const PUSH_FACTS: FactsByField<RequestOf<"pushRequest">> = askForNothing(
-  "pusherId",
-  "targetId",
-  "upToFeet",
-);
+const PUSH_FACTS: FactsByField<RequestOf<"pushRequest">> = {
+  ...askForNothing("pusherId", "targetId", "upToFeet"),
+  grappleRangeRequests: () => ["grappleRangeAfterPush"],
+};
 
 const EVERY_WALK: Facts = [
   "movement.speedKind",

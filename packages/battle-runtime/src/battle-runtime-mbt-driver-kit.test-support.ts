@@ -1421,15 +1421,14 @@ export type ExtraAttackDriverAction = Exclude<
   | "initOneAdditionalAttack"
   | "initTwoAdditionalAttacks"
   | "initThreeAdditionalAttacks"
-  | "step"
 >;
 export type AdrenalineRushDriverAction = Exclude<
   keyof typeof adrenalineRushDriverSchema,
-  "init" | "step"
+  "init"
 >;
 export type RogueSteadyAimDriverAction = Exclude<
   keyof typeof rogueSteadyAimDriverSchema,
-  "init" | "step"
+  "init"
 >;
 type ExtraAttackSelectedUnitId =
   | "barbarian_extra_attack"

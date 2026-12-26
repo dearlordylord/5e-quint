@@ -2924,6 +2924,71 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     );
   });
 
+  test("stored Web records the turn of release rather than its earlier inscription", () => {
+    const releaseCase = GLYPH_STORED_AREA_ONGOING_RELEASE_CASES.find(
+      (candidate) => candidate.spellId === "web",
+    );
+    if (releaseCase === undefined) throw new Error("Expected stored Web.");
+    const storedInvocation = storedSpellInvocation("web", 2);
+    const session = sessionWithGlyphEffect(
+      requireCompletedGlyphEffect({
+        sourceSpellLevel: glyphLevelStoring(2),
+        anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
+        release: { kind: "spellGlyph", storedInvocation },
+      }),
+      {
+        preparedSpells: [spellRecord("web")],
+        spellSlots: [{ spellLevel: 2, count: 1 }],
+      },
+    );
+    const advanced = endTurn({ state: session.state, actorId: spellCasterId });
+    if (advanced.tag !== "resolved") throw new Error("Expected target's turn.");
+    const state = advanced.state;
+    const witness = (fills: readonly BattleFill[]) =>
+      storedAreaReleaseWitness({
+        effectRef: glyphEffectRef(state),
+        originAnchorId: spellTargetId,
+        fills,
+      });
+    const asked = releaseGlyphStoredSpell({
+      executionRegistry,
+      state,
+      profile: requireGlyphStoredSpellProfile(),
+      witness: witness([]),
+    });
+    if (asked.tag !== "needsHoles") throw new Error("Expected area question.");
+    const released = releaseGlyphStoredSpell({
+      executionRegistry,
+      state,
+      profile: requireGlyphStoredSpellProfile(),
+      witness: witness(releaseCase.fillsFromHoles(requireFrontierHoles(asked))),
+    });
+    if (released.tag !== "released") throw new Error("Expected released Web.");
+    const effect = requireCombatant(
+      released.state,
+      spellCasterId,
+    ).activeEffects.find(
+      (effect) => effect.kind === "persistentAreaSaveConditionEscape",
+    );
+    expect(effect).toMatchObject({
+      castOn: { actorId: spellTargetId, round: state.initiative.round },
+    });
+    const reports = discoverBattleActCandidates(released.state).filter(
+      ({ subject }) =>
+        subject.tag === "runtimeCommand" &&
+        subject.command === "persistentAreaSaveConditionEscapeSave",
+    );
+    expect(reports.length).toBeGreaterThan(0);
+    expect(
+      reports.every(
+        ({ subject }) =>
+          subject.tag === "runtimeCommand" &&
+          subject.command === "persistentAreaSaveConditionEscapeSave" &&
+          subject.trigger === "entersArea",
+      ),
+    ).toBe(true);
+  });
+
   test.each(GLYPH_STORED_AREA_ONGOING_RELEASE_CASES)(
     "stored area ongoing Concentration release for $label lasts full duration without slot spend or ordinary Concentration",
     (releaseCase) => {
