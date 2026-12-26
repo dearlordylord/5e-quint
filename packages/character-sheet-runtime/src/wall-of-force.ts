@@ -31,7 +31,6 @@ const WALL_OF_FORCE_DURATION_MINUTES = 10;
 const WALL_OF_FORCE_FLAT_PANEL_COUNT = 10;
 const WALL_OF_FORCE_PANEL_SIZE_FEET = 10;
 const WALL_OF_FORCE_THICKNESS_INCHES = 0.25;
-const WALL_OF_FORCE_PUSH_FEET = 5;
 const WALL_OF_FORCE_MAX_RADIUS_FEET = 10;
 
 export function castWallOfForce<History extends SheetBuildHistory>(input: {
@@ -164,7 +163,6 @@ function wallOfForceInvocationFromSpell(input: {
       geometryOwner: "table",
       initialCreaturePush: {
         trigger: "wall_cuts_through_creature_space",
-        distanceFeet: WALL_OF_FORCE_PUSH_FEET,
         sideChoiceOwner: "caster_and_table",
       },
       damageImmunity: "all_damage",
@@ -197,20 +195,16 @@ function hasSupportedInitialBarrierPhase(
     phase.attachment.value.kind === "area" &&
     phase.attachment.value.origin.kind === "point_within_range" &&
     hasSupportedShapeChoice(phase.attachment.value.shape) &&
-    phase.effects.some(
+    phase.effects.length === 1 &&
+    phase.effects.every(
       (effect) =>
         effect.kind === "composite" &&
-        effect.effects.some(
+        effect.effects.length === 1 &&
+        effect.effects.every(
           (child) =>
             child.kind === "create_object" &&
             child.maxSize === "gargantuan" &&
             hasSupportedShapeChoice(child.shape),
-        ) &&
-        effect.effects.some(
-          (child) =>
-            child.kind === "force_move" &&
-            child.movementKind === "push" &&
-            child.distanceFeet === WALL_OF_FORCE_PUSH_FEET,
         ),
     )
   );
