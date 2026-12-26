@@ -219,12 +219,18 @@ function outlinedByFaerieFire(
   targetId: CombatantId,
   casterId: CombatantId,
 ): BattleState {
-  return battleStateWithAllocatedEffectForTest({
+  const retained = withRetainedSpellCastingForTest(
     state,
+    casterId,
+    spellRecord("faerie_fire"),
+    1,
+  );
+  return battleStateWithAllocatedEffectForTest({
+    state: retained.state,
     ownerId: targetId,
     effect: {
       kind: "saveGatedTargetProjection",
-      sourceProcedureRef: battleProcedureExecutionRefForTest("faerie-fire"),
+      sourceProcedureRef: retained.sourceProcedureRef,
       sourceCombatantId: casterId,
       expiresAt: { kind: "concentration", combatantId: casterId },
     },
