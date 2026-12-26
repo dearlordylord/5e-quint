@@ -574,7 +574,11 @@ describe.each(SURFACES)("standing areas on the %s surface", (surface) => {
           const ended = await table.call("end_battle", {});
           expect(ended.refused, ended.text).toBe(false);
           expect(
-            Schema.decodeUnknownSync(EndBattleOutputSchema)(ended.json),
+            Schema.decodeUnknownSync(
+              Schema.Struct({
+                operation: Schema.Struct({ result: EndBattleOutputSchema }),
+              }),
+            )(ended.json).operation.result,
           ).toMatchObject({
             endedBattleId: session.state.battleId,
             session: { battleState: { tag: "none" } },
