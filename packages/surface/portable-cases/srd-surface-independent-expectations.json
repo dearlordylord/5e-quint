@@ -1,7 +1,7 @@
 {
   "version": 1,
   "schemaSha256": "f8646d1fe6352af60c85d009f967c3248d9878047793815bb5c40475d297477c",
-  "dependencyContractSha256": "1f148c36f7a768b2cf60ad208a93189cad7f3a668ca5ab5945c86a144541bf2c",
+  "dependencyContractSha256": "221a78f1588867fa3d9978a886c235674fafb22d08a9d4556a7408ae703326ee",
   "cases": [
     {
       "name": "valid published aggregate",
@@ -409,7 +409,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "3681686aef8d5abc75cc50565854ee4eb66be2f72d42a636184d14b04bba2142",
+      "inputSha256": "61fd9d182cd25d2934f55bfe9429becd2a69a55ea8abac49a566f8b7c04dc1ea",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -1353,7 +1353,14 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[73].mechanics.activatesWith.resourceUnitId",
+            "path": "$.units[73].mechanics.phases[0].effects[1].spellId",
+            "targetKind": "unit",
+            "targetId": "magic_missile",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[74].mechanics.activatesWith.resourceUnitId",
             "targetKind": "unit",
             "targetId": "barbarian_rage",
             "relation": "resource-link"
@@ -2263,23 +2270,16 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[74].mechanics.grants[1].spellId",
+            "path": "$.units[75].mechanics.grants[1].spellId",
             "targetKind": "unit",
             "targetId": "magic_missile",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[75].mechanics.effects[1].spellId",
+            "path": "$.units[76].mechanics.effects[1].spellId",
             "targetKind": "unit",
             "targetId": "bless",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[76].mechanics.effects[0].spellId",
-            "targetKind": "unit",
-            "targetId": "enlarge_reduce",
             "relation": "spell-reference"
           },
           {
@@ -2293,61 +2293,68 @@
             "code": "dangling-authored-dependency",
             "path": "$.units[78].mechanics.effects[0].spellId",
             "targetKind": "unit",
-            "targetId": "haste",
+            "targetId": "enlarge_reduce",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[79].mechanics.castings[0].spellId",
+            "path": "$.units[79].mechanics.effects[0].spellId",
             "targetKind": "unit",
-            "targetId": "magic_missile",
+            "targetId": "haste",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[80].mechanics.castings[0].spellId",
             "targetKind": "unit",
-            "targetId": "fireball",
+            "targetId": "magic_missile",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[81].mechanics.castings[0].spellId",
             "targetKind": "unit",
-            "targetId": "lightning_bolt",
+            "targetId": "fireball",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[82].mechanics.castings[0].spellId",
             "targetKind": "unit",
-            "targetId": "command",
-            "relation": "spell-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[82].mechanics.castings[1].spellId",
-            "targetKind": "unit",
-            "targetId": "fear",
+            "targetId": "lightning_bolt",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[83].mechanics.castings[0].spellId",
             "targetKind": "unit",
-            "targetId": "cure_wounds",
+            "targetId": "command",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[83].mechanics.castings[1].spellId",
             "targetKind": "unit",
+            "targetId": "fear",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[84].mechanics.castings[0].spellId",
+            "targetKind": "unit",
+            "targetId": "cure_wounds",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[84].mechanics.castings[1].spellId",
+            "targetKind": "unit",
             "targetId": "lesser_restoration",
             "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[83].mechanics.castings[2].spellId",
+            "path": "$.units[84].mechanics.castings[2].spellId",
             "targetKind": "unit",
             "targetId": "mass_cure_wounds",
             "relation": "spell-reference"
@@ -3145,6 +3152,22 @@
             "path": "$.units[0].mechanics.options[2].mechanics.grants[1].spellId",
             "targetKind": "unit",
             "targetId": "druidcraft",
+            "relation": "spell-reference"
+          }
+        ]
+      }
+    },
+    {
+      "name": "canonical dependency role: unit.mechanics.phases[].effects[].spellId",
+      "inputSha256": "e94212ceca0579f7e22b478a11f7cfdbe4f75de0f078bc47d26920aa8853a0da",
+      "expected": {
+        "tag": "rejected",
+        "issues": [
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].mechanics.phases[0].effects[1].spellId",
+            "targetKind": "unit",
+            "targetId": "magic_missile",
             "relation": "spell-reference"
           }
         ]
