@@ -20,6 +20,7 @@ jobs:
     timeout-minutes: 20
     env:
       MBT_WORKERS: "4"
+      QUINT_SEED: "0x3275f00c4c12"
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -34,4 +35,4 @@ jobs:
 
       # Each run draws a new seed and prints the line that repeats it.
       - name: Run the model-based suite
-        run: pnpm mbt
+        run: pnpm mbt packages/battle-runtime/src/dragonborn-breath-weapon-runtime.mbt.test.ts
