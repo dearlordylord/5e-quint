@@ -102,6 +102,23 @@ test("Fighter repeated grant learns another independent style and rejects duplic
       failure: { code: "invalidFeatChoiceGains" },
     });
 });
+test("a gain refused with every choice answered lists no open choices", () => {
+  const six = success(advance(buildFor("fighter", 5), [asi]));
+  const refused = advance(six, [
+    {
+      kind: "feat",
+      featureUnitId: unitId("fighter_additional_fighting_style"),
+      grantLevel: characterClassLevel(7),
+      selectedFeatUnitId: unitId("feat_archery"),
+      // Archery raises no ability score.
+      abilityScoreIncreaseOptionId: asi.abilityScoreIncreaseOptionId,
+    },
+  ]);
+  expect(refused).toMatchObject({
+    failure: { code: "invalidFeatChoiceGains" },
+  });
+  expect(refused).not.toHaveProperty("failure.openChoices");
+});
 test("Fighter grant admission rejects forged origins, missing scores, unmet prerequisites and cap overflow", () => {
   const five = buildFor("fighter", 5);
   for (const invalid of [

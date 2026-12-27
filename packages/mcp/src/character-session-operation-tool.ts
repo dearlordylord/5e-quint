@@ -198,13 +198,11 @@ function applyAdvanceClassLevelOperation(
     levelGain: levelGain.success,
   });
   if (Result.isFailure(sheet)) {
-    const openChoices = openClassLevelChoices(sheet.failure);
-    return errorContent("Character session operation failed.", {
-      code: "CHARACTER_SESSION_OPERATION_INVALID",
-      characterId: input.characterId,
-      message: runtimeIssueMessage(sheet.failure),
-      ...(openChoices === undefined ? {} : { openChoices }),
-    });
+    return characterSessionOperationInvalid(
+      input.characterId,
+      runtimeIssueMessage(sheet.failure),
+      openClassLevelChoices(sheet.failure),
+    );
   }
   return commitAvailableCharacterSheetOperation(root, {
     characterId: input.characterId,
@@ -292,11 +290,13 @@ function commitAvailableCharacterSheetOperation(
 function characterSessionOperationInvalid(
   characterId: CharacterSheetId,
   message: string,
+  openChoices?: ReturnType<typeof openClassLevelChoices>,
 ) {
   return errorContent("Character session operation failed.", {
     code: "CHARACTER_SESSION_OPERATION_INVALID",
     characterId,
     message,
+    ...(openChoices === undefined ? {} : { openChoices }),
   });
 }
 

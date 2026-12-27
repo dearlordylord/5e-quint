@@ -6906,6 +6906,13 @@
           "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-feat-grant-occurrences.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "Every trace asks each of the 16 questions once: which feats creation and a level gain offer, by character level and by the feat that another grant gave. The reusable semantic core owns the rule.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts",
+          "qntSpecPath": "packages/character-creation-runtime/character-creation-feat-offers.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": ["character-creation.feat-grant-occurrences"],
@@ -18329,6 +18336,12 @@
       "role": "mbt-fixture"
     },
     {
+      "evidence": "Draws the questions; the feats offered come from the semantic core's offersFeat.",
+      "obligationIds": [],
+      "ownerPath": "packages/character-creation-runtime/character-creation-feat-offers.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
       "evidence": "Typed Surface facts alter recovery of the existing Bardic Inspiration pool. Atomic no-action recovery spends an existing Spell Slot and reduces expended uses without storing a second pool.",
       "obligationIds": ["SHEET.FEATURE_RESOURCES.USE_COUNT_RECOVERY"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/use-count-resource-recovery.qnt",
@@ -28794,7 +28807,8 @@
       "obligationId": "CREATION.FEAT_GRANT_OCCURRENCE.CHOICE_LIFECYCLE",
       "proofOnly": [
         "packages/shared-algebras/proofs/rule-core/feat-grant-occurrences-examples.qnt",
-        "packages/character-creation-runtime/character-creation-feat-grant-occurrences.mbt.qnt"
+        "packages/character-creation-runtime/character-creation-feat-grant-occurrences.mbt.qnt",
+        "packages/character-creation-runtime/character-creation-feat-offers.mbt.qnt"
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/feat-grant-occurrences.qnt"

@@ -8638,6 +8638,10 @@
         {
           "kind": "focused-mbt",
           "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
         }
       ]
     },
@@ -35022,6 +35026,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -35361,6 +35369,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -35483,6 +35495,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -37593,6 +37609,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -37795,6 +37815,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -38957,6 +38981,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -41318,6 +41346,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -42300,6 +42332,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -43035,6 +43071,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -45581,6 +45621,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -46695,6 +46739,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -47282,6 +47330,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
@@ -50032,6 +50084,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-creation-runtime/src/feat-grant-occurrences.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/character-creation-runtime/src/feat-offers.mbt.test.ts"
             }
           ]
         }
