@@ -3,9 +3,11 @@
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 import { requireResolved } from "./battle-runtime.test-support.ts";
+import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import { creatureTypeWardedAreas } from "./battle-reducer/creature-type-warded-area.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import { removeCombatantsFromBattle } from "./battle-reducer/combatant-removal.ts";
+import { tickDurationEffects } from "./battle-reducer/turn-boundary-lifecycle.ts";
 import type { BattleCreatureTypeWardDirection } from "./active-effect/types.ts";
 import {
   atNextTurnOf,
@@ -15,6 +17,7 @@ import {
   onlyWard,
   readyToComplete,
   reportInside,
+  settled,
   wardAreaId,
   wardBattle,
   withState,
@@ -188,12 +191,15 @@ describe("what a ward keeps a creature of its types from", () => {
 
   test("ends with the spell after an hour", () => {
     const session = ward("keepsOut", [spellTargetId]);
-    const { state } = Array.from({
-      length: 600,
-    }).reduce<BattleRuntimeSession>(
-      (turn) => atNextTurnOf(turn, spellCasterId),
-      session,
+    const combatants = Array.from({ length: 599 }).reduce<
+      BattleState["combatants"]
+    >(
+      (current) => tickDurationEffects(current).value,
+      session.state.combatants,
     );
+    const lastRound = withState(session, { ...session.state, combatants });
+    expect(onlyWard(lastRound.state).insideIds).toEqual([spellTargetId]);
+    const { state } = atNextTurnOf(lastRound, spellCasterId);
     expect(creatureTypeWardedAreas(state)).toEqual([]);
   });
 });
@@ -224,15 +230,15 @@ describe("the table's report of the creatures inside a ward", () => {
 
   test("moves the protection, on any creature's turn", () => {
     const session = atNextTurnOf(ward("keepsOut", [spellTargetId]), fiendId);
-    const { state, snapshot } = requireResolved(
-      // A creature the ward keeps out can still be pushed into it.
-      reportInside(session, [spellCasterId, fiendId]),
-    );
-    const reported = withState(session, state);
-    expect(onlyWard(state).insideIds).toEqual([spellCasterId, fiendId]);
+    // A creature the ward keeps out can still be pushed into it.
+    const reported = settled(reportInside(session, [spellCasterId, fiendId]));
+    expect(onlyWard(reported.state).insideIds).toEqual([
+      spellCasterId,
+      fiendId,
+    ]);
     expect(hindered(reported, fiendId, spellTargetId)).toEqual(UNHINDERED);
     expect(hindered(reported, fiendId, spellCasterId)).toEqual(HINDERED);
-    assertBattleSnapshotCodecRoundTripForTest(snapshot);
+    assertBattleSnapshotCodecRoundTripForTest(snapshotBattle(reported.state));
   });
 
   test("names creatures on the battlefield once each, without fills", () => {
@@ -471,15 +477,7 @@ describe("other magic against a ward", () => {
             kind: "ongoingSpellTargetChoice",
             holeId: hole.holeId,
             value: target,
-            spatialFacts: [
-              {
-                kind: "ongoingSpellTargetWithinRange",
-                casterId: spellCasterId,
-                sourceProcedureRef: hole.procedureRef,
-                target,
-                rangeFeet: movementFeet(120),
-              },
-            ],
+            spatialFacts: [{ ...hole.targetSpatialFactRequest, target }],
           },
         ],
       }),
@@ -541,12 +539,8 @@ describe("other magic against a ward", () => {
 
 test("a ward cast with a creature already inside protects at once", () => {
   const ready = readyToComplete(wardBattle());
-  const { state } = requireResolved(
-    completeWard(ready, { insideIds: [spellTargetId] }),
-  );
-  expect(hindered(withState(ready, state), fiendId, spellTargetId)).toEqual(
-    HINDERED,
-  );
+  const warded = settled(completeWard(ready, { insideIds: [spellTargetId] }));
+  expect(hindered(warded, fiendId, spellTargetId)).toEqual(HINDERED);
 });
 
 /** The Fiend's turn, under the caster's Command to grovel. */
@@ -624,7 +618,7 @@ describe("the table's reports on a turn that leaves its creature little else", (
         "creatureTypeWardedAreaCrossingSave",
       ]),
     );
-    const pushedOut = requireResolved(reportInside(session, [])).state;
+    const pushedOut = settled(reportInside(session, [])).state;
     expect(onlyWard(pushedOut).insideIds).toEqual([]);
     const { asked, resolve } = crossingSave(session, fiendId);
     const crossed = requireResolved(

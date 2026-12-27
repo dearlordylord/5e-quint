@@ -4,7 +4,6 @@ import { movementFeet, spellSlotLevel } from "@dnd/shared/types";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   requireCharacterSpellProcedureRefForTest,
-  requireResolved,
   spellSlotInvocationRef,
 } from "./battle-runtime.test-support.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
@@ -12,14 +11,9 @@ import { creatureTypeWardedAreas } from "./battle-reducer/creature-type-warded-a
 import type { BattleCreatureTypeWardedAreaChoice } from "./battle-state-execution.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import { POINT_IN_PLAIN_VIEW } from "./call-lightning.test-support.ts";
+import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
 import { battleAreaId, combatantId, type CombatantId } from "./identity.ts";
-import {
-  endTurn,
-  resolveBattleSubject,
-  type BattleFill,
-  type BattleRuntimeSession,
-  type BattleState,
-} from "./index.ts";
+import type { BattleFill, BattleRuntimeSession, BattleState } from "./index.ts";
 import {
   requireHole,
   statBlockWithCreatureType,
@@ -86,16 +80,40 @@ export function withState(
   return battleRuntimeSessionForTest({ ...session, state });
 }
 
+/** What the battle says to the act and its answers, given the way a host does. */
+function played(
+  session: BattleRuntimeSession,
+  subject: BattleSubject,
+  fills: readonly BattleFill[] = [],
+) {
+  return settleBattleRuntimeTransaction({
+    session,
+    transaction: null,
+    operation: { kind: "ordinarySubject", subject, fills },
+  }).resolution;
+}
+
+/** The battle after an act that has to settle. */
+export function settled(
+  result: ReturnType<typeof played>,
+): BattleRuntimeSession {
+  if (result.tag === "resolved") return result.session;
+  throw new Error(`Expected a settled act, got ${JSON.stringify(result)}.`);
+}
+
 /** The battle at the next start of this creature's turn. */
 export function atNextTurnOf(
   session: BattleRuntimeSession,
   creatureId: CombatantId,
 ): BattleRuntimeSession {
-  const ended = requireResolved(
-    endTurn({ state: session.state, actorId: currentActorId(session.state) }),
-  ).state;
-  const next = withState(session, ended);
-  return currentActorId(ended) === creatureId
+  const next = settled(
+    played(session, {
+      tag: "runtimeCommand",
+      actorId: currentActorId(session.state),
+      command: "endTurn",
+    }),
+  );
+  return currentActorId(next.state) === creatureId
     ? next
     : atNextTurnOf(next, creatureId);
 }
@@ -118,16 +136,16 @@ export function castingAction(
   slotLevel: 3 | 5 = 3,
   fills: readonly BattleFill[] = [],
 ) {
-  return resolveBattleSubject({
-    state: session.state,
-    subject: {
+  return played(
+    session,
+    {
       tag: "runtimeCommand",
       actorId: spellCasterId,
       command,
       procedureRef: wardProcedureRef(session, slotLevel),
     },
     fills,
-  });
+  );
 }
 
 /** The caster's tenth turn of casting, with its Magic action taken. */
@@ -135,19 +153,20 @@ export function readyToComplete(
   session: BattleRuntimeSession,
   slotLevel: 3 | 5 = 3,
 ): BattleRuntimeSession {
-  const started = withState(
-    session,
-    requireResolved(castingAction(session, "startSpellCasting", slotLevel))
-      .state,
+  const started = settled(
+    castingAction(session, "startSpellCasting", slotLevel),
   );
-  return Array.from({ length: 9 }).reduce<BattleRuntimeSession>((casting) => {
-    const turn = atNextTurnOf(casting, spellCasterId);
-    return withState(
-      turn,
-      requireResolved(castingAction(turn, "continueSpellCasting", slotLevel))
-        .state,
-    );
-  }, started);
+  return Array.from({ length: 9 }).reduce<BattleRuntimeSession>(
+    (casting) =>
+      settled(
+        castingAction(
+          atNextTurnOf(casting, spellCasterId),
+          "continueSpellCasting",
+          slotLevel,
+        ),
+      ),
+    started,
+  );
 }
 
 export function wardFill(
@@ -180,11 +199,7 @@ export function completeWard(
   slotLevel: 3 | 5 = 3,
 ) {
   const { subject, fill } = wardFill(session, choice, slotLevel);
-  return resolveBattleSubject({
-    state: session.state,
-    subject,
-    fills: [fill],
-  });
+  return played(session, subject, [fill]);
 }
 
 /** The battle once the caster has cast the ward, still on its turn. */
@@ -193,10 +208,8 @@ export function withWard(
   choice: WardChoice = {},
   slotLevel: 3 | 5 = 3,
 ): BattleRuntimeSession {
-  const ready = readyToComplete(session, slotLevel);
-  return withState(
-    session,
-    requireResolved(completeWard(ready, choice, slotLevel)).state,
+  return settled(
+    completeWard(readyToComplete(session, slotLevel), choice, slotLevel),
   );
 }
 
@@ -213,17 +226,13 @@ export function reportInside(
   insideIds: readonly CombatantId[],
 ) {
   const { effectRef, sourceCombatantId } = onlyWard(session.state);
-  return resolveBattleSubject({
-    state: session.state,
-    subject: {
-      tag: "runtimeCommand",
-      actorId: currentActorId(session.state),
-      command: "reportCreatureTypeWardedAreaOccupants",
-      effectOwnerId: sourceCombatantId,
-      effectRef,
-      insideIds,
-    },
-    fills: [],
+  return played(session, {
+    tag: "runtimeCommand",
+    actorId: currentActorId(session.state),
+    command: "reportCreatureTypeWardedAreaOccupants",
+    effectOwnerId: sourceCombatantId,
+    effectRef,
+    insideIds,
   });
 }
 
