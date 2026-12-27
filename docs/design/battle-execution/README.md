@@ -421,7 +421,7 @@ The same fixed-dice projection handled Hex and Hunter's Mark without changes to 
 
 A Wizard 1/Ranger 1 cast Hunter’s Mark on a Ranger who marked a Skeleton. On the next turn, Chromatic Orb hit the Ranger. Battle admitted the prepared characters and both casts. The [mark lookup](https://github.com/dearlordylord/5e-quint/blob/c9f612d2a5/packages/battle-runtime/src/battle-reducer/damage-helpers.ts) also recognized a renamed mark. Changing attacker or target or ending Concentration removed its 1d6 Force contribution.
 
-Two production bugs lose damage after eligibility is established.
+Two production bugs at `c9f612d2a5` lost damage after eligibility had been established.
 
 - [#1699](https://github.com/dearlordylord/5e-quint/issues/1699) skips the Force die. Orb rolls of `[1,2,3]` and `[2,2,2]` both led straight to a DC 10 Concentration save for 6 damage. The Ranger stayed at 24 HP until the answer, then fell to 18.
 - [#1660](https://github.com/dearlordylord/5e-quint/issues/1660) skips Conjure Minor Elementals’ damage type choice and 2d8. Separate initial casts asked only for Orb’s 4d8 Thunder against both reported Emanation members and the creature outside.
@@ -431,6 +431,14 @@ Only the second 3d8 roll offered a leap. The Skeleton still needed a range rulin
 The [#1694](https://github.com/dearlordylord/5e-quint/issues/1694) design keeps each effect’s reference alongside its damage until Core combines amounts by type. The caller receives damage dealt and Orb’s own faces. Only those faces can form a pair.
 
 With an extra 3, both rolls left the Ranger at 15 HP after the save. Only the Ranger's own mark on the Skeleton ended on failure. The attacker's mark stayed active. Both 6 and 9 damage require DC 10, so checking that number alone would have missed the omission. A second example dealt 21 plus 2. This raised the DC from 10 to 11 before HP changed.
+
+#### What moved into the existing engine?
+
+The [first product branch](https://github.com/dearlordylord/5e-quint/commit/6f7ca5282c71936fd623ecdcadc59d62b08c6bcf) replaces the chained attack's curse-only lookup and separate damage total. Ordinary and chained attacks now share the [contributions to a hit](https://github.com/dearlordylord/5e-quint/blob/6f7ca5282c/packages/battle-runtime/src/battle-reducer/spell-emanation-target-damage.ts#L218-L233) and [calculation by damage type](https://github.com/dearlordylord/5e-quint/blob/6f7ca5282c/packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts#L2648-L2697). The current transaction still asks the table and completes the action. No change to authored data or recovery was required.
+
+The distinction between a hit and damage matters. A target immune to Poison took none of the orb's 6 Poison damage. The hit still qualified for 3 Force damage from the mark. A curse that requires damage must wait until we know whether the target takes any. The [leap decision](https://github.com/dearlordylord/5e-quint/blob/6f7ca5282c/packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts#L2138-L2144) uses the first roll group because this procedure has exactly one primary group. A second 3 in another group cannot make a pair. This ordering is local to chained attacks.
+
+The branch demonstrates reuse of a calculation. It has yet to demonstrate whether the shared procedure can ask a new question. The choice in [#1660](https://github.com/dearlordylord/5e-quint/issues/1660) is a separate trial. Revisit the boundary if supporting it requires another scan of every answer in the spell.
 
 ### What did a new source of damage force us to change?
 
