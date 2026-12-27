@@ -84,7 +84,8 @@ export default {
               reads.some(
                 (reference) =>
                   !inTypeQuery(reference.identifier) &&
-                  (reference.identifier.range[0] < declaration.range[0] ||
+                  (definition.type === "Parameter" ||
+                    reference.identifier.range[0] < declaration.range[0] ||
                     reference.identifier.range[1] > declaration.range[1]),
               )
             )

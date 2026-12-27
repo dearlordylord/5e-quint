@@ -96,3 +96,13 @@ test("type signatures declare no runtime arguments", () => {
     [],
   );
 });
+
+test("runtime parameter reads count inside their owning function", () => {
+  assert.deepEqual(
+    lintRuleWithOxlint(
+      "export function value(arg:number){type T=typeof arg; return arg;}",
+      "type-only-unused",
+    ),
+    [],
+  );
+});
