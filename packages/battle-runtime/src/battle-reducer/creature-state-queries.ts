@@ -22,6 +22,7 @@ import {
 import type { BoundCharacterWeaponAttackActionOption } from "../battle-action-options.ts";
 import type {
   OngoingFeatureAbilityRollMode,
+  OngoingFeatureSenseGrant,
   OngoingFeatureSizeSetting,
   OngoingFeatureSpeedGrant,
 } from "../unit-feature-execution-constants.ts";
@@ -127,6 +128,16 @@ export function activeOngoingFeatureSpeedGrants(
 ): readonly OngoingFeatureSpeedGrant[] {
   return activeOngoingFeatureProfiles(state, combatant).flatMap(
     (profile) => profile.speedGrants,
+  );
+}
+
+/** The senses the combatant's active ongoing features grant (Stonecunning). */
+export function activeOngoingFeatureSenseGrants(
+  state: BattleState,
+  combatant: BattleCreatureState,
+): readonly OngoingFeatureSenseGrant[] {
+  return activeOngoingFeatureProfiles(state, combatant).flatMap(
+    (profile) => profile.senseGrants ?? [],
   );
 }
 

@@ -4,6 +4,7 @@ import {
   type BattleSpellAdmissionSource,
   type SupportedSpellInvocation,
 } from "../../battle-state-execution.ts";
+import { optionalProperty } from "../../optional-property.ts";
 import type { SpellAdmissionContext } from "./profile.ts";
 import {
   admitBattleSpellMechanicsFrom,
@@ -114,6 +115,7 @@ export function admitRegisteredSpellProcedures(
     } {
   const mechanicsAdmission = admitRegisteredSpellProcedureMechanics({
     mechanics: spell.mechanics,
+    ...optionalProperty("authoredRange", spell.authoredRange),
     spellDefinitionRuleFacts: spell.spellDefinitionRuleFacts,
   });
   const executionSource = battleSpellExecutionSourceFromAdmission(spell);

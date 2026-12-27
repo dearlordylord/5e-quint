@@ -1,0 +1,17 @@
+grant 0 srd-ogre
+grant 1 srd-ogre
+grant 3 srd-brass-dragon-wyrmling
+end
+srd-brass-dragon-wyrmling.sleep-breath 0
+d20 1
+end
+end
+end
+end
+d20 1
+end
+end
+srd-brass-dragon-wyrmling.wake 0
+srd-brass-dragon-wyrmling.wake 0
+end
+attack 3

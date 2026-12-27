@@ -1,0 +1,20 @@
+grant 0 srd-marilith
+grant 2 srd-owl
+grant 3 srd-doppelganger
+end
+attack 1
+d20 3 18
+dice 4
+move @0:reach-left
+opportunity-attack
+d20 2
+end
+move by-fly @0:reach-left
+end
+move @0:reach-left
+opportunity-attack
+d20 2
+end
+end
+attack 1
+d20 3

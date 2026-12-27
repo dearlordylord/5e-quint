@@ -1,0 +1,9 @@
+{
+  "about": "One minute is ten rounds.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["bane goblin", "d20 5", "end", "end", "end", "end", "end", "end", "end", "end", "end", "end", "end", "end", "end", "end", "end", "end", "end", "end", "end", "end"],
+  "known": {"finding": "F11", "says": "at input 22 \"end\": TS [] Lean [- cleric has concentrating; - goblin has bane]"}
+}

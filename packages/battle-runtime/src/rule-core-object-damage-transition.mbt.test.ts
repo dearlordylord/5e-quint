@@ -1,16 +1,16 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.DAMAGE.OBJECT_DAMAGE_TRANSITION
 import {
-  MBT_TEST_TIMEOUT_MS,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { describe, expect, it } from "vitest";
 import { damageAmount, Hp } from "@dnd/shared/types";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 import { battleObjectId } from "./identity.ts";
 import { objectDamageOutcomeFromComponents } from "./battle-reducer/object-damage.ts";
 
@@ -50,7 +50,6 @@ const driverSchema = {
   init: {},
   doMixedImmuneThresholdBlocked: {},
   doMixedImmuneThresholdPassed: {},
-  step: {},
 } as const;
 
 function createDriver() {
@@ -66,7 +65,6 @@ function createDriver() {
       doMixedImmuneThresholdPassed: () => {
         projection = applyScenario("mixed-immune-threshold-passed");
       },
-      step: () => {},
       getState: () => projection,
     };
   });
@@ -76,7 +74,7 @@ describe("rule-core object damage transition deterministic QNT replay", () => {
   it(
     "filters immune components before applying the attack damage threshold",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "rule-core-object-damage-transition.mbt.qnt",
@@ -84,9 +82,7 @@ describe("rule-core object damage transition deterministic QNT replay", () => {
         init: "init",
         step: "step",
         driver: createDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(2),
+        maxSteps: 2,
         stateCheck: stateCheck(normalizeQuintState, compareState),
       });
     },

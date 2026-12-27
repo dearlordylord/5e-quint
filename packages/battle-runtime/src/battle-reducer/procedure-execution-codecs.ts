@@ -10,7 +10,7 @@ import {
   CONDITIONS,
   CREATURE_TYPES,
 } from "@dnd/shared/game-facts";
-import { ClassLevel } from "@dnd/shared/types";
+import { ClassLevel, ResourceCount } from "@dnd/shared/types";
 import { AttackOutcomeTriggerExecutionSchema } from "./attack-outcome-codecs.ts";
 import { DamageTakenReactionTriggerSchema } from "../damage-taken-reaction-trigger.ts";
 import { SpellOutcomeTriggerSchema } from "../spell-outcome-trigger.ts";
@@ -21,9 +21,14 @@ import {
   ClassNameSchema,
   D20_TEST_DIE_MINIMUM_FACE,
   SizeSchema,
+  SkillSchema,
   SpellSchoolSchema,
   WeaponUsageSchema,
 } from "@dnd/surface/surface/schema";
+import {
+  DRUID_CIRCLE_LAND_HOLE_ID,
+  FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID,
+} from "@dnd/surface/surface/types";
 import {
   ATTACK_DAMAGE_RIDER_ROLL_ELIGIBILITIES,
   BATTLE_ATTACK_ACTION_ADDITIONAL_ATTACKS,
@@ -629,6 +634,37 @@ export const SpellSaveProtectedCreaturesProcedureExecutionSchema =
     }),
   });
 
+/**
+ * A feature that lets a check with one of the skills use another ability while
+ * the Ongoing Feature it names is active (SRD 5.2.1 classes.md: Primal
+ * Knowledge).
+ */
+export const AbilityCheckAbilitySubstitutionProcedureExecutionSchema =
+  Schema.Struct({
+    kind: Schema.Literal("abilityCheckAbilitySubstitution"),
+    substitution: Schema.Struct({
+      ability: AbilitySchema,
+      skills: Schema.NonEmptyArray(SkillSchema),
+      whileOngoingFeatureRef: BattleProcedureExecutionRef,
+    }),
+  });
+
+/**
+ * A Reaction that has a failed saving throw rerolled with Advantage, when the
+ * save's effect applies one of the conditions and the roller is the reactor
+ * or within range of it (SRD 5.2.1 classes.md: Countercharm).
+ */
+export const FailedSavingThrowReactionRerollProcedureExecutionSchema =
+  Schema.Struct({
+    kind: Schema.Literal("failedSavingThrowReactionReroll"),
+    failedSavingThrowReactionReroll: Schema.Struct({
+      rangeFeet: PositiveIntegerNumberSchema,
+      againstEffectApplyingAnyOf: Schema.NonEmptyArray(
+        Schema.Literals(CONDITIONS),
+      ),
+    }),
+  });
+
 export const PassiveDamageResistanceProcedureExecutionSchema = Schema.Struct({
   kind: Schema.Literal("passiveDamageResistance"),
   resistance: Schema.Struct({
@@ -641,8 +677,21 @@ export const PassiveDamageResistanceProcedureExecutionSchema = Schema.Struct({
         value: DamageTypeSchema,
       }),
       Schema.Struct({ kind: Schema.Literal("fixed"), value: DamageTypeSchema }),
+      Schema.Struct({
+        kind: Schema.Literal("restChoice"),
+        holeId: Schema.Literals([
+          FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID,
+          DRUID_CIRCLE_LAND_HOLE_ID,
+        ]),
+        value: DamageTypeSchema,
+      }),
     ]),
   }),
+});
+
+export const PassiveConditionImmunityProcedureExecutionSchema = Schema.Struct({
+  kind: Schema.Literal("passiveConditionImmunity"),
+  conditions: Schema.NonEmptyArray(Schema.Literals(CONDITIONS)),
 });
 
 const PassiveSpeedBonusFactsSchema = Schema.Struct({
@@ -1021,6 +1070,15 @@ export const OngoingFeatureProcedureExecutionSchema = Schema.Struct({
       speed: Schema.Literal("equalToSpeed"),
     }),
   ),
+  senseGrants: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({
+        sense: Schema.Literal("tremorsense"),
+        rangeFeet: Schema.Finite,
+        requiresContactWith: Schema.optionalKey(Schema.Literal("stone")),
+      }),
+    ),
+  ),
   sizeSetting: Schema.optionalKey(Schema.Struct({ size: SizeSchema })),
   abilityCheckRollModes: OngoingFeatureAbilityRollModesProcedureExecutionSchema,
   savingThrowRollModes: OngoingFeatureAbilityRollModesProcedureExecutionSchema,
@@ -1065,6 +1123,25 @@ export const AttackDamageRiderProcedureExecutionSchema = Schema.Union([
     dice: Schema.Struct({
       kind: Schema.Literal("rageDamageBonus"),
       dieSize: Schema.Literal(6),
+    }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("attackDamageRider"),
+    optional: Schema.Literal(false),
+    usageLimit: Schema.Literal("none"),
+    trigger: AttackOutcomeTriggerExecutionSchema,
+    hitLimit: Schema.Literal("everyHit"),
+    classLevel: ClassLevel,
+    dice: Schema.Struct({
+      kind: Schema.Literal("classLevelTable"),
+      dieSize: Schema.Finite,
+      diceByLevel: Schema.Array(
+        Schema.Struct({ atLevel: Schema.Finite, count: Schema.Finite }),
+      ),
+    }),
+    damageType: Schema.Struct({
+      kind: Schema.Literal("fixed"),
+      damageType: DamageTypeSchema,
     }),
   }),
 ]);
@@ -1277,6 +1354,49 @@ export const BardicInspirationGrantProcedureExecutionSchema = Schema.Struct({
   spends: MechanicalSingleResourceSpendSchema,
 });
 
+export const TouchHealingPoolProcedureExecutionSchema = Schema.Struct({
+  kind: Schema.Literal("touchHealingPool"),
+  rangeFeet: MovementFeet,
+  conditionRemovals: Schema.Array(
+    Schema.Struct({
+      condition: Schema.Literals(CONDITIONS),
+      points: ResourceCount,
+    }),
+  ),
+});
+
+/** A Giant Ancestry benefit after a hit (SRD 5.2.1 character-origins.md, Goliath). */
+export const GiantAncestryAfterHitProcedureExecutionSchema = Schema.Struct({
+  kind: Schema.Literal("giantAncestryAfterHit"),
+  name: Schema.String,
+  afterHit: Schema.Union([
+    Schema.Struct({
+      kind: Schema.Literal("extraDamage"),
+      damage: Schema.Struct({
+        dice: Schema.Literal(1),
+        dieSize: Schema.Literals([6, 10]),
+        damageType: Schema.Literals(["cold", "fire"]),
+      }),
+      speedReductionFeet: Schema.Literals([0, 10]),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("prone"),
+      targetSizeAtMost: Schema.Literal("large"),
+    }),
+  ]),
+});
+
+/** Stone's Endurance, a Reaction to damage taken (SRD 5.2.1 character-origins.md, Goliath). */
+export const GiantAncestryDamageTakenProcedureExecutionSchema = Schema.Struct({
+  kind: Schema.Literal("giantAncestryDamageTaken"),
+  name: Schema.String,
+  reduction: Schema.Struct({
+    dice: Schema.Literal(1),
+    dieSize: Schema.Literal(12),
+    abilityModifier: Schema.Literal("con"),
+  }),
+});
+
 export const ZeroHitPointReplacementProcedureExecutionSchema = Schema.Struct({
   kind: Schema.Literal("zeroHitPointReplacement"),
   optional: Schema.Literal(true),
@@ -1438,6 +1558,36 @@ export const MagicActionSaveGatedConditionProcedureExecutionSchema =
           ]),
         }),
       ]),
+    }),
+  });
+
+export const MagicActionRestoreOrSaveDamageProcedureExecutionSchema =
+  Schema.Struct({
+    kind: Schema.Literal("magicActionRestoreOrSaveDamage"),
+    restoreOrDamage: Schema.Struct({
+      activationCost: Schema.Struct({
+        kind: Schema.Literal("standardAction"),
+        action: Schema.Literal("magic"),
+      }),
+      spends: MechanicalSingleResourceSpendSchema,
+      target: Schema.Struct({
+        kind: Schema.Literal("anotherVisibleCreatureWithinRange"),
+        rangeFeet: MovementFeet,
+      }),
+      amount: Schema.Struct({
+        dice: Schema.Literals([1, 2, 3, 4]),
+        dieSize: Schema.Literal(8),
+        abilityModifier: Schema.Literal("wis"),
+      }),
+      save: Schema.Struct({
+        ability: Schema.Literal("con"),
+        dc: ClassSpellcastingSpellSaveDcSchema,
+      }),
+      damageTypes: Schema.Tuple([
+        Schema.Literal("necrotic"),
+        Schema.Literal("radiant"),
+      ]),
+      onSuccess: Schema.Literal("halfDamage"),
     }),
   });
 
@@ -1626,6 +1776,25 @@ export const PaladinSacredWeaponProcedureExecutionSchema = Schema.Struct({
   }),
 });
 
+export const PaladinDivineSenseProcedureExecutionSchema = Schema.Struct({
+  kind: Schema.Literal("paladinDivineSense"),
+  divineSense: Schema.Struct({
+    activationCost: Schema.Struct({ kind: Schema.Literal("bonusAction") }),
+    spends: MechanicalSingleResourceSpendSchema,
+    duration: Schema.Struct({
+      amount: Schema.Literal(10),
+      unit: Schema.Literal("minute"),
+      endsOn: Schema.Tuple([Schema.Literal("incapacitated")]),
+    }),
+    creatureTypes: Schema.Tuple([
+      Schema.Literal("celestial"),
+      Schema.Literal("fiend"),
+      Schema.Literal("undead"),
+    ]),
+    radiusFeet: MovementFeet,
+  }),
+});
+
 export const UnitSupportProcedureExecutionSchema = Schema.Union([
   LiteralUnitSupportProcedureExecutionSchema,
   Schema.Struct({
@@ -1685,6 +1854,8 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
   AttackRollMissToHitReplacementProcedureExecutionSchema,
   AttackActionAttackCountScalingProcedureExecutionSchema,
   AttackActionAreaSaveDamageReplacementProcedureExecutionSchema,
+  GiantAncestryAfterHitProcedureExecutionSchema,
+  GiantAncestryDamageTakenProcedureExecutionSchema,
   BonusActionDashTemporaryHitPointsProcedureExecutionSchema,
   SpellSlotHealingModifierProcedureExecutionSchema,
   SpellSlotHealingCasterRecoveryProcedureExecutionSchema,
@@ -1704,8 +1875,11 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
   PassiveSavingThrowRollModeProcedureExecutionSchema,
   PassiveAbilityCheckRollModeProcedureExecutionSchema,
   PassiveDamageResistanceProcedureExecutionSchema,
+  PassiveConditionImmunityProcedureExecutionSchema,
   SpellDamageRollAbilityModifierProcedureExecutionSchema,
   SpellSaveProtectedCreaturesProcedureExecutionSchema,
+  AbilityCheckAbilitySubstitutionProcedureExecutionSchema,
+  FailedSavingThrowReactionRerollProcedureExecutionSchema,
   PassiveSpeedBonusProcedureExecutionSchema,
   PassiveSpeedKindGrantsProcedureExecutionSchema,
   AcrobaticMovementProcedureExecutionSchema,
@@ -1725,11 +1899,13 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
   MagicActionHealingPoolProcedureExecutionSchema,
   MagicActionAreaSaveDamageHealingProcedureExecutionSchema,
   MagicActionSaveGatedConditionProcedureExecutionSchema,
+  MagicActionRestoreOrSaveDamageProcedureExecutionSchema,
   OpenHandTechniqueProcedureExecutionSchema,
   StunningStrikeProcedureExecutionSchema,
   CunningStrikeProcedureExecutionSchema,
   CunningStrikeOptionGrantProcedureExecutionSchema,
   PaladinSacredWeaponProcedureExecutionSchema,
+  PaladinDivineSenseProcedureExecutionSchema,
   WeaponMasteryProcedureExecutionSchema,
   WeaponDamageDiceRollChoiceSupportProcedureExecutionSchema,
 ]);
@@ -1761,6 +1937,7 @@ export const UnitFeatureProcedureExecutionSchema = Schema.Union([
   LightExtraAttackDamageAbilityModifierProcedureExecutionSchema,
   MartialArtsAttackProjectionProcedureExecutionSchema,
   BardicInspirationGrantProcedureExecutionSchema,
+  TouchHealingPoolProcedureExecutionSchema,
   DruidWildShapeKnownFormProcedureExecutionSchema,
   AttackActionAttackCountScalingProcedureExecutionSchema,
   ZeroHitPointReplacementProcedureExecutionSchema,
@@ -1772,12 +1949,14 @@ export const UnitFeatureProcedureExecutionSchema = Schema.Union([
   MagicActionHealingPoolProcedureExecutionSchema,
   MagicActionAreaSaveDamageHealingProcedureExecutionSchema,
   MagicActionSaveGatedConditionProcedureExecutionSchema,
+  MagicActionRestoreOrSaveDamageProcedureExecutionSchema,
   EnemyZeroHitPointTemporaryHitPointsProcedureExecutionSchema,
   UnitFeatureBonusActionDelegatedStandardActionsProcedureExecutionSchema,
   RemarkableAthleteProcedureExecutionSchema,
   OpenHandTechniqueProcedureExecutionSchema,
   StunningStrikeProcedureExecutionSchema,
   PaladinSacredWeaponProcedureExecutionSchema,
+  PaladinDivineSenseProcedureExecutionSchema,
   RogueSteadyAimProcedureExecutionSchema,
   PotentCantripProcedureExecutionSchema,
   ClassCantripDamageModifierProcedureExecutionSchema,

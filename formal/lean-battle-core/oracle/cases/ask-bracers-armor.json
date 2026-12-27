@@ -1,0 +1,39 @@
+{
+ "about": "\"+2 bonus to Armor Class if you are wearing no armor and using no Shield\", and this fighter wears chain mail.",
+ "roster": [
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "content": true,
+    "features": [
+     "extra-attack"
+    ],
+    "uses": {},
+    "armor": "chain_mail",
+    "abilities": [
+     16,
+     14,
+     14,
+     10,
+     10,
+     10
+    ],
+    "items": [
+     "bracers-of-defense"
+    ]
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 9,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "end"
+ ]
+}

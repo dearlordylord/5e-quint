@@ -17,7 +17,6 @@
   "scripts": {
     "audit:split": "node ../../scripts/audit-character-sheet-runtime-split.mjs",
     "quality": "pnpm audit:split && pnpm typecheck && pnpm test",
-    "test:mbt:weapon-mastery-class-level-reselection": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/weapon-mastery-class-level-reselection.mbt.test.ts",
     "test:mbt:find-familiar-ritual": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/find-familiar-ritual.mbt.test.ts",
     "test:mbt:spell-access-free-cast": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/spell-access-free-cast.mbt.test.ts",
     "test": "vitest run --exclude \"**/*.mbt.test.ts\"",
@@ -37,7 +36,7 @@
     "@firfi/quint-connect": "catalog:",
     "ajv": "^8.18.0",
     "@types/node": "22.19.15",
-    "@typescript/native": "npm:typescript@^7.0.2",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "fast-check": "3.23.2",
     "typescript": "5.9.3",
     "vitest": "4.1.11"

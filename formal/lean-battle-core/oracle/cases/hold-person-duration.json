@@ -1,0 +1,9 @@
+{
+  "about": "One minute is ten rounds, with a save each turn.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "fighter", "sheet": "fighter1", "init": 16},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["hold-person fighter", "d20 5", "end", "end", "d20 2", "end", "end", "end", "d20 2", "end", "end", "end", "d20 2", "end", "end", "end", "d20 2", "end", "end", "end", "d20 2", "end", "end", "end", "d20 2", "end", "end", "end", "d20 2", "end", "end", "end", "d20 2", "end", "end", "end", "d20 2", "end", "end", "end", "d20 2", "end"]
+}

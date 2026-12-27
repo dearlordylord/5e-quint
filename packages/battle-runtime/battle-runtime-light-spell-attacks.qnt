@@ -15,12 +15,6 @@ module battleRuntimeLightSpellAttacks {
   import battleRuntimeDamageTypeAdjustment.* from "./battle-runtime-damage-type-adjustment"
   import battleRuntimeReactionWindow.* from "./battle-runtime-reaction-window"
   import battleRuntimeMirrorImage.* from "./battle-runtime-mirror-image"
-  pure def fighterWithoutProduceFlameHeldLight(state: BattleState): Combatant =
-    {
-      ...state.fighter,
-      activeEffects: activeEffectsWithoutProduceFlameHeldLight(state.fighter.activeEffects),
-    }
-
   pure def produceFlameHurlDamageDice(characterLevel: int): int =
     if (characterLevel >= 17) 4
     else if (characterLevel >= 11) 3
@@ -64,13 +58,12 @@ module battleRuntimeLightSpellAttacks {
       state.fighter.unconscious or
       state.fighter.incapacitated or
       fighterHasRage(state) or
-      (shieldOfferBoundary == LightShieldOfferPending and
-       not(activeEffectsContainProduceFlameHeldLight(state.fighter.activeEffects)))
+      not(activeEffectsContainProduceFlameHeldLight(state.fighter.activeEffects))
     )
       state
     else if (not(attackHits(attackTotal, naturalD20, combatantArmorClass(state.goblin), 20))) {
       val rolled = recordFighterAttackRoll(revealFighterHidden(state))
-      { ...rolled, fighter: fighterWithoutProduceFlameHeldLight(rolled), actionAvailable: false }
+      { ...rolled, actionAvailable: false }
     }
     else if (
       mirrorImageRedirectsAttackRollHit(
@@ -83,7 +76,6 @@ module battleRuntimeLightSpellAttacks {
       val rolled = recordFighterAttackRoll(revealFighterHidden(state))
       {
         ...rolled,
-        fighter: fighterWithoutProduceFlameHeldLight(rolled),
         goblin: combatantAfterMirrorImageAttackRollHit(
           rolled.fighter.activeEffects,
           rolled.goblin,
@@ -96,15 +88,14 @@ module battleRuntimeLightSpellAttacks {
     else if (shieldOfferBoundary == LightShieldOfferPending and
              not(state.goblin.activeEffects.contains(ShieldArmorClassBonus)) and
              shieldReactionWindowCanOpen(state, ShieldResumesProduceFlameHurl)) {
-      val rolled = recordFighterAttackRoll(revealFighterHidden(state))
-      val reactionBase = { ...rolled, fighter: fighterWithoutProduceFlameHeldLight(rolled) }
+      val reactionBase = recordFighterAttackRoll(revealFighterHidden(state))
       openShieldReactionWindow(reactionBase, ShieldResumesProduceFlameHurl)
     }
     else {
       val rolled = recordFighterAttackRoll(revealFighterHidden(state))
       val adjustedDamage = damageAfterAdjustments(damageRoll, Fire, Set(), Set(), Set())
       val damaged = applyDamageFromSource(state.goblin, adjustedDamage, if (attackIsCritical(naturalD20, 20)) 2 else 1, concentrationSaveSucceeded, OrdinaryDamage, Fighter)
-      { ...rolled, fighter: fighterWithoutProduceFlameHeldLight(rolled), goblin: damaged, actionAvailable: false }
+      { ...rolled, goblin: damaged, actionAvailable: false }
     }
 
   pure def resolveFlameBladeAttack(state: BattleState, attackTotal: int, naturalD20: int, damageDiceRoll: int, concentrationSaveSucceeded: bool): BattleState = resolveFlameBladeAttackAtShieldOfferBoundary(state, attackTotal, naturalD20, damageDiceRoll, concentrationSaveSucceeded, LightShieldOfferPending)

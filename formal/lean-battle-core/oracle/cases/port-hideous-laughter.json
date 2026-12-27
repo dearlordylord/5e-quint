@@ -1,0 +1,48 @@
+{
+ "about": "Prone and Incapacitated, a save each turn, and one with Advantage after damage.",
+ "roster": [
+  {
+   "id": "w",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "hideous-laughter"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 5,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  [
+   "hideous-laughter ogre",
+   "d20 2"
+  ],
+  "end",
+  "stand-up",
+  [
+   "end",
+   "d20 2"
+  ],
+  [
+   "attack ogre",
+   "d20 15 14",
+   "dice 5",
+   "d20 3 4"
+  ],
+  "end"
+ ]
+}

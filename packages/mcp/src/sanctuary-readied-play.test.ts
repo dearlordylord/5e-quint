@@ -1,0 +1,244 @@
+// .references/srd-5.2.1/spells.md:4709 (Sanctuary): "any creature who targets
+// the warded creature with an attack roll or a damaging spell must succeed on a
+// Wisdom saving throw or either choose a new target or lose the attack or
+// spell."
+// A Cleric made with the creation tools wards itself. Then a readied attack or
+// a readied Fire Bolt is released at it, and the attacker saves first.
+import { describe, expect, it } from "vitest";
+import { createsCharacter } from "./character-over-tools.test-support.ts";
+import {
+  attacksFrom,
+  castsAt,
+  hits,
+  rollsSpellDamage,
+  rollsTwos,
+} from "./damage-reaction-answers.test-support.ts";
+import type { Played } from "./damage-reaction-played.test-support.ts";
+import {
+  type Answer,
+  type Json,
+  SURFACES,
+  Table,
+  casts,
+  hitPointsOf,
+  reactionIsAvailable,
+} from "./damage-reaction-table.test-support.ts";
+import {
+  FAILS_WITHOUT_OUTCOME,
+  cannotCancel,
+  createsSanctuaryCleric,
+  losesTheAttack,
+  offersNoNewTarget,
+  newSpellTarget,
+  newTarget,
+  openQuestion,
+  passesTheSave,
+  readiesAttack,
+  refusal,
+  sanctuaryQuestion,
+  turnsSpellTo,
+  wards,
+} from "./sanctuary-answers.test-support.ts";
+
+const CLERIC = "cleric";
+const OGRE = "ogre";
+const WIZARD = "wizard";
+
+const createsWizard = (table: Table) =>
+  createsCharacter(table, {
+    name: WIZARD,
+    classPath: ["class_wizard"],
+    abilityScores: { str: 8, dex: 13, con: 14, int: 15, wis: 12, cha: 10 },
+    options: [
+      "background_soldier",
+      "species_human",
+      "two_and_one:str:con",
+      "option_b",
+      "fire_bolt",
+      "shield",
+    ],
+  });
+
+async function startsBattle(
+  table: Table,
+  combatants: readonly { readonly id: string; readonly initiative: number }[],
+) {
+  const characters = new Map([
+    [CLERIC, await createsSanctuaryCleric(table, CLERIC)],
+    ...(combatants.some(({ id }) => id === WIZARD)
+      ? [[WIZARD, await createsWizard(table)] as const]
+      : []),
+  ]);
+  const { refused, text } = await table.call("start_battle", {
+    battleId: "battle:sanctuary-readied",
+    initiativeMode: "direct",
+    companionAdmissions: [],
+    initialCombatants: combatants.map(({ id, initiative }) => {
+      const characterId = characters.get(id);
+      return characterId === undefined
+        ? {
+            kind: "statBlock",
+            statBlockId: "stat_block_ogre",
+            combatantId: id,
+            initiative,
+            ammunitionStocks: [],
+            admissionSource: { kind: "encounterParticipant" },
+          }
+        : {
+            kind: "characterSession",
+            characterId,
+            combatantId: id,
+            initiative,
+            ammunitionStocks: [],
+          };
+    }),
+  });
+  if (refused) throw new Error(text);
+}
+
+const hp = (played: Played, id: string) => Number(hitPointsOf(played, id));
+
+/**
+ * The Ogre readies an attack, and the Cleric wards itself and reports the
+ * trigger. The Ogre releases the attack at the Cleric and saves first. The
+ * tools offer it no other target.
+ */
+async function readiedAttackAtWarded(table: Table) {
+  await startsBattle(table, [
+    { id: OGRE, initiative: 20 },
+    { id: CLERIC, initiative: 10 },
+  ]);
+  await table.act(({ label }) => label === "Ready", [readiesAttack]);
+  await table.endTurn();
+  await table.act(casts("Sanctuary"), [wards(CLERIC)]);
+  const offered = await table.act(
+    ({ label }) => label === "Report Ready Trigger",
+    [],
+  );
+  await expect(
+    table.react(offered, "releaseReadiedAttack", [attacksFrom(CLERIC, 5)]),
+  ).rejects.toThrow("Nobody answers");
+  const ward = await openQuestion(table);
+  expect(sanctuaryQuestion(ward).choices).toEqual([]);
+  await offersNoNewTarget(table);
+  for (const targetId of [OGRE, CLERIC]) {
+    expect(await refusal(table, newTarget(ward, targetId, 5))).toContain(
+      "isn't one of the creatures",
+    );
+  }
+  expect(await refusal(table, FAILS_WITHOUT_OUTCOME)).toContain(
+    "needs failedOutcome loseAttackOrSpell",
+  );
+  await cannotCancel(table);
+  return table.played("read_battle_state", {});
+}
+
+/**
+ * The Wizard readies Fire Bolt for a hit, and the Cleric wards itself. The
+ * Ogre hits the Wizard with an Unarmed Strike, and the Wizard releases Fire
+ * Bolt at the Cleric and saves first. The tools offer the other creatures in
+ * range.
+ */
+async function readiedFireBoltAtWarded(table: Table) {
+  await startsBattle(table, [
+    { id: WIZARD, initiative: 20 },
+    { id: CLERIC, initiative: 15 },
+    { id: OGRE, initiative: 10 },
+  ]);
+  await table.act(
+    ({ summary }) => summary === "Ready Fire Bolt for an attack hit.",
+    [],
+  );
+  await table.endTurn();
+  await table.act(casts("Sanctuary"), [wards(CLERIC)]);
+  await table.endTurn();
+  const hit = await table.act(
+    ({ summary }) => summary.includes("with Unarmed Strike"),
+    [attacksFrom(WIZARD, 5), hits],
+  );
+  await expect(
+    table.react(hit, "releaseReadiedSpell", [
+      castsAt(CLERIC, () => [], { distanceFeet: 10, cover: "none" }),
+    ]),
+  ).rejects.toThrow("Nobody answers");
+  const ward = await openQuestion(table);
+  expect(sanctuaryQuestion(ward).choices).toContain(OGRE);
+  expect(sanctuaryQuestion(ward).choices).not.toContain(CLERIC);
+  expect(await refusal(table, newSpellTarget(ward, CLERIC, 10))).toContain(
+    "isn't one of the creatures",
+  );
+  expect(await refusal(table, newSpellTarget(ward, OGRE, 130))).toContain(
+    "can't reach ogre as its new target",
+  );
+  expect(await refusal(table, FAILS_WITHOUT_OUTCOME)).toContain(
+    "needs failedOutcome: a new target",
+  );
+  await cannotCancel(table);
+  return table.played("read_battle_state", {});
+}
+
+describe.each(SURFACES)(
+  "Sanctuary against a released readied attack on the %s surface",
+  (surface) => {
+    it(
+      "a failed save loses the Ogre's readied attack",
+      { timeout: 300_000 },
+      async () => {
+        await Table.open(surface, async (table) => {
+          const before = await readiedAttackAtWarded(table);
+          const after = await table.settle(before, [losesTheAttack]);
+          expect(hp(after, CLERIC)).toBe(hp(before, CLERIC));
+          expect(reactionIsAvailable(after, OGRE)).toBe(false);
+          await table.goesOn();
+        });
+      },
+    );
+
+    it(
+      "a passed save lets the Ogre's readied attack hit",
+      { timeout: 300_000 },
+      async () => {
+        await Table.open(surface, async (table) => {
+          const before = await readiedAttackAtWarded(table);
+          const after = await table.settle(before, [
+            passesTheSave,
+            hits,
+            rollsTwos,
+          ]);
+          expect(hp(after, CLERIC)).toBeLessThan(hp(before, CLERIC));
+          expect(reactionIsAvailable(after, OGRE)).toBe(false);
+          await table.goesOn();
+        });
+      },
+    );
+  },
+);
+
+describe.each(SURFACES)(
+  "Sanctuary against a released readied Fire Bolt on the %s surface",
+  (surface) => {
+    it.each<[string, readonly Answer[], Json]>([
+      ["a failed save loses it", [losesTheAttack], { cleric: 0, ogre: 0 }],
+      [
+        "a passed save lets it hit the Cleric",
+        [passesTheSave, hits, rollsSpellDamage(5)],
+        { cleric: -1, ogre: 0 },
+      ],
+      [
+        "a failed save turns it to the Ogre",
+        [turnsSpellTo(OGRE, 5), hits, rollsSpellDamage(5)],
+        { cleric: 0, ogre: -1 },
+      ],
+    ])("%s", { timeout: 300_000 }, async (_what, answers, change) => {
+      await Table.open(surface, async (table) => {
+        const before = await readiedFireBoltAtWarded(table);
+        const after = await table.settle(before, answers);
+        for (const id of [CLERIC, OGRE]) {
+          expect(Math.sign(hp(after, id) - hp(before, id))).toBe(change[id]);
+        }
+        expect(reactionIsAvailable(after, WIZARD)).toBe(false);
+        await table.goesOn();
+      });
+    });
+  },
+);

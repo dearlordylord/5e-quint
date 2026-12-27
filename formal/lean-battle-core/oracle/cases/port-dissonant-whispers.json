@@ -1,0 +1,45 @@
+{
+ "about": "Whoever fails takes the damage and uses its Reaction.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-bard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "dissonant-whispers"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 5,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  [
+   "dissonant-whispers ogre",
+   "d20 1",
+   "dice 6 6 6"
+  ],
+  "end",
+  "end",
+  "end",
+  [
+   "dissonant-whispers ogre",
+   "d20 20",
+   "dice 6 6 5"
+  ],
+  "end"
+ ]
+}

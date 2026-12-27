@@ -1,0 +1,44 @@
+{
+ "about": "A Wisdom save of all the Undead within 30 feet, or Frightened and Incapacitated until something hurts them.",
+ "roster": [
+  {
+   "id": "cleric",
+   "sheet": "caster-cleric",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [],
+    "cantrips": [],
+    "features": [
+     "turn-undead"
+    ]
+   }
+  },
+  {
+   "id": "zombie",
+   "sheet": "srd-zombie",
+   "init": 9,
+   "team": "foes"
+  },
+  {
+   "id": "skeleton",
+   "sheet": "srd-skeleton",
+   "init": 8,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "turn-undead zombie skeleton",
+   "d20 1",
+   "d20 20"
+  ],
+  "end",
+  "move",
+  "end"
+ ],
+ "known": {
+  "finding": "F33",
+  "says": "at input 3 \"move\": TS [turn.movement: 20 -> 30; turn: skeleton, round 1] Lean [turn.movement: 20 -> 15; turn: zombie, round 1]"
+ }
+}

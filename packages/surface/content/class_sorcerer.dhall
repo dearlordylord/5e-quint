@@ -254,19 +254,10 @@
   [ { coinsGp = 28
     , id = "option_a"
     , items = Some
-      [ { itemName = "Spear"
-        , kind = "draft_owned_item"
-        , quantity = None Natural
-        }
-      , { itemName = "Dagger", kind = "draft_owned_item", quantity = Some 2 }
-      , { itemName = "Arcane Focus (crystal)"
-        , kind = "draft_owned_item"
-        , quantity = None Natural
-        }
-      , { itemName = "Dungeoneer's Pack"
-        , kind = "draft_owned_item"
-        , quantity = None Natural
-        }
+      [ { itemName = None Text, kind = "unit_ref", quantity = None Natural, unitId = Some "weapon_spear" }
+      , { itemName = None Text, kind = "unit_ref", quantity = Some 2, unitId = Some "weapon_dagger" }
+      , { itemName = Some "Arcane Focus (crystal)", kind = "draft_owned_item", quantity = None Natural, unitId = None Text }
+      , { itemName = Some "Dungeoneer's Pack", kind = "draft_owned_item", quantity = None Natural, unitId = None Text }
       ]
     , kind = "item_bundle"
     }
@@ -274,7 +265,7 @@
     , id = "option_b"
     , items =
         None
-          (List { itemName : Text, kind : Text, quantity : Optional Natural })
+          (List { itemName : Optional Text, kind : Text, quantity : Optional Natural, unitId : Optional Text })
     , kind = "coin_grant"
     }
   ]

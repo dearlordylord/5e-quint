@@ -548,6 +548,7 @@ test("broad CI workflows cancel superseded runs within their own PR or ref", () 
   for (const [path, prefix] of [
     [".github/workflows/quality.yml", "quality"],
     [".github/workflows/qnt-proofs.yml", "qnt-proofs"],
+    [".github/workflows/mbt.yml", "mbt"],
     [
       ".github/workflows/raw-swarm-deterministic.yml",
       "raw-swarm-deterministic",

@@ -1,0 +1,8 @@
+{
+  "about": "Incapacitated creatures lose Dodge and Concentration.",
+  "roster": [
+    {"id": "priest", "sheet": "cleric3", "init": 14, "team": "foes"},
+    {"id": "cleric", "sheet": "cleric3", "init": 18}
+  ],
+  "inputs": ["bless cleric", "dodge", "end", "hold-person cleric", "d20 5 +1", "end"]
+}

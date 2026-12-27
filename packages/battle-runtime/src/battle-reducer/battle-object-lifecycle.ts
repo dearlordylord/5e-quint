@@ -184,8 +184,7 @@ function battleActorObjectCustodyFromEntries(
 ): BattleActorObjectCustody {
   // Brands are erased at runtime; the non-empty tuple proves this Map cannot
   // encode the redundant actor-with-no-object-custody state.
-  // eslint-disable-next-line no-restricted-syntax -- the tuple is the runtime proof required by this erased non-empty-map brand
-  return new Map(entries) as unknown as BattleActorObjectCustody;
+  return new Map(entries) as unknown as BattleActorObjectCustody; // oxlint-disable-line standard-policy/double-assertion -- the tuple proves the erased non-empty-map brand
 }
 
 /** Applies the falls choices from a validated Wild Shape equipment disposition. */

@@ -1,0 +1,145 @@
+{
+  "testPath": "packages/mcp/src/created-battle-features-play.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "hunters_mark",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "sacred_flame",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "spirit_guardians",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "hunters_mark",
+      "place": "battle",
+      "withRecord": 7,
+      "withoutRecord": 5,
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "monk_stunning_strike",
+      "place": "battle",
+      "withRecord": [
+        "incapacitated",
+        "stunned"
+      ],
+      "withoutRecord": [],
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "orc_relentless_endurance",
+      "place": "battle",
+      "withRecord": 1,
+      "withoutRecord": 0,
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "orc_relentless_endurance",
+      "place": "sheet",
+      "withRecord": {
+        "currentHp": 1,
+        "resources": [
+          {
+            "tag": "useCountResource",
+            "unitId": "fighter_second_wind",
+            "count": 2,
+            "expended": 0
+          },
+          {
+            "tag": "useCountResource",
+            "unitId": "orc_adrenaline_rush",
+            "count": 2,
+            "expended": 0
+          },
+          {
+            "tag": "useCountResource",
+            "unitId": "orc_relentless_endurance",
+            "count": 1,
+            "expended": 1
+          }
+        ]
+      },
+      "withoutRecord": {
+        "currentHp": 0,
+        "resources": [
+          {
+            "tag": "useCountResource",
+            "unitId": "fighter_second_wind",
+            "count": 2,
+            "expended": 0
+          },
+          {
+            "tag": "useCountResource",
+            "unitId": "orc_adrenaline_rush",
+            "count": 2,
+            "expended": 0
+          },
+          {
+            "tag": "useCountResource",
+            "unitId": "orc_relentless_endurance",
+            "count": 1,
+            "expended": 0
+          }
+        ]
+      },
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "paladin_aura_of_protection",
+      "place": "battle",
+      "withRecord": 0,
+      "withoutRecord": 2,
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "species_halfling_luck",
+      "place": "battle",
+      "withRecord": 5,
+      "withoutRecord": 0,
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

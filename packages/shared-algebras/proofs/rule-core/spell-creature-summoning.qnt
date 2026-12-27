@@ -11,7 +11,7 @@
 //
 // Scope: which creatures a summoning spell leaves in the battle, and in what
 // Initiative order. The summoned creature's turn comes directly after its
-// summoner's (ASSUMPTIONS.md A187). Whether its space is unoccupied is the
+// summoner's (ASSUMPTIONS.md A211). Whether its space is unoccupied is the
 // table's fact. The numbers of its Stat Block, its attacks and the casting's
 // cost are other owners'.
 

@@ -1,0 +1,36 @@
+grant 1 guiding-bolt
+grant 2 mage
+grant 3 cultist-fanatic
+attack 2
+d20 13
+mage:shield
+end
+fanatic:hold-person 0
+d20 9
+end
+mage:fireball 0 1
+dice 9
+d20 14
+d20 14
+mage:fireball 1
+end
+guiding-bolt 2
+mage:counterspell
+d20 11
+end
+end
+d20 12
+fanatic:hold-person 0
+end
+end
+guiding-bolt 2
+mage:counterspell
+d20 5
+end
+end
+end
+end
+guiding-bolt 2
+d20 13
+dice 9
+end

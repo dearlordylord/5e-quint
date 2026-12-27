@@ -1,0 +1,8 @@
+{
+  "about": "A Bonus Action, two uses at level 1.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter1", "init": 16},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["second-wind", "dice 5", "second-wind", "end", "end", "second-wind", "dice 1", "end", "end", "second-wind", "end"]
+}

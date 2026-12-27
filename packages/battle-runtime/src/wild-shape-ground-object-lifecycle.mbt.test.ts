@@ -12,22 +12,22 @@ import {
 } from "@dnd/shared/types";
 import { Match } from "effect";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import {
   battleActDruidWildShapePresentation,
   battleActSpellPresentation,
 } from "./battle-act-composition.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   quintField,
   quintStateRecord,
   quintVariantTag,
   quintVariantValue,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
@@ -120,7 +120,6 @@ const driverSchema = {
   doMergeOnWildShape: {},
   doRevertMerged: {},
   doStutter: {},
-  step: {},
 } as const;
 
 describe("Wild Shape ground-object lifecycle MBT parity", () => {
@@ -162,7 +161,7 @@ describe("Wild Shape ground-object lifecycle MBT parity", () => {
   it(
     "keeps fallen equipment unavailable across reversion until pickup while merged equipment restores",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-wild-shape-ground-object-lifecycle.mbt.qnt",
@@ -170,9 +169,7 @@ describe("Wild Shape ground-object lifecycle MBT parity", () => {
         init: "init",
         step: "step",
         driver: createDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(6),
+        maxSteps: 6,
         stateCheck: groundObjectLifecycleStateCheck,
       });
     },
@@ -212,7 +209,6 @@ function createDriver() {
         state = revertForm(state);
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => projectRuntimeState(state),
     };
   });
@@ -626,7 +622,6 @@ const ownedCopyDriverSchema = {
   doAssumeAgainWithGroundedCopy: {},
   doRevertFallenCopyAgain: {},
   doStutter: {},
-  stepOwnedCopy: {},
 } as const;
 
 describe("Wild Shape physical copy lifecycle MBT parity", () => {
@@ -734,7 +729,7 @@ describe("Wild Shape physical copy lifecycle MBT parity", () => {
   it(
     "matches the modeled physical-copy custody and effective hand",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-wild-shape-ground-object-lifecycle.mbt.qnt",
@@ -742,10 +737,7 @@ describe("Wild Shape physical copy lifecycle MBT parity", () => {
         init: "initOwnedCopy",
         step: "stepOwnedCopy",
         driver: createOwnedCopyDriver(),
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"],
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(6),
+        maxSteps: 6,
         stateCheck: stateCheck(normalizeOwnedCopyState, (actual, expected) => {
           expect(actual).toEqual(expected);
           return true;
@@ -782,7 +774,6 @@ function createOwnedCopyDriver() {
       },
       doRevertFallenCopyAgain: revert,
       doStutter: () => {},
-      stepOwnedCopy: () => {},
       getState: () => projectOwnedCopy(state),
     };
   });

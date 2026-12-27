@@ -1,0 +1,10 @@
+{
+ "about": "Two dice are refused.",
+ "roster": [
+  {"id": "one", "sheet": "caster-cleric", "init": 25, "team": "party", "with": {"spells": ["bless"], "cantrips": []}},
+  {"id": "two", "sheet": "caster-paladin", "init": 20, "team": "party", "with": {"spells": ["bless"], "cantrips": []}},
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party"},
+  {"id": "ogre", "sheet": "srd-ogre", "init": 5, "team": "foes"}
+ ],
+ "inputs": ["bless fighter", "end", "bless fighter", "end", "attack ogre", "d20 5 +5", "d20 2 +2", "end"]
+}

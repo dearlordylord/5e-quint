@@ -13,6 +13,7 @@ import {
   battleUnitRefWithSupportProfiles,
 } from "./unit-feature-support.ts";
 import {
+  pushedTargetFill,
   attackDamageDispositionFill,
   attackDamageHoleAfterHit,
   attackDamageUseHoleAfterHit,
@@ -117,21 +118,6 @@ function selectedDarkOnesBlessingUnit() {
     throw new Error(admitted.failure.message);
   }
   return { unit, unitRef: admitted.success };
-}
-
-function darkOnesBlessingRangeFact(
-  sourceProcedureRef: ReturnType<
-    typeof requireCharacterUnitProcedureRefForTest
-  >,
-) {
-  return {
-    kind: "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange" as const,
-    beneficiaryId: fighterId,
-    damageSourceId: fighterId,
-    targetId: skeletonId,
-    sourceProcedureRef,
-    rangeFeet: movementFeet(10),
-  };
 }
 
 function huntersPreyProcedureRef(session: BattleRuntimeSession) {
@@ -895,11 +881,6 @@ describe("battle runtime: Hunter's Prey", () => {
     });
     const state = session.state;
     const subject = fighterAttackSubject(state, "Longsword");
-    const blessingProcedureRef = requireCharacterUnitProcedureRefForTest(
-      session,
-      fighterId,
-      String(blessingUnit.id),
-    );
     const primaryTarget = attackInitialTargetHole(state, subject);
     const primaryRoll = attackRollHoleAfterTarget(
       state,
@@ -951,7 +932,6 @@ describe("battle runtime: Hunter's Prey", () => {
         originalTargetId: goblinId,
         secondTargetId: skeletonId,
       },
-      darkOnesBlessingRangeFact(blessingProcedureRef),
     ]);
     const hordeRoll = requireHole(
       resolveBattleSubject({
@@ -1213,15 +1193,6 @@ describe("battle runtime: Hunter's Prey", () => {
       fighterId,
       goblinId,
       attackExecutionSelectionForSubjectForTest(subject),
-      [
-        {
-          kind: "weaponMasteryPushDisposition" as const,
-          attackerId: fighterId,
-          targetId: goblinId,
-          ...attackExecutionSelectionForSubjectForTest(subject),
-          disposition: pushDisposition,
-        },
-      ],
     );
     const replacement = unitFeatureDecisionFill(
       requireHole(
@@ -1252,7 +1223,17 @@ describe("battle runtime: Hunter's Prey", () => {
       ),
       "use",
     );
-    const pushed = [...hit, order, usePush];
+    const used = [...hit, order, usePush];
+    const pushed = [
+      ...used,
+      pushedTargetFill(
+        requireHole(
+          resolveBattleSubject({ state, subject, fills: used }),
+          "targetChoice",
+        ),
+        pushDisposition,
+      ),
+    ];
     const damaged = [
       ...pushed,
       damageRollFillWithGroups(

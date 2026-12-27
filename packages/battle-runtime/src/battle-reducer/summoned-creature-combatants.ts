@@ -29,7 +29,7 @@ import {
 /**
  * The battle as a spell brings a creature into it, in place of those the
  * casting replaces. The creature joins the battle whole, on its summoner's Initiative count and
- * with its turn directly after the summoner's (ASSUMPTIONS.md A187).
+ * with its turn directly after the summoner's (ASSUMPTIONS.md A211).
  */
 export function battleWithSummonedCreature({
   state,

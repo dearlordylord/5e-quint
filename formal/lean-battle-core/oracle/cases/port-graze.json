@@ -1,0 +1,8 @@
+{
+  "about": "A miss still does damage equal to the ability modifier, if the attacker wants it.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter5", "init": 25, "with": {"level": 5, "maxHp": 44, "mastery": true, "content": true, "uses": {}, "weapon": "greatsword", "grip": "two_handed", "features": ["mastery-graze", "extra-attack"]}},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 5, "team": "foes"}
+  ],
+  "inputs": ["attack ogre", "d20 2", "mastery-graze", "attack-again ogre", "d20 2", "decline", "end"]
+}

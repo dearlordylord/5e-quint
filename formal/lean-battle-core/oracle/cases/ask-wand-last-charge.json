@@ -1,0 +1,8 @@
+{
+ "about": "The last charge asks for a d20 in the engine, and on a 1 the wand is destroyed. It has no charge left either way, so nothing more can be cast from it.",
+ "roster": [
+  {"id": "holder", "sheet": "caster-wizard", "init": 25, "team": "party", "with": {"content": true, "items": ["wand-of-fireballs"], "uses": {"wand-of-fireballs": 7}, "spells": [], "cantrips": [], "lastCharge": 1}},
+  {"id": "t", "sheet": "srd-giant-ape", "init": 5, "team": "foes"}
+ ],
+ "inputs": [["wand-of-fireballs.fireball/5 t", "dice 1 1 1 1 1 1 1 1 1 1", "d20 20"], "end", "end", ["wand-of-fireballs.fireball/5 t", "dice 1 1 1 1 1 1 1 1 1 1", "d20 20"], "end", "end", ["wand-of-fireballs.fireball t", "dice 1 1 1 1 1 1 1 1", "d20 20"], "end", "end", "wand-of-fireballs.fireball t", "end"]
+}

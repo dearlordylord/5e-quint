@@ -1,0 +1,84 @@
+{
+ "about": "Found by the fuzzer at seed 1648.",
+ "roster": [
+  {
+   "id": "sorcerer",
+   "sheet": "caster-sorcerer",
+   "with": {
+    "content": true,
+    "class": "sorcerer",
+    "level": 6,
+    "abilities": [
+     10,
+     14,
+     14,
+     16,
+     16,
+     16
+    ],
+    "saves": [
+     "con",
+     "cha"
+    ],
+    "ac": 15,
+    "uses": {},
+    "speed": 30,
+    "maxHp": 38,
+    "features": [
+     "draconic-resilience",
+     "elemental-affinity/fire"
+    ],
+    "slots": [
+     4,
+     3,
+     3
+    ],
+    "subclass": "sorcerer_draconic_sorcery",
+    "answers": [
+     "spell-damage"
+    ],
+    "picked": [
+     "sorcerer_elemental_affinity/fire"
+    ],
+    "weaponUse": "dex",
+    "without": [
+     "stunning-strike",
+     "divine-smite",
+     "deflect-attacks",
+     "uncanny-dodge",
+     "hellish-rebuke",
+     "cutting-words",
+     "cutting-words.damage",
+     "sneak-attack"
+    ],
+    "cantrips": [],
+    "spells": [
+     "scorching-ray"
+    ]
+   },
+   "init": 20,
+   "team": "party"
+  },
+  {
+   "id": "huntershark",
+   "sheet": "srd-ogre",
+   "init": 25,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "end",
+  [
+   "scorching-ray huntershark:far huntershark:far huntershark:far",
+   "d20 10",
+   "dice 1 1",
+   "d20 2",
+   "d20 10",
+   "dice 1 1"
+  ]
+ ],
+ "known": {
+  "finding": "F99",
+  "says": "at input 2 \"scorching-ray huntershark:far huntershark:far huntershark:far & d20 10 & dice 1 1 & d20 2 & d20 10 & dice 1 1\": TS [huntershark.hp: 68 -> 61] Lean [huntershark.hp: 68 -> 58]"
+ }
+}

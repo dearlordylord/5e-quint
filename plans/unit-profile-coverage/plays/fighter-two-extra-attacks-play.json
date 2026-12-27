@@ -1,0 +1,38 @@
+{
+  "testPath": "packages/mcp/src/fighter-two-extra-attacks-play.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "fighter_action_surge",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "shield",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "fighter_two_extra_attacks",
+      "place": "battle",
+      "withRecord": {
+        "attacksPerAttackAction": 3
+      },
+      "withoutRecord": {
+        "attacksPerAttackAction": 2
+      },
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

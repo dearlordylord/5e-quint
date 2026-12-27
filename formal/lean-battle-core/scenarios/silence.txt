@@ -1,0 +1,19 @@
+grant 1 srd-silence
+grant 0 srd-thunderwave.int
+grant 0 srd-hold-person.int
+grant 2 srd-ogre
+end
+end
+end
+srd-silence
+end
+srd-thunderwave.int 2 @0:in-srd-silence
+attack 2 @0:in-srd-silence
+d20 2
+end
+end
+end
+end
+srd-thunderwave.int 2:in-srd-silence
+dice 9
+d20 3

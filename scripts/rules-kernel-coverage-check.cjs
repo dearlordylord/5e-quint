@@ -30,6 +30,12 @@ const {
   skippedScanDirs,
 } = require("./rules-kernel-coverage-config.cjs");
 const { scanClaimFiles } = require("./rules-kernel-coverage-claim-scan.cjs");
+const { stripCommentsPreserveLines } = require("./qnt-import-closure.cjs");
+const { stripTsComments } = require("./ts-comments.cjs");
+const {
+  validateWitnessGates,
+} = require("./rules-kernel-coverage-witness-gates.cjs");
+const legacyWitnessClaims = require("./rules-kernel-coverage-witness-legacy.cjs");
 const {
   isUnitFeatureProfileId,
   rulesKernelProfileKinds,
@@ -140,65 +146,6 @@ function packageQntRegistryPaths(rootPath) {
     .map((filePath) => repoPath(rootPath, filePath))
     .filter(isRegistryScopedQntPath)
     .sort();
-}
-
-function stripCommentsPreserveLines(text) {
-  let output = "";
-  let quote = null;
-  let escaped = false;
-  let lineComment = false;
-  let blockComment = false;
-  for (let index = 0; index < text.length; index += 1) {
-    const char = text[index];
-    const next = text[index + 1];
-    if (lineComment) {
-      if (char === "\n") {
-        lineComment = false;
-        output += "\n";
-      } else {
-        output += " ";
-      }
-      continue;
-    }
-    if (blockComment) {
-      if (char === "*" && next === "/") {
-        blockComment = false;
-        output += "  ";
-        index += 1;
-      } else {
-        output += char === "\n" ? "\n" : " ";
-      }
-      continue;
-    }
-    if (quote !== null) {
-      output += char;
-      if (escaped) {
-        escaped = false;
-      } else if (char === "\\") {
-        escaped = true;
-      } else if (char === quote) {
-        quote = null;
-      }
-      continue;
-    }
-    if (char === "/" && next === "/") {
-      lineComment = true;
-      output += "  ";
-      index += 1;
-      continue;
-    }
-    if (char === "/" && next === "*") {
-      blockComment = true;
-      output += "  ";
-      index += 1;
-      continue;
-    }
-    if (char === '"' || char === "'") {
-      quote = char;
-    }
-    output += char;
-  }
-  return output;
 }
 
 function lineNumberAt(text, offset) {
@@ -770,7 +717,7 @@ function findObjectEnd(text, openBraceIndex) {
 
 function runObjectBodies(text) {
   const bodies = [];
-  const runPattern = /\brun\s*\(\s*\{/g;
+  const runPattern = /\b(?:run|runMbt)\s*\(\s*\{/g;
   for (
     let match = runPattern.exec(text);
     match !== null;
@@ -837,7 +784,7 @@ function witnessLocalImportTexts(rootPath, ownerPath, witnessText) {
     for (const candidate of candidates) {
       const absolute = path.resolve(ownerDir, candidate);
       if (fs.existsSync(absolute) && fs.statSync(absolute).isFile()) {
-        texts.push(fs.readFileSync(absolute, "utf8"));
+        texts.push(stripTsComments(fs.readFileSync(absolute, "utf8")));
         break;
       }
     }
@@ -2221,7 +2168,7 @@ function validateCoveredEvidence(
         `${obligation.id} parity witness ${witness.ownerPath} lacks KERNEL-COVERAGE parity-witness marker.`,
       );
     }
-    const witnessText = readTextIfExists(absolutePath);
+    const witnessText = stripTsComments(readTextIfExists(absolutePath));
     if (
       witness.kind === "focused-mbt" ||
       witness.kind === "deterministic-qnt-replay"
@@ -2236,9 +2183,9 @@ function validateCoveredEvidence(
         witnessText,
       );
       const parityTexts = [witnessText, ...helperTexts];
-      if (!parityTexts.some((text) => /\brun\s*\(/.test(text))) {
+      if (!parityTexts.some((text) => /\b(?:run|runMbt)\s*\(/.test(text))) {
         issues.push(
-          `${obligation.id} parity witness ${witness.ownerPath} does not call quint-connect run().`,
+          `${obligation.id} parity witness ${witness.ownerPath} does not call runMbt() or quint-connect run().`,
         );
       }
       if (!parityTexts.some((text) => /\bstateCheck\s*\(/.test(text))) {
@@ -3002,6 +2949,7 @@ function buildKernelCoverage({
   root: rootPath,
   generatorSubsetAuditObligationIds = generatorSubsetObservedConstructAuditObligationIds,
   qntRegistryExemptions: registryExemptions = qntRegistryExemptions,
+  legacyWitnesses = legacyWitnessClaims,
 }) {
   const paths = coveragePaths(rootPath);
   const obligations = readJsonl(rootPath, paths.obligations);
@@ -3272,6 +3220,16 @@ function buildKernelCoverage({
       );
     }
   }
+
+  issues.push(
+    ...validateWitnessGates({
+      rootPath,
+      obligations: obligations.filter((obligation) =>
+        coveredStatuses.has(obligation.status),
+      ),
+      legacy: legacyWitnesses,
+    }),
+  );
 
   const matrix = buildMatrix(rootPath, registryExemptions);
   return {

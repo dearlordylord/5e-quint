@@ -154,6 +154,8 @@ function spellSaveDcFeatureClassName(
     return execution.damageHealing.save.dc.className;
   if (execution.kind === "magicActionSaveGatedCondition")
     return execution.condition.save.dc.className;
+  if (execution.kind === "magicActionRestoreOrSaveDamage")
+    return execution.restoreOrDamage.save.dc.className;
   return undefined;
 }
 
