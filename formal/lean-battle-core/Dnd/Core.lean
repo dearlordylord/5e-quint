@@ -1138,7 +1138,7 @@ def Creature.fresh (c : Creature) : TurnBudget := .fresh c.topSpeed c.legendaryA
 /-- SRD "Speed", "Using Different Speeds": whatever it has moved already counts against each Speed. The Speed is the one
 that it has now, so what changes it counts at once. -/
 def Creature.stepsLeft (c : Creature) (k : SpeedKind) : Nat :=
-  c.speedOf k + c.budget.dashed - c.budget.moved
+  if c.speedOf k = 0 then 0 else c.speedOf k + c.budget.dashed - c.budget.moved
 
 /-- At 0 Hit Points, but safe for now. It has no turns. -/
 def Creature.stable (c : Creature) : Bool := c.life == .dying && 3 ≤ c.deathSaves.passed
