@@ -4,7 +4,7 @@
 
 [Issue #1349](https://github.com/dearlordylord/5e-quint/issues/1349) began with Reactions. The goal grew broader. **Core procedures should be able to call one another without knowing how execution pauses, persists or resumes.** The execution mechanism should know nothing about D&D Reactions.
 
-**Where we stopped.** Review [the casting and attack procedures](#what-does-counterspell-interrupt) before expanding the trial. How can a hit change the world before returning, without letting a response overwrite an intervening change? In [the four state experiments](#how-should-we-compare-ways-to-change-the-world), all four designs kept both callers unchanged. In a separate test, identical reports of damage and healing left the caster at **3 HP or 1 HP**. [Try a bound operation on a real hit next](#which-world-should-a-heal-use).
+**Where we stopped.** Review [the casting and attack procedures](#what-does-counterspell-interrupt) and [the experiment with damage that waits](#what-must-survive-a-change-while-damage-waits). The hit must read current HP when it applies damage. The next design question is how to give it authority over just that hit. [Technical refusal](#is-a-countered-spell-a-rejected-input) must also remain distinct from completing a countered spell.
 
 **Working choice for Core.** After [#1693](https://github.com/dearlordylord/5e-quint/issues/1693#issuecomment-8114729765), try synchronous TypeScript generators. One reducer call runs until it needs more input or finishes. Delegation with `yield*` can return without ever asking the table. [Only external questions](#does-every-operation-need-a-command) need to suspend the call. Ordinary operations read current facts and apply changes. How to represent those changes remains open.
 
@@ -300,11 +300,31 @@ prepare 2 + 1       2 → 0                  install the prepared world → 3 HP
 keep the amount     2 → 0                  apply to current HP        → 1 HP
 ```
 
-[Keep installation private](https://github.com/dearlordylord/5e-quint/issues/1349#issuecomment-8129062843). Next, give a real hit a bound operation that reads the current world when it runs. Interrupt it before healing. Check both the resulting HP and that the response cannot replace unrelated state.
+[Keep installation private](https://github.com/dearlordylord/5e-quint/issues/1349#issuecomment-8129062843). The [Orb trial](#what-must-survive-a-change-while-damage-waits) tested intervening damage. A separate test should cover healing after a response.
 
 **Proposed fixture.** Reuse [the paid Vampiric Touch hit](migration.md#paid-cast-review) against a Fighter at 30 HP. Bind healing to the Wizard at 18 HP. A second Wizard spends a Reaction to release a readied Ray of Frost. Its 4 damage leaves the first Wizard at 14 before the Touch damage roll. On either Concentration outcome, 6 damage should leave the Fighter at 24 and heal the Wizard to 17. Using the original 18 as the basis for healing would erase the Ray's damage. Check that the Reaction stays spent. The caller needs the damage dealt and a way to heal. It need not reconstruct the response.
 
 **Still open.** A pure function can transform a private copy without listing every possible change. To inspect its effect we must run it. If another rule needs to inspect a proposal first, try typed commands, possibly with a separate set per domain. We have not tested inferring those sets through recursive calls. Persistent data structures could share unchanged parts of snapshots. No result here requires merging simultaneous worlds or keeping an audit log for every rule.
+
+#### What must survive a change while damage waits?
+
+A test called the Orb's damage procedure directly with a target at 40 HP. While the procedure waited for dice, the test applied a separate 2 damage. The original roll then supplied 6. The #1703 prototype had kept the target from before the question and wrote 34 HP. Both revised procedures read the current target and left it at 32. This was an injected interleaving inside Core. We did not reproduce it through two public replies.
+
+**Keep the operation that writes the world private.** The first prototype gave the hit a bound damage operation. The second sent a typed damage command to a handler. Both could apply damage to the current world. When the hit had already asked for a Concentration save, the bound version also compared the actual save questions before applying the answers. A matching creature and question ID did not guarantee the same DC.
+
+**What changed for the next author?** A fresh implementer added a consequence of reducing an enemy to zero HP. With [Death Ward](../../../.references/srd-5.2.1/spells.md#death-ward), 6 damage to a target at 6 HP leaves it at 1 and ends the ward. The original hit already handled this. Without the ward, the prototype ended the cast without asking whether the target was an enemy. The existing game asked because the attacker had [Dark One's Blessing](../../../.references/srd-5.2.1/classes.md#level-3-dark-ones-blessing).
+
+The implementer reused the existing damage procedure that requests relationship facts. While it waits, the target still has 6 HP. Answering yes leaves the target at zero and grants the attacker 6 temporary HP. Answering no leaves the target at zero without the benefit. The change touched the shared hit and its damage operation. The spell, execution engine and authored content stayed unchanged. The hit still passes Runtime's input shapes through to the existing procedure. We have only checked the direct attacker here.
+
+**Remaining risk.** A trusted procedure holding the damage operation could still call it twice, taking the target from 40 to 34 to 28 HP, or choose a third creature. The public host already checks repeated answers. Try binding the operation to this attacker, target and hit, then check that the next legitimate hit still works. [A separate test](procedures.md#can-the-procedure-spend-the-same-reaction-twice) caught the reuse of a completed payment.
+
+#### Is a countered spell a rejected input?
+
+A countered spell is a completed game action. The caster has used time and keeps the slot. An invalid answer must instead leave the pending question and committed resources alone.
+
+We tested the distinction with a synthetic procedure. It took a valid answer, spent a Reaction in its private world and then reported a technical refusal. One adapter returned the refusal as its final value. Its driver published the spent Reaction because it treated every completed generator as a success. The other signalled refusal separately, discarded the attempt and offered the same question again with the Reaction available. Neither test involved a player bypassing the public rules.
+
+Give Runtime an explicit way to distinguish refusal from completion. A separate yield worked here. A driver that checks a typed return value before publishing could enforce the same distinction. The choice is independent of whether writes use commands.
 
 #### Alternative considered — typed commands for reads and changes
 

@@ -6,7 +6,7 @@
 
 **Review the Core design before widening the trial.** In [#1703](https://github.com/dearlordylord/5e-quint/issues/1703), [the same casting procedure](README.md#what-does-counterspell-interrupt) handled the original spell, a defense and the spell interrupting it. The execution engine stayed unchanged. The old route still showed an unused slot after the table declined to interrupt the orb. It also offered the caster a [second slotted spell](https://github.com/dearlordylord/5e-quint/issues/1702). Keep production migration paused.
 
-The [four state experiments](README.md#how-should-we-compare-ways-to-change-the-world) left both callers unchanged. In the [next proposed test](README.md#which-world-should-a-heal-use), let a response intervene before healing on a real hit. Verify that healing uses current HP and that the response cannot replace unrelated state. A correct sequence of reported changes alone missed the stale write.
+[The Orb comparison](README.md#what-must-survive-a-change-while-damage-waits) supports applying damage through a bound operation that reads the current world. Keep that approach for review. Check whether a procedure can spend the same hit twice or redirect it to another target. Then [test healing after an interruption](README.md#which-world-should-a-heal-use). The direct damage probe did not exercise healing.
 
 Review whether a spell can delegate damage without knowing about recovery or each possible response. Check SRD coverage and interactions separately. An inventory of individual rules can miss combinations such as Shield suppressing an apparent hit. Holding back unfamiliar combinations for independent tests is a proposal. The method and timing remain open.
 

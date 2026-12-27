@@ -89,6 +89,10 @@ In the five-position probe, the explicit version passed only permitted arguments
 
 This is a third question. Linear types track exactly one use and affine types at most one. Neither requirement follows from the list of capabilities. A TypeScript probe rejected passing a spent value back to the spending function, yet accepted two aliases of the original ready value. The naive implementation spent both. A runtime check spent a Reaction, rejected a second attempt through an alias, refreshed the resource next turn, then rejected the old handle and accepted a new one. A boolean “available” would have accepted the old handle after refresh. The probe supports checking the current grant at use. It establishes no general static guarantee for TypeScript.
 
+The same mistake surfaced in a [spell payment experiment](README.md#what-must-survive-a-change-while-damage-waits). A countered Orb freed its slot. The same caster then declared Shield. A function retained from the Orb could settle the newer reservation as either spent or released because the check only asked whether that caster had a pending spell. Checking immediately after the Orb had missed the bug. The test needed to run the old function **after another declaration**.
+
+The payment operation now closes over a flag that it sets on the first successful settlement. A failed attempt leaves it usable. This protects that function within one execution. A host that can replace a pending claim through another route still needs to check which declaration owns it. In both prototypes the caller owns the check that a particular event permits Shield.
+
 ### Can several rules share a visibility answer?
 
 Three rules might ask whether the defender sees the attacker. Asking three times exposes traversal order to the table. Caching by creature pair forever can reuse a stale answer after a Reaction. Neon proposed sharing observations within an event. We still need to specify when an observation expires and when the table must supply a new one. Compare two consumers with and without a visibility change between them.
