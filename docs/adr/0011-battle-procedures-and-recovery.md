@@ -2,12 +2,17 @@
 status: proposed
 ---
 
-# Battle Runtime resumes Core procedure calls
+# Core procedures call one another in play order
 
-We propose that Battle Runtime restore unfinished calls wherever play pauses.
-A Core procedure could call another procedure and receive a typed game result
-even if the table saved the game halfway through the call. The same rule
-code would run during uninterrupted play and after a restart.
+We propose that a Core procedure call another procedure and receive a typed
+game result. The caller keeps its own choices and rolls, then continues
+with the battle as the other procedure left it. For example, after Shield
+resolves, the attack compares its original roll with the target's current
+Armor Class.
+
+Core decides when a creature can react and what the Reaction costs. Battle
+Runtime routes each answer to the waiting call and records committed costs.
+Neither the attack nor Shield has to reconstruct the other's progress.
 
 ## What happens to a hit when the caster loses Concentration?
 
@@ -23,17 +28,16 @@ caster can repeat the attack next turn. The hit stands either way.
 
 The [spell resolver][paid-cast] checks a special record to recognize that
 the caster already paid for the spell before the Reaction. Every procedure
-that needs such a check has to know where execution can restart and which
-parts of its work survive. That knowledge can go stale even during a single
-turn. In [Command: Flee][flee], the engine rejected a valid end-of-turn save
+that needs such a check has to distinguish a new cast from an ongoing one.
+A mistake can invalidate the very next answer.
+In [Command: Flee][flee], the engine rejected a valid end-of-turn save
 because it tried to start a command the creature had already obeyed.
 
 ## How calls would work
 
 Surface describes each Unit's rules. Core owns shared procedures such as
-making an attack and applying damage. Core decides when to offer a Reaction
-and what it costs. Runtime records the cost when the creature pays it.
-The interpreter handles a Reaction like any other call.
+making an attack and applying damage. The interpreter handles a Reaction
+like any other call.
 
 Consider Chromatic Orb. To decide whether the orb can leap, the spell needs
 the faces rolled on its own dice. A pair rolled on bonus dice from Conjure
@@ -41,32 +45,24 @@ Minor Elementals doesn't count. Core collects the contributions for this hit,
 applies the combined damage once and returns the orb's dice to the caller.
 Neither spell needs direct access to the target's HP.
 
-A procedure keeps settled choices and rolls in local variables. It reads
-changeable facts when the rules require them. After Shield resolves, the
-attack compares its original roll with the target's current Armor Class.
+The same boundary applies to the readied Ray. The Ray resolves its damage
+and the resulting Concentration save. When it returns, Vampiric Touch
+continues with the damage roll for the hit it already scored. It needs no
+special case for Ray of Frost.
 
-## What any recovery method must preserve
-
-At any question, save and restore the game, then give the same inputs as in
-uninterrupted play. The table must see the same questions, actors, choices,
-corrections, costs and world changes in the same order. The same future
-actions must remain possible. This holds after any number of restores.
-
-Runtime owns the accepted history. A rule can call another procedure and
-use its result. It cannot inspect its caller's progress, reconstruct earlier
-payments or choose where execution resumes. A different recovery method
-must preserve this contract without changes to the rules.
-
-## How Runtime would restore a call
+## How Runtime would handle questions
 
 For the first implementation, use TypeScript generators and a small typed
 interpreter. A generator lets Core developers write steps in play order.
-Its live call stack disappears when the process exits.
 
 The procedure that needs input yields a typed execution request. Runtime
 derives the question the table sees (the Hole) from that request. It keeps
 any answer (fill) supplied in advance out of reach until the procedure asks
 for it and Runtime accepts it. A rejected fill leaves the same question open.
+A rule cannot inspect its caller's progress, reconstruct earlier payments
+or choose where execution resumes.
+
+## Replay as a first implementation
 
 For replay, Runtime would keep the initial transaction snapshot and an
 ordered record of accepted operations. The record must identify the chosen
@@ -91,6 +87,12 @@ This requires deterministic procedures and puts all contact with the table
 under Runtime's control. Longer histories take more work to replay. If that
 cost becomes excessive, Runtime could save intermediate checkpoints or store
 the call stack explicitly without changing how authors write rules.
+
+To check any implementation, save and restore at any question and supply
+the same inputs as in uninterrupted play. The table must see the same
+questions, actors, choices, corrections, costs and world changes in the
+same order. The same future actions must remain possible. Repeat this
+check at any later question.
 
 ## Relationship to the accepted decisions
 
@@ -124,8 +126,9 @@ nested changes twice is the first open implementation question. Test both
 call directions and a second crossing while the outer call waits. Stop if
 two paths can commit the same consequence.
 
-- **Resume a paid hit.** Run the Vampiric Touch case through the new procedure
-  and the existing readied spell. Restore both save outcomes. If the interpreter
+- **Finish a paid hit.** Run the Vampiric Touch case through the new procedure
+  and the existing readied spell. Check both save outcomes before and after restoration.
+  If the interpreter
   needs a special case for a paid Vampiric Touch, reconsider the design before
   migrating more procedures.
 - **Restore nested calls.** In [the three-ray battle][rays], restart through

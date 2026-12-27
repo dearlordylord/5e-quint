@@ -6,7 +6,7 @@
 
 **[Phase 0 review](#phase-0-review) authorizes a bounded [phase 1 trial](https://github.com/dearlordylord/5e-quint/issues/1663).** No production procedure has switched. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) remains proposed. Start with regression tests against the existing Runtime. Record the architecture decision in #1349 before opening production implementation tasks. [ADR 0009](../../adr/0009-battle-continuation-checkpoints-and-frontiers.md) and [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md) govern the current engine.
 
-The first test is a **failed Concentration save inside the readied Ray**. Compare uninterrupted play with play restored at the save and again at Touch damage. Reject a mismatched answer before accepting the correct one. Check who owns the next question, then actually answer it. A restored snapshot can match while the next answer goes to the wrong call.
+The first test is a **failed Concentration save inside the readied Ray**. The hit still stands. Vampiric Touch must ask for damage next and charge no second spell slot. Check this in uninterrupted play, then restore at the save and again at Touch damage. Reject a mismatched answer before accepting the correct one. Check who owns the next question, then actually answer it. A restored snapshot can match while the next answer goes to the wrong call.
 
 - [#1669](https://github.com/dearlordylord/5e-quint/issues/1669) identified [two entries to switch together](#paid-cast-review).
 - [#1670](https://github.com/dearlordylord/5e-quint/issues/1670) found a [candidate handoff](#mixed-call-review). Use one Runtime history. Test an existing caller with a converted child as well.

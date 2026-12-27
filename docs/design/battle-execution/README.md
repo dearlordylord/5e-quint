@@ -2,7 +2,9 @@
 
 ## Resume the design session
 
-[Issue #1349](https://github.com/dearlordylord/5e-quint/issues/1349) began with Reactions. The goal grew broader. **Core procedures should be able to call one another without knowing how execution pauses, persists or resumes.** The execution mechanism should know nothing about D&D Reactions.
+An attack roll of 17 beats AC 15. The target casts Shield. If Shield raises AC to 20, the attack misses. If Counterspell stops Shield, the same 17 hits. The attack needs its original roll and the target's **current** AC. It has no reason to know who cast Counterspell or which spell slots they spent.
+
+[Issue #1349](https://github.com/dearlordylord/5e-quint/issues/1349) asks how to write rules this way. **A Core procedure calls another procedure, gets a typed game result and continues in the world that call leaves behind.** Each procedure can ask the table for input. Battle Runtime delivers each answer to the waiting call. The execution mechanism needs no special knowledge of Reactions.
 
 **Where we stopped.** The [Orb experiment](#what-survives-the-leap-to-f) worked with existing Surface data. Adding Uncanny Dodge changed shared attack handling and left both spell interpreters alone. [What makes a good design?](#what-makes-a-good-design) asks whether that separation holds when the next rule arrives.
 
@@ -17,19 +19,9 @@ These constraints guide the design session. [ADR 0009](../../adr/0009-battle-con
 - [The procedure that needs an external fact asks for it](#who-checks-visibility-for-hellish-rebuke-and-what-goes-in-the-log). The table chooses how creatures move and reports relevant events. Early answers stay invisible until requested and accepted.
 - Battle Runtime owns accepted answers, their order and committed costs. We can redesign execution throughout Battle Runtime and restrict the authoring language when a restriction buys a specific guarantee.
 
-### What a restart must preserve
-
-For a procedure `P` starting in world `S`, let `A` be the answers up to a question and `B` the subsequent inputs, including rejected attempts and retries. Give both runs the same external observations.
-
-```text
-execute(P, S, A ++ B) ≡ resume(save(execute(P, S, A)), B)
-```
-
-At every step the table must see the same questions in the same order, available choices, chances to correct errors, battle state, resource use and future possibilities. Apply the law again at any later question. Execution must be deterministic given complete inputs. [Choosing a replay root](#where-should-replay-begin) matters only if the implementation replays.
-
 ### What the evidence supports
 
-Our working hypothesis is that ordinary nested calls, typed game values, controlled world changes and questions to the table suffice. The [eight rule sketches](#what-did-the-eight-rules-require) found no counterexample. The [VM probe](#what-did-a-new-process-restore) shows that a nested call can return after a restart. It leaves the full battle scenario unverified.
+Our working hypothesis is that ordinary nested calls, typed game values, controlled world changes and questions to the table suffice. The [eight rule sketches](#what-did-the-eight-rules-require) found no counterexample. In the [Orb experiment](#what-survives-the-leap-to-f), losing Concentration changed the bonus damage on the next hit while the original choice of Thunder still held. The experiment used scripted answers and a fixed set of combatants.
 
 ### What still needs a decision
 
@@ -42,11 +34,11 @@ The production interface and storage mechanism remain open. [Replay matched cont
 
 ## Find a worked example
 
-A Reaction can change the conditions under which an action began. The engine has to remember what happened and use the new conditions for the steps ahead. In the historical example below, a turn went wrong even though the caster declined the Reaction and nobody closed the game.
+A Reaction can change the conditions under which an action began. The engine has to remember what happened and use the new conditions for the steps ahead. In the historical example below, a turn went wrong even though the caster declined the Reaction.
 
 | If you're looking for…                                         | Start here                                                                                                                                                              |
 | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Command: Flee, `staleSubject`, or the save after fleeing       | [Why the answer is rejected](#why-does-the-engine-reject-an-answer-to-its-own-question) and [why restart matters](#why-restart-the-game)                                |
+| Command: Flee, `staleSubject`, or the save after fleeing       | [Why the answer is rejected](#why-does-the-engine-reject-an-answer-to-its-own-question)                                                                                 |
 | Hellish Rebuke missing after a new source of damage, #1338     | [Who checks visibility](#who-checks-visibility-for-hellish-rebuke-and-what-goes-in-the-log) and [where replay begins](#where-should-replay-begin)                       |
 | Readied actions, movement, or a held spell                     | [When the trigger finishes](#when-does-a-readied-action-run) and [what survives the Ready action](#what-remains-after-the-ready-action-ends)                            |
 | Counterspell against Counterspell and which slots are spent    | [Expected outcomes](#nested-counterspell) and [what dquickts restored](#what-did-a-new-process-restore)                                                                 |
@@ -147,7 +139,7 @@ This Battle Execution Design Rationale (BEDR) records why the plan changed. The 
 
 A full rewrite would let the two engines drift as contributors add rules. Extending the interrupt stack in place would keep teaching individual rules how to recover. We chose gradual replacement at procedure boundaries (Strangler Fig). A candidate can run in parallel in isolated tests while contributors change the live implementation. Runtime remains the sole owner of the transaction. A single call has one live implementation. Remove the previous path at cutover.
 
-The cost is a temporary boundary inside nested calls. A converted spell may wait for an existing Reaction that calls another converted procedure. If restoring the outer call requires guessing whether the child spent a slot or applying its damage again, stop and move the boundary. The first experiment uses TypeScript generators, typed returns and replay of accepted inputs. The [restoration law](#what-a-restart-must-preserve) still applies if we replace replay.
+The cost is a temporary boundary inside nested calls. A converted spell may wait for an existing Reaction that calls another converted procedure. If restoring the outer call requires guessing whether the child spent a slot or applying its damage again, stop and move the boundary. The first experiment uses TypeScript generators, typed returns and replay of accepted inputs. The [restoration law](#how-do-we-test-restoration) still applies if we replace replay.
 
 ## Why does the engine reject an answer to its own question?
 
@@ -228,18 +220,6 @@ The historical test for [#1335](https://github.com/dearlordylord/5e-quint/issues
 **We want rules to call one another without making each procedure reconstruct its own progress.** Flee calls the end-of-turn procedure. It needn't know which effects require saves. The procedure for weakening needn't know why the creature ended its turn.
 
 The engine should deliver each answer to the procedure waiting for it. Can the same mechanism handle Reactions, including a Reaction to a Reaction? D&D rules still determine who can react, when, and what they spend.
-
-### Why restart the game?
-
-A restart tests whether the engine remembers enough about an unfinished action. Compare two runs of the same turn with identical answers.
-
-```text
-Uninterrupted   Ask about weakening → Success → Remove weakening
-With restart    Ask about weakening → Save battle and exit
-                                    → Load battle → Success → Remove weakening
-```
-
-The players and GM should see the same questions in the same order, have the same choices, and get the same chance to correct mistakes. Battle state and resource use should match. This should hold at every question, however often the game is saved. The historical rejection in #1335 needed no save or restart.
 
 ## Why does the attack procedure check for replay?
 
@@ -600,6 +580,18 @@ One step
 ```
 
 This describes the interaction with the table independently of how the engine stores state. From outside, the engine still takes state and input and returns state and a result. Inside, a question can arise at any depth. We can compare two executions by their questions and answers even when one recomputes earlier steps.
+
+## How do we test restoration?
+
+In the Flee example, a successful end-of-turn save removes weakening. Save the battle while the question is open and load it again. The same answer must still remove weakening, and the creature has already fled. This checks whether Runtime retained enough information to continue the turn.
+
+For a procedure `P` starting in world `S`, let `A` be the answers up to a question and `B` the subsequent inputs, including rejected attempts and retries. Give both runs the same external observations.
+
+```text
+execute(P, S, A ++ B) ≡ resume(save(execute(P, S, A)), B)
+```
+
+At every step the table must see the same questions in the same order, available choices, chances to correct errors, battle state, resource use and future possibilities. Apply the law again at any later question. Execution must be deterministic given complete inputs. [Choosing a replay root](#where-should-replay-begin) matters only if the implementation replays.
 
 ## What did a new process restore?
 

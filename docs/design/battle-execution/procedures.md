@@ -4,7 +4,7 @@
 
 Suppose we add a source of damage. Whoever implements it should be able to call the shared damage procedure without anticipating every defender's need for a visibility check. Conversely, a rule that needs an attack hit must have a way to require one. A fall can deal damage without any attack.
 
-The goal of [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) is to isolate those responsibilities even in uninterrupted play. A restart is a demanding [test of that separation](README.md#what-a-restart-must-preserve). Choosing a save format first left us without a way to judge the code a developer would have to write.
+The goal of [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) is to isolate those responsibilities. A useful [test of that separation](README.md#what-did-adding-uncanny-dodge-cost) is to add Uncanny Dodge. Which procedures need to change, and which spells can keep calling the same attack procedure?
 
 ## Who authors content?
 
