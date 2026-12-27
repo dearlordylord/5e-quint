@@ -1,5 +1,9 @@
+// SRD 5.2.1 spells.md, "Magic Circle". The tools make a Wizard 9 and start a
+// battle with a Satyr, a Fey. The Wizard casts for ten turns and draws the
+// circle, which hampers the Satyr until it crosses, or until it is dispelled.
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
+import { createsCaster } from "./created-casters.test-support.ts";
 import {
   attacksFrom,
   failsSave,
@@ -8,20 +12,22 @@ import {
   rolls,
   succeedsOnSave,
 } from "./damage-reaction-answers.test-support.ts";
-import { magicCircleWizardAndSatyr } from "./damage-reaction-battle.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
-  CASTER,
   type Json,
-  SATYR,
   SURFACES,
   Table,
   casts,
   hitPointsOf,
   offeredCommands,
 } from "./damage-reaction-table.test-support.ts";
+import type { Surface } from "./surface-connection.test-support.ts";
+import { cannotCancel } from "./sanctuary-answers.test-support.ts";
+import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
+const WIZARD = "wizard";
+const SATYR = "satyr";
 const CIRCLE = "circle-on-the-floor";
 const startsAt = (level: number) =>
   `Start casting Magic Circle at level ${level} with this turn's Magic action.`;
@@ -54,7 +60,7 @@ const KEEPS_FEY_OUT = {
   casterSightFacts: POINT,
   creatureTypes: ["fey"],
   direction: "keepsOut",
-  insideIds: [CASTER],
+  insideIds: [WIZARD],
 };
 
 /** Draws the circle against Fey, around the Wizard unless told otherwise. */
@@ -91,9 +97,7 @@ const summaries = async (table: Table) =>
 
 const OngoingSpellHoleSchema = Schema.Struct({
   kind: Schema.Literal("ongoingSpellTargetChoice"),
-  casterId: Schema.String,
-  procedureRef: Schema.String,
-  rangeFeet: Schema.Number,
+  targetSpatialFactRequest: JsonSchema,
   choices: Schema.Array(JsonSchema),
 });
 
@@ -103,22 +107,73 @@ const choosesTheCircle: Answer = (hole) => {
   const target = hole.choices.find(({ kind }) => kind === "magicalEffect");
   return {
     value: target,
-    spatialFacts: [
-      {
-        kind: "ongoingSpellTargetWithinRange",
-        casterId: hole.casterId,
-        sourceProcedureRef: hole.procedureRef,
-        target,
-        rangeFeet: hole.rangeFeet,
-      },
-    ],
+    spatialFacts: [{ ...hole.targetSpatialFactRequest, target }],
   };
 };
 
-/** The circle lasts an hour, and no battle ends while a spell's effect lasts. */
-async function dispelsTheCircle(table: Table): Promise<void> {
-  await table.act(casts("Use Dispel Magic."), [choosesTheCircle]);
-  expect((await summaries(table)).join()).not.toContain(CIRCLE);
+/** The tools make the Wizard, and the battle starts with it and a Satyr. */
+async function startsBattle(table: Table): Promise<void> {
+  await createsCaster(table, "wizard9", {
+    name: WIZARD,
+    alsoPrefers: ["magic_circle", "dispel_magic", "shield"],
+  });
+  const { refused, text } = await table.call("start_battle", {
+    battleId: "battle:magic-circle",
+    initiativeMode: "direct",
+    companionAdmissions: [],
+    initialCombatants: [
+      {
+        kind: "characterSession",
+        characterId: `character:draft%3A${WIZARD}`,
+        combatantId: WIZARD,
+        initiative: 20,
+        ammunitionStocks: [],
+      },
+      {
+        kind: "statBlock",
+        statBlockId: "stat_block_satyr",
+        combatantId: SATYR,
+        initiative: 10,
+        ammunitionStocks: [],
+        admissionSource: { kind: "encounterParticipant" },
+      },
+    ],
+  });
+  if (refused) throw new Error(text);
+}
+
+/** Says who is inside: a regular host in the act's subject, a ChatGPT host in the argument it asks for. */
+async function reportsInside(
+  surface: Surface,
+  table: Table,
+  ids: readonly string[],
+) {
+  const act = (await table.acts()).find(casts(REPORT));
+  if (surface === "regular") {
+    const subject = { ...act?.subject, insideIds: ids };
+    return table.played("resolve_battle_act", { subject });
+  }
+  const [tool] = act?.routing?.tools ?? [];
+  expect(act?.requiredArguments).toEqual(["memberIds"]);
+  return table.played(tool ?? "", { ...act?.arguments, memberIds: ids });
+}
+
+const EndedSchema = Schema.Struct({
+  operation: Schema.Struct({
+    result: Schema.Struct({
+      leftToTable: Schema.optionalKey(
+        Schema.Struct({ effects: Schema.Array(JsonSchema) }),
+      ),
+    }),
+  }),
+});
+
+/** Ends the battle, and gives the effects that the table goes on tracking. */
+async function endsBattle(table: Table) {
+  const { refused, text, json } = await table.call("end_battle", {});
+  if (refused) throw new Error(`end_battle: ${text}`);
+  return Schema.decodeUnknownSync(EndedSchema)(json).operation.result
+    .leftToTable?.effects;
 }
 
 /** The Satyr attacks the Wizard, and what its attack roll is made with. */
@@ -126,7 +181,7 @@ async function satyrAttacks(table: Table, outcome: Answer) {
   const questions: Json[] = [];
   const played = await table.act(casts("Hooves"), [
     noting(questions),
-    attacksFrom(CASTER, 5),
+    attacksFrom(WIZARD, 5),
     outcome,
   ]);
   const roll = questions.find(({ kind }) => kind === "attackRoll");
@@ -152,11 +207,6 @@ async function refusesEach(table: Table, act: string, wrongs: WrongAnswers) {
   }
   return open;
 }
-
-const cancels = (table: Table) =>
-  table.call("cancel_battle_action", {
-    expectedSelectionId: "battle-action-selection:1",
-  });
 
 const WRONG_CIRCLES: WrongAnswers = [
   [
@@ -184,7 +234,7 @@ const WRONG_CIRCLES: WrongAnswers = [
   [drawsTheCircle({ direction: "sideways" }), "INVALID_ARGUMENTS"],
   [drawsTheCircle({ insideIds: ["nobody"] }), "must be in the battle"],
   [
-    drawsTheCircle({ insideIds: [CASTER, CASTER] }),
+    drawsTheCircle({ insideIds: [WIZARD, WIZARD] }),
     "inside a warded area once",
   ],
   [drawsTheCircle({ kind: "selfEmanationArea" }), "INVALID_ARGUMENTS"],
@@ -202,18 +252,18 @@ const succeeds = (targetId: string) => ({
 const ONLY_ITS_OUTCOME =
   "A crossing save takes one saving throw outcome, of the crossing creature.";
 const WRONG_SAVES: WrongAnswers = [
-  [savesOf([succeeds(CASTER)]), ONLY_ITS_OUTCOME],
-  [savesOf([succeeds(SATYR), succeeds(CASTER)]), ONLY_ITS_OUTCOME],
+  [savesOf([succeeds(WIZARD)]), ONLY_ITS_OUTCOME],
+  [savesOf([succeeds(SATYR), succeeds(WIZARD)]), ONLY_ITS_OUTCOME],
   [savesOf([]), ONLY_ITS_OUTCOME],
 ];
 
-// .references/srd-5.2.1/spells.md, "Magic Circle". Each play casts for ten turns.
 describe.each(SURFACES)(
   "Magic Circle on the %s surface",
-  { timeout: 30_000 },
+  { timeout: 120_000 },
   (surface) => {
     it("is begun at the level of each slot, and the acts tell them apart", async () => {
-      await Table.play(surface, magicCircleWizardAndSatyr(), async (table) => {
+      await Table.open(surface, async (table) => {
+        await startsBattle(table);
         const starts = (await table.acts()).filter(casts("Magic Circle"));
         expect(starts.map(({ summary }) => summary)).toEqual(
           [3, 4, 5].map(startsAt),
@@ -222,11 +272,12 @@ describe.each(SURFACES)(
     });
 
     it("hampers a creature outside it, through Shield, and after that creature crosses", async () => {
-      await Table.play(surface, magicCircleWizardAndSatyr(), async (table) => {
+      await Table.open(surface, async (table) => {
+        await startsBattle(table);
         await castsTheCircle(table, { insideIds: [] });
         expect(await summaries(table)).toContain(reports("in", "none"));
-        await table.reportCreatures(casts(REPORT), "insideIds", [CASTER]);
-        expect(await summaries(table)).toContain(reports("in", CASTER));
+        await reportsInside(surface, table, [WIZARD]);
+        expect(await summaries(table)).toContain(reports("in", WIZARD));
 
         await table.endTurn();
         // The 14 hits the Wizard; with Shield it misses.
@@ -238,14 +289,14 @@ describe.each(SURFACES)(
           "castTriggeredReactionSpell",
           [],
         );
-        expect(hitPointsOf(shielded, CASTER)).toBe(hitPointsOf(hit, CASTER));
+        expect(hitPointsOf(shielded, WIZARD)).toBe(hitPointsOf(hit, WIZARD));
 
         await table.act(casts(CROSSING), [failsSave(SATYR)]);
         expect(await summaries(table)).toContain(CROSSING);
         await table.act(casts(CROSSING), [succeedsOnSave(SATYR)]);
         expect(await summaries(table)).not.toContain(CROSSING);
         expect(await summaries(table)).toContain(
-          reports("in", `${CASTER}, ${SATYR}`),
+          reports("in", `${WIZARD}, ${SATYR}`),
         );
 
         await roundPasses(table);
@@ -253,15 +304,17 @@ describe.each(SURFACES)(
           "disadvantage",
         );
         await table.endTurn();
-        await dispelsTheCircle(table);
+        await table.act(casts("Use Dispel Magic."), [choosesTheCircle]);
+        expect((await summaries(table)).join()).not.toContain(CIRCLE);
         await table.endTurn();
         expect((await satyrAttacks(table, misses)).rollMode).toBe("normal");
-        await table.goesOn();
+        expect(await endsBattle(table)).toBeUndefined();
       });
     });
 
     it("cast in reverse, holds a creature that can try to leave on another's turn", async () => {
-      await Table.play(surface, magicCircleWizardAndSatyr(), async (table) => {
+      await Table.open(surface, async (table) => {
+        await startsBattle(table);
         await castsTheCircle(table, {
           direction: "keepsIn",
           insideIds: [SATYR],
@@ -277,16 +330,26 @@ describe.each(SURFACES)(
         await table.endTurn();
         expect((await satyrAttacks(table, misses)).rollMode).toBe("normal");
         await table.endTurn();
-        await dispelsTheCircle(table);
-        await table.goesOn();
+        // The circle lasts an hour, so the table takes over the rest of it.
+        expect(await endsBattle(table)).toMatchObject([
+          {
+            name: "Magic Circle",
+            on: { combatantId: WIZARD },
+            from: { combatantId: WIZARD },
+            timeLeft: expect.stringMatching(/^59 minutes/),
+          },
+        ]);
       });
     });
 
     it("refuses each wrong circle, and the cast can be cancelled", async () => {
-      await Table.play(surface, magicCircleWizardAndSatyr(), async (table) => {
+      await Table.open(surface, async (table) => {
+        await startsBattle(table);
         await castsForTenTurns(table);
         await refusesEach(table, FINISH, WRONG_CIRCLES);
-        const { refused, text } = await cancels(table);
+        const { refused, text } = await table.call("cancel_battle_action", {
+          expectedSelectionId: "battle-action-selection:1",
+        });
         expect(refused, text).toBe(false);
         expect(await summaries(table)).toContain(FINISH);
         // The turn ends without the circle, and with it the casting.
@@ -295,34 +358,29 @@ describe.each(SURFACES)(
     });
 
     it("refuses each wrong report and crossing save, and the battle goes on", async () => {
-      await Table.play(surface, magicCircleWizardAndSatyr(), async (table) => {
+      await Table.open(surface, async (table) => {
+        await startsBattle(table);
         await castsTheCircle(table);
         for (const [ids, message] of [
           [["nobody"], "must be in the battle"],
           [[SATYR, SATYR], "inside a warded area once"],
         ] as const) {
-          const reported = await table.reportCreatures(
-            casts(REPORT),
-            "insideIds",
-            ids,
-          );
+          const reported = await reportsInside(surface, table, ids);
           expect(reported.operation.result.result).toMatchObject({
             tag: "invalid",
             message: expect.stringContaining(message),
           });
         }
-        expect(await summaries(table)).toContain(reports("in", CASTER));
+        expect(await summaries(table)).toContain(reports("in", WIZARD));
 
         const open = await refusesEach(table, CROSSING, WRONG_SAVES);
         // The creature has chosen to cross, so its save can't be taken back.
-        const { text } = await table.call("read_battle_state", {});
-        expect(text).not.toContain("cancel_battle_action");
-        expect((await cancels(table)).refused).toBe(true);
+        await cannotCancel(table);
         await table.settle(open, [failsSave(SATYR)]);
-        await roundPasses(table);
-        await dispelsTheCircle(table);
         await table.goesOn();
       });
     });
   },
 );
+
+playsGoOnRecord(import.meta.filename);

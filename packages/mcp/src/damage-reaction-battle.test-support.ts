@@ -13,14 +13,11 @@ import { barbarianLevelPathScenario } from "../../character-creation-runtime/src
 import {
   CLASS_CANTRIP_CHOICE_KEY,
   EQUIPMENT_PURCHASE_CHOICE_KEY,
-  WIZARD_PREPARED_SPELL_CHOICE_KEY,
-  WIZARD_SPELLBOOK_CHOICE_KEY,
 } from "../../character-creation-runtime/src/phase1-manifest.ts";
 import {
   classUnitId,
   creationChoiceOptionId,
   finalizeCharacterDraft,
-  type UnitChoiceKey,
 } from "../../character-creation-runtime/src/index.ts";
 import {
   completeSupportedProgressionDraft,
@@ -155,46 +152,6 @@ const satyr = (initiative: number) =>
     initiative,
     srdStatBlock(statBlockId("stat_block_satyr")),
   );
-
-const wizardChoice = (choiceKey: UnitChoiceKey) =>
-  classChoice(unitId("class_wizard"), choiceKey);
-
-/** A Wizard 9 with Magic Circle, Dispel Magic and Shield, on its turn before a Satyr's. */
-export const magicCircleWizardAndSatyr = () =>
-  battleOf({
-    battleIdText: "battle:magic-circle",
-    characters: [
-      characterSheet({
-        characterIdText: "character:caster",
-        combatantId: combatantId(CASTER),
-        build: createClassLevelPathBuild(
-          {
-            ...wizardLevelPathScenario,
-            levels: {
-              ...wizardLevelPathScenario.levels,
-              9: {
-                choices: [
-                  wizardChoice(WIZARD_SPELLBOOK_CHOICE_KEY)([
-                    "magic_circle",
-                    "cone_of_cold",
-                  ]),
-                  wizardChoice(WIZARD_PREPARED_SPELL_CHOICE_KEY)([
-                    "magic_circle",
-                    "dispel_magic",
-                  ]),
-                ],
-              },
-            },
-          },
-          unitLibrary,
-          9,
-        ),
-        initiative: 20,
-        unitLibrary,
-      }),
-    ],
-    monsters: [satyr(1)],
-  });
 
 /** A Fighter 10 with a Longsword and Tactical Master beside a Berserker 10. */
 export const tacticalMasterAndBerserker = () =>
