@@ -37,3 +37,19 @@ On base `baca2197f`, the existing ESLint invocation over the repository complete
 The focused fixture check passes on both linters. Run `pnpm exec node scripts/lint-migration/fixtures/check.mjs <oxlint-executable> <tools-directory>`. The second argument must contain the installed backend package because Oxlint resolves that dependency from its working directory. The check verifies one violation in the invalid source, none in the valid source, and no violation after disabling the rule on each linter. This proves the fixture observes enforcement of that rule. It does not prove equivalence for other rules.
 
 For effective rule inventories, run `pnpm exec node scripts/lint-migration/inventory.mjs <source-files...>`. It records ESLint's resolved rules, parser options and inline suppression policy for each supplied path. One sample per package is a starting point only, since overrides vary by file. The first sampled App, MCP, Surface and Battle Runtime files enabled 51, 31, 30 and 31 rules respectively. These counts describe effective rule entries on those paths and do not measure behavioral equivalence.
+
+## Runnable candidate comparison
+
+After fixing plugin paths and backend discovery, both tools completed on base `baca2197f` with the experiment additions. ESLint reported 3,590 files and zero diagnostics. The candidate Oxlint configuration reported 3,656 files and 358 diagnostics. The counts are each tool's reported inventory, not a verified identical set of files. This mismatch blocks an equivalence claim.
+
+| Candidate diagnostic  | Count |
+| --------------------- | ----- |
+| no-require-imports    | 308   |
+| no-explicit-any       | 20    |
+| prefer-const          | 17    |
+| no-empty-object-type  | 6     |
+| no-unused-vars        | 5     |
+| double-assertion      | 1     |
+| no-unused-expressions | 1     |
+
+These diagnostics require classification before enforcement changes. In particular, applying TypeScript recommendations to CommonJS tooling appears to account for much of the difference. The candidate owner received the full report for scope correction. Some explicit file overrides, including empty object types, also require preservation. This run proves the candidate can execute with its native backend and that a direct switch would change accepted code. It does not complete the policy matrix, fix comparison or all rule fixtures requested by issue #1636. That issue must remain open.

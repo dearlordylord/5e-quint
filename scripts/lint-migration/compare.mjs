@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { writeFileSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 
 // This experiment never changes the enforced lint configuration.
 const [candidateConfig, oxlint, destination = "/tmp/dnd-lint-comparison.json"] =
@@ -27,6 +28,9 @@ const run = (command, args) => {
 };
 const lock = run("scripts/assert-resource-lock.sh", ["broad"]);
 if (lock.status !== 0) throw new Error(lock.stderr);
+const candidateSha256 = createHash("sha256")
+  .update(readFileSync(candidateConfig))
+  .digest("hex");
 const revision = run("git", ["rev-parse", "HEAD"]);
 const dirty = run("git", ["status", "--porcelain"]);
 const versions = {
@@ -44,7 +48,19 @@ const candidate = run(oxlint, [
 ]);
 writeFileSync(
   destination,
-  JSON.stringify({ revision, dirty, versions, eslint, candidate }, null, 2),
+  JSON.stringify(
+    {
+      revision,
+      dirty,
+      candidateConfig,
+      candidateSha256,
+      versions,
+      eslint,
+      candidate,
+    },
+    null,
+    2,
+  ),
 );
 console.log(destination);
 if (
