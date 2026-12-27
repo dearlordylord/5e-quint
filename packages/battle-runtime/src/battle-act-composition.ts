@@ -503,9 +503,10 @@ function withWeaponChangeSummary(
   text: Pick<AvailableBattleAct, "label" | "summary" | "presentation">,
 ): Pick<AvailableBattleAct, "label" | "summary" | "presentation"> {
   if (
-    subject.tag !== "action" ||
     !("weaponChange" in subject) ||
-    subject.weaponChange === undefined
+    subject.weaponChange === undefined ||
+    (subject.tag === "runtimeCommand" &&
+      subject.command !== "changeWeaponAfterAttack")
   )
     return text;
   const change = subject.weaponChange;
@@ -520,11 +521,23 @@ function withWeaponChangeSummary(
       ...text,
       presentation: { kind: "presentationIssue", issue: name.failure },
     };
+  const phrase = weaponChangePhrase(
+    state,
+    subject.actorId,
+    change,
+    name.success,
+  );
+  if (subject.tag === "runtimeCommand")
+    return {
+      ...text,
+      label: phrase,
+      summary: `${phrase} after the attack.`,
+    };
   const before =
     subject.action === "attack" ? "the attack" : "the Unarmed Strike";
   return {
     ...text,
-    summary: `${text.summary} ${weaponChangeSentence(state, subject.actorId, change, name.success, before)}`,
+    summary: `${text.summary} ${phrase} before ${before}.`,
   };
 }
 
@@ -548,18 +561,17 @@ function changedWeaponPresentationName(
     : attackActionOptionPresentationName(state, context, actorId, weapon);
 }
 
-function weaponChangeSentence(
+function weaponChangePhrase(
   state: BattleState,
   actorId: CombatantId,
   change: AttackWeaponChange,
   name: string,
-  before: string,
 ): string {
   if (change.kind !== "equip")
-    return `${change.kind === "stow" ? "Stow" : "Drop"} ${heldWeaponChangeName(state, actorId, change.objectId, name)} before ${before}.`;
+    return `${change.kind === "stow" ? "Stow" : "Drop"} ${heldWeaponChangeName(state, actorId, change.objectId, name)}`;
   const hand = change.slot === "offWeapon" ? "off" : "main";
   const source = equipWeaponSourcePhrase(state, actorId, change.objectId, name);
-  return `${source} in the ${hand} hand before ${before}.`;
+  return `${source} in the ${hand} hand`;
 }
 
 function heldWeaponChangeName(
