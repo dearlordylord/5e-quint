@@ -374,7 +374,9 @@ describe.each(SURFACES)(
           const takesSmite: Answer = (hole) =>
             hole.kind === "triggeredUseDecision" ? { value: "use" } : undefined;
           const smites = await table.act(
-            ({ summary }) => summary === "Take the Attack action with Dagger.",
+            ({ summary }) =>
+              summary ===
+              "Take the Attack action with Dagger. Draw the carried Dagger and equip it in the main hand before the attack.",
             [
               noting(questions),
               attacksFrom(OGRE, 5),

@@ -514,12 +514,24 @@ describe("battle runtime: thrown weapon attacks", () => {
       );
 
     expect(summariesAfter("stow")).toEqual([
-      "Take the Attack action by throwing Dagger.",
-      "Take the Attack action with Unarmed Strike.",
+      "Take the Attack action by throwing Dagger. Stow Dagger held in the main hand before the attack.",
+      "Take the Attack action with Unarmed Strike. Stow Dagger held in the main hand before the attack.",
     ]);
     expect(summariesAfter("drop")).toEqual([
-      "Take the Attack action with Unarmed Strike.",
+      "Take the Attack action with Unarmed Strike. Drop Dagger held in the main hand before the attack.",
     ]);
+    expect(
+      acts.filter(
+        ({ subject }) =>
+          subject.tag === "action" &&
+          subject.action === "attack" &&
+          "weaponChange" in subject &&
+          subject.weaponChange?.kind === "drop" &&
+          subject.weaponChange.objectId === mainDaggerId &&
+          "weaponDelivery" in subject &&
+          subject.weaponDelivery === "thrown",
+      ),
+    ).toHaveLength(0);
   });
 
   test("a thrown Dagger lands at the table's position on a hit, out of the hand, and its owner can pick it up", () => {

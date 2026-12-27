@@ -896,7 +896,8 @@ def RuleSet.spares (rs : RuleSet) (ctx : Ctx) (d : Creature) (half : Bool) : Boo
 
 /-- Is it a cantrip of somebody whose cantrips do not miss altogether? -/
 def RuleSet.potent (rs : RuleSet) (ctx : Ctx) (c : Creature) : Bool :=
-  ctx.facts.magic == .cantrip && 0 < (rs.contribution c).potent
+  ctx.facts.magic == .cantrip && 0 < (rs.contribution c).potent &&
+    (match ctx.facts.castTargeting with | some (.creatures ..) => true | _ => false)
 
 /-- SRD "Potent Cantrip": damage that the guard keeps from happening, but half of it does. -/
 def RuleSet.grazes (rs : RuleSet) (s : State) (ctx : Ctx) (c : Creature) (i : Instr) : Bool :=
@@ -1150,7 +1151,7 @@ def reaction (s : State) (ctx : Ctx) (r : CreatureId) (spec : ReactionSpec) (fac
   -- Of damage that others have made less it is what is left.
   .proc { source := s.causer r spec.onBehalf, damage := (ctx.pending.map (·.taken)).getD ctx.damage
           tested := if spec.trigger = .checkFailed ∨ spec.trigger = .saveFailed then ctx.tested else none
-          facts := { facts with magic := spec.magic, school := none, level := s.sprung r spec, answers := some spec.trigger, stake := stakes spec.body, slot := if spec.magic.casts then spec.cost.resource.bind (·.1.slotLevel) else none,
+          facts := { facts with castTargeting := none, magic := spec.magic, school := none, level := s.sprung r spec, answers := some spec.trigger, stake := stakes spec.body, slot := if spec.magic.casts then spec.cost.resource.bind (·.1.slotLevel) else none,
                                 attack := spec.wielded ctx facts }
           target := match spec.aim with
             | .self | .each _ => r | .source => ctx.source | .target => ctx.target | .bearer k => (s.bearer r k).getD r } spec.body
@@ -1192,7 +1193,7 @@ def consequences (s : State) (ctx : Ctx) (r : CreatureId) (spec : ReactionSpec) 
 def response (s : State) (ctx : Ctx) (r : CreatureId) (spec : ReactionSpec) (facts : Facts) : Frame :=
   match spec.aim with
   | .each who => .volley r spec.shared (s.everybody { ctx with facts } r spec who)
-      { facts with magic := spec.magic, school := none, level := s.sprung r spec, attack := ctx.facts.attack, stake := stakes spec.body } spec.body
+      { facts with castTargeting := none, magic := spec.magic, school := none, level := s.sprung r spec, attack := ctx.facts.attack, stake := stakes spec.body } spec.body
   | _ => reaction s ctx r spec facts
 
 /-- In roster order, but the source of what has happened comes last. So it decides about its own roll
@@ -1745,7 +1746,8 @@ def Op.extends : Op → Bool
 
 /-- What the player says, with the attack that the action itself prescribes, and what sort of thing it is. -/
 def ActionSpec.told (spec : ActionSpec) (facts : Facts) : Facts :=
-  { facts with attack := spec.attack.getD facts.attack, magic := spec.magic, school := spec.school, level := spec.magic.level, answers := none, stake := stakes spec.body,
+  { facts with castTargeting := if spec.magic.casts then some (spec.castTargeting.getD spec.targeting) else none,
+               attack := spec.attack.getD facts.attack, magic := spec.magic, school := spec.school, level := spec.magic.level, answers := none, stake := stakes spec.body,
                slot := if spec.magic.casts then spec.cost.resource.bind (·.1.slotLevel) else none }
 
 /-- The whole price of an action. An owed attack is paid with one that may be this attack. -/

@@ -12,9 +12,17 @@ def direct(node, rule):
         record.map("attachment", node["attachment"], rule)
     else:
         targeting = record.map("attachment", node["attachment"], rule)
+    rule.direct_cast_attachments.append(targeting)
+    weapon_substitution = [e.kind for e in node.get("effects", [])] == ["make_weapon_attack"]
+    if (rule.cast_targeting is not None or weapon_substitution) and any(
+            attachment != targeting for attachment in rule.direct_cast_attachments):
+        raise Missing("cast:conflicting-attachment")
     if not node.get("effects"):
         raise Missing("content:no effects", "the record says that something happens and not what")
     if [e.kind for e in node["effects"]] == ["make_weapon_attack"]:
+        if rule.cast_targeting is not None and rule.cast_targeting != targeting:
+            raise Missing("cast:conflicting-attachment")
+        rule.cast_targeting = targeting
         return spell_strike(node["effects"][0], rule)
     if "occupantDispositionFilter" in node["attachment"]:
         return targeting and ward(node, rule)

@@ -18,9 +18,5 @@
   "move by-fly",
   "dash",
   "move by-fly"
- ],
- "known": {
-  "finding": "F111",
-  "says": "at input 3 \"move by-fly\": TS [rejected: not-available] Lean [accepted; turn.movement: 60 -> 55]"
- }
+ ]
 }
