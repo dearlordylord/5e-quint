@@ -29,8 +29,8 @@ try {
         if (result.finished) { own.finished = true; break; }
       }
       own.committedCommands = duel.steps.length;
-      own.adopted = duel.battle.acceptedFold.value.counts;
-      own.uncovered = duel.battle.acceptedFold.value.uncovered;
+      own.adopted = duel.battle.acceptedFold.value.reaction.counts;
+      own.uncovered = duel.battle.acceptedFold.value.reaction.uncovered;
       own.inputs = duel.inputs;
       for (const key of Object.keys(receipt.adopted)) receipt.adopted[key] += own.adopted[key];
       for (const [reason, count] of Object.entries(own.uncovered)) receipt.uncovered[reason] = (receipt.uncovered[reason] ?? 0) + count;

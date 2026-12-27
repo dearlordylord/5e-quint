@@ -1,0 +1,8 @@
+{
+  "about": "Unqualified law6 fixture: level1 Second Wind, independent allowance2/cost1; no rests, Tactical Mind, attacks or damage. Execute only after the real accepted-fold integration lands.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter1", "init": 25, "hp": 5, "with": {"content": true, "features": ["second-wind"]}},
+    {"id": "goblin", "sheet": "goblin", "init": 5}
+  ],
+  "inputs": ["second-wind", "dice 1", "end", "end", "second-wind", "dice 1", "end", "end", "second-wind"]
+}
