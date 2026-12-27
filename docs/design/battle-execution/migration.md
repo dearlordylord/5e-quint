@@ -4,7 +4,9 @@
 
 ## Current frontier
 
-**Migration is paused.** After [the Core comparison](README.md#does-every-operation-need-a-command), [#1694](https://github.com/dearlordylord/5e-quint/issues/1694) tests one hit against the real engine in isolation. When migration resumes, first consider retiring the duplicate direct Runtime API. If it stays, [#1691](https://github.com/dearlordylord/5e-quint/issues/1691) must account for its [dependence on the payment checkpoint](#phase-1-transaction-review). Track [the Peerless Aim failure](https://github.com/dearlordylord/5e-quint/issues/1692) before [#1677](https://github.com/dearlordylord/5e-quint/issues/1677) assesses readiness.
+**Migration is paused.** [#1694](https://github.com/dearlordylord/5e-quint/issues/1694) showed that [the old caller can still prevent End Turn](README.md#who-still-owns-the-spell) after the new one has applied damage and paid. [#1701](https://github.com/dearlordylord/5e-quint/issues/1701) tests one owner from the initial attack through the next legal action, in isolation.
+
+When migration resumes, first consider retiring the duplicate direct Runtime API. If it stays, [#1691](https://github.com/dearlordylord/5e-quint/issues/1691) must account for its [dependence on the payment checkpoint](#phase-1-transaction-review). Track [the Peerless Aim failure](https://github.com/dearlordylord/5e-quint/issues/1692) before [#1677](https://github.com/dearlordylord/5e-quint/issues/1677) assesses readiness.
 
 Both initial cast entries and the readied release still use the existing implementation in production. Only the isolated prototype crosses between implementations. Remove each adapter when both sides use the same call protocol. Compare against current master and record the decision in [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) before switching. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) remains proposed. [ADR 0009](../../adr/0009-battle-continuation-checkpoints-and-frontiers.md) and [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md) govern the current engine.
 

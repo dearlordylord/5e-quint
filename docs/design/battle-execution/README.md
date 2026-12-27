@@ -6,7 +6,7 @@
 
 **Working decision after [#1693](https://github.com/dearlordylord/5e-quint/issues/1693).** Use synchronous TypeScript generators. A procedure delegates with `yield*` and [asks Runtime only for external input](#does-every-operation-need-a-command). Read current facts and apply changes through ordinary operations bound to the relevant creatures. The same approach [worked for a ritual outside Battle](#who-validates-a-ritual-answer).
 
-**Next step.** [Resolve one hit in isolation against the real engine](https://github.com/dearlordylord/5e-quint/issues/1694). Can the target lose HP once while the spell gets back only [its own dice](#which-dice-survive-a-hit)? Check this before resuming migration.
+**Latest test.** [A marked target and a leaping orb](#which-dice-survive-a-hit) exposed two missing damage sources in production. The isolated comparison also [lost the ability to end the turn](#who-still-owns-the-spell) even when HP and costs were right. The [next implementation step](https://github.com/dearlordylord/5e-quint/issues/1701) starts at the offered cast and checks the next legal action after settlement.
 
 Both standalone designs reproduced [all three Counterspell outcomes](#nested-counterspell). The [migration review](migration.md#current-frontier) leaves the direct Runtime API question for later. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) remains proposed.
 
@@ -268,12 +268,47 @@ The same fixed-dice projection handled Hex and Hunter's Mark without changes to 
 
 ### Which dice survive a hit?
 
-Two separate probes exposed different information needs.
+A Wizard 1/Ranger 1 cast Hunter’s Mark on a Ranger who marked a Skeleton. On the next turn, Chromatic Orb hit the Ranger. Battle admitted the prepared characters and both casts. The [mark lookup](https://github.com/dearlordylord/5e-quint/blob/c9f612d2a5/packages/battle-runtime/src/battle-reducer/damage-helpers.ts) also recognized a renamed mark. Changing attacker or target or ending Concentration removed its 1d6 Force contribution.
 
-- **The effect owner needs the source.** After real casts on prepared fixtures, [the existing query](../../../packages/battle-runtime/src/battle-reducer/damage-helpers.ts) found the attacker's mark on that target. Changing attacker or target, or ending Concentration, removed the contribution. With Hunter's Mark, the base hit and the mark each contributed 3 Force damage. The host could tell them apart because it kept the effect references alongside the ordered parts. The parts alone lost that information. This probe assumed a hit and recorded the damage without writing Runtime HP.
-- **The spell needs its own faces.** In a synthetic hit, `[1, 2, 3]` and `[2, 2, 2]` both dealt 6 plus another source's 3. Only the second roll allows an Orb leap. Returning a copy of the primary faces after a single combined hit preserved the distinction across a Concentration save. The caller never received the extra faces. This version copies faces even when the caller discards them.
+Two production bugs lose damage after eligibility is established.
 
-[#1694](https://github.com/dearlordylord/5e-quint/issues/1694) brings these two requirements together with a real HP change. A source reference used to apply an effect need not become part of the spell's return value.
+- [#1699](https://github.com/dearlordylord/5e-quint/issues/1699) skips the Force die. Orb rolls of `[1,2,3]` and `[2,2,2]` both led straight to a DC 10 Concentration save for 6 damage. The Ranger stayed at 24 HP until the answer, then fell to 18.
+- [#1660](https://github.com/dearlordylord/5e-quint/issues/1660) skips Conjure Minor Elementals’ damage type choice and 2d8. Separate initial casts asked only for Orb’s 4d8 Thunder against both reported Emanation members and the creature outside.
+
+Only the second 3d8 roll offered a leap. The Skeleton still needed a range ruling. Reporting 30 feet allowed the attack. Until that attack missed, the caster still had an Action and only the mark’s slot was spent. Without a leap, Orb consumed the Action and second slot immediately after the save.
+
+The [#1694](https://github.com/dearlordylord/5e-quint/issues/1694) design keeps each effect’s reference alongside its damage until Core combines amounts by type. The caller receives damage dealt and Orb’s own faces. Only those faces can form a pair.
+
+With an extra 3, both rolls left the Ranger at 15 HP after the save. Only the Ranger's own mark on the Skeleton ended on failure. The attacker's mark stayed active. Both 6 and 9 damage require DC 10, so checking that number alone would have missed the omission. A second example dealt 21 plus 2. This raised the DC from 10 to 11 before HP changed.
+
+### What did a new source of damage force us to change?
+
+A second implementer tried a confirmed hit inside Conjure Minor Elementals. The mark prototype asked for Orb's dice first. It was already too late to ask which damage type the caster wanted for the extra dice.
+
+The shared procedure had to move the decision ahead of the first roll and let it ask its own questions.
+
+```ts
+const extras = yield * ops.extras();
+const own = yield * roll(attacker, primary, base);
+```
+
+The [existing decision](https://github.com/dearlordylord/5e-quint/blob/c9f612d2a5/packages/battle-runtime/src/battle-reducer/spell-emanation-target-damage.ts#L201-L218) already knew which marks, Emanations and curses applied. Its adapter collected the answers locally. The driver and the procedure that applied damage stayed unchanged.
+
+The caster chose Acid and dealt 19 Thunder plus 7 Acid. We reused the resulting world for an assumed hit on a second member of the Emanation. The caster chose Cold and dealt 16 Thunder plus 13 Cold. Orb kept Thunder. Outside the area or after Concentration ended, the first hit dealt just 19. Choosing Acid for both sources in a separate cast still kept their dice separate. This did not test an uninterrupted chain of two successful attacks.
+
+### Who still owns the spell?
+
+The first comparison started with the state at the old damage question. The new caller applied the hit and spent the right resources, but the engine offered no End Turn. The old caller still owned a pending action. A second owner cannot safely take over just because the state contains the right HP.
+
+Starting from the original world required another step. The existing resolver established a legal initial hit in a separate control. The initial state alone lost `attackRollMadeThisTurn`. The candidate recorded that attack using the existing helper. Every field then matched the control except which procedure was pending.
+
+The shared hit procedure asked for the rolls and save and returned the spell's own faces. The outer cast alone could spend the slot and Action. With a pair, it rejected a target without the leap range fact, accepted the correction and continued through a miss. With or without a leap, both save outcomes allowed a discovered End Turn through the transaction API. [The next step](https://github.com/dearlordylord/5e-quint/issues/1701) is to execute the first attack itself and handle a successful leap. Only then can we tell whether the new owner carries forward everything that happened without borrowing facts from a control.
+
+### Which answers can travel together?
+
+Two casts using the same battle ID, creatures, dice and previous answers accepted one another's replies in the prototype. A renamed mark even produced the same retained mechanics. The corrected driver took identifiers for the invocation and immutable starting snapshot from the caller. It rejected a foreign reply and accepted the correction. Independent production code still has to own that binding.
+
+A separate synthetic test let two creatures answer independent saves in either order. One bad answer left the other creature's accepted answer intact. A group of three identical questions to one owner still needed three distinct request identities. The driver had to remember which member each answer satisfied. Only the procedure knew whether the combined outcome required another question. The synthetic test did not exercise production damage sharing.
 
 ## Why does the engine reject an answer to its own question?
 

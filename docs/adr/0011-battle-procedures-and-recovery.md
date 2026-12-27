@@ -41,6 +41,12 @@ Minor Elementals doesn't count. Core collects the contributions for this hit,
 applies the combined damage once and returns the orb's dice to the caller.
 Neither spell needs direct access to the target's HP.
 
+The shared hit procedure asks which effects apply before rolling damage.
+An effect may need a choice at that point. For example, the caster chooses
+the damage type for Conjure Minor Elementals on each eligible hit. The
+orb keeps its original damage type across hits. Runtime has no
+rule about the order of these choices.
+
 A procedure keeps settled choices and rolls in local variables. It reads
 changeable facts when the rules require them. After Shield resolves, the
 attack compares its original roll with the target's current Armor Class.
@@ -65,8 +71,8 @@ The [Core trials](../design/battle-execution/README.md#alternative-considered--t
 also tried sending reads and writes through the interpreter. A shared
 handler could observe the input and result of each operation. Even a
 local AC read then required a command and a return through the driver.
-Both designs
-could show exactly when a caster spent a Reaction but kept a spell slot.
+Both designs could show exactly when a caster spent a Reaction but
+kept a spell slot.
 We would add a new kind of request if an operation needs handling across
 procedures that its domain owner cannot provide.
 
@@ -93,13 +99,25 @@ derives the question the table sees (the Hole) from that request. It keeps
 any answer (fill) supplied in advance out of reach until the procedure asks
 for it and Runtime accepts it. A rejected fill leaves the same question open.
 
-Check that the reply belongs to this branch and this request before
-asking the domain procedure to check its value. Two branches can ask the
-same creature the same question at the same position. Within one attempt,
-use the result of a successful check directly. For example, if advancing
-a ritual returns the updated character sheet, the procedure uses that
-sheet without advancing the ritual a second time. The prepared result
-stays local to this attempt.
+Runtime binds each request to the particular call and its immutable
+starting state. Two casts in one battle can have the same participants,
+rolls and next question. Those facts cannot identify which cast may use
+the answer. Check the call, branch and request before validating the
+value. If a save belongs to a different call, fail restoration without
+replacing the current game. If an answer belongs to a different call,
+keep the current question open.
+
+A procedure can ask for a set of independent facts together. For example,
+two creatures may each owe a save. The table can answer either first.
+Runtime retains which answer belongs to which request. A rejected second
+answer leaves the first intact. Resume the procedure when all required
+answers arrive. If one result determines whether to ask the next question,
+use two successive calls.
+
+Within one attempt, use the result of a successful check directly.
+For example, if advancing a ritual returns the updated character sheet,
+the procedure uses that sheet without advancing the ritual a second
+time. The prepared result stays local to this attempt.
 
 For replay, Runtime would keep the initial transaction snapshot and an
 ordered record of accepted operations. The record must identify the chosen
@@ -149,10 +167,15 @@ expected outcomes. Only one implementation can ask the table or commit
 changes for a given call. Switch at the procedure boundary and remove
 the replaced path.
 
-Runtime owns the transaction across old and new calls.
-An unfinished old procedure keeps its
-existing checkpoint. When it returns, the caller needs its result and the
-world it left behind. How to reconstruct the caller without applying the
+Runtime owns the transaction across old and new calls. Assign one owner
+before a procedure starts. When a [test caller](../design/battle-execution/README.md#who-still-owns-the-spell)
+took over an old damage question, the hit and payment succeeded but the
+old pending action prevented End Turn. Include the next legal action in
+each comparison.
+
+An unfinished old procedure keeps its existing checkpoint. When it
+returns, the caller needs its result and the world it left behind.
+How to reconstruct the caller without applying the
 nested changes twice is the first open implementation question. Test both
 call directions and a second crossing while the outer call waits. Stop if
 two paths can commit the same consequence.
