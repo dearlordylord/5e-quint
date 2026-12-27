@@ -19,7 +19,6 @@ import { endsReaction, type Handling } from "./handling.test-support.ts";
 import {
   askedSight,
   damageReactionFacts,
-  hearsAndUnderstands,
   knownWilling,
   spellTargetFact,
 } from "./target-facts.test-support.ts";
@@ -81,9 +80,9 @@ function listFacts(
     ...(question.requiresKnownWillingTargets === true && target !== CASTER
       ? [knownWilling(request, target)]
       : []),
-    ...(question.requiresTargetsHearAndUnderstandCaster === true
-      ? [hearsAndUnderstands(request, target)]
-      : []),
+    ...(question.targetHearingFactRequest === undefined
+      ? []
+      : [{ ...question.targetHearingFactRequest, targetId: target }]),
     ...sphereFacts(question, target),
   ];
 }

@@ -4315,8 +4315,12 @@ const BattleHolePayloadMembers = [
       }),
     ),
     requiresKnownWillingTargets: Schema.optionalKey(Schema.Literal(true)),
-    requiresTargetsHearAndUnderstandCaster: Schema.optionalKey(
-      Schema.Literal(true),
+    targetHearingFactRequest: Schema.optionalKey(
+      Schema.Struct({
+        kind: Schema.Literal("spellTargetHearsAndUnderstandsCaster"),
+        casterId: CombatantId,
+        sourceProcedureRef: BattleProcedureExecutionRef,
+      }),
     ),
     requiresCasterAmongTargets: Schema.optionalKey(Schema.Literal(true)),
     targetSpatialFactRequest: Schema.optionalKey(
@@ -10534,16 +10538,18 @@ function serializedBattleHoleExecutionReferences(
       ],
       damageTypeChoice: (value) => [source(value.sourceProcedureRef)],
       spellTargetAllocation: (value) => [source(value.sourceProcedureRef)],
-      spellTargetList: ({ sourceProcedureRef, targetSpatialFactRequest }) => [
+      spellTargetList: ({
+        sourceProcedureRef,
+        targetSpatialFactRequest,
+        targetHearingFactRequest,
+      }) => [
         source(sourceProcedureRef),
-        ...(targetSpatialFactRequest === undefined
-          ? []
-          : [
-              source(
-                targetSpatialFactRequest.sourceProcedureRef,
-                targetSpatialFactRequest.casterId,
-              ),
-            ]),
+        ...[targetSpatialFactRequest, targetHearingFactRequest].flatMap(
+          (request) =>
+            request === undefined
+              ? []
+              : [source(request.sourceProcedureRef, request.casterId)],
+        ),
       ],
       attackRoll: (value) =>
         Match.value(value).pipe(

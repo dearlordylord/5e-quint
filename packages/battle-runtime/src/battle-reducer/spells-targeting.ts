@@ -807,7 +807,12 @@ export function spellTargetListHole(
       ? { requiresKnownWillingTargets: true as const }
       : {}),
     ...(spellSpeaksToItsTarget(invocation)
-      ? { requiresTargetsHearAndUnderstandCaster: true as const }
+      ? {
+          targetHearingFactRequest: targetHearingFactRequest(
+            actorId,
+            invocation,
+          ),
+        }
       : {}),
     ...(targetListTargetingRequiresCaster(invocation.targeting)
       ? { requiresCasterAmongTargets: true as const }
@@ -825,6 +830,16 @@ export function spellTargetListHole(
     choices,
   };
 }
+
+/** The spell speaks to its target, which must hear and understand the caster. */
+const targetHearingFactRequest = (
+  casterId: CombatantId,
+  { sourceProcedureRef }: BattleExecutableSpellInvocation,
+): BattleChosenTargetFactRequest<"spellTargetHearsAndUnderstandsCaster"> => ({
+  kind: "spellTargetHearsAndUnderstandsCaster",
+  casterId,
+  sourceProcedureRef,
+});
 
 function spellTargetListFactRequest(
   actorId: CombatantId,
@@ -1789,10 +1804,10 @@ function validateSpellTargetListEntry(
     spellSpeaksToItsTarget(invocation) &&
     !facts.some(
       (fact) =>
-        fact.kind === "spellTargetHearsAndUnderstandsCaster" &&
-        fact.casterId === actorId &&
-        fact.targetId === targetId &&
-        fact.sourceProcedureRef === invocation.sourceProcedureRef,
+        factAnswersRequest(
+          fact,
+          targetHearingFactRequest(actorId, invocation),
+        ) && fact.targetId === targetId,
     )
   ) {
     return "The spell's target must hear and understand the caster.";

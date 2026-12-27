@@ -62983,7 +62983,8 @@
         "missing": [],
         "status": "played",
         "testPaths": [
-          "packages/mcp/src/released-spell-rebuke-play.test.ts"
+          "packages/mcp/src/released-spell-rebuke-play.test.ts",
+          "packages/mcp/src/suggestion-played.test.ts"
         ]
       },
       "unitId": "fire_bolt"
@@ -71935,7 +71936,8 @@
           "packages/mcp/src/named-hit-uses-play.test.ts",
           "packages/mcp/src/primal-knowledge-battle-checks.test.ts",
           "packages/mcp/src/prone-after-battle-play.test.ts",
-          "packages/mcp/src/radiant-strikes-play.test.ts"
+          "packages/mcp/src/radiant-strikes-play.test.ts",
+          "packages/mcp/src/suggestion-played.test.ts"
         ]
       },
       "unitId": "shield"

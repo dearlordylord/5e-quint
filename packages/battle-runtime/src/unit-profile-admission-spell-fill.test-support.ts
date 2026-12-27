@@ -1088,6 +1088,7 @@ export function spellTargetListFill(
 ): Extract<BattleFill, { readonly kind: "spellTargetList" }> {
   const sourceProcedureRef =
     battleProcedureExecutionRefForSpellHoleForTest(hole);
+  const { targetHearingFactRequest } = hole;
   const relationshipFactRequest = hole.relationshipFactRequest;
   const selectedRelationshipFacts =
     relationshipFacts ??
@@ -1147,14 +1148,12 @@ export function spellTargetListFill(
           ? { distanceFeet: TEST_SPELL_TARGET_DISTANCE_FEET }
           : {}),
       })),
-      ...(hole.requiresTargetsHearAndUnderstandCaster === true
-        ? targetIds.map((targetId) => ({
-            kind: "spellTargetHearsAndUnderstandsCaster" as const,
-            casterId,
+      ...(targetHearingFactRequest === undefined
+        ? []
+        : targetIds.map((targetId) => ({
+            ...targetHearingFactRequest,
             targetId,
-            sourceProcedureRef,
-          }))
-        : []),
+          }))),
     ],
   };
 }

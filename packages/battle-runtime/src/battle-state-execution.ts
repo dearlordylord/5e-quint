@@ -7514,7 +7514,7 @@ export type BattleSpellTargetListHole = BattleDamageTakenReactionRequests & {
   };
   readonly requiresKnownWillingTargets?: true;
   /** The spell speaks to its target, which must hear and understand the caster. */
-  readonly requiresTargetsHearAndUnderstandCaster?: true;
+  readonly targetHearingFactRequest?: BattleChosenTargetFactRequest<"spellTargetHearsAndUnderstandsCaster">;
   /** The spell always covers its caster (Pass without Trace): the answer names it too. */
   readonly requiresCasterAmongTargets?: true;
   readonly relationshipFactRequest?: BattleSpellTargetListRelationshipFactRequest;

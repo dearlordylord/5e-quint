@@ -173,7 +173,7 @@ export const COMPELLED_ROUTE_INSTRUCTION =
 
 /** SRD 5.2.1 "Suggestion" (ASSUMPTIONS A211). */
 export const SPELL_ADDRESSEE_INSTRUCTION =
-  "When hole.requiresTargetsHearAndUnderstandCaster is true, the caster speaks to a target it can see, which must be able to hear and understand it: beside the target's spellTarget fact, include one spellTargetHearsAndUnderstandsCaster fact {casterId, targetId, sourceProcedureRef}. Without it the fill is refused. The words are the table's to judge: at most 25, for something that sounds achievable and that obviously deals no damage to the target or its allies. On a failed save the table plays how the creature pursues it, and reports when it is done.";
+  "When a spellTargetList has targetHearingFactRequest, the caster speaks to a target it can see, which must be able to hear and understand it: beside the target's spellTarget fact, include a copy of that request with the same targetId. Without it the fill is refused. The words are the table's to judge: at most 25, for something that sounds achievable and that obviously deals no damage to the target or its allies. On a failed save the table plays how the creature pursues it, and reports when it is done.";
 
 /** A move that has nowhere to go, or an attack that a spell only allows. */
 export const NOT_TAKEN_INSTRUCTION =

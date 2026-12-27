@@ -206,7 +206,10 @@ describe("Suggestion", () => {
         choices: expect.arrayContaining([spellTargetId, goblinId]),
         minTargets: 1,
         maxTargets: 1,
-        requiresTargetsHearAndUnderstandCaster: true,
+        targetHearingFactRequest: {
+          kind: "spellTargetHearsAndUnderstandsCaster",
+          casterId: spellCasterId,
+        },
         spellTargetSpatialFactRequest: {
           rangeFeet: 30,
           visibility: "requiresSight",

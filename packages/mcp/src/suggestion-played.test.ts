@@ -34,6 +34,7 @@ import {
   reactionIsAvailable,
 } from "./damage-reaction-table.test-support.ts";
 import { castsSpell } from "./impossible-spell-battle.test-support.ts";
+import { castsAtOnly } from "./spell-target-answers.test-support.ts";
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
 const SORCERER: CharacterWishes = {
@@ -92,11 +93,9 @@ const plays =
       await play(table);
     });
 
-const TargetsHoleSchema = Schema.Struct({
-  requiresTargetsHearAndUnderstandCaster: Schema.Literal(true),
+const HearingHoleSchema = Schema.Struct({
+  targetHearingFactRequest: JsonSchema,
   spellTargetSpatialFactRequest: Schema.Struct({
-    casterId: Schema.String,
-    sourceProcedureRef: Schema.String,
     visibility: Schema.Literal("requiresSight"),
   }),
 });
@@ -105,24 +104,18 @@ const TargetsHoleSchema = Schema.Struct({
 const suggestsToOgre =
   (understands = true): Answer =>
   (hole) => {
-    if (hole.kind !== "spellTargetList") return undefined;
-    const { casterId, sourceProcedureRef } =
-      Schema.decodeUnknownSync(TargetsHoleSchema)(
-        hole,
-      ).spellTargetSpatialFactRequest;
+    const named = castsAtOnly(OGRE)(hole);
+    if (named === undefined) return undefined;
+    const { targetHearingFactRequest } =
+      Schema.decodeUnknownSync(HearingHoleSchema)(hole);
     return {
-      value: { targetIds: [OGRE] },
+      ...named,
       spatialFacts: [
-        { kind: "spellTarget", casterId, targetId: OGRE, sourceProcedureRef },
+        ...Schema.decodeUnknownSync(Schema.Array(JsonSchema))(
+          named.spatialFacts,
+        ),
         ...(understands
-          ? [
-              {
-                kind: "spellTargetHearsAndUnderstandsCaster",
-                casterId,
-                targetId: OGRE,
-                sourceProcedureRef,
-              },
-            ]
+          ? [{ ...targetHearingFactRequest, targetId: OGRE }]
           : []),
       ],
     };

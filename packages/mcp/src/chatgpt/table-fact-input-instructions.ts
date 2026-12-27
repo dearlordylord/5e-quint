@@ -149,7 +149,7 @@ const FACT_INSTRUCTIONS: readonly {
   {
     applies: (hole) =>
       hole.kind === "spellTargetList" &&
-      hole.requiresTargetsHearAndUnderstandCaster === true,
+      hole.targetHearingFactRequest !== undefined,
     instruction: SPELL_ADDRESSEE_INSTRUCTION,
   },
   {

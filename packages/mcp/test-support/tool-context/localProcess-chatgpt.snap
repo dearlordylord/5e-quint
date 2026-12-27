@@ -1,4 +1,4 @@
-{"toolCount":151,"totalBytes":271230,"definitionCount":166,"responseBytes":271264}
+{"toolCount":152,"totalBytes":272552,"definitionCount":166,"responseBytes":272586}
 {"name":"activate_held_magic_item","totalBytes":1365,"inputBytes":651,"outputBytes":0,"descriptionBytes":423,"definitionCount":0,"sha256":"ed0a561ac7076931a7ae00f275f96527c9005db126a90655bd31503cdbe3acb6"}
 {"name":"add_combatant","totalBytes":4121,"inputBytes":3738,"outputBytes":0,"descriptionBytes":114,"definitionCount":2,"sha256":"d6f8e43d8e4d82838228ea606a607f45713ea71a04098942b63ba57f52bad1bb"}
 {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}
@@ -122,6 +122,7 @@
 {"name":"report_monster_detached","totalBytes":1301,"inputBytes":651,"outputBytes":0,"descriptionBytes":361,"definitionCount":0,"sha256":"0aca266530c9a2fdeaacd33905da53fb0ed9b983de25bd00f2e86a5f45ae9f49"}
 {"name":"report_possession_attempt","totalBytes":1306,"inputBytes":651,"outputBytes":0,"descriptionBytes":362,"definitionCount":0,"sha256":"24f0dbe51e8ec4f75510aeba044606ffc7d92bdec06fc717db46190390548a23"}
 {"name":"report_ready_trigger","totalBytes":1269,"inputBytes":651,"outputBytes":0,"descriptionBytes":335,"definitionCount":0,"sha256":"1da954f686a11b94e42e8e9af5bbc1576a18deb493a1ed2a60c8841c5a8a585d"}
+{"name":"report_suggested_activity_done","totalBytes":1321,"inputBytes":651,"outputBytes":0,"descriptionBytes":367,"definitionCount":0,"sha256":"f37fe25b275d8b3383ffe4be6b6e3fbb4e84c47a87dfdadd67235f269147b90d"}
 {"name":"resolve_fall_damage_landing","totalBytes":1296,"inputBytes":651,"outputBytes":0,"descriptionBytes":348,"definitionCount":0,"sha256":"b5ebd50b4d3e9304d44bda380e2b90ca37abfd8304a6fb2b669c59cd2a077f86"}
 {"name":"resolve_granted_flight_end","totalBytes":1285,"inputBytes":651,"outputBytes":0,"descriptionBytes":339,"definitionCount":0,"sha256":"d417d38c108741341173a7406d160db64b2005548ad8dd24e2c2a61ce48cb89f"}
 {"name":"resolve_retaliatory_damage","totalBytes":1399,"inputBytes":651,"outputBytes":0,"descriptionBytes":453,"definitionCount":0,"sha256":"b72e31e4f78e19510a239de7d79b162434e22277a1fbfb141eef1653d949f69b"}

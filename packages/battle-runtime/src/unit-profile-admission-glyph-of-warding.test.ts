@@ -195,6 +195,7 @@ import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness
 import {
   attackRollFill,
   interruptDecisionFill,
+  requireHole,
   statBlockWithCreatureType,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
@@ -2038,15 +2039,16 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
 
   test("a stored Suggestion asks that its creature hears and understands, and the table still ends it", () => {
     const storedInvocation = storedSpellInvocation(suggestionUnitId, 2);
+    const session = glyphBattleSession({
+      preparedSpells: [spellRecord(suggestionUnitId)],
+      spellSlots: [{ spellLevel: 2, count: 1 }],
+    });
     const state = stateWithGlyphEffect(
       requireCompletedGlyphEffect({
         anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
         release: { kind: "spellGlyph", storedInvocation },
       }),
-      glyphBattle({
-        preparedSpells: [spellRecord(suggestionUnitId)],
-        spellSlots: [{ spellLevel: 2, count: 1 }],
-      }),
+      session.state,
     );
     const sourceProcedureRef = storedSpellProcedureRefInState(
       state,
@@ -2073,12 +2075,18 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
           ],
         ),
       });
+    // The fact that casting it asks for, about the casting in the glyph.
+    const { targetHearingFactRequest } = requireHole(
+      spellAct({ session, spellId: suggestionUnitId }).initialHoles,
+      "spellTargetList",
+    );
+    if (targetHearingFactRequest === undefined)
+      throw new Error("Expected the spell to ask whether its target hears.");
     const hears = {
-      kind: "spellTargetHearsAndUnderstandsCaster",
-      casterId: spellCasterId,
+      ...targetHearingFactRequest,
       targetId: spellTargetId,
       sourceProcedureRef,
-    } as const;
+    };
     expect(release([]).tag).not.toBe("needsHoles");
     const save = requireReleaseHole(
       expectNeedsReleaseHoles(release([], hears)),
