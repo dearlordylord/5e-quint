@@ -16518,6 +16518,18 @@
             "runtime": "battle",
             "status": "covered",
             "title": "Battle spell brings a creature with a printed Stat Block into the battle on its caster's Initiative count, replaces the one an earlier casting brought, and takes it away at 0 Hit Points or when its caster dies"
+          },
+          {
+            "obligationId": "BATTLE.STAT_BLOCK.BONUS_ACTION_EFFECT",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "A Stat Block's Bonus Action that has an effect of its own: healing a creature, teleporting with a rider, or frightening a creature until the end of the summoner's next turn, on the creature's own turn or its rider's"
+          },
+          {
+            "obligationId": "BATTLE.STAT_BLOCK.SUMMONER_HEALING_LINK",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "A summoned creature regains as many Hit Points as its summoner regains from a level 1+ spell, if the two are near enough"
           }
         ],
         "profileId": "spell.invocation-creature-summoning",
@@ -60930,14 +60942,11 @@
       "sourceRecordPath": "packages/surface/content/cure_wounds.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.hit-point-restoration"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/steed-bonus-actions-played.test.ts"
+        ]
       },
       "unitId": "cure_wounds"
     },
@@ -63601,22 +63610,6 @@
           {
             "battleReadinessClosure": {
               "kind": "companion-control-boundary",
-              "owner": "future steed owner",
-              "reason": "No healing owner shares a spell's healing with a creature beside its target yet."
-            },
-            "mechanic": "Life Bond, which heals the steed when its caster regains Hit Points from a spell within 5 feet of it"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "companion-control-boundary",
-              "owner": "future steed owner",
-              "reason": "The Surface record leaves these actions out, so the steed's Stat Block doesn't offer them."
-            },
-            "mechanic": "the Bonus Action of each creature type: Fell Glare, Fey Step and Healing Touch, which recharge after a Long Rest"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "companion-control-boundary",
               "owner": "future Character Sheet steed owner",
               "reason": "The Character Sheet doesn't record a steed, so one that is still there when the battle ends doesn't start the next battle beside its caster."
             },
@@ -63644,7 +63637,9 @@
           "the steed's own turn on its caster's Initiative count, directly after the caster's (ASSUMPTIONS A211)",
           "another casting replaces the steed",
           "the steed disappears when it drops to 0 Hit Points or its caster dies",
-          "its caster rides the steed as a controlled mount: mounting and dismounting, the steed's movement and its Dash, Disengage or Dodge on the caster's turn, and the saving throw against falling off (ASSUMPTIONS A213)"
+          "its caster rides the steed as a controlled mount: mounting and dismounting, the steed's movement and its Dash, Disengage or Dodge on the caster's turn, and the saving throw against falling off (ASSUMPTIONS A213)",
+          "Life Bond: the steed regains as many Hit Points as its caster does from a level 1+ spell while the table reports it within 5 feet",
+          "the Bonus Action of each creature type, once a battle: Fell Glare, Fey Step and Healing Touch, on the steed's own turn or, ridden, on its caster's (ASSUMPTIONS A214)"
         ],
         "tag": "profile-subset-supported"
       },
@@ -63709,7 +63704,8 @@
         "status": "played",
         "testPaths": [
           "packages/mcp/src/find-steed-played.test.ts",
-          "packages/mcp/src/mounted-combat-played.test.ts"
+          "packages/mcp/src/mounted-combat-played.test.ts",
+          "packages/mcp/src/steed-bonus-actions-played.test.ts"
         ]
       },
       "unitId": "find_steed"
@@ -72056,7 +72052,8 @@
           "packages/mcp/src/named-hit-uses-play.test.ts",
           "packages/mcp/src/primal-knowledge-battle-checks.test.ts",
           "packages/mcp/src/prone-after-battle-play.test.ts",
-          "packages/mcp/src/radiant-strikes-play.test.ts"
+          "packages/mcp/src/radiant-strikes-play.test.ts",
+          "packages/mcp/src/steed-bonus-actions-played.test.ts"
         ]
       },
       "unitId": "shield"

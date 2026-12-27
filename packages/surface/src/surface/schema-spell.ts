@@ -1819,7 +1819,10 @@ type EffectAtom =
   | {
       readonly kind: "teleport";
       readonly maxFeet: number;
-      readonly destination: "unoccupied_visible_space";
+      /** "The description of a teleportation effect tells you if you must see the teleportation's destination." */
+      readonly destination: "unoccupied_visible_space" | "unoccupied_space";
+      /** The one the teleporting creature takes along. */
+      readonly transports?: "rider";
     }
   | {
       readonly kind: "transport_exile";
@@ -4797,7 +4800,11 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
         Schema.Struct({
           kind: Schema.Literal("teleport"),
           maxFeet: Schema.Finite,
-          destination: Schema.Literal("unoccupied_visible_space"),
+          destination: Schema.Literals([
+            "unoccupied_visible_space",
+            "unoccupied_space",
+          ]),
+          transports: optionalExact(Schema.Literal("rider")),
         }),
         Schema.Struct({
           kind: Schema.Literal("transport_exile"),
@@ -6721,13 +6728,14 @@ export const CreatureNamedSaveGateSchema = Schema.Union([
     target: Schema.Struct({
       kind: Schema.Literal("one_creature_in_range"),
       rangeFeet: Schema.Finite,
+      visibility: optionalExact(Schema.Literal("creature_can_see")),
     }),
   }),
 ]);
 
 export const CreatureNamedSupportSchema = Schema.Struct({
   name: surfaceIdentity(Schema.String, "name"),
-  target: Schema.Literals(["self", "ally_in_range"]),
+  target: Schema.Literals(["self", "ally_in_range", "creature_in_range"]),
   rangeFeet: optionalExact(Schema.Finite),
   effect: EffectAtomSchema,
   multiattackCount: optionalExact(StatBlockValueSchema),
@@ -6800,6 +6808,7 @@ export const CreatureLimitedUseSchema = Schema.Union([
     minimumRoll: CreatureRechargeMinimumRollSchema,
   }),
   Schema.Struct({ kind: Schema.Literal("recharge_after_rest") }),
+  Schema.Struct({ kind: Schema.Literal("recharge_after_long_rest") }),
 ]);
 
 export const CreatureLegendaryActionsSchema = Schema.Struct({

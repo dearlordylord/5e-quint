@@ -126,6 +126,8 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   directMount: true,
   standMountFromProne: true,
   saveToStayMounted: false,
+  takeStatBlockBonusAction: true,
+  shareRegainedHitPoints: false,
   // The escape is paid for with movement.
   escapeGrappleWithMovement: true,
   // "doesn't move and takes no action": with neither a move nor an action,

@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 291,
-    "covered": 274,
+    "total": 293,
+    "covered": 276,
     "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 243,
+      "battle": 245,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 274,
+      "covered": 276,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
@@ -21,14 +21,14 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 261,
+    "total": 262,
     "bySubject": {
       "battle-hole-family": 135,
       "battle-fill-kind": 79,
-      "battle-subject-kind": 47
+      "battle-subject-kind": 48
     },
     "byClassification": {
-      "semantic-frontier": 191,
+      "semantic-frontier": 192,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 70,
       "unsupported-dead-branch": 0
@@ -10396,7 +10396,8 @@
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/mounted-combat.ts",
-        "packages/battle-runtime/src/battle-reducer/mounted-combat-procedures.ts"
+        "packages/battle-runtime/src/battle-reducer/mounted-combat-procedures.ts",
+        "packages/battle-runtime/src/battle-reducer/mount-turn-limits.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
@@ -10405,6 +10406,69 @@
         "UBIQUITOUS_LANGUAGE.md#Mounted Combat"
       ],
       "title": "A caster rides the steed its spell summoned: mounting and dismounting for half its Speed, directing the mount's movement and its one action, whose turn the mount takes, and the saving throw against falling off"
+    },
+    {
+      "id": "BATTLE.STAT_BLOCK.BONUS_ACTION_EFFECT",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/steed-bonus-actions.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/steed-bonus-actions.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-steed-bonus-actions.mbt.qnt",
+          "stepAction": "step"
+        }
+      ],
+      "profiles": ["spell.invocation-creature-summoning"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-effects.qnt",
+        "packages/battle-runtime/battle-runtime-steed-bonus-actions.mbt.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/stat-block-bonus-action-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/mount-turn-limits.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Find Steed",
+        ".references/srd-5.2.1/playing-the-game.md#Bonus Actions"
+      ],
+      "title": "A Stat Block's Bonus Action that has an effect of its own: healing a creature, teleporting with a rider, or frightening a creature until the end of the summoner's next turn, on the creature's own turn or its rider's"
+    },
+    {
+      "id": "BATTLE.STAT_BLOCK.SUMMONER_HEALING_LINK",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/shared-spell-healing.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/steed-bonus-actions.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-steed-bonus-actions.mbt.qnt",
+          "stepAction": "step"
+        }
+      ],
+      "profiles": ["spell.invocation-creature-summoning"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/shared-spell-healing.qnt",
+        "packages/battle-runtime/battle-runtime-steed-bonus-actions.mbt.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/shared-spell-healing.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Find Steed",
+        ".references/srd-5.2.1/playing-the-game.md#Healing"
+      ],
+      "title": "A summoned creature regains as many Hit Points as its summoner regains from a level 1+ spell, if the two are near enough"
     }
   ],
   "battleHoleFrontier": [
@@ -12661,6 +12725,15 @@
       "classification": "semantic-frontier",
       "coveredByObligationIds": ["BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY"],
       "followUpTaskIds": [],
+      "id": "runtimeStatBlockBonusAction",
+      "reason": "BattleSubject kind vocabulary is covered by BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY: QNT subject-kind leaf vocabulary and the runtime projection contract test join this schema discriminant to the battle protocol registry. Procedure ordering, interrupt resume, replay, and reducer semantics remain covered by separate obligations.",
+      "subject": "battle-subject-kind",
+      "subjectKind": "runtimeStatBlockBonusAction"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": ["BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY"],
+      "followUpTaskIds": [],
       "id": "runtimeEffectCleanup",
       "reason": "BattleSubject kind vocabulary is covered by BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY: QNT subject-kind leaf vocabulary and the runtime projection contract test join this schema discriminant to the battle protocol registry. Procedure ordering, interrupt resume, replay, and reducer semantics remain covered by separate obligations.",
       "subject": "battle-subject-kind",
@@ -14610,7 +14683,9 @@
     {
       "obligationIds": [
         "BATTLE.SPELL.CREATURE_SUMMONING",
-        "BATTLE.MOVEMENT.MOUNTED_COMBAT"
+        "BATTLE.MOVEMENT.MOUNTED_COMBAT",
+        "BATTLE.STAT_BLOCK.BONUS_ACTION_EFFECT",
+        "BATTLE.STAT_BLOCK.SUMMONER_HEALING_LINK"
       ],
       "profileId": "spell.invocation-creature-summoning"
     }
@@ -20038,6 +20113,15 @@
       "role": "mbt-fixture"
     },
     {
+      "evidence": "Random turns of a caster, its steed of one of the three kinds and a foe: the steed's Bonus Action on its own turn and on its rider's, limits on what a turn has left, the condition it gives and when that ends, and healing of the caster that the steed shares or doesn't, checked against the two cores through the acts that the battle offers.",
+      "obligationIds": [
+        "BATTLE.STAT_BLOCK.BONUS_ACTION_EFFECT",
+        "BATTLE.STAT_BLOCK.SUMMONER_HEALING_LINK"
+      ],
+      "ownerPath": "packages/battle-runtime/battle-runtime-steed-bonus-actions.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
       "evidence": "The Web rules that the focused MBT compares with the battle: casting, saves, Restrained, escape, Dodge, movement and duration.",
       "obligationIds": ["BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-web-battle.qnt",
@@ -20065,6 +20149,30 @@
       "evidence": "Run-block evidence for what mounting takes, a mount that moves and acts on the turn it is mounted, its three actions, mounting twice in a turn, which mounts have a turn of their own, an Incapacitated rider, a Prone mount, what asks for the saving throw against falling off, and both of its results.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/mounted-combat-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models what is left of a creature's turn for a Bonus Action of its Stat Block, its one use, the ranges of its healing, teleport and saving throw, and how long the condition of a failed save lasts.",
+      "obligationIds": ["BATTLE.STAT_BLOCK.BONUS_ACTION_EFFECT"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-effects.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for the one use, one Bonus Action beside a move and an action, the effects that limit a turn, the three ranges, and a condition that lasts until the end of the summoner's next turn.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-effects-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models one summoner and its creature: how many Hit Points a level 1+ spell gives the summoner back, when the creature is owed as many, and what the distance between them settles.",
+      "obligationIds": ["BATTLE.STAT_BLOCK.SUMMONER_HEALING_LINK"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/shared-spell-healing.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for the 5 feet, healing that isn't from a level 1+ spell, a summoner near its maximum, and a creature that no answer would heal.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/shared-spell-healing-examples.qnt",
       "role": "proof-only"
     }
   ],
@@ -22166,6 +22274,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/shared-spell-healing-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/shared-spell-healing.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/shove-outcome-examples.qnt",
       "role": "proof-only"
     },
@@ -22699,6 +22817,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-attack-resolution.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-effects-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-effects.qnt",
       "role": "semantic-core"
     },
     {
@@ -31792,6 +31920,46 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/mounted-combat.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "pure-def",
+        "record"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.BONUS_ACTION_EFFECT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-effects-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-effects.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "pure-def",
+        "record"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.SUMMONER_HEALING_LINK",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/shared-spell-healing-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/shared-spell-healing.qnt"
       ],
       "status": "generation-subset-clean"
     }

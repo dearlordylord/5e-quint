@@ -603,6 +603,14 @@ function runtimeCommandSubjectKind(
       byCommand("directMount", () => "runtimeMovement" as const),
       byCommand("standMountFromProne", () => "runtimeMovement" as const),
       byCommand("saveToStayMounted", () => "runtimeSavingThrow" as const),
+      byCommand(
+        "takeStatBlockBonusAction",
+        () => "runtimeStatBlockBonusAction" as const,
+      ),
+      byCommand(
+        "shareRegainedHitPoints",
+        () => "runtimeTableDecision" as const,
+      ),
     )
     .pipe(
       byCommand("detachFromCreature", () => "runtimeMovement" as const),

@@ -92,7 +92,10 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "resolveFallDamageLanding":
     case "resolveGrantedFlightEnd":
     case "resolveMeleeHitRetaliatoryDamage":
+    case "shareRegainedHitPoints":
       return "runtimeTableDecision";
+    case "takeStatBlockBonusAction":
+      return "runtimeStatBlockBonusAction";
     case "releaseGrapple":
       return "runtimeLinkRelease";
     case "persistentAreaSaveConditionSave":

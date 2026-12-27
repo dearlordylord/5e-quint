@@ -262,6 +262,7 @@ const FACTS_BY_FIELD: FactsByField<BattleHole> = {
     "skillChoices",
     "summonerId",
     "forms",
+    "destinationKind",
     "actorId",
     "attackerId",
     "casterId",

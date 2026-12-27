@@ -56,6 +56,7 @@ export type AllocatedStatBlockExecution = {
     | AdmittedUnarmedStrikeOccurrence
     | AdmittedMultiattackOccurrence
     | AdmittedBonusActionOccurrence
+    | AdmittedBonusActionEffectOccurrence
     | AdmittedSpellcastingOccurrence,
     BattleStatBlockProcedureExecutionRef
   >;
@@ -116,6 +117,11 @@ export type AdmittedBonusActionOccurrence = {
   readonly resourceRefs: readonly StatBlockProcedureResourceOrdinal[];
 };
 
+export type AdmittedBonusActionEffectOccurrence = Extract<
+  BattleStatBlockRuntimeProcedure,
+  { readonly kind: "bonusActionEffect" }
+>;
+
 export type AdmittedSpellcastingOccurrence = {
   readonly kind: "spellcasting";
   readonly procedureOrdinal: Extract<
@@ -155,6 +161,7 @@ export type AdmittedStatBlockOccurrences = {
   readonly unarmedStrike: AdmittedUnarmedStrikeOccurrence;
   readonly multiattacks: readonly AdmittedMultiattackOccurrence[];
   readonly bonusActions: readonly AdmittedBonusActionOccurrence[];
+  readonly bonusActionEffects: readonly AdmittedBonusActionEffectOccurrence[];
   readonly spellcastings: readonly AdmittedSpellcastingOccurrence[];
   readonly emanationAuras: BattleStatBlockCombatantFacts["emanationAuras"];
   readonly multipleHeads?: NonNullable<
@@ -162,6 +169,37 @@ export type AdmittedStatBlockOccurrences = {
   >;
   readonly resources: readonly BattleStatBlockRuntimeResource[];
 };
+
+function bonusActionBinding(
+  bonusAction:
+    | AdmittedBonusActionOccurrence
+    | AdmittedBonusActionEffectOccurrence,
+  refs: Pick<StatBlockProcedureBinding, "procedureRef"> & {
+    readonly resourcePoolRefs: readonly BattleResourcePoolExecutionRef[];
+  },
+): StatBlockProcedureBinding {
+  const { procedureOrdinal } = bonusAction;
+  const section = "bonusActions";
+  return bonusAction.kind === "bonusActionEffect"
+    ? {
+        ...refs,
+        procedure: {
+          kind: bonusAction.kind,
+          section,
+          procedureOrdinal,
+          effect: bonusAction.effect,
+        },
+      }
+    : {
+        ...refs,
+        procedure: {
+          kind: "bonusActionOption",
+          section,
+          procedureOrdinal,
+          standardActions: bonusAction.standardActions,
+        },
+      };
+}
 
 export function allocateStatBlockExecution(
   allocator: ExecutionReferenceAllocator,
@@ -174,6 +212,7 @@ export function allocateStatBlockExecution(
     | AdmittedUnarmedStrikeOccurrence
     | AdmittedMultiattackOccurrence
     | AdmittedBonusActionOccurrence
+    | AdmittedBonusActionEffectOccurrence
     | AdmittedSpellcastingOccurrence,
     BattleStatBlockProcedureExecutionRef
   >();
@@ -281,26 +320,22 @@ export function allocateStatBlockExecution(
     });
   }
 
-  for (const option of admitted.bonusActions) {
+  for (const bonusAction of [
+    ...admitted.bonusActions,
+    ...admitted.bonusActionEffects,
+  ]) {
     const resourcePoolRefs = allocateProcedureResourcePools(
       allocator,
       admitted.resources,
-      option.resourceRefs,
+      bonusAction.resourceRefs,
       sharedResourcePools,
       resourcePools,
     );
     const procedureRef = allocateProcedureRef(allocator);
-    procedureRefs.set(option, procedureRef);
-    procedureBindings.push({
-      procedureRef,
-      procedure: {
-        kind: "bonusActionOption",
-        section: "bonusActions",
-        procedureOrdinal: option.procedureOrdinal,
-        standardActions: option.standardActions,
-      },
-      resourcePoolRefs,
-    });
+    procedureRefs.set(bonusAction, procedureRef);
+    procedureBindings.push(
+      bonusActionBinding(bonusAction, { procedureRef, resourcePoolRefs }),
+    );
   }
 
   for (const spellcasting of admitted.spellcastings) {

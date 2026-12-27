@@ -1294,6 +1294,23 @@ const EXECUTION_IDENTITY_COLLISION_EXEMPTIONS = [
   ),
   ...exactCollisionsAt(
     "teleport",
+    "packages/battle-runtime/src/battle-reducer/stat-block-bonus-action-effects.ts",
+    [
+      {
+        identifier: "BattleTeleportDestinationHole",
+        roles: ["declaration-identifier"],
+      },
+      {
+        identifier: "BattleTeleportOutcome",
+        roles: ["declaration-identifier"],
+      },
+      { identifier: "teleportDestination", roles: ["discriminant-literal"] },
+      { identifier: "selfTeleport", roles: ["discriminant-literal"] },
+    ],
+    "teleport names the generic relocation destination mechanic",
+  ),
+  ...exactCollisionsAt(
+    "teleport",
     "packages/battle-runtime/src/battle-reducer/spell-execution-facts.ts",
     [{ identifier: "selfTeleport", roles: ["registry-key"] }],
     "self teleport names a generic structurally admitted spell mechanic",

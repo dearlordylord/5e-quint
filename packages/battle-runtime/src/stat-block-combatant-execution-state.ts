@@ -41,6 +41,9 @@ export type BattleStatBlockCombatantMechanics = {
     BattleStatBlockRuntimeFacts["multipleHeads"]
   >;
   readonly opportunityAttackReactionPerExtraHead: BattleStatBlockRuntimeFacts["opportunityAttackReactionPerExtraHead"];
+  readonly summonerHealingLinkRangeFeet?: NonNullable<
+    BattleStatBlockRuntimeFacts["summonerHealingLinkRangeFeet"]
+  >;
   readonly skillModifiers: readonly CreatureSkillModifier[];
   readonly vulnerabilities: readonly DamageType[];
   readonly resistances: readonly DamageType[];

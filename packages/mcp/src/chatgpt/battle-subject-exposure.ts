@@ -79,6 +79,10 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   "runtimeCommand.directMount": tool("direct_mount"),
   "runtimeCommand.standMountFromProne": tool("direct_mount"),
   "runtimeCommand.saveToStayMounted": tool("stay_mounted"),
+  "runtimeCommand.takeStatBlockBonusAction": tool(
+    "take_stat_block_bonus_action",
+  ),
+  "runtimeCommand.shareRegainedHitPoints": tool("share_regained_hit_points"),
   "runtimeCommand.escapeGrappleWithMovement": tool("escape_grapple"),
   "runtimeCommand.creatureTypeProtectionConditionAttempt": tool(
     "report_condition_attempt",

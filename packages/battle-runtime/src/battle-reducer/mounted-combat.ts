@@ -65,7 +65,7 @@ function battleRides(state: BattleState): readonly BattleRide[] {
   });
 }
 
-function rideOnMount(
+export function rideOnMount(
   state: BattleState,
   mountId: CombatantId,
 ): BattleRide | undefined {
@@ -159,6 +159,7 @@ function mountToDirect(mount: BattleCreatureState): BattleCreatureState {
     turnAsMount: {
       used: false,
       actionTaken: false,
+      bonusActionTaken: false,
       dashMovementBonusFeet: movementFeet(0),
       disengaged: false,
     },
@@ -386,7 +387,7 @@ export function ridesOwingFallSave(state: BattleState): readonly BattleRide[] {
 }
 
 /** A subject that has begun, or a Reaction to it, goes on before any save. */
-function subjectIsInProgress(state: BattleState): boolean {
+export function subjectIsInProgress(state: BattleState): boolean {
   return (
     state.interruptStack.length > 0 ||
     state.subjectResolutionPhase.kind === "subjectContinuation"

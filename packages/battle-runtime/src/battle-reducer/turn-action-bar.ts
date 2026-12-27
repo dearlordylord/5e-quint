@@ -24,7 +24,7 @@ import type {
 import { currentActorId } from "./creature-state-leaves.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
 
-function turnRestrictionInEffect(
+export function turnRestrictionInEffect(
   state: BattleState,
   creature: BattleCreatureState,
   restriction: "noActionOrBonusAction" | "moveActionOrBonusAction",

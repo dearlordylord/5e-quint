@@ -54,6 +54,7 @@ import {
   type BattleDirectedRide,
   type BattleRide,
 } from "./mounted-combat.ts";
+import { mountTurnHasLeft } from "./mount-turn-limits.ts";
 import { movementHole } from "./movement-holes.ts";
 import {
   battleMovementBudgetForActor,
@@ -271,10 +272,6 @@ function resolveDismount(
       );
 }
 
-function mountCanBeDirected({ turn }: BattleDirectedRide): boolean {
-  return !turn.actionTaken;
-}
-
 function resolveDirectMount(
   input: MountedCombatInput<SubjectOf<"directMount">>,
 ): BattleResolutionResult {
@@ -296,7 +293,7 @@ function rideToAct(
 ): BattleDirectedRide | undefined {
   const ride = directedRide(state, riderId);
   return ride !== undefined &&
-    mountCanBeDirected(ride) &&
+    mountTurnHasLeft(state, ride, "action") &&
     combatantCanTakeActions(state, ride.mount)
     ? ride
     : undefined;
@@ -331,7 +328,7 @@ function resolveStandMountFromProne(
   const { state, subject } = input;
   const ride = directedRide(state, subject.actorId);
   const costFeet =
-    ride === undefined
+    ride === undefined || !mountTurnHasLeft(state, ride, "move")
       ? null
       : standFromProneCostFeet(state, ride.mount.combatantId);
   return ride === undefined || costFeet === null
@@ -499,11 +496,13 @@ function directMountActs(
   actorId: CombatantId,
   battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleActDiscoveryCandidate[] {
-  const mountId = directedRide(state, actorId)?.mount.combatantId;
-  if (mountId === undefined) return [];
+  const ride = directedRide(state, actorId);
+  if (ride === undefined) return [];
+  const mountId = ride.mount.combatantId;
+  const mayMove = mountTurnHasLeft(state, ride, "move");
   const direction = { tag: "runtimeCommand", actorId } as const;
   return [
-    ...(combatantCanMoveInState(state, mountId)
+    ...(mayMove && combatantCanMoveInState(state, mountId)
       ? [
           {
             subject: { ...direction, command: "moveMount" as const },
@@ -511,7 +510,7 @@ function directMountActs(
           },
         ]
       : []),
-    ...(standFromProneCostFeet(state, mountId) === null
+    ...(!mayMove || standFromProneCostFeet(state, mountId) === null
       ? []
       : [
           {

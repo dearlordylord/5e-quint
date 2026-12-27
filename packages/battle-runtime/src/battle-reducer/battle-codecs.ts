@@ -282,6 +282,7 @@ import {
   WEAPON_CHANGE_AFTER_ATTACK_STATES,
   BARDIC_INSPIRATION_DIE_EFFECT_KIND,
   BATTLE_CREATURE_AWAY_PLACES,
+  BATTLE_ARRIVAL_SPACE_KINDS,
   D20_TEST_FEATURE_DIE_EFFECT_KIND,
   FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
   FAILED_SAVING_THROW_REROLL_EFFECT_KIND,
@@ -3837,6 +3838,7 @@ const BattleHolePayloadMembers = [
           sourceProcedureRef: BattleProcedureExecutionRef,
         }),
         Schema.Struct(UnitFeatureVisibleTargetFactRequestFields),
+        Schema.Struct(UnitFeatureTargetWithinRangeFactRequestFields),
       ]),
     ),
     targetHearingFactRequest: Schema.optionalKey(
@@ -4890,6 +4892,7 @@ const BattleHolePayloadMembers = [
     kind: Schema.Literal("teleportDestination"),
     sourceProcedureRef: BattleProcedureExecutionRef,
     actorId: CombatantId,
+    destinationKind: Schema.Literals(BATTLE_ARRIVAL_SPACE_KINDS),
     maxDistanceFeet: MovementFeet,
     requiresTableSpatialFact: Schema.Literal(true),
   }),
@@ -7073,7 +7076,7 @@ const battleFillUnionSchema = () =>
       kind: Schema.Literal("teleportDestination"),
       holeId: BattleHoleIdSchema,
       value: Schema.Struct({
-        kind: Schema.Literal("unoccupiedVisibleDestination"),
+        kind: Schema.Literals(BATTLE_ARRIVAL_SPACE_KINDS),
         actorId: CombatantId,
         sourceProcedureRef: BattleProcedureExecutionRef,
         destinationId: BattleTablePositionId,
@@ -8005,6 +8008,35 @@ const StatBlockBonusActionOptionProcedureSchema = Schema.Struct({
   ),
 });
 
+const StatBlockBonusActionEffectProcedureSchema = Schema.Struct({
+  kind: Schema.Literal("bonusActionEffect"),
+  section: Schema.Literal("bonusActions"),
+  procedureOrdinal: StatBlockProcedureOrdinalSchema,
+  effect: Schema.Union([
+    Schema.Struct({
+      kind: Schema.Literal("savingThrowCondition"),
+      ability: AbilitySchema,
+      dc: DifficultyClass,
+      condition: Schema.Literal("frightened"),
+      rangeFeet: MovementFeet,
+      until: Schema.Literal("endOfSummonersNextTurn"),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("relocationWithRider"),
+      maxDistanceFeet: MovementFeet,
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("healing"),
+      rangeFeet: MovementFeet,
+      amount: Schema.Struct({
+        dice: Schema.Number,
+        dieSize: Schema.Number,
+        flat: Schema.Number,
+      }),
+    }),
+  ]),
+});
+
 type StatBlockProcedureBindingSnapshotMemberCodec<
   Procedure extends Schema.Top,
   ResourcePoolRefs extends Schema.Top,
@@ -8046,6 +8078,14 @@ const StatBlockBonusActionOptionProcedureBindingSnapshotMember: StatBlockProcedu
   procedure: StatBlockBonusActionOptionProcedureSchema,
   resourcePoolRefs: Schema.Array(BattleResourcePoolExecutionRef),
 });
+const StatBlockBonusActionEffectProcedureBindingSnapshotMember: StatBlockProcedureBindingSnapshotMemberCodec<
+  typeof StatBlockBonusActionEffectProcedureSchema,
+  Schema.$Array<typeof BattleResourcePoolExecutionRef>
+> = Schema.Struct({
+  procedureRef: BattleStatBlockProcedureExecutionRef,
+  procedure: StatBlockBonusActionEffectProcedureSchema,
+  resourcePoolRefs: Schema.Array(BattleResourcePoolExecutionRef),
+});
 const StatBlockSpellcastingProcedureBindingSnapshotMember: StatBlockProcedureBindingSnapshotMemberCodec<
   typeof StatBlockSpellcastingProcedureSchema,
   Schema.Tuple<[]>
@@ -8076,6 +8116,7 @@ const StatBlockProcedureBindingSnapshotMembers = [
   StatBlockUnarmedStrikeProcedureBindingSnapshotMember,
   StatBlockMultiattackProcedureBindingSnapshotMember,
   StatBlockBonusActionOptionProcedureBindingSnapshotMember,
+  StatBlockBonusActionEffectProcedureBindingSnapshotMember,
   StatBlockSpellcastingProcedureBindingSnapshotMember,
   StatBlockEmanationAuraProcedureBindingSnapshotMember,
   StatBlockEffectOccurrenceSourceProcedureBindingSnapshotMember,
@@ -8320,17 +8361,10 @@ function statBlockProcedurePoolShapeIsValid(
   if (statBlockProcedureRequiresNoResourcePools(binding.procedure.kind)) {
     return pools.length === 0;
   }
-  if (binding.procedure.kind === "multiattack") {
-    return legendaryPoolCount === 0;
-  }
   if (
-    binding.procedure.kind === "bonusActionOption" ||
-    (binding.procedure.kind === "attack" &&
-      binding.procedure.section === "actions")
+    binding.procedure.kind !== "attack" ||
+    binding.procedure.section === "actions"
   ) {
-    return legendaryPoolCount === 0;
-  }
-  if (binding.procedure.kind === "spellcasting") {
     return legendaryPoolCount === 0;
   }
   return legendaryPoolCount <= 1 && limitedUsePoolCount <= 1;
@@ -8507,7 +8541,8 @@ function runtimeProcedureOrdinalKey(
   const section =
     procedure.kind === "attack"
       ? procedure.section
-      : procedure.kind === "bonusActionOption"
+      : procedure.kind === "bonusActionOption" ||
+          procedure.kind === "bonusActionEffect"
         ? "bonusActions"
         : procedure.kind === "spellcasting"
           ? procedure.section
@@ -10983,6 +11018,9 @@ function serializedRuntimeCommandReferencePolicy(
       directMount: actorOwned,
       standMountFromProne: actorOwned,
       saveToStayMounted: actorOwned,
+      takeStatBlockBonusAction: (command) =>
+        combatantOwned(command.mountId ?? command.actorId),
+      shareRegainedHitPoints: actorOwned,
       escapeGrappleWithMovement: actorOwned,
       interactWithObject: actorOwned,
       pickUpHeldWeapon: actorOwned,

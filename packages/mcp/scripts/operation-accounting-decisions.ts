@@ -892,6 +892,24 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.takeStatBlockBonusAction": account(
+      "operation",
+      "runtimeCommand.takeStatBlockBonusAction",
+      at(
+        "packages/battle-runtime/src/battle-reducer/stat-block-bonus-action-effects.ts",
+        "resolveStatBlockBonusActionEffect",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.shareRegainedHitPoints": account(
+      "operation",
+      "runtimeCommand.shareRegainedHitPoints",
+      at(
+        "packages/battle-runtime/src/battle-reducer/shared-spell-healing.ts",
+        "resolveSharedHealing",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.endPersistentAreaTraitForEnvironment": account(
       "operation",
       "runtimeCommand.endPersistentAreaTraitForEnvironment",
@@ -5670,6 +5688,15 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/battle-reducer/attack-main.ts",
         "resolveAttack",
+      ),
+      REASONS.statBlockBinding,
+    ),
+    bonusActionEffect: account(
+      "dispatch",
+      "bonusActionEffect",
+      at(
+        "packages/battle-runtime/src/battle-reducer/stat-block-bonus-action-effects.ts",
+        "resolveStatBlockBonusActionEffect",
       ),
       REASONS.statBlockBinding,
     ),

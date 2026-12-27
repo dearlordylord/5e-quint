@@ -282,6 +282,7 @@ export const CHATGPT_OPERATION_EXPOSURE = {
   unitSupportProcedures: UNIT_SUPPORT_EXPOSURE,
   statBlockProcedures: {
     attack: tool("attack"),
+    bonusActionEffect: tool("take_stat_block_bonus_action"),
     bonusActionOption: refine("statBlockBonusActions"),
     effectOccurrenceSource: internal(),
     emanationAura: tool("report_aura_members"),

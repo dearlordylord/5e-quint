@@ -37,8 +37,10 @@ import type { ClassName, UnitId } from "@dnd/shared/game-facts";
 import { Array as Arr, Option } from "effect";
 import {
   attackBonus,
+  difficultyClass,
   DistanceFeet,
   type AttackBonus,
+  type DifficultyClass,
   type ReadonlyNonEmptyArray,
   type ResourceCount,
 } from "@dnd/shared/types";
@@ -643,6 +645,22 @@ export function spellAdmissionAttackBonus(
     ctx.actor.origin.spellcasting !== undefined
     ? attackBonus(
         Number(ctx.castingSource.abilityModifier) +
+          Number(ctx.actor.origin.spellcasting.proficiencyBonus),
+      )
+    : null;
+}
+
+/** The caster's spell save DC, before what raises it for a while in battle. */
+export function spellAdmissionSaveDc(
+  ctx: SpellAdmissionContext,
+): DifficultyClass | null {
+  if (ctx.kind === "statBlock")
+    return Option.getOrNull(ctx.castingSource.spellSaveDc);
+  return ctx.actor.origin.kind === "character" &&
+    ctx.actor.origin.spellcasting !== undefined
+    ? difficultyClass(
+        8 +
+          Number(ctx.castingSource.abilityModifier) +
           Number(ctx.actor.origin.spellcasting.proficiencyBonus),
       )
     : null;

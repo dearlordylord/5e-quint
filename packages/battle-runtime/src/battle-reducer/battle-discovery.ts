@@ -6,6 +6,8 @@ import {
   mountedCombatActs,
 } from "./mounted-combat-procedures.ts";
 import { mountedCombatSubjectIssue } from "./mounted-combat.ts";
+import { sharedHealingActs } from "./shared-spell-healing.ts";
+import { statBlockBonusActionEffectActs } from "./stat-block-bonus-action-effects.ts";
 import { isDashAwayConditionEffect } from "./dash-away-condition.ts";
 import {
   battleEmanationAuras,
@@ -336,8 +338,8 @@ function discoverBattleActCandidatesInternal(
   const actorId = currentActorId(state);
   const standaloneAct = discoverStandaloneFrameAct(state, actorId);
   if (standaloneAct !== null) return standaloneAct;
-  const fallSaves = fallSaveActs(state);
-  if (fallSaves.length > 0) return fallSaves;
+  const owedAtOnce = [...sharedHealingActs(state), ...fallSaveActs(state)];
+  if (owedAtOnce.length > 0) return owedAtOnce;
   if (state.interruptStack.length === 0) {
     if (
       participantTakesNoTurns(state, actorId) &&
@@ -1060,6 +1062,9 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...bonusActionStandardActionActs(state, actorId));
   acts.push(...monkFocusActs(state, actorId));
   acts.push(...statBlockBonusActionOptionActs(state, actorId));
+  acts.push(
+    ...statBlockBonusActionEffectActs(state, actorId, battleObserverSenses),
+  );
   acts.push(...supportedUnitFeatureActs(state, actorId, battleObserverSenses));
   acts.push(...heldPotionActs(state, actorId));
   acts.push(

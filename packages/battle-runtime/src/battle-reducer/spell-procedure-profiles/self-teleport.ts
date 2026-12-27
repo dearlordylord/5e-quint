@@ -713,6 +713,9 @@ function validateSelfTeleportDestination(
   if (destination.sourceProcedureRef !== invocation.sourceProcedureRef) {
     return "Teleport destination table fact must match the spell.";
   }
+  if (destination.kind !== "unoccupiedVisibleDestination") {
+    return "The caster must see the destination.";
+  }
   if (destination.distanceFeet <= 0) {
     return "Teleport destination must be more than 0 feet away.";
   }

@@ -307,6 +307,16 @@ export const CHATGPT_BATTLE_TOOLS = {
     description:
       "Use when the battle's only act is a rider's saving throw against falling off its mount, after the mount was moved against its will or either of them was knocked Prone. Request the DC 10 Dexterity saving throw's roll.",
   },
+  take_stat_block_bonus_action: {
+    family: "battleActions",
+    description:
+      "Use when the active combatant, or the mount it directs, takes a Bonus Action of its Stat Block that has an effect of its own, such as the Healing Touch, Fey Step or Fell Glare of Find Steed's steed.",
+  },
+  share_regained_hit_points: {
+    family: "battleActions",
+    description:
+      "Use when the battle's only act is a summoned creature's share of the Hit Points that its summoner regained from a level 1+ spell, such as Life Bond. Report how far apart the two are.",
+  },
   stanch_wound: {
     family: "battleActions",
     description:

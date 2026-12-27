@@ -70,6 +70,7 @@ import {
   leveledSpellInvocationOptions,
   spellAdmissionActionCost,
   spellAdmissionAttackBonus,
+  spellAdmissionSaveDc,
   spellProcedureExecutionSchema,
   SpellRuleExecutionFactsSchema,
   type AdmittedSpellFacts,
@@ -292,11 +293,14 @@ function summonerNumbers(
   ctx: SpellAdmissionContext,
 ): Omit<SummoningCast, "spellLevel"> | null {
   const spellAttackBonus = spellAdmissionAttackBonus(ctx);
+  const spellSaveDc = spellAdmissionSaveDc(ctx);
   return ctx.kind === "character" &&
     ctx.actor.origin.spellcasting !== undefined &&
-    spellAttackBonus !== null
+    spellAttackBonus !== null &&
+    spellSaveDc !== null
     ? {
         spellAttackBonus,
+        spellSaveDc,
         proficiencyBonus: ctx.actor.origin.spellcasting.proficiencyBonus,
       }
     : null;
@@ -438,7 +442,7 @@ export const creatureSummoningProfile: SpellProcedureDeclaration<
   ),
   casterRequirements: () => ({
     spellAttackBonus: "required",
-    spellSaveDc: "unused",
+    spellSaveDc: "required",
   }),
   admitMechanics,
   discoverCastAct,

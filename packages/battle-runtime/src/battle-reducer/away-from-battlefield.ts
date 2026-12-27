@@ -146,6 +146,8 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   directMount: false,
   standMountFromProne: false,
   saveToStayMounted: false,
+  takeStatBlockBonusAction: false,
+  shareRegainedHitPoints: false,
   interactWithObject: false,
   pickUpHeldWeapon: false,
   pickUpWeaponToCarry: false,

@@ -58,6 +58,7 @@ import {
   battleWithRidesUpToDate,
   creaturesMovedByPushes,
 } from "./battle-reducer/mounted-combat.ts";
+import { battleWithSharesUpToDate } from "./battle-reducer/shared-spell-healing.ts";
 import { metamagicPairActCandidates } from "./battle-reducer/metamagic-pair-discovery.ts";
 import { admitBattleResolutionInput } from "./battle-reducer/resolution-admission.ts";
 import {
@@ -589,10 +590,12 @@ function stateAfterCompletedProcedure(state: BattleState): BattleState {
       ended.interruptStack.length > 0 ||
         ended.subjectResolutionPhase.kind === "subjectContinuation"
         ? ended
-        : battleWithRidesUpToDate(
-            battleWithoutLeavingSummonedCreatures(
-              battleStateWithRecordedDeaths(
-                advancePastActorWithoutTurns(ended),
+        : battleWithSharesUpToDate(
+            battleWithRidesUpToDate(
+              battleWithoutLeavingSummonedCreatures(
+                battleStateWithRecordedDeaths(
+                  advancePastActorWithoutTurns(ended),
+                ),
               ),
             ),
           ),

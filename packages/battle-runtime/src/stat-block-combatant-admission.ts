@@ -244,6 +244,10 @@ function statBlockCombatantMechanics(
     ...optionalProperty("multipleHeads", statBlock.multipleHeads),
     opportunityAttackReactionPerExtraHead:
       statBlock.opportunityAttackReactionPerExtraHead,
+    ...optionalProperty(
+      "summonerHealingLinkRangeFeet",
+      statBlock.summonerHealingLinkRangeFeet,
+    ),
     skillModifiers: statBlock.skillModifiers ?? [],
     vulnerabilities: statBlock.vulnerabilities?.damageTypes ?? [],
     resistances,

@@ -12,7 +12,9 @@ import {
   PositiveInteger,
   resourceCount,
   type D6RollResult,
+  type DifficultyClass,
   type Integer as IntegerType,
+  type MovementFeet,
   type NonNegativeInteger as NonNegativeIntegerType,
   type PositiveInteger as PositiveIntegerType,
   type ReadonlyNonEmptyArray,
@@ -512,6 +514,11 @@ export type BattleStatBlockRuntimeFacts = {
    * Opportunity Attacks.
    */
   readonly opportunityAttackReactionPerExtraHead: boolean;
+  /**
+   * How near the creature must be to the one that summoned it to regain what
+   * a spell restores to that one, for a creature with such a bond.
+   */
+  readonly summonerHealingLinkRangeFeet?: MovementFeet;
 };
 
 export type BattleStatBlockCombatantFacts = Omit<
@@ -573,7 +580,42 @@ export type BattleStatBlockRuntimeProcedure =
       readonly standardActions: ReadonlyNonEmptyArray<SupportedStatBlockBonusActionStandardAction>;
       readonly resourceRefs: readonly StatBlockProcedureResourceOrdinal[];
     }
+  | {
+      readonly kind: "bonusActionEffect";
+      readonly section: "bonusActions";
+      readonly procedureOrdinal: StatBlockProcedureOrdinal;
+      readonly effect: StatBlockBonusActionEffect;
+      readonly resourceRefs: readonly StatBlockProcedureResourceOrdinal[];
+    }
   | BattleStatBlockRuntimeSpellcastingProcedure;
+
+/**
+ * What a printed Bonus Action does by itself, rather than as a standard
+ * action, an attack or a spell.
+ */
+export type StatBlockBonusActionEffect =
+  | {
+      /** One creature the user can see saves or has the condition. */
+      readonly kind: "savingThrowCondition";
+      readonly ability: Ability;
+      readonly dc: DifficultyClass;
+      readonly condition: "frightened";
+      readonly rangeFeet: MovementFeet;
+      readonly until: "endOfSummonersNextTurn";
+    }
+  | {
+      readonly kind: "relocationWithRider";
+      readonly maxDistanceFeet: MovementFeet;
+    }
+  | {
+      readonly kind: "healing";
+      readonly rangeFeet: MovementFeet;
+      readonly amount: {
+        readonly dice: number;
+        readonly dieSize: number;
+        readonly flat: number;
+      };
+    };
 
 export type StatBlockActionProjectionShape =
   | "attack"
@@ -716,6 +758,13 @@ export type StatBlockBonusActionOptionProcedure = {
   readonly section: "bonusActions";
   readonly procedureOrdinal: StatBlockProcedureOrdinal;
   readonly standardActions: ReadonlyNonEmptyArray<SupportedStatBlockBonusActionStandardAction>;
+};
+
+export type StatBlockBonusActionEffectProcedure = {
+  readonly kind: "bonusActionEffect";
+  readonly section: "bonusActions";
+  readonly procedureOrdinal: StatBlockProcedureOrdinal;
+  readonly effect: StatBlockBonusActionEffect;
 };
 
 export type StatBlockSpellcastingGroup =
@@ -861,6 +910,7 @@ export type StatBlockProcedure =
   | StatBlockUnarmedStrikeProcedure
   | StatBlockMultiattackProcedure
   | StatBlockBonusActionOptionProcedure
+  | StatBlockBonusActionEffectProcedure
   | StatBlockSpellcastingProcedure
   | StatBlockEmanationAuraProcedure
   | EffectOccurrenceSourceProcedure;
@@ -1373,6 +1423,17 @@ export function statBlockMultiattackBindings(
       binding,
     ): binding is StatBlockProcedureBindingFor<StatBlockMultiattackProcedure> =>
       binding.procedure.kind === "multiattack",
+  );
+}
+
+export function statBlockBonusActionEffectBindings(
+  execution: StatBlockExecutionState,
+): readonly StatBlockProcedureBindingFor<StatBlockBonusActionEffectProcedure>[] {
+  return execution.procedureBindings.filter(
+    (
+      binding,
+    ): binding is StatBlockProcedureBindingFor<StatBlockBonusActionEffectProcedure> =>
+      binding.procedure.kind === "bonusActionEffect",
   );
 }
 
