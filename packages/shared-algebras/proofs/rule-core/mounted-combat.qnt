@@ -17,6 +17,8 @@
 // - .references/srd-5.2.1/spells.md, "Find Steed": "If you have the
 //   Incapacitated condition, the steed takes its turn immediately after yours
 //   and acts independently".
+// - .references/srd-5.2.1/spells.md, "Command": a creature that fails its save
+//   must "follow the command on its next turn".
 //
 // Scope: one rider and one mount that shares its Initiative count and has its
 // own place directly after it. How a mount that has moved or acted on its
@@ -51,6 +53,8 @@ module mountedCombat {
     prone: bool,
     dodging: bool,
     disengaged: bool,
+    // A spell decides what it does on its next turn.
+    compelled: bool,
     ridersTurn: RidersTurnUse,
   }
 
@@ -121,8 +125,12 @@ module mountedCombat {
   pure def afterDismounting(pair: Pair): Pair =
     { ...pair, rider: riderAfterSeatChange(pair.rider), seat: OnFoot }
 
-  pure def riderControlsMount(pair: Pair): bool =
-    isMounted(pair) and not(pair.rider.incapacitated)
+  // A mount follows a spell's command before its rider's, on a turn of its own.
+  pure def riderControlsMount(pair: Pair): bool = and {
+    isMounted(pair),
+    not(pair.rider.incapacitated),
+    not(pair.mount.compelled),
+  }
 
   pure def afterRidersTurnStarts(pair: Pair): Pair = {
     ...pair,
@@ -136,6 +144,10 @@ module mountedCombat {
       | NotDirected => true
       | Directed(turn) => not(turn.used) and not(riderControlsMount(pair))
     }
+
+  // Whether the mount chooses what it does at its own place in the order.
+  pure def mountActsForItself(pair: Pair): bool =
+    mountTakesOwnTurn(pair) and not(pair.mount.compelled)
 
   pure def afterMountsPlaceStarts(pair: Pair): Pair = {
     ...pair,
@@ -154,7 +166,10 @@ module mountedCombat {
   }
 
   pure def afterMountsPlaceEnds(pair: Pair): Pair =
-    { ...pair, mount: { ...pair.mount, ridersTurn: NotDirected } }
+    { ...pair, mount: { ...pair.mount, compelled: false, ridersTurn: NotDirected } }
+
+  pure def afterMountCompelled(pair: Pair): Pair =
+    { ...pair, mount: { ...pair.mount, compelled: true } }
 
   // Crawling costs 1 extra foot for each foot.
   pure def movementCostFeet(feet: int, prone: bool): int = if (prone) 2 * feet else feet
@@ -234,10 +249,9 @@ module mountedCombat {
     }
   }
 
-  // A rider doesn't provoke Opportunity Attacks when its mount moves: it moves
-  // "without using [its] movement, action, Bonus Action, or Reaction".
+  // The mount alone can provoke Opportunity Attacks when it moves: its rider
+  // moves "without using [its] movement, action, Bonus Action, or Reaction".
   pure def mountsMoveProvokes(mount: Mount): bool = not(mount.disengaged)
-  pure val RIDER_PROVOKES_ON_MOUNTS_MOVE = false
 
   pure def afterRiderKnockedProne(pair: Pair): Pair =
     { ...pair, rider: { ...pair.rider, prone: true } }
@@ -252,6 +266,16 @@ module mountedCombat {
     seat: match pair.seat {
       | OnFoot => OnFoot
       | Mounted(state) => Mounted({ ...state, riderProneSettled: true })
+    },
+  }
+
+  // Nor was a mount that does so on its own turn.
+  pure def afterMountDropsProne(pair: Pair): Pair = {
+    ...pair,
+    mount: { ...pair.mount, prone: true },
+    seat: match pair.seat {
+      | OnFoot => OnFoot
+      | Mounted(state) => Mounted({ ...state, mountProneSettled: true })
     },
   }
 

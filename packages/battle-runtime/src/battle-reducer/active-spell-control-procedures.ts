@@ -249,11 +249,11 @@ export function resolveControlledVerticalSuspensionAltitudeControlCommand(
     change: fill.value,
   });
   return resolvedResult(
-    battleAfterCreatureWasLifted(
-      nextState,
-      input.subject.actorId,
-      input.subject.targetId,
-    ),
+    battleAfterCreatureWasLifted(nextState, {
+      casterId: input.subject.actorId,
+      targetId: input.subject.targetId,
+      targetIsWilling: effect.targetIsWilling === true,
+    }),
   );
 }
 

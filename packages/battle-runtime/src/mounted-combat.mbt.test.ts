@@ -1,7 +1,7 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.MOVEMENT.MOUNTED_COMBAT
 // RAW trace: .references/srd-5.2.1/playing-the-game.md, "Mounted Combat", and
 // spells.md, "Find Steed". A caster rides its steed in a fight with a foe that
-// shoves them. The model says what each step does; the driver plays it through
+// shoves them, or casts Command on the steed. The model says what each step does; the driver plays it through
 // the acts that the battle offers.
 import {
   hasCondition,
@@ -37,8 +37,9 @@ import {
   type BattleRuntimeCommand,
 } from "./index.ts";
 import {
-  besideSteed,
+  besideCommandedSteed,
   commanded,
+  commandedToHalt,
   creature,
   isRiding,
   mountActed,
@@ -65,6 +66,8 @@ const driverSchema = {
   doRiderStands: {},
   doChangeIncapacitated: {},
   doShove: { shovesRider: mbtPickSchemas.bool, prone: mbtPickSchemas.bool },
+  doCompelMount: {},
+  doMountDropsProne: {},
   doSave: { total: mbtPickSchemas.int },
   doEndTurn: {},
 } as const;
@@ -129,13 +132,13 @@ const isIncapacitated = (play: BattlePlay) =>
 
 const createMountedCombatDriver = () =>
   defineDriver(driverSchema, () => {
-    let play = besideSteed();
+    let play = besideCommandedSteed();
     const commands = (command: BattleRuntimeCommand) => () => {
       play = commanded(play, command);
     };
     return {
       init: () => {
-        play = besideSteed();
+        play = besideCommandedSteed();
       },
       doMount: commands("mountCreature"),
       doDismount: commands("dismount"),
@@ -154,6 +157,10 @@ const createMountedCombatDriver = () =>
       doShove: ({ shovesRider, prone }) => {
         play = shoved(play, shovesRider, prone);
       },
+      doCompelMount: () => {
+        play = commandedToHalt(play, steedId);
+      },
+      doMountDropsProne: commands("dropProne"),
       doSave: ({ total }) => {
         play = commanded(play, "saveToStayMounted", { total });
       },

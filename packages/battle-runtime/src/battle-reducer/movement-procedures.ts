@@ -143,7 +143,8 @@ import {
   interruptAttackExecutionSelectionMatchesOption,
   representedMovementSpeedKinds,
 } from "./movement-speed.ts";
-import { directedRide, riderAfterDroppingProne } from "./mounted-combat.ts";
+import { battleWithCreature } from "./battle-with-creature.ts";
+import { battleAfterDroppingProne, directedRide } from "./mounted-combat.ts";
 import { dropProneAvailable } from "./drop-prone-policy.ts";
 import { resolveDetachFromCreature } from "./detach-monster.ts";
 import { grappleMovementEscape } from "./grapple-movement-escape.ts";
@@ -576,18 +577,16 @@ function resolveDropProneCommand(
       "Drop Prone is no longer available.",
     );
   }
-  const nextState = {
-    ...input.state,
-    combatants: new Map(input.state.combatants).set(
-      actor.combatantId,
-      riderAfterDroppingProne(
-        battleCreatureStateWithKnockOutPreservedConditions(
-          actor,
-          applyCondition(actor.standaloneConditions, "prone"),
-        ),
+  const nextState = battleAfterDroppingProne(
+    battleWithCreature(
+      input.state,
+      battleCreatureStateWithKnockOutPreservedConditions(
+        actor,
+        applyCondition(actor.standaloneConditions, "prone"),
       ),
     ),
-  };
+    actor.combatantId,
+  );
   return {
     tag: "resolved",
     state: nextState,

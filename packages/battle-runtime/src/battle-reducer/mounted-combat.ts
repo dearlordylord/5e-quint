@@ -8,7 +8,9 @@
 // it").
 import { movementFeet } from "@dnd/shared/types";
 
+import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
 import type {
+  BattleActiveEffect,
   BattleCreatureState,
   BattleRiding,
   BattleShovePushOutcome,
@@ -100,6 +102,22 @@ export function mountsFor(
 }
 
 /**
+ * Whether the spell behind the effect decides what its creature does on its
+ * next turn: Command, Confusion, Fear, or a direction given with Compulsion.
+ */
+function decidesNextTurn(
+  state: BattleState,
+  effect: BattleActiveEffect,
+): boolean {
+  if (isConditionActiveEffectEndingBy(effect, "directedMoveSave"))
+    return effect.end.designatedMove?.onTurn.round === state.initiative.round;
+  return effect.kind === "condition"
+    ? effect.turnRestriction?.kind === "dashAwayFromSource"
+    : effect.kind === "compelledNextTurnBehavior" ||
+        effect.kind === "rolledTurnBehavior";
+}
+
+/**
  * Whether the rider directs its mount: not while Incapacitated, nor while a
  * spell decides what the mount does on its next turn.
  */
@@ -109,10 +127,7 @@ function riderControlsMount(
 ): boolean {
   return (
     combatantCanTakeActions(state, rider) &&
-    !mount.activeEffects.some(
-      ({ kind }) =>
-        kind === "compelledNextTurnBehavior" || kind === "rolledTurnBehavior",
-    )
+    !mount.activeEffects.some((effect) => decidesNextTurn(state, effect))
   );
 }
 
@@ -314,11 +329,21 @@ export function battleAfterCreaturesWereMoved(
 /** The battle once a spell has lifted the creature, or moved it up or down. */
 export function battleAfterCreatureWasLifted(
   state: BattleState,
-  casterId: CombatantId,
-  targetId: CombatantId,
+  {
+    casterId,
+    targetId,
+    targetIsWilling,
+  }: {
+    readonly casterId: CombatantId;
+    readonly targetId: CombatantId;
+    readonly targetIsWilling: boolean;
+  },
 ): BattleState {
-  // A rider that lifts its own mount doesn't move it against its will.
-  return rideOf(state, casterId)?.mount.combatantId === targetId
+  const ridden = rideOnMount(state, targetId);
+  // A mount that let the spell take it, or that its rider lifts, isn't moved
+  // against its will.
+  return ridden !== undefined &&
+    (targetIsWilling || ridden.rider.combatantId === casterId)
     ? state
     : battleAfterCreaturesWereMoved(state, [targetId]);
 }
@@ -384,13 +409,26 @@ export function battleWithFallSettled(
   });
 }
 
-/** A rider that drops Prone by itself wasn't knocked Prone. */
-export function riderAfterDroppingProne(
-  rider: BattleCreatureState,
-): BattleCreatureState {
-  return rider.riding === undefined
-    ? rider
-    : { ...rider, riding: { ...rider.riding, riderProneSettled: true } };
+/** The battle once a creature dropped Prone by itself, and wasn't knocked Prone. */
+export function battleAfterDroppingProne(
+  state: BattleState,
+  actorId: CombatantId,
+): BattleState {
+  return battleRides(state).reduce(
+    (battle, { rider, mount, riding }) =>
+      rider.combatantId === actorId
+        ? battleWithCreature(battle, {
+            ...rider,
+            riding: { ...riding, riderProneSettled: true },
+          })
+        : mount.combatantId === actorId
+          ? battleWithCreature(battle, {
+              ...rider,
+              riding: { ...riding, mountProneSettled: true },
+            })
+          : battle,
+    state,
+  );
 }
 
 /**

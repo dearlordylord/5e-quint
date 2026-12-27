@@ -14,6 +14,7 @@ module mountedCombatExamples {
       prone: false,
       dodging: true,
       disengaged: false,
+      compelled: false,
       ridersTurn: NotDirected,
     },
     seat: OnFoot,
@@ -58,7 +59,6 @@ module mountedCombatExamples {
       assert(not(mountsMoveProvokes(afterDirectingMount(RIDING, Disengage).mount))),
       assert(mountsMoveProvokes(dashed.mount)),
       assert(afterDirectingMount(RIDING, Dodge).mount.dodging),
-      assert(not(RIDER_PROVOKES_ON_MOUNTS_MOVE)),
     }
   }
 
@@ -101,6 +101,19 @@ module mountedCombatExamples {
     }
   }
 
+  run test_a_compelled_mount_follows_the_spell_and_not_its_rider = {
+    val compelled = afterRidersTurnStarts(afterMountCompelled(afterMountsPlaceEnds(RIDING)))
+    val freed = afterRidersTurnStarts(afterMountsPlaceEnds(afterMountsPlaceStarts(compelled)))
+    all {
+      assert(isMounted(compelled)),
+      assert(not(canMoveMount(compelled, 5))),
+      assert(not(canDirectMount(compelled))),
+      assert(mountTakesOwnTurn(compelled)),
+      assert(not(mountActsForItself(compelled))),
+      assert(canMoveMount(freed, 60)),
+    }
+  }
+
   run test_a_prone_mount_crawls_or_stands_for_half_its_speed = {
     val down = afterFallOffSave(afterMountKnockedProne(RIDING), true)
     val up = afterStandingMount(down)
@@ -124,6 +137,7 @@ module mountedCombatExamples {
       assert(fallOffSaveIsDue(afterMountMovedAgainstItsWill(RIDING))),
       assert(not(fallOffSaveIsDue(afterMountMovedAgainstItsWill(ON_FOOT)))),
       assert(not(fallOffSaveIsDue(afterRiderDropsProne(RIDING)))),
+      assert(not(fallOffSaveIsDue(afterMountDropsProne(RIDING)))),
       assert(not(isMounted(afterRiderMovedAlone(RIDING)))),
       assert(saveKeepsRiderMounted(10)),
       assert(not(saveKeepsRiderMounted(9))),

@@ -9,7 +9,7 @@ module battleRuntimeMountedCombatMbt {
   // while you ride it".
   //
   // A Medium caster beside its Large steed, in a fight with a foe that shoves
-  // one of them on each of its turns. The turns go round: caster, steed, foe.
+  // one of them, or commands the steed to halt, on each of its turns. The turns go round: caster, steed, foe.
   // The core says what each step does; this model only draws the steps.
 
   type Turn = RidersTurn | MountsPlace | FoesTurn
@@ -28,7 +28,7 @@ module battleRuntimeMountedCombatMbt {
   type MountedCombatWitnessState = {
     qPair: Pair,
     qTurn: Turn,
-    qShoved: bool,
+    qFoeActed: bool,
     qOffers: Offers,
   }
 
@@ -48,12 +48,12 @@ module battleRuntimeMountedCombatMbt {
       standMount: directs and canStandMount(pair),
       directMount: directs and canDirectMount(pair),
       save: fallOffSaveIsDue(pair),
-      mountActsForItself: turn == MountsPlace and mountTakesOwnTurn(pair),
+      mountActsForItself: turn == MountsPlace and mountActsForItself(pair),
     }
   }
 
-  action goesOn(pair: Pair, turn: Turn, shoved: bool): bool =
-    qState' = { qPair: pair, qTurn: turn, qShoved: shoved, qOffers: offersOf(pair, turn) }
+  action goesOn(pair: Pair, turn: Turn, foeActed: bool): bool =
+    qState' = { qPair: pair, qTurn: turn, qFoeActed: foeActed, qOffers: offersOf(pair, turn) }
 
   def nothingIsOwed: bool = not(fallOffSaveIsDue(qState.qPair))
 
@@ -61,7 +61,7 @@ module battleRuntimeMountedCombatMbt {
     qState.qTurn == RidersTurn,
     nothingIsOwed,
     allowed,
-    goesOn(after, RidersTurn, qState.qShoved),
+    goesOn(after, RidersTurn, qState.qFoeActed),
   }
 
   action init = goesOn({
@@ -73,6 +73,7 @@ module battleRuntimeMountedCombatMbt {
       prone: false,
       dodging: false,
       disengaged: false,
+      compelled: false,
       ridersTurn: NotDirected,
     },
     seat: OnFoot,
@@ -119,11 +120,25 @@ module battleRuntimeMountedCombatMbt {
 
   action doShove = all {
     qState.qTurn == FoesTurn,
-    not(qState.qShoved),
+    not(qState.qFoeActed),
     nothingIsOwed,
     nondet shovesRider = oneOf(Bool)
     nondet prone = oneOf(Bool)
     goesOn(afterShove(qState.qPair, shovesRider, prone), FoesTurn, true),
+  }
+
+  action doCompelMount = all {
+    qState.qTurn == FoesTurn,
+    not(qState.qFoeActed),
+    nothingIsOwed,
+    goesOn(afterMountCompelled(qState.qPair), FoesTurn, true),
+  }
+
+  action doMountDropsProne = all {
+    qState.qOffers.mountActsForItself,
+    not(qState.qPair.mount.prone),
+    nothingIsOwed,
+    goesOn(afterMountDropsProne(qState.qPair), MountsPlace, false),
   }
 
   action doSave = all {
@@ -132,7 +147,7 @@ module battleRuntimeMountedCombatMbt {
     goesOn(
       afterFallOffSave(qState.qPair, saveKeepsRiderMounted(total)),
       qState.qTurn,
-      qState.qShoved,
+      qState.qFoeActed,
     ),
   }
 
@@ -155,6 +170,8 @@ module battleRuntimeMountedCombatMbt {
     doRiderStands,
     doChangeIncapacitated,
     doShove,
+    doCompelMount,
+    doMountDropsProne,
     doSave,
     doEndTurn,
   }

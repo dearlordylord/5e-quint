@@ -3631,7 +3631,10 @@ type ControlledVerticalSuspensionSpellInvocationShape = {
   readonly dc: DcSource;
   readonly targeting: SpellTargetListTargeting;
   readonly activeEffect: BattleSpellActiveEffectTemplate<
-    Omit<ControlledVerticalSuspensionActiveEffect, "altitudeFeet">
+    Omit<
+      ControlledVerticalSuspensionActiveEffect,
+      "altitudeFeet" | "targetIsWilling"
+    >
   >;
   readonly maxAltitudeChangeFeet: MovementFeet;
   readonly maxInitialRiseFeet: MovementFeet;

@@ -36,6 +36,7 @@ import {
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
 import {
   appears,
+  cancelsAction,
   checkpointOf,
   COMMON,
   creatureOf,
@@ -128,10 +129,6 @@ async function sorcerersTurnWithAWoundedSteed(table: Table): Promise<void> {
   await table.endTurn();
   await table.endTurn();
 }
-
-const CancellationSchema = Schema.Struct({
-  actionCancellation: Schema.Struct({ arguments: JsonSchema }),
-});
 
 const CharactersSchema = Schema.Struct({
   characters: Schema.Array(JsonSchema),
@@ -379,13 +376,7 @@ describe.each(SURFACES)("Find Steed played on the %s surface", (surface) => {
         );
       }
 
-      await accepted(
-        table,
-        "cancel_battle_action",
-        Schema.decodeUnknownSync(CancellationSchema)(
-          await accepted(table, "read_battle_state", {}),
-        ).actionCancellation.arguments,
-      );
+      await cancelsAction(table);
       const next = await nextTurn(table);
       expect(checkpointOf(next).currentActorId).toBe(SORCERER);
       expect(creatureOf(next, STEED)).toBeUndefined();

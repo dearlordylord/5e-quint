@@ -11,12 +11,14 @@ import {
   commandAct,
   openedPlay,
   onlyHole,
+  playedThrough,
   type BattlePlay,
 } from "./battle-play.test-support.ts";
 import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
 import {
   savingThrowOutcomeFill,
   testMovementPath,
+  wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import type { BattleCreatureState } from "./battle-state-execution.ts";
 import type { BattleMountAction } from "./battle-subjects.ts";
@@ -30,8 +32,17 @@ import {
   type BattleRuntimeSession,
   type CombatantId,
 } from "./index.ts";
-import { spellCasterId } from "./unit-profile-admission-catalog.test-support.ts";
-import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  commandUnitId,
+  spellCasterId,
+  spellTargetId,
+} from "./unit-profile-admission-catalog.test-support.ts";
+import {
+  requireCombatant,
+  requireHole,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
+import { spellTargetListFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
 export const riderId = spellCasterId;
 /** The least total of a saving throw that keeps the rider on its mount. */
@@ -46,6 +57,45 @@ export const besideSteed = (input: SteedBattle = {}): BattlePlay =>
 /** The caster's turn, on its steed. */
 export const onSteed = (input: SteedBattle = {}): BattlePlay =>
   commanded(besideSteed(input), "mountCreature");
+
+/** The foe has Command, for each of its turns in a long fight. */
+const COMMANDING_FOE: SteedBattle = {
+  targetSpellcasting: wizardSpellcasting({
+    preparedSpells: [spellRecord(commandUnitId)],
+    spellSlots: [
+      { spellLevel: 1, count: 4 },
+      { spellLevel: 2, count: 4 },
+    ],
+  }),
+};
+export const besideCommandedSteed = (): BattlePlay =>
+  besideSteed(COMMANDING_FOE);
+export const onCommandedSteed = (): BattlePlay => onSteed(COMMANDING_FOE);
+
+/** The foe's Command to halt, against which the creature fails its save. */
+export function commandedToHalt(
+  play: BattlePlay,
+  targetId: CombatantId,
+): BattlePlay {
+  const act = discoverBattleActs(play.session).find(
+    ({ subject, initialHoles }) =>
+      subject.actorId === spellTargetId &&
+      initialHoles.some(({ kind }) => kind === "compelledBehaviorOptionChoice"),
+  );
+  if (act === undefined) throw new Error("The foe can't cast Command.");
+  return playedThrough(play, act, (hole) => {
+    if (hole.kind === "compelledBehaviorOptionChoice")
+      return { kind: hole.kind, holeId: hole.holeId, value: "halt" };
+    if (hole.kind === "savingThrowOutcome")
+      return savingThrowOutcomeFill(hole, [{ targetId, succeeded: false }]);
+    return spellTargetListFill(
+      requireHole([hole], "spellTargetList"),
+      spellTargetId,
+      commandUnitId,
+      [targetId],
+    );
+  });
+}
 
 type Answers = {
   readonly feet?: number;

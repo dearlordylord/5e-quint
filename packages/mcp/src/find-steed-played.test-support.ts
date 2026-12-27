@@ -2,11 +2,15 @@
 // the tools.
 import { Schema } from "effect";
 import {
+  accepted,
   type CharacterWishes,
   createsCharacter,
 } from "./character-over-tools.test-support.ts";
 import { tenFeet } from "./damage-reaction-battle.test-support.ts";
-import type { Played } from "./damage-reaction-played.test-support.ts";
+import {
+  JsonSchema,
+  type Played,
+} from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
   type Json,
@@ -135,6 +139,21 @@ export function findSteed(casting: "spellSlot" | "faithfulSteed") {
 /** Ends the turn, and gives the battle at the start of the next one. */
 export const nextTurn = (table: Table): Promise<Played> =>
   table.act(({ label }) => label === "End Turn", []);
+
+const CancellationSchema = Schema.Struct({
+  actionCancellation: Schema.Struct({ arguments: JsonSchema }),
+});
+
+/** Takes back the act whose question is open. */
+export async function cancelsAction(table: Table): Promise<void> {
+  await accepted(
+    table,
+    "cancel_battle_action",
+    Schema.decodeUnknownSync(CancellationSchema)(
+      await accepted(table, "read_battle_state", {}),
+    ).actionCancellation.arguments,
+  );
+}
 
 export const walksAwayFrom =
   (reactorId: string): Answer =>

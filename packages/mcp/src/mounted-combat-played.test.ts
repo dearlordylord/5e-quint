@@ -18,6 +18,7 @@ import {
 } from "./damage-reaction-table.test-support.ts";
 import {
   appears,
+  cancelsAction,
   checkpointOf,
   creatureOf,
   FEY,
@@ -63,22 +64,19 @@ async function wolfsTurn(table: Table): Promise<void> {
   await table.endTurn();
 }
 
+const saveOf = (targetId: string, naturalD20: number) => ({
+  targetId,
+  succeeded: naturalD20 >= 10,
+  d20TestRoll: { tag: "single", naturalD20 },
+});
+const saves =
+  (...outcomes: readonly ReturnType<typeof saveOf>[]): Answer =>
+  ({ kind }) =>
+    kind === "savingThrowOutcome" ? { value: { outcomes } } : undefined;
+
 const savesToStayMounted = (table: Table, naturalD20: number) =>
   does(table, "Stay Mounted Saving Throw", [
-    ({ kind }) =>
-      kind === "savingThrowOutcome"
-        ? {
-            value: {
-              outcomes: [
-                {
-                  targetId: PALADIN,
-                  succeeded: naturalD20 >= 10,
-                  d20TestRoll: { tag: "single", naturalD20 },
-                },
-              ],
-            },
-          }
-        : undefined,
+    saves(saveOf(PALADIN, naturalD20)),
   ]);
 
 const actsOf = ({ operation }: Played) =>
@@ -149,6 +147,56 @@ describe.each(SURFACES)("mounted combat on the %s surface", (surface) => {
         const rodeAway = await does(table, "Move Mount", [walks]);
         expect(creatureOf(rodeAway, PALADIN)?.mountId).toBe(STEED);
         expect(creatureOf(rodeAway, STEED)?.movement.spentFeet).toBe(70);
+        await table.goesOn();
+      },
+      { statBlockId: "stat_block_dire_wolf" },
+    ),
+  );
+
+  it(
+    "refuses each wrong answer, and the battle goes on",
+    plays(
+      surface,
+      async (table) => {
+        await table.act(findSteed("spellSlot"), [appears(FEY)]);
+        const besideAnother: Answer = (hole) =>
+          hole.mountReachRequest === undefined
+            ? undefined
+            : {
+                spatialFacts: [
+                  { ...hole.mountReachRequest, targetId: MONSTER },
+                ],
+              };
+        const outOfReach: Answer = (hole) =>
+          hole.mountReachRequest === undefined
+            ? undefined
+            : { spatialFacts: [] };
+        await expect(does(table, "Mount", [outOfReach])).rejects.toThrow(
+          "the mount is within 5 feet of its rider",
+        );
+        const reach = await table.played("read_battle_state", {});
+        await expect(table.settle(reach, [besideAnother])).rejects.toThrow(
+          "the mount is within 5 feet of its rider",
+        );
+        await cancelsAction(table);
+        const mounted = await does(table, "Mount", [isBesideMount]);
+        expect(creatureOf(mounted, PALADIN)?.mountId).toBe(STEED);
+
+        await wolfsTurn(table);
+        await wolfBitesSteed(table);
+        await expect(
+          does(table, "Stay Mounted Saving Throw", [saves(saveOf(STEED, 15))]),
+        ).rejects.toThrow("only the rider's own saving throw");
+        const save = await table.played("read_battle_state", {});
+        for (const wrong of [
+          saves(saveOf(PALADIN, 15), saveOf(STEED, 15)),
+          saves(),
+        ])
+          await expect(table.settle(save, [wrong])).rejects.toThrow(
+            "only the rider's own saving throw",
+          );
+        const stayed = await table.settle(save, [saves(saveOf(PALADIN, 15))]);
+        expect(creatureOf(stayed, PALADIN)?.mountId).toBe(STEED);
         await table.goesOn();
       },
       { statBlockId: "stat_block_dire_wolf" },
