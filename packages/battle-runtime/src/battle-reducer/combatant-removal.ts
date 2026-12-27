@@ -15,6 +15,7 @@ import type {
   BattleActiveEffect,
   BattleCreatureState,
   BattleHidePrerequisite,
+  BattleInterruptFrame,
   BattleMeleeHitRetaliatoryDamageFrame,
   BattleRetiredExecutionScopeOwnership,
   BattleState,
@@ -30,7 +31,10 @@ import {
   deathTimeAfterRemoval,
 } from "./creature-death.ts";
 import { battleStateInitIssue } from "./domain-helpers.ts";
-import { isTableFallResolutionFrame } from "./battle-snapshot.ts";
+import {
+  fallIsSlowedBySpell,
+  isTableFallResolutionFrame,
+} from "./falling-creature.ts";
 import { emanationAuraMembersEntry } from "./emanation-aura.ts";
 import { resetBattleTurnResources } from "./turn-resource-reset.ts";
 
@@ -189,10 +193,12 @@ export function removeCombatantsFromBattle(input: {
       ),
       // Open procedures end, but damage due for a hit is still dealt, and a
       // creature that falls still lands.
-      interruptStack: input.state.interruptStack.filter((frame) =>
+      interruptStack: input.state.interruptStack.flatMap((frame) =>
         frame.kind === "meleeHitRetaliatoryDamage"
           ? retaliatesBetweenRemaining(frame)
-          : isTableFallResolutionFrame(frame) && !removeIds.has(frame.targetId),
+            ? [frame]
+            : []
+          : fallFramesLeft(frame, combatants),
       ),
       pendingMeleeHitRetaliatoryDamage:
         input.state.pendingMeleeHitRetaliatoryDamage.filter(
@@ -205,6 +211,35 @@ export function removeCombatantsFromBattle(input: {
           : input.state.legendaryActionWindow,
     }),
   );
+}
+
+/**
+ * What is left of a fall for a creature that is still in the battle. An open
+ * Reaction window to it closes, and the creature goes on to its landing, unless a
+ * spell already slows it.
+ */
+function fallFramesLeft(
+  frame: BattleInterruptFrame,
+  combatants: BattleState["combatants"],
+): readonly BattleInterruptFrame[] {
+  if (isTableFallResolutionFrame(frame))
+    return combatants.has(frame.targetId) ? [frame] : [];
+  if (
+    frame.kind !== "interruptCheckpoint" ||
+    frame.frame.trigger !== "creatureFalls"
+  )
+    return [];
+  const { fallingCreatureId, fallDamageReductionAmount } = frame.frame;
+  const faller = combatants.get(fallingCreatureId);
+  return faller === undefined || fallIsSlowedBySpell(faller)
+    ? []
+    : [
+        {
+          kind: "fallDamageLanding",
+          targetId: fallingCreatureId,
+          reductionAmount: fallDamageReductionAmount,
+        },
+      ];
 }
 
 /** An effect ends with the creature that caused it, unless it outlives it. */

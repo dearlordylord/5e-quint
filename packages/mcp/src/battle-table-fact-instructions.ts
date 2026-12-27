@@ -123,7 +123,7 @@ export const GRANTED_FLIGHT_END_INSTRUCTION =
 
 /** SRD 5.2.1 "Falling [Hazard]" and "Slow Fall". */
 export const FALL_DAMAGE_LANDING_INSTRUCTION =
-  "For a fallDamageLanding hole, value is {kind: rawFallDamage, amount}: 1d6 for every 10 feet fallen, at most 20d6, as the table rolled it, or 0 for a shorter fall. The battle takes it off the creature's Hit Points. It applies Slow Fall, the Resistance spell, Resistance, Vulnerability, Immunity and Temporary Hit Points itself, so leave them out. It doesn't apply anything else that lowers the damage of a fall, so do that first: for example half, rounded down, after a successful check to hit water head or feet first.";
+  "For a fallDamageLanding hole, value is {kind: rawFallDamage, amount}: 1d6 for every 10 feet fallen, at most 20d6, as the table rolled it, or 0 for a shorter fall. The battle takes it off the creature's Hit Points. It applies Slow Fall, the Resistance spell, Resistance, Vulnerability, Immunity and Temporary Hit Points itself, so leave them out. It doesn't apply anything else that lowers the damage of a fall, so do that first: for example half, rounded down, after a successful check to hit water head or feet first. If the creature shares a Warding Bond and fell more than 60 feet away from the other, take the act that ends the bond first, or the two share the damage.";
 
 /** SRD 5.2.1 "Heat Metal". */
 export const OBJECT_CONTACT_INSTRUCTION =

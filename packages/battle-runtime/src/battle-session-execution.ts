@@ -31,6 +31,7 @@ import {
   battleRuntimeSessionWithState,
   type BattleRuntimeSession,
 } from "./battle-runtime-context.ts";
+import { isTableFallResolutionFrame } from "./battle-reducer/falling-creature.ts";
 import type { CombatantId } from "./identity.ts";
 import {
   isBattleReadyTriggerReportSubject,
@@ -40,7 +41,6 @@ import {
 import {
   currentInterruptFrame,
   interruptDecisionFrontier,
-  isTableFallResolutionFrame,
 } from "./battle-reducer/battle-snapshot.ts";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type {
@@ -758,6 +758,7 @@ function battleRuntimeResolutionFromMechanical(
           battleResolutionRequiresRuntimeOwnedInterruptCheckpoint({
             checkpointBoundary: _checkpointBoundary,
             checkpointMode,
+            frontier: outcome.frontier,
             session,
             state,
           });
@@ -821,17 +822,32 @@ function battleRuntimeResolutionFromMechanical(
 function battleResolutionRequiresRuntimeOwnedInterruptCheckpoint(input: {
   readonly checkpointBoundary: NeedsHolesBattleResult["checkpointBoundary"];
   readonly checkpointMode: "ordinary" | "interrupt";
+  readonly frontier: NeedsHolesBattleResult["frontier"];
   readonly session: BattleRuntimeSession;
   readonly state: BattleState;
 }): boolean {
   return (
     input.checkpointMode === "interrupt" ||
-    needsHolesResultCommitsState(input.session.state, {
-      checkpointBoundary: input.checkpointBoundary,
-      state: input.state,
-    })
+    (!asksIfLinkedDefenseEnds(input.frontier) &&
+      needsHolesResultCommitsState(input.session.state, {
+        checkpointBoundary: input.checkpointBoundary,
+        state: input.state,
+      }))
   );
 }
+
+/**
+ * The end of a Warding Bond can be reported while a creature falls. Its one
+ * question changes nothing and has no true answer while the two are within 60
+ * feet, so the table has to be able to take the report back.
+ */
+const asksIfLinkedDefenseEnds = (
+  frontier: NeedsHolesBattleResult["frontier"],
+): boolean =>
+  frontier.kind === "holes" &&
+  frontier.replaySubject.tag === "runtimeCommand" &&
+  frontier.replaySubject.command ===
+    "linkedDefenseResistanceDamageShareSeparation";
 
 export function resolveBattleRuntimeInterrupt(input: {
   readonly session: BattleRuntimeSession;

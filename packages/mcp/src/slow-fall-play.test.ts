@@ -8,6 +8,7 @@
 // lands, it has the Prone condition unless it avoids taking any damage from the
 // fall."
 import { combatantId } from "@dnd/battle-runtime";
+import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import { characterSheet } from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
 import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
@@ -21,7 +22,10 @@ import {
 import { bonds, standsApart } from "./cancelled-battle-action.test-support.ts";
 import { CLERIC, wardingBondCleric } from "./offered-acts.test-support.ts";
 import { battleOf, ogre } from "./damage-reaction-battle.test-support.ts";
-import type { Played } from "./damage-reaction-played.test-support.ts";
+import {
+  JsonSchema,
+  type Played,
+} from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
   CASTER,
@@ -117,6 +121,25 @@ const cannotEndBattle = async (table: Table): Promise<void> => {
   expect(ended.refused).toBe(true);
   expect(ended.text).toContain("BATTLE_FILLS_PENDING");
 };
+
+/** Takes back the open act, as the battle state offers. */
+async function cancelsAct(table: Table): Promise<void> {
+  const { json } = await table.call("read_battle_state", {});
+  const args = Schema.decodeUnknownSync(
+    Schema.Struct({
+      operation: Schema.Struct({
+        result: Schema.Struct({
+          actionCancellation: Schema.Struct({
+            kind: Schema.Literal("available"),
+            arguments: JsonSchema,
+          }),
+        }),
+      }),
+    }),
+  )(json).operation.result.actionCancellation.arguments;
+  const cancelled = await table.call("cancel_battle_action", args);
+  expect(cancelled.refused, cancelled.text).toBe(false);
+}
 
 describe.each(SURFACES)("Slow Fall on the %s surface", (surface) => {
   it.each([
@@ -246,7 +269,10 @@ describe.each(SURFACES)("Slow Fall on the %s surface", (surface) => {
       for (const [wrong, refusal] of [
         [{ value: { kind: "rawFallDamage", amount: 2.5 } }, "an integer"],
         [{ value: { kind: "rawFallDamage" } }, "Missing key"],
-        [{ value: { kind: "rawFallDamage", amount: 121 } }, "at most 20d6"],
+        [
+          { value: { kind: "rawFallDamage", amount: 121 } },
+          "A fall deals at most 20d6 damage",
+        ],
         [{ value: 7 }, "Expected object"],
         [
           { holeId: `battle:fall-damage-landing:${OGRE}` },
@@ -342,6 +368,11 @@ describe.each(SURFACES)("Slow Fall on the %s surface", (surface) => {
           "Resolve the fall landing",
           "End Warding Bond",
         ]);
+        // Within 60 feet the bond holds, and the table takes its report back.
+        await expect(
+          table.act(casts("End Warding Bond"), [standsApart(40)]),
+        ).rejects.toThrow("beyond 60 feet");
+        await cancelsAct(table);
         if (apart !== null)
           await table.act(casts("End Warding Bond"), [standsApart(apart)]);
         const landed = await table.act(casts("fall landing"), [landsFor(30)]);

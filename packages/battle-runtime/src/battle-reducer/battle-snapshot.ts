@@ -217,20 +217,6 @@ export function interruptDecisionFrontier(
       };
 }
 
-export function isTableFallResolutionFrame(
-  frame: BattleInterruptFrame | null,
-): frame is Extract<
-  BattleInterruptFrame,
-  {
-    readonly kind: "grantedFlightEndFallCleanup" | "fallDamageLanding";
-  }
-> {
-  return (
-    frame?.kind === "grantedFlightEndFallCleanup" ||
-    frame?.kind === "fallDamageLanding"
-  );
-}
-
 export function currentInterruptFrame(
   state: BattleState,
 ): BattleInterruptFrame | null {

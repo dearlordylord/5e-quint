@@ -22,10 +22,8 @@ import type {
 } from "../battle-state-execution.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
-import {
-  isTableFallResolutionFrame,
-  snapshotBattle,
-} from "./battle-snapshot.ts";
+import { snapshotBattle } from "./battle-snapshot.ts";
+import { isTableFallResolutionFrame } from "./falling-creature.ts";
 import {
   applyAvailableSourceDamageRollPenalty,
   applyAvailableSpellDamageReduction,

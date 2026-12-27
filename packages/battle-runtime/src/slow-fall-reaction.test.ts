@@ -13,7 +13,9 @@ import {
   type BattleRuntimeSession,
   type BattleState,
   type CombatantId,
+  removeBattleRuntimeCombatants,
 } from "./index.ts";
+import { openedPlay } from "./battle-play.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   answersFall,
@@ -28,9 +30,11 @@ import {
   characterSeed,
   combatantId,
   damageAmount,
+  goblinId,
   hasCondition,
   reactionModifierUnitRefWithProfile,
   startBattleSessionRight,
+  statBlockCreatureInit,
   unitLibrary,
 } from "./battle-runtime.test-support.ts";
 import { REACTION_ROLL_OR_DAMAGE_REDUCTION_SUPPORT_PROFILE } from "./unit-feature-support.ts";
@@ -130,6 +134,27 @@ describe("Slow Fall Reaction", () => {
     });
     expect(reportsFall(spent, monkId).tag).toBe("settled");
   });
+
+  test("a creature that leaves while Slow Fall is offered closes the offer, not the fall", () => {
+    const session = battleWithSlowFallMonk({ level: 4, besideGoblin: true });
+    const { resolution } = fallingInSight(session, monkId);
+    const without = (id: CombatantId) =>
+      openedPlay(
+        Result.getOrThrow(
+          removeBattleRuntimeCombatants({
+            session: resolution.session,
+            combatantIds: [id],
+          }),
+        ),
+      );
+    expect(
+      requireCombatant(landed(without(goblinId), 7), monkId),
+    ).toMatchObject({
+      hp: Number(requireCombatant(session.state, monkId).hp) - 7,
+      reactionAvailable: true,
+    });
+    expect(without(monkId).session.state.interruptStack).toEqual([]);
+  });
 });
 
 function isProne(state: BattleState): boolean {
@@ -141,6 +166,7 @@ function isProne(state: BattleState): boolean {
 
 function battleWithSlowFallMonk(input: {
   readonly level: number;
+  readonly besideGoblin?: boolean;
 }): BattleRuntimeSession {
   const unit = unitLibrary.requireUnit(slowFallUnitId);
   return startBattleSessionRight({
@@ -164,6 +190,9 @@ function battleWithSlowFallMonk(input: {
           ),
         ],
       }),
+      ...(input.besideGoblin === true
+        ? [statBlockCreatureInit({ initiative: 5 })]
+        : []),
     ],
   });
 }
