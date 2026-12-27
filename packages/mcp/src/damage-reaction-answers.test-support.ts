@@ -339,6 +339,14 @@ export const losesConcentration: Answer = (hole) =>
       }
     : undefined;
 
+/** The creature that fell lands, and the fall deals it this much. */
+export const landsFor =
+  (amount: number): Answer =>
+  (hole) =>
+    hole.kind === "fallDamageLanding"
+      ? { value: { kind: "rawFallDamage", amount } }
+      : undefined;
+
 const LeapHoleSchema = Schema.Struct({
   spellTargetSpatialFactRequest: Schema.Struct({
     sourceProcedureRef: Schema.String,

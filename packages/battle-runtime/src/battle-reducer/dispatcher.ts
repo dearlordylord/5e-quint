@@ -966,7 +966,7 @@ function resolveFallInterruptCheckpoint(
   input: AdmittedBattleResolutionInput,
   frame: Extract<
     NonNullable<ReturnType<typeof currentInterruptFrame>>,
-    { kind: "grantedFlightEndFallCleanup" | "fallDamageLandingMitigation" }
+    { kind: "grantedFlightEndFallCleanup" | "fallDamageLanding" }
   >,
 ): BattleResolutionResult {
   if (frame.objectOutcomes === undefined) {
@@ -986,7 +986,7 @@ function resolveFallInterruptCheckpointWork(
   { state, subject, fills }: AdmittedBattleResolutionInput,
   frame: Extract<
     NonNullable<ReturnType<typeof currentInterruptFrame>>,
-    { kind: "grantedFlightEndFallCleanup" | "fallDamageLandingMitigation" }
+    { kind: "grantedFlightEndFallCleanup" | "fallDamageLanding" }
   >,
 ): BattleResolutionResult {
   if (frame.kind === "grantedFlightEndFallCleanup") {
@@ -1011,7 +1011,7 @@ function resolveFallInterruptCheckpointWork(
   return invalidResult(
     state,
     "staleSubject",
-    "Fall damage landing mitigation must be resolved before other battle subjects.",
+    "The creature that fell must land before anything else happens.",
   );
 }
 

@@ -58,6 +58,7 @@ const REDUCTION_TOOLS = {
   attackDamageReduction: "reduce_attack_damage",
   attackRollReduction: "reduce_attack_roll",
   damageRollReduction: "reduce_damage_roll",
+  fallDamageReduction: "reduce_fall_damage",
 } as const;
 
 /** A host that plays one battle through an MCP client. */
@@ -397,8 +398,8 @@ export class Table {
   }
 
   /**
-   * A creature lowers the attack's damage or its roll with its Reaction, by
-   * these dice.
+   * A creature lowers the attack's damage or its roll, or the damage of its
+   * fall, with its Reaction, by these dice.
    */
   async reduces(
     offered: Played,

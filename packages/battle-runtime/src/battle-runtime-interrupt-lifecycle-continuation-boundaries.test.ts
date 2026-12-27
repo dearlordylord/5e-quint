@@ -36,7 +36,7 @@ import {
 import { spellProcedureExecutionRegistry } from "./battle-reducer/spell-procedure-profiles/execution-composition.ts";
 import type { BattleAttackRouteResolvers } from "./battle-reducer/attack-resolvers.ts";
 import type {
-  BattleFallDamageLandingMitigationFrame,
+  BattleFallDamageLandingFrame,
   BattleFlySpeedGrantEndFallCleanupFrame,
   BattleState,
 } from "./battle-state-execution.ts";
@@ -491,7 +491,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
     expect(objectOutcomes.result.tag).toBe("resolved");
   });
 
-  test("reports stale subjects for pending Fly cleanup and landing mitigation continuations", () => {
+  test("reports stale subjects for pending Fly cleanup and fall landing continuations", () => {
     const state = fighterTurnWithReadiedRay("afterDamage");
     const subject = fighterAttackSubject(state);
     const flySession = spellBattle({
@@ -542,10 +542,10 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
       command: "endTurn",
     } satisfies BattleSubject;
     const fallFrame = {
-      kind: "fallDamageLandingMitigation",
+      kind: "fallDamageLanding",
       targetId: fighterId,
       reductionAmount: damageAmount(1),
-    } satisfies BattleFallDamageLandingMitigationFrame;
+    } satisfies BattleFallDamageLandingFrame;
     const blocked = { ...afterFlyEnded, interruptStack: [flyFrame, fallFrame] };
     expect(
       resolveFlySpeedGrantEndFallCleanup({

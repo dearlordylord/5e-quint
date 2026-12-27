@@ -2,6 +2,21 @@
 
 ## 0.2.0 — unreleased
 
+- Fixed: a creature that fell took no damage. The battle only reported the damage
+  after Slow Fall. The landing now takes it off the creature's Hit Points as
+  Bludgeoning damage: Temporary Hit Points, Resistance, Immunity, the saving
+  throw to keep Concentration, dropping to 0 Hit Points and Death Saving Throw
+  failures all apply. A creature that takes damage lands Prone, unless it is
+  immune to that condition.
+- Breaking: every reported fall asks for its landing. After `creatureFalls`, or a
+  granted flight that ends with `cannotStopFall`, the only act is
+  `resolveFallDamageLanding`, with the hole `fallDamageLanding` for the damage the
+  table rolled. It used to be asked only after Slow Fall. A fall that Feather
+  Fall slows still asks nothing when it lands. The interrupt frame
+  `fallDamageLandingMitigation` is now `fallDamageLanding`, a `creatureFalls`
+  checkpoint has `fallDamageReductionAmount` in place of `landingMitigations`, and
+  the function `resolveFallDamageLanding` and the type
+  `BattleFallDamageLandingResult` are gone: answer the act.
 - Changed: a `triggeredUseDecision` after a hit names its spell or feature in
   `label`, and what a casting of the spell costs: "Use Sneak Attack with this
   hit's damage roll", "Use Divine Smite (Level 2 Spell Slot) with this hit's

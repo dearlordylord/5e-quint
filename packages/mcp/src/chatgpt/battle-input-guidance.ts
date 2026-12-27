@@ -125,7 +125,7 @@ function contextualInputInstructions(
     ...heroicInspirationDamageInstructions(hole),
     ...(hole.kind === "fallDamageLanding"
       ? [
-          "Supply the table's raw fall damage before applying any mitigation. The result reports the effective damage.",
+          "Supply the raw fall damage the table rolled (1d6 for every 10 feet fallen, at most 20d6), or 0 for a shorter fall. Leave out Slow Fall, Resistance and the like: the battle applies them and takes the damage off the creature's Hit Points.",
         ]
       : []),
     ...(hole.kind === "grantedFlightEndDisposition"

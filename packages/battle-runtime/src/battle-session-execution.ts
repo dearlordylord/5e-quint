@@ -342,7 +342,7 @@ function battleCurrentContinuation(state: BattleRuntimeSession["state"]): {
       attackDamageContinuation,
     ),
     Match.when({ kind: "grantedFlightEndFallCleanup" }, () => null),
-    Match.when({ kind: "fallDamageLandingMitigation" }, () => null),
+    Match.when({ kind: "fallDamageLanding" }, () => null),
     Match.when({ kind: "meleeHitRetaliatoryDamage" }, () => null),
     Match.exhaustive,
   );

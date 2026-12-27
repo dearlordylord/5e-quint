@@ -222,14 +222,12 @@ export function isTableFallResolutionFrame(
 ): frame is Extract<
   BattleInterruptFrame,
   {
-    readonly kind:
-      | "grantedFlightEndFallCleanup"
-      | "fallDamageLandingMitigation";
+    readonly kind: "grantedFlightEndFallCleanup" | "fallDamageLanding";
   }
 > {
   return (
     frame?.kind === "grantedFlightEndFallCleanup" ||
-    frame?.kind === "fallDamageLandingMitigation"
+    frame?.kind === "fallDamageLanding"
   );
 }
 

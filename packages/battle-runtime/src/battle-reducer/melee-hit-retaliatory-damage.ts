@@ -36,11 +36,8 @@ import {
   applySourceDamageRollPenaltyFromRolls,
   applySpellDamageReductionFromRolls,
 } from "./damage-helpers.ts";
-import {
-  damageLifecycleAnswers,
-  fillsAnswerDistinctHoles,
-} from "./damage-lifecycle-answers.ts";
-import { resolveDamageRelationshipApplication } from "./damage-relationship-decisions.ts";
+import { appliedDamage } from "./applied-damage.ts";
+import { fillsAnswerDistinctHoles } from "./damage-lifecycle-answers.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import { openAfterDamageSequenceInterruptWindow } from "./interrupt-execution.ts";
 import type { MeleeHitOnCreature } from "./melee-hit-on-creature.ts";
@@ -55,6 +52,7 @@ import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spe
 import { invalidResult } from "./result-helpers.ts";
 import { stateWithLaterSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import { participantIsDead } from "./turn-order-advance.ts";
+import { withoutCurrentFrame } from "./without-current-frame.ts";
 
 /**
  * The state after a melee attack roll's hit, with the damage the target's
@@ -462,43 +460,24 @@ function applyRetaliatoryDamage(
 ): BattleResolutionResult {
   const { state, subject, frame, fills } = input;
   const { target, damageAmount, damageTypes, damageRoll } = damage;
-  const lifecycle = damageLifecycleAnswers({
+  const applied = appliedDamage({
     state,
+    damagedState: stateWithLaterSpellDamageRollAbilityModifierUses(
+      withoutCurrentFrame(state),
+      frame,
+      damageRoll,
+    ),
     subject,
     fills,
     target,
     damageAmount,
+    damageTypes,
     damageRollHoleId: damageRoll.holeId,
     damageSourceId: frame.sourceCombatantId,
   });
-  if (lifecycle.tag !== "ok") return lifecycle.result;
-  const applied = resolveDamageRelationshipApplication({
-    application: {
-      state: stateWithLaterSpellDamageRollAbilityModifierUses(
-        withoutCurrentFrame(state),
-        frame,
-        damageRoll,
-      ),
-      target,
-      damageAmount,
-      damageTypes,
-      deathFailuresAtZeroHp: 1,
-      damageSourceId: frame.sourceCombatantId,
-      ...lifecycle.answers,
-    },
-    damageEventHoleId: damageRoll.holeId,
-    fills,
-  });
-  if (applied.tag === "needsHoles")
-    return needsHolesResult(state, subject, applied.holes);
-  if (applied.tag === "invalid")
-    return invalidResult(state, "invalidFill", applied.message);
+  if (applied.tag !== "ok") return applied.result;
   if (
-    !fillsAnswerDistinctHoles(fills, [
-      ...damage.holeIds,
-      ...lifecycle.holeIds,
-      ...applied.consumedFills.map((fill) => fill.holeId),
-    ])
+    !fillsAnswerDistinctHoles(fills, [...damage.holeIds, ...applied.holeIds])
   ) {
     return unexpectedFill(state);
   }
@@ -518,10 +497,6 @@ function applyRetaliatoryDamage(
     droppedObjects: [],
     handledInterruptTrigger: undefined,
   });
-}
-
-function withoutCurrentFrame(state: BattleState): BattleState {
-  return { ...state, interruptStack: state.interruptStack.slice(0, -1) };
 }
 
 function unexpectedFill(state: BattleState): BattleResolutionResult {

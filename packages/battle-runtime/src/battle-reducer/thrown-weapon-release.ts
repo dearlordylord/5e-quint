@@ -309,7 +309,7 @@ function interruptFrameSubject(
       interruptCheckpoint: ({ frame: checkpoint }) =>
         interruptedProcedureSubject(checkpoint.continuation),
       grantedFlightEndFallCleanup: resumesNoProcedure,
-      fallDamageLandingMitigation: resumesNoProcedure,
+      fallDamageLanding: resumesNoProcedure,
       meleeHitRetaliatoryDamage: resumesNoProcedure,
       replayContinuation: resumedSubject,
       attackDamageContinuationConcentration: resumedSubject,
