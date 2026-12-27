@@ -1,5 +1,4 @@
 import { battleActSelections } from "./battle-act-selection.ts";
-import { actsWithCastingSummaries } from "./casting-act-summaries.ts";
 import type { PlaySessionId } from "../play-session.ts";
 import {
   INITIAL_INITIATIVE_GUIDANCE_TOOLS,
@@ -142,9 +141,7 @@ export function chatGptBattleGuidance(
   return Match.value(envelope.frontier).pipe(
     Match.when({ kind: "acts" }, (frontier) => ({
       kind: "acts" as const,
-      acts: actsWithCastingSummaries(
-        presentBattleActs(battle.session, frontier.acts),
-      ).map((act) => {
+      acts: presentBattleActs(battle.session, frontier.acts).map((act) => {
         const selection = selections.find(
           (candidate) =>
             JSON.stringify(candidate.subject) === JSON.stringify(act.subject),
