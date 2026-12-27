@@ -3839,8 +3839,8 @@ describe("MCP server route", () => {
       "Drop Prone",
       "Interact with an Object",
       // The attack leaves a stow or a drop of the Longsword after it.
-      "Equip or Unequip Weapon",
-      "Equip or Unequip Weapon",
+      "Stow Longsword held in the main hand",
+      "Drop Longsword held in the main hand",
       "End Turn",
     ]);
     expect(root.sessionStore.getPendingBattleTransaction()).toBeNull();
