@@ -9,6 +9,13 @@ export default defineConfig({
   plugins: ["typescript", "react", "import"],
   jsPlugins: [
     {
+      name: "dnd",
+      specifier: new URL(
+        "./scripts/eslint-rules/domain-oxlint.mjs",
+        import.meta.url,
+      ).pathname,
+    },
+    {
       name: "standard-policy",
       specifier: new URL(
         "./scripts/eslint-rules/standard-oxlint.mjs",
@@ -114,6 +121,10 @@ export default defineConfig({
       files: ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"],
       rules: {
         "standard-policy/double-assertion": "error",
+        "dnd/asserted-membership": "error",
+        "dnd/conditional-assignment": "error",
+        "dnd/shared-fixed-values": "error",
+        "dnd/switch-defaults": "error",
         "no-var": "error",
         "prefer-const": "error",
         "prefer-rest-params": "error",
@@ -144,6 +155,10 @@ export default defineConfig({
           },
         ],
       },
+    },
+    {
+      files: ["packages/**/*.{ts,tsx,mts,cts,js,mjs,cjs}"],
+      rules: { "dnd/workspace-import-direction": "error" },
     },
     {
       files: ["packages/{mcp,surface}/**/*.{ts,tsx,mts,cts,js,mjs,cjs}"],
