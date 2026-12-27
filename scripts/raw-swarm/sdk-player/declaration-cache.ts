@@ -13,6 +13,7 @@ import {
   renameSync,
   rmSync,
   writeFileSync,
+  writeSync,
 } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -488,15 +489,51 @@ function includeTopology(
     paths.add(dirname(real));
   }
 }
-function capture(input: DeclarationCacheInput): Capture | undefined {
+type InputDiagnostic = {
+  readonly attempt: number;
+  remaining: number;
+  readonly enabled: boolean;
+};
+function reportInputDiagnostic(
+  diagnostic: InputDiagnostic,
+  phase: string,
+  reason: string,
+  detail: Readonly<Record<string, string>> = {},
+): void {
+  if (!diagnostic.enabled || diagnostic.remaining-- <= 0) return;
+  try {
+    writeSync(
+      2,
+      JSON.stringify({
+        event: "declarationInputDiagnostic",
+        attempt: diagnostic.attempt,
+        phase,
+        reason,
+        ...detail,
+      }) + "\n",
+    );
+  } catch {
+    // Diagnostics never alter cache admission or retry decisions.
+  }
+}
+function capture(
+  input: DeclarationCacheInput,
+  diagnostic: InputDiagnostic,
+): Capture | undefined {
   const discovery = discover(input);
   const paths = new Set(discovery.paths);
   const visited = new Set<string>();
   for (const path of discovery.paths) includeTopology(paths, path, visited);
   const observations = [...paths].sort().map(observe);
   const next = discover(input);
-  if (discovery.identity !== next.identity || !stable(observations))
+  if (discovery.identity !== next.identity) {
+    reportInputDiagnostic(diagnostic, "capture", "discoveryChanged", {
+      beforeSha256: hash(discovery.identity),
+      afterSha256: hash(next.identity),
+    });
     return undefined;
+  }
+  if (!stable(observations, diagnostic, "capture")) return undefined;
   return {
     digest: hash(
       JSON.stringify({
@@ -508,26 +545,51 @@ function capture(input: DeclarationCacheInput): Capture | undefined {
     discovery: discovery.identity,
   };
 }
-function stable(observations: readonly Observation[]): boolean {
+function stable(
+  observations: readonly Observation[],
+  diagnostic: InputDiagnostic,
+  phase: string,
+): boolean {
   return observations.every((o) => {
     try {
-      return statWitness(o.path) === o.witness;
+      const current = statWitness(o.path);
+      if (current !== o.witness)
+        reportInputDiagnostic(diagnostic, phase, "metadataChanged", {
+          path: o.path,
+          beforeWitness: o.witness,
+          afterWitness: current,
+        });
+      return current === o.witness;
     } catch (error) {
-      return (
+      const unchanged =
         o.witness === "absent" &&
         error instanceof Error &&
         "code" in error &&
-        (error.code === "ENOENT" || error.code === "ENOTDIR")
-      );
+        (error.code === "ENOENT" || error.code === "ENOTDIR");
+      if (!unchanged)
+        reportInputDiagnostic(diagnostic, phase, "metadataUnavailable", {
+          path: o.path,
+          beforeWitness: o.witness,
+        });
+      return unchanged;
     }
   });
 }
-function stillCurrent(input: DeclarationCacheInput, capture: Capture): boolean {
-  if (!stable(capture.observations)) return false;
-  return (
-    discover(input).identity === capture.discovery &&
-    stable(capture.observations)
-  );
+function stillCurrent(
+  input: DeclarationCacheInput,
+  capture: Capture,
+  diagnostic: InputDiagnostic,
+): boolean {
+  if (!stable(capture.observations, diagnostic, "current")) return false;
+  const current = discover(input).identity;
+  if (current !== capture.discovery) {
+    reportInputDiagnostic(diagnostic, "current", "discoveryChanged", {
+      beforeSha256: hash(capture.discovery),
+      afterSha256: hash(current),
+    });
+    return false;
+  }
+  return stable(capture.observations, diagnostic, "current");
 }
 function artifactLedger(directory: string): string {
   const files: { path: string; sha: string }[] = [];
@@ -659,12 +721,13 @@ function publishIfUnclaimed(
   entry: string,
   directory: string,
   cacheRoot: string,
+  diagnostic: InputDiagnostic,
 ): boolean {
   if (existsSync(entry)) return true;
   const publication = mkdtempSync(join(cacheRoot, "publish-"));
   try {
     cpSync(directory, join(publication, "declarations"), { recursive: true });
-    if (!stillCurrent(input, captured)) return false;
+    if (!stillCurrent(input, captured, diagnostic)) return false;
     publish(publication, entry, captured.digest);
     return true;
   } finally {
@@ -675,6 +738,7 @@ function expose(
   input: DeclarationCacheInput,
   captured: Capture,
   directory: string,
+  diagnostic: InputDiagnostic,
 ): Checked | { readonly kind: "retry" } {
   if (existsSync(input.destination))
     return failure("Declaration destination already exists");
@@ -685,7 +749,7 @@ function expose(
     cpSync(directory, output, { recursive: true });
     const final = checkAdmission(input, output);
     if (final.kind === "failure") return final;
-    if (!stillCurrent(input, captured)) return { kind: "retry" };
+    if (!stillCurrent(input, captured, diagnostic)) return { kind: "retry" };
     renameSync(output, input.destination);
     return { kind: "ok" };
   } finally {
@@ -697,6 +761,7 @@ function attemptEmission(
   captured: Capture,
   cacheRoot: string,
   bypass: Set<string>,
+  diagnostic: InputDiagnostic,
 ): Attempt {
   const entry = join(cacheRoot, captured.digest),
     stage = mkdtempSync(join(cacheRoot, "stage-")),
@@ -704,13 +769,20 @@ function attemptEmission(
   try {
     const materialized = materialize(input, captured, entry, directory, bypass);
     if (materialized.kind !== "ok") return materialized;
-    if (!stillCurrent(input, captured)) return { kind: "retry" };
+    if (!stillCurrent(input, captured, diagnostic)) return { kind: "retry" };
     if (
       materialized.cache === "miss" &&
-      !publishIfUnclaimed(input, captured, entry, directory, cacheRoot)
+      !publishIfUnclaimed(
+        input,
+        captured,
+        entry,
+        directory,
+        cacheRoot,
+        diagnostic,
+      )
     )
       return { kind: "retry" };
-    const exposed = expose(input, captured, directory);
+    const exposed = expose(input, captured, directory, diagnostic);
     return exposed.kind === "ok"
       ? { kind: "ok", cache: materialized.cache }
       : exposed;
@@ -735,10 +807,22 @@ export function emitCachedDeclarations(
     mkdirSync(cacheRoot, { recursive: true });
     const bypass = new Set<string>();
     for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
-      const captured = capture(input);
+      const diagnostic: InputDiagnostic = {
+        attempt: attempt + 1,
+        remaining: 12,
+        enabled: process.env.DND_DECLARATION_INPUT_DIAGNOSTICS === "1",
+      };
+      const captured = capture(input, diagnostic);
       if (captured === undefined) continue;
-      const result = attemptEmission(input, captured, cacheRoot, bypass);
+      const result = attemptEmission(
+        input,
+        captured,
+        cacheRoot,
+        bypass,
+        diagnostic,
+      );
       if (result.kind !== "retry") return result;
+      reportInputDiagnostic(diagnostic, "attempt", "retry");
     }
     return failure(
       "Declaration inputs did not remain stable within retry budget",
