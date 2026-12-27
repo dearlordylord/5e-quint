@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Schema } from "effect";
 import { attacks, FactsSchema } from "./attack-facts-answers.test-support.ts";
+import { throwsAt } from "./sanctuary-answers.test-support.ts";
 import {
   accepted,
   createsCharacter,
@@ -207,7 +208,7 @@ describe.each(SURFACES)(
           await Table.open(surface, async (table) => {
             await starts(table, FIGHTER);
             const javelinTarget: Answer = (hole) => {
-              const fill = attacks(OGRE, {})(hole);
+              const fill = throwsAt(OGRE, 5)(hole);
               if (fill === undefined) return undefined;
               const { attack } = Schema.decodeUnknownSync(
                 Schema.Struct({
@@ -229,16 +230,13 @@ describe.each(SURFACES)(
               );
               return {
                 ...fill,
-                spatialFacts: [
-                  ...Schema.decodeUnknownSync(FactsSchema)(fill).spatialFacts,
-                  {
-                    kind: "thrownWeaponLanding",
-                    attackerId: attack.actorId,
-                    procedureRef: attack.selection.procedureRef,
-                    // The table chooses this ground place, without coordinates.
-                    positionId: "halfling-javelin-ground",
-                  },
-                ],
+                spatialFacts: Schema.decodeUnknownSync(FactsSchema)(
+                  fill,
+                ).spatialFacts.map((fact) =>
+                  fact.kind === "thrownWeaponLanding"
+                    ? { ...fact, positionId: "halfling-javelin-ground" }
+                    : fact,
+                ),
               };
             };
             let sentNaturalOne = false;

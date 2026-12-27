@@ -7,7 +7,6 @@ import {
   battleTablePositionId,
   combatantId,
   discoverBattleActs,
-  resolveBattleSubject,
   snapshotBattle,
   startBattle,
 } from "./index.ts";
@@ -18,6 +17,13 @@ import {
 } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
+  answered,
+  askedHole,
+  begun,
+  commandAct,
+  openedPlay,
+} from "./battle-play.test-support.ts";
+import {
   battleActSpellPresentation,
   battleUseSourceName,
 } from "./battle-act-composition.ts";
@@ -26,7 +32,6 @@ import {
   creatureSpellEffectProcedures,
   creatureSpellProcedure,
 } from "./creature-spell-procedure.ts";
-import { requireHole } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { movableLightManifestationProfile } from "./battle-reducer/spell-procedure-profiles/movable-illumination-manifestation.ts";
 
 // SRD spells.md:1605–1615; monsters-A-Z.md:8447–8448.
@@ -77,27 +82,29 @@ it.each(["separateLights", "combinedMediumForm"] as const)(
       distanceFromCasterFeet: movementFeet(30),
       nearestSiblingDistanceFeet: movementFeet(10),
     });
-    const created = resolveBattleSubject({
-      state,
-      subject: cast.subject,
-      fills: [
-        {
-          kind: "movableLightPlacement",
-          holeId: requireHole(cast.initialHoles, "movableLightPlacement")
-            .holeId,
-          value:
-            form === "separateLights"
-              ? {
-                  mode: "cast",
-                  form,
-                  lights: Array.from({ length: 4 }, (_, index) => point(index)),
-                }
-              : { mode: "cast", form, light: point(0) },
-        },
-      ],
+    const creating = begun(
+      openedPlay(battleRuntimeSessionForTest({ state, context })),
+      cast,
+    );
+    const placement = askedHole(creating, "movableLightPlacement");
+    const createdPlay = answered(creating, {
+      kind: "movableLightPlacement",
+      holeId: placement.holeId,
+      value:
+        form === "separateLights"
+          ? {
+              mode: "cast",
+              form,
+              lights: Array.from({ length: 4 }, (_, index) => point(index)),
+            }
+          : { mode: "cast", form, light: point(0) },
     });
-    if (created.tag !== "resolved")
+    if (createdPlay.pending !== null)
       throw new Error("Expected valid placement.");
+    const created = {
+      state: createdPlay.session.state,
+      snapshot: snapshotBattle(createdPlay.session.state),
+    };
     expect(created.snapshot.lightEmitters).toHaveLength(
       form === "separateLights" ? 4 : 1,
     );
@@ -187,7 +194,8 @@ it.each(["separateLights", "combinedMediumForm"] as const)(
     expect(Schema.is(codec)({ ...continuation, access: initial.access })).toBe(
       false,
     );
-    const question = requireHole(move.initialHoles, "movableLightPlacement");
+    const moving = begun(createdPlay, move);
+    const question = askedHole(moving, "movableLightPlacement");
     const moved = question.activeLightIds.map((lightId, index) => ({
       lightId,
       positionId: battleTablePositionId(`moved-${index}`),
@@ -197,22 +205,20 @@ it.each(["separateLights", "combinedMediumForm"] as const)(
     }));
     const first = moved[0];
     if (first === undefined) throw new Error("Expected light identity.");
-    const repositioned = resolveBattleSubject({
-      state: created.state,
-      subject: move.subject,
-      fills: [
-        {
-          kind: "movableLightPlacement",
-          holeId: question.holeId,
-          value:
-            form === "separateLights"
-              ? { mode: "reposition", form, lights: moved }
-              : { mode: "reposition", form, light: first },
-        },
-      ],
+    const repositionedPlay = answered(moving, {
+      kind: "movableLightPlacement",
+      holeId: question.holeId,
+      value:
+        form === "separateLights"
+          ? { mode: "reposition", form, lights: moved }
+          : { mode: "reposition", form, light: first },
     });
-    if (repositioned.tag !== "resolved")
+    if (repositionedPlay.pending !== null)
       throw new Error("Expected valid light movement.");
+    const repositioned = {
+      state: repositionedPlay.session.state,
+      snapshot: snapshotBattle(repositionedPlay.session.state),
+    };
     assertBattleSnapshotCodecRoundTripForTest(repositioned.snapshot);
     const movedOwner = repositioned.state.combatants.get(casterId);
     if (movedOwner?.origin.kind !== "statBlock")
@@ -278,21 +284,16 @@ it.each(["separateLights", "combinedMediumForm"] as const)(
     ).toEqual([]);
     // One minute is ten six-second rounds. Exercise natural expiration for
     // the Stat Block instead of injecting a shortened saved effect.
-    let expiredState = created.state;
+    let expiredPlay = createdPlay;
     for (let round = 0; round < 10; round++) {
-      const advanced = resolveBattleSubject({
-        state: expiredState,
-        subject: {
-          tag: "runtimeCommand",
-          actorId: casterId,
-          command: "endTurn",
-        },
-        fills: [],
-      });
-      if (advanced.tag !== "resolved")
-        throw new Error("Expected turn advance.");
-      expiredState = advanced.state;
+      const endTurn = commandAct(expiredPlay, "endTurn");
+      if (endTurn === undefined)
+        throw new Error("Expected offered turn advance.");
+      const advanced = begun(expiredPlay, endTurn);
+      if (advanced.pending !== null) throw new Error("Expected turn advance.");
+      expiredPlay = advanced;
     }
+    const expiredState = expiredPlay.session.state;
     expect(snapshotBattle(expiredState).lightEmitters).toEqual([]);
     const expiredOwner = expiredState.combatants.get(casterId);
     if (expiredOwner === undefined) throw new Error("Expected expired owner.");
