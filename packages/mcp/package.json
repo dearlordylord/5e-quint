@@ -20,7 +20,7 @@
     "evidence:submission-candidate": "tsx scripts/submission-candidate-cli.ts",
     "check:submission-live": "tsx scripts/submission-live-cli.ts",
     "mirror": "tsx src/admin-mirror-server.ts",
-    "lint": "eslint --no-inline-config -c eslint.config.mjs src && prettier --check src && jscpd src --threshold 2 --ignore \"**/*.test.ts,**/*.gen.ts\"",
+    "lint": "pnpm --dir ../.. lint:oxlint packages/mcp/src && prettier --check src && jscpd src --threshold 2 --ignore \"**/*.test.ts,**/*.gen.ts\"",
     "circular": "madge --extensions ts --circular src",
     "check:continuation-codec": "node scripts/continuation-codec.mjs --check",
     "generate:continuation-codec": "node scripts/continuation-codec.mjs",
