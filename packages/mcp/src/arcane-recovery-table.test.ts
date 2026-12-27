@@ -14,6 +14,7 @@ import {
   type JsonObject,
 } from "../test-support/mcp-acceptance-scenarios.ts";
 import { callForJson, openAct } from "./battle-surface-client.test-support.ts";
+import { sendsDartsAt } from "./damage-reaction-answers.test-support.ts";
 import { MCP_TOOL_SURFACES, type McpToolSurface } from "./mcp-tool-surface.ts";
 import { createDndMcpProtocolServer } from "./protocol-server.ts";
 
@@ -36,11 +37,6 @@ const CharactersSchema = Schema.Struct({
     }),
   ]),
 });
-const SpatialFactRequestSchema = Schema.Struct({
-  casterId: Schema.String,
-  sourceProcedureRef: Schema.String,
-});
-
 async function sheet(client: Client) {
   const {
     characters: [
@@ -88,15 +84,10 @@ async function castMagicMissileInBattle(
     (name, args) => callForJson(client, name, { ...session, ...args }),
     "Magic Missile",
   );
-  const { casterId, sourceProcedureRef } = Schema.decodeUnknownSync(
-    SpatialFactRequestSchema,
-  )(cast.question("spellTargetAllocation").spellTargetSpatialFactRequest);
-  const targetId = "skeleton";
-  await cast.answer(
-    "spellTargetAllocation",
-    { allocations: [{ targetId, count: 3 }] },
-    [{ kind: "spellTarget", casterId, sourceProcedureRef, targetId }],
-  );
+  const targets = "spellTargetAllocation";
+  const aim = sendsDartsAt("skeleton")(cast.question(targets));
+  if (aim === undefined) throw new Error("Expected Magic Missile's targets.");
+  await cast.answer(targets, aim.value, aim.spatialFacts);
   const { tag } = await cast.answer("rolledDice", [{ results: [1, 1, 1] }]);
   expect(tag).toBe("resolved");
   await callTool(client, "end_battle", {});

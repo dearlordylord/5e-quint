@@ -161,11 +161,7 @@ export async function openAct(
     /** The act's open question of this kind, as the surface shows it. */
     question: requireQuestion,
     /** Answers the act's question of this kind. */
-    async answer(
-      kind: string,
-      value: Json | readonly Json[] | string,
-      spatialFacts?: readonly Json[],
-    ) {
+    async answer(kind: string, value: unknown, spatialFacts?: unknown) {
       const facts =
         spatialFacts ?? (kind === "spellTargetList" ? [] : undefined);
       const fill = {
