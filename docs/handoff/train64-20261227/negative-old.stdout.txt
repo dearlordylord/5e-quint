@@ -1,0 +1,32 @@
+
+ RUN  v4.1.11 <isolated-checkout>/packages/battle-runtime
+
+ ❯ src/battle-runtime-readied-attack-transaction.test.ts (19 tests | 2 failed) 7509ms
+   ✓ a fatal readied attack closes the dead actor's suspended procedure  504ms
+   ✓ readied attack transaction retains spatial evidence exactly once across attack and damage 147ms
+   ✓ a readied shot fires the last +1 arrow, without a weapon change 111ms
+   ✓ a readied shot fires the last +1 arrow, then stows the bow 110ms
+   ✓ direct readied attack continuation accepts reordered facts but rejects replacements and duplicates 111ms
+   ✓ a readied attack resumes to its damage after a Reaction to its hit, used or declined 280ms
+   ✓ a readied attack resumed after a Reaction to its hit makes its weapon change after it once it's over 126ms
+   ✓ a readied attack's weapon change after it is made once a Reaction to its damage (hellishRebuke) is over, and a drop is reported once  450ms
+   ✓ a readied attack's weapon change after it is made once a Reaction to its damage (cuttingWords) is over, and a drop is reported once  388ms
+   ✓ a readied attack resumed after a Reaction to its hit makes its weapon change before it once 110ms
+   ✓ the attack-hit replay keeps a fixed target's spatial facts and compares them by value, in any order 46ms
+   ✓ the paid Vampiric Touch hit resumes after a readied Ray ('Action', maintained true, stale save false)  912ms
+   ✓ the paid Vampiric Touch hit resumes after a readied Ray ('Action', maintained false, stale save false)  701ms
+   ✓ the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained true, stale save false)  845ms
+   ✓ the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained false, stale save false)  789ms
+   × the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained false, stale save true) 516ms
+   ✓ the paid Vampiric Touch hit resumes after a readied Ray ('Quickened', maintained true, stale save false)  776ms
+   × the paid Vampiric Touch hit resumes after a readied Ray ('Quickened', maintained false, stale save true) 443ms
+     ✓ replays selected Unit identities deterministically 136ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 17 passed (19)
+   Start at  16:57:30
+   Duration  30.58s (transform 16.72s, setup 0ms, import 22.87s, tests 7.51s, environment 0ms)
+
+undefined
+<isolated-checkout>/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/battle-runtime-readied-attack-transaction.test.ts --maxWorkers=1 --no-cache

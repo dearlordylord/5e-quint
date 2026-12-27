@@ -1,0 +1,20 @@
+
+ RUN  v4.1.11 <isolated-checkout>/packages/battle-runtime
+
+ ✓ src/battle-runtime-readied-attack-transaction.test.ts (19 tests) 7904ms
+   ✓ a fatal readied attack closes the dead actor's suspended procedure  472ms
+   ✓ a readied attack's weapon change after it is made once a Reaction to its damage (hellishRebuke) is over, and a drop is reported once  448ms
+   ✓ a readied attack's weapon change after it is made once a Reaction to its damage (cuttingWords) is over, and a drop is reported once  382ms
+   ✓ the paid Vampiric Touch hit resumes after a readied Ray ('Action', maintained true, stale save false)  902ms
+   ✓ the paid Vampiric Touch hit resumes after a readied Ray ('Action', maintained false, stale save false)  696ms
+   ✓ the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained true, stale save false)  830ms
+   ✓ the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained false, stale save false)  779ms
+   ✓ the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained false, stale save true)  805ms
+   ✓ the paid Vampiric Touch hit resumes after a readied Ray ('Quickened', maintained true, stale save false)  705ms
+   ✓ the paid Vampiric Touch hit resumes after a readied Ray ('Quickened', maintained false, stale save true)  736ms
+
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  16:58:02
+   Duration  30.68s (transform 16.51s, setup 0ms, import 22.58s, tests 7.90s, environment 0ms)
+

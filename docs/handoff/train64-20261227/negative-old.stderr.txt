@@ -1,0 +1,16 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/battle-runtime-readied-attack-transaction.test.ts > the paid Vampiric Touch hit resumes after a readied Ray ('Seeking', maintained false, stale save true)
+ FAIL  src/battle-runtime-readied-attack-transaction.test.ts > the paid Vampiric Touch hit resumes after a readied Ray ('Quickened', maintained false, stale save true)
+Error: Expected the stale Concentration save to be rejected and retryable.
+ ❯ src/battle-runtime-readied-attack-transaction.test.ts:1520:15
+    1518|       });
+    1519|       if (rejected.tag !== "invalid" || rejected.transaction === null)
+    1520|         throw new Error(
+       |               ^
+    1521|           "Expected the stale Concentration save to be rejected and re…
+    1522|         );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+

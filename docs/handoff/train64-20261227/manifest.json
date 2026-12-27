@@ -1,0 +1,395 @@
+{
+  "sourceHead": "5c11fc745032bba571a52d54f39c152a19ca7700",
+  "sourceTree": "a71815aae60818bca7398e7557f81e9f90004969",
+  "parentRecordsHead": "b62a75d643fe83e34e3b1a04b5622fe1e438545c",
+  "reviewedOriginalSource": "79820ff94c9ebb370249ab15cd8ff9782fff9c04",
+  "ownedSource": {
+    "packages/battle-runtime/src/battle-reducer/damage-apply.ts": "e5d5ed5dbbc9f035d938e1a7ec6a7a6d3bbf48607ee730c4c4349649949f1dad",
+    "packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts": "7b348f6065195cfceac0aa8749d87cd2d64f901277f2ab059ef3f66fc4ffa248"
+  },
+  "publicToolResponses": {
+    "chatgpt-call-040-describe_mcp_workflow.json": {
+      "bytes": 44194,
+      "sha256": "9f391138e123f6409dac433d164ba6baea10f72972b702d74b405a09d07de608"
+    },
+    "chatgpt-call-041-create_play_session.json": {
+      "bytes": 1714,
+      "sha256": "f6fb5f3fdce0ff69f04b14be8f62a622c005e2b8aa0b23ee58cfa3c4f23caf3d"
+    },
+    "chatgpt-call-042-create_character_draft.json": {
+      "bytes": 86481,
+      "sha256": "5797b249ef408d0c632682fd61f45969b0f3b5e2ab669e878ef08ebcabba7bba"
+    },
+    "chatgpt-call-043-apply_character_creation_choices.json": {
+      "bytes": 211938,
+      "sha256": "6ea4622457498cb7feb5f7d0614d37050cf17a51ca03fbe9c7a4827a16f4120d"
+    },
+    "chatgpt-call-044-get_character_creation_choices.json": {
+      "bytes": 204286,
+      "sha256": "9fb5c2507ec5c8f58f8d0f897e886ea0bf7df0fefb642eae4a06ab25e84ffe2c"
+    },
+    "chatgpt-call-045-apply_character_creation_choices.json": {
+      "bytes": 70763,
+      "sha256": "4f893b5228e9e660b35fbee0786fe26186c587b801adb3677235ebaec61aa6f1"
+    },
+    "chatgpt-call-046-get_character_creation_choices.json": {
+      "bytes": 54393,
+      "sha256": "3de67e1d88450fb1e2910e85857b532762c64168eab461cb4456fc994e36473f"
+    },
+    "chatgpt-call-047-apply_character_creation_choices.json": {
+      "bytes": 56443,
+      "sha256": "425bfdd8ec4cc3a98f53af90cebd25c0e17997d364d39161f626abed8b3cc741"
+    },
+    "chatgpt-call-048-get_character_creation_choices.json": {
+      "bytes": 40971,
+      "sha256": "4004f4809d96f620d5695186db2b6412719005d411c7e4a90ddee222766b14fc"
+    },
+    "chatgpt-call-049-finalize_character.json": {
+      "bytes": 37630,
+      "sha256": "d5ff10cf0a73632e01150e5b913da73be6d07a2f2d697304dee34f4cf489448f"
+    },
+    "chatgpt-call-050-create_character_draft.json": {
+      "bytes": 86675,
+      "sha256": "64443cce4de23b3ed39d5086a5081dcc1a47a359bb17839e930a503a2580a6a8"
+    },
+    "chatgpt-call-051-apply_character_creation_choices.json": {
+      "bytes": 173500,
+      "sha256": "a3a94bc8db8080a14f727798a5bab598a272f3a0d74043351d8eef289df4cc25"
+    },
+    "chatgpt-call-052-get_character_creation_choices.json": {
+      "bytes": 167815,
+      "sha256": "03987c073ceb8da953a19ac335a27418a4082b28ff3fc9eb546bf55c399d60ee"
+    },
+    "chatgpt-call-053-apply_character_creation_choices.json": {
+      "bytes": 36092,
+      "sha256": "a7acaa4d790b47e2a2666576a7514d170933030ea09800c634b67d92d9fce990"
+    },
+    "chatgpt-call-054-get_character_creation_choices.json": {
+      "bytes": 24291,
+      "sha256": "172ed9e6ac11f4adf3e6bd807a5ab3275cc2e1181f7fa4581f8c327459da888d"
+    },
+    "chatgpt-call-055-apply_character_creation_choices.json": {
+      "bytes": 38181,
+      "sha256": "579895016d47a87bac6432ea5e9d9dcead7e42a297f83917aed98f51b0cb4695"
+    },
+    "chatgpt-call-056-get_character_creation_choices.json": {
+      "bytes": 27555,
+      "sha256": "9e4073dc151fcf7109e3499a0eb60d8d5d8a81efeccbfbf45b23b46676ccb3a8"
+    },
+    "chatgpt-call-057-finalize_character.json": {
+      "bytes": 24928,
+      "sha256": "e2be92783a7982e05dd7919497ccbc6e5fd5be28c53f812e324bc51fcbda0307"
+    },
+    "chatgpt-call-058-list_characters.json": {
+      "bytes": 37700,
+      "sha256": "49deb27d677482575a095068c7e51219ce8acb6d2746d54e7cc2d31f7f140721"
+    },
+    "chatgpt-call-059-list_stat_blocks.json": {
+      "bytes": 2218,
+      "sha256": "41a28401f83fc7a3427b0acbb8ec55ec6a58a1d932a3fd9fae91bba35e16964b"
+    },
+    "chatgpt-call-060-inspect_stat_block.json": {
+      "bytes": 5111,
+      "sha256": "9e66dc87ced1d5807665c6ba0fc6f86983d781f2f3e4038501f89f6e2dfb1eb0"
+    },
+    "chatgpt-call-061-start_battle.json": {
+      "bytes": 212125,
+      "sha256": "703ecdaf06452042d31c008434c680672ed3a75259b6b1ada88655f1effc9e36"
+    },
+    "chatgpt-call-062-ready_spell.json": {
+      "bytes": 104742,
+      "sha256": "863ed96c9abbc35fc6592b4a6e5c579a0fb5f0cd91397aa7ab008ab4cc0e26c3"
+    },
+    "chatgpt-call-063-end_turn.json": {
+      "bytes": 496239,
+      "sha256": "132819b71878b97b6147120464f1c9e6ad3e6784892e63f425a73932ada00917"
+    },
+    "chatgpt-call-064-cast_spell.json": {
+      "bytes": 286777,
+      "sha256": "f8b5fcf0ddda424581cd75b85b589b96ec49f3b65bd8721dfe5ef144dcc7ec02"
+    },
+    "chatgpt-call-065-provide_battle_input.json": {
+      "bytes": 112872,
+      "sha256": "7c46a3bc6fb0f28c4b126837abc56ef38dd5002ef663de9a7b6bb5ef185c0eca"
+    },
+    "chatgpt-call-066-provide_battle_input.json": {
+      "bytes": 112039,
+      "sha256": "8d78c8e77715d3d836d3244c3ce7a3db4f4d75e16126efda50626cce5723267a"
+    },
+    "chatgpt-call-067-provide_battle_input.json": {
+      "bytes": 98129,
+      "sha256": "39345552655a005e89a877af275e72c07bcc0b57e9315c78988881826f5c7ae6"
+    },
+    "chatgpt-call-068-release_readied_spell.json": {
+      "bytes": 142967,
+      "sha256": "e9049bd44be12bd6fa414d2316943bdecb5052d1d8932d94e58cea1f362a58a8"
+    },
+    "chatgpt-call-069-provide_battle_input.json": {
+      "bytes": 113485,
+      "sha256": "a00560124ceb3e56e6f0e083ac14c9b5748b97c6cc6393c056db5409330e3c36"
+    },
+    "chatgpt-call-070-provide_battle_input.json": {
+      "bytes": 103797,
+      "sha256": "03c8ef62a6001804452ad896c4281146374591189014344168dbaf6437644716"
+    },
+    "chatgpt-call-071-provide_battle_input.json": {
+      "bytes": 122755,
+      "sha256": "216c12c14d5a932330114af7455ee906510538e4d1c8bb9df0c84635a8b01291"
+    },
+    "chatgpt-call-072-read_battle_state.json": {
+      "bytes": 122430,
+      "sha256": "17f6a1a816fc12937c08ff26ebee99c33059413302da325fd4ad6dcc5e15c2da"
+    },
+    "chatgpt-call-073-provide_battle_input.json": {
+      "bytes": 126946,
+      "sha256": "7e77802536cb67595d2234bac354956bf4c85d1bc935b6ce8477ee477bb94049"
+    },
+    "chatgpt-call-074-read_battle_state.json": {
+      "bytes": 122430,
+      "sha256": "17f6a1a816fc12937c08ff26ebee99c33059413302da325fd4ad6dcc5e15c2da"
+    },
+    "chatgpt-call-075-provide_battle_input.json": {
+      "bytes": 102872,
+      "sha256": "9d2239bf4cac730cb5e0375ca678276edfc944db9a3ddcd7865eaee877dd0986"
+    },
+    "chatgpt-call-076-provide_battle_input.json": {
+      "bytes": 97669,
+      "sha256": "a6c1c345778ee8a202223846d708bd6bd274aa361c5f87cdadaac9d3e08f0a52"
+    },
+    "chatgpt-call-077-end_battle.json": {
+      "bytes": 38289,
+      "sha256": "b775329a037c1087c88c670eaff34a9c1577b1c5f128ed5925636121793ee44c"
+    },
+    "chatgpt-call-078-read_play_session.json": {
+      "bytes": 4048,
+      "sha256": "1872869a09dafd74d45fbbaf11196e574ce9886439ceb6d5f4db9f7fb5a4875b"
+    },
+    "chatgpt-call-079-read_play_session.json": {
+      "bytes": 4048,
+      "sha256": "1872869a09dafd74d45fbbaf11196e574ce9886439ceb6d5f4db9f7fb5a4875b"
+    },
+    "regular-call-001-describe_mcp_workflow.json": {
+      "bytes": 43572,
+      "sha256": "e145b4fec8fd6d874b470380934ce317519be042eee731b3b8758ffae9d8fdb8"
+    },
+    "regular-call-002-create_play_session.json": {
+      "bytes": 1591,
+      "sha256": "e7ff4a377be60acb2e4ba935b474f89fb610fb5ea3190d31785af116f0c8ea47"
+    },
+    "regular-call-003-create_character_draft.json": {
+      "bytes": 86358,
+      "sha256": "92e887c94254f44bcf0189bad475c8472cb0af2b4e55dd0b4dad618c43e2eedb"
+    },
+    "regular-call-004-apply_character_creation_choices.json": {
+      "bytes": 211815,
+      "sha256": "3263fbfc63e14a0d3197118adf8d78b57171f386118f41a25441e3ec013168e5"
+    },
+    "regular-call-005-get_character_creation_choices.json": {
+      "bytes": 204163,
+      "sha256": "099012d4d8d79d3e3ba91afb5596262fb525f3fcfc31a61b82a99c223952adbf"
+    },
+    "regular-call-006-apply_character_creation_choices.json": {
+      "bytes": 70640,
+      "sha256": "7471658f657b084a543ee9034ee4a36c3621902953c00a35da34951a1f80f59d"
+    },
+    "regular-call-007-get_character_creation_choices.json": {
+      "bytes": 54270,
+      "sha256": "72d3a10726c5b576ba38bd0702626161ec2d95e0336f622897e7d9d9da9f1235"
+    },
+    "regular-call-008-apply_character_creation_choices.json": {
+      "bytes": 56320,
+      "sha256": "871d4ba0c416972593961397e453347b456f8b972aaa8dc6ebcd405c021d62cc"
+    },
+    "regular-call-009-get_character_creation_choices.json": {
+      "bytes": 40848,
+      "sha256": "ebc0c32cfc932dd4dbc108d8abbe58af7454d10df67ae0678f5aa0f1b34ede81"
+    },
+    "regular-call-010-finalize_character.json": {
+      "bytes": 35691,
+      "sha256": "7e9d849ad43b8b617409ff671e2c27b708640353b7af7a01b363dac72ad9d908"
+    },
+    "regular-call-011-create_character_draft.json": {
+      "bytes": 86552,
+      "sha256": "2a8a7718505793cbd37a5ea5036cc3cad422c75b8d3d37cc0ec320298179cbec"
+    },
+    "regular-call-012-apply_character_creation_choices.json": {
+      "bytes": 173377,
+      "sha256": "248fbff07bb3120c7196c7d1e17c1bb8e2466d09ce302ec18fe4d3456bc90c31"
+    },
+    "regular-call-013-get_character_creation_choices.json": {
+      "bytes": 167692,
+      "sha256": "2d731abcaecd47c8f13959a2cbce8d2247fa746b6d5cfaafd2677490d48bbe9f"
+    },
+    "regular-call-014-apply_character_creation_choices.json": {
+      "bytes": 35969,
+      "sha256": "c233dca5b70d3c1678842c20652139d72336062b8379bed11fca9421c1ae450d"
+    },
+    "regular-call-015-get_character_creation_choices.json": {
+      "bytes": 24168,
+      "sha256": "35c7b6dc00c41847cb075b94d065e8f1ae5d93da66e7717ad652483298e02938"
+    },
+    "regular-call-016-apply_character_creation_choices.json": {
+      "bytes": 38058,
+      "sha256": "cdc4c784a765e23e2a74406f94d791aad776b7b6cf322d6bea850096d39d947e"
+    },
+    "regular-call-017-get_character_creation_choices.json": {
+      "bytes": 27432,
+      "sha256": "f99d4e6c6b59f92f1b74b4e7f695e37468326e2967506f037dd113b5b72c9212"
+    },
+    "regular-call-018-finalize_character.json": {
+      "bytes": 22989,
+      "sha256": "da339bf4a070b3973463be579864696543f5a35f088bc8f70b31dcb0fcdf4b81"
+    },
+    "regular-call-019-list_characters.json": {
+      "bytes": 35761,
+      "sha256": "74921ca25abf8074ae2b22c18459e95cf6e90f08a0fcdbddf1728f995bd04426"
+    },
+    "regular-call-020-list_stat_blocks.json": {
+      "bytes": 2218,
+      "sha256": "41a28401f83fc7a3427b0acbb8ec55ec6a58a1d932a3fd9fae91bba35e16964b"
+    },
+    "regular-call-021-inspect_stat_block.json": {
+      "bytes": 5111,
+      "sha256": "9e66dc87ced1d5807665c6ba0fc6f86983d781f2f3e4038501f89f6e2dfb1eb0"
+    },
+    "regular-call-022-start_battle.json": {
+      "bytes": 188577,
+      "sha256": "239d3cf80f905edb82684b27388233bce0d984a5d595bc5172a6f5ba6a325ec8"
+    },
+    "regular-call-023-resolve_battle_act.json": {
+      "bytes": 99674,
+      "sha256": "0d794fefb594dcf3e2132a3fa2496ef0d7151e10e4c28fcaf35f38f1baa716cf"
+    },
+    "regular-call-024-end_turn.json": {
+      "bytes": 437350,
+      "sha256": "aebbe6e6bba69df41807f2033063b9ea3c94ece3b65a1ca97ff0c3fd5256b436"
+    },
+    "regular-call-025-fill_battle_hole.json": {
+      "bytes": 88879,
+      "sha256": "76c00dba9c8779643dd8d22746e1eece8ebf5d0923c44d64b8bd608bda65f05c"
+    },
+    "regular-call-026-fill_battle_hole.json": {
+      "bytes": 88642,
+      "sha256": "efba4e803cc62c102d7658b402f020df6ae518d91e6b060ee2925976708ff12b"
+    },
+    "regular-call-027-fill_battle_hole.json": {
+      "bytes": 95023,
+      "sha256": "880a630f9a9208e9335462594798dacd8de7e0ca680a1021b4302ab284f62846"
+    },
+    "regular-call-028-fill_battle_hole.json": {
+      "bytes": 97093,
+      "sha256": "0157f3f0b352962a5669650a88f474cce515a5cb2933c9518c0921ba862cb731"
+    },
+    "regular-call-029-fill_battle_hole.json": {
+      "bytes": 90050,
+      "sha256": "b366a9afa3cbaa66aa85716384d76372b4959363ce415ad9df27690be7b13310"
+    },
+    "regular-call-030-fill_battle_hole.json": {
+      "bytes": 89270,
+      "sha256": "16739812b50f7e9f81ba2c83e346723cbcb92602658ceaedc0a57c9d8f6d8797"
+    },
+    "regular-call-031-fill_battle_hole.json": {
+      "bytes": 88862,
+      "sha256": "f4d9db55b63145dd461ad76679d8b6d1f218a6f0b369d2c2d0ac6f41a4825c5f"
+    },
+    "regular-call-032-read_battle_state.json": {
+      "bytes": 88176,
+      "sha256": "a5f8c18da44e12b201becbd4bbc11f66dc3565a7b57c13201f6c5e56b9843f11"
+    },
+    "regular-call-033-fill_battle_hole.json": {
+      "bytes": 93053,
+      "sha256": "5055a1cb1c29ea83fc38b7633f24eb7f67a75a440ac02221f03a533ce1992542"
+    },
+    "regular-call-034-read_battle_state.json": {
+      "bytes": 88176,
+      "sha256": "a5f8c18da44e12b201becbd4bbc11f66dc3565a7b57c13201f6c5e56b9843f11"
+    },
+    "regular-call-035-fill_battle_hole.json": {
+      "bytes": 88392,
+      "sha256": "c1cf575fbe6b6aedb05dad39448d1d41c7d53e19fc3dcac9def0c7f776eba401"
+    },
+    "regular-call-036-fill_battle_hole.json": {
+      "bytes": 93226,
+      "sha256": "1f04893cfb3d9fee2fc965bd80bc7f8cc7ca0a7033e939b533eb70b295b1a219"
+    },
+    "regular-call-037-end_battle.json": {
+      "bytes": 36350,
+      "sha256": "6c38bb2deffd2206cd8dded71a38a9ba551e4119773bb1b24eacf4dcd11f1a81"
+    },
+    "regular-call-038-read_play_session.json": {
+      "bytes": 2109,
+      "sha256": "97d58c75fd87c2b3de657f016d2981517dda5ce1b85ea58bf64367bcbc49a12f"
+    },
+    "regular-call-039-read_play_session.json": {
+      "bytes": 2109,
+      "sha256": "97d58c75fd87c2b3de657f016d2981517dda5ce1b85ea58bf64367bcbc49a12f"
+    },
+    "receipt.json": {
+      "bytes": 344132,
+      "sha256": "e32a0985efe0e2a0cc7b645a693a35d93e950445c8c30d95cef671cb74f6ec85"
+    }
+  },
+  "rawArchiveSHA256": "c45703c2753c88e81c4527915320e74b5a8680ef74a572cccbcfd0bb2c1c7d95",
+  "reviews": {
+    "code-source-review.md": {
+      "originalSHA256": "cba83b142fb979713faa94a39e18ed9a684ffa472b9f6642fcd6383062e7a4cd",
+      "publicSHA256": "002fb997421f3c6944d1f6da39a65f0e80fd504266b708ad59e9c6dff4856eeb"
+    },
+    "rule-source-review.md": {
+      "originalSHA256": "872728779bfafbcc4fc1f9cf30369df3cf16b47989a2e7a0c1038e171c1807ad",
+      "publicSHA256": "86e92a0378afbcb74672ab5829c74494a6545020873fc9721549ef33083c1865"
+    },
+    "final-play-rule-review.md": {
+      "originalSHA256": "40e93de7c95bdd2ef1ec403d3174e8549f6c4feee0ffe37dcbe92690703d28ab",
+      "publicSHA256": "40e93de7c95bdd2ef1ec403d3174e8549f6c4feee0ffe37dcbe92690703d28ab"
+    }
+  },
+  "negativeViews": {
+    "negative-old.stdout.txt": {
+      "originalSHA256": "eb6018a01b247a0bb9beacc1e07703969a5378187e4c61144a45c2dfb8160d9b",
+      "publicSHA256": "ebde981bd2a95bb6bb75f195ed9ac02753154c849d811b4d9ae780a6d8d44fec",
+      "transformation": "Only isolated checkout absolute prefix replaced with <isolated-checkout>"
+    },
+    "negative-old.stderr.txt": {
+      "originalSHA256": "0b0a801c6d3901e23155d3fa57e6dd7f94555e8519cdd82a7850168aa91bda95",
+      "publicSHA256": "0b0a801c6d3901e23155d3fa57e6dd7f94555e8519cdd82a7850168aa91bda95",
+      "transformation": "Only isolated checkout absolute prefix replaced with <isolated-checkout>"
+    },
+    "negative-restored.stdout.txt": {
+      "originalSHA256": "a096766ed383acedf1867ac72fa84970c929540768081647a211e244b332c944",
+      "publicSHA256": "3e5da3c478113a9c05969c2aaebc07fbed57b1bfaad58570e309751cb9484b12",
+      "transformation": "Only isolated checkout absolute prefix replaced with <isolated-checkout>"
+    },
+    "negative-restored.stderr.txt": {
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transformation": "Only isolated checkout absolute prefix replaced with <isolated-checkout>"
+    }
+  },
+  "summary": {
+    "regularCalls": 39,
+    "chatgptCalls": 40,
+    "expectedRefusalsPerSurface": 1,
+    "endBattleCallsPerSurface": 1,
+    "menus": {
+      "regular": 8,
+      "chatgpt": 12
+    },
+    "runtimeOld": {
+      "failed": 2,
+      "passed": 17
+    },
+    "runtimeRestored": {
+      "passed": 19
+    },
+    "sameFinalHeadMBT": [8, 10],
+    "ordinaryAPIPhysicalDeclarations": 480
+  },
+  "limits": [
+    "Public stale-ID admission is integration, not causal Runtime source-off",
+    "Public play covers Seeking only; seven Runtime rows are bounded examples",
+    "Earlier private harness failures retained; not successes",
+    "Directory metadata and physical index deltas in negative run disclosed; source/dependency contents and identities stable",
+    "Current canonical CI required before merge"
+  ]
+}
