@@ -8,7 +8,7 @@
 
 The three investigations can run in parallel. Bring their findings together at the phase 0 review.
 
-- [#1669](https://github.com/dearlordylord/5e-quint/issues/1669) traces ownership of the paid hit and maps the recovery code to remove.
+- [#1669](https://github.com/dearlordylord/5e-quint/issues/1669) identified [two entries to switch together](#paid-cast-review).
 - [#1670](https://github.com/dearlordylord/5e-quint/issues/1670) found a candidate handoff point. The [mixed-call review](#mixed-call-review) explains what production tests still need to prove.
 - [#1671](https://github.com/dearlordylord/5e-quint/issues/1671) establishes the behavior and performance baseline.
 
@@ -52,7 +52,7 @@ Map callers, nested calls, continuation variants and their owners. Trace one acc
 
 **Hypothesis.** A new procedure can call an existing one and resume after a save without recognizing its own past.
 
-Start with the initial Vampiric Touch cast. Reuse the [readied Ray test](../../../packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts). Restore inside the nested call. Whether Concentration holds or breaks, finish the hit, heal once and charge one slot. Only maintained Concentration permits another attack next turn. Exercise the reverse call direction with an existing parent and a converted child.
+Switch the ordinary Action and Quickened Bonus Action entries for the initial Vampiric Touch cast together. Reuse the [readied Ray test](../../../packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts). Restore at the Concentration save and again at the parent damage roll. Retry a rejected answer. Include a separate case where Seeking spent the last Sorcery Points. Whether Concentration holds or breaks, finish the hit, heal once and charge one slot. Only maintained Concentration permits another attack next turn. Exercise the reverse call direction with an existing parent and a converted child.
 
 **Exit** when both directions agree with uninterrupted play and all initial cast routes can shed `paidSiphoningSpellCastForReplay` and `siphoningSpellCastCommitCheckpoint`, including their save plumbing. **Stop** if the adapter needs an equivalent spell-specific record or publishes a child's effects twice.
 
@@ -115,3 +115,9 @@ Remove remaining adapters, continuation variants and special replay evidence. Si
 Test a single choice of recipient inside [closeInterruptCheckpoint](https://github.com/dearlordylord/5e-quint/blob/cca073788/packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts#L948-L979). After closing the frame and recording the handled occurrence, route the result either to the existing continuation or to the waiting converted caller. Preserve object outcomes and enclosing interrupt completion. Check that [transaction completion](https://github.com/dearlordylord/5e-quint/blob/cca073788/packages/battle-runtime/src/battle-runtime-transaction.ts#L4014-L4053) cannot resume the same caller again.
 
 The probe simulated both crossing orders with both Concentration outcomes. Swapping the owner of two dice requests could leave final HP unchanged. Compare the owning call and request occurrence before consuming each answer, including retries. In production, restore inside the Ray, reject an invalid save and verify a single return to the paid hit. Use a separate legacy parent for the reverse test. Phase 0 stays open pending the ownership map and baseline.
+
+### Paid cast review
+
+**Phase 0, [#1669](https://github.com/dearlordylord/5e-quint/issues/1669), cca073788. Adjust.** Source inspection found that [Action](https://github.com/dearlordylord/5e-quint/blob/cca073788/packages/battle-runtime/src/battle-reducer/spells-resolve.ts#L2481) and [Bonus Action](https://github.com/dearlordylord/5e-quint/blob/cca073788/packages/battle-runtime/src/battle-reducer/spells-resolve.ts#L4676) both consult the paid cast record. The first hit owns its settled roll and cost. Losing Concentration removes the next turn's repeat but cannot undo that hit. Preserve the live effect for the repeat separately.
+
+The [existing test restores at the Reaction offer](https://github.com/dearlordylord/5e-quint/blob/cca073788/packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts#L1373-L1484), before the Ray begins. At the two later restore points verify that the Ray takes the Wizard from 18 to 14 HP once, the Fighter goes from 30 to 24 and the Wizard heals to 17 on either save outcome. Check the slot, action cost, Metamagic and Reaction separately. When both routes switch, replace the missing-checkpoint assertion with a mismatched payment or request test, retain the refund check and regenerate the MCP continuation descriptor.
