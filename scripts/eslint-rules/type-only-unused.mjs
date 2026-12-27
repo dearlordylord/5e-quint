@@ -1,3 +1,11 @@
+function parameterIndex(definition) {
+  return definition.node.params.findIndex(
+    (parameter) =>
+      parameter.range[0] <= definition.name.range[0] &&
+      parameter.range[1] >= definition.name.range[1],
+  );
+}
+
 function inTypeQuery(identifier) {
   for (let node = identifier.parent; node; node = node.parent) {
     if (node.type === "TSTypeQuery") return true;
@@ -54,8 +62,7 @@ export default {
                       (def) =>
                         def.type === "Parameter" &&
                         def.node === definition.node &&
-                        def.node.params.indexOf(def.name) >
-                          definition.node.params.indexOf(definition.name),
+                        parameterIndex(def) > parameterIndex(definition),
                     ) &&
                     other.references.some(
                       (ref) => ref.isRead() && !inTypeQuery(ref.identifier),

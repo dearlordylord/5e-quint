@@ -70,3 +70,11 @@ test("anonymous callback parameters used only by type queries remain unused", ()
     1,
   );
 });
+
+test("after-used includes destructured and defaulted later parameters", () => {
+  for (const source of [
+    "export function run(before:number,used:number=1){type T=typeof before;return used;}",
+    "export function run(before:number,{used}:{used:number}){type T=typeof before;return used;}",
+  ])
+    assert.deepEqual(lintRuleWithOxlint(source, "type-only-unused"), []);
+});
