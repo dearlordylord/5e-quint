@@ -63,7 +63,12 @@ module battleRuntimeSteedBonusActionsMbt {
 
   action init = {
     nondet kind = Set(Celestial, Fey, Fiend).oneOf()
-    nondet limit = Set(Unlimited, NeitherActionNorBonusAction, OneOfThree).oneOf()
+    nondet limit = Set(
+      Unlimited,
+      NeitherActionNorBonusAction,
+      ActionOrBonusAction,
+      OneOfThree,
+    ).oneOf()
     goesOn({
       qKind: kind,
       qPair: {

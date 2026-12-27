@@ -16,7 +16,6 @@ import {
 import {
   damaged,
   findSteedUnitId,
-  has,
   snapshotOf,
   steedId,
 } from "./find-steed.test-support.ts";
@@ -31,7 +30,7 @@ import {
   beside,
   cureWoundsId,
   curedRider,
-  HEALING_FOE,
+  SPELLCASTING_FOE,
   riding,
   sharedAt,
 } from "./steed-bonus-actions.test-support.ts";
@@ -48,7 +47,7 @@ const foesTurn = (
   battle: typeof beside,
   { rider = 50, steed = 5 } = {},
 ): BattlePlay =>
-  wounded(ended(ended(battle("celestial", HEALING_FOE))), rider, steed);
+  wounded(ended(ended(battle("celestial", SPELLCASTING_FOE))), rider, steed);
 
 describe("Life Bond", () => {
   test("restores as many Hit Points to the steed within 5 feet", () => {
@@ -148,7 +147,8 @@ describe("Life Bond", () => {
       [{ ...fact, targetId: spellTargetId }],
     ])
       expect(tryAnswer(asked, { ...right, spatialFacts }).tag).toBe("refused");
-    expect(hpOf(answered(asked, right), steedId)).toBeGreaterThan(5);
-    expect(has(asked.session, steedId)).toBe(true);
+    expect(hpOf(answered(asked, right), steedId) - 5).toBe(
+      hpOf(cured, riderId) - 50,
+    );
   });
 });

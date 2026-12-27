@@ -42,6 +42,7 @@ import {
   type StatBlockBonusActionEffect,
 } from "../stat-block-execution-state.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
+import { arrivalSpaceIssue } from "./arrival-space-issue.ts";
 import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
 import {
@@ -591,7 +592,7 @@ function resolveRelocation(
   const fill = onlyAnswer(input.fills, hole);
   if (fill?.kind !== "teleportDestination")
     return refused(state, "Teleporting takes only the destination.");
-  const issue = destinationIssue(hole, fill.value);
+  const issue = arrivalSpaceIssue(hole, fill.value);
   if (issue !== null) return refused(state, issue);
   const transitIssue = magicSuppressionTransitInvalidReason({
     state,
@@ -626,20 +627,4 @@ function relocationOutcome(
     provokesOpportunityAttacks: false,
     transportsWornAndCarriedEquipment: true,
   };
-}
-
-function destinationIssue(
-  hole: BattleTeleportDestinationHole,
-  destination: FillOf<"teleportDestination">["value"],
-): string | null {
-  if (
-    destination.kind !== hole.destinationKind ||
-    destination.actorId !== hole.actorId ||
-    destination.sourceProcedureRef !== hole.sourceProcedureRef
-  )
-    return "The destination must be the one that the question asks for.";
-  return destination.distanceFeet > 0 &&
-    destination.distanceFeet <= hole.maxDistanceFeet
-    ? null
-    : `The destination must be another space within ${hole.maxDistanceFeet} feet.`;
 }

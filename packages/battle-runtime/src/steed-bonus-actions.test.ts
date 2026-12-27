@@ -3,10 +3,11 @@
 // RAW: .references/srd-5.2.1/spells.md, "Find Steed", Otherworldly Steed:
 // "Fell Glare", "Fey Step" and "Healing Touch", each "(Recharges after a Long
 // Rest)".
+import { Result } from "effect";
 import { describe, expect, test } from "vitest";
+import { removeCombatantsFromBattle } from "./battle-reducer/combatant-removal.ts";
 import {
   askedHole,
-  begun,
   answered,
   onlyHole,
   submitToBattle,
@@ -23,7 +24,6 @@ import {
 import {
   battleEffectExecutionRefForTest,
   savingThrowOutcomeFill,
-  wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import { battleAreaId, discoverBattleActs, type CombatantId } from "./index.ts";
 import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
@@ -59,15 +59,12 @@ import {
   bonusActionTaken,
   isFrightened,
   riding,
+  SPELLCASTING_FOE,
   withLimitedSteed,
+  withSlowedSteed,
   type SteedForm,
 } from "./steed-bonus-actions.test-support.ts";
-import {
-  slowUnitId,
-  spellTargetId,
-} from "./unit-profile-admission-catalog.test-support.ts";
-import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
-import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
+import { spellTargetId } from "./unit-profile-admission-catalog.test-support.ts";
 
 const EVERY_FORM = Object.keys(FORMS) as readonly SteedForm[];
 const hpOf = ({ session }: BattlePlay, id: CombatantId) =>
@@ -156,44 +153,7 @@ describe("a steed's Bonus Action", () => {
   // spells.md, "Slow": "on its turns, it can take either an action or a Bonus
   // Action, not both."
   test("or an action, not both, for a directed steed that is Slowed", () => {
-    const foesTurn = ended(
-      ended(
-        riding("fey", {
-          targetSpellcasting: wizardSpellcasting({
-            preparedSpells: [spellRecord(slowUnitId)],
-            spellSlots: [{ spellLevel: 3, count: 1 }],
-          }),
-        }),
-      ),
-    );
-    const casting = begun(
-      foesTurn,
-      spellAct({
-        session: foesTurn.session,
-        spellId: slowUnitId,
-        slotLevel: 3,
-      }),
-    );
-    const slowed = ended(
-      answered(casting, {
-        kind: "savingThrowOutcome",
-        holeId: onlyHole(casting).holeId,
-        value: {
-          area: {
-            kind: "saveGatedTurnConstraintBundleArea",
-            originAnchorId: spellTargetId,
-            affectedTargetIds: [steedId],
-            cubeSideFeet: 40,
-            affectedCreatureWitnesses: [
-              { targetId: steedId, inCube: true, chosenByCaster: true },
-            ],
-          },
-          outcomes: [
-            { targetId: steedId, succeeded: false, withoutRoll: true },
-          ],
-        },
-      }),
-    );
+    const slowed = withSlowedSteed(riding("fey", SPELLCASTING_FOE));
     expect(bonusActionAct(slowed)).toBeDefined();
     expect(mountActionAct(slowed, "dodge")).toBeDefined();
     expect(bonusActionAct(mountActed(slowed, "dodge"))).toBeUndefined();
@@ -307,6 +267,22 @@ describe("Fell Glare", () => {
     expect(isFrightened(ended(castersNext), spellTargetId)).toBe(false);
   });
 
+  test("frightens no longer once the steed is gone", () => {
+    const { session } = bonusActionTaken(riding("fiend"));
+    const steedless = openedPlay(
+      battleRuntimeSessionWithState(
+        session,
+        Result.getOrThrow(
+          removeCombatantsFromBattle({
+            state: session.state,
+            combatantIds: [steedId],
+          }),
+        ),
+      ),
+    );
+    expect(isFrightened(steedless, spellTargetId)).toBe(false);
+  });
+
   test("does nothing to a creature that saves, and is spent", () => {
     const glared = bonusActionTaken(riding("fiend"), { succeeded: true });
     expect(isFrightened(glared, spellTargetId)).toBe(false);
@@ -382,11 +358,10 @@ describe("Fey Step", () => {
 
   test("on foot takes nobody along", () => {
     const result = settledStep(ended(beside("fey")));
-    expect(result).toMatchObject({
-      tag: "settled",
-      resolution: { teleports: [{ actorId: steedId }] },
-    });
-    expect(JSON.stringify(result)).not.toContain('"riderId"');
+    if (result.tag !== "settled") throw new Error("Expected a settled act.");
+    const { teleports } = result.resolution;
+    expect(teleports).toMatchObject([{ actorId: steedId }]);
+    expect(teleports?.[0]).not.toHaveProperty("riderId");
   });
 
   test("needs no destination that the steed can see", () => {

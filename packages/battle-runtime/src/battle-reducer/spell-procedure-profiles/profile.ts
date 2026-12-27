@@ -37,7 +37,6 @@ import type { ClassName, UnitId } from "@dnd/shared/game-facts";
 import { Array as Arr, Option } from "effect";
 import {
   attackBonus,
-  difficultyClass,
   DistanceFeet,
   type AttackBonus,
   type DifficultyClass,
@@ -88,7 +87,10 @@ import {
 } from "../../character-execution-queries.ts";
 import { scoreModifier } from "../domain-helpers.ts";
 import { cantripInvocationFeatures } from "../cantrip-invocation-features.ts";
-import { spellDefinitionRuleFactsAtSlotLevel } from "../../procedure-execution/spell-rule-facts.ts";
+import {
+  characterCastingSaveDc,
+  spellDefinitionRuleFactsAtSlotLevel,
+} from "../../procedure-execution/spell-rule-facts.ts";
 import { findCharacterClassLevel } from "../../character-class-level.ts";
 import type { SpellProcedureExecutionDeclaration } from "./execution-profile.ts";
 import type {
@@ -656,12 +658,10 @@ export function spellAdmissionSaveDc(
 ): DifficultyClass | null {
   if (ctx.kind === "statBlock")
     return Option.getOrNull(ctx.castingSource.spellSaveDc);
-  return ctx.actor.origin.kind === "character" &&
-    ctx.actor.origin.spellcasting !== undefined
-    ? difficultyClass(
-        8 +
-          Number(ctx.castingSource.abilityModifier) +
-          Number(ctx.actor.origin.spellcasting.proficiencyBonus),
+  return ctx.actor.origin.kind === "character"
+    ? characterCastingSaveDc(
+        ctx.castingSource,
+        ctx.actor.origin.spellcasting?.proficiencyBonus,
       )
     : null;
 }

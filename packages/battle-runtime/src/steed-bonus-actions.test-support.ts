@@ -36,7 +36,10 @@ import {
   riderId,
   withCreature,
 } from "./mounted-combat.test-support.ts";
-import { spellTargetId } from "./unit-profile-admission-catalog.test-support.ts";
+import {
+  slowUnitId,
+  spellTargetId,
+} from "./unit-profile-admission-catalog.test-support.ts";
 import { linkedCreaturesDistance } from "./linked-creatures-distance.test-support.ts";
 import {
   spellAct,
@@ -65,11 +68,14 @@ export const riding = (
   slotLevel = 2,
 ): BattlePlay => commanded(beside(form, input, slotLevel), "mountCreature");
 
-/** The foe can heal, too. */
-export const HEALING_FOE: SteedBattle = {
+/** The foe can cast Cure Wounds four times, and Slow once. */
+export const SPELLCASTING_FOE: SteedBattle = {
   targetSpellcasting: wizardSpellcasting({
-    preparedSpells: [spellRecord(cureWoundsId)],
-    spellSlots: [{ spellLevel: 1, count: 4 }],
+    preparedSpells: [spellRecord(cureWoundsId), spellRecord(slowUnitId)],
+    spellSlots: [
+      { spellLevel: 1, count: 4 },
+      { spellLevel: 3, count: 1 },
+    ],
   }),
 };
 
@@ -200,6 +206,35 @@ export const withLimitedSteed = (
       },
     ],
   }));
+
+/** From the caster's turn to its next, with the foe's Slow on the steed. */
+export function withSlowedSteed(play: BattlePlay): BattlePlay {
+  const ended = (turn: BattlePlay) => commanded(turn, "endTurn");
+  const foesTurn = ended(ended(play));
+  const act = spellAct({
+    session: foesTurn.session,
+    spellId: slowUnitId,
+    slotLevel: 3,
+  });
+  return ended(
+    playedThrough(foesTurn, act, ({ holeId }) => ({
+      kind: "savingThrowOutcome",
+      holeId,
+      value: {
+        area: {
+          kind: "saveGatedTurnConstraintBundleArea",
+          originAnchorId: spellTargetId,
+          affectedTargetIds: [steedId],
+          cubeSideFeet: 40,
+          affectedCreatureWitnesses: [
+            { targetId: steedId, inCube: true, chosenByCaster: true },
+          ],
+        },
+        outcomes: [{ targetId: steedId, succeeded: false, withoutRoll: true }],
+      },
+    })),
+  );
+}
 
 export const isFrightened = (play: BattlePlay, id: CombatantId): boolean =>
   hasCondition(

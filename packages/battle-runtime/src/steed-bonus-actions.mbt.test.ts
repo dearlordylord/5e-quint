@@ -17,6 +17,7 @@ import {
   playedThrough,
   type BattlePlay,
 } from "./battle-play.test-support.ts";
+import { savingThrowOutcomeFill } from "./battle-runtime.test-support.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
   booleanField,
@@ -35,6 +36,8 @@ import {
 } from "./find-steed.test-support.ts";
 import {
   discoverBattleActs,
+  type BattleFill,
+  type BattleHole,
   type BattleRuntimeCommand,
   type BattleSubject,
   type CombatantId,
@@ -51,10 +54,11 @@ import {
   beside,
   bonusActionTaken,
   curedRider,
-  HEALING_FOE,
+  SPELLCASTING_FOE,
   isFrightened,
   sharedAt,
   withLimitedSteed,
+  withSlowedSteed,
   type SteedForm,
 } from "./steed-bonus-actions.test-support.ts";
 import { spellTargetId } from "./unit-profile-admission-catalog.test-support.ts";
@@ -110,6 +114,7 @@ const LIMITED: Readonly<Record<string, (play: BattlePlay) => BattlePlay>> = {
   Unlimited: (play) => play,
   NeitherActionNorBonusAction: (play) =>
     withLimitedSteed(play, "noActionOrBonusAction"),
+  ActionOrBonusAction: withSlowedSteed,
   OneOfThree: (play) => withLimitedSteed(play, "moveActionOrBonusAction"),
 };
 
@@ -119,13 +124,22 @@ const withHitPoints = (play: BattlePlay, id: CombatantId, hp: number) =>
 const opened = (kind: SteedForm): BattlePlay =>
   withHitPoints(
     withHitPoints(
-      withHitPoints(beside(kind, HEALING_FOE), riderId, 50),
+      withHitPoints(beside(kind, SPELLCASTING_FOE), riderId, 50),
       steedId,
       5,
     ),
     spellTargetId,
     40,
   );
+
+/** The steed fails each save that would end Slow, at the end of its turns. */
+function stillSlowed(hole: BattleHole): BattleFill {
+  if (hole.kind !== "savingThrowOutcome")
+    throw new Error(`A turn's end asks ${hole.kind}.`);
+  return savingThrowOutcomeFill(hole, [
+    { targetId: steedId, succeeded: false },
+  ]);
+}
 
 const isSteedsDodge = (subject: BattleSubject): boolean =>
   subject.tag === "action" &&
@@ -181,9 +195,7 @@ const createSteedDriver = () =>
         play = answered(asked, sharedAt(onlyHole(asked), feet));
       },
       doEndTurn: () => {
-        play = playedThrough(play, offered(play, "endTurn"), (hole) => {
-          throw new Error(`A turn's end asks ${hole.kind}.`);
-        });
+        play = playedThrough(play, offered(play, "endTurn"), stillSlowed);
       },
       getState: () => projection(play),
     };
