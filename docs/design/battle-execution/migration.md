@@ -9,7 +9,7 @@
 The three investigations can run in parallel. Bring their findings together at the phase 0 review.
 
 - [#1669](https://github.com/dearlordylord/5e-quint/issues/1669) traces ownership of the paid hit and maps the recovery code to remove.
-- [#1670](https://github.com/dearlordylord/5e-quint/issues/1670) tests whether calls across the boundary can share one transaction.
+- [#1670](https://github.com/dearlordylord/5e-quint/issues/1670) found a candidate handoff point. The [mixed-call review](#mixed-call-review) explains what production tests still need to prove.
 - [#1671](https://github.com/dearlordylord/5e-quint/issues/1671) establishes the behavior and performance baseline.
 
 Start at the [paid cast check](https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-reducer/spells-resolve.ts#L708-L724). Trace writers and readers through dispatch, interrupt handling, retained sessions and the generated MCP descriptor. Can [transaction replay](https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-runtime-transaction.ts#L2232-L2260) rebuild the parent without a second history? Include the reverse crossing and a second nested call.
@@ -107,3 +107,11 @@ Remove remaining adapters, continuation variants and special replay evidence. Si
 ## Review history
 
 - **Planning baseline at [cca073788](https://github.com/dearlordylord/5e-quint/commit/cca073788). Adjust.** [Prototype results](README.md#what-did-replay-reproduce) support testing sequential procedures. They leave mixed calls and production recovery unverified. Start with one paid cast before changing the shared weapon attack. Phase 0 remains open.
+
+### Mixed-call review
+
+**Phase 0, [#1670](https://github.com/dearlordylord/5e-quint/issues/1670), cca073788. Adjust.** A legacy interrupt already resumes its parent. Wrapping the entire interrupt as a returning child would give the parent two ways to continue. In the simulation, the readied Ray had already reached the Vampiric Touch damage question when the second return was attempted. This is a migration risk. No production double spend was observed.
+
+Test a single choice of recipient inside [closeInterruptCheckpoint](https://github.com/dearlordylord/5e-quint/blob/cca073788/packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts#L948-L979). After closing the frame and recording the handled occurrence, route the result either to the existing continuation or to the waiting converted caller. Preserve object outcomes and enclosing interrupt completion. Check that [transaction completion](https://github.com/dearlordylord/5e-quint/blob/cca073788/packages/battle-runtime/src/battle-runtime-transaction.ts#L4014-L4053) cannot resume the same caller again.
+
+The probe simulated both crossing orders with both Concentration outcomes. Swapping the owner of two dice requests could leave final HP unchanged. Compare the owning call and request occurrence before consuming each answer, including retries. In production, restore inside the Ray, reject an invalid save and verify a single return to the paid hit. Use a separate legacy parent for the reverse test. Phase 0 stays open pending the ownership map and baseline.
