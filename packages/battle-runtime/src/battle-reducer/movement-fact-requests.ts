@@ -14,7 +14,11 @@ import type {
 import type { CombatantId } from "../identity.ts";
 import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
-import { boundControlledVerticalSuspensionEffect } from "./controlled-vertical-suspension.ts";
+import {
+  boundControlledVerticalSuspensionEffect,
+  selfAltitudeMovementOption,
+} from "./controlled-vertical-suspension.ts";
+import { optionalProperty } from "../optional-property.ts";
 import {
   combatantWearingArmor,
   combatantWieldingShield,
@@ -43,9 +47,15 @@ export function movementTableFacts(
   moverId: CombatantId,
   battleObserverSenses: BattleObserverSenses | undefined,
   fleesFromId?: CombatantId,
+  ordinaryTurnMovement = false,
 ): MovementTableFacts {
   return {
-    ...unprovokingMovementTableFacts(state, moverId, fleesFromId),
+    ...unprovokingMovementTableFacts(
+      state,
+      moverId,
+      fleesFromId,
+      ordinaryTurnMovement,
+    ),
     opportunityAttackReactors: opportunityAttackReactors(
       state,
       moverId,
@@ -59,17 +69,19 @@ export function unprovokingMovementTableFacts(
   state: BattleState,
   moverId: CombatantId,
   fleesFromId?: CombatantId,
+  ordinaryTurnMovement = false,
 ): MovementTableFacts {
   return {
     ...frightenedSourceIdsField(state, moverId, fleesFromId),
     opportunityAttackReactors: [],
-    factRequests: movementFactRequests(state, moverId),
+    factRequests: movementFactRequests(state, moverId, ordinaryTurnMovement),
   };
 }
 
 function movementFactRequests(
   state: BattleState,
   moverId: CombatantId,
+  ordinaryTurnMovement: boolean,
 ): readonly BattleMovementFactRequest[] {
   const mover = state.combatants.get(moverId);
   if (mover === undefined) return [];
@@ -106,6 +118,15 @@ function movementFactRequests(
             sourceCombatantId: suspension.sourceCombatantId,
             sourceProcedureRef: suspension.sourceProcedureRef,
             maxAltitudeChangeFeet: suspension.maxAltitudeChangeFeet,
+            ...optionalProperty(
+              "selfAltitude",
+              selfAltitudeMovementOption(
+                state,
+                mover,
+                suspension,
+                ordinaryTurnMovement,
+              ),
+            ),
           },
         ]),
   ];
