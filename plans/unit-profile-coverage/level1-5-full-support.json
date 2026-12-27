@@ -4045,13 +4045,12 @@
       "catalogStatus": "installed",
       "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "outside-battle-runtime",
         "table-spatial-derivation"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "The rules give the target no fixed action or movement for believing in the phantasm, so the table plays it.; That owner ends the ongoing spell occurrences it tracks. This spell's phantasm isn't among them yet, so the table ends the caster's Concentration instead.",
+      "reason": "The rules give the target no fixed action or movement for believing in the phantasm, so the table plays it.",
       "selectedIdentity": {
         "owner": "battle-runtime deterministic Phantasmal Force admission owner",
         "reason": "Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
@@ -4108,7 +4107,7 @@
           "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "closed-outside-battle-runtime-boundary",
+      "status": "closed-runtime-detached-table-adjudication",
       "strictTargetClosed": true,
       "unitId": "phantasmal_force"
     },
@@ -6225,7 +6224,7 @@
       ]
     },
     {
-      "count": 56,
+      "count": 57,
       "description": "The Unit claim records a runtime-detached presentation, exploration, table/perception, or durable social/knowledge closure.",
       "status": "closed-runtime-detached-table-adjudication",
       "unitIds": [
@@ -6266,6 +6265,7 @@
         "monk_monks_focus",
         "nondetection",
         "pass_without_trace",
+        "phantasmal_force",
         "plant_growth",
         "prestidigitation",
         "rope_trick",
@@ -6288,7 +6288,7 @@
       ]
     },
     {
-      "count": 18,
+      "count": 17,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -6302,7 +6302,6 @@
         "fear",
         "levitate",
         "moonbeam",
-        "phantasmal_force",
         "prayer_of_healing",
         "remove_curse",
         "revivify",
@@ -17536,8 +17535,8 @@
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 4,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 18,
-      "closed-runtime-detached-table-adjudication": 56,
+      "closed-outside-battle-runtime-boundary": 17,
+      "closed-runtime-detached-table-adjudication": 57,
       "supported-profile": 187
     },
     "nonSupportedFrontier": 91,

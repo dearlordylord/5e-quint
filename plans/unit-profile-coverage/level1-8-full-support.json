@@ -5565,26 +5565,27 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "outside-battle-runtime"
+        "table-spatial-derivation"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "A future owner must carry target-specific perceived-only illusion state, initial Intelligence save, Study action Intelligence (Investigation) disbelief, caster-turn damage timing, dangerous phantasm/hazard table witness, and Psychic damage application without dispatching on authored spell identity.",
+      "reason": "The rules give the target no fixed action or movement for believing in the phantasm, so the table plays it.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Phantasmal Force admission owner",
+        "reason": "Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/phantasmal_force.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Bard spell list Phantasmal Force",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:spells:spell-level-2:spell-unit-pressure:bard_spell_list_phantasmal_force",
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
@@ -5593,14 +5594,14 @@
             "lineStart": 4033,
             "path": ".references/srd-5.2.1/spells.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Sorcerer spell list Phantasmal Force",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:spells:spell-level-2:spell-unit-pressure:sorcerer_spell_list_phantasmal_force",
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
@@ -5609,14 +5610,14 @@
             "lineStart": 4033,
             "path": ".references/srd-5.2.1/spells.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Phantasmal Force",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:spells:spell-level-2:spell-unit-pressure:wizard_spell_list_phantasmal_force",
           "levelBand": "spell-level-2",
           "rowKind": "spell-unit-pressure",
@@ -5625,10 +5626,10 @@
             "lineStart": 4033,
             "path": ".references/srd-5.2.1/spells.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "closed-outside-battle-runtime-boundary",
+      "status": "closed-runtime-detached-table-adjudication",
       "strictTargetClosed": true,
       "unitId": "phantasmal_force"
     },
@@ -8297,7 +8298,7 @@
       ]
     },
     {
-      "count": 71,
+      "count": 72,
       "description": "The Unit claim records a runtime-detached presentation, exploration, table/perception, or durable social/knowledge closure.",
       "status": "closed-runtime-detached-table-adjudication",
       "unitIds": [
@@ -8350,6 +8351,7 @@
         "monk_monks_focus",
         "nondetection",
         "pass_without_trace",
+        "phantasmal_force",
         "plant_growth",
         "prestidigitation",
         "rope_trick",
@@ -8375,7 +8377,7 @@
       ]
     },
     {
-      "count": 35,
+      "count": 34,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -8400,7 +8402,6 @@
         "guardian_of_faith",
         "levitate",
         "moonbeam",
-        "phantasmal_force",
         "phantasmal_killer",
         "polymorph",
         "prayer_of_healing",
@@ -8468,8 +8469,8 @@
       "numerator": 951,
       "percent": "99.7%",
       "rowsByStatus": {
-        "accepted": 632,
-        "accepted-no-battle-effect": 319,
+        "accepted": 635,
+        "accepted-no-battle-effect": 316,
         "owner-evidence-required": 3
       }
     },
@@ -19230,17 +19231,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 265,
-      "numerator": 265,
+      "denominator": 266,
+      "numerator": 266,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 55,
+      "not-applicable": 56,
       "witness-present": 210
     },
     "rowsByStatus": {
-      "not-applicable": 55,
-      "not-required": 65,
+      "not-applicable": 56,
+      "not-required": 64,
       "witness-present": 210
     }
   },
@@ -21393,17 +21394,17 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 354,
     "groupsByClaimTag": {
-      "profile-subset-supported": 58,
+      "profile-subset-supported": 59,
       "supported-profile": 207,
-      "unsupported-profile": 65
+      "unsupported-profile": 64
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 8,
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 4,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 35,
-      "closed-runtime-detached-table-adjudication": 71,
+      "closed-outside-battle-runtime-boundary": 34,
+      "closed-runtime-detached-table-adjudication": 72,
       "supported-profile": 207
     },
     "nonSupportedFrontier": 123,

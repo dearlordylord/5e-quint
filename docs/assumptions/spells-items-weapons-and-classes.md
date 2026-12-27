@@ -170,37 +170,9 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 
 ## A207: When and how a phantasm deals its damage
 
-**Assumption:** Phantasmal Force leaves a phantasm on a target that fails its
-save. Then:
+**Assumption:** The caster can have a dangerous phantasm of Phantasmal Force deal its 2d8 Psychic damage once on each of the caster's own turns, including the turn of the casting; it takes no action and is optional. The table says whether the phantasm is a dangerous creature or a hazard and how far the target is from it (0 feet inside its area). The caster is the source of the damage, so the target can answer it with Hellish Rebuke. Two castings on one creature don't add up: only the most recent phantasm deals damage and can be studied, and the earlier one applies again once the later spell ends. A target in an Antimagic Field doesn't perceive the phantasm, so it takes no damage and has nothing to study.
 
-- The caster can have it deal its damage once on each of its own turns, also on
-  the turn it casts the spell. That takes no action. The caster isn't made to.
-- The table says whether the phantasm is a dangerous creature or a hazard, and
-  how far the target is from it. A target in its area is at 0 feet.
-- Two castings of the spell on one creature don't add up. The most recent
-  applies: only its phantasm deals damage, and the target can study only that
-  one. The earlier one applies again once the later spell ends.
-- The caster is the source of the damage, as for a creature's Hellish Rebuke in
-  answer to it.
-- A target in an Antimagic Field doesn't perceive the phantasm, so it takes no
-  damage and has nothing to study.
-- A target that can't take actions can't study it.
-
-**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Phantasmal Force": "On
-each of your turns, such a phantasm can deal 2d8 Psychic damage to the target if
-it is in the phantasm's area or within 5 feet of the phantasm." The text names no
-action for it and doesn't leave out the turn of the casting, so the model asks
-for none and allows that turn. "Combining Spell Effects": "the effects of the
-same spell cast multiple times don't combine" and "The most recent effect applies
-if the castings are equally potent and their durations overlap." The spell deals
-the same damage in every casting, so the model counts them as equally potent,
-also when the casters' save DCs differ.
-
-[Study](../../packages/battle-runtime/src/battle-reducer/study-phantasm.ts) ·
-[Damage](../../packages/battle-runtime/src/battle-reducer/phantasm.ts) ·
-[Cast](../../packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-phantasm.ts).
-
-### Magic Items, Potions, and Wands
+**Rules basis / gap:** `spells.md`, "Phantasmal Force": "On each of your turns, such a phantasm can deal 2d8 Psychic damage to the target if it is in the phantasm's area or within 5 feet of the phantasm." The text names no action for it and doesn't leave out the turn of the casting, so the model asks for none and allows that turn. "Combining Spell Effects" lets the most recent of equally potent castings apply; every casting deals the same damage, so the model counts them as equally potent even when the casters' save DCs differ.
 
 ## A117: A magic item that sets an ability score lends it, and Hit Points follow
 
