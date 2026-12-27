@@ -20,6 +20,7 @@ module frightenedCoreExamples {
     darkvisionUnimpededByMagicalDarkness: false,
     normalSightInTheDarkRange: 0,
     tremorsenseRange: 0,
+    stoneTremorsenseRange: 0,
     hasSpatialFacts: true,
     spatial: {
       distanceFeet: 30,
@@ -28,6 +29,7 @@ module frightenedCoreExamples {
       illumination: "brightLight",
       obscuredBy: "none",
       sharedSurfaceContact: true,
+      observerTouchingStone: true,
     },
   }
   pure val behindWall = { ...toSource, spatial: { ...toSource.spatial, hasSightLine: false } }

@@ -1,0 +1,34 @@
+{
+ "about": "A dying creature regains consciousness.",
+ "roster": [
+  {
+   "id": "goblin",
+   "sheet": "goblin",
+   "init": 25
+  },
+  {
+   "id": "cleric",
+   "sheet": "cleric3",
+   "init": 20
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter1",
+   "init": 18,
+   "hp": 1
+  }
+ ],
+ "inputs": [
+  "attack fighter",
+  "d20 15",
+  "dice 3",
+  "end",
+  "healing-word fighter",
+  "dice 1 1",
+  "end",
+  "attack goblin",
+  "d20 2",
+  "d20 2 2",
+  "end"
+ ]
+}

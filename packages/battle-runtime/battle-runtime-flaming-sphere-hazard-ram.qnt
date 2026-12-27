@@ -1,161 +1,323 @@
 // -*- mode: Bluespec; -*-
 // UNIT-PROFILE-COVERAGE: qnt-owner spell.invocation-flaming-sphere-hazard-ram
-
 // KERNEL-COVERAGE: qnt-owner BATTLE.SPELL.FLAMING_SPHERE_HAZARD_LIFECYCLE
 //
-// Composite slice for Flaming Sphere's bounded battle-runtime hazard and ram
-// flow. The slice owns spell-slot-backed sphere activation, Dexterity
-// Saving Throw half-damage branching, target Hit Point damage, and Bonus
-// Action ram spending.
+// Flaming Sphere in a battle of its caster and two others, who take turns in
+// this order. The rules, in .references/srd-5.2.1:
 //
-// RAW anchors:
-// - spells.md lines 2517-2532: Flaming Sphere creates a
-//   5-foot-diameter sphere for Concentration up to 1 minute, damages
-//   creatures that end within 5 feet, can be moved up to 30 feet as a Bonus
-//   Action, and damages a creature whose space it enters.
-// - playing-the-game.md lines 683-689, 682-716: Bonus Action availability,
-//   Hit Points, damage rolls, and half damage on successful saves.
-// - UBIQUITOUS_LANGUAGE.md entries for Bonus Action, Spell Slot,
-//   Concentration, Duration, Saving Throw, Damage, and Hit Points.
+// - spells.md:2519-2532: the casting, the damage, who saves and when, the
+//   movement and the higher-level slots. The numbers stand beside their lines
+//   in battle-runtime-flaming-sphere-facts.qnt.
+// - rules-glossary.md:453-459: what ends Concentration, and the DC to keep it.
+// - playing-the-game.md:877: a round is 6 seconds, so a minute is 10 rounds.
 //
-// Intentionally out of scope:
-//   - table-owned placement, pathing, barriers, pits, and exact area membership
-//   - object ignition and Bright/Dim Light presentation projection
-//   - initiative order, unrelated active effects, and reaction windows
+// Unlike Moonbeam, the spell has no limit of one save a turn: a creature that
+// the sphere rolls into saves again when it ends that turn near the sphere.
+//
+// Left out:
+// - The caster's end of Concentration on another creature's turn (#1540).
+// - The range and the place of the sphere, barriers and pits, light and objects
+//   that burn: the table's.
 
 module battleRuntimeFlamingSphereHazardRam {
   import battleRuntimeFlamingSphereFacts.* from "./battle-runtime-flaming-sphere-facts"
-  import battleRuntimeAreaTriggerTiming.* from "./battle-runtime-area-trigger-timing"
   import battleRuntimePersistentAreaCore.* from "./battle-runtime-persistent-area-core"
   import hitPointDamage.* from "../shared-algebras/proofs/rule-core/hit-point-damage"
-  import spellSaveGate.* from "../shared-algebras/proofs/rule-core/spell-save-gate"
-  import spellSlotExpenditure.* from "../shared-algebras/proofs/rule-core/spell-slot-expenditure"
 
-  type FlamingSphereHazardRamEntrypoint =
-    | FlamingSphereEndWithinFiveFeet
-    | FlamingSphereRam
+  type FlamingSphereCreature =
+    | FlamingSphereCaster
+    | FlamingSphereFirstCreature
+    | FlamingSphereSecondCreature
 
-  type FlamingSphereHazardRamSphere =
-    | FlamingSphereAbsent
-    | FlamingSphereActive({
-        damageDice: int,
-        durationTicks: int,
-        ramMaxMoveFeet: int,
+  type FlamingSphereSavingThrowAbility = | FlamingSphereDexteritySave
+  type FlamingSphereDamageType = | FlamingSphereFireDamage
+
+  type FlamingSphereTrigger = FlamingSphereEndsTurnNear | FlamingSphereRolledInto
+
+  type FlamingSphereMovement =
+    | FlamingSphereRollsFree
+    | FlamingSphereRollsInto(FlamingSphereCreature)
+
+  type FlamingSphere =
+    | NoFlamingSphere
+    | FlamingSphereBurns({ damageDice: int, durationTicks: int })
+
+  type FlamingSphereQuestion =
+    | NoFlamingSphereQuestion
+    | FlamingSphereMovementQuestion({
+        movement: FlamingSphereMovement,
+        maxMoveFeet: int,
+      })
+    | FlamingSphereSaveQuestion({
+        creature: FlamingSphereCreature,
+        trigger: FlamingSphereTrigger,
+        ability: FlamingSphereSavingThrowAbility,
+        dc: int,
+        roll: PersistentAreaSaveRoll,
+      })
+    | FlamingSphereDamageQuestion({
+        creature: FlamingSphereCreature,
+        trigger: FlamingSphereTrigger,
+        saveSucceeded: bool,
+        dice: int,
+        dieSize: int,
+        damageType: FlamingSphereDamageType,
+      })
+    | FlamingSphereConcentrationQuestion({
+        trigger: FlamingSphereTrigger,
+        damage: int,
+        dc: int,
       })
 
-  type FlamingSphereHazardRamState = {
+  type FlamingSphereBattle = {
+    acting: FlamingSphereCreature,
     actionAvailable: bool,
-    casterHasBonusAction: bool,
-    sphere: FlamingSphereHazardRamSphere,
-    slotLedger: SpellSlotLedger,
-    slotSpellCastThisTurn: bool,
-    targetVitals: CreatureVitals,
+    bonusActionAvailable: bool,
+    spellSaveDc: int,
+    slotLevels: Set[int],
+    sphere: FlamingSphere,
+    question: FlamingSphereQuestion,
+    caster: CreatureVitals,
+    first: CreatureVitals,
+    second: CreatureVitals,
   }
 
-  type FlamingSphereHazardRamFills = {
-    savingThrowSucceeded: bool,
-    rolledDamage: int,
-    moveFeet: int,
-  }
-
-  pure val flamingSphereLifecycle: PersistentAreaLifecycle =
-    CasterActionRepositionPersistentArea({
-      actionCost: PersistentAreaBonusAction,
-      maxDistanceFeet: flamingSphereRamMaxMoveFeet,
-    })
-
-  pure def flamingSphereMoveDistanceAccepted(moveFeet: int, maxMoveFeet: int): bool =
-    persistentAreaMoveDistanceAccepted(moveFeet, maxMoveFeet)
-
-  pure def flamingSphereDamageRollAccepted(rolledDamage: int, damageDice: int): bool =
-    persistentAreaDamageRollAccepted(rolledDamage, damageDice, 6)
-
-  pure def flamingSphereHazardRamTriggerTiming(entrypoint: FlamingSphereHazardRamEntrypoint): AreaEffectTriggerTiming =
-    match entrypoint {
-      | FlamingSphereEndWithinFiveFeet => CreatureEndsTurnNearArea
-      | FlamingSphereRam => AreaMovesIntoSpace
+  pure def flamingSphereCreature(
+    battle: FlamingSphereBattle,
+    creature: FlamingSphereCreature,
+  ): CreatureVitals =
+    match creature {
+      | FlamingSphereCaster => battle.caster
+      | FlamingSphereFirstCreature => battle.first
+      | FlamingSphereSecondCreature => battle.second
     }
 
-  pure def resolveFlamingSphereCast(
-    state: FlamingSphereHazardRamState,
-    slotLevel: int,
-  ): FlamingSphereHazardRamState =
-    if (not(state.actionAvailable) or slotLevel < flamingSphereMinimumSlotLevel)
-      state
-    else {
-      val slotState = {
-        slotLedger: state.slotLedger,
-        slotSpellCastThisTurn: state.slotSpellCastThisTurn,
-      }
-      val slotResult = applySpellSlotExpenditure(
-        slotState,
-        SpellSlotExpenditureRequired({ slotLevel: slotLevel }),
-      )
-      if (not(spellSlotExpenditureAccepted(slotResult)))
-        state
-      else {
-        val nextSlotState = spellSlotExpenditureResultState(slotState, slotResult)
-        {
-          ...state,
-          actionAvailable: false,
-          sphere: FlamingSphereActive({
-            damageDice: flamingSphereDamageDice(slotLevel),
-            durationTicks: flamingSphereDurationTicks,
-            ramMaxMoveFeet: flamingSphereRamMaxMoveFeet,
-          }),
-          slotLedger: nextSlotState.slotLedger,
-          slotSpellCastThisTurn: nextSlotState.slotSpellCastThisTurn,
-        }
-      }
+  pure def flamingSphereStanding(
+    battle: FlamingSphereBattle,
+    creature: FlamingSphereCreature,
+  ): bool =
+    flamingSphereCreature(battle, creature).hitPoints > 0
+
+  pure def flamingSphereBurns(battle: FlamingSphereBattle): bool =
+    battle.sphere != NoFlamingSphere
+
+  pure def flamingSphereCasterActs(battle: FlamingSphereBattle): bool =
+    battle.question == NoFlamingSphereQuestion and
+    battle.acting == FlamingSphereCaster and
+    flamingSphereStanding(battle, FlamingSphereCaster)
+
+  // spells.md:2521: an Action. The slots are at least of level 2 (:2519).
+  pure def flamingSphereCastLevels(battle: FlamingSphereBattle): Set[int] =
+    if (flamingSphereCasterActs(battle) and battle.actionAvailable)
+      battle.slotLevels.filter(level => level >= flamingSphereMinimumSlotLevel)
+    else
+      Set()
+
+  // Another casting ends the Concentration on the first
+  // (rules-glossary.md:455).
+  pure def castFlamingSphere(battle: FlamingSphereBattle, slotLevel: int): FlamingSphereBattle =
+    {
+      ...battle,
+      actionAvailable: false,
+      slotLevels: battle.slotLevels.exclude(Set(slotLevel)),
+      sphere: FlamingSphereBurns({
+        damageDice: flamingSphereDamageDice(slotLevel),
+        durationTicks: flamingSphereDurationTicks,
+      }),
     }
 
-  pure def applyFlamingSphereHazardDamage(
-    state: FlamingSphereHazardRamState,
-    damageDice: int,
-    savingThrowSucceeded: bool,
-    rolledDamage: int,
-  ): FlamingSphereHazardRamState = {
-    if (not(flamingSphereDamageRollAccepted(rolledDamage, damageDice)))
-      state
-    else {
-      val damage = flamingSphereDamageAfterSave(rolledDamage, savingThrowSucceeded)
-      val result = applyResolvedDamageToPositiveHitPoints(state.targetVitals, damage)
-      { ...state, targetVitals: result.vitals }
-    }
-  }
+  // spells.md:2528: "As a Bonus Action, you can move the sphere up to 30 feet".
+  // It names no later turn, so the caster can on the turn of the casting too.
+  // One Bonus Action a turn is one movement, so the sphere that rolled into a
+  // creature stands still for the rest of the turn, as the same line says.
+  pure def canMoveFlamingSphere(battle: FlamingSphereBattle): bool =
+    flamingSphereCasterActs(battle) and
+    battle.bonusActionAvailable and
+    flamingSphereBurns(battle)
 
-  pure def resolveFlamingSphereHazardRam(
-    state: FlamingSphereHazardRamState,
-    entrypoint: FlamingSphereHazardRamEntrypoint,
-    fills: FlamingSphereHazardRamFills,
-  ): FlamingSphereHazardRamState =
-    match state.sphere {
-      | FlamingSphereAbsent => state
-      | FlamingSphereActive(sphere) =>
-        if (not(areaEffectTriggerCanResolve(
-          true,
-          true,
-          everyQualifiedAreaTriggerProfile(Set(
-            AreaMovesIntoSpace,
-            CreatureEndsTurnNearArea,
-          )),
-          flamingSphereHazardRamTriggerTiming(entrypoint),
-        )))
-          state
-        else
-          match entrypoint {
-            | FlamingSphereEndWithinFiveFeet =>
-              applyFlamingSphereHazardDamage(state, sphere.damageDice, fills.savingThrowSucceeded, fills.rolledDamage)
-            | FlamingSphereRam =>
-              if (
-                not(state.casterHasBonusAction) or
-                not(flamingSphereMoveDistanceAccepted(fills.moveFeet, sphere.ramMaxMoveFeet))
-              )
-                state
-              else {
-                val damaged = applyFlamingSphereHazardDamage(state, sphere.damageDice, fills.savingThrowSucceeded, fills.rolledDamage)
-                { ...damaged, casterHasBonusAction: false }
-              }
+  pure def beginFlamingSphereMovement(
+    battle: FlamingSphereBattle,
+    movement: FlamingSphereMovement,
+  ): FlamingSphereBattle =
+    {
+      ...battle,
+      question: FlamingSphereMovementQuestion({
+        movement: movement,
+        maxMoveFeet: flamingSphereRamMaxMoveFeet,
+      }),
+    }
+
+  pure def flamingSphereMovementAccepted(moveFeet: int): bool =
+    persistentAreaMoveDistanceAccepted(moveFeet, flamingSphereRamMaxMoveFeet)
+
+  // spells.md:2528: "If you move the sphere into a creature's space, that
+  // creature makes the save against the sphere". A distance that is refused
+  // leaves the question open and the Bonus Action unspent.
+  pure def moveFlamingSphere(battle: FlamingSphereBattle, moveFeet: int): FlamingSphereBattle =
+    match battle.question {
+      | FlamingSphereMovementQuestion(asked) =>
+          if (not(flamingSphereMovementAccepted(moveFeet)))
+            battle
+          else {
+            val moved = { ...battle, bonusActionAvailable: false }
+            match asked.movement {
+              | FlamingSphereRollsFree => { ...moved, question: NoFlamingSphereQuestion }
+              | FlamingSphereRollsInto(creature) =>
+                  askFlamingSphereSave(moved, creature, FlamingSphereRolledInto)
+            }
           }
+      | _ => battle
+    }
+
+  // spells.md:2526: "Any creature that ends its turn within 5 feet of the
+  // sphere makes a Dexterity saving throw".
+  pure def endsTurnNearFlamingSphere(battle: FlamingSphereBattle): bool =
+    battle.question == NoFlamingSphereQuestion and flamingSphereBurns(battle)
+
+  pure def beginFlamingSphereTurnEnd(battle: FlamingSphereBattle): FlamingSphereBattle =
+    askFlamingSphereSave(battle, battle.acting, FlamingSphereEndsTurnNear)
+
+  pure def askFlamingSphereSave(
+    battle: FlamingSphereBattle,
+    creature: FlamingSphereCreature,
+    trigger: FlamingSphereTrigger,
+  ): FlamingSphereBattle =
+    {
+      ...battle,
+      question: FlamingSphereSaveQuestion({
+        creature: creature,
+        trigger: trigger,
+        ability: FlamingSphereDexteritySave,
+        dc: battle.spellSaveDc,
+        // Nothing in this battle changes it.
+        roll: persistentAreaPlainSaveRoll,
+      }),
+    }
+
+  pure def answerFlamingSphereSave(
+    battle: FlamingSphereBattle,
+    succeeded: bool,
+  ): FlamingSphereBattle =
+    match battle.question {
+      | FlamingSphereSaveQuestion(save) =>
+          match battle.sphere {
+            | NoFlamingSphere => battle
+            | FlamingSphereBurns(sphere) =>
+                {
+                  ...battle,
+                  question: FlamingSphereDamageQuestion({
+                    creature: save.creature,
+                    trigger: save.trigger,
+                    saveSucceeded: succeeded,
+                    dice: sphere.damageDice,
+                    dieSize: flamingSphereDamageDieSize,
+                    damageType: FlamingSphereFireDamage,
+                  }),
+                }
+          }
+      | _ => battle
+    }
+
+  pure def answerFlamingSphereDamage(
+    battle: FlamingSphereBattle,
+    rolled: int,
+  ): FlamingSphereBattle =
+    match battle.question {
+      | FlamingSphereDamageQuestion(asked) => {
+          val damage = flamingSphereDamageAfterSave(rolled, asked.saveSucceeded)
+          match asked.creature {
+            | FlamingSphereCaster =>
+                {
+                  ...battle,
+                  question: FlamingSphereConcentrationQuestion({
+                    trigger: asked.trigger,
+                    damage: damage,
+                    dc: concentrationSavingThrowDc(damage),
+                  }),
+                }
+            | FlamingSphereFirstCreature =>
+                settleFlamingSphere(
+                  { ...battle, first: burned(battle.first, damage) },
+                  asked.trigger,
+                )
+            | FlamingSphereSecondCreature =>
+                settleFlamingSphere(
+                  { ...battle, second: burned(battle.second, damage) },
+                  asked.trigger,
+                )
+          }
+        }
+      | _ => battle
+    }
+
+  // rules-glossary.md:457 and 459: a failed save ends Concentration, and so
+  // does the Incapacitated condition of a caster at 0 Hit Points.
+  pure def answerFlamingSphereConcentration(
+    battle: FlamingSphereBattle,
+    succeeded: bool,
+  ): FlamingSphereBattle =
+    match battle.question {
+      | FlamingSphereConcentrationQuestion(asked) => {
+          val struck = { ...battle, caster: burned(battle.caster, asked.damage) }
+          settleFlamingSphere(
+            if (succeeded and flamingSphereStanding(struck, FlamingSphereCaster))
+              struck
+            else
+              endFlamingSphereConcentration(struck),
+            asked.trigger,
+          )
+        }
+      | _ => battle
+    }
+
+  pure def burned(vitals: CreatureVitals, damage: int): CreatureVitals =
+    applyResolvedDamageToPositiveHitPoints(vitals, damage).vitals
+
+  // A turn that ended near the sphere is over once its damage is settled. The
+  // caster's turn goes on after a movement.
+  pure def settleFlamingSphere(
+    battle: FlamingSphereBattle,
+    trigger: FlamingSphereTrigger,
+  ): FlamingSphereBattle =
+    match trigger {
+      | FlamingSphereEndsTurnNear => endFlamingSphereTurn(battle)
+      | FlamingSphereRolledInto => { ...battle, question: NoFlamingSphereQuestion }
+    }
+
+  pure def endFlamingSphereConcentration(battle: FlamingSphereBattle): FlamingSphereBattle =
+    { ...battle, sphere: NoFlamingSphere }
+
+  pure def afterFlamingSphereCreature(creature: FlamingSphereCreature): FlamingSphereCreature =
+    match creature {
+      | FlamingSphereCaster => FlamingSphereFirstCreature
+      | FlamingSphereFirstCreature => FlamingSphereSecondCreature
+      | FlamingSphereSecondCreature => FlamingSphereCaster
+    }
+
+  // A round has passed when the caster's turn comes again.
+  pure def endFlamingSphereTurn(battle: FlamingSphereBattle): FlamingSphereBattle = {
+    val nextActing = afterFlamingSphereCreature(battle.acting)
+    {
+      ...battle,
+      acting: nextActing,
+      actionAvailable: true,
+      bonusActionAvailable: true,
+      question: NoFlamingSphereQuestion,
+      sphere:
+        if (nextActing == FlamingSphereCaster)
+          flamingSphereAfterRound(battle.sphere)
+        else
+          battle.sphere,
+    }
+  }
+
+  pure def flamingSphereAfterRound(sphere: FlamingSphere): FlamingSphere =
+    match sphere {
+      | NoFlamingSphere => NoFlamingSphere
+      | FlamingSphereBurns(burning) =>
+          if (burning.durationTicks <= 1)
+            NoFlamingSphere
+          else
+            FlamingSphereBurns({ ...burning, durationTicks: burning.durationTicks - 1 })
     }
 }

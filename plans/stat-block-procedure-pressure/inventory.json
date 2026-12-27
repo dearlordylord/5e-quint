@@ -92416,16 +92416,6 @@
     },
     {
       "rowId": "stat-block-133:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":1}",
-      "definitionStatus": "shipped",
-      "profileStatus": "unprofiled",
-      "groupKind": "limited",
-      "section": "actions",
-      "hasCastAtLevel": false,
-      "castingTimeKind": "action",
-      "durationKind": "concentration"
-    },
-    {
-      "rowId": "stat-block-133:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":2}",
       "definitionStatus": "unresolved",
       "profileStatus": "unprofiled",
       "groupKind": "limited",
@@ -92433,6 +92423,16 @@
       "hasCastAtLevel": false,
       "castingTimeKind": "unresolved",
       "durationKind": "unresolved"
+    },
+    {
+      "rowId": "stat-block-133:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":2}",
+      "definitionStatus": "shipped",
+      "profileStatus": "unprofiled",
+      "groupKind": "limited",
+      "section": "actions",
+      "hasCastAtLevel": false,
+      "castingTimeKind": "action",
+      "durationKind": "concentration"
     },
     {
       "rowId": "stat-block-133:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":3}",

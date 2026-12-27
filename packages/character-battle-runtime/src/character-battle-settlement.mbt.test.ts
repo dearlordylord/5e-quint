@@ -4,7 +4,6 @@ import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.
 // KERNEL-COVERAGE: parity-witness CHARACTER.BATTLE.HANDOFF.SETTLEMENT CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS
 import { statBlockId as authoredStatBlockId } from "@dnd/shared/game-facts";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import * as path from "node:path";
 
 import {
   battleId,
@@ -53,10 +52,15 @@ import {
   buildUnitCatalog,
   srdUnitCollection,
 } from "@dnd/surface/surface/unit-catalog";
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
+import { defineDriver, stateCheck } from "@firfi/quint-connect";
 import type { BattleEffectExecutionRef } from "@dnd/shared/types";
 import { Brand, Result } from "effect";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import {
   characterSheetBattleInit,
@@ -72,7 +76,7 @@ const settlementScenarios = [
   "settle-pure-pact-magic-slot-expenditure",
   "settle-mixed-spell-and-pact-slot-expenditure",
   "settle-feature-resource-expenditure",
-  "ambiguous-created-spell-slot-source-rejected",
+  "settle-ordinary-spell-slot-before-created",
   "mismatched-character-identity-rejected",
   "maximum-hp-drift-rejected",
   "active-wild-shape-handoff-rejected",
@@ -124,14 +128,13 @@ const driverSchema = {
   doSettlePurePactMagicSlotExpenditure: {},
   doSettleMixedSpellAndPactSlotExpenditure: {},
   doSettleFeatureResourceExpenditure: {},
-  doRejectAmbiguousCreatedSpellSlotSource: {},
+  doSettleOrdinarySpellSlotBeforeCreated: {},
   doRejectMismatchedCharacterIdentity: {},
   doRejectMaximumHpDrift: {},
   doRejectActiveWildShapeHandoff: {},
   doRejectActiveBattleStateHandoff: {},
   doRejectStableRecoveryProgressHandoff: {},
   doSettleZeroHpStableLifecycle: {},
-  step: {},
 } as const;
 
 const unitCatalogResult = buildUnitCatalog({
@@ -154,21 +157,23 @@ const settlementStateCheck = stateCheck(
 );
 
 describe("Character Battle settlement deterministic QNT replay", () => {
-  it("replays Character Battle handoff settlement back to Character Sheet", async () => {
-    await run({
-      spec: path.resolve(
-        import.meta.dirname,
-        "../character-battle-settlement.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createSettlementDriver(),
-      backend: "typescript",
-      nTraces: 1,
-      maxSteps: settlementReplayStepCount,
-      stateCheck: settlementStateCheck,
-    });
-  }, 120_000);
+  it(
+    "replays Character Battle handoff settlement back to Character Sheet",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "character-battle-settlement.mbt.qnt",
+        ),
+        init: "init",
+        step: "step",
+        driver: createSettlementDriver(),
+        maxSteps: settlementReplayStepCount,
+        stateCheck: settlementStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 });
 
 function createSettlementDriver() {
@@ -193,8 +198,8 @@ function createSettlementDriver() {
       doSettleFeatureResourceExpenditure: () => {
         projection = settleFeatureResourceExpenditure();
       },
-      doRejectAmbiguousCreatedSpellSlotSource: () => {
-        projection = rejectAmbiguousCreatedSpellSlotSource();
+      doSettleOrdinarySpellSlotBeforeCreated: () => {
+        projection = settleOrdinarySpellSlotBeforeCreated();
       },
       doRejectMismatchedCharacterIdentity: () => {
         projection = rejectMismatchedCharacterIdentity();
@@ -214,7 +219,6 @@ function createSettlementDriver() {
       doSettleZeroHpStableLifecycle: () => {
         projection = settleZeroHpStableLifecycle();
       },
-      step: () => {},
       getState: () => projection,
     };
   });
@@ -423,9 +427,9 @@ function settleFeatureResourceExpenditure(): BattleSettlementProjection {
   });
 }
 
-function rejectAmbiguousCreatedSpellSlotSource(): BattleSettlementProjection {
+function settleOrdinarySpellSlotBeforeCreated(): BattleSettlementProjection {
   const sheet = sheetFixture({
-    characterIdText: "character:battle-settlement-ambiguous-slot",
+    characterIdText: "character:battle-settlement-created-slot",
     build: sorcererMetamagicBuild(),
     currentHp: 24,
   });
@@ -437,13 +441,13 @@ function rejectAmbiguousCreatedSpellSlotSource(): BattleSettlementProjection {
     }),
   );
   const battle = startCharacterBattle({
-    battleIdText: "battle:settlement-ambiguous-slot",
-    combatantId: combatantId("combatant:battle-settlement-ambiguous-slot"),
+    battleIdText: "battle:settlement-created-slot",
+    combatantId: combatantId("combatant:battle-settlement-created-slot"),
     sheet: withCreatedSlot,
   });
   const combatant = battle.combatant;
   const spellcasting = requireCharacterSpellcasting(combatant);
-  const ambiguousCombatant: CharacterBattleCombatant = {
+  const settledCombatant: CharacterBattleCombatant = {
     ...combatant,
     positiveHpUnconscious: null,
     origin: {
@@ -458,24 +462,23 @@ function rejectAmbiguousCreatedSpellSlotSource(): BattleSettlementProjection {
       },
     },
   };
-  const result = settleCharacterSheetFromBattle({
-    battleSession: battleSessionWithCombatant(
-      battle.session,
-      ambiguousCombatant,
-    ),
-    combatantId: ambiguousCombatant.combatantId,
-    sheet: withCreatedSlot,
-    unitLibrary,
-  });
-  if (Result.isSuccess(result)) {
-    throw new Error("Expected ambiguous created Spell Slot handoff rejection.");
-  }
-  return projectFromParts({
-    outcome: "ambiguous-created-spell-slot-source-rejected",
-    accepted: false,
-    message: result.failure.message,
-    createdLevel3Capacity: createdSpellSlotCapacity(withCreatedSlot, 3),
-    createdLevel3Expended: createdSpellSlotExpended(withCreatedSlot, 3),
+  const settled = requireSuccess(
+    settleCharacterSheetFromBattle({
+      battleSession: battleSessionWithCombatant(
+        battle.session,
+        settledCombatant,
+      ),
+      combatantId: settledCombatant.combatantId,
+      sheet: withCreatedSlot,
+      unitLibrary,
+    }),
+  );
+  return projectFromSheet({
+    outcome: "settle-ordinary-spell-slot-before-created",
+    accepted: true,
+    message: "none",
+    sheet: settled,
+    originalBuild: withCreatedSlot.build,
     replayIndex: 5,
   });
 }
@@ -1423,8 +1426,8 @@ const qntOutcomeByVariant = {
     "settle-mixed-spell-and-pact-slot-expenditure",
   CharacterBattleSettlementSettleFeatureResourceExpenditure:
     "settle-feature-resource-expenditure",
-  CharacterBattleSettlementAmbiguousCreatedSpellSlotSourceRejected:
-    "ambiguous-created-spell-slot-source-rejected",
+  CharacterBattleSettlementSettleOrdinarySpellSlotBeforeCreated:
+    "settle-ordinary-spell-slot-before-created",
   CharacterBattleSettlementMismatchedCharacterIdentityRejected:
     "mismatched-character-identity-rejected",
   CharacterBattleSettlementMaximumHpDriftRejected: "maximum-hp-drift-rejected",

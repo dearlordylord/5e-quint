@@ -77,7 +77,10 @@ function startCase(initialHp: number): BattleState {
         creatureInit: {
           ...fighterSeed.creatureInit,
           weaponProficiencies: [
-            { kind: "weapon_category", category: "martial" },
+            {
+              kind: "weapon_category" as const,
+              category: "martial" as const,
+            },
           ],
         },
       },

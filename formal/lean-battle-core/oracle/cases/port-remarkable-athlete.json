@@ -1,0 +1,37 @@
+{
+ "about": "Advantage on Athletics checks, not on Acrobatics.",
+ "roster": [
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 30,
+   "team": "foes"
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "content": true,
+    "features": [
+     "remarkable-athlete"
+    ],
+    "uses": {},
+    "subclass": "fighter_champion"
+   }
+  }
+ ],
+ "inputs": [
+  "grapple fighter",
+  "d20 1",
+  "end",
+  "escape",
+  "d20 2 3",
+  "end",
+  "end",
+  "escape @fighter:way-1",
+  "d20 2",
+  "end"
+ ]
+}

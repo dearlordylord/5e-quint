@@ -1,307 +1,171 @@
 // -*- mode: Bluespec; -*-
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE
+
+// Replays the Sleet Storm core against production battles. One step is one act,
+// one report of the table or one answer.
+//
+// The behavioral outcomes come from the core, whose header names the rules it
+// leaves out. The TypeScript driver also compares the area dimensions with
+// literal SRD expectations. This module opens the battle and draws the choices.
 
 module battleRuntimeSleetStormAreaHazardMbt {
-  import battleRuntimeWitnessProtocol.* from "./battle-runtime-witness-protocol"
+  import battleRuntimeAreaTriggerTiming.* from "./battle-runtime-area-trigger-timing"
+  import battleRuntimeSleetStormBattle.* from "./battle-runtime-sleet-storm-battle"
+  import battleRuntimeStandingAreaTurn.* from "./battle-runtime-standing-area-turn"
 
-  type Hole = str
+  var qBattle: SleetStormBattle
+  var qObscurement: str
+  // What the battle offers between two questions.
+  var qCastLevels: Set[int]
+  var qSavesDue: Set[(AreaCreature, AreaEffectTriggerTiming)]
+  var qMovementLeft: int
+  var qCanDodge: bool
+  var qCanCastBlur: bool
+  var qCanStandUp: bool
+  // The last step asked for more movement than was left.
+  var qRefusedMove: bool
+  // Scenario bound only: in half of the traces the caster keeps its storm and
+  // stays out of it, so that the storm meets the others in several rounds.
+  var qCalm: bool
 
-  type SleetStormAreaHazardScenarioOutcome =
-    | Init
-    | Resolved
-    | NeedsHoles
-    | Prone
-    | Saved
-    | Moved
-    | Reset
+  // spells.md:244, with an ability modifier of 3 and a Proficiency Bonus of 2.
+  pure val SPELL_SAVE_DC: int = 8 + 3 + 2
+  pure val SPEED_FEET: int = 30
+  // The lowest is too low for the spell.
+  pure val SLOT_LEVELS: Set[int] = Set(2, 3, 4, 9)
+  pure val BLUR_SLOTS: int = 3
 
-  var qCurrentTurnRole: str
-  var qActionAvailable: bool
-  var qSpellAvailable: bool
-  var qHazardActive: bool
-  var qCasterConcentrating: bool
-  var qTargetConcentrating: bool
-  var qTargetProne: bool
-  var qSavedThisTurn: bool
-  var qMovementSpentFeet: int
-  var qHeavilyObscured: bool
-  var qProtocol: WitnessProtocol[Hole]
-  var qScenarioOutcome: SleetStormAreaHazardScenarioOutcome
-
-  pure def openHoles: Set[Hole] = qProtocol.holes
-  pure def scenarioOutcome: SleetStormAreaHazardScenarioOutcome = qScenarioOutcome
-
-  pure val casterTurnRole: str = "caster"
-  pure val targetTurnRole: str = "target"
-  pure val noHoles: Set[str] = Set()
-  pure val entrySavingThrowOutcomeHoles: Set[str] = Set("EntrySavingThrowOutcome")
-  pure val startTurnSavingThrowOutcomeHoles: Set[str] = Set("StartTurnSavingThrowOutcome")
-  pure val sleetStormMovementSpentFeet: int = 15
-
-  pure def sleetStormProtocolForProjection(
-    holes: Set[Hole],
-    scenarioOutcome: SleetStormAreaHazardScenarioOutcome,
-  ): WitnessProtocol[Hole] =
-    if (scenarioOutcome == Init) witnessInit("EntrySavingThrowOutcome")
-    else if (holes != Set()) witnessNeedsHoles(holes)
-    else witnessResolved("EntrySavingThrowOutcome")
-
-  action recordSleetStormState(
-    currentTurnRole: str,
-    actionAvailable: bool,
-    spellAvailable: bool,
-    hazardActive: bool,
-    casterConcentrating: bool,
-    targetConcentrating: bool,
-    targetProne: bool,
-    savedThisTurn: bool,
-    movementSpentFeet: int,
-    heavilyObscured: bool,
-    holes: Set[str],
-    lastResult: SleetStormAreaHazardScenarioOutcome,
-  ): bool = all {
-    qCurrentTurnRole' = currentTurnRole,
-    qActionAvailable' = actionAvailable,
-    qSpellAvailable' = spellAvailable,
-    qHazardActive' = hazardActive,
-    qCasterConcentrating' = casterConcentrating,
-    qTargetConcentrating' = targetConcentrating,
-    qTargetProne' = targetProne,
-    qSavedThisTurn' = savedThisTurn,
-    qMovementSpentFeet' = movementSpentFeet,
-    qHeavilyObscured' = heavilyObscured,
-    qProtocol' = sleetStormProtocolForProjection(holes, lastResult),
-    qScenarioOutcome' = lastResult,
+  action become(battle: SleetStormBattle, refusedMove: bool, calm: bool): bool = all {
+    qBattle' = battle,
+    qObscurement' = sleetStormAreaObscurement(battle),
+    qCastLevels' = sleetStormCastLevels(battle),
+    qSavesDue' = sleetStormSavesDue(battle),
+    qMovementLeft' = sleetStormMovementLeft(battle),
+    qCanDodge' = sleetStormActorCanAct(battle),
+    qCanCastBlur' = canCastBlur(battle),
+    qCanStandUp' = canStandUp(battle),
+    qRefusedMove' = refusedMove,
+    qCalm' = calm,
   }
 
-  action init = all {
-    recordSleetStormState(
-      casterTurnRole,
-      true,
-      true,
+  action play(battle: SleetStormBattle): bool = become(battle, false, qCalm)
+
+  action init = {
+    nondet calm = Set(true, false).oneOf()
+    become(
+      {
+        turn: newAreaTurn(AreaCaster),
+        spellSaveDc: SPELL_SAVE_DC,
+        speedFeet: SPEED_FEET,
+        slotLevels: SLOT_LEVELS,
+        storm: NoSleetStorm,
+        question: NoSleetStormQuestion,
+        prone: Set(),
+        dodging: Set(),
+        blurSlots: BLUR_SLOTS,
+        firstConcentrates: false,
+      },
       false,
-      false,
-      true,
-      false,
-      false,
-      0,
-      false,
-      noHoles,
-      Init,
-    ),
+      calm,
+    )
   }
 
-  action doCastSleetStorm = all {
-    qCurrentTurnRole == casterTurnRole,
-    qActionAvailable,
-    qSpellAvailable,
-    not(qHazardActive),
-    openHoles == noHoles,
-    recordSleetStormState(
-      casterTurnRole,
-      false,
-      false,
-      true,
-      true,
-      qTargetConcentrating,
-      qTargetProne,
-      false,
-      qMovementSpentFeet,
-      true,
-      noHoles,
-      Resolved,
-    ),
+  action doCast = {
+    nondet slotLevel = qCastLevels.oneOf()
+    all {
+      not(qCalm and sleetStormActive(qBattle)),
+      play(castSleetStorm(qBattle, slotLevel)),
+    }
   }
 
-  action doEndCasterTurn = all {
-    qCurrentTurnRole == casterTurnRole,
-    qHazardActive,
-    qCasterConcentrating,
-    openHoles == noHoles,
-    recordSleetStormState(
-      targetTurnRole,
-      true,
-      qSpellAvailable,
-      true,
-      true,
-      qTargetConcentrating,
-      qTargetProne,
-      qSavedThisTurn,
-      qMovementSpentFeet,
-      true,
-      noHoles,
-      Resolved,
-    ),
+  action doCastBlur = all {
+    qCanCastBlur,
+    not(qBattle.firstConcentrates),
+    play(castBlur(qBattle)),
   }
 
-  action doSupplyEntryTriggerFact = all {
-    qCurrentTurnRole == targetTurnRole,
-    qHazardActive,
-    not(qSavedThisTurn),
-    openHoles == noHoles,
-    recordSleetStormState(
-      targetTurnRole,
-      qActionAvailable,
-      qSpellAvailable,
-      true,
-      true,
-      qTargetConcentrating,
-      qTargetProne,
-      qSavedThisTurn,
-      qMovementSpentFeet,
-      true,
-      entrySavingThrowOutcomeHoles,
-      NeedsHoles,
-    ),
+  action doDodge = all {
+    qCanDodge,
+    qCastLevels == Set() or sleetStormActive(qBattle),
+    play(dodgeSleetStorm(qBattle)),
   }
 
-  action doSupplyStartTurnTriggerFact = all {
-    qCurrentTurnRole == targetTurnRole,
-    qHazardActive,
-    not(qSavedThisTurn),
-    openHoles == noHoles,
-    recordSleetStormState(
-      targetTurnRole,
-      qActionAvailable,
-      qSpellAvailable,
-      true,
-      true,
-      qTargetConcentrating,
-      qTargetProne,
-      qSavedThisTurn,
-      qMovementSpentFeet,
-      true,
-      startTurnSavingThrowOutcomeHoles,
-      NeedsHoles,
-    ),
+  // The battle takes a report of the turn's start all turn long. The table makes
+  // it before the creature does anything.
+  action doReport = {
+    nondet report = qSavesDue.oneOf()
+    all {
+      not(qCalm and report._1 == AreaCaster),
+      report._2 != CreatureStartsTurnInArea or
+        qBattle.turn == newAreaTurn(qBattle.turn.acting),
+      play(beginSleetStormSave(qBattle, report._1, report._2)),
+    }
   }
 
-  action doFillEntrySaveFailure = all {
-    qCurrentTurnRole == targetTurnRole,
-    openHoles == entrySavingThrowOutcomeHoles,
-    recordSleetStormState(
-      targetTurnRole,
-      qActionAvailable,
-      qSpellAvailable,
-      true,
-      true,
-      false,
-      true,
-      true,
-      qMovementSpentFeet,
-      true,
-      noHoles,
-      Prone,
-    ),
+  action doAnswerSavingThrow = {
+    nondet succeeded = Set(true, false).oneOf()
+    all {
+      not(sleetStormSettled(qBattle)),
+      play(answerSleetStormSave(qBattle, succeeded)),
+    }
   }
 
-  action doFillEntrySaveSuccess = all {
-    qCurrentTurnRole == targetTurnRole,
-    openHoles == entrySavingThrowOutcomeHoles,
-    recordSleetStormState(
-      targetTurnRole,
-      qActionAvailable,
-      qSpellAvailable,
-      true,
-      true,
-      qTargetConcentrating,
-      qTargetProne,
-      true,
-      qMovementSpentFeet,
-      true,
-      noHoles,
-      Saved,
-    ),
+  // Up to 10 feet in the storm, and then outside it.
+  action doMove = {
+    nondet crawls = Set(qBattle.prone.contains(qBattle.turn.acting)).oneOf()
+    nondet areaFeet = Set(5, 10).oneOf()
+    nondet openFeet = Set(0, 5, 10).oneOf()
+    val refused = sleetStormMovementCost(qBattle, areaFeet, openFeet) > qMovementLeft
+    all {
+      sleetStormActive(qBattle),
+      qMovementLeft > 0,
+      become(
+        if (refused) qBattle else moveThroughSleetStorm(qBattle, areaFeet, openFeet),
+        refused,
+        qCalm,
+      ),
+    }
   }
 
-  action doFillStartTurnSaveFailure = all {
-    qCurrentTurnRole == targetTurnRole,
-    openHoles == startTurnSavingThrowOutcomeHoles,
-    recordSleetStormState(
-      targetTurnRole,
-      qActionAvailable,
-      qSpellAvailable,
-      true,
-      true,
-      false,
-      true,
-      true,
-      qMovementSpentFeet,
-      true,
-      noHoles,
-      Prone,
-    ),
+  action doStandUp = all {
+    qCanStandUp,
+    play(standUp(qBattle)),
   }
 
-  action doFillStartTurnSaveSuccess = all {
-    qCurrentTurnRole == targetTurnRole,
-    openHoles == startTurnSavingThrowOutcomeHoles,
-    recordSleetStormState(
-      targetTurnRole,
-      qActionAvailable,
-      qSpellAvailable,
-      true,
-      true,
-      qTargetConcentrating,
-      qTargetProne,
-      true,
-      qMovementSpentFeet,
-      true,
-      noHoles,
-      Saved,
-    ),
+  // rules-glossary.md:453: "at any time". The battle offers it on the caster's
+  // own turn only (issue #1540).
+  action doEndConcentration = all {
+    not(qCalm),
+    sleetStormSettled(qBattle),
+    sleetStormActive(qBattle),
+    qBattle.turn.acting == AreaCaster,
+    play(endSleetStormConcentration(qBattle)),
   }
 
-  action doMoveWithDifficultTerrain = all {
-    qCurrentTurnRole == targetTurnRole,
-    qHazardActive,
-    qMovementSpentFeet == 0,
-    openHoles == noHoles,
-    recordSleetStormState(
-      targetTurnRole,
-      qActionAvailable,
-      qSpellAvailable,
-      true,
-      true,
-      qTargetConcentrating,
-      qTargetProne,
-      qSavedThisTurn,
-      if (qTargetProne) 25 else sleetStormMovementSpentFeet,
-      true,
-      noHoles,
-      Moved,
-    ),
+  // Scenario bound only: the caster doesn't let a turn pass that could bring a
+  // storm.
+  action doEndTurn = all {
+    sleetStormSettled(qBattle),
+    qCastLevels == Set() or sleetStormActive(qBattle),
+    play(endSleetStormTurn(qBattle)),
   }
 
-  action doEndTargetTurn = all {
-    qCurrentTurnRole == targetTurnRole,
-    qHazardActive,
-    openHoles == noHoles,
-    recordSleetStormState(
-      casterTurnRole,
-      true,
-      qSpellAvailable,
-      true,
-      true,
-      qTargetConcentrating,
-      qTargetProne,
-      false,
-      qMovementSpentFeet,
-      true,
-      noHoles,
-      Reset,
-    ),
-  }
-
+  // Quint picks among the enabled branches. The reports and the end of a turn
+  // stand here more than once, or the other acts would crowd them out.
   action step = any {
-    doCastSleetStorm,
-    doEndCasterTurn,
-    doSupplyEntryTriggerFact,
-    doSupplyStartTurnTriggerFact,
-    doFillEntrySaveFailure,
-    doFillEntrySaveSuccess,
-    doFillStartTurnSaveFailure,
-    doFillStartTurnSaveSuccess,
-    doMoveWithDifficultTerrain,
-    doEndTargetTurn,
+    doCast,
+    doCastBlur,
+    doCastBlur,
+    doDodge,
+    doReport,
+    doReport,
+    doReport,
+    doAnswerSavingThrow,
+    doMove,
+    doStandUp,
+    doEndConcentration,
+    doEndTurn,
+    doEndTurn,
+    doEndTurn,
   }
 }

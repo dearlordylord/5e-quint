@@ -1,0 +1,147 @@
+change	times	place	first
+number	4	by N [(NdN)] every N	mummy / Rotting Fist
+number	2	decreases by [N] (NdN) every	mummy / Rotting Fist
+number	1	an additional [N] feet.	magmin / Ignited Illumination
+number	1	in a [N-foot] radius and	magmin / Ignited Illumination
+word	45	damage. If [the] target is	aboleth / Tentacle
+word	27	smaller creature, [it] has the	aboleth / Tentacle
+word	24	target is [a] Large or	aboleth / Tentacle
+word	23	The dragon [makes] three Rend	adult_black_dragon / Multiattack
+word	22	its Speed, [and] it makes	adult_black_dragon / Pounce
+word	17	target is [a] Medium or	boar / Gore
+word	14	or smaller [creature] and the	boar / Gore
+word	9	Poison damage, [and] the target	adult_black_dragon / Cloud of Insects
+word	6	DC N), [and] it has	behir / Constrict
+word	6	N), and [it] has the	behir / Constrict
+word	6	Psychic damage, [and] the target	ghost / Horrific Visage
+word	6	Thunder damage, [and] the target	adult_bronze_dragon / Thunderclap
+word	5	Bludgeoning damage, [and] the target	bulette / Deadly Leap
+word	5	Piercing damage, [and] the target	bearded_devil / Beard
+word	5	its true [humanoid] form. Its	werebear / Shape-Shift
+word	5	target is [a] Huge or	balor / Flame Whip
+word	4	N-foot Cone. [First] Failure: The	adult_silver_dragon / Paralyzing Breath
+word	4	Paralyzed condition, [and] it repeats	adult_silver_dragon / Paralyzing Breath
+word	4	condition, and [it] repeats the	adult_silver_dragon / Paralyzing Breath
+word	3	Cold damage, [and] the target	adult_silver_dragon / Cold Gale
+word	3	Cold damage, [and] the target's	adult_white_dragon / Freezing Burst
+word	3	Fire damage, [and] the target's	adult_brass_dragon / Scorching Sands
+word	2	Fire damage, [and] the target	chain_devil / Conjure Infernal Chain
+word	2	Lesser Restoration, [or] Remove Curse,	planetar / Divine Aid (2/Day)
+word	2	Lightning damage, [and] the target	balor / Lightning Blade
+word	2	Long Rest, [and] its Hit	mummy / Rotting Fist
+word	2	by N [(NdN)] every N	mummy / Rotting Fist
+word	2	can see, [and] it makes	sphinx_of_lore / Arcane Prowl
+word	2	damage taken, [and] the vampire	vampire / Bite (Bat or Vampire Form Only)
+word	2	on itself, [and] it can	adult_blue_dragon / Cloaked Flight
+word	1	Acid damage, [and] the target's	clay_golem / Slam
+word	1	Bite attack, [and] one Claw	chimera / Multiattack
+word	1	Bloodied. If [the] target is	swarm_of_crawling_claws / Swarm of Grasping Hands
+word	1	Bludgeoning, Poison, [and] Psychic damage).	ettercap / Web Strand (Recharge 5–6)
+word	1	Burst attack, [and] it can	dryad / Multiattack
+word	1	Claw attacks, [and] one Fiery	pit_fiend / Multiattack
+word	1	Energy attack, [and] it uses	mummy_lord / Multiattack
+word	1	Half damage, [and] the target	bulette / Deadly Leap
+word	1	Healing Word, [or] Lesser Restoration,	priest / Divine Aid (3/Day)
+word	1	Healing Word, [or] Sanctuary, using	priest_acolyte / Divine Aid (1/Day)
+word	1	N feet [that] the gladiator	gladiator / Shield Bash
+word	1	Necrotic damage, [and] the target's	wight / Life Drain
+word	1	Opportunity Attacks, [and] it makes	unicorn / Charging Horn
+word	1	Piercing damage, [and] the next	worg / Bite
+word	1	Piercing damage, [and] the pirate	pirate_captain / Rapier
+word	1	Radiant damage, [and] the target	gibbering_mouther / Blinding Spittle (Recharge 5–6)
+word	1	Reel, and [makes] two Bite	roper / Multiattack
+word	1	Slashing damage, [and] the target	quasit / Rend
+word	1	The [death] dog makes	death_dog / Multiattack
+word	1	The [pit] fiend makes	pit_fiend / Multiattack
+word	1	The [rust] monster makes	rust_monster / Multiattack
+word	1	The [shambling] mound makes	shambling_mound / Multiattack
+word	1	The aboleth [makes] two Tentacle	aboleth / Multiattack
+word	1	The balor [makes] one Flame	balor / Multiattack
+word	1	The behir [makes] one Bite	behir / Multiattack
+word	1	The bugbear [makes] two Javelin	bugbear_stalker / Multiattack
+word	1	The chimera [makes] one Ram	chimera / Multiattack
+word	1	The chuul [makes] two Pincer	chuul / Multiattack
+word	1	The cloaker [makes] one Attach	cloaker / Multiattack
+word	1	The crocodile [makes] one Bite	giant_crocodile / Multiattack
+word	1	The death [dog] makes two	death_dog / Multiattack
+word	1	The devil [makes] one Beard	bearded_devil / Multiattack
+word	1	The devil [makes] one Claws	barbed_devil / Multiattack
+word	1	The devil [makes] three Ice	ice_devil / Multiattack
+word	1	The devil [makes] two Chain	chain_devil / Multiattack
+word	1	The devil [makes] two Claw	bone_devil / Multiattack
+word	1	The doppelganger [makes] two Slam	doppelganger / Multiattack
+word	1	The dragon [makes] three Bite	dragon_turtle / Multiattack
+word	1	The dryad [makes] one Vine	dryad / Multiattack
+word	1	The elemental [makes] two Burn	fire_elemental / Multiattack
+word	1	The elephant [makes] two Gore	elephant / Multiattack
+word	1	The erinyes [makes] three Withering	erinyes / Multiattack
+word	1	The ettercap [makes] one Bite	ettercap / Multiattack
+word	1	The ettin [makes] one Battleaxe	ettin / Multiattack
+word	1	The familiar [makes] two Umbral	vampire_familiar / Multiattack
+word	1	The fungus [makes] two Rotting	violet_fungus / Multiattack
+word	1	The glabrezu [makes] two Pincer	glabrezu / Multiattack
+word	1	The gladiator [makes] three Spear	gladiator / Multiattack
+word	1	The golem [makes] two Slam	clay_golem / Multiattack
+word	1	The grick [makes] one Beak	grick / Multiattack
+word	1	The griffon [makes] two Rend	griffon / Multiattack
+word	1	The half-dragon [makes] two Claw	half_dragon / Multiattack
+word	1	The incubus [makes] two Restless	incubus / Multiattack
+word	1	The kraken [makes] two Tentacle	kraken / Multiattack
+word	1	The lamia [makes] two Claw	lamia / Multiattack
+word	1	The lion [makes] two Rend	lion / Multiattack
+word	1	The mammoth [makes] two Gore	mammoth / Multiattack
+word	1	The marilith [makes] six Pact	marilith / Multiattack
+word	1	The medusa [makes] two Claw	medusa / Multiattack
+word	1	The mummy [makes] one Rotting	mummy_lord / Multiattack
+word	1	The mummy [makes] two Rotting	mummy / Multiattack
+word	1	The naga [makes] two Bite	guardian_naga / Multiattack
+word	1	The oni [makes] two Claw	oni / Multiattack
+word	1	The otyugh [makes] one Bite	otyugh / Multiattack
+word	1	The pirate [makes] two Dagger	pirate / Multiattack
+word	1	The pit [fiend] makes one	pit_fiend / Multiattack
+word	1	The rakshasa [makes] three Cursed	rakshasa / Multiattack
+word	1	The roc [makes] two Beak	roc / Multiattack
+word	1	The roper [makes] two Tentacle	roper / Multiattack
+word	1	The rust [monster] makes one	rust_monster / Multiattack
+word	1	The salamander [makes] two Flame	salamander / Multiattack
+word	1	The scorpion [makes] two Claw	giant_scorpion / Multiattack
+word	1	The shambling [mound] makes three	shambling_mound / Multiattack
+word	1	The shark [makes] two Bite	giant_shark / Multiattack
+word	1	The snake [makes] one Bite	giant_constrictor_snake / Multiattack
+word	1	The solar [makes] two Flying	solar / Multiattack
+word	1	The sphinx [makes] two Claw	sphinx_of_valor / Multiattack
+word	1	The spider [makes] two Bite	phase_spider / Multiattack
+word	1	The stalker [makes] three Wind	invisible_stalker / Multiattack
+word	1	The succubus [makes] one Fiendish	succubus / Multiattack
+word	1	The tarrasque [makes] one Bite	tarrasque / Multiattack
+word	1	The triceratops [makes] two Gore	triceratops / Multiattack
+word	1	The tyrannosaurus [makes] one Bite	tyrannosaurus_rex / Multiattack
+word	1	The vampire [makes] two Claw	vampire_spawn / Multiattack
+word	1	The vampire [makes] two Grave	vampire / Multiattack (Vampire Form Only)
+word	1	The worm [makes] one Bite	purple_worm / Multiattack
+word	1	The wyvern [makes] one Bite	wyvern / Multiattack
+word	1	Wisdom as [the] spellcasting ability:	giant_owl / Spellcasting
+word	1	and three [other] attacks, using	tarrasque / Multiattack
+word	1	and uses [either] Consume Memories	aboleth / Multiattack
+word	1	attack, and [it] uses Dreadful	mummy_lord / Multiattack
+word	1	both talons, [and] it has	roc / Talons
+word	1	can see, [and] each creature	lich / Deathly Teleport
+word	1	chains, and [it] has the	chain_devil / Chain
+word	1	creature, the [shambling] mound pulls	shambling_mound / Charged Tendril
+word	1	death dog [makes] two Bite	death_dog / Multiattack
+word	1	disappears. If [the] target is	chain_devil / Conjure Infernal Chain
+word	1	golem casts [the] Slow spell,	stone_golem / Slow (Recharge 5–6)
+word	1	its true [blob] form. Any	mimic / Shape-Shift
+word	1	its turns, [and] it repeats	pit_fiend / Bite
+word	1	pit fiend [makes] one Bite	pit_fiend / Multiattack
+word	1	rust monster [makes] one Bite	rust_monster / Multiattack
+word	1	shambling mound [makes] three Charged	shambling_mound / Multiattack
+word	1	talons, and [it] has the	roc / Talons
+word	1	ten tentacles, [and] it has	kraken / Tentacle
+word	1	tentacles, and [it] has the	kraken / Tentacle
+word	1	the shambling [mound] pulls the	shambling_mound / Charged Tendril
+word	1	the target [also] has the	phase_spider / Bite
+word	1	toward itself, [and] the target	balor / Flame Whip
+word	1	turns, and [it] repeats the	pit_fiend / Bite
+word	1	two chains, [and] it has	chain_devil / Chain
+word	1	uses Reel, [and] makes two	roper / Multiattack

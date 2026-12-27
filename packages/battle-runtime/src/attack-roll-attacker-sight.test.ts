@@ -59,7 +59,10 @@ import {
   requireCombatant,
   requireHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
-import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
+import {
+  withRetainedSpellCastingForTest,
+  spellBattle,
+} from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   spellAct,
   spellObjectTargetFill,
@@ -87,8 +90,6 @@ type AttackSightCase = Pick<
   "name" | "blinded" | "targetInvisible" | "sense"
 > & {
   readonly line?: ObserverSightLineFacts;
-  /** The table says outright that the attacker can't see the target. */
-  readonly denied?: true;
   /** Against a target that Faerie Fire outlines. */
   readonly outlined: RollMode;
   /** Against the same target without the outline. */
@@ -154,28 +155,15 @@ const ATTACK_SIGHT_CASES: readonly AttackSightCase[] = [
     plain: "disadvantage",
   },
   {
-    name: "the table's denial",
-    denied: true,
-    outlined: "disadvantage",
-    plain: "disadvantage",
-  },
-  {
-    name: "the table's denial over a lit line",
-    denied: true,
-    line: LIT,
-    outlined: "disadvantage",
-    plain: "disadvantage",
-  },
-  {
-    name: "the table's denial with Truesight",
-    denied: true,
+    name: "no line with Truesight",
+    line: NO_LINE,
     sense: "truesight",
     outlined: "disadvantage",
     plain: "disadvantage",
   },
   {
-    name: "the table's denial with Blindsight",
-    denied: true,
+    name: "no line with Blindsight",
+    line: NO_LINE,
     sense: "blindsight",
     outlined: "advantage",
     plain: undefined,
@@ -231,12 +219,18 @@ function outlinedByFaerieFire(
   targetId: CombatantId,
   casterId: CombatantId,
 ): BattleState {
-  return battleStateWithAllocatedEffectForTest({
+  const retained = withRetainedSpellCastingForTest(
     state,
+    casterId,
+    spellRecord("faerie_fire"),
+    1,
+  );
+  return battleStateWithAllocatedEffectForTest({
+    state: retained.state,
     ownerId: targetId,
     effect: {
       kind: "saveGatedTargetProjection",
-      sourceProcedureRef: battleProcedureExecutionRefForTest("faerie-fire"),
+      sourceProcedureRef: retained.sourceProcedureRef,
       sourceCombatantId: casterId,
       expiresAt: { kind: "concentration", combatantId: casterId },
     },
@@ -266,7 +260,7 @@ function throughCodec(fill: BattleFill): BattleFill {
 
 type AttackSightInput = Pick<
   AttackSightCase,
-  "blinded" | "targetInvisible" | "sense" | "line" | "denied"
+  "blinded" | "targetInvisible" | "sense" | "line"
 > & { readonly outlined: boolean };
 
 function fighterSession(sense: Sense | undefined): BattleRuntimeSession {
@@ -280,13 +274,6 @@ function fighterSession(sense: Sense | undefined): BattleRuntimeSession {
       statBlockCreatureInit({ combatantId: goblinId, initiative: 10 }),
     ],
   });
-}
-
-function denial(
-  attackerId: CombatantId,
-  targetId: CombatantId,
-): BattleTargetSpatialFact {
-  return { kind: "attackAttackerCannotSeeTarget", attackerId, targetId };
 }
 
 function weaponRollMode(input: AttackSightInput): RollMode {
@@ -304,8 +291,6 @@ function weaponRollMode(input: AttackSightInput): RollMode {
     attackInitialTargetHole(table.state(), subject),
     fighterId,
     goblinId,
-    undefined,
-    input.denied === true ? [denial(fighterId, goblinId)] : [],
   );
   return table.hole(
     table.answer(
@@ -378,9 +363,6 @@ function spellAttack(input: SpellAttackInput) {
               : { targetSightFacts: input.line }),
           };
         }),
-        ...(input.denied === true
-          ? [denial(spellCasterId, spellTargetId)]
-          : []),
       ],
     }),
   };
@@ -517,15 +499,21 @@ function withOutlinedObject(
   session: BattleRuntimeSession,
   casterId: CombatantId,
 ): BattleRuntimeSession {
+  const retained = withRetainedSpellCastingForTest(
+    session.state,
+    casterId,
+    spellRecord("faerie_fire"),
+    1,
+  );
   return battleRuntimeSessionForTest({
     ...session,
     state: {
-      ...session.state,
+      ...retained.state,
       objectOutlines: [
         {
           kind: "saveGatedTargetProjectionObject",
           objectId,
-          sourceProcedureRef: battleProcedureExecutionRefForTest("faerie-fire"),
+          sourceProcedureRef: retained.sourceProcedureRef,
           sourceCombatantId: casterId,
           expiresAt: { kind: "concentration", combatantId: casterId },
         },

@@ -7,6 +7,7 @@ import {
   BattleObjectIgnitionOutcomeSchema,
   BattleDroppedObjectOutcomeSchema,
   BattleShovePushOutcomeSchema,
+  BattleDivineSenseOutcomeSchema,
   BATTLE_INVALID_REASON_CODES,
   BattlePresentedCheckpointFrontierEnvelopeSchema,
   CombatantId,
@@ -14,6 +15,7 @@ import {
 import { Schema } from "effect";
 
 import { battleEnvelopeMatchesActiveSession } from "./battle-envelope-correlation.ts";
+import { LeftToTableSchema } from "./character-departure.ts";
 import {
   McpActiveSessionSnapshotSchema,
   McpInitialInitiativeSetupSessionSnapshotSchema,
@@ -49,6 +51,12 @@ const BattleResolutionResolvedResultSchema = Schema.Struct({
     Schema.Array(BattleDroppedObjectOutcomeSchema),
   ),
   shovePushes: Schema.optionalKey(Schema.Array(BattleShovePushOutcomeSchema)),
+  divineSense: Schema.optionalKey(
+    Schema.Struct({
+      ...BattleDivineSenseOutcomeSchema.fields,
+      tableDecides: Schema.String,
+    }),
+  ),
   carriedCreaturePlacements: Schema.optionalKey(
     Schema.NonEmptyArray(
       Schema.Struct({
@@ -136,6 +144,7 @@ const BattleLifecycleResultSchema = Schema.Union([
     tag: Schema.Literal("combatantRemoved"),
     combatantId: CombatantId,
     removedCombatantIds: Schema.NonEmptyArray(CombatantId),
+    leftToTable: Schema.optionalKey(LeftToTableSchema),
   }),
 ]);
 
@@ -261,6 +270,7 @@ export type BattleResolutionResultPayload =
 export const EndBattleOutputSchema = Schema.Struct({
   endedBattleId: Schema.String,
   closedAt: BattleInitiativePositionSchema,
+  leftToTable: Schema.optionalKey(LeftToTableSchema),
   characters: Schema.Array(JsonObjectSchema),
   session: McpSessionSummarySchema,
 });

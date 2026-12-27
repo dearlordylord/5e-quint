@@ -1,0 +1,62 @@
+{
+ "about": "A hit makes the target visible until the end of the caster's next turn, and the Invisible condition is back after that.",
+ "roster": [
+  {
+   "id": "bard",
+   "sheet": "caster-bard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [],
+    "cantrips": [
+     "starry-wisp"
+    ]
+   }
+  },
+  {
+   "id": "mage",
+   "sheet": "caster-wizard",
+   "init": 20,
+   "team": "foes",
+   "with": {
+    "spells": [
+     "invisibility"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 10,
+   "team": "party"
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 5,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "end",
+  "invisibility ogre",
+  "end",
+  "end",
+  "end",
+  "starry-wisp ogre",
+  "d20 18 17",
+  "dice 1 1 1 1",
+  "end",
+  "end",
+  "attack ogre",
+  "d20 2",
+  "end",
+  "end",
+  "end",
+  "end",
+  "attack ogre",
+  "d20 2 3",
+  "end"
+ ]
+}

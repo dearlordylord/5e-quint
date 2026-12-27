@@ -6,6 +6,7 @@ import { expect } from "vitest";
 import { createMcpApplicationServices } from "./composition-root.ts";
 import { PlaySessionIdSchema } from "./play-session.ts";
 import { createDndMcpProtocolServer } from "./protocol-server.ts";
+import { expectSavedShape } from "./saved-game-shape.test-support.ts";
 
 export const SURFACES = ["regular", "chatgpt"] as const;
 export type Surface = (typeof SURFACES)[number];
@@ -58,7 +59,8 @@ const PlayedSchema = Schema.Struct({
   ),
 });
 
-async function callForJson(client: Client, name: string, args: Json) {
+/** Calls a tool and returns the JSON of its reply. */
+export async function callForJson(client: Client, name: string, args: Json) {
   const { content } = Schema.decodeUnknownSync(
     Schema.Struct({
       content: Schema.Tuple([Schema.Struct({ text: Schema.String })]),
@@ -92,8 +94,15 @@ export async function castOver(
     root.sessionStore.storeActiveBattle(session),
   );
   expect(Result.isSuccess(dealt)).toBe(true);
+  const callInSession = async (name: string, args: Json) => {
+    const json = await callForJson(client, name, { playSessionId, ...args });
+    await host.playSessions.run(playSessionId, LOCAL_HOST, (root) =>
+      expectSavedShape(root, name),
+    );
+    return json;
+  };
   return {
-    ...(await openAct(surface, client, playSessionId, act)),
+    ...(await openAct(surface, callInSession, act)),
     async close() {
       await client.close();
       await host.server.close();
@@ -101,18 +110,17 @@ export async function castOver(
   };
 }
 
-/** Takes one offered act of the Play Session's battle, the surface's way. */
+/**
+ * Takes one offered act of a battle, the surface's way. `callInSession` calls
+ * a tool in the battle's Play Session and returns the JSON of its reply.
+ */
 export async function openAct(
   surface: Surface,
-  client: Client,
-  playSessionId: string,
+  callInSession: (name: string, args: Json) => Promise<unknown>,
   act: string,
 ) {
   const play = async (name: string, args: Json) => {
-    const json = await callForJson(client, name, {
-      playSessionId,
-      ...args,
-    });
+    const json = await callInSession(name, args);
     try {
       return Schema.decodeUnknownSync(PlayedSchema)(json);
     } catch {

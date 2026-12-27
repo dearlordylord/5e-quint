@@ -44,7 +44,7 @@ export function castThroughReactions({
   subject,
   firstFills = [],
   answer,
-  decide = (responderId) => ({ kind: "decline", responderId }),
+  decide,
   reopen = (pending) => pending,
 }: {
   readonly session: BattleRuntimeSession;
@@ -52,7 +52,7 @@ export function castThroughReactions({
   /** Fills the cast starts with, before it asks for any. */
   readonly firstFills?: readonly BattleFill[];
   readonly answer: (hole: BattleHole) => BattleFill;
-  readonly decide?: (
+  readonly decide: (
     responderId: CombatantId,
     state: BattleState,
   ) => BattleInterruptDecision;
@@ -102,6 +102,13 @@ export function castThroughReactions({
     windows,
     state: latest.resolution.session.state,
   };
+}
+
+/** The responder passes up the Reaction window. */
+export function nobodyReacts(
+  responderId: CombatantId,
+): BattleInterruptDecision {
+  return { kind: "decline", responderId };
 }
 
 /** Casts the responder's one Reaction spell that takes no fills, such as Shield. */

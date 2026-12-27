@@ -7,14 +7,9 @@ import { describe, expect, it } from "vitest";
 import { Match } from "effect";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanValue,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
@@ -74,6 +69,11 @@ import {
   type BattleSubject,
   type CombatantId,
 } from "./index.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 type SkillChoiceValue = Extract<
   BattleFill,
@@ -262,7 +262,6 @@ const driverSchema = {
   doCommandFollowFleePartialRejected: {},
   doCommandFollowFleeNoMovement: {},
   doCommandFollowFleeOpportunityAttack: {},
-  step: {},
 } as const;
 
 function createDriver() {
@@ -275,12 +274,6 @@ function createDriver() {
 
     function replay(scenario: ReplayScenario): void {
       projection = applyScenario(scenario);
-    }
-
-    function replayNext(): void {
-      const scenario = scenarios[projection.replayIndex + 1];
-      if (scenario === undefined || scenario === "init") return;
-      replay(scenario);
     }
 
     return {
@@ -326,7 +319,6 @@ function createDriver() {
         replay("command-follow-flee-no-movement"),
       doCommandFollowFleeOpportunityAttack: () =>
         replay("command-follow-flee-opportunity-attack"),
-      step: replayNext,
       getState: () => projection,
     };
   });
@@ -343,7 +335,7 @@ describe("rule-core ability, skill, Search, and Command deterministic QNT replay
     async () => {
       expectGuidanceReplaySkillsMatchRuntimeChoices();
 
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "rule-core-ability-skill-command.mbt.qnt",
@@ -351,9 +343,7 @@ describe("rule-core ability, skill, Search, and Command deterministic QNT replay
         init: "init",
         step: "step",
         driver: createDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(replayStepCount),
+        maxSteps: replayStepCount,
         stateCheck: abilitySkillCommandStateCheck,
       });
     },

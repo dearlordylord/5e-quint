@@ -8,13 +8,45 @@ import {
 
 import type { ContinuationTypeDescriptor } from "./continuation-type-descriptor.ts";
 
+type SavedShape = {
+  readonly descriptors: readonly ContinuationTypeDescriptor[];
+  readonly refinements: readonly ((value: unknown) => boolean)[];
+  /** The descriptor of the whole value. */
+  readonly root: number;
+};
+type Matcher = (value: unknown) => boolean;
+
+const SAVED_GAME: SavedShape = {
+  descriptors: continuationDescriptor,
+  refinements: continuationRefinements,
+  root: continuationRoot,
+};
+
 export function parseCanonicalContinuation(
   value: unknown,
 ): Result.Result<PlaySessionContinuation, string> {
+  let mismatch: string | undefined;
+  const matches = (saved: unknown): saved is PlaySessionContinuation => {
+    mismatch = mismatchPath(SAVED_GAME, saved);
+    return mismatch === undefined;
+  };
+  return matches(value)
+    ? Result.succeed(value)
+    : Result.fail(`Saved canonical state is invalid at ${mismatch}.`);
+}
+
+/** Where a value differs from its shape, or nothing if it doesn't. */
+export function mismatchPath(
+  { descriptors, refinements, root }: SavedShape,
+  saved: unknown,
+): string | undefined {
   let failurePath = "continuation";
   let depth = 0;
+  // Nearly every game fits, so the paths are only worked out for one that doesn't.
+  let explaining = false;
   const path: string[] = ["continuation"];
   const accepted = new WeakMap<object, Set<number>>();
+  const matchers: Matcher[] = [];
   function hasAcceptedObject(index: number, value: unknown): boolean {
     return (
       typeof value === "object" &&
@@ -30,18 +62,19 @@ export function parseCanonicalContinuation(
   }
   function check(index: number, value: unknown): boolean {
     const descriptor: ContinuationTypeDescriptor | undefined =
-      continuationDescriptor[index];
+      descriptors[index];
     if (descriptor === undefined) return false;
     if (hasAcceptedObject(index, value)) return true;
     const previousPath = failurePath;
     const previousDepth = depth;
-    const result = match(descriptor, value);
+    const matches = (matchers[index] ??= matcherOf(descriptor));
+    const result = matches(value);
     if (result) {
       failurePath = previousPath;
       depth = previousDepth;
       acceptObject(index, value);
     }
-    if (!result && path.length >= depth) {
+    if (!result && explaining && path.length >= depth) {
       depth = path.length;
       failurePath = path.join(".");
     }
@@ -55,7 +88,7 @@ export function parseCanonicalContinuation(
   }
   function pattern(index: number): string {
     const descriptor: ContinuationTypeDescriptor | undefined =
-      continuationDescriptor[index];
+      descriptors[index];
     if (descriptor === undefined) return "(?!)";
     return Match.value(descriptor).pipe(
       Match.when({ kind: "literal" }, ({ value }) => escape(String(value))),
@@ -75,139 +108,148 @@ export function parseCanonicalContinuation(
       Match.orElse(() => "(?!)"),
     );
   }
-  function matchesDiscriminator(index: number, value: unknown): boolean {
-    if (!isRecord(value)) return true;
+  /** The literals that tell an object of this type from the others of a union. */
+  function discriminatorsOf(
+    index: number,
+  ): readonly (readonly [key: string, literal: unknown])[] {
     const descriptor: ContinuationTypeDescriptor | undefined =
-      continuationDescriptor[index];
-    if (descriptor?.kind !== "object") return true;
-    return ["kind", "tag"].every((key) => {
+      descriptors[index];
+    if (descriptor?.kind !== "object") return [];
+    return ["kind", "tag"].flatMap((key) => {
       const field = descriptor.fields[key];
-      const literal =
-        field === undefined ? undefined : continuationDescriptor[field.type];
-      return literal?.kind !== "literal" || value[key] === literal.value;
+      const literal = field === undefined ? undefined : descriptors[field.type];
+      return literal?.kind === "literal" ? [[key, literal.value] as const] : [];
     });
   }
   function missing(key: string): false {
-    if (path.length + 1 >= depth) {
+    if (explaining && path.length + 1 >= depth) {
       depth = path.length + 1;
       failurePath = [...path, key].join(".");
     }
     return false;
   }
-  function match(
-    descriptor: ContinuationTypeDescriptor,
-    value: unknown,
-  ): boolean {
+  /**
+   * Every node of a saved game comes through a matcher, so each descriptor's is
+   * made once, with all that doesn't depend on the value.
+   */
+  function matcherOf(descriptor: ContinuationTypeDescriptor): Matcher {
     return Match.value(descriptor).pipe(
-      Match.when(
-        { kind: "literal" },
-        (descriptor) => value === descriptor.value,
-      ),
-      Match.when({ kind: "undefined" }, () => value === undefined),
-      Match.when({ kind: "never" }, () => false),
-      Match.when({ kind: "string" }, () => typeof value === "string"),
-      Match.when(
-        { kind: "number" },
-        () => typeof value === "number" && Number.isFinite(value),
-      ),
-      Match.when({ kind: "bigint" }, () => typeof value === "bigint"),
-      Match.when(
-        { kind: "none" },
-        () => Option.isOption(value) && Option.isNone(value),
-      ),
-      Match.when(
-        { kind: "some" },
-        ({ value: index }) =>
-          Option.isOption(value) &&
-          Option.isSome(value) &&
-          at(index, value.value, "some"),
-      ),
-      Match.when(
-        { kind: "schema" },
-        ({ refinement }) =>
-          continuationRefinements[refinement]?.(value) === true,
-      ),
-      Match.when(
-        { kind: "refined" },
-        ({ type, refinement }) =>
-          match(type, value) &&
-          continuationRefinements[refinement]?.(value) === true,
-      ),
-      Match.when({ kind: "union" }, ({ types }) =>
-        types
-          .filter((index) => matchesDiscriminator(index, value))
-          .some((index) => check(index, value)),
-      ),
-      Match.when(
-        { kind: "array" },
-        ({ value: index }) =>
-          Array.isArray(value) &&
-          value.every((entry) => at(index, entry, "item")),
-      ),
-      Match.when(
-        { kind: "set" },
-        ({ value: index }) =>
-          value instanceof Set &&
-          [...value].every((entry) => at(index, entry, "item")),
-      ),
-      Match.when(
-        { kind: "map" },
-        ({ key, value: index }) =>
-          value instanceof Map &&
-          [...value].every(
-            ([mapKey, entry]) =>
-              at(key, mapKey, "mapKey") && at(index, entry, "item"),
-          ),
-      ),
-      Match.when({ kind: "tuple" }, ({ elements, flags }) => {
-        if (!Array.isArray(value)) return false;
-        const rest = flags.findIndex((flag) => (flag & 12) !== 0);
-        const suffixLength = rest === -1 ? 0 : elements.length - rest - 1;
-        if (
-          value.length < flags.filter((flag) => (flag & 1) !== 0).length ||
-          (rest === -1 && value.length > elements.length)
-        )
-          return false;
-        return value.every((entry, index) => {
-          const position =
-            rest === -1 || index < rest
-              ? index
-              : index >= value.length - suffixLength
-                ? elements.length - (value.length - index)
-                : rest;
-          const element = elements[position];
-          return element !== undefined && at(element, entry, String(index));
-        });
-      }),
-      Match.when({ kind: "object" }, ({ fields }) => {
-        if (!isRecord(value)) return false;
-        const extra = Object.keys(value).find(
-          (key) => !Object.hasOwn(fields, key),
-        );
-        if (extra !== undefined) return missing(extra);
-        return Object.entries(fields).every(([key, field]) =>
-          Object.hasOwn(value, key)
-            ? at(field.type, value[key], key)
-            : field.optional || missing(key),
-        );
-      }),
-      Match.when(
-        { kind: "template" },
-        ({ texts, types }) =>
-          typeof value === "string" &&
-          new RegExp(
+      Match.withReturnType<Matcher>(),
+      Match.discriminatorsExhaustive("kind")({
+        literal: (literal) => (value) => value === literal.value,
+        undefined: () => (value) => value === undefined,
+        never: () => () => false,
+        string: () => (value) => typeof value === "string",
+        number: () => (value) =>
+          typeof value === "number" && Number.isFinite(value),
+        bigint: () => (value) => typeof value === "bigint",
+        none: () => (value) => Option.isOption(value) && Option.isNone(value),
+        some:
+          ({ value: index }) =>
+          (value) =>
+            Option.isOption(value) &&
+            Option.isSome(value) &&
+            at(index, value.value, "some"),
+        schema:
+          ({ refinement }) =>
+          (value) =>
+            refinements[refinement]?.(value) === true,
+        refined: ({ type, refinement }) => {
+          const matchesType = matcherOf(type);
+          return (value) =>
+            matchesType(value) && refinements[refinement]?.(value) === true;
+        },
+        union: ({ types }) => {
+          const members = types.map((index) => ({
+            index,
+            discriminators: discriminatorsOf(index),
+          }));
+          return (value) => {
+            const record = isRecord(value) ? value : undefined;
+            return members.some(
+              ({ index, discriminators }) =>
+                (record === undefined ||
+                  discriminators.every(
+                    ([key, literal]) => record[key] === literal,
+                  )) &&
+                check(index, value),
+            );
+          };
+        },
+        array:
+          ({ value: index }) =>
+          (value) =>
+            Array.isArray(value) &&
+            value.every((entry) => at(index, entry, "item")),
+        set:
+          ({ value: index }) =>
+          (value) =>
+            value instanceof Set &&
+            [...value].every((entry) => at(index, entry, "item")),
+        map:
+          ({ key, value: index }) =>
+          (value) =>
+            value instanceof Map &&
+            [...value].every(
+              ([mapKey, entry]) =>
+                at(key, mapKey, "mapKey") && at(index, entry, "item"),
+            ),
+        tuple: tupleMatcher,
+        object: ({ fields }) => {
+          const entries = Object.entries(fields);
+          return (value) => {
+            if (!isRecord(value)) return false;
+            const extra = Object.keys(value).find(
+              (key) => !Object.hasOwn(fields, key),
+            );
+            if (extra !== undefined) return missing(extra);
+            return entries.every(([key, field]) =>
+              Object.hasOwn(value, key)
+                ? at(field.type, value[key], key)
+                : field.optional || missing(key),
+            );
+          };
+        },
+        template: ({ texts, types }) => {
+          const whole = new RegExp(
             `^${texts.map((text, index) => escape(text) + (types[index] === undefined ? "" : pattern(types[index]))).join("")}$`,
             "u",
-          ).test(value),
-      ),
-      Match.exhaustive,
+          );
+          return (value) => typeof value === "string" && whole.test(value);
+        },
+      }),
     );
   }
-  const matches = (value: unknown): value is PlaySessionContinuation =>
-    check(continuationRoot, value);
-  return matches(value)
-    ? Result.succeed(value)
-    : Result.fail(`Saved canonical state is invalid at ${failurePath}.`);
+  function tupleMatcher({
+    elements,
+    flags,
+  }: Extract<ContinuationTypeDescriptor, { kind: "tuple" }>): Matcher {
+    const required = flags.filter((flag) => (flag & 1) !== 0).length;
+    const rest = flags.findIndex((flag) => (flag & 12) !== 0);
+    const suffixLength = rest === -1 ? 0 : elements.length - rest - 1;
+    return (value) => {
+      if (!Array.isArray(value)) return false;
+      if (
+        value.length < required ||
+        (rest === -1 && value.length > elements.length)
+      )
+        return false;
+      return value.every((entry, index) => {
+        const position =
+          rest === -1 || index < rest
+            ? index
+            : index >= value.length - suffixLength
+              ? elements.length - (value.length - index)
+              : rest;
+        const element = elements[position];
+        return element !== undefined && at(element, entry, String(index));
+      });
+    };
+  }
+  if (check(root, saved)) return undefined;
+  explaining = true;
+  check(root, saved);
+  return failurePath;
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {

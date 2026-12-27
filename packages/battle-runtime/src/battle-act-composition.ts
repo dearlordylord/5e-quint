@@ -27,9 +27,11 @@ import { discoverBattleActCandidates } from "./battle-execution-composition.ts";
 import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
 import { battleReducerRouteEventsForDiscoveredAct } from "./battle-reducer/reducer-route.ts";
 import { supportedSpellInvocationRef } from "./battle-reducer/spells-invocation-ref.ts";
+import { spellCastingCost } from "./spell-casting-cost.ts";
 import { spellEffectProcedureSource } from "./identity.ts";
 import type {
   BattleAreaId,
+  BattleObjectId,
   BattleEffectExecutionRef,
   BattleProcedureExecutionRef,
   BattleStatBlockExecutionScopeRef,
@@ -42,8 +44,10 @@ import {
 import {
   boundAttackExecutionSelectionMatchesOption,
   type BattleTraitLight,
+  type BoundSupportedAttackActionOption,
 } from "./battle-action-options.ts";
 import {
+  attackActionOptionsAfterWeaponChange,
   attackActionOptionsForActor,
   offHandAttackActionOptionsForActor,
 } from "./battle-reducer/attack-damage-apply.ts";
@@ -59,6 +63,7 @@ import {
 } from "./stat-block-presentation.ts";
 import type {
   BattleSubject,
+  AttackWeaponChange,
   CharacterProcedureBattleSubject,
   SpellInvocationRef,
 } from "./battle-subjects.ts";
@@ -85,6 +90,16 @@ import {
   spellAttackHasSiphoningRepeat,
 } from "./creature-spell-procedure.ts";
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state.ts";
+import { characterBoundWeaponAttacks } from "./battle-reducer/creature-state-queries.ts";
+import { ownedWeaponChangeAttackQuery } from "./battle-reducer/owned-weapon-custody.ts";
+import { characterEffectiveLoadoutFromOrigin } from "./battle-reducer/character-effective-loadout.ts";
+import { battleObjectIsOnGround } from "./battle-reducer/object-custody-queries.ts";
+import type {
+  OngoingFeatureLifecycleProfile,
+  OngoingFeatureSenseGrant,
+} from "./unit-feature-execution-constants.ts";
+import { characterProcedureBinding } from "./character-execution-queries.ts";
+import type { UnitId } from "@dnd/shared/game-facts";
 import type { BattleActiveEffect } from "./active-effect/types.ts";
 
 const byTag = Match.discriminator("tag");
@@ -181,7 +196,80 @@ export function presentBattleActs(
 ): readonly AvailableBattleAct[] {
   const { state, context } = session;
   const acts = admitProcedureDiscoveryActs(state, context, candidates);
-  return battleActsWithReducerRouteEvents(state, acts);
+  return actsWithCastingSummaries(
+    session,
+    battleActsWithReducerRouteEvents(state, acts),
+  );
+}
+
+type CastingSummaryInvocation = NonNullable<
+  ReturnType<typeof battleActSpellPresentation>
+>["invocation"];
+
+/**
+ * Castings of one spell read the same whichever slot or class they use, and an
+ * Act's key says nothing, so the summary of each of those also names what it
+ * casts through.
+ */
+function actsWithCastingSummaries(
+  session: BattleRuntimeSession,
+  acts: readonly AvailableBattleAct[],
+): readonly AvailableBattleAct[] {
+  const text = ({ label, summary }: AvailableBattleAct) =>
+    JSON.stringify([label, summary]);
+  const seen = new Set<string>();
+  const repeated = new Set<string>();
+  for (const key of acts.map(text)) (seen.has(key) ? repeated : seen).add(key);
+  return acts.map((act) => {
+    const invocation = battleActSpellPresentation(act)?.invocation;
+    if (invocation === undefined) return act;
+    const parts = [
+      ...(repeated.has(text(act)) ? castingParts(invocation) : []),
+      ...movableLightFormSummary(session, act),
+    ];
+    return parts.length === 0
+      ? act
+      : { ...act, summary: [act.summary, ...parts].join(" ") };
+  });
+}
+
+function movableLightFormSummary(
+  session: BattleRuntimeSession,
+  act: AvailableBattleAct,
+): readonly string[] {
+  const presentation = battleActSpellPresentation(act);
+  if (presentation === undefined || !("actorId" in act.subject)) return [];
+  const invocation = spellPresentationInvocationForProcedure(
+    session.state,
+    session.context,
+    act.subject.actorId,
+    presentation.procedureRef,
+  );
+  if (
+    invocation?.procedure !== "movableLightManifestation" ||
+    invocation.operation !== "create"
+  )
+    return [];
+  return [
+    invocation.form === "separateLights"
+      ? "Create separate lights."
+      : "Create one combined Medium form.",
+  ];
+}
+
+/** The class is named only where the caster has several, as the pool is. */
+function castingParts(invocation: CastingSummaryInvocation): readonly string[] {
+  const className =
+    "source" in invocation && invocation.source.tag === "classSpellcasting"
+      ? invocation.source.className
+      : undefined;
+  const paidWith = spellCastingCost(invocation);
+  return [
+    ...(className === undefined
+      ? []
+      : [`${className.charAt(0).toUpperCase()}${className.slice(1)} spell.`]),
+    ...(paidWith === undefined ? [] : [`${paidWith}.`]),
+  ];
 }
 
 export function battleActsWithReducerRouteEvents<
@@ -305,16 +393,221 @@ function intrinsicActPresentation(
   const presentation = intrinsicSubjectPresentation(state, context, subject);
   if (presentation === undefined) return undefined;
   if (presentation.kind === "attack" && isWeaponAttackActSubject(subject)) {
-    const weapon = attackWeaponPhrase(subject, presentation.name);
-    return {
+    const weapon = thrownCopyRolePhrase(
+      state,
+      subject,
+      attackWeaponPhrase(subject, presentation.name),
+    );
+    return withWeaponChangeSummary(state, context, subject, {
       ...attackActText(subject.tag, weapon),
       presentation,
-    };
+    });
   }
-  return {
+  return withWeaponChangeSummary(state, context, subject, {
     ...intrinsicActPresentationText(state, context, subject),
     presentation,
+  });
+}
+
+function thrownCopyRolePhrase(
+  state: BattleState,
+  subject: WeaponAttackActSubject,
+  phrase: string,
+): string {
+  const options = attackOptionsOfSubject(state, subject);
+  const attack = options.find((candidate) =>
+    boundAttackExecutionSelectionMatchesOption(subject, candidate),
+  );
+  if (attack?.kind !== "weapon" || attack.weaponDelivery?.kind !== "thrown")
+    return phrase;
+  if (!hasAnotherThrownCopy(options, attack)) return phrase;
+  return `${phrase} (${thrownCopyCustodyRole(state, subject, attack)})`;
+}
+
+function hasAnotherThrownCopy(
+  options: readonly BoundSupportedAttackActionOption[],
+  attack: Extract<
+    BoundSupportedAttackActionOption,
+    { readonly kind: "weapon" }
+  >,
+): boolean {
+  return options.some(
+    (candidate) =>
+      candidate.kind === "weapon" &&
+      candidate.weaponDelivery?.kind === "thrown" &&
+      candidate.weapon.weaponUnitId === attack.weapon.weaponUnitId &&
+      candidate.weaponObjectId !== attack.weaponObjectId,
+  );
+}
+
+function thrownCopyCustodyRole(
+  state: BattleState,
+  subject: WeaponAttackActSubject,
+  attack: Extract<
+    BoundSupportedAttackActionOption,
+    { readonly kind: "weapon" }
+  >,
+): string {
+  const change = "weaponChange" in subject ? subject.weaponChange : undefined;
+  if (change === undefined)
+    return currentThrownCopyCustodyRole(
+      state,
+      subject.actorId,
+      attack.weaponObjectId,
+    );
+  const query = ownedWeaponChangeAttackQuery(state, subject.actorId, change);
+  if (query.tag !== "projected") return "carried weapon";
+  if (change.kind === "stow" && change.objectId === attack.weaponObjectId)
+    return "weapon just stowed";
+  const loadout = characterEffectiveLoadoutFromOrigin(
+    query.equipment,
+    subject.actorId,
+    query.actor.origin,
+  );
+  const held = effectiveLoadoutHoldsCopy(loadout, attack.weaponObjectId);
+  return held ? "equipped weapon" : "another carried copy";
+}
+
+function currentThrownCopyCustodyRole(
+  state: BattleState,
+  actorId: CombatantId,
+  objectId: BattleObjectId,
+): string {
+  const actor = state.combatants.get(actorId);
+  if (actor === undefined || !isCharacterBattleCreatureState(actor))
+    return "carried weapon";
+  const loadout = characterEffectiveLoadoutFromOrigin(
+    state,
+    actorId,
+    actor.origin,
+  );
+  return effectiveLoadoutHoldsCopy(loadout, objectId)
+    ? "held weapon"
+    : "another carried copy";
+}
+
+function effectiveLoadoutHoldsCopy(
+  loadout: ReturnType<typeof characterEffectiveLoadoutFromOrigin>,
+  objectId: BattleObjectId,
+): boolean {
+  return (
+    loadout.weapon?.itemId === objectId ||
+    loadout.offHandWeapon?.itemId === objectId
+  );
+}
+
+function withWeaponChangeSummary(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  subject: IntrinsicBattleSubject,
+  text: Pick<AvailableBattleAct, "label" | "summary" | "presentation">,
+): Pick<AvailableBattleAct, "label" | "summary" | "presentation"> {
+  if (
+    subject.tag !== "action" ||
+    !("weaponChange" in subject) ||
+    subject.weaponChange === undefined
+  )
+    return text;
+  const change = subject.weaponChange;
+  const name = changedWeaponPresentationName(
+    state,
+    context,
+    subject.actorId,
+    change,
+  );
+  if (Result.isFailure(name))
+    return {
+      ...text,
+      presentation: { kind: "presentationIssue", issue: name.failure },
+    };
+  const before =
+    subject.action === "attack" ? "the attack" : "the Unarmed Strike";
+  return {
+    ...text,
+    summary: `${text.summary} ${weaponChangeSentence(state, subject.actorId, change, name.success, before)}`,
   };
+}
+
+function changedWeaponPresentationName(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  actorId: CombatantId,
+  change: AttackWeaponChange,
+) {
+  const actor = state.combatants.get(actorId);
+  const weapon = isCharacterBattleCreatureState(actor)
+    ? characterBoundWeaponAttacks(actor).find(
+        (attack) => attack.weaponObjectId === change.objectId,
+      )
+    : undefined;
+  return weapon === undefined
+    ? Result.fail({
+        tag: "attackPresentationJoinIssue" as const,
+        reason: "weaponPresentationMissing" as const,
+      })
+    : attackActionOptionPresentationName(state, context, actorId, weapon);
+}
+
+function weaponChangeSentence(
+  state: BattleState,
+  actorId: CombatantId,
+  change: AttackWeaponChange,
+  name: string,
+  before: string,
+): string {
+  if (change.kind !== "equip")
+    return `${change.kind === "stow" ? "Stow" : "Drop"} ${heldWeaponChangeName(state, actorId, change.objectId, name)} before ${before}.`;
+  const hand = change.slot === "offWeapon" ? "off" : "main";
+  const source = equipWeaponSourcePhrase(state, actorId, change.objectId, name);
+  return `${source} in the ${hand} hand before ${before}.`;
+}
+
+function heldWeaponChangeName(
+  state: BattleState,
+  actorId: CombatantId,
+  objectId: BattleObjectId,
+  name: string,
+): string {
+  const actor = state.combatants.get(actorId);
+  if (actor === undefined || !isCharacterBattleCreatureState(actor))
+    return name;
+  const loadout = characterEffectiveLoadoutFromOrigin(
+    state,
+    actorId,
+    actor.origin,
+  );
+  if (loadout.weapon?.itemId === objectId)
+    return `${name} held in the main hand`;
+  if (loadout.offHandWeapon?.itemId === objectId)
+    return `${name} held in the off hand`;
+  return name;
+}
+
+function equipWeaponSourcePhrase(
+  state: BattleState,
+  actorId: CombatantId,
+  objectId: BattleObjectId,
+  name: string,
+): string {
+  if (battleObjectIsOnGround(state, actorId, objectId))
+    return `Pick up the grounded ${name} and equip it`;
+  const actor = state.combatants.get(actorId);
+  if (actor === undefined || !isCharacterBattleCreatureState(actor))
+    return `Equip ${name}`;
+  if (
+    !characterBoundWeaponAttacks(actor).some(
+      (weapon) => weapon.weaponObjectId === objectId,
+    )
+  )
+    return `Equip ${name}`;
+  const loadout = characterEffectiveLoadoutFromOrigin(
+    state,
+    actorId,
+    actor.origin,
+  );
+  return effectiveLoadoutHoldsCopy(loadout, objectId)
+    ? `Equip ${name}`
+    : `Draw the carried ${name} and equip it`;
 }
 
 function isRuntimeInterruptSpellCommandSubject(
@@ -363,12 +656,9 @@ function intrinsicSubjectPresentation(
   }
   const attackSubject = isWeaponAttackActSubject(subject) ? subject : undefined;
   if (attackSubject !== undefined) {
-    const attackOptions =
-      attackSubject.tag === "action"
-        ? attackActionOptionsForActor(state, attackSubject.actorId)
-        : offHandAttackActionOptionsForActor(state, attackSubject.actorId);
-    const attack = attackOptions.find((candidate) =>
-      boundAttackExecutionSelectionMatchesOption(attackSubject, candidate),
+    const attack = attackOptionsOfSubject(state, attackSubject).find(
+      (candidate) =>
+        boundAttackExecutionSelectionMatchesOption(attackSubject, candidate),
     );
     if (attack !== undefined) {
       const name = attackActionOptionPresentationName(
@@ -389,6 +679,22 @@ function intrinsicSubjectPresentation(
     return undefined;
   }
   return statBlockProcedureOrIntrinsicPresentation(state, context, subject);
+}
+
+/** The attacks the act can be among: those after its weapon change, if any. */
+function attackOptionsOfSubject(
+  state: BattleState,
+  subject: WeaponAttackActSubject,
+): readonly BoundSupportedAttackActionOption[] {
+  if (subject.tag !== "action")
+    return offHandAttackActionOptionsForActor(state, subject.actorId);
+  return "weaponChange" in subject && subject.weaponChange !== undefined
+    ? attackActionOptionsAfterWeaponChange(
+        state,
+        subject.actorId,
+        subject.weaponChange,
+      )
+    : attackActionOptionsForActor(state, subject.actorId);
 }
 
 function statBlockProcedureOrIntrinsicPresentation(
@@ -426,17 +732,19 @@ function statBlockProcedureOrIntrinsicPresentation(
   };
 }
 
+type WeaponAttackActSubject = Extract<
+  IntrinsicBattleSubject,
+  | { readonly tag: "action"; readonly action: "attack" }
+  | OffHandExtraAttackSubjectShape
+>;
+
 /**
  * An Attack action attack, or the Light property's extra attack as a Bonus
  * Action or, with Nick, as part of the Attack action.
  */
 function isWeaponAttackActSubject(
   subject: IntrinsicBattleSubject,
-): subject is Extract<
-  IntrinsicBattleSubject,
-  | { readonly tag: "action"; readonly action: "attack" }
-  | OffHandExtraAttackSubjectShape
-> {
+): subject is WeaponAttackActSubject {
   return (
     (subject.tag === "action" && subject.action === "attack") ||
     isOffHandExtraAttackSubject(subject)
@@ -470,13 +778,24 @@ function attackWeaponPhrase(
   subject: IntrinsicBattleSubject,
   name: string,
 ): string {
-  if ("weaponDelivery" in subject && subject.weaponDelivery === "thrown") {
-    return `by throwing ${name}`;
-  }
-  return "statBlockAttackType" in subject &&
-    subject.statBlockAttackType !== undefined
-    ? `with ${name} as a ${subject.statBlockAttackType} attack`
-    : `with ${name}`;
+  const weapon =
+    "weaponDelivery" in subject && subject.weaponDelivery === "thrown"
+      ? `by throwing ${name}`
+      : "statBlockAttackType" in subject &&
+          subject.statBlockAttackType !== undefined
+        ? `with ${name} as a ${subject.statBlockAttackType} attack`
+        : `with ${name}`;
+  if (
+    !("statBlockDamageSelection" in subject) ||
+    subject.statBlockDamageSelection === undefined
+  )
+    return weapon;
+  const damage = subject.statBlockDamageSelection
+    .map(({ notation }) =>
+      notation === "rolled" ? "roll damage" : "listed damage",
+    )
+    .join(", ");
+  return `${weapon} (${damage})`;
 }
 
 function intrinsicActPresentationText(
@@ -506,6 +825,29 @@ function intrinsicActPresentationText(
     subject,
   );
   if (statBlockText !== undefined) return statBlockText;
+  return intrinsicFallbackPresentationText(state, context, subject);
+}
+
+function intrinsicFallbackPresentationText(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  subject: IntrinsicBattleSubject,
+): { readonly label: string; readonly summary: string } {
+  if (
+    subject.tag === "action" &&
+    subject.action === "dash" &&
+    subject.speedKind !== "walk"
+  ) {
+    const movement = {
+      climb: { label: "Climbing", speed: "climbing" },
+      swim: { label: "Swimming", speed: "swimming" },
+      fly: { label: "Flying", speed: "flying" },
+    }[subject.speedKind];
+    return {
+      label: `Dash (${movement.label})`,
+      summary: `Dash using your ${movement.speed} Speed.`,
+    };
+  }
   const label = intrinsicActPresentationLabel(state, subject);
   return {
     label,
@@ -565,6 +907,109 @@ function emanationAuraPresentationName(
       )
     : undefined;
   return unit === undefined ? "aura" : battleUnitPresentationName(unit);
+}
+
+/** The name of the spell, feature or Stat Block action behind a procedure. */
+export function battleProcedureSourceName(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  sourceId: CombatantId,
+  procedureRef: BattleProcedureExecutionRef,
+): string | undefined {
+  const spell = spellPresentationInvocationForProcedure(
+    state,
+    context,
+    sourceId,
+    procedureRef,
+  )?.spell;
+  if (spell !== undefined) return spell.name;
+  const source = state.combatants.get(sourceId);
+  return isCharacterBattleCreatureState(source)
+    ? characterFeatureName(source, context, procedureRef)
+    : statBlockProcedureName(state, context, sourceId, procedureRef);
+}
+
+/**
+ * The name of the source behind a use, and for a spell also what this casting
+ * spends, so two castings of one spell never read the same.
+ */
+export function battleUseSourceName(
+  { state, context }: BattleRuntimeSession,
+  actorId: CombatantId,
+  useRef: BattleProcedureExecutionRef,
+): string | undefined {
+  const name = battleProcedureSourceName(state, context, actorId, useRef);
+  const invocation = spellPresentationInvocationForProcedure(
+    state,
+    context,
+    actorId,
+    useRef,
+  );
+  if (
+    name === undefined ||
+    invocation === undefined ||
+    invocation.procedure === "spawnedCompanionLifecycle"
+  )
+    return name;
+  const cost = spellCastingCost(
+    supportedSpellInvocationRef(invocation, state.combatants.get(actorId)),
+  );
+  return cost === undefined ? name : `${name} (${cost})`;
+}
+
+/** The item in somebody's hand whose own activation this procedure is, such as a potion. */
+export function battleHeldItemDefinitionId(
+  { combatants }: BattleState,
+  sourceId: CombatantId,
+  procedureRef: BattleProcedureExecutionRef,
+): UnitId | undefined {
+  const source = combatants.get(sourceId);
+  if (!isCharacterBattleCreatureState(source)) return undefined;
+  const { execution, heldConsumable, heldItemChargePool } = source.origin;
+  const kind = characterProcedureBinding(execution, procedureRef)?.procedure
+    .kind;
+  if (kind === "heldConsumable") return heldConsumable?.definitionId;
+  return kind === "heldChargedItem"
+    ? heldItemChargePool?.definitionId
+    : undefined;
+}
+
+function characterFeatureName(
+  actor: CharacterBattleCreatureState,
+  context: BattleRuntimeContext,
+  procedureRef: BattleProcedureExecutionRef,
+): string | undefined {
+  for (const query of [
+    CHARACTER_UNIT_FEATURE_PROCEDURE_QUERY,
+    DRUID_WILD_SHAPE_PROCEDURE_QUERY,
+    BONUS_ACTION_STANDARD_ACTION_PROCEDURE_QUERY,
+    MONK_FOCUS_PROCEDURE_QUERY,
+  ] as const) {
+    const unit = unitForProcedureRef(actor, context, procedureRef, query);
+    if (unit !== undefined) return battleUnitPresentationName(unit);
+  }
+  return undefined;
+}
+
+function statBlockProcedureName(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  actorId: CombatantId,
+  procedureRef: BattleProcedureExecutionRef,
+): string | undefined {
+  const presentations = statBlockProcedurePresentationsForActor(
+    state,
+    context,
+    actorId,
+  );
+  if (presentations === null || Result.isFailure(presentations))
+    return undefined;
+  const presentation = presentations.success.find(
+    (candidate) => candidate.procedureRef === procedureRef,
+  );
+  return presentation?.kind === "attack"
+    ? presentation.name
+    : presentation?.label;
 }
 
 /** The words of a command that a spell stands behind, if any. */
@@ -1284,7 +1729,59 @@ function procedurePresentationJoin(
       presentation,
     };
   }
-  return { label: name, summary: `Use ${name}.`, presentation };
+  return {
+    label: name,
+    summary: unitActSummary(actor, subject, name),
+    presentation,
+  };
+}
+
+/**
+ * What the act of a Unit's procedure does, as far as its name doesn't say it.
+ * One that starts the Attack action (ASSUMPTIONS A186) says so, which also sets
+ * it apart from the act that ends the feature.
+ */
+function unitActSummary(
+  actor: CharacterBattleCreatureState,
+  subject: CharacterProcedureBattleSubject,
+  name: string,
+): string {
+  if (subject.tag === "unitFeatureHeldWeaponActivation")
+    return `Start the Attack action with ${name}.`;
+  const procedure = characterProcedureBinding(
+    actor.origin.execution,
+    subject.procedureRef,
+  )?.procedure;
+  const grant =
+    procedure?.kind === "unitFeature" &&
+    procedure.execution.kind === "ongoingFeature"
+      ? senseGrantSummary(procedure.execution)
+      : undefined;
+  return grant ?? `Use ${name}.`;
+}
+
+/** A round is about 6 seconds (SRD 5.2.1 playing-the-game.md). */
+const ROUNDS_PER_MINUTE = 10;
+
+/**
+ * What a feature that grants a sense gives, and what the table judges: no
+ * question of a battle uses a granted Tremorsense yet.
+ */
+function senseGrantSummary({
+  lifecycle,
+  senseGrants,
+}: {
+  readonly lifecycle: OngoingFeatureLifecycleProfile;
+  readonly senseGrants?: readonly OngoingFeatureSenseGrant[];
+}): string | undefined {
+  const grant = senseGrants?.[0];
+  if (grant === undefined || lifecycle.kind !== "fixedDuration")
+    return undefined;
+  const contact =
+    grant.requiresContactWith === undefined
+      ? ""
+      : `, while on or touching ${grant.requiresContactWith}`;
+  return `Gain Tremorsense with a range of ${grant.rangeFeet} feet for ${lifecycle.maximumDurationRounds / ROUNDS_PER_MINUTE} minutes${contact}. It isn't sight, and no question in a Battle uses it yet: the table judges which creatures touching the same surface it pinpoints.`;
 }
 
 function isPresentedSpellProcedureSubject(
@@ -1376,6 +1873,16 @@ function spellProcedurePresentationText(
     : directSpellProcedurePresentationText(state, context, invocation, subject);
 }
 
+function selectedSpellPresentationName(
+  invocation: AuthoredSelectedSpellInvocation,
+): string {
+  return invocation.procedure === "movableLightManifestation" &&
+    invocation.operation === "create" &&
+    invocation.access.tag === "statBlockCantrip"
+    ? `${invocation.spell.name} (${invocation.form === "separateLights" ? "separate lights" : "combined Medium form"})`
+    : invocation.spell.name;
+}
+
 function directSpellProcedurePresentationText(
   state: BattleState,
   context: BattleRuntimeContext,
@@ -1387,8 +1894,9 @@ function directSpellProcedurePresentationText(
     }
   >,
 ): { readonly label: string; readonly summary: string } | undefined {
+  const spellName = selectedSpellPresentationName(invocation);
   if (subject.tag === "actionSpell" && subject.mode.tag === "ready") {
-    const label = `Ready ${invocation.spell.name}`;
+    const label = `Ready ${spellName}`;
     return {
       label,
       summary: `${label} for ${readiedSpellTriggerPresentationName(subject.mode.trigger)}.`,
@@ -1399,7 +1907,7 @@ function directSpellProcedurePresentationText(
       invocation.operation === "repositionAndAttack") ||
     invocation.procedure === "spellCreatedHeldObjectAttack"
   ) {
-    const label = `${invocation.spell.name} attack`;
+    const label = `${spellName} attack`;
     return { label, summary: `Make the ${label}.` };
   }
   if (invocation.procedure === "spellHostedWeaponAttack") {
@@ -1411,25 +1919,25 @@ function directSpellProcedurePresentationText(
     );
     if (Result.isFailure(weaponName)) return undefined;
     return {
-      label: `${invocation.spell.name} (${weaponName.success})`,
-      summary: `Cast ${invocation.spell.name} as a cantrip using ${weaponName.success}.`,
+      label: `${spellName} (${weaponName.success})`,
+      summary: `Cast ${spellName} as a cantrip using ${weaponName.success}.`,
     };
   }
   if (invocation.procedure === "spellCreatedHeldObjectReEvoke") {
-    const label = `Re-evoke ${invocation.spell.name}`;
+    const label = `Re-evoke ${spellName}`;
     return { label, summary: `${label}.` };
   }
   if (
     invocation.procedure === "markedDamageRider" &&
     invocation.action === "transfer"
   ) {
-    const label = `Transfer ${invocation.spell.name}`;
+    const label = `Transfer ${spellName}`;
     return { label, summary: `${label} to a new target.` };
   }
   if (subject.tag === "bonusActionDashSpell") {
     return {
-      label: invocation.spell.name,
-      summary: `Use ${invocation.spell.name} and Dash.`,
+      label: spellName,
+      summary: `Use ${spellName} and Dash.`,
     };
   }
   if (subject.metamagic !== undefined) {
@@ -1437,13 +1945,13 @@ function directSpellProcedurePresentationText(
       .map(metamagicSelectionPresentationName)
       .join(" and ");
     return {
-      label: `${invocation.spell.name} — ${metamagic}`,
-      summary: `Use ${invocation.spell.name} with ${metamagic}.`,
+      label: `${spellName} — ${metamagic}`,
+      summary: `Use ${spellName} with ${metamagic}.`,
     };
   }
   return {
-    label: invocation.spell.name,
-    summary: `Use ${invocation.spell.name}.`,
+    label: spellName,
+    summary: `Use ${spellName}.`,
   };
 }
 
@@ -1547,10 +2055,13 @@ function spellPresentationSourceForProcedure(
     ?.spellPresentationSources.filter(
       (source) =>
         source.procedureRef ===
-          (execution.procedure === "spatialMeleeSpellAttackProxy" &&
-          execution.operation === "repositionAndAttack"
-            ? execution.activeEffect.sourceProcedureRef
-            : procedureRef) &&
+          (execution.procedure === "movableLightManifestation" &&
+          execution.operation === "reposition"
+            ? execution.sourceManifestationProcedureRef
+            : execution.procedure === "spatialMeleeSpellAttackProxy" &&
+                execution.operation === "repositionAndAttack"
+              ? execution.activeEffect.sourceProcedureRef
+              : procedureRef) &&
         source.invocation.procedure === execution.procedure,
     );
   return matches?.length === 1 ? matches[0] : undefined;
@@ -1589,17 +2100,31 @@ export function battleSelectedSpellInvocationForProcedure(
   );
 }
 
+function selectedEffectContinuation(
+  execution: BattleSpellProcedureExecution | undefined,
+) {
+  if (execution === undefined) return undefined;
+  switch (execution.procedure) {
+    case "spatialMeleeSpellAttackProxy":
+      return execution.operation === "repositionAndAttack"
+        ? execution
+        : undefined;
+    case "movableLightManifestation":
+      return execution.operation === "reposition" ? execution : undefined;
+  }
+  return undefined;
+}
+
 function directSpellPresentationInvocation(
   actor: BattleCreatureState | undefined,
   direct: NonNullable<ReturnType<typeof spellPresentationSourceForProcedure>>,
   procedureRef: BattleProcedureExecutionRef,
 ): AuthoredSelectedSpellInvocation | undefined {
   if (actor?.origin.kind === "statBlock") {
-    const execution = creatureSpellProcedure(actor, procedureRef);
-    if (
-      execution?.procedure === "spatialMeleeSpellAttackProxy" &&
-      execution.operation === "repositionAndAttack"
-    ) {
+    const execution = selectedEffectContinuation(
+      creatureSpellProcedure(actor, procedureRef),
+    );
+    if (execution !== undefined) {
       const candidate = {
         ...execution,
         spell: direct.invocation.spell,

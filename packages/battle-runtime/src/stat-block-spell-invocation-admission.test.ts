@@ -1222,3 +1222,51 @@ it.each(["coordinate", "continuation"] as const)(
     expect(actor.origin.execution).toBe(before);
   },
 );
+
+it("reports an unowned fixed condition duration as unsupported for a stat block", async () => {
+  const { default: sunburstInput } =
+    await import("../../surface/content/sunburst.json");
+  const { decodeSpellRecordSync } = await import("@dnd/surface/surface/schema");
+  const spell = decodeSpellRecordSync(sunburstInput);
+  const unitCatalog: UnitCatalog = {
+    getUnit: (id) =>
+      id === spell.id ? Option.some(spell) : unitLibrary.getUnit(id),
+    listUnits: () => [...unitLibrary.listUnits(), spell],
+    requireUnit: (id) =>
+      id === spell.id ? spell : unitLibrary.requireUnit(id),
+  };
+  const entry = syntheticSpellcastingProcedureEntry({
+    unrestrictedSpellId: spell.id,
+  });
+  const record = casterRecord();
+  const casterId = combatantId("fixed-condition-duration-caster");
+  const started = startBattle({
+    battleId: battleId("fixed-condition-duration"),
+    combatants: [
+      {
+        ...statBlockCreatureInit({
+          combatantId: casterId,
+          statBlock: {
+            ...record,
+            statBlock: { ...record.statBlock, actions: [entry] },
+          },
+          initiative: 20,
+        }),
+        unitCatalog,
+      },
+    ],
+  });
+  if (Result.isFailure(started)) throw new Error("Expected admitted actor");
+  const actor = started.success.state.combatants.get(casterId);
+  if (actor?.origin.kind !== "statBlock")
+    throw new Error("Expected Stat Block actor");
+  const binding = actor.origin.execution.procedureBindings.find(
+    (candidate) => candidate.procedure.kind === "spellcasting",
+  );
+  if (binding?.procedure.kind !== "spellcasting")
+    throw new Error("Expected spellcasting binding");
+  expect(binding.procedure.groups[0].invocations[0].dispatch).toEqual({
+    kind: "unsupported",
+    reason: "unsupportedProfile",
+  });
+});

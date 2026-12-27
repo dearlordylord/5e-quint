@@ -43,6 +43,7 @@ import { battleSpellExecutionSourceFromAdmission } from "./battle-state-executio
 import { spellProcedureExecution } from "./spell-procedure-execution-admission.ts";
 import {
   isStatBlockSpellCastProcedureExecution,
+  statBlockSpellChildSelector,
   type StatBlockSpellInvocationDispatch,
 } from "./stat-block-spell-invocation-dispatch.ts";
 import {
@@ -89,6 +90,9 @@ function notBattleOwnedUnsupportedReason(
           Match.whenOr(
             "saveCoverBenefit",
             "autoFailIfTarget",
+            "conditionDuration",
+            "visibleRepositionDestination",
+            "relativeCreatureOrObjectTarget",
             () => "unsupportedProfile" as const,
           ),
           Match.exhaustive,
@@ -319,7 +323,7 @@ export function admitSelectedStatBlockSpellInvocation(input: {
           if (!isStatBlockSpellCastProcedureExecution(facts)) return [];
           const procedureRef = statBlockSpellInvocationProcedureRef(
             selection.ref,
-            facts.procedure,
+            statBlockSpellChildSelector(facts),
           );
           return [
             {

@@ -1,0 +1,14 @@
+grant 2 srd-barbed-devil
+grant 3 srd-oni
+grapple 2
+d20 1
+end
+end
+dice 6
+end
+attack 3
+d20 20
+dice 12
+end
+end
+end

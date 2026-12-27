@@ -1,0 +1,53 @@
+{
+ "about": "A spell with a slot that heals somebody else heals the Cleric by 2 and the level of the slot. Healing itself does not.",
+ "roster": [
+  {
+   "id": "cleric",
+   "sheet": "caster-cleric",
+   "init": 25,
+   "hp": 20,
+   "team": "party",
+   "with": {
+    "content": true,
+    "spells": [
+     "cure-wounds"
+    ],
+    "cantrips": [],
+    "subclass": "cleric_life_domain",
+    "features": [
+     "disciple-of-life",
+     "blessed-healer"
+    ],
+    "uses": {}
+   }
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 15,
+   "hp": 10,
+   "team": "party"
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 5,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "cure-wounds/2 fighter",
+   "dice 1 1 1 1",
+   "blessed-healer/2"
+  ],
+  "end",
+  "end",
+  "end",
+  [
+   "cure-wounds cleric",
+   "dice 1 1"
+  ],
+  "end"
+ ]
+}

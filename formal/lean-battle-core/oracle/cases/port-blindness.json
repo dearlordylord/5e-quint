@@ -1,0 +1,9 @@
+{
+ "about": "Blinded by choice, with a save at the end of each turn. A slot more is a target more.",
+ "roster": [
+  {"id": "wizard", "sheet": "caster-wizard", "init": 25, "with": {"spells": ["blindness-deafness"], "cantrips": []}},
+  {"id": "giant", "sheet": "srd-ogre", "init": 5},
+  {"id": "frost", "sheet": "srd-frost-giant", "init": 4}
+ ],
+ "inputs": [["blindness-deafness/blinded giant", "d20 2"], "end", "greatclub wizard", "d20 3 19", "end", "d20 2", "end", ["blindness-deafness/deafened/3 giant frost", "d20 2", "d20 2"], "end", "end", "d20 20", "d20 19", "end", "d20 19", "end"]
+}

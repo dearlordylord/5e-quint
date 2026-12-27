@@ -1,0 +1,36 @@
+{
+ "about": "Four attacks for one action, not five.",
+ "roster": [
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 25,
+   "with": {
+    "content": true,
+    "level": 20,
+    "maxHp": 164,
+    "features": [
+     "three-extra-attacks"
+    ],
+    "uses": {}
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 5
+  }
+ ],
+ "inputs": [
+  "attack ogre",
+  "d20 1",
+  "attack-again ogre",
+  "d20 1",
+  "attack-again ogre",
+  "d20 1",
+  "attack-again ogre",
+  "d20 1",
+  "attack-again ogre",
+  "end"
+ ]
+}

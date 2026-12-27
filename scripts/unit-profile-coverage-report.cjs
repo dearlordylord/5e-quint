@@ -7,6 +7,7 @@ const {
   hasVariantMagicMechanics,
 } = require("./unit-profile-coverage-discovery.cjs");
 const { fail } = require("./unit-profile-coverage-io.cjs");
+const { renderTablePlays } = require("./table-plays.cjs");
 const {
   buildRulesKernelProfileJoin,
   buildRulesKernelSupportedUnitJoin,
@@ -632,6 +633,7 @@ function buildMatrix(
     profiles,
     unitClaims,
     unitEvidence,
+    tablePlays = [],
     taskClaims,
     rulesKernelObligations,
     rulesKernelProfileObligations,
@@ -654,6 +656,9 @@ function buildMatrix(
     unitClaims.map((claim) => [claim.unitId, claim]),
   );
   const evidenceByUnit = groupUnitEvidence(unitEvidence);
+  const tablePlaysByUnit = new Map(
+    tablePlays.map(({ unitId, ...plays }) => [unitId, plays]),
+  );
   const installedSourcePaths = new Set(
     inventory.map((unit) => unit.sourceRecordPath),
   );
@@ -678,6 +683,7 @@ function buildMatrix(
         authoredSurfaceDuplicateIdCount:
           authoredUnitIdCounts.get(unit.unitId) ?? undefined,
         claim: claim?.claim,
+        tablePlays: tablePlaysByUnit.get(unit.unitId),
         profiles: claimProfiles(claim?.claim, profileMap),
         evidence: (evidenceByUnit.get(unit.unitId) ?? []).map(
           (row) => row.evidence,
@@ -709,6 +715,7 @@ function buildMatrix(
             authoredSurfaceDuplicateIdCount:
               authoredUnitIdCounts.get(unit.unitId) ?? undefined,
             claim: claim?.claim,
+            tablePlays: tablePlaysByUnit.get(unit.unitId),
             profiles: claimProfiles(claim?.claim, profileMap),
             evidence: (evidenceByUnit.get(unit.unitId) ?? []).map(
               (row) => row.evidence,
@@ -1041,6 +1048,8 @@ function renderReport(
     ...coverageMetricDefinitions.map((definition) =>
       renderMetric(definition, matrix.metrics[definition.key]),
     ),
+    "",
+    ...renderTablePlays(matrix.units),
     "",
     "## Unit Group Denominator Audit",
     "",

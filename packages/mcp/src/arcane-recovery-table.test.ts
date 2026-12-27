@@ -13,7 +13,7 @@ import {
   testCharacterId,
   type JsonObject,
 } from "../test-support/mcp-acceptance-scenarios.ts";
-import { openAct } from "./battle-surface-client.test-support.ts";
+import { callForJson, openAct } from "./battle-surface-client.test-support.ts";
 import { MCP_TOOL_SURFACES, type McpToolSurface } from "./mcp-tool-surface.ts";
 import { createDndMcpProtocolServer } from "./protocol-server.ts";
 
@@ -82,10 +82,10 @@ async function castMagicMissileInBattle(
       },
     ],
   });
+  const session = { playSessionId: await playSessionId(client) };
   const cast = await openAct(
     surface,
-    client,
-    await playSessionId(client),
+    (name, args) => callForJson(client, name, { ...session, ...args }),
     "Magic Missile",
   );
   const { casterId, sourceProcedureRef } = Schema.decodeUnknownSync(

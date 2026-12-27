@@ -2553,7 +2553,8 @@ test("blocks worn Wild Shape weapon use when form limbs cannot handle objects", 
   ).toBe(false);
 });
 
-test("retains Shillelagh only while Wild Shape can keep holding its worn Quarterstaff", () => {
+/** A Druid whose Quarterstaff has Shillelagh, with its Bonus Action again. */
+function druidWithShillelagh(): BattleState {
   const selectedLoadout = {
     weapon: {
       itemId: battleObjectId("main:weapon_quarterstaff"),
@@ -2574,62 +2575,115 @@ test("retains Shillelagh only while Wild Shape can keep holding its worn Quarter
     session,
     spellId: shillelaghUnitId,
   });
-  const enchanted = requireResolved(
-    resolveBattleSubject({
-      state: session.state,
-      subject: shillelaghAct.subject,
-      fills: [],
-    }),
-  ).state;
-  const readyToShape = restoreBonusAction(enchanted);
+  return restoreBonusAction(
+    requireResolved(
+      resolveBattleSubject({
+        state: session.state,
+        subject: shillelaghAct.subject,
+        fills: [],
+      }),
+    ).state,
+  );
+}
 
-  for (const disposition of ["worn", "merges", "falls"] as const) {
-    const subject = wildShapeSubject(readyToShape, {
-      action: "assumeForm",
-      formStatBlockId: ridingHorseId,
-    });
-    const needsDisposition = resolveDruidWildShape(readyToShape, subject);
-    if (needsDisposition.tag !== "needsHoles") {
-      throw new Error("Expected Wild Shape equipment disposition hole.");
-    }
-    const dispositionHole = requireWildShapeEquipmentDispositionHole(
-      battleResolutionHolesForTest(needsDisposition),
-    );
-    const mainWeapon = dispositionHole.candidates.find(
-      (candidate) => candidate.kind === "mainWeapon",
-    );
-    if (mainWeapon === undefined) {
-      throw new Error("Expected Quarterstaff disposition candidate.");
-    }
-    const shaped = requireResolved(
-      resolveDruidWildShape(readyToShape, subject, [
-        wildShapeDispositionFill(dispositionHole, [
-          disposition === "worn"
+/** The Druid takes its form, and the table says what becomes of its Quarterstaff. */
+function shapedWithQuarterstaff(
+  readyToShape: BattleState,
+  disposition: "worn" | "merges" | "falls",
+): BattleState {
+  const subject = wildShapeSubject(readyToShape, {
+    action: "assumeForm",
+    formStatBlockId: ridingHorseId,
+  });
+  const needsDisposition = resolveDruidWildShape(readyToShape, subject);
+  if (needsDisposition.tag !== "needsHoles") {
+    throw new Error("Expected Wild Shape equipment disposition hole.");
+  }
+  const dispositionHole = requireWildShapeEquipmentDispositionHole(
+    battleResolutionHolesForTest(needsDisposition),
+  );
+  const mainWeapon = dispositionHole.candidates.find(
+    (candidate) => candidate.kind === "mainWeapon",
+  );
+  if (mainWeapon === undefined) {
+    throw new Error("Expected Quarterstaff disposition candidate.");
+  }
+  return requireResolved(
+    resolveDruidWildShape(readyToShape, subject, [
+      wildShapeDispositionFill(dispositionHole, [
+        disposition === "worn"
+          ? {
+              item: mainWeapon,
+              disposition,
+              practicality: { kind: "practicalToWear" },
+            }
+          : disposition === "falls"
             ? {
                 item: mainWeapon,
                 disposition,
-                practicality: { kind: "practicalToWear" },
+                fallInActorSpace: {
+                  kind: "actorSpace",
+                  positionId: druidGroundPositionId,
+                },
               }
-            : disposition === "falls"
-              ? {
-                  item: mainWeapon,
-                  disposition,
-                  fallInActorSpace: {
-                    kind: "actorSpace",
-                    positionId: druidGroundPositionId,
-                  },
-                }
-              : { item: mainWeapon, disposition },
-        ]),
+            : { item: mainWeapon, disposition },
       ]),
-    );
+    ]),
+  ).state;
+}
 
+test("retains Shillelagh only while Wild Shape can keep holding its worn Quarterstaff", () => {
+  const readyToShape = druidWithShillelagh();
+
+  for (const disposition of ["worn", "merges", "falls"] as const) {
     expect(
-      requireCharacter(shaped.state, druidId).activeEffects.some(
+      requireCharacter(
+        shapedWithQuarterstaff(readyToShape, disposition),
+        druidId,
+      ).activeEffects.some(
         (effect) => effect.kind === "spellWeaponAttackOverride",
       ),
     ).toBe(disposition === "worn");
   }
+});
+
+test("a walk past a Wild Shape form that holds a Quarterstaff with Shillelagh provokes each of its attacks once", () => {
+  const goblinTurn = requireResolved(
+    endTurn({
+      state: shapedWithQuarterstaff(druidWithShillelagh(), "worn"),
+      actorId: druidId,
+    }),
+  ).state;
+  const subject = {
+    tag: "runtimeCommand",
+    actorId: goblinId,
+    command: "move",
+  } as const;
+  const movement = requireHole(
+    resolveBattleSubject({ state: goblinTurn, subject, fills: [] }),
+    "movement",
+  );
+  if (movement.kind !== "movement") throw new Error("Expected the walk.");
+  const walked = resolveBattleSubject({
+    state: goblinTurn,
+    subject,
+    fills: [
+      movementFill(movement, {
+        distanceFeet: 10,
+        provokedOpportunityAttacks: [
+          { reactorId: druidId, distanceFeet: movementFeet(5) },
+        ],
+      }),
+    ],
+  });
+  if (walked.tag !== "needsHoles") throw new Error(JSON.stringify(walked));
+  const offered = battleFrontierInterruptDecisionForState(
+    walked.state,
+  )?.choices.map((choice) => JSON.stringify(choice));
+  // The Quarterstaff deals Force or Bludgeoning damage. The Hooves and the
+  // Unarmed Strike are the form's.
+  expect(offered).toHaveLength(5);
+  expect(new Set(offered).size).toBe(5);
 });
 
 test("projects practical worn Wild Shape armor into the effective loadout", () => {

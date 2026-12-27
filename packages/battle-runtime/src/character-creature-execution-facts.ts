@@ -6,7 +6,7 @@ import type {
   PositiveInteger,
   WeaponGrip,
 } from "@dnd/shared/types";
-import type { UnitId } from "@dnd/shared/game-facts";
+import type { ClassName, UnitId } from "@dnd/shared/game-facts";
 import type {
   ArmorMagic,
   HeldArmorMagic,
@@ -18,6 +18,7 @@ import {
 import type {
   Ability,
   SixAbilityScores,
+  Size,
   Skill,
 } from "@dnd/surface/surface/types";
 import type { BattleObjectId } from "./identity.ts";
@@ -34,6 +35,37 @@ export type CharacterBattleInvocationFeature =
   | {
       readonly tag: "normalSightInTheDark";
       readonly rangeFeet: PositiveInteger;
+    }
+  /**
+   * Adds the ability's modifier to the damage rolls of one cantrip cast as a
+   * spell of the class (Agonizing Blast).
+   */
+  | {
+      readonly tag: "cantripDamageAbilityModifier";
+      readonly className: ClassName;
+      readonly spellId: UnitId;
+      readonly ability: Ability;
+    }
+  /**
+   * Increases the range of one cantrip cast as a spell of the class by this
+   * many feet for each level in the class (Eldritch Spear).
+   */
+  | {
+      readonly tag: "cantripRangeIncreasePerClassLevel";
+      readonly className: ClassName;
+      readonly spellId: UnitId;
+      readonly feetPerClassLevel: PositiveInteger;
+    }
+  /**
+   * Lets a hit of one cantrip cast as a spell of the class push a creature of
+   * at most this size up to this many feet straight away (Repelling Blast).
+   */
+  | {
+      readonly tag: "cantripHitPush";
+      readonly className: ClassName;
+      readonly spellId: UnitId;
+      readonly largestTargetSize: Size;
+      readonly upToFeet: PositiveInteger;
     };
 
 export type CharacterBattleLoadoutRef = {

@@ -1,0 +1,9 @@
+{
+  "about": "A dying creature is attacked with Advantage. A hit is a Critical Hit and two failed death saves.",
+  "roster": [
+    {"id": "goblin", "sheet": "goblin", "init": 25},
+    {"id": "fighter", "sheet": "fighter1", "init": 20, "hp": 1},
+    {"id": "cleric", "sheet": "cleric3", "init": 18}
+  ],
+  "inputs": ["attack fighter", "d20 15", "dice 3", "end", "d20 12", "end", "attack fighter", "d20 12 13", "dice 1 1 1 1", "end", "d20 5", "end", "end"]
+}

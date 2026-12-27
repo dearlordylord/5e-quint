@@ -64,6 +64,62 @@ through the production catalog/support boundary (or the Classic policy fixture
 boundary); identity replay must use production entrypoints and compare
 QCORE-observable projections. QNT parity remains a separate claim.
 
+### Played by the table
+
+A supported claim also needs a play, as
+[CONTRIBUTING.md](../../CONTRIBUTING.md#when-a-capability-is-ready) defines it.
+`plays/` holds what the tests in `packages/mcp` played. The tests write these
+files, so don't edit them. Vitest compares them with each run.
+
+- **An act** names its record in the tools' own answer. It counts once the act is
+  over and `end_battle` has succeeded, in a battle that `start_battle` began. A
+  spell that is only readied doesn't count.
+- **A record without an act**, such as a Resistance or a Reaction that only
+  changes a roll or damage, shows as a difference: the test plays the same thing
+  with the record's effect and without it, and hands both outcomes to `shows`.
+- **A game that a test prepared past the tools**, with a ready battle or sheet,
+  counts for nothing. `Table.deal` tells the recorder so. A test with a client of
+  its own has to call `prepared`, and the check asks for it where the test names
+  the `sessionStore`.
+- **An act that needed a volunteered fact** isn't played. The test says so with
+  `volunteered`, which drops the record's plays in that battle so far.
+- **Every profile of the claim needs a play** where it has its consequence: in
+  battle, on the sheet, or in both when a battle reads it from the sheet.
+  `placesOf` in `scripts/table-plays.cjs` decides which. Where a claim has several
+  profiles in one place, the test names those that were played, with `actPlayed`
+  for an act and `profileIds` for a difference.
+- **Both tool surfaces** have to play it.
+
+A review has to read what the recorder can't know:
+
+- whether an act did what the rule says, and whether the table volunteered a
+  fact: a spell that was countered counts too
+- the record and the profiles that a test names by hand, and the two outcomes that
+  it hands to `shows`: they have to come from the tools' answers
+- the mechanics inside one profile: one use of Monk's Focus settles its profile,
+  though the feature has three
+- a played `profile-subset-supported` claim that grows to the whole record: the
+  check asks for no new play
+
+To put a test file's plays on record, end it with
+`playsGoOnRecord(import.meta.filename)` and run
+`pnpm exec vitest run src/<file>.test.ts -u` in `packages/mcp`. A file with a test
+that is skipped or has to fail can't go on record.
+[mcp-rest-choice-resistances.test.ts](../../packages/mcp/src/mcp-rest-choice-resistances.test.ts)
+plays created characters, with an act and with records that show as a difference.
+
+`plays-owed.json` has one line for each part of a claim that lacks a play. No play
+on record doesn't mean that the part fails: a test may play it and not record it.
+The list only shrinks, since the check compares it with the merge base, so fetch
+master first. A profile
+that joins a claim is new and needs a play, and so does an owed subset claim that
+grows to the whole record. Authors of PRs that were open before
+#1358 landed don't owe a play: whoever integrates such a PR adds it. After a play is on record,
+`node scripts/unit-profile-coverage-check.cjs --write` takes its lines off.
+
+Scenarios in `mcp-scenario-evidence.json` cover flows. They don't stand for a
+record, so the ultra-golden gate counts both.
+
 Profile-subset claims may also classify selected-identity expectations for
 their deferred mechanics. Use the validator's deferred-mechanics not-applicable disposition only when the deferred mechanics are closed at a non-runtime,
 table-owned, later-level, or other explicit boundary that has no production
@@ -71,6 +127,21 @@ entrypoint where selected Unit identity could be replayed. This classification
 does not satisfy the replay witness for the supported runtime portion of the
 Unit; it only prevents the closed deferred portion from being mistaken for a
 missing witness.
+
+A `selected-identity-replay` owner is an ordinary test that default `pnpm test`
+runs. The [lane check](../../scripts/selected-identity-evidence-lane.cjs) asks
+Vitest which files that is, and rejects a disabled test. The owner writes its
+expected values out as literals, test constants or test helpers that return them,
+because a value that comes from the function under test always matches. The
+[expectation check](../../scripts/selected-identity-expectations.cjs) rejects an
+expected or initial value that code computes, and a replay table whose expected
+values no `toEqual` or `toStrictEqual` reads; its first comment states its limits.
+An expected or initial value may use a constant imported from production code
+only when the constant's name, or the member read from it, ends in `Id` or `Kind`;
+write any other value as a literal, even when test support re-exports it.
+Some owners are still
+`.mbt.test.ts` files with a Quint replay. The check accepts them until
+[#1440](https://github.com/dearlordylord/5e-quint/issues/1440) moves the last one.
 
 ## Classic Non-SRD Authoring Lane
 
@@ -112,7 +183,7 @@ RAW scope
 ```
 
 The MCP scenario is always required, as
-[When A Capability Is Ready](../../ARCHITECTURE.md#when-a-capability-is-ready)
+[When A Capability Is Ready](../../CONTRIBUTING.md#when-a-capability-is-ready)
 says. A supported claim without one, whole or subset, is not ready. Claims that
 predate this rule and lack the scenario are debt, not a precedent.
 

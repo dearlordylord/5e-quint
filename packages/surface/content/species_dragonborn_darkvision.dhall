@@ -14,7 +14,7 @@ let darkvision =
       , species = "dragonborn"
       , provenance =
           { kind = "srd-5.2.1"
-          , section = "character-origins.md#Dragonborn"
+          , section = "character-origins.md:158"
           }
 
       , mechanics =

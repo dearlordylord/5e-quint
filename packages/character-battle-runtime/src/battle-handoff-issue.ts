@@ -8,7 +8,7 @@ import {
   type CombatantId,
 } from "@dnd/battle-runtime";
 import type { CharacterSheetIssue } from "@dnd/character-sheet-runtime";
-import type { ReadonlyNonEmptyArray, SpellSlotLevel } from "@dnd/shared/types";
+import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { StatBlockId } from "@dnd/shared/game-facts";
 import type {
   SpawnedCompanionNormalFormRef,
@@ -75,10 +75,6 @@ export type CharacterSheetBattleHandoffFact =
   | {
       readonly handoffReason: "combatantMissing";
       readonly combatantId: CombatantId;
-    }
-  | {
-      readonly handoffReason: "spellSlotSourceAmbiguous";
-      readonly spellLevel: SpellSlotLevel;
     }
   | ({
       readonly handoffReason: "battleInitialization";

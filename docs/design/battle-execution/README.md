@@ -1,0 +1,709 @@
+# How does an action continue after a Reaction?
+
+## Resume the design session
+
+[Issue #1349](https://github.com/dearlordylord/5e-quint/issues/1349) began with Reactions. The goal grew broader. **Core procedures should be able to call one another without knowing how execution pauses, persists or resumes.** The execution mechanism should know nothing about D&D Reactions.
+
+**Where we stopped.** The [Orb experiment](#what-survives-the-leap-to-f) worked with existing Surface data. Adding Uncanny Dodge changed shared attack handling and left both spell interpreters alone. [What makes a good design?](#what-makes-a-good-design) asks whether that separation holds when the next rule arrives.
+
+**Next step.** Follow the [migration plan and current frontier](migration.md#current-frontier). First map a paid Vampiric Touch hit interrupted by a readied Ray. Can the new caller resume after the existing child returns without charging the slot twice? Consult the [draft criteria](https://github.com/dearlordylord/5e-quint/issues/1661) from the outset. Calibrate them after two production migrations.
+
+### What we agreed to require
+
+These constraints guide the design session. [ADR 0009](../../adr/0009-battle-continuation-checkpoints-and-frontiers.md) and [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md) still govern the current engine.
+
+- [Surface expresses each Unit's specific rules](#what-does-each-layer-need-to-know). Core owns shared procedures and decides when to read facts, apply consequences and offer Reactions.
+- Procedures compose at any depth the rules permit. A rule cannot inspect or rewrite another call's stack, position or recovery history.
+- [The procedure that needs an external fact asks for it](#who-checks-visibility-for-hellish-rebuke-and-what-goes-in-the-log). The table chooses how creatures move and reports relevant events. Early answers stay invisible until requested and accepted.
+- Battle Runtime owns accepted answers, their order and committed costs. We can redesign execution throughout Battle Runtime and restrict the authoring language when a restriction buys a specific guarantee.
+
+### What a restart must preserve
+
+For a procedure `P` starting in world `S`, let `A` be the answers up to a question and `B` the subsequent inputs, including rejected attempts and retries. Give both runs the same external observations.
+
+```text
+execute(P, S, A ++ B) ≡ resume(save(execute(P, S, A)), B)
+```
+
+At every step the table must see the same questions in the same order, available choices, chances to correct errors, battle state, resource use and future possibilities. Apply the law again at any later question. Execution must be deterministic given complete inputs. [Choosing a replay root](#where-should-replay-begin) matters only if the implementation replays.
+
+### What the evidence supports
+
+Our working hypothesis is that ordinary nested calls, typed game values, controlled world changes and questions to the table suffice. The [eight rule sketches](#what-did-the-eight-rules-require) found no counterexample. The [VM probe](#what-did-a-new-process-restore) shows that a nested call can return after a restart. It leaves the full battle scenario unverified.
+
+### What still needs a decision
+
+The production interface and storage mechanism remain open. [Replay matched continuous play](#what-did-replay-reproduce) in a simplified world. See the [Effect and handler findings and the outstanding question about BattleState](#what-the-study-left-open). Keep these questions from #1349 on the agenda.
+
+- Which mistakes can types, language restrictions or lint prevent, especially reading a stale battle or accepting an answer for the wrong occurrence?
+- What does a saved battle contain? Can MCP restore an open Reaction and reject a bad answer without losing progress?
+- What should Quint model about pending calls and accepted answers? [The comparison in #1344](https://github.com/dearlordylord/5e-quint/pull/1344) remains useful under any architecture. Existing [replay projections](../../../packages/battle-runtime/battle-runtime-replay-equivalence.qnt) take target HP as an input, so they cannot independently establish that damage happened exactly once.
+- What evidence would stop the experiment? If we proceed, how can we replace the old paths while other features change the same files, and when can we remove them?
+
+## Find a worked example
+
+A Reaction can change the conditions under which an action began. The engine has to remember what happened and use the new conditions for the steps ahead. In the historical example below, a turn went wrong even though the caster declined the Reaction and nobody closed the game.
+
+| If you're looking for…                                         | Start here                                                                                                                                                              |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Command: Flee, `staleSubject`, or the save after fleeing       | [Why the answer is rejected](#why-does-the-engine-reject-an-answer-to-its-own-question) and [why restart matters](#why-restart-the-game)                                |
+| Hellish Rebuke missing after a new source of damage, #1338     | [Who checks visibility](#who-checks-visibility-for-hellish-rebuke-and-what-goes-in-the-log) and [where replay begins](#where-should-replay-begin)                       |
+| Readied actions, movement, or a held spell                     | [When the trigger finishes](#when-does-a-readied-action-run) and [what survives the Ready action](#what-remains-after-the-ready-action-ends)                            |
+| Counterspell against Counterspell and which slots are spent    | [Expected outcomes](#nested-counterspell) and [what dquickts restored](#what-did-a-new-process-restore)                                                                 |
+| Content authorship, Dhall, licensed Units                      | [When is a Dhall edit enough?](procedures.md#who-authors-content)                                                                                                       |
+| Vertical calls, horizontal rules, Find Familiar outside battle | [Which direction does a rule extend?](procedures.md#which-direction-does-a-rule-extend)                                                                                 |
+| Required arguments, capabilities, a spell seeing the wrong hit | [What the caller supplies](procedures.md#how-does-a-procedure-require-its-arguments) and [the five observations](procedures.md#why-should-the-trace-be-a-null-b-null-a) |
+| Effect.ts, generators, invalid answers                         | [Live execution probes](procedures.md#what-did-effect-and-the-generator-actually-buy)                                                                                   |
+| Applicative, selective and monadic composition, optics         | [When to read HP](procedures.md#which-branches-can-we-inspect-before-play)                                                                                              |
+| Chromatic Orb, DAG, Trace, shared hole names                   | [Which orb can leap?](procedures.md#which-orb-can-leap)                                                                                                                 |
+| Missing Elementals damage, delayed Rebuke, #1659, #1660        | [The leap to F](#what-survives-the-leap-to-f)                                                                                                                           |
+| Design criteria, Uncanny Dodge, stale choices                  | [Extension test](#what-did-adding-uncanny-dodge-cost) and [limits on authority](#which-mistakes-can-a-rule-make)                                                        |
+| How to write Core procedures                                   | [Ideas that work together](#which-ideas-work-together) and [open questions](#what-the-study-left-open)                                                                  |
+
+This design rationale records the investigation in [#1349](https://github.com/dearlordylord/5e-quint/issues/1349). The examples describe the linked revisions. For the current protocol, see [Battle Runtime](../../../packages/battle-runtime/README.md), [ADR 0009](../../adr/0009-battle-continuation-checkpoints-and-frontiers.md) and [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md).
+
+## What makes a good design?
+
+**Add a source of extra damage that existing Surface constructs already express. Which attack procedures must change?** The target is zero. An ordinary attack, an [Opportunity Attack][rule-opportunity-attack], each [Scorching Ray][rule-scorching-ray], each [Chromatic Orb][rule-orb] hit and every other supported attack should pick it up whenever it qualifies. An ineligible attack should ask no extra questions. Try this with all Reactions declined. A missing bonus already exposes a problem with how rules find one another.
+
+This is a proposed test for the design. The prototype exercised Orb. It didn't establish coverage across those attack paths.
+
+| Change or mistake                             | What to look for                                                                                                                                                                             |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Describe a new Unit using supported mechanics | [A Dhall edit suffices](procedures.md#who-authors-content). The construct should also exclude impossible uses, such as requiring an attack hit on falling damage.                            |
+| Add a new kind of interaction                 | Core may need a new decision point. Check which unrelated rules the developer had to understand or edit. [Uncanny Dodge](#what-did-adding-uncanny-dodge-cost) tested this independently.     |
+| Call another procedure                        | Pass the action down and return the game result the caller needs. Orb can make an attack and inspect its own dice. It needs no permission to subtract HP, end Concentration or cause a fall. |
+| Pause inside that call                        | The caller keeps its local values. Each rule reads changing facts when it needs them. No rule inspects a parent's stack, guesses which answers were accepted or knows how to restore itself. |
+
+Core can ask for typed contributions to this hit at the point where it resolves damage. The execution mechanism only needs to run the calls. The experiment supplied a list of rules explicitly. Its setup already knew which caster had Elementals active. Whether to maintain a registry or derive applicable rules from the current world remains open.
+
+### What survives the leap to F?
+
+The scratch prototype used the published [Orb][rule-orb] and [Conjure Minor Elementals][rule-elementals] JSON with hand-written TypeScript interpreters, fixed combatants and scripted answers. A already concentrates on level 4 Elementals. B, E and F are 5, 10 and 15 feet from A. Each has AC 15. A spends a level 2 slot on Orb, allowing two leaps, and chooses Thunder once.
+
+```text
+A attacks B (12 + 5 = 17)
+  B spends a Reaction on Shield
+    C spends a Reaction and a level 3 slot on Counterspell
+    B rolls 7 against DC 15 → Shield fails → B keeps the slot
+  17 still hits. Orb [2,2,7,8] + Acid [1,6] → B takes 26
+  Two 2s on Orb → A chooses E
+
+A attacks E (15 + 5 = 20)
+  Orb [3,3,4,6] + Cold [5,8] → E takes 29
+  E sees A and spends a Reaction and a level 1 slot on Hellish Rebuke
+    A fails the Dexterity save (6) → takes 15 fire damage [7,8]
+    A makes a DC 10 Concentration save
+  Two 3s on Orb → A chooses F
+
+A attacks F (13 + 5 = 18)
+  Save  5 → Elementals ended → Thunder [1,2,3,4] alone → 10
+  Save 15 → Choose again → Thunder [1,2,3,4] + Lightning [2,2] → 14
+```
+
+Both endings ran. The first two hits stand in either branch. E can cast [Hellish Rebuke][rule-hellish-rebuke] because E still has a Reaction. B has spent theirs. If C declines Counterspell instead, B spends the Shield slot, AC rises to 20 and the first attack misses. The same miss occurred when C cast Counterspell and B saved with a 16. In that case C still spent the Reaction and slot. No damage or leap question follows.
+
+**Who owns the dice?** With leaps still available, Orb rolled `[1,2,3,4]`. Neither an extra `[5,5]` nor an extra `[4,5]` allowed a leap. The first pair belongs entirely to Elementals. The second would match only across sources. Core applies the combined damage once and returns Orb's own faces.
+
+**Who owns the choice?** The interpreter checked Orb's `same_choice_as` reference and kept Thunder outside the loop. It ran Elementals' `attack_hit` rule afresh on each hit, checking Concentration and range before asking. The existing data supported both readings. The interpreter supplied the timing. [Deriving it once for Trace and execution](procedures.md#is-surface-already-a-dag) remains unproven.
+
+Two findings from inspecting the engine at `825b369ca` explain why this case matters. [#1659](https://github.com/dearlordylord/5e-quint/issues/1659) describes damage events held until the chain ends, too late for Rebuke to change the attack on F. [#1660](https://github.com/dearlordylord/5e-quint/issues/1660) describes Orb collecting curse damage while missing Elementals. Each needs its own product regression test. The trace above comes from the prototype.
+
+### What did adding Uncanny Dodge cost?
+
+An independent agent added [Uncanny Dodge][rule-uncanny-dodge] without editing the Orb or Elementals interpreters. Their source and the original eight scenarios' output stayed byte-for-byte identical. **Core did change.** It needed to ask the defender after confirming a hit and before rolling damage, spend the Reaction there and apply the chosen modification once the total was known. Giving Dodge control of the remaining attack would make it responsible for continuing exactly once and preserving later Reaction opportunities.
+
+| Five additional scripted cases            | Observed result                                                     |
+| ----------------------------------------- | ------------------------------------------------------------------- |
+| E sees A and uses Dodge on a hit worth 17 | E takes 8. The spent Reaction rules out Rebuke. Orb can still leap. |
+| Orb deals 13 and Elementals adds 5        | E takes 9. Rounding each half down separately would give 6 + 2 = 8. |
+| E cannot see A                            | No Dodge question. E takes 17.                                      |
+| E declines Dodge                          | E takes 17 and can then cast Rebuke.                                |
+| A misses                                  | No damage or Reaction spent.                                        |
+
+### Which mistakes can a rule make?
+
+Prefer a construct that excludes the mistake, then a type that rejects it, then a shared runtime check. A separate guard in every rule or a convention developers have to remember needs a concrete justification. This is a working preference for practical limits on authority.
+
+- **TypeScript** gave the extra damage rule no operation to change HP directly, see future answers, inspect Orb's dice or reenter the parent attack.
+- **Runtime** rejected an expired choice operation, a reused question and a contribution from another hit. A type alone can't tell which hit is current.
+- **Still possible** — a provider captured the plain value `cold` in a closure and used it on the next hit without asking. The old operation had expired but the string remained valid. Keep mutable state out of shared providers and test the actual questions across hits. This result alone doesn't justify adding linear types.
+
+### What did replay reproduce?
+
+A separate runner started from the initial world with a JSON copy of the accepted answers at each question. It compared that run with continuous play, then submitted the next valid answer to both. The five scripts covered both Concentration outcomes, a Shield miss and the two extra-dice cases above.
+
+All **65 question positions and five completed runs** matched on the pending question or result, history, HP, Concentration, slots, Reactions and event order. At each question the runner rejected both a null answer and an answer addressed to the next occurrence without changing state, history or the question. The corrected answer still worked. These were fresh executions in one process. They shared the same simplified rules, so a wrong ruling could agree in both.
+
+### Where should implementation start?
+
+The first proposal started with [Brutal Strike and Shield](#why-does-the-attack-procedure-check-for-replay) in the shared weapon attack. That remains a test of whether the procedure can forget about recovery. We moved it later because a failure there could come from either the new execution mechanism or the many rules that share the attack.
+
+The [paid Vampiric Touch test](https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts#L1324-L1487) isolates a smaller question. A Wizard has spent a slot and hit. A readied Ray interrupts. Even if the Wizard loses Concentration, the hit still deals damage and heals the Wizard. Concentration decides whether the Wizard can attack again next turn. Can we remove the [special record of payment](https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-reducer/spells-resolve.ts#L708-L724) without replacing it with another way for the spell to recognize its past?
+
+### Why migrate one procedure at a time?
+
+This Battle Execution Design Rationale (BEDR) records why the plan changed. The [migration plan](migration.md) tracks which paths have actually moved. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) proposes the change to Runtime. Its status determines whether the proposal has been accepted.
+
+A full rewrite would let the two engines drift as contributors add rules. Extending the interrupt stack in place would keep teaching individual rules how to recover. We chose gradual replacement at procedure boundaries (Strangler Fig). A candidate can run in parallel in isolated tests while contributors change the live implementation. Runtime remains the sole owner of the transaction. A single call has one live implementation. Remove the previous path at cutover.
+
+The cost is a temporary boundary inside nested calls. A converted spell may wait for an existing Reaction that calls another converted procedure. If restoring the outer call requires guessing whether the child spent a slot or applying its damage again, stop and move the boundary. The first experiment uses TypeScript generators, typed returns and replay of accepted inputs. The [restoration law](#what-a-restart-must-preserve) still applies if we replace replay.
+
+## Why does the engine reject an answer to its own question?
+
+A creature fails its [Wisdom saving throw][rule-saving-throw] against [Command: Flee][rule-command]. It must spend its next turn moving away from the caster by the fastest available means. The table decides how the creature flees and moves it.
+
+The target is also under an effect the test calls [weakening][weakening-setup]. It imposes [Disadvantage][rule-disadvantage] on [D20 Tests][rule-d20-test] that use Strength. At the end of its turn, the target can end the effect with a successful [DC][rule-difficulty-class] 12 [Constitution saving throw][rule-saving-throw].
+
+[Ray of Enfeeblement][rule-ray-of-enfeeblement] is one example of such an effect. The test sets up part of the effect directly. The spell also subtracts 1d8 from damage rolls, for instance. All we need here is the separate save at the end of the turn.
+
+```text
+Caster's turn
+  Command: Flee → The target fails its Wisdom save.
+                  It must flee on its next turn.
+
+Target's turn
+  Engine → Table   The target must flee. Play out the escape.
+  Table → Engine   The target runs 30 feet, leaving the caster's
+                   reach along the way.
+  Engine → Table   Does the caster attack the fleeing target?
+  Table → Engine   No.
+  Engine           Counts 30 feet of movement and clears the command.
+
+  End of turn
+   └─ Weakening is still in effect.
+       └─ DC 12 Constitution save against weakening
+           ├─ Success → Remove weakening.
+           └─ Failure → Weakening remains.
+```
+
+When the caster declines the [Opportunity Attack][rule-opportunity-attack], the target still has to flee. By the time the save comes due, the target has obeyed the command. The save determines only whether weakening persists.
+
+**Where the turn goes wrong.** The engine [chose Flee for replay][flee-replay] (`replaySubject: fleeAct.subject`). When the save arrives, the engine starts Flee again in a battle where it has already cleared the command.
+
+```text
+The table reports a successful save against weakening.
+ ├─ Expected   Continue the end of the turn → Remove weakening.
+ └─ Observed   Restart Flee → Check whether the command still applies.
+                                Command gone → Reject answer (staleSubject).
+```
+
+The engine never gets to evaluate the save.
+
+This pseudocode shows where execution needs to continue. Each `yield*` waits for a nested procedure to return. The sketch omits the details of the Opportunity Attack.
+
+```ts
+function* flee(command) {
+  yield* askTable("The target must flee. Play out the escape.", command.target);
+  yield* completeCommand(command);
+  yield* endTurn(command.target);
+}
+
+function* endTurn(target) {
+  if (hasWeakening(target)) {
+    const saved = yield* askForConstitutionSave(target, 12); // Wait here.
+    if (saved) removeWeakening(target);
+  }
+  // Resolve the remaining end-of-turn effects.
+}
+```
+
+In this uninterrupted run, both calls are still on the stack when the table answers. The outer call is waiting for the inner one to finish.
+
+```text
+flee          Command fulfilled, waiting for endTurn to return
+ └─ endTurn   Waiting for the save against weakening ← Answer goes here
+```
+
+On a success, `endTurn` removes weakening, resolves the other end-of-turn effects, and returns to `flee`.
+
+The historical test for [#1335](https://github.com/dearlordylord/5e-quint/issues/1335) reproduces the rejection. Follow the [setup for weakening][weakening-setup], [association of the question with Flee][flee-replay], [rejected save][flee-refusal], and [removal of weakening on success][weakening-success].
+
+[The fix for #1335](https://github.com/dearlordylord/5e-quint/commit/5133603f4) kept Flee replay. It preserved the command and the pre-movement state while waiting for the save, so the engine could accept the answer and finish the turn. Replaying Flee failed here because the earlier implementation had already cleared the command.
+
+## What do we want to change?
+
+[Issue #1349](https://github.com/dearlordylord/5e-quint/issues/1349) describes the common cause. After a Reaction, the engine checks earlier steps against a battle that has since changed. In the Command example, the command itself is gone. Developers add special checks to individual rules so the engine can recognize steps it already completed.
+
+**We want rules to call one another without making each procedure reconstruct its own progress.** Flee calls the end-of-turn procedure. It needn't know which effects require saves. The procedure for weakening needn't know why the creature ended its turn.
+
+The engine should deliver each answer to the procedure waiting for it. Can the same mechanism handle Reactions, including a Reaction to a Reaction? D&D rules still determine who can react, when, and what they spend.
+
+### Why restart the game?
+
+A restart tests whether the engine remembers enough about an unfinished action. Compare two runs of the same turn with identical answers.
+
+```text
+Uninterrupted   Ask about weakening → Success → Remove weakening
+With restart    Ask about weakening → Save battle and exit
+                                    → Load battle → Success → Remove weakening
+```
+
+The players and GM should see the same questions in the same order, have the same choices, and get the same chance to correct mistakes. Battle state and resource use should match. This should hold at every question, however often the game is saved. The historical rejection in #1335 needed no save or restart.
+
+## Why does the attack procedure check for replay?
+
+Under [ADR 0006](https://github.com/dearlordylord/5e-quint/blob/60e756bed/docs/adr/0006-battle-runtime-holes-do-not-expose-partial-state.md), the client supplied the answers so far, including Reaction decisions. The engine could run the action again from the beginning with those answers. This is **replay**.
+
+[ADR 0009](https://github.com/dearlordylord/5e-quint/blob/5c8c0e37c/docs/adr/0009-battle-continuation-checkpoints-and-frontiers.md) gave Battle Runtime control over how to continue. Ordinary questions still used replay with accumulated answers. After a Reaction, replay began in a state that already included its consequences.
+
+A level 9 Barbarian uses [Reckless Attack][rule-reckless-attack] and attacks with an axe using Strength. The Barbarian has [Advantage][rule-advantage] and no [Disadvantage][rule-disadvantage]. Before rolling, the player chooses [Brutal Strike][rule-brutal-strike], gives up Advantage on this attack, and rolls one d20 instead of two. A hit deals an extra 1d10 damage and allows the player to choose one Brutal Strike effect.
+
+With bonuses, the attack totals 16 against [Armor Class (AC)][rule-armor-class] 15. The game pauses for the target to decide whether to cast [Shield][rule-shield].
+
+```text
+Settled    The Barbarian chose Brutal Strike. The attack total is 16.
+Pending    Does the target cast Shield?
+            ├─ No  → AC 15 → Hit  → Extra 1d10 and a choice of effect
+            └─ Yes → AC 20 → Miss → No damage or effect
+```
+
+In both branches the Barbarian has already given up Advantage and the attack total stays 16. On a hit, the Barbarian could push the target 15 feet away with [Forceful Blow][rule-brutal-strike].
+
+When the engine reenters the attack procedure, it reaches the roll conditions again. The [attack code](https://github.com/dearlordylord/5e-quint/blob/a910b6815a/packages/battle-runtime/src/battle-reducer/attack-main.ts#L2265-L2365) has two checks for this.
+
+| Check                                      | Why the attack procedure needs it                                       |
+| ------------------------------------------ | ----------------------------------------------------------------------- |
+| `replayingChosenBrutalStrikeRoll`          | Recognize an accepted roll for which the player chose Brutal Strike.    |
+| `attackRollModeWasEstablishedBeforeReplay` | Skip validating the roll mode again if it was settled before the pause. |
+
+The general attack procedure could wait for the Shield decision and compare the same 16 with the new AC. If the engine restores the Brutal Strike choice and the roll, the next feature won't need another check for whether it already happened before the pause.
+
+### Where should replay begin?
+
+If someone checked visibility before the pause, replay might need [a record of that check](https://github.com/dearlordylord/5e-quint/blob/a910b6815a/packages/battle-runtime/src/battle-reducer/subject-continuation-phase.ts#L37-L110) (`acceptedSubjectReplayEvidence`).
+
+Who owns the history and how the engine restores execution are separate decisions.
+
+| Restoration method                        | Caller owns the history | Battle Runtime owns the history  |
+| ----------------------------------------- | ----------------------- | -------------------------------- |
+| Replay from a root                        | Original ADR 0006       | Action journal proposed in #1349 |
+| Resume an explicit interrupt continuation | Unexplored here         | ADR 0009                         |
+
+Battle Runtime can keep control of accepted answers, Reaction order and resource use even if it reconstructs a call by replay. A replay implementation needs the battle at a starting point and the inputs accepted since then. Which starting point should it use?
+
+| Starting point              | Consequence                                                                                    |
+| --------------------------- | ---------------------------------------------------------------------------------------------- |
+| Start of battle             | The work grows with every turn.                                                                |
+| Start of turn               | End-of-turn effects can carry into the next turn.                                              |
+| A D&D [Action][rule-action] | Movement and turn transitions fall outside an Action.                                          |
+| The selected Battle Act     | Replay includes every Reaction the act provoked. This is a candidate for the root of a replay. |
+| A nested procedure          | The engine must also restore the waiting callers, such as `endTurn` and `flee`.                |
+
+Replay from a root gives us a reference for what the table should observe. **Only an implementation that replays needs to choose a root.** Rule authors should see the same behavior whichever boundary the engine picks. An engine that saves the computation where it paused can resume without a replay root at all.
+
+## What does the engine need from the table?
+
+### Who checks visibility for Hellish Rebuke and what goes in the log?
+
+Rolls, player decisions, and GM observations come from outside the engine. Even if the engine always produces the same result for the same inputs, visibility can go missing in two ways.
+
+| Where visibility was lost                                       | What happens                                                                                                                | Where to look                            |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| The session had the fact, but the log omitted it.               | Replay lacks an input. This caused a test of the log prototype to fail.                                                     | Check which inputs the engine records.   |
+| Nobody asked whether the damaged creature could see the source. | The option to cast [Hellish Rebuke][rule-hellish-rebuke] disappears on the first run. Exact replay reproduces the omission. | Check which procedure asks the question. |
+
+An independent review by Neon 4 identified the second failure in [#1338](https://github.com/dearlordylord/5e-quint/commit/605d5512bd9eaecf94523656a234f79efad6c338). Only some attacks checked visibility in advance.
+
+**The procedure that needs a fact should ask for it.** Here, the procedure that checks whether Hellish Rebuke is available needs to know whether the damaged creature can see the creature that hurt it within 60 feet. A developer adding a source of damage shouldn't have to remember every feature that depends on visibility.
+
+### When does an early answer become part of the battle?
+
+In two attacks against AC 15, the table reports the same attack total. In the first run it volunteers damage too.
+
+| First reply     | Engine asks                 | Target answers | Accepted history                 |
+| --------------- | --------------------------- | -------------- | -------------------------------- |
+| 17 and 8 damage | Cast [Shield][rule-shield]? | Yes            | 17 and the choice to cast Shield |
+| 17 only         | Cast Shield?                | Yes            | 17 and the choice to cast Shield |
+
+In both runs Shield raises AC to 20. The 17 misses.
+
+The engine never asked for a [damage roll][rule-damage-roll]. The 8 stays out of the history and cannot carry over to the next attack. The prototype distinguished repeated Reaction questions by their order. How to match an answer to its question when the order changes remains open.
+
+### Who plays out the escape?
+
+An early sketch had the table supply a route for the engine to follow. If an opponent grappled the fleeing creature during an Opportunity Attack, how would the engine cancel the rest of the route?
+
+That sketch gave the engine the wrong job. **The table chooses the route and moves the creature.** For Flee, the engine tells the table that the target must flee. The table needn't plan the entire route in advance or send it to the engine.
+
+Consider another branch of the opening example. An opponent takes an [Opportunity Attack][rule-opportunity-attack] and chooses the [Grapple][rule-grappling] option of an [Unarmed Strike][rule-unarmed-strike]. The attack happens just before the target leaves [reach][rule-reach]. If the target becomes [Grappled][rule-grappled], its [Speed][rule-speed] becomes 0.
+
+```text
+Engine → Table   The target must flee. Decide how it does so.
+Table            Plays out the escape up to the possible attack.
+Table → Engine   The target is about to leave the opponent's reach.
+                 The opponent attacks and tries to grapple it.
+Engine           Resolves the Reaction using the rules and the table's answers.
+ ├─ Grapple succeeds → Tell the table the target's Speed is now 0.
+ └─ Grapple fails    → The table decides how the target continues to flee.
+```
+
+Neon 4 proposed letting a Reaction cancel the procedure that triggered it. In this example, the engine has no remaining route to cancel. It can apply the grapple and report the result. How to handle other events during movement remains open.
+
+## What does each layer need to know?
+
+[Content authors write Units in Dhall](procedures.md#who-authors-content). Extending Surface and implementing a shared Core procedure are separate development tasks.
+
+Take Brutal Strike out of the game. The general attack procedure remains. The choice to give up Advantage for this feature and its special effects on a hit disappear. That distinction helps draw the boundary between Surface and Core.
+
+| Layer                                 | Responsibility                                                             | Example                                                     |
+| ------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Surface                               | The rules of a particular spell, class, or feature, called a Unit          | Which choice Brutal Strike offers                           |
+| Core                                  | Shared D&D procedures, including attacks and the order of Reactions        | When to offer the choice and how to apply the result        |
+| Execution mechanism in Battle Runtime | In the proposed design, manage calls, ask questions, and restore execution | Pause a procedure for an answer and return the result to it |
+
+The hypothesis is that ordinary calls, changes to battle state, and questions to the table can express every Reaction. D&D rules would determine when to offer a Reaction. The execution mechanism could handle the answer just as it handles a target choice.
+
+### What changes during one call?
+
+An [attack roll][rule-attack-roll] totals 16 against [AC][rule-armor-class] 15. The target casts [Shield][rule-shield]. The engine already accepted the roll. To find out whether the attack still hits, the procedure has to read the target's AC again.
+
+```text
+Attack    16 ≥ 15 → Hit
+           │
+           ├─ Reaction → Cast Shield → AC rises to 20
+           │
+Attack    16 < 20 → Miss
+```
+
+| What the engine keeps     | While waiting for the decision            | After the call returns     |
+| ------------------------- | ----------------------------------------- | -------------------------- |
+| World state               | Target has AC 15                          | Shield is active, AC is 20 |
+| Value local to the attack | Roll totals 16                            | Still 16                   |
+| Position in the procedure | Waiting for an answer inside the Reaction | Back at the hit check      |
+
+```ts
+function* resolveAttack(attacker, target) {
+  const roll = yield* attackRoll(attacker, target);
+  if (roll >= armorClass(target)) {
+    yield* offerHitReactions(target);
+    if (roll >= armorClass(target)) yield* dealDamage(target);
+  }
+}
+```
+
+The two AC reads and the single roll are deliberate. If the procedure reads AC once and keeps 15, even perfect restoration gives the wrong result. **The rule determines when to read a value. The execution mechanism keeps the values the rule needs across the pause.**
+
+What must survive depends on the rule.
+
+| Case                                | Settle now                                                                                                                                                                                     | Resolve later                                                                                                                                                                                                                                                           |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Cutting Words][rule-cutting-words] | Identify the roll to change.                                                                                                                                                                   | Return the adjusted result of that roll.                                                                                                                                                                                                                                |
+| [Uncanny Dodge][rule-uncanny-dodge] | On a hit, choose to halve the damage.                                                                                                                                                          | Once the damage is known, halve it and [round down][rule-round-down].                                                                                                                                                                                                   |
+| [Brutal Strike][rule-brutal-strike] | Give up Advantage before rolling.                                                                                                                                                              | At level 9, a hit adds 1d10 damage and allows a choice of effect.                                                                                                                                                                                                       |
+| [Holy Aura][rule-holy-aura]         | When a [Fiend][rule-creature-type] hits a protected target with a [melee attack][rule-holy-aura], it must make a [Constitution save][rule-saving-throw] against being [Blinded][rule-blinded]. | Under [project ruling A102](https://github.com/dearlordylord/5e-quint/blob/a910b6815a/docs/assumptions/rolls-hits-and-reactions.md#L406-L419), the attacker must save even if damage from that hit has already broken [Concentration][rule-concentration] on Holy Aura. |
+
+A player can choose [Uncanny Dodge][rule-uncanny-dodge] before learning the damage. Until the damage roll, the procedure only needs to remember the choice to halve it.
+
+```ts
+function* resolveHitDamage() {
+  // The attack hit. Nobody has asked for damage yet.
+  const adjustment = yield* chooseOnHit(); // For example, "halve".
+  const damage = yield* rollDamage();
+  return applyAdjustment(damage, adjustment);
+}
+```
+
+### How deep can calls go?
+
+A Wizard is concentrating on [Fly][rule-fly]. An ally is [flying][rule-flying] 100 feet above the ground thanks to that spell. The Wizard ends a turn inside [Moonbeam][rule-moonbeam]. What happens to the ally if the Wizard loses [Concentration][rule-concentration]?
+
+Place the rescuer within 60 feet of the falling ally with a clear view of them, for example on a nearby ledge. The enemy must see the rescuer casting within 60 feet. In this branch the rescuer tries to save the falling ally with [Feather Fall][rule-feather-fall]. An enemy responds with [Counterspell][rule-counterspell].
+
+```text
+End the Wizard's turn
+ └─ Moonbeam
+     └─ Wizard's Constitution save
+         └─ Damage to the Wizard
+             └─ Save to maintain Concentration
+                 └─ Concentration lost
+                     └─ Fly ends
+                         └─ Ally falls from 100 feet
+                             └─ Another caster casts Feather Fall
+                                 └─ Enemy casts Counterspell
+                                     └─ Constitution save ← Pause
+```
+
+The **caster of Feather Fall** makes the last save. That answer determines whether Feather Fall takes effect. Then the engine can resolve the ally's fall and eventually finish the Wizard's turn.
+
+This is the nesting we want rules to support. The developer writing Moonbeam damage needn't anticipate Counterspell. The end-of-turn procedure can wait while someone rescues a different character.
+
+The study checked individual steps against SRD 5.2.1. Whether the engine supports the whole scene remains unverified.
+
+### When does a Readied Action run?
+
+Suppose a guard uses [Ready](../../../.references/srd-5.2.1/rules-glossary.md#ready-action) to pull a lever when a scout steps onto a platform. The guard has chosen a perceivable trigger and a response. Ready also allows the guard to choose movement up to their Speed instead of an action. The opportunity to act expires at the start of the guard's next turn.
+
+The table reports that the scout stepped onto the platform. That step completes the trigger, even if the scout plans to keep walking. The table may still be deciding the rest of the route.
+
+```text
+Scout finishes the triggering step
+  Guard has a Reaction available and perceives the trigger
+    Ignore it  → return to movement without spending a Reaction
+    Act        → spend the Reaction and resolve the lever action
+                 return to movement in the changed world
+  Check whether the scout can keep moving
+```
+
+Ready puts the choice immediately **after the trigger finishes**. An Opportunity Attack has different timing, before the creature leaves reach. Core must know which point to use. The execution mechanism can run a nested call there and wait for its result. A rule requiring intervention outside any such point would challenge this proposal. The spell case adds a separate question about how long a value must survive.
+
+### What remains after the Ready action ends?
+
+The strongest objection in Neon 4's review concerned [Ready][rule-ready]. Where does a spell go if a Wizard readies it now and releases it on someone else's turn? The delay might suggest that the engine needs an asynchronous interrupt to resume Ready.
+
+The SRD distinguishes casting from release. The Wizard chooses a perceivable trigger and casts a spell with a casting time of an action. The Wizard spends the casting resources then. Holding the magic requires Concentration and lasts at most until the start of the Wizard's next turn. When the trigger finishes, the Wizard can take a Reaction immediately or ignore it.
+
+```text
+Wizard's turn
+  Ready → Cast Scorching Ray ← Counterspell can interrupt casting here
+        → Spend casting resources and hold the spell
+  Ready returns
+
+While the spell is held
+  The battle records the held spell.
+  Concentration breaks now → The spell dissipates. Nothing remains to release.
+
+Someone else's turn
+  Trigger finishes → Wizard chooses to release and spends a Reaction
+                   → A new call resolves the effects of Scorching Ray
+  Concentration breaks after release begins → Release continues
+```
+
+**Project ruling.** [A190](https://github.com/dearlordylord/5e-quint/blob/9438820f7/docs/assumptions/rolls-hits-and-reactions.md#L497-L505) distinguishes losing [Concentration][rule-concentration] while holding the spell from losing it once release has begun. The caster doesn't cast the spell again at release, so release offers no second opportunity to Counterspell the casting. The [implementation examined](https://github.com/dearlordylord/5e-quint/blob/9438820f7/packages/battle-runtime/src/battle-reducer/damage-apply.ts#L347-L368) inspected `interruptStack` to tell whether release had begun.
+
+Under A190, even a caster dropping to 0 Hit Points during release doesn't stop the remaining rays aimed at their chosen targets. Broken Concentration stays broken. For a spell that itself requires Concentration, its immediate effects resolve and its lasting effect ends. The ruling doesn't grant the caster another action or attack they have yet to begin.
+
+**Proposed execution model.** Ready has completed. What remains pending is a fact about the battle. Record the held spell, its owner, its trigger, and its expiry in the world. When a procedure resolves the triggering event, it can offer the Reaction at the point the rules specify. If the Wizard accepts, pass the spell to a separate release call. That call can itself ask questions and return to the procedure handling the trigger.
+
+An alternative would store a closure such as `world.ready(trigger, () => resolveSpellEffects(spell))`. That leaves a function to serialize even after its caller has returned. Under the proposal, the held spell becomes a local `ReleasedSpell` value when release begins. Losing Concentration can remove a spell still held in the world. It cannot erase the value the release call already received.
+
+No Ready call needs to remain suspended across turns. No asynchronous interrupt needs to jump into an arbitrary point in another procedure or revive an old call. The delay is in game time. The rules tell us when to check for the Reaction. The representation of the held spell remains open.
+
+## How can three rays test restoration?
+
+In the main example for #1349, caster A aims all three rays of [Scorching Ray][rule-scorching-ray] at B, who has AC 15.
+
+| Ray | Attack total | B's decision               | Expected result |
+| --- | ------------ | -------------------------- | --------------- |
+| 1   | 17           | Decline Shield             | 8 damage        |
+| 2   | 18           | Decline Shield             | 6 more damage   |
+| 3   | 16           | Cast [Shield][rule-shield] | AC 20, miss     |
+
+Save the battle while B is casting Shield on the third ray. After loading and resolving the spell, B should have lost 14 [Hit Points][rule-hit-points] in total. Each “Cast Shield?” question belongs to a different ray. The first two refusals are settled. Neither can answer the third question.
+
+### Nested Counterspell
+
+Add two castings of [Counterspell][rule-counterspell]. C must see B casting within 60 feet, and D must see C casting within 60 feet. B, C, and D each spend a [Reaction][rule-reaction]. All three cast with spell slots. When Counterspell stops a spell, the caster keeps the slot for the stopped spell. Save at the first saving throw and load that same save in a fresh process for each branch.
+
+```text
+Calls on the third ray
+A  Scorching Ray, attack total 16
+ └─ B  Shield
+     └─ C  Counterspell against B's Shield
+         └─ D  Counterspell against C's Counterspell
+             └─ C makes a Constitution save against D ← Pause
+```
+
+The caster whose spell is under threat makes the save. C answers first after loading.
+
+```text
+C's save against D
+ ├─ Failure → C is stopped → B makes no save → Shield takes effect
+ └─ Success → C proceeds → B's save against C
+                            ├─ Failure → Shield is stopped → Ask for damage
+                            └─ Success → Shield takes effect → Miss
+```
+
+Follow the returns when C fails.
+
+```text
+D  Counters C's Counterspell
+C  Receives Countered → Returns NoChange for B's Shield
+B  Applies Shield → AC rises to 20
+A  Compares the original 16 with 20 → Miss
+```
+
+C spent a Reaction on the attempt even though Shield was unaffected. D only has to return the spell's outcome. D never needs to find B's call on the stack or rewrite the next step of A's attack.
+
+| Saves                     | What the table sees                                          | B's Shield slot | C's Counterspell slot | D's Counterspell slot |
+| ------------------------- | ------------------------------------------------------------ | --------------- | --------------------- | --------------------- |
+| C fails. B makes no save. | D stops C's spell. Shield takes effect and the ray misses.   | Spent           | Kept                  | Spent                 |
+| C succeeds. B fails.      | C stops Shield. The engine asks for damage on the third ray. | Kept            | Spent                 | Spent                 |
+| C and B succeed.          | Shield takes effect and the ray misses.                      | Spent           | Spent                 | Spent                 |
+
+In every branch the first two rays have already dealt 14 damage. Both refusals of Shield stand. If the table gives an invalid answer to either save, the engine should keep that same question open. Resource use should stay exactly as it was before the invalid answer.
+
+These are expected outcomes. Each branch needs comparison with uninterrupted play using the same answers. There is no record of a complete run of this scene.
+
+### What did the eight rules require?
+
+We sketched Shield, Counterspell, Cutting Words, Uncanny Dodge, Ready, Holy Aura, Brutal Strike and Scorching Ray against SRD 5.2.1, project rulings and the code at `9438820f7`. Five capabilities sufficed for the rule authors in these sketches.
+
+1. Compute a value from known inputs.
+2. Read a fact from the current battle.
+3. Apply a consequence to the battle.
+4. Ask the table for an external input.
+5. Call another procedure and receive a typed game value. The call can finish without asking the table anything.
+
+| Did the sketches need this?                                     | Finding                                                      |
+| --------------------------------------------------------------- | ------------------------------------------------------------ |
+| Nested calls and local values that survive a pause              | Yes. The attack still has its roll when Shield returns.      |
+| Access to another call's stack or control over where it resumes | No. Counterspell returns an outcome to its caller.           |
+| A special interrupt operation in the execution mechanism        | No. Core calls the procedure at the point the rules specify. |
+| A rule that checks whether execution is replaying               | No. Brutal Strike uses the choice made before the roll.      |
+| Arbitrary closures stored in the battle                         | No. Ready leaves a held spell in the world.                  |
+
+This is evidence from sketches. A rule that requires a sixth capability would force us to revisit the hypothesis.
+
+## How do we know what to save?
+
+Return to the Shield question without Counterspell. Consider only the hit decision. After the answer, the attack procedure passes its result back to the procedure resolving ray three.
+
+```text
+Before pause   roll = 16, target = B
+Question       Cast Shield?
+After answer   Compare 16 with B's current AC
+Next           Return the outcome to the caller of the attack procedure
+```
+
+Continuation-passing style (CPS) makes the work after the answer explicit. Here `done` stands for the continuation of the outer call, the work it still has to do.
+
+```ts
+ask(question, (answer) => {
+  applyReaction(target, answer);
+  const hit = roll >= armorClass(target);
+  return done(hit); // Continue resolving the ray with the hit result.
+});
+```
+
+The closure keeps `roll`, `target`, and `done` in process memory. Ordinary JavaScript can't write that closure to JSON and read it back in a new process. One option is to replace the function with data and let an interpreter execute the indicated step. This technique is called **defunctionalization**.
+
+```text
+Attack frame
+  step    = Apply the answer and check the hit again
+  roll    = 16
+  target  = B
+  return  → Scorching Ray frame
+               step = Receive the attack result for ray three
+```
+
+Writing a frame by hand for every feature would put restoration back in the hands of each rule author. A compiler can use **liveness analysis** to identify the values needed after a pause. An interpreter can save its own stack. With replay, the engine starts with the battle state at the beginning of the chosen interval and recomputes those values using the logged answers.
+
+### What does the execution mechanism see?
+
+```text
+One step
+ ├─ Done → Return the result
+ └─ Question → Wait for an answer
+     ├─ Answer rejected → Stay on the same question
+     └─ Answer accepted → Take the next step
+```
+
+This describes the interaction with the table independently of how the engine stores state. From outside, the engine still takes state and input and returns state and a result. Inside, a question can arise at any depth. We can compare two executions by their questions and answers even when one recomputes earlier steps.
+
+## What did a new process restore?
+
+In a simplified Counterspell experiment, the program paused inside a nested call. The same save produced both outcomes. In one run the original spell was countered. In the other it proceeded.
+
+The [probe script](experiments/dquickts/probe.sh) builds dquickts at `6a051e88d97c0c9fdeb8c204b97d14d641ccf557` and a `probe.c` that uses helpers from `tests/snapshot/test_snapshot_api.c`. The calls `cast('A')` and `counter('B')` each increment a shared counter once. Inside the second call, `pause()` suspends execution through `JS_SuspendCall`. The first process writes a snapshot to `save.bin` and exits. Two fresh processes then read the same snapshot and pass different answers through `JS_ResumeWith`.
+
+The [reproduction instructions](experiments/dquickts/README.md) describe the build requirements. The [recorded output](experiments/dquickts/observed) shows that the call arguments and counter survived restoration. `./probe 0` returned `A/countered/2` and `./probe 1` returned `A/proceeds/2`. In both runs the nested call returned a result to its caller. The probe didn't test the rules of Counterspell, external side effects, or the three-ray scene.
+
+[Issue #1349](https://github.com/dearlordylord/5e-quint/issues/1349) also reports six failed MCP tests with an outdated codec in the journal prototype. The VM experiment leaves recovery of a live Reaction through MCP unverified.
+
+The study also examined [Racket Stateless Servlets](https://docs.racket-lang.org/web-server/stateless.html) for saved continuations and ran an [inkjs](https://github.com/y-lohse/inkjs) example with a choice inside two nested calls. [Board Game Toolkit](https://drock07.github.io/board-game-toolkit/guides/reactions/) supplied an example of nested Reactions. [Game on, Yasuki!](https://game-on-yasuki.readthedocs.io/en/latest/design/systems/triggers-and-the-cascade.html) supplied an example of changing effects before they take effect.
+
+## Which decisions remain?
+
+How should a developer write a rule, and how can the engine continue it in a new process? These choices can vary independently. For example, a TypeScript generator can express the order of calls. After a restart, the engine could run the generator again with an answer log.
+
+| Approach                        | How execution resumes                                                 | What to check                                                                  |
+| ------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| TypeScript generators and a log | Run the code again with accepted answers.                             | Does the log include every external fact? Can a resource be spent twice?       |
+| Runtime snapshot                | Load the stack and local values.                                      | Which values and external resources survive a restart?                         |
+| Build-time transformation       | Compile ordinary TypeScript into explicit frames the engine can save. | How will developers debug the source and maintain diagnostics and source maps? |
+| Interpreter                     | Save the position and stack of the interpreted program.               | What restrictions does this place on rule authors?                             |
+| Checkpoints and a log           | Restore a snapshot and replay only the steps since then.              | Where can replay be shortened without losing the callers' context?             |
+
+Neon 4 made two proposals with different aims.
+
+- **For storage**, save the stack explicitly and use the log to verify the result.
+- **For a first experiment**, write procedures as TypeScript generators and restore them by replaying the log. This tests how well sequential code suits the rules without building a compiler.
+
+For a TypeScript transformation, the question is whether the convenience for rule authors justifies maintaining the compiler and debugging support.
+
+### Which ideas work together?
+
+- **Interaction Trees** let us compare what the table sees when internal steps differ. The question-or-result model is enough for this discussion.
+- A **Free Monad** can represent a program as operations and continuations. **Tagless Final** describes it through an interface of operations with different implementations. Both leave continuation storage open. Having a language for individual Units in Surface doesn't by itself require another language in Core.
+- **Delimited continuations** give access to part of the remaining computation. For Counterspell, returning `Countered` was enough. No example so far requires exposing delimited continuations to rule authors. The engine could still use them internally.
+
+### How to test a candidate after comparison
+
+Start with the [recommended replay trial](#where-should-implementation-start). For each selected candidate, use the same [three-ray scenario](#how-can-three-rays-test-restoration).
+
+1. Play every Scorching Ray branch without restarting. Check hits, damage, Reactions, and slots against the tables. Two identical runs can share a mistake, as the rejected save in #1335 illustrates.
+2. Repeat each branch with the same answers. Restart the process at each question in turn. Check the outcomes against the tables. Report the first difference in questions, battle state, or resource use compared with uninterrupted play.
+3. If those checks pass, measure response time. First increase history length at a fixed call depth. Then increase depth at a fixed history length.
+
+The report on the log prototype gave two measurements for the slowest response in a Hydra scenario, 20 ms and 72–79 ms. The measurement conditions could not be reconstructed. Those figures can't tell us how history length or call depth affects latency.
+
+We still need to define acceptable latency. If replay costs too much, compare a full execution snapshot with intermediate checkpoints.
+
+## What the study left open
+
+### Effect in TypeScript and algebraic effects
+
+The [live probes](procedures.md#what-did-effect-and-the-generator-actually-buy) now show how each interpreter handles a bad Shield answer. The [hit isolation test](procedures.md#why-should-the-trace-be-a-null-b-null-a) shows why a typed service alone is insufficient.
+
+The proposed vocabulary was `ReadFact`, `RequestInput` and `ApplyConsequence`. For the third Shield decision a live handler waits for the table. A replay handler would consume the third accepted decision at the matching occurrence, leaving the earlier refusals attached to their own rays. That replay path remains a design requirement for a log implementation. The live probes did not exercise it. The [later replay experiment](#what-did-replay-reproduce) checked occurrence matching on Orb, leaving the three rays open.
+
+### WARNING · What would restricting direct reads of BattleState buy?
+
+The [hit experiment](#which-mistakes-can-a-rule-make) limited what an extra damage rule could do. It did not compare read interfaces for all of Core. The initial proposal barred procedures from reading battle state directly. A later version allowed controlled reads of the current immutable state without letting procedures replace it at will. The [AC example](#what-changes-during-one-call) shows when to read a value again. What guarantee would a complete ban add, and would it justify a separate operation for each kind of read?
+
+Rules examples draw on [SRD 5.2.1 by Wizards of the Coast LLC](../../../.references/srd-5.2.1/attribution.md), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The examples and diagrams adapt the rules to illustrate the design questions.
+
+[rule-orb]: ../../../packages/surface/content/chromatic_orb.dhall
+[rule-elementals]: ../../../packages/surface/content/conjure_minor_elementals.dhall
+[rule-brutal-strike]: https://5e.tools/classes.html#barbarian_xphb,state:feature=s8-0
+[rule-command]: https://5e.tools/spells.html#command_xphb
+[rule-counterspell]: https://5e.tools/spells.html#counterspell_xphb
+[rule-cutting-words]: https://5e.tools/classes.html#bard_xphb,state:sub_lore_xphb=b1~feature=s2-0
+[rule-feather-fall]: https://5e.tools/spells.html#feather%20fall_xphb
+[rule-fly]: https://5e.tools/spells.html#fly_xphb
+[rule-hellish-rebuke]: https://5e.tools/spells.html#hellish%20rebuke_xphb
+[rule-holy-aura]: https://5e.tools/spells.html#holy%20aura_xphb
+[rule-moonbeam]: https://5e.tools/spells.html#moonbeam_xphb
+[rule-opportunity-attack]: https://5e.tools/actions.html#opportunity%20attack_xphb
+[rule-ready]: https://5e.tools/actions.html#ready_xphb
+[rule-scorching-ray]: https://5e.tools/spells.html#scorching%20ray_xphb
+[rule-shield]: https://5e.tools/spells.html#shield_xphb
+[rule-unarmed-strike]: https://5e.tools/variantrules.html#unarmed%20strike_xphb
+[rule-uncanny-dodge]: https://5e.tools/classes.html#rogue_xphb,state:feature=s4-1
+[weakening-setup]: https://github.com/dearlordylord/5e-quint/blob/a910b6815a/packages/battle-runtime/src/command-delegated-end-turn.test-support.ts#L19-L46
+[flee-replay]: https://github.com/dearlordylord/5e-quint/blob/a910b6815a/packages/battle-runtime/src/unit-profile-admission-command-movement-options.test.ts#L931-L969
+[flee-refusal]: https://github.com/dearlordylord/5e-quint/blob/a910b6815a/packages/battle-runtime/src/unit-profile-admission-command-movement-options.test.ts#L999-L1016
+[weakening-success]: https://github.com/dearlordylord/5e-quint/blob/a910b6815a/packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts#L3341-L3350
+[rule-action]: https://5e.tools/variantrules.html#action_xphb
+[rule-advantage]: https://5e.tools/variantrules.html#advantage_xphb
+[rule-armor-class]: https://5e.tools/variantrules.html#armor%20class_xphb
+[rule-attack-roll]: https://5e.tools/variantrules.html#attack%20roll_xphb
+[rule-blinded]: https://5e.tools/conditionsdiseases.html#blinded_xphb
+[rule-concentration]: https://5e.tools/conditionsdiseases.html#concentration_xphb
+[rule-creature-type]: https://5e.tools/variantrules.html#creature%20type_xphb
+[rule-d20-test]: https://5e.tools/variantrules.html#d20%20test_xphb
+[rule-damage-roll]: https://5e.tools/variantrules.html#damage%20roll_xphb
+[rule-difficulty-class]: https://5e.tools/variantrules.html#difficulty%20class_xphb
+[rule-disadvantage]: https://5e.tools/variantrules.html#disadvantage_xphb
+[rule-flying]: https://5e.tools/variantrules.html#flying_xphb
+[rule-grappled]: https://5e.tools/conditionsdiseases.html#grappled_xphb
+[rule-grappling]: https://5e.tools/variantrules.html#grappling_xphb
+[rule-hit-points]: https://5e.tools/variantrules.html#hit%20points_xphb
+[rule-reach]: https://5e.tools/variantrules.html#reach_xphb
+[rule-reaction]: https://5e.tools/variantrules.html#reaction_xphb
+[rule-round-down]: https://5e.tools/variantrules.html#round%20down_xphb
+[rule-saving-throw]: https://5e.tools/variantrules.html#saving%20throw_xphb
+[rule-speed]: https://5e.tools/variantrules.html#speed_xphb
+[rule-ray-of-enfeeblement]: https://5e.tools/spells.html#ray%20of%20enfeeblement_xphb
+[rule-reckless-attack]: https://5e.tools/classes.html#barbarian_xphb,state:feature=s1-1

@@ -1,0 +1,27 @@
+grant 1 srd-insect-plague.wis
+grant 0 srd-searing-smite.cha
+grant 2 srd-ogre
+grant 3 srd-fire-giant
+attack 2
+d20 15
+srd-searing-smite.cha
+dice 3 2
+end
+end
+dice 4
+d20 20
+end
+srd-insect-plague.wis 2 3
+dice 20
+d20 5
+d20 20
+move @3:into-srd-insect-plague.wis
+end
+end
+end @3:in-srd-insect-plague.wis
+d20 1
+dice 10
+end @2:in-srd-insect-plague.wis
+d20 20
+dice 9
+end

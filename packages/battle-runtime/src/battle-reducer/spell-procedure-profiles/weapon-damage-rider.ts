@@ -126,7 +126,7 @@ type WeaponDamageRiderMechanicsFacts = SpellDefinitionRuleFacts & {
   readonly damage: WeaponDamageRiderDamageProjection;
   readonly trigger: AttackOutcomeTrigger;
 };
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for WeaponDamageRiderFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for WeaponDamageRiderFailedFact.
 const WEAPON_DAMAGE_RIDER_FAILED_FACTS = [
   "level",
   "school",

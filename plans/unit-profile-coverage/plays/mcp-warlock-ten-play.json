@@ -1,0 +1,14 @@
+{
+  "testPath": "packages/mcp/src/mcp-warlock-ten-play.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "hold_monster",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

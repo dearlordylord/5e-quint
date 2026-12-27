@@ -1,0 +1,19 @@
+grant 0 srd-warlock-dark-ones-blessing
+grant 0 srd-feat-boon-of-combat-prowess
+attack 2
+d20 2
+srd-feat-boon-of-combat-prowess
+dice 8
+end
+attack 0
+d20 20
+dice 12
+end
+attack 3
+d20 20
+dice 12
+end
+attack 3
+d20 2
+srd-feat-boon-of-combat-prowess
+dice 8

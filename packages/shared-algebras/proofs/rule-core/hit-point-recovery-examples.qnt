@@ -202,4 +202,31 @@ module hitPointRecoveryExamples {
       )),
     }
   }
+
+  // playing-the-game.md:1207: healing adds to current Hit Points and stops at
+  // the maximum.
+  run test_healing_adds_up_to_the_hit_point_maximum = {
+    pure def healed(hitPoints: int, healing: int): int =
+      applyHitPointHealing(
+        {
+          kind: PlayerCharacter,
+          hitPoints: hitPoints,
+          hitPointMaximum: 20,
+          temporaryHitPoints: 0,
+          dead: false,
+          unconscious: hitPoints == 0,
+        },
+        resetDeathSavingThrowLifecycle,
+        NoPositiveHitPointUnconsciousRecovery,
+        healing
+      ).vitals.hitPoints
+    all {
+      assert(healed(1, 5) == 6),
+      assert(healed(1, 11) == 12),
+      assert(healed(0, 11) == 11),
+      assert(healed(0, 6) == 6),
+      assert(healed(12, 11) == 20),
+      assert(healed(12, 5) == 17),
+    }
+  }
 }

@@ -5,7 +5,7 @@ let darkvision =
       , species = "orc"
       , provenance =
           { kind = "srd-5.2.1"
-          , section = "character-origins.md#Orc"
+          , section = "character-origins.md:321"
           }
 
       , mechanics =

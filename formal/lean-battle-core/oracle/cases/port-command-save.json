@@ -1,0 +1,41 @@
+{
+ "about": "Whoever saves against Command does what it likes.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-cleric",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "command"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 5,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  [
+   "command/halt ogre",
+   "d20 20"
+  ],
+  "end",
+  [
+   "greatclub fighter",
+   "d20 1"
+  ],
+  "end"
+ ]
+}

@@ -207,7 +207,7 @@ type SpellHostedWeaponAttackMechanicsFacts = SpellDefinitionRuleFacts & {
   readonly bonusDamage: SupportedSpellHostedWeaponAttackBonusDamage;
 };
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for SpellHostedWeaponAttackFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for SpellHostedWeaponAttackFailedFact.
 const SPELL_HOSTED_WEAPON_ATTACK_FAILED_FACTS = [
   "level",
   "school",

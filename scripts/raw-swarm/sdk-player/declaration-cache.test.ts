@@ -55,7 +55,9 @@ function fixture() {
   );
   const compiler = resolve(
     dirname(
-      createRequire(import.meta.url).resolve("@typescript/native/package.json"),
+      createRequire(import.meta.url).resolve(
+        "@typescript/native-7.0/package.json",
+      ),
     ),
     "bin/tsc",
   );

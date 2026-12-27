@@ -74,6 +74,7 @@ export const SPEED_DELTA_SOURCES = [
   "ongoingFeature",
   "spellEffect",
   "weaponMasterySlow",
+  "frostsChill",
   "hamstringBlow",
   "statBlockAttack",
   "heavyArmorStrength",

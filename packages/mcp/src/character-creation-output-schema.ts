@@ -70,6 +70,12 @@ const CreationHoleSchema = Schema.Union([
     source: ChoiceCreationHoleSourceSchema,
     cardinality: ChoiceCardinalitySchema,
     options: Schema.Array(CreationChoiceOptionSchema),
+    addedSpellListOptions: Schema.optionalKey(
+      Schema.Struct({
+        max: NonNegativeIntegerSchema,
+        optionIds: Schema.Array(Schema.String),
+      }),
+    ),
   }),
   Schema.Struct({
     kind: Schema.Literal("abilityScores"),

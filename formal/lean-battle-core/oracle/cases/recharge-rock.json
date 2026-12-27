@@ -1,0 +1,8 @@
+{
+  "about": "Recharge 6: spent after one use, a 5 does not bring it back, a 6 does.",
+  "roster": [
+    {"id": "ape", "sheet": "ape", "init": 25},
+    {"id": "fighter", "sheet": "fighter5", "init": 18}
+  ],
+  "inputs": ["rock fighter", "d20 15", "dice 3 4", "end", "end", "dice 5", "rock fighter", "end", "end", "dice 6", "rock fighter", "d20 16", "dice 1 1", "end", "end", "dice 1", "end"]
+}
