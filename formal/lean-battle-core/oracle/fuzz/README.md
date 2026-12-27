@@ -151,6 +151,10 @@ sheets and pool once, then runs these files sequentially in fresh Node processes
 14. `attack-surge-engine.test.mjs`
 15. `requested-facts-engine.test.mjs`
 16. `opposed-roll-adapter.test.mjs`
+17. `accepted-ledgers.test.mjs`
+18. `resource-ledger.test.mjs`
+19. `resource-ledger-source-plants.test.mjs`
+20. `resource-engine.test.mjs`
 
 The Action Surge fixture checks one offered and paid Fighter5 Surge immediately
 after the ordinary action is exhausted. Four subprocesses compare the clean
@@ -210,3 +214,13 @@ A hard kill can interrupt receipt writing or upload, and partial logs are never 
 passing result. The separate job's actual run, not unrelated green PR checks,
 establishes CI execution. This route establishes no whole law, Lean agreement,
 random-campaign coverage, completed battle or public MCP capability.
+
+The four Resource controls check the accepted fold, scalar ledger, exact source
+plants and bounded Fighter1 Second Wind engine contrast. The runner hashes their
+selected files in `control-inputs.sha256` and binds their ledger, adapter, built
+engine and spender/reset sources in `resource-inputs.sha256`. On success or failure
+it copies the actual newly created `.engine/resource-*` directories, including
+raw receipts and mutant bundles, into `run.*/resource/` for the existing nightly
+artifact. Older Resource directories are excluded. A hard kill can still prevent
+copying. These twenty selected files do not establish twenty laws, whole Resource
+conservation, completed MCP play or a successful actual nightly execution.

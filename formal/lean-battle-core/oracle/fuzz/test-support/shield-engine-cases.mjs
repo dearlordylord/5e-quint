@@ -41,14 +41,14 @@ async function interrupt(critical = false) {
   await commit(duel, "attack wizard");
   await commit(duel, critical ? "d20 20" : "d20 9");
   assert.equal(duel.battle.pending.frontier.kind, "interruptDecision");
-  assert.equal(duel.battle.acceptedFold.value.rows.wizard.status, "free");
+  assert.equal(duel.battle.acceptedFold.value.reaction.rows.wizard.status, "free");
   return duel;
 }
 
 function assertDebit(battle, count = 1) {
-  assertReactions(battle.acceptedFold.value);
-  assert.equal(battle.acceptedFold.value.counts.debits, oldShield ? 0 : count);
-  assert.equal(battle.acceptedFold.value.rows.wizard.status, oldShield ? "uncovered" : "spent");
+  assertReactions(battle.acceptedFold.value.reaction);
+  assert.equal(battle.acceptedFold.value.reaction.counts.debits, oldShield ? 0 : count);
+  assert.equal(battle.acceptedFold.value.reaction.rows.wizard.status, oldShield ? "uncovered" : "spent");
 }
 
 async function clean() {
@@ -79,11 +79,11 @@ async function clean() {
     assert.equal(play(resolved, "shield").result, "accepted");
     assertDebit(resolved);
     assert.equal(play(declined, "decline shield").result, "accepted");
-    assert.equal(declined.acceptedFold.value.counts.debits, 0);
-    assert.equal(declined.acceptedFold.value.rows.wizard.status, "free");
+    assert.equal(declined.acceptedFold.value.reaction.counts.debits, 0);
+    assert.equal(declined.acceptedFold.value.reaction.rows.wizard.status, "free");
     assert.equal(original.session, session);
     assert.equal(original.acceptedFold, prefix);
-    assert.equal(prefix.value.counts.debits, 0);
+    assert.equal(prefix.value.reaction.counts.debits, 0);
     await commit(duel, "shield");
     assertDebit(duel.battle);
     assert.equal(duel.battle.session.state.combatants.get("wizard").reactionAvailable, false);
@@ -114,8 +114,8 @@ async function clean() {
     } else assert.equal(duel.battle.pending, null);
     await commit(duel, "end");
     assert.equal(duel.battle.session.state.combatants.get("wizard").reactionAvailable, true);
-    assert.equal(duel.battle.acceptedFold.value.rows.wizard.status, "free");
-    assert.equal(duel.battle.acceptedFold.value.counts.debits, oldShield ? 0 : 1);
+    assert.equal(duel.battle.acceptedFold.value.reaction.rows.wizard.status, "free");
+    assert.equal(duel.battle.acceptedFold.value.reaction.counts.debits, oldShield ? 0 : 1);
     await commit(duel, "end");
     evidence.checks.push(critical ? "critical parent pending, no double debit, own-start reset" : "settled Shield, refusal original-token recovery, discarded child, adopted child");
   }
@@ -157,8 +157,8 @@ async function clean() {
   upcast.battle.decide({ kind: "resolve", responderId: "wizard", choice: {
     kind: higher.subject.command, procedureRef: higher.subject.procedureRef, fills: [],
   } }, offered);
-  assert.equal(upcast.battle.acceptedFold.value.rows.wizard.status, "uncovered");
-  assert.equal(upcast.battle.acceptedFold.value.uncovered["payment:castTriggeredReactionSpell"], 1);
+  assert.equal(upcast.battle.acceptedFold.value.reaction.rows.wizard.status, "uncovered");
+  assert.equal(upcast.battle.acceptedFold.value.reaction.uncovered["payment:castTriggeredReactionSpell"], 1);
   evidence.checks.push("actual offered higher-slot Shield remains uncovered");
 }
 
@@ -179,7 +179,7 @@ async function fault() {
     assert.equal(result.accepted, true);
     const existing = JSON.parse(fs.readFileSync(new URL("../../cases/opportunity-spent.json", import.meta.url), "utf8")), oa = await open(existing);
     for (const input of existing.inputs) await commit(oa, input);
-    assert.equal(oa.battle.acceptedFold.value.counts.debits, 1, "old OA coverage remains active");
+    assert.equal(oa.battle.acceptedFold.value.reaction.counts.debits, 1, "old OA coverage remains active");
     evidence.oldOaDebit = 1;
   } else {
     assert.equal(duel.battle, parent);

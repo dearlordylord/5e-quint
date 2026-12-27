@@ -55,20 +55,20 @@ async function clean() {
   for (const name of ["opportunity-spent", "opportunity-hit", "port-reaction-every-turn"]) {
     const fixture = read(name), duel = await open(fixture);
     for (const input of fixture.inputs) await accepted(duel, input);
-    assertReactions(duel.battle.acceptedFold.value);
-    assert.equal(duel.battle.acceptedFold.value.counts.debits, name === "port-reaction-every-turn" ? 2 : 1);
+    assertReactions(duel.battle.acceptedFold.value.reaction);
+    assert.equal(duel.battle.acceptedFold.value.reaction.counts.debits, name === "port-reaction-every-turn" ? 2 : 1);
     evidence[name] = duel.battle.acceptedFold.value;
   }
   const fixture = read("opportunity-spent"), duel = await open(fixture);
   const result = await duel.step("fighter", "leave-reach goblin", () => ["opportunity-attack", "d20 2"]);
   assert.equal(result.status, "ok", JSON.stringify(result));
-  assert.equal(duel.battle.acceptedFold.value.counts.debits, 1, "proposal/replay/adoption counts one decision");
+  assert.equal(duel.battle.acceptedFold.value.reaction.counts.debits, 1, "proposal/replay/adoption counts one decision");
   const lineForm = await open(fixture), blockForm = await open(fixture);
   for (const line of fixture.inputs) await accepted(lineForm, line);
   await accepted(blockForm, fixture.inputs.flat());
-  assert.deepEqual(lineForm.battle.acceptedFold.value.rows, blockForm.battle.acceptedFold.value.rows);
-  assert.equal(lineForm.battle.acceptedFold.value.ordinal, blockForm.battle.acceptedFold.value.ordinal);
-  assert.equal(lineForm.battle.acceptedFold.value.counts.debits, blockForm.battle.acceptedFold.value.counts.debits);
+  assert.deepEqual(lineForm.battle.acceptedFold.value.reaction.rows, blockForm.battle.acceptedFold.value.reaction.rows);
+  assert.equal(lineForm.battle.acceptedFold.value.reaction.ordinal, blockForm.battle.acceptedFold.value.reaction.ordinal);
+  assert.equal(lineForm.battle.acceptedFold.value.reaction.counts.debits, blockForm.battle.acceptedFold.value.reaction.counts.debits);
   const branch = await open(fixture);
   await accepted(branch, ["leave-reach goblin", "decline"]);
   await accepted(branch, ["leave-reach goblin", "opportunity-attack"]);
@@ -80,9 +80,9 @@ async function clean() {
   assert.equal(parent.session, session);
   assert.equal(parent.pending, pending);
   assert.equal(parent.acceptedFold, prefix);
-  assert.equal(miss.acceptedFold.value.counts.debits, 1);
-  assert.equal(hit.acceptedFold.value.counts.debits, 1);
-  assert.equal(prefix.value.counts.declines, 1);
+  assert.equal(miss.acceptedFold.value.reaction.counts.debits, 1);
+  assert.equal(hit.acceptedFold.value.reaction.counts.debits, 1);
+  assert.equal(prefix.value.reaction.counts.declines, 1);
   assert.throws(() => parent.transact(pending, { kind: "ordinarySubject", subject: pending.frontier.replaySubject,
     fills: [{ kind: "attackRoll", holeId: "wrong", value: { naturalD20: 2, total: 6 } }] }), Rejected);
   assert.equal(parent.acceptedFold, prefix);
@@ -92,14 +92,14 @@ async function clean() {
   await accepted(branch, "end");
   await accepted(branch, "end");
   await accepted(branch, ["leave-reach goblin", "opportunity-attack", "d20 2"]);
-  assert.equal(branch.battle.acceptedFold.value.counts.debits, 2, "own start restores one use");
+  assert.equal(branch.battle.acceptedFold.value.reaction.counts.debits, 2, "own start restores one use");
   for (const feet of [5, 10]) {
     const own = await open(retaliation);
     distanceAnswer(own, feet);
     const rollsBefore = evidence.childRolls;
     await accepted(own, ["attack barbarian", "d20 15", "dice 3", "retaliation", ...(feet === 5 ? ["d20 1"] : [])]);
-    assert.equal(own.battle.acceptedFold.value.counts.debits, 1);
-    assert.equal(own.battle.acceptedFold.value.counts.refunds, feet === 10 ? 1 : 0);
+    assert.equal(own.battle.acceptedFold.value.reaction.counts.debits, 1);
+    assert.equal(own.battle.acceptedFold.value.reaction.counts.refunds, feet === 10 ? 1 : 0);
     assert.equal(own.battle.session.state.combatants.get("barbarian").reactionAvailable, feet === 10);
     assert.equal(evidence.childRolls - rollsBefore, feet === 5 ? 1 : 0, "out-of-range child receives no attack roll");
     evidence[`retaliation${feet}`] = own.battle.acceptedFold.value;
@@ -107,9 +107,9 @@ async function clean() {
   const nested = await open({ roster: [{ ...retaliation.roster[1], init: 20 }, { id: "goblin", sheet: "goblin", init: 15, team: "foes" }] });
   distanceAnswer(nested, 5);
   await accepted(nested, ["leave-reach goblin", "opportunity-attack", "d20 15", "dice 3", "retaliation", "d20 1"]);
-  assert.equal(nested.battle.acceptedFold.value.counts.debits, 2, "nested OA and Retaliation spend independent responder rows");
-  assert.equal(nested.battle.acceptedFold.value.rows.goblin.status, "spent");
-  assert.equal(nested.battle.acceptedFold.value.rows.barbarian.status, "spent");
+  assert.equal(nested.battle.acceptedFold.value.reaction.counts.debits, 2, "nested OA and Retaliation spend independent responder rows");
+  assert.equal(nested.battle.acceptedFold.value.reaction.rows.goblin.status, "spent");
+  assert.equal(nested.battle.acceptedFold.value.reaction.rows.barbarian.status, "spent");
   evidence.nested = nested.battle.acceptedFold.value;
   const rollback = await open(retaliation);
   await accepted(rollback, ["attack barbarian", "d20 15", "dice 3"]);
@@ -126,8 +126,8 @@ async function clean() {
   assert.equal(base.acceptedFold, before.fold, "a later automatic refusal rolls back accepted debit in the same transact");
   base.tableFact = normal;
   apply(base, "retaliation");
-  assertReactions(base.acceptedFold.value);
-  assert.equal(base.acceptedFold.value.counts.debits, 1);
+  assertReactions(base.acceptedFold.value.reaction);
+  assert.equal(base.acceptedFold.value.reaction.counts.debits, 1);
   const stale = await open(fixture), original = stale.battle.session, originalFold = stale.battle.acceptedFold;
   const act = stale.battle.acts().find((a) => stale.battle.matches(a, "attack"));
   stale.battle.seen.set(JSON.stringify(act.subject), act);

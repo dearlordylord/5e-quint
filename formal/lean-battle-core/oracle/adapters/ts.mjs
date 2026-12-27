@@ -545,6 +545,7 @@ class Battle {
           this.onAutomaticWork?.(this.automaticWork);
         }
         this.onOperation?.("begin", { kind: plain.kind, automatic: Boolean(this.automaticOrigin || i > 0) });
+        const submission = this.acceptedFold ? this.resourceSubmission(plain) : undefined;
         const r = br.settleBattleRuntimeTransaction({
           session: this.session, transaction: this.pending?.transaction ?? null, operation: plain,
         });
@@ -552,11 +553,11 @@ class Battle {
         if (DEBUG) console.error(p.word, JSON.stringify(operation.fills ?? operation.fill).slice(0, 700), "->", r.tag, frontierText(r));
         if (r.tag === "invalid") throw new Rejected(invalidClass(operation), `${r.resolution.reason}: ${r.resolution.message}`);
         if (r.tag === "settled") {
-          this.accept(r.session.state, plain, { tag: "settled" });
+          this.accept(r.session.state, plain, { tag: "settled" }, submission);
           Object.assign(this, { session: r.session, pending: null, targets: new Map() }); return;
         }
         if (r.tag !== "needsHoles") throw new Unsupported(`transaction ${r.tag}: ${JSON.stringify(r.defect)}`);
-        this.accept(r.resolution.session.state, plain, { tag: "needsHoles", frontier: r.frontier });
+        this.accept(r.resolution.session.state, plain, { tag: "needsHoles", frontier: r.frontier }, submission);
         this.session = r.resolution.session;
         // The mechanical frontier names the subject. The envelope keeps the labels of its holes.
         const holes = r.resolution.envelope.frontier.holes;
@@ -574,13 +575,26 @@ class Battle {
     }
   }
 
-  accept(after, operation, outcome) {
+  resourceOpening() {
+    return { pending: Boolean(this.pending), acts: this.acts(),
+      unit: sdk.unitLibrary.listUnits().find((record) => record.id === "fighter_second_wind") };
+  }
+
+  resourceSubmission(operation) {
+    const transaction = Boolean(this.pending?.transaction), frontier = Boolean(this.pending?.frontier);
+    const relevant = operation.kind === "ordinarySubject" && operation.subject?.tag === "unitFeature";
+    const kind = transaction !== frontier ? "unknown" : transaction ? "pending" : relevant ? "fresh" : "other";
+    return { kind, ...(kind === "fresh" && { acts: this.acts() }), sheets: this.sheets,
+      unit: sdk.unitLibrary.listUnits().find((record) => record.id === "fighter_second_wind") };
+  }
+
+  accept(after, operation, outcome, submission) {
     const before = this.session.state, beforeSnapshot = br.snapshotBattle(before), afterSnapshot = br.snapshotBattle(after);
     this.onAccepted?.(before, after, operation, beforeSnapshot, afterSnapshot);
     if (this.acceptedFold) {
       const { value, advance } = this.acceptedFold;
       this.acceptedFold = { advance, value: advance(value, { before, after, beforeSnapshot, afterSnapshot,
-        offered: this.pending?.frontier ?? null, operation, outcome }) };
+        offered: this.pending?.frontier ?? null, operation, outcome, submission }) };
     }
   }
 
