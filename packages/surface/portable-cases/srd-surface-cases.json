@@ -17270,7 +17270,9 @@
               },
               "reassertWindow": {
                 "hours": 24,
-                "maxReassertPerCast": 3
+                "maxReassertPerCast": {
+                  "kind": "creation_menu"
+                }
               },
               "nightOnly": true
             },
@@ -18454,7 +18456,8 @@
               "components": {
                 "v": true,
                 "s": true,
-                "m": "a statuette of yourself worth 5+ GP"
+                "m": "a statuette of yourself worth 5+ GP",
+                "materialCostGp": 5
               },
               "duration": {
                 "kind": "concentration",
@@ -19930,7 +19933,7 @@
               "family": "templated_multi_spawn",
               "capacity": {
                 "kind": "caster_ability_modifier",
-                "ability": "cha"
+                "ability": "caster_spellcasting_ability"
               },
               "baseStatBlock": {
                 "displayName": "Animated Object",
@@ -21025,7 +21028,8 @@
               "components": {
                 "v": true,
                 "s": true,
-                "m": "a Holy Symbol worth 5+ GP"
+                "m": "a Holy Symbol worth 5+ GP",
+                "materialCostGp": 5
               },
               "duration": {
                 "kind": "concentration",
@@ -22807,13 +22811,7 @@
                   },
                   "effects": [
                     {
-                      "kind": "create_object",
-                      "maxSize": "medium",
-                      "consumable": true
-                    },
-                    {
-                      "kind": "create_object",
-                      "maxSize": "large"
+                      "kind": "none"
                     }
                   ]
                 }
@@ -28950,11 +28948,6 @@
                             }
                           ]
                         }
-                      },
-                      {
-                        "kind": "force_move",
-                        "movementKind": "push",
-                        "distanceFeet": 5
                       }
                     ]
                   }
@@ -35830,7 +35823,8 @@
               "components": {
                 "v": true,
                 "s": true,
-                "m": "an object with the image of a dragon engraved on it worth 500+ GP"
+                "m": "an object with the image of a dragon engraved on it worth 500+ GP",
+                "materialCostGp": 500
               },
               "duration": {
                 "kind": "concentration",
@@ -49391,16 +49385,50 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Spellcasting",
-                  "description": "The owl casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability:\n\nAt Will: *Detect Evil and Good*, *Detect Magic*\n1/Day: *Clairvoyance*",
-                  "reason": "unsupported_procedure_family",
-                  "resourceRefs": {
-                    "kind": "some",
-                    "ordinals": [
-                      1
+                  "procedure": {
+                    "kind": "spellcasting",
+                    "name": "Spellcasting",
+                    "ability": "wis",
+                    "components": {
+                      "v": false,
+                      "s": false,
+                      "m": false
+                    },
+                    "groups": [
+                      {
+                        "kind": "at_will",
+                        "resourceRefs": {
+                          "kind": "none"
+                        },
+                        "spells": [
+                          {
+                            "spellId": "detect_evil_and_good"
+                          },
+                          {
+                            "spellId": "detect_magic"
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "limited",
+                        "resourceRefs": {
+                          "kind": "some",
+                          "ordinals": [
+                            1
+                          ]
+                        },
+                        "spells": [
+                          {
+                            "spellId": "clairvoyance"
+                          }
+                        ]
+                      }
                     ]
+                  },
+                  "resourceRefs": {
+                    "kind": "none"
                   }
                 }
               ],
@@ -106467,6 +106495,14 @@
                     "kind": "daily",
                     "uses": 3
                   }
+                },
+                {
+                  "ordinal": 2,
+                  "ownership": "each",
+                  "limit": {
+                    "kind": "daily",
+                    "uses": 1
+                  }
                 }
               ],
               "actions": [
@@ -106564,11 +106600,64 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 4,
-                  "name": "Spellcasting",
-                  "description": "The unicorn casts one of the following spells, requiring no spell components and using Charisma as the spellcasting ability (spell save DC 14): At Will: Detect Evil and Good, Druidcraft 1/Day Each: Calm Emotions, Dispel Evil and Good, Entangle, Pass without Trace, Word of Recall",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "spellcasting",
+                    "name": "Spellcasting",
+                    "ability": "cha",
+                    "spellSaveDc": {
+                      "kind": "fixed",
+                      "dc": 14
+                    },
+                    "components": {
+                      "v": false,
+                      "s": false,
+                      "m": false
+                    },
+                    "groups": [
+                      {
+                        "kind": "at_will",
+                        "resourceRefs": {
+                          "kind": "none"
+                        },
+                        "spells": [
+                          {
+                            "spellId": "detect_evil_and_good"
+                          },
+                          {
+                            "spellId": "druidcraft"
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "limited",
+                        "resourceRefs": {
+                          "kind": "some",
+                          "ordinals": [
+                            2
+                          ]
+                        },
+                        "spells": [
+                          {
+                            "spellId": "calm_emotions"
+                          },
+                          {
+                            "spellId": "dispel_evil_and_good"
+                          },
+                          {
+                            "spellId": "entangle"
+                          },
+                          {
+                            "spellId": "pass_without_trace"
+                          },
+                          {
+                            "spellId": "word_of_recall"
+                          }
+                        ]
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -129623,7 +129712,9 @@
               },
               "reassertWindow": {
                 "hours": 24,
-                "maxReassertPerCast": 3
+                "maxReassertPerCast": {
+                  "kind": "creation_menu"
+                }
               },
               "nightOnly": true
             },
@@ -143136,16 +143227,50 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Spellcasting",
-                  "description": "The owl casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability:\n\nAt Will: *Detect Evil and Good*, *Detect Magic*\n1/Day: *Clairvoyance*",
-                  "reason": "unsupported_procedure_family",
-                  "resourceRefs": {
-                    "kind": "some",
-                    "ordinals": [
-                      1
+                  "procedure": {
+                    "kind": "spellcasting",
+                    "name": "Spellcasting",
+                    "ability": "wis",
+                    "components": {
+                      "v": false,
+                      "s": false,
+                      "m": false
+                    },
+                    "groups": [
+                      {
+                        "kind": "at_will",
+                        "resourceRefs": {
+                          "kind": "none"
+                        },
+                        "spells": [
+                          {
+                            "spellId": "detect_evil_and_good"
+                          },
+                          {
+                            "spellId": "detect_magic"
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "limited",
+                        "resourceRefs": {
+                          "kind": "some",
+                          "ordinals": [
+                            1
+                          ]
+                        },
+                        "spells": [
+                          {
+                            "spellId": "clairvoyance"
+                          }
+                        ]
+                      }
                     ]
+                  },
+                  "resourceRefs": {
+                    "kind": "none"
                   }
                 }
               ],
@@ -199119,6 +199244,14 @@
                     "kind": "daily",
                     "uses": 3
                   }
+                },
+                {
+                  "ordinal": 2,
+                  "ownership": "each",
+                  "limit": {
+                    "kind": "daily",
+                    "uses": 1
+                  }
                 }
               ],
               "actions": [
@@ -199216,11 +199349,64 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 4,
-                  "name": "Spellcasting",
-                  "description": "The unicorn casts one of the following spells, requiring no spell components and using Charisma as the spellcasting ability (spell save DC 14): At Will: Detect Evil and Good, Druidcraft 1/Day Each: Calm Emotions, Dispel Evil and Good, Entangle, Pass without Trace, Word of Recall",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "spellcasting",
+                    "name": "Spellcasting",
+                    "ability": "cha",
+                    "spellSaveDc": {
+                      "kind": "fixed",
+                      "dc": 14
+                    },
+                    "components": {
+                      "v": false,
+                      "s": false,
+                      "m": false
+                    },
+                    "groups": [
+                      {
+                        "kind": "at_will",
+                        "resourceRefs": {
+                          "kind": "none"
+                        },
+                        "spells": [
+                          {
+                            "spellId": "detect_evil_and_good"
+                          },
+                          {
+                            "spellId": "druidcraft"
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "limited",
+                        "resourceRefs": {
+                          "kind": "some",
+                          "ordinals": [
+                            2
+                          ]
+                        },
+                        "spells": [
+                          {
+                            "spellId": "calm_emotions"
+                          },
+                          {
+                            "spellId": "dispel_evil_and_good"
+                          },
+                          {
+                            "spellId": "entangle"
+                          },
+                          {
+                            "spellId": "pass_without_trace"
+                          },
+                          {
+                            "spellId": "word_of_recall"
+                          }
+                        ]
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -211194,16 +211380,50 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Spellcasting",
-                  "description": "The owl casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability:\n\nAt Will: *Detect Evil and Good*, *Detect Magic*\n1/Day: *Clairvoyance*",
-                  "reason": "unsupported_procedure_family",
-                  "resourceRefs": {
-                    "kind": "some",
-                    "ordinals": [
-                      1
+                  "procedure": {
+                    "kind": "spellcasting",
+                    "name": "Spellcasting",
+                    "ability": "wis",
+                    "components": {
+                      "v": false,
+                      "s": false,
+                      "m": false
+                    },
+                    "groups": [
+                      {
+                        "kind": "at_will",
+                        "resourceRefs": {
+                          "kind": "none"
+                        },
+                        "spells": [
+                          {
+                            "spellId": "detect_evil_and_good"
+                          },
+                          {
+                            "spellId": "detect_magic"
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "limited",
+                        "resourceRefs": {
+                          "kind": "some",
+                          "ordinals": [
+                            1
+                          ]
+                        },
+                        "spells": [
+                          {
+                            "spellId": "clairvoyance"
+                          }
+                        ]
+                      }
                     ]
+                  },
+                  "resourceRefs": {
+                    "kind": "none"
                   }
                 }
               ],
@@ -268270,6 +268490,14 @@
                     "kind": "daily",
                     "uses": 3
                   }
+                },
+                {
+                  "ordinal": 2,
+                  "ownership": "each",
+                  "limit": {
+                    "kind": "daily",
+                    "uses": 1
+                  }
                 }
               ],
               "actions": [
@@ -268367,11 +268595,64 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 4,
-                  "name": "Spellcasting",
-                  "description": "The unicorn casts one of the following spells, requiring no spell components and using Charisma as the spellcasting ability (spell save DC 14): At Will: Detect Evil and Good, Druidcraft 1/Day Each: Calm Emotions, Dispel Evil and Good, Entangle, Pass without Trace, Word of Recall",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "spellcasting",
+                    "name": "Spellcasting",
+                    "ability": "cha",
+                    "spellSaveDc": {
+                      "kind": "fixed",
+                      "dc": 14
+                    },
+                    "components": {
+                      "v": false,
+                      "s": false,
+                      "m": false
+                    },
+                    "groups": [
+                      {
+                        "kind": "at_will",
+                        "resourceRefs": {
+                          "kind": "none"
+                        },
+                        "spells": [
+                          {
+                            "spellId": "detect_evil_and_good"
+                          },
+                          {
+                            "spellId": "druidcraft"
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "limited",
+                        "resourceRefs": {
+                          "kind": "some",
+                          "ordinals": [
+                            2
+                          ]
+                        },
+                        "spells": [
+                          {
+                            "spellId": "calm_emotions"
+                          },
+                          {
+                            "spellId": "dispel_evil_and_good"
+                          },
+                          {
+                            "spellId": "entangle"
+                          },
+                          {
+                            "spellId": "pass_without_trace"
+                          },
+                          {
+                            "spellId": "word_of_recall"
+                          }
+                        ]
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -281600,16 +281881,50 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Spellcasting",
-                  "description": "The owl casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability:\n\nAt Will: *Detect Evil and Good*, *Detect Magic*\n1/Day: *Clairvoyance*",
-                  "reason": "unsupported_procedure_family",
-                  "resourceRefs": {
-                    "kind": "some",
-                    "ordinals": [
-                      1
+                  "procedure": {
+                    "kind": "spellcasting",
+                    "name": "Spellcasting",
+                    "ability": "wis",
+                    "components": {
+                      "v": false,
+                      "s": false,
+                      "m": false
+                    },
+                    "groups": [
+                      {
+                        "kind": "at_will",
+                        "resourceRefs": {
+                          "kind": "none"
+                        },
+                        "spells": [
+                          {
+                            "spellId": "detect_evil_and_good"
+                          },
+                          {
+                            "spellId": "detect_magic"
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "limited",
+                        "resourceRefs": {
+                          "kind": "some",
+                          "ordinals": [
+                            1
+                          ]
+                        },
+                        "spells": [
+                          {
+                            "spellId": "clairvoyance"
+                          }
+                        ]
+                      }
                     ]
+                  },
+                  "resourceRefs": {
+                    "kind": "none"
                   }
                 }
               ],
@@ -338488,6 +338803,14 @@
                     "kind": "daily",
                     "uses": 3
                   }
+                },
+                {
+                  "ordinal": 2,
+                  "ownership": "each",
+                  "limit": {
+                    "kind": "daily",
+                    "uses": 1
+                  }
                 }
               ],
               "actions": [
@@ -338585,11 +338908,64 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 4,
-                  "name": "Spellcasting",
-                  "description": "The unicorn casts one of the following spells, requiring no spell components and using Charisma as the spellcasting ability (spell save DC 14): At Will: Detect Evil and Good, Druidcraft 1/Day Each: Calm Emotions, Dispel Evil and Good, Entangle, Pass without Trace, Word of Recall",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "spellcasting",
+                    "name": "Spellcasting",
+                    "ability": "cha",
+                    "spellSaveDc": {
+                      "kind": "fixed",
+                      "dc": 14
+                    },
+                    "components": {
+                      "v": false,
+                      "s": false,
+                      "m": false
+                    },
+                    "groups": [
+                      {
+                        "kind": "at_will",
+                        "resourceRefs": {
+                          "kind": "none"
+                        },
+                        "spells": [
+                          {
+                            "spellId": "detect_evil_and_good"
+                          },
+                          {
+                            "spellId": "druidcraft"
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "limited",
+                        "resourceRefs": {
+                          "kind": "some",
+                          "ordinals": [
+                            2
+                          ]
+                        },
+                        "spells": [
+                          {
+                            "spellId": "calm_emotions"
+                          },
+                          {
+                            "spellId": "dispel_evil_and_good"
+                          },
+                          {
+                            "spellId": "entangle"
+                          },
+                          {
+                            "spellId": "pass_without_trace"
+                          },
+                          {
+                            "spellId": "word_of_recall"
+                          }
+                        ]
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
