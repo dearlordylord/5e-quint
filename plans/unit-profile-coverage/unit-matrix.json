@@ -58715,6 +58715,22 @@
           {
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
+              "owner": "battle-runtime Stat Block trait owner",
+              "reason": "The Stat Block has the trait only as text, so the runtime treats such a monster as one that does not see the caster on the Ethereal Plane."
+            },
+            "mechanic": "the Ethereal Sight of a Ghost or a Phase Spider, which sees the caster while it is away"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "battle-runtime Metamagic owner",
+              "reason": "The Metamagic owner admits Extended Spell only for the spell procedures that it extends, and this one is not among them."
+            },
+            "mechanic": "Extended Spell doubling the duration"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
               "owner": "table owner of creatures on the Ethereal Plane",
               "reason": "The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime."
             },

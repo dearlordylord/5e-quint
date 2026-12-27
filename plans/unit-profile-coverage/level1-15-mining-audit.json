@@ -49323,8 +49323,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "tracked ongoing spell occurrence owner for Antimagic Field; table owner of creatures on the Ethereal Plane; battle-runtime readied-spell owner",
-          "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so the table answers each roll made inside the field with a 1.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them.",
+          "owner": "tracked ongoing spell occurrence owner for Antimagic Field; battle-runtime Stat Block trait owner; battle-runtime Metamagic owner; table owner of creatures on the Ethereal Plane; battle-runtime readied-spell owner",
+          "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so the table answers each roll made inside the field with a 1.; The Stat Block has the trait only as text, so the runtime treats such a monster as one that does not see the caster on the Ethereal Plane.; The Metamagic owner admits Extended Spell only for the spell procedures that it extends, and this one is not among them.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -51177,8 +51177,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "tracked ongoing spell occurrence owner for Antimagic Field; table owner of creatures on the Ethereal Plane; battle-runtime readied-spell owner",
-          "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so the table answers each roll made inside the field with a 1.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them.",
+          "owner": "tracked ongoing spell occurrence owner for Antimagic Field; battle-runtime Stat Block trait owner; battle-runtime Metamagic owner; table owner of creatures on the Ethereal Plane; battle-runtime readied-spell owner",
+          "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so the table answers each roll made inside the field with a 1.; The Stat Block has the trait only as text, so the runtime treats such a monster as one that does not see the caster on the Ethereal Plane.; The Metamagic owner admits Extended Spell only for the spell procedures that it extends, and this one is not among them.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -70761,8 +70761,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "tracked ongoing spell occurrence owner for Antimagic Field; table owner of creatures on the Ethereal Plane; battle-runtime readied-spell owner",
-          "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so the table answers each roll made inside the field with a 1.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them.",
+          "owner": "tracked ongoing spell occurrence owner for Antimagic Field; battle-runtime Stat Block trait owner; battle-runtime Metamagic owner; table owner of creatures on the Ethereal Plane; battle-runtime readied-spell owner",
+          "reason": "That owner suppresses the ongoing spell occurrences it tracks. This spell's effect isn't among them yet, so the table answers each roll made inside the field with a 1.; The Stat Block has the trait only as text, so the runtime treats such a monster as one that does not see the caster on the Ethereal Plane.; The Metamagic owner admits Extended Spell only for the spell procedures that it extends, and this one is not among them.; The runtime takes no other creature to the Ethereal Plane, and this spell has its caster back before its next roll. A creature the table takes there itself can't affect the caster through the runtime.; The readied-spell owner admits only the spell procedures it releases, and this one isn't among them.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
