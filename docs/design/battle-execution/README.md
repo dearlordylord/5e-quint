@@ -6,7 +6,7 @@
 
 **Where we stopped.** The [Orb experiment](#what-survives-the-leap-to-f) worked with existing Surface data. Adding Uncanny Dodge changed shared attack handling and left both spell interpreters alone. [What makes a good design?](#what-makes-a-good-design) asks whether that separation holds when the next rule arrives.
 
-**Next question.** Can [Brutal Strike keep its accepted roll through Shield](#where-should-implementation-start) without a rule-specific replay check? The investigating agent recommended trying TypeScript generators, ordinary typed returns and a small interpreter that replays Runtime's accepted answers. Keep replay replaceable. Borrow ideas from Effect and defer compiler work. This is a proposed first implementation, pending a product test and an architecture decision.
+**Next step.** Follow the [migration plan and current frontier](migration.md#current-frontier). First map a paid Vampiric Touch hit interrupted by a readied Ray. Can the new caller resume after the existing child returns without charging the slot twice? Consult the [draft criteria](https://github.com/dearlordylord/5e-quint/issues/1661) from the outset. Calibrate them after two production migrations.
 
 ### What we agreed to require
 
@@ -137,12 +137,17 @@ All **65 question positions and five completed runs** matched on the pending que
 
 ### Where should implementation start?
 
-The investigation recommends this sequence for [#1349](https://github.com/dearlordylord/5e-quint/issues/1349). It leaves the current ADRs in force.
+The first proposal started with [Brutal Strike and Shield](#why-does-the-attack-procedure-check-for-replay) in the shared weapon attack. That remains a test of whether the procedure can forget about recovery. We moved it later because a failure there could come from either the new execution mechanism or the many rules that share the attack.
 
-1. Start at [resolveSelectedAttackBeforeDamage](https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-reducer/attack-main.ts#L1972). Keep the reducer interface and ADR 0010 question projection. Give Runtime the initial state and accepted answers. Run [Brutal Strike → roll → Shield](#why-does-the-attack-procedure-check-for-replay) through a generator. Both outcomes must work without `replayingChosenBrutalStrikeRoll` or `attackRollModeWasEstablishedBeforeReplay`. **Stop if the rule needs a replacement flag to recognize its own past.**
-2. Check [all three nested Counterspell outcomes](#nested-counterspell) through MCP with a fresh process at every question. Check corrections and costs. Model the observable behavior in Quint and compare it with the reducer.
-3. Move the Orb scene and Dodge extension into product tests for shared damage. Check the [other attack paths](#what-makes-a-good-design) with the same new contribution.
-4. Remove special recovery paths as their procedures move over. [Measure history length and call depth independently](#how-to-test-a-candidate-after-comparison) before deciding whether replay needs replacing.
+The [paid Vampiric Touch test](https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts#L1324-L1487) isolates a smaller question. A Wizard has spent a slot and hit. A readied Ray interrupts. Even if the Wizard loses Concentration, the hit still deals damage and heals the Wizard. Concentration decides whether the Wizard can attack again next turn. Can we remove the [special record of payment](https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-reducer/spells-resolve.ts#L708-L724) without replacing it with another way for the spell to recognize its past?
+
+### Why migrate one procedure at a time?
+
+This Battle Execution Design Rationale (BEDR) records why the plan changed. The [migration plan](migration.md) tracks which paths have actually moved. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) proposes the change to Runtime. Its status determines whether the proposal has been accepted.
+
+A full rewrite would let the two engines drift as contributors add rules. Extending the interrupt stack in place would keep teaching individual rules how to recover. We chose gradual replacement at procedure boundaries (Strangler Fig). A candidate can run in parallel in isolated tests while contributors change the live implementation. Runtime remains the sole owner of the transaction. A single call has one live implementation. Remove the previous path at cutover.
+
+The cost is a temporary boundary inside nested calls. A converted spell may wait for an existing Reaction that calls another converted procedure. If restoring the outer call requires guessing whether the child spent a slot or applying its damage again, stop and move the boundary. The first experiment uses TypeScript generators, typed returns and replay of accepted inputs. The [restoration law](#what-a-restart-must-preserve) still applies if we replace replay.
 
 ## Why does the engine reject an answer to its own question?
 
