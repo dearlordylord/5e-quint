@@ -1823,16 +1823,28 @@ function characterSpellcastingInitAdmission(
     };
   }
 
+  const featurePreparedSpells = grantedFeaturePreparedSpellsByClass(
+    spellcasting,
+    spellAccessUnits,
+    sourceUnits,
+    classLevels,
+  );
+  if (Result.isFailure(featurePreparedSpells)) {
+    return {
+      tag: "invalid",
+      issues: [
+        {
+          tag: "battleUnitSupportProfileIssue",
+          message: featurePreparedSpells.failure,
+        },
+      ],
+    };
+  }
   return {
     tag: "admitted",
     state: {
       ...spellcasting,
-      featurePreparedSpells: grantedFeaturePreparedSpellsByClass(
-        spellcasting,
-        spellAccessUnits,
-        sourceUnits,
-        classLevels,
-      ),
+      featurePreparedSpells: featurePreparedSpells.success,
       bookOfShadowsSpellAccesses: spellcasting.bookOfShadowsSpellAccesses ?? [],
       invocationSpellAccesses: invocationSpellAccesses.invocationSpellAccesses,
     },

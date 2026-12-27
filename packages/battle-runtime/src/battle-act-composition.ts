@@ -1895,8 +1895,9 @@ function directSpellProcedurePresentationText(
   >,
 ): { readonly label: string; readonly summary: string } | undefined {
   const spellName = selectedSpellPresentationName(invocation);
+  const sourceSpellName = `${spellName}${spellCastingSourceSuffix(context, subject.actorId, invocation)}`;
   if (subject.tag === "actionSpell" && subject.mode.tag === "ready") {
-    const label = `Ready ${spellName}`;
+    const label = `Ready ${sourceSpellName}`;
     return {
       label,
       summary: `${label} for ${readiedSpellTriggerPresentationName(subject.mode.trigger)}.`,
@@ -1950,9 +1951,53 @@ function directSpellProcedurePresentationText(
     };
   }
   return {
-    label: spellName,
-    summary: `Use ${spellName}.`,
+    label: sourceSpellName,
+    summary: `Use ${sourceSpellName}.`,
   };
+}
+
+function spellCastingSourceSuffix(
+  context: BattleRuntimeContext,
+  actorId: CombatantId,
+  invocation: AuthoredSelectedSpellInvocation,
+): string {
+  const source = invocation.spell.castingSource;
+  if (source.tag === "statBlock") return "";
+  const sources =
+    context.characters
+      .get(actorId)
+      ?.spellPresentationSources.filter(
+        (entry) => entry.invocation.spell.id === invocation.spell.id,
+      )
+      .map((entry) => entry.invocation.spell.castingSource) ?? [];
+  const classes = new Set(
+    sources.flatMap((entry) =>
+      entry.tag === "classSpellcasting" ? [entry.className] : [],
+    ),
+  );
+  const grants = new Set(
+    sources.flatMap((entry) =>
+      entry.tag === "spellAccess" ? [entry.spellAccessRef] : [],
+    ),
+  );
+  const name = spellCastingSourceName(source, classes.size, grants.size);
+  if (name === undefined) return "";
+  const modifier = source.abilityModifier;
+  return ` (${name}; spellcasting modifier ${modifier >= 0 ? "+" : ""}${modifier})`;
+}
+
+function spellCastingSourceName(
+  source: Exclude<
+    AuthoredSelectedSpellInvocation["spell"]["castingSource"],
+    { readonly tag: "statBlock" }
+  >,
+  classCount: number,
+  grantCount: number,
+): string | undefined {
+  if (classCount === 0 || grantCount === 0) return undefined;
+  if (source.tag === "spellAccess")
+    return grantCount === 1 ? "Granted spell" : undefined;
+  return source.className.charAt(0).toUpperCase() + source.className.slice(1);
 }
 
 function spawnedCompanionDeliveryPresentationText(

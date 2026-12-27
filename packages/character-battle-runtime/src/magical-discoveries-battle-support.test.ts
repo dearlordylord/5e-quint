@@ -7,22 +7,18 @@ import { unitLibrary } from "./sdk-integration.test-support.ts";
 
 // classes.md, College of Lore, "Magical Discoveries": the Bard always has the
 // two chosen spells prepared, here Bless and Shield.
-test("the sheet says that a battle doesn't offer a Bard's Magical Discoveries", () => {
+test("the sheet reports battle support for a Bard's selected Magical Discoveries", () => {
   const build = createClassLevelPathBuild(
     bardLevelPathScenario,
     unitLibrary,
     10,
   );
-  const notOffered = {
-    tag: "notBattleOwned",
-    reason: { kind: "noMatchingBattleProcedure" },
-  };
   expect(
     characterBuildClassSpellBattleSupport({ build, unitLibrary }).filter(
       ({ spellId }) => ["bless", "shield"].includes(spellId),
     ),
   ).toEqual([
-    { spellId: "bless", admission: notOffered },
-    { spellId: "shield", admission: notOffered },
+    { spellId: "bless", admission: { tag: "admitted" } },
+    { spellId: "shield", admission: { tag: "admitted" } },
   ]);
 });

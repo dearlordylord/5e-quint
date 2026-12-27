@@ -14,6 +14,7 @@ import {
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 import { spellAdmissionIdentity } from "./procedure-execution/spell-combining-key.ts";
+import { chosenFeaturePreparedSpellIssue } from "./chosen-feature-prepared-spells.ts";
 import { Brand, Match, Option, Result } from "effect";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE
@@ -567,10 +568,19 @@ export type CharacterBattleSpellSlotExpenditureInit = {
   readonly expended: number;
 };
 
-export type CharacterBattleFeaturePreparedSpellInit = {
-  readonly sourceUnitId: UnitRecord["id"];
-  readonly spell: SpellRecord;
-};
+export type CharacterBattleFeaturePreparedSpellInit =
+  | {
+      readonly sourceUnitId: UnitRecord["id"];
+      readonly spell: SpellRecord;
+    }
+  | {
+      readonly sourceUnitId: UnitRecord["id"];
+      readonly chosen: {
+        readonly spellIds: readonly [UnitRecord["id"], UnitRecord["id"]];
+        readonly spellLists: readonly CharacterBattleSpellListFact[];
+      };
+      readonly spells: readonly SpellRecord[];
+    };
 
 /** A feature-prepared spell traced to the class whose feature prepares it. */
 export type CharacterBattleFeaturePreparedSpell = {
@@ -2120,11 +2130,10 @@ function featurePreparedSpellAccessInitIssues(
     classLevels,
   );
   return [
-    ...(spells.length === input.featurePreparedSpells.length
-      ? []
-      : ["Feature-prepared spells must trace to a character Unit grant."]),
+    ...(Result.isFailure(spells) ? [spells.failure] : []),
     ...(input.spellcastingSource.tag === "classSpellcasting" &&
-    spells.some(
+    Result.isSuccess(spells) &&
+    spells.success.some(
       ({ className }) =>
         classSpellcastingFor(classSpellcastingInits(input), className) ===
         undefined,
@@ -2173,22 +2182,79 @@ function classSpellcastingUseInitIssues(
 }
 
 export function grantedFeaturePreparedSpellsByClass(
-  input: Pick<CharacterBattleSpellcastingInit, "featurePreparedSpells">,
+  input: Pick<
+    CharacterBattleSpellcastingInit,
+    | "featurePreparedSpells"
+    | "spellcastingSource"
+    | "cantrips"
+    | "preparedSpells"
+  >,
   spellAccessUnits: readonly (
     | CharacterBattleResourceInit
     | CharacterBattleFeatureInit
   )[],
   sourceUnits: readonly UnitRecord[],
   classLevels: CharacterBattleClassLevels,
-): readonly CharacterBattleFeaturePreparedSpell[] {
+): Result.Result<readonly CharacterBattleFeaturePreparedSpell[], string> {
   const units = [...spellAccessUnits.map(({ unit }) => unit), ...sourceUnits];
-  return input.featurePreparedSpells.flatMap(({ sourceUnitId, spell }) => {
-    const unit = units.find((candidate) => candidate.id === sourceUnitId);
-    return unit?.kind === "class_feature" &&
-      classFeaturePreparesSpell(unit, spell.id, classLevels)
-      ? [{ className: unit.className, spell }]
-      : [];
-  });
+  const spells: CharacterBattleFeaturePreparedSpell[] = [];
+  const chosenSources = new Set<UnitRecord["id"]>();
+  for (const entry of input.featurePreparedSpells) {
+    if ("chosen" in entry) {
+      if (chosenSources.has(entry.sourceUnitId))
+        return Result.fail("A chosen prepared-spell source must occur once.");
+      chosenSources.add(entry.sourceUnitId);
+    }
+    const admitted = admitFeaturePreparedSpellEntry(
+      entry,
+      units,
+      sourceUnits,
+      classLevels,
+      classSpellcastingInits(input),
+    );
+    if (Result.isFailure(admitted)) return admitted;
+    spells.push(...admitted.success);
+  }
+  return Result.succeed(spells);
+}
+
+function admitFeaturePreparedSpellEntry(
+  entry: CharacterBattleFeaturePreparedSpellInit,
+  units: readonly UnitRecord[],
+  sourceUnits: readonly UnitRecord[],
+  classLevels: CharacterBattleClassLevels,
+  classes: readonly CharacterBattleClassSpellcastingInit[],
+): Result.Result<readonly CharacterBattleFeaturePreparedSpell[], string> {
+  const unit = units.find((candidate) => candidate.id === entry.sourceUnitId);
+  if (unit?.kind !== "class_feature")
+    return Result.fail(
+      "Feature-prepared spells must trace to a character Unit grant.",
+    );
+  if ("chosen" in entry) {
+    const owner = sourceUnits.find(
+      (candidate) =>
+        candidate.kind === "class" && candidate.className === unit.className,
+    );
+    const issue = chosenFeaturePreparedSpellIssue({
+      entry,
+      feature: unit,
+      owner,
+      classLevel: findCharacterClassLevel(classLevels, unit.className),
+    });
+    if (issue !== null) return Result.fail(issue);
+    if (classSpellcastingFor(classes, unit.className) === undefined)
+      return Result.fail(
+        "Feature-prepared spells require their class's Spellcasting.",
+      );
+    return Result.succeed(
+      entry.spells.map((spell) => ({ className: unit.className, spell })),
+    );
+  }
+  return classFeaturePreparesSpell(unit, entry.spell.id, classLevels)
+    ? Result.succeed([{ className: unit.className, spell: entry.spell }])
+    : Result.fail(
+        "Feature-prepared spells must trace to a character Unit grant.",
+      );
 }
 
 function classFeaturePreparesSpell(
@@ -2668,6 +2734,11 @@ export function characterSpellcastingState(
     cantrips: classes.flatMap((source) =>
       distinctSpellsById([
         ...source.cantrips,
+        ...input.featurePreparedSpells.flatMap(({ className, spell }) =>
+          className === source.className && spell.mechanics.level === 0
+            ? [spell]
+            : [],
+        ),
         ...circleSpells.filter(
           (spell) =>
             spell.mechanics.level === 0 && source.className === "druid",
@@ -2683,7 +2754,9 @@ export function characterSpellcastingState(
       return distinctSpellsById([
         ...source.preparedSpells,
         ...input.featurePreparedSpells.flatMap(({ className, spell }) =>
-          className === source.className ? [spell] : [],
+          className === source.className && spell.mechanics.level > 0
+            ? [spell]
+            : [],
         ),
         ...ownCircleSpells,
       ]).map((spell) =>

@@ -66,6 +66,7 @@ import {
   unitLibrary,
 } from "./sdk-integration.test-support.ts";
 import { eligibleChosenPreparedSpellIds } from "../../character-creation-runtime/src/chosen-prepared-spell-access.ts";
+import { characterBuildClassSpellBattleSupport } from "./character-build-class-spell-battle-support.ts";
 
 function success<A, E>(result: Result.Result<A, E>): A {
   if (Result.isFailure(result)) throw new Error(JSON.stringify(result.failure));
@@ -131,6 +132,26 @@ function loreLevelThreeChoices(): readonly CharacterBuildChoiceGain[] {
   ];
 }
 describe("Bard real-catalog SDK creation and class-level gain", () => {
+  test("Lore6 selected Fireball and Sacred Flame have ordinary battle support", () => {
+    const build = success(
+      gain(creation(5).build, 6, [
+        {
+          kind: "preparedSpellAccess",
+          featureUnitId: unitId("bard_magical_discoveries"),
+          spellIds: [unitId("fireball"), unitId("sacred_flame")],
+        },
+      ]),
+    );
+    const support = characterBuildClassSpellBattleSupport({
+      build,
+      unitLibrary,
+    });
+    for (const spellId of [unitId("fireball"), unitId("sacred_flame")]) {
+      expect(
+        support.find((entry) => entry.spellId === spellId)?.admission.tag,
+      ).toBe("admitted");
+    }
+  });
   test("plain class level gain cannot bypass newly required Spellcasting selections", () => {
     const five = creation(5).build;
     const result = advanceCharacterBuildClassLevel({
