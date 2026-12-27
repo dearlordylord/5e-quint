@@ -8,6 +8,7 @@ module battleRuntimeChainedAttackSequenceMbt {
     | TargetChoice0
     | AttackRoll0
     | DamageRoll0
+    | ShieldDecision
     | HellishRebukeDecision
     | TargetChoice1
     | NobodyNear1
@@ -15,7 +16,7 @@ module battleRuntimeChainedAttackSequenceMbt {
     | DamageRoll1
     | TargetChoice2
     | NobodyNear2
-  type ChainedAttackSequenceScenarioOutcome = | Init | AwaitingDamageType | AwaitingInitialTarget | AwaitingStep0Attack | AwaitingStep0Damage | AwaitingHellishRebuke | Step0NoLeapComplete | AwaitingFirstLeapTarget | AwaitingStep1Attack | AwaitingStep1Damage | Slot1LeapLimitComplete | AwaitingSecondLeapTarget | FirstLeapNobodyNear
+  type ChainedAttackSequenceScenarioOutcome = | Init | AwaitingDamageType | AwaitingInitialTarget | AwaitingStep0Attack | AwaitingStep0Damage | AwaitingShield | ShieldDeflected | AwaitingHellishRebuke | Step0NoLeapComplete | AwaitingFirstLeapTarget | AwaitingStep1Attack | AwaitingStep1Damage | Slot1LeapLimitComplete | AwaitingSecondLeapTarget | FirstLeapNobodyNear
 
 
 
@@ -30,7 +31,8 @@ module battleRuntimeChainedAttackSequenceMbt {
   //   Slot, and Cast Level.
   // - .references/srd-5.2.1/spells.md#Hellish Rebuke and
   //   .references/srd-5.2.1/playing-the-game.md#Reactions, A190.
-  // Only the first target can respond. It sees the caster within 60 feet.
+  // The first target sees the caster within 60 feet. The Shield walks
+  // use the same target Reaction and level 1 slot observations.
   type RebukeState = {
     orbSlotLevels: Set[int],
     casterHp: int,
@@ -40,6 +42,8 @@ module battleRuntimeChainedAttackSequenceMbt {
 
   type WitnessState = {
     rebuke: RebukeState,
+    orbSlotUsers: Set[str],
+    casterReactionAvailable: bool,
     qDamageType: str,
     qSlotLevel: int,
     qTargeted: Set[str],
@@ -124,6 +128,8 @@ module battleRuntimeChainedAttackSequenceMbt {
   ): bool = all {
     qState' = {
       rebuke: rebuke,
+      orbSlotUsers: if (slotLevel > 0) Set("caster") else Set(),
+      casterReactionAvailable: true,
       qDamageType: damageType,
       qSlotLevel: slotLevel,
       qTargeted: targeted,
@@ -285,17 +291,18 @@ module battleRuntimeChainedAttackSequenceMbt {
 
   action doResolveStep0DamageNoDuplicate = {
     val damageTotal = if (qSlotLevel == 1) 6 else 10
+    val selfHit = qPreviousTarget == "caster"
     all {
       protocolHoles == damageRoll0Holes,
       recordChainedAttackState(
-        qState.rebuke,
+        if (selfHit) { ...qState.rebuke, casterHp: qState.rebuke.casterHp - damageTotal } else qState.rebuke,
         qDamageType,
         qSlotLevel,
         qTargeted,
         qPreviousTarget,
         0,
         0,
-        targetFullHp - damageTotal,
+        if (selfHit) targetFullHp else targetFullHp - damageTotal,
         targetFullHp,
         targetFullHp,
         qStep0AttackTotal,
@@ -495,6 +502,54 @@ module battleRuntimeChainedAttackSequenceMbt {
       AwaitingSecondLeapTarget,
     witnessNeedsHoles(targetChoice2Holes),
   ),
+  }
+
+  // SRD spells.md:165-167,4914-4915. Both know Shield, both have a spare
+  // slot. Only the Orb caster is already using a slot on this turn.
+  action initWithShield = initBattle(Set(1), 1)
+
+  action doTargetCaster = all {
+    protocolHoles == targetChoice0Holes,
+    qState' = {
+      ...qState,
+      qTargeted: Set("caster"),
+      qPreviousTarget: "caster",
+      qScenarioOutcome: AwaitingStep0Attack,
+      protocol: witnessNeedsHoles(attackRoll0Holes),
+    },
+  }
+
+  action doHitShieldUser = {
+    val mayShield = not(qState.orbSlotUsers.contains(qPreviousTarget))
+    all {
+      protocolHoles == attackRoll0Holes,
+      qState' = {
+        ...qState,
+        qStep0NaturalD20: 8,
+        qStep0AttackTotal: 8 + 5,
+        qScenarioOutcome: if (mayShield) AwaitingShield else AwaitingStep0Damage,
+        protocol: witnessNeedsHoles(if (mayShield) Set(ShieldDecision) else damageRoll0Holes),
+      },
+    }
+  }
+
+  action doShieldAgainstOrb = all {
+    protocolHoles == Set(ShieldDecision),
+    qStep0AttackTotal < 10 + 5,
+    qState' = {
+      ...qState,
+      rebuke: { ...qState.rebuke, reactionAvailable: false, slotsLeft: qState.rebuke.slotsLeft - 1 },
+      qScenarioOutcome: ShieldDeflected,
+      protocol: witnessResolved(DamageTypeChoice),
+    },
+  }
+
+  action selfShieldStep = any {
+    doStartCast, doChooseDamageType, doTargetCaster, doHitShieldUser, doResolveStep0DamageNoDuplicate,
+  }
+
+  action defenderShieldStep = any {
+    doStartCast, doChooseDamageType, doChooseInitialTarget, doHitShieldUser, doShieldAgainstOrb,
   }
 
   action declineRebukeStep = any {

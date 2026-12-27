@@ -57,6 +57,7 @@ import {
 import {
   chromaticOrbUnitId,
   hellishRebukeUnitId,
+  shieldUnitId,
   spellCasterId,
   spellTargetId,
 } from "./unit-profile-admission-catalog.test-support.ts";
@@ -87,6 +88,7 @@ const CHAINED_HOLE_NAMES = [
   "TargetChoice0",
   "AttackRoll0",
   "DamageRoll0",
+  "ShieldDecision",
   "HellishRebukeDecision",
   "TargetChoice1",
   "NobodyNear1",
@@ -96,7 +98,7 @@ const CHAINED_HOLE_NAMES = [
   "NobodyNear2",
 ] as const;
 
-const CHAINED_TARGET_LABELS = ["first", "second", "third"] as const;
+const CHAINED_TARGET_LABELS = ["first", "second", "third", "caster"] as const;
 
 type ChainedDamageType = (typeof CHAINED_DAMAGE_TYPES)[number];
 type ChainedDamageTypeState = ChainedDamageType | "none";
@@ -108,6 +110,8 @@ type ChainedLastResult =
   | "awaitingInitialTarget"
   | "awaitingStep0Attack"
   | "awaitingStep0Damage"
+  | "awaitingShield"
+  | "shieldDeflected"
   | "awaitingHellishRebuke"
   | "step0NoLeapComplete"
   | "awaitingFirstLeapTarget"
@@ -124,6 +128,8 @@ const CHAINED_ATTACK_SEQUENCE_SCENARIO_OUTCOME_BY_TAG: Readonly<
   AwaitingInitialTarget: "awaitingInitialTarget",
   AwaitingStep0Attack: "awaitingStep0Attack",
   AwaitingStep0Damage: "awaitingStep0Damage",
+  AwaitingShield: "awaitingShield",
+  ShieldDeflected: "shieldDeflected",
   AwaitingHellishRebuke: "awaitingHellishRebuke",
   Step0NoLeapComplete: "step0NoLeapComplete",
   AwaitingFirstLeapTarget: "awaitingFirstLeapTarget",
@@ -140,6 +146,8 @@ type ChainedSlotLevel = 1 | 2;
 
 type ChainedAttackSequenceState = {
   readonly casterHp: number;
+  readonly finalCasterSlotsSpent: number | null;
+  readonly casterReactionAvailable: boolean;
   readonly firstTargetReactionAvailable: boolean;
   readonly firstTargetSlotsLeft: number;
   readonly damageType: ChainedDamageTypeState;
@@ -208,6 +216,7 @@ type ChainedAttackDriver = ReturnType<
 const secondTargetId = combatantId("chained-attack-second-target");
 const thirdTargetId = combatantId("chained-attack-third-target");
 const targetIdsByLabel = {
+  caster: spellCasterId,
   first: spellTargetId,
   second: secondTargetId,
   third: thirdTargetId,
@@ -215,6 +224,10 @@ const targetIdsByLabel = {
 
 const chainedAttackDriverSchema = {
   init: {},
+  initWithShield: {},
+  doTargetCaster: {},
+  doHitShieldUser: {},
+  doShieldAgainstOrb: {},
   initWithRebuke: {},
   doDeclineRebuke: {},
   doCastRebuke: {},
@@ -233,7 +246,7 @@ const chainedAttackDriverSchema = {
 
 type ChainedAttackDriverAction = Exclude<
   keyof typeof chainedAttackDriverSchema,
-  "init" | "initWithRebuke"
+  "init" | "initWithRebuke" | "initWithShield"
 >;
 
 const replaySequences = [
@@ -415,6 +428,25 @@ describe("Chained attack sequence MBT parity", () => {
     expect(secondLeapTargetHole.choices).not.toContain(secondTargetId);
   });
 
+  it.each(["selfShieldStep", "defenderShieldStep"])(
+    "limits a slotted Shield to the defender who did not cast the Orb (%s)",
+    async (step) => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "battle-runtime-chained-attack-sequence.mbt.qnt",
+        ),
+        init: "initWithShield",
+        step,
+        driver: createChainedAttackSequenceDriver(),
+        maxSteps: 5,
+        needsAllSteps: true,
+        stateCheck: chainedAttackSequenceStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
+
   it.each(["declineRebukeStep", "castRebukeStep"])(
     "offers Hellish Rebuke before choosing the leap target (%s)",
     async (step) => {
@@ -459,6 +491,25 @@ function createChainedAttackSequenceDriver() {
     return {
       init: () => {
         state = initialRuntimeState();
+      },
+      initWithShield: () => {
+        state = initialRuntimeState({
+          preparedSpells: [
+            spellRecord(chromaticOrbUnitId),
+            spellRecord(shieldUnitId),
+          ],
+          spellSlots: [{ spellLevel: 1, count: 2 }],
+          targetPreparedSpells: [spellRecord(shieldUnitId)],
+        });
+      },
+      doTargetCaster: () => {
+        state = chooseInitialTarget(state, "caster");
+      },
+      doHitShieldUser: () => {
+        state = resolveStepAttackHit(state, 0, 13, 8);
+      },
+      doShieldAgainstOrb: () => {
+        state = castShield(state);
       },
       initWithRebuke: () => {
         state = initialRuntimeState({
@@ -526,16 +577,19 @@ async function replayChainedAttackDriverAction(
 }
 
 function initialRuntimeState(
-  options: Pick<Parameters<typeof spellBattle>[0], "targetPreparedSpells"> = {},
+  options: Pick<
+    Parameters<typeof spellBattle>[0],
+    "targetPreparedSpells" | "preparedSpells" | "spellSlots"
+  > = {},
 ): ChainedAttackRuntimeState {
   const battle = spellBattle({
-    ...options,
     preparedSpells: [spellRecord(chromaticOrbUnitId)],
     spellSlots: [
       { spellLevel: 1, count: 1 },
       { spellLevel: 2, count: 1 },
     ],
     extraTargetIds: [secondTargetId, thirdTargetId],
+    ...options,
   });
   return {
     baseBattle: battle.state,
@@ -606,10 +660,22 @@ function chooseDamageType(
 
 function chooseInitialTarget(
   state: ChainedAttackRuntimeState,
+  label: "caster" | "first" = "first",
 ): ChainedAttackRuntimeState {
   const subject = requireSubject(state);
   const targetHole = requireHole(state.holes, "targetChoice");
-  const target = spellTargetFill(targetHole, "first");
+  const chosen = spellTargetFill(targetHole, label);
+  const target =
+    label === "caster"
+      ? {
+          ...chosen,
+          spatialFacts: (chosen.spatialFacts ?? []).map((fact) =>
+            fact.kind === "spellTarget"
+              ? { ...fact, distanceFeet: movementFeet(0) }
+              : fact,
+          ),
+        }
+      : chosen;
   const fill =
     targetHole.damageTakenReactionRequests === undefined
       ? target
@@ -637,8 +703,8 @@ function chooseInitialTarget(
     projectionBattle: result.state,
     fills: [...state.fills, fill],
     holes: battleResolutionHolesForTest(result),
-    targeted: ["first"],
-    previousTarget: "first",
+    targeted: [label],
+    previousTarget: label,
     stepIndex: 0,
     lastResult: "awaitingStep0Attack",
   };
@@ -647,11 +713,11 @@ function chooseInitialTarget(
 function resolveStepAttackHit(
   state: ChainedAttackRuntimeState,
   stepIndex: 0 | 1,
+  attackTotal = 18,
+  naturalD20 = 12,
 ): ChainedAttackRuntimeState {
   const subject = requireSubject(state);
   const attackHole = requireHole(state.holes, "attackRoll");
-  const attackTotal = 18;
-  const naturalD20 = 12;
   const fill = attackRollFill(attackHole, attackTotal, naturalD20);
   const result = requireNeedsHoles(
     resolveBattleSubject({
@@ -661,17 +727,20 @@ function resolveStepAttackHit(
     }),
     "Expected chained damage roll hole.",
   );
+  const holes = battleResolutionHolesForTest(result);
   return {
     ...state,
     projectionBattle: result.state,
     fills: [...state.fills, fill],
-    holes: battleResolutionHolesForTest(result),
+    holes,
     stepIndex,
     ...(stepIndex === 0
       ? {
           step0AttackTotal: attackTotal,
           step0NaturalD20: naturalD20,
-          lastResult: "awaitingStep0Damage" as const,
+          lastResult: holes.some((h) => h.kind === "interruptDecision")
+            ? ("awaitingShield" as const)
+            : ("awaitingStep0Damage" as const),
         }
       : {
           step1AttackTotal: attackTotal,
@@ -718,12 +787,12 @@ function resolveStep0DamageDuplicate(
   };
 }
 
-function decideRebuke(
+function triggeredSpell(
   state: ChainedAttackRuntimeState,
-  decision: "cast" | "decline",
-): ChainedAttackRuntimeState {
+  trigger: "attackHit" | "afterDamage",
+) {
   const hole = requireHole(state.holes, "interruptDecision");
-  expect(hole.trigger).toBe("afterDamage");
+  expect(hole.trigger).toBe(trigger);
   expect(hole.eligibleResponders).toEqual([spellTargetId]);
   const [choice] =
     battleFrontierInterruptDecisionForState(state.projectionBattle)?.choices ??
@@ -732,8 +801,50 @@ function decideRebuke(
     choice?.kind !== "nestedProcedure" ||
     choice.subject.command !== "castTriggeredReactionSpell"
   ) {
-    throw new Error("Expected Hellish Rebuke after Chromatic Orb damage.");
+    throw new Error(`Expected a triggered spell at ${trigger}.`);
   }
+  return {
+    hole,
+    procedureRef: choice.subject.procedureRef,
+    initialHoles: choice.initialHoles,
+  };
+}
+
+function castShield(
+  state: ChainedAttackRuntimeState,
+): ChainedAttackRuntimeState {
+  const { hole, procedureRef } = triggeredSpell(state, "attackHit");
+  const result = resolveBattleInterrupt({
+    state: state.projectionBattle,
+    fill: interruptDecisionFill(hole, {
+      kind: "resolve",
+      responderId: spellTargetId,
+      choice: {
+        kind: "castTriggeredReactionSpell",
+        procedureRef,
+        fills: [],
+      },
+    }),
+  });
+  if (result.tag !== "resolved") {
+    throw new Error("Expected Shield to deflect the Orb.");
+  }
+  return {
+    ...state,
+    projectionBattle: result.state,
+    holes: [],
+    lastResult: "shieldDeflected",
+  };
+}
+
+function decideRebuke(
+  state: ChainedAttackRuntimeState,
+  decision: "cast" | "decline",
+): ChainedAttackRuntimeState {
+  const { hole, procedureRef, initialHoles } = triggeredSpell(
+    state,
+    "afterDamage",
+  );
   const fill = interruptDecisionFill(
     hole,
     decision === "decline"
@@ -743,16 +854,13 @@ function decideRebuke(
           responderId: spellTargetId,
           choice: {
             kind: "castTriggeredReactionSpell",
-            procedureRef: choice.subject.procedureRef,
+            procedureRef,
             fills: [
               savingThrowOutcomeFill(
-                requireHole(choice.initialHoles, "savingThrowOutcome"),
+                requireHole(initialHoles, "savingThrowOutcome"),
                 [{ targetId: spellCasterId, succeeded: false, naturalD20: 2 }],
               ),
-              damageRollFill(
-                requireHole(choice.initialHoles, "rolledDice"),
-                [2, 3],
-              ),
+              damageRollFill(requireHole(initialHoles, "rolledDice"), [2, 3]),
             ],
           },
         },
@@ -888,13 +996,24 @@ function resolveDamageRoll(
 function chainedAttackSequenceProjection(
   state: ChainedAttackRuntimeState,
 ): ChainedAttackSequenceState {
+  const caster = requireCombatant(state.projectionBattle, spellCasterId);
   const first = requireCombatant(state.projectionBattle, spellTargetId);
   const slot =
     first.origin.kind === "character"
       ? first.origin.spellcasting?.spellSlots.find((s) => s.spellLevel === 1)
       : undefined;
   return {
-    casterHp: combatantHp(state.projectionBattle, spellCasterId),
+    casterHp: caster.hp,
+    casterReactionAvailable: caster.reactionAvailable,
+    finalCasterSlotsSpent:
+      state.holes.length === 0 &&
+      state.subject !== null &&
+      caster.origin.kind === "character"
+        ? (caster.origin.spellcasting?.spellSlots.reduce(
+            (n, s) => n + s.expended,
+            0,
+          ) ?? null)
+        : null,
     firstTargetReactionAvailable: first.reactionAvailable,
     firstTargetSlotsLeft: slot === undefined ? 0 : slot.count - slot.expended,
     damageType: state.damageType,
@@ -1064,7 +1183,11 @@ function battleHolesToChainedHoles(
   if (holes.length === 0) return [];
   return holes
     .map((hole): ChainedHole => {
-      if (hole.kind === "interruptDecision") return "HellishRebukeDecision";
+      if (hole.kind === "interruptDecision") {
+        return hole.trigger === "attackHit"
+          ? "ShieldDecision"
+          : "HellishRebukeDecision";
+      }
       if (hole.kind === "damageTypeChoice") return "DamageTypeChoice";
       if (
         hole.kind === "targetChoice" &&
@@ -1130,6 +1253,11 @@ function normalizeChainedAttackQuintState(
   const rebuke = quintRecordField(state, "rebuke");
   return {
     casterHp: numberFromQuintInt(rebuke["casterHp"], "casterHp"),
+    casterReactionAvailable: booleanField(state, "casterReactionAvailable"),
+    finalCasterSlotsSpent:
+      protocol.lastResult === "resolved"
+        ? quintSet(state["orbSlotUsers"], "orbSlotUsers").length
+        : null,
     firstTargetReactionAvailable: booleanField(rebuke, "reactionAvailable"),
     firstTargetSlotsLeft: numberFromQuintInt(rebuke["slotsLeft"], "slotsLeft"),
     damageType: chainedDamageTypeOrNone(state["qDamageType"]),

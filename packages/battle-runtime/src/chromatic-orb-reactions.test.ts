@@ -4,6 +4,7 @@
 import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import { Match } from "effect";
 import { assert, describe, expect, test } from "vitest";
+import { classSpellListForSpellcastingClassRecord } from "@dnd/surface/surface/unit-catalog";
 import { movementFeet } from "@dnd/shared/types";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
@@ -17,6 +18,7 @@ import {
   cuttingWordsAttackOnlyUnit,
   cuttingWordsResource,
   damageRollFillWithGroups,
+  discoverBattleActs,
   endTurn,
   requireCharacterSpellProcedureRefForTest,
   requireResolved,
@@ -48,6 +50,7 @@ import {
 import { spellTargetListFillForTest } from "./spell-target-list.test-support.ts";
 import {
   rayOfFrostUnitId,
+  unitLibrary,
   spellCasterId as wizardId,
   spellTargetId as attackerId,
 } from "./unit-profile-admission-catalog.test-support.ts";
@@ -323,7 +326,251 @@ function ward(targetId: CombatantId) {
 
 const NO_DAMAGE = { wizard: 0, ally: 0, guard: 0 };
 
+function magicInitiateOrbBattle() {
+  const feat = unitLibrary.requireUnit("feat_magic_initiate_wizard");
+  const wizard = unitLibrary.requireUnit("class_wizard");
+  if (
+    feat.kind !== "feat" ||
+    wizard.kind !== "class" ||
+    wizard.className !== "wizard" ||
+    wizard.spellcasting?.kind !== "wizard_spellcasting_creation"
+  )
+    throw new Error(
+      "Expected Magic Initiate (Wizard) and the Wizard spell list.",
+    );
+  const orb = spellRecord(CHROMATIC_ORB);
+  return spellBattle({
+    casterHp: 40,
+    casterMaxHp: 40,
+    preparedSpells: [spellRecord("shield")],
+    spellSlots: [{ spellLevel: 1, count: 2 }],
+    casterUnitRefs: [{ unit: feat, supportProfiles: [] }],
+    casterResources: [
+      {
+        unit: feat,
+        spellAccessFreeCast: { spellId: orb.id, count: 1 },
+        usesRemaining: 1,
+      },
+    ],
+    casterSpellAccesses: [
+      {
+        source: {
+          tag: "feat",
+          sourceUnit: feat,
+          spellList: {
+            className: wizard.className,
+            ...classSpellListForSpellcastingClassRecord(wizard),
+          },
+        },
+        spellcastingAbilityModifier: 3,
+        cantrips: [spellRecord("acid_splash"), spellRecord("light")],
+        levelOneSpell: orb,
+      },
+    ],
+  });
+}
+
 describe("Reactions to Chromatic Orb", () => {
+  test.each([
+    ["Orb", false],
+    ["Orb", true],
+    ["Shield", false],
+    ["Shield", true],
+  ] as const)(
+    "a third mage casts Counterspell on %s (save succeeds: %s)",
+    (site, saved) => {
+      const session = orbBattle({
+        wizardSpells: ["shield"],
+        allySpells: ["counterspell"],
+        counterspell: true,
+      });
+      const act = spellAct({ session, spellId: CHROMATIC_ORB, slotLevel: 1 });
+      const answer = orbAnswers(at(wizardId));
+      const interruptedId = site === "Orb" ? attackerId : wizardId;
+      const sight = (holes: readonly BattleHole[]): BattleFill[] => {
+        const question = holes.find((h) => "spellCastReactionRequests" in h);
+        if (question === undefined) return [];
+        // The original caster cannot pay for Counterspell on Shield or on its interruption.
+        const ids = question.spellCastReactionRequests.map((r) => r.reactorId);
+        expect(ids).not.toContain(attackerId);
+        return [
+          {
+            kind: "targetSpatialFacts",
+            holeId: question.holeId,
+            spatialFacts: question.spellCastReactionRequests.map(
+              ({ requiresVisibleCaster: _requiresSight, ...r }) => ({
+                ...r,
+                reactorCanSeeCaster:
+                  r.reactorId === allyId && r.casterId === interruptedId,
+              }),
+            ),
+          },
+        ];
+      };
+      const initial = sight(act.initialHoles);
+      const result = castThroughReactions({
+        session,
+        subject: act.subject,
+        reopen: reopenedCast,
+        firstFills: initial,
+        decide(id, state) {
+          return castReactionSpell(id, state, sight);
+        },
+        answer(hole) {
+          if (hole.kind === "savingThrowOutcome")
+            return savingThrowOutcomeFill(hole, [
+              {
+                targetId: interruptedId,
+                succeeded: saved,
+                naturalD20: saved ? 18 : 2,
+              },
+            ]);
+          if (hole.kind === "rolledDice")
+            return damageRollFillWithGroups(hole, [[1, 2, 3]]);
+          return answer(hole);
+        },
+      });
+      expect(result.outcome).toBe("settled");
+
+      const orbCountered = site === "Orb" && !saved;
+      const shieldCountered = site === "Shield" && !saved;
+      expect(
+        hitPoints(session.state, wizardId) - hitPoints(result.state, wizardId),
+      ).toBe(shieldCountered ? 6 : 0);
+      expect(result.windows).toEqual(
+        site === "Shield"
+          ? [wizardId, allyId]
+          : saved
+            ? [allyId, wizardId]
+            : [allyId],
+      );
+      expect(result.state.currentTurnResources.actionTakenThisTurn).toBe(true);
+      function expectCosts(
+        id: CombatantId,
+        level: number,
+        spent: number,
+        reactionAvailable: boolean,
+      ) {
+        const creature = result.state.combatants.get(id);
+        assert(creature?.origin.kind === "character");
+        expect(creature.reactionAvailable).toBe(reactionAvailable);
+        expect(
+          creature.origin.spellcasting?.spellSlots.find(
+            (s) => s.spellLevel === level,
+          )?.expended,
+        ).toBe(spent);
+      }
+      expectCosts(attackerId, 1, orbCountered ? 0 : 1, true);
+      expectCosts(
+        wizardId,
+        1,
+        orbCountered || shieldCountered ? 0 : 1,
+        orbCountered,
+      );
+      expectCosts(allyId, 3, 1, false);
+    },
+  );
+
+  test.each([
+    { mode: "live", free: false },
+    { mode: "restored", free: false },
+    { mode: "restored", free: true },
+  ])(
+    "Shield against the caster's own critical hit requires an unused slot this turn ($mode, free Orb: $free)",
+    ({ mode, free }) => {
+      const session = free
+        ? magicInitiateOrbBattle()
+        : spellBattle({
+            casterHp: 40,
+            casterMaxHp: 40,
+            preparedSpells: [spellRecord(CHROMATIC_ORB), spellRecord("shield")],
+            spellSlots: [{ spellLevel: 1, count: 2 }],
+          });
+      const act = discoverBattleActs(session).find(
+        ({ subject, presentation }) =>
+          subject.tag === "actionSpell" &&
+          subject.mode.tag === "cast" &&
+          presentation.kind === "spell" &&
+          presentation.invocation.spellId === CHROMATIC_ORB &&
+          presentation.invocation.tag ===
+            (free ? "spellAccessFreeCast" : "spellSlot"),
+      );
+      assert.isDefined(act);
+      const cast = castThroughReactions({
+        session,
+        subject: act.subject,
+        reopen: (pending) =>
+          mode === "live" ? pending : reopenedCast(pending),
+        decide: castReactionSpell,
+        answer(hole) {
+          switch (hole.kind) {
+            case "damageTypeChoice":
+              return damageTypeChoiceFill(hole, "fire");
+            case "targetChoice": {
+              const fill = spellTargetFill(
+                hole,
+                CHROMATIC_ORB,
+                wizardId,
+                wizardId,
+              );
+              return {
+                ...fill,
+                spatialFacts:
+                  fill.spatialFacts?.map((fact) =>
+                    fact.kind === "spellTarget"
+                      ? { ...fact, distanceFeet: movementFeet(0) }
+                      : fact,
+                  ) ?? [],
+              };
+            }
+            case "attackRoll":
+              return attackRollFill(hole, {
+                naturalD20: 20,
+                total: 20 + Number(hole.attackBonus),
+              });
+            case "rolledDice":
+              return damageRollFillWithGroups(hole, [[1, 2, 3, 4, 5, 6]]);
+          }
+          throw new Error("Unexpected question: " + hole.kind);
+        },
+      });
+      expect(cast.windows).toEqual(free ? [wizardId] : []);
+      expect(cast.outcome).toBe("settled");
+      expect(cast.state.combatants.get(wizardId)).toMatchObject({
+        hp: 19,
+        reactionAvailable: !free,
+        origin: {
+          spellcasting: { spellSlots: [{ spellLevel: 1, expended: 1 }] },
+        },
+      });
+      expect(cast.state.currentTurnResources).toMatchObject({
+        actionTakenThisTurn: true,
+        spellSlotUsesThisTurn: [{ kind: "committed", combatantId: wizardId }],
+      });
+      const after = battleRuntimeSessionForTest({
+        ...session,
+        state: cast.state,
+      });
+      const end = discoverBattleActs(after).find(
+        (act) =>
+          act.subject.tag === "runtimeCommand" &&
+          act.subject.command === "endTurn",
+      );
+      assert.isDefined(end);
+      expect(
+        settleBattleRuntimeTransaction({
+          session: after,
+          transaction: null,
+          operation: {
+            kind: "ordinarySubject",
+            subject: end.subject,
+            fills: [],
+          },
+        }).tag,
+      ).toBe("settled");
+    },
+  );
+
   test.each([
     { name: "no Reactions", spells: {}, windows: [] },
     {
@@ -657,8 +904,14 @@ describe("Reactions to Chromatic Orb", () => {
         ],
         reopen: (pending) =>
           mode === "live" ? pending : reopenedCast(pending),
-        decide(id) {
+        decide(id, state) {
           if (id !== attackerId) {
+            // Ready paid last turn. Releasing the spell must not claim another slot.
+            expect(
+              state.currentTurnResources.spellSlotUsesThisTurn.map(
+                (use) => use.combatantId,
+              ),
+            ).not.toContain(attackerId);
             order.push("Rebuke");
             return nobodyReacts(id);
           }
