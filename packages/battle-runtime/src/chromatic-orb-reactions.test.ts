@@ -461,7 +461,15 @@ describe("Reactions to Chromatic Orb", () => {
     },
   );
 
-  test("another mage can Counterspell the Rebuke while the orb caster owes a slot", () => {
+  test.each([
+    ["restored", "declines"],
+    ["live", "counters Rebuke"],
+    ["restored", "counters Rebuke"],
+    ["live", "fails to counter Rebuke"],
+    ["restored", "fails to counter Rebuke"],
+  ] as const)("%s Orb resumes when another mage %s", (mode, response) => {
+    const declined = response === "declines";
+    const countered = response === "counters Rebuke";
     const session = orbBattle({
       wizardSpells: ["hellish_rebuke"],
       allySpells: ["counterspell"],
@@ -476,12 +484,19 @@ describe("Reactions to Chromatic Orb", () => {
     const result = castThroughReactions({
       session,
       subject,
-      reopen: reopenedCast,
+      reopen: mode === "restored" ? reopenedCast : (pending) => pending,
       decide(id, state) {
-        if (id === allyId) return nobodyReacts(id);
-        expect(id).toBe(wizardId);
+        // Only the ally can interrupt Rebuke. The Orb caster already owes a slot.
+        expect([wizardId, allyId]).toContain(id);
+        if (id === allyId && declined) return nobodyReacts(id);
         return castReactionSpell(id, state, (holes) => {
-          const sight = requireHole(holes, "targetSpatialFacts");
+          const sight = holes.find(
+            (hole) => hole.kind === "targetSpatialFacts",
+          );
+          if (!sight) {
+            expect(id).toBe(allyId);
+            return [];
+          }
           assert("spellCastReactionRequests" in sight);
           return [
             {
@@ -498,6 +513,14 @@ describe("Reactions to Chromatic Orb", () => {
         });
       },
       answer(hole) {
+        if (hole.kind === "savingThrowOutcome" && hole.ability === "con")
+          return savingThrowOutcomeFill(hole, [
+            {
+              targetId: wizardId,
+              succeeded: !countered,
+              naturalD20: countered ? 2 : 18,
+            },
+          ]);
         if (hole.kind === "savingThrowOutcome")
           return savingThrowOutcomeFill(hole, [
             { targetId: attackerId, succeeded: true, naturalD20: 18 },
@@ -513,6 +536,35 @@ describe("Reactions to Chromatic Orb", () => {
     });
     expect(result.windows).toEqual([wizardId, allyId]);
     expect(result.outcome).toBe("settled");
+    expect(
+      hitPoints(session.state, attackerId) -
+        hitPoints(result.state, attackerId),
+    ).toBe(countered ? 0 : 1);
+    for (const id of [wizardId, allyId]) {
+      expect(hitPoints(session.state, id) - hitPoints(result.state, id)).toBe(
+        HIT_DAMAGE,
+      );
+    }
+    const spent = (id: CombatantId, level: number) => {
+      const caster = result.state.combatants.get(id)?.origin;
+      assert(caster?.kind === "character");
+      return caster.spellcasting?.spellSlots.find(
+        (slot) => slot.spellLevel === level,
+      )?.expended;
+    };
+    expect(result.state.combatants.get(wizardId)?.reactionAvailable).toBe(
+      false,
+    );
+    expect(result.state.combatants.get(allyId)?.reactionAvailable).toBe(
+      declined,
+    );
+    expect(result.state.combatants.get(attackerId)?.reactionAvailable).toBe(
+      true,
+    );
+    expect(spent(allyId, 3)).toBe(declined ? 0 : 1);
+    expect(spent(wizardId, 1)).toBe(countered ? 0 : 1);
+    expect(spent(attackerId, 3)).toBe(0);
+    expect(spent(attackerId, 1)).toBe(1);
     expect(
       result.state.currentTurnResources.spellSlotUsesThisTurn.filter(
         (use) => use.combatantId === attackerId,
