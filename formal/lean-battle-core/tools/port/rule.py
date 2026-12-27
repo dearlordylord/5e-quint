@@ -211,6 +211,8 @@ class Rule:
         self.resource = None       # (term, uses)
         self.reaction = None       # {"trigger", "role", "aim"}
         self.targeting = None
+        self.cast_targeting = None
+        self.direct_cast_attachments = []
         self.target_requires = []
         self.lead = []             # what comes before the phases
         self.limits = {}           # `tiers`, `most`, `pool` of the action
@@ -576,6 +578,7 @@ class Rule:
         else:
             fields = {"id": self.ident("slot" if slot else 0), **common, "requires": lst(requires) if requires else None,
                       "cost": struct(cost), "attack": "some AttackAction.noAttack" if self.instead else None, "targeting": self.targeting,
+                      "castTargeting": f"some {self.cast_targeting}" if self.cast_targeting else None,
                       **self.limits, "targetRequires": self.filled(lst(self.target_requires)) if self.target_requires else None,
                       "concentration": "true" if self.concentration else None,
                       "shared": lst(self.shared) if self.shared else None, "body": self.filled(lst(self.body))}
