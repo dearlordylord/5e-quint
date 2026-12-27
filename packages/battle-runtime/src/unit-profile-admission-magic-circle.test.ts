@@ -60,7 +60,6 @@ import {
   teleportDestinationFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
-  discoverBattleActCandidates,
   elapsedTimeTicks,
   movementFeet,
   requireCombatant,

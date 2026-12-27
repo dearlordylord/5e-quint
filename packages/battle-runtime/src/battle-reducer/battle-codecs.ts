@@ -97,7 +97,6 @@ import {
   BATTLE_ACTIVE_EFFECT_KINDS,
   type BattleActiveEffect,
   BATTLE_CREATURE_TYPE_WARD_DIRECTIONS,
-  type BattleCreatureTypeWardDirection,
 } from "../active-effect/types.ts";
 import {
   CreatureAttackRollMechanicsSchema,

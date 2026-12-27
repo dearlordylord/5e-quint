@@ -46,7 +46,6 @@ import {
 import {
   conditionApplicationPreventedByCreatureTypeProtection,
   discoverBattleActCandidates,
-  movementFeet,
   requireCombatant,
   requireHole,
   resolveBattlePossessionAttempt,
