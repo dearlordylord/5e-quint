@@ -4,7 +4,13 @@
 
 ## Current frontier
 
-**Phase 0 is open.** No production procedure has switched. Map the initial Vampiric Touch cast through the readied Ray, including who owns the pending answer at each call. Consult the draft criteria now. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) is proposed. Use phase 0 to inspect the current paths and test the boundary in isolation. Record the architecture decision in #1349 before opening production implementation tasks. [ADR 0009](../../adr/0009-battle-continuation-checkpoints-and-frontiers.md) and [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md) govern the current engine.
+**[Phase 0](https://github.com/dearlordylord/5e-quint/issues/1662) is open.** No production procedure has switched. Map the initial Vampiric Touch cast through the readied Ray, including who owns the pending answer at each call. Consult the draft criteria now. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) is proposed. Use phase 0 to inspect the current paths and test the boundary in isolation. Record the architecture decision in #1349 before opening production implementation tasks. [ADR 0009](../../adr/0009-battle-continuation-checkpoints-and-frontiers.md) and [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md) govern the current engine.
+
+The three investigations can run in parallel. Bring their findings together at the phase 0 review.
+
+- [#1669](https://github.com/dearlordylord/5e-quint/issues/1669) traces ownership of the paid hit and maps the recovery code to remove.
+- [#1670](https://github.com/dearlordylord/5e-quint/issues/1670) tests whether calls across the boundary can share one transaction.
+- [#1671](https://github.com/dearlordylord/5e-quint/issues/1671) establishes the behavior and performance baseline.
 
 Start at the [paid cast check](https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-reducer/spells-resolve.ts#L708-L724). Trace writers and readers through dispatch, interrupt handling, retained sessions and the generated MCP descriptor. Can [transaction replay](https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-runtime-transaction.ts#L2232-L2260) rebuild the parent without a second history? Include the reverse crossing and a second nested call.
 
@@ -34,7 +40,7 @@ Append a review below with the revision and evidence. Choose **continue**, **adj
 
 Phases 0–3 define the initial work. Reorder or resize phases 4–7 as the evidence changes.
 
-### Phase 0. Map the first boundary
+### [Phase 0](https://github.com/dearlordylord/5e-quint/issues/1662). Map the first boundary
 
 **Hypothesis.** We can replace how a procedure continues while keeping its game calculations.
 
@@ -42,7 +48,7 @@ Map callers, nested calls, continuation variants and their owners. Trace one acc
 
 **Exit** when the first cut names every entry point, the code to remove and the tests that would catch a lost or repeated step. **Stop** if two owners can commit the same outcome.
 
-### Phase 1. Resume a paid cast across the boundary
+### [Phase 1](https://github.com/dearlordylord/5e-quint/issues/1663). Resume a paid cast across the boundary
 
 **Hypothesis.** A new procedure can call an existing one and resume after a save without recognizing its own past.
 
@@ -50,7 +56,7 @@ Start with the initial Vampiric Touch cast. Reuse the [readied Ray test](../../.
 
 **Exit** when both directions agree with uninterrupted play and all initial cast routes can shed `paidSiphoningSpellCastForReplay` and `siphoningSpellCastCommitCheckpoint`, including their save plumbing. **Stop** if the adapter needs an equivalent spell-specific record or publishes a child's effects twice.
 
-### Phase 2. Try a different procedure and deeper calls
+### [Phase 2](https://github.com/dearlordylord/5e-quint/issues/1664). Try a different procedure and deeper calls
 
 **Hypothesis.** The same interpreter handles ordered hit effects and nested spells.
 
@@ -58,7 +64,7 @@ Move both `attackHitOrderReplay` sites together. Preserve earlier pushes and rel
 
 **Exit** when `attackHitOrderReplay` and `attackHitOrderResumedAfter` disappear and the first two rays still deal exactly 14 damage before the third resolves. **Stop** if the interpreter needs to recognize these rules.
 
-### Phase 3. Calibrate the design checks
+### [Phase 3](https://github.com/dearlordylord/5e-quint/issues/1661). Calibrate the design checks
 
 **Hypothesis.** Checks can distinguish a rule that owns a decision from one that reconstructs past execution.
 
@@ -66,7 +72,7 @@ After the phase 2 review, bring [#1661](https://github.com/dearlordylord/5e-quin
 
 **Exit** with a prioritized implementation backlog and the minimum checks required before phase 6. **Stop** promotion of any check that rewards a particular syntax while missing the underlying mistake.
 
-### Phase 4. Extend a shared attack
+### [Phase 4](https://github.com/dearlordylord/5e-quint/issues/1665). Extend a shared attack
 
 **Hypothesis.** Independent rules can share an attack without learning about one another.
 
@@ -74,7 +80,7 @@ Move [Brutal Strike through Shield](README.md#why-does-the-attack-procedure-chec
 
 **Exit** when `replayingChosenBrutalStrikeRoll` and `attackRollModeWasEstablishedBeforeReplay` disappear, only Orb's dice trigger leaps and Dodge halves combined damage once without changing either spell. **Stop** if a new damage source must anticipate its responders.
 
-### Phase 5. Decide whether to scale
+### [Phase 5](https://github.com/dearlordylord/5e-quint/issues/1666). Decide whether to scale
 
 **Hypothesis.** The next family will cost less to move as shared procedures mature.
 
@@ -82,7 +88,7 @@ Compare actual effort, removed special cases, adapter growth, review findings an
 
 **Exit** with a recorded decision and evidence. **Stop** expansion if costs exceed the budget or crossings keep multiplying. Consider changing recovery alone, moving the boundary or ending the migration.
 
-### Phase 6. Move one family at a time
+### [Phase 6](https://github.com/dearlordylord/5e-quint/issues/1667). Move one family at a time
 
 **Hypothesis.** Each move shrinks the remaining dependency on legacy execution.
 
@@ -90,7 +96,7 @@ Put the minimum checks into use first. Order the remaining attacks, spells, save
 
 **Exit each family** with one active implementation, passing behavior checks and its obsolete recovery paths removed. **Stop** if the next move requires another permanent adapter.
 
-### Phase 7. Retire the old execution path
+### [Phase 7](https://github.com/dearlordylord/5e-quint/issues/1668). Retire the old execution path
 
 **Hypothesis.** No live caller still needs legacy recovery.
 
