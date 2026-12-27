@@ -1,0 +1,665 @@
+{
+  "head": "57c090b735fb0815ddb4790651167aa2f34872f6",
+  "parent": "0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f",
+  "tree": "c4512d9b1327dc4e6fd1981ebac07bb9e3cad909",
+  "changedPaths": 79,
+  "inventoryPaths": 82,
+  "files": [
+    {
+      "path": "packages/battle-runtime/src/active-effect/expiration-codecs.ts",
+      "blob": "4bcf958dd4ec5e19d95a8782256362366f6d1be7",
+      "bytes": 1646,
+      "sha256": "b43c608593b89416da935080516b380065678d8d249950427a7136314eab0d5f",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/active-effect/expiration-codecs.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/active-effect/expiration.ts",
+      "blob": "4b64125ee3332ae8a63a2ef8413b29bb3e42bd70",
+      "bytes": 1629,
+      "sha256": "c4ac4897066ad2fcc4f131db356b6c87034371ad44c7fc7c1e67456835eaeebc",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/active-effect/expiration.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/active-effect/template-codec.test.ts",
+      "blob": "ccdc433baf9cdc8d238c3716976810b3382f265f",
+      "bytes": 4300,
+      "sha256": "a113b179afc45713d376ea6894334da26a4626ba11a24f23c211042a2a9d9e70",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/active-effect/template-codec.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/attack-roll-attacker-sight.test.ts",
+      "blob": "07a6960479c89aee6883a02f4b59bfd41f44f093",
+      "bytes": 19341,
+      "sha256": "0b55fccc9cddd1cd4dccea74edcd6400a1400504045119adbd3c484240c07ac0",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/attack-roll-attacker-sight.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-complexity-route-boundaries.test.ts",
+      "blob": "3cb1bf0aa7ac5bac290b9f4a1433901ef01fc0a4",
+      "bytes": 23163,
+      "sha256": "0dd026d0f9b89599e24cb332c0a31729ebca8cc9b03796c6e74e3169c4d1ca34",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-complexity-route-boundaries.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-departure-listing.test.ts",
+      "blob": "119746c886ba02547e96fea7ea4e6ed53a7449b3",
+      "bytes": 7950,
+      "sha256": "a549a5848d2112caf77fd28f4c596fa4bd8e3d15555264ef93e365deea5e5b4a",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-departure-listing.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-departure.test.ts",
+      "blob": "f3d10af1633946eeba862a90fa9e48e473dc3a13",
+      "bytes": 9199,
+      "sha256": "825c61bcd5f635d7384ac37cdfb364fd0614772f794f6ad903c974ad522b2888",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-departure.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-departure.ts",
+      "blob": "e8d1d6ed6cd248074910b647c85d5ac2136bb38c",
+      "bytes": 19253,
+      "sha256": "86bae7c7c1fed3c43e0bbb04c12ef8d0b2f1c7250050a3884216373af8a5fa34",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-departure.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/codec-building-blocks.ts",
+      "blob": "73c15a9b9f1abbb6e7b73f92e2dd67e06aa193b0",
+      "bytes": 38922,
+      "sha256": "e1933f2f9077ea28ee5cce15b35afaeccfead12819404b1274bd9aec58c1df9e",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-reducer/codec-building-blocks.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/damage-helpers.test.ts",
+      "blob": "042d27a12c251adb912077504ed03fee7f02a490",
+      "bytes": 20990,
+      "sha256": "3a6c9f4a4ab05f293eacc588e1d68dda5a0b322e7a08096c284a7491643f99da",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-reducer/damage-helpers.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-concentration-duration.ts",
+      "blob": "aa4cc8177a3b71c8ec0c31af97de3c2475ad5375",
+      "bytes": 1616,
+      "sha256": "658cab00ef69b3c8dae909e34e550ecca174e284ba9ee5539fd1f44529e0fe69",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-reducer/spell-concentration-duration.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/_save-gate-helpers.ts",
+      "blob": "a8c1906a1f04d4e8caf0b54c7ea18ca76731c475",
+      "bytes": 221181,
+      "sha256": "a706c9e90a2bf9935e09a9b6ecd7f6725bdffb0780c0892a35200c251269adc2",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/_save-gate-helpers.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/after-hit-save-gated-condition.ts",
+      "blob": "c14f17889bcd06b1595a489788bf1dc7dd7092b0",
+      "bytes": 16422,
+      "sha256": "1eefd21b70d8e7068de56c37f3a132395a573175bcfb24712823bdb691b0e485",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/after-hit-save-gated-condition.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/condition-immunity-turn-start-temporary-hit-points.ts",
+      "blob": "d5c10899291a0a164c308ab13a101ba5ae3a7338",
+      "bytes": 61015,
+      "sha256": "de884360453e8c9d7043bd242704e95e80aed110ce34a8506013183d65ffceb9",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/condition-immunity-turn-start-temporary-hit-points.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-type-protection.ts",
+      "blob": "957586a5d503f8e0bf307a64a86e8df0f49bd69f",
+      "bytes": 28209,
+      "sha256": "395766f9a0d98317a97cc4b8878bf412ea08e2247b454b8df0e6773ff5907806",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-type-protection.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/damage-reduction.ts",
+      "blob": "5684edb377043e8db6624523fd0a4888c4c321dc",
+      "bytes": 38714,
+      "sha256": "8bfa59062306cee03f27a2d7c0338d444b843897ab16b5ae20320b6b966d0a10",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/damage-reduction.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/roll-modifier.ts",
+      "blob": "800b20dcf1055b6d7edab3b85f0d43cf9b706124",
+      "bytes": 78215,
+      "sha256": "accf6bc74abaff7f54ff53050b16ed05a3caf178b837cf2568602eef7d139f74",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/roll-modifier.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-attack-roll-advantage.ts",
+      "blob": "4812f885aa78818bf02628ed92a61df0a6d51db3",
+      "bytes": 5769,
+      "sha256": "2b7bdfa6fbc49473d49d219990f7c1712fa7095597f3f4df79f4dfd0b0665543",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-attack-roll-advantage.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts",
+      "blob": "06a6a24f38f73c6cc633c80d0664221bfdc82afc",
+      "bytes": 11433,
+      "sha256": "3eecaf7081769929c999e850cd6724994bde0108a2cae5f76581434972d94948",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.ts",
+      "blob": "a4cb3f208008e223bd17bf1f8401bbedf15090d7",
+      "bytes": 78023,
+      "sha256": "8265867816a9351924d14163774d059a9cc2de3aac6a0ecf9c46bc27af0fbc64",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-mechanics-admission.ts",
+      "blob": "3c0ff754df26a43880eca71902bf6c43e5be890f",
+      "bytes": 54179,
+      "sha256": "3bb6b131fee4fed374ef169a29e17cc5da31fe42c3fe68b121377f9c60f32145",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-mechanics-admission.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+      "blob": "381ee9ae31ca00932892c60eaf68767f6323d367",
+      "bytes": 139242,
+      "sha256": "1cfd66e6da6512b89300ccfb1d75ebbc5b475eac178783c875c6a7d643071fc5",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-reducer/spells-active-effects.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-damage-fills.test.ts",
+      "blob": "e9ffadff6e4da9c18aa310346516a19f847f61a7",
+      "bytes": 9279,
+      "sha256": "1e152086675174f857a6fed4e4bc965675c7fd43074df9064e315273fabad3d4",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-reducer/spells-damage-fills.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts",
+      "blob": "000939173c33f2f95234f70dc7298729a1def703",
+      "bytes": 173193,
+      "sha256": "bff44f01841fcc46a8b48becb8dbe2a974a6e78b9f9de414c9702ee4811eb83a",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.test.ts",
+      "blob": "366fbacce171bad02dbe8feb203fd0b29a814b61",
+      "bytes": 29055,
+      "sha256": "212eacb642e05f7367ce7387068687c97b9fceddb56d0071dd7f088975f9603a",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+      "blob": "141a0e37c1835f08defec1f1874e281e14cc0059",
+      "bytes": 297800,
+      "sha256": "dc3f695c3eb38f426ec16e5dec4563de0b3d3a2ac9179d8a7b4b2c36bfc1350a",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-runtime-armor-class-collector.test.ts",
+      "blob": "6bafb4acaa1d796ad64390d9667a24932359556c",
+      "bytes": 12644,
+      "sha256": "edf00cb8e307a3538ef4f1a8d8516180db0d559aba9dcb867407bc465ea91954",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-runtime-armor-class-collector.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-runtime-attack-roll-mode-collector.test.ts",
+      "blob": "fe45f773662e4433a71e2f10c8dcc4ab3e450ab5",
+      "bytes": 22791,
+      "sha256": "cd54e3ec66a85e4dddaba86bacb54f316c0d73d372d2baa7e6c24ffb52b23cf2",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-runtime-attack-roll-mode-collector.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-runtime-attack-rolls-and-damage.test.ts",
+      "blob": "7aa6fe96c2df8565180e55156a497acf4b2bad49",
+      "bytes": 67902,
+      "sha256": "c6f3ea402c76ed5178758c0ca28e0390b0cd4266cb97c5c23183e241e31dcdae",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-runtime-attack-rolls-and-damage.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-runtime-deflect-attacks.test.ts",
+      "blob": "23b5a9542a9a53c79b6e072ed4b88bf9c596ee3a",
+      "bytes": 44170,
+      "sha256": "0eb07c9fdae5b3d72e2cb51588836e6f13b394c7ec45499f925902660a98810a",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-runtime-deflect-attacks.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-runtime-eldritch-blast.test.ts",
+      "blob": "89d0604c88ce446c57f7562e13f6e5871948df2e",
+      "bytes": 36239,
+      "sha256": "2902198c712f56e0f3f87ee811e7673be119aaca41a2487ea9de85d4441ffd7b",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-runtime-eldritch-blast.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-runtime-ice-knife.test.ts",
+      "blob": "87e4d9978a3b2efa6a5a114bcfd9913041786717",
+      "bytes": 34845,
+      "sha256": "101d508e5a0dd74d1d34e292b8b2a31a598217cc484496d820a16b0b9adcd8ea",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-runtime-ice-knife.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-runtime-mbt-driver-kit.test-support.ts",
+      "blob": "ac6ee316205c105371cd5bf2efb6302e5f491106",
+      "bytes": 392150,
+      "sha256": "ba8ea7669c92ad6d2a89594fd83cf91e95363391012803eb8cc12ba27f151ae1",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-runtime-mbt-driver-kit.test-support.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-runtime-opportunity-and-light-attacks.test.ts",
+      "blob": "a7d53a69fde1ed67e2c427dbade11aa3ff3f90d9",
+      "bytes": 94622,
+      "sha256": "8cdafa1eaee3a2d1790ad279a1c7a26352766d0e2f6488d2a5b0d5301b3c898c",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-runtime-opportunity-and-light-attacks.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-runtime-saving-throw-modifier-collector.test.ts",
+      "blob": "a50f3ef08cfb3c2ee2311e42cd2fdfdae3eaae3e",
+      "bytes": 8424,
+      "sha256": "a334c6409a50edcf6f251803fa0d9935d77154e383b7ca801e4e29b975276309",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-runtime-saving-throw-modifier-collector.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-runtime-stat-block-multiple-heads.test.ts",
+      "blob": "457becc1075cd6a47558bee46527d355314d2514",
+      "bytes": 33380,
+      "sha256": "2749c9d2c7eaaeb659f20e07ff2865d583fd3d2ab33600ec3973d8314b907db0",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-runtime-stat-block-multiple-heads.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-state-execution.ts",
+      "blob": "52ff2495895477c4b1d50e0d1081d0b1909ce546",
+      "bytes": 486870,
+      "sha256": "5c43ea9681f8f7ef130546f0eb6d4a6fbd38fa425f1ff88d94207b4ddf83d2c5",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/battle-state-execution.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/beacon-of-hope.test-support.ts",
+      "blob": "237d0bfb9bbd3d0413dd32dde87ebff0571ffdf8",
+      "bytes": 5165,
+      "sha256": "b278077ae46cf6215f6747ec6ee674009bfb1276af22f57fff5a6f869d857e03",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/beacon-of-hope.test-support.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/cloudkill-turn-boundary-movement.test.ts",
+      "blob": "f381ff7c98f0dd7c43892ce9842fdfcd26b1abef",
+      "bytes": 177220,
+      "sha256": "3fcb9b653135278b9ff49991d64f8099fbae6c684f63eecd7193ec1d94e8b650",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/cloudkill-turn-boundary-movement.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/concentration-break-teardown.mbt.test.ts",
+      "blob": "371f8866608ed540ae52b6264337b1dc11ca2189",
+      "bytes": 33096,
+      "sha256": "afee85a2fe1eaffbb503a31b8034d610dc7a4bcaa7f8a0f4c21f57e4b1a02e13",
+      "changedAgainstParent": false,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/concentration-break-teardown.mbt.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/dragonborn-breath-weapon-runtime.test.ts",
+      "blob": "11ca77070ac25e9a8a43a1db3d13c8ac04a3f23d",
+      "bytes": 37102,
+      "sha256": "de9cffc2680f1eebb610cc2ce19de0b9ee81dea930ba1e0e4196e0b8ead86339",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/dragonborn-breath-weapon-runtime.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/druid-lands-aid-area-save-damage-healing.test.ts",
+      "blob": "073439c44d66af98ed1936588f64076df6afa18c",
+      "bytes": 37002,
+      "sha256": "31bfdc6592a142ef79fe9d3f8dd98f167400eb16e586152938c86155ec3585b4",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/druid-lands-aid-area-save-damage-healing.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/finite-concentration.test-support.ts",
+      "blob": "f0e6f8287dae07aa768ecf137ac6fea2b3966e73",
+      "bytes": 2070,
+      "sha256": "b76c0f696fa0d16315196f2ec45a66b029424917e39d03b501fda2582e5f79a8",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/finite-concentration.test-support.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/finite-spell-concentration-duration.test.ts",
+      "blob": "a715c2802ff577f1380141b6d68c6d81f0b1a3a2",
+      "bytes": 13010,
+      "sha256": "2683e02b8fc6cc9bec0907cbbec93fb9f72a4e475c72de20eddf4abc78a8d965",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/finite-spell-concentration-duration.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/generic-illumination-binding.test.ts",
+      "blob": "1fcf0792da314ebb9ccef47e84597c95a1706fd3",
+      "bytes": 8356,
+      "sha256": "aa51b168312ffc889e809a63937b5d2b98fad542b923546c6e36c208c8a68455",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/generic-illumination-binding.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/haste-lethargy-lifecycle.test.ts",
+      "blob": "c617aed318bbadadc9a4b9a90113aeb3809a92dd",
+      "bytes": 21268,
+      "sha256": "211dcb8b857161b197bf91d0f3c7aef5116c4e75b0f85dd0c28d9b54823f4459",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/haste-lethargy-lifecycle.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts",
+      "blob": "6e8487978981bfbd4842e5a5053b403bdd4df5ac",
+      "bytes": 73927,
+      "sha256": "21f16cbbfd353901b9011111f08f41bf55ea00de5c9aebc945a6e1015e50e6cb",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/later-damage-resistance-die.test.ts",
+      "blob": "8be2800ea8c02aeb7f4ba2ca97983ff256c2c8cd",
+      "bytes": 30873,
+      "sha256": "32ed3e04f4ab779018685b04c0fba376e64e67658ecaebc6c26b5ec065c57546",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/later-damage-resistance-die.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/moonbeam-movable-zone.mbt.test.ts",
+      "blob": "a8f6dc4f3b27e11223bb8717607cf2caaac1e8b0",
+      "bytes": 17565,
+      "sha256": "42cddaa451afb7ccbe9e78e1bfb068d950c40e536ce82cdd43ce25263cdb37b2",
+      "changedAgainstParent": false,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/moonbeam-movable-zone.mbt.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/procedure-execution/spell-execution-vocabulary.ts",
+      "blob": "7408116a24e6f5e38675bba82f8775c39987bab5",
+      "bytes": 17030,
+      "sha256": "7915c57753f8bccb4be9e4e9c68f5bd39756f16a6647d3b25a805943e67df8d0",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/procedure-execution/spell-execution-vocabulary.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/procedure-execution/spell-procedure-execution.ts",
+      "blob": "c25579c6c4a8f80da67b502f8bcddc8457ca3755",
+      "bytes": 97982,
+      "sha256": "4a1b50aa918ab1da5f352f795e3c6cb309d8240401e820567972563951463e4f",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/procedure-execution/spell-procedure-execution.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/shape-shifting.test.ts",
+      "blob": "37b90a9709f7bfbc413254c4f72920b96a20420f",
+      "bytes": 11063,
+      "sha256": "2a87930d98c186b57db8fd784796360aa487d23393cbdc3f707a2c291fd25b51",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/shape-shifting.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/sleet-storm-area-hazard.mbt.test.ts",
+      "blob": "1467a0aa79923d6b928b786fdd31a9816ee9212b",
+      "bytes": 15324,
+      "sha256": "9601c1bd12fa8cefe55486b67d6c7f8898d3375dee0a49f5161d55a13fb2ca5f",
+      "changedAgainstParent": false,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/sleet-storm-area-hazard.mbt.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/spell-complexity-route-boundaries.test.ts",
+      "blob": "bac2727b665f001d6590f687296dd0ad1bce9fa5",
+      "bytes": 39760,
+      "sha256": "91870df6c475d5bbf84aa9a9b0e22910a9b749664d133360fcade0fd20e94d63",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/spell-complexity-route-boundaries.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/spell-save-condition-procedures.test.ts",
+      "blob": "7a01657e0f68aefcdf1216cd6503f8d81ae358c7",
+      "bytes": 7954,
+      "sha256": "a3ccd19138c6e2191fa46f6baffeb32fb98f3eed913a4d8742f03851334a7d8e",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/spell-save-condition-procedures.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/sr04g-spells-resolve-active-effects.test.ts",
+      "blob": "a3ea6828bb91f8bde3dda286480ea1af20974ba7",
+      "bytes": 13520,
+      "sha256": "c905b3e5bb2088ff4a7b241dd1ad29aadac3aef5dbfdf65abbdb01c117303e01",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/sr04g-spells-resolve-active-effects.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-beacon-of-hope.test.ts",
+      "blob": "851776df388a51a79b7f5caccf5ae296c98e6567",
+      "bytes": 7952,
+      "sha256": "f15b87efdeede06c140a11edb3b50df0115038bd9c5618202004b44cba5a5437",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/unit-profile-admission-beacon-of-hope.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-calm-emotions.test.ts",
+      "blob": "56466ac5aa32b221c0d60a73a45d21b022ef4620",
+      "bytes": 19004,
+      "sha256": "83e4ae02fd74a55069048bcd3cf69ec826a0f0c6552a69b19891cb7fa6d4426e",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/unit-profile-admission-calm-emotions.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-candidate-narrowing-spells.test.ts",
+      "blob": "aac5422b6499810628ee282ec7323297d9168e05",
+      "bytes": 21849,
+      "sha256": "5a40c5e4a6dd76f5ce7456fdbfddadc4db1d4e2776d23073b7eecabfea321f48",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/unit-profile-admission-candidate-narrowing-spells.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-cleric-divine-spark.test.ts",
+      "blob": "da619a627931bd3ba6e8a020022865b5eb3a5445",
+      "bytes": 37820,
+      "sha256": "5cfab2cd3ca3bfc4ecf66b4fba78932b2816fff1aac02359c845cf33bec08a32",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/unit-profile-admission-cleric-divine-spark.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts",
+      "blob": "32d151e33d2eefdf97fa222282f9781dbc7238b5",
+      "bytes": 57186,
+      "sha256": "2f3245a4bdb651d785945b9282c1c633b1395d16526d007231de0d4441d15502",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-dispel-evil-and-good.test.ts",
+      "blob": "fd726db29e6f334c5dcfc9477dc2ecd1907f76a6",
+      "bytes": 12224,
+      "sha256": "36fccc1a95db9e7c637a7085b126115a14a0854e73f0c2e6bb0e4e7e5b3a49b5",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/unit-profile-admission-dispel-evil-and-good.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-faerie-fire.test.ts",
+      "blob": "2ba6c4efcf8651e540f08d4ad793e71b176e4899",
+      "bytes": 34905,
+      "sha256": "a821bfb8feda6537a1deda56422fd4969dd3d90bb4a042d195bbdf10e8049001",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/unit-profile-admission-faerie-fire.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-haste-positive.test.ts",
+      "blob": "0f09cc5e853c113b5c60e9b7ab7e9e6a72bad079",
+      "bytes": 71883,
+      "sha256": "3b5d67f1abcf4def5a8555a697115cccbacb4b01c86485426d0b2080a225c455",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/unit-profile-admission-haste-positive.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-hideous-laughter-effects.test.ts",
+      "blob": "550039058704c94fcc00074e069427742dd0ecfa",
+      "bytes": 44019,
+      "sha256": "29e2dc7dad5770f5f5d6ef12aaaf2f32bfc3ef1f1da6903d224e3806ca4265c6",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/unit-profile-admission-hideous-laughter-effects.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-hideous-laughter-repeat-saves.test.ts",
+      "blob": "162690d04e540913f0264ad086627584c107f972",
+      "bytes": 34188,
+      "sha256": "075519049813e8f913d31a53f12b860eb4833deb0683469861fcb4e442861145",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/unit-profile-admission-hideous-laughter-repeat-saves.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-hypnotic-pattern.test.ts",
+      "blob": "e66a95c8f2321a4d9eb276aceb0589a8dc74cdf9",
+      "bytes": 46792,
+      "sha256": "db46184678995d9c4146158c97a047c0e5445b0ef4ebe319bfb2d62e1df055da",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/unit-profile-admission-hypnotic-pattern.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-insect-plague-area-hazard.test.ts",
+      "blob": "157c84222bbfd72731e63ba36f1ac9ef21b64644",
+      "bytes": 24302,
+      "sha256": "42b3bc9a03be57b254b0b12be66f350f3a56576e5bbd7b68378fe40586239b0f",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/unit-profile-admission-insect-plague-area-hazard.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-protection-from-evil-and-good.test.ts",
+      "blob": "58e320f5fe9994ececb06b6726d9dcdba9974557",
+      "bytes": 32879,
+      "sha256": "ef3a35cb82b22b7a7eb9445b5b1b417c7477f5c0219c034d54d20c1d95143298",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/unit-profile-admission-protection-from-evil-and-good.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-revivify.test.ts",
+      "blob": "c9eec06201b5de3fb9737fe486f8ed79df6b8bfc",
+      "bytes": 22495,
+      "sha256": "c6abf9a5bbeeb625e22220f06adccb65471546603719b87f0c3760bea7a165a0",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/unit-profile-admission-revivify.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-roll-modifier-and-resistance-spells.test.ts",
+      "blob": "8c519f567dfec0c2bf2c6c30441ebbc79656ea20",
+      "bytes": 103870,
+      "sha256": "3523e10d8b5575d3e7bfa86de9c69c4c7f561ce0b6f4af16dcad607f7989582d",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/unit-profile-admission-roll-modifier-and-resistance-spells.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-save-condition-spells.test.ts",
+      "blob": "f97c9cd0e69aecfccdaaf7179b226b4571f79417",
+      "bytes": 73973,
+      "sha256": "8add89455ab7f898af5ea0bce3e898f1fcb9622ef8bf4756b75abab90d483819",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/unit-profile-admission-save-condition-spells.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts",
+      "blob": "14db296fa69f362d54d2cb10d71790abb53a8c36",
+      "bytes": 121452,
+      "sha256": "6ce8eb1797aad7f58502c5576f9500afbdfd8c311fde1b5c34e3eea3c737d6d1",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-sleet-storm-area-hazard.test.ts",
+      "blob": "89ddfd97ff6c97af295e0f827d9492d10c4d5eeb",
+      "bytes": 25295,
+      "sha256": "d0d1c69936aa7d9df3f0724594e73aa62070f42dd59aee8c9c2c1af27021b6f2",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/unit-profile-admission-sleet-storm-area-hazard.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts",
+      "blob": "ada14eea8e480d2fba5937acd05a4b7c677dd036",
+      "bytes": 76703,
+      "sha256": "05fabaae548870aaddf39c95804b0da4f0237e4e7362502559a9d352682c3017",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/weapon-attack-routes.test-support.ts",
+      "blob": "a778f505cf49b7196e40129d3040f6d587277772",
+      "bytes": 12809,
+      "sha256": "f9d37f62a57fd6f1f416cb0db0a6c1392c36e4a7966cc5e16172c70e4b4eae69",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/weapon-attack-routes.test-support.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/weapon-hosted-reducer-route.test.ts",
+      "blob": "28a42ffa7a85a8ffaa992663a853f5d13de130d4",
+      "bytes": 28708,
+      "sha256": "2dfa0d5b9e137973e71fd6a99c14f8bc58dbc384bf24613dd4e26c0e56ba0cf8",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/weapon-hosted-reducer-route.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/zero-hit-point-mid-resolution.test-support.ts",
+      "blob": "3b89c7a3316d1d93bde062b9ce206b55196a429b",
+      "bytes": 18100,
+      "sha256": "9efb2208495dbdad72308f16d7069b3a44b368ad230a2533330a150b187a524f",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/battle-runtime/src/zero-hit-point-mid-resolution.test-support.ts"
+    },
+    {
+      "path": "packages/character-battle-runtime/src/level1-sdk-raw-integration.test.ts",
+      "blob": "dc8951d57988379cd0f448132768ec425d549676",
+      "bytes": 286263,
+      "sha256": "97945007fd599b93640eb71cc9825a9b75d7ce2fdf8e9960a59cb4c75cf319f0",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/character-battle-runtime/src/level1-sdk-raw-integration.test.ts"
+    },
+    {
+      "path": "packages/character-battle-runtime/src/level5-sdk-tracer-bullets.test.ts",
+      "blob": "2ba01a43ed51e392be8a4a647a5b80f9068cbd5d",
+      "bytes": 167254,
+      "sha256": "93975429ffd253bef0a3ddbdd6e9fba4c8af2afbe38521575d37c6288a47c5bf",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/character-battle-runtime/src/level5-sdk-tracer-bullets.test.ts"
+    },
+    {
+      "path": "packages/mcp/src/finite-concentration-duration-play.test.ts",
+      "blob": "3d9572815a6910e60a047281efda175e2184d71f",
+      "bytes": 7734,
+      "sha256": "30268811737de6ee2ced716f39e7cd114d44bfa14e912a29720e533b29b292ab",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/mcp/src/finite-concentration-duration-play.test.ts"
+    },
+    {
+      "path": "packages/mcp/src/monster-lasting-spells-play.test.ts",
+      "blob": "6448185dca1cfa5eefed5304ad8acf382257dab0",
+      "bytes": 15459,
+      "sha256": "a5bad2a37073e5b9a127adc78a50cbb1df7d429acbbbf3a63f289d53a38c9eb9",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/57c090b735fb0815ddb4790651167aa2f34872f6/packages/mcp/src/monster-lasting-spells-play.test.ts"
+    }
+  ]
+}

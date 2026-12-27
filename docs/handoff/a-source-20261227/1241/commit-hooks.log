@@ -1,0 +1,48 @@
+Checking QNT inventory...
+
+> @ check:qnt-inventory https://github.com/dearlordylord/5e-quint/tree/57c090b735fb0815ddb4790651167aa2f34872f6
+> node scripts/check-qnt-inventory.cjs
+
+QNT inventory check passed.
+- 1046 QNT files
+- 1046 files reachable from executable QNT roots
+- 1 battle-inductive-proof
+- 13 package-or-source-referenced-qnt
+- 185 referenced-mbt-driver
+- 351 run-block-proof
+- 20 shared-inductive-proof
+Running lint-staged...
+[STARTED] Backing up original state...
+[COMPLETED] Backed up original state in git stash (f6a56cee15)
+[STARTED] Running tasks for staged files...
+[STARTED] package.json — 79 files
+[STARTED] *.{cjs,css,cts,html,js,jsx,json,md,mjs,mts,scss,ts,tsx} — 79 files
+[STARTED] !(*pnpm-lock).{yaml,yml} — 0 files
+[SKIPPED] !(*pnpm-lock).{yaml,yml} — no files
+[STARTED] prettier --write
+[COMPLETED] prettier --write
+[COMPLETED] *.{cjs,css,cts,html,js,jsx,json,md,mjs,mts,scss,ts,tsx} — 79 files
+[COMPLETED] package.json — 79 files
+[COMPLETED] Running tasks for staged files...
+[STARTED] Applying modifications from tasks...
+[COMPLETED] Applying modifications from tasks...
+[STARTED] Cleaning up temporary files...
+[COMPLETED] Cleaning up temporary files...
+Running gitleaks to check for secrets...
+
+    ○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+8:00AM INF 0 commits scanned.
+8:00AM INF scanned ~52610 bytes (52.61 KB) in 236ms
+8:00AM INF no leaks found
+No secrets detected
+[igor/a-1241-finite-concentration-0ef 57c090b735] fix(runtime): bound Concentration effects by admitted duration
+ 79 files changed, 1501 insertions(+), 352 deletions(-)
+ create mode 100644 packages/battle-runtime/src/battle-reducer/spell-concentration-duration.ts
+ create mode 100644 packages/battle-runtime/src/finite-concentration.test-support.ts
+ create mode 100644 packages/battle-runtime/src/finite-spell-concentration-duration.test.ts
+ create mode 100644 packages/mcp/src/finite-concentration-duration-play.test.ts

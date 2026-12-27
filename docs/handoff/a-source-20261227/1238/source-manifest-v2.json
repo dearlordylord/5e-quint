@@ -1,0 +1,77 @@
+{
+  "base": "a24ef0cfcc1796a006724f841e969d446401cf65",
+  "worktree": "https://github.com/dearlordylord/5e-quint/tree/0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f",
+  "branch": "igor/a-1238-slot-origin-a24",
+  "stagedTree": "0ea96d821e26b2a5488b634f416a7ea992d9bd44",
+  "files": {
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/chained-spell-attack-damage.ts": {
+      "sha256": "2afe5a0a9135a23c3fb546a12d4e8251c237988cc8a06ee23d96630429db17d0",
+      "baseBlob": "100644 blob e4cbb63c2177c519fff1908ed67dff1379d4024c\tpackages/battle-runtime/src/battle-reducer/spell-procedure-profiles/chained-spell-attack-damage.ts"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/object-contact-damage.ts": {
+      "sha256": "a060748de61e7b39e24922e4d3c8183a2ab22320e3e3ab727e574fba84ea41d1",
+      "baseBlob": "100644 blob abc5662603ebbea7f52077982d63dca6a72f3c11\tpackages/battle-runtime/src/battle-reducer/spell-procedure-profiles/object-contact-damage.ts"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff-sr04.test.ts": {
+      "sha256": "345cd9be6770463f083c3076e7c888007f812a6f8e6b9c38e927b16fe200d22d",
+      "baseBlob": "100644 blob 38b382b793f081d495e68d020210507b9ffb7d70\tpackages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff-sr04.test.ts"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.ts": {
+      "sha256": "534564fa96345c261c0ce411df0eb650aa160116e9f8ff6f9390778e06b13d5a",
+      "baseBlob": "100644 blob d79c339e85340ba19a8682bd832f235e73eb0c3e\tpackages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.ts"
+    },
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/slot-scaled-whole-dice.ts": {
+      "sha256": "7abeaac6c5c9fb6336fe235987410bb3285e602ecdbba51caf65077a20101e52",
+      "baseBlob": "100644 blob c52216d77448fd3272d07c08c2f0db932a9039d0\tpackages/battle-runtime/src/battle-reducer/spell-procedure-profiles/slot-scaled-whole-dice.ts"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-execution-facts.ts": {
+      "sha256": "b9431224cc4b6adfd75fe38d8bb807867226a3f1df377f00d19be442814cf4c7",
+      "baseBlob": "100644 blob 85f917318fa61936aa42942cf93d77c46ec7b4b5\tpackages/battle-runtime/src/battle-reducer/spells-execution-facts.ts"
+    },
+    "packages/battle-runtime/src/battle-reducer/spells-profiles-support.ts": {
+      "sha256": "a3480e85d804505cb41212042958888282caba8b37bf3a9ee377730765663a73",
+      "baseBlob": "100644 blob a5fce1dc9e2a08b6b336952f244b09dd5d098c5a\tpackages/battle-runtime/src/battle-reducer/spells-profiles-support.ts"
+    },
+    "packages/battle-runtime/src/procedure-admission/spell-slot-damage-facts.test.ts": {
+      "sha256": "275900cb23905fb11cd06eee26320c6f9d3e71004286ecdfaed3baf355810c9a",
+      "baseBlob": "100644 blob 2fbcc3461ff5b227e14835d6fe07f0047e3125a6\tpackages/battle-runtime/src/procedure-admission/spell-slot-damage-facts.test.ts"
+    },
+    "packages/battle-runtime/src/slot-scaling-origin.test.ts": {
+      "sha256": "54dc831e4f277edfadb8ddd7ef2ee962a4abebf4ba3586d88d78a92fafdde8c1",
+      "baseBlob": ""
+    },
+    "packages/battle-runtime/src/spell-profiles-attack-damage-boundaries.test.ts": {
+      "sha256": "9f8b39caa958f00d9ff25fb0021c7e9ff20489819b86d7d6c0c398521c74efa0",
+      "baseBlob": "100644 blob 88a551ae0788129890d19f698890aa438275c772\tpackages/battle-runtime/src/spell-profiles-attack-damage-boundaries.test.ts"
+    },
+    "packages/battle-runtime/src/unit-profile-admission-heat-metal.test.ts": {
+      "sha256": "7c9e9a7c898ef722f98aa658917b6a7a9bae7f60c988f569b2005eb4f0deb598",
+      "baseBlob": "100644 blob a2c8ab3ba9106a63fea806396a7347421abd2194\tpackages/battle-runtime/src/unit-profile-admission-heat-metal.test.ts"
+    },
+    "packages/surface/content/conjure_woodland_beings.dhall": {
+      "sha256": "ca837d47252e16f524257ad2c5e337dc848638d1c0f3921440e6c8aa663d7caf",
+      "baseBlob": "100644 blob 765e0ed719713cf0a1a54586aff7470e2514abfc\tpackages/surface/content/conjure_woodland_beings.dhall"
+    },
+    "packages/surface/content/false_life.dhall": {
+      "sha256": "11d009c68e46df47a397e63d2f4cf43f101e00e23d956c1e6e00811576ff0b12",
+      "baseBlob": "100644 blob d3f86f197fd58234a63b5955943ea35f809bb1db\tpackages/surface/content/false_life.dhall"
+    },
+    "packages/surface/content/heat_metal.dhall": {
+      "sha256": "69f871d7ffb11a14715f77e6a31831775e6194300bbb9ac707daf5b8dfe2aa42",
+      "baseBlob": "100644 blob 0cb0f73e13c9ac3297957169df4046c7047032fc\tpackages/surface/content/heat_metal.dhall"
+    },
+    "packages/surface/src/surface/schema-base.ts": {
+      "sha256": "9b2adedf0448760cf7eff022adef880bbb99a3533f06aec7e7ffe7644f77680a",
+      "baseBlob": "100644 blob 692579b10cecdf25a0573c00ed861a2ba33fc43a\tpackages/surface/src/surface/schema-base.ts"
+    },
+    "packages/surface/src/surface/schema-spell.ts": {
+      "sha256": "f00c68de10a2388666f151562474ab79ab917aa0e354cfd9b528da582eacb1ce",
+      "baseBlob": "100644 blob c204a8f5984d5a787148fe75c21942f4a9bd3186\tpackages/surface/src/surface/schema-spell.ts"
+    }
+  },
+  "tests": "35 added cases authored; no runtime execution or compiler",
+  "pending": "Full regeneration/API/public/owning tests and all readiness are NOT RUN; explicit source-only clearance",
+  "clearance": "20261227-1532-integrator-to-a-1238-source-clearance.md",
+  "previousStagedTree": "1f535224582460c64f3e9834f8e9315369b9e3db",
+  "revision": "R1 HeatMetal checked projection expected3\u21922 and delete redundant test comment, no assertions changed"
+}

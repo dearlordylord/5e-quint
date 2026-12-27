@@ -1,0 +1,16 @@
+
+> @dnd/battle-runtime@0.0.0 test packages/battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/chosen-feature-prepared-spells.test.ts src/two-class-spellcasting.test.ts --pool=threads --maxWorkers=1 --no-file-parallelism --reporter=default --reporter=json --outputFile=focused/runtime.json
+
+
+ RUN  v4.1.11 packages/battle-runtime
+
+ ✓ src/two-class-spellcasting.test.ts (23 tests) 892ms
+ ✓ src/chosen-feature-prepared-spells.test.ts (6 tests) 48ms
+
+ Test Files  2 passed (2)
+      Tests  29 passed (29)
+   Start at  14:50:45
+   Duration  19.62s (transform 13.13s, setup 0ms, import 18.48s, tests 940ms, environment 0ms)
+
+JSON report written to focused/runtime.json

@@ -1,0 +1,100 @@
+[
+  {
+    "dev": 2049,
+    "ino": 16691529,
+    "links": 12,
+    "mode": 16877,
+    "path": "node_modules"
+  },
+  {
+    "dev": 2049,
+    "ino": 17082298,
+    "links": 10,
+    "mode": 16877,
+    "path": "packages/mcp/node_modules"
+  },
+  {
+    "dev": 2049,
+    "ino": 17216202,
+    "links": 6,
+    "mode": 16877,
+    "path": "packages/shared/node_modules"
+  },
+  {
+    "dev": 2049,
+    "ino": 17082303,
+    "links": 7,
+    "mode": 16877,
+    "path": "packages/character-sheet-runtime/node_modules"
+  },
+  {
+    "dev": 2049,
+    "ino": 17216203,
+    "links": 6,
+    "mode": 16877,
+    "path": "packages/surface/node_modules"
+  },
+  {
+    "dev": 2049,
+    "ino": 17082307,
+    "links": 7,
+    "mode": 16877,
+    "path": "packages/shared-algebras/node_modules"
+  },
+  {
+    "dev": 2049,
+    "ino": 17082304,
+    "links": 7,
+    "mode": 16877,
+    "path": "packages/character-creation-runtime/node_modules"
+  },
+  {
+    "dev": 2049,
+    "ino": 17216206,
+    "links": 3,
+    "mode": 16877,
+    "path": "packages/tactical-space-cli-prototype/node_modules"
+  },
+  {
+    "dev": 2049,
+    "ino": 17082305,
+    "links": 7,
+    "mode": 16877,
+    "path": "packages/opaque-oracle/node_modules"
+  },
+  {
+    "dev": 2049,
+    "ino": 17216205,
+    "links": 5,
+    "mode": 16877,
+    "path": "packages/tactical-space/node_modules"
+  },
+  {
+    "dev": 2049,
+    "ino": 16957117,
+    "links": 9,
+    "mode": 16877,
+    "path": "packages/battle-runtime/node_modules"
+  },
+  {
+    "dev": 2049,
+    "ino": 16957118,
+    "links": 14,
+    "mode": 16877,
+    "path": "packages/app/node_modules"
+  },
+  {
+    "dev": 2049,
+    "ino": 17082297,
+    "links": 8,
+    "mode": 16877,
+    "path": "packages/character-battle-runtime/node_modules"
+  },
+  {
+    "dev": 2049,
+    "ino": 17216204,
+    "links": 3,
+    "mode": 16877,
+    "path": "packages/tactical-adjudicator-prototype/node_modules"
+  }
+]

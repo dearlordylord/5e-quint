@@ -1,0 +1,5 @@
+v24.22.3
+10.29.3
+/usr/local/bin/node
+focused/bin/pnpm
+0.37.0

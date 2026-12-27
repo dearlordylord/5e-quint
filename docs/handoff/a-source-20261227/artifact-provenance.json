@@ -1,0 +1,236 @@
+[
+  {
+    "artifact": "1166/code-review.md",
+    "originalSha256": "2574e7a09a5ba7a2402be5b14988f55e025a8bf7cf648733a89e33d03a706174",
+    "publishedSha256": "b09e3197cabf35182755e0b5cc26ca9f38b14943946e97e429f8f93051e86901",
+    "transformation": "Portable path prefixes and normal Prettier formatting; terminal receipt omits resource ID. Original hash retained; verdicts/results unchanged."
+  },
+  {
+    "artifact": "1166/rule-review.md",
+    "originalSha256": "7b05f141621dd641660fae61ded8b37c95fe8b42d5394d3df9e4b178bc36f20a",
+    "publishedSha256": "7b05f141621dd641660fae61ded8b37c95fe8b42d5394d3df9e4b178bc36f20a",
+    "transformation": "byte-identical"
+  },
+  {
+    "artifact": "1166/code-renderer-delta-review.md",
+    "originalSha256": "74a078d17daa9f9a7ba34a44509bac87e02ad257822d751232f8fa531c020a96",
+    "publishedSha256": "81437e03942c51bf118986071a31966ced4619c7d787ac846ec81653f859dc0c",
+    "transformation": "Portable path prefixes and normal Prettier formatting; terminal receipt omits resource ID. Original hash retained; verdicts/results unchanged."
+  },
+  {
+    "artifact": "1166/rule-renderer-delta-review.md",
+    "originalSha256": "e2791c029e70b6f6dd459c19adaa92901f739791a942d825d002a6a2858270d3",
+    "publishedSha256": "e2791c029e70b6f6dd459c19adaa92901f739791a942d825d002a6a2858270d3",
+    "transformation": "byte-identical"
+  },
+  {
+    "artifact": "1166/source-checkpoint.json",
+    "originalSha256": "74fafce9377c3cda4f4acc87561db8e1f841038228da0e1813916281544231dc",
+    "publishedSha256": "74fafce9377c3cda4f4acc87561db8e1f841038228da0e1813916281544231dc",
+    "transformation": "byte-identical"
+  },
+  {
+    "artifact": "1166/final16-source-manifest.json",
+    "originalSha256": "e87c376287b80b498007712f99d68c5dbd9f811768a3a8a9c1d13ff6e8db7afc",
+    "publishedSha256": "9c075015b8cb2bc87bad233c4464219156f63f0f9a9d7f790f866ebb89f6c8f2",
+    "transformation": "Portable path prefixes and normal Prettier formatting; terminal receipt omits resource ID. Original hash retained; verdicts/results unchanged."
+  },
+  {
+    "artifact": "1166/focused/terminal-receipt.json",
+    "originalSha256": "bd324f30967e3cf36e4a11644e3b569d8b8b9144d2baeb6d5e244af1d4b24264",
+    "publishedSha256": "2c631a13125bce19d85398f30913d20d7a48228c6e530d5ff1154ca1df100f4d",
+    "transformation": "Portable path prefixes and normal Prettier formatting; terminal receipt omits resource ID. Original hash retained; verdicts/results unchanged."
+  },
+  {
+    "artifact": "1166/focused/terminal-receipt.md",
+    "originalSha256": "35e0a9867c2502632d32bbf977ef96e192353265544743bcb9aa86a06821bdcc",
+    "publishedSha256": "35e0a9867c2502632d32bbf977ef96e192353265544743bcb9aa86a06821bdcc",
+    "transformation": "byte-identical"
+  },
+  {
+    "artifact": "1166/focused/export-hashes.json",
+    "originalSha256": "b515571a1715aa2b3015297bea25a7417b031b7b61867e466f0162bfc791aad6",
+    "publishedSha256": "b515571a1715aa2b3015297bea25a7417b031b7b61867e466f0162bfc791aad6",
+    "transformation": "byte-identical"
+  },
+  {
+    "artifact": "1166/focused/runtime.json",
+    "originalSha256": "25d6372ab1787f1edc58a9c7babe827cd8db7c42f602d0b2ec8880883e03e808",
+    "publishedSha256": "83cbfd4becc7cc5f4bb5f303306e508ce012b61de0a174c548b6ff53287328b6",
+    "transformation": "Portable path prefixes and normal Prettier formatting; terminal receipt omits resource ID. Original hash retained; verdicts/results unchanged."
+  },
+  {
+    "artifact": "1166/focused/character.json",
+    "originalSha256": "f1733612e77666c4f1d97743777febf7469347c2812071a0e1634cc04924e918",
+    "publishedSha256": "5e9eac4483303539cb19b563ebcfac1b4e0bc8c7e733373eda3e8220dcddf7f2",
+    "transformation": "Portable path prefixes and normal Prettier formatting; terminal receipt omits resource ID. Original hash retained; verdicts/results unchanged."
+  },
+  {
+    "artifact": "1166/focused/runtime.log",
+    "originalSha256": "5f8450e716cc0ef9656fc6858f4bb29d40a0caf155a04b8f74d2a1bdcaedab72",
+    "publishedSha256": "4fd0e92d60158d852dc7ee2a122fcc47656bcffef9aa8c34608cadeceeb4f992",
+    "transformation": "Portable path prefixes and normal Prettier formatting; terminal receipt omits resource ID. Original hash retained; verdicts/results unchanged."
+  },
+  {
+    "artifact": "1166/focused/character.log",
+    "originalSha256": "5d727e05b2c960b1dee91744938a61cd073ac77afe05c0eff33d08a227f41688",
+    "publishedSha256": "9023421eeec53f18a811e47d6b017cc7bfd84a259415720ad95f3ecfff455374",
+    "transformation": "Portable path prefixes and normal Prettier formatting; terminal receipt omits resource ID. Original hash retained; verdicts/results unchanged."
+  },
+  {
+    "artifact": "1166/focused/focused-receipt.json",
+    "originalSha256": "45a03379fa9817ae7a6a6bb87d85a022228630996cbd22427eaa53e938541881",
+    "publishedSha256": "c37903da11f4a28770fc3df117999b598de12345a5c62c0ee15777ee1c6b6919",
+    "transformation": "Portable path prefixes and normal Prettier formatting; terminal receipt omits resource ID. Original hash retained; verdicts/results unchanged."
+  },
+  {
+    "artifact": "1166/focused/versions-before.txt",
+    "originalSha256": "b77208d3579e8ad92d50eacb4ccfe62285088125b2ab003c693161c89461e662",
+    "publishedSha256": "5cc45564ebf53681839e05583bd09cfead661e6e8ec475a9ffa9e8b06464a269",
+    "transformation": "Portable path prefixes and normal Prettier formatting; terminal receipt omits resource ID. Original hash retained; verdicts/results unchanged."
+  },
+  {
+    "artifact": "1166/focused/test-after-module-delta.json",
+    "originalSha256": "c935ec934a29f53e97b6090f7ed0fe9b9a097748ea9903c0e49a2bddfa4acd60",
+    "publishedSha256": "c935ec934a29f53e97b6090f7ed0fe9b9a097748ea9903c0e49a2bddfa4acd60",
+    "transformation": "byte-identical"
+  },
+  {
+    "artifact": "1166/focused/test-before-module-roots.json",
+    "originalSha256": "95365106b43f7c54c12b845ab2753933091d783e41eb70139efd86463483012f",
+    "publishedSha256": "95365106b43f7c54c12b845ab2753933091d783e41eb70139efd86463483012f",
+    "transformation": "byte-identical"
+  },
+  {
+    "artifact": "1166/focused/test-after-module-roots.json",
+    "originalSha256": "71e11472226a87154fdee3923886b51e4361467f61d48387f390701f00845df0",
+    "publishedSha256": "71e11472226a87154fdee3923886b51e4361467f61d48387f390701f00845df0",
+    "transformation": "byte-identical"
+  },
+  {
+    "artifact": "1166/focused/test-before-source-delta.json",
+    "originalSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "publishedSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "transformation": "byte-identical"
+  },
+  {
+    "artifact": "1166/focused/test-after-source-delta.json",
+    "originalSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "publishedSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "transformation": "byte-identical"
+  },
+  {
+    "artifact": "1166/focused/test-before-external-hardlinks.json",
+    "originalSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "publishedSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "transformation": "byte-identical"
+  },
+  {
+    "artifact": "1166/focused/test-before-external-symlinks.json",
+    "originalSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "publishedSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "transformation": "byte-identical"
+  },
+  {
+    "artifact": "1166/focused/test-after-external-hardlinks.json",
+    "originalSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "publishedSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "transformation": "byte-identical"
+  },
+  {
+    "artifact": "1166/focused/test-after-external-symlinks.json",
+    "originalSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "publishedSha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "transformation": "byte-identical"
+  },
+  {
+    "artifact": "1238/code-review.md",
+    "originalSha256": "2f7a7589ebfeef48751c7ced09722cc9e21060cba41958ea1a1c5ca41257dcaa",
+    "publishedSha256": "25235c77ef2b90e00d6cf07f873cb745a987d74fe1df4da89b7c509c81960d06",
+    "transformation": "Portable path prefixes and normal Prettier formatting; terminal receipt omits resource ID. Original hash retained; verdicts/results unchanged."
+  },
+  {
+    "artifact": "1238/rule-review.md",
+    "originalSha256": "7117434a3107b36f6ba64a20c6c511fe7319dbbd9bd10f2bb49cbacfab8cc3fe",
+    "publishedSha256": "9d382957a00601b68badc93973e35c606ee95c3434fa03d13c5fac0dc7704c63",
+    "transformation": "Portable path prefixes and normal Prettier formatting; terminal receipt omits resource ID. Original hash retained; verdicts/results unchanged."
+  },
+  {
+    "artifact": "1238/code-review-final.md",
+    "originalSha256": "33fb5494eb916f74d99bb2f80bef23827cb422c9f2c3ba1b2754a7aaf8b5e0fc",
+    "publishedSha256": "33fb5494eb916f74d99bb2f80bef23827cb422c9f2c3ba1b2754a7aaf8b5e0fc",
+    "transformation": "byte-identical"
+  },
+  {
+    "artifact": "1238/rule-review-final.md",
+    "originalSha256": "34ec3f34628c11175b2b5764d16304deecd3fb7315c23367a690132a0840a95a",
+    "publishedSha256": "25489a0312e03f8ded29a228e73d7087650f4a9bfec515aa75825b212f7250d2",
+    "transformation": "Portable path prefixes and normal Prettier formatting; terminal receipt omits resource ID. Original hash retained; verdicts/results unchanged."
+  },
+  {
+    "artifact": "1238/source-manifest-v2.json",
+    "originalSha256": "b84f3cdef7ad1f9304d65e0fb0d021f285a5a6d5b1cefc92c11e3fc0d46e800a",
+    "publishedSha256": "488786702dcb36aa5e3754f0d6fd9ca1c8fb3afbcd9bd05a7bce143419c1fcd4",
+    "transformation": "Portable path prefixes and normal Prettier formatting; terminal receipt omits resource ID. Original hash retained; verdicts/results unchanged."
+  },
+  {
+    "artifact": "1238/checkpoint-receipt.json",
+    "originalSha256": "b936c5f50f5d7af161cd4055dafa41cbbce32d322d7ff3518d0d522323ed1dab",
+    "publishedSha256": "09f5997d3a3529b7a3ae9516c484c7ee88bd48990f41312b5fd1c905ba2ea68c",
+    "transformation": "Portable path prefixes and normal Prettier formatting; terminal receipt omits resource ID. Original hash retained; verdicts/results unchanged."
+  },
+  {
+    "artifact": "1238/commit-hooks.log",
+    "originalSha256": "fa363a6eceeac1432114cf491d8fdad9a3f41012e7c71d7691d66076dea5e774",
+    "publishedSha256": "9ed294879d738d40d8495be75299d9291af52ab17d4fa6560ae00815138ea231",
+    "transformation": "Portable path prefixes and normal Prettier formatting; terminal receipt omits resource ID. Original hash retained; verdicts/results unchanged."
+  },
+  {
+    "artifact": "1241/code-review.md",
+    "originalSha256": "01eea0d845827f85bc6590dc74d99aae55fdc868568cfc148fdb78336f1c2ed4",
+    "publishedSha256": "6ab9855a36c46008a9ce89749a16eaa7e12e2e4eeb1a359c9f9f3c7fa05b6bd8",
+    "transformation": "Portable path prefixes and normal Prettier formatting; terminal receipt omits resource ID. Original hash retained; verdicts/results unchanged."
+  },
+  {
+    "artifact": "1241/rule-review.md",
+    "originalSha256": "cc70e5342749a7d6c99be8cba239c07650fcb8c93587ebebf0250d9760964bc4",
+    "publishedSha256": "9c8b00575b82dc41370533359aa837e97a149bd1c30b3c4e926e561a97b03f8a",
+    "transformation": "Portable path prefixes and normal Prettier formatting; terminal receipt omits resource ID. Original hash retained; verdicts/results unchanged."
+  },
+  {
+    "artifact": "1241/source-manifest.json",
+    "originalSha256": "c4e1fbdcd05d61e6b169c8f8dfa6f1bee9c8b92cd0575b3924eeb63e7c329091",
+    "publishedSha256": "f7377972ff54106b4474dbbb281bee9fae479ad35c415a9f7403f48eddd448e1",
+    "transformation": "Portable path prefixes and normal Prettier formatting; terminal receipt omits resource ID. Original hash retained; verdicts/results unchanged."
+  },
+  {
+    "artifact": "1241/source-manifest-final.json",
+    "originalSha256": "b8696f4226c7babb9124dc98eabf1dc3571bd5b70185689e945b0bc92436038d",
+    "publishedSha256": "abcc3b5d2664252befe1df504d864e35a8b275778f4b528ae5a1262c6416044c",
+    "transformation": "Portable path prefixes and normal Prettier formatting; terminal receipt omits resource ID. Original hash retained; verdicts/results unchanged."
+  },
+  {
+    "artifact": "1241/checkpoint-receipt.json",
+    "originalSha256": "d6d4fb372f4aa66871d1d06036ae988b3360bf394d022b1da2a367fa435a6f04",
+    "publishedSha256": "d6d4fb372f4aa66871d1d06036ae988b3360bf394d022b1da2a367fa435a6f04",
+    "transformation": "byte-identical"
+  },
+  {
+    "artifact": "1241/commit-hooks.log",
+    "originalSha256": "48c36cb4254588da4ef7ebdd7fd1f99715e2ced6fe556d590af0f620d0479d1f",
+    "publishedSha256": "65a924337bf0c4d6bd06a7499978ad794d064baf2eb3787b58e64348dde5eb75",
+    "transformation": "Portable path prefixes and normal Prettier formatting; terminal receipt omits resource ID. Original hash retained; verdicts/results unchanged."
+  },
+  {
+    "artifact": "1241/protected-incoming-witness.json",
+    "originalSha256": "f7378921ce27aa4f8d98448cd2524e578f639d3fd9cf86591b271c0f18e153e0",
+    "publishedSha256": "f7378921ce27aa4f8d98448cd2524e578f639d3fd9cf86591b271c0f18e153e0",
+    "transformation": "byte-identical"
+  },
+  {
+    "artifact": "1241/resolution-report.md",
+    "originalSha256": "9cf4a29ec32cd4e69ad581266115f2e7967444e68b3dbfccdd5e3633fe115fb5",
+    "publishedSha256": "a0de45fed2a567a1044c194e22a056c0840d82aaace7c852c17b912984756642",
+    "transformation": "Portable path prefixes and normal Prettier formatting; terminal receipt omits resource ID. Original hash retained; verdicts/results unchanged."
+  }
+]

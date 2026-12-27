@@ -1,0 +1,90 @@
+{
+  "source": "b7071afc0cb319c417b3741cfd39735d60b989d2",
+  "stages": [
+    {
+      "label": "runtime",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@dnd/battle-runtime",
+        "test",
+        "src/chosen-feature-prepared-spells.test.ts",
+        "src/two-class-spellcasting.test.ts",
+        "--pool=threads",
+        "--maxWorkers=1",
+        "--no-file-parallelism",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=focused/runtime.json"
+      ],
+      "startedUTC": "2026-12-27T14:50:44.446899+00:00",
+      "pgid": 1620636,
+      "settlementEvents": [
+        {
+          "signal": null,
+          "members": []
+        }
+      ],
+      "remainingGroupMembers": [],
+      "exit": 0,
+      "finishedUTC": "2026-12-27T14:51:05.375345+00:00",
+      "counts": {
+        "numTotalTestSuites": 3,
+        "numPassedTestSuites": 3,
+        "numFailedTestSuites": 0,
+        "numTotalTests": 29,
+        "numPassedTests": 29,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "success": true
+      }
+    },
+    {
+      "label": "character",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@dnd/character-battle-runtime",
+        "test",
+        "src/bard-feature-sdk.test.ts",
+        "src/magical-discoveries-battle-support.test.ts",
+        "src/lore-discoveries-sdk.test.ts",
+        "--pool=threads",
+        "--maxWorkers=1",
+        "--no-file-parallelism",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=focused/character.json"
+      ],
+      "startedUTC": "2026-12-27T14:51:05.376634+00:00",
+      "pgid": 1621738,
+      "settlementEvents": [
+        {
+          "signal": null,
+          "members": []
+        }
+      ],
+      "remainingGroupMembers": [],
+      "exit": 0,
+      "finishedUTC": "2026-12-27T14:51:39.050833+00:00",
+      "counts": {
+        "numTotalTestSuites": 4,
+        "numPassedTestSuites": 4,
+        "numFailedTestSuites": 0,
+        "numTotalTests": 9,
+        "numPassedTests": 9,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "success": true
+      }
+    }
+  ],
+  "executionBudgetSeconds": 900,
+  "budgetIncludesInstall": true,
+  "allProcessGroupsSettled": true,
+  "node": "v24.22.3",
+  "pnpm": "10.29.3",
+  "projectNode": "v24.22.3",
+  "exit": 0,
+  "finishedUTC": "2026-12-27T14:51:39.051793+00:00"
+}

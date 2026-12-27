@@ -1,0 +1,45 @@
+Checking QNT inventory...
+
+> @ check:qnt-inventory https://github.com/dearlordylord/5e-quint/tree/0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f
+> node scripts/check-qnt-inventory.cjs
+
+QNT inventory check passed.
+- 1046 QNT files
+- 1046 files reachable from executable QNT roots
+- 1 battle-inductive-proof
+- 13 package-or-source-referenced-qnt
+- 185 referenced-mbt-driver
+- 351 run-block-proof
+- 20 shared-inductive-proof
+Running lint-staged...
+[STARTED] Backing up original state...
+[COMPLETED] Backed up original state in git stash (706f1e1bf4)
+[STARTED] Running tasks for staged files...
+[STARTED] package.json — 16 files
+[STARTED] *.{cjs,css,cts,html,js,jsx,json,md,mjs,mts,scss,ts,tsx} — 13 files
+[STARTED] !(*pnpm-lock).{yaml,yml} — 0 files
+[SKIPPED] !(*pnpm-lock).{yaml,yml} — no files
+[STARTED] prettier --write
+[COMPLETED] prettier --write
+[COMPLETED] *.{cjs,css,cts,html,js,jsx,json,md,mjs,mts,scss,ts,tsx} — 13 files
+[COMPLETED] package.json — 16 files
+[COMPLETED] Running tasks for staged files...
+[STARTED] Applying modifications from tasks...
+[COMPLETED] Applying modifications from tasks...
+[STARTED] Cleaning up temporary files...
+[COMPLETED] Cleaning up temporary files...
+Running gitleaks to check for secrets...
+
+    ○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+7:43AM INF 0 commits scanned.
+7:43AM INF scanned ~16203 bytes (16.20 KB) in 145ms
+7:43AM INF no leaks found
+No secrets detected
+[igor/a-1238-slot-origin-a24 0ef48bcbfd] refactor(spells): use spell level as slot scaling origin
+ 16 files changed, 483 insertions(+), 34 deletions(-)
+ create mode 100644 packages/battle-runtime/src/slot-scaling-origin.test.ts

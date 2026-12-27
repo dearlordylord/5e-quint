@@ -1,0 +1,137 @@
+{
+  "head": "b7071afc0cb319c417b3741cfd39735d60b989d2",
+  "parent": "668d98dfd0ea4c0213218713038295e5e2c9fbac",
+  "tree": "67963f7e01e89532cb84b1a79f73559d8e6ff706",
+  "changedPaths": 16,
+  "inventoryPaths": 16,
+  "files": [
+    {
+      "path": "packages/battle-runtime/src/battle-act-composition.ts",
+      "blob": "2d5da57023b643a90973be6c78b757afdc7adcd5",
+      "bytes": 79739,
+      "sha256": "4653c078811eebc141e0945acffd9685d673a53cdc02118971d694a1f3423e71",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/b7071afc0cb319c417b3741cfd39735d60b989d2/packages/battle-runtime/src/battle-act-composition.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/creature-state.ts",
+      "blob": "59e1ebdd6443780034eed69e85dd7be6c6c9f86f",
+      "bytes": 64985,
+      "sha256": "789e8a3884da1b466aca675d52d60578de9e56c672d85a3bf448497e71414d57",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/b7071afc0cb319c417b3741cfd39735d60b989d2/packages/battle-runtime/src/battle-reducer/creature-state.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/character-battle-resources.ts",
+      "blob": "595adc89052dffbc6f7b419881bca4f5f69be4d7",
+      "bytes": 98080,
+      "sha256": "a716a0864dc0dc9428ac28812545409e65d2d50f629ec4d9449a8b5fb8a44278",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/b7071afc0cb319c417b3741cfd39735d60b989d2/packages/battle-runtime/src/character-battle-resources.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/chosen-feature-prepared-spells.test.ts",
+      "blob": "52c66d1bcd1c03f5623a11222737370ad57a8bb3",
+      "bytes": 8935,
+      "sha256": "24386b4a699bde66eb33ae78899c04ca5d3b802c9d270a35d3da483859687be8",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/b7071afc0cb319c417b3741cfd39735d60b989d2/packages/battle-runtime/src/chosen-feature-prepared-spells.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/chosen-feature-prepared-spells.ts",
+      "blob": "fbc90c296ca1078db2aa6fedd55bba97e4b47ffd",
+      "bytes": 5423,
+      "sha256": "a82f9b445e282e15a823bd5c237edb5a9889dbdddb8ad79b4418ba8c5b0d7093",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/b7071afc0cb319c417b3741cfd39735d60b989d2/packages/battle-runtime/src/chosen-feature-prepared-spells.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/two-class-spellcasting.test.ts",
+      "blob": "a17aa90cc289a2e6b64b01ffc3f8328a64e12177",
+      "bytes": 25645,
+      "sha256": "146713eba82c0f9880e604195d0e72cef5a195bc6bbbc67db3f8b479eadf7f89",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/b7071afc0cb319c417b3741cfd39735d60b989d2/packages/battle-runtime/src/two-class-spellcasting.test.ts"
+    },
+    {
+      "path": "packages/character-battle-runtime/src/bard-feature-sdk.test.ts",
+      "blob": "f6b2104273e8b688ea2c6ab57bcd7bf3da9d004f",
+      "bytes": 19447,
+      "sha256": "04d142448c45a49d7f65818cc829de49e77e7f74d3dc81181c55fbf10af36b15",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/b7071afc0cb319c417b3741cfd39735d60b989d2/packages/character-battle-runtime/src/bard-feature-sdk.test.ts"
+    },
+    {
+      "path": "packages/character-battle-runtime/src/battle-character-build-projection.ts",
+      "blob": "8acfa06d39b9e8e228e8f5293e36a2e1e40a6dc2",
+      "bytes": 104105,
+      "sha256": "bcd226198aa84e791bba7b1cff68cbbcfb512d9f263cc3bdd89ae54be60ee689",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/b7071afc0cb319c417b3741cfd39735d60b989d2/packages/character-battle-runtime/src/battle-character-build-projection.ts"
+    },
+    {
+      "path": "packages/character-battle-runtime/src/battle-feature-prepared-spell-accesses.ts",
+      "blob": "293e5fc6bed5c3a1228fa32f1e206d18efa5b26b",
+      "bytes": 1174,
+      "sha256": "fe2f20c30bfcaee84e1b9f31c39523ded41df18a0b05dfcc3db267d2000ba530",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/b7071afc0cb319c417b3741cfd39735d60b989d2/packages/character-battle-runtime/src/battle-feature-prepared-spell-accesses.ts"
+    },
+    {
+      "path": "packages/character-battle-runtime/src/character-build-class-spell-battle-support.ts",
+      "blob": "4f551b38d254f276146ba0114eac62e4a1d0207b",
+      "bytes": 3234,
+      "sha256": "af73d4e32140617da2dbd465812e4b28fc6f0572f14f245f2f094cb1d69cb3dd",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/b7071afc0cb319c417b3741cfd39735d60b989d2/packages/character-battle-runtime/src/character-build-class-spell-battle-support.ts"
+    },
+    {
+      "path": "packages/character-battle-runtime/src/lore-discoveries-sdk.test.ts",
+      "blob": "dcf4abe7f752a0085a5155faf30d7a7cb67a8b22",
+      "bytes": 4821,
+      "sha256": "e1d734c613adb66ac94b633200bb05d6f5a1124e89353a1985e243afe673acc3",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/b7071afc0cb319c417b3741cfd39735d60b989d2/packages/character-battle-runtime/src/lore-discoveries-sdk.test.ts"
+    },
+    {
+      "path": "packages/character-battle-runtime/src/magical-discoveries-battle-support.test.ts",
+      "blob": "cff1145a77da94c57a821f354db863de9bd82fe5",
+      "bytes": 1037,
+      "sha256": "c7872620072a9b222e2c554d8047e4e827b20254ee12a886f214e7d74228822e",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/b7071afc0cb319c417b3741cfd39735d60b989d2/packages/character-battle-runtime/src/magical-discoveries-battle-support.test.ts"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/chosen-prepared-spell-access.ts",
+      "blob": "8e88e305aad84079d3699dec041ffcb01d78d0f6",
+      "bytes": 5436,
+      "sha256": "a795f4bfbc43a69d17f5f1fbd5ce6da6cbb0338b3a98b627b8ea96c652aa93dd",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/b7071afc0cb319c417b3741cfd39735d60b989d2/packages/character-creation-runtime/src/chosen-prepared-spell-access.ts"
+    },
+    {
+      "path": "packages/mcp/src/lore-discoveries-source-collision.test.ts",
+      "blob": "1992ab439e005aed66b47b0db56c149f8fcd2724",
+      "bytes": 10867,
+      "sha256": "373a4402336074b5c12ae9f76ae9935c44e937af5780da0ed570697c497d10f8",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/b7071afc0cb319c417b3741cfd39735d60b989d2/packages/mcp/src/lore-discoveries-source-collision.test.ts"
+    },
+    {
+      "path": "packages/mcp/src/lore-magical-discoveries-play.test.ts",
+      "blob": "2e7fdd565620bfe43071a35b7cdc99d29cac218c",
+      "bytes": 8121,
+      "sha256": "e0b378b2377114c9b905c1737034d06def329c1fd1e3412d6aaeb6f42863c8cf",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/b7071afc0cb319c417b3741cfd39735d60b989d2/packages/mcp/src/lore-magical-discoveries-play.test.ts"
+    },
+    {
+      "path": "packages/mcp/src/lore-triple-source-play.test.ts",
+      "blob": "1a89dce2c94e56197af8b08ad7f9b444cbe88f6d",
+      "bytes": 8298,
+      "sha256": "09218d4094f1bc5eea351bcfcc4875599e665b2b689382261e4ac2d46bd8e7b9",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/b7071afc0cb319c417b3741cfd39735d60b989d2/packages/mcp/src/lore-triple-source-play.test.ts"
+    }
+  ]
+}

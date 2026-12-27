@@ -1,0 +1,30 @@
+{
+  "source": "b7071afc0cb319c417b3741cfd39735d60b989d2",
+  "tree": "67963f7e01e89532cb84b1a79f73559d8e6ff706",
+  "base": "668d98dfd0ea4c0213218713038295e5e2c9fbac",
+  "paths": [
+    "packages/battle-runtime/src/battle-reducer/creature-state.ts",
+    "packages/battle-runtime/src/character-battle-resources.ts",
+    "packages/battle-runtime/src/chosen-feature-prepared-spells.test.ts",
+    "packages/battle-runtime/src/chosen-feature-prepared-spells.ts",
+    "packages/battle-runtime/src/two-class-spellcasting.test.ts",
+    "packages/character-battle-runtime/src/bard-feature-sdk.test.ts",
+    "packages/character-battle-runtime/src/battle-character-build-projection.ts",
+    "packages/character-battle-runtime/src/battle-feature-prepared-spell-accesses.ts",
+    "packages/character-battle-runtime/src/character-build-class-spell-battle-support.ts",
+    "packages/character-battle-runtime/src/lore-discoveries-sdk.test.ts",
+    "packages/character-battle-runtime/src/magical-discoveries-battle-support.test.ts",
+    "packages/character-creation-runtime/src/chosen-prepared-spell-access.ts",
+    "packages/mcp/src/lore-discoveries-source-collision.test.ts",
+    "packages/mcp/src/lore-magical-discoveries-play.test.ts",
+    "packages/mcp/src/lore-triple-source-play.test.ts",
+    "packages/battle-runtime/src/battle-act-composition.ts"
+  ],
+  "status": "REVIEWED_SOURCE_CHECKPOINT_NO_RUNTIME_QUALIFICATION",
+  "reviewers": 2,
+  "hooks": "normal git commit; .husky/_ hooks absent in ignore-scripts setup, no hook checks credited",
+  "focused": "NOT RUN",
+  "types": "NOT RUN",
+  "public": "NOT RUN",
+  "rendererEqualGrantAmbiguity": "UNRESOLVED"
+}

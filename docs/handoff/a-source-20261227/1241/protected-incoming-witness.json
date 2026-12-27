@@ -1,0 +1,41 @@
+{
+  "meaning": "Exact source-text preservation only, not behavior/compile proof",
+  "reboundBase": "0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f",
+  "checks": [
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/roll-modifier.ts",
+      "symbol": "hasExactFallbackComponentSignature",
+      "currentSha256": "24efc67c33544a2cc2668504cbc5a100ce7bef495d795fe670675593442865e7",
+      "candidateSha256": "24efc67c33544a2cc2668504cbc5a100ce7bef495d795fe670675593442865e7",
+      "byteEqual": true
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.ts",
+      "symbol": "scalarBuffTemporaryHitPointLinearAmountIsSupported",
+      "currentSha256": "b557afe8f1755ebee418fd66702fec915b4c762be1bd744eca7d9302eeb60edb",
+      "candidateSha256": "b557afe8f1755ebee418fd66702fec915b4c762be1bd744eca7d9302eeb60edb",
+      "byteEqual": true
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.ts",
+      "symbol": "scalarBuffTemporaryHitPointExpr",
+      "currentSha256": "6a9d3db2cc1fc0efb00d55cbc0e7f1c8ed07789dab96d594a39663251f264439",
+      "candidateSha256": "6a9d3db2cc1fc0efb00d55cbc0e7f1c8ed07789dab96d594a39663251f264439",
+      "byteEqual": true
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+      "symbol": "roundDurationCohort",
+      "currentSha256": "b93c5e546a2e4d2ee4d7aeb8aa98f2f86f91f4db9b7762e547b585b198fb079e",
+      "candidateSha256": "b93c5e546a2e4d2ee4d7aeb8aa98f2f86f91f4db9b7762e547b585b198fb079e",
+      "byteEqual": true
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+      "symbol": "sentAnswerIssue through invalidFill before missingInitialHoles",
+      "currentSha256": "0af99228657fbc50f70093377b071f9cfe0b1c2d4947110a4accde04932c7366",
+      "candidateSha256": "0af99228657fbc50f70093377b071f9cfe0b1c2d4947110a4accde04932c7366",
+      "byteEqual": true
+    }
+  ]
+}

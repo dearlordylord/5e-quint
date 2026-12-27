@@ -1,0 +1,29 @@
+{
+  "head": "0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f",
+  "tree": "0ea96d821e26b2a5488b634f416a7ea992d9bd44",
+  "parent": "a24ef0cfcc1796a006724f841e969d446401cf65",
+  "reviewedFiles": 16,
+  "allReviewedHashesEqual": true,
+  "clean": true,
+  "reviewerCount": 2,
+  "reviewRoleCounts": {
+    "CODE": 1,
+    "RULE": 1
+  },
+  "reviews": {
+    "code-review.md": "2f7a7589ebfeef48751c7ced09722cc9e21060cba41958ea1a1c5ca41257dcaa",
+    "code-review-final.md": "33fb5494eb916f74d99bb2f80bef23827cb422c9f2c3ba1b2754a7aaf8b5e0fc",
+    "rule-review.md": "7117434a3107b36f6ba64a20c6c511fe7319dbbd9bd10f2bb49cbacfab8cc3fe",
+    "rule-review-final.md": "34ec3f34628c11175b2b5764d16304deecd3fb7315c23367a690132a0840a95a"
+  },
+  "normalHooksExit": 0,
+  "hooks": ["QNT inventory", "lint-staged Prettier", "gitleaks"],
+  "executedTests": 0,
+  "authoredNewCases": 35,
+  "runtimeTypesGenerationAPIandPublic": "NOT RUN",
+  "PR": "not opened; explicit source-only checkpoint",
+  "sourceManifest": "source-manifest-v2.json",
+  "remoteRef": "refs/heads/igor/a-1238-slot-origin-a24",
+  "lsRemoteVerifiedHead": "0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f",
+  "issueComment": "https://github.com/dearlordylord/5e-quint/issues/1238#issuecomment-8124140966"
+}

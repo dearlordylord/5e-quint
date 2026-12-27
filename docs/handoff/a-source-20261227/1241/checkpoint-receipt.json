@@ -1,0 +1,21 @@
+{
+  "head": "57c090b735fb0815ddb4790651167aa2f34872f6",
+  "tree": "c4512d9b1327dc4e6fd1981ebac07bb9e3cad909",
+  "parent": "0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f",
+  "branch": "igor/a-1241-finite-concentration-0ef",
+  "sourceUrl": "https://github.com/dearlordylord/5e-quint/tree/57c090b735fb0815ddb4790651167aa2f34872f6",
+  "ownedChangedPaths": 79,
+  "inventoryPaths": 82,
+  "normalHooksExit": 0,
+  "hookChangedReviewedBytes": false,
+  "reviewerCount": 2,
+  "reviews": {
+    "code-review.md": "01eea0d845827f85bc6590dc74d99aae55fdc868568cfc148fdb78336f1c2ed4",
+    "rule-review.md": "cc70e5342749a7d6c99be8cba239c07650fcb8c93587ebebf0250d9760964bc4"
+  },
+  "sourceManifestSha256": "b8696f4226c7babb9124dc98eabf1dc3571bd5b70185689e945b0bc92436038d",
+  "reviewCarry": "All82 actual committed bytes identical to both reviewed manifests; hooks changed none.",
+  "limits": "Source checkpoint only. Types/runtime/focused/MBT/generation/API/public/CI not run. No PR/READY/wholeissue claim. Parent0ef includes unlanded1238 and Recordsa24 dependencies.",
+  "publicIssueComment": "https://github.com/dearlordylord/5e-quint/issues/1241#issuecomment-8124481040",
+  "remoteVerified": true
+}

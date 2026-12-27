@@ -1,0 +1,137 @@
+{
+  "head": "0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f",
+  "parent": "a24ef0cfcc1796a006724f841e969d446401cf65",
+  "tree": "0ea96d821e26b2a5488b634f416a7ea992d9bd44",
+  "changedPaths": 16,
+  "inventoryPaths": 16,
+  "files": [
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/chained-spell-attack-damage.ts",
+      "blob": "3a9c2c5cea52d61bbf3360c40d8be583f45a3df1",
+      "bytes": 43373,
+      "sha256": "2afe5a0a9135a23c3fb546a12d4e8251c237988cc8a06ee23d96630429db17d0",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f/packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/chained-spell-attack-damage.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/object-contact-damage.ts",
+      "blob": "bc6f89876ee65a10237440e32d70052171c524ee",
+      "bytes": 62429,
+      "sha256": "a060748de61e7b39e24922e4d3c8183a2ab22320e3e3ab727e574fba84ea41d1",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f/packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/object-contact-damage.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff-sr04.test.ts",
+      "blob": "7f6f1269c937413a7692ba26cd1f1e083d528949",
+      "bytes": 8476,
+      "sha256": "345cd9be6770463f083c3076e7c888007f812a6f8e6b9c38e927b16fe200d22d",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f/packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff-sr04.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.ts",
+      "blob": "db66029874c67d0150de5ddd4dc4e6ca9cea247f",
+      "bytes": 79044,
+      "sha256": "534564fa96345c261c0ce411df0eb650aa160116e9f8ff6f9390778e06b13d5a",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f/packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/slot-scaled-whole-dice.ts",
+      "blob": "deac6d52665ba2208458456b95ed5d48381fa4b2",
+      "bytes": 1709,
+      "sha256": "7abeaac6c5c9fb6336fe235987410bb3285e602ecdbba51caf65077a20101e52",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f/packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/slot-scaled-whole-dice.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-execution-facts.ts",
+      "blob": "7a6494ac214399ad43d479e9b094ff01d46acdc7",
+      "bytes": 8964,
+      "sha256": "b9431224cc4b6adfd75fe38d8bb807867226a3f1df377f00d19be442814cf4c7",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f/packages/battle-runtime/src/battle-reducer/spells-execution-facts.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/spells-profiles-support.ts",
+      "blob": "212dca0c5516f45619ccbb7376e3d4cdaa7a0cb0",
+      "bytes": 22466,
+      "sha256": "a3480e85d804505cb41212042958888282caba8b37bf3a9ee377730765663a73",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f/packages/battle-runtime/src/battle-reducer/spells-profiles-support.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/procedure-admission/spell-slot-damage-facts.test.ts",
+      "blob": "8756bdbbb6f867da1aaddf3b9680071e94b6bec5",
+      "bytes": 3864,
+      "sha256": "275900cb23905fb11cd06eee26320c6f9d3e71004286ecdfaed3baf355810c9a",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f/packages/battle-runtime/src/procedure-admission/spell-slot-damage-facts.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/slot-scaling-origin.test.ts",
+      "blob": "01e62c5f61c0e3ebc385fb7977dce8a6b2de58d9",
+      "bytes": 8931,
+      "sha256": "54dc831e4f277edfadb8ddd7ef2ee962a4abebf4ba3586d88d78a92fafdde8c1",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f/packages/battle-runtime/src/slot-scaling-origin.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/spell-profiles-attack-damage-boundaries.test.ts",
+      "blob": "5618aaf14a8198bbb9561d4b24b9222ae334820e",
+      "bytes": 23589,
+      "sha256": "9f8b39caa958f00d9ff25fb0021c7e9ff20489819b86d7d6c0c398521c74efa0",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f/packages/battle-runtime/src/spell-profiles-attack-damage-boundaries.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/unit-profile-admission-heat-metal.test.ts",
+      "blob": "f273b3b396e0b405cc7cadaffb9a30528bd70db1",
+      "bytes": 42974,
+      "sha256": "7c9e9a7c898ef722f98aa658917b6a7a9bae7f60c988f569b2005eb4f0deb598",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f/packages/battle-runtime/src/unit-profile-admission-heat-metal.test.ts"
+    },
+    {
+      "path": "packages/surface/content/conjure_woodland_beings.dhall",
+      "blob": "a6a0aa59dda26cc2e829f0c136423375f2f6509b",
+      "bytes": 4965,
+      "sha256": "ca837d47252e16f524257ad2c5e337dc848638d1c0f3921440e6c8aa663d7caf",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f/packages/surface/content/conjure_woodland_beings.dhall"
+    },
+    {
+      "path": "packages/surface/content/false_life.dhall",
+      "blob": "0a75604676195e64521f1e8827e9dcefc89edaf3",
+      "bytes": 1661,
+      "sha256": "11d009c68e46df47a397e63d2f4cf43f101e00e23d956c1e6e00811576ff0b12",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f/packages/surface/content/false_life.dhall"
+    },
+    {
+      "path": "packages/surface/content/heat_metal.dhall",
+      "blob": "e24a813cc3dcb6ce081ca9e21adc5e6eac1862bd",
+      "bytes": 4423,
+      "sha256": "69f871d7ffb11a14715f77e6a31831775e6194300bbb9ac707daf5b8dfe2aa42",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f/packages/surface/content/heat_metal.dhall"
+    },
+    {
+      "path": "packages/surface/src/surface/schema-base.ts",
+      "blob": "d18c744f61a2096ff8cf0b674d5dc9b1e296b61d",
+      "bytes": 32798,
+      "sha256": "9b2adedf0448760cf7eff022adef880bbb99a3533f06aec7e7ffe7644f77680a",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f/packages/surface/src/surface/schema-base.ts"
+    },
+    {
+      "path": "packages/surface/src/surface/schema-spell.ts",
+      "blob": "11de07c4e11ec1277abb6edd94326ea72c672589",
+      "bytes": 318690,
+      "sha256": "f00c68de10a2388666f151562474ab79ab917aa0e354cfd9b528da582eacb1ce",
+      "changedAgainstParent": true,
+      "url": "https://github.com/dearlordylord/5e-quint/blob/0ef48bcbfd7a219d9a87cdf262ae46616f6ef37f/packages/surface/src/surface/schema-spell.ts"
+    }
+  ]
+}
