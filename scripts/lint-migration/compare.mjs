@@ -69,3 +69,16 @@ if (
   )
 )
   process.exitCode = 2;
+
+try {
+  const eslintResults = JSON.parse(eslint.stdout);
+  const oxlintResults = JSON.parse(candidate.stdout);
+  if (
+    !Array.isArray(eslintResults) ||
+    !Array.isArray(oxlintResults.diagnostics)
+  )
+    throw new Error("Unexpected diagnostic format");
+} catch (error) {
+  console.error("Comparison unavailable:", error.message);
+  process.exitCode = 2;
+}
