@@ -383,6 +383,84 @@ describe("Hellish Rebuke Reaction spell", () => {
     );
   });
 
+  test("spends an Infernal Tiefling's free cast, and no Spell Slot, for 2d10 damage", () => {
+    const session = battleWithInfernalTiefling();
+    const awaitingReaction = resolveUnarmedStrikeAgainstCaster({
+      state: session,
+      includeHellishRebukeTriggerFact: true,
+    });
+    if (awaitingReaction.tag !== "needsHoles") {
+      throw new Error("Expected Hellish Rebuke after-damage Reaction window.");
+    }
+    const choice = battleFrontierInterruptDecisionForState(
+      awaitingReaction.state,
+    )
+      ?.choices.filter(isTriggeredReactionSpellChoice)
+      .find(
+        ({ subject }) =>
+          characterSpellInvocationRefForProcedureRefForTest(
+            session,
+            spellCasterId,
+            subject.procedureRef,
+          ).tag === "spellAccessFreeCast",
+      );
+    if (choice === undefined) {
+      throw new Error("Expected the free Hellish Rebuke to be offered.");
+    }
+    const resolved = resolveBattleInterrupt({
+      state: awaitingReaction.state,
+      fill: interruptDecisionFill(
+        requireHole(
+          battleResolutionHolesForTest(awaitingReaction),
+          "interruptDecision",
+        ),
+        {
+          kind: "resolve",
+          responderId: spellCasterId,
+          choice: {
+            kind: "castTriggeredReactionSpell",
+            procedureRef: choice.subject.procedureRef,
+            fills: [
+              savingThrowOutcomeFill(
+                requireHole(choice.initialHoles, "savingThrowOutcome"),
+                [
+                  {
+                    targetId: damagerId,
+                    succeeded: false,
+                    withoutRoll: true as const,
+                  },
+                ],
+              ),
+              // 2d10: a free cast is at the spell's own level.
+              damageRollFillWithGroups(
+                requireHole(choice.initialHoles, "rolledDice"),
+                [[2, 3]],
+              ),
+            ],
+          },
+        },
+      ),
+    });
+    if (resolved.tag !== "resolved") {
+      throw new Error("Expected the free Hellish Rebuke to resolve.");
+    }
+    expect(requireCombatant(resolved.state, damagerId).hp).toBe(12 - 5);
+    const caster = requireCombatant(resolved.state, spellCasterId);
+    expect(caster.reactionAvailable).toBe(false);
+    if (caster.origin.kind !== "character") {
+      throw new Error("Expected the Hellish Rebuke caster.");
+    }
+    expect(
+      caster.origin.resources.map(({ usesRemaining }) => usesRemaining),
+    ).toEqual([0]);
+    expect(
+      caster.origin.spellcasting?.spellSlots.map(({ expended }) => expended),
+    ).toEqual([0]);
+    expect(resolved.state.currentTurnResources.spellSlotUsesThisTurn).toEqual(
+      awaitingReaction.state.currentTurnResources.spellSlotUsesThisTurn,
+    );
+  });
+
   test("adds a Fire Elemental Affinity caster's Charisma modifier to its damage roll", () => {
     const { option, damage, resolve } = hellishRebukeAffinityDamageRoll();
     const chosen = {
@@ -1679,7 +1757,7 @@ function battleWithHellishRebuke(
     >["spellcasting"];
     readonly casterFeatures?: Pick<
       Parameters<typeof characterCreature>[0],
-      "classLevels" | "characterUnitRefs" | "d20Statistics"
+      "classLevels" | "characterUnitRefs" | "d20Statistics" | "resources"
     >;
     readonly damagerFeatures?: Pick<
       Parameters<typeof characterCreature>[0],
@@ -1729,6 +1807,57 @@ function battleWithHellishRebuke(
     throw new Error(battleInitializationIssueMessage(result.failure));
   }
   return result.success;
+}
+
+/** A Wizard who has Hellish Rebuke from the Fiendish Legacy trait, and a slot. */
+function battleWithInfernalTiefling(): BattleRuntimeSession {
+  const legacy = unitLibrary.requireUnit("species_tiefling_fiendish_legacy");
+  if (legacy.kind !== "species_trait") {
+    throw new Error("Expected the Fiendish Legacy species trait.");
+  }
+  const spell = srdSpellRecord(hellishRebukeUnitId);
+  return battleWithHellishRebuke(spell, {
+    casterFeatures: {
+      characterUnitRefs: [{ unit: legacy, supportProfiles: [] }],
+      resources: [
+        {
+          unit: legacy,
+          spellAccessFreeCast: { spellId: spell.id, count: 1 },
+          usesRemaining: 1,
+        },
+      ],
+    },
+    casterSpellcasting: {
+      spellcastingSource: {
+        tag: "classSpellcasting",
+        className: "wizard",
+        abilityModifier: abilityModifier(3),
+      },
+      proficiencyBonus: proficiencyBonus(2),
+      canCastSpells: true,
+      cantrips: [],
+      preparedSpells: [],
+      featurePreparedSpells: [],
+      spellAccesses: [
+        {
+          source: {
+            tag: "speciesTrait",
+            sourceUnit: legacy,
+            grantSelection: {
+              tag: "lineageOption",
+              lineageOptionId: "infernal",
+            },
+          },
+          spellcastingAbilityModifier: 3,
+          cantrips: [srdSpellRecord("fire_bolt")],
+          alwaysPreparedSpells: [spell],
+        },
+      ],
+      spellbookRitualSpellAccesses: [],
+      invocationSpellAccesses: [],
+      spellSlots: [{ spellLevel: 1, count: 1 }],
+    },
+  });
 }
 
 function battleWithHellishRebukeOnCasterTurn(
@@ -1849,6 +1978,10 @@ function characterCreature(input: {
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
   >["characterUnitRefs"];
+  readonly resources?: Extract<
+    CharacterBattleCombatantInit["creatureInit"],
+    { readonly kind: "character" }
+  >["resources"];
   readonly d20Statistics?: ReturnType<typeof testCharacterD20Statistics>;
 }): BattleCreatureInit {
   return {
@@ -1886,6 +2019,7 @@ function characterCreature(input: {
       ...(input.spellcasting === undefined
         ? {}
         : { spellcasting: input.spellcasting }),
+      ...(input.resources === undefined ? {} : { resources: input.resources }),
     },
   };
 }

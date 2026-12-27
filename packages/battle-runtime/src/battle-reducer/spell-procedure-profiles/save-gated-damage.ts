@@ -246,7 +246,13 @@ function resolveSaveGatedDamage(
         invocation: {
           access: { tag: "prepared" },
           castingTime: { kind: "reaction" },
-          resource: { tag: "spellSlot" },
+          resource: {
+            tag: Match.is(
+              "spellSlot",
+              "spellAccessFreeCast",
+              "heldItemCharges",
+            ),
+          },
         },
         input: {
           subject: {

@@ -18,9 +18,9 @@ import type {
   BattleResolutionInputForSubject,
   BattleResolutionResult,
   BattleState,
-  SpellSlotInvocationResource,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
+import type { TriggeredReactionSaveGatedDamageExecution } from "./spell-procedure-profiles/resolution-contract.ts";
 import {
   damageDispositionFillFor,
   damageDispositionFillsValidation,
@@ -59,7 +59,12 @@ import { invalidResult } from "./result-helpers.ts";
 import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
 import { stateAfterSpellCastDeclared } from "./spell-cast-declaration.ts";
 import { activeOngoingFeaturesPreventSpellInvocation } from "./spells-invocation-guards.ts";
-import { expendSpellSlot } from "./spell-effects.ts";
+import { completeReactionSpellSlotCast } from "./reaction-spell-resolution.ts";
+import {
+  isSpellAccessResource,
+  spendSpellAccessResource,
+  type SpellCastResourceSpendResult,
+} from "./spells-resolve-resources.ts";
 import { spellFillSet } from "./spells-resolve-fill-set.ts";
 import {
   damageAmountByTypeAfterSaveDamageResult,
@@ -77,10 +82,7 @@ import {
   spellProcedureExecutionFor,
   type SpellProcedureExecutionRegistry,
 } from "./spell-procedure-profiles/execution-registry.ts";
-import {
-  markSpellSlotExpendedThisTurn,
-  spellHasAvailableSpend,
-} from "./spell-turn-resources.ts";
+import { spellHasAvailableSpend } from "./spell-turn-resources.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 
 export function resolveCastTriggeredReactionSpellCommand(
@@ -185,12 +187,12 @@ export function resolveCastTriggeredReactionSpellCommand(
   }
 
   if (invocation.procedure === "saveGatedDamage") {
-    /* v8 ignore next -- @preserve -- Triggered save-gated Reaction spells are admitted only from prepared spell-slot bindings. */
-    if (!isPreparedSlottedSaveGatedDamageInvocation(invocation)) {
+    /* v8 ignore next -- @preserve -- A character's save-gated Reaction spells are admitted only with a spell slot or the spend of the spell's own access. */
+    if (!isPreparedSaveGatedDamageReaction(invocation)) {
       return invalidResult(
         input.state,
         "unsupportedActOption",
-        "Triggered Reaction spell command requires a prepared slotted Reaction spell.",
+        "Triggered Reaction spell command requires a prepared Reaction spell.",
       );
     }
     const fillSet = spellFillSet(
@@ -338,21 +340,16 @@ function triggeredReactionSpellCastTargetIds(input: {
   return [];
 }
 
-function isPreparedSlottedSaveGatedDamageInvocation(
+function isPreparedSaveGatedDamageReaction(
   invocation: Extract<
     TriggeredReactionSpellExecution,
     { readonly procedure: "saveGatedDamage" }
   >,
-): invocation is Extract<
-  TriggeredReactionSpellExecution,
-  { readonly procedure: "saveGatedDamage" }
-> & {
-  readonly access: { readonly tag: "prepared" };
-  readonly resource: SpellSlotInvocationResource;
-} {
+): invocation is TriggeredReactionSaveGatedDamageExecution {
   return (
     invocation.access.tag === "prepared" &&
-    invocation.resource.tag === "spellSlot"
+    (invocation.resource.tag === "spellSlot" ||
+      isSpellAccessResource(invocation.resource))
   );
 }
 
@@ -441,13 +438,7 @@ export function resolveTriggeredReactionSaveGatedDamage(
     >
   > & {
     readonly frame: BattleInterruptCheckpoint;
-    readonly invocation: Extract<
-      TriggeredReactionSpellExecution,
-      { readonly procedure: "saveGatedDamage" }
-    > & {
-      readonly access: { readonly tag: "prepared" };
-      readonly resource: SpellSlotInvocationResource;
-    };
+    readonly invocation: TriggeredReactionSaveGatedDamageExecution;
   },
   fillSet: Extract<ReturnType<typeof spellFillSet>, { readonly tag: "ok" }>,
 ): BattleResolutionResult {
@@ -789,29 +780,12 @@ export function resolveTriggeredReactionSaveGatedDamage(
   if (damage.tag === "invalid") {
     return invalidResult(input.state, "invalidFill", damage.message);
   }
-  const damaged = damage.state;
-  const slotted = expendSpellSlot(
-    damaged,
-    input.subject.reactorId,
-    input.invocation.resource,
-  );
-  const nextTurnResources = markSpellSlotExpendedThisTurn(
-    slotted.currentTurnResources,
-    input.subject.reactorId,
-  );
-  if (Result.isFailure(nextTurnResources)) {
-    return invalidResult(
-      input.state,
-      "staleSubject",
-      "This turn has already expended a Spell Slot.",
-    );
+  const paid = payForSaveGatedDamageReaction(damage.state, input);
+  if (paid.tag !== "resolved") {
+    return paid;
   }
-  const nextState = {
-    ...slotted,
-    currentTurnResources: nextTurnResources.success,
-  };
   return openAfterDamageSequenceInterruptWindow({
-    state: nextState,
+    state: paid.state,
     subject: input.subject,
     events: [
       {
@@ -833,4 +807,27 @@ export function resolveTriggeredReactionSaveGatedDamage(
     droppedObjects: [],
     handledInterruptTrigger: undefined,
   });
+}
+
+/** Expends the slot, or the spend that comes with the spell's own access. */
+function payForSaveGatedDamageReaction(
+  state: BattleState,
+  input: Parameters<typeof resolveTriggeredReactionSaveGatedDamage>[0],
+): SpellCastResourceSpendResult | BattleResolutionResult {
+  const { reactorId } = input.subject;
+  const { resource } = input.invocation;
+  return isSpellAccessResource(resource)
+    ? spendSpellAccessResource(
+        state,
+        reactorId,
+        resource,
+        input.invocation,
+        input.state,
+      )
+    : completeReactionSpellSlotCast({
+        effectedState: state,
+        errorState: input.state,
+        casterId: reactorId,
+        slot: resource,
+      });
 }
