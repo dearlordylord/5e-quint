@@ -226,7 +226,31 @@ function* resolveAttack(total, natural, ac, respond) {
 }
 ```
 
-The attack owns both reads. Its caller supplies access to the target's current defense. A rule that changes AC gets no access to the attacker's dice through that operation. A command representation would earn its extra machinery if several independent handlers actually needed to inspect or transform the same operation before it ran. Recording the changes alone did not require it.
+The attack owns both reads. Its caller supplies access to the target's current defense. A rule that changes AC gets no access to the attacker's dice through that operation.
+
+#### Alternative considered — typed commands for reads and changes
+
+The other prototype routed three reads and five changes through a typed handler map. Here are three entries and the corresponding attack steps from that implementation. Each pair gives the command's input and return type.
+
+```ts
+type Commands = {
+  armor: [Target, number];
+  reaction: [Reactor, void];
+  hit: [Hit, Outcome];
+};
+```
+
+```ts
+const before = yield * ac();
+if (hits(before)) yield * respond();
+const after = yield * ac();
+```
+
+Here `ac` delegates to `perform("armor", target)`. The driver looks up a single-use ticket for this run, executes the matching handler and returns a number. Reading AC still takes no input from the table. The appeal is that one observer can see a command's typed input and result without changing the rule that issued it. A consumed ticket prevents a second dispatch of that ticket. It cannot prevent a caller that still holds the operation from issuing another one.
+
+**What decided the comparison?** The [independent check](https://github.com/dearlordylord/5e-quint/issues/1693#issuecomment-8114729765) compared the ordered changes after every answer in 504 complete histories per design. Both passed all 6,628 observations and 22,288 rejection and recovery checks per design. The observer needed the five changes. None of its checks needed the three reads. Ordinary operations could report those changes directly, at the cost of keeping every write inside an observed operation.
+
+**When to reconsider.** Try typed commands for a specific operation if several independent handlers need to inspect or transform it before it runs. Require an example where handling it in the shared domain procedure would force unrelated callers to change. The experiment tested observation. It did not compare competing ways to transform an operation.
 
 ### Who validates a ritual answer?
 

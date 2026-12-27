@@ -59,8 +59,13 @@ world. If the first hit alone can heal, a child can decide whether to heal
 from that hit. The caller knows the damage dealt and applies the healing.
 A cast-wide healing allowance alone would still let the second hit heal.
 
-The [Core trials](../design/battle-execution/README.md#what-does-a-procedure-need-to-yield)
-also tried sending reads and writes through the interpreter. Both designs
+### Alternative considered — typed commands
+
+The [Core trials](../design/battle-execution/README.md#alternative-considered--typed-commands-for-reads-and-changes)
+also tried sending reads and writes through the interpreter. A shared
+handler could observe the input and result of each operation. Even a
+local AC read then required a command and a return through the driver.
+Both designs
 could show exactly when a caster spent a Reaction but kept a spell slot.
 We would add a new kind of request if an operation needs handling across
 procedures that its domain owner cannot provide.
