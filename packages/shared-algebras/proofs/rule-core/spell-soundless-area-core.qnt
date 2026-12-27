@@ -4,8 +4,9 @@
 
 module spellSoundlessAreaCore {
   // SRD 5.2.1 spells.md, Silence. The table says which creatures are entirely
-  // inside each area, and an Antimagic Field can suppress an area's magic.
-  type Area = { inside: Set[str], suppressed: bool }
+  // inside each area, and an Antimagic Field can suppress an area's magic. An
+  // area lasts by its caster's Concentration, so a creature keeps up one at most.
+  type Area = { caster: str, inside: Set[str], suppressed: bool, roundsLeft: int }
 
   type Cast = { hasVerbalComponent: bool, subtle: bool }
 
@@ -30,13 +31,30 @@ module spellSoundlessAreaCore {
   pure def canCast(areas: Set[Area], caster: str, cast: Cast): bool =
     not(silenced(areas, caster) and takesVerbalComponent(cast))
 
-  // The table's report replaces who is inside one area.
-  pure def areasAfterReport(areas: Set[Area], area: Area, inside: Set[str]): Set[Area] =
-    areas.exclude(Set(area)).union(Set({ ...area, inside: inside }))
-
   // "Concentration, up to 10 minutes".
   pure val durationRounds = 100
 
-  pure def standsAfterRounds(rounds: int, concentrating: bool): bool =
-    concentrating and rounds < durationRounds
+  // rules-glossary.md, Concentration: it "ends the moment you start casting
+  // another spell that requires Concentration".
+  pure def areasAfterCast(areas: Set[Area], caster: str, inside: Set[str]): Set[Area] =
+    areasWithoutConcentration(areas, caster).union(Set({
+      caster: caster,
+      inside: inside,
+      suppressed: false,
+      roundsLeft: durationRounds,
+    }))
+
+  pure def areasWithoutConcentration(areas: Set[Area], caster: str): Set[Area] =
+    areas.filter(area => area.caster != caster)
+
+  // The table's report replaces who is inside one area.
+  pure def areasAfterReport(areas: Set[Area], caster: str, inside: Set[str]): Set[Area] =
+    areas.map(area => if (area.caster == caster) { ...area, inside: inside } else area)
+
+  // playing-the-game.md: "A round represents about 6 seconds in the game world".
+  // The battle counts time by its rounds, whoever cast the spell.
+  pure def areasAfterRound(areas: Set[Area]): Set[Area] =
+    areas
+      .map(area => { ...area, roundsLeft: area.roundsLeft - 1 })
+      .filter(area => area.roundsLeft > 0)
 }

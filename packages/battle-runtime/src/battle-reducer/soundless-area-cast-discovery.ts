@@ -10,6 +10,7 @@ import {
   type BattleSubject,
 } from "../battle-subjects.ts";
 import { creatureSpellProcedure } from "../creature-spell-procedure.ts";
+import { currentActorId } from "./creature-state-leaves.ts";
 import { soundlessAreas } from "./soundless-area.ts";
 import {
   soundlessAreaPreventsCast,
@@ -27,6 +28,8 @@ type CastSubject = Extract<
       | "spawnedCompanionTouchSpellProxy";
   }
 >;
+
+type ActionSpellSubject = Extract<CastSubject, { readonly tag: "actionSpell" }>;
 
 function isCastSubject(subject: BattleSubject): subject is CastSubject {
   return (
@@ -48,19 +51,30 @@ export function actsPossibleInSoundlessAreas(input: {
     subject: BattleSubject,
   ) => readonly BattleHole[] | null;
 }): readonly BattleActDiscoveryCandidate[] {
-  const { state, candidates } = input;
+  const { state, candidates, initialHoles } = input;
   if (soundlessAreas(state).length === 0) return candidates;
+  const prevented = new Set(
+    candidates.filter(
+      ({ subject }) =>
+        isCastSubject(subject) && castNeedsSubtleSpell(state, subject),
+    ),
+  );
+  if (prevented.size === 0) return candidates;
+  const casting = spellCastMetamagicPairing(state, currentActorId(state));
   const offered = new Set(
     candidates.map(({ subject }) => battleSubjectIdentityKey(subject)),
   );
   return candidates.flatMap((candidate) => {
-    const { subject } = candidate;
-    if (!isCastSubject(subject) || !castNeedsSubtleSpell(state, subject)) {
-      return [candidate];
-    }
-    return subtleCastSubjects(state, subject)
-      .filter((subtle) => !offered.has(battleSubjectIdentityKey(subtle)))
-      .flatMap((subtle) => subtleCastAct(input, subtle));
+    if (!prevented.has(candidate)) return [candidate];
+    return subtleCastSubjects(state, candidate.subject)
+      .filter((subject) => !offered.has(battleSubjectIdentityKey(subject)))
+      .flatMap((subject) => {
+        // The holes that resolution and spell discovery ask for first.
+        const holes = initialHoles(subject);
+        return holes === null || casting === null
+          ? []
+          : [casting.withSpellCastHoles({ subject, initialHoles: holes })];
+      });
   });
 }
 
@@ -85,37 +99,22 @@ function castNeedsSubtleSpell(
 /** The plain Magic action cast with Subtle Spell, when the caster can add it. */
 function subtleCastSubjects(
   state: BattleState,
-  subject: CastSubject,
-): readonly CastSubject[] {
-  const actor = state.combatants.get(subject.actorId);
-  const invocation =
-    actor && creatureSpellProcedure(actor, subject.procedureRef);
-  return actor === undefined ||
-    invocation === undefined ||
+  subject: BattleSubject,
+): readonly ActionSpellSubject[] {
+  if (
     subject.tag !== "actionSpell" ||
     subject.mode.tag !== "cast" ||
     subject.metamagic !== undefined
+  ) {
+    return [];
+  }
+  const actor = state.combatants.get(subject.actorId);
+  const invocation =
+    actor && creatureSpellProcedure(actor, subject.procedureRef);
+  return actor === undefined || invocation === undefined
     ? []
     : subtleCastSelections({ actor, invocation }).map((metamagic) => ({
         ...subject,
         metamagic,
       }));
-}
-
-/** The cast with the holes that resolution and spell discovery ask for first. */
-function subtleCastAct(
-  {
-    state,
-    initialHoles,
-  }: Pick<
-    Parameters<typeof actsPossibleInSoundlessAreas>[0],
-    "state" | "initialHoles"
-  >,
-  subject: CastSubject,
-): readonly BattleActDiscoveryCandidate[] {
-  const holes = initialHoles(subject);
-  const casting = spellCastMetamagicPairing(state, subject.actorId);
-  return holes === null || casting === null
-    ? []
-    : [casting.withSpellCastHoles({ subject, initialHoles: holes })];
 }

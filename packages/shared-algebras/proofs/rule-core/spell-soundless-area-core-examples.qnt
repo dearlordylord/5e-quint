@@ -4,9 +4,10 @@
 module spellSoundlessAreaCoreExamples {
   import spellSoundlessAreaCore.* from "./spell-soundless-area-core"
 
-  pure val ogreInside = { inside: Set("ogre"), suppressed: false }
-  pure val bothInside = { inside: Set("ogre", "caster"), suppressed: false }
-  pure val ogreInsideSuppressed = { inside: Set("ogre"), suppressed: true }
+  pure val ogreInside =
+    { caster: "caster", inside: Set("ogre"), suppressed: false, roundsLeft: durationRounds }
+  pure val bothInside = { ...ogreInside, caster: "bard", inside: Set("ogre", "caster") }
+  pure val ogreInsideSuppressed = { ...ogreInside, suppressed: true }
   pure val everyCast = tuples(Set(true, false), Set(true, false))
     .map(((verbal, subtle)) => { hasVerbalComponent: verbal, subtle: subtle })
 
@@ -36,18 +37,31 @@ module spellSoundlessAreaCoreExamples {
     assert(deafenedByArea(Set(ogreInsideSuppressed, bothInside), "ogre")),
   }
 
-  run test_a_report_changes_who_is_inside_that_area_only = {
-    val moved = areasAfterReport(Set(ogreInside, bothInside), ogreInside, Set())
-    all {
-      assert(moved == Set({ inside: Set(), suppressed: false }, bothInside)),
-      assert(not(deafenedByArea(areasAfterReport(Set(ogreInside), ogreInside, Set("caster")), "ogre"))),
-      assert(deafenedByArea(areasAfterReport(Set(ogreInside), ogreInside, Set("caster")), "caster")),
-    }
+  run test_a_report_changes_who_is_inside_that_area_only = all {
+    assert(areasAfterReport(Set(ogreInside, bothInside), "caster", Set()) ==
+      Set({ ...ogreInside, inside: Set() }, bothInside)),
+    assert(not(deafenedByArea(areasAfterReport(Set(ogreInside), "caster", Set("caster")), "ogre"))),
+    assert(deafenedByArea(areasAfterReport(Set(ogreInside), "caster", Set("caster")), "caster")),
   }
 
-  run test_the_area_stands_for_ten_minutes_of_concentration = all {
-    assert(standsAfterRounds(99, true)),
-    assert(not(standsAfterRounds(100, true))),
-    assert(not(standsAfterRounds(1, false))),
+  // Two casters' areas stay two, also with the same creatures inside.
+  run test_a_creature_left_in_another_area_is_still_deafened = {
+    val sameCreatures = { ...ogreInside, caster: "bard" }
+    assert(deafenedByArea(
+      areasAfterReport(Set(ogreInside, sameCreatures), "caster", Set()), "ogre"))
+  }
+
+  run test_a_caster_keeps_up_one_area = all {
+    assert(areasAfterCast(Set(ogreInside, bothInside), "caster", Set("caster")) ==
+      Set({ ...ogreInside, inside: Set("caster") }, bothInside)),
+    assert(areasWithoutConcentration(Set(ogreInside, bothInside), "caster") == Set(bothInside)),
+  }
+
+  pure def ogreInsideAfterRounds(rounds: int): Set[Area] =
+    1.to(rounds).fold(Set(ogreInside), (areas, _round) => areasAfterRound(areas))
+
+  run test_the_area_stands_for_ten_minutes = all {
+    assert(ogreInsideAfterRounds(99) == Set({ ...ogreInside, roundsLeft: 1 })),
+    assert(ogreInsideAfterRounds(100) == Set()),
   }
 }

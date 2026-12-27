@@ -10,6 +10,7 @@ import {
   castSilence,
   onlySilence,
   reportInside,
+  requireSettled,
   silenceBattle,
   silenceFill,
   silencedBy,
@@ -26,8 +27,7 @@ import {
   assertBattleSnapshotCodecRoundTripForTest,
   attackDamageSpellUseHoles,
   battleEffectExecutionRefForTest,
-  battleFrontierInterruptDecisionForState,
-  battleResolutionHolesForTest,
+  interruptDecisionFill,
   requireResolved,
   spellTargetAllocationFill,
 } from "./battle-runtime.test-support.ts";
@@ -38,10 +38,10 @@ import {
   callLightningCloudFill,
   callLightningSaveFill,
 } from "./call-lightning.test-support.ts";
+import { submitToBattle } from "./battle-play.test-support.ts";
 import { withState } from "./confusion.test-support.ts";
 import { battleAreaId, combatantId, type CombatantId } from "./identity.ts";
 import {
-  resolveBattleInterrupt,
   SPELL_CAST_REACTION_FACTS_HOLE_ID,
   type BattleFill,
   type BattleRuntimeSession,
@@ -74,7 +74,6 @@ import {
 import {
   bonusActionDashSpellAct,
   discoverBattleActCandidates,
-  movementFeet,
   requireCombatant,
   requireHole,
   resolveBattleSubject,
@@ -143,9 +142,9 @@ describe("a creature entirely inside a soundless area", () => {
   });
 
   test("shows the condition in the snapshot", () => {
-    const { snapshot } = requireResolved(
+    const { checkpoint: snapshot } = requireSettled(
       castSilence(silenceBattle(), { insideIds: [spellTargetId] }),
-    );
+    ).resolution.envelope;
     expect(
       snapshot.combatants.map(({ combatantId: id, conditions }) => [
         id,
@@ -192,10 +191,7 @@ describe("casting inside a soundless area", () => {
     "misty_step",
   ]);
   const outside = withSilence(battle, []);
-  const inside = withState(
-    outside,
-    requireResolved(reportInside(outside, [spellCasterId])).state,
-  );
+  const inside = requireSettled(reportInside(outside, [spellCasterId])).session;
 
   test("a Magic action spell with a Verbal component isn't offered, and is refused", () => {
     const { subject } = spellAct({ session: outside, spellId: "command" });
@@ -360,14 +356,19 @@ describe("casting inside a soundless area", () => {
   });
 });
 
+type ReactionChoice = Extract<
+  Parameters<typeof interruptDecisionFill>[1],
+  { readonly kind: "resolve" }
+>["choice"];
+
 /** Magic Missile cast at the target, and what the target can answer with. */
 function missilesAt(
   session: BattleRuntimeSession,
   facts: readonly BattleFill[] = [],
 ) {
   const act = spellAct({ session, spellId: "magic_missile", slotLevel: 1 });
-  const result = resolveBattleSubject({
-    state: session.state,
+  const result = submitToBattle(session, null, {
+    kind: "ordinarySubject",
     subject: act.subject,
     fills: [
       spellTargetAllocationFill(
@@ -379,83 +380,65 @@ function missilesAt(
     ],
   });
   if (result.tag !== "needsHoles") throw new Error("Expected holes.");
-  const choices =
-    battleFrontierInterruptDecisionForState(result.state)?.choices ?? [];
-  return { result, choices };
+  const { envelope, session: asked } = result.resolution;
+  const window =
+    envelope.frontier.kind === "interruptDecision" ? envelope.frontier : null;
+  return {
+    choices: window?.choices ?? [],
+    decide: (choice: ReactionChoice) => {
+      if (window === null) throw new Error("Expected a Reaction window.");
+      return submitToBattle(asked, result.transaction, {
+        kind: "interruptDecision",
+        fill: interruptDecisionFill(window.decisionHole, {
+          kind: "resolve",
+          responderId: spellTargetId,
+          choice,
+        }),
+      });
+    },
+  };
 }
 
 describe("Reactions inside a soundless area", () => {
-  const reactionBattle = (spellId: "shield" | "counterspell") =>
-    silenceBattle(["magic_missile"], {
-      targetSpellcasting: {
-        ...counterspellTargetSpellcasting(),
-        preparedSpells: [spellRecord(spellId)],
-        spellSlots: [{ spellLevel: spellId === "shield" ? 1 : 3, count: 1 }],
-      },
-    });
-
-  test("Shield, with a Verbal component, isn't offered and is refused", () => {
-    const outside = withSilence(reactionBattle("shield"), []);
-    const inside = withSilence(reactionBattle("shield"), [spellTargetId]);
-    const { result, choices } = missilesAt(outside);
-    expect(choices).toHaveLength(1);
-    expect(missilesAt(inside).choices).toEqual([]);
-
-    const [choice] = choices;
-    if (
-      choice?.kind !== "nestedProcedure" ||
-      choice.subject.command !== "castTriggeredReactionSpell"
-    ) {
-      throw new Error("Expected Shield's Reaction.");
-    }
-    const { effectRef } = onlySilence(result.state);
-    const caster = requireCombatant(result.state, spellCasterId);
-    const silenced: BattleState = {
-      ...result.state,
-      combatants: new Map(result.state.combatants).set(spellCasterId, {
-        ...caster,
-        activeEffects: caster.activeEffects.map((effect) =>
-          effect.kind === "soundlessArea" && effect.effectRef === effectRef
-            ? { ...effect, insideIds: [spellTargetId] }
-            : effect,
-        ),
-      }),
-    };
-    expect(
-      resolveBattleInterrupt({
-        state: silenced,
-        fill: {
-          kind: "interruptDecision",
-          holeId: requireHole(
-            battleResolutionHolesForTest(result),
-            "interruptDecision",
-          ).holeId,
-          value: {
-            kind: "resolve",
-            responderId: spellTargetId,
-            choice: {
-              kind: "castTriggeredReactionSpell",
-              procedureRef: choice.subject.procedureRef,
-              fills: [],
-            },
-          },
-        },
-      }),
-    ).toMatchObject({ tag: "invalid" });
+  const battle = silenceBattle(["magic_missile"], {
+    targetSpellcasting: {
+      ...counterspellTargetSpellcasting(),
+      preparedSpells: [spellRecord("shield"), spellRecord("counterspell")],
+      spellSlots: [{ spellLevel: 3, count: 1 }],
+    },
   });
-
-  test("Counterspell, without one, is still offered", () => {
-    const session = withSilence(reactionBattle("counterspell"), [
-      spellTargetId,
-    ]);
-    const { choices } = missilesAt(session, [
+  const reactionsAt = (session: BattleRuntimeSession) =>
+    missilesAt(session, [
       {
         kind: "targetSpatialFacts",
         holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
         spatialFacts: [counterspellSeesCasterFact(session)],
       },
     ]);
-    expect(choices).toHaveLength(1);
+
+  test("Shield, with a Verbal component, isn't offered and is refused, unlike Counterspell", () => {
+    const outside = reactionsAt(withSilence(battle, []));
+    const inside = reactionsAt(withSilence(battle, [spellTargetId]));
+    const [shield, counterspell, ...others] = outside.choices;
+    expect(others).toEqual([]);
+    expect(inside.choices).toEqual([counterspell]);
+    if (
+      shield?.kind !== "nestedProcedure" ||
+      shield.subject.command !== "castTriggeredReactionSpell"
+    ) {
+      throw new Error("Expected Shield's Reaction.");
+    }
+    const { procedureRef } = shield.subject;
+    const castsShield = {
+      kind: "castTriggeredReactionSpell",
+      procedureRef,
+      fills: [],
+    } as const;
+    expect(outside.decide(castsShield)).toMatchObject({ tag: "needsHoles" });
+    expect(inside.decide(castsShield)).toMatchObject({
+      tag: "invalid",
+      resolution: { reason: "invalidFill" },
+    });
   });
 });
 
@@ -484,32 +467,17 @@ describe("a spell readied before the silence came", () => {
       }),
     );
     const readied = atNextTurnOf(withState(session, state), spellCasterId);
-    const silenced = withState(
-      readied,
-      requireResolved(reportInside(readied, [spellTargetId])).state,
-    );
-    const { result, choices } = missilesAt(silenced);
+    const silenced = requireSettled(
+      reportInside(readied, [spellTargetId]),
+    ).session;
+    const { choices, decide } = missilesAt(silenced);
     expect(choices).toMatchObject([
       { subject: { command: "releaseReadiedSpell" } },
     ]);
-    const released = resolveBattleInterrupt({
-      state: result.state,
-      fill: {
-        kind: "interruptDecision",
-        holeId: requireHole(
-          battleResolutionHolesForTest(result),
-          "interruptDecision",
-        ).holeId,
-        value: {
-          kind: "resolve",
-          responderId: spellTargetId,
-          choice: {
-            kind: "releaseReadiedSpell",
-            procedureRef: subject.procedureRef,
-            fills: [],
-          },
-        },
-      },
+    const released = decide({
+      kind: "releaseReadiedSpell",
+      procedureRef: subject.procedureRef,
+      fills: [],
     });
     expect(released.tag).toBe("needsHoles");
   });
@@ -518,10 +486,7 @@ describe("a spell readied before the silence came", () => {
 describe("Subtle Spell inside a soundless area", () => {
   const commandActs = (session: BattleRuntimeSession) => {
     const plain = spellAct({
-      session: withState(
-        session,
-        requireResolved(reportInside(session, [])).state,
-      ),
+      session: requireSettled(reportInside(session, [])).session,
       spellId: "command",
     }).subject;
     const acts = discoverBattleActCandidates(session.state).filter(
@@ -626,9 +591,9 @@ describe("reporting who is inside a soundless area", () => {
 
   test("moves the silence, on any creature's turn", () => {
     const targetTurn = atNextTurnOf(session, spellTargetId);
-    const { state } = requireResolved(
+    const { state } = requireSettled(
       reportInside(targetTurn, [spellCasterId]),
-    );
+    ).session;
     expect(onlySilence(state).insideIds).toEqual([spellCasterId]);
     expect(deafened(state, spellTargetId)).toBe(false);
     expect(deafened(state, spellCasterId)).toBe(true);
@@ -636,15 +601,15 @@ describe("reporting who is inside a soundless area", () => {
 
   test("names creatures on the battlefield once each, without fills", () => {
     expect(reportInside(session, [spellTargetId, spellTargetId])).toMatchObject(
-      { tag: "invalid", reason: "unsupportedActOption" },
+      { tag: "invalid", resolution: { reason: "unsupportedActOption" } },
     );
     expect(reportInside(session, [combatantId("nobody")])).toMatchObject({
       tag: "invalid",
-      reason: "missingCombatant",
+      resolution: { reason: "missingCombatant" },
     });
     expect(
       reportInside(session, [], [silenceFill(session).fill]),
-    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+    ).toMatchObject({ tag: "invalid", resolution: { reason: "invalidFill" } });
     const away = withState(session, {
       ...session.state,
       combatants: new Map(session.state.combatants).set(spellTargetId, {
@@ -654,8 +619,10 @@ describe("reporting who is inside a soundless area", () => {
     });
     expect(reportInside(away, [spellTargetId])).toMatchObject({
       tag: "invalid",
-      message:
-        "The creatures inside a soundless area must be on the battlefield.",
+      resolution: {
+        message:
+          "The creatures inside a soundless area must be on the battlefield.",
+      },
     });
   });
 
@@ -712,15 +679,7 @@ describe("other magic against a soundless area", () => {
             kind: "ongoingSpellTargetChoice",
             holeId: hole.holeId,
             value: target,
-            spatialFacts: [
-              {
-                kind: "ongoingSpellTargetWithinRange",
-                casterId: spellCasterId,
-                sourceProcedureRef: hole.procedureRef,
-                target,
-                rangeFeet: movementFeet(120),
-              },
-            ],
+            spatialFacts: [{ ...hole.targetSpatialFactRequest, target }],
           },
         ],
       }),

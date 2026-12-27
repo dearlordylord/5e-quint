@@ -1,22 +1,25 @@
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { resourceCount } from "@dnd/shared/types";
-import { soundlessAreas } from "./battle-reducer/soundless-area.ts";
+import {
+  soundlessAreas,
+  type SoundlessAreaEffect,
+} from "./battle-reducer/soundless-area.ts";
 import { BattleSpellEffectLevel } from "./battle-reducer/spells-effective-level.ts";
 import { SUBTLE_METAMAGIC_EFFECT_KIND } from "./battle-reducer/metamagic.ts";
+import { submitToBattle } from "./battle-play.test-support.ts";
 import {
   battleProcedureExecutionRefForTest,
   battleStateWithAllocatedEffectOccurrencesForTest,
-  requireResolved,
 } from "./battle-runtime.test-support.ts";
 import type { BattleSoundlessAreaChoice } from "./battle-state-execution.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import { withState } from "./confusion.test-support.ts";
 import { battleAreaId, type CombatantId } from "./identity.ts";
-import {
-  resolveBattleSubject,
-  type BattleFill,
-  type BattleRuntimeSession,
-  type BattleState,
+import type {
+  BattleFill,
+  BattleRuntimeSession,
+  BattleRuntimeTransactionResult,
+  BattleState,
 } from "./index.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import { requireHole } from "./unit-profile-admission-creature-fixture.test-support.ts";
@@ -116,11 +119,21 @@ export function castSilence(
   choice: SilenceChoice = {},
 ) {
   const { subject, fill } = silenceFill(session, choice);
-  return resolveBattleSubject({
-    state: session.state,
+  return submitToBattle(session, null, {
+    kind: "ordinarySubject",
     subject,
     fills: [fill],
   });
+}
+
+/** The act as the battle settled it, for an act that asks nothing more. */
+export function requireSettled(
+  result: BattleRuntimeTransactionResult,
+): Extract<BattleRuntimeTransactionResult, { readonly tag: "settled" }> {
+  if (result.tag !== "settled") {
+    throw new Error(`Expected a settled act, got ${result.tag}.`);
+  }
+  return result;
 }
 
 /** The caster's next turn, with these creatures in the soundless area. */
@@ -128,8 +141,8 @@ export function withSilence(
   session: BattleRuntimeSession,
   insideIds: readonly CombatantId[],
 ): BattleRuntimeSession {
-  const { state } = requireResolved(castSilence(session, { insideIds }));
-  return atNextTurnOf(withState(session, state), spellCasterId);
+  const cast = requireSettled(castSilence(session, { insideIds }));
+  return atNextTurnOf(cast.session, spellCasterId);
 }
 
 /** The battle with a soundless area from this creature around the others. */
@@ -169,6 +182,21 @@ export function silencedBy(
   }).state;
 }
 
+export function levelTwoSlotsSpent(
+  state: BattleState,
+  creatureId: CombatantId,
+): number {
+  const { origin } = requireCombatant(state, creatureId);
+  if (origin.kind !== "character" || origin.spellcasting === undefined) {
+    throw new Error("Expected a character spellcaster.");
+  }
+  const slot = origin.spellcasting.spellSlots.find(
+    ({ spellLevel }) => Number(spellLevel) === 2,
+  );
+  if (slot === undefined) throw new Error("Expected a level 2 Spell Slot.");
+  return Number(slot.expended);
+}
+
 export function onlySilence(state: BattleState) {
   const [area, ...others] = soundlessAreas(state);
   if (area === undefined || others.length > 0) {
@@ -182,9 +210,22 @@ export function reportInside(
   insideIds: readonly CombatantId[],
   fills: readonly BattleFill[] = [],
 ) {
-  const { effectRef, sourceCombatantId } = onlySilence(session.state);
-  return resolveBattleSubject({
-    state: session.state,
+  return reportInsideArea(
+    session,
+    onlySilence(session.state),
+    insideIds,
+    fills,
+  );
+}
+
+export function reportInsideArea(
+  session: BattleRuntimeSession,
+  { effectRef, sourceCombatantId }: SoundlessAreaEffect,
+  insideIds: readonly CombatantId[],
+  fills: readonly BattleFill[] = [],
+) {
+  return submitToBattle(session, null, {
+    kind: "ordinarySubject",
     subject: {
       tag: "runtimeCommand",
       actorId: currentActorId(session.state),

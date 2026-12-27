@@ -212,7 +212,7 @@ type TranslatingPersistentAreaSaveDamageSubject = Extract<
     readonly areaMembershipTrigger: BattleTranslatingPersistentAreaMembershipTrigger;
   }
 >;
-function spellInvocationForAvailableAct(
+export function spellInvocationForAvailableAct(
   _state: BattleState,
   act: AvailableBattleAct,
 ): SpellInvocationRef | undefined {

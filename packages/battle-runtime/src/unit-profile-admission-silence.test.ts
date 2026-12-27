@@ -17,7 +17,9 @@ import { describe, expect, test } from "vitest";
 import {
   atNextTurnOf,
   castSilence,
+  levelTwoSlotsSpent,
   onlySilence,
+  requireSettled,
   silenceAreaId,
   silenceBattle,
   silenceFill,
@@ -30,13 +32,9 @@ import {
   SOUNDLESS_AREA_FAILED_FACTS,
   soundlessAreaProfile,
 } from "./battle-reducer/spell-procedure-profiles/soundless-area.ts";
-import {
-  assertBattleSnapshotCodecRoundTripForTest,
-  requireResolved,
-} from "./battle-runtime.test-support.ts";
-import { withState } from "./confusion.test-support.ts";
+import { assertBattleSnapshotCodecRoundTripForTest } from "./battle-runtime.test-support.ts";
 import { battleAreaId, combatantId } from "./identity.ts";
-import { BattleFillSchema, type BattleState } from "./index.ts";
+import { BattleFillSchema } from "./index.ts";
 import { projectSpellDefinitionRuleFacts } from "./procedure-admission/spell-definition-rule-facts.ts";
 import {
   elapsedTimeTicks,
@@ -81,18 +79,6 @@ function issues(changes: Partial<OngoingMechanics>) {
     failedFact,
     mechanicsPath,
   ]);
-}
-
-function levelTwoSlotsSpent(state: BattleState): number {
-  const { origin } = requireCombatant(state, spellCasterId);
-  if (origin.kind !== "character" || origin.spellcasting === undefined) {
-    throw new Error("Expected a character spellcaster.");
-  }
-  const slot = origin.spellcasting.spellSlots.find(
-    ({ spellLevel }) => Number(spellLevel) === 2,
-  );
-  if (slot === undefined) throw new Error("Expected a level 2 Spell Slot.");
-  return Number(slot.expended);
 }
 
 describe("soundless area admission", () => {
@@ -191,11 +177,13 @@ describe("casting a soundless area", () => {
   });
 
   test("takes the Magic action, a slot and Concentration for up to 10 minutes", () => {
-    const { state, snapshot } = requireResolved(
+    const { session, resolution } = requireSettled(
       castSilence(silenceBattle(), {
         insideIds: [spellCasterId, spellTargetId],
       }),
     );
+    const { state } = session;
+    const { checkpoint: snapshot } = resolution.envelope;
     const area = onlySilence(state);
     expect(area).toEqual({
       kind: "soundlessArea",
@@ -216,7 +204,7 @@ describe("casting a soundless area", () => {
       effectKind: "spellEffect",
     });
     expect(state.currentTurnResources.actionTakenThisTurn).toBe(true);
-    expect(levelTwoSlotsSpent(state)).toBe(1);
+    expect(levelTwoSlotsSpent(state, spellCasterId)).toBe(1);
     expect(snapshot.soundlessAreas).toEqual([
       {
         sourceCombatantId: spellCasterId,
@@ -229,7 +217,7 @@ describe("casting a soundless area", () => {
   });
 
   test("ends with the caster's Concentration", () => {
-    const { state } = requireResolved(castSilence(silenceBattle()));
+    const { state } = requireSettled(castSilence(silenceBattle())).session;
     expect(
       soundlessAreas(
         resolveBattleConcentrationDamage({
@@ -243,11 +231,7 @@ describe("casting a soundless area", () => {
   });
 
   test("ends after 10 minutes", () => {
-    const session = silenceBattle();
-    const cast = withState(
-      session,
-      requireResolved(castSilence(session)).state,
-    );
+    const cast = requireSettled(castSilence(silenceBattle())).session;
     const rounds = (count: number) =>
       Array.from({ length: count }).reduce<typeof cast>(
         (battle) => atNextTurnOf(battle, spellCasterId),
@@ -259,9 +243,9 @@ describe("casting a soundless area", () => {
 
   test("a second one replaces the first, whose Concentration it ends", () => {
     const second = battleAreaId("second-soundless-area");
-    const { state } = requireResolved(
+    const { state } = requireSettled(
       castSilence(withSilence(silenceBattle(), []), { areaId: second }),
-    );
+    ).session;
     expect(onlySilence(state).areaId).toBe(second);
   });
 
@@ -279,15 +263,16 @@ describe("casting a soundless area", () => {
   ] as const)("refuses %s", (_name, choice, message) => {
     expect(castSilence(silenceBattle(), choice)).toMatchObject({
       tag: "invalid",
-      reason: "invalidFill",
-      message,
+      resolution: { reason: "invalidFill", message },
     });
   });
 
   test("refuses the name of an area that still stands", () => {
     expect(castSilence(withSilence(silenceBattle(), []))).toMatchObject({
       tag: "invalid",
-      message: "A soundless area must have a name no other one has.",
+      resolution: {
+        message: "A soundless area must have a name no other one has.",
+      },
     });
   });
 

@@ -6,7 +6,6 @@
 // RAW: .references/srd-5.2.1/spells.md, "Silence" ("creatures have the Deafened
 // condition while entirely inside it").
 import type {
-  BattleInvalidReasonCode,
   BattleResolutionInputForSubject,
   BattleResolutionResult,
   BattleState,
@@ -17,7 +16,10 @@ import {
   soundlessAreas,
   stateWithCreaturesInsideSoundlessArea,
 } from "./soundless-area.ts";
-import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
+import {
+  creaturesOnBattlefieldIssue,
+  type ReportedCreaturesIssue,
+} from "./away-from-battlefield.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
 
 type ReportSoundlessAreaOccupantsSubject = Extract<
@@ -28,40 +30,21 @@ type ReportSoundlessAreaOccupantsSubject = Extract<
   }
 >;
 
-type InsideIdsIssue = {
-  readonly reason: Extract<
-    BattleInvalidReasonCode,
-    "unsupportedActOption" | "missingCombatant"
-  >;
-  readonly message: string;
-};
-
 /** Why these can't be the creatures inside a soundless area, or undefined. */
 export function soundlessAreaInsideIdsIssue(
   state: BattleState,
   insideIds: readonly CombatantId[],
-): InsideIdsIssue | undefined {
-  if (new Set(insideIds).size !== insideIds.length) {
-    return {
-      reason: "unsupportedActOption",
-      message: "Report each creature inside a soundless area once.",
-    };
-  }
-  if (!insideIds.every((id) => state.combatants.has(id))) {
-    return {
-      reason: "missingCombatant",
-      message: "The creatures inside a soundless area must be in the battle.",
-    };
-  }
-  return insideIds.some((id) =>
-    combatantIsAwayFromBattlefield(state.combatants.get(id)),
-  )
+): ReportedCreaturesIssue | undefined {
+  return new Set(insideIds).size !== insideIds.length
     ? {
         reason: "unsupportedActOption",
-        message:
-          "The creatures inside a soundless area must be on the battlefield.",
+        message: "Report each creature inside a soundless area once.",
       }
-    : undefined;
+    : creaturesOnBattlefieldIssue(
+        state,
+        insideIds,
+        "The creatures inside a soundless area",
+      );
 }
 
 /** Record the creatures the table reports entirely inside a soundless area. */

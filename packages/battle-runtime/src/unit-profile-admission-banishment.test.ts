@@ -1,6 +1,7 @@
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPELLS-L4-BANISHMENT banishment
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-demiplane-transport
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.DEMIPLANE_TRANSPORT
+import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import type { CreatureType } from "@dnd/shared/game-facts";
 import { difficultyClass } from "@dnd/shared/types";
 import {
@@ -21,8 +22,11 @@ import {
 } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
 import { BattleSnapshotSchema } from "./battle-reducer/battle-codecs.ts";
+import { combatantConditions } from "./battle-reducer/combatant-conditions.ts";
+import { soundlessAreaPreventsDamageType } from "./battle-reducer/soundless-area.ts";
 import { breakBattleConcentration } from "./battle-reducer/damage-apply.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
+import { onlySilence, silencedBy } from "./soundless-area.test-support.ts";
 import { crossesSpaceOf } from "./movement-question-facts.test-support.ts";
 import { statBlockWithCreatureType } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import type {
@@ -464,6 +468,26 @@ describe("What a banished creature has around it", () => {
       reason: "unsupportedActOption",
       message: "An aura's members must be on the battlefield.",
     });
+  });
+
+  // Silence: the creature is Deafened "while entirely inside".
+  test("a creature leaves the soundless area it was in", () => {
+    const session = battle({ extraTargetIds: [allyId] });
+    const silenced = silencedBy(session.state, allyId, [spellTargetId, allyId]);
+    const isDeafened = (state: BattleState) =>
+      hasCondition(
+        combatantConditions(state, requireCombatant(state, spellTargetId)),
+        "deafened",
+      );
+    expect(isDeafened(silenced)).toBe(true);
+
+    const state = banish(battleRuntimeSessionWithState(session, silenced));
+
+    expect(onlySilence(state).insideIds).toEqual([allyId]);
+    expect(isDeafened(state)).toBe(false);
+    expect(
+      soundlessAreaPreventsDamageType(state, spellTargetId, "thunder"),
+    ).toBe(false);
   });
 
   test("its own aura goes with it", () => {

@@ -11372,6 +11372,10 @@
       "title": "Spell invocation creates a soundless area whose creatures take no Thunder damage, are Deafened and can't cast a spell with a Verbal component",
       "verificationOwners": [
         {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/soundless-area.mbt.test.ts"
+        },
+        {
           "kind": "qnt-proof",
           "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core-examples.qnt"
         },
@@ -72327,6 +72331,10 @@
           ],
           "title": "Spell invocation creates a soundless area whose creatures take no Thunder damage, are Deafened and can't cast a spell with a Verbal component",
           "verificationOwners": [
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/soundless-area.mbt.test.ts"
+            },
             {
               "kind": "qnt-proof",
               "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-soundless-area-core-examples.qnt"

@@ -21,7 +21,6 @@ import {
   spellOngoingAttachmentPath,
   spellOngoingAuthoredConditionalMechanicPath,
   spellOngoingInitialPhasePath,
-  spellOngoingOperationEffectPath,
   spellOngoingOperationPath,
   type SpellMechanicsBranchPath,
 } from "@dnd/surface/surface/spell-mechanics-path";
@@ -61,6 +60,11 @@ import { discoverActionSpellAreaCastAct } from "../spell-area-cast-discovery.ts"
 import { spellInvocationEffectiveSpellLevel } from "../spells-effective-level.ts";
 import { spellAreaChoiceHole } from "../spells-holes-fills.ts";
 import { spellAreaChoiceHoleId } from "../spells-targeting.ts";
+import {
+  failureUnless,
+  lingeringAreaConsumedPaths,
+  type LingeringAreaFailure,
+} from "./_lingering-area-admission.ts";
 import type {
   SpellAdmissionContext,
   SpellProcedureDeclaration,
@@ -78,9 +82,9 @@ import type {
   SpellProcedureMechanicsInspection,
 } from "./spell-mechanics-admission.ts";
 import {
-  spellConsumedMaterialEvidencePaths,
   spellDurationChildCoordinates,
   spellDurationChildPath,
+  spellOngoingOperationOccurrences,
   spellProcedureMapNonEmpty,
   spellProcedureNonEmpty,
 } from "./spell-mechanics-admission.ts";
@@ -110,10 +114,7 @@ export const SOUNDLESS_AREA_FAILED_FACTS = [
   "operationTrigger",
 ] as const;
 type FailedFact = (typeof SOUNDLESS_AREA_FAILED_FACTS)[number];
-type Failure = {
-  readonly failedFact: FailedFact;
-  readonly mechanicsPath: SpellMechanicsBranchPath;
-};
+type Failure = LingeringAreaFailure<FailedFact>;
 export type SoundlessAreaAdmissionIssue = SpellProcedureAdmissionIssue<
   "soundlessArea",
   FailedFact,
@@ -124,14 +125,6 @@ function isSoundlessAreaOperation({
   effect,
 }: SoundlessAreaMechanics["operations"][number]): boolean {
   return effect.kind === "area_of_silence";
-}
-
-function failureUnless(
-  supported: boolean,
-  failedFact: FailedFact,
-  mechanicsPath: SpellMechanicsBranchPath,
-): readonly Failure[] {
-  return supported ? [] : [{ failedFact, mechanicsPath }];
 }
 
 /** The fixed radius of a Sphere at a point in range, or undefined for another area. */
@@ -158,7 +151,7 @@ function concentrationTicks({
 function operationFailures({
   operations,
 }: SoundlessAreaMechanics): readonly Failure[] {
-  return operations.flatMap((operation, index) => {
+  return operations.flatMap((operation, index): readonly Failure[] => {
     const path = spellOngoingOperationPath(PositiveInteger(index + 1));
     return isSoundlessAreaOperation(operation)
       ? failureUnless(
@@ -276,25 +269,10 @@ function admitSoundlessAreaMechanics(
       procedure: "soundlessArea",
       facts: source.spellDefinitionRuleFacts,
       evidence: {
-        consumed: [
-          spellMechanicsHeaderPath("level"),
-          spellMechanicsHeaderPath("school"),
-          spellMechanicsHeaderPath("range"),
-          spellMechanicsHeaderPath("components"),
-          spellMechanicsHeaderPath("duration"),
-          spellMechanicsHeaderPath("castingTime"),
-          spellMechanicsHeaderPath("family"),
-          spellDurationValuePath(),
-          spellOngoingAttachmentPath(),
-          ...mechanics.operations.flatMap((_operation, index) => {
-            const ordinal = PositiveInteger(index + 1);
-            return [
-              spellOngoingOperationPath(ordinal),
-              spellOngoingOperationEffectPath(ordinal),
-            ];
-          }),
-          ...spellConsumedMaterialEvidencePaths(mechanics.components),
-        ],
+        consumed: lingeringAreaConsumedPaths(
+          mechanics,
+          spellOngoingOperationOccurrences(mechanics),
+        ),
         unowned: [],
       },
       admit: (spell, ctx) => admitSoundlessArea(spell, ctx, facts),
