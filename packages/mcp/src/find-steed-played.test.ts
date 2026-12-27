@@ -5,18 +5,19 @@
 // disappears if it drops to 0 Hit Points or if you die."
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
-import { SHARED_HOST_TEST_TIMEOUT_MILLISECONDS } from "../../../scripts/shared-host-test-policy.mjs";
 import { castsSpell } from "./impossible-spell-battle.test-support.ts";
 import { tenFeet } from "./damage-reaction-battle.test-support.ts";
-import { createCharacter } from "./created-character.test-support.ts";
+import {
+  accepted,
+  type CharacterWishes,
+  createsCharacter,
+} from "./character-over-tools.test-support.ts";
 import {
   attacksFrom,
-  attackSelection,
   castsAt,
+  dealsOrdinaryDamage,
   failsSave,
   inTurn,
-  misses,
-  noting,
   rolls,
   rollsSpellDamage,
   rollsTwos,
@@ -27,11 +28,14 @@ import {
 } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
+  casts,
+  hitPointsOf,
   type Json,
   offeredCommands,
   SURFACES,
   Table,
 } from "./damage-reaction-table.test-support.ts";
+import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
 const PALADIN = "paladin";
 const SORCERER = "sorcerer";
@@ -39,61 +43,79 @@ const MONSTER = "monster";
 const STEED = "steed";
 const SECOND_STEED = "second-steed";
 const CAST_SHIELD = "castTriggeredReactionSpell";
+const OGRES_HIT_POINTS = 68;
 
-/**
- * A Paladin 5 and a Sorcerer 5 who knows Shield, created with the tools, and a
- * monster. They act in this order.
- */
-async function startBattle(table: Table, statBlockId: string): Promise<void> {
-  const created = async (
-    combatantId: string,
-    className: string,
-    initiative: number,
-    abilityScores: Json,
-  ) => ({
+const COMMON = ["background_soldier", "species_human", "option_b"];
+const PALADIN_WISHES: CharacterWishes = {
+  name: PALADIN,
+  classPath: [
+    "class_paladin",
+    "class_paladin",
+    "class_paladin",
+    "class_paladin",
+    "class_paladin",
+  ],
+  abilityScores: { str: 15, dex: 10, con: 13, int: 8, wis: 12, cha: 14 },
+  options: [...COMMON, "two_and_one:str:con"],
+};
+const SORCERER_WISHES: CharacterWishes = {
+  name: SORCERER,
+  classPath: [
+    "class_sorcerer",
+    "class_sorcerer",
+    "class_sorcerer",
+    "class_sorcerer",
+    "class_sorcerer",
+  ],
+  abilityScores: { str: 8, dex: 14, con: 13, int: 12, wis: 10, cha: 15 },
+  options: [
+    ...COMMON,
+    "two_and_one:cha:con",
+    "shield",
+    "ice_knife",
+    "scorching_ray",
+  ],
+};
+
+/** The tools make the Paladin and the Sorcerer, who act before the monster. */
+async function startsBattle(table: Table, statBlockId: string): Promise<void> {
+  const joins = async (wishes: CharacterWishes, initiative: number) => ({
     kind: "characterSession",
-    ammunitionStocks: [],
-    characterId: await createCharacter(table, {
-      draftId: `draft:${combatantId}`,
-      classPath: Array<string>(5).fill(className),
-      abilityScores,
-      takes: ["shield", "ice_knife", "scorching_ray"],
-    }),
-    combatantId,
+    characterId: await createsCharacter(table, wishes),
+    combatantId: wishes.name,
     initiative,
+    ammunitionStocks: [],
   });
   await table.played("start_battle", {
     battleId: "battle:steed",
     initiativeMode: "direct",
     companionAdmissions: [],
     initialCombatants: [
-      await created(PALADIN, "class_paladin", 18, {
-        str: 15,
-        dex: 10,
-        con: 13,
-        int: 8,
-        wis: 12,
-        cha: 14,
-      }),
-      await created(SORCERER, "class_sorcerer", 12, {
-        str: 8,
-        dex: 14,
-        con: 13,
-        int: 12,
-        wis: 10,
-        cha: 15,
-      }),
+      await joins(PALADIN_WISHES, 18),
+      await joins(SORCERER_WISHES, 12),
       {
         kind: "statBlock",
-        ammunitionStocks: [],
         statBlockId,
         combatantId: MONSTER,
         initiative: 7,
+        ammunitionStocks: [],
         admissionSource: { kind: "encounterParticipant" },
       },
     ],
   });
 }
+
+const plays =
+  (
+    surface: (typeof SURFACES)[number],
+    play: (table: Table) => Promise<void>,
+    statBlockId = "stat_block_ogre",
+  ) =>
+  () =>
+    Table.openSaved(surface, async (table) => {
+      await startsBattle(table, statBlockId);
+      await play(table);
+    });
 
 const FormsSchema = Schema.Struct({
   forms: Schema.Array(
@@ -132,6 +154,10 @@ function findSteed(casting: "spellSlot" | "faithfulSteed") {
   return ({ label }: Act) => label === "Find Steed" && ++earlier === 1;
 }
 
+/** Ends the turn, and gives the battle at the start of the next one. */
+const nextTurn = (table: Table): Promise<Played> =>
+  table.act(({ label }) => label === "End Turn", []);
+
 const slams = (table: Table, answers: readonly Answer[]) =>
   table.act(
     ({ summary }) => summary.includes("Slam"),
@@ -162,10 +188,7 @@ const hitsHardest: readonly Answer[] = [
           })),
         }
       : undefined,
-  ({ kind }) =>
-    kind === "attackDamageDisposition"
-      ? { value: { kind: "ordinaryDamage" } }
-      : undefined,
+  dealsOrdinaryDamage,
 ];
 const monsterAttacks = (
   table: Table,
@@ -178,6 +201,13 @@ const monsterAttacks = (
     [attacksFrom(targetId, 5), ...answers],
   );
 
+const walksAwayFrom =
+  (reactorId: string): Answer =>
+  ({ kind }) =>
+    kind === "movement"
+      ? { value: tenFeet("walk", [{ reactorId, distanceFeet: 5 }]) }
+      : undefined;
+
 /** From the Paladin's turn to the Sorcerer's, with a steed at 17 Hit Points. */
 async function sorcerersTurnWithAWoundedSteed(table: Table): Promise<void> {
   await table.act(findSteed("spellSlot"), [appears(FEY)]);
@@ -188,7 +218,7 @@ async function sorcerersTurnWithAWoundedSteed(table: Table): Promise<void> {
     rolls(25),
     rollsTwos,
   ]);
-  expect(creatureOf(wounded, STEED)?.hp).toBe(17);
+  expect(hitPointsOf(wounded, STEED)).toBe(17);
   await table.endTurn();
   await table.endTurn();
   await table.endTurn();
@@ -200,181 +230,146 @@ const creatureOf = (played: Played, id: string) =>
   checkpointOf(played).combatants.find(({ combatantId }) => combatantId === id);
 
 const CancellationSchema = Schema.Struct({
-  operation: Schema.Struct({
-    result: Schema.Struct({
-      actionCancellation: Schema.Struct({ arguments: JsonSchema }),
-    }),
-  }),
+  actionCancellation: Schema.Struct({ arguments: JsonSchema }),
 });
 
 const CharactersSchema = Schema.Struct({
-  operation: Schema.Struct({
-    result: Schema.Struct({ characters: Schema.Array(JsonSchema) }),
-  }),
+  characters: Schema.Array(JsonSchema),
 });
 async function paladinsSpellSlots(table: Table): Promise<unknown> {
   const { characters } = Schema.decodeUnknownSync(CharactersSchema)(
-    await table.accepted("list_characters", {}),
-  ).operation.result;
+    await accepted(table, "list_characters", {}),
+  );
   return characters[0]?.spellSlots;
 }
 
 describe.each(SURFACES)("Find Steed played on the %s surface", (surface) => {
   it(
     "brings a steed that fights, is replaced, drops, and comes back",
-    () =>
-      Table.open(surface, async (table) => {
-        await startBattle(table, "stat_block_ogre");
-        const cast = await table.act(findSteed("spellSlot"), [appears(FEY)]);
-        expect(creatureOf(cast, STEED)).toMatchObject({
-          summonerId: PALADIN,
-          hp: 25,
-        });
+    plays(surface, async (table) => {
+      const cast = await table.act(findSteed("spellSlot"), [appears(FEY)]);
+      expect(creatureOf(cast, STEED)).toMatchObject({
+        summonerId: PALADIN,
+        hp: 25,
+      });
 
-        // Its first Slam hits, until the Sorcerer casts Shield.
-        const steedsTurn = await table.endTurn();
-        expect(checkpointOf(steedsTurn).currentActorId).toBe(STEED);
-        const hit = await slams(table, [rolls(15), rollsTwos]);
-        expect(offeredCommands(hit)).toContain(CAST_SHIELD);
-        const shielded = await table.react(hit, CAST_SHIELD, [rollsTwos]);
-        expect(creatureOf(shielded, SORCERER)?.hp).toBe(
-          creatureOf(cast, SORCERER)?.hp,
-        );
-        await table.endTurn();
-        await table.endTurn();
-        // 2d8 (2 and 2) plus 4.
-        const wounded = await monsterAttacks(table, "Greatclub", STEED, [
-          rolls(25),
-          rollsTwos,
-        ]);
-        expect(creatureOf(wounded, STEED)?.hp).toBe(17);
-        await table.endTurn();
+      // Its first Slam hits, until the Sorcerer casts Shield.
+      const steedsTurn = await nextTurn(table);
+      expect(checkpointOf(steedsTurn).currentActorId).toBe(STEED);
+      const hit = await slams(table, [rolls(15)]);
+      expect(offeredCommands(hit)).toContain(CAST_SHIELD);
+      const shielded = await table.react(hit, CAST_SHIELD, []);
+      expect(hitPointsOf(shielded, SORCERER)).toBe(hitPointsOf(cast, SORCERER));
+      await table.endTurn();
+      await table.endTurn();
+      // 2d8 (2 and 2) plus 4.
+      const wounded = await monsterAttacks(table, "Greatclub", STEED, [
+        rolls(25),
+        rollsTwos,
+      ]);
+      expect(hitPointsOf(wounded, STEED)).toBe(17);
+      await table.endTurn();
 
-        const recast = await table.act(findSteed("faithfulSteed"), [
-          appears(FIEND, { combatantId: SECOND_STEED }),
-        ]);
-        expect(creatureOf(recast, STEED)).toBeUndefined();
-        expect(creatureOf(recast, SECOND_STEED)?.hp).toBe(25);
-        await table.endTurn();
-        const second = await slams(table, [rolls(25), rollsTwos]);
-        const struck = await table.passes(second, [rollsTwos]);
-        // 1d8 (2) plus the level of the spell.
-        expect(creatureOf(struck, SORCERER)?.hp).toBe(
-          (creatureOf(cast, SORCERER)?.hp ?? 0) - 4,
-        );
-        await table.endTurn();
-        await table.endTurn();
-        const dropped = await monsterAttacks(
-          table,
-          "Greatclub",
-          SECOND_STEED,
-          hitsHardest,
-        );
-        expect(creatureOf(dropped, SECOND_STEED)).toBeUndefined();
-        const next = await table.endTurn();
-        expect(checkpointOf(next).currentActorId).toBe(PALADIN);
+      const recast = await table.act(findSteed("faithfulSteed"), [
+        appears(FIEND, { combatantId: SECOND_STEED }),
+      ]);
+      expect(creatureOf(recast, STEED)).toBeUndefined();
+      expect(hitPointsOf(recast, SECOND_STEED)).toBe(25);
+      await table.endTurn();
+      const second = await slams(table, [rolls(25)]);
+      const struck = await table.passes(second, [rollsTwos]);
+      // 1d8 (2) plus the level of the spell.
+      expect(hitPointsOf(struck, SORCERER)).toBe(
+        (hitPointsOf(cast, SORCERER) ?? 0) - 4,
+      );
+      await table.endTurn();
+      await table.endTurn();
+      const dropped = await monsterAttacks(
+        table,
+        "Greatclub",
+        SECOND_STEED,
+        hitsHardest,
+      );
+      expect(creatureOf(dropped, SECOND_STEED)).toBeUndefined();
+      const next = await nextTurn(table);
+      expect(checkpointOf(next).currentActorId).toBe(PALADIN);
 
-        await table.act(findSteed("spellSlot"), [appears(FEY)]);
-        await table.goesOn();
-        // The free casting of Faithful Steed took no slot.
-        expect(await paladinsSpellSlots(table)).toContainEqual({
-          spellLevel: 2,
-          count: 2,
-          expended: 2,
-        });
-      }),
-    SHARED_HOST_TEST_TIMEOUT_MILLISECONDS,
+      await table.act(findSteed("spellSlot"), [appears(FEY)]);
+      await table.goesOn();
+      // The free casting of Faithful Steed took no slot.
+      expect(await paladinsSpellSlots(table)).toContainEqual({
+        spellLevel: 2,
+        count: 2,
+        expended: 2,
+      });
+    }),
   );
 
   // ASSUMPTIONS.md A180: later rays aimed at a creature that has disappeared
   // are lost, and Ice Knife still explodes where it was.
   it(
     "is gone for the rest of the spell that drops it",
-    () =>
-      Table.open(surface, async (table) => {
-        await startBattle(table, "stat_block_ogre");
-        const ogresHp = 68;
-        const atTheSteed = castsAt(STEED, undefined, { distanceFeet: 30 });
-        const atTheOgre = castsAt(MONSTER, undefined, { distanceFeet: 30 });
+    plays(surface, async (table) => {
+      const atTheSteed = castsAt(STEED, undefined, { distanceFeet: 30 });
+      const atTheOgre = castsAt(MONSTER, undefined, { distanceFeet: 30 });
 
-        await sorcerersTurnWithAWoundedSteed(table);
-        const rays = await table.act(castsSpell("Scorching Ray"), [
-          inTurn(atTheSteed, atTheSteed, atTheOgre),
-          hitsCritically,
-          rollsSpellDamage(6, 6, 6, 6),
-        ]);
-        expect(creatureOf(rays, STEED)).toBeUndefined();
-        expect(creatureOf(rays, MONSTER)?.hp).toBe(ogresHp - 24);
-        await table.endTurn();
-        await table.endTurn();
+      await sorcerersTurnWithAWoundedSteed(table);
+      const rays = await table.act(castsSpell("Scorching Ray"), [
+        inTurn(atTheSteed, atTheSteed, atTheOgre),
+        hitsCritically,
+        rollsSpellDamage(6, 6, 6, 6),
+      ]);
+      expect(creatureOf(rays, STEED)).toBeUndefined();
+      expect(hitPointsOf(rays, MONSTER)).toBe(OGRES_HIT_POINTS - 24);
+      await table.endTurn();
+      await table.endTurn();
 
-        await sorcerersTurnWithAWoundedSteed(table);
-        const burst = await table.act(castsSpell("Ice Knife"), [
-          atTheSteed,
-          hitsCritically,
-          inTurn(rollsSpellDamage(10, 10), rollsSpellDamage(3, 4)),
-          failsSave(MONSTER, {
-            originAnchorId: STEED,
-            affectedTargetIds: [MONSTER],
-          }),
-        ]);
-        expect(creatureOf(burst, STEED)).toBeUndefined();
-        expect(creatureOf(burst, MONSTER)?.hp).toBe(ogresHp - 24 - 7);
-        await table.goesOn();
-      }),
-    SHARED_HOST_TEST_TIMEOUT_MILLISECONDS,
+      await sorcerersTurnWithAWoundedSteed(table);
+      const burst = await table.act(castsSpell("Ice Knife"), [
+        atTheSteed,
+        hitsCritically,
+        inTurn(rollsSpellDamage(10, 10), rollsSpellDamage(3, 4)),
+        failsSave(MONSTER, {
+          originAnchorId: STEED,
+          affectedTargetIds: [MONSTER],
+        }),
+      ]);
+      expect(creatureOf(burst, STEED)).toBeUndefined();
+      expect(hitPointsOf(burst, MONSTER)).toBe(OGRES_HIT_POINTS - 24 - 7);
+      await table.goesOn();
+    }),
   );
 
   it(
     "is gone, and its turn over, when an Opportunity Attack drops it",
-    () =>
-      Table.open(surface, async (table) => {
-        await startBattle(table, "stat_block_ogre");
-        await table.act(findSteed("spellSlot"), [appears(FEY)]);
-        await table.endTurn();
-        await table.endTurn();
-        await table.endTurn();
-        const questions: Json[] = [];
-        await table.act(
-          ({ summary }) => summary.includes("Greatclub"),
-          [noting(questions), attacksFrom(SORCERER, 5), misses],
-        );
-        await table.endTurn();
-        await table.endTurn();
-        const provoked = await table.act(
-          ({ label }) => label === "Move",
-          [
-            ({ kind }) =>
-              kind === "movement"
-                ? {
-                    value: tenFeet("walk", [
-                      {
-                        reactorId: MONSTER,
-                        distanceFeet: 5,
-                        ...attackSelection(questions),
-                      },
-                    ]),
-                  }
-                : undefined,
-          ],
-        );
-        const dropped = await table.react(provoked, "opportunityAttack", [
-          attacksFrom(STEED, 5),
-          ...hitsHardest,
-        ]);
-        expect(checkpointOf(dropped).currentActorId).toBe(SORCERER);
-        expect(creatureOf(dropped, STEED)).toBeUndefined();
-        await table.act(({ summary }) => summary === "Use Start Turn.", []);
-        await table.goesOn();
-      }),
-    SHARED_HOST_TEST_TIMEOUT_MILLISECONDS,
+    plays(surface, async (table) => {
+      await table.act(findSteed("spellSlot"), [appears(FEY)]);
+      await table.endTurn();
+      await table.endTurn();
+      await table.endTurn();
+      await table.endTurn();
+      await table.endTurn();
+      const provoked = await table.act(
+        ({ label }) => label === "Move",
+        [walksAwayFrom(MONSTER)],
+      );
+      const dropped = await table.react(
+        provoked,
+        "opportunityAttack",
+        hitsHardest,
+      );
+      expect(checkpointOf(dropped).currentActorId).toBe(SORCERER);
+      expect(creatureOf(dropped, STEED)).toBeUndefined();
+      await table.act(({ summary }) => summary === "Use Start Turn.", []);
+      await table.goesOn();
+    }),
   );
 
   it(
     "takes the steed away when its caster dies, and the battle ends",
-    () =>
-      Table.open(surface, async (table) => {
-        await startBattle(table, "stat_block_fire_giant");
+    plays(
+      surface,
+      async (table) => {
         await table.act(findSteed("spellSlot"), [appears(FEY)]);
         await table.endTurn();
         await table.endTurn();
@@ -385,51 +380,52 @@ describe.each(SURFACES)("Find Steed played on the %s surface", (surface) => {
           PALADIN,
           hitsHardest,
         );
-        expect(creatureOf(killed, PALADIN)?.hp).toBe(0);
+        expect(hitPointsOf(killed, PALADIN)).toBe(0);
         expect(creatureOf(killed, STEED)).toBeUndefined();
         await table.goesOn();
-      }),
-    SHARED_HOST_TEST_TIMEOUT_MILLISECONDS,
+      },
+      "stat_block_fire_giant",
+    ),
   );
 
   it(
     "refuses each wrong answer, and the battle goes on without the steed",
-    () =>
-      Table.open(surface, async (table) => {
-        await startBattle(table, "stat_block_ogre");
-        await expect(
-          table.act(findSteed("spellSlot"), [appears(FEY, { formOrdinal: 4 })]),
-        ).rejects.toThrow("must be one of the spell's forms");
-        // The question stays open for another answer.
-        const open = await table.played("read_battle_state", {});
-        for (const [value, reason] of [
-          [{ distanceFeet: 35 }, "must appear within 30 feet of the caster"],
-          [{ combatantId: SORCERER }, "has the summoned creature's id"],
-          [{ combatantId: PALADIN }, "has the summoned creature's id"],
-          [{ distanceFeet: -5 }, "distanceFeet"],
-          [{ occupancy: "occupied" }, "occupancy"],
-        ] as const) {
-          await expect(
-            table.settle(open, [appears(FEY, value)]),
-          ).rejects.toThrow(reason);
-        }
-
-        await table.accepted(
-          "cancel_battle_action",
-          Schema.decodeUnknownSync(CancellationSchema)(
-            await table.accepted("read_battle_state", {}),
-          ).operation.result.actionCancellation.arguments,
+    plays(surface, async (table) => {
+      await expect(
+        table.act(findSteed("spellSlot"), [appears(FEY, { formOrdinal: 4 })]),
+      ).rejects.toThrow("must be one of the spell's forms");
+      // The question stays open for another answer.
+      const open = await table.played("read_battle_state", {});
+      for (const [value, reason] of [
+        [{ distanceFeet: 35 }, "must appear within 30 feet of the caster"],
+        [{ combatantId: SORCERER }, "has the summoned creature's id"],
+        [{ combatantId: PALADIN }, "has the summoned creature's id"],
+        [{ distanceFeet: -5 }, "distanceFeet"],
+        [{ occupancy: "occupied" }, "occupancy"],
+      ] as const) {
+        await expect(table.settle(open, [appears(FEY, value)])).rejects.toThrow(
+          reason,
         );
-        const next = await table.endTurn();
-        expect(checkpointOf(next).currentActorId).toBe(SORCERER);
-        expect(creatureOf(next, STEED)).toBeUndefined();
-        await table.goesOn();
-        expect(await paladinsSpellSlots(table)).toContainEqual({
-          spellLevel: 2,
-          count: 2,
-          expended: 0,
-        });
-      }),
-    SHARED_HOST_TEST_TIMEOUT_MILLISECONDS,
+      }
+
+      await accepted(
+        table,
+        "cancel_battle_action",
+        Schema.decodeUnknownSync(CancellationSchema)(
+          await accepted(table, "read_battle_state", {}),
+        ).actionCancellation.arguments,
+      );
+      const next = await nextTurn(table);
+      expect(checkpointOf(next).currentActorId).toBe(SORCERER);
+      expect(creatureOf(next, STEED)).toBeUndefined();
+      await table.goesOn();
+      expect(await paladinsSpellSlots(table)).toContainEqual({
+        spellLevel: 2,
+        count: 2,
+        expended: 0,
+      });
+    }),
   );
 });
+
+playsGoOnRecord(import.meta.filename);

@@ -66,7 +66,7 @@ function battleSpellIds(level: number) {
   };
 }
 
-test("a Paladin 5 enters battle with Find Steed prepared, and battle doesn't offer it", () => {
+test("a Paladin 5 enters battle with Find Steed prepared, and battle offers it", () => {
   const four = battleSpellIds(4);
   const five = battleSpellIds(5);
 
@@ -74,5 +74,5 @@ test("a Paladin 5 enters battle with Find Steed prepared, and battle doesn't off
   expect(five.prepared.filter((id) => id === "find_steed")).toHaveLength(1);
   expect(four.offered).toContain("bless");
   // Aid joins at 5 from Oath of Devotion Spells (classes.md:6025-6026).
-  expect(five.offered).toEqual(new Set([...four.offered, "aid"]));
+  expect(five.offered).toEqual(new Set([...four.offered, "aid", "find_steed"]));
 });

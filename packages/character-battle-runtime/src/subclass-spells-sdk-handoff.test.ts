@@ -332,11 +332,12 @@ test("an Oath of Devotion Paladin 8 keeps Divine Smite and Find Steed free, and 
   ]) {
     expect(freeCastPools.get(spellId)).toBe(0);
   }
+  // Divine Smite isn't on offer until a hit.
   expect(
-    spellOffers(session).filter(
-      ({ invocation }) => invocation.tag === "spellAccessFreeCast",
-    ),
-  ).toEqual([]);
+    spellOffers(session)
+      .filter(({ invocation }) => invocation.tag === "spellAccessFreeCast")
+      .map(({ invocation }) => invocation.spellId),
+  ).toEqual(["find_steed"]);
 });
 
 test("a Life Domain Cleric 8 is offered its domain spells with Spell Slots", () => {

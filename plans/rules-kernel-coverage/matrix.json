@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 289,
-    "covered": 272,
+    "total": 290,
+    "covered": 273,
     "open": 10,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 241,
+      "battle": 242,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 272,
+      "covered": 273,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 5,
       "needs-surface-evidence": 0,
@@ -21,16 +21,16 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 258,
+    "total": 260,
     "bySubject": {
-      "battle-hole-family": 133,
-      "battle-fill-kind": 78,
+      "battle-hole-family": 134,
+      "battle-fill-kind": 79,
       "battle-subject-kind": 47
     },
     "byClassification": {
       "semantic-frontier": 191,
       "deterministic-boundary-projection": 0,
-      "table-owned-fact": 67,
+      "table-owned-fact": 69,
       "unsupported-dead-branch": 0
     }
   },
@@ -10332,6 +10332,38 @@
         ".references/srd-5.2.1/rules-glossary.md#Attack Roll"
       ],
       "title": "An ordinary projectile launched at a target behind a standing wall of wind misses, whatever its attack roll shows"
+    },
+    {
+      "id": "BATTLE.SPELL.CREATURE_SUMMONING",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-find-steed.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/find-steed-selected-identity.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-find-steed.mbt.qnt",
+          "stepAction": "step"
+        }
+      ],
+      "profiles": ["spell.invocation-creature-summoning"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-summoning.ts",
+        "packages/battle-runtime/src/battle-reducer/summoned-creature-combatants.ts",
+        "packages/battle-runtime/src/battle-reducer/summoned-creatures.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Find Steed",
+        ".references/srd-5.2.1/playing-the-game.md#Initiative"
+      ],
+      "title": "Battle spell brings a creature with a printed Stat Block into the battle on its caster's Initiative count, replaces the one an earlier casting brought, and takes it away at 0 Hit Points or when its caster dies"
     }
   ],
   "battleHoleFrontier": [
@@ -13171,6 +13203,30 @@
       "id": "BattleCasterMoveRepositionPersistentAreaSaveDamageRollHole",
       "reason": "Conjure Animals rolls its slot-scaled Slashing damage only after a failed save against the pack. Shared HP damage and generic damage disposition own damage application.",
       "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.CREATURE_SUMMONING"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "summonedCreaturePlacement",
+      "id": "BattleSummonedCreaturePlacementHole",
+      "reason": "The unoccupied space the summoned creature appears in, its distance from the caster and the creature's id are caller/table facts. The creature summoning obligation owns the range and forms the spell allows and where the creature stands in the Initiative order.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.CREATURE_SUMMONING"
+      ],
+      "fillKind": "summonedCreaturePlacement",
+      "followUpTaskIds": [],
+      "id": "summonedCreaturePlacement",
+      "reason": "The table answers with the creature's id, its form and its space; the reducer checks the form, the distance and that the id is free, and doesn't derive occupancy or coordinates.",
+      "subject": "battle-fill-kind"
     }
   ],
   "profileObligations": [
@@ -14497,6 +14553,10 @@
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "profileId": "unit-feature.giant-ancestry-damage-taken"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.CREATURE_SUMMONING"],
+      "profileId": "spell.invocation-creature-summoning"
     }
   ],
   "qntOwnerRoles": [
@@ -19914,6 +19974,18 @@
       "obligationIds": ["BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-web-battle.qnt",
       "role": "semantic-core"
+    },
+    {
+      "evidence": "Models which castings of a summoning spell are legal (its forms, its range and a free id), the creature's place directly after its summoner in the Initiative order, which earlier creature a casting replaces, and which summoned creatures leave the battle.",
+      "obligationIds": ["BATTLE.SPELL.CREATURE_SUMMONING"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for both ends of the forms and the range, a taken id, the Initiative order after a casting, a replacement under a new and under the same id, another spell and another caster that replace nothing, and leaving at 0 Hit Points or the summoner's death only when the spell says so.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-summoning-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -22070,6 +22142,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-concentration-source-lifecycle.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-summoning-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt",
       "role": "semantic-core"
     },
     {
@@ -31576,6 +31658,29 @@
         "packages/shared-algebras/proofs/rule-core/class-feature-prepared-spells.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "all-block",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.CREATURE_SUMMONING",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-creature-summoning-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -31861,6 +31966,7 @@
     "spell.invocation-conjure-minor-elementals-emanation-aura",
     "spell.invocation-conjure-woodland-beings-moving-emanation",
     "spell.invocation-creature-size-change",
+    "spell.invocation-creature-summoning",
     "spell.invocation-damage-reduction",
     "spell.invocation-damage-save-or-attack",
     "spell.invocation-damage-zero-hit-point-protection",

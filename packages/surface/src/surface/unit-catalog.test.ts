@@ -9141,7 +9141,7 @@ describe("SRD Unit catalog boundary", () => {
       },
     });
     // Taking its turn after the caster's and acting on its own hold only while
-    // the caster is Incapacitated; 0 Hit Points aren't the caster's death.
+    // the caster is Incapacitated.
     expect(findSteed).toHaveProperty("mechanics.control", {
       initiative: "shared_with_caster",
       commandCost: { kind: "no_action_required" },
@@ -9150,6 +9150,7 @@ describe("SRD Unit catalog boundary", () => {
     });
     expect(findSteed).toHaveProperty("mechanics.dismissal", {
       onZeroHp: "disappears",
+      casterDies: "disappears",
       onSpellEnd: "persists",
       leavesBehind: "equipment",
     });

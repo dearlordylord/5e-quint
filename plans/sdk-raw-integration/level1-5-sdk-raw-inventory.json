@@ -760,8 +760,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future mount companion lifecycle/control owner",
-          "reason": "Nothing casts Find Steed, in battle or outside it, so spending the free use only marks it as spent. The find_steed Unit is closed at the same boundary.",
+          "owner": "future Character Sheet steed owner",
+          "reason": "The Character Sheet doesn't record a steed, so spending the free use there only marks it as spent.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -25864,8 +25864,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future mount companion lifecycle/control owner",
-          "reason": "Nothing casts Find Steed, in battle or outside it, so spending the free use only marks it as spent. The find_steed Unit is closed at the same boundary.",
+          "owner": "future Character Sheet steed owner",
+          "reason": "The Character Sheet doesn't record a steed, so spending the free use there only marks it as spent.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -41415,23 +41415,13 @@
       "category": "spell Unit pressure",
       "className": "Paladin",
       "concept": "Paladin spell list Find Steed",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-2",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "companion-control-boundary",
-          "owner": "future mount companion lifecycle/control owner",
-          "reason": "Find Steed's Surface-represented runtime behavior is closed at the companion-control boundary: a future mount companion owner must model summoned mount lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop boundaries without autonomous companion action selection or authored-identity dispatch in generic runtime code.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:paladin_spell_list_find_steed",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 5827,
         "lineStart": 5827,
@@ -41450,22 +41440,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "companion-control-boundary",
-          "owner": "future mount companion lifecycle/control owner",
-          "reason": "Find Steed's Surface-represented runtime behavior is closed at the companion-control boundary: a future mount companion owner must model summoned mount lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop boundaries without autonomous companion action selection or authored-identity dispatch in generic runtime code.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future mounted combat and steed owner; future Character Sheet steed owner; future readied summoning spell owner",
+          "reason": "Battle has no rider and mount state yet. The steed takes its turn as an unridden creature.; No healing owner shares a spell's healing with a creature beside its target yet.; The Surface record leaves these actions out, so the steed's Stat Block doesn't offer them.; The Character Sheet doesn't record a steed, so one that is still there when the battle ends doesn't start the next battle beside its caster.; The Ready action offers only the spell procedures it can release, and a summoning isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "find_steed"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -56875,16 +56865,16 @@
           "unitId": "enthrall"
         },
         {
-          "claimTag": "unsupported-profile",
+          "claimTag": "profile-subset-supported",
           "kind": "spell",
-          "reason": "Find Steed's Surface-represented runtime behavior is closed at the companion-control boundary: a future mount companion owner must model summoned mount lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop boundaries without autonomous companion action selection or authored-identity dispatch in generic runtime code.",
+          "reason": "Battle has no rider and mount state yet. The steed takes its turn as an unridden creature.; No healing owner shares a spell's healing with a creature beside its target yet.; The Surface record leaves these actions out, so the steed's Stat Block doesn't offer them.; The Character Sheet doesn't record a steed, so one that is still there when the battle ends doesn't start the next battle beside its caster.; The Ready action offers only the spell procedures it can release, and a summoning isn't among them.",
           "sourceRows": [
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Paladin spell list Find Steed",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:classes:spell-level-2:spell-unit-pressure:paladin_spell_list_find_steed",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -56893,7 +56883,7 @@
                 "lineStart": 5827,
                 "path": ".references/srd-5.2.1/classes.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             }
           ],
           "status": "closed-companion-control-boundary",
@@ -58669,8 +58659,8 @@
         "numerator": 607,
         "percent": "99.5%",
         "rowsByStatus": {
-          "accepted": 446,
-          "accepted-no-battle-effect": 161,
+          "accepted": 447,
+          "accepted-no-battle-effect": 160,
           "owner-evidence-required": 3
         }
       },
@@ -58688,9 +58678,9 @@
       "summary": {
         "candidateUnitIdsBeforeExclusions": 225,
         "groupsByClaimTag": {
-          "profile-subset-supported": 22,
+          "profile-subset-supported": 23,
           "supported-profile": 148,
-          "unsupported-profile": 37
+          "unsupported-profile": 36
         },
         "groupsByStatus": {
           "closed-character-fact-and-runtime-detached-split": 4,
@@ -59939,16 +59929,16 @@
           "unitId": "enthrall"
         },
         {
-          "claimTag": "unsupported-profile",
+          "claimTag": "profile-subset-supported",
           "kind": "spell",
-          "reason": "Find Steed's Surface-represented runtime behavior is closed at the companion-control boundary: a future mount companion owner must model summoned mount lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop boundaries without autonomous companion action selection or authored-identity dispatch in generic runtime code.",
+          "reason": "Battle has no rider and mount state yet. The steed takes its turn as an unridden creature.; No healing owner shares a spell's healing with a creature beside its target yet.; The Surface record leaves these actions out, so the steed's Stat Block doesn't offer them.; The Character Sheet doesn't record a steed, so one that is still there when the battle ends doesn't start the next battle beside its caster.; The Ready action offers only the spell procedures it can release, and a summoning isn't among them.",
           "sourceRows": [
             {
-              "battleReadinessStatus": "accepted-no-battle-effect",
+              "battleReadinessStatus": "accepted",
               "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Paladin spell list Find Steed",
-              "finalDisposition": "catalog-only/dead-for-now",
+              "finalDisposition": "catalog-installed-owner-evidence-present",
               "id": "srd521:classes:spell-level-2:spell-unit-pressure:paladin_spell_list_find_steed",
               "levelBand": "spell-level-2",
               "rowKind": "spell-unit-pressure",
@@ -59957,7 +59947,7 @@
                 "lineStart": 5827,
                 "path": ".references/srd-5.2.1/classes.md"
               },
-              "unitProfileDisposition": "unsupported-profile"
+              "unitProfileDisposition": "profile-subset-supported"
             }
           ],
           "status": "closed-companion-control-boundary",
@@ -61734,8 +61724,8 @@
         "numerator": 632,
         "percent": "99.5%",
         "rowsByStatus": {
-          "accepted": 459,
-          "accepted-no-battle-effect": 173,
+          "accepted": 460,
+          "accepted-no-battle-effect": 172,
           "owner-evidence-required": 3
         }
       },
@@ -61753,9 +61743,9 @@
       "summary": {
         "candidateUnitIdsBeforeExclusions": 238,
         "groupsByClaimTag": {
-          "profile-subset-supported": 22,
+          "profile-subset-supported": 23,
           "supported-profile": 161,
-          "unsupported-profile": 37
+          "unsupported-profile": 36
         },
         "groupsByStatus": {
           "closed-character-fact-and-runtime-detached-split": 4,
@@ -61817,8 +61807,8 @@
           "numerator": 607,
           "percent": "99.5%",
           "rowsByStatus": {
-            "accepted": 446,
-            "accepted-no-battle-effect": 161,
+            "accepted": 447,
+            "accepted-no-battle-effect": 160,
             "owner-evidence-required": 3
           }
         },
@@ -61836,8 +61826,8 @@
           "numerator": 632,
           "percent": "99.5%",
           "rowsByStatus": {
-            "accepted": 459,
-            "accepted-no-battle-effect": 173,
+            "accepted": 460,
+            "accepted-no-battle-effect": 172,
             "owner-evidence-required": 3
           }
         },
@@ -61899,13 +61889,13 @@
     },
     "levelOneFiveRowsByOwnerBoundary": {
       "build-progression": 60,
-      "character-battle-to-battle": 346,
+      "character-battle-to-battle": 347,
       "character-build-to-battle": 17,
       "character-build-to-sheet": 112,
       "character-creation": 28,
       "character-sheet": 9,
       "character-sheet-spell-access": 12,
-      "future-runtime-owner-before-sdk": 45,
+      "future-runtime-owner-before-sdk": 44,
       "multi-owner-sdk-split": 12,
       "spell-effect-owner-review": 106,
       "table-only-closure": 26
@@ -61932,8 +61922,8 @@
       "closure-review-needed": 106,
       "explicit-closure-needed": 48,
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 45,
-      "sdk-scenario-needed": 424,
+      "future-owner-before-sdk": 44,
+      "sdk-scenario-needed": 425,
       "seed-scenario-present": 112,
       "table-only-closure-needed": 26
     },
@@ -61941,13 +61931,13 @@
     "scenarioGroups": 435,
     "scenarioGroupsByLane": {
       "battle-feature-sdk": 27,
-      "battle-spell-sdk": 81,
+      "battle-spell-sdk": 82,
       "build-battle-sdk": 12,
       "build-sheet-sdk": 24,
       "character-creation-sdk": 28,
       "character-sheet-sdk": 8,
       "explicit-closure": 60,
-      "future-owner-before-sdk": 21,
+      "future-owner-before-sdk": 20,
       "multi-owner-feature-sdk": 8,
       "seed-present": 112,
       "sheet-spell-access-sdk": 12,
@@ -75807,6 +75797,48 @@
       "taskId": "L15-SDK-RAW-05"
     },
     {
+      "candidateUnitIds": ["find_steed"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Paladin"],
+      "groupId": "l15-sdk-raw-05:battle-spell-sdk:find-steed",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-2"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-05\",\"battle-spell-sdk\",\"find_steed\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:5827",
+        ".references/srd-5.2.1/spells.md:2301"
+      ],
+      "rowCount": 1,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "find_steed",
+          "className": "Paladin",
+          "concept": "Paladin spell list Find Steed",
+          "levelBand": "spell-level-2",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:paladin_spell_list_find_steed",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 5827,
+            "lineStart": 5827,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 2301,
+            "lineStart": 2301,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Paladin spell list Find Steed"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-05"
+    },
+    {
       "candidateUnitIds": ["flame_blade"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Druid", "Sorcerer"],
@@ -78786,48 +78818,6 @@
       ],
       "sampleConcepts": ["Wizard level 3 feature table row"],
       "sdkInventoryDispositions": ["explicit-closure-needed"],
-      "taskId": "L15-SDK-RAW-05"
-    },
-    {
-      "candidateUnitIds": ["find_steed"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Paladin"],
-      "groupId": "l15-sdk-raw-05:future-owner-before-sdk:find-steed",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-2"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-05\",\"future-owner-before-sdk\",\"find_steed\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:5827",
-        ".references/srd-5.2.1/spells.md:2301"
-      ],
-      "rowCount": 1,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "find_steed",
-          "className": "Paladin",
-          "concept": "Paladin spell list Find Steed",
-          "levelBand": "spell-level-2",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-2:spell-unit-pressure:paladin_spell_list_find_steed",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 5827,
-            "lineStart": 5827,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 2301,
-            "lineStart": 2301,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Paladin spell list Find Steed"],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-05"
     },
     {

@@ -45,8 +45,8 @@
       "spell-level": 791
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 749,
-      "accepted-no-battle-effect": 414,
+      "accepted": 750,
+      "accepted-no-battle-effect": 413,
       "battle-runtime-required": 47,
       "owner-evidence-required": 55
     },
@@ -67,9 +67,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 32,
-      "catalog-installed-owner-evidence-present": 753,
+      "catalog-installed-owner-evidence-present": 754,
       "catalog-installed-owner-evidence-required": 4,
-      "catalog-only/dead-for-now": 245,
+      "catalog-only/dead-for-now": 244,
       "class-progression-follow-up-required": 19,
       "missing-authored-record": 47,
       "missing-authored-runtime-closed": 9,
@@ -114,9 +114,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 109,
-      "profile-subset-supported": 220,
+      "profile-subset-supported": 221,
       "supported-profile": 403,
-      "unsupported-profile": 533
+      "unsupported-profile": 532
     }
   },
   "rows": [
@@ -17722,8 +17722,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future mount companion lifecycle/control owner",
-          "reason": "Nothing casts Find Steed, in battle or outside it, so spending the free use only marks it as spent. The find_steed Unit is closed at the same boundary.",
+          "owner": "future Character Sheet steed owner",
+          "reason": "The Character Sheet doesn't record a steed, so spending the free use there only marks it as spent.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -38161,22 +38161,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "companion-control-boundary",
-          "owner": "future mount companion lifecycle/control owner",
-          "reason": "Find Steed's Surface-represented runtime behavior is closed at the companion-control boundary: a future mount companion owner must model summoned mount lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop boundaries without autonomous companion action selection or authored-identity dispatch in generic runtime code.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future mounted combat and steed owner; future Character Sheet steed owner; future readied summoning spell owner",
+          "reason": "Battle has no rider and mount state yet. The steed takes its turn as an unridden creature.; No healing owner shares a spell's healing with a creature beside its target yet.; The Surface record leaves these actions out, so the steed's Stat Block doesn't offer them.; The Character Sheet doesn't record a steed, so one that is still there when the battle ends doesn't start the next battle beside its caster.; The Ready action offers only the spell procedures it can release, and a summoning isn't among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "find_steed"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
