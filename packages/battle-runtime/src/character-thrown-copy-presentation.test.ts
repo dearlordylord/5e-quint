@@ -6,10 +6,7 @@ import {
   attackActionOptionsForActor,
 } from "./battle-reducer/attack-damage-apply.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
-import {
-  endBattleRuntimeTurn,
-  resolveBattleRuntimeSubject,
-} from "./battle-session-execution.ts";
+import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
 import type { BattleFill } from "./battle-state-execution.ts";
 import {
   attackBonus,
@@ -117,48 +114,105 @@ function afterMissAndNextTurn(
       holeId: drop.holeId,
       value: { positionId: battleTablePositionId("quarterstaff-at-feet") },
     });
-  const target = resolveBattleRuntimeSubject({
+  const target = settleBattleRuntimeTransaction({
     session,
-    subject: act.subject,
-    fills,
+    transaction: null,
+    operation: {
+      kind: "ordinarySubject",
+      subject: act.subject,
+      fills: [...fills],
+    },
   });
-  if (target.envelope.frontier.kind !== "holes")
+  if (
+    target.tag !== "needsHoles" ||
+    target.resolution.envelope.frontier.kind !== "holes"
+  )
     throw new Error("Expected target question.");
-  const targetHole = target.envelope.frontier.holes.find(
+  const targetHole = target.resolution.envelope.frontier.holes.find(
     (hole) => hole.kind === "targetChoice",
   );
   if (targetHole === undefined) throw new Error("Expected attack target.");
-  fills.push(attackTargetFill(targetHole, fighterId, goblinId));
-  const roll = resolveBattleRuntimeSubject({
-    session,
-    subject: act.subject,
-    fills,
+  const roll = settleBattleRuntimeTransaction({
+    session: target.resolution.session,
+    transaction: target.transaction,
+    operation: {
+      kind: "ordinarySubject",
+      subject: act.subject,
+      fills: [attackTargetFill(targetHole, fighterId, goblinId)],
+    },
   });
-  if (roll.envelope.frontier.kind !== "holes")
+  if (
+    roll.tag !== "needsHoles" ||
+    roll.resolution.envelope.frontier.kind !== "holes"
+  )
     throw new Error("Expected attack roll question.");
-  const rollHole = roll.envelope.frontier.holes.find(
+  const rollHole = roll.resolution.envelope.frontier.holes.find(
     (hole) => hole.kind === "attackRoll",
   );
   if (rollHole === undefined) throw new Error("Expected attack roll.");
-  fills.push(attackRollFill(rollHole, { total: 2, naturalD20: 2 }));
-  const missed = resolveBattleRuntimeSubject({
-    session,
-    subject: act.subject,
-    fills,
+  const missed = settleBattleRuntimeTransaction({
+    session: roll.resolution.session,
+    transaction: roll.transaction,
+    operation: {
+      kind: "ordinarySubject",
+      subject: act.subject,
+      fills: [attackRollFill(rollHole, { total: 2, naturalD20: 2 })],
+    },
   });
-  if (missed.tag !== "resolved") throw new Error("Expected missed attack.");
-  const opponentTurn = endBattleRuntimeTurn({
+  if (missed.tag !== "settled") {
+    const frontier = missed.resolution.envelope.frontier;
+    throw new Error(
+      `Expected missed attack: ${JSON.stringify({
+        transactionKind: missed.tag,
+        domainReason:
+          missed.resolution.tag === "invalid"
+            ? missed.resolution.reason
+            : undefined,
+        frontierKind: frontier.kind,
+        holeKinds:
+          frontier.kind === "holes"
+            ? frontier.holes.map(({ kind }) => kind)
+            : [],
+      })}`,
+    );
+  }
+  const endWizardTurn = discoverBattleActs(missed.session).find(
+    ({ subject }) =>
+      subject.tag === "runtimeCommand" &&
+      subject.command === "endTurn" &&
+      subject.actorId === fighterId,
+  );
+  if (endWizardTurn === undefined)
+    throw new Error("Expected offered Wizard turn end.");
+  const opponentTurn = settleBattleRuntimeTransaction({
     session: missed.session,
-    actorId: fighterId,
+    transaction: null,
+    operation: {
+      kind: "ordinarySubject",
+      subject: endWizardTurn.subject,
+      fills: [],
+    },
   });
-  if (opponentTurn.tag !== "resolved")
+  if (opponentTurn.tag !== "settled")
     throw new Error("Expected opponent turn.");
-  const nextTurn = endBattleRuntimeTurn({
+  const endOpponentTurn = discoverBattleActs(opponentTurn.session).find(
+    ({ subject }) =>
+      subject.tag === "runtimeCommand" &&
+      subject.command === "endTurn" &&
+      subject.actorId === goblinId,
+  );
+  if (endOpponentTurn === undefined)
+    throw new Error("Expected offered opponent turn end.");
+  const nextTurn = settleBattleRuntimeTransaction({
     session: opponentTurn.session,
-    actorId: goblinId,
+    transaction: null,
+    operation: {
+      kind: "ordinarySubject",
+      subject: endOpponentTurn.subject,
+      fills: [],
+    },
   });
-  if (nextTurn.tag !== "resolved")
-    throw new Error("Expected next Wizard turn.");
+  if (nextTurn.tag !== "settled") throw new Error("Expected next Wizard turn.");
   return nextTurn.session;
 }
 
