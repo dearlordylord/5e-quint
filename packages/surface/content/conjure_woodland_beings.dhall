@@ -80,7 +80,7 @@ let saveGate =
                   , axis = "slot"
                   , base = { dice = 5, dieSize = 8 }
                   , perLevel = { dice = 1 }
-                  , startingAtLevel = 5
+                  , startingAtLevel = 4
                   }
               }
           , onSuccess = Some { kind = "half_damage" }

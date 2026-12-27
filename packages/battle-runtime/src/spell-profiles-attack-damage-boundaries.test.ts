@@ -9,6 +9,13 @@ import type { SpellRecord } from "@dnd/surface/surface/types";
 import { Match } from "effect";
 import { describe, expect, test } from "vitest";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
+import { chainedSpellAttackDamageProfile } from "./battle-reducer/spell-procedure-profiles/chained-spell-attack-damage.ts";
+import {
+  contextFor,
+  mechanicsSource,
+} from "./battle-reducer/spell-procedure-profiles/support-spell-procedure-admission.test-support.ts";
+import { battleSpellExecutionSourceFromAdmission } from "./battle-state-execution.ts";
+import { spellAdmissionSource } from "./unit-profile-admission-spell-record.test-support.ts";
 import { combatantId } from "./identity.ts";
 import {
   battleId,
@@ -540,6 +547,51 @@ function chromaticOrbBoundaryCase(): BoundaryCase {
   );
 }
 
+function chromaticOrbLegacyOriginBoundaryCase(): BoundaryCase {
+  const fixture = activationFixture("chromatic_orb");
+  const primaryDamage = damageEffect(fixture.phase);
+  const continuation = fixture.phase.continue;
+  const leapPhase =
+    continuation?.kind === "repeat" ? continuation.next[0] : undefined;
+  const leapDamage =
+    leapPhase?.kind === "attack_roll" ? leapPhase.onHit[0] : undefined;
+  if (
+    primaryDamage.amount.kind !== "linear_per_level" ||
+    continuation?.kind !== "repeat" ||
+    leapPhase?.kind !== "attack_roll" ||
+    leapDamage?.kind !== "damage" ||
+    leapDamage.amount.kind !== "linear_per_level"
+  )
+    throw new Error("Expected Chromatic Orb's initial and leap slot damage.");
+  const primaryAmount = primaryDamage.amount;
+  const leapAmount = leapDamage.amount;
+  expect(primaryAmount.startingAtLevel).toBe(1);
+  expect(leapAmount.startingAtLevel).toBe(1);
+  return rejectAttackPhase(
+    fixture,
+    "rejects the old first-higher-slot origin on matching Chromatic Orb initial and leap damage",
+    "synthetic-chromatic-orb-legacy-origin",
+    "prepared",
+    (phase) => ({
+      ...phase,
+      onHit: [
+        { ...primaryDamage, amount: { ...primaryAmount, startingAtLevel: 2 } },
+      ],
+      continue: {
+        ...continuation,
+        next: [
+          {
+            ...leapPhase,
+            onHit: [
+              { ...leapDamage, amount: { ...leapAmount, startingAtLevel: 2 } },
+            ],
+          },
+        ],
+      },
+    }),
+  );
+}
+
 function iceKnifeBoundaryCases(): {
   readonly rejected: readonly BoundaryCase[];
   readonly admittedDirectEmanation: SpellRecord;
@@ -745,6 +797,7 @@ describe("decoded attack-damage spell profile boundaries", () => {
     ...acidArrowBoundaryCases(),
     scorchingRayBoundaryCase(),
     chromaticOrbBoundaryCase(),
+    chromaticOrbLegacyOriginBoundaryCase(),
     ...iceKnifeCases.rejected,
   ];
   for (const boundaryCase of boundaryCases) {
@@ -758,6 +811,25 @@ describe("decoded attack-damage spell profile boundaries", () => {
       expectRejectedBoundary(boundaryCase, "warlock");
     });
   }
+
+  test("Chromatic Orb's chained evaluator adds four dice at slot 5", () => {
+    const source = spellAdmissionSource(spellRecord("chromatic_orb"));
+    const result = chainedSpellAttackDamageProfile.admitMechanics(
+      mechanicsSource(source),
+    );
+    expect(result.tag).toBe("supported");
+    if (result.tag !== "supported")
+      throw new Error("Expected Chromatic Orb admission.");
+    const invocations = result.admitted.admit(
+      battleSpellExecutionSourceFromAdmission(source),
+      contextFor(source.castingSource),
+    );
+    expect(invocations).toHaveLength(1);
+    expect(invocations[0]).toMatchObject({
+      procedure: "chainedSpellAttackDamage",
+      damage: { expr: { dice: 7, dieSize: 8 } },
+    });
+  });
 
   test("admits a decoded direct primary-target emanation shape", () => {
     expectAttackBurstActionSpell(iceKnifeCases.admittedDirectEmanation);

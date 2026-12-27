@@ -1019,6 +1019,13 @@ export const LinkedDamageSchema = Schema.Struct({
   scale: Schema.Literals(["full", "half"]),
 });
 
+/**
+ * Level where a linear amount's base applies. For slot scaling in a spell
+ * record, this is the spell's own level, not the first increased slot level.
+ * Other contexts retain the origin of their corresponding scale.
+ */
+const LinearScalingOriginSchema = Schema.Finite;
+
 export const DiceAmountSchema = Schema.suspend(() =>
   Schema.Union([
     Schema.Struct({
@@ -1036,7 +1043,7 @@ export const DiceAmountSchema = Schema.suspend(() =>
       axis: LevelAxisSchema,
       base: DiceExprSchema,
       perLevel: DiceExprDeltaSchema,
-      startingAtLevel: Schema.Finite,
+      startingAtLevel: LinearScalingOriginSchema,
     }),
     Schema.Struct({
       kind: Schema.Literal("threshold_tiers_exploding_max_die"),

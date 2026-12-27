@@ -815,7 +815,7 @@ function scalarBuffTemporaryHitPointLinearAmountIsSupported(
   spellLevel: SpellLevel,
 ): boolean {
   if (amount.axis !== "slot") return false;
-  if (amount.startingAtLevel !== spellLevel + 1) return false;
+  if (amount.startingAtLevel !== spellLevel) return false;
   if (amount.base.spellcastingMod === true) return false;
   if (amount.base.abilityModifier !== undefined) return false;
   return amount.perLevel.dieSize === undefined;
@@ -1795,7 +1795,7 @@ function scalarBuffTemporaryHitPointExpr(
   return Match.value(amount).pipe(
     Match.when({ kind: "fixed" }, ({ expr }) => expr),
     Match.when({ kind: "linear" }, (linear) => {
-      const slotDelta = Math.max(0, slotLevel - linear.startingAtLevel + 1);
+      const slotDelta = Math.max(0, slotLevel - linear.startingAtLevel);
       return {
         dice: linear.baseDice + linear.perLevelDice * slotDelta,
         dieSize: linear.baseDieSize,

@@ -40,7 +40,7 @@ let falseLife =
                           , axis = "slot"
                           , base = { dice = 2, dieSize = 4, flat = 4 }
                           , perLevel = { flat = 5 }
-                          , startingAtLevel = 2
+                          , startingAtLevel = 1
                           }
                       }
                     ]

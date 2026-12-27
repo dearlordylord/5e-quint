@@ -218,7 +218,6 @@ function admitChainedSpellAttackDamage(
       if (Number(slot.spellLevel) < facts.level) return [];
       const damageExpr = chainedSpellAttackDamageAmountExpr(
         facts.damageAmount,
-        facts.level,
         slot.spellLevel,
       );
       return [
@@ -345,7 +344,7 @@ function chainedSpellAttackDamageStartingLevelIsSupported(
   >,
   spellLevel: SpellLevel,
 ): boolean {
-  return [spellLevel, spellLevel + 1].includes(amount.startingAtLevel);
+  return amount.startingAtLevel === spellLevel;
 }
 
 function chainedSpellAttackDamageDiceExprProjection(
@@ -429,15 +428,10 @@ function sameChainedDiceExprDelta(
 
 function chainedSpellAttackDamageAmountExpr(
   amount: ChainedSpellAttackDamageAmount,
-  spellLevel: SpellLevel,
   slotLevel: SpellSlotLevel,
 ): DiceExpr {
   if (amount.kind === "fixed") return amount.expr;
-  const firstIncreasedSlot = amount.startingAtLevel === spellLevel + 1;
-  const slotDelta = Math.max(
-    0,
-    Number(slotLevel) - amount.startingAtLevel + (firstIncreasedSlot ? 1 : 0),
-  );
+  const slotDelta = Math.max(0, Number(slotLevel) - amount.startingAtLevel);
   return {
     dice: amount.base.dice + (amount.perLevel?.dice ?? 0) * slotDelta,
     dieSize: amount.base.dieSize,

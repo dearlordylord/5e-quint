@@ -542,13 +542,21 @@ type ThresholdTiers<Value, Side extends "Type" | "Encoded"> = {
     }>;
   };
 }[ScalingAxis];
+/**
+ * Origin of a linear scale. In a spell's slot axis this is the spell's own
+ * level; it is neither a caster class level nor the first increased slot.
+ */
+type LinearScalingOrigin<
+  Axis extends ScalingAxis,
+  Side extends "Type" | "Encoded",
+> = ScalingLevel<Axis, Side>;
 type LinearPerLevel<Base, Delta, Side extends "Type" | "Encoded"> = {
   [Axis in ScalingAxis]: {
     readonly kind: "linear_per_level";
     readonly axis: Axis;
     readonly base: Base;
     readonly perLevel: Delta;
-    readonly startingAtLevel: ScalingLevel<Axis, Side>;
+    readonly startingAtLevel: LinearScalingOrigin<Axis, Side>;
   };
 }[ScalingAxis];
 
@@ -9330,6 +9338,11 @@ type SpellRecordSchemaFields = {
   readonly name: typeof SpellRecordNameSchema;
   readonly provenance: typeof ProvenanceSchema;
   readonly kind: Schema.Literal<"spell">;
+  /**
+   * Every nested linear_per_level amount on the slot axis starts at this
+   * spell's own level. Its base applies there; each higher slot adds perLevel
+   * once per level above it. Spell admission checks the parent-level equality.
+   */
   readonly mechanics: typeof SpellMechanicsSchema;
 };
 

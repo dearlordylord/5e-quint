@@ -107,8 +107,7 @@ function isSlotScalingDamageInput(
     isSlotLinearDamageAmount(input.amount) &&
     input.spellLevel !== undefined &&
     input.slotLevel !== undefined &&
-    (input.amount.startingAtLevel === input.spellLevel ||
-      input.amount.startingAtLevel === input.spellLevel + 1)
+    input.amount.startingAtLevel === input.spellLevel
   );
 }
 
@@ -141,12 +140,9 @@ export function slotLinearDamageAmountExpr(input: {
   readonly slotLevel: SpellSlotLevel;
 }): DiceExpr {
   const { amount } = input;
-  const firstIncreasedSlot = amount.startingAtLevel === input.spellLevel + 1;
   const slotDelta = Math.max(
     0,
-    Number(input.slotLevel) -
-      amount.startingAtLevel +
-      (firstIncreasedSlot ? 1 : 0),
+    Number(input.slotLevel) - amount.startingAtLevel,
   );
   return {
     dice: amount.base.dice + (amount.perLevel?.dice ?? 0) * slotDelta,
