@@ -893,6 +893,7 @@ const EXECUTION_IDENTITY_COLLISION_EXEMPTIONS = [
     "dispelledSpellCreatedDarknessMaxSpellLevel",
     "endsSpellCreatedDarkness",
     "isSupportedEndOfDarkness",
+    "spellCreatedDarknessDispelledUpTo",
     "spellCreatedDarknessEffects",
     "spellCreatedDarknessIsDispelledAt",
     "spellCreatedDarknessOverlapChoices",
