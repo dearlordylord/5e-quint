@@ -38,7 +38,6 @@ import {
   spellAdmissionSource,
   spellRecord,
 } from "./unit-profile-admission-spell-record.test-support.ts";
-import { combatantId } from "./unit-profile-admission.test-support.ts";
 import {
   findSteedUnitId,
   steedId,
@@ -47,7 +46,6 @@ import {
   SPELL_ATTACK_BONUS,
   type Placement,
   steedBattle,
-  answered,
   settled,
   castSteed,
   withSteed,

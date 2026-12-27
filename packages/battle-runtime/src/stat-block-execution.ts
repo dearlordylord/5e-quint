@@ -39,29 +39,18 @@ import {
 } from "./stat-block-execution-allocation.ts";
 import {
   NonNegativeInteger,
-  ResourceCount,
   abilityScoreToMod,
-  resourceCount,
   type DamageType,
-  type PositiveInteger,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 import { Brand, Match, Result } from "effect";
-import type { StatBlockProcedureResourceOrdinal } from "@dnd/surface/surface/stat-block-types";
-import { type SupportedStatBlockBonusActionStandardAction } from "./battle-reducer/battle-runtime-protocol.ts";
 import type { BattleStatBlockCombatantSource } from "./stat-block-combatant-admission.ts";
 import type { BattleDruidWildShapeKnownFormRuntime } from "./druid-wild-shape-known-form-runtime.ts";
-import { mapReadonlyNonEmptyArray } from "./readonly-non-empty-array.ts";
 import {
   type BattleEffectExecutionRef,
-  type BattleStatBlockProcedureExecutionRef,
   type BattleId,
-  BattleResourcePoolExecutionRef,
   BattleStatBlockExecutionScopeRef,
   battleStatBlockProcedureExecutionRef,
-  battleResourcePoolExecutionRef,
-  battleExecutionScopeOrdinal,
-  battleStatBlockExecutionScopeRef,
   battleStatBlockExecutionScopeRefBelongsToBattle,
   battleStatBlockExecutionScopeRefBelongsToCombatant,
   type BattleExecutionScopeOrdinal,
@@ -74,15 +63,9 @@ import {
   type BattleStatBlockClosedResourceGraph,
   type BattleStatBlockExecutionSource,
   type BattleStatBlockRuntimeProcedure,
-  type BattleStatBlockRuntimeThrownGear,
-  type BattleStatBlockRuntimeResource,
-  type StatBlockMultipleHeadsState,
-  type BattleStatBlockRuntimeSpellcastingGroup,
-  type StatBlockSpellcastingGroup,
   type StatBlockExecutionState,
   type StatBlockExecutionAdmission,
   type StatBlockExecutionSnapshot,
-  type StatBlockProcedureBinding,
   type StatBlockProcedureBindingSnapshot,
   type StatBlockResourcePoolState,
 } from "./stat-block-execution-state.ts";
