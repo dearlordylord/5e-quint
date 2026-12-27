@@ -74735,6 +74735,7 @@
         "status": "played",
         "testPaths": [
           "packages/mcp/src/cleric-divine-spark-play.test.ts",
+          "packages/mcp/src/find-steed-played.test.ts",
           "packages/mcp/src/mcp-rest-choice-resistances.test.ts",
           "packages/mcp/src/released-spell-rebuke-play.test.ts"
         ]
