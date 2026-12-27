@@ -11,11 +11,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "e284de9b0b1ed17fd2723dd5e040d8a4c3aa80c1a479c7dd1a61c3bb183a0281"
+        "sha256": "f8ccf1dbdf3c36328906e996cd6890258c55b68691399ee609a1da0ab282e0d9"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "a055f110f2873e6cb9efdb806e3aeee0ef302feb8fcd84699dca4ff1161deaf0"
+        "sha256": "b8dab95e722081abecd4364c6f824be177eb7331719d9192c58c2237121136a4"
       }
     ]
   },
@@ -535,6 +535,7 @@
     "packages/battle-runtime/battle-runtime-shield-reaction-decision.qnt",
     "packages/battle-runtime/battle-runtime-sleep-hideous-laughter.qnt",
     "packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.qnt",
+    "packages/battle-runtime/battle-runtime-sleet-storm-battle.qnt",
     "packages/battle-runtime/battle-runtime-spawned-companion-lifecycle.qnt",
     "packages/battle-runtime/battle-runtime-spell-attack-facts.qnt",
     "packages/battle-runtime/battle-runtime-spell-attack-roll-and-visibility-facts.qnt",
@@ -543,6 +544,7 @@
     "packages/battle-runtime/battle-runtime-spell-cast-resources.qnt",
     "packages/battle-runtime/battle-runtime-spell-slot-classification.qnt",
     "packages/battle-runtime/battle-runtime-spike-growth-movement-hazard.qnt",
+    "packages/battle-runtime/battle-runtime-standing-area-turn.qnt",
     "packages/battle-runtime/battle-runtime-target-action-effect-early-end.qnt",
     "packages/battle-runtime/battle-runtime-temporary-ability-check-roll-mode.qnt",
     "packages/battle-runtime/battle-runtime-thaumaturgy.qnt",
@@ -555,6 +557,7 @@
     "packages/battle-runtime/battle-runtime-weapon-hit-spell-riders.qnt",
     "packages/battle-runtime/battle-runtime-weapon-hit-turn-effects.qnt",
     "packages/battle-runtime/battle-runtime-weapon-shield-reaction-resolution.qnt",
+    "packages/battle-runtime/battle-runtime-web-battle.qnt",
     "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt",
     "packages/battle-runtime/src/active-effect/creature-type-protection.ts",
     "packages/battle-runtime/src/active-effect/types.ts",
@@ -925,13 +928,13 @@
   "qntOwnerAccounting": {
     "unit": "Unique qntOwners resolved through qnt-owner-roles.jsonl; semantic-core is the only QNT authority class.",
     "counts": {
-      "semanticCore": 155,
+      "semanticCore": 158,
       "bridge": 4,
       "mbtFixture": 1,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 172
+      "totalResolvedOwnerPaths": 175
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -1039,6 +1042,7 @@
       "packages/battle-runtime/battle-runtime-shield-reaction-decision.qnt",
       "packages/battle-runtime/battle-runtime-sleep-hideous-laughter.qnt",
       "packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.qnt",
+      "packages/battle-runtime/battle-runtime-sleet-storm-battle.qnt",
       "packages/battle-runtime/battle-runtime-spawned-companion-lifecycle.qnt",
       "packages/battle-runtime/battle-runtime-spell-attack-facts.qnt",
       "packages/battle-runtime/battle-runtime-spell-attack-roll-and-visibility-facts.qnt",
@@ -1047,6 +1051,7 @@
       "packages/battle-runtime/battle-runtime-spell-cast-resources.qnt",
       "packages/battle-runtime/battle-runtime-spell-slot-classification.qnt",
       "packages/battle-runtime/battle-runtime-spike-growth-movement-hazard.qnt",
+      "packages/battle-runtime/battle-runtime-standing-area-turn.qnt",
       "packages/battle-runtime/battle-runtime-target-action-effect-early-end.qnt",
       "packages/battle-runtime/battle-runtime-temporary-ability-check-roll-mode.qnt",
       "packages/battle-runtime/battle-runtime-thaumaturgy.qnt",
@@ -1059,6 +1064,7 @@
       "packages/battle-runtime/battle-runtime-weapon-hit-spell-riders.qnt",
       "packages/battle-runtime/battle-runtime-weapon-hit-turn-effects.qnt",
       "packages/battle-runtime/battle-runtime-weapon-shield-reaction-resolution.qnt",
+      "packages/battle-runtime/battle-runtime-web-battle.qnt",
       "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt",
       "packages/shared-algebras/proofs/rule-core/composite-target-buff-core.qnt",
       "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt",
@@ -1162,7 +1168,7 @@
   ],
   "pathCounts": {
     "obligationCount": 78,
-    "sourceOrPure": 315,
+    "sourceOrPure": 318,
     "parityOrFixture": 136,
     "qntFixtureSpec": 36,
     "deferredLaterIssue": 2

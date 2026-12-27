@@ -21683,6 +21683,7 @@
             "profileId": "spell.invocation-web-restraint-hazard",
             "profileKind": "spell-invocation",
             "qntOwners": [
+              "packages/battle-runtime/battle-runtime-web-battle.qnt",
               "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt"
             ]
           }

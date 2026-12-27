@@ -169,6 +169,6 @@ The shared procedure decides whether the hit stands. On a hit it calls the suppl
 
 ### Where should we resume?
 
-Check whether the enclosing Surface constructs already determine **dependency, timing and lifetime** in both spells. Try deriving the reference once for Trace and execution before adding Dhall syntax. A common typed representation remains a hypothesis.
+The [linked experiment](README.md#what-survives-the-leap-to-f) kept the Orb choice in the casting and asked for Elementals on each qualifying hit. The interpreters supplied those scopes explicitly. A common representation for Trace and execution remains an option if both need to recover the same relationship.
 
-Then sketch the Core procedures for Orb, [nested Counterspell](README.md#nested-counterspell) and Brutal Strike with Topple and a Reaction. Look for the first point where one procedure must know another's internals. Compare restoration mechanisms against those procedures. The scratch probes described here were outside the repository. Their recorded observations are evidence for the narrow cases above, without a reproducible product test.
+The [next proposed test](README.md#where-should-implementation-start) is Brutal Strike and Shield in the reducer. Topple remains a separate test of independent rules on one attack. The scratch probes described here ran outside the repository. Their results cover the examples shown here.
