@@ -165,6 +165,26 @@ A test procedure read AC, let the target cast Shield, then read AC again. Both l
 
 The [experiment](migration.md#phase-1-procedure-review) recovered 10 then 15 by reading the original attack state until the response returned and the current state afterward. That fix covers one window. More generally, a reconstructed read must see the world at the point in play when the procedure made it. A rule should be able to keep the first value and ask for the second without teaching Runtime which locals to save.
 
+### What does a procedure need to yield?
+
+In the [standalone Core comparison](https://github.com/dearlordylord/5e-quint/issues/1690), both candidates asked twice for the same dice. One procedure applied the sum once. Another applied the first hit, consumed a ward, read the new HP and then asked for the second roll. The same execution loop handled both orders. The restriction to one pending damage calculation came from the spell adapter we had built.
+
+Giving every procedure the whole mutable world made it easy to add a rule. It also let a child spend its parent's resources or ask a question as the parent. We kept the small generator loop and gave each procedure explicit operations instead. For example, a child can receive a die bound to its caller's chosen role and permission to damage the target. The parent alone can heal the caster.
+
+```ts
+function* echoChild(child: Strike): Core<number> {
+  const first = yield* child.d6();
+  const second = yield* child.d6();
+  return child.damage(Math.min(first, second));
+}
+```
+
+This synthetic procedure can apply damage synchronously because the fixture needs no more input to do so. A damage procedure that needs a save can itself ask the table and return damage dealt. The rule that knows when to ask owns that decision.
+
+A separate test put a damage call in a `finally` block around the first roll. Throwing to signal a missing answer ran the block while the table still owed the roll. Both implementations finished at 29 HP. Only the generator preserved the initial 30 HP and the ward while waiting. That finding favors explicit suspension independently of how we limit authority.
+
+The experiment used trusted deterministic rules and rebuilt an isolated world from accepted answers. It did not establish a production history format. The prototype question IDs exposed the answer prefix. The types still allowed repeated use of a granted operation and swapping two grants of the same shape.
+
 ## Why does the engine reject an answer to its own question?
 
 A creature fails its [Wisdom saving throw][rule-saving-throw] against [Command: Flee][rule-command]. It must spend its next turn moving away from the caster by the fastest available means. The table decides how the creature flees and moves it.

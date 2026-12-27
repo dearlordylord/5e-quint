@@ -4,7 +4,7 @@
 
 ## Current frontier
 
-**Phase 1 stays in isolated comparison.** The [integrated experiment](#phase-1-procedure-review) on `79820ff94c` restored layer checks and ran one paid hit on both live and restored paths. The adapter still accepts only one damage question. [#1682](https://github.com/dearlordylord/5e-quint/issues/1682) must distinguish two identical requests within one call before [MCP and MBT verification](https://github.com/dearlordylord/5e-quint/issues/1677).
+**Phase 1 stays in isolated comparison.** The [standalone comparison](#phase-1-core-comparison) handled repeated questions and effects outside the existing adapter. [#1682](https://github.com/dearlordylord/5e-quint/issues/1682) still needs a real transaction that can pause at the second question. [MCP and MBT verification](https://github.com/dearlordylord/5e-quint/issues/1677) remains deferred.
 
 Both initial cast entries and the readied release still use the existing implementation in production. The experimental crossings exist only in tests. Remove each adapter when both sides use the same call protocol. Compare against current master and record the decision in [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) before switching. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) remains proposed. [ADR 0009](../../adr/0009-battle-continuation-checkpoints-and-frontiers.md) and [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md) govern the current engine.
 
@@ -139,3 +139,9 @@ The candidate rebuilt the entire transaction prefix for every live answer. It ke
 The next experiment dispatched the operations the procedure requested. The waiting call carried its own binding. Saving removed the callbacks and retained the chosen route. Restoration rebuilt the binding from accepted operations. A missing binding rejected the reply. Two branches from one paid hit could independently accept Shield and decline it.
 
 A [test with two defense reads](README.md#which-world-does-a-reconstructed-call-read) exposed a lost local value. Another test asked twice for identical damage dice. The adapter refused the second request before applying damage. The next test must reach that second question, restore there, reject a stale first answer and accept a fresh answer with the same dice. Use a test procedure to vary question order without changing the driver or adding a rule to the spell.
+
+### Phase 1 Core comparison
+
+**[Standalone experiments](https://github.com/dearlordylord/5e-quint/issues/1690), based on `79820ff94c`. Continue with a narrow integration test.** Each author added the same previously unseen procedure to the other design. Both passed. The generator variant reused the existing operations. The other needed a new combination of grants because healing was available only after a particular spell's response.
+
+The [combined design](README.md#what-does-a-procedure-need-to-yield) preserved the generator loop and bound grants outside the procedure. Four finite scenarios covered 214 pending prefixes and 2,795 completed paths. These include a simplified paid hit and synthetic procedures. The next test should keep the rule unchanged while replacing the standalone question adapter with a real transaction boundary. Verify that only the current occurrence can accept a reply after a detached restore. Stop if the procedure has to count previous answers or the adapter needs to know the rule's order.
