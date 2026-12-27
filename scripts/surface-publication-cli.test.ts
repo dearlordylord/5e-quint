@@ -39,24 +39,61 @@ function launch(
   args: readonly string[],
   env: NodeJS.ProcessEnv,
 ) {
+  const wallOrigin = new Date().toISOString();
+  const origin = performance.now();
+  const elapsed = () => performance.now() - origin;
+  const spawnCallAtMs = elapsed();
   const child = spawn(executable, args, {
     env,
     stdio: ["ignore", "pipe", "pipe"],
     timeout: 100_000,
+  });
+  let spawnAtMs: number | null = null;
+  let firstStderrAtMs: number | null = null;
+  let lastStderrAtMs: number | null = null;
+  let exit: {
+    readonly atMs: number;
+    readonly code: number | null;
+    readonly signal: NodeJS.Signals | null;
+  } | null = null;
+  child.once("spawn", () => {
+    spawnAtMs = elapsed();
+  });
+  child.once("exit", (code, signal) => {
+    exit = { atMs: elapsed(), code, signal };
+  });
+  const observe = (closeAtMs: number) => ({
+    wallOrigin,
+    spawnCallAtMs,
+    spawnAtMs,
+    firstStderrAtMs,
+    lastStderrAtMs,
+    exit,
+    closeAtMs,
+    killed: child.killed,
+    pid: child.pid,
+    executable,
+    argv: [...args],
+    parentNode: process.version,
+    parentExecutable: process.execPath,
   });
   const stdout: string[] = [];
   const stderr: string[] = [];
   child.stdout
     .setEncoding("utf8")
     .on("data", (chunk: string) => stdout.push(chunk));
-  child.stderr
-    .setEncoding("utf8")
-    .on("data", (chunk: string) => stderr.push(chunk));
+  child.stderr.setEncoding("utf8").on("data", (chunk: string) => {
+    const atMs = elapsed();
+    firstStderrAtMs ??= atMs;
+    lastStderrAtMs = atMs;
+    stderr.push(chunk);
+  });
   type Outcome = {
     readonly code: number | null;
     readonly signal: NodeJS.Signals | null;
     readonly stdout: string;
     readonly stderr: string;
+    readonly observation: ReturnType<typeof observe>;
   };
   const result = new Promise<Outcome>((resolve, reject) => {
     child.once("error", reject);
@@ -66,6 +103,7 @@ function launch(
         signal,
         stdout: stdout.join(""),
         stderr: stderr.join(""),
+        observation: observe(elapsed()),
       }),
     );
   });
@@ -107,6 +145,10 @@ function tree(path: string): unknown {
 async function expectCheckFailure(parent: string, diagnostic: object) {
   const before = tree(parent);
   const result = await cli("check", parent).result;
+  console.error(
+    "[surface-publication-cli-observation]",
+    JSON.stringify(result),
+  );
   expect(result.code, result.stderr).toBe(1);
   expect(result.stdout).toBe("");
   expect(JSON.parse(result.stderr)).toMatchObject(diagnostic);
