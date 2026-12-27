@@ -257,5 +257,31 @@ export default defineConfig({
         "no-magic-numbers": "off",
       },
     },
+    {
+      files: [
+        "packages/battle-runtime/src/battle-reducer/attack-outcome-codecs.ts",
+      ],
+      rules: {
+        "typescript/no-empty-object-type": [
+          "error",
+          {
+            allowWithName:
+              "^(Weapon|NonWeapon)?AttackOutcome(Facet|TriggerExecution)FieldSchemas$",
+          },
+        ],
+      },
+    },
+    {
+      files: ["packages/surface/src/surface/schema-spell.ts"],
+      rules: {
+        "typescript/no-empty-object-type": [
+          "error",
+          {
+            allowWithName:
+              "^(CreatureStatBlockProjectionFieldSchemas|(CreatureAttack|AuthoredProcedure)EffectAtomSchema)$",
+          },
+        ],
+      },
+    },
   ],
 });
