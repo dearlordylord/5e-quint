@@ -2,6 +2,7 @@ import {
   canSpendAction,
   spendAction,
 } from "@dnd/shared-algebras/action-economy-algebra";
+import { battleAfterCreatureWasLifted } from "./mounted-combat.ts";
 import * as Result from "effect/Result";
 import {
   spellActiveEffectForExecutionRef,
@@ -22,7 +23,7 @@ import {
   updateControlledVerticalSuspensionAltitude,
 } from "./controlled-vertical-suspension.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
-import { invalidResult } from "./result-helpers.ts";
+import { invalidResult, resolvedResult } from "./result-helpers.ts";
 import { applySelfTransformationModeEffect } from "./spells-active-effects.ts";
 import { spellProcedureBoundToActiveEffect } from "./spell-active-effect-binding.ts";
 
@@ -247,11 +248,13 @@ export function resolveControlledVerticalSuspensionAltitudeControlCommand(
     sourceProcedureRef: effect.sourceProcedureRef,
     change: fill.value,
   });
-  return {
-    tag: "resolved",
-    state: nextState,
-    snapshot: snapshotBattle(nextState),
-  };
+  return resolvedResult(
+    battleAfterCreatureWasLifted(
+      nextState,
+      input.subject.actorId,
+      input.subject.targetId,
+    ),
+  );
 }
 
 export function resolveReplaceSelfTransformationModeCommand(

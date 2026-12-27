@@ -290,4 +290,4 @@
 {"profileId":"unit-feature.magic-action-restore-or-save-damage","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.giant-ancestry-after-hit","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.giant-ancestry-damage-taken","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
-{"profileId":"spell.invocation-creature-summoning","obligationIds":["BATTLE.SPELL.CREATURE_SUMMONING"]}
+{"profileId":"spell.invocation-creature-summoning","obligationIds":["BATTLE.SPELL.CREATURE_SUMMONING","BATTLE.MOVEMENT.MOUNTED_COMBAT"]}

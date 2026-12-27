@@ -2888,6 +2888,12 @@ export type BattleTargetSpatialFact =
       readonly actorId: CombatantId;
       readonly targetId: CombatantId;
     }
+  /** The rider is within 5 feet of the creature it mounts (`targetId`). */
+  | {
+      readonly kind: "mountWithin5Feet";
+      readonly actorId: CombatantId;
+      readonly targetId: CombatantId;
+    }
   | {
       readonly kind: "stagedConditionShakeAwakeActorWithin5Feet";
       readonly actorId: CombatantId;
@@ -3183,6 +3189,8 @@ export type BattleResolvedMovement = {
   readonly movementCostFeet: MovementFeet;
   /** The whole path is crawled, the only one a Prone mover can take. */
   readonly crawled?: true;
+  /** The creatures the mover's grapples drag along. */
+  readonly draggedCreatureIds?: ReadonlyNonEmptyArray<CombatantId>;
   readonly provokedOpportunityAttacks: readonly BattleOpportunityAttackThreat[];
   readonly spendsTurnMovement: boolean;
   readonly acrobaticMovement?: BattleAcrobaticMovementFact;
@@ -5801,6 +5809,32 @@ export type BattleCreatureSummoning = {
   readonly formOrdinal: PositiveIntegerType;
   readonly spellCombiningKey: SpellCombiningKey;
   readonly departure: SummonedCreatureDeparture;
+  readonly mountOfSummoner: boolean;
+};
+
+/**
+ * The mount a creature rides, and what the saves against falling off it have
+ * settled: a Prone condition asks for one save, not for one after another.
+ */
+export type BattleRiding = {
+  readonly mountId: CombatantId;
+  readonly riderProneSettled: boolean;
+  readonly mountProneSettled: boolean;
+  /** Something moved the mount against its will since the last save. */
+  readonly mountMoved: boolean;
+};
+
+/**
+ * What a controlled mount has of its turn, which it takes on its rider's
+ * (SRD 5.2.1 "Controlling a Mount"). It stays until the mount's own place in
+ * the Initiative order has passed, where a mount that used it does nothing
+ * more (ASSUMPTIONS.md A213).
+ */
+export type BattleTurnAsMount = {
+  readonly used: boolean;
+  readonly actionTaken: boolean;
+  readonly dashMovementBonusFeet: MovementFeet;
+  readonly disengaged: boolean;
 };
 
 type BattleCreatureStateCommon = {
@@ -5833,6 +5867,9 @@ type BattleCreatureStateCommon = {
   readonly onAnotherPlane?: true;
   /** The spell that brought the creature into the battle, if one did. */
   readonly summoning?: BattleCreatureSummoning;
+  /** The mount the creature is on, if any. */
+  readonly riding?: BattleRiding;
+  readonly turnAsMount?: BattleTurnAsMount;
   /**
    * The lights the table last reported the creature in, of those its traits
    * name (Sunlight Sensitivity). Absent while it is in none.
@@ -7138,6 +7175,18 @@ export type BattleAttachedMonsterReachFactsHole = {
   readonly attachedMonsterReachRequest: Extract<
     BattleTargetSpatialFact,
     { readonly kind: "monsterDetacherWithin5Feet" }
+  >;
+};
+/** Asks the table whether a creature is close enough to its mount to mount it. */
+export type BattleMountReachFactsHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "targetSpatialFacts";
+  readonly label: string;
+  readonly requiresTableSpatialFact: true;
+  readonly mountReachRequest: Extract<
+    BattleTargetSpatialFact,
+    { readonly kind: "mountWithin5Feet" }
   >;
 };
 /**
@@ -10628,6 +10677,7 @@ export type BattleHole =
   | BattleTurnConstraintSomaticSpellFailureOutcomeHole
   | BattleLinkedEffectSeparationFactsHole
   | BattleAttachedMonsterReachFactsHole
+  | BattleMountReachFactsHole
   | BattleNoSpellLeapTargetFactsHole
   | BattleUnitFeatureSphereFactsHole
   | BattleOngoingFeatureSizeChangeSpaceFactsHole
@@ -12089,6 +12139,8 @@ type BattleCreatureSnapshotCommon = {
   readonly combatantId: CombatantId;
   /** Whose spell brought the creature into the battle, if one did. */
   readonly summonerId?: CombatantId;
+  /** The mount the creature rides, if any. */
+  readonly mountId?: CombatantId;
   readonly initiative: InitiativeScore;
   readonly hp: Hp;
   readonly maxHp: Hp;

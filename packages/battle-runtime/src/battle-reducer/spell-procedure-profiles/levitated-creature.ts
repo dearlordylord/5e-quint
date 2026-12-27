@@ -1,4 +1,5 @@
 import { leveledSpellInvocationOptions } from "./profile.ts";
+import { battleAfterCreatureWasLifted } from "../mounted-combat.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 
 import { openReactionThenResolveWillingTargetSave } from "../willing-target-save-gate.ts";
@@ -931,13 +932,17 @@ function resolveControlledVerticalSuspension(
       : spellRequiresConcentration(input.invocation)
         ? breakBattleConcentration(input.input.state, input.actorId)
         : input.input.state;
-  const effected = applyControlledVerticalSuspensionSpellEffect(
-    concentrationBase,
+  const effected = battleAfterCreatureWasLifted(
+    applyControlledVerticalSuspensionSpellEffect(
+      concentrationBase,
+      input.actorId,
+      [target.combatantId],
+      input.invocation,
+      input.fillSet.controlledVerticalSuspensionInitialRiseFeet,
+      input.input.subject.procedureRef,
+    ),
     input.actorId,
-    [target.combatantId],
-    input.invocation,
-    input.fillSet.controlledVerticalSuspensionInitialRiseFeet,
-    input.input.subject.procedureRef,
+    target.combatantId,
   );
   if (input.storedGlyphRelease !== undefined) {
     return resolvedResult(effected);

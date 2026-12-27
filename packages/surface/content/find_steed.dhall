@@ -12,7 +12,6 @@
 -- * Only while you have the Incapacitated condition does it take its
 --   turn immediately after yours and act independently. `turnOrder`
 --   and `defaultBehavior` have no condition.
--- * It is a controlled mount while you ride it.
 -- * Fell Glare, Fey Step and Healing Touch, the Bonus Action of each
 --   creature type, with their recharge after a Long Rest.
 
@@ -127,6 +126,7 @@ let findSteed =
                     }
                   ]
               }
+          , mount = { controlledWhileRiddenBy = "caster" }
           , control =
               { initiative = "shared_with_caster"
               , commandCost = { kind = "no_action_required" }

@@ -143,6 +143,12 @@ const CANCELLABLE_COMMANDS = {
   detachFromCreature: true,
   directionalPersistentAreaDirectionChange: true,
   dropProne: true,
+  mountCreature: true,
+  dismount: true,
+  moveMount: true,
+  directMount: true,
+  standMountFromProne: true,
+  saveToStayMounted: false,
   endConcentration: true,
   endOngoingFeature: true,
   escapeGrappleWithMovement: true,
@@ -233,6 +239,7 @@ const CREATURE_FIELDS = {
   actorId: "own",
   companionId: "own",
   familiarId: "own",
+  mountId: "own",
   targetId: "target",
 } as const satisfies Record<CreatureFieldOf<CancellableAct>, "own" | "target">;
 

@@ -1426,6 +1426,12 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   standFromProne: "Stand",
   detachFromCreature: "Detach",
   dropProne: "Drop Prone",
+  mountCreature: "Mount",
+  dismount: "Dismount",
+  moveMount: "Move Mount",
+  directMount: "Direct Mount",
+  standMountFromProne: "Stand Mount Up",
+  saveToStayMounted: "Stay Mounted Saving Throw",
   escapeGrappleWithMovement: "Escape Grapple with Movement",
   interactWithObject: "Interact with an Object",
   pickUpHeldWeapon: "Pick Up Weapon",
@@ -1497,9 +1503,10 @@ function intrinsicActPresentationLabel(
         ? `${INTRINSIC_ACTION_LABELS.escapeGrapple} (${ESCAPE_GRAPPLE_SKILL_NAMES[value.skill]})`
         : INTRINSIC_ACTION_LABELS[value.action],
     ),
-    byTag(
-      "runtimeCommand",
-      (value) => INTRINSIC_RUNTIME_COMMAND_LABELS[value.command],
+    byTag("runtimeCommand", (value) =>
+      value.command === "directMount"
+        ? `${INTRINSIC_RUNTIME_COMMAND_LABELS.directMount}: ${INTRINSIC_ACTION_LABELS[value.mountAction]}`
+        : INTRINSIC_RUNTIME_COMMAND_LABELS[value.command],
     ),
     byTag("bonusAction", (value) =>
       value.action === "offHandAttack"

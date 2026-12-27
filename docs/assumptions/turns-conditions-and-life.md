@@ -61,10 +61,24 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 
 **Assumption:** A creature that a spell brings into the battle on its caster's Initiative count (Find Steed) takes its turn directly after its caster's, ahead of any other creature with that count, and has a whole turn from the round it appears in.
 
-- **Unridden steed:** It acts as its Stat Block says, and the table chooses what it does, also while its caster is Incapacitated.
+- **Unridden steed:** It acts as its Stat Block says, and the table chooses what it does, also while its caster is Incapacitated. A213 says what a ridden one does.
 - **Leaving:** The steed leaves the battle at 0 Hit Points or when its caster dies; killed on its own turn, that turn is over. One that an attack knocks out has 1 Hit Point and stays, and so does the steed of a caster at 0 Hit Points who isn't dead. What it wore or carried lies where the table says.
 
 **Rules basis / gap:** `spells.md`, "Find Steed" says that the steed "shares your Initiative count", and that it "takes its turn immediately after yours" while its caster is Incapacitated, but not in what order the two act otherwise; `playing-the-game.md`, "Initiative" leaves the order of equal counts to the GM or the players. The model takes the one order the entry names, so that it doesn't change with a condition. The entry also says that the steed "disappears if it drops to 0 Hit Points or if you die", and nothing else ends its stay: the steed of a living caster whom the table takes out of the battle stays, while a familiar goes with its owner.
+
+## A213: Riding the steed of Find Steed
+
+**Assumption:** A caster can ride the steed its Find Steed brought, as a controlled mount, while the steed is at least one size larger than it.
+
+- **One turn a round:** The steed keeps its own place in the Initiative order, directly after its caster's (A211). On its rider's turn it has its own whole movement and one action, Dash, Disengage or Dodge, also on the turn it is mounted. If it has moved or acted then, or is still ridden and controlled when its own place comes, it does nothing more there. A steed whose rider got off without using it, or is Incapacitated, takes its ordinary turn. Its Dodge lasts until its next turn starts.
+- **Mounting and moving:** A Prone rider can't mount or dismount, and neither can one whose Speed is 0. An Incapacitated rider can. A rider doesn't use its own movement while mounted, except to dismount or stand up.
+- **Opportunity Attacks:** When the steed moves, it provokes them and its rider doesn't.
+- **The saving throw:** The rider makes one DC 10 Dexterity saving throw once the act that caused it is over, also when several causes came together. It is due when the steed is pushed, pulled or lifted against its will, or when the rider or the steed is knocked Prone. The steed's own movement doesn't count, also when a spell compels it, nor does a rider that drops Prone by choice or lifts its own steed. A rider that stays on keeps the Prone condition it was given.
+- **Off without a saving throw:** What moves the rider itself, such as a push or a teleport, takes it off its steed without falling, and so does a steed that disappears or is no longer larger than its rider.
+
+**Rules basis / gap:** `playing-the-game.md`, "Controlling a Mount" says that a mount's Initiative "changes to match yours when you mount it" and that it "moves on your turn as you direct it", and `spells.md`, "Find Steed" says that the steed "functions as a controlled mount while you ride it" and "takes its turn immediately after yours" while its caster is Incapacitated. Neither says what is left of the steed's own turn when its rider gets on or off in between. "Falling Off" asks for the saving throw when "an effect is about to move your mount against its will" and when "you're knocked Prone or the mount is". It doesn't say what happens when only the rider is moved or when the mount is gone, nor whether a rider that stays on is still Prone. `rules-glossary.md`, "Opportunity Attacks" spares a creature that is moved "without using its movement, action, Bonus Action, or Reaction". `rules-glossary.md`, "Prone" leaves a Prone creature only crawling and standing up.
+
+**Implementation limit:** Only the steed of Find Steed can be ridden, and only by its caster. The table says whether the steed is within 5 feet, and where a rider lands.
 
 ### Compelled Turns, Restricted Actions, and Banishment
 

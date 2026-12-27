@@ -16508,6 +16508,12 @@
         "joinStatus": "covered",
         "obligations": [
           {
+            "obligationId": "BATTLE.MOVEMENT.MOUNTED_COMBAT",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "A caster rides the steed its spell summoned: mounting and dismounting for half its Speed, directing the mount's movement and its one action, whose turn the mount takes, and the saving throw against falling off"
+          },
+          {
             "obligationId": "BATTLE.SPELL.CREATURE_SUMMONING",
             "runtime": "battle",
             "status": "covered",
@@ -63595,15 +63601,7 @@
           {
             "battleReadinessClosure": {
               "kind": "companion-control-boundary",
-              "owner": "future mounted combat and steed owner",
-              "reason": "Battle has no rider and mount state yet. The steed takes its turn as an unridden creature."
-            },
-            "mechanic": "riding the steed as a controlled mount"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "companion-control-boundary",
-              "owner": "future mounted combat and steed owner",
+              "owner": "future steed owner",
               "reason": "No healing owner shares a spell's healing with a creature beside its target yet."
             },
             "mechanic": "Life Bond, which heals the steed when its caster regains Hit Points from a spell within 5 feet of it"
@@ -63611,7 +63609,7 @@
           {
             "battleReadinessClosure": {
               "kind": "companion-control-boundary",
-              "owner": "future mounted combat and steed owner",
+              "owner": "future steed owner",
               "reason": "The Surface record leaves these actions out, so the steed's Stat Block doesn't offer them."
             },
             "mechanic": "the Bonus Action of each creature type: Fell Glare, Fey Step and Healing Touch, which recharge after a Long Rest"
@@ -63645,7 +63643,8 @@
           "the Otherworldly Steed's Armor Class, Hit Points, Speeds and Slam for the level of the slot and the caster's spell attack modifier",
           "the steed's own turn on its caster's Initiative count, directly after the caster's (ASSUMPTIONS A211)",
           "another casting replaces the steed",
-          "the steed disappears when it drops to 0 Hit Points or its caster dies"
+          "the steed disappears when it drops to 0 Hit Points or its caster dies",
+          "its caster rides the steed as a controlled mount: mounting and dismounting, the steed's movement and its Dash, Disengage or Dodge on the caster's turn, and the saving throw against falling off (ASSUMPTIONS A213)"
         ],
         "tag": "profile-subset-supported"
       },
@@ -63709,7 +63708,8 @@
         "missing": [],
         "status": "played",
         "testPaths": [
-          "packages/mcp/src/find-steed-played.test.ts"
+          "packages/mcp/src/find-steed-played.test.ts",
+          "packages/mcp/src/mounted-combat-played.test.ts"
         ]
       },
       "unitId": "find_steed"

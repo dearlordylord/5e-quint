@@ -23,6 +23,7 @@ function reported(question: Spatial): readonly BattleTargetSpatialFact[] {
 function requested(question: Spatial): readonly BattleTargetSpatialFact[] {
   if ("attachedMonsterReachRequest" in question)
     return [question.attachedMonsterReachRequest];
+  if ("mountReachRequest" in question) return [question.mountReachRequest];
   if ("sphereFactRequest" in question)
     return [{ ...question.sphereFactRequest, targetIds: [] }];
   if ("sizeChangeSpaceRequest" in question)

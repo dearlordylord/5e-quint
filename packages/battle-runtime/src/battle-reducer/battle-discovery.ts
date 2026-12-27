@@ -1,5 +1,11 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_NICK
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-nick
+import { turnHasNoMoveOrAction } from "./compelled-behavior-halt.ts";
+import {
+  fallSaveActs,
+  mountedCombatActs,
+} from "./mounted-combat-procedures.ts";
+import { mountedCombatSubjectIssue } from "./mounted-combat.ts";
 import { isDashAwayConditionEffect } from "./dash-away-condition.ts";
 import {
   battleEmanationAuras,
@@ -330,6 +336,8 @@ function discoverBattleActCandidatesInternal(
   const actorId = currentActorId(state);
   const standaloneAct = discoverStandaloneFrameAct(state, actorId);
   if (standaloneAct !== null) return standaloneAct;
+  const fallSaves = fallSaveActs(state);
+  if (fallSaves.length > 0) return fallSaves;
   if (state.interruptStack.length === 0) {
     if (
       participantTakesNoTurns(state, actorId) &&
@@ -347,7 +355,9 @@ function discoverBattleActCandidatesInternal(
     includeReady,
     battleObserverSenses,
   ).filter(
-    ({ subject }) => awayFromBattlefieldSubjectIssue(state, subject) === null,
+    ({ subject }) =>
+      awayFromBattlefieldSubjectIssue(state, subject) === null &&
+      mountedCombatSubjectIssue(state, subject) === null,
   );
   return actsWithOwedDestructionRolls(state, acts);
 }
@@ -534,12 +544,12 @@ function compelledMovementActs(
   ];
 }
 
-function compelledHaltActs(input: {
+function turnWithoutMoveOrActionActs(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
   readonly acts: BattleActDiscoveryCandidate[];
 }): readonly BattleActDiscoveryCandidate[] | null {
-  if (input.state.currentTurnResources.compelledHalt === null) return null;
+  if (!turnHasNoMoveOrAction(input.state)) return null;
   input.acts.push(
     ...persistentAreaSaveConditionEndTurnActs(input.state, input.actorId),
   );
@@ -838,18 +848,20 @@ function escapeGrappleWithMovementActs(
 }
 
 /**
- * What a creature under a compulsion can do on its turn, or null when none
- * binds it. Off the battlefield, it has nothing to obey one with.
+ * What a creature can do on a turn that a compulsion, or its rider's turn
+ * before it, has left it without a choice, or null when none did. Off the
+ * battlefield, it has nothing to obey one with.
  */
 function compelledTurnActs(
   input: Parameters<typeof compelledBehaviorPendingActs>[0] &
-    Parameters<typeof compelledHaltActs>[0],
+    Parameters<typeof turnWithoutMoveOrActionActs>[0],
 ): readonly BattleActDiscoveryCandidate[] | null {
   return combatantIsAwayFromBattlefield(
     input.state.combatants.get(input.actorId),
   )
     ? null
-    : (compelledBehaviorPendingActs(input) ?? compelledHaltActs(input));
+    : (compelledBehaviorPendingActs(input) ??
+        turnWithoutMoveOrActionActs(input));
 }
 
 function discoverBattleActsWithoutRouteEvents(
@@ -1068,6 +1080,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...directionalPersistentAreaDirectionChangeActs(state, actorId));
   acts.push(...designateDirectedMoveActs(state, actorId));
   acts.push(...movementActs(state, actorId, battleObserverSenses));
+  acts.push(...mountedCombatActs(state, actorId, battleObserverSenses));
   acts.push(...persistentAreaSaveConditionEntrySaveActs(state, actorId));
   acts.push(...persistentAreaSaveConditionEscapeDepartureActs(state, actorId));
   acts.push(...movablePersistentAreaExitActs(state, actorId));

@@ -221,6 +221,9 @@
         }
       ]
     },
+    "mount": {
+      "controlledWhileRiddenBy": "caster"
+    },
     "range": {
       "feet": 30,
       "kind": "point"

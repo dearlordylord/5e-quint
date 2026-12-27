@@ -205,16 +205,12 @@ export function battleMovementBudgetForActor(
   actorId: CombatantId,
   speedKind: BattleMovementSpeedKind = "walk",
 ): ReturnType<typeof battleMovementBudget> {
+  const actor = state.combatants.get(actorId);
   const bonus =
     actorId === currentActorId(state)
       ? state.currentTurnResources.dashMovementBonusFeet
-      : movementFeet(0);
-  return battleMovementBudget(
-    state,
-    state.combatants.get(actorId),
-    bonus,
-    speedKind,
-  );
+      : (actor?.turnAsMount?.dashMovementBonusFeet ?? movementFeet(0));
+  return battleMovementBudget(state, actor, bonus, speedKind);
 }
 
 export function movementHoleHasRemainingBudget(
@@ -270,13 +266,12 @@ function movementMayProvokeOpportunityAttacks(
   moverId: CombatantId,
   speedKind: BattleMovementSpeedKind | undefined,
 ): boolean {
-  if (
-    moverId === currentActorId(state) &&
-    state.currentTurnResources.disengaged
-  ) {
-    return false;
-  }
   const mover = state.combatants.get(moverId);
+  const disengaged =
+    moverId === currentActorId(state)
+      ? state.currentTurnResources.disengaged
+      : mover?.turnAsMount?.disengaged === true;
+  if (disengaged) return false;
   return (
     mover === undefined ||
     !combatantStatBlockUnprovokingMovements(state, mover).some(

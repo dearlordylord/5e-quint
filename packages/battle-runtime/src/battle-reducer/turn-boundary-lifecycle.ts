@@ -5,6 +5,10 @@ import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.WOUND_ON_HIT
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.BURNING_ON_HIT
+import {
+  battleAfterOwnPlaceOfMount,
+  battleWithMountsAtTurnStart,
+} from "./mounted-combat.ts";
 import { combinedSpellEffects } from "./combining-spell-effects.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
@@ -1457,15 +1461,18 @@ function finishOutgoingTurn(fills: OutgoingTurnFills): BattleState {
     fills,
   ).combatants;
   return battleAfterTurnSuffocating(
-    expireEndOfTurnTimings(
-      battleAfterHeadsGrow(
-        {
-          ...stateAfterHitPointBudgetConditionRepeatSaves,
-          combatants: combatantsAfterSpellTurnEndDamage,
-        },
-        actorId,
+    battleAfterOwnPlaceOfMount(
+      expireEndOfTurnTimings(
+        battleAfterHeadsGrow(
+          {
+            ...stateAfterHitPointBudgetConditionRepeatSaves,
+            combatants: combatantsAfterSpellTurnEndDamage,
+          },
+          actorId,
+        ),
+        { actorId, round },
       ),
-      { actorId, round },
+      actorId,
     ),
     actorId,
   );
@@ -1581,8 +1588,12 @@ function expireStartOfTurnTimings(
  */
 function prepareStartingTurn(state: BattleState): BattleState {
   const actorId = currentActorId(state);
-  const stateAfterStartTimings = expireStartOfTurnTimings(
-    { ...state, combatants: resetStartingTurnCombatants(state, actorId) },
+  const stateAfterStartTimings = battleWithMountsAtTurnStart(
+    state,
+    expireStartOfTurnTimings(
+      { ...state, combatants: resetStartingTurnCombatants(state, actorId) },
+      actorId,
+    ),
     actorId,
   );
   const combatantsAfterPersistentAreaSaveResets =

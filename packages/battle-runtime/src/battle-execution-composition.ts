@@ -52,6 +52,12 @@ import {
 import type { BattleInterruptTrigger } from "./battle-interrupt-triggers.ts";
 import { spellProcedureExecutionRegistry } from "./battle-reducer/spell-procedure-profiles/execution-composition.ts";
 import { discoverBattleActCandidatesWithExecutionRegistry } from "./battle-reducer/battle-discovery.ts";
+import {
+  battleAfterCreaturesWereMoved,
+  battleWithRiderOnFoot,
+  battleWithRidesUpToDate,
+  creaturesMovedByPushes,
+} from "./battle-reducer/mounted-combat.ts";
 import { metamagicPairActCandidates } from "./battle-reducer/metamagic-pair-discovery.ts";
 import { admitBattleResolutionInput } from "./battle-reducer/resolution-admission.ts";
 import {
@@ -549,9 +555,21 @@ function completeBattleResolution(
 ): BattleResolutionResult {
   if (result.tag !== "resolved") return result;
   const state = stateAfterCompletedProcedure(
-    stateWithDueMeleeHitRetaliatoryDamage(result.state),
+    stateWithDueMeleeHitRetaliatoryDamage(stateAfterForcedMovement(result)),
   );
   return { ...result, state, snapshot: snapshotBattleFromState(state) };
+}
+
+/** The battle once its riders have answered for the pushes and teleports. */
+function stateAfterForcedMovement({
+  state,
+  shovePushes = [],
+  teleports = [],
+}: Extract<BattleResolutionResult, { readonly tag: "resolved" }>): BattleState {
+  return teleports.reduce(
+    (battle, { actorId }) => battleWithRiderOnFoot(battle, actorId),
+    battleAfterCreaturesWereMoved(state, creaturesMovedByPushes(shovePushes)),
+  );
 }
 
 /** The battle without the grapples and other holds that have ended. */
@@ -571,8 +589,12 @@ function stateAfterCompletedProcedure(state: BattleState): BattleState {
       ended.interruptStack.length > 0 ||
         ended.subjectResolutionPhase.kind === "subjectContinuation"
         ? ended
-        : battleWithoutLeavingSummonedCreatures(
-            battleStateWithRecordedDeaths(advancePastActorWithoutTurns(ended)),
+        : battleWithRidesUpToDate(
+            battleWithoutLeavingSummonedCreatures(
+              battleStateWithRecordedDeaths(
+                advancePastActorWithoutTurns(ended),
+              ),
+            ),
           ),
     ),
   );

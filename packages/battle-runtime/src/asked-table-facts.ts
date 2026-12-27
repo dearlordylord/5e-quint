@@ -482,6 +482,7 @@ const FACTS_BY_FIELD: FactsByField<BattleHole> = {
   linkedEffectFactRequests: kindsAndFieldsOf,
   linkedEffectSeparation: kindOf,
   attachedMonsterReachRequest: kindOf,
+  mountReachRequest: kindOf,
   sphereFactRequest: kindOf,
   sizeChangeSpaceRequest: kindOf,
   meleeAttackerDistanceRequest: kindOf,

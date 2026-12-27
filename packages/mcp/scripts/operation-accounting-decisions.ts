@@ -838,6 +838,60 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.mountCreature": account(
+      "operation",
+      "runtimeCommand.mountCreature",
+      at(
+        "packages/battle-runtime/src/battle-reducer/mounted-combat-procedures.ts",
+        "resolveMountCreature",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.dismount": account(
+      "operation",
+      "runtimeCommand.dismount",
+      at(
+        "packages/battle-runtime/src/battle-reducer/mounted-combat-procedures.ts",
+        "resolveDismount",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.moveMount": account(
+      "operation",
+      "runtimeCommand.moveMount",
+      at(
+        "packages/battle-runtime/src/battle-reducer/movement-procedures.ts",
+        "resolveMovementProcedure",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.directMount": account(
+      "operation",
+      "runtimeCommand.directMount",
+      at(
+        "packages/battle-runtime/src/battle-reducer/mounted-combat-procedures.ts",
+        "resolveDirectMount",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.standMountFromProne": account(
+      "operation",
+      "runtimeCommand.standMountFromProne",
+      at(
+        "packages/battle-runtime/src/battle-reducer/mounted-combat-procedures.ts",
+        "resolveStandMountFromProne",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.saveToStayMounted": account(
+      "operation",
+      "runtimeCommand.saveToStayMounted",
+      at(
+        "packages/battle-runtime/src/battle-reducer/mounted-combat-procedures.ts",
+        "resolveSaveToStayMounted",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.endPersistentAreaTraitForEnvironment": account(
       "operation",
       "runtimeCommand.endPersistentAreaTraitForEnvironment",

@@ -1,0 +1,454 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.MOVEMENT.MOUNTED_COMBAT
+//
+// RAW: .references/srd-5.2.1/playing-the-game.md, "Mounted Combat", and
+// spells.md, "Find Steed": "it functions as a controlled mount while you ride
+// it".
+import { movementFeet } from "@dnd/shared/types";
+import { describe, expect, test } from "vitest";
+import {
+  answered,
+  askedHole,
+  begun,
+  commandAct,
+  openedPlay,
+  playedThrough,
+  tryAnswer,
+  type BattlePlay,
+} from "./battle-play.test-support.ts";
+import { battleTable } from "./battle-table.test-support.ts";
+import { battleMovementBudgetForActor } from "./battle-reducer/movement-speed.ts";
+import {
+  attackExecutionSelectionForSubjectForTest,
+  characterAttackSubjectForTest,
+  damageRollFillWithGroups,
+  savingThrowOutcomeFill,
+  wizardSpellcasting,
+} from "./battle-runtime.test-support.ts";
+import {
+  requireHole,
+  statBlockWithCreatureType,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  attacked,
+  damaged,
+  findSteedUnitId,
+  has,
+  snapshotOf,
+  steedId,
+} from "./find-steed.test-support.ts";
+import {
+  discoverBattleActs,
+  snapshotBattle,
+  type CombatantId,
+} from "./index.ts";
+import {
+  besideSteed,
+  commanded,
+  creature,
+  isProne,
+  isRiding,
+  mountActed,
+  mountActionAct,
+  mountedAnswer,
+  offered,
+  onSteed,
+  riderId,
+  withCondition,
+  withCreature,
+} from "./mounted-combat.test-support.ts";
+import {
+  levitateUnitId,
+  spellTargetId,
+  thunderwaveUnitId,
+} from "./unit-profile-admission-catalog.test-support.ts";
+import {
+  selfOriginCubePushArea,
+  spellAct,
+  spellTargetFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
+import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
+
+const remaining = ({ session }: BattlePlay, id: CombatantId) =>
+  Number(battleMovementBudgetForActor(session.state, id).remainingFeet);
+const turnOf = ({ session }: BattlePlay) =>
+  snapshotBattle(session.state).currentActorId;
+const commandsOf = ({ session }: BattlePlay) =>
+  new Set(
+    discoverBattleActs(session).map(({ subject }) =>
+      subject.tag === "runtimeCommand" ? subject.command : subject.tag,
+    ),
+  );
+const monster = statBlockWithCreatureType("humanoid");
+/** To the rider's next turn, past the steed's place and the target's turn. */
+const nextRound = (play: BattlePlay) =>
+  commanded(commanded(commanded(play, "endTurn"), "endTurn"), "endTurn");
+
+describe("mounting and dismounting", () => {
+  // "it costs an amount of movement equal to half your Speed (round down)"
+  test("mounting costs half the rider's Speed, and so does dismounting", () => {
+    const mounted = onSteed();
+    expect(isRiding(mounted)).toBe(true);
+    expect(snapshotOf(mounted.session, riderId)).toMatchObject({
+      mountId: steedId,
+    });
+    expect(remaining(mounted, riderId)).toBe(15);
+    const onFoot = commanded(mounted, "dismount");
+    expect(isRiding(onFoot)).toBe(false);
+    expect(snapshotOf(onFoot.session, riderId).mountId).toBeUndefined();
+    expect(remaining(onFoot, riderId)).toBe(0);
+    expect(commandAct(onFoot, "mountCreature")).toBeUndefined();
+  });
+
+  test("asks whether the steed is within 5 feet, and refuses another creature", () => {
+    const play = besideSteed();
+    const asked = begun(play, offered(play, "mountCreature"));
+    const hole = askedHole(asked, "targetSpatialFacts");
+    expect(hole).toMatchObject({
+      mountReachRequest: {
+        kind: "mountWithin5Feet",
+        actorId: riderId,
+        targetId: steedId,
+      },
+    });
+    for (const spatialFacts of [
+      [],
+      [
+        // refused-fact: the question names the steed, not this creature.
+        {
+          kind: "mountWithin5Feet",
+          actorId: riderId,
+          targetId: spellTargetId,
+        } as const,
+      ],
+    ])
+      expect(
+        tryAnswer(asked, {
+          kind: "targetSpatialFacts",
+          holeId: hole.holeId,
+          spatialFacts,
+        }).tag,
+      ).toBe("refused");
+    expect(isRiding(answered(asked, mountedAnswer(asked, hole)))).toBe(true);
+  });
+
+  test("a rider without the movement, or Prone, can't mount", () => {
+    const beside = besideSteed();
+    const moved = commanded(beside, "move", { feet: 20 });
+    expect(commandAct(moved, "mountCreature")).toBeUndefined();
+    expect(
+      commandAct(withCondition(beside, riderId, "prone"), "mountCreature"),
+    ).toBeUndefined();
+  });
+
+  // "a willing creature that is at least one size larger than a rider"
+  test("only the caster can mount the steed, and only a larger one", () => {
+    const beside = besideSteed();
+    expect(
+      commandAct(
+        withCreature(beside, riderId, (rider) => ({ ...rider, size: "large" })),
+        "mountCreature",
+      ),
+    ).toBeUndefined();
+    const targetsTurn = commanded(commanded(beside, "endTurn"), "endTurn");
+    expect(turnOf(targetsTurn)).toBe(spellTargetId);
+    expect(commandAct(targetsTurn, "mountCreature")).toBeUndefined();
+  });
+});
+
+describe("a controlled mount", () => {
+  // "It moves on your turn as you direct it"; "even on the turn that you mount
+  // it".
+  test("moves by its own Speed on the turn it is mounted", () => {
+    const mounted = onSteed();
+    expect(commandAct(mounted, "move")).toBeUndefined();
+    const moved = commanded(mounted, "moveMount", { feet: 40 });
+    expect(remaining(moved, steedId)).toBe(20);
+    expect(remaining(moved, riderId)).toBe(15);
+    expect(isRiding(moved)).toBe(true);
+    const spent = commanded(moved, "moveMount", { feet: 20 });
+    expect(commandAct(spent, "moveMount")).toBeUndefined();
+  });
+
+  // "it has only three action options during that turn: Dash, Disengage, and
+  // Dodge."
+  test.each([
+    ["dash", { dashMovementBonusFeet: movementFeet(60), disengaged: false }],
+    ["disengage", { dashMovementBonusFeet: movementFeet(0), disengaged: true }],
+    ["dodge", { dashMovementBonusFeet: movementFeet(0), disengaged: false }],
+  ] as const)("takes one action: %s", (mountAction, turn) => {
+    const acted = mountActed(onSteed(), mountAction);
+    expect(creature(acted, steedId)).toMatchObject({
+      dodging: mountAction === "dodge",
+      turnAsMount: { used: true, actionTaken: true, ...turn },
+    });
+    expect(remaining(acted, steedId)).toBe(mountAction === "dash" ? 120 : 60);
+    expect(commandAct(acted, "directMount")).toBeUndefined();
+    // The rider's own action and Disengage are untouched.
+    expect(acted.session.state.currentTurnResources.disengaged).toBe(false);
+  });
+
+  // "if the mount provokes an Opportunity Attack while you're on it"; a rider
+  // doesn't, since the mount moves it.
+  const leavesReach = (play: BattlePlay) => {
+    const { subject } = offered(play, "moveMount");
+    const table = battleTable(play.session);
+    const hole = table.hole(table.answer(subject), "movement");
+    const fill = mountedAnswer(begun(play, offered(play, "moveMount")), hole, {
+      feet: 30,
+    });
+    if (fill.kind !== "movement") throw new Error("Expected a movement.");
+    return table.tryAnswer(subject, {
+      ...fill,
+      value: {
+        ...fill.value,
+        provokedOpportunityAttacks: [
+          {
+            reactorId: spellTargetId,
+            distanceFeet: movementFeet(5),
+            ...attackExecutionSelectionForSubjectForTest(
+              characterAttackSubjectForTest(
+                play.session.state,
+                spellTargetId,
+                "Unarmed Strike",
+              ),
+            ),
+          },
+        ],
+      },
+    });
+  };
+
+  test("provokes an Opportunity Attack against itself as it leaves a reach", () => {
+    const left = leavesReach(onSteed());
+    if (left.tag !== "needsHoles") throw new Error(`Got ${left.tag}.`);
+    const [frame, ...others] = left.resolution.session.state.interruptStack;
+    expect(others).toEqual([]);
+    expect(frame).toMatchObject({
+      frame: { trigger: "opportunityAttack", moverId: steedId },
+    });
+  });
+
+  test("provokes none once it has Disengaged", () => {
+    expect(leavesReach(mountActed(onSteed(), "disengage")).tag).not.toBe(
+      "needsHoles",
+    );
+  });
+
+  test("has nothing left to do at its own place, and its Dodge lasts", () => {
+    const steedsPlace = commanded(mountActed(onSteed(), "dodge"), "endTurn");
+    expect(turnOf(steedsPlace)).toBe(steedId);
+    expect([...commandsOf(steedsPlace)]).toEqual(["endTurn"]);
+    const targetsTurn = commanded(steedsPlace, "endTurn");
+    expect(creature(targetsTurn, steedId).dodging).toBe(true);
+    const ridersTurn = commanded(targetsTurn, "endTurn");
+    expect(creature(ridersTurn, steedId).dodging).toBe(false);
+    expect(mountActionAct(ridersTurn, "dodge")).toBeDefined();
+    expect(remaining(ridersTurn, steedId)).toBe(60);
+  });
+
+  test("has its own turn when the rider got off without directing it", () => {
+    const steedsTurn = commanded(commanded(onSteed(), "dismount"), "endTurn");
+    expect(turnOf(steedsTurn)).toBe(steedId);
+    expect(commandsOf(steedsTurn)).toContain("move");
+    expect(commandsOf(steedsTurn)).toContain("action");
+  });
+
+  test("has had its turn when the rider got off after directing it", () => {
+    const steedsPlace = commanded(
+      commanded(commanded(onSteed(), "moveMount", { feet: 5 }), "dismount"),
+      "endTurn",
+    );
+    expect([...commandsOf(steedsPlace)]).toEqual(["endTurn"]);
+  });
+
+  // "If you have the Incapacitated condition, the steed takes its turn
+  // immediately after yours and acts independently".
+  test("acts for itself while its rider is Incapacitated", () => {
+    const ridersTurn = withCondition(
+      nextRound(onSteed()),
+      riderId,
+      "incapacitated",
+    );
+    expect(commandAct(ridersTurn, "moveMount")).toBeUndefined();
+    const steedsTurn = commanded(ridersTurn, "endTurn");
+    expect(turnOf(steedsTurn)).toBe(steedId);
+    expect(commandsOf(steedsTurn)).toContain("action");
+    const moved = commanded(steedsTurn, "move", { feet: 30 });
+    expect(isRiding(moved)).toBe(true);
+  });
+
+  test("a Prone steed stands up for half of its Speed", () => {
+    const mounted = nextRound(onSteed());
+    const prone = withCreature(
+      withCondition(mounted, steedId, "prone"),
+      riderId,
+      (rider) => ({
+        ...rider,
+        ...(rider.riding === undefined
+          ? {}
+          : { riding: { ...rider.riding, mountProneSettled: true } }),
+      }),
+    );
+    const stood = commanded(prone, "standMountFromProne");
+    expect(isProne(stood, steedId)).toBe(false);
+    expect(remaining(stood, steedId)).toBe(30);
+  });
+});
+
+describe("falling off", () => {
+  // "If an effect is about to move your mount against its will while you're on
+  // it, you must succeed on a DC 10 Dexterity saving throw or fall off".
+  const knocked = (id: CombatantId) => withCondition(onSteed(), id, "prone");
+
+  test.each([riderId, steedId])(
+    "a rider or steed knocked Prone asks for a DC 10 Dexterity save first",
+    (id) => {
+      const play = knocked(id);
+      expect([...commandsOf(play)]).toEqual(["saveToStayMounted"]);
+      const asked = begun(play, offered(play, "saveToStayMounted"));
+      expect(askedHole(asked, "savingThrowOutcome")).toMatchObject({
+        ability: "dex",
+        dc: { kind: "fixed", dc: 10 },
+        targetIds: [riderId],
+      });
+      const stayed = commanded(play, "saveToStayMounted");
+      expect(isRiding(stayed)).toBe(true);
+      expect(commandAct(stayed, "saveToStayMounted")).toBeUndefined();
+      // "landing with the Prone condition".
+      const fell = commanded(play, "saveToStayMounted", { total: 9 });
+      expect(isRiding(fell)).toBe(false);
+      expect(isProne(fell, riderId)).toBe(true);
+    },
+  );
+
+  test("a rider that drops Prone by itself makes no save", () => {
+    const dropped = commanded(onSteed(), "dropProne");
+    expect(isProne(dropped, riderId)).toBe(true);
+    expect(isRiding(dropped)).toBe(true);
+    expect(commandAct(dropped, "saveToStayMounted")).toBeUndefined();
+  });
+
+  const thunderwaved = (pushed: readonly CombatantId[]) => {
+    const targetsTurn = commanded(
+      commanded(
+        onSteed({
+          targetPreparedSpells: [spellRecord(thunderwaveUnitId)],
+        }),
+        "endTurn",
+      ),
+      "endTurn",
+    );
+    return playedThrough(
+      targetsTurn,
+      spellAct({ session: targetsTurn.session, spellId: thunderwaveUnitId }),
+      (hole) => {
+        if (hole.kind === "savingThrowOutcome") {
+          const outcomes = [riderId, steedId].map((targetId) => ({
+            targetId,
+            succeeded: !pushed.includes(targetId),
+            withoutRoll: true as const,
+          }));
+          return {
+            kind: hole.kind,
+            holeId: hole.holeId,
+            value: {
+              area: {
+                ...selfOriginCubePushArea([riderId, steedId], pushed),
+                originAnchorId: spellTargetId,
+              },
+              outcomes,
+            },
+          };
+        }
+        return damageRollFillWithGroups(hole, [[1, 1]]);
+      },
+    );
+  };
+
+  test("a push moves the steed from under its rider unless it saves", () => {
+    const pushed = thunderwaved([steedId]);
+    expect(turnOf(pushed)).toBe(spellTargetId);
+    expect([...commandsOf(pushed)]).toEqual(["saveToStayMounted"]);
+    expect(isRiding(commanded(pushed, "saveToStayMounted"))).toBe(true);
+    expect(isRiding(commanded(pushed, "saveToStayMounted", { total: 9 }))).toBe(
+      false,
+    );
+  });
+
+  test.each([[[riderId]], [[riderId, steedId]]])(
+    "a push that moves the rider takes it off without a save",
+    (moved) => {
+      const pushed = thunderwaved(moved);
+      expect(isRiding(pushed)).toBe(false);
+      expect(isProne(pushed, riderId)).toBe(false);
+      expect(commandAct(pushed, "saveToStayMounted")).toBeUndefined();
+    },
+  );
+
+  test("a push that everybody resists changes nothing", () => {
+    expect(isRiding(thunderwaved([]))).toBe(true);
+  });
+
+  // "Levitate": "One creature or loose object of your choice ... rises
+  // vertically".
+  const levitated = (casterId: CombatantId) => {
+    const spells = [spellRecord(levitateUnitId)];
+    const mounted = onSteed({
+      preparedSpells: [spellRecord(findSteedUnitId), ...spells],
+      targetSpellcasting: wizardSpellcasting({
+        preparedSpells: spells,
+        spellSlots: [{ spellLevel: 2, count: 1 }],
+      }),
+    });
+    const play =
+      casterId === riderId
+        ? nextRound(mounted)
+        : commanded(commanded(mounted, "endTurn"), "endTurn");
+    return playedThrough(
+      play,
+      spellAct({ session: play.session, spellId: levitateUnitId }),
+      (hole) => {
+        if (hole.kind === "targetChoice")
+          return spellTargetFill(hole, levitateUnitId, casterId, steedId);
+        if (hole.kind === "savingThrowOutcome")
+          return savingThrowOutcomeFill(hole, [
+            { targetId: steedId, succeeded: false },
+          ]);
+        const { holeId, kind } = requireHole(
+          [hole],
+          "controlledVerticalSuspensionInitialRise",
+        );
+        return { kind, holeId, value: { distanceFeet: movementFeet(20) } };
+      },
+    );
+  };
+
+  test("a spell that lifts the steed asks its rider for the save", () => {
+    expect([...commandsOf(levitated(spellTargetId))]).toEqual([
+      "saveToStayMounted",
+    ]);
+  });
+
+  test("but not when the rider casts it", () => {
+    const lifted = levitated(riderId);
+    expect(isRiding(lifted)).toBe(true);
+    expect(commandAct(lifted, "saveToStayMounted")).toBeUndefined();
+  });
+
+  test("a steed that disappears leaves its rider on foot", () => {
+    const targetsTurn = commanded(
+      commanded(onSteed({ targetStatBlock: monster }), "endTurn"),
+      "endTurn",
+    );
+    const struck = attacked(
+      damaged(targetsTurn.session, steedId, 1),
+      spellTargetId,
+      steedId,
+      4,
+      "ordinaryDamage",
+    );
+    expect(has(struck, steedId)).toBe(false);
+    expect(isRiding(struck)).toBe(false);
+    expect(isProne(openedPlay(struck), riderId)).toBe(false);
+  });
+});

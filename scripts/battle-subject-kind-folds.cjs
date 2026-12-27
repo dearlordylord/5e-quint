@@ -64,6 +64,11 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "standFromProne":
     case "detachFromCreature":
     case "dropProne":
+    case "mountCreature":
+    case "dismount":
+    case "moveMount":
+    case "directMount":
+    case "standMountFromProne":
     case "escapeGrappleWithMovement":
     case "fixedCostMovementReplacement":
     case "creatureFalls":
@@ -97,6 +102,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "directionalPersistentAreaSave":
     case "movableZoneSave":
     case "persistentAreaSaveDamageExit":
+    case "saveToStayMounted":
       return "runtimeSavingThrow";
     case "endPersistentAreaSaveConditionEscapeForDeparture":
     case "endPersistentAreaSaveConditionEscapeForAreaRemoval":

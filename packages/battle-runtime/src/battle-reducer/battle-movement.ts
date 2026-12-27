@@ -12,6 +12,7 @@ import {
   normalizeBattleGrapples,
 } from "./creature-state-leaves.ts";
 import { updateControlledVerticalSuspensionAltitude } from "./controlled-vertical-suspension.ts";
+import { battleAfterOwnMovement } from "./mounted-combat.ts";
 import { readiedMovementBudgetForActor } from "./movement-holes.ts";
 import { plainStepMovementActivity } from "./movement-path.ts";
 import {
@@ -77,12 +78,13 @@ export function applyBattleMovement(
         : state.currentTurnResources,
     combatants,
   });
+  const settledState = battleAfterOwnMovement(movedState, movement);
   const controlledVerticalSuspensionMovement =
     movement.controlledVerticalSuspensionMovement;
   return controlledVerticalSuspensionMovement?.altitudeChange === undefined
-    ? movedState
+    ? settledState
     : updateControlledVerticalSuspensionAltitude({
-        state: movedState,
+        state: settledState,
         targetId: movement.moverId,
         effectRef: controlledVerticalSuspensionMovement.effectRef,
         sourceCombatantId:

@@ -231,7 +231,16 @@ import {
   resolveCompelledHaltEndTurn,
   resolveCompelledBehaviorFollowUp,
 } from "./compelled-behavior-procedures.ts";
-import { compelledHaltSuppressionIssue } from "./compelled-behavior-halt.ts";
+import { turnSuppressionIssue } from "./compelled-behavior-halt.ts";
+import {
+  isFallSaveSubject,
+  mountedCombatSubjectIssue,
+} from "./mounted-combat.ts";
+import {
+  isMountedCombatSubject,
+  resolveMountedCombat,
+  type MountedCombatSubject,
+} from "./mounted-combat-procedures.ts";
 import { pendingDirectedMoveObligationIssue } from "./directed-move-discovery.ts";
 import {
   isHeldItemDestructionRollSubject,
@@ -1213,7 +1222,7 @@ function battleSubjectHasWrongActor(
     options.interruptRouteOptions.replayParentPosition === undefined &&
     !isLegendaryAttackSubject(input.state, input.subject) &&
     !isReleaseGrappleSubject(input.subject) &&
-    !isHeldItemDestructionRollSubject(input.subject) &&
+    !isOwedRollSubject(input.subject) &&
     !isPersistentAreaSubjectAllowedOutsideCurrentActorTurn(input.subject)
   );
 }
@@ -1259,10 +1268,17 @@ function awayFromBattlefieldAdmissionResult(
 }
 
 type MovementProcedureInput = Parameters<typeof resolveMovementProcedure>[0];
-type MovementSubject = DirectedMoveSubject | MovementProcedureInput["subject"];
+type MovementSubject =
+  | DirectedMoveSubject
+  | MountedCombatSubject
+  | MovementProcedureInput["subject"];
 
 function isMovementSubject(subject: BattleSubject): subject is MovementSubject {
-  return isDirectedMoveSubject(subject) || isMovementProcedureSubject(subject);
+  return (
+    isDirectedMoveSubject(subject) ||
+    isMountedCombatSubject(subject) ||
+    isMovementProcedureSubject(subject)
+  );
 }
 
 function resolveMovementSubject(
@@ -1271,6 +1287,9 @@ function resolveMovementSubject(
   },
 ): BattleResolutionResult {
   const { subject } = input;
+  if (isMountedCombatSubject(subject)) {
+    return resolveMountedCombat({ ...input, subject });
+  }
   return isDirectedMoveSubject(subject)
     ? resolveDirectedMoveSubject({ ...input, subject })
     : resolveMovementProcedure({ ...input, subject });
@@ -1283,7 +1302,7 @@ function compelledTurnSuppressionIssue({
 }: AdmittedBattleResolutionInput): string | null {
   return (
     pendingDirectedMoveObligationIssue(state, subject) ??
-    compelledHaltSuppressionIssue(state, subject)
+    turnSuppressionIssue(state, subject)
   );
 }
 
@@ -1291,9 +1310,9 @@ function battleSubjectObligationAdmissionResult(
   input: AdmittedBattleResolutionInput,
   options: ResolveBattleSubjectInternalOptions,
 ): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
-  // An item rolls for its last charge whatever its holder or the turn owes.
-  if (isHeldItemDestructionRollSubject(input.subject)) return null;
+  if (isOwedRollSubject(input.subject)) return null;
   const turnIssue =
+    mountedCombatSubjectIssue(input.state, input.subject) ??
     pendingTurnStartIssue(input) ??
     owedDestructionRollIssue(input.state, input.subject);
   if (turnIssue !== null) {
@@ -1500,6 +1519,35 @@ function isOrdinarySpellAttackSubject(
   return subject.tag === "actionSpell" || subject.tag === "bonusActionSpell";
 }
 
+type OwedRollSubject = Extract<
+  BattleSubject,
+  { readonly command: "rollHeldItemDestruction" | "saveToStayMounted" }
+>;
+
+/**
+ * An item rolls for its last charge, and a rider saves to stay mounted,
+ * whatever its holder or the turn owes.
+ */
+function isOwedRollSubject(subject: BattleSubject): subject is OwedRollSubject {
+  return (
+    isHeldItemDestructionRollSubject(subject) || isFallSaveSubject(subject)
+  );
+}
+
+function resolveOwedRoll(
+  input: Omit<
+    Parameters<typeof resolveHeldItemDestructionRoll>[0],
+    "subject"
+  > & {
+    readonly subject: OwedRollSubject;
+  },
+): BattleResolutionResult {
+  const { subject } = input;
+  return isFallSaveSubject(subject)
+    ? resolveMountedCombat({ ...input, subject })
+    : resolveHeldItemDestructionRoll({ ...input, subject });
+}
+
 function routeImmediateBattleSubject(
   input: Extract<
     AdmittedBattleResolutionInput,
@@ -1526,10 +1574,10 @@ function routeImmediateBattleSubject(
         ),
       } as const;
     }
-    if (isHeldItemDestructionRollSubject(subject)) {
+    if (isOwedRollSubject(subject)) {
       return {
         kind: "immediate",
-        result: resolveHeldItemDestructionRoll({ ...input, subject }),
+        result: resolveOwedRoll({ ...input, subject }),
       } as const;
     }
     if (subject.command === "resolveFallDamageLanding") {

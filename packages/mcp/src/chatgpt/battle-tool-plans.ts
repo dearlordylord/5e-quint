@@ -292,6 +292,21 @@ export const CHATGPT_BATTLE_TOOLS = {
     description:
       "Use when a monster that is attached to a creature spends 5 feet of its movement to detach itself. It can't move in any other way before it does.",
   },
+  mount_or_dismount: {
+    family: "battleActions",
+    description:
+      "Use when the active combatant gets on a mount within 5 feet that can carry it, or off the mount it rides. Either costs movement equal to half its Speed.",
+  },
+  direct_mount: {
+    family: "battleActions",
+    description:
+      "Use when the active combatant directs the mount it rides, on its own turn: to move, to stand up from Prone, or to take its one action, which is Dash, Disengage or Dodge.",
+  },
+  stay_mounted: {
+    family: "battleActions",
+    description:
+      "Use when the battle's only act is a rider's saving throw against falling off its mount, after the mount was moved against its will or either of them was knocked Prone. Request the DC 10 Dexterity saving throw's roll.",
+  },
   stanch_wound: {
     family: "battleActions",
     description:

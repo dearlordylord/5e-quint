@@ -31,14 +31,19 @@ function onlyFactRequest(hole: BattleHole) {
   if ("meleeAttackerDistanceRequest" in hole)
     return hole.meleeAttackerDistanceRequest;
   if ("noLeapTargetRequest" in hole) return hole.noLeapTargetRequest;
-  if ("attachedMonsterReachRequest" in hole)
-    return hole.attachedMonsterReachRequest;
   if ("targetRangeFactRequest" in hole) return hole.targetRangeFactRequest;
   if ("linkedEffectSeparation" in hole) {
     const { maxDistanceFeet: _limit, ...request } = hole.linkedEffectSeparation;
     return request;
   }
-  return undefined;
+  return reachFactRequest(hole);
+}
+
+/** The fact that one creature is within reach of another. */
+function reachFactRequest(hole: BattleHole) {
+  if ("attachedMonsterReachRequest" in hole)
+    return hole.attachedMonsterReachRequest;
+  return "mountReachRequest" in hole ? hole.mountReachRequest : undefined;
 }
 
 /** The fact a hole asks for about the target that its answer chooses. */

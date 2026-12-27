@@ -11,8 +11,17 @@
   slot. Its turn comes directly after its caster's (ASSUMPTIONS A211), and its
   snapshot names the caster as `summonerId`. It leaves the battle when it drops
   to 0 Hit Points, when its caster dies, or when another casting replaces it.
-  Riding it, Life Bond and its Bonus Action don't run yet, and it doesn't stay
-  with the character after the battle.
+  Life Bond and its Bonus Action don't run yet, and it doesn't stay with the
+  character after the battle.
+- Added: mounted combat with the steed of Find Steed (ASSUMPTIONS A213). Six new
+  runtime commands: `mountCreature` (with `mountId`), `dismount`, `moveMount`,
+  `directMount` (with `mountAction`: `dash`, `disengage` or `dodge`),
+  `standMountFromProne` and `saveToStayMounted`. Mounting asks a
+  `targetSpatialFacts` hole for the fact in its `mountReachRequest`, a new fact
+  kind `mountWithin5Feet`. A mounted creature's snapshot has `mountId`, and
+  `move` isn't offered to it. When a rider owes the saving throw against falling
+  off, `saveToStayMounted` is the only act offered, whoever's turn it is. Other
+  mounts can't be ridden yet, and a Lance is still Two-Handed for a rider.
 - Changed: a `triggeredUseDecision` after a hit names its spell or feature in
   `label`, and what a casting of the spell costs: "Use Sneak Attack with this
   hit's damage roll", "Use Divine Smite (Level 2 Spell Slot) with this hit's

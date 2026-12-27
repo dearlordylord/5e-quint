@@ -1,5 +1,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation spell.invocation-conjure-woodland-beings-moving-emanation
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
+import { battleAfterAreaPushes } from "./mounted-combat.ts";
 import { spellFillSetTargetSelection } from "./spells-resolve-fill-set.ts";
 import * as Result from "effect/Result";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-fog-cloud-obscurement spell.invocation-flaming-sphere-hazard-ram spell.invocation-moonbeam-movable-zone
@@ -1534,15 +1535,18 @@ export function resolveDirectionalPersistentAreaSpellAct(input: {
       input.releaseResource ??
       ordinarySpellCastResource(input.metamagicApplications),
     applyEffect: (state) =>
-      applyDirectionalPersistentAreaCastEffect({
-        state,
-        actorId: input.actorId,
+      battleAfterAreaPushes(
+        applyDirectionalPersistentAreaCastEffect({
+          state,
+          actorId: input.actorId,
+          area,
+          invocation: input.invocation,
+          heightenedSpellTargetId:
+            metamagicSelections.heightenedSpellTargetId ?? null,
+          featureProtectedTargetIds:
+            metamagicSelections.featureProtectedTargetIds,
+        }),
         area,
-        invocation: input.invocation,
-        heightenedSpellTargetId:
-          metamagicSelections.heightenedSpellTargetId ?? null,
-        featureProtectedTargetIds:
-          metamagicSelections.featureProtectedTargetIds,
-      }),
+      ),
   });
 }

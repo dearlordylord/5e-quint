@@ -155,10 +155,15 @@ type Facts = SpellMechanicsAdmissionSource["spellDefinitionRuleFacts"] & {
   readonly summoning: SpellCreatureSummoning;
 };
 
+/** Only the summoner can ride a creature here, as the spell's own rider. */
+function mountIsSupported({ mount }: SpawnedCreatureMechanics): boolean {
+  return mount === undefined || "controlledWhileRiddenBy" in mount;
+}
+
 function summonableForms(
   mechanics: Parameters<typeof printedSummonableCreatures>[0],
 ): ReturnType<typeof printedSummonableCreatures> {
-  return mechanics.mount === undefined &&
+  return mountIsSupported(mechanics) &&
     mechanics.companionLifecycle === undefined
     ? printedSummonableCreatures(mechanics)
     : null;
@@ -230,6 +235,7 @@ function admitMechanics(
         }),
       ),
       departure: departureFacts(mechanics),
+      mountOfSummoner: mechanics.mount !== undefined,
     },
   };
   const consumed: readonly [
@@ -398,6 +404,7 @@ function resolveSummoning(
         formOrdinal,
         spellCombiningKey,
         departure: summoning.departure,
+        mountOfSummoner: summoning.mountOfSummoner,
       },
     }),
   );
@@ -425,6 +432,7 @@ export const creatureSummoningProfile: SpellProcedureDeclaration<
           whenSummonerDies: Schema.Boolean,
           whenSummonedAgain: Schema.Boolean,
         }),
+        mountOfSummoner: Schema.Boolean,
       }),
     }),
   ),

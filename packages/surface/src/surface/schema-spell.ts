@@ -9007,16 +9007,20 @@ export const CreatureDismissalSchema = Schema.Struct({
   leavesBehind: optionalExact(Schema.Literals(["equipment", "nothing"])),
 });
 
-export const SpawnedCreatureMountSchema = Schema.Struct({
-  riderPermission: Schema.Literal("caster_or_chosen_creature"),
-  hourlyTravelMiles: optionalExact(PositiveIntegerSchema),
-  createdEquipment: optionalExact(
-    Schema.Struct({
-      items: nonEmpty(Schema.Literals(["saddle", "bit", "bridle"])),
-      vanishesIfCarriedMoreThanFeetFromCreature: PositiveIntegerSchema,
-    }),
-  ),
-});
+export const SpawnedCreatureMountSchema = Schema.Union([
+  Schema.Struct({
+    riderPermission: Schema.Literal("caster_or_chosen_creature"),
+    hourlyTravelMiles: optionalExact(PositiveIntegerSchema),
+    createdEquipment: optionalExact(
+      Schema.Struct({
+        items: nonEmpty(Schema.Literals(["saddle", "bit", "bridle"])),
+        vanishesIfCarriedMoreThanFeetFromCreature: PositiveIntegerSchema,
+      }),
+    ),
+  }),
+  // SRD 5.2.1 "Controlling a Mount", while this creature rides it.
+  Schema.Struct({ controlledWhileRiddenBy: Schema.Literal("caster") }),
+]);
 
 export const TemplatedCapacitySchema = Schema.Struct({
   kind: Schema.Literal("caster_ability_modifier"),

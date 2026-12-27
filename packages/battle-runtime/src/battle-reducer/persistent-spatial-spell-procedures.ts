@@ -4,6 +4,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-grease-ground-hazard spell.invocation-web-restraint-hazard spell.invocation-sleet-storm-area-hazard spell.invocation-insect-plague-area-hazard spell.invocation-cloudkill-area-hazard spell.invocation-gust-of-wind-line spell.invocation-flaming-sphere-hazard-ram spell.invocation-moonbeam-movable-zone
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.GREASE_GROUND_HAZARD_LIFECYCLE BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE BATTLE.SPELL.CLOUDKILL_AREA_HAZARD_LIFECYCLE BATTLE.SPELL.GUST_OF_WIND_LINE_LIFECYCLE BATTLE.SPELL.FLAMING_SPHERE_HAZARD_LIFECYCLE BATTLE.SPELL.MOONBEAM_MOVABLE_ZONE_LIFECYCLE
 
+import { battleAfterAreaPushes } from "./mounted-combat.ts";
 import {
   SPELL_MAGICAL_EFFECT_SOURCE,
   magicalEffectTargetsInterdictedByMagicSuppressionEmanation,
@@ -1627,11 +1628,23 @@ function resolveDirectionalPersistentAreaSaveCommand(
   if (saveFailedReactionWindow !== null) {
     return saveFailedReactionWindow;
   }
-  return resolveDelegatedEndTurnCommand(input, {
-    state: input.state,
-    subject: endTurnSubject,
-    fills: endTurnFills,
-  });
+  return resultAfterAreaPushes(
+    resolveDelegatedEndTurnCommand(input, {
+      state: input.state,
+      subject: endTurnSubject,
+      fills: endTurnFills,
+    }),
+    matchingGustFill.value,
+  );
+}
+
+function resultAfterAreaPushes(
+  result: BattleResolutionResult,
+  value: BattleSavingThrowOutcomeValue,
+): BattleResolutionResult {
+  return result.tag === "resolved" && "area" in value
+    ? { ...result, state: battleAfterAreaPushes(result.state, value.area) }
+    : result;
 }
 
 function resolveDirectionalPersistentAreaDirectionChangeCommand(

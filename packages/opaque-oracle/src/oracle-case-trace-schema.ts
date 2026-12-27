@@ -745,6 +745,7 @@ const BATTLE_SUBJECT_REFERENCE_PROPERTIES = {
   fallingCreatureId: true,
   familiarId: true,
   memberIds: true,
+  mountId: true,
   originId: true,
   reactorId: true,
   readiedActorId: true,
