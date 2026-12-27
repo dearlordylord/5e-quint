@@ -125,6 +125,12 @@ export const GRANTED_FLIGHT_END_INSTRUCTION =
 export const OBJECT_CONTACT_INSTRUCTION =
   "When a hole has objectContact, value.targetIds lists every creature in physical contact with objectId, or none. Each fact copies sourceCombatantId, sourceProcedureRef and objectId from objectContact. Send one spellObjectPhysicalContact with targetId for each creature. requestsHoldingOrWearing: for each of them that holds or wears the object, add one spellObjectHoldingOrWearing with targetId and relation (holding or wearing); without it that creature only takes the damage and makes no save to keep hold of the object. If requiresObjectWithinRange is true, add one spellObjectWithinSpellRange with rangeFeet.";
 
+/** What a fill answers about an object that a spell touches or ignites. */
+export const OBJECT_INSTRUCTIONS = [
+  OBJECT_CONTACT_INSTRUCTION,
+  OBJECT_IGNITION_INSTRUCTION,
+] as const;
+
 /** SRD 5.2.1 "Dark One's Blessing", and conditions that end when the target takes damage from an ally. */
 export const DAMAGE_RELATIONSHIP_INSTRUCTION =
   "For a damageRelationshipDecisions hole, answers has one {questionId, answer: true or false} for each question. enemyZeroHitPointTemporaryHitPoints (such as Dark One's Blessing): the damage drops targetId to 0 Hit Points; true if targetId is an enemy of beneficiaryId and, when the question has targetWithinFeetOfBeneficiary, within that many feet of it now. targetDamagedByCasterOrAlly: true if damageSourceId is an ally of effectSourceId.";
