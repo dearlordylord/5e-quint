@@ -17,13 +17,13 @@ These are calls to the existing Battle Runtime at `cca073788`. Each row has five
 | restore save Seeking         |                   7 |                1 |      60.010 |   51.265 |  125.878 |
 | restore Touch damage Seeking |                   8 |                1 |      53.904 |   44.099 |  250.671 |
 
-Restore rows time `restoreBattleRuntimeContinuation` on a retained, cloned archive. The Touch damage restores follow successful saves. Other rows time `settleBattleRuntimeTransaction` on a captured session, transaction and input. Each call checked state outside the timer. Save submissions also checked the next question. Setup, archive cloning, encoding, storage and MCP transport are excluded.
+Restore rows time `restoreBattleRuntimeContinuation` on a retained, cloned archive. The Touch damage restores follow successful saves. Other rows time `settleBattleRuntimeTransaction` on a captured session, transaction and input. Each call checked state outside the timer. Restores checked that the transaction existed but did not inspect the next request. Save submissions also checked the next question. Setup, archive cloning, encoding, storage and MCP transport are excluded.
 
 Seeking changes both the caster and the work performed. Later questions require different calculations. Each case has one interrupt frame. These measurements cannot isolate the cost of one more operation or deeper nesting. Keep the outliers in comparisons. This run sets no budget.
 
 ## Repeat in a disposable checkout
 
-Use the pinned revision with dependencies installed. Copy this experiment directory into the checkout if needed. The generator copies the original test with timing hooks. If the fixture has changed, check the insertion points before comparing. Run from the repository root under Bash. The output directory is fresh for each run.
+Use the pinned revision with dependencies installed. Copy this experiment directory into the checkout if needed. The generator copies the original test with timing hooks. If the fixture has changed, check the insertion points before comparing. Run from the repository root with Bash inside Linux. The macOS verification wrapper does not forward the sample path into its Linux container. The output directory is fresh for each run.
 
 ```bash
 set -eu

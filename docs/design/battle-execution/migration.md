@@ -4,7 +4,7 @@
 
 ## Current frontier
 
-**[Phase 0 review](#phase-0-review) recommends a bounded [phase 1 trial](https://github.com/dearlordylord/5e-quint/issues/1663).** No production procedure has switched. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) remains proposed. Record the architecture decision in #1349 before opening production implementation tasks. [ADR 0009](../../adr/0009-battle-continuation-checkpoints-and-frontiers.md) and [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md) govern the current engine.
+**[Phase 0 review](#phase-0-review) authorizes a bounded [phase 1 trial](https://github.com/dearlordylord/5e-quint/issues/1663).** No production procedure has switched. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) remains proposed. Start with regression tests against the existing Runtime. Record the architecture decision in #1349 before opening production implementation tasks. [ADR 0009](../../adr/0009-battle-continuation-checkpoints-and-frontiers.md) and [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md) govern the current engine.
 
 The first test is a **failed Concentration save inside the readied Ray**. Compare uninterrupted play with play restored at the save and again at Touch damage. Reject a mismatched answer before accepting the correct one. Check who owns the next question, then actually answer it. A restored snapshot can match while the next answer goes to the wrong call.
 
