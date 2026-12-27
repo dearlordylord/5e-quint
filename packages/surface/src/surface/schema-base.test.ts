@@ -77,6 +77,7 @@ describe("Surface base schemas", () => {
     expectTypeOf<typeof range.normal>().toEqualTypeOf<DistanceFeet>();
     expectTypeOf<typeof range.long>().toEqualTypeOf<DistanceFeet>();
     const encodedRange = Schema.encodeSync(WeaponRangeSchema)(range);
+    expect(encodedRange).toEqual({ normal: 0, long: 30 });
     expectTypeOf<typeof encodedRange.normal>().toEqualTypeOf<number>();
     const mode = decode(SpellAccessModeSchema, {
       kind: "charge_cast",
