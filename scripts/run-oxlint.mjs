@@ -66,10 +66,7 @@ export function runCandidate(root, paths = ["."]) {
   if (listed.error) throw listed.error;
   if (listed.status !== 0) throw new Error(listed.stderr);
   const files = [...new Set(listed.stdout.split("\0").filter(Boolean))];
-  const semantic =
-    paths.length === 1 && paths[0] === "."
-      ? checkExplicitCallResults(root)
-      : { diagnostics: [], exemptions: [] };
+  const semantic = checkExplicitCallResults(root);
   const mutationFiles = mutationPolicyFiles(
     root,
     files.map((file) => resolve(root, file)),
