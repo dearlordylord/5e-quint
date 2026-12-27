@@ -1,0 +1,7 @@
+{
+  "argv": ["node", "scripts/run-oxlint.mjs"],
+  "cwd": "[isolated checkout]",
+  "exit": 0,
+  "elapsedSeconds": 22.491645336151123,
+  "startedEpoch": 1798404214.3227081
+}

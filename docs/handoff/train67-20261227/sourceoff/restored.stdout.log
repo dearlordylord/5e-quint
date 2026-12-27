@@ -1,0 +1,12 @@
+✔ workspace execution replaces repeated calls without changing affected inventory or running checks (590.571208ms)
+✔ workspace selection has no execution when nothing changed (330.500846ms)
+✔ workspace planning fails closed for missing or changed routes (1224.433157ms)
+✔ planner rejects unknown strategies, incomplete options and extra arguments (137.340444ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2328.891542

@@ -1,0 +1,9 @@
+{
+  "head": "64aef1c0c9088e200eca46f7a07133d770feb7f3",
+  "localQualification": "complete as bounded tooling checks; actual canonical pair byte stable",
+  "canonicalCI": "pending",
+  "landing": "pending",
+  "mergeReady": false,
+  "SDKDeclarations": "unchanged by source delta; no new API emission claimed",
+  "gameMechanics": "unchanged"
+}

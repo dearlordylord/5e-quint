@@ -1,0 +1,10 @@
+{
+  "role": "producer fixture evidence, not integrated workspace compile",
+  "nodeVersion": "24.18.0",
+  "nodeTests": 19,
+  "nodeFailures": 0,
+  "pythonTests": 5,
+  "pythonFailures": 0,
+  "pythonRawLog": "not retained or located; producer summary only; no rerun",
+  "speedupClaim": null
+}

@@ -1,0 +1,8 @@
+[broad-workspace-check] waiting: run-remote.sh at 2026-12-27T20:43:31Z holder: unknown
+[broad-workspace-check] acquired: run-remote.sh at 2026-12-27T20:43:31Z after 333ms
+[broad-workspace-check] waiting: run-remote.sh at 2026-12-27T20:43:33Z holder: unknown
+[broad-workspace-check] acquired: run-remote.sh at 2026-12-27T20:43:33Z after 323ms
+[broad-workspace-check] waiting: run-remote.sh at 2026-12-27T20:43:57Z holder: unknown
+[broad-workspace-check] acquired: run-remote.sh at 2026-12-27T20:43:57Z after 344ms
+[broad-workspace-check] waiting: run-remote.sh at 2026-12-27T20:47:18Z holder: 2026-12-27T20:46:38Z pid=2203300 event=broad-workspace-check command=bash
+[broad-workspace-check] acquired: run-remote.sh at 2026-12-27T20:47:18Z after 340ms

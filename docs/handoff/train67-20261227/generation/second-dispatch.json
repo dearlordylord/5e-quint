@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "python3",
+    "[private execution evidence]",
+    "[private execution evidence]",
+    "pnpm",
+    "regenerate"
+  ],
+  "elapsedSeconds": 596.9184367656708,
+  "wrapperExit": 0
+}

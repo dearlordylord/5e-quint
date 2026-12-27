@@ -1,0 +1,358 @@
+{
+  "sourceHead": "64aef1c0c9088e200eca46f7a07133d770feb7f3",
+  "transformations": [
+    {
+      "artifact": "reviews/workspace-typecheck-code-review.md",
+      "sourceArtifact": "workspace-typecheck-code-review.md",
+      "originalSHA256": "a024b5198ca722aac5bd558b4c50ec6638ea5a6f5f7df87b88ba5d7905748f8e",
+      "selectedSHA256": "a024b5198ca722aac5bd558b4c50ec6638ea5a6f5f7df87b88ba5d7905748f8e",
+      "publicSHA256": "3ccb2957408a9908d7b8fb47d8648148e4c83e97d8165a791744e2a09331bfe2",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "reviews/workspace-typecheck-rule-review.md",
+      "sourceArtifact": "workspace-typecheck-rule-review.md",
+      "originalSHA256": "c3756e637c7317ab7159a67f6115b5d8d99666a319fb54b2a43c1aa96435900c",
+      "selectedSHA256": "c3756e637c7317ab7159a67f6115b5d8d99666a319fb54b2a43c1aa96435900c",
+      "publicSHA256": "c3756e637c7317ab7159a67f6115b5d8d99666a319fb54b2a43c1aa96435900c",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "producer/node19.stdout",
+      "sourceArtifact": "workspace-typecheck-fixtures.log",
+      "originalSHA256": "88df1a124adf4a1ee2bf4b6290dea11e06ac3cd5b0c3ee5fe0cfcf436e7f3a15",
+      "selectedSHA256": "88df1a124adf4a1ee2bf4b6290dea11e06ac3cd5b0c3ee5fe0cfcf436e7f3a15",
+      "publicSHA256": "88df1a124adf4a1ee2bf4b6290dea11e06ac3cd5b0c3ee5fe0cfcf436e7f3a15",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "producer/summary.json",
+      "sourceArtifact": "workspace-typecheck-artifact.json",
+      "originalSHA256": "8a246f4ae7a5295316f184e908ad611a045a759f7e78242d197baed50b42a501",
+      "selectedSHA256": "492be6e0bf30846cb42dd42115dc07dfbc9a8298a1107b5fee767be12a6aba64",
+      "publicSHA256": "492be6e0bf30846cb42dd42115dc07dfbc9a8298a1107b5fee767be12a6aba64",
+      "transformation": "selected summary only; private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "owning/verification-plan.json",
+      "sourceArtifact": "verification-plan.json",
+      "originalSHA256": "40f706f00d75e046ee80670e5778a6bbb00ad23484206def949482a20c8a7481",
+      "selectedSHA256": "40f706f00d75e046ee80670e5778a6bbb00ad23484206def949482a20c8a7481",
+      "publicSHA256": "c50e1d7efcf776fc63181112fbaea3759c5753d050fa11360dd8bf11aa06ccc9",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "owning/verification-plan.stdout",
+      "sourceArtifact": "verification-plan.stdout",
+      "originalSHA256": "5e7019c3525172b887bc05a6d474237b3582edf0908a30f69ab029996c096bc2",
+      "selectedSHA256": "5e7019c3525172b887bc05a6d474237b3582edf0908a30f69ab029996c096bc2",
+      "publicSHA256": "5e7019c3525172b887bc05a6d474237b3582edf0908a30f69ab029996c096bc2",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "owning/verification-plan.stderr",
+      "sourceArtifact": "verification-plan.stderr",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "selectedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "owning/root-oxlint.json",
+      "sourceArtifact": "root-oxlint.json",
+      "originalSHA256": "22f8cd1132e2daa23eb12b26d76f9c55629cb8d1e2e9997637841d52cf883f0b",
+      "selectedSHA256": "22f8cd1132e2daa23eb12b26d76f9c55629cb8d1e2e9997637841d52cf883f0b",
+      "publicSHA256": "7f9c759e1088cd7198d5a9fefd921d07473faca181cdef42b12186ef14a36a85",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "owning/root-oxlint.stdout",
+      "sourceArtifact": "root-oxlint.stdout",
+      "originalSHA256": "ce2367017a85159c41e65d21d24e315b1cd58da14a07e6b021fb28e8752d33ad",
+      "selectedSHA256": "ce2367017a85159c41e65d21d24e315b1cd58da14a07e6b021fb28e8752d33ad",
+      "publicSHA256": "ce2367017a85159c41e65d21d24e315b1cd58da14a07e6b021fb28e8752d33ad",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "owning/root-oxlint.stderr",
+      "sourceArtifact": "root-oxlint.stderr",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "selectedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "owning/workspace-typecheck.json",
+      "sourceArtifact": "workspace-typecheck.json",
+      "originalSHA256": "aabc6f98696ffcb16695e79e0181a47c9c9a5181f8bdbfb4aeef5eff3d1693cb",
+      "selectedSHA256": "aabc6f98696ffcb16695e79e0181a47c9c9a5181f8bdbfb4aeef5eff3d1693cb",
+      "publicSHA256": "6c87bffc2f8fe4057b5b6c6937cd3f50d522f7c891fdbea3a5784804c8246a6c",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "owning/workspace-typecheck.stdout",
+      "sourceArtifact": "workspace-typecheck.stdout",
+      "originalSHA256": "42c6a8b0f2cc197fa1f8583e2a75724babb9c15908ff7dd4e660fa2153eaaec3",
+      "selectedSHA256": "42c6a8b0f2cc197fa1f8583e2a75724babb9c15908ff7dd4e660fa2153eaaec3",
+      "publicSHA256": "deb1f838f21050cc69bfa06ce848f4b1131ecff6c1b7ffe366ff1c3b895963fb",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "owning/workspace-typecheck.stderr",
+      "sourceArtifact": "workspace-typecheck.stderr",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "selectedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "owning/complexity.json",
+      "sourceArtifact": "complexity.json",
+      "originalSHA256": "8536e1d590b1eaa43b4921464dcd683c9d6d77d2f0b4b7c4064268af9fc600cf",
+      "selectedSHA256": "8536e1d590b1eaa43b4921464dcd683c9d6d77d2f0b4b7c4064268af9fc600cf",
+      "publicSHA256": "8af6da2a5cee09d67ab12db433b053af6a0250347911d2361348b80d2cf8c3dc",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "owning/complexity.stdout",
+      "sourceArtifact": "complexity.stdout",
+      "originalSHA256": "0a0b998575757c0d1a41c399fdc956dd601a50143c6fba9d7ae4f3fd4cd4987b",
+      "selectedSHA256": "0a0b998575757c0d1a41c399fdc956dd601a50143c6fba9d7ae4f3fd4cd4987b",
+      "publicSHA256": "07ddf08d5388bc03f6a1a7be28c349537cabc7c3b555209f1a4bd746c8e5659a",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "owning/complexity.stderr",
+      "sourceArtifact": "complexity.stderr",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "selectedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "owning/commands.json",
+      "sourceArtifact": "commands.json",
+      "originalSHA256": "796b75a7d5aeebb756af139cc14dacbc55d2f3b2132888ad34946ce3979debc6",
+      "selectedSHA256": "796b75a7d5aeebb756af139cc14dacbc55d2f3b2132888ad34946ce3979debc6",
+      "publicSHA256": "8274c83f24dbe7aeba3b2f9ebe920a46d01e66d2f91c27ed5e35d4de9610f21e",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "owning/selected-run.sh",
+      "sourceArtifact": "selected-run.sh",
+      "originalSHA256": "77e722d8c0a5106279f8e68c489064691c2dee04ed03a4b3c4843792cdcadae6",
+      "selectedSHA256": "77e722d8c0a5106279f8e68c489064691c2dee04ed03a4b3c4843792cdcadae6",
+      "publicSHA256": "76712d489f909aefae2fdd76dead785a90898e25e363c88ec6182df054043df5",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes; resource runner path replaced with descriptive placeholder"
+    },
+    {
+      "artifact": "owning/settlement.exit",
+      "sourceArtifact": "settlement.exit",
+      "originalSHA256": "6b064325f2e212d799f2c6f8430919c5f8ee51735f462229a13ae0540062c1f4",
+      "selectedSHA256": "6b064325f2e212d799f2c6f8430919c5f8ee51735f462229a13ae0540062c1f4",
+      "publicSHA256": "6b064325f2e212d799f2c6f8430919c5f8ee51735f462229a13ae0540062c1f4",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "owning/node.version",
+      "sourceArtifact": "node.version",
+      "originalSHA256": "4409d3bfa08b82f385bd424eeda65fc63b756129f0e89e82df77f1fecafccc14",
+      "selectedSHA256": "4409d3bfa08b82f385bd424eeda65fc63b756129f0e89e82df77f1fecafccc14",
+      "publicSHA256": "4409d3bfa08b82f385bd424eeda65fc63b756129f0e89e82df77f1fecafccc14",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "owning/pnpm.version",
+      "sourceArtifact": "pnpm.version",
+      "originalSHA256": "2cd700c6b4a379afc7c3d561626e6636d2f4941271028190d248d9ad45783e05",
+      "selectedSHA256": "2cd700c6b4a379afc7c3d561626e6636d2f4941271028190d248d9ad45783e05",
+      "publicSHA256": "2cd700c6b4a379afc7c3d561626e6636d2f4941271028190d248d9ad45783e05",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "owning/terminal-verification.json",
+      "sourceArtifact": "terminal-verification.json",
+      "originalSHA256": "8e9490d6c51082d5b1eba29128a032152ac9c09fe37b53ac0647a8f5c307c621",
+      "selectedSHA256": "8e9490d6c51082d5b1eba29128a032152ac9c09fe37b53ac0647a8f5c307c621",
+      "publicSHA256": "290be7f00bfa565769511ea7acad6bcc54720ffe1aace47006a84dd6be3ad0b6",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "owning/batch.log",
+      "sourceArtifact": "batch.log",
+      "originalSHA256": "458a50298dcc78c31b85980f1755d5b0d2e50df9b1e4df5986873666af95b3e6",
+      "selectedSHA256": "458a50298dcc78c31b85980f1755d5b0d2e50df9b1e4df5986873666af95b3e6",
+      "publicSHA256": "458a50298dcc78c31b85980f1755d5b0d2e50df9b1e4df5986873666af95b3e6",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "sourceoff/receipt.json",
+      "sourceArtifact": "receipt.json",
+      "originalSHA256": "ee2fe954d58b87322c9706599c6c50d2034d9b66f4df272dcd86f9953a4324aa",
+      "selectedSHA256": "ee2fe954d58b87322c9706599c6c50d2034d9b66f4df272dcd86f9953a4324aa",
+      "publicSHA256": "ee2fe954d58b87322c9706599c6c50d2034d9b66f4df272dcd86f9953a4324aa",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "sourceoff/stdout.log",
+      "sourceArtifact": "stdout.log",
+      "originalSHA256": "3201f0ec805e36d7841b3f0bbcdf8cd93e58763106217d37eff6a4daa1049597",
+      "selectedSHA256": "3201f0ec805e36d7841b3f0bbcdf8cd93e58763106217d37eff6a4daa1049597",
+      "publicSHA256": "574c80205de0fc1fa6faf5680c4a82dc3de46fe55ee56e58e6cf284ef8185d87",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "sourceoff/stderr.log",
+      "sourceArtifact": "stderr.log",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "selectedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "sourceoff/exit",
+      "sourceArtifact": "exit",
+      "originalSHA256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "selectedSHA256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "publicSHA256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "sourceoff/restored.stdout.log",
+      "sourceArtifact": "restored.stdout.log",
+      "originalSHA256": "167623baa9eb74aeacdb44e7a5a7f0e5c595ee057db3adf1890ec4a955f47ddd",
+      "selectedSHA256": "167623baa9eb74aeacdb44e7a5a7f0e5c595ee057db3adf1890ec4a955f47ddd",
+      "publicSHA256": "167623baa9eb74aeacdb44e7a5a7f0e5c595ee057db3adf1890ec4a955f47ddd",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "sourceoff/restored.stderr.log",
+      "sourceArtifact": "restored.stderr.log",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "selectedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "sourceoff/restored.exit",
+      "sourceArtifact": "restored.exit",
+      "originalSHA256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "selectedSHA256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "publicSHA256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "generation/first-public.child.json",
+      "sourceArtifact": "public.child.json",
+      "originalSHA256": "5d0be841343e96811c01203922289a03a55bd1701be8aa72fb82acf2489e4c7a",
+      "selectedSHA256": "5d0be841343e96811c01203922289a03a55bd1701be8aa72fb82acf2489e4c7a",
+      "publicSHA256": "4e6192af84dc91f1605c9d132848e92b26b70a8049edff3c5e36166db0fb6ba8",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "generation/first-actual-child.json",
+      "sourceArtifact": "actual-child.json",
+      "originalSHA256": "b1968db36dff2928c5253c0c8f6d45ed6024cc2e1a956cd5f6a826d1e3e0c12d",
+      "selectedSHA256": "b1968db36dff2928c5253c0c8f6d45ed6024cc2e1a956cd5f6a826d1e3e0c12d",
+      "publicSHA256": "e68d9e1cbf0b1034e09b58da909f9c36a34c2fd32cc8899bd84461b61b8bec50",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "generation/first-dispatch.json",
+      "sourceArtifact": "dispatch.json",
+      "originalSHA256": "056f71cf19106989a4150bc2ff75ddf9685a89a564b2088e7996e62508f3dee7",
+      "selectedSHA256": "056f71cf19106989a4150bc2ff75ddf9685a89a564b2088e7996e62508f3dee7",
+      "publicSHA256": "889576b531893b28d2416b493f3c35ed2201d1969d228439d8b88f456b41196a",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "generation/first-steps.json",
+      "sourceArtifact": "steps.json",
+      "originalSHA256": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+      "selectedSHA256": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+      "publicSHA256": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "generation/first-result.json",
+      "sourceArtifact": "result.json",
+      "originalSHA256": "babdbf145801026f1e60427287d5f9c0a8c812d0ac834bbb2d76529f166ca53a",
+      "selectedSHA256": "babdbf145801026f1e60427287d5f9c0a8c812d0ac834bbb2d76529f166ca53a",
+      "publicSHA256": "babdbf145801026f1e60427287d5f9c0a8c812d0ac834bbb2d76529f166ca53a",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "generation/first-report-verdict.json",
+      "sourceArtifact": "report-verdict.json",
+      "originalSHA256": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+      "selectedSHA256": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+      "publicSHA256": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "generation/second-public.child.json",
+      "sourceArtifact": "public.child.json",
+      "originalSHA256": "b8dbc23b99cfa8c60ca9cd776062b9b419ed1e2a73c15f8ebdac9fedd9ab3a5c",
+      "selectedSHA256": "b8dbc23b99cfa8c60ca9cd776062b9b419ed1e2a73c15f8ebdac9fedd9ab3a5c",
+      "publicSHA256": "86632ffc5797bd44c521036cd072082b6d731f937f68e50d5714e48a3f4054e4",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "generation/second-actual-child.json",
+      "sourceArtifact": "actual-child.json",
+      "originalSHA256": "5114ed2c876f120186d082c6e2d45453c8acf29f6c31a8deba10af89cc5d4316",
+      "selectedSHA256": "5114ed2c876f120186d082c6e2d45453c8acf29f6c31a8deba10af89cc5d4316",
+      "publicSHA256": "eb4b9533870aaab8831b3635f077ef58a054b8535f688f581a93348fbbf943ec",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "generation/second-dispatch.json",
+      "sourceArtifact": "dispatch.json",
+      "originalSHA256": "5f62e13d00a959d609a091e6d4986fa8f6900c5bed1deaa119482bfce5672f3c",
+      "selectedSHA256": "5f62e13d00a959d609a091e6d4986fa8f6900c5bed1deaa119482bfce5672f3c",
+      "publicSHA256": "e0a48ad6cd36ebd62fd0df9f8ea6b63c0b217564bef6fbbf52a2b02810cd1e25",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "generation/second-steps.json",
+      "sourceArtifact": "steps.json",
+      "originalSHA256": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+      "selectedSHA256": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+      "publicSHA256": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "generation/second-result.json",
+      "sourceArtifact": "result.json",
+      "originalSHA256": "7d1b1d0ac291a26e754b1c80726c327f70fdd19dd7586a0aca0c576ba20b82b9",
+      "selectedSHA256": "7d1b1d0ac291a26e754b1c80726c327f70fdd19dd7586a0aca0c576ba20b82b9",
+      "publicSHA256": "7d1b1d0ac291a26e754b1c80726c327f70fdd19dd7586a0aca0c576ba20b82b9",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "generation/second-report-verdict.json",
+      "sourceArtifact": "report-verdict.json",
+      "originalSHA256": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+      "selectedSHA256": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+      "publicSHA256": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "generation/first-verification.json",
+      "sourceArtifact": "first-verification.json",
+      "originalSHA256": "6d5157aa0ae8ad20f46493d74cdddaff82090ea75ee33bbf555ff638bdd20dee",
+      "selectedSHA256": "6d5157aa0ae8ad20f46493d74cdddaff82090ea75ee33bbf555ff638bdd20dee",
+      "publicSHA256": "6d5157aa0ae8ad20f46493d74cdddaff82090ea75ee33bbf555ff638bdd20dee",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    },
+    {
+      "artifact": "generation/terminal-verification.json",
+      "sourceArtifact": "terminal-verification.json",
+      "originalSHA256": "23e056ef5359b5fcb66581884538a2187209d1f835abea8d1d0f7d37257c1651",
+      "selectedSHA256": "23e056ef5359b5fcb66581884538a2187209d1f835abea8d1d0f7d37257c1651",
+      "publicSHA256": "23e056ef5359b5fcb66581884538a2187209d1f835abea8d1d0f7d37257c1651",
+      "transformation": "private paths replaced with descriptive placeholders; public MD/JSON formatted before final hashes"
+    }
+  ],
+  "note": "Evidence packaging only. All hashes of public views refreshed after formatting. Private original artifacts unchanged."
+}

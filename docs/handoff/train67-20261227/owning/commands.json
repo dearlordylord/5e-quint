@@ -1,0 +1,24 @@
+[
+  {
+    "name": "root-oxlint",
+    "kind": "lint",
+    "slots": 2,
+    "cwd": ".",
+    "underBroadArgv": ["node", "scripts/run-oxlint.mjs"],
+    "argv": ["pnpm", "lint:oxlint"]
+  },
+  {
+    "name": "workspace-typecheck",
+    "kind": "tsc",
+    "slots": 2,
+    "cwd": ".",
+    "argv": ["pnpm", "typecheck"],
+    "underBroadArgv": ["pnpm", "run", "typecheck:turbo"]
+  },
+  {
+    "name": "complexity",
+    "kind": "lint",
+    "slots": 2,
+    "argv": ["pnpm", "check:complexity"]
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "oldBase": "95bb32ebcdfbdb653939a1f1ccfad4a6581bb9b9",
+  "fixedHead": "64aef1c0c9088e200eca46f7a07133d770feb7f3",
+  "selectedExistingCases": 4,
+  "oldExit": 1,
+  "oldExpectedFail": 3,
+  "oldControlPass": 1,
+  "restoredExit": 0,
+  "restoredPass": 4,
+  "sourceWorktreeModified": false,
+  "notCompilerBenchmark": true
+}

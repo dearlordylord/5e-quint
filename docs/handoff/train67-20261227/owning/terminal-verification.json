@@ -1,0 +1,111 @@
+{
+  "status": "FINITE_OWNING_PASS",
+  "head": "64aef1c0c9088e200eca46f7a07133d770feb7f3",
+  "tree": "9cc555ace5a298915309039af5c5fa2720348203",
+  "controllerExit": 0,
+  "wholeBatchOriginalExit": 0,
+  "finalGuardExit": 0,
+  "exportExit": 0,
+  "archiveSHA256": "b60075406ba4f8b0c223e8a44903e0480cbc171b926a2c14b31512a68157c96c",
+  "archiveMembers": 47,
+  "stages": [
+    {
+      "argv": [
+        "pnpm",
+        "--silent",
+        "plan:verification",
+        "--base",
+        "95bb32ebcdfbdb653939a1f1ccfad4a6581bb9b9",
+        "--typechecks",
+        "workspace"
+      ],
+      "cwd": "[isolated checkout]",
+      "exit": 0,
+      "elapsedSeconds": 1.194831132888794,
+      "startedEpoch": 1798404211.9791741,
+      "stage": "verification-plan",
+      "stdoutSHA256": "5e7019c3525172b887bc05a6d474237b3582edf0908a30f69ab029996c096bc2",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": ["node", "scripts/run-oxlint.mjs"],
+      "cwd": "[isolated checkout]",
+      "exit": 0,
+      "elapsedSeconds": 22.491645336151123,
+      "startedEpoch": 1798404214.3227081,
+      "stage": "root-oxlint",
+      "stdoutSHA256": "ce2367017a85159c41e65d21d24e315b1cd58da14a07e6b021fb28e8752d33ad",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": ["pnpm", "run", "typecheck:turbo"],
+      "cwd": "[isolated checkout]",
+      "exit": 0,
+      "elapsedSeconds": 200.15484976768494,
+      "startedEpoch": 1798404237.8974018,
+      "stage": "workspace-typecheck",
+      "stdoutSHA256": "42c6a8b0f2cc197fa1f8583e2a75724babb9c15908ff7dd4e660fa2153eaaec3",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": ["pnpm", "check:complexity"],
+      "cwd": "[isolated checkout]",
+      "exit": 0,
+      "elapsedSeconds": 18.341718673706055,
+      "startedEpoch": 1798404439.1443994,
+      "stage": "complexity",
+      "stdoutSHA256": "0a0b998575757c0d1a41c399fdc956dd601a50143c6fba9d7ae4f3fd4cd4987b",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "oneWorkspaceExecutionCommand": true,
+  "perPackageInventoryExecuted": false,
+  "guardStates": {
+    "own-batch-before": {
+      "source": 11338,
+      "git": 11338,
+      "moduleRecords": 52239,
+      "inodeRecords": 49954,
+      "critical": 4,
+      "sharedMetadataPaths": 12
+    },
+    "own-final": {
+      "source": 11338,
+      "git": 11338,
+      "moduleRecords": 52239,
+      "inodeRecords": 49954,
+      "critical": 4,
+      "sharedMetadataPaths": 12
+    }
+  },
+  "sourceGitIndexPrivateSharedUnchanged": true,
+  "codec": {
+    "descriptors": 13387,
+    "refinements": 65,
+    "bytes": 2278885
+  },
+  "standaloneTypecheckPackages": [
+    "@dnd/app",
+    "@dnd/tactical-space-prototype",
+    "@dnd/tactical-adjudicator-prototype",
+    "@dnd/tactical-space-cli-prototype"
+  ],
+  "sharedConfigPackageIncludes": 10,
+  "sharedNativeCommand": [
+    "pnpm",
+    "exec",
+    "tsc",
+    "-p",
+    "tsconfig.workspace.json",
+    "--checkers",
+    "2"
+  ],
+  "nativeCompletionEvidence": "Silent native child success follows actual workspace child0 plus exact current script passed.every(Boolean); no separate native exit or native file-count receipt emitted.",
+  "typecheckImplementationSHA256": "47f78552de6b5ef895b65d7a7911d98563ccf539485192e42fab67d5868e20b6",
+  "sharedConfigSHA256": "b860727331b9ff760c85880068fa46d6c742d50daed9364f393cd320994a000e",
+  "processSettlementEvidence": "All four recorded children0, selected runner complete, outer controller0, original0/finalguard0. Existing batch log retains four broad acquisitions. No independent process-group census/release timestamp is archived; no new remote poll performed.",
+  "speedupClaim": null,
+  "generation": "NOT RUN",
+  "API": "NOT RUN",
+  "CI": "NOT RUN"
+}

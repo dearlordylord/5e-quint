@@ -1,0 +1,276 @@
+diff --git a/docs/agents/verification.md b/docs/agents/verification.md
+index 11d4212940..70d8365a91 100644
+--- a/docs/agents/verification.md
++++ b/docs/agents/verification.md
+@@ -41,6 +41,25 @@ rejects unused locals and the scripts of battle-runtime,
+ character-battle-runtime, mcp and opaque-oracle do not, so a focused check can
+ pass where `pnpm typecheck` fails.
+ 
++To avoid checking shared Node sources again for each affected package, select
++`pnpm --silent plan:verification --base REVISION --typechecks workspace`.
++The default is `--typechecks packages`. Both keep the same affected `packages`
++and per-package `typechecks` inventory. Run `typecheckExecution.commands` for the
++selected strategy, rather than also running the inventory. With no affected
++packages that command list is empty. Planning never executes a check.
++
++Workspace execution names `pnpm typecheck` from the repository root (`cwd: "."`).
++Under an existing broad lock use its `underBroadArgv`,
++`pnpm run typecheck:turbo`, to avoid taking a second lock. The planner rejects a
++missing or changed public route instead of inventing a command. This selection
++checks the whole workspace, including unrelated packages: Node packages share a
++program, while browser and prototype packages outside its include list run their
++own checks. The existing runner validates package compiler options, include
++shapes and typecheck scripts, and runs the MCP continuation-codec check. Its
++stricter unused-local checks remain enabled. This changes execution coverage,
++not the affected inventory, lint selection or test selection. It does not change
++`pnpm typecheck:affected` execution.
++
+ Type checking uses TypeScript 7.1. The alias `@typescript/native-7.0` keeps 7.0
+ for declaration emit, the npm distribution build and MCP operation accounting,
+ whose launcher internals and compiler APIs changed in 7.1; it can go once those
+diff --git a/scripts/affected-typecheck.mjs b/scripts/affected-typecheck.mjs
+index ec4dc1e9cf..2d62b276e1 100644
+--- a/scripts/affected-typecheck.mjs
++++ b/scripts/affected-typecheck.mjs
+@@ -98,14 +98,45 @@ export function affectedWorkspace(root, revision) {
+   };
+ }
+ 
+-export function verificationPlan({
+-  base,
+-  revision,
+-  paths,
+-  lintPaths,
+-  packages,
+-  affected,
+-}) {
++export function workspaceTypecheckCommand(root) {
++  const { scripts } = JSON.parse(
++    readFileSync(resolve(root, "package.json"), "utf8"),
++  );
++  assert.equal(
++    scripts?.typecheck,
++    ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm run typecheck:turbo",
++    "Workspace typecheck public lock route is missing or changed",
++  );
++  assert.equal(
++    scripts?.["typecheck:turbo"],
++    "scripts/assert-resource-lock.sh broad && node scripts/typecheck-workspace.mjs",
++    "Workspace typecheck under-broad route is missing or changed",
++  );
++  for (const file of [
++    "scripts/typecheck-workspace.mjs",
++    "tsconfig.workspace.json",
++  ])
++    assert(
++      existsSync(resolve(root, file)),
++      `Workspace typecheck requires ${file}`,
++    );
++  return {
++    cwd: ".",
++    argv: ["pnpm", "typecheck"],
++    underBroadArgv: ["pnpm", "run", "typecheck:turbo"],
++  };
++}
++
++export function verificationPlan(
++  { base, revision, paths, lintPaths, packages, affected },
++  { typechecks = "packages", workspaceCommand } = {},
++) {
++  assert(
++    ["packages", "workspace"].includes(typechecks),
++    "Unknown typecheck strategy",
++  );
++  if (typechecks === "workspace")
++    assert(workspaceCommand, "Workspace typecheck route is required");
+   const owner = (path) =>
+     packages.find((pkg) => path.startsWith(`${pkg.directory}/`));
+   const unownedPaths = paths.filter((path) => owner(path) === undefined);
+@@ -137,6 +168,15 @@ export function verificationPlan({
+       hasTests: pkg.hasTests,
+     })),
+     typechecks: affected.map((pkg) => command(pkg, "typecheck")),
++    typecheckExecution: {
++      strategy: typechecks,
++      commands:
++        affected.length === 0
++          ? []
++          : typechecks === "workspace"
++            ? [workspaceCommand]
++            : affected.map((pkg) => command(pkg, "typecheck")),
++    },
+     lints:
+       sharedLintInputs || lintPaths.length > 0
+         ? [
+diff --git a/scripts/affected-typecheck.test.mjs b/scripts/affected-typecheck.test.mjs
+index ad735bcf9f..19c8fc2923 100644
+--- a/scripts/affected-typecheck.test.mjs
++++ b/scripts/affected-typecheck.test.mjs
+@@ -82,7 +82,23 @@ function planFixture(t) {
+     join(root, "scripts/record-execution.cjs"),
+     'require("node:fs").writeFileSync(require("node:path").join(__dirname,"unexpected-check"),JSON.stringify({cwd:process.cwd()}));\n',
+   );
+-  writeFileSync(join(root, "package.json"), JSON.stringify({ private: true }));
++  writeFileSync(
++    join(root, "package.json"),
++    JSON.stringify({
++      private: true,
++      scripts: {
++        typecheck:
++          ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm run typecheck:turbo",
++        "typecheck:turbo":
++          "scripts/assert-resource-lock.sh broad && node scripts/typecheck-workspace.mjs",
++      },
++    }),
++  );
++  writeFileSync(
++    join(root, "scripts/typecheck-workspace.mjs"),
++    'throw new Error("planning must not execute this");\n',
++  );
++  writeFileSync(join(root, "tsconfig.workspace.json"), "{}\n");
+   writeFileSync(
+     join(root, "pnpm-workspace.yaml"),
+     "packages:\n  - packages/*\n",
+@@ -367,3 +383,102 @@ test("JSON inputs of shared lint rules select full root lint", (t) => {
+     ]);
+   }
+ });
++
++test("workspace execution replaces repeated calls without changing affected inventory or running checks", (t) => {
++  const fixture = planFixture(t);
++  writeFileSync(
++    join(fixture.root, "packages/surface/content/summon_dragon.json"),
++    "{}\n",
++  );
++  const ordinary = fixture.plan("--base", fixture.base);
++  const selected = fixture.plan(
++    "--base",
++    fixture.base,
++    "--typechecks",
++    "workspace",
++  );
++  assert.equal(ordinary.status, 0, ordinary.stderr);
++  assert.equal(selected.status, 0, selected.stderr);
++  const defaultPlan = JSON.parse(ordinary.stdout);
++  const workspacePlan = JSON.parse(selected.stdout);
++  assert.deepEqual(workspacePlan.packages, defaultPlan.packages);
++  assert.deepEqual(workspacePlan.typechecks, defaultPlan.typechecks);
++  assert.deepEqual(defaultPlan.typecheckExecution, {
++    strategy: "packages",
++    commands: defaultPlan.typechecks,
++  });
++  assert.equal(defaultPlan.typecheckExecution.commands.length, 4);
++  assert.deepEqual(workspacePlan.typecheckExecution, {
++    strategy: "workspace",
++    commands: [
++      {
++        cwd: ".",
++        argv: ["pnpm", "typecheck"],
++        underBroadArgv: ["pnpm", "run", "typecheck:turbo"],
++      },
++    ],
++  });
++  assert.equal(
++    existsSync(join(fixture.root, "scripts/unexpected-check")),
++    false,
++  );
++  assert.equal(existsSync(join(fixture.root, "node_modules")), false);
++});
++
++test("workspace selection has no execution when nothing changed", (t) => {
++  const fixture = planFixture(t);
++  const result = fixture.plan(
++    "--base",
++    fixture.base,
++    "--typechecks",
++    "workspace",
++  );
++  assert.equal(result.status, 0, result.stderr);
++  assert.deepEqual(JSON.parse(result.stdout).typecheckExecution, {
++    strategy: "workspace",
++    commands: [],
++  });
++});
++
++test("workspace planning fails closed for missing or changed routes", (t) => {
++  for (const missing of [
++    "typecheck",
++    "typecheck:turbo",
++    "scripts/typecheck-workspace.mjs",
++    "tsconfig.workspace.json",
++  ]) {
++    const fixture = planFixture(t);
++    if (missing.startsWith("scripts/") || missing.endsWith(".json")) {
++      rmSync(join(fixture.root, missing));
++    } else {
++      const path = join(fixture.root, "package.json");
++      const manifest = JSON.parse(readFileSync(path, "utf8"));
++      manifest.scripts[missing] = "node scripts/record-execution.cjs";
++      writeFileSync(path, JSON.stringify(manifest));
++    }
++    const result = fixture.plan(
++      "--base",
++      fixture.base,
++      "--typechecks",
++      "workspace",
++    );
++    assert.notEqual(result.status, 0);
++    assert.match(result.stderr, /Workspace typecheck/);
++    assert.equal(result.stdout, "");
++  }
++});
++
++test("planner rejects unknown strategies, incomplete options and extra arguments", (t) => {
++  const fixture = planFixture(t);
++  for (const tail of [
++    ["--typechecks", "turbo"],
++    ["--typechecks"],
++    ["--unknown", "workspace"],
++    ["--typechecks", "workspace", "extra"],
++  ]) {
++    const result = fixture.plan("--base", fixture.base, ...tail);
++    assert.notEqual(result.status, 0);
++    assert.match(result.stderr, /Usage:/);
++    assert.equal(result.stdout, "");
++  }
++});
+diff --git a/scripts/plan-verification.mjs b/scripts/plan-verification.mjs
+index 4d3336426c..b98b622be5 100644
+--- a/scripts/plan-verification.mjs
++++ b/scripts/plan-verification.mjs
+@@ -1,14 +1,31 @@
+ import assert from "node:assert/strict";
+ import { resolve } from "node:path";
+-import { affectedWorkspace, verificationPlan } from "./affected-typecheck.mjs";
++import {
++  affectedWorkspace,
++  verificationPlan,
++  workspaceTypecheckCommand,
++} from "./affected-typecheck.mjs";
+ 
+ const args = process.argv.slice(2);
+ assert(
+-  args.length === 2 && args[0] === "--base" && args[1],
+-  "Usage: pnpm plan:verification --base <revision>",
++  (args.length === 2 || args.length === 4) &&
++    args[0] === "--base" &&
++    args[1] &&
++    !args[1].startsWith("--") &&
++    (args.length === 2 ||
++      (args[2] === "--typechecks" &&
++        ["packages", "workspace"].includes(args[3]))),
++  "Usage: pnpm plan:verification --base <revision> [--typechecks packages|workspace]",
+ );
+ const workspace = affectedWorkspace(
+   resolve(import.meta.dirname, ".."),
+   args[1],
+ );
+-process.stdout.write(`${JSON.stringify(verificationPlan(workspace))}\n`);
++const typechecks = args[3] ?? "packages";
++const workspaceCommand =
++  typechecks === "workspace"
++    ? workspaceTypecheckCommand(resolve(import.meta.dirname, ".."))
++    : undefined;
++process.stdout.write(
++  `${JSON.stringify(verificationPlan(workspace, { typechecks, workspaceCommand }))}\n`,
++);

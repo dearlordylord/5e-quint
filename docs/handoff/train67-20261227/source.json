@@ -1,0 +1,31 @@
+{
+  "base": "95bb32ebcdfbdb653939a1f1ccfad4a6581bb9b9",
+  "head": "64aef1c0c9088e200eca46f7a07133d770feb7f3",
+  "tree": "9cc555ace5a298915309039af5c5fa2720348203",
+  "artifacts": [
+    {
+      "artifact": "docs/agents/verification.md",
+      "bytes": 13470,
+      "sha256": "0a49311f63e099da3386fc36fae4b5049e5ac29a5c2b3432813e60b9732131f4",
+      "gitBlob": "70d8365a918dacaac0f29d37e1eea45d094db27d"
+    },
+    {
+      "artifact": "scripts/affected-typecheck.mjs",
+      "bytes": 8183,
+      "sha256": "35f00e5b707175677c2f69a3ed37bd62fe38a76687d60b9227c36e03a84af70c",
+      "gitBlob": "2d62b276e1a70366a1b03049a9cae4e3c2bebabe"
+    },
+    {
+      "artifact": "scripts/affected-typecheck.test.mjs",
+      "bytes": 16380,
+      "sha256": "d0bb4b9801b83d76344034f6e0ed5119b596f1f9c0ac86c686d9d84c0e0e8210",
+      "gitBlob": "19c8fc29230b5b0c1db9dd4c42a1b61b649b7886"
+    },
+    {
+      "artifact": "scripts/plan-verification.mjs",
+      "bytes": 950,
+      "sha256": "f57c8a7a7ba96a408f8e2757548c64874b949ccaaef7f725d731d02f62cf6f76",
+      "gitBlob": "b98b622be5ed5825adabce4b69769778c1603d08"
+    }
+  ]
+}
