@@ -155,6 +155,8 @@ sheets and pool once, then runs these files sequentially in fresh Node processes
 18. `resource-ledger.test.mjs`
 19. `resource-ledger-source-plants.test.mjs`
 20. `resource-engine.test.mjs`
+21. `cast-ledger.test.mjs`
+22. `cast-engine.test.mjs full`
 
 The Action Surge fixture checks one offered and paid Fighter5 Surge immediately
 after the ordinary action is exhausted. Four subprocesses compare the clean
@@ -222,5 +224,21 @@ engine and spender/reset sources in `resource-inputs.sha256`. On success or fail
 it copies the actual newly created `.engine/resource-*` directories, including
 raw receipts and mutant bundles, into `run.*/resource/` for the existing nightly
 artifact. Older Resource directories are excluded. A hard kill can still prevent
-copying. These twenty selected files do not establish twenty laws, whole Resource
+copying. These twenty-two selected files do not establish whole Resource
 conservation, completed MCP play or a successful actual nightly execution.
+
+The Cast controls check a bounded accepted Bless recast on A then B. The runner
+passes `full` to `cast-engine.test.mjs`. Its four children check the clean engine,
+a reached cleanup omission, that omission with only Cast disconnected, and the
+restored engine. Their expected exits are 0, 1, 0, and 0. The rejected omission
+must report `prior-occurrence-retained`, pass the older checks, and preserve the
+accepted parent. A timeout or an unhit omission is a failure.
+
+`cast-inputs.sha256` binds the adapter, engine, Cast tests, direct ledger imports,
+and the cleanup source. Per-step `.argv` files retain the selected commands.
+On success or failure, the runner copies only newly created `.engine/cast-*`
+directories into `run.*/cast/`. The existing nightly artifact retains their raw
+JSON observations, stdout, stderr, receipts, and clean and mutant bundles.
+Older Cast directories are excluded. A hard kill can prevent this copy.
+These controls do not qualify general Concentration behavior, interrupted
+histories, Lean agreement, or public MCP play.
