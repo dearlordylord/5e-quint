@@ -170,9 +170,11 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 
 ## A207: When and how a phantasm deals its damage
 
-**Assumption:** The caster can have a dangerous phantasm of Phantasmal Force deal its 2d8 Psychic damage once on each of the caster's own turns, including the turn of the casting; it takes no action and is optional. The table says whether the phantasm is a dangerous creature or a hazard and how far the target is from it (0 feet inside its area). The caster is the source of the damage, so the target can answer it with Hellish Rebuke. Two castings on one creature don't add up: only the most recent phantasm deals damage and can be studied, and the earlier one applies again once the later spell ends. A target in an Antimagic Field doesn't perceive the phantasm, so it takes no damage and has nothing to study.
+**Assumption:** The caster can have a dangerous phantasm of Phantasmal Force deal its 2d8 Psychic damage once on each of the caster's own turns, including the turn of the casting; it takes no action and is optional. The table says whether the phantasm is a dangerous creature or a hazard and how far the target is from it (0 feet inside its area). When the table answers that the phantasm is harmless or too far away, the engine refuses the answer, as it does for a spell target out of range, and the caster can drop the attempt without spending the turn's damage. The caster is the source of the damage, so the target can answer it with Hellish Rebuke. Two castings on one creature don't add up: only the most recent phantasm deals damage and can be studied, and the earlier one applies again once the later spell ends. A target in an Antimagic Field doesn't perceive the phantasm, so it takes no damage and has nothing to study.
 
 **Rules basis / gap:** `spells.md`, "Phantasmal Force": "On each of your turns, such a phantasm can deal 2d8 Psychic damage to the target if it is in the phantasm's area or within 5 feet of the phantasm." The text names no action for it and doesn't leave out the turn of the casting, so the model asks for none and allows that turn. "Combining Spell Effects" lets the most recent of equally potent castings apply; every casting deals the same damage, so the model counts them as equally potent even when the casters' save DCs differ.
+
+### Magic Items, Potions, and Wands
 
 ## A117: A magic item that sets an ability score lends it, and Hit Points follow
 

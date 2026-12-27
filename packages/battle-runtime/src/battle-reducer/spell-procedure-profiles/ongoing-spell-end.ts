@@ -1,5 +1,6 @@
 import { frightenedRollHasDisadvantage } from "../frightened-source-sight.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
+import { DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET } from "../../active-effect/execution-vocabulary.ts";
 import { combatantIdsOnBattlefield } from "../away-from-battlefield.ts";
 import { factAnswersRequest } from "../chosen-target-fact.ts";
 import { abilityCheckD20RollModifierHoleField } from "../d20-roll-modifier-terms.ts";
@@ -960,15 +961,14 @@ type TrackedDispellableOngoingSpellActiveEffect = Extract<
 /** A spell effect on its target, which Dispel Magic ends there. */
 type SpellOnItsTargetEffect = Extract<
   BattleActiveEffect,
-  { readonly kind: "spellDamageZeroHitPointProtection" | "phantasm" }
+  { readonly kind: (typeof DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET)[number] }
 >;
 
 function isSpellOnItsTarget(
   effect: BattleActiveEffect,
 ): effect is SpellOnItsTargetEffect {
-  return (
-    effect.kind === "spellDamageZeroHitPointProtection" ||
-    effect.kind === "phantasm"
+  return DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET.some(
+    (kind) => kind === effect.kind,
   );
 }
 

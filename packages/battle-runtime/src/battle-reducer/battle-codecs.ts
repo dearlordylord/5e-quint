@@ -118,6 +118,7 @@ import { BattleRoundSchema } from "../active-effect/round-codec.ts";
 import {
   BATTLE_MOVEMENT_PATH_ACTIVITIES,
   BATTLE_MOVEMENT_PATH_DIFFICULT_TERRAIN,
+  DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET,
 } from "../active-effect/execution-vocabulary.ts";
 import {
   BATTLE_CUNNING_STRIKE_OPTION_SELECTION_IDS,
@@ -1918,16 +1919,14 @@ const BattleMagicSuppressionOngoingSpellEffectRefSchema = Schema.Union([
 ]);
 /** The effects that Dispel Magic ends by targeting the creature they are on. */
 const EffectKindsDispelledFromTheirTarget = [
-  "spellDamageZeroHitPointProtection",
+  ...DISPELLED_EFFECT_KINDS_ON_THEIR_TARGET,
   "spellEndTargetState",
-  "phantasm",
 ] as const;
 const BattleOngoingSpellActiveEffectRefSchema = Schema.Struct({
   ...BattleOngoingSpellActiveEffectRefFields,
   activeEffectKind: Schema.Literals([
     ...BattleMagicSuppressionActiveEffectKinds,
-    "spellEndTargetState",
-    "phantasm",
+    ...EffectKindsDispelledFromTheirTarget,
   ]),
 });
 const BattleOngoingSpellOccurrenceRefSchema = Schema.Union([

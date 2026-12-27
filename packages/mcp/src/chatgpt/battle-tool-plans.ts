@@ -300,7 +300,7 @@ export const CHATGPT_BATTLE_TOOLS = {
   study_phantasm: {
     family: "battleActions",
     description:
-      "Use when a combatant takes the Study action to examine a phantasm that a spell put in its mind. An Intelligence (Investigation) check against the caster's spell save DC sees through it, which ends the spell.",
+      "Use when a combatant takes the Study action to examine a phantasm that a spell put in its mind. The check that the hole names, against the caster's spell save DC, sees through it, which ends the spell.",
   },
   deal_phantasm_damage: {
     family: "battleActions",

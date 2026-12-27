@@ -137,7 +137,7 @@ export const DAMAGE_RELATIONSHIP_INSTRUCTION =
 
 /** SRD 5.2.1 "Phantasmal Force" (ASSUMPTIONS A207). */
 export const PHANTASM_REACH_INSTRUCTION =
-  "When a hole has phantasmReachRequest, copy it into spatialFacts with two more fields: dangerous, true when the phantasm is of a dangerous creature or a hazard, and distanceFeet, the target's distance from it, 0 inside its area. The phantasm can only deal damage when it is dangerous and within 5 feet.";
+  "When a hole has phantasmReachRequest, copy it into spatialFacts with two more fields: dangerous, true when the phantasm is of a dangerous creature or a hazard, and distanceFeet, the target's distance from it, 0 inside its area. A phantasm that is harmless or too far away can't deal damage: the fill is refused, and cancel_battle_action drops the act.";
 
 /** A Reaction attack that waits while its target is pushed (SRD 5.2.1 "Retaliation"). */
 export const IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION =

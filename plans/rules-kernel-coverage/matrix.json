@@ -10338,13 +10338,20 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/phantasm.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-phantasm.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-phantasmal-force.test.ts"
         }
       ],
       "profiles": ["spell.invocation-phantasm"],
       "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt"
+        "packages/shared-algebras/proofs/rule-core/spell-phantasm.qnt",
+        "packages/battle-runtime/battle-runtime-phantasm.mbt.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -19983,6 +19990,12 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-phantasm-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Random turns of two casters and their target: castings, saves, a phantasm's damage from near and too far away, and Study checks, checked against the phantasm model through the acts that the battle offers.",
+      "obligationIds": ["BATTLE.SPELL.PHANTASM"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-phantasm.mbt.qnt",
+      "role": "mbt-fixture"
     }
   ],
   "qntRegistry": [

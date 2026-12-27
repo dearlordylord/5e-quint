@@ -406,7 +406,7 @@ export function studyPhantasmSkillCheck(
   return skillCheck(state, actorId, disbeliefCheck, {
     holeInstanceKey: holeInstanceKey(key),
     holeId: holeId(key),
-    label: `Study phantasm Intelligence (Investigation) check (DC ${dc})`,
+    label: `Study phantasm check (DC ${dc})`,
     dc,
   });
 }
