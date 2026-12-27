@@ -26,7 +26,7 @@ import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
 import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import { applyHpHealing } from "./damage-apply.ts";
-import { creatureWithSpellHitPointsToShare } from "./shared-spell-healing.ts";
+import { creatureWithSpellHitPointsToShare } from "./summoner-healing-link.ts";
 
 function isWoundEffect(
   effect: BattleActiveEffect,

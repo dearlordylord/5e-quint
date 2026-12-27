@@ -9,12 +9,10 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
-import { Hp, movementFeet, type MovementFeet } from "@dnd/shared/types";
+import { movementFeet, type MovementFeet } from "@dnd/shared/types";
 
 import type {
   BattleActDiscoveryCandidate,
-  BattleCreatureState,
-  BattleCreatureSummoning,
   BattleFill,
   BattleLinkedEffectSeparationFactsHole,
   BattleResolutionResult,
@@ -23,63 +21,12 @@ import type {
 import type { BattleSubject } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
-import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
-import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import { factAnswersRequest } from "./chosen-target-fact.ts";
 import { applyHpHealing } from "./damage-apply.ts";
 import { rideOf, subjectIsInProgress } from "./mounted-combat.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
-
-type HealingLink = {
-  readonly summoner: BattleCreatureState;
-  readonly creature: BattleCreatureState;
-  readonly summoning: BattleCreatureSummoning;
-  readonly rangeFeet: MovementFeet;
-};
-
-/** The creature that shares what spells restore to this one, if there is any. */
-function healingLinkOf(
-  battle: Pick<BattleState, "combatants">,
-  summonerId: CombatantId,
-): HealingLink | undefined {
-  const onBattlefield = combatantsOnBattlefield(battle);
-  const summoner = onBattlefield.find(
-    ({ combatantId }) => combatantId === summonerId,
-  );
-  if (summoner === undefined) return undefined;
-  for (const creature of onBattlefield) {
-    const { origin, summoning } = creature;
-    const rangeFeet =
-      origin.kind === "statBlock"
-        ? origin.mechanics.summonerHealingLinkRangeFeet
-        : undefined;
-    if (summoning?.summonerId === summonerId && rangeFeet !== undefined)
-      return { summoner, creature, summoning, rangeFeet };
-  }
-  return undefined;
-}
-
-/**
- * The creature with what a spell just restored to it kept for the one that
- * shares it: only Hit Points up to its maximum ("you regain 6 Hit Points, not
- * 8", playing-the-game.md, "Healing"). No cantrip restores Hit Points.
- */
-export function creatureWithSpellHitPointsToShare(
-  battle: CombatantConditionsBattle,
-  before: BattleCreatureState,
-  healed: BattleCreatureState,
-): BattleCreatureState {
-  const regained = Number(healed.hp) - Number(before.hp);
-  return regained > 0 && healingLinkOf(battle, healed.combatantId) !== undefined
-    ? {
-        ...healed,
-        spellHitPointsToShare: Hp(
-          regained + Number(before.spellHitPointsToShare ?? 0),
-        ),
-      }
-    : healed;
-}
+import { healingLinkOf, type HealingLink } from "./summoner-healing-link.ts";
 
 /** The shares that wait for the table to say how far apart the two are. */
 function owedShares(
