@@ -254,6 +254,58 @@ test("planning requires an explicit base instead of silently treating a clean co
   const plan = JSON.parse(result.stdout);
   assert.deepEqual(plan.changedPaths, []);
   assert.deepEqual(plan.packages, []);
+  assert.deepEqual(plan.lints, []);
+});
+
+test("changed test code selects the current public type-aware lint before expensive checks", (t) => {
+  const fixture = planFixture(t);
+  const file = "packages/surface/src/surface/schema-base.test.ts";
+  mkdirSync(join(fixture.root, "packages/surface/src/surface"), {
+    recursive: true,
+  });
+  writeFileSync(
+    join(fixture.root, file),
+    "const encodedRange = { normal: 0, long: 30 };\ntype Encoded = typeof encodedRange;\n",
+  );
+  const result = fixture.plan("--base", fixture.base);
+  assert.equal(result.status, 0, result.stderr);
+  const plan = JSON.parse(result.stdout);
+  assert.deepEqual(plan.lints, [
+    {
+      cwd: ".",
+      argv: ["pnpm", "lint:oxlint", file],
+      underBroadArgv: ["node", "scripts/run-oxlint.mjs", file],
+    },
+  ]);
+  assert.equal(
+    existsSync(join(fixture.root, "scripts/unexpected-check")),
+    false,
+  );
+});
+
+test("shared lint policy changes select full lint rather than just checking the config file", (t) => {
+  const fixture = planFixture(t);
+  writeFileSync(join(fixture.root, "oxlint.config.ts"), "export default {};\n");
+  const result = fixture.plan("--base", fixture.base);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout).lints, [
+    {
+      cwd: ".",
+      argv: ["pnpm", "lint:oxlint"],
+      underBroadArgv: ["node", "scripts/run-oxlint.mjs"],
+    },
+  ]);
+});
+
+test("data-only changes do not invent a lint run with an empty source inventory", (t) => {
+  const fixture = planFixture(t);
+  writeFileSync(
+    join(fixture.root, "packages/surface/content/summon_dragon.json"),
+    '{"materialCostGp":500}\n',
+  );
+  const result = fixture.plan("--base", fixture.base);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout).lints, []);
 });
 
 test("the affected typecheck entrypoint cannot return a successful plan even without lifecycle environment", (t) => {
@@ -274,5 +326,44 @@ test("the affected typecheck entrypoint cannot return a successful plan even wit
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /Usage: pnpm typecheck:affected/);
     assert.equal(result.stdout, "");
+  }
+});
+
+test("lint follows Oxlint policy for generated directories and declarations", (t) => {
+  const fixture = planFixture(t);
+  const files = [
+    "packages/surface/src/generated/aggregate.ts",
+    "packages/surface/src/ambient.d.ts",
+  ];
+  for (const file of files) {
+    mkdirSync(join(fixture.root, file, ".."), { recursive: true });
+    writeFileSync(join(fixture.root, file), "export {};\n");
+  }
+  const result = fixture.plan("--base", fixture.base);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout).lints[0].argv, [
+    "pnpm",
+    "lint:oxlint",
+    ...files.slice().sort(),
+  ]);
+});
+
+test("JSON inputs of shared lint rules select full root lint", (t) => {
+  for (const file of [
+    "scripts/eslint-rules/explicit-call-results-files.json",
+    "scripts/eslint-rules/workspace-import-direction-policy.json",
+  ]) {
+    const fixture = planFixture(t);
+    mkdirSync(join(fixture.root, "scripts/eslint-rules"), { recursive: true });
+    writeFileSync(join(fixture.root, file), "[]\n");
+    const result = fixture.plan("--base", fixture.base);
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout).lints, [
+      {
+        cwd: ".",
+        argv: ["pnpm", "lint:oxlint"],
+        underBroadArgv: ["node", "scripts/run-oxlint.mjs"],
+      },
+    ]);
   }
 });

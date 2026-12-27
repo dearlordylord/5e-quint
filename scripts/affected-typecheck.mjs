@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
@@ -87,6 +87,12 @@ export function affectedWorkspace(root, revision) {
     base,
     revision: capture("git", ["rev-parse", "HEAD"], root).trim(),
     paths,
+    lintPaths: paths.filter(
+      (path) =>
+        /\.(?:[cm]?[jt]sx?)$/u.test(path) &&
+        !/\.gen\./u.test(path) &&
+        existsSync(resolve(root, path)),
+    ),
     packages,
     affected,
   };
@@ -96,12 +102,19 @@ export function verificationPlan({
   base,
   revision,
   paths,
+  lintPaths,
   packages,
   affected,
 }) {
   const owner = (path) =>
     packages.find((pkg) => path.startsWith(`${pkg.directory}/`));
   const unownedPaths = paths.filter((path) => owner(path) === undefined);
+  const sharedLintInputs =
+    paths.some((path) =>
+      /(?:^|\/)package\.json$|(?:^|\/)tsconfig[^/]*\.json$|^pnpm-(?:lock|workspace)\.yaml$|^oxlint\.|^scripts\/eslint-rules\//u.test(
+        path,
+      ),
+    ) || unownedPaths.some((path) => /\.(?:[cm]?[jt]sx?)$/u.test(path));
   const command = (pkg, script) => ({
     package: pkg.name,
     cwd: pkg.directory,
@@ -124,6 +137,24 @@ export function verificationPlan({
       hasTests: pkg.hasTests,
     })),
     typechecks: affected.map((pkg) => command(pkg, "typecheck")),
+    lints:
+      sharedLintInputs || lintPaths.length > 0
+        ? [
+            {
+              cwd: ".",
+              underBroadArgv: [
+                "node",
+                "scripts/run-oxlint.mjs",
+                ...(sharedLintInputs ? [] : lintPaths),
+              ],
+              argv: [
+                "pnpm",
+                "lint:oxlint",
+                ...(sharedLintInputs ? [] : lintPaths),
+              ],
+            },
+          ]
+        : [],
     tests: affected
       .filter((pkg) => pkg.hasTests)
       .map((pkg) => command(pkg, "test")),
