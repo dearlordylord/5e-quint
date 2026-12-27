@@ -148,7 +148,7 @@ type SuspensionFacts = SpellProcedureMechanicsFacts & {
   readonly maxAltitudeChangeFeet: MovementFeet;
 };
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for SuspensionFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for SuspensionFailedFact.
 const SUSPENSION_FAILED_FACTS = [
   "mechanics",
   "level",
