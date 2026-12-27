@@ -1,0 +1,103 @@
+# Migrating Core procedures one at a time
+
+[Issue #1349](https://github.com/dearlordylord/5e-quint/issues/1349) · [Why this approach](README.md#why-migrate-one-procedure-at-a-time) · [Draft criteria and phase 3 triage](https://github.com/dearlordylord/5e-quint/issues/1661)
+
+## Current frontier
+
+**Phase 0 is open.** No production procedure has switched. Map the initial Vampiric Touch cast through the readied Ray, including who owns the pending answer at each call. Consult the draft criteria now. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) is proposed. Use phase 0 to inspect the current paths and test the boundary in isolation. Record the architecture decision in #1349 before opening production implementation tasks. [ADR 0009](../../adr/0009-battle-continuation-checkpoints-and-frontiers.md) and [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md) govern the current engine.
+
+Start at the [paid cast check](https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-reducer/spells-resolve.ts#L708-L724). Trace writers and readers through dispatch, interrupt handling, retained sessions and the generated MCP descriptor. Can [transaction replay](https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-runtime-transaction.ts#L2232-L2260) rebuild the parent without a second history? Include the reverse crossing and a second nested call.
+
+Update this section after each review. Name the last verified revision, active and candidate procedures, remaining legacy callers, temporary crossings and their removal conditions, unresolved differences and the next test. Track remaining procedure families, special recovery records, crossings and changes to the interpreter required by new rules.
+
+## How two implementations can coexist
+
+1. **Keep one live route per procedure.** Contributors keep shipping on the active route. Build the candidate alongside it behind the same entry contract. Share the world model, Surface interpretation and rule calculations wherever possible. Select the route at admission and keep it for the call. A nested call may use the other route.
+2. **Compare in isolation.** Give the candidate a private copy of the same starting state and recorded table observations. Only the live route may ask the table, publish effects or commit costs. Compare requests, choices, corrections, state and costs after each input. Stop at the first mismatched request. Never feed a later answer into it. Check both runs against expected outcomes since they can share a bug.
+3. **Keep one transaction owner.** Runtime owns the active request, accepted answers and committed costs. While a legacy child runs, its checkpoint belongs to that invocation. The parent waits for the result. Prove that reconstruction preserves the child's changes exactly once. Keep adapters out of game rules. Never switch implementations halfway through a call.
+4. **Catch up with contributors.** The migration owner records the compared master revision. Before switching, inspect intervening changes to the procedure and shared dependencies, bring across new behavior and regression cases, then repeat the comparison on current master. Classify differences as regressions, intended fixes with independent evidence, or unresolved. Unresolved differences block the switch.
+5. **Switch and remove.** Route all covered entries to the candidate and delete the replaced path and dedicated recovery data together. If a switch fails, revert that change and revisit the boundary. Each temporary adapter needs an owner and a removal condition.
+
+## Review after every step
+
+A phase can span several PRs. Review each independently testable step. Follow the [project checks](../../../CONTRIBUTING.md) and preserve the Quint to production MBT comparison.
+
+- What prediction could have failed? Which observable result or counterexample changed our confidence?
+- What can a rule now do without help? Which knowledge, branches or stored facts disappeared? Where did the remaining complexity go?
+- Which independent procedures had to change? Could another implementer repeat the change using only the rule and its immediate contracts?
+- Which criteria did we weaken? For each problem, record a fix and regression case, a deliberate tradeoff with a reason to revisit it, or a blocker.
+- Can we leave the product here safely? What would we choose today if the work already spent were free to discard?
+
+Append a review below with the revision and evidence. Choose **continue**, **adjust**, **reconsider** or **stop**. Name the next experiment and what would change the decision. Update the frontier above. Put lasting reasons and reversals in the BEDR and link formal decisions in the [ADR index](../../adr/README.md).
+
+## Phases
+
+Phases 0–3 define the initial work. Reorder or resize phases 4–7 as the evidence changes.
+
+### Phase 0. Map the first boundary
+
+**Hypothesis.** We can replace how a procedure continues while keeping its game calculations.
+
+Map callers, nested calls, continuation variants and their owners. Trace one accepted answer through Runtime, MCP, save and restore, Quint and the production MBT driver. Consult the draft criteria now. Record expected questions, costs and outcomes for the first scenarios, current exceptions, response times and the conditions measured.
+
+**Exit** when the first cut names every entry point, the code to remove and the tests that would catch a lost or repeated step. **Stop** if two owners can commit the same outcome.
+
+### Phase 1. Resume a paid cast across the boundary
+
+**Hypothesis.** A new procedure can call an existing one and resume after a save without recognizing its own past.
+
+Start with the initial Vampiric Touch cast. Reuse the [readied Ray test](../../../packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts). Restore inside the nested call. Whether Concentration holds or breaks, finish the hit, heal once and charge one slot. Only maintained Concentration permits another attack next turn. Exercise the reverse call direction with an existing parent and a converted child.
+
+**Exit** when both directions agree with uninterrupted play and all initial cast routes can shed `paidSiphoningSpellCastForReplay` and `siphoningSpellCastCommitCheckpoint`, including their save plumbing. **Stop** if the adapter needs an equivalent spell-specific record or publishes a child's effects twice.
+
+### Phase 2. Try a different procedure and deeper calls
+
+**Hypothesis.** The same interpreter handles ordered hit effects and nested spells.
+
+Move both `attackHitOrderReplay` sites together. Preserve earlier pushes and relocations through failed saves and spells triggered by hits. Run [three rays and nested Counterspell](README.md#nested-counterspell) on both MCP surfaces. Restart in a fresh process at each question. Compare all three branches with the expected costs and uninterrupted play, including invalid answers and retries. Use Quint and MBT to check production transitions against independently derived outcomes.
+
+**Exit** when `attackHitOrderReplay` and `attackHitOrderResumedAfter` disappear and the first two rays still deal exactly 14 damage before the third resolves. **Stop** if the interpreter needs to recognize these rules.
+
+### Phase 3. Calibrate the design checks
+
+**Hypothesis.** Checks can distinguish a rule that owns a decision from one that reconstructs past execution.
+
+After the phase 2 review, bring [#1661](https://github.com/dearlordylord/5e-quint/issues/1661) onto the implementation frontier. Triage the draft against both migrations and historical failures. Classify obligation separately from verification method. Design deterministic checks and Hapsland reviews with positive and negative examples. Plan implementation in separate issues. Record misses, false alarms and which findings need a human decision.
+
+**Exit** with a prioritized implementation backlog and the minimum checks required before phase 6. **Stop** promotion of any check that rewards a particular syntax while missing the underlying mistake.
+
+### Phase 4. Extend a shared attack
+
+**Hypothesis.** Independent rules can share an attack without learning about one another.
+
+Move [Brutal Strike through Shield](README.md#why-does-the-attack-procedure-check-for-replay) and the [Orb and Elementals scene](README.md#what-survives-the-leap-to-f) into production tests. Keep the original roll, read current AC and resolve damage Reactions before the next leap. Have another implementer add [Uncanny Dodge](README.md#what-did-adding-uncanny-dodge-cost).
+
+**Exit** when `replayingChosenBrutalStrikeRoll` and `attackRollModeWasEstablishedBeforeReplay` disappear, only Orb's dice trigger leaps and Dodge halves combined damage once without changing either spell. **Stop** if a new damage source must anticipate its responders.
+
+### Phase 5. Decide whether to scale
+
+**Hypothesis.** The next family will cost less to move as shared procedures mature.
+
+Compare actual effort, removed special cases, adapter growth, review findings and MCP and MBT results. Set a latency budget before [varying history length and call depth independently](README.md#how-to-test-a-candidate-after-comparison).
+
+**Exit** with a recorded decision and evidence. **Stop** expansion if costs exceed the budget or crossings keep multiplying. Consider changing recovery alone, moving the boundary or ending the migration.
+
+### Phase 6. Move one family at a time
+
+**Hypothesis.** Each move shrinks the remaining dependency on legacy execution.
+
+Put the minimum checks into use first. Order the remaining attacks, spells, saves, damage, Concentration, Ready, movement and turn boundaries by the phase 0 dependency map. Reassess after each family.
+
+**Exit each family** with one active implementation, passing behavior checks and its obsolete recovery paths removed. **Stop** if the next move requires another permanent adapter.
+
+### Phase 7. Retire the old execution path
+
+**Hypothesis.** No live caller still needs legacy recovery.
+
+Remove remaining adapters, continuation variants and special replay evidence. Simplify serialization and reconcile ADRs and formal models. Follow the [old saves policy](../../../CONTRIBUTING.md#old-saves).
+
+**Exit** when a caller audit finds one execution path and production MBT and MCP scenarios still pass after removal. **Stop** if any supported call loses its pending question or committed cost.
+
+## Review history
+
+- **Planning baseline at [cca073788](https://github.com/dearlordylord/5e-quint/commit/cca073788). Adjust.** [Prototype results](README.md#what-did-replay-reproduce) support testing sequential procedures. They leave mixed calls and production recovery unverified. Start with one paid cast before changing the shared weapon attack. Phase 0 remains open.
