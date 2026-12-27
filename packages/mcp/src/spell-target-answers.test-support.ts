@@ -36,23 +36,29 @@ const DispelHoleSchema = Schema.Struct({
   ),
 });
 
-/** Dispel Magic aimed at a creature in range, or at the first spell on offer. */
-export const dispelsOn =
-  (
-    targetId: string,
-    aim: "combatant" | "magicalEffect" = "combatant",
-  ): Answer =>
+type DispelChoice = (typeof DispelHoleSchema.Type)["choices"][number];
+
+/** Dispel Magic aimed at the one choice of this sort that it offers, in range. */
+const dispels =
+  (isAimedAt: (choice: DispelChoice) => boolean): Answer =>
   (hole) => {
     if (!Schema.is(DispelHoleSchema)(hole)) return undefined;
-    const target = hole.choices.find(
-      ({ kind, combatantId = targetId }) =>
-        kind === aim && combatantId === targetId,
-    );
+    const [target, ...others] = hole.choices.filter(isAimedAt);
+    if (target === undefined || others.length > 0)
+      throw new Error(`Not one such target: ${JSON.stringify(hole.choices)}`);
     return {
       value: target,
       spatialFacts: [{ ...hole.targetSpatialFactRequest, target }],
     };
   };
+
+export const dispelsOn = (targetId: string): Answer =>
+  dispels(({ combatantId }) => combatantId === targetId);
+
+/** Aimed at the spell itself, which has to be the only one there is. */
+export const dispelsTheOnlySpell: Answer = dispels(
+  ({ kind }) => kind === "magicalEffect",
+);
 
 /** Deflect Attacks sends the damage at a creature within 5 feet of the Monk. */
 export const redirectsAt =

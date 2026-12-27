@@ -34,7 +34,11 @@ import {
   reactionIsAvailable,
 } from "./damage-reaction-table.test-support.ts";
 import { castsSpell } from "./impossible-spell-battle.test-support.ts";
-import { castsAtOnly, dispelsOn } from "./spell-target-answers.test-support.ts";
+import {
+  castsAtOnly,
+  dispelsOn,
+  dispelsTheOnlySpell,
+} from "./spell-target-answers.test-support.ts";
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
 const SORCERER: CharacterWishes = {
@@ -408,13 +412,13 @@ describe.each(SURFACES)("Suggestion on the %s surface", (surface) => {
   );
 
   it.each([
-    { named: "the Ogre", kind: "combatant" },
-    { named: "the spell on it", kind: "magicalEffect" },
-  ] as const)("ends when Dispel Magic is cast on $named", ({ kind }) =>
+    { named: "the Ogre", aim: dispelsOn(OGRE) },
+    { named: "the spell on it", aim: dispelsTheOnlySpell },
+  ])("ends when Dispel Magic is cast on $named", ({ aim }) =>
     plays(surface, async (table) => {
       await persuadesOgre(table);
       await endTurns(table, 3);
-      await table.act(castsSpell("Dispel Magic"), [dispelsOn(OGRE, kind)]);
+      await table.act(castsSpell("Dispel Magic"), [aim]);
       expect(await ogreIsCharmed(table)).toBe(false);
       expect(await offers(table, ACTIVITY_COMPLETED)).toBe(false);
       expect(await offers(table, CONCENTRATING)).toBe(false);

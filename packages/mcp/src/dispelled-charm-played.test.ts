@@ -21,7 +21,11 @@ import {
   castsSpell,
   withLevelTwoSlot,
 } from "./impossible-spell-battle.test-support.ts";
-import { castsAtOnly, dispelsOn } from "./spell-target-answers.test-support.ts";
+import {
+  castsAtOnly,
+  dispelsOn,
+  dispelsTheOnlySpell,
+} from "./spell-target-answers.test-support.ts";
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
 const FIGHTER = "fighter";
@@ -192,7 +196,7 @@ describe.each(SURFACES)("Dispel Magic on the %s surface", (surface) => {
       expect(await isCharmed(table, OGRE)).toBe(true);
       await round(table);
       await table.act(castsSpell("Dispel Magic"), [
-        dispelsOn(OGRE, "magicalEffect"),
+        dispelsTheOnlySpell,
         checksAgainst14(14),
       ]);
       expect(await isCharmed(table, OGRE)).toBe(false);
