@@ -8,6 +8,7 @@ import {
 } from "./cancelled-battle-action.test-support.ts";
 import {
   type CharacterWishes,
+  accepted,
   createsCharacter,
 } from "./character-over-tools.test-support.ts";
 import { attacksFrom, rolls } from "./damage-reaction-answers.test-support.ts";
@@ -299,7 +300,7 @@ async function refusesThenCancels(
 // overlaps with an area of Darkness created by a spell of level 3 or lower,
 // that other spell is dispelled."
 describe.each(SURFACES)("Daylight on the %s surface", (surface) => {
-  it("sheds sunlight from a point until the battle ends", async () => {
+  it("sheds sunlight from a point, and leaves its hour to the table", async () => {
     await plays(surface, [CLERIC, SORCERER], async (table) => {
       const cast = await table.act(castsSpell("Daylight"), [
         shedsSunlight({ kind: "point", areaId: CLEARING }, () => false),
@@ -309,7 +310,19 @@ describe.each(SURFACES)("Daylight on the %s surface", (surface) => {
         sunlight: [{ kind: "area", areaId: CLEARING }],
         darkness: [],
       });
-      await table.goesOn();
+      await table.endTurn();
+      // "For the duration", an hour that the table goes on counting.
+      expect(await accepted(table, "end_battle", {})).toMatchObject({
+        leftToTable: {
+          effects: [
+            {
+              name: "Daylight",
+              on: { combatantId: CLERIC },
+              timeLeft: "1 hour",
+            },
+          ],
+        },
+      });
     });
   });
 
