@@ -1,7 +1,7 @@
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPELLS-L3-BLINK blink
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-turn-end-ethereal-phase
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.TURN_END_ETHEREAL_PHASE
-import { DieRollResult, difficultyClass, Hp } from "@dnd/shared/types";
+import { DieRollResult, difficultyClass, Hp, Round } from "@dnd/shared/types";
 import {
   resetDeathSaveRuntimeState,
   type DeathSaveRuntimeState,
@@ -17,9 +17,16 @@ import {
   battleEffectExecutionRefForTest,
   battleProcedureExecutionRefForTest,
   battleResolutionHolesForTest,
+  battleStateWithAllocatedEffectForTest,
   characterAttackSubjectForTest,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import {
+  curse,
+  curseBattle,
+  dodgeCurse,
+  startCursedTurn,
+} from "./bestow-curse.test-support.ts";
 import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
 import {
   BattleHoleSchema,
@@ -69,6 +76,7 @@ import {
   spellBattle,
   spellCasterId,
   spellRecord,
+  spellTargetFill,
   spellTargetId,
   spellTargetListFill,
 } from "./unit-profile-admission.test-support.ts";
@@ -886,6 +894,114 @@ describe("A caster on the Ethereal Plane", () => {
     expect(untilCastersTurn(away).emanationAuraMembers).toEqual([]);
   });
 
+  test("makes the save that its next turn starts with", () => {
+    const session = curseBattle({
+      targetSpellcasting: wizardSpellcasting({
+        cantrips: [],
+        preparedSpells: [spellRecord(blinkUnitId)],
+        spellSlots: [{ spellLevel: 3, count: 1 }],
+      }),
+    });
+    const cursed = startCursedTurn(curse(session, dodgeCurse).state, true);
+    const blinking = castBlink(battleRuntimeSessionWithState(session, cursed));
+    const away = resolved(
+      endTurn({
+        state: blinking,
+        actorId: spellTargetId,
+        fills: [rollFill(requestRoll(blinking), VANISHES)],
+      }),
+    ).state;
+    expect(awayPlace(away, spellTargetId)).toBe("etherealPlane");
+
+    const nextTurn = startCursedTurn(away, false);
+    expect(currentActorId(nextTurn)).toBe(spellTargetId);
+    expect(requireCombatant(nextTurn, spellTargetId).dodging).toBe(true);
+  });
+
+  test("is no enemy near a creature that shoots", () => {
+    const session = battle({
+      extraTargetIds: [allyId],
+      targetSpellcasting: wizardSpellcasting({
+        cantrips: [spellRecord("ray_of_frost")],
+        preparedSpells: [],
+        spellSlots: [],
+      }),
+    });
+    const shotRollMode = (state: BattleState) => {
+      const { subject, initialHoles } = spellAct({
+        session: battleRuntimeSessionWithState(session, state),
+        spellId: "ray_of_frost",
+      });
+      const fill = spellTargetFill(
+        requireHole(initialHoles, "targetChoice"),
+        "ray_of_frost",
+        spellTargetId,
+        allyId,
+      );
+      const besideTheCaster = {
+        ...fill,
+        spatialFacts: fill.spatialFacts?.map((fact) =>
+          fact.kind === "rangedAttackEnemyProximity"
+            ? {
+                ...fact,
+                enemies: [
+                  {
+                    enemyId: spellCasterId,
+                    distanceFeet: movementFeet(5),
+                    enemyCanSeeAttacker: true,
+                  },
+                ],
+              }
+            : fact,
+        ),
+      } as typeof fill;
+      return requireResultHole(
+        resolveBattleSubject({ state, subject, fills: [besideTheCaster] }),
+        "attackRoll",
+      ).rollMode;
+    };
+    const cast = castBlink(session);
+
+    expect(shotRollMode(endCastersTurn(cast, STAYS))).toBe("disadvantage");
+    expect(shotRollMode(endCastersTurn(cast, VANISHES))).toBeUndefined();
+  });
+
+  test("isn't moved by the one who levitates it", () => {
+    const session = battle({
+      targetSpellcasting: wizardSpellcasting({
+        cantrips: [],
+        preparedSpells: [spellRecord("levitate")],
+        spellSlots: [{ spellLevel: 2, count: 1 }],
+      }),
+    });
+    const levitated = untilCastersTurn(
+      levitateCaster(
+        battleRuntimeSessionWithState(
+          session,
+          endCastersTurn(castBlink(session), STAYS),
+        ),
+      ),
+    );
+    const altitudeControl = (state: BattleState) =>
+      discoverBattleActCandidates(state).find(
+        ({ subject }) =>
+          subject.tag === "runtimeCommand" &&
+          subject.command === "controlledVerticalSuspensionAltitudeControl",
+      );
+
+    const control = altitudeControl(endCastersTurn(levitated, STAYS));
+    if (control === undefined) throw new Error("Expected the altitude act.");
+    const away = endCastersTurn(levitated, VANISHES);
+    expect(altitudeControl(away)).toBeUndefined();
+    expect(
+      resolveBattleSubject({
+        state: away,
+        subject: control.subject,
+        fills: [],
+      }).tag,
+    ).toBe("invalid");
+  });
+
   test("that is banished too goes back to the demiplane, not the fight", () => {
     const session = battle({
       targetSpellcasting: wizardSpellcasting({
@@ -906,6 +1022,104 @@ describe("A caster on the Ethereal Plane", () => {
     expect(awayPlace(phased)).toBe("etherealPlane");
     expect(awayPlace(untilCastersTurn(phased))).toBe("harmlessDemiplane");
   });
+});
+
+/** The target lifts the caster 10 feet with Levitate. */
+function levitateCaster(session: BattleRuntimeSession): BattleState {
+  const { state } = session;
+  const { subject, initialHoles } = spellAct({
+    session,
+    spellId: "levitate",
+    slotLevel: 2,
+  });
+  const target = spellTargetFill(
+    requireHole(initialHoles, "targetChoice"),
+    "levitate",
+    spellTargetId,
+    spellCasterId,
+  );
+  const save = savingThrowOutcomeFill(
+    requireResultHole(
+      resolveBattleSubject({ state, subject, fills: [target] }),
+      "savingThrowOutcome",
+    ),
+    [{ targetId: spellCasterId, succeeded: false, withoutRoll: true }],
+  );
+  const rise = requireResultHole(
+    resolveBattleSubject({ state, subject, fills: [target, save] }),
+    "controlledVerticalSuspensionInitialRise",
+  );
+  return resolved(
+    resolveBattleSubject({
+      state,
+      subject,
+      fills: [
+        target,
+        save,
+        {
+          kind: rise.kind,
+          holeId: rise.holeId,
+          value: { distanceFeet: movementFeet(10) },
+        },
+      ],
+    }),
+  ).state;
+}
+
+test("a banished creature makes the save that its next turn starts with", () => {
+  const session = battle({
+    targetSpellcasting: wizardSpellcasting({
+      cantrips: [],
+      preparedSpells: [spellRecord("banishment")],
+      spellSlots: [{ spellLevel: 4, count: 1 }],
+    }),
+  });
+  const banished = castAtCaster(
+    battleRuntimeSessionWithState(
+      session,
+      endCastersTurn(castBlink(session), STAYS),
+    ),
+    "banishment",
+    4,
+  );
+  const transport = requireCombatant(
+    banished,
+    spellCasterId,
+  ).activeEffects.find((effect) => effect.kind === "condition");
+  if (transport?.kind !== "condition" || transport.transport === undefined)
+    throw new Error("Expected Banishment's transport.");
+  const state = battleStateWithAllocatedEffectForTest({
+    state: banished,
+    ownerId: spellCasterId,
+    effect: {
+      kind: "spellTurnStartDamageAndSave",
+      source: "turnBoundaryEffectLifecycle",
+      sourceProcedureRef: transport.sourceProcedureRef,
+      sourceCombatantId: spellTargetId,
+      damage: { expr: { dice: 1, dieSize: 6 }, damageType: "fire" },
+      save: {
+        ability: "con",
+        dc: { kind: "caster_spell_save_dc" },
+        successEnds: "spell",
+      },
+      castOn: { actorId: spellTargetId, round: Round(1) },
+      expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
+    },
+  });
+  const end = (...fills: readonly BattleFill[]) =>
+    endTurn({ state, actorId: spellTargetId, fills });
+  const damage = damageRollFillWithGroups(
+    requireResultHole(end(), "rolledDice"),
+    [[1]],
+  );
+  const save = savingThrowOutcomeFill(
+    requireResultHole(end(damage), "savingThrowOutcome"),
+    [{ targetId: spellCasterId, succeeded: false, withoutRoll: true }],
+  );
+
+  const nextTurn = resolved(end(damage, save)).state;
+  expect(currentActorId(nextTurn)).toBe(spellCasterId);
+  expect(awayPlace(nextTurn)).toBe("harmlessDemiplane");
 });
 
 /** The caster's next turn, on which it casts Blink. */

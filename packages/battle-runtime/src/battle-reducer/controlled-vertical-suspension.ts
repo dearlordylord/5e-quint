@@ -24,6 +24,7 @@ import type {
   ControlledVerticalSuspensionActiveEffect,
 } from "../battle-state-execution.ts";
 import { Match } from "effect";
+import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import { factAnswersRequest } from "./chosen-target-fact.ts";
 import { spellProcedureBoundToActiveEffect } from "./spell-active-effect-binding.ts";
 import {
@@ -83,6 +84,7 @@ export function boundControlledVerticalSuspensionEffect(
     : undefined;
 }
 
+/** The creatures on the battlefield whose altitude this caster can change. */
 export function activeControlledVerticalSuspensionTargetsControlledBy(
   state: BattleState,
   sourceCombatantId: CombatantId,
@@ -90,7 +92,8 @@ export function activeControlledVerticalSuspensionTargetsControlledBy(
   readonly targetId: CombatantId;
   readonly effect: ControlledVerticalSuspensionActiveEffect;
 }[] {
-  return [...state.combatants].flatMap(([targetId, combatant]) => {
+  return combatantsOnBattlefield(state).flatMap((combatant) => {
+    const targetId = combatant.combatantId;
     const effects = combatant.activeEffects.filter(
       (effect): effect is ControlledVerticalSuspensionActiveEffect =>
         targetId !== sourceCombatantId &&

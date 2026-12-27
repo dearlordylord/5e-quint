@@ -208,20 +208,20 @@ type SavingThrowOutcomeFill = Extract<
 // makes its own saves at the start and end of its turns.
 function savingThrowFillCreatureIds(
   { value }: SavingThrowOutcomeFill,
-  ownTurnActorId: CombatantId | null,
+  ownTurnActorIds: readonly CombatantId[],
 ): readonly CombatantId[] {
   return [
     ...("area" in value ? value.area.affectedTargetIds : []),
     ...value.outcomes
       .map(({ targetId }) => targetId)
-      .filter((targetId) => targetId !== ownTurnActorId),
+      .filter((targetId) => !ownTurnActorIds.includes(targetId)),
   ];
 }
 
 // The creatures a fill picks to be targeted or affected.
 function fillCreatureIds(
   fill: BattleFill,
-  ownTurnActorId: CombatantId | null,
+  ownTurnActorIds: readonly CombatantId[],
 ): readonly CombatantId[] {
   return Match.value(fill).pipe(
     Match.discriminators("kind")({
@@ -242,27 +242,49 @@ function fillCreatureIds(
       persistentAreaSourceTurnTranslation: ({ value }) =>
         value.affectedCombatantIdsInResolutionOrder,
       savingThrowOutcome: (save) =>
-        savingThrowFillCreatureIds(save, ownTurnActorId),
+        savingThrowFillCreatureIds(save, ownTurnActorIds),
     }),
     Match.orElse(() => []),
   );
 }
 
-/** Why the fills reach a creature that isn't on the battlefield, or null. */
+/** The creature once its next turn has started, which ends its Ethereal phase. */
+function combatantBackFromEtherealPlane(
+  combatant: BattleCreatureState | undefined,
+): BattleCreatureState | undefined {
+  return (
+    combatant && {
+      ...combatant,
+      activeEffects: combatant.activeEffects.filter(
+        ({ kind }) => kind !== "etherealPhase",
+      ),
+    }
+  );
+}
+
+/**
+ * Why the fills reach a creature that isn't on the battlefield, or null. Where
+ * the subject ends or starts a turn, its fills also answer what happens as the
+ * creature whose turn starts comes back.
+ */
 export function awayFromBattlefieldFillIssue(input: {
   readonly state: CombatantsBattle;
-  readonly subject: BattleSubject;
   readonly fills: readonly BattleFill[];
+  /** The creatures whose turn the subject ends or starts. */
+  readonly turnActorIds: readonly CombatantId[];
 }): string | null {
-  const { state, subject, fills } = input;
-  const ownTurnActorId =
-    subject.tag === "runtimeCommand" &&
-    (subject.command === "startTurn" || subject.command === "endTurn")
-      ? subject.actorId
-      : null;
+  const { state, fills, turnActorIds } = input;
+  const isAway = (id: CombatantId) => {
+    const combatant = state.combatants.get(id);
+    return combatantIsAwayFromBattlefield(
+      turnActorIds.includes(id)
+        ? combatantBackFromEtherealPlane(combatant)
+        : combatant,
+    );
+  };
   return fills
-    .flatMap((fill) => fillCreatureIds(fill, ownTurnActorId))
-    .some((id) => combatantIsAwayFromBattlefield(state.combatants.get(id)))
+    .flatMap((fill) => fillCreatureIds(fill, turnActorIds))
+    .some(isAway)
     ? "A creature that isn't on the battlefield can't be targeted or affected."
     : null;
 }
