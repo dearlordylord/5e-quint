@@ -12,12 +12,15 @@ import { damageSourceFactsAsAsked } from "../damage-source-facts.test-support.ts
 import { combatantId, type CombatantId } from "../identity.ts";
 import { openCast, type Question } from "./cast.ts";
 import { restore, start } from "./engine.ts";
+import { interruptionScene } from "./interruption-scene.ts";
 import { auraScene } from "./scene.ts";
 
 type OrbHost = ReturnType<typeof newGame>;
 type View = ReturnType<OrbHost["view"]>;
 
-function newGame(scene: ReturnType<typeof auraScene>) {
+function newGame(
+  scene: ReturnType<typeof auraScene | typeof interruptionScene>,
+) {
   return start(scene.session, scene.subject, openCast);
 }
 
@@ -261,6 +264,94 @@ for (const route of [
       expect(final.session.state).toEqual(final.state);
       expect(final.state).toEqual(live.view().state);
       expect(final.result).toEqual(live.view().result);
+    }
+  });
+}
+
+// Both Wizards know Counterspell. Only the third creature can afford it now.
+for (const saved of [false, true]) {
+  test(`a third caster counters the damage response, Warlock saves = ${saved}`, () => {
+    const scene = interruptionScene("rebuke");
+    const { attacker, target, counter } = scene;
+    const live = newGame(scene);
+    const sight = (casterId: CombatantId) => {
+      expect(pending(live, "counterFacts")).toMatchObject({
+        who: counter,
+        casterId,
+      });
+      answer(live, {
+        reactorId: counter,
+        casterId,
+        distanceFeet: 20,
+        reactorCanSeeCaster: true,
+      });
+      return pending(live, "counterspell");
+    };
+    aim(live, target, undefined, true);
+    answer(live, "thunder");
+    sight(attacker);
+    answer(live, "decline");
+    attack(live);
+    answer(live, [2, 2, 3]);
+    answer(live, pending(live, "damageResponse").choices[0]!.procedureRef);
+    const offer = sight(target);
+    answer(live, offer.choices[0]!.procedureRef);
+    const con = pending(live, "counterSave");
+    expect(con.who).toBe(target);
+    for (const host of [live, detached(live)]) {
+      const resolution = savingThrowOutcomeFill(con.hole, [
+        { targetId: target, succeeded: saved, naturalD20: saved ? 19 : 2 },
+      ]);
+      const wrong = host.reply({
+        id: con.id,
+        who: attacker,
+        value: resolution,
+      });
+      expect(wrong.rejected).toBe(true);
+      expect(wrong.publishedEvents).toEqual([]);
+      expect(wrong.question).toEqual(con);
+      answer(host, resolution);
+      if (saved) {
+        const dex = pending(host, "damageResponseSave");
+        answer(
+          host,
+          savingThrowOutcomeFill(dex.hole, [
+            { targetId: attacker, succeeded: false, naturalD20: 2 },
+          ]),
+        );
+        answer(
+          host,
+          damageRollFillWithGroups(pending(host, "damageResponseRoll").hole, [
+            [4, 4],
+          ]),
+        );
+      }
+      pending(host, "leap");
+      aim(host, counter, target);
+      attack(host);
+      const final = answer(host, [1, 2, 3]);
+      expect(final.question).toBeNull();
+      expect(final.result?.hits.map((h) => h.dealt)).toEqual([7, 6]);
+      expect(final.state.combatants.get(attacker)?.hp).toBe(saved ? 32 : 40);
+      expect(final.state.combatants.get(target)?.hp).toBe(33);
+      expect(final.state.combatants.get(counter)?.hp).toBe(34);
+      expect(spent(final, attacker, 1)).toBe(1);
+      expect(spent(final, attacker, 3)).toBe(0);
+      expect(spent(final, target, 1)).toBe(saved ? 1 : 0);
+      expect(spent(final, counter, 3)).toBe(1);
+      expect(final.state.combatants.get(target)?.reactionAvailable).toBe(false);
+      expect(final.state.combatants.get(counter)?.reactionAvailable).toBe(
+        false,
+      );
+      expect(final.state.combatants.get(attacker)?.reactionAvailable).toBe(
+        true,
+      );
+      expect(final.publishedEvents.map((event) => event.tag)).toEqual(
+        saved
+          ? ["counterspellDeclined"]
+          : ["counterspellDeclined", "castCountered"],
+      );
+      expect(final.session.state).toEqual(final.state);
     }
   });
 }

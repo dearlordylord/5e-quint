@@ -13,8 +13,10 @@ for file in "$kit"/{common,choice-timing}/*.fixture "$trial"/{scene.ts,damage-re
   cp "$file" "$lab/$(basename "$file" .fixture)"
 done
 suite=src/${lab##*/}
+filter=()
 if [[ $1 == before ]]; then
   suite=$suite/damage-response.test.ts
+  filter=(-t "settles each hit before its leap or completion")
 else
   for file in "$trial"/*.fixture; do
     cp "$file" "$lab/$(basename "$file" .fixture)"
@@ -24,5 +26,5 @@ fi
 mkdir -p /tmp/1349-1682
 {
   flock 9
-  with_resource_lock_owner scripts/with-resource-lock.sh broad pnpm --filter @dnd/battle-runtime test --maxWorkers=1 --no-file-parallelism "$suite"
+  with_resource_lock_owner scripts/with-resource-lock.sh broad pnpm --filter @dnd/battle-runtime test --maxWorkers=1 --no-file-parallelism "$suite" "${filter[@]}"
 } 9>>/tmp/1349-1682/vitest.lock

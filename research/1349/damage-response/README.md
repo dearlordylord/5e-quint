@@ -1,6 +1,6 @@
 # When does the next target become a legal question?
 
-[Issue #1659](https://github.com/dearlordylord/5e-quint/issues/1659) · [Run the five cases](damage-response.test.ts.fixture) · [Read the attack and the Orb loop together](cast.ts.fixture#L83-L132)
+[Issue #1659](https://github.com/dearlordylord/5e-quint/issues/1659) · [Read the seven cases](damage-response.test.ts.fixture) · [Read the attack and the Orb loop together](cast.ts.fixture#L83-L132)
 
 A Wizard casts Chromatic Orb while concentrating on Conjure Minor Elementals. The first creature takes 19 Thunder and 7 Acid damage. The Orb dice match. Before the Wizard picks a second target, that creature can cast Hellish Rebuke. The Wizard takes 8 Fire damage. The first hit stands whichever way the Concentration save goes.
 
@@ -49,13 +49,28 @@ bash research/1349/damage-response/run.sh before
 bash research/1349/damage-response/run.sh after
 ```
 
-The first command intentionally fails four of five tests. Three visible hits jump straight to the leap. The terminal hit finishes without an offer. The unseen control passes. The second command checked types and passed 131 tests across 36 files, including 126 inherited tests and the five new cases. The cases compare live play with detached recovery within one process, including a pending Concentration save. A wrong responder and a stale Dexterity answer must leave a correct reply possible.
+The first command intentionally fails four of five tests. Three visible hits jump straight to the leap. The terminal hit finishes without an offer. The unseen control passes. The second command checked types and passed 133 tests across 36 files, including 126 inherited tests, five timing cases and two Counterspell cases. The cases compare live play with detached recovery within one process, including a pending Concentration save. A wrong responder and a stale Dexterity answer must leave a correct reply possible.
 
 The test host rebuilds private state from accepted replies. It can recompute a hit during recovery. The result verifies the final HP and expenditure in one game. It says nothing about multiple processes competing to publish a result.
 
+## Can someone else counter the response?
+
+In the [third-caster check](damage-response.test.ts.fixture#L271), both Wizards know Counterspell. A casts the Orb. C declines to interrupt it. B takes 7 damage and casts Hellish Rebuke. Only C may now spend a slot to interrupt B. A has already used a slot this turn. This case starts without Elementals.
+
+One run continues live and another restores at B’s Constitution save. The test submits an answer from A first. The host rejects it, publishes no events and keeps B’s question. B then answers.
+
+| B’s save | Effect on A           | B’s expenditure       | Next hit         |
+| -------- | --------------------- | --------------------- | ---------------- |
+| Failure  | A stays at 40 HP      | Reaction only         | C takes 6 damage |
+| Success  | A takes 8 Fire damage | Reaction and one slot | C takes 6 damage |
+
+C spends a Reaction and one slot in both cases. On failure the game publishes the cancellation of B’s spell as well as the earlier decline. On success it publishes the decline alone. These observations concern the event kinds represented in this trial. They are not a complete history of game actions.
+
+The additional tests changed only the scene and test harness. [The earlier implementation](https://github.com/dearlordylord/5e-quint/tree/72ee2749d8/research/1349/damage-response) already handled this nesting.
+
 ## What remains specific to this trial?
 
-The adapter supplies a placeholder continuation to use existing Reaction discovery. It accepts a slotted spell with one target, a save and damage. It does not handle further damage Reactions to Rebuke itself, source penalties or specialized follow-up effects. These tests do not cover Counterspell on Rebuke or a caster at zero HP. The existing production transaction and the tool games are separate evidence.
+The adapter supplies a placeholder continuation to use existing Reaction discovery. It accepts a slotted spell with one target, a save and damage. It does not handle further damage Reactions to Rebuke itself, source penalties or specialized follow-up effects. These tests do not cover a caster at zero HP. The existing production transaction and the tool games are separate evidence.
 
 ## Separate Glyph probe
 
