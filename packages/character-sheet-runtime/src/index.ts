@@ -274,6 +274,7 @@ export type {
   CharacterSheetRetainedCompanionProtocolTag,
   CharacterSheetRetainedCompanionResolvedFormProof,
   CharacterSheetRetainedCompanionState,
+  CharacterSheetResourceRecoveryState,
   CharacterSheetResourceState,
   CharacterSheetSpellAccess,
   CharacterSheetSpellAccessFreeCastExpenditure,

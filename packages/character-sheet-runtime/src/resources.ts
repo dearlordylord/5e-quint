@@ -88,6 +88,7 @@ import {
   type CharacterSheetPointPoolResource,
   type CharacterSheetPointPoolResourceUnitId,
   type CharacterSheetResourceExpenditure,
+  type CharacterSheetResourceRecoveryState,
   type CharacterSheetResourceState,
   type CharacterSheetSorcerousRestorationInput,
   type CharacterSheetSorceryPointPoolResourceState,
@@ -216,7 +217,36 @@ export function characterSheetResources(
     });
   }
 
+  resources.push(...limitedResourceRecoveries(sheet, unitLibrary));
   return Result.succeed(resources);
+}
+
+/**
+ * The features whose recovery works once until a Long Rest, such as Arcane
+ * Recovery. The sheet's rest feature uses say whether that use is spent.
+ */
+function limitedResourceRecoveries(
+  sheet: CharacterSheet<SheetBuildHistory>,
+  unitLibrary: UnitCatalog,
+): readonly CharacterSheetResourceRecoveryState[] {
+  return characterBuildFeatureUnitIds(sheet.build, unitLibrary).flatMap(
+    (unitId) => {
+      const unit = unitLibrary.getUnit(unitId);
+      if (Option.isNone(unit)) return [];
+      if (featureResourceRecovery(unit.value)?.limit === undefined) return [];
+      return [
+        {
+          tag: "resourceRecovery",
+          unitId,
+          resetCadence: { kind: "long_rest" },
+          count: resourceCount(1),
+          expended: resourceCount(
+            resourceRecoveryUsedSinceLongRest(sheet, unitId) ? 1 : 0,
+          ),
+        },
+      ];
+    },
+  );
 }
 
 export function characterSheetMonksFocusSaveDc(
