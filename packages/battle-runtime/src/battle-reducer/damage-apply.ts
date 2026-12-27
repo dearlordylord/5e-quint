@@ -1057,16 +1057,16 @@ export function damageLifecycleConcentrationSavingThrowFillCheck(input: {
     }
   | { readonly tag: "invalid"; readonly message: string } {
   const holes = damageLifecycleConcentrationSavingThrowHoles(input);
-  const missingHoles = holes.filter(
-    (hole) => !input.fills.some((fill) => fill.holeId === hole.holeId),
-  );
-  if (isReadonlyArrayNonEmpty(missingHoles)) {
-    return { tag: "needsHoles", holes: missingHoles };
-  }
   const everyFillHasMatchingHole = input.fills.every((fill) =>
     holes.some((candidate) => candidate.holeId === fill.holeId),
   );
   if (everyFillHasMatchingHole) {
+    const missingHoles = holes.filter(
+      (hole) => !input.fills.some((fill) => fill.holeId === hole.holeId),
+    );
+    if (isReadonlyArrayNonEmpty(missingHoles)) {
+      return { tag: "needsHoles", holes: missingHoles };
+    }
     return { tag: "ok", holes };
   }
   return {
