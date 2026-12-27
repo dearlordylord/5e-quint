@@ -1,3 +1,11 @@
+import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
+import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  castThroughReactions,
+  castReactionSpell,
+  nobodyReacts,
+  reopenedCast,
+} from "./spell-cast-reactions.test-support.ts";
 import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./battle-reducer/reaction-triggered-spells.ts";
@@ -990,6 +998,298 @@ describe("Chromatic Orb chained spell attack", () => {
   });
 
   test.each([true, false])(
+    "Elementals type precedes Shield, damage follows only a surviving hit (cast Shield %s)",
+    (shield) => {
+      const session = elementalOrbBattle("shield");
+      const { subject, fills } = chromaticOrbAttackFills(session.state, {
+        damageType: "thunder",
+        targetId: firstTargetId,
+        distanceFeet: movementFeet(10),
+        attackTotal: 14,
+        naturalD20: 9,
+      });
+      const order: string[] = [];
+      const result = castThroughReactions({
+        session,
+        subject,
+        firstFills: fills,
+        reopen: reopenedCast,
+        answer(hole) {
+          order.push(hole.kind);
+          if (hole.kind === "damageTypeChoice")
+            return damageTypeFill(hole, "acid");
+          assert(hole.kind === "rolledDice");
+          return damageRollFill(hole, [1, 2, 3, 4], [5, 5]);
+        },
+        decide(id, state) {
+          order.push("Shield");
+          return shield ? castReactionSpell(id, state) : nobodyReacts(id);
+        },
+      });
+      expect(result.outcome).toBe("settled");
+      expect(result.windows).toEqual([firstTargetId]);
+      expect(order).toEqual([
+        "damageTypeChoice",
+        "Shield",
+        ...(shield ? [] : ["rolledDice"]),
+      ]);
+      expect(result.state.combatants.get(firstTargetId)?.hp).toBe(
+        shield ? 60 : 40,
+      );
+    },
+  );
+
+  test("a batch cannot choose another target's damage while Shield is pending", () => {
+    const session = elementalOrbBattle("shield");
+    function attack(targetId: CombatantId) {
+      const { subject, fills } = chromaticOrbAttackFills(session.state, {
+        damageType: "thunder",
+        targetId,
+        distanceFeet: movementFeet(10),
+        attackTotal: 14,
+        naturalD20: 9,
+      });
+      const pending = settleBattleRuntimeTransaction({
+        session,
+        transaction: null,
+        operation: { kind: "ordinarySubject", subject, fills },
+      });
+      assert(pending.tag === "needsHoles");
+      const frontier = pending.resolution.envelope.frontier;
+      assert(frontier.kind === "holes");
+      return {
+        subject,
+        pending,
+        choice: requireHole(frontier.holes, "damageTypeChoice"),
+      };
+    }
+    const { subject, pending, choice } = attack(firstTargetId);
+    const acid = damageTypeFill(choice, "acid");
+    const cold = damageTypeFill(attack(secondTargetId).choice, "cold");
+    const refused = settleBattleRuntimeTransaction({
+      session: pending.resolution.session,
+      transaction: pending.transaction,
+      operation: { kind: "ordinarySubject", subject, fills: [acid, cold] },
+    });
+    assert(refused.tag === "invalid" && refused.transaction !== null);
+    expect(refused.resolution.envelope).toEqual(pending.resolution.envelope);
+    const corrected = settleBattleRuntimeTransaction({
+      session: refused.resolution.session,
+      transaction: refused.transaction,
+      operation: { kind: "ordinarySubject", subject, fills: [acid] },
+    });
+    assert(corrected.tag === "needsHoles");
+    expect(corrected.resolution.envelope.frontier.kind).toBe(
+      "interruptDecision",
+    );
+  });
+
+  test("a miss or ended Concentration gives no Elementals choice or dice", () => {
+    const { state } = elementalOrbBattle();
+    const miss = chromaticOrbAttackFills(state, {
+      damageType: "thunder",
+      targetId: firstTargetId,
+      distanceFeet: movementFeet(10),
+      attackTotal: 6,
+      naturalD20: 1,
+    });
+    expect(
+      resolveResolved(state, miss.subject, miss.fills).state.combatants.get(
+        firstTargetId,
+      )?.hp,
+    ).toBe(60);
+    const ended = resolveResolved(
+      state,
+      {
+        tag: "runtimeCommand",
+        actorId: spellCasterId,
+        command: "endConcentration",
+      },
+      [],
+    ).state;
+    const hit = chromaticOrbDamageFills(ended, {
+      damageType: "thunder",
+      targetId: firstTargetId,
+      distanceFeet: movementFeet(10),
+      attackTotal: 18,
+      naturalD20: 13,
+      damageFaces: [1, 2, 3, 4],
+    });
+    expect(
+      resolveResolved(ended, hit.subject, hit.fills).state.combatants.get(
+        firstTargetId,
+      )?.hp,
+    ).toBe(50);
+  });
+
+  test.each(["live", "restored"] as const)(
+    "Thunder leaps with fresh Acid, Cold, then no Elementals choice (%s)",
+    (mode) => {
+      const session = elementalOrbBattle("hunters_mark");
+      const { subject, fills } = chromaticOrbAttackFills(session.state, {
+        damageType: "thunder",
+        targetId: firstTargetId,
+        distanceFeet: movementFeet(10),
+        attackTotal: 18,
+        naturalD20: 13,
+      });
+      type Pending = Extract<
+        BattleRuntimeTransactionResult,
+        { tag: "needsHoles" | "invalid" }
+      >;
+      function answer(at: Pending, ...fills: BattleFill[]) {
+        assert(at.transaction !== null);
+        const pending = {
+          session: at.resolution.session,
+          transaction: at.transaction,
+        };
+        const owner = mode === "restored" ? reopenedCast(pending) : pending;
+        return settleBattleRuntimeTransaction({
+          ...owner,
+          operation: { kind: "ordinarySubject", subject, fills },
+        });
+      }
+      function reject(at: Pending, ...fills: BattleFill[]) {
+        const retry = answer(at, ...fills);
+        assert(retry.tag === "invalid" && retry.transaction !== null);
+        expect(retry.resolution.envelope).toEqual(at.resolution.envelope);
+        return retry;
+      }
+      function ask<K extends BattleHole["kind"]>(
+        at: BattleRuntimeTransactionResult,
+        kind: K,
+      ) {
+        assert(at.tag === "needsHoles");
+        const frontier = at.resolution.envelope.frontier;
+        assert(frontier.kind === "holes");
+        return { at, hole: requireHole(frontier.holes, kind) };
+      }
+      function leap(
+        after: BattleRuntimeTransactionResult,
+        from: CombatantId,
+        to: CombatantId,
+      ) {
+        const next = ask(after, "targetChoice");
+        const attack = ask(
+          answer(
+            next.at,
+            spellLeapTargetFill(
+              next.hole,
+              from,
+              to,
+              true,
+              movementFeet(to === secondTargetId ? 15 : 25),
+            ),
+          ),
+          "attackRoll",
+        );
+        return answer(attack.at, attackRollFill(attack.hole, 18, 13));
+      }
+      const first = ask(
+        settleBattleRuntimeTransaction({
+          session,
+          transaction: null,
+          operation: { kind: "ordinarySubject", subject, fills },
+        }),
+        "damageTypeChoice",
+      );
+      expect(first.hole.choices).toEqual(["acid", "cold", "fire", "lightning"]);
+      const acid = damageTypeFill(first.hole, "acid");
+      const batch = ask(
+        settleBattleRuntimeTransaction({
+          session,
+          transaction: null,
+          operation: {
+            kind: "ordinarySubject",
+            subject,
+            fills: [...fills, acid],
+          },
+        }),
+        "rolledDice",
+      );
+      expect(batch.hole).toMatchObject({
+        spellTargetDamageRiders: [{ damage: { damageType: "acid" } }],
+      });
+      function firstHit(at: Pending) {
+        const roll = ask(answer(at, acid), "rolledDice");
+        expect(roll.hole).toMatchObject({
+          spellTargetDamageRiders: [{ damage: { damageType: "acid" } }],
+        });
+        const wrong = reject(roll.at, damageRollFill(roll.hole, [2, 2, 7, 8]));
+        const save = ask(
+          answer(wrong, damageRollFill(roll.hole, [2, 2, 7, 8], [1, 6])),
+          "concentrationSavingThrow",
+        );
+        expect(save.hole).toMatchObject({ damageAmount: 26, dc: 13 });
+        return ask(
+          leap(
+            answer(save.at, concentrationSavingThrowFill(save.hole, true)),
+            firstTargetId,
+            secondTargetId,
+          ),
+          "damageTypeChoice",
+        );
+      }
+      const second = firstHit(
+        reject(first.at, damageTypeFill(first.hole, "thunder")),
+      );
+      expect(second.hole.holeId).not.toBe(first.hole.holeId);
+      const cold = damageTypeFill(second.hole, "cold");
+      const earlyBatch = reject(first.at, cold, acid);
+      const retry = firstHit(reject(earlyBatch, cold));
+      expect(retry.hole).toEqual(second.hole);
+      const roll = ask(answer(reject(retry.at, acid), cold), "rolledDice");
+      expect(roll.hole).toMatchObject({
+        spellTargetDamageRiders: [{ damage: { damageType: "cold" } }],
+      });
+      const third = ask(
+        leap(
+          answer(roll.at, damageRollFill(roll.hole, [3, 3, 4, 6], [5, 8])),
+          secondTargetId,
+          thirdTargetId,
+        ),
+        "rolledDice",
+      );
+      expect(third.hole).not.toHaveProperty("spellTargetDamageRiders");
+      const done = answer(third.at, damageRollFill(third.hole, [1, 2, 3, 4]));
+      assert(done.tag === "settled");
+      expect(
+        [firstTargetId, secondTargetId, thirdTargetId].map(
+          (id) => done.session.state.combatants.get(id)?.hp,
+        ),
+      ).toEqual([34, 31, 2]);
+    },
+  );
+
+  test.each([
+    [5, 5],
+    [4, 5],
+  ])("Elementals dice %i and %i cannot make the Orb leap", (a, b) => {
+    const { state } = elementalOrbBattle();
+    const { subject, fills } = chromaticOrbAttackFills(state, {
+      damageType: "thunder",
+      targetId: firstTargetId,
+      distanceFeet: movementFeet(10),
+      attackTotal: 18,
+      naturalD20: 13,
+    });
+    const choice = requireHole(
+      battleResolutionHolesForTest(resolveNeedsHoles(state, subject, fills)),
+      "damageTypeChoice",
+    );
+    const chosen = [...fills, damageTypeFill(choice, "acid")];
+    const roll = requireHole(
+      battleResolutionHolesForTest(resolveNeedsHoles(state, subject, chosen)),
+      "rolledDice",
+    );
+    const done = resolveResolved(state, subject, [
+      ...chosen,
+      damageRollFill(roll, [1, 2, 3, 4], [a, b]),
+    ]);
+    expect(done.state.combatants.get(firstTargetId)?.hp).toBe(60 - 10 - a - b);
+  });
+
+  test.each([true, false])(
     "Hunter's Mark joins one hit without supplying a leap (save %s)",
     (success) => {
       const session = markedOrbBattle(firstTargetId, true);
@@ -1595,6 +1895,8 @@ function chromaticOrbSession(input: {
   readonly spell?: SpellRecord;
   readonly readiedResponseCantrip?: boolean;
   readonly prepareMark?: boolean;
+  readonly elementals?: boolean;
+  readonly firstTargetSpell?: "shield" | "hunters_mark";
   readonly priorCastHistory?:
     | "sourceDamagePenalty"
     | "targetConcentration"
@@ -1630,6 +1932,9 @@ function chromaticOrbSession(input: {
           cantrips: [],
           preparedSpells: [
             input.spell ?? chromaticOrb,
+            ...(input.elementals
+              ? [spellRecord("conjure_minor_elementals")]
+              : []),
             ...(input.prepareMark ? [spellRecord("hunters_mark")] : []),
           ],
           featurePreparedSpells: [],
@@ -1638,6 +1943,7 @@ function chromaticOrbSession(input: {
           invocationSpellAccesses: [],
           spellSlots: [
             { spellLevel: input.spellLevel, count: input.prepareMark ? 2 : 1 },
+            ...(input.elementals ? [{ spellLevel: 4 as const, count: 1 }] : []),
           ],
         },
         ...(input.casterNaturalOneRerollUnit === undefined ||
@@ -1697,6 +2003,14 @@ function chromaticOrbSession(input: {
       characterCreature({
         combatantId: firstTargetId,
         displayName: "First target",
+        ...(input.firstTargetSpell
+          ? {
+              spellcasting: priorCastSpellcasting(
+                spellRecord(input.firstTargetSpell),
+                1,
+              ),
+            }
+          : {}),
         initiative: 10,
         ...(input.prepareMark
           ? {
@@ -1737,6 +2051,7 @@ function chromaticOrbSession(input: {
         : characterCreature({
             combatantId: secondTargetId,
             displayName: "Second target",
+            ...(input.elementals ? { hp: 60 } : {}),
             initiative: 9,
             ...(input.priorCastHistory ===
             "linkedDefenseResistanceDamageShareLifecycle"
@@ -1822,6 +2137,7 @@ function chromaticOrbAttackFills(
       { readonly kind: "damageTypeChoice" }
     >["value"];
     readonly targetId: CombatantId;
+    readonly distanceFeet?: ReturnType<typeof movementFeet>;
     readonly attackTotal: number;
     readonly naturalD20: number;
   },
@@ -1834,7 +2150,11 @@ function chromaticOrbAttackFills(
     battleResolutionHolesForTest(awaitingTarget),
     "targetChoice",
   );
-  const targetFill = spellTargetFill(targetHole, input.targetId);
+  const targetFill = spellTargetFill(
+    targetHole,
+    input.targetId,
+    input.distanceFeet,
+  );
   const awaitingAttack = resolveNeedsHoles(state, act.subject, [
     typeFill,
     targetFill,
@@ -1946,6 +2266,67 @@ function resolveEndTurn(state: BattleState, actorId: CombatantId): BattleState {
   return result.state;
 }
 
+function elementalOrbBattle(firstTargetSpell?: "shield" | "hunters_mark") {
+  const session = chromaticOrbSession({
+    spellLevel: 2,
+    elementals: true,
+    ...(firstTargetSpell ? { firstTargetSpell } : {}),
+    firstTargetHp: 60,
+  });
+  const cast = spellAct({
+    session,
+    spellId: "conjure_minor_elementals",
+    slotLevel: 4,
+  });
+  const state = resolveResolved(session.state, cast.subject, []).state;
+  const [aura] = snapshotBattle(state).emanationAuras;
+  assert.isDefined(aura);
+  const members = resolveResolved(
+    state,
+    {
+      tag: "runtimeCommand",
+      actorId: spellCasterId,
+      command: "reportEmanationAuraMembers",
+      originId: spellCasterId,
+      auraRef: aura.auraRef,
+      memberIds: [firstTargetId, secondTargetId],
+    },
+    [],
+  ).state;
+  const firstTurn = resolveEndTurn(members, spellCasterId);
+  const beforeOrb =
+    firstTargetSpell === "hunters_mark"
+      ? mark(session, firstTurn, firstTargetId, thirdTargetId)
+      : firstTurn;
+  return battleRuntimeSessionForTest({
+    context: session.context,
+    state: [firstTargetId, secondTargetId, thirdTargetId].reduce(
+      resolveEndTurn,
+      beforeOrb,
+    ),
+  });
+}
+
+function mark(
+  session: BattleRuntimeSession,
+  state: BattleState,
+  actor: CombatantId,
+  quarry: CombatantId,
+) {
+  const ref = requireCharacterSpellProcedureRefForTest(
+    session,
+    actor,
+    spellSlotInvocationRef("hunters_mark", 1, "markedDamageRider"),
+  );
+  const act = discoverBattleActCandidates(state).find(
+    ({ subject }) => "procedureRef" in subject && subject.procedureRef === ref,
+  );
+  assert.isDefined(act, "Expected Hunter's Mark");
+  return resolveResolved(state, act.subject, [
+    targetFill(requireHole(act.initialHoles, "targetChoice"), quarry),
+  ]).state;
+}
+
 function markedOrbBattle(
   target: CombatantId,
   firstTargetMarksThird = false,
@@ -1958,27 +2339,12 @@ function markedOrbBattle(
       ? { secondTargetKind: "poisonImmuneSkeleton" as const }
       : {}),
   });
-  function mark(state: BattleState, actor: CombatantId, quarry: CombatantId) {
-    const ref = requireCharacterSpellProcedureRefForTest(
-      session,
-      actor,
-      spellSlotInvocationRef("hunters_mark", 1, "markedDamageRider"),
-    );
-    const act = discoverBattleActCandidates(state).find(
-      ({ subject }) =>
-        "procedureRef" in subject && subject.procedureRef === ref,
-    );
-    assert.isDefined(act, "Expected Hunter's Mark");
-    return resolveResolved(state, act.subject, [
-      targetFill(requireHole(act.initialHoles, "targetChoice"), quarry),
-    ]).state;
-  }
   const firstTurn = resolveEndTurn(
-    mark(session.state, spellCasterId, target),
+    mark(session, session.state, spellCasterId, target),
     spellCasterId,
   );
   const secondTurn = firstTargetMarksThird
-    ? mark(firstTurn, firstTargetId, thirdTargetId)
+    ? mark(session, firstTurn, firstTargetId, thirdTargetId)
     : firstTurn;
   return battleRuntimeSessionForTest({
     context: session.context,
@@ -2351,6 +2717,7 @@ function spellLeapTargetFill(
   previousTargetId: CombatantId,
   targetId: CombatantId,
   inRange: boolean,
+  distanceFeet = movementFeet(30),
 ): Extract<BattleFill, { readonly kind: "targetChoice" }> {
   return {
     kind: "targetChoice",
@@ -2364,7 +2731,7 @@ function spellLeapTargetFill(
             targetId,
             sourceProcedureRef:
               battleProcedureExecutionRefForSpellHoleForTest(hole),
-            distanceFeet: movementFeet(30),
+            distanceFeet,
           },
           {
             kind: "rangedAttackEnemyProximity",
@@ -2403,7 +2770,7 @@ function attackRollFill(
 function damageRollFill(
   hole: Extract<BattleHole, { readonly kind: "rolledDice" }>,
   faces: readonly number[],
-  mark?: readonly [number, ...number[]],
+  extraDamage?: readonly [number, ...number[]],
 ): Extract<BattleFill, { readonly kind: "rolledDice" }> {
   const [first, ...rest] = faces;
   if (first === undefined) {
@@ -2416,12 +2783,12 @@ function damageRollFill(
       {
         results: [DieRollResult(first), ...rest.map(DieRollResult)],
       },
-      ...(mark
+      ...(extraDamage
         ? [
             {
               results: [
-                DieRollResult(mark[0]),
-                ...mark.slice(1).map(DieRollResult),
+                DieRollResult(extraDamage[0]),
+                ...extraDamage.slice(1).map(DieRollResult),
               ] as const,
             },
           ]

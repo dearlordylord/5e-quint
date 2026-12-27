@@ -3221,24 +3221,36 @@ function resolveOperation(
     });
   return input.isReplay === true
     ? resolution
-    : (unaskedFactRefusal(input, resolution) ?? resolution);
+    : (unaskedAnswerRefusal(input, resolution) ?? resolution);
 }
 
 /**
- * Refuses an operation that says a fact of the table which its question, as it
- * was asked, doesn't ask for. The question stays open. An answer that is wrong
- * in another way keeps its own refusal, and only those before it are checked. A
- * saved game is replayed without this check: its answers were taken before.
+ * Check table facts and damage type choices against the question open at
+ * their place in a batch. Otherwise a later attack can inherit a choice
+ * nobody asked for. Saved answers have already passed this check.
  */
-function unaskedFactRefusal(
+function unaskedAnswerRefusal(
   input: OperationToResolve,
   resolution: BattleRuntimeResolutionResult,
 ): InvalidResolution | null {
-  for (const [index, fill] of answersOf(input.operation).entries()) {
-    if (tableFactsSaidBy(fill).length === 0) continue;
+  const answers = [...answersOf(input.operation).entries()].filter(
+    ([, fill]) =>
+      fill.kind === "damageTypeChoice" || tableFactsSaidBy(fill).length > 0,
+  );
+  for (const [index, fill] of answers) {
     const asked = questionsForAnswer(input, index);
-    // After a Reaction window that the answers before it open, nobody has asked yet.
-    if (asked === null) return null;
+    // A Reaction window can interrupt the batch before a choice is asked.
+    if (unaskedDamageTypeChoice(asked, fill))
+      return invalidTransactionRetryResolution(
+        input.session,
+        input.transaction,
+        {
+          reason: "invalidFill",
+          message:
+            "No open question asks for this damage type. Answer the current question.",
+        },
+      );
+    if (asked === null) continue;
     if (
       resolution.tag === "invalid" &&
       resolveOperationAnswers({
@@ -3258,6 +3270,19 @@ function unaskedFactRefusal(
       };
   }
   return null;
+}
+
+function unaskedDamageTypeChoice(
+  asked: QuestionsForAnswer | null,
+  fill: BattleFill,
+): boolean {
+  return (
+    fill.kind === "damageTypeChoice" &&
+    !asked?.holes.some(
+      (hole) =>
+        hole.holeId === fill.holeId && battleHoleAcceptsFill(hole, fill),
+    )
+  );
 }
 
 function unaskedFactIssue(

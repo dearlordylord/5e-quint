@@ -294,9 +294,9 @@ export function spellHitTargetDamageRiders(input: {
  * The fills other than the picks of Emanations' extra damage types, which
  * each hit reads from the fills itself.
  */
-export function withoutSpellEmanationTargetDamageTypeFills<
-  Fill extends BattleFill,
->(fills: readonly Fill[]): readonly Fill[] {
+export function withoutSpellHitDamageChoices<Fill extends BattleFill>(
+  fills: readonly Fill[],
+): readonly Fill[] {
   return fills.filter(
     (fill) =>
       fill.kind !== "damageTypeChoice" ||

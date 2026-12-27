@@ -2,7 +2,11 @@ import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import { combatantSenses } from "./observer-senses.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validation.ts";
-import { spellDamageRidersOnHit } from "./spell-emanation-target-damage.ts";
+import {
+  type SpellHitTargetDamage,
+  spellHitTargetDamageRiders,
+  withoutSpellHitDamageChoices,
+} from "./spell-emanation-target-damage.ts";
 import { spellDamageComponents } from "./spell-effects.ts";
 import { fromNullishOr } from "effect/Array";
 import { prepareAttackRollInput } from "./attack-roll-admission.ts";
@@ -934,6 +938,7 @@ export function resolveChainedSpellAttackDamageAct(
       targetSpatialFacts: step.target.spatialFacts,
     });
     const attackOutcome = chainedSpellStepAttackOutcome({
+      stepIndex,
       input: input.input,
       actorId: input.actorId,
       state: attackRolledState,
@@ -1010,11 +1015,7 @@ export function resolveChainedSpellAttackDamageAct(
         ),
         damageTypes: [
           selectedDamageType,
-          ...spellDamageRidersOnHit(
-            replayState,
-            input.actorId,
-            target.combatantId,
-          ).map((rider) => rider.damage.damageType),
+          ...attackOutcome.riders.map((rider) => rider.damage.damageType),
         ],
         continuation: hitWindow.continuation,
       },
@@ -1048,11 +1049,7 @@ export function resolveChainedSpellAttackDamageAct(
     replayState = hitUses.state;
 
     const damageRollInput = {
-      riders: spellDamageRidersOnHit(
-        replayState,
-        input.actorId,
-        target.combatantId,
-      ),
+      riders: attackOutcome.riders,
       caster: replayState.combatants.get(input.actorId),
       invocation: input.invocation,
       damageType: selectedDamageType,
@@ -1396,6 +1393,7 @@ function endedChainedSpell(ended: EndedChainedSpell): BattleResolutionResult {
 }
 
 type ChainedSpellStepAttack = {
+  readonly stepIndex: number;
   readonly input:
     | ActionSpellBattleResolutionInput
     | BonusActionSpellBattleResolutionInput;
@@ -1424,8 +1422,7 @@ type ChainedSpellStepAttackResult = {
 };
 
 type ChainedSpellStepAttackOutcome =
-  | ChainedSpellStepAttackResult
-  | { readonly tag: "targetHit" }
+  | SpellHitTargetDamage
   | { readonly tag: "targetNotHit"; readonly state: BattleState };
 
 /**
@@ -1512,7 +1509,16 @@ function chainedSpellStepHitOutcome(
   if (interception.tag === "invalid") {
     return invalidChainedSpellStepAttack(attack, interception.message);
   }
-  if (interception.tag !== "hitDuplicate") return { tag: "targetHit" };
+  if (interception.tag !== "hitDuplicate") {
+    return spellHitTargetDamageRiders({
+      resolution: attack.input,
+      state: attack.state,
+      attackerId: attack.actorId,
+      targetId: attack.target.combatantId,
+      hit: true,
+      attackKey: String(attack.stepIndex),
+    });
+  }
   return attack.step.damageRoll === undefined
     ? { tag: "targetNotHit", state: interception.state }
     : invalidChainedSpellStepAttack(
@@ -1662,7 +1668,7 @@ export function chainedSpellFillSet(
   let reactionSpellTargetFacts: readonly SpellCastReactionFact[] = [];
   let reactionSpellTargetFactsFilled = false;
 
-  const ordinaryFills = fills.filter(
+  const ordinaryFills = withoutSpellHitDamageChoices(fills).filter(
     (fill) =>
       !isDamageRelationshipAnswer(fill) && !isNoSpellLeapTargetFill(fill),
   );

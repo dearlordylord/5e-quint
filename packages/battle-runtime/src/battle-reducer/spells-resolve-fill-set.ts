@@ -2,7 +2,7 @@ import { isMovementNotTaken } from "./movement-holes.ts";
 import { spellSaveProtectedCreaturesHoleId } from "./spell-save-protected-creatures.ts";
 import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validation.ts";
 import { withoutSpellForcedDropFills } from "./spell-forced-drop.ts";
-import { withoutSpellEmanationTargetDamageTypeFills } from "./spell-emanation-target-damage.ts";
+import { withoutSpellHitDamageChoices } from "./spell-emanation-target-damage.ts";
 import type { SpellSaveTargetSelection } from "./saving-throw-cover.ts";
 import { isSpatialQualificationIssue } from "./ranged-attack-close-combat.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spell-created-held-object
@@ -706,7 +706,7 @@ export function spellFillSet(
   const { ordinaryFills: castFills, cantripDamageTemporaryHitPoints } =
     partitionCantripDamageTemporaryHitPointsFills(
       withoutSpellForcedDropFills(
-        withoutSpellEmanationTargetDamageTypeFills(fills),
+        withoutSpellHitDamageChoices(fills),
         invocation,
       ),
       {
