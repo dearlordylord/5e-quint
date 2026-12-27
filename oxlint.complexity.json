@@ -1,0 +1,29 @@
+{
+  "categories": {
+    "correctness": "off"
+  },
+  "rules": {
+    "complexity": [
+      "error",
+      {
+        "max": 8,
+        "variant": "classic"
+      }
+    ]
+  },
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/coverage/**",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.spec.ts",
+    "**/*.spec.tsx",
+    "**/*.mbt.test.ts",
+    "**/*.test-support.ts",
+    "**/*.qnt-replay.test-support.ts",
+    "**/*.replay-data.test-support.ts",
+    "**/*.gen.*"
+  ]
+}

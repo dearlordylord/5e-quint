@@ -736,19 +736,10 @@ function duplicationPercentage(reportPath) {
 
 async function checkCyclomaticComplexity(pruneBaseline) {
   checkInventory();
-  const { ESLint } = await import("eslint");
+  const { complexityResults } = await import("./cyclomatic-complexity-oxlint.mjs");
   const { complexityIdentityResolver } =
     await import("./cyclomatic-complexity-identities.mjs");
-  const eslint = new ESLint({
-    cwd: ROOT,
-    overrideConfigFile: join(ROOT, "eslint.complexity.config.mjs"),
-    errorOnUnmatchedPattern: false,
-  });
-  const results = await eslint.lintFiles(
-    Object.keys(PACKAGE_POLICIES).map(
-      (packageName) => `packages/${packageName}/src/**/*.{ts,tsx,mts,cts}`,
-    ),
-  );
+  const results = complexityResults(ROOT, Object.keys(PACKAGE_POLICIES));
   const fatalDiagnostics = results.flatMap((result) =>
     result.messages
       .filter((message) => message.fatal === true)
