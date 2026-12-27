@@ -41,11 +41,12 @@ Minor Elementals doesn't count. Core collects the contributions for this hit,
 applies the combined damage once and returns the orb's dice to the caller.
 Neither spell needs direct access to the target's HP.
 
-The shared hit procedure asks which effects apply before rolling damage.
-An effect may need a choice at that point. For example, the caster chooses
-the damage type for Conjure Minor Elementals on each eligible hit. The
-orb keeps its original damage type across hits. Runtime has no
-rule about the order of these choices.
+In the [Orb trial](../design/battle-execution/README.md#what-survives-the-leap-to-f),
+the shared hit procedure asked which effects applied before rolling damage.
+The caster kept the orb's damage type across hits and chose a fresh type
+for Conjure Minor Elementals on each eligible hit. The trial illustrates
+how long choices last. Core still has to determine exactly when to ask
+for each choice under the rule.
 
 A procedure keeps settled choices and rolls in local variables. It reads
 changeable facts when the rules require them. After Shield resolves, the
@@ -73,8 +74,11 @@ For the first implementation, only a request for table input needs to
 suspend execution. A procedure can delegate to another with `yield*`.
 The child can ask its own questions before returning a game result.
 Reading current AC and spending a Reaction can be ordinary calls bound
-to the relevant creature. Keep the mutable world private to the operations
-that own it.
+to the relevant creature. Keep the operation that installs a new state
+private. Each domain operation computes its result against the current
+immutable state when it applies the change. In the [healing probe](../design/battle-execution/README.md#which-world-should-a-heal-use),
+installing a result prepared before retaliation restored two lost HP by
+mistake. The representation of changes remains open.
 
 Prefer returning a decision to handing a child permission to change the
 world. If the first hit alone can heal, a child can decide whether to heal
@@ -107,8 +111,9 @@ and keep recovery decisions out of the game rules.
 
 ## How Runtime would restore a call
 
-For the first implementation, use TypeScript generators and a small typed
-interpreter. A generator lets Core developers write steps in play order.
+For the first implementation, use synchronous TypeScript generators and a
+small typed interpreter. One reducer call runs to the next unanswered
+request or completion. A generator lets Core developers write steps in play order.
 Its live call stack disappears when the process exits.
 
 The procedure that needs input yields a typed execution request. Runtime
@@ -197,8 +202,9 @@ each comparison.
 
 An unfinished old procedure keeps its existing checkpoint. When it
 returns, the caller needs its result and the world it left behind.
-How to reconstruct the caller without applying the
-nested changes twice is the first open implementation question. Test both
+The [mixed-call trials](../design/battle-execution/migration.md#phase-1-transaction-review)
+exposed a return that erased the child's damage. Require evidence that
+production recovery preserves each change exactly once. Test both
 call directions and a second crossing while the outer call waits. Stop if
 two paths can commit the same consequence.
 
@@ -217,7 +223,7 @@ two paths can commit the same consequence.
   In the [Uncanny Dodge experiment][dodge], Core gained a decision before the
   damage roll. The Orb and Elementals interpreters stayed unchanged.
 
-The [migration plan](../design/battle-execution/migration.md) separates
+The [migration plan](../design/battle-execution/migration.md#current-frontier) separates
 the decision to try this boundary from the later decision to migrate whole
 families. If replay costs too much, compare recovery methods using the same
 play scenarios before expanding the migration.
@@ -231,7 +237,7 @@ procedures still need product tests.
 [operations]: https://github.com/dearlordylord/5e-quint/blob/cca073788/packages/battle-runtime/src/battle-runtime-transaction.ts#L397-L414
 [touch-test]: https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts#L1324-L1487
 [paid-cast]: https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-reducer/spells-resolve.ts#L708-L724
-[bedr]: https://github.com/dearlordylord/5e-quint/blob/master/docs/design/battle-execution/README.md
-[flee]: https://github.com/dearlordylord/5e-quint/blob/75b31dcae/docs/design/battle-execution/README.md#why-does-the-engine-reject-an-answer-to-its-own-question
-[rays]: https://github.com/dearlordylord/5e-quint/blob/75b31dcae/docs/design/battle-execution/README.md#nested-counterspell
-[dodge]: https://github.com/dearlordylord/5e-quint/blob/75b31dcae/docs/design/battle-execution/README.md#what-did-adding-uncanny-dodge-cost
+[bedr]: ../design/battle-execution/README.md
+[flee]: ../design/battle-execution/README.md#why-does-the-engine-reject-an-answer-to-its-own-question
+[rays]: ../design/battle-execution/README.md#nested-counterspell
+[dodge]: ../design/battle-execution/README.md#what-did-adding-uncanny-dodge-cost

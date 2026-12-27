@@ -4,11 +4,11 @@
 
 [Issue #1349](https://github.com/dearlordylord/5e-quint/issues/1349) began with Reactions. The goal grew broader. **Core procedures should be able to call one another without knowing how execution pauses, persists or resumes.** The execution mechanism should know nothing about D&D Reactions.
 
-**Working decision after [#1693](https://github.com/dearlordylord/5e-quint/issues/1693).** Use synchronous TypeScript generators. A procedure delegates with `yield*` and [asks Runtime only for external input](#does-every-operation-need-a-command). Read current facts and apply changes through ordinary operations bound to the relevant creatures. The same approach [worked for a ritual outside Battle](#who-validates-a-ritual-answer).
+**Where we stopped.** Review [the casting and attack procedures](#what-does-counterspell-interrupt) before expanding the trial. How can a hit change the world before returning, without letting a response overwrite an intervening change? In [the four state experiments](#how-should-we-compare-ways-to-change-the-world), all four designs kept both callers unchanged. In a separate test, identical reports of damage and healing left the caster at **3 HP or 1 HP**. [Try a bound operation on a real hit next](#which-world-should-a-heal-use).
 
-**Design review.** [Follow a single attack through Shield and Counterspell](#what-does-counterspell-interrupt). Read the two procedures and follow the same roll through both outcomes. The execution engine from the previous trial stayed unchanged. [Compare four ways to apply damage and healing](#how-should-we-compare-ways-to-change-the-world) when another rule interrupts the hit.
+**Working choice for Core.** After [#1693](https://github.com/dearlordylord/5e-quint/issues/1693#issuecomment-8114729765), try synchronous TypeScript generators. One reducer call runs until it needs more input or finishes. Delegation with `yield*` can return without ever asking the table. [Only external questions](#does-every-operation-need-a-command) need to suspend the call. Ordinary operations read current facts and apply changes. How to represent those changes remains open.
 
-Both standalone designs reproduced [all three Counterspell outcomes](#nested-counterspell). The [migration review](migration.md#current-frontier) leaves the direct Runtime API question for later. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) remains proposed.
+**Production migration is paused.** The [direct Runtime entry](migration.md#current-frontier) need not dictate the Core design. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) remains proposed.
 
 ### What we agreed to require
 
@@ -31,11 +31,11 @@ At every step the table must see the same questions in the same order, available
 
 ### What the evidence supports
 
-Our working hypothesis is that ordinary nested calls, typed game values, controlled world changes and questions to the table suffice. The [eight rule sketches](#what-did-the-eight-rules-require) found no counterexample. The [VM probe](#what-did-a-new-process-restore) shows that a nested call can return after a restart. It leaves the full battle scenario unverified.
+Our working hypothesis is that ordinary nested calls, typed game values, controlled world changes and questions to the table suffice. The [eight rule sketches](#what-did-the-eight-rules-require) found no counterexample. The [VM probe](#what-did-a-new-process-restore) restored a nested call. The [Orb trial](#when-does-a-spell-slot-become-unavailable) restored one cast in another Node process. Neither establishes that production can restore the full [three-ray scenario](#nested-counterspell) through MCP.
 
 ### What still needs a decision
 
-The production interface and storage mechanism remain open. [Replay matched continuous play](#what-did-replay-reproduce) in a simplified world. See the [Effect and handler findings and the outstanding question about BattleState](#what-the-study-left-open). Keep these questions from #1349 on the agenda.
+The production interface and storage mechanism remain open. [Nested Counterspell](#nested-counterspell) tested calls within calls. We have less evidence about [several independent rules acting on one hit](procedures.md#who-orders-the-effects-of-one-hit). [Replay matched continuous play](#what-did-replay-reproduce) in a simplified world. See the [Effect findings](#effect-in-typescript-and-algebraic-effects) and [warning about direct reads](#what-would-restricting-direct-reads-of-battlestate-buy). Keep these questions from #1349 on the agenda.
 
 - Which mistakes can types, language restrictions or lint prevent, especially reading a stale battle or accepting an answer for the wrong occurrence?
 - What does a saved battle contain? Can MCP restore an open Reaction and reject a bad answer without losing progress?
@@ -60,11 +60,15 @@ A Reaction can change the conditions under which an action began. The engine has
 | Chromatic Orb, DAG, Trace, shared hole names                   | [Which orb can leap?](procedures.md#which-orb-can-leap)                                                                                                                 |
 | Missing Elementals damage, delayed Rebuke, #1659, #1660        | [The leap to F](#what-survives-the-leap-to-f)                                                                                                                           |
 | Design criteria, Uncanny Dodge, stale choices                  | [Extension test](#what-did-adding-uncanny-dodge-cost) and [limits on authority](#which-mistakes-can-a-rule-make)                                                        |
+| Stale healing, State, Writer, lenses, commands or lists        | [Four implementations](#how-should-we-compare-ways-to-change-the-world) and [which world to use](#which-world-should-a-heal-use)                                        |
+| Topple before damage or a missing bonus after a leap           | [Ordering one hit](procedures.md#who-orders-the-effects-of-one-hit) and [what to index](#can-we-reuse-the-first-hits-bonus)                                             |
 | How to write Core procedures                                   | [Ideas that work together](#which-ideas-work-together) and [open questions](#what-the-study-left-open)                                                                  |
 
 This design rationale records the investigation in [#1349](https://github.com/dearlordylord/5e-quint/issues/1349). The examples describe the linked revisions. For the current protocol, see [Battle Runtime](../../../packages/battle-runtime/README.md), [ADR 0009](../../adr/0009-battle-continuation-checkpoints-and-frontiers.md) and [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md).
 
 ## What makes a good design?
+
+Use the [draft criteria in #1661](https://github.com/dearlordylord/5e-quint/issues/1661) now. [Phase 3](migration.md#phase-3-calibrate-the-design-checks) will check their completeness against two production migrations. The deterministic immutable reducer, named shared rules, Quint comparison against production and [play on both MCP surfaces](../../../CONTRIBUTING.md#when-a-capability-is-ready) apply whichever design we choose.
 
 **Add a source of extra damage that existing Surface constructs already express. Which attack procedures must change?** Ideally, none. An ordinary attack, an [Opportunity Attack][rule-opportunity-attack], each [Scorching Ray][rule-scorching-ray], each [Chromatic Orb][rule-orb] hit and every other supported attack should pick it up whenever it qualifies. An ineligible attack should ask no extra questions. Try this with all Reactions declined. A missing bonus already exposes a problem with how rules find one another.
 
@@ -81,7 +85,7 @@ Review readability separately. Can a human trace what triggered the decision, wh
 | Call another procedure                        | Pass the action down and return the game result the caller needs. Orb can make an attack and inspect its own dice. It needs no permission to subtract HP, end Concentration or cause a fall. |
 | Pause inside that call                        | The caller keeps its local values. Each rule reads changing facts when it needs them. No rule inspects a parent's stack, guesses which answers were accepted or knows how to restore itself. |
 
-Core can ask for typed contributions to this hit at the point where it resolves damage. The execution mechanism only needs to run the calls. The experiment supplied a list of rules explicitly. Its setup already knew which caster had Elementals active. Whether to maintain a registry or derive applicable rules from the current world remains open.
+Core can ask for typed contributions to this hit at the point where it resolves damage. The execution mechanism only needs to run the calls. The Orb experiment below supplied a list of rules explicitly. Its setup already knew which caster had Elementals active. Whether to maintain a registry or derive applicable rules from the current world remains open.
 
 ### What survives the leap to F?
 
@@ -111,9 +115,24 @@ Both endings ran. The first two hits stand in either branch. E can cast [Hellish
 
 **Who owns the dice?** With leaps still available, Orb rolled `[1,2,3,4]`. Neither an extra `[5,5]` nor an extra `[4,5]` allowed a leap. The first pair belongs entirely to Elementals. The second would match only across sources. Core applies the combined damage once and returns Orb's own faces.
 
-**Who owns the choice?** The interpreter checked Orb's `same_choice_as` reference and kept Thunder outside the loop. It ran Elementals' `attack_hit` rule afresh on each hit, checking Concentration and range before asking. The existing data supported both readings. The interpreter supplied the timing. [Deriving it once for Trace and execution](procedures.md#is-surface-already-a-dag) remains unproven.
+**Who owns the choice?** The interpreter checked Orb's `same_choice_as` reference and kept Thunder outside the loop. It ran Elementals' `attack_hit` rule afresh on each hit, checking Concentration and range before asking. The existing data supported both readings. The interpreter supplied the timing. The [SRD entry](../../../.references/srd-5.2.1/spells.md#conjure-minor-elementals) ties the choice to making the attack. Asking on `attack_hit` in this probe does not settle the exact timing relative to the roll. [Deriving it once for Trace and execution](procedures.md#is-surface-already-a-dag) remains unproven.
 
 Two findings from inspecting the engine at `825b369ca` explain why this case matters. [#1659](https://github.com/dearlordylord/5e-quint/issues/1659) describes damage events held until the chain ends, too late for Rebuke to change the attack on F. [#1660](https://github.com/dearlordylord/5e-quint/issues/1660) describes Orb collecting curse damage while missing Elementals. Each needs its own product regression test. The trace above comes from the prototype.
+
+### Can we reuse the first hit's bonus?
+
+The [shared damage query](https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-reducer/spell-emanation-target-damage.ts#L201-L218) already existed. [Orb bypassed it](https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts#L1062-L1087). Giving each spell the choice of which bonuses to collect lets the next spell repeat that mistake.
+
+A separate probe used the two published Unit records at `825b369ca` and supplied two hits and area reports. We either scanned active effects or indexed the definitions once and matched them against current effects and area membership on each hit. Both gave the same extra d8 counts.
+
+| Level 4 Elementals during a level 2 Orb | Scan or index | Reuse first hit's eligibility |
+| --------------------------------------- | ------------- | ----------------------------- |
+| Both targets inside                     | 2 → 2         | 2 → 2                         |
+| Concentration ends between hits         | 2 → 0         | 2 → 2                         |
+| Only the first target inside            | 2 → 0         | 2 → 2                         |
+| Only the second target inside           | 0 → 2         | 0 → 0                         |
+
+We can reuse the definition. Recheck eligibility for each new hit. The probe neither timed the lookups nor tested keeping a registry in sync.
 
 ### What did adding Uncanny Dodge cost?
 
@@ -129,7 +148,7 @@ An independent agent added [Uncanny Dodge][rule-uncanny-dodge] without editing t
 
 ### Which mistakes can a rule make?
 
-Prefer a construct that excludes the mistake, then a type that rejects it, then a shared runtime check. A separate guard in every rule or a convention developers have to remember needs a concrete justification. Judge restrictions by the mistakes they prevent.
+Narrow permissions are desirable when they prevent a specific mistake. The responsible procedure must still own the change and reject a grant for another hit. Prefer a construct that excludes the mistake, then a type that rejects it, then a shared runtime check. A separate guard in every rule or a convention developers have to remember needs a concrete justification. Judge restrictions by the mistakes they prevent.
 
 Return expected outcomes as values. A countered spell is a game result. A malformed save answer leaves the question open. An invalid checkpoint stops restoration. Reserve an exception for a broken invariant and identify what guaranteed it. In the Orb trial, only a leap could have no target, yet the first selection shared its nullable return type. Separate the required initial target from the optional leap so the caller need not throw for a missing initial target. The trial still throws on several refused casts. Each needs either a typed refusal or evidence that the caller already established the invariant.
 
@@ -179,7 +198,7 @@ A caller can keep the roll it made before the response and still need the child'
 
 ### What does a procedure need to yield?
 
-In the [standalone Core comparison](https://github.com/dearlordylord/5e-quint/issues/1690), both candidates asked twice for the same dice. One procedure applied the sum once. Another applied the first hit, consumed a ward, read the new HP and then asked for the second roll. The same execution loop handled both orders. The restriction to one pending damage calculation came from the spell adapter we had built.
+In the [standalone Core comparison](https://github.com/dearlordylord/5e-quint/issues/1690), both candidates asked twice for the same dice. One procedure applied the sum once. Another applied the first hit, consumed a ward, read the new HP and then asked for the second roll. The same execution loop handled both orders. The [second call failed inside our spell adapter](migration.md#phase-1-procedure-review) before it even looked for another answer. That failure gave us no reason to reject gradual migration or replay.
 
 Giving every procedure the whole mutable world made it easy to add a rule. It also let a child spend its parent's resources or ask a question as the parent. We kept the small generator loop and gave each procedure explicit operations instead. For example, a child can receive a die bound to its caller's chosen role and permission to damage the target. The parent alone can heal the caster.
 
@@ -209,7 +228,7 @@ The attack reads AC when it needs it. The damage procedure asks for any required
 
 ### Can the same procedure run without replay?
 
-We replaced the question interpreter in one prototype with a driver that kept the live generator in memory. The game files stayed byte-identical. Across 26 plays, including the three Counterspell endings, all 298 observations matched on questions, accepted and refused answers, costs, HP and results. The in-memory driver could only continue its current branch. It could neither fork a saved position nor resume after process exit.
+We replaced the question interpreter in one prototype with a driver that kept the live generator in memory. The game files stayed byte-identical. That was useful for this comparison. We retired E7 in [#1661](https://github.com/dearlordylord/5e-quint/issues/1661) because changing execution technology may justify rewriting rules. The new rules must still be free of recovery logic and satisfy the [restoration law](#what-a-restart-must-preserve). Across 26 plays, including the three Counterspell endings, all 298 observations matched on questions, accepted and refused answers, costs, HP and results. The in-memory driver could only continue its current branch. It could neither fork a saved position nor resume after process exit.
 
 A separate test forked at target selection. The same attack question appeared at the same position on both branches, once for B and once for E. An ordinal alone let the answer for B through on E's branch. Runtime must bind replies to the branch and occurrence they answer. The attack should never inspect a request ID.
 
@@ -236,11 +255,11 @@ The attack owns both reads. Its caller supplies access to the target's current d
 
 #### How should we compare ways to change the world?
 
-**Keep the state transition local to the rule that owns it.** A transition takes the current world and returns a new world and a result. The next operation sees that world immediately. Let the rule report an ordered change when someone needs to observe it. A caller that heals after a hit needs only the damage actually dealt and an operation that heals against current HP.
+[The earlier comparison](#alternative-considered--typed-commands-for-reads-and-changes) gave us no reason to route every AC read through the interpreter. It left open how to express **writes**. A State computation returns a new world and a result. A lens can focus it on one part of the world. Writer can add ordered observations. Commands can expose a proposed change for inspection before it happens. These choices can coexist.
 
 We gave four implementations the same synthetic rule. Strike and Drain each hit twice. Drain heals after each hit for half the HP actually lost, rounded down. Fresh agents then added two rules, one at a time, without seeing the next assignment.
 
-1. A ward absorbs up to 3 from the first hit, even if that leaves no damage. At a pending save the target still has its HP and ward.
+1. A ward absorbs up to 3 from the first hit, even if that leaves no damage. A focused victim facing actual HP loss rolls a save before losing HP or the ward. A roll below 10 or reaching zero ends focus.
 2. Crossing from above half HP to half or below lets the target spend a link to retaliate before the hit returns. At the caster's save, the target has already taken damage and spent the link. Healing must wait.
 
 Neither extension changed the bodies of Strike and Drain in any implementation. The question driver stayed the same. The differences showed up inside the shared hit.
@@ -254,13 +273,38 @@ Neither extension changed the bodies of Strike and Drain in any implementation. 
 
 A local list worked because its owner applied it before the next dependent step. Waiting until the whole spell returned would hide the spent link at the caster's save. A closed command set grew with a new operation here. We have no evidence that it must grow with every Unit.
 
-**What can a snapshot miss?** The caster starts at 2 HP. A roll of 5 gets 2 damage through the ward, taking the target from 7 to 5 HP. The target retaliates for 3. The caster loses its last 2 HP, then Drain restores 1. The second hit deals 3 and restores another 1. The caster ends at 2 HP. With no caster save, even the snapshots at every question miss the visit to zero. The Writer recorded a loss of 2 followed by two gains of 1. These observations describe what happened. Replaying them as commands would apply the changes twice.
+**What can a snapshot miss?** In a separate Drain run the target starts focused at 7 of 10 HP with a ward and a link. The caster starts unfocused at 2 of 12 HP. All four implementations showed these values at the questions and at completion.
 
-**How much confidence does this buy?** An independent reference compared questions, immutable snapshots and results. Per design, 3,456 complete histories passed for the base rule, 6,264 with the ward and 21,876 with both extensions. We tried all pairs of d6 rolls, saves of 1, 9, 10 and 20, and both link answers where reachable across eight starting worlds. Each branch started again from a JSON copy of the initial world and accepted answers. The shared driver handled invalid replies.
+| Answer just given                     | Next question or result           | Target HP | Caster HP |
+| ------------------------------------- | --------------------------------- | --------- | --------- |
+| First roll 5, ward absorbs 3          | Target's save, ward still present | 7         | 2         |
+| Save 9, lose focus and ward           | Spend the link?                   | 5         | 2         |
+| Yes, retaliate for 3, then heal for 1 | Second roll                       | 5         | 1         |
+| Second roll 3, heal for 1             | Done                              | 2         | 2         |
+
+The caster owed no save. Between questions the caster lost the last 2 HP and regained 1. Writer recorded that visit to zero. Applying those observations as commands would repeat the changes. Declining instead would preserve the link and leave the caster at 4 HP after both heals. With a focused caster, the expected next question after spending the link is the caster's save. At that pause the link is gone and healing has yet to happen.
+
+**How much confidence does this buy?** An independent reference compared questions, immutable snapshots and results. Per design, 3,456 complete histories passed for the base rule, 6,264 with the ward and 21,876 with both extensions. We tried all pairs of d6 rolls, saves of 1, 9, 10 and 20, and both link answers where reachable across eight starting HP and focus combinations, varying the ward and link flags when available. Each design faced the same histories. Each branch started again from a JSON copy of the initial world and accepted answers. The shared driver handled invalid replies.
 
 Seven of eight extension attempts passed their first strict check and smoke tests. The list implementation needed one TypeScript narrowing fix. Both versions passed the same behavior checks. A single author per step and only two new rules give us little basis to rank agent reliability. Only Writer had to produce an audit trail.
 
-**What to try next.** Combine the small bound operations from [the attack trial](#does-every-operation-need-a-command) with local state transitions. Keep the function that installs a new world private. The Writer prototype exposed it to every rule. A separate probe calculated a one-point heal at 2 HP, took 2 damage, then installed that earlier transition. The caster ended at 3 HP. Calculating the heal at application time gave 1 HP. Both logs reported exactly the same loss and gain. Bind each operation to the current state at application time. Use lenses where they simplify that binding. Keep typed commands available when a rule needs to inspect a proposed change before it runs.
+#### Which world should a heal use?
+
+Keeping immutable versions of the target at 7 and 5 HP establishes that this hit crossed half HP. Only the current version can be the starting point for the next change.
+
+In a separate Writer probe a procedure could install an entire world. Both paths reported a loss of 2 and a gain of 1.
+
+```text
+Caster at 2 HP      Retaliation for 3      Heal for 1
+prepare 2 + 1       2 → 0                  install the prepared world → 3 HP
+keep the amount     2 → 0                  apply to current HP        → 1 HP
+```
+
+[Keep installation private](https://github.com/dearlordylord/5e-quint/issues/1349#issuecomment-8129062843). Next, give a real hit a bound operation that reads the current world when it runs. Interrupt it before healing. Check both the resulting HP and that the response cannot replace unrelated state.
+
+**Proposed fixture.** Reuse [the paid Vampiric Touch hit](migration.md#paid-cast-review) against a Fighter at 30 HP. Bind healing to the Wizard at 18 HP. A second Wizard spends a Reaction to release a readied Ray of Frost. Its 4 damage leaves the first Wizard at 14 before the Touch damage roll. On either Concentration outcome, 6 damage should leave the Fighter at 24 and heal the Wizard to 17. Using the original 18 as the basis for healing would erase the Ray's damage. Check that the Reaction stays spent. The caller needs the damage dealt and a way to heal. It need not reconstruct the response.
+
+**Still open.** A pure function can transform a private copy without listing every possible change. To inspect its effect we must run it. If another rule needs to inspect a proposal first, try typed commands, possibly with a separate set per domain. We have not tested inferring those sets through recursive calls. Persistent data structures could share unchanged parts of snapshots. No result here requires merging simultaneous worlds or keeping an audit log for every rule.
 
 #### Alternative considered — typed commands for reads and changes
 
@@ -401,6 +445,8 @@ sequenceDiagram
     R-->>A: Same roll misses. No damage.
   end
 ```
+
+The declaration already gave C a chance to react. Countering Shield leaves both Reactions spent. A rejected save answer leaves the same save pending. Runtime can discard that failed computation without undoing the declaration or refunding either Reaction. Passing the declaration to the responding procedure need not create a permanent entry in the battle.
 
 C could instead have interrupted the orb. If A failed that save, A lost the Action and kept the slot. No attack roll, Shield decision or damage question followed.
 
@@ -825,6 +871,8 @@ In the main example for #1349, caster A aims all three rays of [Scorching Ray][r
 
 Save the battle while B is casting Shield on the third ray. After loading and resolving the spell, B should have lost 14 [Hit Points][rule-hit-points] in total. Each “Cast Shield?” question belongs to a different ray. The first two refusals are settled. Neither can answer the third question.
 
+**Separate proposed check.** Before A casts, an ally uses [Help](../../../.references/srd-5.2.1/rules-glossary.md#help-action) to distract B within 5 feet. A makes the next attack against B before the helper's next turn. Only ray one gains Advantage from Help. Restoring at ray two must neither restore the benefit nor carry the first Shield refusal forward. The numeric runs below give no evidence about Help.
+
 ### Nested Counterspell
 
 Add two castings of [Counterspell][rule-counterspell]. C must see B casting within 60 feet, and D must see C casting within 60 feet. B, C, and D each spend a [Reaction][rule-reaction]. All three cast with spell slots. When Counterspell stops a spell, the caster keeps the slot for the stopped spell. Save at the first saving throw and load that same save in a fresh process for each branch.
@@ -964,7 +1012,7 @@ Neon 4 made two proposals with different aims.
 - **For storage**, save the stack explicitly and use the log to verify the result.
 - **For a first experiment**, write procedures as TypeScript generators and restore them by replaying the log. This tests how well sequential code suits the rules without building a compiler.
 
-For a TypeScript transformation, the question is whether the convenience for rule authors justifies maintaining the compiler and debugging support.
+A TypeScript transformation would have to recover the loop position, locals and return point. If a callback pauses inside an untransformed native `map`, transforming the callback alone leaves the caller on the native stack. We deferred this option pending a reason to restrict such calls and maintain compiler diagnostics and source maps.
 
 ### Which ideas work together?
 
@@ -974,13 +1022,13 @@ For a TypeScript transformation, the question is whether the convenience for rul
 
 ### How to test a candidate after comparison
 
-Start with the [recommended replay trial](#where-should-implementation-start). For each selected candidate, use the same [three-ray scenario](#how-can-three-rays-test-restoration).
+When [production migration resumes](migration.md#current-frontier), follow the [paid cast](#where-should-implementation-start) with the same [three-ray scenario](#how-can-three-rays-test-restoration) for each candidate.
 
 1. Play every Scorching Ray branch without restarting. Check hits, damage, Reactions, and slots against the tables. Two identical runs can share a mistake, as the rejected save in #1335 illustrates.
 2. Repeat each branch with the same answers. Restart the process at each question in turn. Check the outcomes against the tables. Report the first difference in questions, battle state, or resource use compared with uninterrupted play.
 3. If those checks pass, measure response time. First increase history length at a fixed call depth. Then increase depth at a fixed history length.
 
-The report on the log prototype gave two measurements for the slowest response in a Hydra scenario, 20 ms and 72–79 ms. The measurement conditions could not be reconstructed. Those figures can't tell us how history length or call depth affects latency.
+[#1349](https://github.com/dearlordylord/5e-quint/issues/1349) reports 20 ms before the journal and 72–79 ms with it for the slowest response in a five-headed Hydra scenario. The measurement conditions could not be reconstructed. Those figures can't tell us how history length or call depth affects latency.
 
 We still need to define acceptable latency. If replay costs too much, compare a full execution snapshot with intermediate checkpoints.
 
@@ -992,9 +1040,9 @@ The [live probes](procedures.md#what-did-effect-and-the-generator-actually-buy) 
 
 The proposed vocabulary was `ReadFact`, `RequestInput` and `ApplyConsequence`. For the third Shield decision a live handler waits for the table. A replay handler would consume the third accepted decision at the matching occurrence, leaving the earlier refusals attached to their own rays. That replay path remains a design requirement for a log implementation. The live probes did not exercise it. The [later replay experiment](#what-did-replay-reproduce) checked occurrence matching on Orb. The [standalone trials](#nested-counterspell) later covered the three rays.
 
-### WARNING · What would restricting direct reads of BattleState buy?
+### What would restricting direct reads of BattleState buy?
 
-The [hit experiment](#which-mistakes-can-a-rule-make) limited what an extra damage rule could do. It did not compare read interfaces for all of Core. The initial proposal barred procedures from reading battle state directly. A later version allowed controlled reads of the current immutable state without letting procedures replace it at will. The [AC example](#what-changes-during-one-call) shows when to read a value again. What guarantee would a complete ban add, and would it justify a separate operation for each kind of read?
+WARNING · Direct BattleState reads. The [hit experiment](#which-mistakes-can-a-rule-make) limited what an extra damage rule could do. It did not compare read interfaces for all of Core. The initial proposal barred procedures from reading battle state directly. A later version allowed controlled reads of the current immutable state without letting procedures replace it at will. The [AC example](#what-changes-during-one-call) shows when to read a value again. To resolve this, show a mistake a complete ban prevents that controlled reads still allow. Compare the extra operations required to prevent it.
 
 Rules examples draw on [SRD 5.2.1 by Wizards of the Coast LLC](../../../.references/srd-5.2.1/attribution.md), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The examples and diagrams adapt the rules to illustrate the design questions.
 

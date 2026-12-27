@@ -18,6 +18,8 @@ The goal of [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) is to
 
 **The design target is A alone when B and C already cover the rule.** The project can study purchased material while designing Surface. Users should be able to supply their own copies without the source code naming those licensed Units. This motivates reuse even for content the designers have already seen. A new mechanic can still require a PR. An expressive language also has to exclude combinations the runtime cannot honor.
 
+A new relationship can itself be a new mechanic. Suppose a Unit lets you forgo Advantage now, then forces a save only on a hit and knocks the target Prone only on failure. Having constructs for Advantage, saves and Prone does not establish that Surface can bind that earlier choice to this attack. Check the whole sequence before promising a Dhall-only edit.
+
 The Brutal Strike probes illustrate both limits. Both interpreters could push a target 10 feet after changing a parameter. The [Surface decoder](../../../packages/surface/src/surface/schema-nonspell.ts) required 15. The synthetic test bypassed that rejection. It showed what the interpreters could vary, without establishing that an author could publish the variation.
 
 We set aside a TypeScript Content Mapper for Dhall. Editor support for a typed import could help authors, but publication already evaluates Dhall functions and imports. We would still have to interpret data loaded after the application was built. Revisit a mapper for an editing problem.
@@ -33,6 +35,17 @@ We set aside a TypeScript Content Mapper for Dhall. Editor support for a typed i
 Battle is one context. A character can [perform the Find Familiar ritual](../../../packages/character-sheet-runtime/src/find-familiar-ritual.ts) before [entering battle with a companion](../../../packages/battle-runtime/src/companion-lifecycle.ts). [Find Familiar](../../../packages/surface/content/find_familiar.dhall) supplies a way to deliver a touch spell when the familiar is within 100 feet of the caster and can spend its Reaction. A healing spell should need no knowledge of familiars.
 
 How does casting find that option? We considered querying current state, registering active rules when their sources appear, and assembling a character's rules in advance. A separate registry can drift from the world. A fixed list can miss another creature's ability or a change during the call. The working proposal is to query active contributions by kind and let Core order and combine them. An event bus alone leaves ordering, conflicts and return values unspecified. Which contributions survive a change of state matters too. [Holy Aura](README.md#what-changes-during-one-call) can leave a save due after the aura ends.
+
+## Who orders the effects of one hit?
+
+Consider a weapon hit with Topple and extra damage from Brutal Strike. Under [project ruling A88](../../assumptions/rolls-hits-and-reactions.md#a88-the-turns-creature-orders-the-uses-at-an-attacks-outcome-point-and-each-is-decided-when-its-turn-comes) the Outcome Point fixes the offers. The creature whose turn it is orders simultaneous items. Each owner decides when their item comes up, using the current state. Brutal Strike's extra die belongs to the damage step.
+
+[Project ruling A90](../../assumptions/rolls-hits-and-reactions.md#a90-a-reaction-to-a-step-of-a-hits-order-comes-right-after-that-step) gives two expected paths when the relevant Reactions are available.
+
+- **Topple first.** Resolve the save. On failure, resolve any Reaction to that failure before rolling the combined damage.
+- **Damage first.** Resolve any Reaction to the combined damage before deciding on Topple. Skip Topple if its owner or target has died.
+
+The early probes supported only one feature. A useful test of the next design is whether these orders work without either feature knowing about the other. [Finding eligible contributions](README.md#can-we-reuse-the-first-hits-bonus) alone cannot decide the order.
 
 ## How does a procedure require its arguments?
 
@@ -95,7 +108,7 @@ const answer = yield * ask(question);
 
 In the live three-ray probes both approaches reached the third Shield question with 8 + 6 damage committed. In the Effect adapter, submitting `123` failed for the submitter and kept the fiber waiting. Accepting Shield then raised AC to 20 and left damage at 14. Sending failure into the fiber instead would end the computation. The custom ray driver reported a handler error for a bad answer and kept the generator waiting. A replacement handler then answered the same question. The later Brutal Strike driver distinguished waiting, invalid and done. Declining Shield is a valid game choice in either design.
 
-The Brutal Strike probes also isolated the feature. The shared attack checked AC again after Shield and combined base and extra damage into one event on a hit. Both had room for only one feature hook. The generator used one extra damage amount of the same type, while the Effect probe had a list of typed contributions. These were implementation choices. Neither probe established ordering with Topple or recovery in a new process.
+The Brutal Strike probes also isolated the feature. The shared attack checked AC again after Shield and combined base and extra damage into one event on a hit. In both, 17 hit AC 15 and missed AC 20 after Shield. Declining Shield produced one damage event for 10 from rolls of 6 and 4. Two events would have left the same HP but given responders two separate triggers. Correcting an invalid effect choice did not repeat the damage. Both had room for only one feature hook. The generator used one extra damage amount of the same type, while the Effect probe had a list of typed contributions. These were implementation choices. Neither probe established ordering with Topple or recovery in a new process.
 
 The study identified tinyeffect as a precedent for typed requests and nested handlers, and typed-redux-saga for typed results through `yield*`. Neither was tested as a replacement.
 
@@ -143,7 +156,7 @@ Dhall can share expressions. Published JSON is a tree with named references. The
 
 Recovering the reference as an edge would improve Trace without changing the Dhall. The probe rejected references to a missing choice, a target instead of a damage type, or the wrong event before asking the table anything.
 
-A directed acyclic graph (DAG) could connect a consumer to its producer. An edge alone cannot say whether the producer ran on this branch, which version of the world to read or which invocation owns the value. Repeated attacks can instantiate the same description several times. Trace and execution have different purposes. We found no recorded reason they must independently decode the same relationship.
+Requiring the producer to be an ancestor would exclude Orb. Its hit and repeat descriptions are siblings. A directed acyclic graph (DAG) could connect a consumer to its producer. An edge alone cannot say whether the producer ran on this branch, which version of the world to read or which invocation owns the value. Repeated attacks can instantiate the same description several times. Trace and execution have different purposes. We found no recorded reason they must independently decode the same relationship.
 
 ### Which orb can leap?
 
@@ -171,4 +184,4 @@ The shared procedure decides whether the hit stands. On a hit it calls the suppl
 
 The [linked experiment](README.md#what-survives-the-leap-to-f) kept the Orb choice in the casting and asked for Elementals on each qualifying hit. The interpreters supplied those scopes explicitly. A common representation for Trace and execution remains an option if both need to recover the same relationship.
 
-The [first migration](README.md#where-should-implementation-start) tests a paid cast across a readied spell. Brutal Strike and Shield follow when the shared attack moves. Topple remains a separate test of independent rules on one attack. The scratch probes described here ran outside the repository. Their results cover the examples shown here.
+The [current Core review](README.md#which-world-should-a-heal-use) asks how a procedure changes the world before returning. [Production migration](migration.md#current-frontier) remains paused. The scratch probes described here ran outside the repository. Their results cover the examples shown here.
