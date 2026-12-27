@@ -1,22 +1,12 @@
+import { lintRuleWithOxlint } from "./oxlint-rule-test-support.mjs";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { ESLint, Linter } from "eslint";
-import parser from "@typescript-eslint/parser";
-import rule from "./switch-defaults.mjs";
+import { ESLint } from "eslint";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-function lint(code, path = "packages/example/src/index.ts") {
-  return new Linter({ cwd: root }).verify(
-    code,
-    {
-      files: ["**/*.ts"],
-      languageOptions: { parser },
-      plugins: { dnd: { rules: { "switch-defaults": rule } } },
-      rules: { "dnd/switch-defaults": "error" },
-    },
-    { filename: root + path },
-  );
+function lint(code, file = "packages/battle-runtime/src/index.ts") {
+  return lintRuleWithOxlint(code, "switch-defaults", file);
 }
 
 test("rejects a newly introduced fallback branch", () => {

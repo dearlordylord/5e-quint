@@ -153,3 +153,32 @@ test("exemptions distinguish multiple bindings, destructuring, let and missing t
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test("unresolved calls remain violations without crashing semantic analysis", () => {
+  assert.equal(lint("missing();").messages[0].messageId, "discarded");
+});
+
+test("typed discard spans use Oxlint UTF8 byte offsets", () => {
+  const directory = mkdtempSync(resolve(tmpdir(), "dnd-unicode-"));
+  const filename = resolve(directory, "fixture.ts");
+  const code = 'const текст = "😀"; const _счёт: number = 1;';
+  writeFileSync(filename, code);
+  const api = new API();
+  try {
+    const program = api.createProgram([filename], { types: [] });
+    try {
+      const [span] = typedDiscardExemptions(program.getSourceFile(filename));
+      assert.equal(
+        Buffer.from(code)
+          .subarray(span.offset, span.offset + span.length)
+          .toString(),
+        "_счёт",
+      );
+    } finally {
+      program.dispose();
+    }
+  } finally {
+    api.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});

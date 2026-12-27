@@ -43,6 +43,7 @@ export function explicitCallResults(source, checker) {
   const controlsFlow = (node) => {
     if (node.kind !== K.CallExpression) return false;
     const signature = checker.getResolvedSignature(node);
+    if (checker.isUnknownSignature(signature)) return false;
     const predicate = checker.getTypePredicateOfSignature(signature);
     return (
       predicate?.kind === TypePredicateKind.AssertsIdentifier ||
@@ -145,8 +146,8 @@ export function typedDiscardExemptions(source) {
       const offset = node.name.getStart(source);
       exemptions.push({
         filename: source.fileName,
-        offset,
-        length: node.name.end - offset,
+        offset: Buffer.byteLength(source.text.slice(0, offset)),
+        length: Buffer.byteLength(source.text.slice(offset, node.name.end)),
       });
     }
     node.forEachChild((child) => {
