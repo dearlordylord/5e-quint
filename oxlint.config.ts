@@ -32,6 +32,10 @@ export default defineConfig({
     },
   ],
   ignorePatterns: [
+    "packages/app/**/.tanstack/**",
+    "packages/app/**/.vinxi/**",
+    "packages/app/**/.output/**",
+    "packages/surface/content/**",
     "**/node_modules/**",
     "**/dist/**",
     "**/build/**",
