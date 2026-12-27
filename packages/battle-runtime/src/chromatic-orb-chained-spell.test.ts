@@ -13,7 +13,7 @@ import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-chained-attack-damage spell.invocation-warding-bond-linked-effect
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.CHAINED_ATTACK_SEQUENCE
 import { Result } from "effect";
-import { describe, expect, test } from "vitest";
+import { assert, describe, expect, test } from "vitest";
 import {
   battleId,
   battleAmmunitionStock,
@@ -24,6 +24,8 @@ import {
   endTurn,
   initiativeScore,
   startBattle,
+  settleBattleRuntimeTransaction,
+  type BattleRuntimeTransactionResult,
   type AvailableBattleAct,
   type BattleCreatureInit,
   type CharacterBattleCombatantInit,
@@ -60,6 +62,7 @@ import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import type { SpellRecord, UnitRecord } from "@dnd/surface/surface/types";
 import {
   unitLibrary,
+  targetFill,
   battleProcedureExecutionRefForSpellHoleForTest,
   characterBattleFeatureInitForTest,
   characterSpellInvocationForProcedureRefForTest,
@@ -986,6 +989,151 @@ describe("Chromatic Orb chained spell attack", () => {
     expect(resolved.state.combatants.get(secondTargetId)?.hp).toBe(13);
   });
 
+  test.each([true, false])(
+    "Hunter's Mark joins one hit without supplying a leap (save %s)",
+    (success) => {
+      const session = markedOrbBattle(firstTargetId, true);
+      const { subject, fills } = chromaticOrbAttackFills(session.state, {
+        damageType: "acid",
+        targetId: firstTargetId,
+        attackTotal: 18,
+        naturalD20: 13,
+      });
+      function answer(
+        pending: Extract<
+          BattleRuntimeTransactionResult,
+          { tag: "needsHoles" | "invalid" }
+        >,
+        fill: BattleFill,
+      ) {
+        return settleBattleRuntimeTransaction({
+          session: pending.resolution.session,
+          transaction: pending.transaction,
+          operation: { kind: "ordinarySubject", subject, fills: [fill] },
+        });
+      }
+      const damage = settleBattleRuntimeTransaction({
+        session,
+        transaction: null,
+        operation: { kind: "ordinarySubject", subject, fills },
+      });
+      assert(damage.tag === "needsHoles");
+      const request = damage.resolution.envelope.frontier;
+      assert(request.kind === "holes");
+      const hole = requireHole(request.holes, "rolledDice");
+      expect(hole).toMatchObject({
+        spellTargetDamageRiders: [
+          { kind: "spellMarkedDamageRider", damage: { damageType: "force" } },
+        ],
+      });
+      const missing = answer(damage, damageRollFill(hole, [1, 2, 3]));
+      assert(missing.tag === "invalid" && missing.transaction !== null);
+      const wrong = answer(missing, damageRollFill(hole, [1, 2, 3], [7]));
+      assert(wrong.tag === "invalid" && wrong.transaction !== null);
+      expect(wrong.resolution.envelope).toEqual(damage.resolution.envelope);
+      expect(
+        wrong.resolution.session.state.combatants.get(firstTargetId)?.hp,
+      ).toBe(24);
+      const save = answer(wrong, damageRollFill(hole, [1, 2, 3], [3]));
+      assert(save.tag === "needsHoles");
+      const saves = save.resolution.envelope.frontier;
+      assert(saves.kind === "holes");
+      expect(saves.holes).toMatchObject([
+        { kind: "concentrationSavingThrow", damageAmount: 9, dc: 10 },
+      ]);
+      const done = answer(
+        save,
+        concentrationSavingThrowFill(
+          requireHole(saves.holes, "concentrationSavingThrow"),
+          success,
+        ),
+      );
+      assert(done.tag === "settled");
+      const target = done.session.state.combatants.get(firstTargetId);
+      expect(target?.hp).toBe(15);
+      expect(target?.concentration !== null).toBe(success);
+    },
+  );
+
+  test("Hunter's Mark doubles on a critical hit and does not follow the leap", () => {
+    const state = markedOrbBattle(firstTargetId).state;
+    const { subject, fills } = chromaticOrbAttackFills(state, {
+      damageType: "acid",
+      targetId: firstTargetId,
+      attackTotal: 25,
+      naturalD20: 20,
+    });
+    const hole = requireHole(
+      battleResolutionHolesForTest(resolveNeedsHoles(state, subject, fills)),
+      "rolledDice",
+    );
+    expect(hole.label).toContain("2d6-force");
+    const hit = [...fills, damageRollFill(hole, [2, 2, 2, 1, 1, 1], [3, 4])];
+    const leap = requireHole(
+      battleResolutionHolesForTest(resolveNeedsHoles(state, subject, hit)),
+      "targetChoice",
+    );
+    const next = [
+      ...hit,
+      spellLeapTargetFill(leap, firstTargetId, secondTargetId, true),
+    ];
+    const done = resolveResolved(state, subject, [
+      ...next,
+      ...chainedStepAttackAndDamageFills(state, subject, next, {
+        attackTotal: 18,
+        naturalD20: 13,
+        damageFaces: [1, 2, 3],
+      }),
+    ]);
+    expect(done.state.combatants.get(firstTargetId)?.hp).toBe(8);
+    expect(done.state.combatants.get(secondTargetId)?.hp).toBe(6);
+  });
+
+  test("Hunter's Mark deals Force even when the target is immune to the Orb", () => {
+    const state = markedOrbBattle(secondTargetId).state;
+    const { subject, fills } = chromaticOrbAttackFills(state, {
+      damageType: "poison",
+      targetId: secondTargetId,
+      attackTotal: 18,
+      naturalD20: 13,
+    });
+    const hole = requireHole(
+      battleResolutionHolesForTest(resolveNeedsHoles(state, subject, fills)),
+      "rolledDice",
+    );
+    const done = resolveResolved(state, subject, [
+      ...fills,
+      damageRollFill(hole, [1, 2, 3], [3]),
+    ]);
+    expect(done.state.combatants.get(secondTargetId)?.hp).toBe(
+      Number(state.combatants.get(secondTargetId)?.hp) - 3,
+    );
+  });
+
+  test("ending Concentration leaves only another caster's mark on the target", () => {
+    const marked = markedOrbBattle(thirdTargetId, true).state;
+    const state = resolveResolved(
+      marked,
+      {
+        tag: "runtimeCommand",
+        actorId: spellCasterId,
+        command: "endConcentration",
+      },
+      [],
+    ).state;
+    const { subject, fills } = chromaticOrbDamageFills(state, {
+      damageType: "acid",
+      targetId: thirdTargetId,
+      attackTotal: 18,
+      naturalD20: 13,
+      damageFaces: [1, 2, 3],
+    });
+    expect(
+      resolveResolved(state, subject, fills).state.combatants.get(thirdTargetId)
+        ?.hp,
+    ).toBe(6);
+  });
+
   test("damaged concentrating targets must fill the Concentration Saving Throw", () => {
     const state = withTargetConcentration();
     const damage = chromaticOrbDamageFills(state, {
@@ -1446,6 +1594,7 @@ function chromaticOrbSession(input: {
   readonly secondTargetKind?: "character" | "poisonImmuneSkeleton";
   readonly spell?: SpellRecord;
   readonly readiedResponseCantrip?: boolean;
+  readonly prepareMark?: boolean;
   readonly priorCastHistory?:
     | "sourceDamagePenalty"
     | "targetConcentration"
@@ -1479,12 +1628,17 @@ function chromaticOrbSession(input: {
           proficiencyBonus: proficiencyBonus(2),
           canCastSpells: true,
           cantrips: [],
-          preparedSpells: [input.spell ?? chromaticOrb],
+          preparedSpells: [
+            input.spell ?? chromaticOrb,
+            ...(input.prepareMark ? [spellRecord("hunters_mark")] : []),
+          ],
           featurePreparedSpells: [],
           spellAccesses: [],
           spellbookRitualSpellAccesses: [],
           invocationSpellAccesses: [],
-          spellSlots: [{ spellLevel: input.spellLevel, count: 1 }],
+          spellSlots: [
+            { spellLevel: input.spellLevel, count: input.prepareMark ? 2 : 1 },
+          ],
         },
         ...(input.casterNaturalOneRerollUnit === undefined ||
         casterNaturalOneRerollSupport === undefined
@@ -1544,6 +1698,14 @@ function chromaticOrbSession(input: {
         combatantId: firstTargetId,
         displayName: "First target",
         initiative: 10,
+        ...(input.prepareMark
+          ? {
+              spellcasting: priorCastSpellcasting(
+                spellRecord("hunters_mark"),
+                1,
+              ),
+            }
+          : {}),
         ...(input.firstTargetHp === undefined
           ? {}
           : { hp: input.firstTargetHp }),
@@ -1782,6 +1944,49 @@ function resolveEndTurn(state: BattleState, actorId: CombatantId): BattleState {
     throw new Error(`Expected End Turn to resolve, got ${result.tag}.`);
   }
   return result.state;
+}
+
+function markedOrbBattle(
+  target: CombatantId,
+  firstTargetMarksThird = false,
+): BattleRuntimeSession {
+  const session = chromaticOrbSession({
+    spellLevel: 1,
+    prepareMark: true,
+    firstTargetHp: 24,
+    ...(target === secondTargetId
+      ? { secondTargetKind: "poisonImmuneSkeleton" as const }
+      : {}),
+  });
+  function mark(state: BattleState, actor: CombatantId, quarry: CombatantId) {
+    const ref = requireCharacterSpellProcedureRefForTest(
+      session,
+      actor,
+      spellSlotInvocationRef("hunters_mark", 1, "markedDamageRider"),
+    );
+    const act = discoverBattleActCandidates(state).find(
+      ({ subject }) =>
+        "procedureRef" in subject && subject.procedureRef === ref,
+    );
+    assert.isDefined(act, "Expected Hunter's Mark");
+    return resolveResolved(state, act.subject, [
+      targetFill(requireHole(act.initialHoles, "targetChoice"), quarry),
+    ]).state;
+  }
+  const firstTurn = resolveEndTurn(
+    mark(session.state, spellCasterId, target),
+    spellCasterId,
+  );
+  const secondTurn = firstTargetMarksThird
+    ? mark(firstTurn, firstTargetId, thirdTargetId)
+    : firstTurn;
+  return battleRuntimeSessionForTest({
+    context: session.context,
+    state: [firstTargetId, secondTargetId, thirdTargetId].reduce(
+      resolveEndTurn,
+      secondTurn,
+    ),
+  });
 }
 
 function withTargetConcentration(): BattleState {
@@ -2198,6 +2403,7 @@ function attackRollFill(
 function damageRollFill(
   hole: Extract<BattleHole, { readonly kind: "rolledDice" }>,
   faces: readonly number[],
+  mark?: readonly [number, ...number[]],
 ): Extract<BattleFill, { readonly kind: "rolledDice" }> {
   const [first, ...rest] = faces;
   if (first === undefined) {
@@ -2210,6 +2416,16 @@ function damageRollFill(
       {
         results: [DieRollResult(first), ...rest.map(DieRollResult)],
       },
+      ...(mark
+        ? [
+            {
+              results: [
+                DieRollResult(mark[0]),
+                ...mark.slice(1).map(DieRollResult),
+              ] as const,
+            },
+          ]
+        : []),
     ],
   };
 }

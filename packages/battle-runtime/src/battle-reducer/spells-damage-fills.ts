@@ -56,7 +56,10 @@ import {
   type AttackRollMode,
   type RolledDiceGroup,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
-import { validateRolledDiceForDiceExpr } from "@dnd/shared-algebras/runtime-dice-algebra";
+import {
+  rolledDiceTotal,
+  validateRolledDiceForDiceExpr,
+} from "@dnd/shared-algebras/runtime-dice-algebra";
 import { applySpellHpHealing } from "./wounds.ts";
 import {
   type Condition,
@@ -89,16 +92,16 @@ import {
   damageByTypeWithCurseDamage,
   type SpellDamageReductionConsumption,
 } from "./damage-helpers.ts";
-import type { SpellCurseDamage } from "./spell-curse-damage.ts";
+import {
+  type SpellCurseDamage,
+  withSpellCurseDamageRiders,
+} from "./spell-curse-damage.ts";
 import {
   applyBattleHitPointDamage,
   type SaveGatedConditionDamageRepeatSaveContext,
   type SharedDamageDispositions,
 } from "./damage-apply.ts";
-import {
-  attackRollMissToHitReplacementHolePayload,
-  signedModifier,
-} from "./statblock-attacks.ts";
+import { attackRollMissToHitReplacementHolePayload } from "./statblock-attacks.ts";
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./ongoing-feature-relationship.ts";
 import { creaturesTheSpellCanAffect } from "./spell-save-protected-creatures.ts";
 import { spellDamageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
@@ -793,6 +796,19 @@ export function chainedSpellAttackRollHole(
   };
 }
 
+export function chainedSpellDamage(
+  invocation: Extract<
+    RuntimeSpellProcedure,
+    { readonly procedure: "chainedSpellAttackDamage" }
+  >,
+  damageType: DamageType,
+) {
+  return {
+    procedure: invocation.procedure,
+    damage: { ...invocation.damage, damageType },
+  };
+}
+
 export function chainedSpellDamageRollHole(
   invocation: BattleExecutableSpellInvocation<
     Extract<
@@ -802,25 +818,36 @@ export function chainedSpellDamageRollHole(
   >,
   damageType: DamageType,
   step: { readonly stepIndex: number; readonly critical: boolean },
+  riders: readonly SpellTargetDamageRider[] = [],
 ): BattleSpellDamageRollHole {
   const protocolId = chainedSpellDamageRollProtocolId(
     invocation,
     step.stepIndex,
     step.critical,
   );
-  const expr = chainedSpellDamageExpression(
-    invocation,
-    damageType,
-    step.critical,
+  const onHit = riders.filter(
+    (rider) => rider.kind !== "spellCurseDamageRider",
   );
-  return {
-    kind: "rolledDice",
-    holeId: holeId(protocolId),
-    holeInstanceKey: holeInstanceKey(protocolId),
-    label: `Spell damage ${step.stepIndex + 1} (${expr})`,
-    sourceProcedureRef: invocation.sourceProcedureRef,
-    critical: step.critical,
-  };
+  const curses = riders.filter(
+    (rider) => rider.kind === "spellCurseDamageRider",
+  );
+  const expr = spellDamageExpression(
+    chainedSpellDamage(invocation, damageType),
+    step.critical,
+    onHit,
+  );
+  return withSpellCurseDamageRiders<BattleSpellDamageRollHole>(
+    {
+      kind: "rolledDice",
+      holeId: holeId(protocolId),
+      holeInstanceKey: holeInstanceKey(protocolId),
+      label: `Spell damage ${step.stepIndex + 1} (${expr})`,
+      sourceProcedureRef: invocation.sourceProcedureRef,
+      critical: step.critical,
+      ...nonEmptyArrayProperty("spellTargetDamageRiders", onHit),
+    },
+    curses,
+  );
 }
 
 export function chainedSpellTargetHoleId(
@@ -885,18 +912,6 @@ export function chainedSpellDamageRollProtocolId(
   critical: boolean,
 ): string {
   return `battle:spell:chained-damage:${invocation.procedure}:${stepIndex}:${critical ? "critical" : "normal"}`;
-}
-
-export function chainedSpellDamageExpression(
-  invocation: Extract<
-    RuntimeSpellProcedure,
-    { readonly procedure: "chainedSpellAttackDamage" }
-  >,
-  damageType: DamageType,
-  critical: boolean,
-): string {
-  const dice = invocation.damage.expr.dice * (critical ? 2 : 1);
-  return `${dice}d${invocation.damage.expr.dieSize}${signedModifier(invocation.damage.expr.flat ?? 0)}-${damageType}`;
 }
 
 export function chainedSpellLeapTargetAdmission(
@@ -2231,20 +2246,7 @@ export function validateSpellAttackSequencePartDamageFill(
       critical,
       spellTargetDamageRiders,
     );
-    if (fill.value.length !== components.length) {
-      return "filled spell damage groups do not match current spell damage";
-    }
-    for (const [index, component] of components.entries()) {
-      const group = fill.value[index];
-      if (group === undefined) {
-        return "filled spell damage groups do not match current spell damage";
-      }
-      const validation = validateRolledDiceForDiceExpr([group], component.expr);
-      if (validation !== null) {
-        return validation.reason;
-      }
-    }
-    return null;
+    return validateSpellDamageGroups(fill, components);
   }
   const validation = validateRolledDiceForDiceExpr(fill.value, {
     dice: invocation.damage.expr.dice * (critical ? 2 : 1),
@@ -2643,6 +2645,56 @@ export function applyPreparedSlotSpellDamage(
   );
 }
 
+export function validateSpellDamageGroups(
+  fill: Extract<BattleFill, { readonly kind: "rolledDice" }>,
+  components: ReturnType<typeof spellDamageComponents>,
+): string | null {
+  if (fill.value.length !== components.length)
+    return "filled spell damage groups do not match current spell damage";
+  for (const [index, component] of components.entries()) {
+    const group = fill.value[index];
+    if (group === undefined)
+      return "filled spell damage groups do not match current spell damage";
+    const issue = validateRolledDiceFillForDiceExpr(
+      { ...fill, value: [group] },
+      component.expr,
+    );
+    if (issue !== null) return issue;
+  }
+  return null;
+}
+
+/** Keep curses separate until the other damage is known to damage the target. */
+export function spellDamageFromGroups(
+  damageRoll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
+  components: ReturnType<typeof spellDamageComponents>,
+  saveDamageResult: SaveDamageResult = "full",
+) {
+  const curseDamage: SpellCurseDamage[] = [];
+  let damageByType: ReadonlyMap<DamageType, number> = new Map();
+  for (const [index, component] of components.entries()) {
+    const group = damageRoll.value[index];
+    if (group === undefined) {
+      throw new Error("Validated spell damage is missing a roll group.");
+    }
+    const amount = rolledDiceTotal([group]) + component.flat;
+    if (component.curseDamageTo !== undefined) {
+      curseDamage.push({
+        targetId: component.curseDamageTo,
+        damageType: component.damageType,
+        amount,
+      });
+    } else {
+      damageByType = addDamageAmountForType(
+        damageByType,
+        component.damageType,
+        applySaveDamageResult(amount, saveDamageResult),
+      );
+    }
+  }
+  return { damageByType, curseDamage };
+}
+
 export function spellDamageByTypeForTarget(
   state: BattleState,
   invocation: RuntimeDamageSpellProcedure,
@@ -2661,34 +2713,11 @@ export function spellDamageByTypeForTarget(
       critical,
       spellTargetDamageRiders,
     );
-    const curseDamage: SpellCurseDamage[] = [];
-    const damageByType = damageRoll.value.reduce<
-      ReadonlyMap<DamageType, number>
-    >((totals, group, index) => {
-      const component = components[index];
-      if (component === undefined) {
-        return totals;
-      }
-      const diceTotal = group.results.reduce(
-        (groupTotal: number, dieResult: DieRollResult): number =>
-          groupTotal + Number(dieResult),
-        0,
-      );
-      const unadjusted = diceTotal + component.flat;
-      if (component.curseDamageTo !== undefined) {
-        curseDamage.push({
-          targetId: component.curseDamageTo,
-          damageType: component.damageType,
-          amount: unadjusted,
-        });
-        return totals;
-      }
-      return addDamageAmountForType(
-        totals,
-        component.damageType,
-        applySaveDamageResult(unadjusted, saveDamageResult),
-      );
-    }, new Map());
+    const { damageByType, curseDamage } = spellDamageFromGroups(
+      damageRoll,
+      components,
+      saveDamageResult,
+    );
     return damageByTypeWithCurseDamage(state, damageByType, curseDamage);
   }
   const diceTotal = damageRoll.value.reduce(

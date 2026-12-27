@@ -2,12 +2,8 @@ import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import { combatantSenses } from "./observer-senses.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validation.ts";
-import {
-  criticalHitCurseDamageRider,
-  resolveSpellDamageRollWithCurses,
-  spellCurseDamageRiders,
-  withSpellCurseDamageRiders,
-} from "./spell-curse-damage.ts";
+import { spellDamageRidersOnHit } from "./spell-emanation-target-damage.ts";
+import { spellDamageComponents } from "./spell-effects.ts";
 import { fromNullishOr } from "effect/Array";
 import { prepareAttackRollInput } from "./attack-roll-admission.ts";
 import {
@@ -23,7 +19,6 @@ import {
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import { optionalProperty } from "../optional-property.ts";
 import { attackRollResultIsValid } from "@dnd/shared-algebras/attack-roll-algebra";
-import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import { damageAmount as toDamageAmount, Index } from "@dnd/shared/types";
 import type { DamageType } from "@dnd/surface/surface/types";
 import {
@@ -46,7 +41,7 @@ import {
   type BonusActionSpellBattleResolutionInput,
   type BattleExecutableSpellInvocation,
   type TriggeredUseFills,
-  validateRolledDiceFillForDiceExpr,
+  type SpellTargetDamageRider,
 } from "../battle-state-execution.ts";
 import { spellAttackRollHitIsCritical } from "./attack-resolution.ts";
 import {
@@ -91,7 +86,6 @@ import {
   damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles,
 } from "./damage-apply.ts";
 import {
-  addDamageAmountForType,
   applyAvailableSourceDamageRollPenalty,
   isSourceDamageRollPenaltyRollFill,
   sourceDamageRollPenaltyRollForDamageRoll,
@@ -145,7 +139,10 @@ import {
 import {
   chainedSpellAttackRollHole,
   chainedSpellAttackRollHoleId,
+  chainedSpellDamage,
   chainedSpellDamageRollHole,
+  validateSpellDamageGroups,
+  spellDamageFromGroups,
   chainedSpellDamageRollHoleId,
   chainedSpellLeapTargetAdmission,
   chainedSpellTargetHole,
@@ -1013,7 +1010,7 @@ export function resolveChainedSpellAttackDamageAct(
         ),
         damageTypes: [
           selectedDamageType,
-          ...spellCurseDamageRiders(
+          ...spellDamageRidersOnHit(
             replayState,
             input.actorId,
             target.combatantId,
@@ -1051,6 +1048,11 @@ export function resolveChainedSpellAttackDamageAct(
     replayState = hitUses.state;
 
     const damageRollInput = {
+      riders: spellDamageRidersOnHit(
+        replayState,
+        input.actorId,
+        target.combatantId,
+      ),
       caster: replayState.combatants.get(input.actorId),
       invocation: input.invocation,
       damageType: selectedDamageType,
@@ -1059,32 +1061,17 @@ export function resolveChainedSpellAttackDamageAct(
         .slice(0, stepIndex)
         .map((earlier) => earlier.damageRoll),
     };
-    const curseRiders = spellCurseDamageRiders(
-      replayState,
-      input.actorId,
-      target.combatantId,
-    );
     if (step.damageRoll === undefined) {
       return pendingStep(
         needsHolesResult(replayState, input.input.subject, [
-          withSpellCurseDamageRiders(
-            chainedSpellDamageRollHoleWithModifiers(damageRollInput),
-            curseRiders,
-          ),
+          chainedSpellDamageRollHoleWithModifiers(damageRollInput),
         ]),
       );
     }
-    const damageRollResolution = resolveSpellDamageRollWithCurses(
-      step.damageRoll,
-      curseRiders.map((rider) =>
-        critical ? criticalHitCurseDamageRider(rider) : rider,
-      ),
-      (ownRoll) =>
-        chainedSpellDamageRollResolution({
-          ...damageRollInput,
-          damageRoll: ownRoll,
-        }),
-    );
+    const damageRollResolution = chainedSpellDamageRollResolution({
+      ...damageRollInput,
+      damageRoll: step.damageRoll,
+    });
     if (damageRollResolution.tag === "invalid") {
       return invalidResult(
         input.input.state,
@@ -1092,10 +1079,13 @@ export function resolveChainedSpellAttackDamageAct(
         damageRollResolution.message,
       );
     }
-    const damageByType = chainedSpellDamageByType(
-      damageRollResolution.invocation,
-      selectedDamageType,
-      damageRollResolution.ownRoll,
+    const { damageByType, curseDamage } = spellDamageFromGroups(
+      step.damageRoll,
+      spellDamageComponents(
+        chainedSpellDamage(damageRollResolution.invocation, selectedDamageType),
+        critical,
+        damageRollInput.riders,
+      ),
     );
     const damageSource = replayState.combatants.get(input.actorId);
     const sourcePenalty = applyAvailableSourceDamageRollPenalty(
@@ -1132,7 +1122,7 @@ export function resolveChainedSpellAttackDamageAct(
       damageByTypeWithCurseDamage(
         replayState,
         sourcePenalty.damageByType,
-        damageRollResolution.curseDamage,
+        curseDamage,
       ),
     );
     const { damageAmount } = damageTaken;
@@ -1297,8 +1287,7 @@ export function resolveChainedSpellAttackDamageAct(
     });
 
     if (
-      // Only the spell's own d8s can make it leap, not a curse's.
-      !damageRollHasDuplicateD8Face(damageRollResolution.ownRoll) ||
+      !damageRollHasDuplicateD8Face(step.damageRoll) ||
       stepIndex >= maxLeaps
     ) {
       return endsAfter({
@@ -2077,6 +2066,7 @@ type ChainedSpellInvocation = Extract<
 >;
 
 type ChainedSpellDamageRollInput = {
+  readonly riders: readonly SpellTargetDamageRider[];
   readonly caster: BattleCreatureState | undefined;
   readonly invocation: ChainedSpellInvocation;
   readonly damageType: DamageType;
@@ -2113,6 +2103,7 @@ function chainedSpellDamageRollHoleWithModifiers(
     input.invocation,
     input.damageType,
     input.step,
+    input.riders,
   );
   const modifiers = chainedSpellDamageRollAbilityModifierOptions(input);
   return withSpellDamageRollAbilityModifierOptions(hole, modifiers);
@@ -2139,6 +2130,7 @@ function chainedSpellDamageRollResolution(
         input.invocation,
         input.damageType,
         input.step,
+        input.riders,
       ),
   });
 }
@@ -2146,14 +2138,9 @@ function chainedSpellDamageRollResolution(
 export function damageRollHasDuplicateD8Face(
   fill: Extract<BattleFill, { readonly kind: "rolledDice" }>,
 ): boolean {
-  const counts = new Map<number, number>();
-  for (const group of fill.value) {
-    for (const result of group.results) {
-      const face = Number(result);
-      counts.set(face, (counts.get(face) ?? 0) + 1);
-    }
-  }
-  return [...counts.values()].some((count) => count >= 2);
+  // A chained attack has one group of its own. Extra damage cannot cause a leap.
+  const faces = fill.value[0].results;
+  return new Set(faces).size < faces.length;
 }
 
 export function validateChainedSpellDamageFill(
@@ -2164,36 +2151,25 @@ export function validateChainedSpellDamageFill(
   >,
   damageType: DamageType,
   step: { readonly stepIndex: number; readonly critical: boolean },
+  riders: readonly SpellTargetDamageRider[] = [],
 ): string | null {
   /* v8 ignore start -- @preserve -- Malformed resolution input: discovery emits the damage hole for this exact chained step and critical-hit state. */
   if (
     fill.holeId !==
-    chainedSpellDamageRollHole(invocation, damageType, step).holeId
+    chainedSpellDamageRollHoleId(invocation, step.stepIndex, step.critical)
   ) {
     return step.critical
       ? "Critical hit chained spell damage must use the critical step damage hole."
       : "Chained spell damage must use the selected step damage hole.";
   }
   /* v8 ignore stop -- @preserve */
-  return validateRolledDiceFillForDiceExpr(fill, {
-    dice: invocation.damage.expr.dice * (step.critical ? 2 : 1),
-    dieSize: invocation.damage.expr.dieSize,
-  });
-}
-
-function chainedSpellDamageByType(
-  invocation: Extract<
-    BattleExecutableSpellInvocation,
-    { readonly procedure: "chainedSpellAttackDamage" }
-  >,
-  damageType: DamageType,
-  damageRoll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
-): ReadonlyMap<DamageType, number> {
-  const diceTotal = rolledDiceTotal(damageRoll.value);
-  return addDamageAmountForType(
-    new Map(),
-    damageType,
-    diceTotal + (invocation.damage.expr.flat ?? 0),
+  return validateSpellDamageGroups(
+    fill,
+    spellDamageComponents(
+      chainedSpellDamage(invocation, damageType),
+      step.critical,
+      riders,
+    ),
   );
 }
 

@@ -27,6 +27,13 @@ type DamageSpellExecutionBase = SpellExecutableExecutionOf<
   SpellProcedureExecution<SupportedDamageSpellInvocation>
 >;
 type DamageSpellExecution =
+  | {
+      readonly procedure: "chainedSpellAttackDamage";
+      readonly damage: Pick<
+        ResolvedSpellAttackDamagePayload,
+        "expr" | "damageType"
+      >;
+    }
   | Exclude<
       DamageSpellExecutionBase,
       { readonly procedure: "spellAttackDamage" }

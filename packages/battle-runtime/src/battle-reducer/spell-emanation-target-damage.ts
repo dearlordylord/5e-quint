@@ -206,15 +206,27 @@ export function spellTargetDamageDecision(
   if (emanation.tag !== "riders") return emanation;
   return {
     tag: "riders",
-    riders: [
-      ...activeMarkedDamageRiders(
-        input.state.combatants.get(input.attackerId),
-        input.targetId,
-      ),
-      ...emanation.riders,
-      ...spellCurseDamageRiders(input.state, input.attackerId, input.targetId),
-    ],
+    riders: spellDamageRidersOnHit(
+      input.state,
+      input.attackerId,
+      input.targetId,
+      emanation.riders,
+    ),
   };
+}
+
+/** A mark adds damage on a hit. Curses are rolled last and require damage dealt. */
+export function spellDamageRidersOnHit(
+  state: BattleState,
+  attackerId: CombatantId,
+  targetId: CombatantId,
+  emanationRiders: readonly SpellEmanationTargetDamageRider[] = [],
+): readonly SpellTargetDamageRider[] {
+  return [
+    ...activeMarkedDamageRiders(state.combatants.get(attackerId), targetId),
+    ...emanationRiders,
+    ...spellCurseDamageRiders(state, attackerId, targetId),
+  ];
 }
 
 /** The spells' extra damage on a spell attack's hit, or the result asking for picks first. */

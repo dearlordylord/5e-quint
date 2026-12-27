@@ -113,7 +113,10 @@ export function withSpellCurseDamageRiders<
   return {
     ...hole,
     label: `${hole.label}, then curse damage (${dice})`,
-    spellTargetDamageRiders: riders,
+    spellTargetDamageRiders: [
+      ...(hole.spellTargetDamageRiders ?? []),
+      ...riders,
+    ],
   };
 }
 

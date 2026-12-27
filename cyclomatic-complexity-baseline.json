@@ -332,7 +332,7 @@
     },
     "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts": {
       "module/binding:spellDamageByTypeForTarget": 9,
-      "module/binding:validateSpellAttackSequencePartDamageFill": 14,
+      "module/binding:validateSpellAttackSequencePartDamageFill": 10,
       "module/binding:validateSpellDamageFill": 25
     },
     "packages/battle-runtime/src/battle-reducer/spells-discovery.ts": {
