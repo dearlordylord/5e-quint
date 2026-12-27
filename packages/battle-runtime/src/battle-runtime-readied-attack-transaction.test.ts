@@ -1265,12 +1265,13 @@ function restorePendingTouch(result: BattleRuntimeTransactionResult) {
 }
 
 function restorePaidTouchHit(
-  result: BattleRuntimeTransactionResult,
+  result: Extract<BattleRuntimeTransactionResult, { tag: "needsHoles" }>,
   seeking: boolean,
 ) {
   const { session, transaction, archive } = restorePendingTouch(result);
   if (seeking) {
-    const { currentSession, pendingReplay, sessions } = archive;
+    const detached = structuredClone(archive);
+    const { currentSession, pendingReplay, sessions } = detached;
     if (pendingReplay === null || pendingReplay.rootSession === currentSession)
       throw new Error("Expected a distinct settled prepayment root.");
     const root = sessions[pendingReplay.rootSession];
@@ -1313,7 +1314,7 @@ function restorePaidTouchHit(
     };
     expect(
       restoreBattleRuntimeContinuation({
-        ...archive,
+        ...detached,
         sessions: sessions.map((entry, index) =>
           index === currentSession ? refunded : entry,
         ),
@@ -1345,6 +1346,14 @@ function restorePaidTouchHit(
     failure:
       "A saved attack-hit cast is missing its paid siphoning checkpoint.",
   });
+  const retainedAgain = retainBattleRuntimeContinuation(
+    result.resolution.session,
+    result.transaction,
+  );
+  if (Result.isFailure(retainedAgain)) throw new Error(retainedAgain.failure);
+  expect(retainedAgain.success.pending?.checkpointOwnership).toEqual(
+    archive.pending?.checkpointOwnership,
+  );
   return transactionDriver(session, transaction);
 }
 
@@ -1418,7 +1427,9 @@ test.each<{ route: TouchCastRoute; maintained: boolean; staleSave: boolean }>([
       ]),
     );
     const paidHit = acceptTouchHit(casting, attack, seeking);
-    const offered = pendingFrontier(paidHit);
+    if (paidHit.tag !== "needsHoles")
+      throw new Error("Expected the paid hit to offer a Reaction.");
+    const offered = paidHit.resolution.envelope.frontier;
     expectTouchResourcesPaid(casting.session(), route);
     let driver = restorePaidTouchHit(paidHit, seeking);
     function playBoth(operation: TransactionOperation) {
