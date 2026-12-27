@@ -47,3 +47,26 @@ test("App standard and typed rules reject seeded violations and accept valid cod
     unlinkSync(file);
   }
 });
+
+test("existing scoped exceptions remain accepted", () => {
+  const files = [
+    "packages/app/src/components/character-creation/characterCreationRuntime.failures.test.ts",
+    "packages/battle-runtime/src/battle-reducer/attack-outcome-codecs.ts",
+    "packages/battle-runtime/src/battle-reducer/battle-object-lifecycle.ts",
+    "packages/surface/src/surface/schema-spell.ts",
+  ];
+  const child = spawnSync(
+    process.execPath,
+    [
+      "node_modules/oxlint/bin/oxlint",
+      "--config",
+      "oxlint.config.ts",
+      "--format",
+      "json",
+      ...files,
+    ],
+    { encoding: "utf8" },
+  );
+  assert.equal(child.status, 0, child.stdout + child.stderr);
+  assert.deepEqual(JSON.parse(child.stdout).diagnostics, []);
+});
