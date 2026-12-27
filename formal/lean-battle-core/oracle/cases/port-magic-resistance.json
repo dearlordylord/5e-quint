@@ -1,0 +1,49 @@
+{
+ "about": "Advantage on saves against a spell, also on the repeated save, and not against a Shove.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "with": {
+    "spells": [
+     "hold-monster",
+     "fireball"
+    ],
+    "cantrips": []
+   },
+   "team": "party"
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 20,
+   "team": "party"
+  },
+  {
+   "id": "satyr",
+   "sheet": "srd-satyr",
+   "init": 5
+  }
+ ],
+ "inputs": [
+  [
+   "hold-monster satyr",
+   "d20 4 3"
+  ],
+  "end",
+  "end",
+  "end",
+  "d20 2 1",
+  [
+   "fireball satyr",
+   "dice 1 1 1 1 1 1 1 1",
+   "d20 2 20"
+  ],
+  "end",
+  "end",
+  "end",
+  "d20 20 1",
+  "end"
+ ]
+}

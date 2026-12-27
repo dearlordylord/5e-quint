@@ -1,0 +1,44 @@
+{
+ "about": "The swarm bites whoever it appears on, with one roll for all, and whoever ends a turn in it.",
+ "roster": [
+  {
+   "id": "cleric",
+   "sheet": "caster-cleric",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "insect-plague"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 9,
+   "team": "foes"
+  },
+  {
+   "id": "giant",
+   "sheet": "srd-hill-giant",
+   "init": 8,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "insect-plague ogre giant",
+   "dice 1 2 1 1",
+   "d20 1",
+   "d20 20"
+  ],
+  "end",
+  [
+   "end @ogre:in-srd-insect-plague.wis",
+   "d20 1",
+   "dice 1 1 1 1"
+  ],
+  "end"
+ ]
+}

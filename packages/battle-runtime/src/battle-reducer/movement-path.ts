@@ -31,7 +31,6 @@ import {
 import { movementFeet, type MovementFeet } from "@dnd/shared/types";
 import { Match } from "effect";
 import type {
-  BattleActiveEffect,
   BattleAreaDifficultTerrainMovementFact,
   BattleAreaDifficultTerrainSource,
   BattleCreatureState,
@@ -48,10 +47,11 @@ import { emanationAuraMovementCostMultiplier } from "./emanation-aura-membership
 import { grappleTargetExemptFromDragCost } from "./movement-speed.ts";
 import { unhinderedMovementEffect } from "../active-effect/unhindered-movement.ts";
 import {
-  boundPersistentAreaSaveCompositeEffect,
-  boundDirectionalPersistentAreaEffect,
-  type BoundDirectionalPersistentAreaEffect,
-} from "./persistent-spell-area-binding.ts";
+  areaDifficultTerrainAreas,
+  directionalPersistentAreaForMovementFact,
+  sameDifficultTerrainArea,
+} from "./movement-areas.ts";
+import type { BoundDirectionalPersistentAreaEffect } from "./persistent-spell-area-binding.ts";
 
 /** The priced path of one move. */
 export type BattleMovementPathCost = {
@@ -352,63 +352,6 @@ function grappleDragExtraCostPerFoot(
   return { tag: "ok", extraCostPerFoot };
 }
 
-const byAreaDifficultTerrainSourceKind = Match.discriminator("kind");
-
-function activeAreaDifficultTerrainSourceMatches(
-  state: BattleState,
-  source: BattleAreaDifficultTerrainSource,
-): boolean {
-  const sourceCombatant = state.combatants.get(source.sourceCombatantId);
-  const effect = sourceCombatant?.activeEffects.find(
-    (candidate) => candidate.effectRef === source.effectRef,
-  );
-  return Match.value(source).pipe(
-    byAreaDifficultTerrainSourceKind(
-      "persistentAreaSaveCondition",
-      (terrainSource) =>
-        effect?.kind === "persistentAreaSaveCondition" &&
-        effect.sourceCombatantId === terrainSource.sourceCombatantId &&
-        effect.sourceProcedureRef === terrainSource.sourceProcedureRef &&
-        effect.areaId === terrainSource.areaId,
-    ),
-    byAreaDifficultTerrainSourceKind(
-      "persistentAreaSaveConditionEscape",
-      (terrainSource) =>
-        effect?.kind === "persistentAreaSaveConditionEscape" &&
-        effect.sourceCombatantId === terrainSource.sourceCombatantId &&
-        effect.sourceProcedureRef === terrainSource.sourceProcedureRef &&
-        effect.areaId === terrainSource.areaId,
-    ),
-    byAreaDifficultTerrainSourceKind(
-      "persistentAreaSaveComposite",
-      (terrainSource) =>
-        effect?.kind === "persistentAreaSaveComposite" &&
-        boundPersistentAreaSaveCompositeEffect(state, effect)?.hazard.kind ===
-          "proneAndConcentrationLoss" &&
-        effect.sourceCombatantId === terrainSource.sourceCombatantId &&
-        effect.sourceProcedureRef === terrainSource.sourceProcedureRef &&
-        effect.areaId === terrainSource.areaId,
-    ),
-    byAreaDifficultTerrainSourceKind(
-      "persistentAreaSaveDamage",
-      (terrainSource) =>
-        effect?.kind === "persistentAreaSaveDamage" &&
-        effect.sourceCombatantId === terrainSource.sourceCombatantId &&
-        effect.sourceProcedureRef === terrainSource.sourceProcedureRef &&
-        effect.areaId === terrainSource.areaId,
-    ),
-    byAreaDifficultTerrainSourceKind(
-      "areaMovementDistanceDamage",
-      (terrainSource) =>
-        effect?.kind === "areaMovementDistanceDamage" &&
-        effect.sourceCombatantId === terrainSource.sourceCombatantId &&
-        effect.sourceProcedureRef === terrainSource.sourceProcedureRef &&
-        effect.areaId === terrainSource.areaId,
-    ),
-    Match.exhaustive,
-  );
-}
-
 function areaDifficultTerrainSourceKey(
   source: BattleAreaDifficultTerrainSource,
 ): string {
@@ -466,8 +409,9 @@ function areaDifficultTerrainSourcesIssue(
   if (damageDistanceFeet > Number(areaDifficultTerrainDistanceFeet)) {
     return "area movement-distance damage movement damage distances cannot exceed the path's area Difficult Terrain distance.";
   }
+  const areas = areaDifficultTerrainAreas(state);
   return sources.every((source) =>
-    activeAreaDifficultTerrainSourceMatches(state, source),
+    areas.some((area) => sameDifficultTerrainArea(area, source)),
   )
     ? null
     : "Area Difficult Terrain movement fact does not match an active Difficult Terrain area.";
@@ -523,7 +467,7 @@ function directionalPersistentAreaMovementFactResult(
         "directional persistent area Line movement fact requires a movement path segment moving closer through that Line.",
     };
   }
-  const effect = activeDirectionalPersistentAreaForMovementFact(state, fact);
+  const effect = directionalPersistentAreaForMovementFact(state, fact);
   if (effect === null) {
     return {
       tag: "invalid",
@@ -532,34 +476,4 @@ function directionalPersistentAreaMovementFactResult(
     };
   }
   return { tag: "ok", effect };
-}
-
-function activeDirectionalPersistentAreaForMovementFact(
-  state: BattleState,
-  fact: BattleDirectionalPersistentAreaMovementFact,
-): BoundDirectionalPersistentAreaEffect | null {
-  const source = state.combatants.get(fact.sourceCombatantId);
-  const effect = source?.activeEffects.find(
-    (candidate) => candidate.effectRef === fact.effectRef,
-  );
-  if (effect?.kind !== "directionalPersistentArea") return null;
-  if (!directionalPersistentAreaEffectMatchesMovementFact(effect, fact)) {
-    return null;
-  }
-  return boundDirectionalPersistentAreaEffect(state, effect) ?? null;
-}
-
-function directionalPersistentAreaEffectMatchesMovementFact(
-  effect: Extract<
-    BattleActiveEffect,
-    { readonly kind: "directionalPersistentArea" }
-  >,
-  fact: BattleDirectionalPersistentAreaMovementFact,
-): boolean {
-  return (
-    effect.sourceCombatantId === fact.sourceCombatantId &&
-    effect.sourceProcedureRef === fact.sourceProcedureRef &&
-    effect.areaId === fact.areaId &&
-    effect.directionId === fact.directionId
-  );
 }

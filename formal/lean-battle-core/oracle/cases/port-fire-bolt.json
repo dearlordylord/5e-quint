@@ -1,0 +1,36 @@
+{
+ "about": "A cantrip of a level 17 caster rolls 4d10, a Critical Hit 8d10, a miss nothing. It costs the action.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "with": {
+    "spells": [],
+    "cantrips": [
+     "fire-bolt"
+    ]
+   }
+  },
+  {
+   "id": "troll",
+   "sheet": "srd-ogre",
+   "init": 5
+  }
+ ],
+ "inputs": [
+  "fire-bolt troll:far",
+  "d20 20",
+  "dice 1 2 3 4 5 6 7 8",
+  "fire-bolt troll:far",
+  "end",
+  "end",
+  "fire-bolt troll:far",
+  "d20 1",
+  "end",
+  "end",
+  "fire-bolt troll:far",
+  "d20 12",
+  "dice 1 1 1 10"
+ ]
+}

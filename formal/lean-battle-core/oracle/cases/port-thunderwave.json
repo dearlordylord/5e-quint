@@ -1,0 +1,9 @@
+{
+  "about": "2d8 Thunder in an area, half on a success, 3d8 with a level 2 slot.",
+  "roster": [
+    {"id": "wizard", "sheet": "caster-wizard", "init": 25, "with": {"spells": ["thunderwave"], "cantrips": []}},
+    {"id": "a", "sheet": "srd-ogre", "init": 5},
+    {"id": "b", "sheet": "srd-frost-giant", "init": 4}
+  ],
+  "inputs": [["thunderwave a b", "dice 3 4", "d20 1", "d20 20"], "end", "end", "end", ["thunderwave/2 a b", "dice 8 8 8", "d20 1", "d20 1"]]
+}

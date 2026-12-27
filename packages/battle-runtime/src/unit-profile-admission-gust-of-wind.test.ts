@@ -1,3 +1,4 @@
+import { expectActsDecode } from "./movement-question-facts.test-support.ts";
 import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { PRONE_MOVEMENT_PATH_MESSAGE } from "./battle-reducer/movement-path.ts";
 import { testMovementPath } from "./battle-runtime.test-support.ts";
@@ -964,7 +965,19 @@ describe("L12G deterministic Gust of Wind Line admission", () => {
     }
     const lineEffect = directionalPersistentAreaEffect(targetTurn.state);
     const act = moveAct(targetTurn.state);
+    expectActsDecode(targetTurn.state);
     const movement = requireHole(act.initialHoles, "movement");
+    const lineFact = {
+      kind: "directionalPersistentAreaMovement",
+      effectRef: lineEffect.effectRef,
+      sourceCombatantId: spellCasterId,
+      sourceProcedureRef: lineEffect.sourceProcedureRef,
+      areaId: gustOfWindAreaId,
+      directionId: gustOfWindNorthDirectionId,
+    } as const;
+    expect(movement.factRequests).toEqual([
+      { kind: "directionalPersistentAreaMovement", areas: [lineFact] },
+    ]);
     const resolved = resolveBattleSubject({
       state: targetTurn.state,
       subject: act.subject,
@@ -975,14 +988,7 @@ describe("L12G deterministic Gust of Wind Line admission", () => {
             movesCloserThroughDirectionalArea: true,
           }),
           provokedOpportunityAttacks: [],
-          directionalPersistentAreaMovement: {
-            kind: "directionalPersistentAreaMovement",
-            effectRef: lineEffect.effectRef,
-            sourceCombatantId: spellCasterId,
-            sourceProcedureRef: lineEffect.sourceProcedureRef,
-            areaId: gustOfWindAreaId,
-            directionId: gustOfWindNorthDirectionId,
-          },
+          directionalPersistentAreaMovement: lineFact,
         }),
       ],
     });

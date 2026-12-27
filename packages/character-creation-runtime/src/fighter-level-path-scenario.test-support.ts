@@ -72,6 +72,7 @@ export const fighterLevelPathScenario = {
     },
     9: { choices: [] },
     10: { choices: [fighterWeaponMasteries(["weapon_quarterstaff"])] },
+    11: { choices: [] },
   },
   // SRD 5.2 Fighter table, d10 Hit Die, fixed gains, Constitution 14 (+2).
   table: {
@@ -91,6 +92,14 @@ export const fighterLevelPathScenario = {
       hitDice: 10,
       expertiseCount: 0,
       gainedFeatureUnitIds: [unitId("fighter_heroic_warrior")],
+      resourceUnitIds: championBuildResourceUnitIds,
+      spellcasting: { kind: "none" },
+    },
+    11: {
+      hitPointMaximum: 92,
+      hitDice: 11,
+      expertiseCount: 0,
+      gainedFeatureUnitIds: [unitId("fighter_two_extra_attacks")],
       resourceUnitIds: championBuildResourceUnitIds,
       spellcasting: { kind: "none" },
     },

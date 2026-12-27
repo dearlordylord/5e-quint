@@ -9,7 +9,13 @@ import {
   spellAct,
   spellBattle,
   spellRecord,
+  spellCasterId,
 } from "../../battle-runtime/src/unit-profile-admission.test-support.ts";
+import {
+  discoverBattleActs,
+  settleBattleRuntimeTransaction,
+  restoreBattleRuntimeContinuation,
+} from "@dnd/battle-runtime";
 import {
   reopenedWithEffects,
   requireSuccess,
@@ -64,3 +70,88 @@ describe("a saved Guardian of Faith", () => {
     });
   });
 });
+
+test.each([
+  ["web", 2, "pointOriginCubeArea"],
+  ["sleet_storm", 3, "anchoredPointOriginCylinderArea"],
+  ["stinking_cloud", 3, "anchoredPointOriginSphereArea"],
+] as const)(
+  "saved %s retains the area creation turn before and after turn advance",
+  (spellId, spellLevel, kind) => {
+    const opening = spellBattle({
+      preparedSpells: [spellRecord(spellId)],
+      spellSlots: [{ spellLevel, count: 1 }],
+    });
+    const { subject, initialHoles } = spellAct({ session: opening, spellId });
+    const cast = resolveBattleSubject({
+      state: opening.state,
+      subject,
+      fills: [
+        {
+          kind: "spellAreaChoice",
+          holeId: requireHole(initialHoles, "spellAreaChoice").holeId,
+          value: {
+            kind,
+            areaId: battleAreaId("saved-turn-area"),
+            originAnchor: { kind: "tableSelectedPoint" },
+          },
+        },
+      ],
+    });
+    assert(cast.tag === "resolved");
+    const standing = battleRuntimeSessionForTest({
+      ...opening,
+      state: cast.state,
+    });
+    const next = settleBattleRuntimeTransaction({
+      session: standing,
+      transaction: null,
+      operation: {
+        kind: "ordinarySubject",
+        subject: {
+          tag: "runtimeCommand",
+          command: "endTurn",
+          actorId: spellCasterId,
+        },
+        fills: [],
+      },
+    });
+    assert(next.tag === "settled");
+    for (const [session, starts] of [
+      [standing, 0],
+      [next.session, 1],
+    ] as const) {
+      const saved = requireSuccess(
+        reopenedWithEffects(session, (effect) => effect),
+      );
+      assert(saved.battle.tag === "activeBattle");
+      const restored = requireSuccess(
+        restoreBattleRuntimeContinuation(saved.battle.battle),
+      ).session;
+      expect(
+        discoverBattleActs(restored).filter(
+          ({ subject }) =>
+            subject.tag === "runtimeCommand" &&
+            (subject.command === "persistentAreaSaveConditionEscapeSave"
+              ? subject.trigger === "startsTurnInArea"
+              : subject.command === "persistentAreaSaveCompositeSave" &&
+                subject.areaMembershipTrigger.kind === "turnStartInArea"),
+        ),
+      ).toHaveLength(starts);
+      expect(
+        reopenedWithEffects(session, (effect) => {
+          if (
+            effect.kind !== "persistentAreaSaveConditionEscape" &&
+            effect.kind !== "persistentAreaSaveComposite"
+          )
+            return effect;
+          const { castOn: _castOn, ...missingAnchor } = effect;
+          return missingAnchor;
+        }),
+      ).toMatchObject({
+        _tag: "Failure",
+        failure: expect.stringContaining("castOn"),
+      });
+    }
+  },
+);

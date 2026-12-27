@@ -20,6 +20,7 @@ import {
   SelectStatBlockOutputSchema,
   StartBattleOutputSchema,
 } from "./battle-tool-output.ts";
+import { LASTING_EFFECTS_LEFT_TO_TABLE } from "./character-departure.ts";
 import { MODEL_OUTPUT_SCHEMA_MAX_DEPTH } from "./model-output-json-schema.ts";
 import {
   mcpModelOutputJsonSchema,
@@ -62,8 +63,7 @@ export const battleToolDefinitionsByName = {
   [battleToolNames.battleLifecycle]: {
     name: battleToolNames.battleLifecycle,
     title: "Update Battle Lifecycle",
-    description:
-      "Apply one Battle lifecycle operation: swap Initiative with a willing ally or finalize initial setup, or atomically add/remove a supported Character Session or installed Stat Block combatant while the Battle is active.",
+    description: `Apply one Battle lifecycle operation: swap Initiative with a willing ally or finalize initial setup, or atomically add/remove a supported Character Session or installed Stat Block combatant while the Battle is active. For removeCombatant: ${LASTING_EFFECTS_LEFT_TO_TABLE}`,
     inputSchema: battleLifecycleInputSchema,
     annotations: DESTRUCTIVE_NON_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS,
     outputSchema: mcpModelOutputJsonSchema(
@@ -133,7 +133,7 @@ export const battleToolDefinitionsByName = {
     name: battleToolNames.cancelBattleAction,
     title: "Cancel Battle action",
     description:
-      "Cancel the selected Battle action and return to the battle as it was before the selection. Use it when an open question has no true answer, for example because no target is in range. It is possible while every accepted input is a choice or a fact, such as a damage type, a target or a position. After an accepted roll or creature movement, a spent resource or an offered Reaction, or once a question tells how the chosen target is defended (a save against a ward such as Sanctuary, the target's save, or Advantage or Disadvantage on the attack roll), complete the action instead. If a die was already rolled for the action, submit it instead of cancelling. Event reports, turn boundaries and Reactions can't be cancelled. On success, read_battle_state returns the refreshed actions.",
+      "Cancel the selected Battle action and return to the battle as it was before the selection. Use it when an open question has no true answer, for example because no target is in range. It is possible while every accepted input is a choice or a fact, such as a damage type, a target or a position. After an accepted roll or creature movement, a spent resource or an offered Reaction, or once a question tells how the chosen target is defended (a save against a ward such as Sanctuary, the target's save, or Advantage or Disadvantage on the attack roll), complete the action instead. If a die was already rolled for the action, submit it instead of cancelling. A report of a creature in a standing area can be cancelled until it is answered. Other event reports, turn boundaries and Reactions can't be cancelled. On success, read_battle_state returns the refreshed actions.",
     inputSchema: cancelBattleActionInputSchema,
     annotations: DESTRUCTIVE_NON_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS,
     outputSchema: mcpOutputJsonSchema(BattleActionCancelledOutputSchema),
@@ -141,8 +141,7 @@ export const battleToolDefinitionsByName = {
   [battleToolNames.endBattle]: {
     name: battleToolNames.endBattle,
     title: "End Battle",
-    description:
-      "Finalize the stored battle session and hand character-owned post-battle facts, including current HP, back to durable character session state.",
+    description: `Finalize the stored battle session and hand character-owned post-battle facts, including current HP, back to durable character session state. It is possible whenever no question is open and no item in hand owes the d20 for its last charge. ${LASTING_EFFECTS_LEFT_TO_TABLE}`,
     inputSchema: endBattleInputSchema,
     annotations: DESTRUCTIVE_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS,
     outputSchema: mcpOutputJsonSchema(EndBattleOutputSchema),

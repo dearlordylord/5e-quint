@@ -5,6 +5,7 @@ import type { BattleDeferredMarkedSecondaryDamage } from "./battle-reducer/marke
 import type {
   BoundSupportedAttackActionOption,
   StatBlockAttackForcedMovementRider,
+  CharacterAttackExecutionSelection,
 } from "./battle-action-options.ts";
 import type { WeaponBonusTemplateMagic } from "./character-weapon-execution-schema.ts";
 import type { AuthoredSpellInvocationCastingFacts } from "./procedure-execution/spell-invocation-casting-facts.ts";
@@ -250,7 +251,6 @@ import type {
   BoundCharacterWeaponAttackActionOption,
   BattleTraitLight,
   BoundAttackExecutionSelection,
-  CharacterAttackExecutionSelection,
   StatBlockAttackGrappleHold,
   SupportedAttackActionOption,
 } from "./battle-action-options.ts";
@@ -258,6 +258,8 @@ import type { BattlePendingProcedure } from "./battle-pending-procedure.ts";
 
 export type BattleSpellAdmissionSource = SpellAdmissionIdentity & {
   readonly mechanics: SpellMechanics;
+  /** The record's own range, when the caster's features increased it. */
+  readonly authoredRange?: SpellMechanics["range"];
   /** Projected exactly once while authored spell admission is still in scope. */
   readonly spellDefinitionRuleFacts: SpellDefinitionRuleFacts;
   readonly castingSource: SpellCastingSource;
@@ -275,7 +277,7 @@ export type BattleSpellAdmissionSource = SpellAdmissionIdentity & {
  */
 export type BattleSpellExecutionSource = Omit<
   BattleSpellAdmissionSource,
-  "mechanics"
+  "mechanics" | "authoredRange"
 >;
 
 /**
@@ -285,8 +287,12 @@ export type BattleSpellExecutionSource = Omit<
  */
 export function battleSpellExecutionSourceFromAdmission<
   S extends BattleSpellAdmissionSource,
->(source: S): Omit<S, "mechanics"> {
-  const { mechanics: _mechanics, ...executionSource } = source;
+>(source: S): Omit<S, "mechanics" | "authoredRange"> {
+  const {
+    mechanics: _mechanics,
+    authoredRange: _authoredRange,
+    ...executionSource
+  } = source;
   return executionSource;
 }
 import type {
@@ -393,6 +399,7 @@ import type {
   SpatialManifestationPersistentAreaDamage,
   SpatialManifestationPersistentAreaLifecycle,
   PersistentAreaSaveCompositeHazard,
+  CantripHitPush,
 } from "./procedure-execution/spell-procedure-execution.ts";
 import type {
   CantripSpellAccess,
@@ -556,6 +563,8 @@ import {
   type CunningStrikeOptionSelectionId,
   TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES,
   type TacticalMasterReplacementDecision,
+  RESTORE_OR_SAVE_DAMAGE_EFFECT_CHOICES,
+  type RestoreOrSaveDamageEffect,
 } from "./unit-feature-execution-constants.ts";
 export {
   BATTLE_SPECIAL_SPEED_KINDS,
@@ -1238,6 +1247,8 @@ export type BattleSpellAttackSequenceProgress = {
   readonly objectDamages: readonly BattleObjectDamageOutcome[];
   readonly afterDamageEvents: readonly BattleAfterDamageEvent[];
   readonly completedDamageLifecycleFillHoleIds: readonly BattleFill["holeId"][];
+  /** The pushes of the parts already taken (Repelling Blast). */
+  readonly shovePushes?: readonly BattleShovePushOutcome[];
 };
 
 export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
@@ -2132,7 +2143,7 @@ export type BattleFrightenedSourceApproachFact = {
 export type BattleMovementFillValueCommon = {
   readonly speedKind: BattleMovementSpeedKind;
   readonly path: BattleMovementPath;
-  readonly provokedOpportunityAttacks: readonly BattleOpportunityAttackThreat[];
+  readonly provokedOpportunityAttacks: readonly BattleOpportunityAttackThreatReport[];
   readonly acrobaticMovement?: BattleAcrobaticMovementFact;
   readonly areaDifficultTerrain?: BattleAreaDifficultTerrainMovementFact;
   readonly directionalPersistentAreaMovement?: BattleDirectionalPersistentAreaMovementFact;
@@ -2235,6 +2246,11 @@ export type BattleAreaDifficultTerrainSource =
       readonly areaId: BattleAreaId;
       readonly damageDistanceFeet: MovementFeet;
     };
+/** A spell's area of Difficult Terrain, as a movement's fact names it. */
+export type BattleAreaDifficultTerrainArea = Pick<
+  BattleAreaDifficultTerrainSource,
+  "kind" | "effectRef" | "sourceCombatantId" | "sourceProcedureRef" | "areaId"
+>;
 export type BattleAreaDifficultTerrainMovementFact = {
   readonly kind: "areaDifficultTerrain";
   readonly sources: readonly BattleAreaDifficultTerrainSource[];
@@ -2343,7 +2359,7 @@ export type BattleSpatialMeleeSpellAttackProxyPosition = {
 );
 export type BattleOpportunityAttackSelection =
   BattleInterruptAttackExecutionSelection;
-export type BattleOpportunityAttackThreat = {
+type BattleOpportunityAttackThreatFacts = {
   readonly reactorId: CombatantId;
   /** Distance at the reach-leaving trigger, before the mover's step. */
   readonly distanceFeet: MovementFeet;
@@ -2358,7 +2374,17 @@ export type BattleOpportunityAttackThreat = {
    * Truesight can't be decided.
    */
   readonly moverSightFacts?: ObserverSightLineFacts;
-} & BattleOpportunityAttackSelection;
+};
+export type BattleOpportunityAttackThreat = BattleOpportunityAttackThreatFacts &
+  BattleOpportunityAttackSelection;
+/**
+ * The table's report that a route leaves a creature's reach. Without an
+ * attack, the reactor chooses one of its melee attacks when it takes the
+ * Reaction.
+ */
+export type BattleOpportunityAttackThreatReport =
+  | BattleOpportunityAttackThreat
+  | (BattleOpportunityAttackThreatFacts & { readonly procedureRef?: never });
 export type BattleTargetSpatialFact =
   | {
       readonly kind: "attackObjectTarget";
@@ -2387,12 +2413,6 @@ export type BattleTargetSpatialFact =
       readonly secondTargetId: CombatantId;
     }
   | ({
-      readonly kind: "weaponMasteryPushDisposition";
-      readonly attackerId: CombatantId;
-      readonly targetId: CombatantId;
-      readonly disposition: BattleShovePushDisposition;
-    } & CharacterAttackExecutionSelection)
-  | ({
       readonly kind: "attackTargetDistance";
       readonly actorId: CombatantId;
       readonly targetId: CombatantId;
@@ -2402,7 +2422,11 @@ export type BattleTargetSpatialFact =
        * Without it, no cover applies.
        */
       readonly cover?: RuledCoverType;
-      /** The attacker's cover from the target, when the table assessed it. */
+      /**
+       * The attacker's cover from the target. Without it, no cover applies,
+       * unless an `attackTargetCannotSeeAttacker` fact says that the target
+       * can't see the attacker.
+       */
       readonly attackerCover?: CoverType;
       /**
        * What the attacker's sight of the target turns on beyond `distanceFeet`
@@ -2786,14 +2810,6 @@ export type BattleTargetSpatialFact =
       readonly reactorCanSeeSource: boolean;
     }
   | {
-      readonly kind: "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange";
-      readonly beneficiaryId: CombatantId;
-      readonly damageSourceId: CombatantId;
-      readonly targetId: CombatantId;
-      readonly sourceProcedureRef: BattleProcedureExecutionRef;
-      readonly rangeFeet: MovementFeet;
-    }
-  | {
       readonly kind: "magicActionHealingPoolTargetWithinRange";
       readonly actorId: CombatantId;
       readonly targetId: CombatantId;
@@ -2905,7 +2921,11 @@ export type BattleTargetSpatialFact =
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
       readonly originalTargetId: CombatantId;
       readonly secondTargetId: CombatantId;
-    };
+    }
+  /** Whether a push left this grapple within its range (BattlePushRequest). */
+  | (BattleGrappleRangeAfterPushRequest & {
+      readonly withinRange: boolean;
+    });
 export type BattleFallingCreatureMitigationTriggerFact = {
   readonly kind: "fallingCreatureMitigationTrigger";
   readonly reactorId: CombatantId;
@@ -2988,10 +3008,16 @@ export type BattleDamageRelationshipQuestionFacts =
       readonly effectSourceId: CombatantId;
     }
   | {
+      /** Whether the target is the beneficiary's enemy. */
       readonly kind: "enemyZeroHitPointTemporaryHitPoints";
       readonly beneficiaryId: CombatantId;
       readonly targetId: CombatantId;
       readonly procedureRef: BattleProcedureExecutionRef;
+      /**
+       * Present when another creature dropped the target: the answer is yes only
+       * if the target is also within this many feet of the beneficiary.
+       */
+      readonly targetWithinFeetOfBeneficiary?: MovementFeet;
     };
 export type BattleDamageRelationshipQuestion =
   BattleDamageRelationshipQuestionFacts & {
@@ -3005,7 +3031,7 @@ export type BattleDamageRelationshipDecisionFacts =
   | (Extract<
       BattleDamageRelationshipQuestionFacts,
       { readonly kind: "enemyZeroHitPointTemporaryHitPoints" }
-    > & { readonly targetIsEnemy: boolean });
+    > & { readonly qualifies: boolean });
 export type BattleDamageRelationshipDecision =
   | Extract<
       BattleDamageRelationshipDecisionFacts,
@@ -3016,9 +3042,9 @@ export type BattleDamageRelationshipDecision =
       { readonly kind: "enemyZeroHitPointTemporaryHitPoints" }
     > &
       (
-        | { readonly targetIsEnemy: false }
+        | { readonly qualifies: false }
         | {
-            readonly targetIsEnemy: true;
+            readonly qualifies: true;
             readonly temporaryHitPointReceipt: {
               readonly tag: "settled";
               readonly choice: BattleTemporaryHitPointChoice;
@@ -3156,6 +3182,19 @@ export type BattleResolvedMovement = {
   readonly fixedCostMovementReplacement?: BattleFixedCostMovementReplacementFact;
   readonly controlledVerticalSuspensionMovement?: BattleControlledVerticalSuspensionMovementFact;
 };
+/**
+ * What Divine Sense tells its user: every creature of its types in the
+ * battle, with its creature type. The runtime keeps no positions, so the table
+ * says which of them are within the radius.
+ */
+export type BattleDivineSenseOutcome = {
+  readonly radiusFeet: MovementFeet;
+  readonly creatures: readonly {
+    readonly combatantId: CombatantId;
+    readonly creatureType: CreatureType;
+  }[];
+};
+
 export type BattleMovementOutcome = Omit<
   BattleResolvedMovement,
   "carriedCreaturePlacement"
@@ -4280,8 +4319,10 @@ type MovableLightManifestationSpellInvocationShape =
       > & { readonly durationTicks: ElapsedTimeTicks };
     }
   | {
-      readonly access: CantripSpellAccess;
-      readonly resource: CantripSpellInvocationResource;
+      readonly access: CantripSpellAccess | SpellEffectSpellAccess;
+      readonly resource:
+        | CantripSpellInvocationResource
+        | NoSpellInvocationResource;
       readonly procedure: "movableLightManifestation";
       readonly operation: "reposition";
       readonly spell: BattleSpellExecutionSource;
@@ -4517,6 +4558,7 @@ type SupportedSpellInvocationShape =
       readonly postDamageRiders: readonly SpellPostDamageRider[];
       readonly objectHitEffect: SpellObjectHitEffect;
       readonly repeatSiphonDurationTicks?: ElapsedTimeTicks;
+      readonly hitPush?: CantripHitPush;
     })
   | (CantripDamageSpellSource & {
       readonly procedure: "spellAttackSequence";
@@ -4529,6 +4571,7 @@ type SupportedSpellInvocationShape =
       readonly rangeFeet: MovementFeet;
       readonly attackKind: Extract<SpellAttackKind, "ranged_spell_attack">;
       readonly attackBonus: AttackBonus;
+      readonly hitPush?: CantripHitPush;
     })
   | (PreparedDamageSpellSource & {
       readonly procedure: "spellAttackSequence";
@@ -5554,7 +5597,11 @@ export type AttackDamageRider = {
  * damage has a settled type, or a type its owner chooses as they deal it.
  */
 export type OfferedAttackDamageRider =
-  | (AttackDamageRider & { readonly damageTypeOptions?: never })
+  | (AttackDamageRider & {
+      readonly damageTypeOptions?: never;
+      /** What the decision on an optional rider says it adds, if not just damage. */
+      readonly useLabel?: string;
+    })
   | DamageTypeChoiceAttackDamageRider;
 /**
  * An optional damage rider whose extra damage takes the type its owner
@@ -5568,6 +5615,7 @@ export type DamageTypeChoiceAttackDamageRider = Omit<
   readonly optional: true;
   readonly damage: Omit<AttackDamageRider["damage"], "damageType">;
   readonly damageTypeOptions: DamageTypeOptions;
+  readonly useLabel?: never;
 };
 export type SpellWeaponDamageRider = Extract<
   BattleActiveEffect,
@@ -5894,6 +5942,12 @@ export type BattleExpendedBardicInspirationDie = BattleD20TestRollKey & {
   readonly dieSize: DamageDieSize;
 };
 
+/** A failed saving throw that a reactor's Reaction had rerolled (Countercharm). */
+export type BattleTakenFailedSavingThrowReactionReroll =
+  BattleD20TestRollKey & {
+    readonly reactorId: CombatantId;
+  };
+
 /** A roll that took its roller's D20 Test feature die. */
 export type BattleTakenD20TestFeatureDie = BattleD20TestRollKey & {
   readonly procedureRef: BattleProcedureExecutionRef;
@@ -5926,7 +5980,28 @@ export type BattleFrightenedSourceSightHole = {
   readonly sourceIds: readonly CombatantId[];
 };
 
+/** The effect that an act comes from, as it was when a Reaction window opened. */
+export type BattleActSource = {
+  /** The creature that has the effect. */
+  readonly holderId: CombatantId;
+  readonly effect: BattleActiveEffect;
+  /** What the holder concentrated on, which the next Vampiric Touch needs. */
+  readonly concentration: BattleConcentration | null;
+};
+
+/** An action that a spell effect adds to a turn, as Haste does. */
+export type BattleSpellEffectAction = Extract<
+  RuntimeActionResource,
+  { readonly source: "spellEffect" }
+>;
+
 export type BattleAcceptedSubjectReplayEvidence = {
+  /** The attack that a Reaction window interrupted, whatever has ended since. */
+  readonly acceptedAttack?: BoundSupportedAttackActionOption;
+  /** The effect that the interrupted act comes from, though it may have ended. */
+  readonly acceptedActSource?: BattleActSource;
+  /** The action from a spell effect that pays for the interrupted attack. */
+  readonly acceptedEffectAction?: BattleSpellEffectAction;
   readonly acceptedAttackBurstAttack?: {
     readonly sourceProcedureRef: BattleProcedureExecutionRef;
     readonly resource: Extract<
@@ -5965,6 +6040,8 @@ export type BattleAcceptedSubjectReplayEvidence = {
   readonly acceptedFailedSavingThrowRerolls?: ReadonlyNonEmptyArray<BattleD20TestRollKey>;
   /** The saving throws of this subject that spent a use of a trait to succeed on a failure. */
   readonly acceptedFailedSavingThrowSuccesses?: ReadonlyNonEmptyArray<BattleD20TestRollKey>;
+  /** The failed saving throws of this subject that a reactor spent its Reaction to have rerolled. */
+  readonly acceptedFailedSavingThrowReactionRerolls?: ReadonlyNonEmptyArray<BattleTakenFailedSavingThrowReactionReroll>;
   /**
    * The saving throw holes of this subject whose after-roll decisions were
    * accepted, a decline included. Once a Reaction interrupted the subject, it
@@ -6410,7 +6487,6 @@ export const RANGED_SPELL_ATTACK_TARGET_SPATIAL_FACT_KINDS = [
   "spellLeapTargetWithinRange",
   "spellTargetKnownWilling",
   "damageSourceWithinReactionRange",
-  "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange",
   "attackAttackerCannotSeeTarget",
   "attackTargetCannotSeeAttacker",
 ] as const satisfies readonly BattleTargetSpatialFact["kind"][];
@@ -6420,7 +6496,15 @@ export type BattleSpellTargetSpatialFactRequest = {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly rangeFeet: MovementFeet;
   readonly visibility: "requiresSight" | "notSpecifiedByProcedure";
+  /**
+   * The spell makes no attack roll: the `spellTarget` fact takes the target's
+   * `cover` from the caster, if it has any. Total Cover refuses the target, and
+   * less adds to a Dexterity save. A spell's attack asks for it on its own.
+   */
+  readonly asksForCover?: true;
   readonly requiresKnownWillingTarget?: true;
+  /** Only an unwilling creature saves: a spellTargetKnownWilling fact spares a willing one the save. */
+  readonly asksWhetherTargetIsWilling?: true;
   /** The spell returns a dead creature to life if its spirit agrees. */
   readonly requiresSpiritDecision?: true;
   /** Ranged spell attacks must carry the exact caster-to-target distance. */
@@ -6452,6 +6536,63 @@ export type BattleDamageTakenReactionRequest = Omit<
 type BattleDamageTakenReactionRequests = {
   readonly damageTakenReactionRequests?: ReadonlyNonEmptyArray<BattleDamageTakenReactionRequest>;
 };
+/**
+ * A fact that can change a spell's attack roll against the chosen target and
+ * that the engine doesn't know. Without it nothing gets in the way: nobody has
+ * cover, and the two see each other as far as their conditions let them.
+ */
+export type BattleSpellAttackFactRequest =
+  | {
+      /**
+       * The `spellTarget` fact takes this field. A melee spell attack asks how
+       * far the caster is, because a Prone, Paralyzed or Unconscious target
+       * turns on 5 feet. Where the line, light or obscurement can keep the
+       * caster from seeing the target, the fact also takes them. The target's
+       * cover raises its Armor Class, and Total Cover refuses it. A target with
+       * Blindsight needs the caster's cover from it, even if it is none.
+       */
+      readonly kind: "spellTarget";
+      readonly field: keyof Pick<
+        Extract<BattleTargetSpatialFact, { readonly kind: "spellTarget" }>,
+        "distanceFeet" | "targetSightFacts" | "cover" | "attackerCover"
+      >;
+      /** The caster could have Blindsight: the fact needs its cover, even none. */
+      readonly required?: true;
+      readonly casterId: CombatantId;
+      readonly sourceProcedureRef: BattleProcedureExecutionRef;
+    }
+  | {
+      /** The target could see the caster: the fill says so if it can't. */
+      readonly kind: "attackTargetCannotSeeAttacker";
+      readonly attackerId: CombatantId;
+    };
+/** The second fact adds the target's `distanceFeet`, at most `maxDistanceFeet`. */
+export type BattleLinkedEffectFactRequests = readonly [
+  BattleChosenTargetFactRequest<"linkedEffectPairedWornComponents">,
+  Omit<
+    BattleChosenTargetFactRequest<"linkedEffectCreaturesDistance">,
+    "distanceFeet"
+  > & { readonly maxDistanceFeet: MovementFeet },
+];
+export type BattlePushRequest = {
+  readonly pusherId: CombatantId;
+  readonly targetId: CombatantId;
+  readonly upToFeet: MovementFeet;
+  /**
+   * The grapples between the target and creatures other than the pusher. The
+   * engine has no positions: a fill that pushes the target states for each
+   * whether it is still within its range, in a grappleRangeAfterPush fact.
+   */
+  readonly grappleRangeRequests?: ReadonlyNonEmptyArray<BattleGrappleRangeAfterPushRequest>;
+};
+/** A grapple that a push can take out of its range. */
+export type BattleGrappleRangeAfterPushRequest = {
+  readonly kind: "grappleRangeAfterPush";
+  readonly grapplerId: CombatantId;
+  readonly targetId: CombatantId;
+  /** The grapple's range: farther apart, the grapple ends. */
+  readonly rangeFeet: MovementFeet;
+};
 export type BattleSpellLeapTargetSpatialFactRequest = {
   readonly previousTargetId: CombatantId;
   readonly rangeFeet: MovementFeet;
@@ -6463,6 +6604,8 @@ export type BattleSpellObjectTargetSpatialFactRequest = {
   readonly rangeFeet: MovementFeet;
   /** Every spell attack against an object asks whether the caster sees it. */
   readonly requiresAttackerSight: true;
+  /** A hit sets a flammable object on fire: a spellObjectIgnition fact says if it is one. */
+  readonly requiresObjectIgnition?: true;
   /** As for a creature, in {@link BattleSpellTargetSpatialFactRequest}. */
   readonly endsReactionIfImpossible?: true;
 } & (
@@ -6475,6 +6618,31 @@ export type BattleSpellObjectTargetSpatialFactRequest = {
       readonly requiresEnemyProximityQualification: true;
     }
 );
+/**
+ * A fact that an attack's target question asks for, by the kind of the spatial
+ * fact that answers it. A fill without that fact says no.
+ */
+export type BattleAttackTargetFactRequest =
+  /**
+   * The attacker has Pack Tactics or an unspent Sneak Attack: the fill names
+   * each ally that is within 5 feet of the target.
+   */
+  | RequestedSpatialFact<"attackerAllyWithin5FeetOfTarget">
+  /**
+   * A field that the fill adds to the target's distance:
+   * - `cover`, if the target has any;
+   * - `targetSightFacts`, where the line, light or obscurement can keep the
+   *   attacker from seeing the target;
+   * - `attackerCover`, if a target with Blindsight has the attacker behind some.
+   */
+  | (RequestedSpatialFact<"attackTargetDistance"> & {
+      readonly field: "cover" | "targetSightFacts" | "attackerCover";
+    })
+  /** The target could see the attacker: the fill says so if it can't. */
+  | RequestedSpatialFact<"attackTargetCannotSeeAttacker">;
+type RequestedSpatialFact<Kind extends BattleTargetSpatialFact["kind"]> = {
+  readonly kind: Kind;
+};
 export type BattleAttackTargetRequest = {
   readonly actorId: CombatantId;
   readonly selection: BattleAttackExecutionSelection;
@@ -6496,6 +6664,8 @@ export type BattleAttackTargetRequest = {
    * where the target ends in an attackForcedMovement fact.
    */
   readonly forcedMovementRider?: StatBlockAttackForcedMovementRider;
+  /** What else about the target can change this attack and only the table knows. */
+  readonly factRequests?: ReadonlyNonEmptyArray<BattleAttackTargetFactRequest>;
   /**
    * The attack is a chosen Reaction whose target can have moved since: a true
    * fact that rules the attack out (its distance, or Total Cover) ends the
@@ -6520,11 +6690,61 @@ export type BattleTargetSightRequest = {
   readonly sightFactsRequiredFor: readonly CombatantId[];
 };
 /**
+ * A fact that a question asks of the table about each target chosen for it, as
+ * the table gives it back with the target's id.
+ */
+export type BattleChosenTargetFactRequest<
+  Kind extends BattleTargetSpatialFact["kind"],
+> = Kind extends unknown
+  ? Omit<
+      Extract<BattleTargetSpatialFact, { readonly kind: Kind }>,
+      | "targetId"
+      | "secondTargetId"
+      | "carriedCreatureId"
+      | "objectId"
+      | "sightFacts"
+      | "forcePositionId"
+      | "cover"
+      | "size"
+      | "wornOrCarried"
+    >
+  : never;
+/**
  * The sources of a Frightened creature's fear. Its attack rolls and ability
  * checks have Disadvantage while one is within its line of sight, so the table
  * answers with one `frightenedSourceSight` fact for each. On an attack roll, a source
  * that is the target is already placed by the attack's own facts.
  */
+/**
+ * How far an Unarmed Strike's target is now, once a creature has moved since the
+ * hit (Punch and Grab): the attack's own distance fact, with the `targetId` and
+ * the `distanceFeet`, which may be out of reach.
+ */
+export type BattleUnarmedStrikeDistanceRequest = {
+  readonly kind: "attackTargetDistance";
+  readonly actorId: CombatantId;
+} & Pick<
+  CharacterAttackExecutionSelection,
+  "procedureRef" | "attackAbility" | "attackDamageType"
+>;
+/**
+ * What the table says of a second creature that takes a mark's extra damage: the
+ * same fact, with its `targetId` and its distance from the marked creature.
+ */
+export type BattleSecondaryDamageTargetRequest = Omit<
+  BattleChosenTargetFactRequest<"visibleSecondaryDamageTarget">,
+  "distanceFromOriginalTargetFeet"
+> & { readonly rangeFromOriginalTargetFeet: MovementFeet };
+/** Spiritual Weapon: the target is within the reach of the force. */
+export type BattleForceTargetFactRequest =
+  BattleChosenTargetFactRequest<"spatialMeleeSpellAttackProxyTargetWithinReach">;
+/** What a ward's question asks of a new target besides its distance. */
+export type BattleWardNewTargetFactRequest =
+  | BattleForceTargetFactRequest
+  | BattleChosenTargetFactRequest<
+      | "cleaveSecondTargetWithin5FeetOfFirstTarget"
+      | "hordeBreakerSecondTargetEligible"
+    >;
 export type BattleTargetChoiceHole = Extract<
   RuntimeHole & { readonly label: string },
   { readonly kind: "targetChoice" }
@@ -6539,17 +6759,52 @@ export type BattleTargetChoiceHole = Extract<
     readonly acceptsDecline?: true;
     readonly procedureRef?: BattleProcedureExecutionRef;
     readonly requiresTableSpatialFact?: boolean;
+    /**
+     * What a Touch spell that a familiar delivers asks of its target, as
+     * `spellTargetSpatialFactRequest` says for a spell that the caster delivers.
+     */
+    readonly requiresKnownWillingTarget?: true;
+    readonly asksWhetherTargetIsWilling?: true;
+    readonly requiresSpiritDecision?: true;
     readonly relationshipFactRequest?: BattleTargetChoiceRelationshipFactRequest;
     readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
     readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
+    readonly spellAttackFactRequests?: ReadonlyNonEmptyArray<BattleSpellAttackFactRequest>;
+    /**
+     * A chosen push of the target straight away from `pusherId` (Repelling
+     * Blast, the Push mastery property): the fill states where the target ends in one
+     * attackForcedMovement fact, pushed at most `upToFeet`, or blocked.
+     */
+    readonly pushRequest?: BattlePushRequest;
     readonly targetSightRequest?: BattleTargetSightRequest;
+    /** Present when the target needs a fact of the table that no other request names. */
+    readonly targetSpatialFactRequest?:
+      | BattleUnarmedStrikeDistanceRequest
+      | BattleChosenTargetFactRequest<
+          | "bardicInspirationTargetWithinRange"
+          | "grappleTargetWithinReach"
+          | "shoveTargetWithinReach"
+          | "stagedConditionShakeAwakeActorWithin5Feet"
+          | "areaControlShakeAwakePhysicalReachability"
+          | "heightenedStepOfTheWindCarryEligible"
+          | "unitFeatureVisibleTargetWithinRange"
+          | "spatialMeleeSpellAttackProxyTargetWithinReach"
+          | "cleaveSecondTargetWithin5FeetOfFirstTarget"
+          | "hordeBreakerSecondTargetEligible"
+          | "meleeRedirectTargetWithin5Feet"
+          | "rangedRedirectTargetWithin60FeetWithoutTotalCover"
+          | "spawnedCompanionTouchSpellTarget"
+        >;
+    /**
+     * The fact that the target hears the user, which answers a
+     * `targetSightRequest` for sight or hearing without `sightFacts`.
+     */
+    readonly targetHearingFactRequest?: BattleChosenTargetFactRequest<"bardicInspirationTargetCanHear">;
+    /** The bond of Warding Bond: the fill needs both facts about the target. */
+    readonly linkedEffectFactRequests?: BattleLinkedEffectFactRequests;
     /** The attack is optional: `notTaken` says that none is made. */
     readonly acceptsNotTaken?: true;
-    readonly visibleSecondaryDamageTargetRequest?: {
-      readonly observerId: CombatantId;
-      readonly originalTargetId: CombatantId;
-      readonly rangeFromOriginalTargetFeet: MovementFeet;
-    };
+    readonly visibleSecondaryDamageTargetRequest?: BattleSecondaryDamageTargetRequest;
     readonly attack?: BattleAttackTargetRequest & {
       readonly acceptsObjectTarget?: true;
       /**
@@ -6587,6 +6842,17 @@ export type BattleHelpAbilityCheckDecisionHole = {
   readonly allyChoices: ReadonlyNonEmptyArray<CombatantId>;
   readonly skillChoices: ReadonlyNonEmptyArray<Skill>;
 };
+/**
+ * What Light or Continual Flame asks about its object. Light's fact adds the
+ * object's `size`, at most `maxSize`, and `wornOrCarried`, by nobody else.
+ */
+export type BattleObjectLightTargetFactRequest =
+  | BattleChosenTargetFactRequest<
+      "spellTouchedObjectTarget" | "spellDistantTouchedObjectTarget"
+    >
+  | (BattleChosenTargetFactRequest<
+      "spellObjectLightTarget" | "spellDistantObjectLightTarget"
+    > & { readonly maxSize: Size });
 export type BattleObjectTargetChoiceHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -6595,6 +6861,10 @@ export type BattleObjectTargetChoiceHole = {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly requiresTableSpatialFact: true;
   readonly spellObjectTargetSpatialFactRequest?: BattleSpellObjectTargetSpatialFactRequest;
+  /** Heat Metal's object, or one that a spell makes glow. */
+  readonly targetSpatialFactRequest?:
+    | BattleChosenTargetFactRequest<"spellManufacturedMetalObjectTarget">
+    | BattleObjectLightTargetFactRequest;
 };
 export type BattleObjectContactTargetSpatialFact = Extract<
   BattleTargetSpatialFact,
@@ -6616,6 +6886,12 @@ export type BattleObjectContactTargetsHole = {
     readonly objectId: BattleObjectId;
     readonly rangeFeet: MovementFeet;
     readonly requiresObjectWithinRange: boolean;
+    /**
+     * The table says which of the chosen creatures hold or wear the object, each
+     * in a spellObjectHoldingOrWearing fact. A creature without one only touches
+     * it: it takes the damage and nothing makes it drop the object.
+     */
+    readonly requestsHoldingOrWearing: true;
   };
   readonly choices: readonly CombatantId[];
   readonly requiresTableSpatialFact: true;
@@ -6640,6 +6916,7 @@ export type BattleSavingThrowRerollHoleOptions =
     readonly failedSavingThrowRerolls?: readonly [
       BattleFailedSavingThrowRerollOption,
     ];
+    readonly failedSavingThrowReactionRerolls?: ReadonlyNonEmptyArray<BattleFailedSavingThrowReactionRerollOption>;
   };
 /**
  * The dice a D20 Test hole offers to add to a test that stands failed, once
@@ -6674,7 +6951,16 @@ export type BattleFailedSavingThrowSuccessHoleOptions = {
 export type BattleSavingThrowAfterRollHoleOptions =
   BattleSavingThrowRerollHoleOptions &
     BattleCheckOrSaveAddedDieHoleOptions &
-    BattleFailedSavingThrowSuccessHoleOptions;
+    BattleFailedSavingThrowSuccessHoleOptions &
+    BattleUndecidedRollersHoleField;
+/**
+ * Who still has something to decide about their roll, on a question that
+ * several creatures' saving throws answer. What the question offers is the
+ * first one's.
+ */
+export type BattleUndecidedRollersHoleField = {
+  readonly undecidedRollerIds?: ReadonlyNonEmptyArray<CombatantId>;
+};
 export type BattleObjectContactSavingThrowOutcomeHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -6726,7 +7012,18 @@ export type BattleCunningStrikeEndTurnCoverFactsHole = {
   readonly actorId: CombatantId;
   readonly coverDegrees: readonly CunningStrikeEndTurnCoverDegree[];
 };
+/**
+ * What the table has to report before this creature may react to the casting
+ * (Counterspell): a spellCasterWithinReactionRange fact, if the caster is
+ * within `rangeFeet` of the reactor and, with `requiresVisibleCaster`, the
+ * reactor sees it. Without the fact the Reaction isn't offered.
+ */
+export type BattleSpellCastReactionRequest = Omit<
+  BattleSpellCastReactionFact,
+  "reactorCanSeeCaster"
+> & { readonly requiresVisibleCaster: boolean };
 export type BattleSpellCastReactionFactsHole = {
+  readonly spellCastReactionRequests: ReadonlyNonEmptyArray<BattleSpellCastReactionRequest>;
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
   readonly kind: "targetSpatialFacts";
@@ -6813,12 +7110,14 @@ export type BattleLinkedEffectSeparationFactsHole = {
   readonly holeId: BattleHoleId;
   readonly kind: "targetSpatialFacts";
   readonly label: string;
-  readonly linkedEffectSeparation: {
-    readonly sourceCombatantId: CombatantId;
-    readonly targetId: CombatantId;
-    readonly sourceProcedureRef: BattleProcedureExecutionRef;
-    readonly rangeFeet: MovementFeet;
-  };
+  /** The fact adds `distanceFeet`: more than `maxDistanceFeet` ends the bond. */
+  readonly linkedEffectSeparation: Omit<
+    Extract<
+      BattleTargetSpatialFact,
+      { readonly kind: "linkedEffectCreaturesDistance" }
+    >,
+    "distanceFeet"
+  > & { readonly maxDistanceFeet: MovementFeet };
   readonly requiresTableSpatialFact: true;
 };
 /**
@@ -6867,6 +7166,8 @@ export type BattleSpellAreaChoiceHole = {
   readonly holeId: BattleHoleId;
   readonly kind: "spellAreaChoice";
   readonly label: string;
+  /** The caster must see the point or the space: the area takes `casterSightFacts`. */
+  readonly requiresCasterSight?: true;
   readonly area: BattleSpellAreaChoiceArea;
 };
 type BattleSpellAreaChoiceArea =
@@ -7197,6 +7498,8 @@ export type BattleSpellTargetAllocationHole =
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
       readonly rangeFeet: MovementFeet;
       readonly visibility: "requiresSight";
+      /** As in {@link BattleSpellTargetSpatialFactRequest}, for each target. */
+      readonly asksForCover?: true;
       readonly requiresExactDistance?: true;
       readonly requiresEnemyProximityQualification?: true;
       /**
@@ -7228,13 +7531,27 @@ export type BattleSpellTargetListHole = BattleDamageTakenReactionRequests & {
     readonly sourceProcedureRef: BattleProcedureExecutionRef;
     readonly rangeFeet: MovementFeet;
     readonly visibility: "requiresSight" | "notSpecifiedByProcedure";
+    /** As in {@link BattleSpellTargetSpatialFactRequest}, for each target. */
+    readonly asksForCover?: true;
     readonly requiresExactDistance?: true;
     readonly requiresEnemyProximityQualification?: true;
   };
   readonly requiresKnownWillingTargets?: true;
+  /** The spell always covers its caster (Pass without Trace): the answer names it too. */
+  readonly requiresCasterAmongTargets?: true;
   readonly relationshipFactRequest?: BattleSpellTargetListRelationshipFactRequest;
+  /** Feather Fall: the creature is within range as it falls. */
+  readonly targetSpatialFactRequest?: BattleChosenTargetFactRequest<"fallingCreatureTargetWithinRange">;
   /** Present when the chosen creatures must be ones the caster sees (Sculpt Spells). */
   readonly targetSightRequest?: BattleTargetSightRequest;
+  /**
+   * Present for a point-origin Sphere: one fact with the table's `areaId` for the
+   * Sphere and the `targetIds` of every chosen creature in it.
+   */
+  readonly sphereTargetsFactRequest?: Omit<
+    BattlePointOriginSphereSpellTargetsSpatialFact,
+    "areaId" | "targetIds"
+  >;
 };
 export type BattleAttackRollHole = Extract<
   RuntimeHole & { readonly label: string },
@@ -7434,6 +7751,51 @@ export type BattleFailedSavingThrowRerollOption = {
    */
   readonly bonus: ClassLevel;
 };
+export const FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND =
+  "failed_saving_throw_reaction_reroll";
+/**
+ * A Reaction another creature, or the roller itself, can take to have a saving
+ * throw that stands failed rerolled; the new roll has Advantage (Countercharm).
+ * The hole offers one for each creature that could take it.
+ */
+export type BattleFailedSavingThrowReactionRerollOption = {
+  readonly effectKind: typeof FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND;
+  readonly label: string;
+  /** The creature that takes the Reaction. */
+  readonly reactorId: CombatantId;
+  /** The creature whose failed saving throw is rerolled. */
+  readonly rollerId: CombatantId;
+  readonly procedureRef: BattleProcedureExecutionRef;
+  /** How near the roller must be to a reactor that isn't the roller. */
+  readonly rangeFeet: MovementFeet;
+  /**
+   * `required` when the reactor isn't the roller: the engine has no
+   * positions, so the decision states that the roller is within range.
+   */
+  readonly reactorWithinRangeFact: "required" | "notRequired";
+  /**
+   * The mode of the new roll: Advantage, unless a Disadvantage on the save
+   * cancels it.
+   */
+  readonly newRollMode: "advantage" | "normal";
+};
+/**
+ * The decision on a failed saving throw Reaction reroll: no one takes it, or a
+ * reactor takes its Reaction and the new roll replaces the save. A reactor
+ * that isn't the roller states that the roller is within its range.
+ */
+export type BattleFailedSavingThrowReactionRerollDecision =
+  | {
+      readonly kind: "decline";
+      readonly effectKind: typeof FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND;
+    }
+  | {
+      readonly kind: "reroll";
+      readonly effectKind: typeof FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND;
+      readonly reactorId: CombatantId;
+      readonly reactorWithinRange?: true;
+      readonly replacement: BattleD20TestOutcomeReplacement;
+    };
 /**
  * A failed saving throw reroll's decision. Under Advantage or Disadvantage it
  * rerolls one chosen die; each replacement states the new roll and the
@@ -7553,7 +7915,8 @@ export type BattleRolledOutcomeAddedDieDecisions = readonly [
 export type BattleRolledOutcomeD20TestRerollDecision =
   | BattleD20TestNaturalOneRerollOutcomeDecision
   | BattleHeroicInspirationOutcomeRerollDecision
-  | BattleFailedSavingThrowRerollDecision;
+  | BattleFailedSavingThrowRerollDecision
+  | BattleFailedSavingThrowReactionRerollDecision;
 /**
  * A rolled outcome's D20 Test reroll decisions in the order the roller made
  * them, as on an attack roll (ASSUMPTIONS.md A55).
@@ -9124,6 +9487,7 @@ export type BattleSpellSavingThrowOutcomeHole =
     readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
     /** Without it, cover adds to a Dexterity save on each target's outcome. */
     readonly saveCover?: BattleSpellSaveCover;
+    readonly undecidedRollerIds?: ReadonlyNonEmptyArray<CombatantId>;
     readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
     readonly heroicInspirationRerolls?: readonly [
       BattleHeroicInspirationRerollOption,
@@ -9131,6 +9495,12 @@ export type BattleSpellSavingThrowOutcomeHole =
     readonly failedSavingThrowRerolls?: readonly [
       BattleFailedSavingThrowRerollOption,
     ];
+    readonly failedSavingThrowReactionRerolls?: ReadonlyNonEmptyArray<BattleFailedSavingThrowReactionRerollOption>;
+    /**
+     * The conditions the save's effect surely applies to a creature that fails
+     * it. Without the field the hole doesn't say: the effect can still apply one.
+     */
+    readonly failedSaveConditions?: ReadonlyNonEmptyArray<Condition>;
     readonly failedSavingThrowSuccesses?: readonly [
       BattleFailedSavingThrowSuccessOption,
     ];
@@ -9190,6 +9560,7 @@ export type BattleGrantedAreaSaveDamageActionSavingThrowOutcomeHole = {
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
   readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
+  readonly undecidedRollerIds?: ReadonlyNonEmptyArray<CombatantId>;
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
   readonly heroicInspirationRerolls?: readonly [
     BattleHeroicInspirationRerollOption,
@@ -9222,6 +9593,7 @@ export type BattleGlyphExplosiveRuneSavingThrowOutcomeHole = {
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
   readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
+  readonly undecidedRollerIds?: ReadonlyNonEmptyArray<CombatantId>;
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
   readonly heroicInspirationRerolls?: readonly [
     BattleHeroicInspirationRerollOption,
@@ -9247,6 +9619,7 @@ export type BattleUnitFeatureSavingThrowOutcomeHole = {
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
   readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
+  readonly undecidedRollerIds?: ReadonlyNonEmptyArray<CombatantId>;
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
   readonly heroicInspirationRerolls?: readonly [
     BattleHeroicInspirationRerollOption,
@@ -9348,6 +9721,7 @@ export type BattleHitSavingThrowOutcomeHoleFacts = {
   | "targetAutomaticFailures"
   | "targetAutomaticSuccesses"
   | "relationshipFactRequest"
+  | "undecidedRollerIds"
   | "d20TestNaturalOneRerolls"
   | "heroicInspirationRerolls"
   | "failedSavingThrowRerolls"
@@ -9395,15 +9769,11 @@ export type BattleUnitFeatureDecisionHole = {
   readonly holeId: BattleHoleId;
   readonly kind: "unitFeatureDecision";
   readonly label: string;
-  /** Omitted when the decision owner does not project resolved participants. */
-  readonly participants?: {
-    readonly actorId: CombatantId;
-    readonly targetIds: ReadonlyNonEmptyArray<CombatantId>;
-  };
   readonly choices:
     | readonly ["use", "decline"]
     | typeof BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES
-    | typeof TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES;
+    | typeof TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES
+    | typeof RESTORE_OR_SAVE_DAMAGE_EFFECT_CHOICES;
 };
 export type BattleHitPointHealingPoolAllocation = {
   readonly targetId: CombatantId;
@@ -9421,6 +9791,32 @@ export type BattleHitPointHealingPoolDistributionHole = {
     readonly rangeFeet: MovementFeet;
     readonly poolHitPoints: Hp;
     readonly perTargetCap: "halfHitPointMaximum";
+  };
+  readonly targetSpatialFactRequest: BattleChosenTargetFactRequest<"magicActionHealingPoolTargetWithinRange">;
+  readonly choices: readonly CombatantId[];
+};
+/**
+ * A touch that spends points from a pool of healing (Lay On Hands): the one
+ * creature touched, the Hit Points it regains and the conditions it ends. A
+ * condition's points restore no Hit Points.
+ */
+export type BattleHealingPoolTouchHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "healingPoolTouch";
+  readonly label: string;
+  readonly requiresTableSpatialFact: true;
+  /** Another creature needs the table's word that it is within reach. */
+  readonly targetSpatialFactRequest: BattleChosenTargetFactRequest<"unitFeatureTargetWithinRange">;
+  readonly healingPool: {
+    readonly sourceCombatantId: CombatantId;
+    readonly sourceProcedureRef: BattleProcedureExecutionRef;
+    readonly rangeFeet: MovementFeet;
+    readonly pointsRemaining: ResourceCount;
+    readonly conditionRemovals: readonly {
+      readonly condition: Condition;
+      readonly points: ResourceCount;
+    }[];
   };
   readonly choices: readonly CombatantId[];
 };
@@ -9814,11 +10210,79 @@ type BattleMovementHoleCommon = {
    * closer to: the movement needs a `frightenedSourceApproaches` fact for each.
    */
   readonly frightenedSourceIds?: ReadonlyNonEmptyArray<CombatantId>;
+  /**
+   * The creatures that could make an Opportunity Attack against the mover,
+   * each with the reaches of its melee attacks, shortest first. The movement's
+   * `provokedOpportunityAttacks` has an entry for each reach the route leaves.
+   */
+  readonly opportunityAttackReactors: readonly BattleOpportunityAttackReactor[];
+  /** The other facts of the route that this movement can turn on. */
+  readonly factRequests: readonly BattleMovementFactRequest[];
   /** The route that an effect makes the mover take, toward or away from its source. */
   readonly compelledRoute?: BattleCompelledRouteRequest;
   /** The mover has to go as far as it can: `notTaken` says that it can't move at all. */
   readonly acceptsNotTaken?: true;
 };
+export type BattleOpportunityAttackReactor = {
+  readonly reactorId: CombatantId;
+  readonly reachesFeet: ReadonlyNonEmptyArray<MovementFeet>;
+  /** The fields of a report on this creature that its attack can turn on. */
+  readonly factRequests: ReadonlyNonEmptyArray<BattleOpportunityAttackFactRequest>;
+};
+export type BattleOpportunityAttackFactRequest =
+  | { readonly field: "cover" }
+  | {
+      readonly field: "moverSightFacts";
+      /** Only its Truesight could show it the mover: a report needs the field. */
+      readonly required?: true;
+    };
+type MovementValueRequest<
+  Request extends { readonly kind: keyof BattleOrdinaryMovementFillValue },
+> = Request;
+/**
+ * A field of the movement's value that its question asks for, by the field's
+ * name, with what the fact has to copy. A `required` one is needed on every
+ * route, the others when the route turns on them.
+ */
+export type BattleMovementFactRequest = MovementValueRequest<
+  | {
+      /** The creatures whose spaces the mover may cross by such a fact. */
+      readonly kind: "creatureSpaceTraversal";
+      readonly occupantIds: ReadonlyNonEmptyArray<CombatantId>;
+    }
+  | {
+      readonly kind: "acrobaticMovement";
+      readonly paths: BattleAcrobaticMovementFact["paths"];
+    }
+  | {
+      readonly kind: "areaDifficultTerrain";
+      readonly sources: ReadonlyNonEmptyArray<BattleAreaDifficultTerrainArea>;
+    }
+  | {
+      readonly kind: "directionalPersistentAreaMovement";
+      readonly areas: ReadonlyNonEmptyArray<BattleDirectionalPersistentAreaMovementFact>;
+    }
+  | {
+      /** The mover hangs in the air and moves only along a surface in its reach. */
+      readonly kind: "controlledVerticalSuspensionMovement";
+      readonly required: true;
+      readonly effectRef: BattleEffectExecutionRef;
+      readonly sourceCombatantId: CombatantId;
+      readonly sourceProcedureRef: BattleProcedureExecutionRef;
+      readonly maxAltitudeChangeFeet: MovementFeet;
+    }
+  | {
+      readonly kind: "fixedCostMovementReplacement";
+      readonly required: true;
+      readonly movementCostFeet: MovementFeet;
+      readonly maxDistanceFeet: MovementFeet;
+    }
+  | {
+      readonly kind: "directedMove";
+      readonly required: true;
+      readonly directionId: BattleLineDirectionId;
+    }
+>;
 export type BattleCompelledRouteRequest = {
   readonly sourceId: CombatantId;
   /** The field of the movement's value that states the table's ruling on the route. */
@@ -9848,7 +10312,11 @@ export type BattleControlledVerticalSuspensionAltitudeChangeHole = {
   readonly targetId: CombatantId;
   readonly maxDistanceFeet: MovementFeet;
   readonly directions: readonly BattleVerticalSuspensionAltitudeDirection[];
-  readonly requiresTargetWithinRangeFact: true;
+  /** The fact to give back if the target is still within the spell's range. */
+  readonly targetRangeFactRequest: Extract<
+    BattleTargetSpatialFact,
+    { readonly kind: "controlledVerticalSuspensionTargetWithinRange" }
+  >;
 };
 export type BattleControlledVerticalSuspensionInitialRiseHole = {
   readonly holeInstanceKey: HoleInstanceKey;
@@ -9868,6 +10336,8 @@ export type BattleAbilityCheckHole = {
   readonly skill: Skill;
   readonly dc: DifficultyClass;
   readonly rollMode?: AttackRollMode;
+  /** Other abilities the roller can make the check with instead. */
+  readonly abilitySubstitutions?: ReadonlyNonEmptyArray<BattleAbilityCheckAbilitySubstitution>;
   /** The roll modifier effects that reach this roll, when any does. */
   readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
   /** Another creature makes the check: the fill's fact that it is close enough. */
@@ -9880,6 +10350,16 @@ export type BattleAbilityCheckHole = {
   ];
 } & BattleCheckOrSaveAddedDieHoleOptions &
   BattleAbilityCheckSuccessHoleOptions;
+/**
+ * An ability the roller can make a skill check with instead of the check's
+ * own, the feature that allows it, and the roll mode the check has with it
+ * (SRD 5.2.1 classes.md: Primal Knowledge).
+ */
+export type BattleAbilityCheckAbilitySubstitution = {
+  readonly ability: Ability;
+  readonly rollMode?: AttackRollMode;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+};
 /**
  * What an ability check's hole asks once the check stands successful and a
  * reactor could lower it.
@@ -9962,6 +10442,8 @@ export type BattleGrappleOutcomeHole = {
   | {
       readonly mode: "escapeCheck";
       readonly rollMode?: AttackRollMode;
+      /** Other abilities the roller can make the check with instead. */
+      readonly abilitySubstitutions?: ReadonlyNonEmptyArray<BattleAbilityCheckAbilitySubstitution>;
       /** The roll modifier effects that reach the check, when any does. */
       readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
       readonly targetSavingThrowChoices?: never;
@@ -10047,7 +10529,8 @@ type BattleTargetingSaveInterdictionOutcomeHoleBase = {
   readonly automaticSuccess?: true;
   /** The terms that reach the triggering creature's saving throw. */
   readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
-} & BattleSavingThrowAfterRollHoleOptions;
+} & BattleDamageTakenReactionRequests &
+  BattleSavingThrowAfterRollHoleOptions;
 export type BattleTargetingSaveInterdictionOutcomeHole =
   BattleTargetingSaveInterdictionOutcomeHoleBase &
     (
@@ -10058,10 +10541,15 @@ export type BattleTargetingSaveInterdictionOutcomeHole =
             BattleTargetChoiceRelationshipFactRequest,
             { readonly kind: "attackRollTargetIsEnemy" }
           >;
+          readonly targetSpatialFactRequest?: BattleWardNewTargetFactRequest;
           readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
           readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
+          readonly spellAttackFactRequests?: ReadonlyNonEmptyArray<BattleSpellAttackFactRequest>;
         }
-      | { readonly replacementTargetKind: "nonAttack" }
+      | {
+          readonly replacementTargetKind: "nonAttack";
+          readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
+        }
     );
 export type BattleAttackDamageDispositionHole = {
   readonly holeInstanceKey: HoleInstanceKey;
@@ -10083,6 +10571,10 @@ export type BattleOngoingSpellTargetChoiceHole = {
   readonly casterId: CombatantId;
   readonly procedureRef: BattleProcedureExecutionRef;
   readonly rangeFeet: MovementFeet;
+  readonly targetSpatialFactRequest: Omit<
+    BattleOngoingSpellTargetWithinRangeFact,
+    "target"
+  >;
   readonly choices: readonly BattleOngoingSpellTarget[];
 };
 export type BattleFallDamageLandingHole = {
@@ -10098,6 +10590,15 @@ export type BattleGrantedFlightEndDispositionHole = {
   readonly kind: "grantedFlightEndDisposition";
   readonly label: string;
   readonly targetId: CombatantId;
+  /**
+   * What the table has to report before a creature may react to the fall
+   * (Feather Fall), if it is the one that falls, or sees it within `rangeFeet`.
+   */
+  readonly fallingCreatureReactionRequests?: ReadonlyNonEmptyArray<
+    Omit<BattleFallingCreatureMitigationTriggerFact, "witness"> & {
+      readonly rangeFeet: MovementFeet;
+    }
+  >;
 };
 export type BattleWildShapeEquipmentDispositionHole = {
   readonly holeInstanceKey: HoleInstanceKey;
@@ -10235,6 +10736,7 @@ export type BattleHole =
   | BattleHeroicInspirationDamageDieDecisionHole
   | BattleHeroicInspirationDamageDieReplacementHole
   | BattleHitPointHealingPoolDistributionHole
+  | BattleHealingPoolTouchHole
   | BattleDeathSavingThrowHole
   | BattleStatBlockRechargeRollHole
   | BattleConcentrationSavingThrowHole
@@ -10619,13 +11121,25 @@ export type BattleFill =
         | "use"
         | "decline"
         | BonusActionHealingMovementOrder
-        | TacticalMasterReplacementDecision;
+        | TacticalMasterReplacementDecision
+        | RestoreOrSaveDamageEffect;
     }
   | {
       readonly kind: "hitPointHealingDistribution";
       readonly holeId: BattleHoleId;
       readonly value: {
         readonly allocations: readonly BattleHitPointHealingPoolAllocation[];
+      };
+      readonly spatialFacts: readonly BattleTargetSpatialFact[];
+    }
+  | {
+      readonly kind: "healingPoolTouch";
+      readonly holeId: BattleHoleId;
+      readonly value: {
+        readonly targetId: CombatantId;
+        /** The Hit Points the creature regains, not its new total. */
+        readonly hitPoints: Hp;
+        readonly removeConditions: readonly Condition[];
       };
       readonly spatialFacts: readonly BattleTargetSpatialFact[];
     }
@@ -11397,6 +11911,7 @@ export type BattleResolutionResult =
       readonly shovePushes?: readonly BattleShovePushOutcome[];
       readonly teleports?: readonly BattleTeleportOutcome[];
       readonly movements?: readonly BattleMovementOutcome[];
+      readonly divineSense?: BattleDivineSenseOutcome;
     }
   | {
       readonly tag: "needsHoles";

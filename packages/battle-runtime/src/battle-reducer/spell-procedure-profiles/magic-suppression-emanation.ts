@@ -141,7 +141,7 @@ const MAGIC_SUPPRESSION_EMANATION_DURATION_HOURS = 1 as const;
 const MAGIC_SUPPRESSION_EMANATION_RADIUS_FEET = 10 as const;
 const MAGIC_SUPPRESSION_EMANATION_MATERIAL = "iron filings" as const;
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- Canonical source for MagicSuppressionEmanationFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- Canonical source for MagicSuppressionEmanationFailedFact.
 const MAGIC_SUPPRESSION_EMANATION_FAILED_FACTS = [
   "mechanics",
   "level",

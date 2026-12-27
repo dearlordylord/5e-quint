@@ -1,0 +1,8 @@
+{
+  "about": "1d10 + 1 at level 1.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter1", "init": 16, "hp": 3},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["second-wind", "dice 4", "attack goblin", "d20 2", "end"]
+}

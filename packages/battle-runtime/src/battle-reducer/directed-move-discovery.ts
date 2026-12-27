@@ -37,11 +37,9 @@ import { combatantConditions } from "./combatant-conditions.ts";
 import { conditionSaveHoleFields } from "./condition-save-hole.ts";
 import { battleSubjectActorId } from "./creature-state-execution.ts";
 import { combatantCanTakeActions } from "./creature-state-leaves.ts";
-import { movementHole } from "./movement-holes.ts";
-import {
-  combatantCanMoveInState,
-  movementHoleHasRemainingBudget,
-} from "./movement-speed.ts";
+import { directedMovementHole } from "./movement-holes.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
+import { combatantCanMoveInState } from "./movement-speed.ts";
 import { subjectEndsTurn } from "./turn-ending-subject.ts";
 
 export type DirectedMoveSaveEffect = BattleActiveEffect &
@@ -151,8 +149,7 @@ function pendingDirectedMoves(
   actorId: CombatantId,
 ): readonly DesignatedDirectedMoveEffect[] {
   return combatantCanMoveInState(state, actorId) &&
-    canSpendMovement(state.currentTurnResources) &&
-    movementHoleHasRemainingBudget(movementHole(state, actorId))
+    canSpendMovement(state.currentTurnResources)
     ? designatedDirectedMovesThisTurn(state, actorId)
     : [];
 }
@@ -166,6 +163,7 @@ export function actsWithPendingDirectedMove(
   state: BattleState,
   actorId: CombatantId,
   acts: readonly BattleActDiscoveryCandidate[],
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleActDiscoveryCandidate[] {
   const pending = pendingDirectedMoves(state, actorId);
   return pending.length === 0
@@ -185,7 +183,14 @@ export function actsWithPendingDirectedMove(
           return [
             {
               subject: { ...subject, route: "safestRoute" as const },
-              initialHoles: [movementHole(state, actorId)],
+              initialHoles: [
+                directedMovementHole(
+                  state,
+                  actorId,
+                  designatedMove.directionId,
+                  battleObserverSenses,
+                ),
+              ],
             },
             {
               subject: { ...subject, route: "nowhereToGo" as const },

@@ -1,0 +1,8 @@
+{
+  "about": "Fire is not resisted.",
+  "roster": [
+    {"id": "wizard", "sheet": "wizard5", "init": 15, "team": "foes"},
+    {"id": "barbarian", "sheet": "barbarian1", "init": 20}
+  ],
+  "inputs": ["rage", "end", ["burning-hands barbarian", "dice 1 2 4", "d20 5"], "end"]
+}

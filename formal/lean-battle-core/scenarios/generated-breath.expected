@@ -1,0 +1,18 @@
+ok awaiting=command round=1 actor=0 creatures=12/0/alive,10/0/alive,10/0/alive,178/0/alive
+ok awaiting=command round=1 actor=3 creatures=12/0/alive,10/0/alive,10/0/alive,178/0/alive
+ok awaiting=damage-roll:0+1:16d6 round=1 actor=3 creatures=12/0/alive,10/0/alive,10/0/alive,178/0/alive
+ok awaiting=save-roll:0 round=1 actor=3 creatures=12/0/alive,10/0/alive,10/0/alive,178/0/alive
+ok awaiting=save-roll:1 round=1 actor=3 creatures=4/0/alive,10/0/alive,10/0/alive,178/0/alive
+ok awaiting=command round=1 actor=3 creatures=4/0/alive,0/0/dying,10/0/alive,178/0/alive
+ok awaiting=command round=1 actor=2 creatures=4/0/alive,0/0/dying,10/0/alive,178/0/alive
+ok awaiting=death-save:1 round=1 actor=1 creatures=4/0/alive,0/0/dying,10/0/alive,178/0/alive
+ok awaiting=command round=2 actor=0 creatures=4/0/alive,0/0/dying:1:0,10/0/alive,178/0/alive
+ok awaiting=recharge-roll:3:5+ round=2 actor=3 creatures=4/0/alive,0/0/dying:1:0,10/0/alive,178/0/alive
+ok awaiting=command round=2 actor=3 creatures=4/0/alive,0/0/dying:1:0,10/0/alive,178/0/alive
+rejected already-used
+ok awaiting=command round=2 actor=2 creatures=4/0/alive,0/0/dying:1:0,10/0/alive,178/0/alive
+ok awaiting=death-save:1 round=2 actor=1 creatures=4/0/alive,0/0/dying:1:0,10/0/alive,178/0/alive
+ok awaiting=command round=3 actor=0 creatures=4/0/alive,0/0/dying:2:0,10/0/alive,178/0/alive
+ok awaiting=recharge-roll:3:5+ round=3 actor=3 creatures=4/0/alive,0/0/dying:2:0,10/0/alive,178/0/alive
+ok awaiting=command round=3 actor=3 creatures=4/0/alive,0/0/dying:2:0,10/0/alive,178/0/alive
+ok awaiting=damage-roll:0:16d6 round=3 actor=3 creatures=4/0/alive,0/0/dying:2:0,10/0/alive,178/0/alive

@@ -1,0 +1,41 @@
+grant 0 srd-javelin-of-lightning
+grant 0 extra-attack
+grant 0 srd-paladin-sacred-weapon
+grant 1 srd-feat-grappler
+grant 1 unarmed-strike
+grant 1 extra-attack
+grant 0 srd-ranger-defensive-tactics/multiattack-defense
+grant 1 srd-ranger-defensive-tactics/escape-the-horde
+grant 2 srd-ogre
+grant 3 srd-black-bear
+srd-javelin-of-lightning 2 3
+srd-paladin-sacred-weapon
+srd-javelin-of-lightning 2 3
+dice 5
+d20 1
+d20 20
+attack-again 3
+d20 15
+srd-paladin-sacred-weapon.radiant
+dice 3
+attack-again 3
+end
+multiattack
+attack-again 0
+d20 19
+dice 1
+attack-again 0
+d20 19 1
+end
+end
+attack 2 #1
+d20 15
+srd-feat-grappler
+d20 1
+attack-again 2 #0
+d20 9 10
+dice 5
+leave-reach @2:reach-left
+opportunity-attack
+d20 5 6
+end

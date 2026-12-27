@@ -1,0 +1,58 @@
+{
+ "about": "The damage of a stat block's attack changes too.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "enlarge-reduce"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 15,
+   "team": "party"
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 5,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "enlarge-reduce/reduce ogre",
+  "d20 1",
+  "end",
+  [
+   "attack ogre",
+   "d20 2"
+  ],
+  "end",
+  [
+   "greatclub fighter",
+   "d20 18",
+   "dice 4 4",
+   "dice 3"
+  ],
+  "end",
+  "enlarge-reduce/enlarge ogre",
+  "d20 2",
+  "end",
+  "end",
+  "greatclub fighter",
+  "d20 18",
+  "dice 1 1 4",
+  "end"
+ ],
+ "known": {
+  "finding": "F31",
+  "says": "at input 6 \"greatclub fighter & d20 18 & dice 4 4 & dice 3\": TS [rejected: unexpected-input; fighter.hp: 44 -> 32] Lean [accepted; fighter.hp: 44 -> 35]"
+ }
+}

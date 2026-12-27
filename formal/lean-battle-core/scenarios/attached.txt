@@ -1,0 +1,34 @@
+grant 0 srd-ogre
+grant 1 srd-shield-guardian
+grant 2 srd-stirge
+grant 3 srd-cloaker
+end
+attack 0
+d20 15
+dice 5
+end
+attack 1
+d20 18
+dice 1
+end
+attack 3
+d20 18
+dice 4 4
+srd-cloaker.share
+end
+srd-cloaker.take-off 0
+d20 2
+end
+attack 1
+srd-cloaker.let-go 0
+attack 1
+d20 2
+end
+dice 4
+attack 1
+end
+srd-stirge.take-off 1
+end
+end
+end
+attack 1

@@ -3,9 +3,7 @@ import type { CharacterSheet } from "@dnd/character-sheet-runtime";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
-import { attackExecutionSelectionForSubjectForTest } from "../../battle-runtime/src/battle-runtime.test-support.ts";
 import {
-  attackSubject,
   battleSessionFromSheets,
   characterSheet,
   monsterBattleInput,
@@ -34,6 +32,7 @@ import {
   completeSupportedProgressionDraft,
   testProgression,
 } from "../../character-creation-runtime/src/supported-progression-fill.test-support.ts";
+import { attacksSecond } from "./attack-facts-answers.test-support.ts";
 import {
   attacksFrom,
   castsAt,
@@ -172,17 +171,10 @@ const leaves =
             provokedOpportunityAttacks: ogres.map((reactorId) => ({
               reactorId,
               distanceFeet: 5,
-              ...greatclubOf(reactorId),
             })),
           },
         }
       : undefined;
-
-/** How this Ogre attacks with its Greatclub, read from a turn of its own. */
-const greatclubOf = (ogre: string) =>
-  attackExecutionSelectionForSubjectForTest(
-    attackSubject(battleOf([], [ogre]).session, combatantId(ogre), "Greatclub"),
-  );
 
 const DecisionSchema = Schema.Struct({
   d20TestFeatureDice: Schema.NonEmptyArray(
@@ -314,28 +306,6 @@ async function dodges(
 const usesHordeBreaker: Answer = (hole) =>
   hole.label === "Use Horde Breaker" ? { value: "use" } : undefined;
 
-const SecondTargetSchema = Schema.Struct({
-  holeId: Schema.String.check(Schema.isPattern(/horde-breaker/)),
-  procedureRef: Schema.String,
-  attack: Schema.Struct({ actorId: Schema.String }),
-});
-
-/** Names Horde Breaker's second target, beside the Ogre struck first. */
-const strikesSecond =
-  (targetId: string): Answer =>
-  (hole) =>
-    Schema.is(SecondTargetSchema)(hole)
-      ? attacksFrom(targetId, 5, () => [
-          {
-            kind: "hordeBreakerSecondTargetEligible",
-            attackerId: hole.attack.actorId,
-            sourceProcedureRef: hole.procedureRef,
-            originalTargetId: OGRE,
-            secondTargetId: targetId,
-          },
-        ])(hole)
-      : undefined;
-
 type Act = Parameters<Parameters<Table["act"]>[0]>[0];
 type Offered = Awaited<ReturnType<Table["act"]>>;
 
@@ -375,22 +345,20 @@ describe.each(SURFACES)(
         [OGRE, SECOND_OGRE],
       );
       await Table.play(surface, battle, async (table) => {
-        const strikes = [attacksFrom(ROGUE, 5), hits, rollsTwos, declines];
         const provoked = await table.act(
           ({ label }) => label === "Move",
           [leaves([OGRE, SECOND_OGRE])],
         );
-        await table.react(provoked, "opportunityAttack", strikes);
-        const dodged = await table.settle(
-          await dodges(surface, table),
-          strikes,
-        );
+        await table.react(provoked, "opportunityAttack", [hits]);
+        const dodged = await table.settle(await dodges(surface, table), [
+          rollsTwos,
+        ]);
         expect(offeredCommands(dodged)).toContain("opportunityAttack");
         const { frontier } = dodged.operation.result.envelope;
         const struck = await table.react(
           offeredDuring(dodged, moveOf(ROGUE)),
           "opportunityAttack",
-          strikes,
+          [hits, rollsTwos],
         );
         expect(frontier.decisionHole?.eligibleResponders).toEqual([
           SECOND_OGRE,
@@ -422,24 +390,17 @@ describe.each(SURFACES)(
           ({ label }) => label === "Move",
           [leaves([OGRE, SECOND_OGRE])],
         );
-        const strikes = [
-          attacksFrom(WARLOCK, 5),
-          hits,
-          rollsTwos,
-          keepsConcentrationWithoutLuck,
-          declines,
-        ];
         const saved = await table.passes(
-          await table.react(provoked, "opportunityAttack", strikes),
-          strikes,
+          await table.react(provoked, "opportunityAttack", [hits]),
+          [rollsTwos, keepsConcentrationWithoutLuck],
         );
         const moved = await table.passes(
           await table.react(
             offeredDuring(saved, moveOf(WARLOCK)),
             "opportunityAttack",
-            strikes,
+            [hits],
           ),
-          strikes,
+          [rollsTwos, keepsConcentrationWithoutLuck],
         );
         expect(moved.operation.result.result?.tag).toBe("resolved");
         await table.endTurn();
@@ -475,7 +436,7 @@ describe.each(SURFACES)(
             ({ summary }) => summary.includes("with Unarmed Strike"),
             answers,
           ),
-          answers,
+          [noting(questions)],
         );
         expect(struck.operation.result.result?.tag).toBe("resolved");
         const labels = questions.map(({ label }) => label);
@@ -539,21 +500,19 @@ describe.each(SURFACES)(
         [OGRE],
       );
       await Table.play(surface, battle, async (table) => {
-        const answers = [
-          strikesSecond(HUNTED),
-          attacksFrom(OGRE, 5),
-          hits,
-          dealsDamageFirst,
-          rollsTwos,
-          usesHordeBreaker,
-          declines,
-        ];
         const struck = await table.passes(
           await table.act(
             ({ summary }) => summary.includes("with Flail"),
-            answers,
+            [attacksFrom(OGRE, 5), hits],
           ),
-          answers,
+          [
+            attacksSecond(HUNTED),
+            hits,
+            dealsDamageFirst,
+            rollsTwos,
+            usesHordeBreaker,
+            declines,
+          ],
         );
         expect(struck.operation.result.result?.tag).toBe("resolved");
         expect(Number(hitPointsOf(struck, HUNTED))).toBeLessThan(84);
@@ -573,14 +532,13 @@ describe.each(SURFACES)(
         [OGRE],
       );
       await Table.play(surface, battle, async (table) => {
-        const strikes = [attacksFrom(HUNTED, 5), hits, rollsTwos, declines];
         const provoked = await table.act(
           ({ label }) => label === "Move",
           [leaves([OGRE])],
         );
         const struck = await table.passes(
-          await table.react(provoked, "opportunityAttack", strikes),
-          strikes,
+          await table.react(provoked, "opportunityAttack", [hits]),
+          [rollsTwos],
         );
         expect(struck.operation.result.result?.tag).toBe("resolved");
         expect(Number(hitPointsOf(struck, HUNTED))).toBeLessThan(84);

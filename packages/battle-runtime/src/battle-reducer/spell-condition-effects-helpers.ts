@@ -18,7 +18,10 @@ import {
   combatantIsAwayFromBattlefield,
   combatantsOnBattlefield,
 } from "./away-from-battlefield.ts";
-import { combatantConditions } from "./combatant-conditions.ts";
+import {
+  characterFeatureConditionImmunities,
+  combatantConditions,
+} from "./combatant-conditions.ts";
 import type {
   ConditionActiveEffect,
   ConditionActiveEffectEndingBy,
@@ -301,9 +304,9 @@ export function combatantActiveConditionImmunities(
 
 /**
  * Whether a feature's, a worn magic item's or a condition's Immunity keeps the
- * condition from the creature: an active Ongoing Feature augment, an Emanation
- * aura the creature benefits from, an item it wears, or Petrified, which gives
- * Immunity to Poisoned. Immunity means the condition "doesn't affect you in any
+ * condition from the creature: a feature it has, an active Ongoing Feature
+ * augment, an Emanation aura the creature benefits from, an item it wears, or
+ * Petrified, which gives Immunity to Poisoned. Immunity means the condition "doesn't affect you in any
  * way", so it is never stored; one the creature already had is suppressed by the
  * condition ledger instead.
  */
@@ -315,6 +318,7 @@ export function conditionApplicationPreventedByFeatureOrItemImmunity(
   return (
     (condition === "poisoned" &&
       hasCondition(combatantConditions(state, target), "petrified")) ||
+    characterFeatureConditionImmunities(target).includes(condition) ||
     conditionApplicationPreventedByOngoingFeatureImmunity(
       state,
       target,

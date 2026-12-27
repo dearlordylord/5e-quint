@@ -29,7 +29,7 @@ let channelDivinity =
         , effectSaveDc.kind = "class_spellcasting_spell_save_dc"
         }
       , name = "Channel Divinity"
-      , provenance = { kind = "srd-5.2.1", section = "classes.md:1805-2223" }
+      , provenance = { kind = "srd-5.2.1", section = "classes.md:1800-2179; classes.md#Level 2: Channel Divinity" }
       }
 
 in  channelDivinity

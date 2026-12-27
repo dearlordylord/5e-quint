@@ -1890,6 +1890,24 @@ describe("battle runtime: Sleep", () => {
       targetAutomaticSuccesses: [skeletonId],
     });
 
+    // Its refusal of a roll names the answer that is taken: to leave it out.
+    expect(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          savingThrowOutcomeFill(savingThrows, [
+            { targetId: skeletonId, succeeded: true, naturalD20: 15 },
+          ]),
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: expect.stringMatching(
+        /leave it out of the outcomes instead\.$/u,
+      ),
+    });
+
     expect(
       resolveBattleSubject({
         state,

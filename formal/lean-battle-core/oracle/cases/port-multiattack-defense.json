@@ -1,0 +1,56 @@
+{
+ "about": "Whoever has hit has Disadvantage on its other attacks against the Ranger in this turn.",
+ "roster": [
+  {
+   "id": "ranger",
+   "sheet": "caster-ranger",
+   "init": 5,
+   "with": {
+    "level": 7,
+    "maxHp": 60,
+    "slots": [
+     4,
+     3
+    ],
+    "spells": [],
+    "cantrips": [],
+    "subclass": "ranger_hunter",
+    "huntersPrey": "woundedTargetWeaponDamage",
+    "content": true,
+    "uses": {},
+    "features": [
+     "defensive-tactics/multiattack-defense"
+    ],
+    "defense": {
+     "kind": "attackRollDefense",
+     "selection": "repeatAttackerAfterHitDisadvantage"
+    }
+   }
+  },
+  {
+   "id": "bear",
+   "sheet": "srd-brown-bear",
+   "init": 25,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "multiattack",
+  "bite-again ranger",
+  "d20 19",
+  "dice 5",
+  "claw-again ranger",
+  "d20 19 2",
+  "end",
+  "leave-reach bear",
+  "opportunity-attack",
+  "d20 2",
+  "end",
+  "multiattack",
+  "bite-again ranger",
+  "d20 2",
+  "claw-again ranger",
+  "d20 2",
+  "end"
+ ]
+}

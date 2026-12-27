@@ -788,7 +788,7 @@ const seededSdkScenarioRows = [
           "damageRollFillWithGroups(damage, [[5]])",
           "Hp(5)",
           'effect.kind === "heldLight"',
-          "expect(snapshotBattle(resolved.state).lightEmitters).toEqual([]);",
+          "expect(snapshotBattle(resolved.state).lightEmitters).toEqual(\n    snapshotBattle(lit.state).lightEmitters,\n  );",
           "expect(snapshotBattle(resolved.state).turn).toMatchObject({",
           "actionResources: []",
           "bonusActionQuotaAvailable: false",

@@ -1,0 +1,9 @@
+{
+  "about": "Attacks against the dodger have Disadvantage until its next turn.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter1", "init": 20},
+    {"id": "goblin", "sheet": "goblin", "init": 15},
+    {"id": "skeleton", "sheet": "skeleton", "init": 10}
+  ],
+  "inputs": ["dodge", "end", "attack fighter", "d20 14 3", "end", "attack fighter", "d20 15 16", "dice 1", "end", "end", "attack fighter", "d20 3"]
+}

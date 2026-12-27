@@ -928,6 +928,7 @@ function compelledMoveWithoutRoute(
     input.subject.actorId,
     effect,
     option,
+    input.battleObserverSenses,
   );
   return hole === null || otherFills.length < input.fills.length
     ? { tag: "staysPut", otherFills }
@@ -1147,8 +1148,8 @@ function resolveCompelledFleeCommand(
     nonEmptyMovementFills[0].value.speedKind,
   );
   // An Opportunity Attack's damage can end a move-away condition before the
-  // interrupted route replays: the declared route still completes. A replay
-  // whose route no longer fits has nothing left pending.
+  // interrupted route replays: the declared route still completes if the
+  // creature can still follow it.
   const movementAdmission = admitCompelledFleeMovement(
     fleeing,
     nonEmptyMovementFills,
@@ -1230,12 +1231,17 @@ function compelledMovementWithUnfitRoute(
     : refusal;
 }
 
+/**
+ * When what made it flee has ended too, an answer beyond the route shows that
+ * the creature has fled already.
+ */
 function compelledFleeWithUnfitRoute(
   input: CompelledFleeInput,
   fleeEffect: CompelledFleeEffect | null,
   { reason, message }: Extract<BattleResolutionResult, { tag: "invalid" }>,
 ): BattleResolutionResult {
-  if (fleeEffect === null) return staleCompelledFleeResult(input.state);
+  if (fleeEffect === null && input.fills.length > 1)
+    return staleCompelledFleeResult(input.state);
   return compelledMovementWithUnfitRoute(
     input,
     invalidResult(input.state, reason, message),

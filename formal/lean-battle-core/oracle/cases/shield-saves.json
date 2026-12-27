@@ -1,0 +1,33 @@
+{
+ "about": "+5 AC turns a 16 into a miss. It lasts until the wizard's next turn.",
+ "roster": [
+  {
+   "id": "goblin",
+   "sheet": "goblin",
+   "init": 25
+  },
+  {
+   "id": "wizard",
+   "sheet": "wizard5",
+   "init": 18
+  },
+  {
+   "id": "skeleton",
+   "sheet": "skeleton",
+   "init": 10
+  }
+ ],
+ "inputs": [
+  "attack wizard",
+  "d20 12",
+  "shield",
+  "end",
+  "dodge",
+  "end",
+  "attack wizard",
+  "d20 9 9",
+  "decline",
+  "dice 1",
+  "end"
+ ]
+}

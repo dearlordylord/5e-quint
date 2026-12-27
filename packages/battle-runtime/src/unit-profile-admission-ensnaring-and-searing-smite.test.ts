@@ -1,3 +1,4 @@
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import { withUnhinderedMovement } from "./freedom-of-movement.test-support.ts";
 import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
@@ -26,7 +27,6 @@ import {
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV31D ensnaring_strike
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV31E searing_smite
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-after-hit-restraint-turn-start-damage spell.invocation-after-hit-timed-damage-save
-import { movementFeet } from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 import { markSpellSlotExpendedThisTurn } from "./battle-reducer/spell-turn-resources.ts";
@@ -1659,18 +1659,17 @@ describe("Ensnaring Strike as a use in the hit's order", () => {
         ...targetFill,
         spatialFacts: [
           ...(targetFill.spatialFacts ?? []),
-          {
-            kind: "damageSourceWithinReactionRange" as const,
-            reactorId: spellTargetId,
-            damageSourceId: spellCasterId,
-            sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
-              battleRuntimeSessionForTest(state),
-              spellTargetId,
-              spellSlotInvocationRef(hellishRebukeUnitId, 1, "saveGatedDamage"),
+          ...damageSourceFactsAsAsked(
+            requireResultHole(
+              resolveBattleSubject({ state: state.state, subject, fills: [] }),
+              "targetChoice",
             ),
-            rangeFeet: movementFeet(60),
-            reactorCanSeeSource: true,
-          },
+            {
+              nearSourceId: spellCasterId,
+              reactorIds: [spellTargetId],
+              reactorSeesSource: true,
+            },
+          ),
         ],
       },
       ...rest,

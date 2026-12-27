@@ -1,0 +1,8 @@
+{
+ "about": "Advantage against a target that is missing Hit Points.",
+ "roster": [
+  {"id": "hunter-shark", "sheet": "srd-hunter-shark", "init": 25, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party"}
+ ],
+ "inputs": [["bite fighter", "d20 18", "dice 1 1 1"], "end", "end", ["bite fighter", "d20 1 2"], "end"]
+}
