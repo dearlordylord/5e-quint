@@ -4303,8 +4303,10 @@ type MovableLightManifestationSpellInvocationShape =
       > & { readonly durationTicks: ElapsedTimeTicks };
     }
   | {
-      readonly access: CantripSpellAccess;
-      readonly resource: CantripSpellInvocationResource;
+      readonly access: CantripSpellAccess | SpellEffectSpellAccess;
+      readonly resource:
+        | CantripSpellInvocationResource
+        | NoSpellInvocationResource;
       readonly procedure: "movableLightManifestation";
       readonly operation: "reposition";
       readonly spell: BattleSpellExecutionSource;

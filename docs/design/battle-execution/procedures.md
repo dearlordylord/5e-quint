@@ -171,4 +171,4 @@ The shared procedure decides whether the hit stands. On a hit it calls the suppl
 
 The [linked experiment](README.md#what-survives-the-leap-to-f) kept the Orb choice in the casting and asked for Elementals on each qualifying hit. The interpreters supplied those scopes explicitly. A common representation for Trace and execution remains an option if both need to recover the same relationship.
 
-The [next proposed test](README.md#where-should-implementation-start) is Brutal Strike and Shield in the reducer. Topple remains a separate test of independent rules on one attack. The scratch probes described here ran outside the repository. Their results cover the examples shown here.
+The [first migration](README.md#where-should-implementation-start) tests a paid cast across a readied spell. Brutal Strike and Shield follow when the shared attack moves. Topple remains a separate test of independent rules on one attack. The scratch probes described here ran outside the repository. Their results cover the examples shown here.

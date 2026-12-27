@@ -616,6 +616,7 @@ export const SpellInvocationRefSchema = Schema.Union([
     procedure: Schema.Literals([
       "markedDamageRiderTransfer",
       "objectContactDamageRepeat",
+      "movableLightManifestation",
       "spatialMeleeSpellAttackProxy",
       "spellCreatedHeldObjectAttack",
       "spellSiphoningAttack",

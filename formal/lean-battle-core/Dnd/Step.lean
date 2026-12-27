@@ -414,7 +414,7 @@ def Amount.eval (rs : RuleSet) (c : Creature) : Amount → Nat
   | .plain n => n
   | .extraAttacks => rs.extraAttacks c
   | .multiattack => (rs.multiattack c).length
-  | .speed k => min 100 (c.speedOf k)
+  | .speed k => min 100 (if c.effects.any (fun e => (e.kind.barsOn c).contains .movement) then 0 else c.speedOf k)
   | .halfSpeed k => min 100 (c.speedOf k / 2)
 
 /-- How many of them must not be the Magic action. -/

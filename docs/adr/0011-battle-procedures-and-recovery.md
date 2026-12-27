@@ -45,10 +45,22 @@ A procedure keeps settled choices and rolls in local variables. It reads
 changeable facts when the rules require them. After Shield resolves, the
 attack compares its original roll with the target's current Armor Class.
 
+## What any recovery method must preserve
+
+At any question, save and restore the game, then give the same inputs as in
+uninterrupted play. The table must see the same questions, actors, choices,
+corrections, costs and world changes in the same order. The same future
+actions must remain possible. This holds after any number of restores.
+
+Runtime owns the accepted history. A rule can call another procedure and
+use its result. It cannot inspect its caller's progress, reconstruct earlier
+payments or choose where execution resumes. A different recovery method
+must preserve this contract without changes to the rules.
+
 ## How Runtime would restore a call
 
 For the first implementation, use TypeScript generators and a small typed
-interpreter. A generator lets the author write the steps in play order.
+interpreter. A generator lets Core developers write steps in play order.
 Its live call stack disappears when the process exits.
 
 The procedure that needs input yields a typed execution request. Runtime
@@ -56,12 +68,18 @@ derives the question the table sees (the Hole) from that request. It keeps
 any answer (fill) supplied in advance out of reach until the procedure asks
 for it and Runtime accepts it. A rejected fill leaves the same question open.
 
-Runtime would keep a snapshot from the start of the transaction and an
-ordered log of accepted fills, including observations such as whether a
-creature could see its attacker. To restore a call, Runtime would replay
-against a private copy of that snapshot. Each fill belongs to one occurrence
-of a request. Declining Shield on the first ray of Scorching Ray says nothing
-about the second.
+For replay, Runtime would keep the initial transaction snapshot and an
+ordered record of accepted operations. The record must identify the chosen
+act and preserve decisions and external observations when play uses them.
+For example, [today's transaction replay][operations] can include a report
+that a creature falls. A list of answers alone can lose the operation that
+caused a question. First check which inputs the existing record preserves.
+
+Runtime would replay on a private copy of the snapshot. Each answer belongs
+to one occurrence of a request. Declining Shield on the first ray of
+Scorching Ray says nothing about the second. If the reconstructed request
+disagrees with the recorded occurrence, fail restoration before publishing
+changes. Never try the answer on another request.
 
 Replay reconstructs the effects of accepted choices on the copy. Only new
 steps can change the live battle. A Wizard who spent a Reaction before
@@ -89,14 +107,22 @@ and when. For example, a nested save at the end of a turn must return to
 the sequence for the creature ending its turn. Runtime must recover that
 sequence without a separate cursor for display.
 
-## What would justify adoption?
+## How would we test the decision?
 
 Move one procedure at a time so that existing battles can exercise the new
-code. Each procedure has one active implementation. Runtime owns the whole
-transaction across old and new calls. An unfinished old procedure keeps its
+code. While contributors change the live procedure, run its replacement
+on isolated copies with the same inputs. Compare both with independent
+expected outcomes. Only one implementation can ask the table or commit
+changes for a given call. Switch at the procedure boundary and remove
+the replaced path.
+
+Runtime owns the transaction across old and new calls.
+An unfinished old procedure keeps its
 existing checkpoint. When it returns, the caller needs its result and the
 world it left behind. How to reconstruct the caller without applying the
-nested changes twice is the first open implementation question.
+nested changes twice is the first open implementation question. Test both
+call directions and a second crossing while the outer call waits. Stop if
+two paths can commit the same consequence.
 
 - **Resume a paid hit.** Run the Vampiric Touch case through the new procedure
   and the existing readied spell. Restore both save outcomes. If the interpreter
@@ -112,11 +138,17 @@ nested changes twice is the first open implementation question.
   In the [Uncanny Dodge experiment][dodge], Core gained a decision before the
   damage roll. The Orb and Elementals interpreters stayed unchanged.
 
+The [migration plan](../design/battle-execution/migration.md) separates
+the decision to try this boundary from the later decision to migrate whole
+families. If replay costs too much, test another recovery method against
+the same procedures before expanding the migration.
+
 The [Battle Execution Design Rationale (BEDR)][bedr] records the worked
 examples, alternatives and experiments behind this proposal. Its replay
 experiment compared fresh executions in one process. Recovery through MCP
 and calls between old and new procedures still need product tests.
 
+[operations]: https://github.com/dearlordylord/5e-quint/blob/cca073788/packages/battle-runtime/src/battle-runtime-transaction.ts#L397-L414
 [touch-test]: https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts#L1324-L1487
 [paid-cast]: https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-reducer/spells-resolve.ts#L708-L724
 [bedr]: https://github.com/dearlordylord/5e-quint/blob/master/docs/design/battle-execution/README.md
