@@ -171,7 +171,7 @@ describe("Character Sheet spell projection", () => {
     );
     expect(projection.tag).toBe("readable");
     if (projection.tag !== "readable") return;
-    const material = projection.value.mechanics.components.material;
+    const material = projection.value.projection.mechanics.components.material;
     expect(material.kind).toBe("present");
     if (material.kind !== "present") return;
     expect(material.costGp).toEqual(Option.some(500));
