@@ -125,6 +125,7 @@ export default defineConfig({
       files: ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"],
       rules: {
         "standard-policy/double-assertion": "error",
+        "dnd/type-only-unused": "error",
         "dnd/asserted-membership": "error",
         "dnd/conditional-assignment": "error",
         "dnd/shared-fixed-values": "error",
@@ -171,6 +172,7 @@ export default defineConfig({
     {
       files: ["packages/app/src/**/*.ts", "packages/app/src/**/*.tsx"],
       rules: {
+        "dnd/type-only-unused": ["error", { argsIgnorePattern: "^_" }],
         "import/first": "error",
         "simple-import-sort/imports": "error",
         "simple-import-sort/exports": "error",
