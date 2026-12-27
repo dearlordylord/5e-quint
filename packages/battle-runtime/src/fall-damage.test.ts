@@ -1,7 +1,7 @@
 // Damage from a fall: the table reports the fall and what it deals, and the
 // creature takes it when it lands.
 import { describe, expect, test } from "vitest";
-import { Hp } from "@dnd/shared/types";
+import { Hp, damageAmount } from "@dnd/shared/types";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import {
@@ -23,6 +23,7 @@ import {
 import {
   answered,
   askedHole,
+  openedPlay,
   submitToBattle,
   tryAnswer,
 } from "./battle-play.test-support.ts";
@@ -220,12 +221,30 @@ describe("Damage from a fall", () => {
     const lowered = answered(asked, damageRollFillWithGroups(die, [[4]]));
     expect(lowered.pending).toBeNull();
     expect(creature(lowered.session.state, fighterId).hp).toBe(15);
+    // The spell lowers one damage a turn, so a second fall isn't asked about.
+    expect(
+      creature(landed(fallen(lowered.session, fighterId), 9), fighterId).hp,
+    ).toBe(6);
   });
 
   test("takes a familiar it drops to 0 Hit Points out of the battle", () => {
     const after = landed(fallen(againstFamiliar(), goblinId), 60);
     expect(after.combatants.has(goblinId)).toBe(false);
     expect(after.interruptStack).toEqual([]);
+  });
+
+  test("still lands a creature after the familiar that fell with it is gone", () => {
+    const falling = changed(againstFamiliar(), (state) => ({
+      ...state,
+      interruptStack: [fighterId, goblinId].map((targetId) => ({
+        kind: "fallDamageLanding" as const,
+        targetId,
+        reductionAmount: damageAmount(0),
+      })),
+    }));
+    const first = lands(openedPlay(falling), 60);
+    expect(first.session.state.combatants.has(goblinId)).toBe(false);
+    expect(creature(landed(first, 7), fighterId).hp).toBe(13);
   });
 
   test("is halved by Resistance to Bludgeoning, down to no damage and no Prone", () => {
@@ -241,9 +260,10 @@ describe("Damage from a fall", () => {
   test("hurts a creature immune to the Prone condition without giving it", () => {
     const session = battle({}, "stat_block_air_elemental");
     expect(loses(session, goblinId, 10)).toBe(5);
-    expect(isProne(landed(fallen(session, goblinId), 10), goblinId)).toBe(
-      false,
-    );
+    const after = landed(fallen(session, goblinId), 10);
+    expect(
+      hasCondition(creature(after, goblinId).standaloneConditions, "prone"),
+    ).toBe(false);
   });
 
   test.each([
@@ -334,6 +354,13 @@ describe("Damage from a fall", () => {
         tag: "invalid",
         resolution: { reason: "invalidFill" },
       });
+    // rules-glossary.md:800: "to a maximum of 20d6".
+    const asked = askedHole(open, "fallDamageLanding");
+    expect(tryAnswer(open, rawFallDamageFill(asked, 121))).toMatchObject({
+      tag: "refused",
+      message: "A fall deals at most 20d6 damage, which is 120.",
+    });
+    expect(tryAnswer(open, rawFallDamageFill(asked, 120)).tag).toBe("accepted");
     expect(tryAnswer(open, wrong)).toMatchObject({
       tag: "refused",
       reason: "invalidFill",

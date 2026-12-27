@@ -369,6 +369,9 @@ function discoverStandaloneFrameAct(
         },
         initialHoles: [fallDamageLandingHole(frame.targetId)],
       },
+      // A fall can take the two of a Warding Bond too far apart, which ends the
+      // spell before they share the damage of the landing.
+      ...linkedDefenseResistanceDamageShareSeparationActs(state, actorId),
     ];
   }
   if (frame?.kind === "grantedFlightEndFallCleanup") {

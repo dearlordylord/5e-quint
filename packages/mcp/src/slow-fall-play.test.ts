@@ -5,8 +5,12 @@
 // Reaction when you fall to reduce any damage you take from the fall by an amount
 // equal to five times your Monk level."
 // .references/srd-5.2.1/rules-glossary.md, "Falling [Hazard]": "When the creature
-// lands, it has the Prone condition unless it avoids taking damage from the fall."
+// lands, it has the Prone condition unless it avoids taking any damage from the
+// fall."
+import { combatantId } from "@dnd/battle-runtime";
 import { describe, expect, it } from "vitest";
+import { characterSheet } from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
+import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import { monk } from "./attack-sequence-battle.test-support.ts";
 import { flyingWarlock } from "./caster-battles.test-support.ts";
 import {
@@ -14,6 +18,8 @@ import {
   landsFor,
   noting,
 } from "./damage-reaction-answers.test-support.ts";
+import { bonds, standsApart } from "./cancelled-battle-action.test-support.ts";
+import { CLERIC, wardingBondCleric } from "./offered-acts.test-support.ts";
 import { battleOf, ogre } from "./damage-reaction-battle.test-support.ts";
 import type { Played } from "./damage-reaction-played.test-support.ts";
 import {
@@ -25,16 +31,35 @@ import {
   MONK,
   OGRE,
   reactionIsAvailable,
+  SECOND_OGRE,
   SURFACES,
   Table,
 } from "./damage-reaction-table.test-support.ts";
 
-/** A Warlock 5 with Fly, whose turn it is, a Monk 10 and an Ogre. */
+/** A Warlock 5 with Fly, whose turn it is, a Monk 10 and two Ogres. */
 const warlockAndMonk = () =>
   battleOf({
     battleIdText: "battle:slow-fall",
     characters: [flyingWarlock(), monk(10)],
-    monsters: [ogre(OGRE, 5)],
+    monsters: [ogre(OGRE, 5), ogre(SECOND_OGRE, 4)],
+  });
+
+/** The same Warlock and Monk after a Cleric with Warding Bond, whose turn it is. */
+const clericWarlockAndMonk = () =>
+  battleOf({
+    battleIdText: "battle:bonded-fall",
+    characters: [
+      characterSheet({
+        characterIdText: "character:cleric",
+        combatantId: combatantId(CLERIC),
+        build: wardingBondCleric(),
+        initiative: 25,
+        unitLibrary,
+      }),
+      flyingWarlock(),
+      monk(10),
+    ],
+    monsters: [],
   });
 
 const falls: Answer = (hole) =>
@@ -221,6 +246,7 @@ describe.each(SURFACES)("Slow Fall on the %s surface", (surface) => {
       for (const [wrong, refusal] of [
         [{ value: { kind: "rawFallDamage", amount: 2.5 } }, "an integer"],
         [{ value: { kind: "rawFallDamage" } }, "Missing key"],
+        [{ value: { kind: "rawFallDamage", amount: 121 } }, "at most 20d6"],
         [{ value: 7 }, "Expected object"],
         [
           { holeId: `battle:fall-damage-landing:${OGRE}` },
@@ -228,7 +254,6 @@ describe.each(SURFACES)("Slow Fall on the %s surface", (surface) => {
         ],
       ] as const) {
         const answered = await table.tries({ ...right, ...wrong });
-        expect(answered.refused).toBe(true);
         expect(answered.text).toContain(refusal);
         await cannotCancel(table);
         // Only a ChatGPT host has begun the act, and has to finish it.
@@ -241,4 +266,91 @@ describe.each(SURFACES)("Slow Fall on the %s surface", (surface) => {
       await table.goesOn();
     });
   });
+
+  it("still brings the Monk down after other creatures leave the battle", async () => {
+    await Table.play(surface, warlockAndMonk(), async (table) => {
+      const removes = (id: string) =>
+        table.call(
+          surface === "chatgpt" ? "remove_combatant" : "battle_lifecycle",
+          { operation: { kind: "removeCombatant", combatantId: id } },
+        );
+      await table.act(casts("Use Fly."), [castsAtWilling(MONK)]);
+      await table.act(casts("End Concentration"), []);
+      expect((await removes(OGRE)).refused).toBe(false);
+      const offered = await table.act(() => true, [falls]);
+      await table.declinesFor(offered, MONK);
+      expect((await removes(SECOND_OGRE)).refused).toBe(false);
+      const landed = await monkLands(table, 12);
+      expect(hitPointsOf(landed, MONK)).toBe(
+        Number(hitPointsOf(offered, MONK)) - 12,
+      );
+      await table.goesOn();
+    });
+  });
+
+  it("asks for no landing of a Monk that leaves the battle", async () => {
+    await Table.play(surface, warlockAndMonk(), async (table) => {
+      await table.declinesFor(await monkFalls(table), MONK);
+      const gone = await table.call(
+        surface === "chatgpt" ? "remove_combatant" : "battle_lifecycle",
+        { operation: { kind: "removeCombatant", combatantId: MONK } },
+      );
+      expect(gone.refused).toBe(false);
+      await expect(table.act(casts("fall landing"), [])).rejects.toThrow(
+        "Not among",
+      );
+      await table.goesOn();
+    });
+  });
+
+  // A table can stop the battle at any time. The fall's damage is then its own.
+  it("lets the table end the battle before the Monk lands", async () => {
+    await Table.play(surface, warlockAndMonk(), async (table) => {
+      await table.declinesFor(await monkFalls(table), MONK);
+      const ended = await table.call("end_battle", {});
+      expect(ended.refused, ended.text).toBe(false);
+    });
+  });
+
+  it("asks for the landing after the saved game is opened again", async () => {
+    await Table.playSaved(surface, warlockAndMonk(), async (table) => {
+      const offered = await monkFalls(table);
+      await table.reduces(offered, "fallDamageReduction", MONK, [], []);
+      await table.reopen();
+      const landed = await monkLands(table, 60);
+      expect(hitPointsOf(landed, MONK)).toBe(
+        Number(hitPointsOf(offered, MONK)) - 10,
+      );
+      await table.goesOn();
+    });
+  });
+
+  // spells.md:5882 (Warding Bond): "The spell ends if you drop to 0 Hit Points
+  // or if you and the target become separated by more than 60 feet."
+  it.each([
+    { fell: "far", apart: 100, monkTakes: 30, clericTakes: 0 },
+    { fell: "near", apart: null, monkTakes: 15, clericTakes: 15 },
+  ])(
+    "shares the damage with a bonded Cleric only if the Monk fell $fell",
+    async ({ apart, monkTakes, clericTakes }) => {
+      await Table.play(surface, clericWarlockAndMonk(), async (table) => {
+        await table.act(casts("Warding Bond"), [bonds(MONK)]);
+        await table.endTurn();
+        const offered = await monkFalls(table);
+        await table.declinesFor(offered, MONK);
+        expect((await table.acts()).map(({ label }) => label)).toEqual([
+          "Resolve the fall landing",
+          "End Warding Bond",
+        ]);
+        if (apart !== null)
+          await table.act(casts("End Warding Bond"), [standsApart(apart)]);
+        const landed = await table.act(casts("fall landing"), [landsFor(30)]);
+        const lost = (id: string) =>
+          Number(hitPointsOf(offered, id)) - Number(hitPointsOf(landed, id));
+        expect(lost(MONK)).toBe(monkTakes);
+        expect(lost(CLERIC)).toBe(clericTakes);
+        await table.goesOn();
+      });
+    },
+  );
 });

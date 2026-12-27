@@ -34,11 +34,10 @@ import type { CombatantId } from "../identity.ts";
 import { appliedDamage } from "./applied-damage.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
 import {
-  applyAvailableSpellDamageReduction,
+  applySpellDamageReductionFromRolls,
   damageAmountByTypeEntriesToMap,
   damageTakenByTarget,
   type DamageTaken,
-  spellDamageReductionRollForTarget,
 } from "./damage-helpers.ts";
 import {
   fillsAnswerDistinctHoles,
@@ -426,6 +425,9 @@ export function spellMitigatedFallLandingActs(
     }));
 }
 
+/** RAW: .references/srd-5.2.1/rules-glossary.md:800, "to a maximum of 20d6". */
+const GREATEST_FALL_DAMAGE = 20 * 6;
+
 export function resolveFallDamageLandingSubject(input: {
   readonly state: BattleState;
   readonly subject: Extract<
@@ -454,6 +456,12 @@ export function resolveFallDamageLandingSubject(input: {
     return fills.length === 0
       ? needsHolesResult(state, subject, [hole])
       : invalidResult(state, "invalidFill", "Supply the current fall damage.");
+  if (Number(fill.value.amount) > GREATEST_FALL_DAMAGE)
+    return invalidResult(
+      state,
+      "invalidFill",
+      `A fall deals at most 20d6 damage, which is ${GREATEST_FALL_DAMAGE}.`,
+    );
   return resolveFallDamage({ state, subject, frame, fills, landing: fill });
 }
 
@@ -485,7 +493,7 @@ type FallDamageTaken = DamageTaken & {
 function resolveFallDamage(input: FallDamageInput): BattleResolutionResult {
   const { state, subject, fills, landing } = input;
   const target = state.combatants.get(subject.targetId);
-  /* v8 ignore start -- @preserve -- the frame is only left for a creature in the battle, and holds every other act off until it lands. */
+  /* v8 ignore start -- @preserve -- the frame is only left for a creature in the battle, and goes when that creature does. */
   if (target === undefined)
     return invalidResult(
       state,
@@ -533,16 +541,12 @@ function fallDamageTaken(
       ),
     },
   ]);
-  const reductionRoll = spellDamageReductionRollForTarget(
-    fillsOfKind(fills, "rolledDice"),
-    target,
-    damage,
-  );
-  const reduced = applyAvailableSpellDamageReduction(
-    target,
-    damage,
-    reductionRoll,
-  );
+  const { roll: reductionRoll, result: reduced } =
+    applySpellDamageReductionFromRolls(
+      target,
+      damage,
+      fillsOfKind(fills, "rolledDice"),
+    );
   if (reduced.tag === "needsHoles")
     return {
       tag: "result",

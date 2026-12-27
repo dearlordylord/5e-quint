@@ -7,7 +7,10 @@
   Bludgeoning damage: Temporary Hit Points, Resistance, Immunity, the saving
   throw to keep Concentration, dropping to 0 Hit Points and Death Saving Throw
   failures all apply. A creature that takes damage lands Prone, unless it is
-  immune to that condition.
+  immune to that condition. The landing refuses more than 120, the most that
+  20d6 deals. While it is owed, the table can still end a Warding Bond that the
+  fall stretched too far, and a creature that leaves the battle doesn't cancel
+  the falls of the others.
 - Breaking: every reported fall asks for its landing. After `creatureFalls`, or a
   granted flight that ends with `cannotStopFall`, the only act is
   `resolveFallDamageLanding`, with the hole `fallDamageLanding` for the damage the
@@ -17,6 +20,9 @@
   checkpoint has `fallDamageReductionAmount` in place of `landingMitigations`, and
   the function `resolveFallDamageLanding` and the type
   `BattleFallDamageLandingResult` are gone: answer the act.
+  `fallLanding.effectiveFallDamage` is what the creature took, after Resistance
+  too, and is already off its Hit Points: a host that took it off itself has to
+  stop.
 - Changed: a `triggeredUseDecision` after a hit names its spell or feature in
   `label`, and what a casting of the spell costs: "Use Sneak Attack with this
   hit's damage roll", "Use Divine Smite (Level 2 Spell Slot) with this hit's

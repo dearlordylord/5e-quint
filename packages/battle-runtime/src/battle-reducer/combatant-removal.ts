@@ -30,6 +30,7 @@ import {
   deathTimeAfterRemoval,
 } from "./creature-death.ts";
 import { battleStateInitIssue } from "./domain-helpers.ts";
+import { isTableFallResolutionFrame } from "./battle-snapshot.ts";
 import { emanationAuraMembersEntry } from "./emanation-aura.ts";
 import { resetBattleTurnResources } from "./turn-resource-reset.ts";
 
@@ -186,11 +187,12 @@ export function removeCombatantsFromBattle(input: {
               entry.memberIds.filter((id) => !removeIds.has(id)),
             ),
       ),
-      // Open procedures end, but damage due for a hit is still dealt.
-      interruptStack: input.state.interruptStack.filter(
-        (frame) =>
-          frame.kind === "meleeHitRetaliatoryDamage" &&
-          retaliatesBetweenRemaining(frame),
+      // Open procedures end, but damage due for a hit is still dealt, and a
+      // creature that falls still lands.
+      interruptStack: input.state.interruptStack.filter((frame) =>
+        frame.kind === "meleeHitRetaliatoryDamage"
+          ? retaliatesBetweenRemaining(frame)
+          : isTableFallResolutionFrame(frame) && !removeIds.has(frame.targetId),
       ),
       pendingMeleeHitRetaliatoryDamage:
         input.state.pendingMeleeHitRetaliatoryDamage.filter(

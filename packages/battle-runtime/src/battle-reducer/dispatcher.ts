@@ -1008,6 +1008,16 @@ function resolveFallInterruptCheckpointWork(
   ) {
     return resolveFallDamageLandingSubject({ state, subject, fills, frame });
   }
+  if (
+    subject.tag === "runtimeCommand" &&
+    subject.command === "linkedDefenseResistanceDamageShareSeparation"
+  ) {
+    return resolveLinkedDefenseResistanceDamageShareSeparationCommand({
+      state,
+      subject,
+      fills,
+    });
+  }
   return invalidResult(
     state,
     "staleSubject",

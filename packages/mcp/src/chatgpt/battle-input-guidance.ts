@@ -33,7 +33,10 @@ import {
   requestedGrappleOutcomeValue,
   requestedSavingThrowValue,
 } from "./battle-saving-throw-input-schema.ts";
-import { GRANTED_FLIGHT_END_INSTRUCTION } from "../battle-table-fact-instructions.ts";
+import {
+  FALL_DAMAGE_LANDING_INSTRUCTION,
+  GRANTED_FLIGHT_END_INSTRUCTION,
+} from "../battle-table-fact-instructions.ts";
 import { battleAreaInputInstructions } from "./battle-area-input-instructions.ts";
 import { d20RollModifierInstructions } from "./d20-roll-modifier-input-instructions.ts";
 import {
@@ -124,9 +127,7 @@ function contextualInputInstructions(
         ]),
     ...heroicInspirationDamageInstructions(hole),
     ...(hole.kind === "fallDamageLanding"
-      ? [
-          "Supply the raw fall damage the table rolled (1d6 for every 10 feet fallen, at most 20d6), or 0 for a shorter fall. Leave out Slow Fall, Resistance and the like: the battle applies them and takes the damage off the creature's Hit Points.",
-        ]
+      ? [FALL_DAMAGE_LANDING_INSTRUCTION]
       : []),
     ...(hole.kind === "grantedFlightEndDisposition"
       ? [GRANTED_FLIGHT_END_INSTRUCTION]
