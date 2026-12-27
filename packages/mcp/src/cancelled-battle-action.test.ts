@@ -63,12 +63,15 @@ const named =
   (act) =>
     act.label === label && !act.summary.startsWith("Ready");
 
-/**
- * The attack that drops the weapon first. It comes after the one that changes
- * no weapon and the one that stows it, under the same name.
- */
-const droppingFirst = (summary: string) => (): Match =>
-  nthOf(3, (act) => act.summary === summary);
+/** The attack explicitly drops the held Longsword before it begins. */
+const droppingFirst = (summary: string) => (): Match => {
+  const before = summary.startsWith("Take the Attack action")
+    ? "the attack"
+    : "the Unarmed Strike";
+  return (act) =>
+    act.summary ===
+    `${summary} Drop Longsword held in the main hand before ${before}.`;
+};
 
 /** The first, second, ... of the acts that match, which are named alike. */
 function nthOf(nth: number, match: Match): Match {

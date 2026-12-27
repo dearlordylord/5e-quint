@@ -240,7 +240,9 @@ describe.each(SURFACES)(
         await table.act(casts("Resistance"), wards(OGRE, "piercing"));
         await table.endTurn();
         await table.act(
-          ({ summary }) => summary === "Take the Attack action with Dagger.",
+          ({ summary }) =>
+            summary ===
+            "Take the Attack action with Dagger. Draw the carried Dagger and equip it in the main hand before the attack.",
           [
             attacksFrom(OGRE, 5),
             hits,
