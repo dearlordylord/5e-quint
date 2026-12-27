@@ -1,3 +1,4 @@
+import { spendConfiguredSpellCastResources } from "./spell-active-effect-resolution.ts";
 import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
 import { spellCastingTimeResourceForSpellCast } from "./spells-resolve-resources.ts";
 // Prepared-slot repeated-damage-allocation spell resolution extracted from spells-resolve.ts.
@@ -230,15 +231,9 @@ export function resolvePreparedSlotSpellAct(input: {
             state: input.input.state,
             snapshot: snapshotBattle(input.input.state),
           }
-        : spendSpellCastResources({
+        : spendConfiguredSpellCastResources({
+            resolution: input,
             state: input.input.state,
-            actorId: input.actorId,
-            invocation: input.invocation,
-            errorState: input.input.state,
-            ...optionalProperty(
-              "metamagicApplications",
-              input.metamagicApplications,
-            ),
           });
     }
 
@@ -834,16 +829,7 @@ function paidPreparedSlotSpell(
 ): ReturnType<typeof spendSpellCastResources> {
   return input.spendsCastResources === false
     ? { tag: "resolved", state: damaged, snapshot: snapshotBattle(damaged) }
-    : spendSpellCastResources({
-        state: damaged,
-        actorId: input.actorId,
-        invocation: input.invocation,
-        errorState: input.input.state,
-        ...optionalProperty(
-          "metamagicApplications",
-          input.metamagicApplications,
-        ),
-      });
+    : spendConfiguredSpellCastResources({ resolution: input, state: damaged });
 }
 
 function spellAllocationSpatialFacts(

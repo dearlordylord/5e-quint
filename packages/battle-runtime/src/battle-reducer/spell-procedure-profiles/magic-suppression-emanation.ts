@@ -1,4 +1,4 @@
-import { optionalProperty } from "../../optional-property.ts";
+import { spendConfiguredSpellCastResources } from "../spell-active-effect-resolution.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-magic-suppression-emanation
@@ -70,7 +70,6 @@ import { invalidResult } from "../result-helpers.ts";
 import { fillsBelongToSpellCastHoles } from "../fill-hole-protocol.ts";
 import { spellAreaChoiceHole } from "../spells-holes-fills.ts";
 import { spellAreaChoiceHoleId } from "../spells-targeting.ts";
-import { spendSpellCastResources } from "../spells-resolve-resources.ts";
 import { replaceTargetSpellActiveEffect } from "../active-effect-replacement.ts";
 import { discoverActionSpellAreaCastAct } from "../spell-area-cast-discovery.ts";
 import type {
@@ -908,12 +907,9 @@ function resolveMagicSuppressionEmanation(
   }
   /* v8 ignore stop -- @preserve */
 
-  const resourced = spendSpellCastResources({
+  const resourced = spendConfiguredSpellCastResources({
+    resolution: input,
     state: input.input.state,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    errorState: input.input.state,
-    ...optionalProperty("metamagicApplications", input.metamagicApplications),
   });
   if (resourced.tag === "invalid") {
     return resourced;

@@ -22,6 +22,7 @@ import {
 } from "./battle-play.test-support.ts";
 import { combatantConditions } from "./battle-reducer/combatant-conditions.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./battle-reducer/magic-suppression-membership.ts";
 import { SUBTLE_METAMAGIC_EFFECT_KIND } from "./battle-reducer/metamagic.ts";
 import { soundlessAreas } from "./battle-reducer/soundless-area.ts";
 import {
@@ -43,6 +44,7 @@ import {
 import { battleAreaId } from "./identity.ts";
 import { discoverBattleActs } from "./index.ts";
 import {
+  antimagicFieldFill,
   reportInsideArea,
   requireSettled,
   silenceBattle,
@@ -78,11 +80,13 @@ const SPELL_SLOTS = [
   { spellLevel: 2, count: LEVEL_TWO_SLOTS },
   { spellLevel: 3, count: 1 },
 ] as const;
+const ANTIMAGIC_FIELD = { spellId: "antimagic_field", slotLevel: 8 } as const;
 
 const driverSchema = {
   init: {},
   doCastSilence: { inside: mbtPickSchemas.unknown },
   doCastShatter: { keepsConcentration: mbtPickSchemas.bool },
+  doCastAntimagicField: { around: mbtPickSchemas.unknown },
   doReport: {
     areaCaster: mbtPickSchemas.stringLiteral(...CREATURES),
     inside: mbtPickSchemas.unknown,
@@ -105,6 +109,9 @@ function createSoundlessAreaDriver() {
       },
       doCastShatter: ({ keepsConcentration }) => {
         play = afterShatter(play, keepsConcentration);
+      },
+      doCastAntimagicField: ({ around }) => {
+        play = afterAntimagicField(play, creatures(around));
       },
       doReport: ({ areaCaster, inside }) => {
         play = afterReport(play, areaCaster, creatures(inside));
@@ -130,10 +137,15 @@ const openedBattle = (): BattlePlay =>
       targetHp: HIT_POINTS,
       targetMaxHp: HIT_POINTS,
       targetSpellcasting: wizardSpellcasting({
-        preparedSpells: [silenceSpellId, ...SPELL_IDS].map((id) =>
-          spellRecord(id),
-        ),
-        spellSlots: SPELL_SLOTS,
+        preparedSpells: [
+          silenceSpellId,
+          ...SPELL_IDS,
+          ANTIMAGIC_FIELD.spellId,
+        ].map((id) => spellRecord(id)),
+        spellSlots: [
+          ...SPELL_SLOTS,
+          { spellLevel: ANTIMAGIC_FIELD.slotLevel, count: 1 },
+        ],
       }),
     }),
   );
@@ -212,6 +224,21 @@ function afterShatter(
       );
 }
 
+function afterAntimagicField(
+  play: BattlePlay,
+  around: readonly Creature[],
+): BattlePlay {
+  const { session } = play;
+  const asked = begun(play, spellAct({ session, ...ANTIMAGIC_FIELD }));
+  return answered(
+    asked,
+    antimagicFieldFill(
+      askedHole(asked, "spellAreaChoice"),
+      around.map((creature) => CREATURE_IDS[creature]),
+    ),
+  );
+}
+
 function afterReport(
   play: BattlePlay,
   areaCaster: Creature,
@@ -238,6 +265,7 @@ type Projection = {
     readonly inside: readonly Creature[];
     readonly roundsLeft: number;
   }[];
+  readonly inAntimagic: readonly Creature[];
   readonly acting: Creature;
   readonly deafened: readonly Creature[];
   readonly hitPoints: readonly number[];
@@ -257,6 +285,12 @@ function projection(play: BattlePlay): Projection {
         roundsLeft: Number(area.expiresAt.durationTicks),
       }))
       .sort(byCaster),
+    inAntimagic: CREATURES.filter((creature) =>
+      combatantInsideActiveMagicSuppressionEmanation(
+        state,
+        CREATURE_IDS[creature],
+      ),
+    ),
     acting: acting(play),
     deafened: CREATURES.filter((creature) =>
       hasCondition(
@@ -328,6 +362,7 @@ function quintProjection(raw: unknown): Projection {
         };
       })
       .sort(byCaster),
+    inAntimagic: creatures(quintField(state, "qInAntimagic")),
     acting: stringLiteralField(state, "qActing", CREATURES),
     deafened: creatures(quintField(state, "qDeafened")),
     hitPoints: perCreature("qHitPoints"),

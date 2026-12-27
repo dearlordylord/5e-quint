@@ -17,6 +17,7 @@ import { withState } from "./confusion.test-support.ts";
 import { battleAreaId, type CombatantId } from "./identity.ts";
 import type {
   BattleFill,
+  BattleHole,
   BattleRuntimeSession,
   BattleRuntimeTransactionResult,
   BattleState,
@@ -81,6 +82,17 @@ export function subtleSorcerer(sorceryPoints: number): SpellBattleInput {
       ],
     },
   };
+}
+
+export function sorceryPointsLeft(
+  state: BattleState,
+  sorcererId: CombatantId,
+): number | undefined {
+  const { origin } = requireCombatant(state, sorcererId);
+  if (origin.kind !== "character") return undefined;
+  return origin.resources.flatMap((resource) =>
+    "pointsRemaining" in resource ? [Number(resource.pointsRemaining)] : [],
+  )[0];
 }
 
 /** The battle at the next start of this creature's turn. */
@@ -181,6 +193,25 @@ export function silencedBy(
     ],
   }).state;
 }
+
+/** The aura around its caster, with these other creatures in it. */
+export const antimagicFieldFill = (
+  { holeId }: Pick<BattleHole, "holeId">,
+  nonOriginCombatantIds: readonly CombatantId[],
+): BattleFill => ({
+  kind: "spellAreaChoice",
+  holeId,
+  value: {
+    kind: "magicSuppressionSelfEmanation",
+    areaId: battleAreaId("antimagic-field"),
+    auraMembership: {
+      kind: "magicSuppressionEmanationMembership",
+      originIncluded: true,
+      nonOriginCombatantIds,
+    },
+    affectedOngoingSpellEffects: [],
+  },
+});
 
 export function onlySilence(state: BattleState) {
   const [area, ...others] = soundlessAreas(state);

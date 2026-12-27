@@ -21,7 +21,7 @@ import {
   withSpellAttackRiderDamageRollAbilityModifierOptions,
 } from "./spell-attack-rider-damage-roll-ability-modifier.ts";
 import { spellAttackHasSiphoningRepeat } from "../creature-spell-procedure.ts";
-import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import { spendSpellCastAction } from "./spellcasting-action-cost.ts";
 import { longCastingCompletionResource } from "./long-casting-lifecycle.ts";
 import { Option } from "effect";

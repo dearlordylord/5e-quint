@@ -77,7 +77,7 @@ import { attackTargetHole } from "../hole-helpers.ts";
 import { needsHolesResult } from "../needs-holes-result.ts";
 import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "../battle-runtime-protocol.ts";
 import { invalidResult } from "../result-helpers.ts";
-import { spendSpellCastResources } from "../spells-resolve-resources.ts";
+import { spendConfiguredSpellCastResources } from "../spell-active-effect-resolution.ts";
 import type {
   SpellAdmissionContext,
   SpellProcedureDeclaration,
@@ -1072,22 +1072,16 @@ function resolveSpellHostedWeaponAttack(
     },
     attack,
     (state, actorId, acceptedAttack, timing) =>
-      spendSpellCastResources({
+      spendConfiguredSpellCastResources({
+        resolution: input,
         state:
           timing.kind === "acceptedAttack"
             ? spendAmmunitionForAcceptedAttack({
                 state,
                 actorId,
                 attack: acceptedAttack,
-                ...optionalProperty(
-                  "metamagicApplications",
-                  input.metamagicApplications,
-                ),
               })
             : state,
-        actorId,
-        invocation: input.invocation,
-        errorState: input.input.state,
         startConcentration: false,
       }),
   );

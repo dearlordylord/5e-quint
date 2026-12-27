@@ -7,7 +7,7 @@ import type {
 } from "../battle-state-execution.ts";
 import type { BattleAreaId, CombatantId } from "../identity.ts";
 
-export type ActiveMagicSuppressionEmanationMembership = {
+type ActiveMagicSuppressionEmanationMembership = {
   readonly areaId: BattleAreaId;
   readonly sourceCombatantId: CombatantId;
   readonly membership: BattleMagicSuppressionEmanationMembership;

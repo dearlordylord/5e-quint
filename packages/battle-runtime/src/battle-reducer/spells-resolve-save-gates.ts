@@ -1,6 +1,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-failed-save-hit-point-maximum-decrease
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
+import { spendConfiguredSpellCastResources } from "./spell-active-effect-resolution.ts";
 import type {
   HitPointMaximumDecrease,
   SpellFailedSavePostDamageRider,
@@ -1257,13 +1258,10 @@ export function resolveAbilityD20TestRollModeSaveGateSpellAct(input: {
   if (saveFailedReactionWindow !== null) {
     return saveFailedReactionWindow;
   }
-  const resourced = spendSpellCastResources({
+  const resourced = spendConfiguredSpellCastResources({
+    resolution: input,
     state: input.input.state,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    errorState: input.input.state,
     startConcentration: true,
-    ...optionalProperty("metamagicApplications", input.metamagicApplications),
   });
   if (resourced.tag === "invalid") {
     return resourced;

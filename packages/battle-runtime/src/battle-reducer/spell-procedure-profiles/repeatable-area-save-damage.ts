@@ -21,7 +21,6 @@
 //   - UBIQUITOUS_LANGUAGE.md: Magic Action, Concentration, Spell Slot,
 //     Saving Throw, Spell Save DC, Area of Effect.
 
-import { optionalProperty } from "../../optional-property.ts";
 import { PositiveInteger, type MovementFeet } from "@dnd/shared/types";
 import type { DcSource, SpellMechanics } from "@dnd/surface/surface/types";
 import { Schema } from "effect";
@@ -66,7 +65,7 @@ import {
   type BoundGrantedAreaSaveDamageActionEffect,
 } from "../spell-modifier-binding.ts";
 import { applyGrantedAreaSaveDamageActionSpellEffect } from "../spells-active-effects.ts";
-import { spendSpellCastResources } from "../spells-resolve-resources.ts";
+import { spendConfiguredSpellCastResources } from "../spell-active-effect-resolution.ts";
 import { spellAreaChoiceHole } from "../spells-targeting.ts";
 import {
   DcSourceSchema,
@@ -580,7 +579,8 @@ function resolveRepeatableAreaSaveDamage(
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;
   }
-  const cast = spendSpellCastResources({
+  const cast = spendConfiguredSpellCastResources({
+    resolution: input,
     state: applyGrantedAreaSaveDamageActionSpellEffect(
       breakBattleConcentration(state, input.actorId),
       input.actorId,
@@ -590,10 +590,6 @@ function resolveRepeatableAreaSaveDamage(
       input.input.subject.procedureRef,
       areaChoice.areaId,
     ),
-    actorId: input.actorId,
-    invocation: input.invocation,
-    errorState: state,
-    ...optionalProperty("metamagicApplications", input.metamagicApplications),
   });
   if (cast.tag === "invalid") return cast;
   const effect = castGrantedStrikeEffect(

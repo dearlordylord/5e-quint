@@ -72296,7 +72296,7 @@
           "none of those creatures can cast a spell with a Verbal component, as a Magic action, Bonus Action or Reaction or over a longer casting time",
           "a Magic action casting with Subtle Spell, a spell without a Verbal component, a readied spell's release and later uses of a running spell still work inside",
           "the table's report of who is inside, on any creature's turn",
-          "the area ends with its caster's Concentration or Dispel Magic, and Antimagic Field suppresses it"
+          "the area ends with its caster's Concentration or Dispel Magic, and a creature in an Antimagic Field's aura is free of it while others stay in it"
         ],
         "tag": "profile-subset-supported"
       },

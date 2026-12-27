@@ -1,4 +1,4 @@
-import { optionalProperty } from "../../optional-property.ts";
+import { spendConfiguredSpellCastResources } from "../spell-active-effect-resolution.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 
@@ -43,7 +43,6 @@ import { needsHolesResult } from "../needs-holes-result.ts";
 import { invalidResult, resolutionFromStateResult } from "../result-helpers.ts";
 import { fillsBelongToSpellCastHoles } from "../fill-hole-protocol.ts";
 import { sameStringSet } from "../spells-execution-facts.ts";
-import { spendSpellCastResources } from "../spells-resolve-resources.ts";
 import {
   applyLinkedDefenseResistanceDamageShareSpellEffect,
   linkedDefenseResistanceDamageShareCastFactsAreSatisfied,
@@ -1211,12 +1210,9 @@ function resolveLinkedDefenseResistanceDamageShare(
     target.combatantId,
     input.invocation,
   );
-  const resourced = spendSpellCastResources({
+  const resourced = spendConfiguredSpellCastResources({
+    resolution: input,
     state: effected,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    errorState: input.input.state,
-    ...optionalProperty("metamagicApplications", input.metamagicApplications),
   });
   return resolutionFromStateResult(resourced);
 }

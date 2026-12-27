@@ -6,6 +6,7 @@ import { Hp } from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 import {
+  antimagicFieldFill,
   atNextTurnOf,
   castSilence,
   onlySilence,
@@ -14,6 +15,7 @@ import {
   silenceBattle,
   silenceFill,
   silencedBy,
+  sorceryPointsLeft,
   subtleSorcerer,
   withSilence,
 } from "./soundless-area.test-support.ts";
@@ -587,6 +589,44 @@ describe("Subtle Spell inside a soundless area", () => {
     expect(castsBlur(silenced, []).tag).toBe("settled");
   });
 
+  test("costs a Sorcery Point for a spell without a Verbal component too", () => {
+    const session = withSilence(
+      silenceBattle([], {
+        ...subtleSorcerer(1),
+        cantrips: [spellRecord("true_strike")],
+        attack: zeroAbilityWeaponAttack("weapon_dagger"),
+        casterWeaponProficiencies: [
+          { kind: "weapon_category", category: "simple" },
+        ],
+      }),
+      [spellCasterId],
+    );
+    const { state } = session;
+    const subject = {
+      ...spellAct({ session, spellId: "true_strike" }).subject,
+      metamagic: [{ effectKind: SUBTLE_METAMAGIC_EFFECT_KIND }] as const,
+    };
+    const asks = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({ state, subject, fills });
+    const damageType: BattleFill = {
+      kind: "damageTypeChoice",
+      holeId: requireResultHole(asks([]), "damageTypeChoice").holeId,
+      value: "radiant",
+    };
+    const target = attackTargetFill(
+      requireResultHole(asks([damageType]), "targetChoice"),
+      spellCasterId,
+      spellTargetId,
+    );
+    const miss = attackRollFill(
+      requireResultHole(asks([damageType, target]), "attackRoll"),
+      { total: 2, naturalD20: 1 },
+    );
+    const cast = requireResolved(asks([damageType, target, miss]));
+    expect(sorceryPointsLeft(state, spellCasterId)).toBe(1);
+    expect(sorceryPointsLeft(cast.state, spellCasterId)).toBe(0);
+  });
+
   test("needs a Sorcery Point", () => {
     const session = withSilence(
       silenceBattle(["command"], {
@@ -754,22 +794,10 @@ describe("other magic against a soundless area", () => {
           kind: "ordinarySubject",
           subject: act.subject,
           fills: [
-            {
-              kind: "spellAreaChoice",
-              holeId: requireHole(act.initialHoles, "spellAreaChoice").holeId,
-              value: {
-                kind: "magicSuppressionSelfEmanation",
-                areaId: battleAreaId("suppression"),
-                auraMembership: {
-                  kind: "magicSuppressionEmanationMembership",
-                  originIncluded: true,
-                  nonOriginCombatantIds: inAura.filter(
-                    (id) => id !== spellTargetId,
-                  ),
-                },
-                affectedOngoingSpellEffects: [],
-              },
-            },
+            antimagicFieldFill(
+              requireHole(act.initialHoles, "spellAreaChoice"),
+              inAura.filter((id) => id !== spellTargetId),
+            ),
           ],
         }),
       );

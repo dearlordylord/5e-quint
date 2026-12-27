@@ -22,19 +22,8 @@ import {
   spellInvocationIsSpellcasting,
   spellInvocationSpendsMagicAction,
 } from "./spell-turn-resources.ts";
-import {
-  activeMagicSuppressionEmanationMemberships,
-  combatantInsideActiveMagicSuppressionEmanation,
-  magicSuppressionEmanationMembershipIncludesCombatant,
-} from "./magic-suppression-membership.ts";
+import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-membership.ts";
 import { boundPersistentAreaSaveDamageEffectForArea } from "./persistent-area-save-damage-binding.ts";
-
-export {
-  activeMagicSuppressionEmanationMemberships,
-  combatantInsideActiveMagicSuppressionEmanation,
-  magicSuppressionEmanationMembershipIncludesCombatant,
-};
-export type { ActiveMagicSuppressionEmanationMembership } from "./magic-suppression-membership.ts";
 
 type MagicSuppressionInterdictionKind = "spellcasting" | "magicAction";
 type MagicSuppressionSubjectInterdiction = {

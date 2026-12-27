@@ -1,3 +1,4 @@
+import { spendConfiguredSpellCastResources } from "./spell-active-effect-resolution.ts";
 import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
 import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import { spellDamageApplication } from "./spells-damage-fills.ts";
@@ -148,7 +149,6 @@ import {
 import {
   isSpellAccessResource,
   spendSpellAccessResource,
-  spendSpellCastResources,
 } from "./spells-resolve-resources.ts";
 import { resolveChainedSpellAttackDamageAct } from "./spells-resolve-chained.ts";
 import { resolveStoredGlyphAttackBurstSaveDamageSpellRelease } from "./spells-resolve-attack-burst.ts";
@@ -382,12 +382,9 @@ export function resolveMovableLightCastSpellAct(input: {
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;
   }
-  const resourced = spendSpellCastResources({
+  const resourced = spendConfiguredSpellCastResources({
+    resolution: input,
     state: input.input.state,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    errorState: input.input.state,
-    ...optionalProperty("metamagicApplications", input.metamagicApplications),
   });
   /* v8 ignore start -- @preserve -- Defensive internal guard: dispatcher admission proves this cantrip's Magic Action, and spell-cast interrupt replay cannot spend the caster's Action before this synchronous commit. */
   if (resourced.tag === "invalid") return resourced;
