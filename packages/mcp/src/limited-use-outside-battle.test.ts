@@ -121,7 +121,7 @@ describe.each(SURFACES)("a limited use on the %s surface", (surface) => {
 
       // The Goblin hits the Wizard, who casts Shield as a Reaction.
       const scimitar = await table.openAct(
-        "Take the Attack action with Scimitar.",
+        "Take the Attack action with Scimitar (roll damage, roll damage).",
       );
       await scimitar.answer(attackTargetFill(scimitar.subject, "wizard"));
       const hit = await scimitar.answer(attackRollFill(14, 10));

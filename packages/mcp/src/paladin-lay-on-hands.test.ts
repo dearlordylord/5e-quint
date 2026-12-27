@@ -167,7 +167,7 @@ const layOnHands = ({ label }: typeof ActSchema.Type) =>
   label === "Lay On Hands";
 
 const bite = ({ summary }: typeof ActSchema.Type) =>
-  summary === "Take the Attack action with Bite.";
+  summary === "Take the Attack action with Bite (roll damage).";
 
 const walksAway =
   (provokedOpportunityAttacks: readonly Json[]): Answer =>

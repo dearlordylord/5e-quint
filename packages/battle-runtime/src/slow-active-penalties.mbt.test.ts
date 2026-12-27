@@ -1493,7 +1493,12 @@ function makeTargetAttack(
   if (state.lastResult !== "targetTurn") {
     return state;
   }
-  const act = actionAct(state.battle, spellTargetId, "attack", "Club");
+  const act = actionAct(
+    state.battle,
+    spellTargetId,
+    "attack",
+    "Take the Attack action with Club.",
+  );
   const targetHole = requireResultHole(
     resolveBattleSubject({
       state: state.battle.state,
@@ -1571,7 +1576,7 @@ function resolveChosenSlowedStatBlockMultiattackDispatch(
     state.battle,
     slowMultiattackTargetId,
     "attack",
-    "Shortbow",
+    "Take the Attack action with Shortbow (roll damage, roll damage).",
   );
   const targetHole = requireResultHole(
     resolveBattleSubject({
@@ -2152,7 +2157,7 @@ function actionAct(
     AvailableBattleAct["subject"],
     { readonly tag: "action" }
   >["action"],
-  attackName?: string,
+  expectedAttackSummary?: string,
 ): AvailableBattleAct & {
   readonly subject: Extract<
     AvailableBattleAct["subject"],
@@ -2171,8 +2176,8 @@ function actionAct(
       candidate.subject.tag === "action" &&
       candidate.subject.actorId === actorId &&
       candidate.subject.action === action &&
-      (attackName === undefined ||
-        candidate.summary === `Take the Attack action with ${attackName}.`),
+      (expectedAttackSummary === undefined ||
+        candidate.summary === expectedAttackSummary),
   );
   if (act === undefined) {
     throw new Error(`Expected ${action} act for ${actorId}.`);

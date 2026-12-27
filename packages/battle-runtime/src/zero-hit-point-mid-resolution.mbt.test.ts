@@ -28,10 +28,6 @@ import {
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
-  BATTLE_WITHOUT_AURAS,
-  combatantConditions,
-} from "./battle-reducer/combatant-conditions.ts";
-import {
   answered,
   askedHole,
   begun,
@@ -45,6 +41,11 @@ import {
   deathSavingThrowFill,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import {
+  hitPointState,
+  quintHitPointState,
+  type HitPointState,
+} from "./hit-point-state.test-support.ts";
 import {
   battleReducerStartRouteEvent,
   combatantId,
@@ -326,15 +327,6 @@ const unexpectedQuestion = (holes: readonly BattleHole[]) =>
 
 type RollMode = "advantage" | "disadvantage" | "normal";
 
-type CreatureProjection = {
-  readonly hitPoints: number;
-  readonly unconscious: boolean;
-  readonly deathSaves:
-    | "stable"
-    | "dead"
-    | { readonly successes: number; readonly failures: number };
-};
-
 type Projection =
   | { readonly question: "attackRoll"; readonly rollMode: RollMode }
   | { readonly question: "concentrationSavingThrow"; readonly dc: number }
@@ -342,8 +334,8 @@ type Projection =
   | {
       readonly question: null;
       readonly acting: keyof typeof ACTOR_IDS;
-      readonly source: CreatureProjection;
-      readonly ally: CreatureProjection;
+      readonly source: HitPointState;
+      readonly ally: HitPointState;
       readonly sourceConcentrating: boolean;
       readonly allyArmorClassBonuses: readonly number[];
       readonly shieldOffered: boolean;
@@ -375,8 +367,8 @@ function projection(play: Play): Projection {
   return {
     question: null,
     acting,
-    source: creatureProjection(play, "source"),
-    ally: creatureProjection(play, "ally"),
+    source: hitPointState(requireCombatant(state, sourceId)),
+    ally: hitPointState(requireCombatant(state, allyId)),
     sourceConcentrating:
       requireCombatant(state, sourceId).concentration !== null,
     allyArmorClassBonuses: requireCombatant(
@@ -387,29 +379,6 @@ function projection(play: Play): Projection {
     ),
     shieldOffered: shieldAct(play) !== undefined,
     turnToStart: commandAct(play.battle, "startTurn") !== undefined,
-  };
-}
-
-function creatureProjection(
-  { battle: { session } }: Play,
-  target: Target,
-): CreatureProjection {
-  const creature = requireCombatant(session.state, TARGET_IDS[target]);
-  const { zeroHpLifecycle } = creature;
-  if (zeroHpLifecycle.policy !== "usesDeathSavingThrows")
-    throw new Error("Expected a creature that makes Death Saving Throws.");
-  const { deathSaves } = zeroHpLifecycle;
-  return {
-    hitPoints: Number(creature.hp),
-    unconscious:
-      combatantConditions(BATTLE_WITHOUT_AURAS, creature).unconscious === true,
-    deathSaves:
-      deathSaves.tag === "dying"
-        ? {
-            successes: Number(deathSaves.deathSaves.successes),
-            failures: Number(deathSaves.deathSaves.failures),
-          }
-        : deathSaves.tag,
   };
 }
 
@@ -449,8 +418,8 @@ function quintProjection(raw: unknown): Projection {
       } as const,
       "acting creature",
     ),
-    source: quintCreature(quintRecordField(beams, "source")),
-    ally: quintCreature(quintRecordField(beams, "ally")),
+    source: quintHitPointState(quintRecordField(beams, "source")),
+    ally: quintHitPointState(quintRecordField(beams, "ally")),
     sourceConcentrating: booleanField(beams, "shieldUp"),
     allyArmorClassBonuses: quintList(
       state["qAllyArmorClassBonuses"],
@@ -479,32 +448,6 @@ function quintRollMode(beamAttackRoll: unknown): RollMode {
     "roll mode",
   );
 }
-
-function quintCreature(
-  creature: Readonly<Record<string, unknown>>,
-): CreatureProjection {
-  const vitals = quintRecordField(creature, "vitals");
-  const lifecycle = quintField(creature, "deathSavingThrows");
-  const tag = quintVariantTag(lifecycle, "deathSavingThrows");
-  return {
-    hitPoints: numberFromQuintInt(vitals["hitPoints"], "hitPoints"),
-    unconscious: booleanField(vitals, "unconscious"),
-    deathSaves:
-      tag === "Dying"
-        ? quintDeathSaves(quintStateRecord(quintVariantValue(lifecycle, tag)))
-        : quintVariantMappedValue(
-            lifecycle,
-            "deathSavingThrows",
-            { Stable: "stable", Dead: "dead" } as const,
-            "Death Saving Throws",
-          ),
-  };
-}
-
-const quintDeathSaves = (saves: Readonly<Record<string, unknown>>) => ({
-  successes: numberFromQuintInt(saves["successes"], "successes"),
-  failures: numberFromQuintInt(saves["failures"], "failures"),
-});
 
 const routeDriverSchema = {
   init: {},
