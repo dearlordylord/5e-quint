@@ -31,11 +31,30 @@ retain_resource_receipts() {
     cp -a -- "$directory" "$logs/resource/" || return $?
   done
 }
+# Only retain Cast directories created by this invocation, never older runs.
+cast_before=()
+for directory in "$fuzz/../.engine"/cast-*; do
+  [[ -d "$directory" ]] && cast_before+=("$directory")
+done
+retain_cast_receipts() {
+  local directory previous existed
+  for directory in "$fuzz/../.engine"/cast-*; do
+    [[ -d "$directory" ]] || continue
+    existed=false
+    for previous in "${cast_before[@]}"; do
+      [[ "$directory" != "$previous" ]] || existed=true
+    done
+    [[ "$existed" == false ]] || continue
+    mkdir -p "$logs/cast"
+    cp -a -- "$directory" "$logs/cast/" || return $?
+  done
+}
 printf 'step\texit\n' > "$summary"
 finish() {
   code=$?
   trap - EXIT
   retain_resource_receipts || { (( code != 0 )) || code=74; }
+  retain_cast_receipts || { (( code != 0 )) || code=74; }
   printf '%s\n' "$code" > "$logs/runner.exit"
   printf 'Controls runner exit %s%s; durable evidence: %s\n' "$code" "${reason:+; $reason}" "$logs"
   exit "$code"
@@ -46,6 +65,8 @@ trap 'exit 143' TERM
 run() {
   local name=$1 code=0
   shift
+  printf '%q ' "$@" > "$logs/$name.argv"
+  printf '\n' >> "$logs/$name.argv"
   printf 'START %s\n' "$name"
   if "$@" > "$logs/$name.log" 2>&1; then code=0; else code=$?; fi
   printf '%s\t%s\n' "$name" "$code" >> "$summary"
@@ -75,6 +96,8 @@ files=(
   resource-ledger.test.mjs
   resource-ledger-source-plants.test.mjs
   resource-engine.test.mjs
+  cast-ledger.test.mjs
+  cast-engine.test.mjs
 )
 for file in "${files[@]}"; do
   if [[ ! -s "$fuzz/$file" ]]; then
@@ -110,11 +133,22 @@ sha256sum "$REQUESTED_FACTS_ADAPTER" "$ORACLE_ENGINE" \
   "$repo/packages/battle-runtime/src/battle-reducer/unit-features.ts" \
   "$repo/packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts" \
   > "$logs/resource-inputs.sha256"
+sha256sum "$REQUESTED_FACTS_ADAPTER" "$ORACLE_ENGINE" \
+  "$repo/formal/lean-battle-core/oracle/adapters/engine-entry.ts" \
+  "$fuzz/accepted-ledgers.mjs" "$fuzz/cast-accepted.mjs" "$fuzz/cast-ledger.mjs" \
+  "$fuzz/cast-ledger.test.mjs" "$fuzz/cast-engine.test.mjs" \
+  "$fuzz/test-support/cast-engine-cases.mjs" \
+  "$fuzz/duel.mjs" "$fuzz/laws.mjs" "$fuzz/reaction-ledger.mjs" \
+  "$fuzz/resource-ledger.mjs" "$fuzz/duration-ledger.mjs" \
+  "$repo/packages/battle-runtime/src/battle-reducer/spells-resolve-resources.ts" \
+  > "$logs/cast-inputs.sha256"
 # A red check does not hide the ones after it: all of them run, and the last line names the red ones.
 red=()
 for file in "${files[@]}"; do
   name=${file%.test.mjs}
-  if ! run "$name" pnpm exec node "$fuzz/$file"; then
+  command=(pnpm exec node "$fuzz/$file")
+  [[ "$file" != cast-engine.test.mjs ]] || command+=(full)
+  if ! run "$name" "${command[@]}"; then
     red+=("$name")
   # Every control ends by saying what it checked. `node --test` would not notice an emptied file:
   # it counts a file without tests as one passed test.
