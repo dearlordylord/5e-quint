@@ -53,6 +53,12 @@ Stat Block records. The [identity boundary check](scripts/check-authored-id-disp
 rejects recognized identity selectors and owns its explicit exceptions;
 [battle runtime](packages/battle-runtime/README.md) owns execution boundaries.
 
+[Continuing an action after a Reaction](docs/design/battle-execution/README.md)
+records the investigation in #1349. It compares proposed ways to resume a
+procedure and identifies the choices still open. The current contract is in
+[ADR 0009](docs/adr/0009-battle-continuation-checkpoints-and-frontiers.md)
+and [ADR 0010](docs/adr/0010-battle-pending-procedures-derive-from-execution-requests.md).
+
 ## Spatial Modeling Frontier
 
 The caller supplies spatial observations and chooses geometry, targets, routes,
