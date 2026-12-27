@@ -170,6 +170,70 @@ function expectDistinctText(choices: ReturnType<typeof thrownChoices>) {
 }
 
 describe("physical copies in thrown weapon choices", () => {
+  test.each(["stow", "drop"] as const)(
+    "%s distinguishes the main-hand and off-hand Daggers without removing actions",
+    (kind) => {
+      const dagger = testDaggerAttack();
+      const session = startBattleSessionRight({
+        battleId: battleId(`two-held-daggers-${kind}`),
+        combatants: [
+          characterSeed({
+            initiative: 20,
+            attack: dagger,
+            offHandAttack: dagger,
+            selectedLoadout: {
+              weapon: {
+                itemId: firstDagger,
+                unitId: dagger.weapon.weaponUnitId,
+                grip: "one_handed",
+              },
+              offHandWeapon: {
+                itemId: secondDagger,
+                unitId: dagger.weapon.weaponUnitId,
+              },
+            },
+          }),
+          statBlockCreatureInit({ initiative: 10 }),
+        ],
+      });
+      for (const action of ["attack", "grapple", "shove"] as const) {
+        const choices = discoverBattleActs(session).filter(
+          ({ subject, presentation }) =>
+            subject.tag === "action" &&
+            subject.action === action &&
+            "weaponChange" in subject &&
+            subject.weaponChange?.kind === kind &&
+            (action !== "attack" ||
+              (presentation.kind === "attack" &&
+                presentation.name === "Unarmed Strike")),
+        );
+        expect(choices).toHaveLength(2);
+        const byObject = choices.map((act) => {
+          const subject = act.subject;
+          if (
+            subject.tag !== "action" ||
+            !("weaponChange" in subject) ||
+            subject.weaponChange === undefined
+          )
+            throw new Error("Expected admitted weapon change.");
+          return { objectId: subject.weaponChange.objectId, act };
+        });
+        expect(byObject.map(({ objectId }) => objectId)).toEqual([
+          firstDagger,
+          secondDagger,
+        ]);
+        expect(
+          new Set(
+            choices.map(({ label, summary }) =>
+              JSON.stringify([label, summary]),
+            ),
+          ).size,
+        ).toBe(2);
+        expect(byObject[0]?.act.summary).toMatch(/Dagger.*main.hand/i);
+        expect(byObject[1]?.act.summary).toMatch(/Dagger.*off.hand/i);
+      }
+    },
+  );
   test("grounded pickup and carried draw remain different equipment choices", () => {
     const ready = afterQuarterstaffIsPutAway("stow");
     const thrown = thrownChoices(ready).find(

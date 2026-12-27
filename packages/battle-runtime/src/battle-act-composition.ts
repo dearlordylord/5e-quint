@@ -556,10 +556,31 @@ function weaponChangeSentence(
   before: string,
 ): string {
   if (change.kind !== "equip")
-    return `${change.kind === "stow" ? "Stow" : "Drop"} ${name} before ${before}.`;
+    return `${change.kind === "stow" ? "Stow" : "Drop"} ${heldWeaponChangeName(state, actorId, change.objectId, name)} before ${before}.`;
   const hand = change.slot === "offWeapon" ? "off" : "main";
   const source = equipWeaponSourcePhrase(state, actorId, change.objectId, name);
   return `${source} in the ${hand} hand before ${before}.`;
+}
+
+function heldWeaponChangeName(
+  state: BattleState,
+  actorId: CombatantId,
+  objectId: BattleObjectId,
+  name: string,
+): string {
+  const actor = state.combatants.get(actorId);
+  if (actor === undefined || !isCharacterBattleCreatureState(actor))
+    return name;
+  const loadout = characterEffectiveLoadoutFromOrigin(
+    state,
+    actorId,
+    actor.origin,
+  );
+  if (loadout.weapon?.itemId === objectId)
+    return `${name} held in the main hand`;
+  if (loadout.offHandWeapon?.itemId === objectId)
+    return `${name} held in the off hand`;
+  return name;
 }
 
 function equipWeaponSourcePhrase(
