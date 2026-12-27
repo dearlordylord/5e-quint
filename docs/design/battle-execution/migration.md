@@ -6,6 +6,8 @@
 
 **Review the Core design before widening the trial.** In [#1703](https://github.com/dearlordylord/5e-quint/issues/1703), [the same casting procedure](README.md#what-does-counterspell-interrupt) handled the original spell, a defense and the spell interrupting it. The execution engine stayed unchanged. The old route still showed an unused slot after the table declined to interrupt the orb. It also offered the caster a [second slotted spell](https://github.com/dearlordylord/5e-quint/issues/1702). Keep production migration paused.
 
+The [four state experiments](README.md#how-should-we-compare-ways-to-change-the-world) left both callers unchanged. Next, try one real hit with a bound damage operation that reads the current world when it applies a change. Check that a response cannot overwrite an intervening change with an earlier snapshot.
+
 Review the actual code for three decisions. Can the author of a spell ignore recovery? Can a response change only the resources and effects that it owns? Can a new damage source use the shared hit procedure without changing the caller? After that review, inventory the SRD for unsupported rules and interactions. Keep unfamiliar combinations aside to test the design after the first implementation.
 
 Before adopting this path, extract the common defense eligibility check and replace the old target and damage-choice fill scans with operations on one target and one hit. Retain the spatial checks and the identity of each source. Require one transaction owner across all entry points. A restored attempt must lose the right to publish when another reply advances the same game, even if a sibling question stays open.

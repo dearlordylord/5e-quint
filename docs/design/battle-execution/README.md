@@ -6,7 +6,7 @@
 
 **Working decision after [#1693](https://github.com/dearlordylord/5e-quint/issues/1693).** Use synchronous TypeScript generators. A procedure delegates with `yield*` and [asks Runtime only for external input](#does-every-operation-need-a-command). Read current facts and apply changes through ordinary operations bound to the relevant creatures. The same approach [worked for a ritual outside Battle](#who-validates-a-ritual-answer).
 
-**Design review.** [Follow a single attack through Shield and Counterspell](#what-does-counterspell-interrupt). Read the two procedures and follow the same roll through both outcomes. The execution engine from the previous trial stayed unchanged.
+**Design review.** [Follow a single attack through Shield and Counterspell](#what-does-counterspell-interrupt). Read the two procedures and follow the same roll through both outcomes. The execution engine from the previous trial stayed unchanged. [Compare four ways to apply damage and healing](#how-should-we-compare-ways-to-change-the-world) when another rule interrupts the hit.
 
 Both standalone designs reproduced [all three Counterspell outcomes](#nested-counterspell). The [migration review](migration.md#current-frontier) leaves the direct Runtime API question for later. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) remains proposed.
 
@@ -236,9 +236,31 @@ The attack owns both reads. Its caller supplies access to the target's current d
 
 #### How should we compare ways to change the world?
 
-Keep the immutable reducer and its existing checks. Start each implementation with the same rule. Apply a hit, return the damage actually dealt, then use it to heal. Give a fresh implementer a second rule that interacts with the first. For example, a ward can absorb damage once. The second hit must see the spent ward, and healing must use the damage that got through.
+**Keep the state transition local to the rule that owns it.** A transition takes the current world and returns a new world and a result. The next operation sees that world immediately. Let the rule report an ordered change when someone needs to observe it. A caller that heals after a hit needs only the damage actually dealt and an operation that heals against current HP.
 
-Count changes to unrelated procedures and shared infrastructure separately. For a closed set of commands, distinguish a new use of an existing operation from the introduction of a genuinely new operation. For direct transformations, ask how a reviewer can find every path that consumes the ward. Require each approach to explain the first wrong result, including a refusal or retry. The earlier audit compared the ability to observe changes. It did not establish a need to intercept every change before applying it.
+We gave four implementations the same synthetic rule. Strike and Drain each hit twice. Drain heals after each hit for half the HP actually lost, rounded down. Fresh agents then added two rules, one at a time, without seeing the next assignment.
+
+1. A ward absorbs up to 3 from the first hit, even if that leaves no damage. At a pending save the target still has its HP and ward.
+2. Crossing from above half HP to half or below lets the target spend a link to retaliate before the hit returns. At the caster's save, the target has already taken damage and spent the link. Healing must wait.
+
+Neither extension changed the bodies of Strike and Drain in any implementation. The question driver stayed the same. The differences showed up inside the shared hit.
+
+| Approach                                          | What the next author changed                                                                                                                                                                                                |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| State with lenses                                 | The hit compared the target before and after damage. Retaliation required the damage operation to accept a caster without a ward. The lens operations stayed unchanged.                                                     |
+| State with optional ordered observations (Writer) | Both extensions stayed in the domain module. Spending the link produced a new observation. The state runner and observer needed no new cases.                                                                               |
+| Typed commands for writes                         | Damage gained a flag to consume the ward. Spending the link added one command and one handler. Retaliation reused damage.                                                                                                   |
+| Lists of changes returned to the caller           | The owner applied the first list before asking about the link. It applied the link change before calling damage again. Adding the ward also required generalizing the healing function's type to preserve unrelated fields. |
+
+A local list worked because its owner applied it before the next dependent step. Waiting until the whole spell returned would hide the spent link at the caster's save. A closed command set grew with a new operation here. We have no evidence that it must grow with every Unit.
+
+**What can a snapshot miss?** The caster starts at 2 HP. A roll of 5 gets 2 damage through the ward, taking the target from 7 to 5 HP. The target retaliates for 3. The caster loses its last 2 HP, then Drain restores 1. The second hit deals 3 and restores another 1. The caster ends at 2 HP. With no caster save, even the snapshots at every question miss the visit to zero. The Writer recorded a loss of 2 followed by two gains of 1. These observations describe what happened. Replaying them as commands would apply the changes twice.
+
+**How much confidence does this buy?** An independent reference compared questions, immutable snapshots and results. Per design, 3,456 complete histories passed for the base rule, 6,264 with the ward and 21,876 with both extensions. We tried all pairs of d6 rolls, saves of 1, 9, 10 and 20, and both link answers where reachable across eight starting worlds. Each branch started again from a JSON copy of the initial world and accepted answers. The shared driver handled invalid replies.
+
+Seven of eight extension attempts passed their first strict check and smoke tests. The list implementation needed one TypeScript narrowing fix. Both versions passed the same behavior checks. A single author per step and only two new rules give us little basis to rank agent reliability. Only Writer had to produce an audit trail.
+
+**What to try next.** Combine the small bound operations from [the attack trial](#does-every-operation-need-a-command) with local state transitions. Keep the function that installs a new world private. The Writer prototype exposed it to every rule. A separate probe calculated a one-point heal at 2 HP, took 2 damage, then installed that earlier transition. The caster ended at 3 HP. Calculating the heal at application time gave 1 HP. Both logs reported exactly the same loss and gain. Bind each operation to the current state at application time. Use lenses where they simplify that binding. Keep typed commands available when a rule needs to inspect a proposed change before it runs.
 
 #### Alternative considered — typed commands for reads and changes
 
