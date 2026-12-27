@@ -11,11 +11,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "00bf7b427409a53faf97c049562d409c1049d9f14386ac5d7e17247a454c1977"
+        "sha256": "b774c706a65def84ec40efcdec68524fdb25c3306e949f79a5e38f1f1f4fa029"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "8feae07514670d08e84cd5a9aa45cc0ad2bb91b61044d06f757272324241ac6a"
+        "sha256": "ef4e7e269d81163d60e62555a00cecb85bbb1ae76553e8fbb6a6e7295637d5e9"
       }
     ]
   },
@@ -833,6 +833,7 @@
     "packages/battle-runtime/src/sleep-repeat-save.mbt.test.ts",
     "packages/battle-runtime/src/sleet-storm-area-hazard.mbt.test.ts",
     "packages/battle-runtime/src/slow-active-penalties.mbt.test.ts",
+    "packages/battle-runtime/src/soundless-area.mbt.test.ts",
     "packages/battle-runtime/src/soundless-area.test.ts",
     "packages/battle-runtime/src/spell-created-held-object-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/spell-curse.test.ts",
@@ -930,6 +931,7 @@
     "packages/battle-runtime/battle-runtime-sleep-repeat-save.mbt.qnt",
     "packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.mbt.qnt",
     "packages/battle-runtime/battle-runtime-slow-active-penalties.mbt.qnt",
+    "packages/battle-runtime/battle-runtime-soundless-area.mbt.qnt",
     "packages/battle-runtime/battle-runtime-spell-created-held-object-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-spike-growth-movement-hazard.mbt.qnt",
     "packages/battle-runtime/battle-runtime-turn-boundary-effect-lifecycle.mbt.qnt",
@@ -1183,8 +1185,8 @@
   "pathCounts": {
     "obligationCount": 79,
     "sourceOrPure": 324,
-    "parityOrFixture": 138,
-    "qntFixtureSpec": 36,
+    "parityOrFixture": 139,
+    "qntFixtureSpec": 37,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {
