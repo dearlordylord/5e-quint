@@ -1,0 +1,63 @@
+import { Result } from "effect";
+import type { BattleState } from "../battle-state-execution.ts";
+import type { CombatantId } from "../identity.ts";
+import type { Casting } from "./casting.ts";
+import { isFill } from "./hit.ts";
+import {
+  NO_SAVE_METAMAGIC_SELECTIONS as metamagicSelections,
+  type spellSavingThrowOutcomeHole,
+} from "../battle-reducer/spells-damage-fills.ts";
+import {
+  savingThrowOutcomeAutomaticFailureIssue,
+  savingThrowOutcomeRollModeIssue,
+} from "../battle-reducer/saving-throw-outcome-check.ts";
+import { resolveSavingThrowOutcomes } from "../battle-reducer/spells-resolve-save-gates.ts";
+
+export { metamagicSelections };
+
+export function readSpellSave(
+  raw: unknown,
+  hole: ReturnType<typeof spellSavingThrowOutcomeHole>,
+  state: BattleState,
+  caster: CombatantId,
+  target: CombatantId,
+  spell: Extract<
+    Casting["invocation"],
+    { procedure: "spellCastInterruptionReaction" | "saveGatedDamage" }
+  >,
+) {
+  if (
+    !isFill(raw) ||
+    raw.kind !== "savingThrowOutcome" ||
+    raw.holeId !== hole.holeId
+  )
+    return;
+  const roll = raw.value.outcomes[0];
+  const automatic =
+    hole.targetAutomaticSuccesses?.includes(target) ||
+    hole.targetAutomaticFailures.some((f) => f.targetId === target);
+  if (
+    !roll ||
+    !!roll.withoutRoll !== automatic ||
+    savingThrowOutcomeAutomaticFailureIssue({ hole, fill: raw }) ||
+    savingThrowOutcomeRollModeIssue({
+      outcome: roll,
+      requiredRollMode: hole.targetRollModes.find((m) => m.targetId === target)
+        ?.rollMode,
+    }) ||
+    roll.d20TestRerolls ||
+    roll.d20TestAddedDice ||
+    roll.failedSavingThrowSuccess
+  )
+    return;
+  const validated = resolveSavingThrowOutcomes({
+    metamagicSelections,
+    value: raw.value,
+    invocation: spell,
+    state,
+    actorId: caster,
+    targetId: target,
+  });
+  if (Result.isSuccess(validated))
+    return validated.success.outcomes[0]?.succeeded;
+}

@@ -1,0 +1,84 @@
+import type { BattleState } from "../battle-state-execution.ts";
+import type { CombatantId, BattleProcedureExecutionRef } from "../identity.ts";
+import { spellSavingThrowOutcomeHole } from "../battle-reducer/spells-damage-fills.ts";
+import { ask, type Rule } from "./engine.ts";
+import { metamagicSelections, readSpellSave } from "./spell-save.ts";
+import {
+  counterspellCandidates,
+  parseCounterspellFacts,
+  counterspellInRange,
+} from "./offers.ts";
+import type { Casting, Cast } from "./casting.ts";
+
+export type InterruptionQuestion =
+  | { kind: "counterFacts"; who: CombatantId; casterId: CombatantId }
+  | {
+      kind: "counterspell";
+      who: CombatantId;
+      casterId: CombatantId;
+      choices: readonly {
+        procedureRef: BattleProcedureExecutionRef;
+        spellLevel: number;
+      }[];
+    }
+  | {
+      kind: "counterSave";
+      who: CombatantId;
+      hole: ReturnType<typeof spellSavingThrowOutcomeHole>;
+    };
+
+export function* interrupted(
+  read: () => BattleState,
+  { casterId, invocation }: Casting,
+  cast: Cast,
+): Rule<boolean, InterruptionQuestion> {
+  for (const { who } of counterspellCandidates(read(), casterId, invocation)) {
+    const candidate = counterspellCandidates(read(), casterId, invocation).find(
+      (c) => c.who === who,
+    );
+    if (!candidate) continue;
+    const facts = yield* ask({ kind: "counterFacts", who, casterId }, (raw) =>
+      parseCounterspellFacts(raw, who, casterId),
+    );
+    const offers = candidate.offers.filter((o) =>
+      counterspellInRange(facts, o.invocation),
+    );
+    if (!offers.length) continue;
+    const choices = offers.map(({ invocation, slot }) => ({
+      procedureRef: invocation.sourceProcedureRef,
+      spellLevel: slot.slotLevel,
+    }));
+    const selected = yield* ask(
+      { kind: "counterspell", who, casterId, choices },
+      (raw) =>
+        raw === "decline"
+          ? null
+          : offers.find((o) => o.invocation.sourceProcedureRef === raw),
+    );
+    if (!selected) {
+      cast.record({
+        tag: "counterspellDeclined",
+        who,
+        casterId,
+        procedureRef: invocation.sourceProcedureRef,
+      });
+      continue;
+    }
+    const counter = selected.invocation;
+    const result = yield* cast({
+      casterId: who,
+      invocation: counter,
+    });
+    if (result.tag === "countered") continue;
+    const state = read();
+    const hole = spellSavingThrowOutcomeHole(state, who, counter, {
+      metamagicSelections,
+    });
+    const succeeded = yield* ask(
+      { kind: "counterSave", who: casterId, hole },
+      (raw) => readSpellSave(raw, hole, state, who, casterId, counter),
+    );
+    if (!succeeded) return true;
+  }
+  return false;
+}

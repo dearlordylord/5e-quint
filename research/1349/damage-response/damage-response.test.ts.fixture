@@ -1,0 +1,266 @@
+import { movementFeet } from "@dnd/shared/types";
+import { expect, test } from "vitest";
+import {
+  attackRollFill,
+  battleProcedureExecutionRefForSpellHoleForTest,
+  concentrationSavingThrowFill,
+  damageRollFillWithGroups,
+  savingThrowOutcomeFill,
+  targetFill,
+} from "../battle-runtime.test-support.ts";
+import { damageSourceFactsAsAsked } from "../damage-source-facts.test-support.ts";
+import { combatantId, type CombatantId } from "../identity.ts";
+import { openCast, type Question } from "./cast.ts";
+import { restore, start } from "./engine.ts";
+import { auraScene } from "./scene.ts";
+
+type OrbHost = ReturnType<typeof newGame>;
+type View = ReturnType<OrbHost["view"]>;
+
+function newGame(scene: ReturnType<typeof auraScene>) {
+  return start(scene.session, scene.subject, openCast);
+}
+
+function pending<K extends Question["kind"]>(game: OrbHost, kind: K) {
+  const question = game.view().question;
+  expect(question?.kind).toBe(kind);
+  if (question?.kind !== kind) throw Error(`Expected ${kind}`);
+  return question as Extract<Question, { kind: K }> & { id: string };
+}
+
+function answer(game: OrbHost, value: unknown): View {
+  const question = game.view().question;
+  if (!question) throw Error("Expected an open question");
+  const view = game.reply({ id: question.id, who: question.who, value });
+  expect(view.rejected, question.kind).toBe(false);
+  return view;
+}
+
+function aim(
+  game: OrbHost,
+  target: CombatantId,
+  previous?: CombatantId,
+  visible?: boolean,
+) {
+  const q = pending(game, previous === undefined ? "target" : "leap");
+  const ref = battleProcedureExecutionRefForSpellHoleForTest(q.hole);
+  return answer(
+    game,
+    targetFill(q.hole, target, [
+      {
+        kind: "spellTarget",
+        casterId: q.who,
+        targetId: target,
+        sourceProcedureRef: ref,
+        distanceFeet: movementFeet(previous === undefined ? 10 : 15),
+      },
+      {
+        kind: "rangedAttackEnemyProximity",
+        attackerId: q.who,
+        procedureRef: ref,
+        enemies: [],
+      },
+      ...(previous === undefined
+        ? []
+        : [
+            {
+              kind: "spellLeapTargetWithinRange" as const,
+              previousTargetId: previous,
+              targetId: target,
+              sourceProcedureRef: ref,
+              rangeFeet: movementFeet(30),
+            },
+          ]),
+      ...(visible === undefined
+        ? []
+        : damageSourceFactsAsAsked(q.hole, {
+            reactorIds: [target],
+            nearSourceId: q.who,
+            reactorSeesSource: visible,
+          })),
+    ]),
+  );
+}
+
+function attack(game: OrbHost) {
+  const { hole } = pending(game, "attack");
+  return answer(
+    game,
+    attackRollFill(hole, {
+      naturalD20: 15,
+      total: 15 + Number(hole.attackBonus),
+    }),
+  );
+}
+
+function spent(view: View, who: CombatantId, level: number) {
+  const caster = view.state.combatants.get(who)?.origin;
+  if (caster?.kind !== "character") throw Error("Expected a character");
+  return caster.spellcasting?.spellSlots.find((s) => s.spellLevel === level)
+    ?.expended;
+}
+
+function detached(game: OrbHost) {
+  const clone = restore(structuredClone(game.checkpoint()), openCast);
+  expect(clone.view().question).toEqual(game.view().question);
+  expect(clone.view().state).toEqual(game.view().state);
+  return clone;
+}
+
+for (const route of [
+  "lose",
+  "keep",
+  "decline",
+  "unseen",
+  "final-hit",
+] as const) {
+  test(`settles each hit before its leap or completion: ${route}`, () => {
+    const scene = auraScene(true);
+    const { attacker, target, other } = scene;
+    const live = newGame(scene);
+    aim(live, target, undefined, route !== "unseen");
+    answer(live, "thunder");
+    attack(live);
+    expect(pending(live, "damageTypeChoice")).toMatchObject({ target });
+    answer(live, "acid");
+    expect(pending(live, "damage")).toMatchObject({
+      target,
+      damageType: "thunder",
+      dice: 4,
+    });
+    answer(live, route === "final-hit" ? [1, 2, 3, 4] : [2, 2, 7, 8]);
+    expect(pending(live, "extra")).toMatchObject({
+      target,
+      damageType: "acid",
+      dice: 2,
+    });
+    const firstDamage = answer(live, [1, 6]);
+    const firstHp = route === "final-hit" ? 43 : 34;
+    expect(firstDamage.state.combatants.get(target)?.hp).toBe(firstHp);
+    expect(firstDamage.state.combatants.get(attacker)?.hp).toBe(40);
+    expect(spent(firstDamage, attacker, 2)).toBe(1);
+    expect(spent(firstDamage, target, 1)).toBe(0);
+
+    if (route !== "unseen") {
+      expect(pending(live, "damageResponse")).toMatchObject({
+        who: target,
+        damageSource: attacker,
+        choices: [{ spellLevel: 1 }],
+      });
+    }
+    expect(firstDamage.session.state).toEqual(scene.session.state);
+    for (const initial of [live, detached(live)]) {
+      let host = initial;
+      if (route === "decline" || route === "final-hit") {
+        answer(host, "decline");
+      } else if (route !== "unseen") {
+        const choice = pending(host, "damageResponse");
+        const wrong = host.reply({
+          id: choice.id,
+          who: combatantId("wrong-reactor"),
+          value: choice.choices[0]!.procedureRef,
+        });
+        expect(wrong.rejected).toBe(true);
+        expect(wrong.question).toEqual(choice);
+        expect(wrong.state).toEqual(firstDamage.state);
+        answer(host, choice.choices[0]!.procedureRef);
+        const save = pending(host, "damageResponseSave");
+        expect(save.who).toBe(attacker);
+        expect(save.hole.ability).toBe("dex");
+        answer(
+          host,
+          savingThrowOutcomeFill(save.hole, [
+            {
+              targetId: attacker,
+              succeeded: false,
+              naturalD20: 2,
+            },
+          ]),
+        );
+        const damage = pending(host, "damageResponseRoll");
+        expect(damage.who).toBe(target);
+        answer(host, damageRollFillWithGroups(damage.hole, [[4, 4]]));
+        const con = pending(host, "save");
+        expect(con).toMatchObject({ who: attacker, dc: 10 });
+        expect(host.view().state.combatants.get(attacker)?.hp).toBe(40);
+        expect(host.view().state.combatants.get(target)?.hp).toBe(firstHp);
+        expect(
+          host.view().state.combatants.get(target)?.reactionAvailable,
+        ).toBe(false);
+        expect(spent(host.view(), target, 1)).toBe(1);
+        if (initial !== live) host = detached(host);
+        const stale = host.reply({
+          id: save.id,
+          who: save.who,
+          value: savingThrowOutcomeFill(save.hole, [
+            {
+              targetId: attacker,
+              succeeded: false,
+              naturalD20: 2,
+            },
+          ]),
+        });
+        expect(stale.rejected).toBe(true);
+        expect(stale.question).toEqual(con);
+        answer(
+          host,
+          concentrationSavingThrowFill(con.hole, {
+            succeeded: route === "keep",
+            naturalD20: route === "keep" ? 17 : 2,
+          }),
+        );
+      }
+
+      if (route !== "final-hit") {
+        pending(host, "leap");
+        expect(
+          Boolean(host.view().state.combatants.get(attacker)?.concentration),
+        ).toBe(route !== "lose");
+        aim(host, other, target);
+        attack(host);
+        if (route !== "lose") {
+          expect(pending(host, "damageTypeChoice")).toMatchObject({
+            target: other,
+          });
+          answer(host, "cold");
+        }
+        expect(pending(host, "damage")).toMatchObject({
+          target: other,
+          damageType: "thunder",
+          dice: 4,
+        });
+        answer(host, [3, 4, 5, 6]);
+        if (route !== "lose") {
+          expect(pending(host, "extra")).toMatchObject({
+            target: other,
+            damageType: "cold",
+            dice: 2,
+          });
+          answer(host, [5, 8]);
+        }
+      }
+      const final = host.view();
+      expect(final.question).toBeNull();
+      expect(final.result?.hits.map(({ dealt }) => dealt)).toEqual(
+        route === "final-hit" ? [17] : [26, route === "lose" ? 18 : 31],
+      );
+      expect(final.state.combatants.get(attacker)?.hp).toBe(
+        route === "keep" || route === "lose" ? 32 : 40,
+      );
+      expect(final.state.combatants.get(target)?.hp).toBe(firstHp);
+      expect(final.state.combatants.get(other)?.hp).toBe(
+        route === "final-hit" ? 60 : route === "lose" ? 42 : 29,
+      );
+      expect(final.state.combatants.get(target)?.reactionAvailable).toBe(
+        route !== "keep" && route !== "lose",
+      );
+      expect(spent(final, attacker, 2)).toBe(1);
+      expect(spent(final, target, 1)).toBe(
+        route === "keep" || route === "lose" ? 1 : 0,
+      );
+      expect(final.session.state).toEqual(final.state);
+      expect(final.state).toEqual(live.view().state);
+      expect(final.result).toEqual(live.view().result);
+    }
+  });
+}

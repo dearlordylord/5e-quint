@@ -1,0 +1,68 @@
+diff --git a/packages/battle-runtime/src/unit-profile-admission-glyph-of-warding.test.ts b/packages/battle-runtime/src/unit-profile-admission-glyph-of-warding.test.ts
+index 4bf5a368a0..f522291007 100644
+--- a/packages/battle-runtime/src/unit-profile-admission-glyph-of-warding.test.ts
++++ b/packages/battle-runtime/src/unit-profile-admission-glyph-of-warding.test.ts
+@@ -8734,3 +8734,63 @@ test("same-caster stored Glyph castings retain independent holds", () => {
+     sourceAreaEffectRef: firstArea.effectRef,
+   });
+ });
++
++
++// Held-out #1659 reachability probe. Reuses only the established Glyph fixture
++// builders above. It never calls the chained spell resolver directly.
++describe("owner #1659 Glyph chained release reachability", () => {
++  test.each([guidingBoltUnitId, "chromatic_orb"])(
++    "admitted stored %s reaches its first spell decision",
++    (storedSpellId) => {
++      const session = glyphBattleSession({
++        preparedSpells: [spellRecord(storedSpellId)],
++        spellSlots: [{ spellLevel: 1, count: 1 }],
++        targetHp: 50,
++        targetMaxHp: 50,
++        extraTargetIds: [thunderwaveSecondTargetId],
++      });
++      const storedInvocation = storedSpellInvocationIn(session, storedSpellId, 1);
++      if (storedSpellId === "chromatic_orb") {
++        expect(storedInvocation.procedure).toBe("chainedSpellAttackDamage");
++      }
++      const completed = requireCompletedGlyphEffect({
++        anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
++        release: { kind: "spellGlyph", storedInvocation },
++      });
++      expect(completed.release).toMatchObject({
++        kind: "spellGlyph",
++        executionKind: "ordinaryTriggeringCreature",
++      });
++      const state = stateWithGlyphEffect(completed, session.state);
++      const unqualified = releaseGlyphStoredSpell({
++        executionRegistry,
++        state,
++        profile: requireGlyphStoredSpellProfile(),
++        witness: storedSingleCreatureReleaseWitness(
++          glyphEffectRef(state), [], spellTargetId, [],
++        ),
++      });
++      expect(unqualified.tag).toBe("needsTargetSpatialFacts");
++      if (unqualified.tag !== "needsTargetSpatialFacts") {
++        throw new Error(JSON.stringify(unqualified));
++      }
++      const qualified = releaseGlyphStoredSpell({
++        executionRegistry,
++        state,
++        profile: requireGlyphStoredSpellProfile(),
++        witness: storedSingleCreatureReleaseWitness(
++          glyphEffectRef(state), [], spellTargetId,
++          [{
++            kind: "rangedAttackEnemyProximity",
++            attackerId: unqualified.request.casterId,
++            procedureRef: unqualified.request.sourceProcedureRef,
++            enemies: [],
++          }],
++        ),
++      });
++      // Storage is already admitted, so the qualified trigger must reach a
++      // spell decision. On the pinned base Orb instead fails before any hit.
++      expect(qualified, qualified.tag === "needsHoles" ? "" : JSON.stringify({...qualified,state:undefined}).slice(0,750)).toMatchObject({ tag: "needsHoles" });
++    },
++  );
++});

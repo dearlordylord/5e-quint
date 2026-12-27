@@ -1,0 +1,168 @@
+import { damageByTypeWithCurseDamage } from "../battle-reducer/damage-helpers.ts";
+import { triggeredReactionSpellChoices } from "../battle-reducer/reaction-triggered-spells.ts";
+import {
+  saveGatedDamageRollHole,
+  saveGatedDamageRollResolution,
+} from "../battle-reducer/save-gated-damage-roll-options.ts";
+import { spellCurseDamageRiders } from "../battle-reducer/spell-curse-damage.ts";
+import {
+  damageAmountByTypeAfterSaveDamageResult,
+  saveGateDamageResultForOutcome,
+  spellDamageByTypeForTarget,
+  spellSavingThrowOutcomeHole,
+} from "../battle-reducer/spells-damage-fills.ts";
+import type {
+  BattleAfterDamageEvent,
+  BattleInterruptCheckpointInput,
+  BattleState,
+} from "../battle-state-execution.ts";
+import type { BattleSubject } from "../battle-subjects.ts";
+import { creatureSpellProcedure } from "../creature-spell-procedure.ts";
+import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
+import type { Battle } from "./battle.ts";
+import type { Cast } from "./casting.ts";
+import { ask, type Rule } from "./engine.ts";
+import { bindDamage, isFill, type Question as DamageQuestion } from "./hit.ts";
+import { readSpellSave, metamagicSelections } from "./spell-save.ts";
+import type { InterruptionQuestion } from "./interruption.ts";
+
+export type DamageResponseQuestion =
+  | {
+      kind: "damageResponse";
+      who: CombatantId;
+      damageSource: CombatantId;
+      choices: readonly {
+        procedureRef: BattleProcedureExecutionRef;
+        spellLevel: number;
+      }[];
+    }
+  | {
+      kind: "damageResponseSave";
+      who: CombatantId;
+      hole: ReturnType<typeof spellSavingThrowOutcomeHole>;
+    }
+  | {
+      kind: "damageResponseRoll";
+      who: CombatantId;
+      hole: ReturnType<typeof saveGatedDamageRollHole>;
+    };
+
+function damageResponseOffers(
+  state: BattleState,
+  event: BattleAfterDamageEvent,
+  subject: BattleSubject,
+) {
+  // Discovery also serves the reducer's interrupt stack. Its continuation
+  // is input to the query only. The calling rule owns the return point.
+  const frame = {
+    trigger: "afterDamage",
+    ...event,
+    continuation: { kind: "resolved", subject },
+  } as const satisfies BattleInterruptCheckpointInput;
+  const reactor = state.combatants.get(event.damagedId);
+  if (!reactor) return [];
+  return triggeredReactionSpellChoices(state, frame).flatMap((choice) => {
+    if (
+      choice.kind !== "nestedProcedure" ||
+      choice.subject.command !== "castTriggeredReactionSpell"
+    )
+      return [];
+    const spell = creatureSpellProcedure(reactor, choice.subject.procedureRef);
+    return spell?.procedure === "saveGatedDamage" &&
+      spell.targeting.kind === "singleCombatant" &&
+      spell.resource.tag === "spellSlot"
+      ? [{ spell, slotLevel: spell.resource.slotLevel }]
+      : [];
+  });
+}
+
+export function bindDamageResponses(
+  battle: Pick<Battle, "read" | "bindHit">,
+  cast: Cast,
+  subject: BattleSubject,
+) {
+  return function* respond({
+    damagedId: reactor,
+    damageSourceId: target,
+    ...damage
+  }: BattleAfterDamageEvent): Rule<
+    void,
+    DamageResponseQuestion | DamageQuestion | InterruptionQuestion
+  > {
+    const offers = damageResponseOffers(
+      battle.read(),
+      { damagedId: reactor, damageSourceId: target, ...damage },
+      subject,
+    );
+    if (!offers.length) return;
+    const choices = offers.map(({ spell, slotLevel }) => ({
+      procedureRef: spell.sourceProcedureRef,
+      spellLevel: slotLevel,
+    }));
+    const selected = yield* ask(
+      { kind: "damageResponse", who: reactor, damageSource: target, choices },
+      (raw) =>
+        raw === "decline"
+          ? null
+          : offers.find(({ spell }) => spell.sourceProcedureRef === raw),
+    );
+    if (!selected) return;
+    const { spell } = selected;
+    const castResult = yield* cast({ casterId: reactor, invocation: spell });
+    if (castResult.tag === "countered") return;
+
+    const state = battle.read();
+    const saveHole = spellSavingThrowOutcomeHole(state, reactor, spell, {
+      metamagicSelections,
+    });
+    const succeeded = yield* ask(
+      { kind: "damageResponseSave", who: target, hole: saveHole },
+      (raw) => readSpellSave(raw, saveHole, state, reactor, target, spell),
+    );
+
+    const caster = state.combatants.get(reactor);
+    const curses = spellCurseDamageRiders(state, reactor, target);
+    const damageHole = saveGatedDamageRollHole(caster, spell, curses);
+    const rolled = yield* ask(
+      { kind: "damageResponseRoll", who: reactor, hole: damageHole },
+      (raw) => {
+        if (
+          !isFill(raw) ||
+          raw.kind !== "rolledDice" ||
+          raw.holeId !== damageHole.holeId
+        )
+          return;
+        const result = saveGatedDamageRollResolution(
+          caster,
+          spell,
+          raw,
+          curses,
+        );
+        return result.tag === "invalid" ? undefined : result;
+      },
+    );
+    const full = spellDamageByTypeForTarget(
+      state,
+      rolled.invocation,
+      rolled.ownRoll,
+    );
+    const saveResult = saveGateDamageResultForOutcome(
+      state,
+      target,
+      spell,
+      succeeded,
+    );
+    const totals = damageByTypeWithCurseDamage(
+      state,
+      damageAmountByTypeAfterSaveDamageResult(full, saveResult),
+      rolled.curseDamage,
+    );
+    yield* bindDamage(
+      battle,
+      reactor,
+      target,
+      false,
+      damageHole.holeId,
+    )(totals);
+  };
+}
