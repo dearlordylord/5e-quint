@@ -161,19 +161,20 @@ export const SECONDARY_DAMAGE_TARGET_INSTRUCTION =
 export const SPHERE_TARGETS_INSTRUCTION =
   "When a spellTargetList has sphereTargetsFactRequest, include exactly one spatialFacts entry: a copy of that request with an areaId that the table gives the Sphere and targetIds, every chosen creature, all in that one Sphere, centered on a point the caster can see within the spell's range. Without it the fill is refused.";
 
-/** The facts of the creatures that an answer chooses: a second target, or the creatures in a Sphere. */
+/** SRD 5.2.1 "Suggestion" (ASSUMPTIONS A211). */
+export const SPELL_ADDRESSEE_INSTRUCTION =
+  "When a spellTargetList has targetHearingFactRequest, the caster speaks to a target it can see, which must be able to hear and understand it: beside the target's spellTarget fact, include a copy of that request with the same targetId. Without it the fill is refused. The words are the table's to judge: at most 25, and what they suggest must sound achievable and not obviously deal damage to the target or its allies. On a failed save the table plays how the creature pursues it, and reports when it is done.";
+
+/** The facts of the creatures that an answer chooses: a second target, the creatures in a Sphere, or one that hears the caster. */
 export const CHOSEN_CREATURES_INSTRUCTIONS: readonly string[] = [
   SECONDARY_DAMAGE_TARGET_INSTRUCTION,
   SPHERE_TARGETS_INSTRUCTION,
+  SPELL_ADDRESSEE_INSTRUCTION,
 ];
 
 /** Command, Dissonant Whispers, Fear and Turn Undead (ASSUMPTIONS A96, A116, A181). */
 export const COMPELLED_ROUTE_INSTRUCTION =
   "When hole.compelledRoute is present, the creature has to move away from compelledRoute.sourceId (fact compelledFlee) or toward it (fact compelledApproach): add that field to value. value.compelledFlee is {kind: compelledFleeFastestAvailableRouteAwayFromSource}, with canGoNoFarther: true when the route ends short of its movement because it can get no farther. value.compelledApproach is {kind: compelledApproachShortestDirectRouteTowardSource, movedWithinFiveFeetOfSource}; the route ends within 5 feet of the source.";
-
-/** SRD 5.2.1 "Suggestion" (ASSUMPTIONS A211). */
-export const SPELL_ADDRESSEE_INSTRUCTION =
-  "When a spellTargetList has targetHearingFactRequest, the caster speaks to a target it can see, which must be able to hear and understand it: beside the target's spellTarget fact, include a copy of that request with the same targetId. Without it the fill is refused. The words are the table's to judge: at most 25, for something that sounds achievable and that obviously deals no damage to the target or its allies. On a failed save the table plays how the creature pursues it, and reports when it is done.";
 
 /** A move that has nowhere to go, or an attack that a spell only allows. */
 export const NOT_TAKEN_INSTRUCTION =

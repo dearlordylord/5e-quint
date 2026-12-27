@@ -139,29 +139,24 @@ function strikeAnswer(
 ) {
   const isCaster = attackerId === spellCasterId;
   return (hole: BattleHole): BattleFill => {
-    switch (hole.kind) {
-      case "targetChoice":
-        return isCaster
-          ? spellTargetFill(hole, rayOfFrostUnitId, attackerId, spellTargetId)
-          : attackTargetFill(hole, attackerId, spellTargetId);
-      case "attackRoll":
-        return attackRollFill(
-          hole,
-          hits ? { total: 25, naturalD20: 15 } : { total: 5, naturalD20: 2 },
-        );
-      case "rolledDice":
-        return damageRollFillWithGroups(hole, [[isCaster ? 3 : 1]]);
-      case "damageRelationshipDecisions":
-        return {
-          kind: hole.kind,
-          holeId: hole.holeId,
-          answers: [
-            { questionId: hole.questions[0].questionId, answer: asAlly },
-          ],
-        };
-      default:
-        throw new Error(`Unexpected question: ${hole.kind}.`);
-    }
+    if (hole.kind === "targetChoice")
+      return isCaster
+        ? spellTargetFill(hole, rayOfFrostUnitId, attackerId, spellTargetId)
+        : attackTargetFill(hole, attackerId, spellTargetId);
+    if (hole.kind === "attackRoll")
+      return attackRollFill(
+        hole,
+        hits ? { total: 25, naturalD20: 15 } : { total: 5, naturalD20: 2 },
+      );
+    if (hole.kind === "rolledDice")
+      return damageRollFillWithGroups(hole, [[isCaster ? 3 : 1]]);
+    if (hole.kind === "damageRelationshipDecisions")
+      return {
+        kind: hole.kind,
+        holeId: hole.holeId,
+        answers: [{ questionId: hole.questions[0].questionId, answer: asAlly }],
+      };
+    throw new Error(`Unexpected question: ${hole.kind}.`);
   };
 }
 
