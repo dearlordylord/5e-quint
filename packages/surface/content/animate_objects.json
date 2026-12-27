@@ -81,7 +81,7 @@
       ]
     },
     "capacity": {
-      "ability": "cha",
+      "ability": "caster_spellcasting_ability",
       "kind": "caster_ability_modifier"
     },
     "castingTime": {
