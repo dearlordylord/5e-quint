@@ -1,0 +1,9 @@
+{
+  "about": "Two casters hold one creature. It saves against each of them, and a success ends the spell of one.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "priest", "sheet": "cleric3", "init": 16},
+    {"id": "fighter", "sheet": "fighter1", "init": 15, "team": "foes"}
+  ],
+  "inputs": ["hold-person fighter", "d20 5", "end", "hold-person fighter", "d20 5", "end", ["end", "d20 18", "d20 3"], "end", "end", "end", "d20 18", "end"]
+}

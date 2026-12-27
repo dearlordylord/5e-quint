@@ -1,0 +1,49 @@
+{
+ "about": "Retaliation against a charge that knocks Prone.",
+ "roster": [
+  {
+   "id": "barbarian",
+   "sheet": "barbarian1",
+   "init": 20,
+   "team": "party",
+   "with": {
+    "content": true,
+    "level": 10,
+    "class": "barbarian",
+    "maxHp": 95,
+    "features": [
+     "extra-attack",
+     "retaliation"
+    ],
+    "answers": [
+     "retaliation"
+    ],
+    "subclass": "barbarian_path_of_the_berserker",
+    "without": [
+     "brutal-strike",
+     "reckless-attack"
+    ],
+    "uses": {}
+   }
+  },
+  {
+   "id": "elephant",
+   "sheet": "srd-elephant",
+   "init": 25,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "gore barbarian:charged-elephant",
+   "d20 15",
+   "dice 1 1",
+   "retaliation",
+   "d20 5 4"
+  ]
+ ],
+ "known": {
+  "finding": "F106",
+  "says": "at input 1 \"gore barbarian:charged-elephant & d20 15 & dice 1 1 & retaliation & d20 5 4\": TS [accepted; + barbarian has prone; barbarian.hp: 95 -> 87; barbarian.reaction: true -> false; turn.action: 1 -> 0; asks: command] Lean [rejected: bad-roll-shape; asks: attack-roll by barbarian against elephant]"
+ }
+}

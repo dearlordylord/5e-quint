@@ -1,0 +1,124 @@
+// A cast can wait at a Reaction window with what its Metamagic changed: the
+// damage type, range, duration or components. The game saved there opens again.
+import { describe, expect, it } from "vitest";
+import { lightsUp } from "./heated-object-answers.test-support.ts";
+import {
+  says,
+  seesTheCasting,
+} from "./cancelled-battle-action.test-support.ts";
+import {
+  castsAt,
+  hits,
+  rollsSpellDamage,
+} from "./damage-reaction-answers.test-support.ts";
+import {
+  CASTER,
+  OGRE,
+  SURFACES,
+  Table,
+  hitPointsOf,
+  offeredCommands,
+} from "./damage-reaction-table.test-support.ts";
+import { wizardAndSorcerer } from "./wizard-and-sorcerer-battle.test-support.ts";
+
+const CHANGED_CASTS = [
+  {
+    act: "Fire Bolt — Transmuted Spell (cold)",
+    metamagic: "sorcerer_transmuted_spell",
+    aims: castsAt(OGRE, undefined, { distanceFeet: 30 }),
+    afterReactions: [hits, rollsSpellDamage(4, 5)],
+    ogreLoses: 9,
+  },
+  {
+    act: "Light — Distant Spell",
+    metamagic: "sorcerer_distant_spell",
+    aims: lightsUp("stone"),
+    afterReactions: [],
+    ogreLoses: 0,
+  },
+  {
+    act: "Enlarge/Reduce — Extended Spell",
+    metamagic: "sorcerer_extended_spell",
+    aims: castsAt(CASTER),
+    afterReactions: [],
+    ogreLoses: 0,
+  },
+  {
+    act: "Fly — Subtle Spell",
+    metamagic: "sorcerer_subtle_spell",
+    aims: castsAt(CASTER),
+    afterReactions: [],
+    ogreLoses: 0,
+  },
+] as const;
+
+describe.each(SURFACES)(
+  "a saved cast that waits for a Readied spell on the %s surface",
+  (surface) => {
+    it.each(CHANGED_CASTS)(
+      "$act opens again, and is cast",
+      async ({ act, metamagic, aims, afterReactions, ogreLoses }) => {
+        const battle = wizardAndSorcerer(metamagic, 25);
+        await Table.playSaved(surface, battle, async (table) => {
+          await table.act(
+            ({ summary }) =>
+              summary.startsWith("Ready Ray of Frost for a spell cast."),
+            [],
+          );
+          await table.endTurn();
+          const offered = await table.act(({ label }) => label === act, [aims]);
+          expect(offeredCommands(offered)).toContain("releaseReadiedSpell");
+          await table.reopen();
+          const cast = await table.passes(offered, afterReactions);
+          expect(hitPointsOf(cast, OGRE)).toBe(68 - ogreLoses);
+          await table.goesOn();
+        });
+      },
+    );
+  },
+);
+
+// Only the regular surface offers Counterspell against a cast that isn't a
+// Reaction.
+describe("a saved cast that waits for Counterspell", () => {
+  const saves = (succeeded: boolean) =>
+    says("savingThrowOutcome", {
+      outcomes: [
+        {
+          targetId: CASTER,
+          succeeded,
+          d20TestRoll: { tag: "single", naturalD20: succeeded ? 18 : 2 },
+        },
+      ],
+    });
+
+  it.each([
+    ["is declined, and the cast goes on", undefined, 9],
+    ["fails, and the cast goes on", saves(true), 9],
+    ["ends the cast", saves(false), 0],
+  ])("%s", async (_how, save, ogreLoses) => {
+    const { act, metamagic, aims, afterReactions } = CHANGED_CASTS[0];
+    const battle = wizardAndSorcerer(metamagic, 7);
+    await Table.playSaved("regular", battle, async (table) => {
+      await expect(
+        table.act(({ label }) => label === act, [seesTheCasting]),
+      ).rejects.toThrow("Nobody answers");
+      const seen = await table.played("read_battle_state", {});
+      const offered = await table.settle(seen, [aims]);
+      expect(offeredCommands(offered)).toContain("castTriggeredReactionSpell");
+      await table.reopen();
+      if (save === undefined) await table.passes(offered, afterReactions);
+      else {
+        await table.react(offered, "castTriggeredReactionSpell", [
+          save,
+          ...(ogreLoses === 0 ? [] : afterReactions),
+        ]);
+      }
+      await table.reopen();
+      expect(
+        hitPointsOf(await table.played("read_battle_state", {}), OGRE),
+      ).toBe(68 - ogreLoses);
+      await table.goesOn();
+    });
+  });
+});

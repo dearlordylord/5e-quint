@@ -1,0 +1,9 @@
+{
+  "about": "A goblin adds 1d4 when its attack has Advantage.",
+  "roster": [
+    {"id": "priest", "sheet": "cleric3", "init": 18, "team": "foes"},
+    {"id": "fighter", "sheet": "fighter1", "init": 16},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["guiding-bolt fighter", "d20 15", "dice 1 1 1 1", "end", "end", "attack fighter", "d20 12 13", "dice 1 1", "end"]
+}

@@ -9,6 +9,7 @@
 import { difficultyClass, movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import {
   attackRollFill,
   attackTargetFill,
@@ -22,7 +23,6 @@ import {
   fighterId,
   goblinId,
   interruptDecisionFill,
-  requireCharacterSpellProcedureRefForTest,
   requireHole,
   requireResolved,
   resolveBattleInterrupt,
@@ -37,7 +37,6 @@ import { battleTablePositionId } from "./identity.ts";
 import {
   discoverBattleActCandidates,
   snapshotBattle,
-  spellSlotInvocationRef,
   type BattleResolutionResult,
   type BattleState,
   type CombatantId,
@@ -571,19 +570,13 @@ describe("battle runtime: a Reaction to the hit keeps its push", () => {
     });
   };
   const inReactionRange = (
-    session: Parameters<typeof requireCharacterSpellProcedureRefForTest>[0],
-  ): TargetFact => ({
-    kind: "damageSourceWithinReactionRange",
-    reactorId: fighterId,
-    damageSourceId: goblinId,
-    sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
-      session,
-      fighterId,
-      spellSlotInvocationRef("hellish_rebuke", 2, "saveGatedDamage"),
-    ),
-    rangeFeet: movementFeet(60),
-    reactorCanSeeSource: true,
-  });
+    hole: Parameters<typeof damageSourceFactsAsAsked>[0],
+  ) =>
+    damageSourceFactsAsAsked(hole, {
+      nearSourceId: goblinId,
+      reactorIds: [fighterId],
+      reactorSeesSource: true,
+    });
   const warhammerDamage = (result: BattleResolutionResult) =>
     damageRollFillWithGroups(requireHole(result, "rolledDice"), [[4, 5]]);
   const declined = (result: BattleResolutionResult) => {
@@ -605,7 +598,10 @@ describe("battle runtime: a Reaction to the hit keeps its push", () => {
       state: session.state,
       attackName: "Warhammer",
       notation: "static",
-      facts: [pushed(10), inReactionRange(session)],
+      facts: [
+        pushed(10),
+        ...inReactionRange(attackTargetHole(session.state, "Warhammer")),
+      ],
     });
 
     expect(movementsOf(declined(result))).toEqual(outcomeOf(pushed(10)));
@@ -616,7 +612,7 @@ describe("battle runtime: a Reaction to the hit keeps its push", () => {
     const result = rolledOpportunityAttack({
       state: session.state,
       attackName: "Warhammer",
-      facts: [pushed(10), inReactionRange(session)],
+      facts: (question) => [pushed(10), ...inReactionRange(question)],
     });
 
     expect(movementsOf(declined(result))).toEqual(outcomeOf(pushed(10)));

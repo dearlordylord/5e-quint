@@ -1,0 +1,28 @@
+{
+ "about": "Shove, then grapple with the attack that is owed.",
+ "roster": [
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 25,
+   "team": "party"
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 20,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "shove-prone ogre",
+   "d20 1"
+  ],
+  [
+   "grapple-again ogre",
+   "d20 1"
+  ],
+  "end"
+ ]
+}

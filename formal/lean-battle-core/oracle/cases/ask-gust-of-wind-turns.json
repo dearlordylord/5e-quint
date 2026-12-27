@@ -1,0 +1,33 @@
+{
+ "about": "The Line gets another direction for a Bonus Action.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "gust-of-wind"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 9,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "gust-of-wind ogre",
+   "d20 1"
+  ],
+  "end",
+  "end",
+  "gust-of-wind.move",
+  "end"
+ ]
+}

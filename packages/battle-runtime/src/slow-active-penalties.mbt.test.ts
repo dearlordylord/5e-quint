@@ -23,24 +23,24 @@ import {
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import type { BattleProcedureExecutionRef } from "@dnd/shared/types";
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintList,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { describe, expect, it } from "vitest";
 import { Result } from "effect";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import { collectedArmorClass } from "./battle-reducer/armor-class-collector.ts";
 import { combatantCanTakeReactions } from "./battle-reducer/creature-state.ts";
@@ -278,7 +278,6 @@ const driverSchema = {
   doEndSlowConcentration: {},
   doExpireSlowDuration: {},
   doStutter: {},
-  step: {},
 } as const;
 
 function createSlowActivePenaltiesDriver() {
@@ -373,7 +372,6 @@ function createSlowActivePenaltiesDriver() {
         state = expireSlowDuration(state);
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => saveGatedTurnConstraintBundleProjection(state),
     };
   });
@@ -614,7 +612,7 @@ describe("Slow active-penalties MBT parity", () => {
   it(
     "matches the focused Slow active-penalties slice against bounded MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-slow-active-penalties.mbt.qnt",
@@ -622,9 +620,7 @@ describe("Slow active-penalties MBT parity", () => {
         init: "init",
         step: "step",
         driver: createSlowActivePenaltiesDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(5),
+        maxSteps: 5,
         stateCheck: saveGatedTurnConstraintBundleStateCheck,
       });
     },
@@ -1497,7 +1493,12 @@ function makeTargetAttack(
   if (state.lastResult !== "targetTurn") {
     return state;
   }
-  const act = actionAct(state.battle, spellTargetId, "attack", "Club");
+  const act = actionAct(
+    state.battle,
+    spellTargetId,
+    "attack",
+    "Take the Attack action with Club.",
+  );
   const targetHole = requireResultHole(
     resolveBattleSubject({
       state: state.battle.state,
@@ -1575,7 +1576,7 @@ function resolveChosenSlowedStatBlockMultiattackDispatch(
     state.battle,
     slowMultiattackTargetId,
     "attack",
-    "Shortbow",
+    "Take the Attack action with Shortbow (roll damage, roll damage).",
   );
   const targetHole = requireResultHole(
     resolveBattleSubject({
@@ -2156,7 +2157,7 @@ function actionAct(
     AvailableBattleAct["subject"],
     { readonly tag: "action" }
   >["action"],
-  attackName?: string,
+  expectedAttackSummary?: string,
 ): AvailableBattleAct & {
   readonly subject: Extract<
     AvailableBattleAct["subject"],
@@ -2175,8 +2176,8 @@ function actionAct(
       candidate.subject.tag === "action" &&
       candidate.subject.actorId === actorId &&
       candidate.subject.action === action &&
-      (attackName === undefined ||
-        candidate.summary === `Take the Attack action with ${attackName}.`),
+      (expectedAttackSummary === undefined ||
+        candidate.summary === expectedAttackSummary),
   );
   if (act === undefined) {
     throw new Error(`Expected ${action} act for ${actorId}.`);

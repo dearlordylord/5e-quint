@@ -1,0 +1,44 @@
+{
+ "about": "A Fly Speed of 60 feet for a creature that has none, until the Concentration ends.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "fly",
+     "longstrider"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 20,
+   "team": "party"
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "fly fighter",
+  "end",
+  "move by-fly",
+  "move",
+  "move by-swim",
+  "end",
+  "end",
+  "longstrider fighter",
+  "end",
+  "move by-fly",
+  "dash",
+  "end"
+ ]
+}

@@ -113,7 +113,7 @@ type TemporaryAbilityCheckRollModeMechanicsFacts = SpellDefinitionRuleFacts & {
   readonly concurrentDurationModeLimit: TemporaryAbilityCheckRollModeInvocation["concurrentDurationModeLimit"];
 };
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for TemporaryAbilityCheckRollModeFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for TemporaryAbilityCheckRollModeFailedFact.
 const TEMPORARY_ABILITY_CHECK_ROLL_MODE_FAILED_FACTS = [
   "level",
   "school",

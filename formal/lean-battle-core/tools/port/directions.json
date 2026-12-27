@@ -1,0 +1,13 @@
+{
+  "guiding_bolt": {"affects": "rolls_against_self", "endsOn": ".attacked", "srd": "the next attack roll made against it before the end of your next turn has Advantage"},
+  "blur": {"affects": "rolls_against_self", "srd": "any creature has Disadvantage on attack rolls against you"},
+  "faerie_fire": {"affects": "rolls_against_self", "srd": "attack rolls against an affected creature or object have Advantage"},
+  "phantasmal_killer": {"affects": "self_roll", "srd": "has Disadvantage on ability checks and attack rolls for the duration"},
+  "vicious_mockery": {"affects": "self_roll", "endsOn": ".attacks", "expiresOn": "end_of_next_turn", "expiry": ".endOfBearer 1", "srd": "has Disadvantage on the next attack roll it makes before the end of its next turn"},
+  "ray_of_frost": {"speed": ".startOfSource 1", "srd": "its Speed is reduced by 10 feet until the start of your next turn"},
+  "starry_wisp": {"unseen": ".endOfSource 1", "srd": "until the end of your next turn, it emits Dim Light in a 10-foot radius and can't benefit from the Invisible condition"},
+  "power_word_stun": {"speed": ".startOfSource 1", "srd": "Otherwise, its Speed is 0 until the start of your next turn"},
+  "shocking_grasp": {"bars": ".startOfBearer 1", "srd": "it can't make Opportunity Attacks until the start of its next turn"},
+  "magic_item_ring_of_invisibility": {"lasts": ".never", "cut": "becoming visible again, and taking the ring off", "srd": "You remain Invisible until the ring is removed or until you take a Bonus Action to become visible again."},
+  "resistance": {"once": true, "srd": "A creature can benefit from this spell only once per turn"}
+}

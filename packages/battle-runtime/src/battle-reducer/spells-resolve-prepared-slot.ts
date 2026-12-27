@@ -4,6 +4,7 @@ import { spellCastingTimeResourceForSpellCast } from "./spells-resolve-resources
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 
 import type { SpellCurseDamageRider } from "../active-effect/types.ts";
+import { optionalProperty } from "../optional-property.ts";
 import {
   resolveSpellDamageRollWithCurses,
   spellCurseDamageRidersForTargets,
@@ -34,7 +35,10 @@ import {
   maybeOpenSpellCastInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
-import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
+import {
+  goesOffAsReaction,
+  spellReplayContinuation,
+} from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import type { CombatantId } from "../identity.ts";
 import {
@@ -113,7 +117,7 @@ export function resolvePreparedSlotSpellRelease(input: {
     ...input,
     opensSpellCastReactionWindow: false,
     spendsCastResources: false,
-    opensAfterDamageReactionWindow: false,
+    opensAfterDamageReactionWindow: goesOffAsReaction(input.input),
   });
 }
 
@@ -184,7 +188,14 @@ export function resolvePreparedSlotSpellAct(input: {
       triggeringCombatantId: input.actorId,
       wardedCombatantId: allocation.targetId,
       triggeringTargetEventId: allocationHole.holeId,
+      targetChoices: allocationHole.choices,
       replacementTargetKind: "nonAttack",
+      spellTargetSpatialFactRequest:
+        allocationHole.spellTargetSpatialFactRequest,
+      ...optionalProperty(
+        "damageTakenReactionRequests",
+        allocationHole.damageTakenReactionRequests,
+      ),
       fills: input.input.fills,
     });
     if (interdictionCheck.tag === "notWarded") {
@@ -279,7 +290,6 @@ export function resolvePreparedSlotSpellAct(input: {
     ];
     const fills = fillsWithMovedTarget({
       fills: input.input.fills,
-      outcomeFill: interdictionCheck.outcomeFill,
       originalFill: originalAllocationFill,
       movedFill: {
         ...originalAllocationFill,
@@ -756,20 +766,7 @@ export function resolvePreparedSlotSpellAct(input: {
       subject: input.input.subject,
     });
   const damaged = related.state;
-  if (input.spendsCastResources === false) {
-    return {
-      tag: "resolved",
-      state: damaged,
-      snapshot: snapshotBattle(damaged),
-    };
-  }
-
-  const spent = spendSpellCastResources({
-    state: damaged,
-    actorId: input.actorId,
-    invocation: input.invocation,
-    errorState: input.input.state,
-  });
+  const spent = paidPreparedSlotSpell(input, damaged);
   if (spent.tag === "invalid") {
     return spent;
   }
@@ -818,6 +815,21 @@ export function resolvePreparedSlotSpellAct(input: {
     state: nextState,
     snapshot: snapshotBattle(nextState),
   };
+}
+
+/** The battle once the spell is paid for. A released spell was paid for when it was readied. */
+function paidPreparedSlotSpell(
+  input: Parameters<typeof resolvePreparedSlotSpellAct>[0],
+  damaged: BattleState,
+): ReturnType<typeof spendSpellCastResources> {
+  return input.spendsCastResources === false
+    ? { tag: "resolved", state: damaged, snapshot: snapshotBattle(damaged) }
+    : spendSpellCastResources({
+        state: damaged,
+        actorId: input.actorId,
+        invocation: input.invocation,
+        errorState: input.input.state,
+      });
 }
 
 function spellAllocationSpatialFacts(

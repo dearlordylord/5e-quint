@@ -1,25 +1,14 @@
+import { lintRuleWithOxlint } from "./oxlint-rule-test-support.mjs";
 import assert from "node:assert/strict";
-import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { ESLint, Linter } from "eslint";
-import parser from "@typescript-eslint/parser";
-import rule, {
+import { lintLive } from "./live-oxlint-test-support.mjs";
+import {
   dependencyPolicyIssues,
   workspaceManifests,
 } from "./workspace-import-direction.mjs";
 
-const root = fileURLToPath(new URL("../../", import.meta.url));
 function lint(code, file = "packages/battle-runtime/src/index.ts") {
-  return new Linter({ cwd: root }).verify(
-    code,
-    {
-      files: ["**/*.ts"],
-      languageOptions: { parser, parserOptions: { tsconfigRootDir: root } },
-      plugins: { dnd: { rules: { direction: rule } } },
-      rules: { "dnd/direction": "error" },
-    },
-    { filename: root + file },
-  );
+  return lintRuleWithOxlint(code, "workspace-import-direction", file);
 }
 
 for (const code of [
@@ -154,7 +143,6 @@ test("a new package needs an explicit dependency policy", () => {
 });
 
 test("ordinary root lint rejects the real package boundary violation", async () => {
-  const eslint = new ESLint({ cwd: root });
   for (const [code, filePath] of [
     [
       'export * from "@dnd/character-creation-runtime";',
@@ -177,18 +165,13 @@ test("ordinary root lint rejects the real package boundary violation", async () 
       "packages/shared-algebras/src/action-economy-algebra.ts",
     ],
   ]) {
-    const [result] = await eslint.lintText(code, { filePath });
+    const result = lintLive(code, filePath);
     assert.equal(
-      result.messages.filter((message) => message.fatal).length,
-      0,
-      JSON.stringify(result.messages),
-    );
-    assert.equal(
-      result.messages.filter(
-        (message) => message.ruleId === "dnd/workspace-import-direction",
+      result.diagnostics.filter(
+        (item) => item.code === "dnd(workspace-import-direction)",
       ).length,
       1,
-      code,
+      JSON.stringify(result),
     );
   }
 });

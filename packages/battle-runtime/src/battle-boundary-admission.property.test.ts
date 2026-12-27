@@ -2015,6 +2015,7 @@ describe("battle boundary admission owners", () => {
       redirectTarget: monkTarget,
       redirectSave: monkSave,
       redirectDamage: undefined,
+      redirectLoweringDice: { penalty: [], reduction: undefined },
       saveGatedConditionWithRepeatDamageRepeatSaves: [],
       damageRelationshipDecisions:
         relationshipParse.decisionsByRelationshipHole,
@@ -2147,6 +2148,7 @@ describe("battle boundary admission owners", () => {
         redirectSave: undefined,
         redirectDamageType: undefined,
         redirectDamage: undefined,
+        redirectLoweringDice: { penalty: [], reduction: undefined },
         saveGatedConditionWithRepeatDamageRepeatSaves: [],
         damageRelationshipDecisions:
           relationshipParse.decisionsByRelationshipHole,

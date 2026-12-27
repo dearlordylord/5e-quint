@@ -1,0 +1,32 @@
+grant 0 shift
+shift
+attack 3
+d20 11
+dice 3
+shift-back
+end
+attack 0
+d20 9
+dice 3
+end
+end
+end
+shift-back
+end
+attack 0
+d20 15
+dice 2
+end
+end
+end
+shift
+end
+attack 0
+d20 20
+dice 12
+end
+attack 0
+d20 20
+dice 12
+end
+end

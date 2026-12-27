@@ -87,7 +87,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -150,7 +150,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -419,7 +419,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -483,7 +483,7 @@
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime-class-action-features.test.ts",
-          "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts"
+          "packages/battle-runtime/src/tactical-shift-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -545,7 +545,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -608,7 +608,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/stunning-strike-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/stunning-strike-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -671,7 +671,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -733,7 +733,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-sheet"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-sheet-runtime/src/paladin-faithful-steed.test.ts",
           "packages/character-sheet-runtime/src/resources.test.ts"
         ]
@@ -801,7 +801,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -865,7 +865,7 @@
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime-cunning-strike.test.ts",
-          "packages/battle-runtime/src/cunning-strike-selected-identity.mbt.test.ts"
+          "packages/battle-runtime/src/cunning-strike-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -927,7 +927,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -5060,13 +5060,23 @@
       "category": "spell Unit pressure",
       "className": "Sorcerer",
       "concept": "Sorcerer spell list Gaseous Form",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-3",
+      "ownerBoundaryEvidence": {
+        "closure": {
+          "kind": "table-spatial-derivation",
+          "owner": "future battle-runtime mist-cloud form Spell Effect plus table/spatial witness owner",
+          "reason": "Gaseous Form supplies typed Surface facts for the mist-cloud form, including replacement Fly Speed with hover, creature-space occupancy, narrow-opening passage, liquid-surface treatment, defensive projections, activity restrictions, zero-Hit-Point ending, Magic-action self-ending, and spell-end cleanup. Promoted runtime still needs a mist-cloud form Spell Effect owner that consumes caller/table-spatial witnesses without dispatching on Gaseous Form authored identity.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
+        "source": "battle-readiness-closure"
+      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-battle-to-battle",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_gaseous_form",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 8200,
         "lineStart": 8200,
@@ -5085,22 +5095,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "table spatial owner; table narration; tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
-          "reason": "Battle holds no openings or liquids. The table's path for the target already says where it can go.; No battle procedure depends on speech apart from casting spells, which the form stops.; Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both.",
-          "source": "deferred-mechanics",
+          "kind": "table-spatial-derivation",
+          "owner": "future battle-runtime mist-cloud form Spell Effect plus table/spatial witness owner",
+          "reason": "Gaseous Form supplies typed Surface facts for the mist-cloud form, including replacement Fly Speed with hover, creature-space occupancy, narrow-opening passage, liquid-surface treatment, defensive projections, activity restrictions, zero-Hit-Point ending, Magic-action self-ending, and spell-end cleanup. Promoted runtime still needs a mist-cloud form Spell Effect owner that consumes caller/table-spatial witnesses without dispatching on Gaseous Form authored identity.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "gaseous_form"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -5991,13 +6001,23 @@
       "category": "spell Unit pressure",
       "className": "Warlock",
       "concept": "Warlock spell list Gaseous Form",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-3",
+      "ownerBoundaryEvidence": {
+        "closure": {
+          "kind": "table-spatial-derivation",
+          "owner": "future battle-runtime mist-cloud form Spell Effect plus table/spatial witness owner",
+          "reason": "Gaseous Form supplies typed Surface facts for the mist-cloud form, including replacement Fly Speed with hover, creature-space occupancy, narrow-opening passage, liquid-surface treatment, defensive projections, activity restrictions, zero-Hit-Point ending, Magic-action self-ending, and spell-end cleanup. Promoted runtime still needs a mist-cloud form Spell Effect owner that consumes caller/table-spatial witnesses without dispatching on Gaseous Form authored identity.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
+        "source": "battle-readiness-closure"
+      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-battle-to-battle",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_gaseous_form",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 9457,
         "lineStart": 9457,
@@ -6016,22 +6036,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "table spatial owner; table narration; tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
-          "reason": "Battle holds no openings or liquids. The table's path for the target already says where it can go.; No battle procedure depends on speech apart from casting spells, which the form stops.; Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both.",
-          "source": "deferred-mechanics",
+          "kind": "table-spatial-derivation",
+          "owner": "future battle-runtime mist-cloud form Spell Effect plus table/spatial witness owner",
+          "reason": "Gaseous Form supplies typed Surface facts for the mist-cloud form, including replacement Fly Speed with hover, creature-space occupancy, narrow-opening passage, liquid-surface treatment, defensive projections, activity restrictions, zero-Hit-Point ending, Magic-action self-ending, and spell-end cleanup. Promoted runtime still needs a mist-cloud form Spell Effect owner that consumes caller/table-spatial witnesses without dispatching on Gaseous Form authored identity.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "gaseous_form"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -6893,13 +6913,23 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Gaseous Form",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-3",
+      "ownerBoundaryEvidence": {
+        "closure": {
+          "kind": "table-spatial-derivation",
+          "owner": "future battle-runtime mist-cloud form Spell Effect plus table/spatial witness owner",
+          "reason": "Gaseous Form supplies typed Surface facts for the mist-cloud form, including replacement Fly Speed with hover, creature-space occupancy, narrow-opening passage, liquid-surface treatment, defensive projections, activity restrictions, zero-Hit-Point ending, Magic-action self-ending, and spell-end cleanup. Promoted runtime still needs a mist-cloud form Spell Effect owner that consumes caller/table-spatial witnesses without dispatching on Gaseous Form authored identity.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
+        "source": "battle-readiness-closure"
+      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-battle-to-battle",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_gaseous_form",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 10789,
         "lineStart": 10789,
@@ -6918,22 +6948,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "table spatial owner; table narration; tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
-          "reason": "Battle holds no openings or liquids. The table's path for the target already says where it can go.; No battle procedure depends on speech apart from casting spells, which the form stops.; Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both.",
-          "source": "deferred-mechanics",
+          "kind": "table-spatial-derivation",
+          "owner": "future battle-runtime mist-cloud form Spell Effect plus table/spatial witness owner",
+          "reason": "Gaseous Form supplies typed Surface facts for the mist-cloud form, including replacement Fly Speed with hover, creature-space occupancy, narrow-opening passage, liquid-surface treatment, defensive projections, activity restrictions, zero-Hit-Point ending, Magic-action self-ending, and spell-end cleanup. Promoted runtime still needs a mist-cloud form Spell Effect owner that consumes caller/table-spatial witnesses without dispatching on Gaseous Form authored identity.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "gaseous_form"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -8388,94 +8418,6 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
-      "candidateUnitIds": ["gaseous_form"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Sorcerer", "Warlock", "Wizard"],
-      "groupId": "l15-sdk-raw-07:battle-spell-sdk:gaseous-form",
-      "lane": "battle-spell-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["character-battle-to-battle"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"gaseous_form\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:10789",
-        ".references/srd-5.2.1/classes.md:8200",
-        ".references/srd-5.2.1/classes.md:9457",
-        ".references/srd-5.2.1/spells.md:2669"
-      ],
-      "rowCount": 3,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "gaseous_form",
-          "className": "Sorcerer",
-          "concept": "Sorcerer spell list Gaseous Form",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-battle-to-battle",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_gaseous_form",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 8200,
-            "lineStart": 8200,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 2669,
-            "lineStart": 2669,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "gaseous_form",
-          "className": "Warlock",
-          "concept": "Warlock spell list Gaseous Form",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-battle-to-battle",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_gaseous_form",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 9457,
-            "lineStart": 9457,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 2669,
-            "lineStart": 2669,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "gaseous_form",
-          "className": "Wizard",
-          "concept": "Wizard spell list Gaseous Form",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-battle-to-battle",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_gaseous_form",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 10789,
-            "lineStart": 10789,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 2669,
-            "lineStart": 2669,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Sorcerer spell list Gaseous Form",
-        "Warlock spell list Gaseous Form",
-        "Wizard spell list Gaseous Form"
-      ],
-      "sdkInventoryDispositions": ["sdk-scenario-needed"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
       "candidateUnitIds": ["revivify"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Cleric", "Druid"],
@@ -9569,6 +9511,94 @@
         "Cleric spell list Daylight",
         "Druid spell list Daylight",
         "Sorcerer spell list Daylight"
+      ],
+      "sdkInventoryDispositions": ["future-owner-before-sdk"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
+      "candidateUnitIds": ["gaseous_form"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Sorcerer", "Warlock", "Wizard"],
+      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:gaseous-form",
+      "lane": "future-owner-before-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"gaseous_form\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:10789",
+        ".references/srd-5.2.1/classes.md:8200",
+        ".references/srd-5.2.1/classes.md:9457",
+        ".references/srd-5.2.1/spells.md:2669"
+      ],
+      "rowCount": 3,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "gaseous_form",
+          "className": "Sorcerer",
+          "concept": "Sorcerer spell list Gaseous Form",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_gaseous_form",
+          "sdkInventoryDisposition": "future-owner-before-sdk",
+          "source": {
+            "lineEnd": 8200,
+            "lineStart": 8200,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 2669,
+            "lineStart": 2669,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "gaseous_form",
+          "className": "Warlock",
+          "concept": "Warlock spell list Gaseous Form",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_gaseous_form",
+          "sdkInventoryDisposition": "future-owner-before-sdk",
+          "source": {
+            "lineEnd": 9457,
+            "lineStart": 9457,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 2669,
+            "lineStart": 2669,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "gaseous_form",
+          "className": "Wizard",
+          "concept": "Wizard spell list Gaseous Form",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_gaseous_form",
+          "sdkInventoryDisposition": "future-owner-before-sdk",
+          "source": {
+            "lineEnd": 10789,
+            "lineStart": 10789,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 2669,
+            "lineStart": 2669,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Sorcerer spell list Gaseous Form",
+        "Warlock spell list Gaseous Form",
+        "Wizard spell list Gaseous Form"
       ],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"
@@ -13324,7 +13354,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -13383,7 +13413,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-sheet"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-sheet-runtime/src/armor-class-base-selected-identity.mbt.test.ts",
+          "packages/character-sheet-runtime/src/armor-class-base-selected-identity.test.ts",
           "packages/character-sheet-runtime/src/armor-class.test.ts"
         ]
       },
@@ -13449,7 +13479,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/bardic-inspiration-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/bardic-inspiration-selected-identity.test.ts",
           "packages/battle-runtime/src/battle-runtime.test-support.ts",
           "packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts"
         ]
@@ -13509,7 +13539,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-creation"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts",
           "packages/character-creation-runtime/src/index.test.ts"
         ]
       },
@@ -13618,7 +13648,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-creation"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts",
           "packages/character-creation-runtime/src/index.test.ts"
         ]
       },
@@ -13737,7 +13767,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts"
         ]
       },
@@ -13800,7 +13830,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/monk-martial-arts-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/monk-martial-arts-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -13859,7 +13889,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-sheet"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-sheet-runtime/src/armor-class-base-selected-identity.mbt.test.ts",
+          "packages/character-sheet-runtime/src/armor-class-base-selected-identity.test.ts",
           "packages/character-sheet-runtime/src/armor-class.test.ts"
         ]
       },
@@ -13911,19 +13941,29 @@
           "deterministic-admission-projection",
           "selected-identity-replay"
         ],
-        "profileIds": ["character-sheet.healing-resource-action"],
-        "profileOwnerBoundaries": ["character-sheet"],
+        "profileIds": [
+          "character-sheet.healing-resource-action",
+          "unit-feature.touch-healing-pool"
+        ],
+        "profileOwnerBoundaries": [
+          "character-battle-to-battle",
+          "character-sheet"
+        ],
         "rowEvidenceOwnerBoundaries": ["character-sheet"],
         "source": "unit-profile-owner-evidence",
         "unclassifiedProfileIds": [],
-        "unitEvidenceOwnerBoundaries": ["character-sheet"],
+        "unitEvidenceOwnerBoundaries": [
+          "character-battle-runtime",
+          "character-sheet"
+        ],
         "unitEvidenceOwnerPaths": [
-          "packages/character-sheet-runtime/src/healing-resource-selected-identity.mbt.test.ts",
+          "packages/character-battle-runtime/src/paladin-lay-on-hands-sdk-handoff.test.ts",
+          "packages/character-sheet-runtime/src/healing-resource-selected-identity.test.ts",
           "packages/character-sheet-runtime/src/healing-rest-benefit.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-sheet",
+      "proposedOwnerBoundary": "multi-owner-sdk-split",
       "rowId": "srd521:classes:level-1:class-feature-grant:paladin_lay_on_hands",
       "rowKind": "class-feature-grant",
       "sdkInventoryDisposition": "sdk-scenario-needed",
@@ -13991,7 +14031,7 @@
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime.test-support.ts",
           "packages/character-battle-runtime/src/ranger-hunter-sdk.test.ts",
-          "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts"
+          "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -14055,7 +14095,7 @@
         "unitEvidenceOwnerPaths": [
           "packages/character-creation-runtime/src/index.test.ts",
           "packages/character-creation-runtime/src/rogue-expertise-level6.test.ts",
-          "packages/character-creation-runtime/src/rogue-expertise-selected-identity.mbt.test.ts"
+          "packages/character-creation-runtime/src/rogue-expertise-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -14117,7 +14157,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -14237,7 +14277,7 @@
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime.test-support.ts",
-          "packages/battle-runtime/src/feature-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/feature-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts"
         ]
       },
@@ -14392,7 +14432,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-sheet"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-sheet-runtime/src/arcane-recovery-selected-identity.mbt.test.ts",
+          "packages/character-sheet-runtime/src/arcane-recovery-selected-identity.test.ts",
           "packages/character-sheet-runtime/src/rests.test.ts"
         ]
       },
@@ -14452,7 +14492,7 @@
         "unitEvidenceOwnerBoundaries": ["character-sheet"],
         "unitEvidenceOwnerPaths": [
           "packages/character-sheet-runtime/src/spell-invocation.test.ts",
-          "packages/character-sheet-runtime/src/spellbook-ritual-selected-identity.mbt.test.ts"
+          "packages/character-sheet-runtime/src/spellbook-ritual-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -19738,7 +19778,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/danger-sense-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/danger-sense-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-danger-sense.test.ts"
         ]
       },
@@ -19797,7 +19837,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts"
         ]
       },
@@ -19857,7 +19897,7 @@
         "unitEvidenceOwnerBoundaries": ["character-creation"],
         "unitEvidenceOwnerPaths": [
           "packages/character-creation-runtime/src/bard-expertise.test.ts",
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts"
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -19916,7 +19956,7 @@
         "unitEvidenceOwnerBoundaries": ["character-sheet"],
         "unitEvidenceOwnerPaths": [
           "packages/character-sheet-runtime/src/ability-checks.test.ts",
-          "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts"
+          "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -19974,7 +20014,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-creation"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-creation-runtime/src/index.test.ts"
         ]
       },
@@ -20032,7 +20072,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-creation"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts"
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -20110,9 +20150,9 @@
           "packages/battle-runtime/src/battle-runtime-druid-wild-shape.test.ts",
           "packages/battle-runtime/src/battle-runtime-stat-block-actions.test.ts",
           "packages/battle-runtime/src/creature-perception-communication.test.ts",
-          "packages/battle-runtime/src/druid-wild-shape-form-lifecycle.mbt.test.ts",
+          "packages/battle-runtime/src/druid-wild-shape-form-lifecycle.test.ts",
           "packages/character-battle-runtime/src/index.test.ts",
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-creation-runtime/src/index.test.ts",
           "packages/character-sheet-runtime/src/druid-features.test.ts"
         ]
@@ -20218,7 +20258,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts"
         ]
       },
@@ -20291,7 +20331,7 @@
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime-monk-focus.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts",
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-creation-runtime/src/index.test.ts",
           "packages/character-sheet-runtime/src/resources.test.ts"
         ]
@@ -20355,7 +20395,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -20423,7 +20463,7 @@
         ],
         "unitEvidenceOwnerPaths": [
           "packages/character-battle-runtime/src/index.test.ts",
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-creation-runtime/src/index.test.ts",
           "packages/character-sheet-runtime/src/resources.test.ts"
         ]
@@ -20537,7 +20577,7 @@
         ],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime-favored-enemy.test.ts",
-          "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts"
+          "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -20595,7 +20635,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-creation"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-creation-runtime/src/index.test.ts"
         ]
       },
@@ -20704,7 +20744,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -20773,7 +20813,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "Character Sheet Font of Magic conversion state plus Character Battle aggregate Spell Slot handoff",
-          "reason": "RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, rejects source-ambiguous handoff when both ordinary and created slots of the same level could have been spent, and does not introduce a second battle-local Spell Slot source pool or source ledger.",
+          "reason": "RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, settles spent slots as ordinary before created ones, and does not introduce a second battle-local Spell Slot source pool or source ledger.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -20833,21 +20873,21 @@
         ],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-careful-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-distant-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-empowered-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-extended-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-seeking-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-selected-identity.mbt.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-spell-attack-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-careful-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-distant-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-empowered-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-extended-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-seeking-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-selected-identity.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-spell-attack-selected-identity.test.ts",
           "packages/battle-runtime/src/sorcerer-metamagic-spell-attack-sequence-selected-identity.test.ts",
-          "packages/battle-runtime/src/sorcerer-metamagic-subtle-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/sorcerer-metamagic-subtle-selected-identity.test.ts",
           "packages/battle-runtime/src/sorcerer-metamagic-transmuted-selected-identity.test.ts",
           "packages/battle-runtime/src/sorcerer-metamagic-twinned-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-enlarge-reduce.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-object-light-spells.test.ts",
-          "packages/character-creation-runtime/src/class-feature-projections.mbt.test.ts",
+          "packages/character-creation-runtime/src/class-feature-projections.test.ts",
           "packages/character-creation-runtime/src/index.test.ts",
           "packages/character-sheet-runtime/src/sheet-lifecycle.test.ts"
         ]
@@ -20953,7 +20993,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-creation"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-creation-runtime/src/wizard-scholar.test.ts"
         ]
       },
@@ -21508,22 +21548,29 @@
         "evidenceTags": ["deterministic-admission-projection"],
         "profileIds": [
           "character-creation.class-feature-source-fact-projection",
-          "character-sheet.ability-check-ability-substitution"
+          "character-sheet.ability-check-ability-substitution",
+          "unit-feature.ability-check-ability-substitution"
         ],
-        "profileOwnerBoundaries": ["character-creation", "character-sheet"],
+        "profileOwnerBoundaries": [
+          "character-battle-to-battle",
+          "character-creation",
+          "character-sheet"
+        ],
         "rowEvidenceOwnerBoundaries": ["character-creation", "character-sheet"],
         "selectedIdentityEvidenceDisposition": {
-          "owner": "character-creation and character-sheet deterministic projection owners",
-          "reason": "Primal Knowledge support is a retained CharacterBuild source fact plus Character Sheet Ability Check option projection. It has no battle-runtime selected Unit identity replay boundary; deterministic admission/projection tests bind the authored Unit identity to the executable Surface facts.",
+          "owner": "unit-feature.ability-check-ability-substitution",
+          "reason": "Primal Knowledge is a passive class feature with no activation of its own to replay; in battle it adds an ability choice to skill checks while Rage is active. Deterministic battle tests decode the authored SRD Unit record and admit it through the generic ability-check substitution owner; character-creation and character-sheet tests bind it to the Surface facts outside battle.",
           "tag": "not-applicable"
         },
         "source": "unit-profile-owner-evidence",
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": [
+          "character-battle-to-battle",
           "character-creation",
           "character-sheet"
         ],
         "unitEvidenceOwnerPaths": [
+          "packages/battle-runtime/src/primal-knowledge-battle-checks.test.ts",
           "packages/character-creation-runtime/src/index.test.ts",
           "packages/character-sheet-runtime/src/ability-checks.test.ts"
         ]
@@ -21585,7 +21632,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -21704,7 +21751,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
+          "packages/battle-runtime/src/rogue-steady-aim.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-level3-attack-movement-features.test.ts"
         ]
       },
@@ -24175,7 +24222,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/slow-fall-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -25144,7 +25191,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -25207,7 +25254,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -25476,7 +25523,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -25540,7 +25587,7 @@
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime-class-action-features.test.ts",
-          "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts"
+          "packages/battle-runtime/src/tactical-shift-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -25602,7 +25649,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -25665,7 +25712,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/stunning-strike-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/stunning-strike-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -25728,7 +25775,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -25790,7 +25837,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-sheet"],
         "unitEvidenceOwnerPaths": [
-          "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "packages/character-sheet-runtime/src/class-feature-selected-identity.test.ts",
           "packages/character-sheet-runtime/src/paladin-faithful-steed.test.ts",
           "packages/character-sheet-runtime/src/resources.test.ts"
         ]
@@ -25858,7 +25905,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "packages/battle-runtime/src/extra-attack-count.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-extra-attack-and-speed-features.test.ts"
         ]
       },
@@ -25922,7 +25969,7 @@
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime-cunning-strike.test.ts",
-          "packages/battle-runtime/src/cunning-strike-selected-identity.mbt.test.ts"
+          "packages/battle-runtime/src/cunning-strike-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -25984,7 +26031,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+          "packages/battle-runtime/src/rule-core-features.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -49594,13 +49641,23 @@
       "category": "spell Unit pressure",
       "className": "Sorcerer",
       "concept": "Sorcerer spell list Gaseous Form",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-3",
+      "ownerBoundaryEvidence": {
+        "closure": {
+          "kind": "table-spatial-derivation",
+          "owner": "future battle-runtime mist-cloud form Spell Effect plus table/spatial witness owner",
+          "reason": "Gaseous Form supplies typed Surface facts for the mist-cloud form, including replacement Fly Speed with hover, creature-space occupancy, narrow-opening passage, liquid-surface treatment, defensive projections, activity restrictions, zero-Hit-Point ending, Magic-action self-ending, and spell-end cleanup. Promoted runtime still needs a mist-cloud form Spell Effect owner that consumes caller/table-spatial witnesses without dispatching on Gaseous Form authored identity.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
+        "source": "battle-readiness-closure"
+      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-battle-to-battle",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_gaseous_form",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 8200,
         "lineStart": 8200,
@@ -49619,22 +49676,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "table spatial owner; table narration; tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
-          "reason": "Battle holds no openings or liquids. The table's path for the target already says where it can go.; No battle procedure depends on speech apart from casting spells, which the form stops.; Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both.",
-          "source": "deferred-mechanics",
+          "kind": "table-spatial-derivation",
+          "owner": "future battle-runtime mist-cloud form Spell Effect plus table/spatial witness owner",
+          "reason": "Gaseous Form supplies typed Surface facts for the mist-cloud form, including replacement Fly Speed with hover, creature-space occupancy, narrow-opening passage, liquid-surface treatment, defensive projections, activity restrictions, zero-Hit-Point ending, Magic-action self-ending, and spell-end cleanup. Promoted runtime still needs a mist-cloud form Spell Effect owner that consumes caller/table-spatial witnesses without dispatching on Gaseous Form authored identity.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "gaseous_form"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -50525,13 +50582,23 @@
       "category": "spell Unit pressure",
       "className": "Warlock",
       "concept": "Warlock spell list Gaseous Form",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-3",
+      "ownerBoundaryEvidence": {
+        "closure": {
+          "kind": "table-spatial-derivation",
+          "owner": "future battle-runtime mist-cloud form Spell Effect plus table/spatial witness owner",
+          "reason": "Gaseous Form supplies typed Surface facts for the mist-cloud form, including replacement Fly Speed with hover, creature-space occupancy, narrow-opening passage, liquid-surface treatment, defensive projections, activity restrictions, zero-Hit-Point ending, Magic-action self-ending, and spell-end cleanup. Promoted runtime still needs a mist-cloud form Spell Effect owner that consumes caller/table-spatial witnesses without dispatching on Gaseous Form authored identity.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
+        "source": "battle-readiness-closure"
+      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-battle-to-battle",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_gaseous_form",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 9457,
         "lineStart": 9457,
@@ -50550,22 +50617,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "table spatial owner; table narration; tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
-          "reason": "Battle holds no openings or liquids. The table's path for the target already says where it can go.; No battle procedure depends on speech apart from casting spells, which the form stops.; Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both.",
-          "source": "deferred-mechanics",
+          "kind": "table-spatial-derivation",
+          "owner": "future battle-runtime mist-cloud form Spell Effect plus table/spatial witness owner",
+          "reason": "Gaseous Form supplies typed Surface facts for the mist-cloud form, including replacement Fly Speed with hover, creature-space occupancy, narrow-opening passage, liquid-surface treatment, defensive projections, activity restrictions, zero-Hit-Point ending, Magic-action self-ending, and spell-end cleanup. Promoted runtime still needs a mist-cloud form Spell Effect owner that consumes caller/table-spatial witnesses without dispatching on Gaseous Form authored identity.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "gaseous_form"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -51427,13 +51494,23 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Gaseous Form",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-only/dead-for-now",
       "levelBand": "spell-level-3",
+      "ownerBoundaryEvidence": {
+        "closure": {
+          "kind": "table-spatial-derivation",
+          "owner": "future battle-runtime mist-cloud form Spell Effect plus table/spatial witness owner",
+          "reason": "Gaseous Form supplies typed Surface facts for the mist-cloud form, including replacement Fly Speed with hover, creature-space occupancy, narrow-opening passage, liquid-surface treatment, defensive projections, activity restrictions, zero-Hit-Point ending, Magic-action self-ending, and spell-end cleanup. Promoted runtime still needs a mist-cloud form Spell Effect owner that consumes caller/table-spatial witnesses without dispatching on Gaseous Form authored identity.",
+          "source": "unit-claim",
+          "state": "recorded"
+        },
+        "source": "battle-readiness-closure"
+      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-battle-to-battle",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_gaseous_form",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 10789,
         "lineStart": 10789,
@@ -51452,22 +51529,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "accepted-no-battle-effect"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "table spatial owner; table narration; tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
-          "reason": "Battle holds no openings or liquids. The table's path for the target already says where it can go.; No battle procedure depends on speech apart from casting spells, which the form stops.; Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both.",
-          "source": "deferred-mechanics",
+          "kind": "table-spatial-derivation",
+          "owner": "future battle-runtime mist-cloud form Spell Effect plus table/spatial witness owner",
+          "reason": "Gaseous Form supplies typed Surface facts for the mist-cloud form, including replacement Fly Speed with hover, creature-space occupancy, narrow-opening passage, liquid-surface treatment, defensive projections, activity restrictions, zero-Hit-Point ending, Magic-action self-ending, and spell-end cleanup. Promoted runtime still needs a mist-cloud form Spell Effect owner that consumes caller/table-spatial witnesses without dispatching on Gaseous Form authored identity.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "gaseous_form"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "unsupported-profile",
           "state": "recorded"
         }
       }
@@ -55375,7 +55452,7 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, rejects source-ambiguous handoff when both ordinary and created slots of the same level could have been spent, and does not introduce a second battle-local Spell Slot source pool or source ledger.",
+          "reason": "RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, settles spent slots as ordinary before created ones, and does not introduce a second battle-local Spell Slot source pool or source ledger.",
           "sourceRows": [
             {
               "battleReadinessStatus": "owner-evidence-required",
@@ -58236,7 +58313,7 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, rejects source-ambiguous handoff when both ordinary and created slots of the same level could have been spent, and does not introduce a second battle-local Spell Slot source pool or source ledger.",
+          "reason": "RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, settles spent slots as ordinary before created ones, and does not introduce a second battle-local Spell Slot source pool or source ledger.",
           "sourceRows": [
             {
               "battleReadinessStatus": "owner-evidence-required",
@@ -61300,7 +61377,7 @@
         {
           "claimTag": "profile-subset-supported",
           "kind": "class_feature",
-          "reason": "RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, rejects source-ambiguous handoff when both ordinary and created slots of the same level could have been spent, and does not introduce a second battle-local Spell Slot source pool or source ledger.",
+          "reason": "RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, settles spent slots as ordinary before created ones, and does not introduce a second battle-local Spell Slot source pool or source ledger.",
           "sourceRows": [
             {
               "battleReadinessStatus": "owner-evidence-required",
@@ -61780,9 +61857,9 @@
     },
     "level5CompletionRowsByOwnerBoundary": {
       "build-progression": 12,
-      "character-battle-to-battle": 71,
+      "character-battle-to-battle": 68,
       "character-sheet": 4,
-      "future-runtime-owner-before-sdk": 35,
+      "future-runtime-owner-before-sdk": 38,
       "multi-owner-sdk-split": 1,
       "table-only-closure": 15
     },
@@ -61791,18 +61868,18 @@
     },
     "level5CompletionRowsBySdkInventoryDisposition": {
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 35,
-      "sdk-scenario-needed": 28,
+      "future-owner-before-sdk": 38,
+      "sdk-scenario-needed": 25,
       "seed-scenario-present": 48,
       "table-only-closure-needed": 15
     },
     "level5ScenarioGroups": 95,
     "level5ScenarioGroupsByLane": {
       "battle-feature-sdk": 1,
-      "battle-spell-sdk": 11,
+      "battle-spell-sdk": 10,
       "character-sheet-sdk": 3,
       "explicit-closure": 12,
-      "future-owner-before-sdk": 15,
+      "future-owner-before-sdk": 16,
       "multi-owner-feature-sdk": 1,
       "seed-present": 48,
       "table-only-closure": 4
@@ -61822,14 +61899,14 @@
     },
     "levelOneFiveRowsByOwnerBoundary": {
       "build-progression": 60,
-      "character-battle-to-battle": 349,
+      "character-battle-to-battle": 346,
       "character-build-to-battle": 17,
       "character-build-to-sheet": 112,
       "character-creation": 28,
-      "character-sheet": 10,
+      "character-sheet": 9,
       "character-sheet-spell-access": 12,
-      "future-runtime-owner-before-sdk": 42,
-      "multi-owner-sdk-split": 11,
+      "future-runtime-owner-before-sdk": 45,
+      "multi-owner-sdk-split": 12,
       "spell-effect-owner-review": 106,
       "table-only-closure": 26
     },
@@ -61855,8 +61932,8 @@
       "closure-review-needed": 106,
       "explicit-closure-needed": 48,
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 42,
-      "sdk-scenario-needed": 427,
+      "future-owner-before-sdk": 45,
+      "sdk-scenario-needed": 424,
       "seed-scenario-present": 112,
       "table-only-closure-needed": 26
     },
@@ -61864,14 +61941,14 @@
     "scenarioGroups": 435,
     "scenarioGroupsByLane": {
       "battle-feature-sdk": 27,
-      "battle-spell-sdk": 82,
+      "battle-spell-sdk": 81,
       "build-battle-sdk": 12,
       "build-sheet-sdk": 24,
       "character-creation-sdk": 28,
-      "character-sheet-sdk": 9,
+      "character-sheet-sdk": 8,
       "explicit-closure": 60,
-      "future-owner-before-sdk": 20,
-      "multi-owner-feature-sdk": 7,
+      "future-owner-before-sdk": 21,
+      "multi-owner-feature-sdk": 8,
       "seed-present": 112,
       "sheet-spell-access-sdk": 12,
       "spell-effect-owner-review": 34,
@@ -67236,40 +67313,6 @@
       "taskId": "L15-SDK-RAW-03"
     },
     {
-      "candidateUnitIds": ["paladin_lay_on_hands"],
-      "categories": ["class feature"],
-      "classNames": ["Paladin"],
-      "groupId": "l15-sdk-raw-03:character-sheet-sdk:paladin-lay-on-hands",
-      "lane": "character-sheet-sdk",
-      "levelBands": ["level-1"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["character-sheet"],
-      "rawGroupKey": "[\"L15-SDK-RAW-03\",\"character-sheet-sdk\",\"paladin_lay_on_hands\"]",
-      "rawSources": [".references/srd-5.2.1/classes.md:5619"],
-      "rowCount": 1,
-      "rowKinds": ["class-feature-grant"],
-      "rows": [
-        {
-          "candidateUnitId": "paladin_lay_on_hands",
-          "className": "Paladin",
-          "concept": "Paladin Lay On Hands",
-          "levelBand": "level-1",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-sheet",
-          "rowId": "srd521:classes:level-1:class-feature-grant:paladin_lay_on_hands",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 5626,
-            "lineStart": 5619,
-            "path": ".references/srd-5.2.1/classes.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Paladin Lay On Hands"],
-      "sdkInventoryDispositions": ["sdk-scenario-needed"],
-      "taskId": "L15-SDK-RAW-03"
-    },
-    {
       "candidateUnitIds": ["wizard_arcane_recovery"],
       "categories": ["class feature"],
       "classNames": ["Wizard"],
@@ -67743,6 +67786,40 @@
       ],
       "sampleConcepts": ["Wizard level 1 feature table row"],
       "sdkInventoryDispositions": ["explicit-closure-needed"],
+      "taskId": "L15-SDK-RAW-03"
+    },
+    {
+      "candidateUnitIds": ["paladin_lay_on_hands"],
+      "categories": ["class feature"],
+      "classNames": ["Paladin"],
+      "groupId": "l15-sdk-raw-03:multi-owner-feature-sdk:paladin-lay-on-hands",
+      "lane": "multi-owner-feature-sdk",
+      "levelBands": ["level-1"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["multi-owner-sdk-split"],
+      "rawGroupKey": "[\"L15-SDK-RAW-03\",\"multi-owner-feature-sdk\",\"paladin_lay_on_hands\"]",
+      "rawSources": [".references/srd-5.2.1/classes.md:5619"],
+      "rowCount": 1,
+      "rowKinds": ["class-feature-grant"],
+      "rows": [
+        {
+          "candidateUnitId": "paladin_lay_on_hands",
+          "className": "Paladin",
+          "concept": "Paladin Lay On Hands",
+          "levelBand": "level-1",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "multi-owner-sdk-split",
+          "rowId": "srd521:classes:level-1:class-feature-grant:paladin_lay_on_hands",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 5626,
+            "lineStart": 5619,
+            "path": ".references/srd-5.2.1/classes.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Paladin Lay On Hands"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
       "taskId": "L15-SDK-RAW-03"
     },
     {
@@ -81607,94 +81684,6 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
-      "candidateUnitIds": ["gaseous_form"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Sorcerer", "Warlock", "Wizard"],
-      "groupId": "l15-sdk-raw-07:battle-spell-sdk:gaseous-form",
-      "lane": "battle-spell-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["character-battle-to-battle"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"gaseous_form\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:10789",
-        ".references/srd-5.2.1/classes.md:8200",
-        ".references/srd-5.2.1/classes.md:9457",
-        ".references/srd-5.2.1/spells.md:2669"
-      ],
-      "rowCount": 3,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "gaseous_form",
-          "className": "Sorcerer",
-          "concept": "Sorcerer spell list Gaseous Form",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-battle-to-battle",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_gaseous_form",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 8200,
-            "lineStart": 8200,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 2669,
-            "lineStart": 2669,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "gaseous_form",
-          "className": "Warlock",
-          "concept": "Warlock spell list Gaseous Form",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-battle-to-battle",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_gaseous_form",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 9457,
-            "lineStart": 9457,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 2669,
-            "lineStart": 2669,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "gaseous_form",
-          "className": "Wizard",
-          "concept": "Wizard spell list Gaseous Form",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-battle-to-battle",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_gaseous_form",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 10789,
-            "lineStart": 10789,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 2669,
-            "lineStart": 2669,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Sorcerer spell list Gaseous Form",
-        "Warlock spell list Gaseous Form",
-        "Wizard spell list Gaseous Form"
-      ],
-      "sdkInventoryDispositions": ["sdk-scenario-needed"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
       "candidateUnitIds": ["revivify"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Cleric", "Druid"],
@@ -82788,6 +82777,94 @@
         "Cleric spell list Daylight",
         "Druid spell list Daylight",
         "Sorcerer spell list Daylight"
+      ],
+      "sdkInventoryDispositions": ["future-owner-before-sdk"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
+      "candidateUnitIds": ["gaseous_form"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Sorcerer", "Warlock", "Wizard"],
+      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:gaseous-form",
+      "lane": "future-owner-before-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"gaseous_form\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:10789",
+        ".references/srd-5.2.1/classes.md:8200",
+        ".references/srd-5.2.1/classes.md:9457",
+        ".references/srd-5.2.1/spells.md:2669"
+      ],
+      "rowCount": 3,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "gaseous_form",
+          "className": "Sorcerer",
+          "concept": "Sorcerer spell list Gaseous Form",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_gaseous_form",
+          "sdkInventoryDisposition": "future-owner-before-sdk",
+          "source": {
+            "lineEnd": 8200,
+            "lineStart": 8200,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 2669,
+            "lineStart": 2669,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "gaseous_form",
+          "className": "Warlock",
+          "concept": "Warlock spell list Gaseous Form",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_gaseous_form",
+          "sdkInventoryDisposition": "future-owner-before-sdk",
+          "source": {
+            "lineEnd": 9457,
+            "lineStart": 9457,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 2669,
+            "lineStart": 2669,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "gaseous_form",
+          "className": "Wizard",
+          "concept": "Wizard spell list Gaseous Form",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_gaseous_form",
+          "sdkInventoryDisposition": "future-owner-before-sdk",
+          "source": {
+            "lineEnd": 10789,
+            "lineStart": 10789,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 2669,
+            "lineStart": 2669,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Sorcerer spell list Gaseous Form",
+        "Warlock spell list Gaseous Form",
+        "Wizard spell list Gaseous Form"
       ],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"
@@ -86670,7 +86747,7 @@
             "damageRollFillWithGroups(damage, [[5]])",
             "Hp(5)",
             "effect.kind === \"heldLight\"",
-            "expect(snapshotBattle(resolved.state).lightEmitters).toEqual([]);",
+            "expect(snapshotBattle(resolved.state).lightEmitters).toEqual(\n    snapshotBattle(lit.state).lightEmitters,\n  );",
             "expect(snapshotBattle(resolved.state).turn).toMatchObject({",
             "actionResources: []",
             "bonusActionQuotaAvailable: false",

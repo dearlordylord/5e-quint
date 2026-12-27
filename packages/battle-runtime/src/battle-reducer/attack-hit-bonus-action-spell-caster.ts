@@ -21,12 +21,9 @@ import {
   maybeOpenPostCastReadySpellCastWindow,
   maybeOpenSpellCastInterruptWindowWithTriggeredSpellChoices,
 } from "./interrupt-execution.ts";
+import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
 import {
   attackHitSpellCastReactionFactsHole,
-  spellCastInterruptFrame,
-} from "./spell-cast-interrupt-frame.ts";
-import {
-  spellCastCanTriggerSpellCastInterruption,
   spellCastInterruptionReactionCapableReactors,
 } from "./spell-cast-interruption-reaction-discovery.ts";
 import type { AttackHitBonusActionSpellProcedure } from "./spell-interrupt-procedure-kinds.ts";
@@ -236,15 +233,11 @@ export function attackHitSpellCastReactionFactsAsked(
   state: BattleState,
   casting: AttackHitSpellCasting,
 ): BattleSpellCastReactionFactsHole | null {
-  const castingCanBeInterrupted = spellCastCanTriggerSpellCastInterruption({
-    casterId: casting.casterId,
-    invocation: casting.invocation,
-    reactors: spellCastInterruptionReactionCapableReactors(state),
-  });
-  return castingCanBeInterrupted && casting.reactionFacts === undefined
+  return casting.reactionFacts === undefined
     ? attackHitSpellCastReactionFactsHole({
         casterId: casting.casterId,
         invocation: casting.invocation,
+        reactors: spellCastInterruptionReactionCapableReactors(state),
       })
     : null;
 }

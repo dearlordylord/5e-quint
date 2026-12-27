@@ -1,0 +1,9 @@
+{
+  "about": "Moonbeam: each creature in it saves when it appears.",
+  "roster": [
+    {"id": "druid", "sheet": "druid3", "init": 25},
+    {"id": "fighter", "sheet": "fighter5", "init": 18, "team": "foes"}
+  ],
+  "inputs": [["moonbeam fighter", "dice 5 6", "d20 4"], "end"],
+  "known": {"finding": "F18", "says": "at input 1 \"moonbeam fighter & dice 5 6 & d20 4\": TS [rejected: unexpected-input] Lean [accepted; fighter.hp: 44 -> 33]"}
+}

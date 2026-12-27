@@ -1,0 +1,34 @@
+grant 1 shield
+shield
+dodge
+attack 3
+end
+attack 0
+d20 15
+d20 15 3
+end
+attack 1
+d20 13 7
+d20 13
+attack 0
+shield
+end
+dodge
+end
+attack 3
+d20 5
+end
+attack 1
+d20 19 12
+decline
+dice 4
+end
+attack 1
+d20 20 20
+shield
+dice 2
+end
+d20 10
+end
+attack 0
+d20 2

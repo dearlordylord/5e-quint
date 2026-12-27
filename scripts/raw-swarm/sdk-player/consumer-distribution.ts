@@ -636,7 +636,7 @@ export function preparePublicDeclarations(
   destination: string,
 ): ReturnType<typeof prepareDeclarationBundle> {
   const nativePackage = createRequire(import.meta.url).resolve(
-    "@typescript/native/package.json",
+    "@typescript/native-7.0/package.json",
   );
   const compiler = resolve(dirname(nativePackage), "bin/tsc");
   const config = resolve(

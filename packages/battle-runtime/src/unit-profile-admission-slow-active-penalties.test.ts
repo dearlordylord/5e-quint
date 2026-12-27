@@ -26,7 +26,6 @@ import * as Result from "effect/Result";
 import { describe, expect, test } from "vitest";
 import { collectedArmorClass } from "./battle-reducer/armor-class-collector.ts";
 import { combatantCanTakeReactions } from "./battle-reducer/creature-state.ts";
-import { SAVE_GATED_TURN_CONSTRAINT_SOMATIC_FAILURE_PERCENT } from "./battle-reducer/domain-constants.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import {
   AGAINST_NONMAGICAL_EFFECT,
@@ -76,7 +75,10 @@ import {
   requireOrdinaryFrontier,
   monsterMultiattackStatBlock,
 } from "./battle-runtime.test-support.ts";
-import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
+import {
+  withRetainedSpellCastingForTest,
+  spellBattle,
+} from "./unit-profile-admission-spell-battle.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
   flamingSphereUnitId,
@@ -527,6 +529,9 @@ describe("Task 12 deterministic Slow active-penalties admission", () => {
         : [],
     ).toHaveLength(3);
     expect(canSpendAction(resolved.state.currentTurnResources, "attack")).toBe(
+      true,
+    );
+    expect(canSpendBonusAction(resolved.state.currentTurnResources)).toBe(
       false,
     );
     const activated = battleRuntimeSessionForTest({
@@ -723,7 +728,7 @@ describe("Task 12 deterministic Slow active-penalties admission", () => {
       expect.objectContaining({
         actorId: spellTargetId,
         sourceProcedureRef: act.subject.procedureRef,
-        failurePercent: SAVE_GATED_TURN_CONSTRAINT_SOMATIC_FAILURE_PERCENT,
+        failurePercent: 25, // .references/srd-5.2.1/spells.md:5048
         activeEffectSources: [
           {
             sourceProcedureRef: slowEffect?.sourceProcedureRef,
@@ -1059,13 +1064,17 @@ describe("Task 12 deterministic Slow active-penalties admission", () => {
     if (casterTurn.tag !== "resolved") {
       throw new Error("Expected failed Slow repeat save to resolve.");
     }
-    const unrelatedSource = battleProcedureExecutionRefForTest(
-      "synthetic-slow-unrelated",
+    const retained = withRetainedSpellCastingForTest(
+      casterTurn.state,
+      spellTargetId,
+      spellRecord(slowUnitId),
+      3,
     );
-    const target = requireCombatant(casterTurn.state, spellTargetId);
+    const unrelatedSource = retained.sourceProcedureRef;
+    const target = requireCombatant(retained.state, spellTargetId);
     const targetConcentratingState = {
-      ...casterTurn.state,
-      combatants: new Map(casterTurn.state.combatants).set(spellTargetId, {
+      ...retained.state,
+      combatants: new Map(retained.state.combatants).set(spellTargetId, {
         ...target,
         concentration: {
           sourceProcedureRef: unrelatedSource,

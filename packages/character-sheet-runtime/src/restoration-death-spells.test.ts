@@ -261,6 +261,34 @@ describe("Character Sheet runtime / restoration and death spells", () => {
       }),
     );
 
+    // SRD 5.2.1 spells.md:4480 excludes creatures Undead when they died.
+    const undead = castRaiseDeadOnSheet({
+      caster,
+      target,
+      unitLibrary,
+      spellId: authoredUnitId("raise_dead"),
+      castLevel: spellSlotLevel(5),
+      casting: completedTouchCasting,
+      eligibility: {
+        deadForDays: 3,
+        wasUndeadWhenDied: true,
+        hasIntegralBodyParts: true,
+        spiritConsent: "accepted",
+      },
+    });
+    expect(undead).toEqual(
+      Result.fail({
+        tag: "characterSheetIssue",
+        message:
+          "Raise Dead cannot revive a creature that was Undead when it died.",
+      }),
+    );
+    expect(caster.spellSlotExpenditures).toEqual([]);
+    expect(target.hitPoints).toMatchObject({
+      tag: "zero",
+      lifecycle: { tag: "dead" },
+    });
+
     expect(characterSheetSpellSlots(result.caster)).toEqual([
       { spellLevel: 5, count: 1, expended: 1 },
     ]);

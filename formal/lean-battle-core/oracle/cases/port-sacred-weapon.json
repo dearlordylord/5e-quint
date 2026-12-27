@@ -1,0 +1,9 @@
+{
+ "about": "Taking the Attack action with it leaves the attacks of that action. +3 for Charisma: a 3 hits AC 11 and a 2 misses. The damage keeps its type here (52301 is the question of Lean for the other one), `ask-sacred-weapon-radiant` changes it.",
+ "leanDeclines": [52301],
+ "roster": [
+  {"id": "paladin", "sheet": "caster-paladin", "init": 25, "team": "party", "with": {"content": true, "subclass": "paladin_oath_of_devotion", "level": 5, "maxHp": 44, "slots": [4, 2], "spells": ["divine-smite"], "cantrips": [], "features": ["sacred-weapon", "extra-attack"], "uses": {}}},
+  {"id": "ogre", "sheet": "srd-ogre", "init": 5, "team": "foes"}
+ ],
+ "inputs": [["sacred-weapon", "attack-again ogre"], "d20 3", "decline", "dice 3", "attack-again ogre", "d20 2", "attack-again ogre", "end", "end", "attack ogre", "d20 3", "divine-smite", "dice 1 2 2", "attack-again ogre", "d20 2", "end"]
+}

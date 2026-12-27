@@ -68,6 +68,7 @@ import {
 import {
   characterCreature,
   requireHole,
+  requireResultHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { characterBattleFeatureInitForTest } from "./battle-runtime.test-support.ts";
 import {
@@ -132,6 +133,27 @@ describe("Antimagic Field action interdiction", () => {
     expect(
       maybeBonusSpellAct({ session, spellId: healingWordUnitId }),
     ).toBeDefined();
+  });
+
+  test("origin-excluded aura does not block the origin creature's Magic action", () => {
+    const session = activeAntimagicAuraSession(
+      preserveLifeBattle(),
+      magicSuppressionEmanationMembershipForTest({
+        sourceCombatantId: spellCasterId,
+        originIncluded: false,
+        nonOriginCombatantIds: [],
+      }),
+    );
+
+    const act = preserveLifeAct(session);
+    requireResultHole(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [],
+      }),
+      "hitPointHealingDistribution",
+    );
   });
 
   test("non-origin aura membership blocks the current actor without geometry state", () => {

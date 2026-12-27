@@ -7,6 +7,7 @@ import {
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WEAPON_MASTERY_GRAZE
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
+import { damageSourceFactsAsAsked } from "../../battle-runtime/src/damage-source-facts.test-support.ts";
 import {
   attackExecutionSelectionForSubjectForTest,
   characterBattleFeatureInitForTest,
@@ -363,7 +364,12 @@ describe("manual MCP battle surface coverage", () => {
     );
     resolveAttack(sapRoot, "Longsword", "goblin", 18, 12, [[5]]);
     call(sapRoot, "end_turn", { actorId: "fighter" });
-    const goblinAttack = requireAct(sapRoot, "Attack", "Scimitar");
+    const goblinAttack = requireAct(
+      sapRoot,
+      "Attack",
+      "Scimitar",
+      "Take the Attack action with Scimitar (roll damage, roll damage).",
+    );
     const afterGoblinTarget = call(sapRoot, "fill_battle_hole", {
       subject: goblinAttack.subject,
       fill: attackTargetFill(
@@ -499,17 +505,9 @@ describe("manual MCP battle surface coverage", () => {
       ]),
     );
 
-    const afterDamage = resolveAttack(
-      root,
-      "Greataxe",
-      "goblin",
-      18,
-      12,
-      [[6]],
-      {
-        cleaveSecondTargetId: "ally",
-      },
-    );
+    const afterDamage = resolveAttack(root, "Greataxe", "goblin", 18, 12, [
+      [6],
+    ]);
     const cleaveDecision = requireHole(
       requireBattleHoles(afterDamage).holes,
       "unitFeatureDecision",
@@ -537,7 +535,6 @@ describe("manual MCP battle surface coverage", () => {
         "fighter",
         "ally",
         requireProcedureSubject(requireBattleHoles(afterDamage).replaySubject),
-        undefined,
         { firstTargetId: "goblin" },
       ),
     });
@@ -617,7 +614,6 @@ describe("manual MCP battle surface coverage", () => {
       ]),
     );
     const attack = requireAct(root, "Attack", SYNTHETIC_GRAZE_WEAPON_NAME);
-    const target = requireHole(attack.initialHoles, "targetChoice");
     const subject = attack.subject;
     if (
       !("attackAbility" in subject) ||
@@ -694,21 +690,7 @@ describe("manual MCP battle surface coverage", () => {
           choice: {
             kind: "opportunityAttack",
             selection,
-            fills: [
-              {
-                kind: "targetSpatialFacts",
-                holeId: target.holeId,
-                spatialFacts: [
-                  {
-                    kind: "attackTargetDistance",
-                    actorId: "fighter",
-                    targetId: "goblin",
-                    distanceFeet: 5,
-                    ...selection,
-                  },
-                ],
-              },
-            ],
+            fills: [],
           },
         },
       },
@@ -907,19 +889,14 @@ describe("manual MCP battle surface coverage", () => {
         ...selectedPrimary,
         spatialFacts: [
           ...selectedPrimary.spatialFacts,
-          {
-            kind: "damageSourceWithinReactionRange",
-            reactorId: "goblin",
-            damageSourceId: "fighter",
-            sourceProcedureRef: spellProcedureRef(
-              root,
-              goblinId,
-              "hellish_rebuke",
-              1,
-            ),
-            rangeFeet: 60,
-            reactorCanSeeSource: true,
-          },
+          ...damageSourceFactsAsAsked(
+            requireHole(attack.initialHoles, "targetChoice"),
+            {
+              nearSourceId: fighterId,
+              reactorIds: [goblinId],
+              reactorSeesSource: true,
+            },
+          ),
         ],
       },
     });
@@ -1301,7 +1278,12 @@ describe("manual MCP battle surface coverage", () => {
       ]),
     );
 
-    const goblinAttack = requireAct(root, "Attack", "Scimitar");
+    const goblinAttack = requireAct(
+      root,
+      "Attack",
+      "Scimitar",
+      "Take the Attack action with Scimitar (roll damage, roll damage).",
+    );
     const afterTarget = call(root, "fill_battle_hole", {
       subject: goblinAttack.subject,
       fill: attackTargetFill(
@@ -1408,12 +1390,11 @@ describe("manual MCP battle surface coverage", () => {
       ]),
     );
 
-    const goblinAttack = requireAct(root, "Attack", "Scimitar");
-    const hellishRebukeProcedureRef = spellProcedureRef(
+    const goblinAttack = requireAct(
       root,
-      fighterId,
-      "hellish_rebuke",
-      2,
+      "Attack",
+      "Scimitar",
+      "Take the Attack action with Scimitar (roll damage, roll damage).",
     );
     const attackTarget = attackTargetFill(
       "battle:attack:target",
@@ -1427,14 +1408,14 @@ describe("manual MCP battle surface coverage", () => {
         ...attackTarget,
         spatialFacts: [
           ...attackTarget.spatialFacts,
-          {
-            kind: "damageSourceWithinReactionRange",
-            reactorId: "fighter",
-            damageSourceId: "goblin",
-            sourceProcedureRef: hellishRebukeProcedureRef,
-            rangeFeet: 60,
-            reactorCanSeeSource: true,
-          },
+          ...damageSourceFactsAsAsked(
+            requireHole(goblinAttack.initialHoles, "targetChoice"),
+            {
+              nearSourceId: goblinId,
+              reactorIds: [fighterId],
+              reactorSeesSource: true,
+            },
+          ),
         ],
       },
     });
@@ -3075,6 +3056,7 @@ function requireAct(
   root: Root,
   label: string,
   attackName?: string,
+  expectedSummary = `Take the Attack action with ${attackName}.`,
 ): ExecutableBattleAct {
   const discovered = call(root, "discover_battle_acts", {});
   const matchingActs = requireBattleActFrontier(discovered).acts.filter(
@@ -3090,7 +3072,7 @@ function requireAct(
               candidate.subject.statBlockDamageSelection.every(
                 ({ notation }) => notation === "rolled",
               ))) &&
-          candidate.summary === `Take the Attack action with ${attackName}.`)),
+          candidate.summary === expectedSummary)),
   );
   const [act] = matchingActs;
   if (
@@ -3263,7 +3245,6 @@ function attackTargetFill(
   actorId: string,
   targetId: string,
   attack: ProcedureSubject,
-  cleaveSecondTargetId?: string,
   cleaveTargetFact?: { readonly firstTargetId: string },
 ) {
   const statBlockDamageSelection =
@@ -3294,16 +3275,6 @@ function attackTargetFill(
         distanceFeet: movementFeet(5),
         ...selection,
       },
-      ...(cleaveSecondTargetId === undefined
-        ? []
-        : [
-            {
-              kind: "cleaveSecondTargetWithin5FeetOfFirstTarget",
-              attackerId: actorId,
-              firstTargetId: targetId,
-              secondTargetId: cleaveSecondTargetId,
-            },
-          ]),
       ...(cleaveTargetFact === undefined
         ? []
         : [
@@ -3398,7 +3369,6 @@ function resolveAttackThroughRoll(
   targetId: string,
   total: number,
   naturalD20: number,
-  options: { readonly cleaveSecondTargetId?: string } = {},
 ): BattleResolutionOutput {
   const act = requireAct(root, "Attack", attackName);
   const afterTarget = call(root, "fill_battle_hole", {
@@ -3408,7 +3378,6 @@ function resolveAttackThroughRoll(
       "fighter",
       targetId,
       act.subject,
-      options.cleaveSecondTargetId,
     ),
   });
   const attackRoll = requireHole(
@@ -3433,7 +3402,6 @@ function resolveAttack(
   total: number,
   naturalD20: number,
   damageGroups: readonly (readonly number[])[],
-  options: { readonly cleaveSecondTargetId?: string } = {},
 ): BattleResolutionOutput {
   const afterRoll = resolveAttackThroughRoll(
     root,
@@ -3441,7 +3409,6 @@ function resolveAttack(
     targetId,
     total,
     naturalD20,
-    options,
   );
   const damage = requireHole(requireBattleHoles(afterRoll).holes, "rolledDice");
   return call(root, "fill_battle_hole", {

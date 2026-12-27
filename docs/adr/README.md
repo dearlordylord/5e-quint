@@ -24,6 +24,7 @@ review scope, targeted repairs, and limits of the executable replacements.
 | [Public MCP hosting](0008-public-mcp-runs-in-a-provider-neutral-node-container.md)             | Why the initial deployment chose a portable Node container.           |
 | [Replay and interrupt checkpoints](0009-battle-continuation-checkpoints-and-frontiers.md)      | Runtime ownership of sequencing and committed Reaction spends.        |
 | [Pending procedure identity](0010-battle-pending-procedures-derive-from-execution-requests.md) | Canonical requests instead of a second persisted cursor.              |
+| [Proposed · Battle procedure recovery](0011-battle-procedures-and-recovery.md)                 | How Runtime would resume nested calls while Core resolves the rules.  |
 
 The format follows [Nygard](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions),
 [AWS](https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/adr-process.html),

@@ -1,0 +1,51 @@
+{
+  "id": "species_dwarf_stonecunning",
+  "kind": "species_trait",
+  "mechanics": {
+    "activationCost": {
+      "kind": "bonus_action"
+    },
+    "family": "activation",
+    "ongoingFeature": {
+      "activationTiming": "activation_cost",
+      "lifecycle": {
+        "duration": {
+          "amount": 10,
+          "unit": "minute"
+        },
+        "kind": "fixed_duration"
+      }
+    },
+    "phases": [
+      {
+        "attachment": {
+          "kind": "self"
+        },
+        "effects": [
+          {
+            "kind": "grant_sense",
+            "rangeFeet": 60,
+            "requiresContactWith": "stone",
+            "sense": "tremorsense"
+          }
+        ],
+        "kind": "direct"
+      }
+    ],
+    "resetCadence": {
+      "kind": "long_rest"
+    },
+    "resource": {
+      "cap": {
+        "kind": "proficiency_bonus"
+      },
+      "kind": "use_count"
+    }
+  },
+  "name": "Stonecunning",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "character-origins.md:176-178"
+  },
+  "species": "dwarf"
+}

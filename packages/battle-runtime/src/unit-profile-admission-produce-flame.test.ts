@@ -1,4 +1,5 @@
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV87A produce_flame
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-held-light-emitter
 import {
@@ -488,7 +489,7 @@ describe("SRDINV32A deterministic Produce Flame held-light admission", () => {
       ),
     ).toBe(true);
   });
-  test("produce_flame hurl resolves ranged spell attack Fire damage and ends the held flame", () => {
+  test("produce_flame hurl resolves ranged spell attack Fire damage and retains the held flame", () => {
     const spell = spellRecord(produceFlameUnitId);
     const state = spellBattle({
       cantrips: [spell],
@@ -571,8 +572,8 @@ describe("SRDINV32A deterministic Produce Flame held-light admission", () => {
       resolved.state.combatants
         .get(spellCasterId)
         ?.activeEffects.some((effect) => effect.kind === "heldLight"),
-    ).toBe(false);
-    expect(resolved.snapshot.lightEmitters).toEqual([]);
+    ).toBe(true);
+    expect(resolved.snapshot.lightEmitters).toEqual(lit.snapshot.lightEmitters);
     expect(
       battleSubjectPresentation(
         battleSessionWithState(state, resolved.state),
@@ -587,8 +588,28 @@ describe("SRDINV32A deterministic Produce Flame held-light admission", () => {
         (use) => use.kind === "committed",
       ),
     ).toBe(false);
+    const targetTurn = endTurn({
+      state: resolved.state,
+      actorId: spellCasterId,
+    });
+    if (targetTurn.tag !== "resolved") {
+      throw new Error("Expected caster turn to end after hurl.");
+    }
+    const nextTurn = endTurn({
+      state: targetTurn.state,
+      actorId: spellTargetId,
+    });
+    if (nextTurn.tag !== "resolved") {
+      throw new Error("Expected target turn to end after hurl.");
+    }
+    expect(
+      maybeSpellAct({
+        session: battleSessionWithState(state, nextTurn.state),
+        spellId: produceFlameUnitId,
+      }),
+    ).toBeDefined();
   });
-  test("produce_flame hurl hit reaction window does not expose stale held light", () => {
+  test("produce_flame hurl hit reaction window retains the held light", () => {
     const spell = spellRecord(produceFlameUnitId);
     const state = spellBattle({
       cantrips: [spell],
@@ -640,12 +661,14 @@ describe("SRDINV32A deterministic Produce Flame held-light admission", () => {
     if (awaitingReaction.tag !== "needsHoles") {
       throw new Error("Expected Produce Flame hurl to open attack-hit window.");
     }
-    expect(awaitingReaction.snapshot.lightEmitters).toEqual([]);
+    expect(awaitingReaction.snapshot.lightEmitters).toEqual(
+      lit.snapshot.lightEmitters,
+    );
     expect(
       awaitingReaction.state.combatants
         .get(spellCasterId)
         ?.activeEffects.some((effect) => effect.kind === "heldLight"),
-    ).toBe(false);
+    ).toBe(true);
 
     const afterDecline = resolveBattleInterrupt({
       state: awaitingReaction.state,
@@ -662,7 +685,7 @@ describe("SRDINV32A deterministic Produce Flame held-light admission", () => {
     expect(afterDecline).toMatchObject({
       tag: "needsHoles",
       frontier: { kind: "holes", holes: [{ kind: "rolledDice" }] },
-      snapshot: { lightEmitters: [] },
+      snapshot: { lightEmitters: lit.snapshot.lightEmitters },
     });
   });
   test("produce_flame hurl object miss spends the Magic action without object damage", () => {
@@ -718,7 +741,7 @@ describe("SRDINV32A deterministic Produce Flame held-light admission", () => {
           { combatantId: spellTargetId },
         ],
         turn: { actionResources: [] },
-        lightEmitters: [],
+        lightEmitters: lit.snapshot.lightEmitters,
       },
     });
     if (resolved.tag !== "resolved") {
@@ -818,8 +841,8 @@ describe("SRDINV32A deterministic Produce Flame held-light admission", () => {
       resolved.state.combatants
         .get(spellCasterId)
         ?.activeEffects.some((effect) => effect.kind === "heldLight"),
-    ).toBe(false);
-    expect(resolved.snapshot.lightEmitters).toEqual([]);
+    ).toBe(true);
+    expect(resolved.snapshot.lightEmitters).toEqual(lit.snapshot.lightEmitters);
   });
 });
 

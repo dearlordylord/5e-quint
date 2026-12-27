@@ -246,7 +246,7 @@ const SPELL_CREATED_HELD_OBJECT_BASE_DAMAGE_DICE = 3;
 const SPELL_CREATED_HELD_OBJECT_DAMAGE_DIE_SIZE = 6;
 const SPELL_CREATED_HELD_OBJECT_ADDITIONAL_DICE_PER_SLOT_LEVEL = 1;
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- Canonical source for SpellCreatedHeldObjectFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- Canonical source for SpellCreatedHeldObjectFailedFact.
 const SPELL_CREATED_HELD_OBJECT_FAILED_FACTS = [
   "mechanics",
   "level",

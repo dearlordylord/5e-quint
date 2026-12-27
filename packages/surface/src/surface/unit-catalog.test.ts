@@ -8408,8 +8408,7 @@ describe("SRD Unit catalog boundary", () => {
       },
       provenance: {
         kind: "srd-5.2.1",
-        section:
-          "classes.md#Sorcerer Class Features; classes.md#Level 2: Font of Magic",
+        section: "classes.md:7224-7603; classes.md#Level 2: Font of Magic",
       },
     });
   });
@@ -8707,7 +8706,7 @@ describe("SRD Unit catalog boundary", () => {
     ).toBe(true);
   });
 
-  test("keeps Monk Unarmored Movement as catalog Speed metadata", () => {
+  test("keeps Monk Unarmored Movement as catalog Speed metadata with its Monk level tiers", () => {
     const result = buildUnitCatalog({ collections: [srdUnitCollection] });
 
     expect(result.tag).toBe("ok");
@@ -8730,7 +8729,22 @@ describe("SRD Unit catalog boundary", () => {
             ],
           },
           family: "passive",
-          grants: [{ delta: 10, kind: "modify_speed", unit: "feet" }],
+          grants: [
+            {
+              delta: 10,
+              kind: "modify_speed",
+              scaling: {
+                axis: "class",
+                tiers: [
+                  { atLevel: 6, delta: 15 },
+                  { atLevel: 10, delta: 20 },
+                  { atLevel: 14, delta: 25 },
+                  { atLevel: 18, delta: 30 },
+                ],
+              },
+              unit: "feet",
+            },
+          ],
         },
         provenance: {
           kind: "srd-5.2.1",
@@ -9002,8 +9016,10 @@ describe("SRD Unit catalog boundary", () => {
         },
         resource: {
           cap: {
-            kind: "fixed",
-            uses: 2,
+            kind: "threshold_tiers",
+            axis: "class",
+            base: 2,
+            tiers: [{ atLevel: 11, value: 3 }],
           },
           kind: "use_count",
         },

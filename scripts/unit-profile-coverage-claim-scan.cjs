@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { skippedClaimScanDirs } = require("./unit-profile-coverage-config.cjs");
 const { toRepoPath } = require("./unit-profile-coverage-io.cjs");
+const { stripTsComments } = require("./ts-comments.cjs");
 
 function scanClaimFiles(root) {
   const claims = [];
@@ -81,7 +82,12 @@ function scanClaimFiles(root) {
             text,
             filePath,
           );
-          if (replayQntActionSet.actionNames.size > 0) {
+          // An MBT file always replays a Quint spec. If none was read here, report
+          // it: the validation rejects a claim without step actions.
+          if (
+            replayQntActionSet.actionNames.size > 0 ||
+            entry.name.endsWith(".mbt.test.ts")
+          ) {
             unitIdentityQntReplays.push({
               ownerPath: repoPath,
               line: index + 1,
@@ -232,21 +238,22 @@ function extractDeclaredReplayActionNames(text, filePath) {
 function extractReplayQntActionSet(root, text, filePath) {
   const allMatches = [];
   for (const source of replayQntTextSources(text, filePath)) {
+    const code = stripTsComments(source.text);
     const runMatches = [
-      ...source.text.matchAll(
-        /run\s*\(\s*\{[\s\S]*?spec:\s*path\.resolve\(\s*import\.meta\.dirname\s*,\s*"([^"]+\.qnt)"[\s\S]*?\)[\s\S]*?step:\s*"([A-Za-z_]\w*)"[\s\S]*?\}\s*\)/g,
+      ...code.matchAll(
+        /\b(?:run|runMbt)\s*\(\s*\{[\s\S]*?spec:\s*path\.resolve\(\s*import\.meta\.dirname\s*,\s*"([^"]+\.qnt)"[\s\S]*?\)[\s\S]*?step:\s*"([A-Za-z_]\w*)"[\s\S]*?\}\s*\)/g,
       ),
       ...[
-        ...source.text.matchAll(
-          /run\s*\(\s*\{[\s\S]*?spec:\s*mbtSpecPath\(\s*import\.meta\.dirname\s*,\s*"([^"]+\.qnt)"\s*,?\s*\)[\s\S]*?step:\s*"([A-Za-z_]\w*)"[\s\S]*?\}\s*\)/g,
+        ...code.matchAll(
+          /\b(?:run|runMbt)\s*\(\s*\{[\s\S]*?spec:\s*mbtSpecPath\(\s*import\.meta\.dirname\s*,\s*"([^"]+\.qnt)"\s*,?\s*\)[\s\S]*?step:\s*"([A-Za-z_]\w*)"[\s\S]*?\}\s*\)/g,
         ),
       ].map((match) => [undefined, `../${match[1]}`, match[2]]),
     ].map((match) => ({ sourceFile: source.filePath, match }));
     const selectedIdentityWitnessMatches = [
-      ...source.text.matchAll(
+      ...code.matchAll(
         /defineSelectedIdentity(?:QntReplay|ReplayAndQntReplay)\s*\(\s*\{[\s\S]*?specFile:\s*mbtSpecPath\(\s*import\.meta\.dirname\s*,\s*"([^"]+\.qnt)"\s*,?\s*\)[\s\S]*?\}\s*\)/g,
       ),
-      ...source.text.matchAll(
+      ...code.matchAll(
         /specFile:\s*mbtSpecPath\(\s*import\.meta\.dirname\s*,\s*"([^"]+\.qnt)"\s*,?\s*\)/g,
       ),
     ].map((match) => ({
@@ -254,10 +261,10 @@ function extractReplayQntActionSet(root, text, filePath) {
       match: [undefined, `../${match[1]}`, "step"],
     }));
     const legacySelectedIdentityWitnessMatches = [
-      ...source.text.matchAll(
+      ...code.matchAll(
         /defineSelectedIdentity(?:QntReplay|ReplayAndQntReplay)\s*\(\s*\{[\s\S]*?specFile:\s*path\.resolve\(\s*import\.meta\.dirname\s*,\s*"([^"]+\.qnt)"[\s\S]*?\)[\s\S]*?\}\s*\)/g,
       ),
-      ...source.text.matchAll(
+      ...code.matchAll(
         /specFile:\s*path\.resolve\(\s*import\.meta\.dirname\s*,\s*"([^"]+\.qnt)"[\s\S]*?\)/g,
       ),
     ].map((match) => ({

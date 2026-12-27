@@ -5,7 +5,7 @@ let sacredWeapon =
       , className = "paladin"
       , acquiredAtLevel = 3
       , provenance =
-          { kind = "srd-5.2.1", section = "classes.md:6043-6052" }
+          { kind = "srd-5.2.1", section = "classes.md#Level 3: Sacred Weapon" }
 
       , mechanics =
           { family = "sacred_weapon"

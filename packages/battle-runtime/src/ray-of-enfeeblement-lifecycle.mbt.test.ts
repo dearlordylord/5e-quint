@@ -12,20 +12,15 @@ import { describe, expect, it } from "vitest";
 import rayOfEnfeeblementInput from "../../surface/content/ray_of_enfeeblement.json";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
   mbtPickSchemas,
-  mbtTraceCount,
   numberFromQuintInt,
   quintRecordField,
   quintStateRecord,
   quintVariantMappedValue,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
@@ -64,6 +59,11 @@ import {
   spellCasterId,
   spellTargetId,
 } from "./unit-profile-admission-catalog.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const rayOfEnfeeblementUnitId = "ray_of_enfeeblement";
 const noDamageResolved = -1;
@@ -117,7 +117,6 @@ const driverSchema = {
   doDiscoverRepeatSave: {},
   doFillRepeatSaveFailure: {},
   doFillRepeatSaveSuccess: {},
-  step: {},
 } as const;
 
 function createRayOfEnfeeblementLifecycleDriver() {
@@ -145,7 +144,6 @@ function createRayOfEnfeeblementLifecycleDriver() {
       doFillRepeatSaveSuccess: () => {
         state = fillRepeatSave(state, true);
       },
-      step: () => {},
       getState: () => rayOfEnfeeblementProjection(state),
     };
   });
@@ -203,7 +201,7 @@ describe("Ray of Enfeeblement lifecycle MBT parity", () => {
   it(
     "matches the TS reducer slice against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-ray-of-enfeeblement-lifecycle.mbt.qnt",
@@ -211,9 +209,7 @@ describe("Ray of Enfeeblement lifecycle MBT parity", () => {
         init: "init",
         step: "step",
         driver: createRayOfEnfeeblementLifecycleDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(6),
+        maxSteps: 6,
         stateCheck: rayOfEnfeeblementStateCheck,
       });
     },

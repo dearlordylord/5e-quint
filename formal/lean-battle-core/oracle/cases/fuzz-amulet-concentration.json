@@ -1,0 +1,37 @@
+{
+ "about": "An Amulet of Health counts for the save for Concentration: 5, and 1 from Bless, and 4 is enough.",
+ "roster": [
+  {
+   "id": "cleric",
+   "sheet": "caster-cleric",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "bless"
+    ],
+    "cantrips": [],
+    "items": [
+     "amulet-of-health"
+    ],
+    "uses": {}
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 20,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "bless cleric",
+  "end",
+  [
+   "greatclub cleric",
+   "d20 15",
+   "dice 1 1",
+   "d20 5 +1 for=cleric.concentration"
+  ]
+ ]
+}

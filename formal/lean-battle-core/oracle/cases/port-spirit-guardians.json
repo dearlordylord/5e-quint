@@ -1,0 +1,46 @@
+{
+ "about": "A creature that steps in or ends its turn inside saves, once per turn. Inside its Speed is halved.",
+ "roster": [
+  {
+   "id": "cleric",
+   "sheet": "caster-cleric",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "spirit-guardians"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 5,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  "spirit-guardians/radiant",
+  "end",
+  [
+   "end @ogre:in-srd-spirit-guardians.wis/radiant",
+   "d20 2",
+   "dice 1 1 1"
+  ],
+  "end",
+  "end",
+  [
+   "end @ogre:in-srd-spirit-guardians.wis/radiant",
+   "d20 20",
+   "dice 3 3 3"
+  ],
+  "end"
+ ]
+}

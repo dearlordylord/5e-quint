@@ -6,6 +6,7 @@ import {
 import { advanceWithRequiredClassChoices } from "./class-level-gain-required-choices.test-support.ts";
 // KERNEL-COVERAGE: parity-witness CREATION.MAGIC_INITIATE.CHOICE_FINALIZATION
 // KERNEL-COVERAGE: parity-witness CREATION.EQUIPMENT.STARTING_CURRENCY_FINALIZATION
+// KERNEL-COVERAGE: parity-witness CREATION.ADVANCEMENT.CLASS_FEATURE_REPLACEMENT
 import {
   statBlockId as authoredStatBlockId,
   unitId as authoredUnitId,
@@ -170,6 +171,7 @@ import {
   CLASS_SKILL_PROFICIENCY_CHOICE_KEY,
   GNOMISH_LINEAGE_CHOICE_KEY,
   ELVEN_LINEAGE_CHOICE_KEY,
+  GIANT_ANCESTRY_CHOICE_KEY,
   FIENDISH_LEGACY_CHOICE_KEY,
   SPECIES_LINEAGE_SPELLCASTING_ABILITY_CHOICE_KEY,
   PALADIN_FIGHTING_STYLE_CHOICE_KEY,
@@ -265,6 +267,7 @@ const selectedIdentityReplayDrivers = {
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-creation.origin-feat-proficiency-choice
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-creation.grappler-general-feat
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-creation.species-trait-proficiency-choice character-creation.species-origin-feat-choice character-creation.species-origin-feat-proficiency-choice character-creation.species-lineage-choice
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-creation.species-ancestry-benefit-choice
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.species-lineage-trait-projection
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.hunters-prey
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L3-FOLLOWUP-GRAPPLER-RUNTIME feat_grappler
@@ -2504,6 +2507,83 @@ describe("character creation hole discovery", () => {
     });
   });
 
+  test("offers each owned weapon once for the weapon slot and closes the slot after one choice", () => {
+    const draft = draftWithSelections({
+      progression: testProgression(
+        unitLibrary,
+        authoredUnitId("class_fighter"),
+        1,
+      ),
+      background: authoredUnitId("background_soldier"),
+      choices: [
+        selectedChoice("class_fighter", "class_equipment_choice", "option_a"),
+        selectedChoice(
+          "background_soldier",
+          "background_equipment_choice",
+          "option_b",
+        ),
+      ],
+      equipment: { selectedUnitIds: [authoredUnitId("weapon_quarterstaff")] },
+    });
+    const weaponHoleIds = (holes: readonly CreationHole[]) =>
+      holes
+        .filter(
+          (hole) =>
+            hole.source.tag === "loadout" && hole.source.slot === "weapon",
+        )
+        .map((hole) => hole.holeId)
+        .sort();
+
+    expect(
+      weaponHoleIds(discoverCreationHoles({ draft, unitLibrary })),
+    ).toEqual(
+      [
+        testLoadoutHoleId("weapon_flail", "weapon"),
+        testLoadoutHoleId("weapon_javelin", "weapon"),
+        testLoadoutHoleId("weapon_quarterstaff", "weapon"),
+      ].sort(),
+    );
+
+    expect(
+      fillCreationHoles({
+        draft,
+        unitLibrary,
+        expectedRevision: draft.revision,
+        fills: ["weapon_flail", "weapon_javelin"].map((weapon) =>
+          choiceFill(testLoadoutHoleId(weapon, "weapon"), "wielded_one_handed"),
+        ),
+      }),
+    ).toMatchObject({
+      tag: "rejected",
+      issues: [
+        {
+          code: "duplicateFill",
+          fillIndex: 1,
+          message: expect.stringContaining(
+            "The weapon slot already has a loadout answer.",
+          ),
+        },
+      ],
+    });
+
+    const equipped = requireAcceptedBatch(
+      fillCreationHoles({
+        draft,
+        unitLibrary,
+        expectedRevision: draft.revision,
+        fills: [
+          choiceFill(
+            testLoadoutHoleId("weapon_quarterstaff", "weapon"),
+            "wielded_one_handed",
+          ),
+        ],
+      }),
+    );
+    expect(
+      weaponHoleIds(discoverCreationHoles({ draft: equipped, unitLibrary })),
+    ).toEqual([]);
+  });
+
   test("opens Flail loadout when the Skeleton-pressure bludgeoning weapon is purchased", () => {
     const holes = discoverCreationHoles({
       draft: draftWithSelections({
@@ -4055,7 +4135,10 @@ describe("character creation finalization", () => {
       },
       {
         speciesUnitId: "species_goliath",
-        expectedTraitUnitIds: ["species_goliath_powerful_build"],
+        expectedTraitUnitIds: [
+          "species_goliath_giant_ancestry",
+          "species_goliath_powerful_build",
+        ],
       },
       {
         speciesUnitId: "species_tiefling",
@@ -4089,6 +4172,15 @@ describe("character creation finalization", () => {
             SPECIES_LINEAGE_SPELLCASTING_ABILITY_CHOICE_KEY,
           ),
           "wis",
+        ),
+      ],
+      species_goliath: [
+        choiceFill(
+          testUnitHoleId(
+            "species_goliath_giant_ancestry",
+            GIANT_ANCESTRY_CHOICE_KEY,
+          ),
+          "stones_endurance",
         ),
       ],
       species_tiefling: [
@@ -4125,6 +4217,12 @@ describe("character creation finalization", () => {
           kind: "speciesLineage",
           lineageId: "wood_elf",
           spellcastingAbility: "wis",
+        },
+      },
+      species_goliath: {
+        giantAncestry: {
+          kind: "giantAncestry",
+          benefitId: "stones_endurance",
         },
       },
       species_tiefling: {
@@ -4175,6 +4273,83 @@ describe("character creation finalization", () => {
       }
     }
   });
+
+  test("offers the six Giant Ancestry benefits as one choice and refuses any other", () => {
+    const draft = completeManifestDraftForSpecies("species_goliath");
+    const holeId = testUnitHoleId(
+      "species_goliath_giant_ancestry",
+      GIANT_ANCESTRY_CHOICE_KEY,
+    );
+    const hole = holeById(
+      discoverCreationHoles({ draft, unitLibrary }),
+      holeId,
+    );
+
+    expect(hole).toMatchObject({
+      kind: "choice",
+      cardinality: { tag: "exactly", count: 1 },
+    });
+    expect(
+      hole?.kind === "choice" ? hole.options.map((option) => option.label) : [],
+    ).toEqual([
+      "Cloud's Jaunt",
+      "Fire's Burn",
+      "Frost's Chill",
+      "Hill's Tumble",
+      "Stone's Endurance",
+      "Storm's Thunder",
+    ]);
+
+    const refused = fillCreationHoles({
+      draft,
+      unitLibrary,
+      expectedRevision: draft.revision,
+      fills: [choiceFill(holeId, "dragons_breath")],
+    });
+    expect(refused.tag).toBe("rejected");
+    if (refused.tag !== "rejected") return;
+    expect(refused.issues.map((issue) => issue.code)).toEqual([
+      "invalidChoice",
+    ]);
+    expect(finalizeCharacterDraft({ draft, unitLibrary }).tag).toBe(
+      "incomplete",
+    );
+  });
+
+  test.each([
+    ["fires_burn", true],
+    ["clouds_jaunt", false],
+  ] as const)(
+    "counts the Giant Ancestry uses of %s only if a battle runs it: %s",
+    (benefit, counted) => {
+      const complete = completeManifestDraftForSpecies("species_goliath");
+      const draft = requireAcceptedBatch(
+        fillCreationHoles({
+          draft: complete,
+          unitLibrary,
+          expectedRevision: complete.revision,
+          fills: [
+            choiceFill(
+              testUnitHoleId(
+                "species_goliath_giant_ancestry",
+                GIANT_ANCESTRY_CHOICE_KEY,
+              ),
+              benefit,
+            ),
+          ],
+        }),
+      );
+      const result = finalizeCharacterDraft({ draft, unitLibrary });
+      expect(result.tag).toBe("ready");
+      if (result.tag !== "ready") return;
+
+      expect(
+        characterBuildResources(result.build, unitLibrary).some(
+          (resource) => resource.unitId === "species_goliath_giant_ancestry",
+        ),
+      ).toBe(counted);
+    },
+  );
 
   test("projects selected Gnomish Lineage without spell access or device state", () => {
     const draft = completeManifestDraftForSpeciesLineage("rock_gnome", "wis");
@@ -6154,8 +6329,10 @@ describe("character creation finalization", () => {
       resource: {
         kind: "use_count",
         cap: {
-          kind: "fixed",
-          uses: 2,
+          kind: "threshold_tiers",
+          axis: "class",
+          base: 2,
+          tiers: [{ atLevel: 11, value: 3 }],
         },
       },
     });
@@ -11505,7 +11682,7 @@ describe("character creation finalization", () => {
         progression: testProgression(
           unitLibrary,
           authoredUnitId("class_fighter"),
-          11,
+          12,
         ),
         choices: [
           ...complete.selections.choices,

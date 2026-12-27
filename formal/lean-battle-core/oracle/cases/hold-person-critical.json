@@ -1,0 +1,9 @@
+{
+  "about": "A hit from within 5 feet is a Critical Hit.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "fighter", "sheet": "fighter1", "init": 16},
+    {"id": "skeleton", "sheet": "skeleton", "init": 10}
+  ],
+  "inputs": ["hold-person fighter", "d20 5", "end", "end", "d20 3", "attack fighter", "d20 12 13", "dice 1 1", "end"]
+}

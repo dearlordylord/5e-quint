@@ -1,10 +1,6 @@
 import assert from "node:assert/strict";
-import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { ESLint } from "eslint";
-
-const root = fileURLToPath(new URL("../../", import.meta.url));
-const eslint = new ESLint({ cwd: root });
+import { lintLive } from "./live-oxlint-test-support.mjs";
 
 for (const path of [
   ".audit/old-checkout/packages/example/src/index.ts",
@@ -13,7 +9,11 @@ for (const path of [
   ".agents/skills/installed-tool/scripts/cli.ts",
 ]) {
   test(`excludes non-workspace input ${path}`, async () => {
-    assert.equal(await eslint.isPathIgnored(path), true);
+    assert.equal(
+      lintLive("export const value: any = 1;", path, ["scripts/run-oxlint.mjs"])
+        .number_of_files,
+      1,
+    );
   });
 }
 
@@ -22,6 +22,7 @@ for (const path of [
   "scripts/new-check.mjs",
 ]) {
   test(`admits newly authored workspace input ${path}`, async () => {
-    assert.equal(await eslint.isPathIgnored(path), false);
+    const result = lintLive("export const value = 1;", path);
+    assert.equal(result.number_of_files, 1);
   });
 }

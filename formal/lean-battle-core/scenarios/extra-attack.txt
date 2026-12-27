@@ -1,0 +1,43 @@
+grant 0 extra-attack
+grant 2 shield
+attack-again 2
+attack 2
+d20 12
+shield
+attack-again 2
+d20 14
+attack-again 3
+attack 3
+end
+dodge
+end
+end
+end
+attack 3
+d20 15 4
+attack-again 3
+d20 19 3
+end
+attack 0
+d20 5
+attack-again 0
+end
+end
+end
+attack 3
+d20 2
+attack-again 2
+d20 10
+decline
+dice 4
+end
+end
+end
+end
+attack 3
+d20 2
+end
+end
+end
+end
+attack-again 3

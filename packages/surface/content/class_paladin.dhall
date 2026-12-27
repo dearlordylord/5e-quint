@@ -8,6 +8,7 @@
   , { level = 2, unitId = "paladin_fighting_style" }
   , { level = 2, unitId = "paladin_paladins_smite" }
   , { level = 3, unitId = "paladin_channel_divinity" }
+  , { level = 3, unitId = "paladin_divine_sense" }
   , { level = 4, unitId = "paladin_ability_score_improvement_l4" }
   , { level = 5, unitId = "paladin_extra_attack" }
   , { level = 5, unitId = "paladin_faithful_steed" }
@@ -15,6 +16,7 @@
   , { level = 8, unitId = "paladin_ability_score_improvement_l4" }
   , { level = 9, unitId = "paladin_abjure_foes" }
   , { level = 10, unitId = "paladin_aura_of_courage" }
+  , { level = 11, unitId = "paladin_radiant_strikes" }
   , { level = 18, unitId = "paladin_aura_expansion" }
   ]
 , hitPointDie = 10
@@ -157,6 +159,15 @@
         , { count = 2, spellLevel = 3 }
         ]
       }
+    , { atLevel = 11
+      , cantripCount = 0
+      , preparedSpellCount = 10
+      , spellSlots =
+        [ { count = 4, spellLevel = 1 }
+        , { count = 3, spellLevel = 2 }
+        , { count = 3, spellLevel = 3 }
+        ]
+      }
     ]
   }
 , startingEquipment =
@@ -173,10 +184,10 @@
         , quantity = None Natural
         , unitId = None Text
         }
-      , { itemName = Some "Longsword"
-        , kind = "draft_owned_item"
+      , { itemName = None Text
+        , kind = "unit_ref"
         , quantity = None Natural
-        , unitId = None Text
+        , unitId = Some "weapon_longsword"
         }
       , { itemName = None Text
         , kind = "unit_ref"

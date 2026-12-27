@@ -114,6 +114,19 @@ const DEFAULT_STANDARD_ARRAY_ASSIGNMENT = {
 // instead of re-deriving a local pass count.
 export const DEFAULT_MAX_FILL_PASSES = 12;
 
+/** Creation closes a loadout slot after one answer, so a batch answers one question per slot. */
+export function oneLoadoutQuestionPerSlot(
+  holes: readonly CreationHole[],
+): readonly CreationHole[] {
+  const claimed = new Set<string>();
+  return holes.filter((hole) => {
+    if (hole.source.tag !== "loadout") return true;
+    if (claimed.has(hole.source.slot)) return false;
+    claimed.add(hole.source.slot);
+    return true;
+  });
+}
+
 export function testAbilityScoreAssignment(
   scores: RawAbilityScoreAssignment,
 ): AbilityScoreAssignment {

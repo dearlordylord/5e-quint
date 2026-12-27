@@ -1,0 +1,34 @@
+{
+ "about": "A Goliath has Advantage on checks to end the Grappled condition.",
+ "roster": [
+  {
+   "id": "fighter",
+   "sheet": "fighter1",
+   "init": 25,
+   "team": "party"
+  },
+  {
+   "id": "rogue",
+   "sheet": "rogue5",
+   "init": 18,
+   "team": "foes",
+   "with": {
+    "species": "goliath",
+    "content": true,
+    "features": [
+     "species-goliath-powerful-build"
+    ],
+    "uses": {},
+    "speed": 35
+   }
+  }
+ ],
+ "inputs": [
+  "grapple rogue",
+  "d20 2",
+  "end",
+  "escape",
+  "d20 2 15",
+  "end"
+ ]
+}

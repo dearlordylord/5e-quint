@@ -55,6 +55,7 @@ import {
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
   cloudkillAreaFill,
+  executeCompelledFleeMovementFill,
   singleTargetSavingThrowOutcomeFill,
   spellAct,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
@@ -80,12 +81,14 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 import { allocateBattleEffectExecutionRefForCreature } from "./effect-execution-ref.ts";
 import { updateCombatantWithActiveEffectOccurrence } from "./battle-reducer/turn-boundary-lifecycle.ts";
 import {
+  attackExecutionSelectionForSubjectForTest,
   attackRollFill,
   battleFrontierInterruptDecisionForState,
   battleEffectExecutionRefForTest,
   battleProcedureExecutionRefForTest,
   battleStateWithAllocatedEffectForTest,
   battleStateWithAllocatedEffectOccurrencesForTest,
+  characterAttackSubjectForTest,
   concentrationSavingThrowFill,
   damageRollFill,
   reactionChoiceWithSubject,
@@ -675,9 +678,10 @@ function withCloudkillOwnedTurnStartTemporaryHitPoints(
   });
 }
 
-function withCommandGrovel(
+function withCommandOption(
   state: BattleState,
   actorId: CombatantId,
+  option: "flee" | "grovel" = "grovel",
 ): {
   readonly state: BattleState;
   readonly effectRef: Extract<
@@ -697,7 +701,7 @@ function withCommandGrovel(
     sourceProcedureRef: battleProcedureExecutionRefForTest(
       "cloudkill-command-grovel",
     ),
-    option: "grovel",
+    option,
     expiresAt: {
       kind: "endOfTurn",
       combatantId: actorId,
@@ -4043,7 +4047,7 @@ describe("Cloudkill source-turn movement", () => {
     if (secondaryTurn.tag !== "resolved") {
       throw new Error("Expected the secondary target's turn to start.");
     }
-    const commanded = withCommandGrovel(
+    const commanded = withCommandOption(
       secondaryTurn.state,
       cloudkillSecondaryTargetId,
     );
@@ -4192,6 +4196,100 @@ describe("Cloudkill source-turn movement", () => {
         currentActorId: spellCasterId,
       },
     });
+  });
+
+  // spells.md:1066, Command: "Flee. The target spends its turn moving away from
+  // you by the fastest available means." The Opportunity Attack on the way is
+  // over when the flight ends its turn, and the Cloudkill moves as the next
+  // turn starts: what the cloud asks still belongs to the flight's End Turn.
+  test("ends a flight past an Opportunity Attack into a Cloudkill's movement", () => {
+    const cast = castCloudkill({
+      extraTargetIds: [cloudkillSecondaryTargetId],
+    });
+    const targetTurn = endTurn({ state: cast.state, actorId: spellCasterId });
+    if (targetTurn.tag !== "resolved") {
+      throw new Error("Expected the target turn to start.");
+    }
+    const secondaryTurn = endTurn({
+      state: targetTurn.state,
+      actorId: spellTargetId,
+    });
+    if (secondaryTurn.tag !== "resolved") {
+      throw new Error("Expected the secondary target's turn to start.");
+    }
+    const commanded = withCommandOption(
+      secondaryTurn.state,
+      cloudkillSecondaryTargetId,
+      "flee",
+    );
+    const subject = {
+      tag: "runtimeCommand" as const,
+      actorId: cloudkillSecondaryTargetId,
+      command: "executeCompelledFlee" as const,
+      effectRef: commanded.effectRef,
+    };
+    const route = resolveBattleSubject({
+      state: commanded.state,
+      subject,
+      fills: [],
+    });
+    const fled = resolveBattleSubject({
+      state: commanded.state,
+      subject,
+      fills: [
+        executeCompelledFleeMovementFill(requireResultHole(route, "movement"), {
+          distanceFeet: 30,
+          provokedOpportunityAttacks: [
+            {
+              reactorId: spellCasterId,
+              distanceFeet: movementFeet(5),
+              ...attackExecutionSelectionForSubjectForTest(
+                characterAttackSubjectForTest(
+                  commanded.state,
+                  spellCasterId,
+                  "Unarmed Strike",
+                ),
+              ),
+            },
+          ],
+        }),
+      ],
+    });
+    if (fled.tag !== "needsHoles") {
+      throw new Error("Expected the Opportunity Attack's window.");
+    }
+    const cloudMoves = resolveBattleInterrupt({
+      state: fled.state,
+      fill: interruptDecisionFill(
+        requireResultHole(fled, "interruptDecision"),
+        {
+          kind: "decline",
+          responderId: spellCasterId,
+        },
+      ),
+    });
+    if (cloudMoves.tag !== "needsHoles") {
+      throw new Error("Expected the Cloudkill movement frontier.");
+    }
+    const ended = resolveBattleSubject({
+      state: cloudMoves.state,
+      subject,
+      fills: [
+        persistentAreaSourceTurnTranslationFill(
+          requireResultHole(cloudMoves, "persistentAreaSourceTurnTranslation"),
+          [],
+        ),
+      ],
+    });
+
+    expect(ended).toMatchObject({
+      tag: "resolved",
+      snapshot: { round: 2, currentActorId: spellCasterId },
+    });
+    if (ended.tag !== "resolved") throw new Error("Expected the turn to end.");
+    expect(
+      requireCombatant(ended.state, cloudkillSecondaryTargetId),
+    ).toMatchObject({ movementSpentFeet: movementFeet(30), activeEffects: [] });
   });
 
   test("preserves Command Drop outcomes through interrupted Cloudkill movement replay", () => {

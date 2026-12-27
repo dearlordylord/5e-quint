@@ -38,16 +38,18 @@ export type AttackOutcomeEvent = (typeof ATTACK_OUTCOME_EVENTS)[number];
 /**
  * What the attack is made with: a weapon, an Unarmed Strike, the attack of the
  * Beast form its attacker assumed with Wild Shape (Primal Strike: "a Beast
- * form's attack in Wild Shape"), another attack a stat block lists (a
- * monster's Bite) or a spell's attack (Fire Bolt's). Feature text names a
- * weapon, an Unarmed Strike or a Wild Shape form's attack, so a filter never
- * names another stat block attack or a spell attack, and a filter that names a
- * source never matches one.
+ * form's attack in Wild Shape"), a character's own Unarmed Strike in such a
+ * form (ASSUMPTIONS.md A198), another attack a stat block lists (a monster's
+ * Bite) or a spell's attack (Fire Bolt's). Feature text names a weapon, an
+ * Unarmed Strike or a Wild Shape form's attack, so a filter never names another
+ * stat block attack or a spell attack, and a filter that names a source never
+ * matches one.
  */
 export const ATTACK_SOURCES = [
   "weapon",
   "unarmedStrike",
   "wildShapeFormAttack",
+  "wildShapeFormUnarmedStrike",
   "statBlockAttack",
   "spellAttack",
 ] as const;
@@ -63,6 +65,23 @@ export const NON_WEAPON_FILTER_ATTACK_SOURCES = [
 ] as const satisfies readonly AttackSource[];
 export type NonWeaponFilterAttackSource =
   (typeof NON_WEAPON_FILTER_ATTACK_SOURCES)[number];
+
+/**
+ * The sources a filter can name that each attack answers to. A character's own
+ * Unarmed Strike in a Wild Shape form is an Unarmed Strike (Stunning Strike)
+ * and the attack of the Beast form, whose body strikes (Primal Strike).
+ */
+const FILTER_SOURCES_OF_ATTACK: Record<
+  AttackSource,
+  readonly ("weapon" | NonWeaponFilterAttackSource)[]
+> = {
+  weapon: ["weapon"],
+  unarmedStrike: ["unarmedStrike"],
+  wildShapeFormAttack: ["wildShapeFormAttack"],
+  wildShapeFormUnarmedStrike: ["unarmedStrike", "wildShapeFormAttack"],
+  statBlockAttack: [],
+  spellAttack: [],
+};
 
 /**
  * Whether the attack roll is a melee or a ranged attack roll. Battle's
@@ -235,6 +254,7 @@ export type AttackMadeWith =
     }
   | { readonly attackSource: "unarmedStrike" }
   | { readonly attackSource: "wildShapeFormAttack" }
+  | { readonly attackSource: "wildShapeFormUnarmedStrike" }
   | { readonly attackSource: "statBlockAttack" }
   | { readonly attackSource: "spellAttack" };
 
@@ -356,10 +376,12 @@ const ATTACK_OUTCOME_FACET_MATCHERS: {
     readonly narrows: AttackOutcomeFacetNarrows;
   };
 } = {
-  attackSource: valueFacetMatcher(
-    "attackSource",
-    (facts) => facts.attackSource,
-  ),
+  attackSource: {
+    holds: ({ attackSource }, facts) =>
+      attackSource === undefined ||
+      FILTER_SOURCES_OF_ATTACK[facts.attackSource].includes(attackSource),
+    narrows: valueFacetNarrows("attackSource"),
+  },
   attackRange: valueFacetMatcher("attackRange", (facts) => facts.attackRange),
   target: valueFacetMatcher("target", (facts) => facts.target),
   attackAbility: valueFacetMatcher(

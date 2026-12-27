@@ -14,7 +14,7 @@ import type {
   CharacterBattleCreatureState,
   UnitFeatureBattleResolutionInput,
 } from "../battle-state-execution.ts";
-import { frightenedSourceIdsField } from "./frightened-approach.ts";
+import { movementTableFacts } from "./movement-fact-requests.ts";
 import { halfCurrentSpeedMovementBudget } from "./movement-speed.ts";
 import {
   parseBattleMovement,
@@ -197,9 +197,10 @@ function resolveChosenActivationMovement(
             actorId: request.subject.actorId,
             movementBudgetFeet: budget.movementBudgetFeet,
             speedKinds: budget.speedKinds,
-            ...frightenedSourceIdsField(
+            ...movementTableFacts(
               input.activatedState,
               request.subject.actorId,
+              request.battleObserverSenses,
             ),
           },
         ])
