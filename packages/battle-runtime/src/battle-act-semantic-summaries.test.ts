@@ -67,7 +67,7 @@ describe("semantic summaries of existing menu choices", () => {
         subject.action === "attack" ? "the attack" : "the Unarmed Strike";
       const phrase =
         change.kind === "equip"
-          ? `Equip ${name} in the ${change.slot === "offWeapon" ? "off" : "main"} hand before ${before}.`
+          ? `Draw the carried ${name} and equip it in the ${change.slot === "offWeapon" ? "off" : "main"} hand before ${before}.`
           : `${change.kind === "stow" ? "Stow" : "Drop"} ${name} before ${before}.`;
       expect(act.summary).toContain(phrase);
       expect(act.presentation.kind).not.toBe("presentationIssue");
@@ -85,7 +85,9 @@ describe("semantic summaries of existing menu choices", () => {
     }
     expect(
       changes.some((act) =>
-        act.summary.includes("Equip Dagger in the off hand"),
+        act.summary.includes(
+          "Draw the carried Dagger and equip it in the off hand",
+        ),
       ),
     ).toBe(true);
     expect(
