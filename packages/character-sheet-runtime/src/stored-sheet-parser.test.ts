@@ -544,7 +544,7 @@ test("Wizard save restores preparation around a rolled gain, expenditure, and th
 
 test("both public parsers restore a character made with a supplied support profile", () => {
   const baseProfile = CHARACTER_CREATION_SUPPORT_PROFILE;
-  const fighter = unitId("class_fighter");
+  const barbarian = unitId("class_barbarian");
   const supportProfile = {
     ...baseProfile,
     progressionCapabilities: {
@@ -552,26 +552,26 @@ test("both public parsers restore a character made with a supplied support profi
       classLevelFrontiers:
         baseProfile.progressionCapabilities.classLevelFrontiers.map(
           (frontier) =>
-            frontier.classUnitId === fighter
+            frontier.classUnitId === barbarian
               ? { ...frontier, throughClassLevel: characterClassLevel(11) }
               : frontier,
         ),
     },
   };
-  const draft = draftFor("fighter", 10);
+  const draft = draftFor("barbarian", 10);
   const finalized = finalizeCharacterDraft({
     draft: {
       ...draft,
       selections: {
         ...draft.selections,
-        progression: testProgression(unitLibrary, fighter, 11),
+        progression: testProgression(unitLibrary, barbarian, 11),
       },
     },
     unitLibrary,
     supportProfile,
   });
   if (finalized.tag !== "ready") {
-    throw new Error("Expected the Fighter admitted by the supplied profile.");
+    throw new Error("Expected the Barbarian admitted by the supplied profile.");
   }
   const sheet = success(
     createFreshCharacterSheet({

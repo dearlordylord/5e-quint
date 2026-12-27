@@ -208,7 +208,7 @@ const CONDITION_IMMUNITY_TEMPORARY_HIT_POINTS_AMOUNT_EXPR_FIELDS = [
   "spellcastingMod",
 ] as const;
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- Canonical source for ConditionImmunityTemporaryHitPointsFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- Canonical source for ConditionImmunityTemporaryHitPointsFailedFact.
 const CONDITION_IMMUNITY_TEMPORARY_HIT_POINTS_FAILED_FACTS = [
   "mechanics",
   "level",

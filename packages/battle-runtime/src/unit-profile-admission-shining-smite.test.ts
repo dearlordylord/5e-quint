@@ -49,6 +49,7 @@ import {
   snapshotBattle,
   spellSlotInvocationRef,
 } from "./unit-profile-admission.test-support.ts";
+import { outOfSightForTest } from "./target-out-of-sight.test-support.ts";
 import type { BattleSubject } from "./unit-profile-admission.test-support.ts";
 
 const paladinFiveSpellcastingFacts = {
@@ -308,13 +309,9 @@ describe("L12G-SPELL-SHINING-SMITE deterministic Shining Smite admission", () =>
         state: afterTargetTurn.state,
         subject: unarmedSubject,
         fills: [
-          attackTargetFill(unarmedTarget, spellCasterId, spellTargetId, [
-            {
-              kind: "attackAttackerCannotSeeTarget",
-              attackerId: spellCasterId,
-              targetId: spellTargetId,
-            },
-          ]),
+          outOfSightForTest(
+            attackTargetFill(unarmedTarget, spellCasterId, spellTargetId),
+          ),
         ],
       }),
       "attackRoll",

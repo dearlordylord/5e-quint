@@ -112,7 +112,7 @@ type Facts = SpellProcedureMechanicsFacts & {
   readonly movementCost: Invocation["movementCost"];
 };
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- Canonical source for FailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- Canonical source for FailedFact.
 const FAILED_FACTS = [
   "mechanics",
   "level",
@@ -524,7 +524,7 @@ type SaveFacts = {
   readonly distance: MovementFeetType;
 };
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- Canonical source for OptionalSaveField.
+// oxlint-disable-next-line dnd/type-only-unused -- Canonical source for OptionalSaveField.
 const OPTIONAL_SAVE_FIELDS = [
   "repeatSaves",
   "autoSuccessIfCasterSlotGte",

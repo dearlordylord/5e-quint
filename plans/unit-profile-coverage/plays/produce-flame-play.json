@@ -1,0 +1,18 @@
+{
+  "testPath": "packages/mcp/src/produce-flame-play.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "produce_flame",
+      "place": "battle",
+      "profileIds": [
+        "spell.invocation-damage-save-or-attack",
+        "spell.invocation-held-light-emitter"
+      ],
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

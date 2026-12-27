@@ -2,6 +2,7 @@
 // RAW trace:
 // - .references/srd-5.2.1/rules-glossary.md: Blindsight, Truesight,
 //   Darkvision, Tremorsense, Blinded, Invisible, Unconscious.
+// - .references/srd-5.2.1/character-origins.md: Stonecunning.
 // - .references/srd-5.2.1/classes.md#Devil's Sight
 // - .references/srd-5.2.1/spells.md: See Invisibility, Blur.
 // - .references/srd-5.2.1/playing-the-game.md#Vision and Light
@@ -20,12 +21,8 @@ import {
   type ObserverSightFacts,
 } from "./battle-reducer/observer-sight.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
   defineDriver,
-  focusedMbtMaxSteps,
   mbtPickSchemas,
-  mbtSpecPath,
-  mbtTraceCount,
   quintField,
   quintRecordField,
   quintSet,
@@ -33,9 +30,13 @@ import {
   quintVariantMappedValue,
   quintVariantTag,
   quintVariantValue,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 /** One answer in the runtime's words, with the means of sight in order. */
 type Answer = { readonly tag: string; readonly means?: readonly string[] };
@@ -68,6 +69,7 @@ const driverSchema = {
     darkvisionUnimpededByMagicalDarkness: mbtPickSchemas.bool,
     normalSightInTheDarkRange: mbtPickSchemas.int,
     tremorsenseRange: mbtPickSchemas.int,
+    stoneTremorsenseRange: mbtPickSchemas.int,
     hasSpatialFacts: mbtPickSchemas.bool,
     distanceFeet: mbtPickSchemas.int,
     totalCover: mbtPickSchemas.bool,
@@ -83,8 +85,8 @@ const driverSchema = {
       "heavyObscurement",
     ),
     sharedSurfaceContact: mbtPickSchemas.bool,
+    observerTouchingStone: mbtPickSchemas.bool,
   },
-  step: {},
 } as const;
 
 type DecidePicks = {
@@ -97,6 +99,7 @@ type DecidePicks = {
   readonly darkvisionUnimpededByMagicalDarkness: boolean;
   readonly normalSightInTheDarkRange: number;
   readonly tremorsenseRange: number;
+  readonly stoneTremorsenseRange: number;
   readonly hasSpatialFacts: boolean;
   readonly distanceFeet: number;
   readonly totalCover: boolean;
@@ -104,6 +107,7 @@ type DecidePicks = {
   readonly illumination: "brightLight" | "dimLight" | "darkness";
   readonly obscuredBy: "none" | "magicalDarkness" | "heavyObscurement";
   readonly sharedSurfaceContact: boolean;
+  readonly observerTouchingStone: boolean;
 };
 
 function sensesFor(picks: DecidePicks): readonly BattleObserverSense[] {
@@ -122,6 +126,11 @@ function sensesFor(picks: DecidePicks): readonly BattleObserverSense[] {
       rangeFeet: picks.normalSightInTheDarkRange,
     },
     { kind: "tremorsense", rangeFeet: picks.tremorsenseRange },
+    {
+      kind: "tremorsense",
+      rangeFeet: picks.stoneTremorsenseRange,
+      requiresContactWith: "stone",
+    },
   ];
   return senses.filter((sense) => sense.rangeFeet > 0);
 }
@@ -145,6 +154,7 @@ function factsFor(picks: DecidePicks): ObserverSightFacts {
             ? {}
             : { obscuredBy: picks.obscuredBy }),
           sharedSurfaceContact: picks.sharedSurfaceContact,
+          observerTouchingStone: picks.observerTouchingStone,
         }
       : undefined,
   };
@@ -200,7 +210,6 @@ function createObserverSightDriver() {
       doDecide: (picks: DecidePicks) => {
         projection = runtimeAnswers(factsFor(picks));
       },
-      step: () => {},
       getState: () => projection,
     };
   });
@@ -237,7 +246,7 @@ describe("observer sight decision MBT parity", () => {
   it(
     "answers every sight question as the shared model does",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-observer-sight-decision.mbt.qnt",
@@ -245,12 +254,7 @@ describe("observer sight decision MBT parity", () => {
         init: "init",
         step: "step",
         driver: createObserverSightDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        // Every trace has the full length and no invariant is searched for, so
-        // sampling more traces than are replayed only costs time.
-        maxSamples: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(40),
+        maxSteps: 40,
         stateCheck: observerSightStateCheck,
       });
     },

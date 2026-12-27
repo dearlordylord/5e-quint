@@ -13,22 +13,22 @@ import { movementFeet } from "@dnd/shared/types";
 import { describe, expect, it } from "vitest";
 import type { ObserverSightSpatialFacts } from "./battle-reducer/observer-sight.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
   defineDriver,
-  focusedMbtMaxSteps,
   mbtPickSchemas,
-  mbtSpecPath,
-  mbtTraceCount,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
   trigger,
   type CasterSightScenario,
 } from "./conjure-woodland-beings-caster-sight.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const CASTER_SIGHT_OUTCOMES = [
   "Init",
@@ -63,7 +63,6 @@ const driverSchema = {
     obscuredBy: mbtPickSchemas.stringLiteral(...OBSCURERS),
     sharedSurfaceContact: mbtPickSchemas.bool,
   },
-  step: {},
 } as const;
 
 type TriggerPicks = {
@@ -151,7 +150,6 @@ function createCasterSightDriver() {
       doTrigger: (picks: TriggerPicks) => {
         projection = { outcome: triggerOutcome(picks) };
       },
-      step: () => {},
       getState: () => projection,
     };
   });
@@ -224,7 +222,7 @@ describe("Conjure Woodland Beings caster sight MBT parity", () => {
   it(
     "matches the shared sight model against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-caster-sight.mbt.qnt",
@@ -232,9 +230,7 @@ describe("Conjure Woodland Beings caster sight MBT parity", () => {
         init: "init",
         step: "step",
         driver: createCasterSightDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(12),
+        maxSteps: 12,
         stateCheck: casterSightStateCheck,
       });
     },

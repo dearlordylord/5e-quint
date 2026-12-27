@@ -42,6 +42,7 @@ const PRE_BUILD_CHECKS = Object.freeze([
   check("battle-runtime-test-support-boundary", [
     "check:battle-runtime-test-support-boundary",
   ]),
+  check("test-table-facts", ["check:test-table-facts"]),
   check("eslint-rules-self-test", ["check:eslint-rules:self-test"]),
   check("authored-id-dispatch", ["check:authored-id-dispatch"]),
   check("resource-lock", ["check:resource-lock"]),
@@ -102,7 +103,7 @@ const BUILD_DEPENDENT_CHECKS = Object.freeze([
   ]),
   builtCheck("unit-profile-coverage", ["unit-profile-coverage:check"]),
   builtCheck("circular", ["circular"]),
-  builtCheck("lint", ["lint"], ["eslint-rules-self-test"]),
+  builtCheck("lint", ["lint:body"], ["eslint-rules-self-test"]),
   builtCheck("deployment-lifecycle", [
     "run",
     "smoke:deployment-lifecycle:body",

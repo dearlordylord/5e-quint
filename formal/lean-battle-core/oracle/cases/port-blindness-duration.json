@@ -1,0 +1,8 @@
+{
+  "about": "One minute is ten rounds, without Concentration.",
+  "roster": [
+    {"id": "wizard", "sheet": "caster-wizard", "init": 25, "with": {"spells": ["blindness-deafness"], "cantrips": []}},
+    {"id": "giant", "sheet": "srd-ogre", "init": 5}
+  ],
+  "inputs": [["blindness-deafness/blinded giant", "d20 2"], "end", "end", "d20 1", "end", "end", "d20 1", "end", "end", "d20 1", "end", "end", "d20 1", "end", "end", "d20 1", "end", "end", "d20 1", "end", "end", "d20 1", "end", "end", "d20 1", "end", "end", "d20 1", "end", "end", "d20 1", "end"]
+}

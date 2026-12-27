@@ -3,6 +3,7 @@ import type { CorrelatedSpellExecution } from "./spell-procedure-execution.ts";
 import { AbilityModifier, AttackBonus } from "@dnd/shared/types";
 import { DamageTypeSchema, DiceExprSchema } from "@dnd/surface/surface/schema";
 import { Match, Schema } from "effect";
+import { exactSchema } from "../exact-schema.ts";
 import { DurationBattleActiveEffectExpirationSchema } from "../active-effect/expiration-codecs.ts";
 import { BattleEffectOccurrenceTemplateSchemaFields } from "../active-effect/template-codec.ts";
 import {
@@ -405,13 +406,6 @@ export function weaponAttackOverrideExecutor<
           snapshot: runtime.snapshot(resourced.state),
         };
   };
-}
-
-function exactSchema<Expected>() {
-  return <Encoded, Actual extends Expected>(
-    schema: Schema.Codec<Actual, Encoded, never, never> &
-      ([Expected] extends [Actual] ? unknown : never),
-  ): Schema.Codec<Actual, Encoded, never, never> => schema;
 }
 
 export const SpellWeaponAttackOverrideTemplateSchema =

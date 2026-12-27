@@ -26,10 +26,8 @@ import { BRUTAL_STRIKE_EFFECT_DECISION_CHOICES } from "../unit-feature-execution
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 import { endGrapplesAfterStraightAwayPush } from "./creature-state-leaves.ts";
 import { applyBattleMovement } from "./battle-movement.ts";
-import {
-  frightenedSourceApproachIssue,
-  frightenedSourceIdsField,
-} from "./frightened-approach.ts";
+import { frightenedSourceApproachIssue } from "./frightened-approach.ts";
+import { unprovokingMovementTableFacts } from "./movement-fact-requests.ts";
 import { parseBattleMovement } from "./movement-procedures.ts";
 import {
   effectiveMovementSpeed,
@@ -518,6 +516,8 @@ function forcefulBlowMovementHole(
   targetId: CombatantId,
   budget: ForcefulBlowMovementBudget,
 ): Extract<BattleMovementHole, { readonly brutalStrikeForcefulBlow: unknown }> {
+  // Its answer has no field for a creature that Levitate holds in the air.
+  const tableFacts = unprovokingMovementTableFacts(state, actorId);
   return {
     kind: "movement",
     holeId: followUp.holeId,
@@ -530,6 +530,9 @@ function forcefulBlowMovementHole(
     },
     movementBudgetFeet: budget.movementBudgetFeet,
     speedKinds: budget.speedKinds,
-    ...frightenedSourceIdsField(state, actorId),
+    ...tableFacts,
+    factRequests: tableFacts.factRequests.filter(
+      ({ kind }) => kind !== "controlledVerticalSuspensionMovement",
+    ),
   };
 }

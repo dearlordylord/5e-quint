@@ -104,6 +104,10 @@ const SHARED_EMPTY_CONTEXT_PROJECTION_FAILURES = [
     unitId: unitId("warlock_dark_ones_own_luck"),
     kind: "d20TestFeatureDie",
   },
+  {
+    unitId: unitId("cleric_divine_spark"),
+    kind: "magicActionRestoreOrSaveDamage",
+  },
   { unitId: unitId("cleric_preserve_life"), kind: "magicActionHealingPool" },
   {
     unitId: unitId("cleric_turn_undead"),
@@ -117,6 +121,7 @@ const SHARED_EMPTY_CONTEXT_PROJECTION_FAILURES = [
   { unitId: unitId("rogue_cunning_strike"), kind: "cunningStrike" },
   { unitId: unitId("rogue_supreme_sneak"), kind: "cunningStrikeOptionGrant" },
   { unitId: unitId("paladin_sacred_weapon"), kind: "paladinSacredWeapon" },
+  { unitId: unitId("paladin_divine_sense"), kind: "paladinDivineSense" },
   {
     unitId: unitId("paladin_abjure_foes"),
     kind: "magicActionSaveGatedCondition",
@@ -152,6 +157,10 @@ const UNIT_SUPPORT_EMPTY_CONTEXT_ADDITIONAL_FAILURES = [
   {
     unitId: unitId("sorcerer_sorcery_incarnate"),
     kind: "ongoingFeatureAugment",
+  },
+  {
+    unitId: unitId("barbarian_primal_knowledge"),
+    kind: "abilityCheckAbilitySubstitution",
   },
   {
     unitId: unitId("paladin_aura_expansion"),

@@ -1,0 +1,9 @@
+{
+  "about": "The attacker dies on its own turn.",
+  "roster": [
+    {"id": "goblin", "sheet": "goblin", "init": 25},
+    {"id": "warlock", "sheet": "warlock1", "init": 18},
+    {"id": "skeleton", "sheet": "skeleton", "init": 10}
+  ],
+  "inputs": ["attack warlock", "d20 12", "dice 1", "hellish-rebuke", "d20 5", "dice 9 9", "end", "end", "attack warlock", "d20 12", "dice 1", "end"]
+}

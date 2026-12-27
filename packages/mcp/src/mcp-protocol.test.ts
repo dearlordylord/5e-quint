@@ -1730,7 +1730,8 @@ describe("MCP protocol server", () => {
         ).find((act) => {
           const subject = act.subject;
           return (
-            act.summary === "Take the Attack action with Scimitar." &&
+            act.summary ===
+              "Take the Attack action with Scimitar (roll damage, roll damage)." &&
             isJsonObject(subject) &&
             subject.tag === "action" &&
             subject.action === "attack" &&
@@ -2801,10 +2802,10 @@ describe("MCP protocol server", () => {
           fills: [
             {
               ...progressionFill,
-              // Fighter is supported through level 10.
+              // Fighter is supported through level 11.
               classPath: [
                 "class_wizard",
-                ...Array.from({ length: 11 }, () => "class_fighter"),
+                ...Array.from({ length: 12 }, () => "class_fighter"),
               ],
             },
           ],

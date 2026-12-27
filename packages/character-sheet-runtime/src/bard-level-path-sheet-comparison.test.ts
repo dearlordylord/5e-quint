@@ -4,12 +4,12 @@ import { bardLevelPathScenario } from "../../character-creation-runtime/src/bard
 import { expectClassLevelSheetsAgree } from "./class-level-path-sheet-comparison.test-support.ts";
 import { unitLibrary } from "./test-support.test-support.ts";
 
-test("Bard 9 sheets agree on proficiency bonus and resource maximums whether created directly or advanced from 8", () => {
+test("Bard 9 and 10 sheets agree on proficiency bonus and resource maximums whether created directly or advanced from 8", () => {
   expectClassLevelSheetsAgree(bardLevelPathScenario, unitLibrary, {
-    comparedThrough: 9,
     resourceMaximums: {
       // SRD 5.2 Bardic Inspiration: Charisma 17 (+3) after the level-4 increase.
       9: { bard_bardic_inspiration: 3 },
+      10: { bard_bardic_inspiration: 3 },
     },
   });
 });

@@ -1,0 +1,9 @@
+{
+  "about": "+1d4 on the attacks of the blessed.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "fighter", "sheet": "fighter1", "init": 16},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["bless cleric fighter", "end", "attack goblin", "d20 7 +3", "dice 2", "end", "attack fighter", "d20 11", "dice 2", "end"]
+}

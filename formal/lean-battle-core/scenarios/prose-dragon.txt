@@ -1,0 +1,32 @@
+grant 3 srd-adult-silver-dragon
+grant 0 srd-hill-giant
+grant 1 srd-mage
+end
+decline
+srd-adult-silver-dragon.paralyzing-breath-again 0
+multiattack
+attack-again 0
+d20 15
+dice 8 4
+attack-again #1 0
+srd-adult-silver-dragon.paralyzing-breath-again 0 1
+d20 1
+d20 20
+srd-adult-silver-dragon.paralyzing-breath-again 0
+attack-again 0
+d20 1
+attack-again 0
+end
+end
+srd-adult-silver-dragon.cold-gale 0
+dice 14
+d20 1
+end
+srd-adult-silver-dragon.cold-gale 0
+srd-adult-silver-dragon.pounce 0
+d20 1
+end
+d20 1
+srd-adult-silver-dragon.chill.hold-monster 1
+decline
+d20 20

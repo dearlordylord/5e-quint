@@ -119,6 +119,16 @@ export function traceStoneShapingEffectAtom(
   return id;
 }
 
+function grantedSenseLabel(
+  effect: Extract<ObjectAndBarrierEffectAtom, { readonly kind: "grant_sense" }>,
+): string {
+  const range = `grant_sense\n${effect.sense} ${effect.rangeFeet} ft`;
+  return effect.sense === "tremorsense" &&
+    effect.requiresContactWith !== undefined
+    ? `${range}\non or touching ${effect.requiresContactWith}`
+    : range;
+}
+
 export function traceObjectAndBarrierEffectAtom(
   e: ObjectAndBarrierEffectAtom,
   nodes: TraceNode[],
@@ -235,7 +245,7 @@ export function traceObjectAndBarrierEffectAtom(
         id,
         category: "effect",
         atomKind: "grant_sense",
-        label: `grant_sense\n${e.sense} ${e.rangeFeet} ft`,
+        label: grantedSenseLabel(e),
       });
       return id;
     }
@@ -346,7 +356,7 @@ export function traceObjectAndBarrierEffectAtom(
           `death window: ${e.deathWindow.amount} ${e.deathWindow.unit}`,
           `returns with ${e.hitPoints} Hit Point`,
           `spirit consent: ${e.spiritConsent}`,
-          `excludes: ${e.excludedDeathCauses.join(", ")}`,
+          ...describeRevivalExclusions(e),
           `missing body parts: ${e.missingBodyParts}`,
           `conditions: ${e.returningOngoingEffects.conditions}`,
           `magical contagions: ${e.returningOngoingEffects.magicalContagions}`,
@@ -680,4 +690,22 @@ export function traceObjectAndBarrierEffectAtom(
     );
   }
   /* v8 ignore stop -- @preserve */
+}
+
+function describeRevivalExclusions(
+  effect: Extract<
+    AreaDirectEffectAtom,
+    { readonly kind: "revive_dead_creature" }
+  >,
+): readonly string[] {
+  return [
+    ...(effect.excludedDeathCauses === undefined
+      ? []
+      : [`excludes death causes: ${effect.excludedDeathCauses.join(", ")}`]),
+    ...(effect.excludedCreatureTypes === undefined
+      ? []
+      : [
+          `excludes creature types: ${effect.excludedCreatureTypes.join(", ")}`,
+        ]),
+  ];
 }

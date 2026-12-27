@@ -3,6 +3,7 @@ export {
   type CharacterSheet,
   type CharacterSheetArmorClassBaseChoice,
   type CharacterSheetDruidCircleLand,
+  type CharacterSheetFiendishResilience,
   type CharacterSheetResourceExpenditure,
   type CharacterSheetSpellSlotState,
   type CharacterSheetStableRecovery,

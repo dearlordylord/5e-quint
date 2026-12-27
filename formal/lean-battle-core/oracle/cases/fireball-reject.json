@@ -1,0 +1,9 @@
+{
+  "about": "Two level 3 slots.",
+  "roster": [
+    {"id": "wizard", "sheet": "wizard5", "init": 18},
+    {"id": "fighter", "sheet": "fighter5", "init": 16},
+    {"id": "goblin", "sheet": "goblin", "init": 5}
+  ],
+  "inputs": [["fireball fighter", "dice 1 1 1 1 1 1 1 2", "d20 5"], "fireball fighter", "end", "end", "end", ["fireball fighter", "dice 1 1 1 1 1 1 1 1", "d20 5"], "end", "end", "end", "fireball fighter"]
+}

@@ -79,4 +79,95 @@ module spellCurseCoreExamples {
     assert(curseDuration(9) == UntilDispelled),
     assert(3.to(9).forall(slot => curseNeedsConcentration(slot) == (slot < 5))),
   }
+
+  // spells.md:763-770, Bestow Curse: everything one set of castings does.
+  run test_wisdom_curse_at_level_3 = {
+    val castings = [bestowed(AbilityCurse(WisdomSave))]
+    all {
+      assert(cursedRollsWithAbility(castings, WisdomSave) == true),
+      assert(cursedRollsWithAbility(castings, IntelligenceSave) == false),
+      assert(cursedAttacksAgainst(castings, caster) == false),
+      assert(cursedAttacksAgainst(castings, bystander) == false),
+      assert(forcedToDodge(castings, true, false) == false),
+      assert(curseNeedsConcentration(3) == true),
+      assert(curseDuration(3) == ConcentrationMinutes(1)),
+      assert(damageWithCurse(castings, caster, 4, 5) == 4),
+      assert(damageWithCurse(castings, caster, 10, 5) == 10),
+    }
+  }
+
+  run test_attack_curse_at_level_4 = {
+    val castings = [bestowed(AttacksAgainstCasterCurse)]
+    all {
+      assert(cursedRollsWithAbility(castings, WisdomSave) == false),
+      assert(cursedRollsWithAbility(castings, IntelligenceSave) == false),
+      assert(cursedAttacksAgainst(castings, caster) == true),
+      assert(cursedAttacksAgainst(castings, bystander) == false),
+      assert(forcedToDodge(castings, true, false) == false),
+      assert(curseNeedsConcentration(4) == true),
+      assert(curseDuration(4) == ConcentrationMinutes(10)),
+      assert(damageWithCurse(castings, caster, 4, 5) == 4),
+      assert(damageWithCurse(castings, caster, 10, 5) == 10),
+    }
+  }
+
+  run test_dodge_curse_at_level_5 = {
+    val castings = [bestowed(TurnStartDodgeCurse)]
+    all {
+      assert(cursedRollsWithAbility(castings, WisdomSave) == false),
+      assert(cursedRollsWithAbility(castings, IntelligenceSave) == false),
+      assert(cursedAttacksAgainst(castings, caster) == false),
+      assert(cursedAttacksAgainst(castings, bystander) == false),
+      assert(forcedToDodge(castings, true, false) == true),
+      assert(curseNeedsConcentration(5) == false),
+      assert(curseDuration(5) == DurationHours(8)),
+      assert(damageWithCurse(castings, caster, 4, 5) == 4),
+      assert(damageWithCurse(castings, caster, 10, 5) == 10),
+    }
+  }
+
+  run test_intelligence_curse_at_level_8 = {
+    val castings = [bestowed(AbilityCurse(IntelligenceSave))]
+    all {
+      assert(cursedRollsWithAbility(castings, WisdomSave) == false),
+      assert(cursedRollsWithAbility(castings, IntelligenceSave) == true),
+      assert(cursedAttacksAgainst(castings, caster) == false),
+      assert(cursedAttacksAgainst(castings, bystander) == false),
+      assert(forcedToDodge(castings, true, false) == false),
+      assert(curseNeedsConcentration(8) == false),
+      assert(curseDuration(8) == DurationHours(24)),
+      assert(damageWithCurse(castings, caster, 4, 5) == 4),
+      assert(damageWithCurse(castings, caster, 10, 5) == 10),
+    }
+  }
+
+  run test_later_attack_curse_at_level_9 = {
+    val castings = [bestowed(AbilityCurse(WisdomSave)), bestowed(AttacksAgainstCasterCurse)]
+    all {
+      assert(cursedRollsWithAbility(castings, WisdomSave) == false),
+      assert(cursedRollsWithAbility(castings, IntelligenceSave) == false),
+      assert(cursedAttacksAgainst(castings, caster) == true),
+      assert(cursedAttacksAgainst(castings, bystander) == false),
+      assert(forcedToDodge(castings, true, false) == false),
+      assert(curseNeedsConcentration(9) == false),
+      assert(curseDuration(9) == UntilDispelled),
+      assert(damageWithCurse(castings, caster, 4, 5) == 4),
+      assert(damageWithCurse(castings, caster, 10, 5) == 10),
+    }
+  }
+
+  run test_damage_curse_at_level_6 = {
+    val castings = [bestowed(ExtraDamageFromCasterCurse)]
+    all {
+      assert(cursedRollsWithAbility(castings, WisdomSave) == false),
+      assert(cursedRollsWithAbility(castings, IntelligenceSave) == false),
+      assert(cursedAttacksAgainst(castings, caster) == false),
+      assert(cursedAttacksAgainst(castings, bystander) == false),
+      assert(forcedToDodge(castings, true, false) == false),
+      assert(curseNeedsConcentration(6) == false),
+      assert(curseDuration(6) == DurationHours(8)),
+      assert(damageWithCurse(castings, caster, 4, 5) == 9),
+      assert(damageWithCurse(castings, caster, 10, 5) == 15),
+    }
+  }
 }

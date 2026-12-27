@@ -238,16 +238,16 @@ describe("battle runtime: Cover on creature targets", () => {
           ]),
         }),
       });
-    expect(react(undefined)).toMatchObject({
+    expect(react("total")).toMatchObject({
       tag: "invalid",
       message:
         "Opportunity Attack target cover must match the cover the table ruled on its threat.",
     });
-    expect(react("total")).toMatchObject({ tag: "invalid" });
-    expect(react("half")).toMatchObject({
-      tag: "needsHoles",
-      frontier: { kind: "holes", holes: [{ kind: "attackRoll" }] },
-    });
+    for (const cover of ["half", undefined] as const)
+      expect(react(cover)).toMatchObject({
+        tag: "needsHoles",
+        frontier: { kind: "holes", holes: [{ kind: "attackRoll" }] },
+      });
   });
 
   test.each(["chill_touch", "fire_bolt"] as const)(

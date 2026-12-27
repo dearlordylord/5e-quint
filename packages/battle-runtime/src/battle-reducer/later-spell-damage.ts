@@ -13,16 +13,30 @@ import type { DiceExpr } from "@dnd/surface/surface/types";
 import type { SpellCurseDamageRider } from "../active-effect/types.ts";
 import type {
   BattleCreatureState,
+  BattleFill,
   BattleRolledDiceFill,
+  BattleSpellDamageReductionRollHole,
   BattleState,
+  SpellDamageReductionRoll,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import {
   addDamageAmountForType,
+  applySpellDamageReductionFromRolls,
+  availableSpellDamageReduction,
   damageByTypeWithCurseDamage,
   damageTakenByTarget,
   type DamageTaken,
+  isSpellDamageReductionRollFill,
+  LOWERING_DIE_MISMATCH,
+  type SpellDamageReductionConsumption,
+  spellDamageReductionRollHole,
 } from "./damage-helpers.ts";
+import { currentActorId } from "./creature-state-leaves.ts";
+import {
+  holeId,
+  holeInstanceKey,
+} from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
   type SpellCurseDamage,
   spellCurseDamageFromGroups,
@@ -126,19 +140,17 @@ export function laterFixedSpellDamageIssue(
   );
 }
 
-/**
- * What a lasting spell's fixed damage comes to after the creature's save: what
- * the spell deals, and what the creature takes of that and of the curses'
- * damage. Its defences change only what it takes (ASSUMPTIONS.md A146).
- */
-export function laterFixedSpellDamageAmounts(input: {
+type LaterFixedSpellDamageInput = {
   readonly state: BattleState;
   readonly target: BattleCreatureState;
   readonly fixedDamage: LaterFixedSpellDamage;
   readonly curseFill: BattleRolledDiceFill | null;
   readonly afterSave: (damage: number) => number;
-}): { readonly dealt: number; readonly taken: DamageTaken } {
-  const { state, target, fixedDamage, curseFill } = input;
+};
+
+/** What the spell deals after the save, and its curses' damage, by type. */
+function laterFixedSpellDamageByType(input: LaterFixedSpellDamageInput) {
+  const { state, fixedDamage, curseFill } = input;
   const dealt = input.afterSave(fixedDamage.damage.amount);
   const curseDamage =
     curseFill === null
@@ -153,16 +165,47 @@ export function laterFixedSpellDamageAmounts(input: {
         );
   return {
     dealt,
-    taken: damageTakenByTarget(
+    damageByType: damageByTypeWithCurseDamage(
       state,
-      target,
-      damageByTypeWithCurseDamage(
-        state,
-        addDamageAmountForType(new Map(), fixedDamage.damage.damageType, dealt),
-        curseDamage,
-      ),
+      addDamageAmountForType(new Map(), fixedDamage.damage.damageType, dealt),
+      curseDamage,
     ),
   };
+}
+
+/**
+ * What a lasting spell's fixed damage comes to after the creature's save: what
+ * the spell deals, and what the creature takes of that and of the curses'
+ * damage, less the die of its Resistance spell when one of the rolls is that
+ * die. Its defences change only what it takes (ASSUMPTIONS.md A146).
+ */
+export function laterFixedSpellDamageAmounts(
+  input: LaterFixedSpellDamageInput & {
+    readonly reductionRolls: readonly BattleRolledDiceFill[];
+  },
+): { readonly dealt: number; readonly taken: LoweredDamageTaken } {
+  const { dealt, damageByType } = laterFixedSpellDamageByType(input);
+  return {
+    dealt,
+    taken: loweredDamageTaken(
+      { state: input.state, target: input.target, damageByType },
+      input.reductionRolls,
+    ),
+  };
+}
+
+/** The die of the creature's Resistance spell against a lasting fixed damage. */
+export function laterFixedSpellDamageReductionStep(
+  input: LaterFixedSpellDamageInput & { readonly fills: readonly BattleFill[] },
+): LaterSpellDamageReductionStep {
+  return spellDamageReductionStep(
+    {
+      state: input.state,
+      target: input.target,
+      damageByType: laterFixedSpellDamageByType(input).damageByType,
+    },
+    input.fills,
+  );
 }
 
 /** Why a later damage roll's fill doesn't match its hole. */
@@ -242,34 +285,195 @@ export function laterSpellRolledDamage(
   };
 }
 
-/**
- * The damage a later damage roll deals to the one creature it damages. Its
- * save changes the spell's own damage and leaves the curses' alone.
- */
-export function laterSpellDamage(input: {
+type LaterSpellDamageInput = {
   readonly state: BattleState;
   readonly target: BattleCreatureState;
   readonly damageRoll: LaterSpellDamageRoll;
   readonly fill: BattleRolledDiceFill;
   readonly afterSave?: (rolledDamage: number) => number;
-}): DamageTaken {
-  const { state, target, damageRoll, afterSave } = input;
+};
+
+/** Damage the creature takes, and the Resistance spell it used on it. */
+export type LoweredDamageTaken = DamageTaken & {
+  readonly spellDamageReductionConsumption: SpellDamageReductionConsumption;
+};
+
+/**
+ * The damage a later damage roll deals to the one creature it damages, before
+ * the creature's own defences. Its save changes the spell's own damage and
+ * leaves the curses' alone.
+ */
+function laterSpellDamageByType(input: LaterSpellDamageInput) {
+  const { state, damageRoll, afterSave } = input;
   const { rolledDamage, curseDamage } = laterSpellRolledDamage(
     state,
     damageRoll,
     input.fill,
   );
-  return damageTakenByTarget(
+  return damageByTypeWithCurseDamage(
     state,
-    target,
-    damageByTypeWithCurseDamage(
-      state,
-      addDamageAmountForType(
-        new Map(),
-        damageRoll.damage.damageType,
-        afterSave === undefined ? rolledDamage : afterSave(rolledDamage),
-      ),
-      curseDamage,
+    addDamageAmountForType(
+      new Map(),
+      damageRoll.damage.damageType,
+      afterSave === undefined ? rolledDamage : afterSave(rolledDamage),
     ),
+    curseDamage,
+  );
+}
+
+/** Damage of each type that comes to one creature, before its defences. */
+type IncomingDamage = {
+  readonly state: BattleState;
+  readonly target: BattleCreatureState;
+  readonly damageByType: ReadonlyMap<DamageType, number>;
+};
+
+const incomingLaterSpellDamage = (
+  input: LaterSpellDamageInput,
+): IncomingDamage => ({
+  state: input.state,
+  target: input.target,
+  damageByType: laterSpellDamageByType(input),
+});
+
+/**
+ * The question for the die, for this turn only. The spell helps once per turn
+ * (spells.md:4632), and one End Turn can settle the end of one turn and the
+ * start of the next: each turn asks its own die.
+ */
+const turnSpellDamageReductionRollHole =
+  (state: BattleState) =>
+  (reduction: SpellDamageReductionRoll): BattleSpellDamageReductionRollHole => {
+    const hole = spellDamageReductionRollHole(reduction);
+    const key = `${hole.holeId}:turn:${state.initiative.round}:${currentActorId(state)}`;
+    return {
+      ...hole,
+      holeId: holeId(key),
+      holeInstanceKey: holeInstanceKey(key),
+    };
+  };
+
+function spellDamageReductionHoleFor(
+  input: IncomingDamage,
+): BattleSpellDamageReductionRollHole | null {
+  const reduction = availableSpellDamageReduction(
+    input.target,
+    input.damageByType,
+  );
+  return reduction === null
+    ? null
+    : turnSpellDamageReductionRollHole(input.state)(reduction);
+}
+
+/** The Resistance dice among a turn's or a move's answers. */
+export function spellDamageReductionRolls(
+  fills: readonly BattleFill[],
+): readonly BattleRolledDiceFill[] {
+  return fills.filter(
+    (fill): fill is BattleRolledDiceFill =>
+      fill.kind === "rolledDice" && isSpellDamageReductionRollFill(fill),
+  );
+}
+
+/** The die for this damage among the rolls, applied, else asked for. */
+const appliedSpellDamageReduction = (
+  input: IncomingDamage,
+  reductionRolls: readonly BattleRolledDiceFill[],
+) =>
+  applySpellDamageReductionFromRolls(
+    input.target,
+    input.damageByType,
+    reductionRolls,
+    turnSpellDamageReductionRollHole(input.state),
+  );
+
+/** What the creature takes: less the die, when it is among the rolls. */
+function loweredDamageTaken(
+  input: IncomingDamage,
+  reductionRolls: readonly BattleRolledDiceFill[],
+): LoweredDamageTaken {
+  const { result: reduced } = appliedSpellDamageReduction(
+    input,
+    reductionRolls,
+  );
+  return reduced.tag === "ok"
+    ? {
+        ...damageTakenByTarget(
+          input.state,
+          reduced.target,
+          reduced.damageByType,
+        ),
+        spellDamageReductionConsumption: reduced.consumption,
+      }
+    : {
+        ...damageTakenByTarget(input.state, input.target, input.damageByType),
+        spellDamageReductionConsumption: { kind: "none" },
+      };
+}
+
+/**
+ * Where a later damage stands with the creature's Resistance spell: nothing to
+ * ask, its die still to ask, a wrong die, or the die answered.
+ */
+export type LaterSpellDamageReductionStep =
+  | { readonly tag: "none"; readonly holes: readonly [] }
+  | {
+      readonly tag: "needsHole";
+      readonly hole: BattleSpellDamageReductionRollHole;
+    }
+  | {
+      readonly tag: "invalid";
+      readonly hole: BattleSpellDamageReductionRollHole;
+      readonly issue: string;
+    }
+  | {
+      readonly tag: "answered";
+      readonly holes: readonly [BattleSpellDamageReductionRollHole];
+    };
+
+/**
+ * The die that the creature's Resistance spell rolls against this damage, if
+ * the spell protects it from the damage's type and it hasn't used the spell
+ * this turn (spells.md:4632).
+ */
+function spellDamageReductionStep(
+  input: IncomingDamage,
+  fills: readonly BattleFill[],
+): LaterSpellDamageReductionStep {
+  const hole = spellDamageReductionHoleFor(input);
+  if (hole === null) return { tag: "none", holes: [] };
+  const reductionRolls = spellDamageReductionRolls(fills);
+  const { roll, result } = appliedSpellDamageReduction(input, reductionRolls);
+  if (roll === undefined) return { tag: "needsHole", hole };
+  if (reductionRolls.filter((die) => die.holeId === hole.holeId).length > 1)
+    return {
+      tag: "invalid",
+      hole,
+      issue: "Spell damage reduction roll was filled twice.",
+    };
+  return result.tag === "ok"
+    ? { tag: "answered", holes: [hole] }
+    : { tag: "invalid", hole, issue: LOWERING_DIE_MISMATCH };
+}
+
+export function laterSpellDamageReductionStep(
+  input: LaterSpellDamageInput & { readonly fills: readonly BattleFill[] },
+): LaterSpellDamageReductionStep {
+  return spellDamageReductionStep(incomingLaterSpellDamage(input), input.fills);
+}
+
+/**
+ * The damage a later damage roll deals to the one creature it damages: less
+ * the die of its Resistance spell, when one of the rolls is that die, then
+ * its own Resistance and Vulnerability.
+ */
+export function laterSpellDamage(
+  input: LaterSpellDamageInput & {
+    readonly reductionRolls: readonly BattleRolledDiceFill[];
+  },
+): LoweredDamageTaken {
+  return loweredDamageTaken(
+    incomingLaterSpellDamage(input),
+    input.reductionRolls,
   );
 }

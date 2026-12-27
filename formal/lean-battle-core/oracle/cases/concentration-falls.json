@@ -1,0 +1,10 @@
+{
+  "about": "Dropping to 0 Hit Points ends Concentration without a save.",
+  "roster": [
+    {"id": "goblin", "sheet": "goblin", "init": 12},
+    {"id": "cleric", "sheet": "cleric3", "init": 18, "hp": 2},
+    {"id": "fighter", "sheet": "fighter1", "init": 16}
+  ],
+  "inputs": ["bless cleric fighter", "end", "end", "attack cleric", "d20 15", "dice 6", "d20 20 +4", "end"],
+  "known": {"finding": "F12", "says": "at input 6 \"dice 6\": TS [asks: save by cleric con extra 1..4] Lean [- cleric has bless; - cleric has concentrating; cleric.hp: 2 -> 0; cleric.life: alive -> dying; - fighter has bless; turn.action: 1 -> 0; asks: command]"}
+}

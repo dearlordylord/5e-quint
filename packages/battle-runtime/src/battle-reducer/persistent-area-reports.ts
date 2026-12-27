@@ -29,6 +29,7 @@ import { persistentAreaSaveConditionEscapeSavingThrowOutcomeHole } from "./persi
 import {
   isPersistentAreaSubjectAllowedOutsideCurrentActorTurn,
   persistentAreaSaveCompositeReportHole,
+  persistentAreaEntryOrStartSaveNotDueReason,
 } from "./persistent-spatial-spell-procedures.ts";
 import { boundPersistentAreaSaveConditionEscapeEffect } from "./persistent-spell-area-binding.ts";
 import { participantTakesNoTurns } from "./turn-order-advance.ts";
@@ -167,7 +168,15 @@ function areaReports(
   const area = boundPersistentAreaSaveConditionEscapeEffect(state, effect);
   if (area === undefined || area.savedThisTurn.includes(actorId)) return [];
   const { areaId, effectRef } = area;
-  return ESCAPABLE_AREA_TRIGGERS.map((trigger) => ({
+  return ESCAPABLE_AREA_TRIGGERS.filter(
+    (trigger) =>
+      persistentAreaEntryOrStartSaveNotDueReason(
+        state,
+        area,
+        actorId,
+        trigger,
+      ) === null,
+  ).map((trigger) => ({
     subject: {
       tag: "runtimeCommand",
       actorId,

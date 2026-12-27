@@ -6,24 +6,23 @@ import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
 
 import { canSpendAction } from "@dnd/shared-algebras/action-economy-algebra";
 import { describe, expect, it } from "vitest";
-
 import {
   MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
+import {
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
   mbtPickSchemas,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintRecordField,
   quintStateRecord,
   quintVariantMappedValue,
   quintVariantTag,
   quintVariantValue,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
@@ -132,6 +131,7 @@ const acidArrowDriverSchema = {
   },
   doFillMissInitialDamage: {
     initialDiePip: mbtPickSchemas.int,
+    lastDiePip: mbtPickSchemas.int,
   },
   doEndCasterTurn: {},
   doDiscoverLaterDamage: {},
@@ -140,7 +140,6 @@ const acidArrowDriverSchema = {
   },
   doStartMissScenario: {},
   doEndTargetTurnAfterMiss: {},
-  step: {},
 } as const;
 
 function createAcidArrowTimingDriver() {
@@ -163,10 +162,23 @@ function createAcidArrowTimingDriver() {
         state = fillAttackRoll(state, false);
       },
       doFillHitInitialDamage: (input: { readonly initialDiePip: number }) => {
-        state = fillInitialDamage(state, input.initialDiePip, true);
+        state = fillInitialDamage(
+          state,
+          input.initialDiePip,
+          input.initialDiePip,
+          true,
+        );
       },
-      doFillMissInitialDamage: (input: { readonly initialDiePip: number }) => {
-        state = fillInitialDamage(state, input.initialDiePip, false);
+      doFillMissInitialDamage: (input: {
+        readonly initialDiePip: number;
+        readonly lastDiePip: number;
+      }) => {
+        state = fillInitialDamage(
+          state,
+          input.initialDiePip,
+          input.lastDiePip,
+          false,
+        );
       },
       doEndCasterTurn: () => {
         state = endCasterTurn(state);
@@ -183,7 +195,6 @@ function createAcidArrowTimingDriver() {
       doEndTargetTurnAfterMiss: () => {
         state = endTargetTurnAfterMiss(state);
       },
-      step: () => {},
       getState: () => acidArrowProjection(state),
     };
   });
@@ -198,7 +209,7 @@ describe("Acid Arrow timing MBT parity", () => {
   it(
     "matches hit delayed damage and miss half-initial timing",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-acid-arrow-timing.mbt.qnt",
@@ -206,9 +217,7 @@ describe("Acid Arrow timing MBT parity", () => {
         init: "init",
         step: "step",
         driver: createAcidArrowTimingDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(14),
+        maxSteps: 14,
         stateCheck: acidArrowTimingStateCheck,
       });
     },
@@ -316,6 +325,7 @@ function fillAttackRoll(
 function fillInitialDamage(
   state: AcidArrowRuntimeState,
   initialDiePip: number,
+  lastDiePip: number,
   hit: boolean,
 ): AcidArrowRuntimeState {
   if (state.pending.tag !== "initialDamage" || state.pending.hit !== hit) {
@@ -329,7 +339,7 @@ function fillInitialDamage(
         state.pending.targetFill,
         state.pending.attackFill,
         damageRollFillWithGroups(requireHole(state.holes, "rolledDice"), [
-          [initialDiePip, initialDiePip, initialDiePip, initialDiePip],
+          [initialDiePip, initialDiePip, initialDiePip, lastDiePip],
         ]),
       ],
     }),

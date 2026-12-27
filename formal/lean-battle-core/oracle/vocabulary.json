@@ -1,0 +1,36 @@
+{
+  "reactions": ["shield", "hellish-rebuke", "counterspell", "opportunity-attack", "uncanny-dodge", "legendary-resistance",
+    "indomitable", "luck", "resourceful", "dark-ones-own-luck", "relentless-endurance", "bardic-inspiration.save", "deflect-attacks", "cutting-words"],
+  "choices": ["mastery-slow", "stunning-strike", "sneak-attack", "divine-smite", "mastery-graze", "mastery-cleave", "hunters-prey", "hunters-prey.horde", "hunters-prey.hordeAfterMiss", "cunning-strike"],
+  "areaSaves": ["originAttached", "sourceTurnTranslation", "stationary"],
+  "automatic": ["blessed-healer", "fighter-tactical-master", "warding-bond.suffer", "share", "attack-action", "frenzy"],
+  "zones": ["cloudkill", "moonbeam", "insect-plague"],
+  "tsReactions": {"attackDamageReduction": "uncanny-dodge", "attackRollReduction": "cutting-words", "damageRollReduction": "cutting-words.damage"},
+  "leanWords": {"divine-smite-undead": "divine-smite", "moonbeam-empty": "moonbeam", "moonbeam-move": "moonbeam.move", "srd-barbarian-reckless-attack": "reckless-attack", "srd-barbarian-frenzy": "frenzy", "species-dragonborn-draconic-flight": "draconic-flight"},
+  "leanEffects": {
+    "1": [],
+    "10": ["dodge"],
+    "20": ["shield"],
+    "360": [],
+    "380": ["moonbeam"],
+    "30": ["bless"],
+    "60": [],
+    "71": ["disengage"],
+    "80": ["guiding-bolt"],
+    "100": ["bane"],
+    "120": [], "195": [], "196": [], "197": [],
+    "130": ["rage"],
+    "188": ["burning"],
+    "93537": ["attached-monster"], "73337": ["attached-monster"], "74437": ["attached-monster"],
+    "140": ["hunters-mark"],
+    "150": ["hold-person"],
+    "70340": ["reactions-denied"]
+  },
+  "laterActs": {"call-lightning.again": "grantedAreaSaveDamageAction", "produce-flame.again": "actionSpell", "dancing-lights.move": "bonusActionSpell",
+    "flaming-sphere.move": "movableZoneReposition", "flaming-sphere.moveOnto": "movableZoneRam", "moonbeam.move": "movableZoneReposition", "moonbeam.moveOnto": "movableZoneReposition",
+    "gust-of-wind.move": "directionalPersistentAreaDirectionChange"},
+  "tsWords": {
+    "rage": {"act": "rage", "effect": "rage", "active": false},
+    "extend-rage": {"act": "rage", "effect": "rage", "active": true}
+  }
+}

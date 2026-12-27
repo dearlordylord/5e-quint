@@ -1,0 +1,59 @@
+{
+ "about": "A Dwarf has Advantage on the save against being Poisoned, and Resistance to Poison. So has whoever is protected by the spell. A save against Paralyzed is another thing.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "foes",
+   "with": {
+    "spells": [
+     "stinking-cloud",
+     "hold-person"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 5,
+   "team": "party",
+   "with": {
+    "content": true,
+    "species": "dwarf",
+    "maxHp": 49,
+    "features": [
+     "dwarf-dwarven-resilience"
+    ],
+    "uses": {}
+   }
+  },
+  {
+   "id": "cleric",
+   "sheet": "caster-cleric",
+   "init": 4,
+   "team": "party",
+   "with": {
+    "spells": [
+     "protection-from-poison"
+    ],
+    "cantrips": []
+   }
+  }
+ ],
+ "inputs": [
+  "stinking-cloud",
+  "end @fighter:in-srd-stinking-cloud.int",
+  "d20 2 20",
+  "end @cleric:in-srd-stinking-cloud.int",
+  "d20 20",
+  "protection-from-poison cleric",
+  "end",
+  "end @fighter:in-srd-stinking-cloud.int",
+  "d20 2 1",
+  "end @cleric:in-srd-stinking-cloud.int",
+  "d20 2 20",
+  "end"
+ ]
+}

@@ -55,14 +55,13 @@ import {
   spellInvocationHasReadiedSpellExecutionShape,
   type ReadiedSpellRuntimeLaneInvocation,
 } from "./spell-execution-facts.ts";
-import { spellCastReactionFactsHole } from "./spell-cast-interrupt-frame.ts";
 import {
   combatantInsideActiveMagicSuppressionEmanation,
   spellInvocationActInterdictedByMagicSuppressionEmanation,
 } from "./magic-suppression-action-interdiction.ts";
 import {
   spellCastInterruptionReactionCapableReactors,
-  spellCastCanTriggerSpellCastInterruption,
+  spellCastReactionFactsHole,
   type SpellCastInterruptionCapableReactor,
 } from "./spell-cast-interruption-reaction-discovery.ts";
 import { turnConstraintSomaticSpellFailureOutcomeHole } from "./save-gated-turn-constraint-facts.ts";
@@ -720,17 +719,21 @@ function spellCastInitialHoles(
     invocation,
     metamagicApplications,
   });
-  const interruptionHole = spellCastCanTriggerSpellCastInterruption({
-    casterId: actorId,
-    invocation,
-    reactors: interruptionReactors,
-  })
-    ? spellCastReactionFactsHole({ casterId: actorId, invocation })
-    : null;
+  // An attack with Flame Blade's blade casts nothing.
+  const interruptionHole =
+    invocation.procedure === "spellCreatedHeldObjectAttack"
+      ? null
+      : spellCastReactionFactsHole({
+          casterId: actorId,
+          invocation,
+          metamagicApplications,
+          reactors: interruptionReactors,
+        });
+  // First, because the answer to another question can already finish the cast.
   return [
+    ...(interruptionHole === null ? [] : [interruptionHole]),
     ...holes,
     ...(turnConstraintHole === null ? [] : [turnConstraintHole]),
-    ...(interruptionHole === null ? [] : [interruptionHole]),
   ];
 }
 

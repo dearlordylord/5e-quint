@@ -70,6 +70,7 @@ import {
   castThroughReactions,
   reopenedCast,
   type PendingCast,
+  nobodyReacts,
 } from "./spell-cast-reactions.test-support.ts";
 import { spellTargetListFillForTest } from "./spell-target-list.test-support.ts";
 import {
@@ -324,7 +325,7 @@ function castAtDefender(input: {
   readonly protection: Protection;
   readonly decision: Decision;
   readonly inspired?: boolean;
-  readonly decide?: Parameters<typeof castThroughReactions>[0]["decide"];
+  readonly decide: Parameters<typeof castThroughReactions>[0]["decide"];
 }) {
   const session = castersBattle(
     input.spell,
@@ -337,7 +338,7 @@ function castAtDefender(input: {
     subject: spellAct({ session, spellId: input.spell }).subject,
     reopen: reopenedCast,
     answer: spellAnswers(input.decision, saves),
-    ...(input.decide === undefined ? {} : { decide: input.decide }),
+    decide: input.decide,
   });
   const roller = input.protection === "sanctuary" ? attackerId : defenderId;
   return {
@@ -364,6 +365,7 @@ describe("a decided save the resumed spell doesn't ask for again", () => {
           spell: "scorching_ray",
           protection: "sanctuary",
           decision,
+          decide: nobodyReacts,
         }),
       ).toEqual({
         outcome: "settled",
@@ -409,6 +411,7 @@ describe("a decided save the resumed spell doesn't ask for again", () => {
           spell: "ice_knife",
           protection: "sanctuary",
           decision,
+          decide: nobodyReacts,
         }),
       ).toEqual({
         outcome: "settled",
@@ -431,6 +434,7 @@ describe("a decided save the resumed spell doesn't ask for again", () => {
           spell: "scorching_ray",
           protection: "concentration",
           decision,
+          decide: nobodyReacts,
         }),
       ).toEqual({
         outcome: "settled",
@@ -451,6 +455,7 @@ describe("a decided save the resumed spell doesn't ask for again", () => {
           protection,
           decision: "decline",
           inspired: false,
+          decide: nobodyReacts,
         }),
       ).toEqual({
         outcome: "settled",
@@ -702,6 +707,7 @@ describe("a decided ward save before an attack whose damage a Reaction answers",
             }),
           );
         },
+        decide: nobodyReacts,
       });
       expect(finished.outcome).toBe("settled");
       expect(finished.windows).toEqual([fighterId]);
@@ -764,14 +770,14 @@ function releaseReadied(
 describe("a decided save against Punch and Grab before the attack's damage", () => {
   const punch = (
     inspiredGoblin: boolean,
-    decide?: Parameters<typeof castThroughReactions>[0]["decide"],
+    decide: Parameters<typeof castThroughReactions>[0]["decide"],
   ) => {
     const session = punchAndGrabBattle(inspiredGoblin);
     const finished = castThroughReactions({
       session,
       subject: fighterAttackSubject(session.state, "Unarmed Strike"),
       reopen: reopenedCast,
-      ...(decide === undefined ? {} : { decide }),
+      decide,
       answer: (question) =>
         Match.value(question).pipe(
           Match.discriminators("kind")({
@@ -841,14 +847,14 @@ describe("a decided save against Punch and Grab before the attack's damage", () 
   };
 
   test.each([
-    { name: "a declined window", decide: undefined },
+    { name: "a declined window", decide: nobodyReacts },
     { name: "a spell released in it", decide: releaseReadied },
   ])("goes on to the damage after $name", ({ decide }) => {
     expect(punch(false, decide)).toEqual(settled);
   });
 
   test("spends the die added to the failed save once", () => {
-    expect(punch(true)).toEqual(settled);
+    expect(punch(true, nobodyReacts)).toEqual(settled);
   });
 });
 
@@ -866,6 +872,7 @@ test("a decided save nobody asked for is refused while a spell resumes", () => {
         pending = current;
       return current;
     },
+    decide: nobodyReacts,
   });
   if (pending === undefined) throw new Error("Expected a resumed spell.");
   const unasked: BattleFill = {

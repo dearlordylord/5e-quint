@@ -6,7 +6,10 @@ import {
   manifestFixtureOptionIds,
   testProgression,
 } from "@dnd/character-creation-runtime/test-support";
-import { finalizeCharacterDraft } from "@dnd/character-creation-runtime";
+import {
+  creationChoiceOptionId,
+  finalizeCharacterDraft,
+} from "@dnd/character-creation-runtime";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
@@ -21,7 +24,6 @@ import {
   attacksFrom,
   declines,
   hits,
-  noting,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
@@ -37,17 +39,21 @@ import {
   offeredCommands,
   reactionIsAvailable,
 } from "./damage-reaction-table.test-support.ts";
+import { takesWith } from "./opportunity-attack-choice.test-support.ts";
 
 const DRUID = "druid";
 
-/** A Druid 4 who knows these forms, on its turn before an Ogre's. */
-function druidAndOgre(): Battle {
+/** A Druid who knows these forms, on its turn before an Ogre's. */
+function druidAndOgre(level: 4 | 7 = 4): Battle {
   const finalized = finalizeCharacterDraft({
     draft: completeSupportedProgressionDraft({
       draftId: "draft:form-druid",
       unitLibrary,
-      fixtureOptionIds: manifestFixtureOptionIds,
-      progression: testProgression(unitLibrary, unitId("class_druid"), 4),
+      fixtureOptionIds: (source) =>
+        source.choiceKey === "elemental_fury"
+          ? [creationChoiceOptionId("primal_strike")]
+          : manifestFixtureOptionIds(source),
+      progression: testProgression(unitLibrary, unitId("class_druid"), level),
     }),
     unitLibrary,
   });
@@ -180,10 +186,41 @@ const walksAway =
         }
       : undefined;
 
-/** The end of a hit: no rider, and twos on every die. */
-const plainly: readonly Answer[] = [hits, declines, rollsTwos];
+/** The end of a hit: twos on every die, and an Unarmed Strike has none. */
+const hitsWith = (attack: string): readonly Answer[] =>
+  attack === "Unarmed Strike" ? [hits] : [hits, rollsTwos];
 
-const assumes = (table: Table, form: Form) =>
+/** A Critical Hit, on a 20. */
+const hitsCritically: Answer = (hole) =>
+  hole.kind === "attackRoll"
+    ? { value: { total: 28, d20TestRoll: { tag: "single", naturalD20: 20 } } }
+    : undefined;
+
+const strikesWithCold: Answer = (hole) =>
+  hole.kind === "triggeredUseDecision" ? { value: "cold" } : undefined;
+
+/** The Druid's attack in this form on its own turn, and what the Ogre loses. */
+async function druidStrikes(
+  surface: (typeof SURFACES)[number],
+  [form, attack]: readonly [form: "Rat" | "Wolf", attack: string],
+  answers: readonly Answer[],
+): Promise<number> {
+  let lost = Number.NaN;
+  await Table.play(surface, druidAndOgre(7), async (table) => {
+    await assumes(table, form);
+    const before = await table.played("read_battle_state", {});
+    const struck = await table.act(casts(`Attack action with ${attack}`), [
+      attacksFrom(OGRE, 5),
+      ...answers,
+    ]);
+    lost = ogreLost(before, struck);
+    await table.endTurn();
+    await druidLeavesFormAndBattleEnds(table);
+  });
+  return lost;
+}
+
+const assumes = (table: Table, form: Form | "Rat") =>
   table.act(({ label }) => label === `Wild Shape: ${form}`, [mergesEquipment]);
 
 const leavesForm = (table: Table) =>
@@ -196,7 +233,7 @@ const reportsTrigger = (table: Table) =>
   table.act(casts("Report Ready Trigger"), []);
 
 const ogreAttacks = (table: Table) =>
-  table.act(casts("Greatclub"), [attacksFrom(DRUID, 5), ...plainly]);
+  table.act(casts("Greatclub"), [attacksFrom(DRUID, 5), hits, rollsTwos]);
 
 const ogreWalksAway = (table: Table, threats?: readonly Json[]) =>
   table.act(({ label }) => label === "Move", [walksAway(threats)]);
@@ -233,7 +270,7 @@ describe.each(SURFACES)(
           await table.reopen();
           const released = await table.react(offered, "releaseReadiedAttack", [
             attacksFrom(OGRE, 5),
-            ...plainly,
+            ...hitsWith(attack),
           ]);
           expect(ogreLost(offered, released)).toBe(damage);
           expect(reactionIsAvailable(released, DRUID)).toBe(false);
@@ -252,7 +289,8 @@ describe.each(SURFACES)(
         const offered = await reportsTrigger(table);
         const released = await table.react(offered, "releaseReadiedAttack", [
           attacksFrom(OGRE, 15),
-          ...plainly,
+          hits,
+          rollsTwos,
         ]);
         expect(ogreLost(offered, released)).toBe(7);
         await druidLeavesFormAndBattleEnds(table);
@@ -302,6 +340,26 @@ describe.each(SURFACES)(
       },
     );
 
+    // classes.md:3612 (Primal Strike): "Once on each of your turns when you hit a
+    // creature with an attack roll using a weapon or a Beast form's attack in
+    // Wild Shape, you can cause the target to take an extra 1d8" damage. Neither
+    // of these attacks has dice of its own.
+    it.each([
+      ["Rat's Bite", ["Rat", "Bite"], 1],
+      ["Wolf's Unarmed Strike", ["Wolf", "Unarmed Strike"], 3],
+    ] as const)(
+      "the %s deals its fixed damage, and Primal Strike's dice if it is used",
+      async (_name, attack, damage) => {
+        const strikes = (...answers: readonly Answer[]) =>
+          druidStrikes(surface, attack, answers);
+        expect(await strikes(hits, declines)).toBe(damage);
+        expect(await strikes(hitsCritically, declines)).toBe(damage);
+        expect(await strikes(hits, strikesWithCold, rollsTwos)).toBe(
+          damage + 2,
+        );
+      },
+    );
+
     // playing-the-game.md, "Opportunity Attacks": "make one melee attack with a
     // weapon or an Unarmed Strike".
     it.each([
@@ -312,26 +370,24 @@ describe.each(SURFACES)(
       async (attack, damage) => {
         await Table.playSaved(surface, druidAndOgre(), async (table) => {
           await assumes(table, "Wolf");
-          const questions: Json[] = [];
           await table.act(casts(`Attack action with ${attack}`), [
-            noting(questions),
             attacksFrom(OGRE, 5),
-            ...plainly,
+            ...hitsWith(attack),
           ]);
           await table.endTurn();
           const provoked = await ogreWalksAway(table, [
-            {
-              reactorId: DRUID,
-              distanceFeet: 5,
-              ...attackSelection(questions),
-            },
+            { reactorId: DRUID, distanceFeet: 5 },
           ]);
-          expect(offeredCommands(provoked)).toEqual(["opportunityAttack"]);
+          expect([...new Set(offeredCommands(provoked))]).toEqual([
+            "opportunityAttack",
+          ]);
           await table.reopen();
-          const struck = await table.react(provoked, "opportunityAttack", [
-            attacksFrom(OGRE, 5),
-            ...plainly,
-          ]);
+          const struck = await takesWith(
+            table,
+            surface,
+            attack,
+            hitsWith(attack),
+          );
           expect(ogreLost(provoked, struck)).toBe(damage);
           expect(reactionIsAvailable(struck, DRUID)).toBe(false);
           await druidLeavesFormAndBattleEnds(table);
@@ -340,14 +396,3 @@ describe.each(SURFACES)(
     );
   },
 );
-
-const AttackQuestionSchema = Schema.Struct({
-  attack: Schema.Struct({ selection: JsonSchema }),
-});
-
-/** How the attack's own question names it. */
-function attackSelection(questions: readonly Json[]): Json {
-  const question = questions.find(Schema.is(AttackQuestionSchema));
-  if (question === undefined) throw new Error("No attack was asked about.");
-  return question.attack.selection;
-}

@@ -4,6 +4,7 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV58C faerie_fire
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-attack-roll-advantage-save
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
+import { applyBattleHitPointLoss } from "./battle-reducer/damage-apply.ts";
 import fc from "fast-check";
 import { describe, expect, expectTypeOf, test } from "vitest";
 import { characterAttackSubjectForTest } from "./battle-runtime.test-support.ts";
@@ -18,6 +19,7 @@ import {
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
   attackTargetFill,
+  requireCombatant,
   requireHole,
   requireResultHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
@@ -678,6 +680,18 @@ describe("SRDINV30E deterministic Faerie Fire Spell Unit admission", () => {
     );
     expect(concentrationBroken.objectOutlines).toEqual([]);
     expect(snapshotBattle(concentrationBroken).lightEmitters).toEqual([]);
+
+    // spells.md, "Faerie Fire" lasts for its Concentration, which a drop to 0
+    // Hit Points ends too.
+    const caster = requireCombatant(resolved.state, spellCasterId);
+    const casterDropped = applyBattleHitPointLoss({
+      state: resolved.state,
+      target: caster,
+      hitPoints: Number(caster.hp),
+      disposition: { kind: "ordinaryDamage" },
+    });
+    expect(casterDropped.objectOutlines).toEqual([]);
+    expect(snapshotBattle(casterDropped).lightEmitters).toEqual([]);
   });
 
   test("faerie_fire object area facts require outline mechanics, not spell identity", () => {

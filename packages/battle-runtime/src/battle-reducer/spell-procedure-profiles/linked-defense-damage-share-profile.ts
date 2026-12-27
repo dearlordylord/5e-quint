@@ -131,7 +131,7 @@ type LinkedDefenseTargetSelection = Extract<
 type LinkedDefenseResistanceDamageShareFacts = SpellProcedureMechanicsFacts & {
   readonly durationTicks: ElapsedTimeTicks;
 };
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for LinkedDefenseResistanceDamageShareFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for LinkedDefenseResistanceDamageShareFailedFact.
 const LINKED_DEFENSE_RESISTANCE_DAMAGE_SHARE_FAILED_FACTS = [
   "mechanics",
   "level",

@@ -15,14 +15,16 @@
           "kind": "choice",
           "options": [
             {
-              "kind": "line",
-              "lengthFeet": 100,
-              "widthFeet": 5
+              "kind": "wall_volume",
+              "maxHeightFeet": 20,
+              "maxLengthFeet": 100,
+              "thicknessFeet": 5
             },
             {
-              "heightFeet": 20,
-              "kind": "cylinder",
-              "radiusFeet": 30
+              "kind": "wall_ring",
+              "maxDiameterFeet": 60,
+              "maxHeightFeet": 20,
+              "thicknessFeet": 5
             }
           ]
         }
@@ -59,14 +61,16 @@
             "kind": "choice",
             "options": [
               {
-                "kind": "line",
-                "lengthFeet": 100,
-                "widthFeet": 5
+                "kind": "wall_volume",
+                "maxHeightFeet": 20,
+                "maxLengthFeet": 100,
+                "thicknessFeet": 5
               },
               {
-                "heightFeet": 20,
-                "kind": "cylinder",
-                "radiusFeet": 30
+                "kind": "wall_ring",
+                "maxDiameterFeet": 60,
+                "maxHeightFeet": 20,
+                "thicknessFeet": 5
               }
             ]
           }
@@ -89,6 +93,10 @@
       },
       "onSuccess": {
         "kind": "half_damage"
+      },
+      "usageLimit": {
+        "kind": "once_per_turn",
+        "limitGroup": "blade_barrier_save_per_turn"
       }
     },
     "level": 6,
@@ -112,34 +120,62 @@
       },
       {
         "effect": {
-          "amount": {
-            "expr": {
-              "dice": 6,
-              "dieSize": 10
-            },
-            "kind": "fixed"
+          "ability": "dex",
+          "dc": {
+            "kind": "caster_spell_save_dc"
           },
-          "damageType": "force",
-          "kind": "damage"
+          "kind": "save_gate",
+          "onFail": {
+            "amount": {
+              "expr": {
+                "dice": 6,
+                "dieSize": 10
+              },
+              "kind": "fixed"
+            },
+            "damageType": "force",
+            "kind": "damage"
+          },
+          "onSuccess": {
+            "kind": "half_damage"
+          }
         },
         "trigger": {
           "kind": "on_creature_enters_area"
+        },
+        "usageLimit": {
+          "kind": "once_per_turn",
+          "limitGroup": "blade_barrier_save_per_turn"
         }
       },
       {
         "effect": {
-          "amount": {
-            "expr": {
-              "dice": 6,
-              "dieSize": 10
-            },
-            "kind": "fixed"
+          "ability": "dex",
+          "dc": {
+            "kind": "caster_spell_save_dc"
           },
-          "damageType": "force",
-          "kind": "damage"
+          "kind": "save_gate",
+          "onFail": {
+            "amount": {
+              "expr": {
+                "dice": 6,
+                "dieSize": 10
+              },
+              "kind": "fixed"
+            },
+            "damageType": "force",
+            "kind": "damage"
+          },
+          "onSuccess": {
+            "kind": "half_damage"
+          }
         },
         "trigger": {
           "kind": "on_creature_ends_turn_in_area"
+        },
+        "usageLimit": {
+          "kind": "once_per_turn",
+          "limitGroup": "blade_barrier_save_per_turn"
         }
       }
     ],
