@@ -1237,7 +1237,7 @@ export type BattleAttackHitOrderProgress = {
   readonly relocatedCreatureIds: readonly CombatantId[];
 };
 
-/** Progress already applied to the retained BattleState before a spell attack hit window. */
+/** Attacks already applied to the retained battle when a hit or its damage opens Reactions. */
 export type BattleSpellAttackSequenceProgress = {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly partIndex: Index;
@@ -1747,6 +1747,11 @@ export type BattleInterruptCheckpoint =
     })
   | (BattleInterruptCheckpointWithContinuationBase & {
       readonly trigger: "afterDamage";
+      /** A casting still has attacks left and pays when it finishes. */
+      readonly paymentCommitment?: Extract<
+        BattleSpellCastPaymentCommitment,
+        { kind: "pendingCasterSpellSlot" }
+      >;
       readonly distanceAfterPushFeet?: BattleAfterDamageEvent["distanceAfterPushFeet"];
       readonly damageSourceId: CombatantId;
       readonly damagedId: CombatantId;

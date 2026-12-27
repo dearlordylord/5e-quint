@@ -1,3 +1,4 @@
+import { requireHole } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { Result } from "effect";
 import {
   restoreBattleRuntimeContinuation,
@@ -9,6 +10,8 @@ import {
 import {
   battleFrontierInterruptDecisionForState,
   interruptDecisionFill,
+  savingThrowOutcomeFill,
+  damageRollFillWithGroups,
 } from "./battle-runtime.test-support.ts";
 import type {
   BattleFill,
@@ -111,27 +114,42 @@ export function nobodyReacts(
   return { kind: "decline", responderId };
 }
 
-/** Casts the responder's one Reaction spell that takes no fills, such as Shield. */
+/** The responder's one Reaction spell, such as Shield. */
 export function castReactionSpell(
   responderId: CombatantId,
   state: BattleState,
+  answer: (holes: readonly BattleHole[]) => readonly BattleFill[] = () => [],
 ): BattleInterruptDecision {
-  const subject = battleFrontierInterruptDecisionForState(state)
-    ?.choices.flatMap((choice) =>
-      choice.kind === "nestedProcedure" ? [choice.subject] : [],
-    )
-    .find((candidate) => candidate.command === "castTriggeredReactionSpell");
-  if (subject?.command !== "castTriggeredReactionSpell")
+  const choice = battleFrontierInterruptDecisionForState(state)?.choices.find(
+    (candidate) =>
+      candidate.kind === "nestedProcedure" &&
+      candidate.subject.command === "castTriggeredReactionSpell",
+  );
+  if (
+    choice?.kind !== "nestedProcedure" ||
+    choice.subject.command !== "castTriggeredReactionSpell"
+  )
     throw new Error("Expected a Reaction spell.");
   return {
     kind: "resolve",
     responderId,
     choice: {
       kind: "castTriggeredReactionSpell",
-      procedureRef: subject.procedureRef,
-      fills: [],
+      procedureRef: choice.subject.procedureRef,
+      fills: answer(choice.initialHoles),
     },
   };
+}
+
+/** The target fails the Dexterity save and takes 5 Fire damage. */
+export function hellishRebukeAt(targetId: CombatantId) {
+  return (responderId: CombatantId, state: BattleState) =>
+    castReactionSpell(responderId, state, (holes) => [
+      savingThrowOutcomeFill(requireHole(holes, "savingThrowOutcome"), [
+        { targetId, succeeded: false, naturalD20: 2 },
+      ]),
+      damageRollFillWithGroups(requireHole(holes, "rolledDice"), [[2, 3]]),
+    ]);
 }
 
 /** The pending battle after a host saved and restored it. */

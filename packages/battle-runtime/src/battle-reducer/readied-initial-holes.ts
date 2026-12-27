@@ -21,7 +21,7 @@ import { savingThrowOpeningHoles } from "./saving-throw-metamagic-holes.ts";
 export function heldReadiedSpellInvocation(
   state: BattleState,
   casterId: CombatantId,
-  { procedureRef }: BattleReadiedSpell,
+  { procedureRef }: Pick<BattleReadiedSpell, "procedureRef">,
 ) {
   const caster = state.combatants.get(casterId);
   if (caster?.origin.kind !== "character") return undefined;

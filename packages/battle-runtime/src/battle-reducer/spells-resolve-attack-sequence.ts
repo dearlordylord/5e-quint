@@ -8,6 +8,7 @@ import {
   armorClassBehindCover,
   type DirectTargetCover,
 } from "@dnd/shared-algebras/cover-algebra";
+import type { BattleSubject } from "../battle-subjects.ts";
 import type { BattleCreatureState } from "../battle-state-execution.ts";
 import type { SpellTargetDamageRider } from "../battle-state-execution.ts";
 import { prepareAttackRollInput } from "./attack-roll-admission.ts";
@@ -796,34 +797,50 @@ function openSpellAttackSequencePartHitWindow(input: {
           ...spellTargetDamageRiders.map((rider) => rider.damage.damageType),
         ]),
       ],
-      continuation: spellAttackSequenceHitReplay(
-        continuation,
-        part.invocation.sourceProcedureRef,
-        part.beforePart,
-      ),
+      continuation: spellAttackSequenceReplay(continuation, {
+        ...part.beforePart,
+        hitWindowHandled: true,
+      }),
     },
     handledInterruptTrigger: undefined,
     battleObserverSenses: part.input.battleObserverSenses,
   });
 }
 
-export function spellAttackSequenceHitReplay(
+/** The caster can be releasing a spell on another creature's turn. */
+export function spellAttackSequenceCaster(
+  subject: BattleSubject,
+  progress: BattleSpellAttackSequenceProgress,
+): CombatantId | undefined {
+  if (
+    subject.tag === "runtimeCommand" &&
+    subject.command === "releaseReadiedSpell"
+  )
+    return subject.procedureRef === progress.sourceProcedureRef
+      ? subject.readiedSpellCasterId
+      : undefined;
+  if (
+    (subject.tag === "actionSpell" || subject.tag === "bonusActionSpell") &&
+    subject.mode.tag === "cast" &&
+    subject.procedureRef === progress.sourceProcedureRef
+  )
+    return subject.actorId;
+  return undefined;
+}
+
+export function spellAttackSequenceReplay(
   replay: ReturnType<typeof spellReplayContinuation>,
-  procedureRef: SpellAttackSequenceActInput["invocation"]["sourceProcedureRef"],
-  beforePart: BattleSpellAttackSequenceProgress,
+  progress: BattleSpellAttackSequenceProgress,
 ): ReturnType<typeof spellReplayContinuation> {
-  const { subject } = replay;
   if (
     replay.glyphStoredSpellReleaseReplay !== undefined ||
     replay.parentPosition !== undefined ||
-    (subject.tag !== "actionSpell" && subject.tag !== "bonusActionSpell") ||
-    subject.mode.tag !== "cast" ||
-    subject.procedureRef !== procedureRef
+    spellAttackSequenceCaster(replay.subject, progress) === undefined
   )
     return replay;
   return {
     ...replay,
-    spellAttackSequenceProgress: { ...beforePart, hitWindowHandled: true },
+    spellAttackSequenceProgress: progress,
   };
 }
 

@@ -12,6 +12,7 @@ import { Match, Result } from "effect";
 
 import type {
   BattleCreatureState,
+  BattleInterruptCheckpointInput,
   BattleExecutableSpellInvocation,
   BattleTurnResources,
   BattleTurnSpellSlotUse,
@@ -207,6 +208,23 @@ export function markSpellSlotExpendedThisTurn(
       combatantId,
     ),
   );
+}
+
+/** The caster cannot use a second slot during Reactions to this casting. */
+export function pendingSpellSlotCaster(
+  frame: BattleInterruptCheckpointInput,
+): CombatantId | undefined {
+  if (
+    frame.trigger === "spellCast" &&
+    frame.paymentCommitment.kind === "pendingCasterSpellSlot"
+  )
+    return frame.casterId;
+  if (
+    frame.trigger === "afterDamage" &&
+    frame.paymentCommitment?.kind === "pendingCasterSpellSlot"
+  )
+    return frame.damageSourceId;
+  return undefined;
 }
 
 export function claimPendingSpellSlotUseThisTurn(

@@ -121,6 +121,8 @@ import {
   chainedSpellAttackRollHoleId,
   spellAttackSequencePartAttackRollHoleId,
 } from "./battle-reducer/spells-damage-fills.ts";
+import { spellAttackSequenceCaster } from "./battle-reducer/spells-resolve-attack-sequence.ts";
+import { chainedSpellProgressMatchesHits } from "./battle-reducer/spells-resolve-chained.ts";
 import { spellInvocationCastLevel } from "./battle-reducer/spells-effective-level.ts";
 import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import {
@@ -149,6 +151,7 @@ import {
   sameBattleSubject,
 } from "./battle-subjects.ts";
 import type {
+  BattleAfterDamageEvent,
   BattleCreatureState,
   BattleFill,
   BattleInterruptCheckpoint,
@@ -1485,18 +1488,15 @@ function retainedSpellAttackSequenceProgressIssue(
   continuation: Extract<BattleInterruptedProcedure, { kind: "replay" }>,
   progress: BattleSpellAttackSequenceProgress,
 ): string | null {
-  const { subject } = continuation;
-  if (
-    (subject.tag !== "actionSpell" && subject.tag !== "bonusActionSpell") ||
-    subject.mode.tag !== "cast" ||
-    subject.procedureRef !== progress.sourceProcedureRef
-  )
+  const casterId = spellAttackSequenceCaster(continuation.subject, progress);
+  if (casterId === undefined)
     return "Saved spell attack sequence progress does not belong to its cast.";
 
-  const attackRollHoleIds = retainedSpellAttackSequenceRollHoleIds(
+  const { attackRollHoleIds, beforeLeap } = retainedSpellAttacks(
     state,
-    subject.actorId,
+    casterId,
     progress,
+    continuation.fills,
   );
   const attackRollHoleId = attackRollHoleIds[progress.partIndex];
   if (attackRollHoleId === undefined)
@@ -1504,9 +1504,10 @@ function retainedSpellAttackSequenceProgressIssue(
 
   const windowIssue = retainedSpellAttackSequenceWindowIssue(
     entry,
-    subject.actorId,
+    casterId,
     progress,
     attackRollHoleId,
+    beforeLeap,
   );
   if (windowIssue !== null) return windowIssue;
 
@@ -1521,31 +1522,42 @@ function retainedSpellAttackSequenceProgressIssue(
     : "Saved spell attack sequence progress skips an attack without an accepted roll.";
 }
 
-/** The attack roll of each attack the cast can make: a ray, or a chain's step. */
-function retainedSpellAttackSequenceRollHoleIds(
+/** The cast's attacks and, for a leap, the hit that earned it. */
+function retainedSpellAttacks(
   state: BattleRuntimeSessionContinuation["state"],
-  actorId: CombatantId,
+  casterId: CombatantId,
   progress: BattleSpellAttackSequenceProgress,
-): readonly BattleHoleId[] {
-  const actor = state.combatants.get(actorId);
+  fills: readonly BattleFill[],
+): {
+  readonly attackRollHoleIds: readonly BattleHoleId[];
+  readonly beforeLeap?: BattleAfterDamageEvent | undefined;
+} {
+  const actor = state.combatants.get(casterId);
   const invocation =
     actor === undefined
       ? undefined
       : creatureSpellProcedure(actor, progress.sourceProcedureRef);
   if (invocation?.procedure === "spellAttackSequence")
-    return Array.from({ length: invocation.targeting.attackCount }, (_, part) =>
-      spellAttackSequencePartAttackRollHoleId(invocation, part),
-    );
-  // Each step past the first follows one that damaged its target.
+    return {
+      attackRollHoleIds: Array.from(
+        { length: invocation.targeting.attackCount },
+        (_, part) => spellAttackSequencePartAttackRollHoleId(invocation, part),
+      ),
+    };
   if (
     invocation?.procedure === "chainedSpellAttackDamage" &&
-    progress.afterDamageEvents.length === Number(progress.partIndex)
+    chainedSpellProgressMatchesHits(invocation, casterId, progress, fills)
   )
-    return Array.from(
-      { length: Number(spellInvocationCastLevel(invocation)) + 1 },
-      (_, step) => chainedSpellAttackRollHoleId(invocation, step),
-    );
-  return [];
+    return {
+      attackRollHoleIds: Array.from(
+        { length: Number(spellInvocationCastLevel(invocation)) + 1 },
+        (_, step) => chainedSpellAttackRollHoleId(invocation, step),
+      ),
+      beforeLeap: progress.hitWindowHandled
+        ? undefined
+        : progress.afterDamageEvents.at(-1),
+    };
+  return { attackRollHoleIds: [] };
 }
 
 function retainedSpellAttackSequenceWindowIssue(
@@ -1553,19 +1565,52 @@ function retainedSpellAttackSequenceWindowIssue(
   actorId: CombatantId,
   progress: BattleSpellAttackSequenceProgress,
   attackRollHoleId: BattleHoleId,
+  beforeLeap: BattleAfterDamageEvent | undefined,
 ): string | null {
-  if (entry.kind === "replayContinuation")
-    return entry.handledInterruptOccurrence.trigger === "attackHit"
+  if (entry.kind === "replayContinuation") {
+    const { trigger } = entry.handledInterruptOccurrence;
+    return trigger === "attackHit" ||
+      (trigger === "afterDamage" && beforeLeap !== undefined)
       ? null
-      : "Saved spell attack sequence replay does not resume an attack-hit window.";
-
+      : "Saved spell attack sequence does not resume a matching Reaction.";
+  }
   const frame = entry.frame;
+  if (frame.trigger === "afterDamage")
+    return retainedLeapReactionIssue(frame, beforeLeap);
+  return retainedSpellHitReactionIssue(
+    frame,
+    actorId,
+    progress,
+    attackRollHoleId,
+  );
+}
+
+function retainedSpellHitReactionIssue(
+  frame: BattleInterruptCheckpoint,
+  actorId: CombatantId,
+  progress: BattleSpellAttackSequenceProgress,
+  attackRollHoleId: BattleHoleId,
+): string | null {
   return frame.trigger === "attackHit" &&
     frame.attackerId === actorId &&
     progress.hitWindowHandled &&
     frame.attackRollHoleId === attackRollHoleId
     ? null
     : "Saved spell attack sequence progress does not match its attack-hit window.";
+}
+
+function retainedLeapReactionIssue(
+  frame: Extract<BattleInterruptCheckpoint, { trigger: "afterDamage" }>,
+  hit: BattleAfterDamageEvent | undefined,
+): string | null {
+  return hit !== undefined &&
+    frame.damageSourceId === hit.damageSourceId &&
+    frame.damagedId === hit.damagedId &&
+    frame.damageAmount === hit.damageAmount &&
+    canonicalStructuralKey(frame.reactionSpellTargetFacts) ===
+      canonicalStructuralKey(hit.reactionSpellTargetFacts)
+    ? null
+    : "Saved damage Reaction does not match the hit before the leap.";
 }
 
 function validateRetainedSiphoningAttackHitCheckpoints(

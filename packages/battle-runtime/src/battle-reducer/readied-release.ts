@@ -7,7 +7,6 @@ import {
   optionalProperty,
 } from "../optional-property.ts";
 import { mapReadonlyNonEmptyArray } from "../readonly-non-empty-array.ts";
-import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import {
   battleSubjectForReplay,
   sameBattleSubject,
@@ -35,6 +34,7 @@ import {
 import { snapshotBattle } from "./battle-snapshot.ts";
 import type {
   BattleInterruptCheckpoint,
+  BattleInterruptConsumerOptions,
   BattleInterruptedProcedure,
   BattleOrdinaryHole,
   BattleResolutionInput,
@@ -189,21 +189,20 @@ export function resolveReleaseReadiedSpellCommand(
       }
     >
   >,
-  options: {
-    readonly handledInterruptTrigger?: BattleInterruptTrigger;
-  },
+  options: BattleInterruptConsumerOptions,
 ): BattleResolutionResult {
   const subject = input.subject;
   const casterId = subject.readiedSpellCasterId;
   const readied = input.state.readiedSpells.get(casterId);
-  if (readied === undefined || readied.procedureRef !== subject.procedureRef) {
+  const releasedAttack = options.spellAttackSequenceProgress !== undefined;
+  if (!releasedAttack && readied?.procedureRef !== subject.procedureRef) {
     return invalidResult(
       input.state,
       "staleSubject",
       "No matching readied spell is currently being held.",
     );
   }
-  const invocation = heldReadiedSpellInvocation(input.state, casterId, readied);
+  const invocation = heldReadiedSpellInvocation(input.state, casterId, subject);
   if (invocation === undefined) {
     return invalidResult(
       input.state,
@@ -235,7 +234,7 @@ export function resolveReleaseReadiedSpellCommand(
   > = {
     tag: "actionSpell",
     actorId: casterId,
-    procedureRef: readied.procedureRef,
+    procedureRef: subject.procedureRef,
     mode: { tag: "cast" },
   };
   const released = resolveSpellRelease(
@@ -243,10 +242,7 @@ export function resolveReleaseReadiedSpellCommand(
       state: input.state,
       subject: releaseSubject,
       fills: input.fills,
-      ...optionalProperty(
-        "handledInterruptTrigger",
-        options.handledInterruptTrigger,
-      ),
+      ...options,
       reactionContinuation: {
         subject: input.subject,
         fills: input.fills,
@@ -283,11 +279,9 @@ export function resolveReleaseReadiedSpellCommand(
 }
 
 /**
- * A Reaction window that the released spell opens once its damage is dealt holds
- * the release as the work it interrupted, not the spell: the Reactions to that
- * damage, or an Opportunity Attack on a target that the spell sends away
- * (Dissonant Whispers). The release has ended by then: a spell being released
- * is no longer held (ASSUMPTIONS.md A190).
+ * Once a released spell opens Reactions to a hit, damage or movement, the
+ * caster is no longer holding it (A190). An attack sequence already keeps
+ * the release as its replay subject. Other windows need that subject here.
  */
 function withReleaseAsInterruptedWork(
   result: BattleResolutionResult,
@@ -299,7 +293,12 @@ function withReleaseAsInterruptedWork(
   const stack = result.state.interruptStack;
   const top = stack.at(-1);
   if (top?.kind !== "interruptCheckpoint") return result;
-  const frame = releaseWindow(top.frame, spellSubject, release);
+  const frame =
+    top.frame.continuation.kind === "replay" &&
+    top.frame.continuation.spellAttackSequenceProgress !== undefined &&
+    sameBattleSubject(top.frame.continuation.subject, release)
+      ? top.frame
+      : releaseWindow(top.frame, spellSubject, release);
   if (frame === undefined) return result;
   const state = stateAfterReadiedSpellRelease(
     {
@@ -351,6 +350,7 @@ function stateAfterReadiedSpellRelease(
   state: BattleState,
   casterId: CombatantId,
 ): BattleState {
+  if (!state.readiedSpells.has(casterId)) return state;
   const readiedSpells = new Map(state.readiedSpells);
   readiedSpells.delete(casterId);
   return breakBattleConcentration({ ...state, readiedSpells }, casterId);

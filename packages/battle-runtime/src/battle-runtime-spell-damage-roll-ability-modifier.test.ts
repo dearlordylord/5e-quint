@@ -83,6 +83,9 @@ import {
   BattleHoleSchema,
   SPELL_CAST_REACTION_FACTS_HOLE_ID,
 } from "./index.ts";
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
+import { reopenedCast } from "./spell-cast-reactions.test-support.ts";
+import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
 import { battleMechanicalFrontier } from "./battle-mechanical-frontier.ts";
 import { TRANSMUTED_METAMAGIC_EFFECT_KIND } from "./battle-reducer/metamagic-transmuted-facts.ts";
 import type { BattleSpellDamageRollAbilityModifierOption } from "./battle-reducer/spell-damage-roll-ability-modifier.ts";
@@ -1320,6 +1323,7 @@ describe("battle runtime: Elemental Affinity on Ice Knife", () => {
 function chromaticOrb(input: {
   readonly firstRoll: readonly number[];
   readonly takeOnFirst: boolean;
+  readonly rebuke?: true;
   readonly damageType?: DamageType;
   readonly attack?: SpellAttackOutcome;
   readonly caster?: SpellCaster;
@@ -1328,6 +1332,9 @@ function chromaticOrb(input: {
     preparedSpells: [spellRecord(chromaticOrbUnitId)],
     spellSlots: [{ spellLevel: 1, count: 1 }],
     ...(input.caster ?? affinityCasterOptions("fire")),
+    ...(input.rebuke
+      ? { targetPreparedSpells: [spellRecord("hellish_rebuke")] }
+      : {}),
     targetHp: TARGET_HP,
     targetMaxHp: TARGET_HP,
     extraTargetIds: [SECOND_TARGET_ID],
@@ -1343,13 +1350,27 @@ function chromaticOrb(input: {
       input.damageType ?? "fire",
     ),
   ];
+  const hole = requireResultHole(resolve(fills), "targetChoice");
+  const target = spellTargetFill(
+    hole,
+    chromaticOrbUnitId,
+    spellCasterId,
+    spellTargetId,
+  );
   fills.push(
-    spellTargetFill(
-      requireResultHole(resolve(fills), "targetChoice"),
-      chromaticOrbUnitId,
-      spellCasterId,
-      spellTargetId,
-    ),
+    input.rebuke
+      ? {
+          ...target,
+          spatialFacts: [
+            ...(target.spatialFacts ?? []),
+            ...damageSourceFactsAsAsked(hole, {
+              nearSourceId: spellCasterId,
+              reactorIds: [spellTargetId],
+              reactorSeesSource: true,
+            }),
+          ],
+        }
+      : target,
   );
   fills.push(
     attackRollFill(
@@ -1367,6 +1388,8 @@ function chromaticOrb(input: {
     ),
   );
   return {
+    session,
+    subject: act.subject,
     firstOptions,
     firstOption,
     afterFirst: resolve(fills),
@@ -1450,6 +1473,29 @@ describe("battle runtime: Elemental Affinity on Chromatic Orb", () => {
     });
     // 21 + 3 Fire.
     expect(hpAfter(afterFirst, spellTargetId)).toBe(TARGET_HP - 24);
+  });
+
+  test("a saved damage Reaction keeps the first orb's Elemental Affinity", () => {
+    const { session, subject, fills } = chromaticOrb({
+      firstRoll: [4, 4, 1],
+      takeOnFirst: true,
+      rebuke: true,
+    });
+    const pending = settleBattleRuntimeTransaction({
+      session,
+      transaction: null,
+      operation: { kind: "ordinarySubject", subject, fills },
+    });
+    if (pending.tag !== "needsHoles")
+      throw new Error("Expected the damage Reaction.");
+    expect(pending.resolution.envelope.frontier.kind).toBe("interruptDecision");
+    const restored = reopenedCast({
+      session: pending.resolution.session,
+      transaction: pending.transaction,
+    });
+    expect(restored.session.state.combatants.get(spellTargetId)?.hp).toBe(
+      TARGET_HP - 12,
+    );
   });
 
   test("doesn't offer it on a leap once the first orb's roll took it", () => {

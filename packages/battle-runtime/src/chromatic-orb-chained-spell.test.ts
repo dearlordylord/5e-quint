@@ -1,8 +1,10 @@
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
   castThroughReactions,
   castReactionSpell,
+  hellishRebukeAt,
   nobodyReacts,
   reopenedCast,
 } from "./spell-cast-reactions.test-support.ts";
@@ -1122,6 +1124,105 @@ describe("Chromatic Orb chained spell attack", () => {
     ).toBe(50);
   });
 
+  test.each([
+    { saved: false, mode: "live" },
+    { saved: true, mode: "live" },
+    { saved: false, mode: "restored" },
+    { saved: true, mode: "restored" },
+  ])(
+    "Hellish Rebuke resolves before the leap and Elementals follows Concentration ($mode, save $saved)",
+    ({ saved, mode }) => {
+      const session = elementalOrbBattle("hellish_rebuke");
+      const { subject, fills } = chromaticOrbAttackFills(session.state, {
+        damageType: "thunder",
+        targetId: firstTargetId,
+        distanceFeet: movementFeet(10),
+        attackTotal: 18,
+        naturalD20: 13,
+      });
+      const questions: string[] = [];
+      let battle = session.state;
+      const result = castThroughReactions({
+        session,
+        subject,
+        firstFills: fills,
+        reopen(pending) {
+          const restored =
+            mode === "restored" ? reopenedCast(pending) : pending;
+          battle = restored.session.state;
+          return restored;
+        },
+        answer(hole) {
+          questions.push(hole.kind);
+          if (hole.kind === "targetChoice") {
+            expect(
+              battle.combatants.get(spellCasterId)?.concentration !== null,
+            ).toBe(saved);
+            expect(battle.combatants.get(firstTargetId)?.hp).toBe(34);
+            return spellLeapTargetFill(
+              hole,
+              firstTargetId,
+              secondTargetId,
+              true,
+              movementFeet(10),
+            );
+          }
+          if (hole.kind === "attackRoll") return attackRollFill(hole, 18, 13);
+          if (hole.kind === "concentrationSavingThrow")
+            return concentrationSavingThrowFill(hole, saved);
+          const leap = questions.includes("targetChoice");
+          if (hole.kind === "damageTypeChoice")
+            return damageTypeFill(hole, leap ? "cold" : "acid");
+          assert(hole.kind === "rolledDice");
+          if (!leap) return damageRollFill(hole, [2, 2, 7, 8], [1, 6]);
+          if (saved)
+            expect(hole).toMatchObject({
+              spellTargetDamageRiders: [{ damage: { damageType: "cold" } }],
+            });
+          else expect(hole).not.toHaveProperty("spellTargetDamageRiders");
+          return damageRollFill(hole, [1, 2, 3, 4], saved ? [5, 6] : undefined);
+        },
+        decide(id, state) {
+          questions.push("Rebuke");
+          return hellishRebukeAt(spellCasterId)(id, state);
+        },
+      });
+      expect(result.outcome).toBe("settled");
+      expect(result.windows).toEqual([firstTargetId]);
+      expect(questions).toEqual([
+        "damageTypeChoice",
+        "rolledDice",
+        "Rebuke",
+        "concentrationSavingThrow",
+        "targetChoice",
+        "attackRoll",
+        ...(saved ? ["damageTypeChoice"] : []),
+        "rolledDice",
+      ]);
+      expect(result.state.combatants.get(firstTargetId)).toMatchObject({
+        hp: 34,
+        reactionAvailable: false,
+        origin: {
+          spellcasting: { spellSlots: [{ spellLevel: 1, expended: 1 }] },
+        },
+      });
+      expect(result.state.combatants.get(spellCasterId)).toMatchObject({
+        hp: 7,
+        origin: {
+          spellcasting: {
+            spellSlots: [
+              { spellLevel: 2, expended: 1 },
+              { spellLevel: 4, expended: 1 },
+            ],
+          },
+        },
+      });
+      expect(result.state.combatants.get(secondTargetId)?.hp).toBe(
+        saved ? 39 : 50,
+      );
+    },
+  );
+
   test.each(["live", "restored"] as const)(
     "Thunder leaps with fresh Acid, Cold, then no Elementals choice (%s)",
     (mode) => {
@@ -1896,7 +1997,7 @@ function chromaticOrbSession(input: {
   readonly readiedResponseCantrip?: boolean;
   readonly prepareMark?: boolean;
   readonly elementals?: boolean;
-  readonly firstTargetSpell?: "shield" | "hunters_mark";
+  readonly firstTargetSpell?: "shield" | "hunters_mark" | "hellish_rebuke";
   readonly priorCastHistory?:
     | "sourceDamagePenalty"
     | "targetConcentration"
@@ -2150,11 +2251,25 @@ function chromaticOrbAttackFills(
     battleResolutionHolesForTest(awaitingTarget),
     "targetChoice",
   );
-  const targetFill = spellTargetFill(
+  const target = spellTargetFill(
     targetHole,
     input.targetId,
     input.distanceFeet,
   );
+  const targetFill =
+    targetHole.damageTakenReactionRequests === undefined
+      ? target
+      : {
+          ...target,
+          spatialFacts: [
+            ...(target.spatialFacts ?? []),
+            ...damageSourceFactsAsAsked(targetHole, {
+              nearSourceId: spellCasterId,
+              reactorIds: [input.targetId],
+              reactorSeesSource: true,
+            }),
+          ],
+        };
   const awaitingAttack = resolveNeedsHoles(state, act.subject, [
     typeFill,
     targetFill,
@@ -2266,7 +2381,9 @@ function resolveEndTurn(state: BattleState, actorId: CombatantId): BattleState {
   return result.state;
 }
 
-function elementalOrbBattle(firstTargetSpell?: "shield" | "hunters_mark") {
+function elementalOrbBattle(
+  firstTargetSpell?: "shield" | "hunters_mark" | "hellish_rebuke",
+) {
   const session = chromaticOrbSession({
     spellLevel: 2,
     elementals: true,

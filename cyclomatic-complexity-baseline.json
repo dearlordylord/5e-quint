@@ -155,9 +155,6 @@
       "module/binding:resolveAttackDamageContinuationCunningStrike": 9,
       "module/binding:resumeInterruptedProcedure": 14
     },
-    "packages/battle-runtime/src/battle-reducer/interrupt-execution.ts": {
-      "module/binding:stateForOpeningInterruptCheckpoint": 9
-    },
     "packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts": {
       "module/binding:resolveInterruptLifecycleDecision": 13
     },
@@ -249,9 +246,6 @@
     },
     "packages/battle-runtime/src/battle-reducer/reducer-route.ts": {
       "module/binding:battleReducerRouteEventsForDiscoveredAct/call:terminalRouteCandidate:argument-0": 9
-    },
-    "packages/battle-runtime/src/battle-reducer/replay-continuation.ts": {
-      "module/binding:resolveReplayContinuationFromState": 9
     },
     "packages/battle-runtime/src/battle-reducer/resolution-admission.ts": {
       "module/binding:admitUnitSubject": 12

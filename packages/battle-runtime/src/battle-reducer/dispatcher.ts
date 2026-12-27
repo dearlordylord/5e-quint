@@ -1857,9 +1857,7 @@ function resolveBattleSubjectAfterD20TestRerolls(
         return castResultWithSpellDamageRollAbilityModifierUses(
           resolveReleaseReadiedSpellCommand(
             { ...input, subject },
-            {
-              ...handledInterruptRouteOption,
-            },
+            interruptConsumerOptions,
           ),
           {
             subject: {

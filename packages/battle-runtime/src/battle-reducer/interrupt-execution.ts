@@ -61,7 +61,10 @@ import { triggeredReactionSpellChoices } from "./reaction-triggered-spells.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
-import { claimPendingSpellSlotUseThisTurn } from "./spell-turn-resources.ts";
+import {
+  claimPendingSpellSlotUseThisTurn,
+  pendingSpellSlotCaster,
+} from "./spell-turn-resources.ts";
 import {
   readiedMovementInitialHoles,
   readiedSpellInitialHoles,
@@ -225,13 +228,8 @@ function stateForOpeningInterruptCheckpoint(
     frame.concentrationCommitment.kind === "breakExisting"
       ? breakBattleConcentration(actionDeclaredState, frame.casterId)
       : actionDeclaredState;
-  if (
-    frame.trigger !== "spellCast" ||
-    frame.paymentCommitment.kind !== "pendingCasterSpellSlot"
-  ) {
-    return castingState;
-  }
-  const combatantId = frame.casterId;
+  const combatantId = pendingSpellSlotCaster(frame);
+  if (combatantId === undefined) return castingState;
   if (
     castingState.currentTurnResources.spellSlotUsesThisTurn.some(
       (use) => use.kind === "pending" && use.combatantId === combatantId,

@@ -67,7 +67,10 @@ import { admitBattleResolutionInput } from "./resolution-admission.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
 import { reactionSightIssue } from "./reaction-reduction-sight.ts";
 import { invalidResult } from "./result-helpers.ts";
-import { releasePendingSpellSlotUseThisTurn } from "./spell-turn-resources.ts";
+import {
+  releasePendingSpellSlotUseThisTurn,
+  pendingSpellSlotCaster,
+} from "./spell-turn-resources.ts";
 import { appendObjectOutcomeAccumulation } from "./object-outcome-accumulation.ts";
 import { readiedReleaseWeaponChangeEnd } from "./readied-attack-weapon-change.ts";
 import { handledInterruptRouteProjection } from "./replay-continuation.ts";
@@ -1164,16 +1167,15 @@ function stateForContinuingInterruptCheckpoint(
   state: BattleState,
   frame: BattleInterruptCheckpoint,
 ): BattleState {
-  return frame.trigger === "spellCast" &&
-    frame.paymentCommitment.kind === "pendingCasterSpellSlot"
-    ? {
-        ...state,
-        currentTurnResources: releasePendingSpellSlotUseThisTurn(
-          state.currentTurnResources,
-          frame.casterId,
-        ),
-      }
-    : state;
+  const casterId = pendingSpellSlotCaster(frame);
+  if (casterId === undefined) return state;
+  return {
+    ...state,
+    currentTurnResources: releasePendingSpellSlotUseThisTurn(
+      state.currentTurnResources,
+      casterId,
+    ),
+  };
 }
 
 function interruptCheckpointAfterReactionModifierCompletion(

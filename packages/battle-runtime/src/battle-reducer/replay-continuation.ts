@@ -336,13 +336,7 @@ export function resolveReplayContinuationFromState(
       ? mergeObjectOutcomeResult(result, input.continuation.objectOutcomes)
       : result;
   }
-  const activeInterrupt = currentInterruptCheckpoint(
-    result.state,
-  )?.activeInterrupt;
-  if (
-    activeInterrupt !== undefined &&
-    sameBattleSubject(activeInterrupt.subject, input.continuation.subject)
-  ) {
+  if (activeInterruptOwnsQuestion(result, input.continuation.subject)) {
     const { attackDamageReductions } = input.continuation;
     const pendingState =
       attackDamageReductions === undefined
@@ -376,6 +370,19 @@ export function resolveReplayContinuationFromState(
     state: pendingState,
     snapshot: snapshotBattle(pendingState),
   };
+}
+
+/** A Readied sequence still needs its replay frame to remember completed hits. */
+function activeInterruptOwnsQuestion(
+  result: Extract<BattleResolutionResult, { tag: "needsHoles" }>,
+  subject: BattleSubject,
+): boolean {
+  const active = currentInterruptCheckpoint(result.state)?.activeInterrupt;
+  return (
+    result.spellAttackSequenceProgress === undefined &&
+    active !== undefined &&
+    sameBattleSubject(active.subject, subject)
+  );
 }
 
 function resolveReplayedSubject(

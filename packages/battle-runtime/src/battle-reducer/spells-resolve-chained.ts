@@ -49,6 +49,7 @@ import {
 } from "../battle-state-execution.ts";
 import { spellAttackRollHitIsCritical } from "./attack-resolution.ts";
 import {
+  maybeOpenInterruptWindow,
   maybeOpenSpellCastInterruptWindow,
   maybeOpenAttackHitReactionWindow,
   openAfterDamageSequenceInterruptWindow,
@@ -134,7 +135,7 @@ import {
 import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
 import {
   spellAttackQuestionFrom,
-  spellAttackSequenceHitReplay,
+  spellAttackSequenceReplay,
   spellAttackSequenceProgressDoesNotMatch,
   spellAttackSequenceRedirectedInput,
   spellAttackSequencePartHitWindowIsHandled,
@@ -282,39 +283,13 @@ type ChainedSpellActInput =
   | ActionSpellBattleResolutionInput
   | BonusActionSpellBattleResolutionInput;
 
-/** Where a cast starts: its first attack, or the step a Reaction stopped at. */
-type ChainedSpellStart = {
-  readonly stepIndex: number;
-  /** The step whose hit's Reactions are done, if the replay follows them. */
-  readonly hitWindowHandledStepIndex: number | undefined;
-  readonly afterDamageEvents: readonly BattleAfterDamageEvent[];
-  /** The fills the earlier steps' damage used, which is already dealt. */
-  readonly completedDamageFillHoleIds: ReadonlySet<BattleHoleId>;
-};
-
-function chainedSpellStart(
-  progress: BattleSpellAttackSequenceProgress | undefined,
-): ChainedSpellStart {
-  return {
-    stepIndex: Number(progress?.partIndex ?? 0),
-    hitWindowHandledStepIndex:
-      progress?.hitWindowHandled === true
-        ? Number(progress.partIndex)
-        : undefined,
-    afterDamageEvents: progress?.afterDamageEvents ?? [],
-    completedDamageFillHoleIds: new Set(
-      progress?.completedDamageLifecycleFillHoleIds,
-    ),
-  };
-}
-
 /** The fills without those that the damage already dealt has used. */
 function chainedSpellFillsFrom(
   fillSet: Extract<ChainedSpellFillSet, { readonly tag: "ok" }>,
-  start: ChainedSpellStart,
+  start: BattleSpellAttackSequenceProgress,
 ): Extract<ChainedSpellFillSet, { readonly tag: "ok" }> {
   const isPending = (fill: { readonly holeId: BattleHoleId }) =>
-    !start.completedDamageFillHoleIds.has(fill.holeId);
+    !start.completedDamageLifecycleFillHoleIds.includes(fill.holeId);
   return {
     ...fillSet,
     concentrationSavingThrows:
@@ -335,8 +310,7 @@ type PendingChainedSpellStep = {
  * A cast inside a Reaction or after one keeps the battle its question returns,
  * and the answer resolves from there again. So after a Reaction to this cast
  * its question waits on the battle from before the step, with the progress up
- * to it. Without progress (a Readied or stored spell's release) the cast starts
- * from the first attack each time, so it waits on the battle it began from.
+ * to it. Without progress it starts again from the battle it began from.
  */
 function retainPendingChainedSpellStep<Result extends BattleResolutionResult>(
   result: Result,
@@ -360,10 +334,12 @@ function chainedSpellHitWindow(step: {
   readonly beforeStep: BattleSpellAttackSequenceProgress;
   readonly hitReactionsAreDone: boolean;
 }) {
-  const continuation = spellAttackSequenceHitReplay(
+  const continuation = spellAttackSequenceReplay(
     spellReplayContinuation(step.input),
-    step.beforeStep.sourceProcedureRef,
-    step.beforeStep,
+    {
+      ...step.beforeStep,
+      hitWindowHandled: true,
+    },
   );
   // A replay without progress deals the earlier steps' damage again, so its
   // window opens on the battle from before them.
@@ -403,7 +379,7 @@ function chainedSpellOpening(input: ChainedSpellAct):
   | { readonly tag: "result"; readonly result: BattleResolutionResult }
   | {
       readonly tag: "ok";
-      readonly start: ChainedSpellStart;
+      readonly start: BattleSpellAttackSequenceProgress;
       readonly fillSet: Extract<ChainedSpellFillSet, { readonly tag: "ok" }>;
     } {
   const receivedFillSet =
@@ -443,7 +419,14 @@ function chainedSpellOpening(input: ChainedSpellAct):
       ),
     };
   }
-  const start = chainedSpellStart(progress);
+  const start = progress ?? {
+    sourceProcedureRef: input.invocation.sourceProcedureRef,
+    partIndex: Index(0),
+    hitWindowHandled: false,
+    objectDamages: [],
+    afterDamageEvents: [],
+    completedDamageLifecycleFillHoleIds: [],
+  };
   return {
     tag: "ok",
     start,
@@ -475,36 +458,25 @@ export function resolveChainedSpellAttackDamageAct(
   /* v8 ignore stop -- @preserve */
 
   let replayState = input.input.state;
-  const afterDamageEvents = [...start.afterDamageEvents];
-  // The chain goes on only past a step that damaged its target.
-  let targeted = afterDamageEvents.map(({ damagedId }) => damagedId);
+  let progress = start;
   const consumedRelationships = new Set<BattleFill["holeId"]>();
   const relationships = input.input.fills.filter(
     (fill) =>
       isDamageRelationshipAnswer(fill) &&
-      !start.completedDamageFillHoleIds.has(fill.holeId),
+      !start.completedDamageLifecycleFillHoleIds.includes(fill.holeId),
   );
   const concentrationHoles: BattleConcentrationSavingThrowHole[] = [];
   const stagedConditionDamageRepeatSaveHoleIds = new Set<BattleHoleId>();
   const damageDispositionHoles: BattleAttackDamageDispositionHole[] = [];
   const maxLeaps = Number(spellInvocationCastLevel(input.invocation));
 
-  for (let stepIndex = start.stepIndex; stepIndex <= maxLeaps; stepIndex += 1) {
+  while (progress.partIndex <= maxLeaps) {
     const stateBeforeStep = replayState;
-    const beforeStep: BattleSpellAttackSequenceProgress = {
-      sourceProcedureRef: input.invocation.sourceProcedureRef,
-      partIndex: Index(stepIndex),
-      hitWindowHandled: stepIndex === start.hitWindowHandledStepIndex,
-      objectDamages: [],
-      afterDamageEvents: [...afterDamageEvents],
-      completedDamageLifecycleFillHoleIds: [
-        ...start.completedDamageFillHoleIds,
-        ...consumedRelationships,
-        ...concentrationHoles.map((hole) => hole.holeId),
-        ...stagedConditionDamageRepeatSaveHoleIds,
-        ...damageDispositionHoles.map((hole) => hole.holeId),
-      ],
-    };
+    const beforeStep = progress;
+    const stepIndex = Number(beforeStep.partIndex);
+    const targeted = beforeStep.afterDamageEvents.map(
+      ({ damagedId }) => damagedId,
+    );
     const pendingStep = <Result extends BattleResolutionResult>(
       result: Result,
     ) =>
@@ -517,17 +489,14 @@ export function resolveChainedSpellAttackDamageAct(
       input: input.input,
       beforePart: beforeStep,
     });
-    const endsAfter = (
-      end: Pick<EndedChainedSpell, "lastStepIndex" | "issue" | "nobodyNear">,
-    ) =>
-      endedChainedSpell({
-        ...end,
+    const stopAfter = (stop: ChainedSpellStop) =>
+      stoppedChainedSpell({
+        ...stop,
         act: input,
         fillSet,
         state: replayState,
         relationships,
         consumedRelationships,
-        afterDamageEvents,
         concentrationHoles,
         stagedConditionDamageRepeatSaveHoleIds,
         damageDispositionHoles,
@@ -548,7 +517,7 @@ export function resolveChainedSpellAttackDamageAct(
         );
       return question.tag === "invalid"
         ? invalidResult(input.input.state, "invalidFill", question.message)
-        : endsAfter({
+        : stopAfter({
             lastStepIndex: stepIndex - 1,
             issue:
               "chosen-damage bouncing attack chain cannot continue with nobody to leap to.",
@@ -597,14 +566,12 @@ export function resolveChainedSpellAttackDamageAct(
       );
     }
     /* v8 ignore stop -- @preserve */
-    targeted = [...targeted, target.combatantId];
-
     const targetHole = chainedSpellTargetHole({
       state: replayState,
       actorId: input.actorId,
       invocation: input.invocation,
       stepIndex,
-      targeted,
+      targeted: [...targeted, target.combatantId],
     });
     const targetEventId = targetHole.holeId;
     const interdictionCheck = targetingSaveInterdictionCheck({
@@ -634,26 +601,8 @@ export function resolveChainedSpellAttackDamageAct(
       );
     }
     /* v8 ignore stop -- @preserve */
-    if (interdictionCheck.tag === "lost") {
-      if (input.spendsCastResources === false) {
-        return {
-          tag: "resolved",
-          state: replayState,
-          snapshot: snapshotBattle(replayState),
-        };
-      }
-      return spendSpellCastResources({
-        state: replayState,
-        actorId: input.actorId,
-        invocation: input.invocation,
-        errorState: input.input.state,
-        ...optionalProperty("actionCostOverride", input.actionCostOverride),
-        ...optionalProperty(
-          "metamagicApplications",
-          input.metamagicApplications,
-        ),
-      });
-    }
+    if (interdictionCheck.tag === "lost")
+      return payForChainedSpell(input, replayState);
     if (interdictionCheck.tag === "newTarget") {
       const replacementTarget = replayState.combatants.get(
         interdictionCheck.targetId,
@@ -958,7 +907,7 @@ export function resolveChainedSpellAttackDamageAct(
       return pendingStep(attackOutcome.result);
     if (attackOutcome.tag === "targetNotHit") {
       replayState = attackOutcome.state;
-      return endsAfter({
+      return stopAfter({
         lastStepIndex: stepIndex,
         issue:
           "chosen-damage bouncing attack chain cannot continue after an attack that doesn't hit its target.",
@@ -1272,7 +1221,7 @@ export function resolveChainedSpellAttackDamageAct(
     for (const fill of damage.consumedFills)
       consumedRelationships.add(fill.holeId);
     replayState = damage.state;
-    afterDamageEvents.push({
+    const hitDamage: BattleAfterDamageEvent = {
       damageSourceId: input.actorId,
       damagedId: target.combatantId,
       damageAmount: toDamageAmount(damageAmount),
@@ -1281,18 +1230,47 @@ export function resolveChainedSpellAttackDamageAct(
         damagedId: target.combatantId,
         damageSourceId: input.actorId,
       }),
-    });
+    };
 
     if (
       !damageRollHasDuplicateD8Face(step.damageRoll) ||
       stepIndex >= maxLeaps
     ) {
-      return endsAfter({
+      return stopAfter({
         lastStepIndex: stepIndex,
+        finalHit: hitDamage,
         issue:
           "chosen-damage bouncing attack chain can continue only after duplicate d8 damage faces and remaining leap budget.",
       });
     }
+    // The damage is final. Answer the Reaction on this battle and resume
+    // at the leap, so only the next attack sees what the Reaction changed.
+    progress = {
+      ...beforeStep,
+      partIndex: Index(stepIndex + 1),
+      hitWindowHandled: false,
+      afterDamageEvents: [...beforeStep.afterDamageEvents, hitDamage],
+      completedDamageLifecycleFillHoleIds: [
+        ...start.completedDamageLifecycleFillHoleIds,
+        ...consumedRelationships,
+        ...concentrationHoles.map((hole) => hole.holeId),
+        ...stagedConditionDamageRepeatSaveHoleIds,
+        ...damageDispositionHoles.map((hole) => hole.holeId),
+      ],
+    };
+    const reaction = chainedSpellDamageReaction(
+      input,
+      replayState,
+      hitDamage,
+      progress,
+    );
+    if (reaction !== null)
+      return stopAfter({
+        lastStepIndex: stepIndex,
+        reaction,
+        issue:
+          "Resolve the damage Reaction before answering for the next leap.",
+      });
   }
 
   /* v8 ignore start -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
@@ -1302,6 +1280,30 @@ export function resolveChainedSpellAttackDamageAct(
     "chosen-damage bouncing attack chain exceeded its spell-slot leap budget.",
   );
   /* v8 ignore stop -- @preserve */
+}
+
+function chainedSpellDamageReaction(
+  act: ChainedSpellAct,
+  state: BattleState,
+  hit: BattleAfterDamageEvent,
+  progress: BattleSpellAttackSequenceProgress,
+) {
+  return maybeOpenInterruptWindow(
+    state,
+    {
+      trigger: "afterDamage",
+      ...hit,
+      ...(act.spendsCastResources !== false &&
+      act.invocation.resource.tag === "spellSlot"
+        ? { paymentCommitment: { kind: "pendingCasterSpellSlot" as const } }
+        : {}),
+      continuation: spellAttackSequenceReplay(
+        spellReplayContinuation(act.input),
+        progress,
+      ),
+    },
+    undefined,
+  );
 }
 
 type ChainedSpellTargetQuestion =
@@ -1347,49 +1349,63 @@ function chainedSpellTargetQuestion(
       };
 }
 
-type EndedChainedSpell = Pick<
-  Parameters<typeof resolveCompletedChainedSpell>[0],
-  "relationships" | "consumedRelationships" | "state" | "afterDamageEvents"
-> &
-  Pick<
-    Parameters<typeof validateChainedSpellFollowUpFills>[0],
-    | "concentrationHoles"
-    | "stagedConditionDamageRepeatSaveHoleIds"
-    | "damageDispositionHoles"
-  > & {
-    readonly act: ChainedSpellAct;
-    readonly fillSet: Extract<ChainedSpellFillSet, { readonly tag: "ok" }>;
-    readonly lastStepIndex: number;
-    /** Why a fill for a later step is refused. */
-    readonly issue: string;
-    /** The table's answer that ended the chain, if it did. */
-    readonly nobodyNear?: NoSpellLeapTargetFill | undefined;
-  };
+type ChainedSpellStop = {
+  readonly lastStepIndex: number;
+  readonly issue: string;
+} & (
+  | {
+      readonly reaction: Extract<BattleResolutionResult, { tag: "needsHoles" }>;
+      readonly nobodyNear?: never;
+      readonly finalHit?: never;
+    }
+  | {
+      readonly reaction?: never;
+      readonly nobodyNear?: NoSpellLeapTargetFill | undefined;
+      readonly finalHit?: BattleAfterDamageEvent;
+    }
+);
 
-/** Ends the cast after its last attack, with what every attack has done. */
-function endedChainedSpell(ended: EndedChainedSpell): BattleResolutionResult {
-  const { act, fillSet } = ended;
+/** A batch ends at the first open Reaction or the end of the chain. */
+function stoppedChainedSpell(
+  stop: ChainedSpellStop &
+    Pick<
+      Parameters<typeof validateChainedSpellFollowUpFills>[0],
+      | "concentrationHoles"
+      | "stagedConditionDamageRepeatSaveHoleIds"
+      | "damageDispositionHoles"
+    > & {
+      readonly act: ChainedSpellAct;
+      readonly state: BattleState;
+      readonly fillSet: Extract<ChainedSpellFillSet, { readonly tag: "ok" }>;
+      readonly relationships: readonly BattleFill[];
+      readonly consumedRelationships: ReadonlySet<BattleFill["holeId"]>;
+    },
+): BattleResolutionResult {
+  const { act, fillSet } = stop;
   const refused = (message: string) =>
     invalidResult(act.input.state, "invalidFill", message);
   if (
-    fillSet.noLeapTarget.some((fill) => fill !== ended.nobodyNear) ||
-    !chainedSpellLaterStepsAreEmpty(
-      fillSet,
-      act.invocation,
-      ended.lastStepIndex,
-    )
+    fillSet.noLeapTarget.some((fill) => fill !== stop.nobodyNear) ||
+    !chainedSpellLaterStepsAreEmpty(fillSet, act.invocation, stop.lastStepIndex)
   )
-    return refused(ended.issue);
+    return refused(stop.issue);
   const followUpIssue = validateChainedSpellFollowUpFills({
-    ...ended,
+    ...stop,
     concentrationFills: fillSet.concentrationSavingThrows,
     stagedConditionDamageRepeatSaveFills:
       fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
     damageDispositionFills: fillSet.damageDispositions,
   });
-  return followUpIssue === null
-    ? resolveCompletedChainedSpell({ ...ended, input: act })
-    : refused(followUpIssue);
+  if (followUpIssue !== null) return refused(followUpIssue);
+  if (
+    stop.relationships.some(
+      (fill) => !stop.consumedRelationships.has(fill.holeId),
+    )
+  )
+    return refused(
+      "Damage relationship or Blessing receipt fill requires its emitted chain damage occurrence.",
+    );
+  return stop.reaction ?? resolveCompletedChainedSpell(stop);
 }
 
 type ChainedSpellStepAttack = {
@@ -1537,69 +1553,39 @@ function invalidChainedSpellStepAttack(
   };
 }
 
-export function resolveCompletedChainedSpell(input: {
-  readonly relationships: readonly BattleFill[];
-  readonly consumedRelationships: ReadonlySet<BattleFill["holeId"]>;
-  readonly input: {
-    readonly input:
-      | ActionSpellBattleResolutionInput
-      | BonusActionSpellBattleResolutionInput;
-    readonly actorId: CombatantId;
-    readonly invocation: Extract<
-      BattleExecutableSpellInvocation,
-      { readonly procedure: "chainedSpellAttackDamage" }
-    >;
-    readonly spendsCastResources?: boolean;
-    readonly actionCostOverride?: "magicAction" | "bonusAction";
-    readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
-  };
-  readonly state: BattleState;
-  readonly afterDamageEvents: readonly BattleAfterDamageEvent[];
-}): BattleResolutionResult {
-  if (
-    input.relationships.some(
-      (fill) => !input.consumedRelationships.has(fill.holeId),
-    )
-  ) {
-    return invalidResult(
-      input.input.input.state,
-      "invalidFill",
-      "Damage relationship or Blessing receipt fill requires its emitted chain damage occurrence.",
-    );
-  }
-  if (input.input.spendsCastResources === false) {
-    return openAfterDamageSequenceInterruptWindow({
-      state: input.state,
-      subject: input.input.input.subject,
-      events: input.afterDamageEvents,
-      objectDamages: [],
-      objectIgnitions: [],
-      droppedObjects: [],
-      handledInterruptTrigger: input.input.input.handledInterruptTrigger,
-    });
-  }
-  const spentResources = spendSpellCastResources({
-    state: input.state,
-    actorId: input.input.actorId,
-    invocation: input.input.invocation,
-    errorState: input.input.input.state,
-    ...optionalProperty("actionCostOverride", input.input.actionCostOverride),
-    ...optionalProperty(
-      "metamagicApplications",
-      input.input.metamagicApplications,
-    ),
+function payForChainedSpell(act: ChainedSpellAct, state: BattleState) {
+  if (act.spendsCastResources === false)
+    return { tag: "resolved" as const, state, snapshot: snapshotBattle(state) };
+  return spendSpellCastResources({
+    state,
+    actorId: act.actorId,
+    invocation: act.invocation,
+    errorState: act.input.state,
+    ...optionalProperty("actionCostOverride", act.actionCostOverride),
+    ...optionalProperty("metamagicApplications", act.metamagicApplications),
   });
-  if (spentResources.tag !== "resolved") {
+}
+
+export function resolveCompletedChainedSpell({
+  act,
+  state,
+  finalHit,
+}: {
+  readonly act: ChainedSpellAct;
+  readonly state: BattleState;
+  readonly finalHit?: BattleAfterDamageEvent;
+}): BattleResolutionResult {
+  const spentResources = payForChainedSpell(act, state);
+  if (spentResources.tag !== "resolved" || finalHit === undefined)
     return spentResources;
-  }
   return openAfterDamageSequenceInterruptWindow({
     state: spentResources.state,
-    subject: input.input.input.subject,
-    events: input.afterDamageEvents,
+    subject: act.input.subject,
+    events: [finalHit],
     objectDamages: [],
     objectIgnitions: [],
     droppedObjects: [],
-    handledInterruptTrigger: input.input.input.handledInterruptTrigger,
+    handledInterruptTrigger: undefined,
   });
 }
 
@@ -2139,6 +2125,64 @@ function chainedSpellDamageRollResolution(
         input.riders,
       ),
   });
+}
+
+/** A saved leap needs the target and the spell's own matching dice from
+ * each preceding hit. Riders may have ended since those dice were rolled. */
+export function chainedSpellProgressMatchesHits(
+  invocation: ChainedSpellInvocation,
+  casterId: CombatantId,
+  progress: BattleSpellAttackSequenceProgress,
+  fills: readonly BattleFill[],
+): boolean {
+  const type = fills.find(
+    (fill) => fill.holeId === spellDamageTypeChoiceHole(invocation).holeId,
+  );
+  if (
+    type?.kind !== "damageTypeChoice" ||
+    !invocation.damageTypeChoices.includes(type.value)
+  )
+    return false;
+  return (
+    progress.afterDamageEvents.length === Number(progress.partIndex) &&
+    progress.afterDamageEvents.every((hit, stepIndex) => {
+      const target = fills.find(
+        (fill) =>
+          fill.holeId === chainedSpellTargetHoleId(invocation, stepIndex),
+      );
+      if (
+        hit.damageSourceId !== casterId ||
+        target?.kind !== "targetChoice" ||
+        target.value !== hit.damagedId
+      )
+        return false;
+      return fills.some(
+        (fill) =>
+          fill.kind === "rolledDice" &&
+          earnedChainedSpellLeap(fill, invocation, type.value, stepIndex),
+      );
+    })
+  );
+}
+
+function earnedChainedSpellLeap(
+  fill: BattleRolledDiceFill,
+  invocation: ChainedSpellInvocation,
+  damageType: DamageType,
+  stepIndex: number,
+): boolean {
+  const own = fill.value?.[0];
+  if (!Array.isArray(own?.results)) return false;
+  const critical =
+    fill.holeId === chainedSpellDamageRollHoleId(invocation, stepIndex, true);
+  return (
+    validateChainedSpellDamageFill(
+      { kind: "rolledDice", holeId: fill.holeId, value: [own] },
+      invocation,
+      damageType,
+      { stepIndex, critical },
+    ) === null && damageRollHasDuplicateD8Face(fill)
+  );
 }
 
 export function damageRollHasDuplicateD8Face(

@@ -1,14 +1,17 @@
 // Chromatic Orb deals each hit's damage before it leaps, and each answer after
 // a Reaction window resumes the cast. However many Reactions open on the way,
 // each hit deals its damage once and no window opens twice.
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import { Match } from "effect";
-import { describe, expect, test } from "vitest";
+import { assert, describe, expect, test } from "vitest";
 import { movementFeet } from "@dnd/shared/types";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
-import { restoreBattleRuntimeContinuation } from "./battle-runtime-transaction.ts";
+import {
+  settleBattleRuntimeTransaction,
+  restoreBattleRuntimeContinuation,
+} from "./battle-runtime-transaction.ts";
 import {
   attackRollFill,
-  battleFrontierInterruptDecisionForState,
   battleProcedureExecutionRefForSpellHoleForTest,
   concentrationSavingThrowFill,
   cuttingWordsAttackOnlyUnit,
@@ -20,13 +23,13 @@ import {
   resolveBattleSubject,
   resolveReadySpellForTest,
   wizardSpellcasting,
+  savingThrowOutcomeFill,
 } from "./battle-runtime.test-support.ts";
 import {
   cantripSpellInvocationRef,
   combatantId,
   type BattleFill,
   type BattleHole,
-  type BattleInterruptDecision,
   type BattleRuntimeSession,
   type BattleState,
   type BattleSubject,
@@ -34,6 +37,9 @@ import {
 } from "./index.ts";
 import {
   castThroughReactions,
+  castReactionSpell,
+  hellishRebukeAt,
+  reopenedCast,
   restoredCast,
   savedCast,
   type SavedCast,
@@ -68,18 +74,24 @@ const HIT_DAMAGE = 4;
 /** The attacker's turn. The orb can leap once, or twice from a level 2 slot. */
 function orbBattle({
   wizardSpells = [],
+  counterspell = false,
   allySpells = [],
   beforeTurn = (session) => session.state,
   ...options
 }: {
   readonly wizardSpells?: readonly string[];
+  readonly counterspell?: boolean;
   /** The spells that the ally and the guard both have. */
   readonly allySpells?: readonly string[];
   /** What the wizard does on the turn before the attacker's. */
   readonly beforeTurn?: (session: BattleRuntimeSession) => BattleState;
 } & Pick<
   Parameters<typeof spellBattle>[0],
-  "casterHp" | "casterClassLevels" | "casterUnitRefs" | "casterResources"
+  | "targetHp"
+  | "casterHp"
+  | "casterClassLevels"
+  | "casterUnitRefs"
+  | "casterResources"
 > = {}): BattleRuntimeSession {
   const session = spellBattle({
     ...options,
@@ -90,14 +102,24 @@ function orbBattle({
     extraTargetSpellcasting: wizardSpellcasting({
       cantrips: [],
       preparedSpells: allySpells.map(spellRecord),
-      spellSlots: [{ spellLevel: 1, count: 1 }],
+      spellSlots: [
+        { spellLevel: 1, count: 1 },
+        ...(counterspell ? [{ spellLevel: 3 as const, count: 1 }] : []),
+      ],
     }),
+    ...(counterspell
+      ? { targetClassLevels: [{ className: "wizard" as const, level: 5 }] }
+      : {}),
     targetSpellcasting: wizardSpellcasting({
       cantrips: [],
-      preparedSpells: [spellRecord(CHROMATIC_ORB)],
+      preparedSpells: [
+        spellRecord(CHROMATIC_ORB),
+        ...(counterspell ? [spellRecord("counterspell")] : []),
+      ],
       spellSlots: [
         { spellLevel: 1, count: 1 },
         { spellLevel: 2, count: 1 },
+        ...(counterspell ? [{ spellLevel: 3 as const, count: 1 }] : []),
       ],
     }),
   });
@@ -113,6 +135,7 @@ function orbBattle({
 type ChainStep = {
   readonly target: CombatantId;
   readonly redirectedTo?: CombatantId;
+  readonly seesCaster?: boolean;
 };
 
 const at = (...targets: readonly CombatantId[]): readonly ChainStep[] =>
@@ -161,7 +184,20 @@ function orbAnswers(chain: readonly ChainStep[]) {
           if (step === undefined) throw new Error("The orb left its chain.");
           const previous = aimed.at(-1)?.step;
           aimed.push({ hole, step });
-          return orbTargetFill(hole, step.target, previous);
+          const target = orbTargetFill(hole, step.target, previous);
+          if (hole.damageTakenReactionRequests === undefined) return target;
+          const facts = damageSourceFactsAsAsked(hole, {
+            nearSourceId: attackerId,
+            reactorIds: [wizardId, allyId, guardId],
+            reactorSeesSource: step.seesCaster ?? true,
+          });
+          return {
+            ...target,
+            spatialFacts: [
+              ...(target.spatialFacts ?? []),
+              ...facts.filter((fact) => fact.reactorId === step.target),
+            ],
+          };
         },
         targetingSaveInterdictionOutcome: (hole) => {
           const attack = aimed.at(-1);
@@ -234,36 +270,37 @@ function castOrb({
   };
 }
 
+function readiedOrb(
+  session: BattleRuntimeSession,
+  slotLevel: 1 | 2,
+  trigger: "saveFailed" | "spellCast" = "saveFailed",
+) {
+  const { subject } = spellAct({ session, spellId: CHROMATIC_ORB, slotLevel });
+  if (subject.tag !== "actionSpell") throw new Error("Expected an action.");
+  const { state } = requireResolved(
+    resolveReadySpellForTest({
+      state: session.state,
+      actorId: attackerId,
+      procedureRef: subject.procedureRef,
+      trigger,
+    }),
+  );
+  return {
+    session: battleRuntimeSessionForTest({ ...session, state }),
+    subject: {
+      tag: "runtimeCommand",
+      command: "releaseReadiedSpell",
+      actorId: attackerId,
+      readiedSpellCasterId: attackerId,
+      procedureRef: subject.procedureRef,
+    } as const,
+  };
+}
+
 function hitPoints(state: BattleState, id: CombatantId): number {
   const creature = state.combatants.get(id);
   if (creature === undefined) throw new Error("Expected the creature.");
   return Number(creature.hp);
-}
-
-function castShield(
-  responderId: CombatantId,
-  state: BattleState,
-): BattleInterruptDecision {
-  const choice = battleFrontierInterruptDecisionForState(state)?.choices.find(
-    (candidate) =>
-      candidate.kind === "nestedProcedure" &&
-      candidate.subject.command === "castTriggeredReactionSpell",
-  );
-  if (
-    choice?.kind !== "nestedProcedure" ||
-    choice.subject.command !== "castTriggeredReactionSpell"
-  ) {
-    throw new Error("Expected Shield.");
-  }
-  return {
-    kind: "resolve",
-    responderId,
-    choice: {
-      kind: "castTriggeredReactionSpell",
-      procedureRef: choice.subject.procedureRef,
-      fills: [],
-    },
-  };
 }
 
 /** The wizard casts Sanctuary on a creature. */
@@ -321,6 +358,308 @@ describe("Reactions to Chromatic Orb", () => {
     },
   );
 
+  test.each(["live", "restored", "restored Readied spell"])(
+    "each hit offers Shield before damage and Hellish Rebuke before the next leap (%s)",
+    (mode) => {
+      const spells = ["shield", "hellish_rebuke"];
+      const session = orbBattle({ wizardSpells: spells, allySpells: spells });
+      const ids = [wizardId, allyId, guardId];
+      const answer = orbAnswers(at(...ids));
+      const trail: (readonly (string | number)[])[] = [];
+      const cast = castThroughReactions({
+        ...(mode === "restored Readied spell"
+          ? readiedOrb(session, 2)
+          : {
+              session,
+              subject: spellAct({
+                session,
+                spellId: CHROMATIC_ORB,
+                slotLevel: 2,
+              }).subject,
+            }),
+        reopen: (pending) =>
+          mode === "live" ? pending : reopenedCast(pending),
+        answer(hole) {
+          const fill = answer(hole);
+          if (fill.kind === "targetChoice") trail.push(["target", fill.value]);
+          return fill;
+        },
+        decide(id, state) {
+          const delta = ids.map(
+            (who) => hitPoints(session.state, who) - hitPoints(state, who),
+          );
+          trail.push(["offer", id, ...delta]);
+          return nobodyReacts(id);
+        },
+      });
+      expect(trail).toEqual([
+        ["target", wizardId],
+        ["offer", wizardId, 0, 0, 0],
+        ["offer", wizardId, 4, 0, 0],
+        ["target", allyId],
+        ["offer", allyId, 4, 0, 0],
+        ["offer", allyId, 4, 4, 0],
+        ["target", guardId],
+        ["offer", guardId, 4, 4, 0],
+        ["offer", guardId, 4, 4, 4],
+      ]);
+      expect(cast.outcome).toBe("settled");
+      expect(
+        ids.map(
+          (id) => hitPoints(session.state, id) - hitPoints(cast.state, id),
+        ),
+      ).toEqual([4, 4, 4]);
+    },
+  );
+
+  test.each(["live", "restored"])(
+    "the orb leaps after Hellish Rebuke drops the caster (%s)",
+    (mode) => {
+      const session = orbBattle({
+        wizardSpells: ["hellish_rebuke"],
+        targetHp: 1,
+      });
+      const answer = orbAnswers(at(wizardId, allyId));
+      const targets: [CombatantId, number][] = [];
+      let current = session.state;
+      const cast = castThroughReactions({
+        session,
+        subject: spellAct({ session, spellId: CHROMATIC_ORB, slotLevel: 1 })
+          .subject,
+        reopen(pending) {
+          const next = mode === "restored" ? reopenedCast(pending) : pending;
+          current = next.session.state;
+          return next;
+        },
+        answer(hole) {
+          const hp = hitPoints(current, attackerId);
+          if (hole.kind === "attackRoll" && hp === 0) {
+            expect(hole.rollMode).toBe("disadvantage");
+            return attackRollFill(hole, {
+              ...HIT,
+              rollMode: "disadvantage",
+              rolledD20s: { first: 10, second: 15 },
+            });
+          }
+          const fill = answer(hole);
+          if (fill.kind === "targetChoice") targets.push([fill.value, hp]);
+          return fill;
+        },
+        decide: hellishRebukeAt(attackerId),
+      });
+      expect(targets).toEqual([
+        [wizardId, 1],
+        [allyId, 0],
+      ]);
+      expect(cast.outcome).toBe("settled");
+      expect(hitPoints(cast.state, attackerId)).toBe(0);
+      expect(cast.windows).toEqual([wizardId]);
+      for (const id of [wizardId, allyId])
+        expect(hitPoints(session.state, id) - hitPoints(cast.state, id)).toBe(
+          HIT_DAMAGE,
+        );
+    },
+  );
+
+  test("another mage can Counterspell the Rebuke while the orb caster owes a slot", () => {
+    const session = orbBattle({
+      wizardSpells: ["hellish_rebuke"],
+      allySpells: ["counterspell"],
+      counterspell: true,
+    });
+    const subject = spellAct({
+      session,
+      spellId: CHROMATIC_ORB,
+      slotLevel: 1,
+    }).subject;
+    const answer = orbAnswers(at(wizardId, allyId));
+    const result = castThroughReactions({
+      session,
+      subject,
+      reopen: reopenedCast,
+      decide(id, state) {
+        if (id === allyId) return nobodyReacts(id);
+        expect(id).toBe(wizardId);
+        return castReactionSpell(id, state, (holes) => {
+          const sight = requireHole(holes, "targetSpatialFacts");
+          assert("spellCastReactionRequests" in sight);
+          return [
+            {
+              kind: "targetSpatialFacts",
+              holeId: sight.holeId,
+              spatialFacts: sight.spellCastReactionRequests.map(
+                ({ requiresVisibleCaster: _requiresSight, ...request }) => ({
+                  ...request,
+                  reactorCanSeeCaster: request.reactorId !== guardId,
+                }),
+              ),
+            },
+          ];
+        });
+      },
+      answer(hole) {
+        if (hole.kind === "savingThrowOutcome")
+          return savingThrowOutcomeFill(hole, [
+            { targetId: attackerId, succeeded: true, naturalD20: 18 },
+          ]);
+        if (
+          hole.kind === "rolledDice" &&
+          "sourceProcedureRef" in hole &&
+          hole.sourceProcedureRef !== subject.procedureRef
+        )
+          return damageRollFillWithGroups(hole, [[1, 1]]);
+        return answer(hole);
+      },
+    });
+    expect(result.windows).toEqual([wizardId, allyId]);
+    expect(result.outcome).toBe("settled");
+    expect(
+      result.state.currentTurnResources.spellSlotUsesThisTurn.filter(
+        (use) => use.combatantId === attackerId,
+      ),
+    ).toEqual([{ kind: "committed", combatantId: attackerId }]);
+  });
+
+  test("a batch cannot choose a leap before the damage Reaction", () => {
+    const session = orbBattle({ wizardSpells: ["hellish_rebuke"] });
+    const subject = spellAct({
+      session,
+      spellId: CHROMATIC_ORB,
+      slotLevel: 1,
+    }).subject;
+    const answer = orbAnswers(at(wizardId, allyId));
+    const answers: BattleFill[] = [];
+    castThroughReactions({
+      session,
+      subject,
+      decide: nobodyReacts,
+      answer(hole) {
+        const fill = answer(hole);
+        answers.push(fill);
+        return fill;
+      },
+    });
+    const [type, first, attack, damage, leap] = answers;
+    assert(
+      type &&
+        first &&
+        attack &&
+        damage?.kind === "rolledDice" &&
+        leap?.kind === "targetChoice",
+    );
+    const pending = settleBattleRuntimeTransaction({
+      session,
+      transaction: null,
+      operation: {
+        kind: "ordinarySubject",
+        subject,
+        fills: [type, first, attack],
+      },
+    });
+    assert(pending.tag === "needsHoles");
+    const refused = settleBattleRuntimeTransaction({
+      session: pending.resolution.session,
+      transaction: pending.transaction,
+      operation: { kind: "ordinarySubject", subject, fills: [damage, leap] },
+    });
+    assert(refused.tag === "invalid" && refused.transaction !== null);
+    expect(refused.resolution.envelope).toEqual(pending.resolution.envelope);
+    const retry = settleBattleRuntimeTransaction({
+      session: refused.resolution.session,
+      transaction: refused.transaction,
+      operation: { kind: "ordinarySubject", subject, fills: [damage] },
+    });
+    assert(retry.tag === "needsHoles");
+    expect(retry.resolution.envelope.frontier.kind).toBe("interruptDecision");
+  });
+
+  test.each(["live", "restored"])(
+    "a Readied orb finishes the leap inside the casting it interrupted (%s)",
+    (mode) => {
+      const ready = readiedOrb(
+        orbBattle({ wizardSpells: ["hellish_rebuke"] }),
+        1,
+        "spellCast",
+      );
+      const session = battleRuntimeSessionForTest({
+        ...ready.session,
+        state: [attackerId, allyId, guardId].reduce(
+          (state, actorId) =>
+            requireResolved(endTurn({ state, actorId })).state,
+          ready.session.state,
+        ),
+      });
+      const ray = spellAct({ session, spellId: rayOfFrostUnitId });
+      const orb = orbAnswers(at(wizardId, allyId));
+      const order: string[] = [];
+      const result = castThroughReactions({
+        session,
+        subject: ray.subject,
+        firstFills: [
+          spellTargetFill(
+            requireHole(ray.initialHoles, "targetChoice"),
+            rayOfFrostUnitId,
+            wizardId,
+            guardId,
+          ),
+        ],
+        reopen: (pending) =>
+          mode === "live" ? pending : reopenedCast(pending),
+        decide(id) {
+          if (id !== attackerId) {
+            order.push("Rebuke");
+            return nobodyReacts(id);
+          }
+          return {
+            kind: "resolve",
+            responderId: id,
+            choice: {
+              kind: "releaseReadiedSpell",
+              procedureRef: ready.subject.procedureRef,
+              fills: [],
+            },
+          };
+        },
+        answer(hole) {
+          if (
+            hole.kind === "rolledDice" &&
+            "sourceProcedureRef" in hole &&
+            hole.sourceProcedureRef === ray.subject.procedureRef
+          )
+            return damageRollFillWithGroups(hole, [[2]]);
+          const fill = orb(hole);
+          if (fill.kind === "targetChoice") order.push(fill.value);
+          return fill;
+        },
+      });
+      expect(order).toEqual([wizardId, "Rebuke", allyId]);
+      expect(result.outcome).toBe("settled");
+      expect(
+        [wizardId, allyId, guardId].map(
+          (id) => hitPoints(session.state, id) - hitPoints(result.state, id),
+        ),
+      ).toEqual([4, 4, 2]);
+    },
+  );
+
+  test("a target unable to see the caster gets no Rebuke, but the next one can respond", () => {
+    const session = orbBattle({
+      wizardSpells: ["hellish_rebuke"],
+      allySpells: ["hellish_rebuke"],
+    });
+    expect(
+      castOrb({
+        session,
+        chain: [{ target: wizardId, seesCaster: false }, { target: allyId }],
+        decide: nobodyReacts,
+      }),
+    ).toEqual({
+      outcome: "settled",
+      windows: [allyId],
+      damage: { wizard: 4, ally: 4, guard: 0 },
+    });
+  });
+
   test("offers the Reactions to the hit of each of two leaps", () => {
     expect(
       castOrb({
@@ -343,7 +682,7 @@ describe("Reactions to Chromatic Orb", () => {
       castOrb({
         session: orbBattle({ allySpells: ["shield"] }),
         chain: at(wizardId, allyId),
-        decide: castShield,
+        decide: castReactionSpell,
       }),
     ).toEqual({
       outcome: "settled",
@@ -475,32 +814,9 @@ describe("Reactions to Chromatic Orb", () => {
   ])(
     "deals each hit's damage once when the orb was Readied: $name",
     ({ spells, reactor }) => {
-      const session = orbBattle(spells);
-      const { subject } = spellAct({
-        session,
-        spellId: CHROMATIC_ORB,
-        slotLevel: 1,
-      });
-      if (subject.tag !== "actionSpell") throw new Error("Expected an action.");
-      const { state } = requireResolved(
-        resolveReadySpellForTest({
-          state: session.state,
-          actorId: attackerId,
-          procedureRef: subject.procedureRef,
-          trigger: "saveFailed",
-        }),
-      );
-
       expect(
         castOrb({
-          session: battleRuntimeSessionForTest({ ...session, state }),
-          subject: {
-            tag: "runtimeCommand",
-            command: "releaseReadiedSpell",
-            actorId: attackerId,
-            readiedSpellCasterId: attackerId,
-            procedureRef: subject.procedureRef,
-          },
+          ...readiedOrb(orbBattle(spells), 1),
           chain: at(wizardId, allyId),
           decide: nobodyReacts,
         }),
@@ -559,6 +875,60 @@ describe("a saved Chromatic Orb", () => {
     expect(restoreBattleRuntimeContinuation(progress.archive)).toMatchObject({
       failure: "Saved spell attack sequence progress has no admitted attack.",
     });
+  });
+
+  test.each([
+    "no pending slot",
+    "empty dice",
+    "unmatched dice",
+    "a different victim",
+    "a different damage amount",
+  ])("refuses to resume a damage Reaction with %s", (change) => {
+    const archives: SavedCast[] = [];
+    castOrb({
+      session: orbBattle({ wizardSpells: ["hellish_rebuke"] }),
+      chain: at(wizardId, allyId),
+      reopen(pending) {
+        archives.push(savedCast(pending));
+        return pending;
+      },
+      decide: nobodyReacts,
+    });
+    const archive = archives.find(
+      ({ sessions }) => openWindowProgress(sessions).length > 0,
+    );
+    if (!archive) throw new Error("Expected the damage Reaction.");
+    const entry = archive.sessions
+      .flatMap(({ state }) => state.interruptStack)
+      .find((frame) => frame.kind === "interruptCheckpoint");
+    if (
+      entry?.kind !== "interruptCheckpoint" ||
+      entry.frame.continuation.kind !== "replay"
+    )
+      throw new Error("Expected the interrupted orb.");
+    const roll = entry.frame.continuation.fills.find(
+      (fill) => fill.kind === "rolledDice",
+    );
+    assert.isDefined(roll);
+    switch (change) {
+      case "no pending slot":
+        expect(entry.frame).toHaveProperty("paymentCommitment");
+        Reflect.deleteProperty(entry.frame, "paymentCommitment");
+        break;
+      case "empty dice":
+        Object.assign(roll, { value: [] });
+        break;
+      case "unmatched dice":
+        Object.assign(roll, { value: [{ results: [1, 2, 3] }] });
+        break;
+      case "a different victim":
+        Object.assign(entry.frame, { damagedId: allyId });
+        break;
+      case "a different damage amount":
+        Object.assign(entry.frame, { damageAmount: 12 });
+        break;
+    }
+    expect(restoreBattleRuntimeContinuation(archive)).toHaveProperty("failure");
   });
 
   test("doesn't resume at a step past its slot's leaps", () => {
