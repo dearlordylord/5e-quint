@@ -4,7 +4,7 @@
 
 [Issue #1349](https://github.com/dearlordylord/5e-quint/issues/1349) began with Reactions. The goal grew broader. **Core procedures should be able to call one another without knowing how execution pauses, persists or resumes.** The execution mechanism should know nothing about D&D Reactions.
 
-**Where we stopped.** [The Wizard and Fighter had the right HP, but the turn could not end](#can-the-wizard-end-the-turn). Keep one owner for the action through completion. The next test is whether a real rule can move into Core and delete its old calculation while that owner continues to offer the right next act. Separately, [a failure to report an accepted choice](#when-can-the-table-see-an-event) must never invite the player to submit it again.
+**Where we stopped.** [The Wizard and Fighter had the right HP, but the turn could not end](#can-the-wizard-end-the-turn). Keep one owner for the action through completion. The [shared hit procedure](#when-does-the-attacker-choose-cold) can now ask a question on the production branch. The remaining problem is keeping answers with the attack that asked for them. Separately, [a failure to report an accepted choice](#when-can-the-table-see-an-event) must never invite the player to submit it again.
 
 **Working choice for Core.** After [#1693](https://github.com/dearlordylord/5e-quint/issues/1693#issuecomment-8114729765), try synchronous TypeScript generators. One reducer call runs until it needs more input or finishes. Delegation with `yield*` can return without ever asking the table. [Only external questions](#does-every-operation-need-a-command) need to suspend the call. Ordinary operations read current facts and apply changes. How to represent those changes remains open.
 
@@ -117,7 +117,7 @@ Both endings ran. The first two hits stand in either branch. E can cast [Hellish
 
 **Who owns the choice?** The interpreter checked Orb's `same_choice_as` reference and kept Thunder outside the loop. It ran Elementals' `attack_hit` rule afresh on each hit, checking Concentration and range before asking. The existing data supported both readings. The interpreter supplied the timing. The [SRD entry](../../../.references/srd-5.2.1/spells.md#conjure-minor-elementals) ties the choice to making the attack. Asking on `attack_hit` in this probe does not settle the exact timing relative to the roll. [Deriving it once for Trace and execution](procedures.md#is-surface-already-a-dag) remains unproven.
 
-Two findings from inspecting the engine at `825b369ca` explain why this case matters. [#1659](https://github.com/dearlordylord/5e-quint/issues/1659) describes damage events held until the chain ends, too late for Rebuke to change the attack on F. [#1660](https://github.com/dearlordylord/5e-quint/issues/1660) describes Orb collecting curse damage while missing Elementals. Each needs its own product regression test. The trace above comes from the prototype.
+Two findings from inspecting the engine at `825b369ca` explain why this case matters. [#1659](https://github.com/dearlordylord/5e-quint/issues/1659) describes damage events held until the chain ends, too late for Rebuke to change the attack on F. [#1660](https://github.com/dearlordylord/5e-quint/issues/1660) describes Orb collecting curse damage while missing Elementals. The trace above comes from the prototype. The [Elementals trial](#when-does-the-attacker-choose-cold) covers the choice on each hit. Rebuke between hits remains open.
 
 ### Can we reuse the first hit's bonus?
 
@@ -438,7 +438,19 @@ The [first product branch](https://github.com/dearlordylord/5e-quint/commit/6f7c
 
 The distinction between a hit and damage matters. A target immune to Poison took none of the orb's 6 Poison damage. The hit still qualified for 3 Force damage from the mark. A curse that requires damage must wait until we know whether the target takes any. The [leap decision](https://github.com/dearlordylord/5e-quint/blob/6f7ca5282c/packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts#L2138-L2144) uses the first roll group because this procedure has exactly one primary group. A second 3 in another group cannot make a pair. This ordering is local to chained attacks.
 
-The branch demonstrates reuse of a calculation. It has yet to demonstrate whether the shared procedure can ask a new question. The choice in [#1660](https://github.com/dearlordylord/5e-quint/issues/1660) is a separate trial. Revisit the boundary if supporting it requires another scan of every answer in the spell.
+#### When does the attacker choose Cold?
+
+Hunter’s Mark adds known dice. Conjure Minor Elementals asks the attacker to choose an element for each attack. In [#1660](https://github.com/dearlordylord/5e-quint/issues/1660), a Thunder orb dealt 19 Thunder plus 7 Acid to one target, then 16 Thunder plus 13 Cold to the next. The first target made one DC 13 Concentration save for 26. A third target outside the Emanation took only Thunder. Only pairs among the orb’s own dice allowed a leap.
+
+The [chained attack](https://github.com/dearlordylord/5e-quint/blob/75f46eccca/packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts) delegates the decision to the same hit procedure as other spell attacks. It supplies the target and attack number. On an apparent hit, the procedure asks for any missing choices. The resulting damage types are available to reactions. If Shield turns the hit into a miss, the table never rolls damage.
+
+The [sequential prototype](https://github.com/dearlordylord/5e-quint/tree/77afeea390/research/1349/choice-timing) originally offered Shield first. Checking only HP would have missed that difference. A fresh implementer moved the choice before the response, checked the original roll against current AC and passed the chosen contributions to damage. The interpreter stayed unchanged. Shield leaves the sources intact. This test cannot tell us what should happen if a reaction ends an effect.
+
+**Who rejects an answer from the future?** The shared hit procedure looks up its own answers among all the spell’s answers. It skipped a genuine Cold answer for the second target when the first target was still waiting for Acid. Runtime could then retain Cold for later. Even a batch beginning with the correct Acid could carry Cold past a Shield offer.
+
+The [transaction](https://github.com/dearlordylord/5e-quint/blob/75f46eccca/packages/battle-runtime/src/battle-runtime-transaction.ts) checks each new damage type against the questions open after the preceding answers. A misplaced answer is a technical refusal. Declining Shield is a game decision and advances play. The distinction also matters for [repeated saves](migration.md#can-the-table-correct-the-last-answer).
+
+The separation is incomplete. The parent still filters out choices handled by the hit, and the transaction knows which kinds of answers need this check. A blanket check broke [the release of a readied attack](https://github.com/dearlordylord/5e-quint/tree/77afeea390/research/1349/choice-timing). Test that caller alongside the next new choice before generalizing admission.
 
 ### What did a new source of damage force us to change?
 
