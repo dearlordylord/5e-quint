@@ -28,7 +28,7 @@ A phase can span several PRs. Review each independently testable step. Follow th
 
 - What prediction could have failed? Which observable result or counterexample changed our confidence?
 - What can a rule now do without help? Which knowledge, branches or stored facts disappeared? Where did the remaining complexity go?
-- Which independent procedures had to change? Could another implementer repeat the change using only the rule and its immediate contracts?
+- Which independent procedures had to change? What happened when a fresh agent tried a similar change with only the rule and its immediate contracts? Which defects survived until independent tests or play?
 - Which criteria did we weaken? For each problem, record a fix and regression case, a deliberate tradeoff with a reason to revisit it, or a blocker.
 - Can we leave the product here safely? What would we choose today if the work already spent were free to discard?
 
@@ -66,7 +66,7 @@ Move both `attackHitOrderReplay` sites together. Preserve earlier pushes and rel
 
 **Hypothesis.** Checks can distinguish a rule that owns a decision from one that reconstructs past execution.
 
-After the phase 2 review, bring [#1661](https://github.com/dearlordylord/5e-quint/issues/1661) onto the implementation frontier. Triage the draft against both migrations and historical failures. Classify obligation separately from verification method. Design deterministic checks and Hapsland reviews with positive and negative examples. Plan implementation in separate issues. Record misses, false alarms and which findings need a human decision.
+After the phase 2 review, bring [#1661](https://github.com/dearlordylord/5e-quint/issues/1661) onto the implementation frontier. Have a fresh agent derive a list of criteria from the design decisions, both production migrations and historical failures before seeing the draft. Compare the lists. Ask the agent to review its own conclusions against counterexamples and flag omissions, contradictions and preferences mistaken for requirements. Reconcile the differences in the issue. Classify obligation separately from verification method. Design deterministic checks and Hapsland reviews with positive and negative examples. Plan implementation in separate issues. Record misses, false alarms and which findings need a human decision.
 
 **Exit** with a prioritized implementation backlog and the minimum checks required before phase 6. **Stop** promotion of any check that rewards a particular syntax while missing the underlying mistake.
 

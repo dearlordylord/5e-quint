@@ -101,8 +101,9 @@ actions must remain possible. This holds after any number of restores.
 
 Runtime owns the accepted history. A rule can call another procedure and
 use its result. It cannot inspect its caller's progress, reconstruct earlier
-payments or choose where execution resumes. A different recovery method
-must preserve this contract without changes to the rules.
+payments or choose where execution resumes. Moving to another execution model
+may require rewriting procedures. The new implementation must preserve observable play
+and keep recovery decisions out of the game rules.
 
 ## How Runtime would restore a call
 
@@ -162,7 +163,7 @@ asking the table again.
 This requires deterministic procedures and puts all contact with the table
 under Runtime's control. Longer histories take more work to replay. If that
 cost becomes excessive, Runtime could save intermediate checkpoints or store
-the call stack explicitly without changing how authors write rules.
+the call stack explicitly.
 
 ## Relationship to the accepted decisions
 
@@ -210,15 +211,16 @@ two paths can commit the same consequence.
   each branch with the expected outcomes and uninterrupted play. Check the
   next question, corrections after bad answers, HP, Reactions and spell slots.
 - **Extend the rules.** Add a source of extra damage that Surface already
-  supports. Every eligible attack should pick it up without edits to individual
-  attack procedures. A genuinely new interaction may require a change to Core.
+  supports. Aim for zero edits to attack procedures. Any necessary
+  shared edits must stay bounded as the number of Units grows. A genuinely
+  new interaction may require a change to Core.
   In the [Uncanny Dodge experiment][dodge], Core gained a decision before the
   damage roll. The Orb and Elementals interpreters stayed unchanged.
 
 The [migration plan](../design/battle-execution/migration.md) separates
 the decision to try this boundary from the later decision to migrate whole
-families. If replay costs too much, test another recovery method against
-the same procedures before expanding the migration.
+families. If replay costs too much, compare recovery methods using the same
+play scenarios before expanding the migration.
 
 The [Battle Execution Design Rationale (BEDR)][bedr] records the worked
 examples, alternatives and experiments behind this proposal. The [Orb trial](../design/battle-execution/README.md#when-does-a-spell-slot-become-unavailable)

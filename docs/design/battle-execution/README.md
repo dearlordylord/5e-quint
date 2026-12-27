@@ -66,9 +66,13 @@ This design rationale records the investigation in [#1349](https://github.com/de
 
 ## What makes a good design?
 
-**Add a source of extra damage that existing Surface constructs already express. Which attack procedures must change?** The target is zero. An ordinary attack, an [Opportunity Attack][rule-opportunity-attack], each [Scorching Ray][rule-scorching-ray], each [Chromatic Orb][rule-orb] hit and every other supported attack should pick it up whenever it qualifies. An ineligible attack should ask no extra questions. Try this with all Reactions declined. A missing bonus already exposes a problem with how rules find one another.
+**Add a source of extra damage that existing Surface constructs already express. Which attack procedures must change?** Ideally, none. An ordinary attack, an [Opportunity Attack][rule-opportunity-attack], each [Scorching Ray][rule-scorching-ray], each [Chromatic Orb][rule-orb] hit and every other supported attack should pick it up whenever it qualifies. An ineligible attack should ask no extra questions. Try this with all Reactions declined. A missing bonus already exposes a problem with how rules find one another.
 
-This is a proposed test for the design. The prototype exercised Orb. It didn't establish coverage across those attack paths.
+A change to one or two shared procedures can be reasonable if the new rule needs it. Explain why. The number of places to update must stay bounded as more Units use the same interaction. A single function with a new case for every Unit still fails this test. The prototype exercised Orb. It didn't establish coverage across all attack paths.
+
+**Can a fresh agent write the next rule correctly?** Give an agent the rule text and the immediate contracts without the design discussion or a reference solution. Independently establish what the table should see. Keep the first attempt. Record which extra rules the agent needed to read, where behavior first diverged, and what it took to correct. Check both an eligible and an ineligible caller. For production changes, include independent MBT and actual play through both MCP surfaces.
+
+Review readability separately. Can a human trace what triggered the decision, which costs survived it and what the table can do next? The [Uncanny Dodge trial](#what-did-adding-uncanny-dodge-cost) is evidence about local edits. The [Shield trial](#what-does-counterspell-interrupt) shows why a short procedure and passing ordinary attacks alone give too little evidence. A Ranger with Multiattack Defense exposed a mistake in when a hit became final.
 
 | Change or mistake                             | What to look for                                                                                                                                                                             |
 | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -125,7 +129,9 @@ An independent agent added [Uncanny Dodge][rule-uncanny-dodge] without editing t
 
 ### Which mistakes can a rule make?
 
-Prefer a construct that excludes the mistake, then a type that rejects it, then a shared runtime check. A separate guard in every rule or a convention developers have to remember needs a concrete justification. This is a working preference for practical limits on authority.
+Prefer a construct that excludes the mistake, then a type that rejects it, then a shared runtime check. A separate guard in every rule or a convention developers have to remember needs a concrete justification. Judge restrictions by the mistakes they prevent.
+
+Return expected outcomes as values. A countered spell is a game result. A malformed save answer leaves the question open. An invalid checkpoint stops restoration. Reserve an exception for a broken invariant and identify what guaranteed it. In the Orb trial, only a leap could have no target, yet the first selection shared its nullable return type. Separate the required initial target from the optional leap so the caller need not throw for a missing initial target. The trial still throws on several refused casts. Each needs either a typed refusal or evidence that the caller already established the invariant.
 
 - **TypeScript** gave the extra damage rule no operation to change HP directly, see future answers, inspect Orb's dice or reenter the parent attack.
 - **Runtime** rejected an expired choice operation, a reused question and a contribution from another hit. A type alone can't tell which hit is current.
@@ -227,6 +233,12 @@ function* resolveAttack(total, natural, ac, respond) {
 ```
 
 The attack owns both reads. Its caller supplies access to the target's current defense. A rule that changes AC gets no access to the attacker's dice through that operation.
+
+#### How should we compare ways to change the world?
+
+Keep the immutable reducer and its existing checks. Start each implementation with the same rule. Apply a hit, return the damage actually dealt, then use it to heal. Give a fresh implementer a second rule that interacts with the first. For example, a ward can absorb damage once. The second hit must see the spent ward, and healing must use the damage that got through.
+
+Count changes to unrelated procedures and shared infrastructure separately. For a closed set of commands, distinguish a new use of an existing operation from the introduction of a genuinely new operation. For direct transformations, ask how a reviewer can find every path that consumes the ward. Require each approach to explain the first wrong result, including a refusal or retry. The earlier audit compared the ability to observe changes. It did not establish a need to intercept every change before applying it.
 
 #### Alternative considered — typed commands for reads and changes
 
@@ -408,11 +420,11 @@ This distinction caught a mistake in the previous prototype. A Ranger had alread
 
 #### What does a developer change?
 
-| Change                                           | Owner                                           | Check                                                                                                                         |
-| ------------------------------------------------ | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Describe another Unit using supported constructs | Dhall author                                    | The admitted profile retains the trigger, target and effect.                                                                  |
-| Handle a new way to interrupt a casting          | Core developer working on the casting procedure | Try it against both an Action and a Reaction. The interrupted caller uses the same result.                                    |
-| Change how pending calls are stored              | Runtime developer                               | Resume at the save, reject a stale reply and finish the turn from the only winning session. No spell procedure should change. |
+| Change                                           | Owner                                           | Check                                                                                                                                                                  |
+| ------------------------------------------------ | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Describe another Unit using supported constructs | Dhall author                                    | The admitted profile retains the trigger, target and effect.                                                                                                           |
+| Handle a new way to interrupt a casting          | Core developer working on the casting procedure | Try it against both an Action and a Reaction. The interrupted caller uses the same result.                                                                             |
+| Change how pending calls are stored              | Runtime developer                               | Resume at the save, reject a stale reply and finish the turn from the only winning session. A rewrite is acceptable if the spell still needs no knowledge of recovery. |
 
 The execution engine from #1701 ran unchanged. It stored accepted answers, rebuilt calls on a private copy and checked the current revision before accepting a competing reply. The rules supplied the questions. The engine never chose a defender, a spell or a save result.
 
