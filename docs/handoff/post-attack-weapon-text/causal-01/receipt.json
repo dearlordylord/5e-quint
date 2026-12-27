@@ -1,0 +1,101 @@
+{
+  "bodyStartedUTC": "2026-12-27T06:59:33.282409+00:00",
+  "clean": {
+    "exit": 0,
+    "failed": 0,
+    "failedTitles": [],
+    "passed": 3,
+    "selected": 3
+  },
+  "elapsedBodySeconds": 62.54343524505384,
+  "exactRestoration": true,
+  "executionBudgetMs": 900000,
+  "exit": 90,
+  "finishedUTC": "2026-12-27T07:00:35.825950+00:00",
+  "indexTreeAfter": "1b7d383691a9f7bc2148a3d3090a73e6518a6730",
+  "infrastructureError": "AssertionError(('names the held weapon and distinguishes a grounded pickup from a carried draw', \"AssertionError: expected [ 'Equip or Unequip Weapon', \u2026(4) ] to deeply equal [ \u2026(5) ]\\n    at /workspace/typescript/igor-a-post-attack-weapon-text/packages/battle-runtime/src/post-attack-weapon-change-presentation.test.ts:161:47\\n    at file:///workspace/typescript/igor-a-post-attack-weapon-text/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\\n    at file:///workspace/typescript/igor-a-post-attack-weapon-text/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\\n    at file:///workspace/typescript/igor-a-post-attack-weapon-text/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\\n    at new Promise (<anonymous>)\\n    at runWithCancel (file:///workspace/typescript/igor-a-post-attack-weapon-text/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\\n    at file:///workspace/typescript/igor-a-post-attack-weapon-text/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\\n    at new Promise (<anonymous>)\\n    at runWithTimeout (file:///workspace/typescript/igor-a-post-attack-weapon-text/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\\n    at file:///workspace/typescript/igor-a-post-attack-weapon-text/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64\"))",
+  "installedStable": true,
+  "mode": "causal",
+  "node": "v24.22.3",
+  "omittedError": "AssertionError(('names the held weapon and distinguishes a grounded pickup from a carried draw', \"AssertionError: expected [ 'Equip or Unequip Weapon', \u2026(4) ] to deeply equal [ \u2026(5) ]\\n    at /workspace/typescript/igor-a-post-attack-weapon-text/packages/battle-runtime/src/post-attack-weapon-change-presentation.test.ts:161:47\\n    at file:///workspace/typescript/igor-a-post-attack-weapon-text/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\\n    at file:///workspace/typescript/igor-a-post-attack-weapon-text/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\\n    at file:///workspace/typescript/igor-a-post-attack-weapon-text/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\\n    at new Promise (<anonymous>)\\n    at runWithCancel (file:///workspace/typescript/igor-a-post-attack-weapon-text/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\\n    at file:///workspace/typescript/igor-a-post-attack-weapon-text/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\\n    at new Promise (<anonymous>)\\n    at runWithTimeout (file:///workspace/typescript/igor-a-post-attack-weapon-text/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\\n    at file:///workspace/typescript/igor-a-post-attack-weapon-text/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64\"))",
+  "pinnedNodeExecutable": "8f9c2a55879e9705cb285b6cdd649d95df642c6720f052cb30f300d2677da99f",
+  "pinnedPnpmCLI": "f2709ed2a6fbaef43420a54d93d9a553beea3ef66e5c97f0c65c20584cc18f4b",
+  "pnpm": "10.29.3",
+  "preparedScopeOnly": true,
+  "projectNode": "v24.22.3",
+  "receivedSignal": 0,
+  "restored": {
+    "exit": 0,
+    "failed": 0,
+    "failedTitles": [],
+    "passed": 3,
+    "selected": 3
+  },
+  "sourceStable": true,
+  "stages": [
+    {
+      "childPID": 790750,
+      "command": [
+        "pnpm",
+        "--filter",
+        "@dnd/battle-runtime",
+        "test",
+        "src/post-attack-weapon-change-presentation.test.ts",
+        "--pool=threads",
+        "--maxWorkers=1",
+        "--no-file-parallelism",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile",
+        "/home/node/.claude/orchestrate/planned-igor/resumed-a-b/post-attack-weapon-text/causal-01/clean.vitest.json"
+      ],
+      "exit": 0,
+      "finishedUTC": "2026-12-27T07:00:01.617026+00:00",
+      "label": "clean",
+      "startedUTC": "2026-12-27T06:59:48.147508+00:00"
+    },
+    {
+      "childPID": 794352,
+      "command": [
+        "pnpm",
+        "--filter",
+        "@dnd/battle-runtime",
+        "test",
+        "src/post-attack-weapon-change-presentation.test.ts",
+        "--pool=threads",
+        "--maxWorkers=1",
+        "--no-file-parallelism",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile",
+        "/home/node/.claude/orchestrate/planned-igor/resumed-a-b/post-attack-weapon-text/causal-01/omitted.vitest.json"
+      ],
+      "exit": 1,
+      "finishedUTC": "2026-12-27T07:00:14.293553+00:00",
+      "label": "omitted",
+      "startedUTC": "2026-12-27T07:00:06.228884+00:00"
+    },
+    {
+      "childPID": 797015,
+      "command": [
+        "pnpm",
+        "--filter",
+        "@dnd/battle-runtime",
+        "test",
+        "src/post-attack-weapon-change-presentation.test.ts",
+        "--pool=threads",
+        "--maxWorkers=1",
+        "--no-file-parallelism",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile",
+        "/home/node/.claude/orchestrate/planned-igor/resumed-a-b/post-attack-weapon-text/causal-01/restored.vitest.json"
+      ],
+      "exit": 0,
+      "finishedUTC": "2026-12-27T07:00:22.916524+00:00",
+      "label": "restored",
+      "startedUTC": "2026-12-27T07:00:14.932239+00:00"
+    }
+  ],
+  "unstagedAfter": "packages/battle-runtime/src/battle-act-composition.ts"
+}

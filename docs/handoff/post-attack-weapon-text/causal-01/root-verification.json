@@ -1,0 +1,23 @@
+{
+  "wrapperExit": 90,
+  "childExits": [
+    0,
+    1,
+    0
+  ],
+  "cleanPass": 3,
+  "literalBaseIntendedAssertionFail": 3,
+  "restoredPass": 3,
+  "rawDefaultReporterContainsFullExpectedActualDiff": true,
+  "failureAssertionLines": [
+    161,
+    186,
+    225
+  ],
+  "harnessFailure": "JSON failureMessages abbreviated expected array; overly literal runner search for Stow Flail failed, while full default-reporter log contains all five expected labels versus five generic labels. Original90 retained; no rerun or raw receipt rewrite.",
+  "sourceRestored": true,
+  "strictInstalledStable": true,
+  "sourceOnlyChangedDuringPlant": "packages/battle-runtime/src/battle-act-composition.ts",
+  "resourceClaims": "released",
+  "publicMenusAndTypes": "NOTRUN on candidate"
+}

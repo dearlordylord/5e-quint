@@ -1,0 +1,126 @@
+{
+  "exit": 0,
+  "checks": {
+    "server-route": {
+      "exit": 0,
+      "failed": 0,
+      "failedTitles": [],
+      "filteredOrSkipped": 149,
+      "passed": 1,
+      "passedTitles": [
+        "MCP server route discovers and resolves Fighter Attack fills, then ends the Fighter turn"
+      ],
+      "totalReported": 150
+    },
+    "vertical": {
+      "exit": 0,
+      "failed": 0,
+      "failedTitles": [],
+      "filteredOrSkipped": 5,
+      "passed": 1,
+      "passedTitles": [
+        "end-user MCP vertical creates Fighter 2 and Elf Wizard 2, then runs the widened Skeleton workflow"
+      ],
+      "totalReported": 6
+    },
+    "attacks-complete": {
+      "exit": 0,
+      "failed": 0,
+      "failedTitles": [],
+      "filteredOrSkipped": 0,
+      "passed": 48,
+      "passedTitles": [
+        "a turn on the regular surface Fighter 5 after nothing makes 2 attacks: [\"grapple\",\"drawnLongsword\"]",
+        "a turn on the regular surface Fighter 5 after nothing makes 2 attacks: [\"longsword\",\"stow\",\"drawnLongsword\"]",
+        "a turn on the regular surface Fighter 5 after nothing makes 4 attacks: [\"surge\",\"grapple\",\"drawnLongsword\",\"shove\"]",
+        "a turn on the regular surface Fighter 5 after Abjure Foes makes 2 attacks: [\"grapple\",\"drawnLongsword\"]",
+        "a turn on the regular surface Fighter 5 after Abjure Foes makes 2 attacks: [\"longsword\",\"stow\",\"drawnLongsword\"]",
+        "a turn on the regular surface Fighter 5 after Abjure Foes makes 2 attacks: [\"surge\",\"shove\"]",
+        "a turn on the regular surface Fighter 5 after Slow makes 1 attacks: [\"grapple\"]",
+        "a turn on the regular surface Fighter 5 with Nick after nothing makes 3 attacks: [\"shortsword\",\"nick\"]",
+        "a turn on the regular surface Fighter 5 with Nick after Abjure Foes makes 3 attacks: [\"shortsword\",\"nick\"]",
+        "a turn on the regular surface Fighter 5 with Nick after Slow makes 1 attacks: [\"shortsword\"]",
+        "a turn on the regular surface Paladin 5 / Fighter 2 after nothing makes 2 attacks: [\"sacred\",\"grapple\"]",
+        "a turn on the regular surface Paladin 5 / Fighter 2 after nothing makes 2 attacks: [\"sacred\",\"longsword\",\"stow\",\"drawnLongsword\"]",
+        "a turn on the regular surface Paladin 5 / Fighter 2 after nothing makes 4 attacks: [\"sacred\",\"shove\",\"surge\",\"longsword\",\"sacred\",\"grapple\"]",
+        "a turn on the regular surface Paladin 5 / Fighter 2 after Abjure Foes makes 2 attacks: [\"sacred\",\"grapple\"]",
+        "a turn on the regular surface Paladin 5 / Fighter 2 after Abjure Foes makes 2 attacks: [\"surge\",\"sacred\",\"shove\"]",
+        "a turn on the regular surface Paladin 5 / Fighter 2 after Abjure Foes makes 2 attacks: [\"sacred\",\"longsword\",\"stow\",\"drawnLongsword\"]",
+        "a turn on the regular surface Paladin 5 / Fighter 2 after Slow makes 1 attacks: [\"sacred\"]",
+        "a turn on the regular surface Paladin 5 / Fighter 2 after Slow makes 1 attacks: [\"surge\",\"sacred\",\"grapple\"]",
+        "a turn on the regular surface Paladin 5 / Fighter 2 after Haste makes 5 attacks: [\"surge\",\"sacred\",\"grapple\"]",
+        "a turn on the regular surface Monk 9 after Slow makes 2 attacks: [\"flurry\",\"grapple\"]",
+        "a turn on the regular surface Monk 9 after Abjure Foes makes 2 attacks: [\"flurry\",\"shove\"]",
+        "a turn on the regular surface under Abjure Foes leaves the other attack and nothing else",
+        "a turn on the regular surface draws the stowed Longsword for the second attack, which hits",
+        "a turn on the regular surface offers Sacred Weapon for Action Surge's action once the attack still left is made",
+        "a turn on the chatgpt surface Fighter 5 after nothing makes 2 attacks: [\"grapple\",\"drawnLongsword\"]",
+        "a turn on the chatgpt surface Fighter 5 after nothing makes 2 attacks: [\"longsword\",\"stow\",\"drawnLongsword\"]",
+        "a turn on the chatgpt surface Fighter 5 after nothing makes 4 attacks: [\"surge\",\"grapple\",\"drawnLongsword\",\"shove\"]",
+        "a turn on the chatgpt surface Fighter 5 after Abjure Foes makes 2 attacks: [\"grapple\",\"drawnLongsword\"]",
+        "a turn on the chatgpt surface Fighter 5 after Abjure Foes makes 2 attacks: [\"longsword\",\"stow\",\"drawnLongsword\"]",
+        "a turn on the chatgpt surface Fighter 5 after Abjure Foes makes 2 attacks: [\"surge\",\"shove\"]",
+        "a turn on the chatgpt surface Fighter 5 after Slow makes 1 attacks: [\"grapple\"]",
+        "a turn on the chatgpt surface Fighter 5 with Nick after nothing makes 3 attacks: [\"shortsword\",\"nick\"]",
+        "a turn on the chatgpt surface Fighter 5 with Nick after Abjure Foes makes 3 attacks: [\"shortsword\",\"nick\"]",
+        "a turn on the chatgpt surface Fighter 5 with Nick after Slow makes 1 attacks: [\"shortsword\"]",
+        "a turn on the chatgpt surface Paladin 5 / Fighter 2 after nothing makes 2 attacks: [\"sacred\",\"grapple\"]",
+        "a turn on the chatgpt surface Paladin 5 / Fighter 2 after nothing makes 2 attacks: [\"sacred\",\"longsword\",\"stow\",\"drawnLongsword\"]",
+        "a turn on the chatgpt surface Paladin 5 / Fighter 2 after nothing makes 4 attacks: [\"sacred\",\"shove\",\"surge\",\"longsword\",\"sacred\",\"grapple\"]",
+        "a turn on the chatgpt surface Paladin 5 / Fighter 2 after Abjure Foes makes 2 attacks: [\"sacred\",\"grapple\"]",
+        "a turn on the chatgpt surface Paladin 5 / Fighter 2 after Abjure Foes makes 2 attacks: [\"surge\",\"sacred\",\"shove\"]",
+        "a turn on the chatgpt surface Paladin 5 / Fighter 2 after Abjure Foes makes 2 attacks: [\"sacred\",\"longsword\",\"stow\",\"drawnLongsword\"]",
+        "a turn on the chatgpt surface Paladin 5 / Fighter 2 after Slow makes 1 attacks: [\"sacred\"]",
+        "a turn on the chatgpt surface Paladin 5 / Fighter 2 after Slow makes 1 attacks: [\"surge\",\"sacred\",\"grapple\"]",
+        "a turn on the chatgpt surface Paladin 5 / Fighter 2 after Haste makes 5 attacks: [\"surge\",\"sacred\",\"grapple\"]",
+        "a turn on the chatgpt surface Monk 9 after Slow makes 2 attacks: [\"flurry\",\"grapple\"]",
+        "a turn on the chatgpt surface Monk 9 after Abjure Foes makes 2 attacks: [\"flurry\",\"shove\"]",
+        "a turn on the chatgpt surface under Abjure Foes leaves the other attack and nothing else",
+        "a turn on the chatgpt surface draws the stowed Longsword for the second attack, which hits",
+        "a turn on the chatgpt surface offers Sacred Weapon for Action Surge's action once the attack still left is made"
+      ],
+      "totalReported": 48
+    },
+    "public-throws": {
+      "exit": 0,
+      "failed": 0,
+      "failedTitles": [],
+      "filteredOrSkipped": 2,
+      "passed": 2,
+      "passedTitles": [
+        "Checked numeric boundaries on the regular surface rejects an out-of-range throw, cancels, resumes its saved retry and deals damage through a Reaction",
+        "Checked numeric boundaries on the chatgpt surface rejects an out-of-range throw, cancels, resumes its saved retry and deals damage through a Reaction"
+      ],
+      "totalReported": 4
+    }
+  },
+  "raw": [
+    {
+      "file": "/home/node/.claude/orchestrate/planned-igor/resumed-a-b/post-attack-weapon-text/types-remaining-01/public-calls/chatgpt-throw.json",
+      "sha256": "64f542c088e70022ae7d4bc218bebb9158dcc912bd06e6bfad94bff24af902fd",
+      "wrappedCalls": 30,
+      "endBattleCalls": 1,
+      "lastTools": [
+        "discover_battle_acts",
+        "discover_battle_acts",
+        "end_turn",
+        "end_battle"
+      ]
+    },
+    {
+      "file": "/home/node/.claude/orchestrate/planned-igor/resumed-a-b/post-attack-weapon-text/types-remaining-01/public-calls/regular-throw.json",
+      "sha256": "bec9cf2b0d7e668c46f955036da1b2e7890b66dc9dd7542ecf5ab2be886abf99",
+      "wrappedCalls": 28,
+      "endBattleCalls": 1,
+      "lastTools": [
+        "discover_battle_acts",
+        "discover_battle_acts",
+        "resolve_battle_act",
+        "end_battle"
+      ]
+    }
+  ],
+  "limits": [
+    "Server and vertical each selected one case; other cases filtered. Public driver verifies two throw cases only; Expertise cases filtered. Wrapped tool-call capture is not a full SDK transcript. UI branch does not contain seven numeric schema changes."
+  ]
+}

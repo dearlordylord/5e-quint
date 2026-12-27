@@ -1,0 +1,11 @@
+{
+  "exit": 1,
+  "failed": 3,
+  "failedTitles": [
+    "names the held weapon and distinguishes a grounded pickup from a carried draw",
+    "preserves the existing carried-copy choices and before-attack wording",
+    "keeps unavailable weapon presentation explicit without removing choices"
+  ],
+  "passed": 0,
+  "selected": 3
+}

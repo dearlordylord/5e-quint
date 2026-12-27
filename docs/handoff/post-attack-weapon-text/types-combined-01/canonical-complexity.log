@@ -1,0 +1,16 @@
+
+> @ check:complexity /workspace/typescript/igor-a-post-attack-weapon-text
+> node scripts/workspace-quality-harness.mjs complexity
+
+file:///workspace/typescript/igor-a-post-attack-weapon-text/scripts/workspace-quality-harness.mjs:814
+    throw new Error(
+          ^
+
+Error: Cyclomatic complexity baseline is out of sync:
+packages/battle-runtime/src/battle-act-composition.ts :: module/binding:withWeaponChangeSummary: expected absent, found 9
+Reduce regressions; after improvements, run pnpm check:complexity:prune.
+    at checkCyclomaticComplexity (file:///workspace/typescript/igor-a-post-attack-weapon-text/scripts/workspace-quality-harness.mjs:814:11)
+    at async file:///workspace/typescript/igor-a-post-attack-weapon-text/scripts/workspace-quality-harness.mjs:2029:40
+
+Node.js v24.22.3
+ ELIFECYCLE  Command failed with exit code 1.

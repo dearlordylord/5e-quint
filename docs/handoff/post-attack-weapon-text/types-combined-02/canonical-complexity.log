@@ -1,0 +1,5 @@
+
+> @ check:complexity /workspace/typescript/igor-a-post-attack-weapon-text
+> node scripts/workspace-quality-harness.mjs complexity
+
+Cyclomatic complexity is within the exact baseline: 456 existing violations across 203 files; new production functions must be at most 8.

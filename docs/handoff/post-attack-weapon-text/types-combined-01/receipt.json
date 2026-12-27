@@ -1,0 +1,64 @@
+{
+  "HEAD": "7b6252fdcbcbf6fc3bf53778e9be69e516a64608",
+  "MERGE_HEAD": null,
+  "compilerVersions": {
+    "@dnd/battle-runtime": "Version 7.1.2",
+    "@dnd/mcp": "Version 7.1.2"
+  },
+  "elapsedBodySeconds": 178.23693957808428,
+  "executionBudgetMs": 900000,
+  "exit": 1,
+  "finishedUTC": "2026-12-27T07:22:09.045587+00:00",
+  "indexTree": "1b7d383691a9f7bc2148a3d3090a73e6518a6730",
+  "indexTreeAfter": "1b7d383691a9f7bc2148a3d3090a73e6518a6730",
+  "installedStable": true,
+  "mode": "types",
+  "nativeCompilerEntrySha256": "2219f428a7e55aaf1f7ad85b9b0f0cf5078aeb76ccc9a7c6036c92d48f492ffd",
+  "node": "v24.22.3",
+  "nodeSha256": "8f9c2a55879e9705cb285b6cdd649d95df642c6720f052cb30f300d2677da99f",
+  "pnpm": "10.29.3",
+  "projectNode": "v24.22.3",
+  "receivedSignal": 0,
+  "sourceStable": true,
+  "stages": [
+    {
+      "childPID": 988362,
+      "command": [
+        "pnpm",
+        "--filter",
+        "@dnd/battle-runtime",
+        "typecheck"
+      ],
+      "exit": 0,
+      "finishedUTC": "2026-12-27T07:20:40.063907+00:00",
+      "label": "battle-runtime-typecheck",
+      "startedUTC": "2026-12-27T07:19:28.218790+00:00"
+    },
+    {
+      "childPID": 1005201,
+      "command": [
+        "pnpm",
+        "--filter",
+        "@dnd/mcp",
+        "typecheck"
+      ],
+      "exit": 0,
+      "finishedUTC": "2026-12-27T07:21:40.681476+00:00",
+      "label": "mcp-typecheck",
+      "startedUTC": "2026-12-27T07:20:40.324019+00:00"
+    },
+    {
+      "childPID": 1022940,
+      "command": [
+        "pnpm",
+        "check:complexity"
+      ],
+      "exit": 1,
+      "finishedUTC": "2026-12-27T07:21:53.482457+00:00",
+      "label": "canonical-complexity",
+      "startedUTC": "2026-12-27T07:21:40.682472+00:00"
+    }
+  ],
+  "startedUTC": "2026-12-27T07:19:10.808664+00:00",
+  "unstagedAfter": "packages/battle-runtime/src/battle-act-composition.ts\npackages/mcp/src/attacks-in-a-turn-play.test.ts\npackages/mcp/src/end-user-vertical.acceptance.test.ts\npackages/mcp/src/server.test.ts"
+}

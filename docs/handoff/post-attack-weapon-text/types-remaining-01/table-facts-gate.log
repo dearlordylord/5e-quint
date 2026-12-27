@@ -1,0 +1,5 @@
+
+> @ check:test-table-facts /workspace/typescript/igor-a-post-attack-weapon-text
+> node scripts/check-test-table-facts.cjs
+
+Test table facts: nothing new. refused-fact exceptions: 8.

@@ -1,0 +1,11 @@
+{
+  "exit": 0,
+  "failed": 0,
+  "failedTitles": [],
+  "filteredOrSkipped": 5,
+  "passed": 1,
+  "passedTitles": [
+    "end-user MCP vertical creates Fighter 2 and Elf Wizard 2, then runs the widened Skeleton workflow"
+  ],
+  "totalReported": 6
+}

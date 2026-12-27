@@ -1,0 +1,12 @@
+{
+  "exit": 0,
+  "failed": 0,
+  "failedTitles": [],
+  "filteredOrSkipped": 2,
+  "passed": 2,
+  "passedTitles": [
+    "Checked numeric boundaries on the regular surface rejects an out-of-range throw, cancels, resumes its saved retry and deals damage through a Reaction",
+    "Checked numeric boundaries on the chatgpt surface rejects an out-of-range throw, cancels, resumes its saved retry and deals damage through a Reaction"
+  ],
+  "totalReported": 4
+}

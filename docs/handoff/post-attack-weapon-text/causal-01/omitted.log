@@ -1,0 +1,88 @@
+
+> @dnd/battle-runtime@0.0.0 test /workspace/typescript/igor-a-post-attack-weapon-text/packages/battle-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/post-attack-weapon-change-presentation.test.ts --pool=threads --maxWorkers=1 --no-file-parallelism --reporter=default --reporter=json --outputFile /home/node/.claude/orchestrate/planned-igor/resumed-a-b/post-attack-weapon-text/causal-01/omitted.vitest.json
+
+
+ RUN  v4.1.11 /workspace/typescript/igor-a-post-attack-weapon-text/packages/battle-runtime
+
+ ❯ src/post-attack-weapon-change-presentation.test.ts (3 tests | 3 failed) 133ms
+     × names the held weapon and distinguishes a grounded pickup from a carried draw 85ms
+     × preserves the existing carried-copy choices and before-attack wording 27ms
+     × keeps unavailable weapon presentation explicit without removing choices 20ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/post-attack-weapon-change-presentation.test.ts > post-attack weapon choice words > names the held weapon and distinguishes a grounded pickup from a carried draw
+AssertionError: expected [ 'Equip or Unequip Weapon', …(4) ] to deeply equal [ …(5) ]
+
+- Expected
++ Received
+
+  [
+-   "Stow Flail held in the main hand",
+-   "Drop Flail held in the main hand",
+-   "Pick up the grounded Javelin and equip it in the off hand",
+-   "Draw the carried Javelin and equip it in the off hand",
+-   "Draw the carried Spear and equip it in the off hand",
++   "Equip or Unequip Weapon",
++   "Equip or Unequip Weapon",
++   "Equip or Unequip Weapon",
++   "Equip or Unequip Weapon",
++   "Equip or Unequip Weapon",
+  ]
+
+ ❯ src/post-attack-weapon-change-presentation.test.ts:161:47
+    159|       "Draw the carried Spear and equip it in the off hand",
+    160|     ];
+    161|     expect(choices.map(({ label }) => label)).toEqual(labels);
+       |                                               ^
+    162|     expect(choices.map(({ summary }) => summary)).toEqual(
+    163|       labels.map((label) => `${label} after the attack.`),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/post-attack-weapon-change-presentation.test.ts > post-attack weapon choice words > preserves the existing carried-copy choices and before-attack wording
+AssertionError: expected 'Equip or Unequip Weapon' to be 'Draw the carried Javelin and equip it…' // Object.is equality
+
+Expected: "Draw the carried Javelin and equip it in the off hand"
+Received: "Equip or Unequip Weapon"
+
+ ❯ src/post-attack-weapon-change-presentation.test.ts:186:31
+    184|       { kind: "equip", objectId: spearId, slot: "offWeapon" },
+    185|     ]);
+    186|     expect(choices[2]?.label).toBe(
+       |                               ^
+    187|       "Draw the carried Javelin and equip it in the off hand",
+    188|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/post-attack-weapon-change-presentation.test.ts > post-attack weapon choice words > keeps unavailable weapon presentation explicit without removing choices
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/post-attack-weapon-change-presentation.test.ts:225:7
+    223|           presentation.issue.reason === "characterContextMissing",
+    224|       ),
+    225|     ).toBe(true);
+       |       ^
+    226|   });
+    227| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  23:00:06
+   Duration  7.36s (transform 5.13s, setup 0ms, import 7.12s, tests 133ms, environment 0ms)
+
+JSON report written to /home/node/.claude/orchestrate/planned-igor/resumed-a-b/post-attack-weapon-text/causal-01/omitted.vitest.json
+/workspace/typescript/igor-a-post-attack-weapon-text/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/battle-runtime@0.0.0 test: `vitest run --exclude "**/*.mbt.test.ts" src/post-attack-weapon-change-presentation.test.ts --pool=threads --maxWorkers=1 --no-file-parallelism --reporter=default --reporter=json --outputFile /home/node/.claude/orchestrate/planned-igor/resumed-a-b/post-attack-weapon-text/causal-01/omitted.vitest.json`
+Exit status 1

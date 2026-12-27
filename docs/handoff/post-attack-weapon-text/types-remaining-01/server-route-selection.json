@@ -1,0 +1,11 @@
+{
+  "exit": 0,
+  "failed": 0,
+  "failedTitles": [],
+  "filteredOrSkipped": 149,
+  "passed": 1,
+  "passedTitles": [
+    "MCP server route discovers and resolves Fighter Attack fills, then ends the Fighter turn"
+  ],
+  "totalReported": 150
+}

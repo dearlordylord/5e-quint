@@ -1,0 +1,37 @@
+{
+  "files": {
+    "packages/battle-runtime/src/battle-act-composition.ts": {
+      "before": "57232468a8cab71f9cbcf1171a40ae1606d50c578d7f028111f4642a624b87af",
+      "after": "f11492c9ab1d7a76a941af6ae84656122f07a784e137514ec6b396f097f61875"
+    },
+    "packages/battle-runtime/src/post-attack-weapon-change-presentation.test.ts": {
+      "before": "c08ec78ff356a83384e1d2625c5da43b53f3cb15e069ff056185586b829b35d0",
+      "after": "c08ec78ff356a83384e1d2625c5da43b53f3cb15e069ff056185586b829b35d0"
+    },
+    "packages/mcp/src/server.test.ts": {
+      "before": "bf022d0601bc5a246fe957bf1985f7b78a20a97e1ff1889c43b5b9a806c40d4c",
+      "after": "bf022d0601bc5a246fe957bf1985f7b78a20a97e1ff1889c43b5b9a806c40d4c"
+    },
+    "packages/mcp/src/end-user-vertical.acceptance.test.ts": {
+      "before": "654cd9d030f35caeca662e39224226958935c2d120fae4609ffde0e9e88fec77",
+      "after": "654cd9d030f35caeca662e39224226958935c2d120fae4609ffde0e9e88fec77"
+    },
+    "packages/mcp/src/attacks-in-a-turn-play.test.ts": {
+      "before": "0b6f9014fcb1fc25dde94567388953cd65f8b6ef88d1718d08e32368a79a9911",
+      "after": "0b6f9014fcb1fc25dde94567388953cd65f8b6ef88d1718d08e32368a79a9911"
+    },
+    "packages/mcp/src/checked-numeric-boundaries-play.test.ts": {
+      "before": "697c25faf357705a2eb268088e1d3de5e7213c5612780791cbe619a8ab9d3678",
+      "after": "697c25faf357705a2eb268088e1d3de5e7213c5612780791cbe619a8ab9d3678"
+    }
+  },
+  "verification": {
+    "syntaxDiagnostics": 0,
+    "diffCheck": 0,
+    "typecheck": "NOTRUN",
+    "canonicalComplexity": "NOTRUN",
+    "tests": "NOTRUN"
+  },
+  "expectedComplexity": 8,
+  "expectedComplexityIs": "source count prediction, not canonical check execution"
+}

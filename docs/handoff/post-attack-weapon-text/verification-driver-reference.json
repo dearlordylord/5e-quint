@@ -1,0 +1,7 @@
+{
+  "path": "packages/mcp/src/checked-numeric-boundaries-play.test.ts",
+  "sourceCommit": "6169452c1866219c5790b3adfbd461b31b86ffd6",
+  "sha256": "697c25faf357705a2eb268088e1d3de5e7213c5612780791cbe619a8ab9d3678",
+  "purpose": "Temporary untracked immutable original-surface reproduction driver. Run ONLY two throw scenarios; do not commit driver or claim seven numeric fields exist on this branch. Remove owned copy after full output/input capture.",
+  "finalProductScope": "Five previously reviewed product/test files unchanged."
+}
