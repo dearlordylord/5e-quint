@@ -145,7 +145,7 @@ const ONGOING_SPELL_END_TARGET_KINDS = [
   "object",
   "magical_effect",
 ] as const;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- Canonical source for OngoingSpellEndFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- Canonical source for OngoingSpellEndFailedFact.
 const ONGOING_SPELL_END_FAILED_FACTS = [
   "mechanics",
   "level",

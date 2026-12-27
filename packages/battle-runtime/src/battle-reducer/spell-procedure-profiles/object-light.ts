@@ -135,7 +135,7 @@ type ObjectLightMechanics = Extract<
   SpellMechanics,
   { readonly family: "activation" }
 >;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for ObjectLightVariant.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for ObjectLightVariant.
 const OBJECT_LIGHT_VARIANTS = [
   "lightCantripObject",
   "permanentTouchedObject",
@@ -153,7 +153,7 @@ type ObjectLightMechanicsFacts = SpellProcedureMechanicsFacts &
     readonly brightRadiusFeet: ReturnType<typeof movementFeet>;
     readonly dimAdditionalFeet: ReturnType<typeof movementFeet>;
   };
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for ObjectLightFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for ObjectLightFailedFact.
 const OBJECT_LIGHT_FAILED_FACTS = [
   "level",
   "school",

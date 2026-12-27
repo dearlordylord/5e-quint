@@ -1,4 +1,4 @@
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- Canonical fixed values are consumed by AppRouteTarget through typeof, as required by the repository convention.
+// oxlint-disable-next-line dnd/type-only-unused -- Canonical fixed values are consumed by AppRouteTarget through typeof, as required by the repository convention.
 const APP_ROUTE_TARGETS = ["admin", "battle", "character", "home", "tracePlaceholder"] as const
 
 export type AppRouteTarget = (typeof APP_ROUTE_TARGETS)[number]

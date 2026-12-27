@@ -163,7 +163,7 @@ export type PersistentArmorEffectMechanicsFacts = Omit<
   readonly ability: "dex";
 };
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for PersistentArmorEffectFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for PersistentArmorEffectFailedFact.
 const PERSISTENT_ARMOR_EFFECT_FAILED_FACTS = [
   "level",
   "school",
