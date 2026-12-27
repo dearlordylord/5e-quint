@@ -1,753 +1,488 @@
+// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-sleet-storm-area-hazard
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE
+//
+// Plays Sleet Storm in production battles. The rules and their lines in the SRD
+// stand in battle-runtime-sleet-storm-battle.qnt, with what is left out.
+import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
+
+import {
+  commandAct,
+  onlyHole,
+  openedPlay,
+} from "./battle-play.test-support.ts";
 import {
   BATTLE_WITHOUT_AURAS,
   combatantConditions,
 } from "./battle-reducer/combatant-conditions.ts";
-import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
-import { testMovementPath } from "./battle-runtime.test-support.ts";
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
-import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
-  battleProcedureExecutionRefForTest,
-  battleStateWithAllocatedEffectForTest,
-} from "./battle-runtime.test-support.ts";
-import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
-import { isDeepStrictEqual } from "node:util";
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-sleet-storm-area-hazard
-// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE
-import { canSpendAction } from "@dnd/shared-algebras/action-economy-algebra";
-import {
-  assertWitnessProtocolConsistentWithScenario,
   booleanField,
-  decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
+  mbtPickSchemas,
   numberFromQuintInt,
+  quintField,
+  quintRecordField,
+  quintSet,
   quintStateRecord,
   quintVariantMappedValue,
-  run,
+  quintVariantTag,
+  quintVariantValue,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { describe, expect, it } from "vitest";
-
+import { wizardSpellcasting } from "./battle-runtime.test-support.ts";
 import {
-  movementFill,
-  requireCombatant,
-  requireHole,
-  requireResultHole,
-} from "./unit-profile-admission-creature-fixture.test-support.ts";
+  afterCast,
+  begun,
+  begunCommand,
+  casterConcentrates,
+  castLevelsOffered,
+  CREATURE_IDS,
+  creatureOf,
+  quintSaveRoll,
+  type Creature,
+  type ZonePlay,
+} from "./movable-zone-play.test-support.ts";
+import {
+  afterDodge,
+  afterMovement,
+  afterReport,
+  afterSavingThrow,
+  afterTurns,
+  areaDurations,
+  dodgeAct,
+  movementOffer,
+  obscuredAreas,
+  offeredReports,
+  quintCreature,
+  quintLevels,
+  quintObscurement,
+  quintReport,
+  quintReports,
+  quintTrigger,
+  savingThrowQuestion,
+  TOO_LITTLE_MOVEMENT,
+  unexpectedQuestion,
+  type AreaTrigger,
+  type MovementOffer,
+  type SavingThrowQuestion,
+} from "./standing-area-play.test-support.ts";
+import {
+  blurUnitId,
+  sleetStormUnitId,
+} from "./unit-profile-admission-catalog.test-support.ts";
+import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   maybeSpellAct,
-  singleTargetSavingThrowOutcomeFill,
   sleetStormAreaFill,
-  persistentAreaSaveCompositeSaveAct,
-  spellAct,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
-import {
-  battleObscurementZones,
-  endTurn,
-  type BattleHole,
-  type BattleResolutionResult,
-  type BattleRuntimeSession,
-  type BattleState,
-  type BattleSubject,
-} from "./index.ts";
-import {
-  sleetStormAreaId,
-  sleetStormUnitId,
-  spellCasterId,
-  spellTargetId,
-} from "./unit-profile-admission-catalog.test-support.ts";
-import type { PersistentAreaSaveCompositeEffect } from "./battle-reducer/persistent-spatial-spell-procedures.ts";
 
-const sleetStormMovementSpentFeet = 15;
-const syntheticTargetConcentrationSpellId =
-  "synthetic_sleet_storm_mbt_concentration_fixture";
-
-type SleetStormTurnRole = "caster" | "target";
-type SleetStormHole = "EntrySavingThrowOutcome" | "StartTurnSavingThrowOutcome";
-type SleetStormLastResult =
-  | "init"
-  | "needsHoles"
-  | "resolved"
-  | "prone"
-  | "saved"
-  | "moved"
-  | "reset";
-const SLEET_STORM_LAST_RESULT_BY_SCENARIO_OUTCOME_TAG = {
-  Init: "init",
-  NeedsHoles: "needsHoles",
-  Resolved: "resolved",
-  Prone: "prone",
-  Saved: "saved",
-  Moved: "moved",
-  Reset: "reset",
-} as const satisfies Readonly<Record<string, SleetStormLastResult>>;
-
-type SleetStormAreaHazardState = {
-  readonly currentTurnRole: SleetStormTurnRole;
-  readonly actionAvailable: boolean;
-  readonly spellAvailable: boolean;
-  readonly hazardActive: boolean;
-  readonly casterConcentrating: boolean;
-  readonly targetConcentrating: boolean;
-  readonly targetProne: boolean;
-  readonly savedThisTurn: boolean;
-  readonly movementSpentFeet: number;
-  readonly heavilyObscured: boolean;
-  readonly holes: readonly SleetStormHole[];
-  readonly lastResult: SleetStormLastResult;
-};
-
-type SleetStormRuntimeState = {
-  readonly battle: BattleRuntimeSession;
-  readonly currentTurnRole: SleetStormTurnRole;
-  readonly holes: readonly BattleHole[];
-  readonly lastResult: SleetStormLastResult;
-};
-
-const driverSchema = {
-  init: {},
-  doCastSleetStorm: {},
-  doEndCasterTurn: {},
-  doSupplyEntryTriggerFact: {},
-  doSupplyStartTurnTriggerFact: {},
-  doFillEntrySaveFailure: {},
-  doFillEntrySaveSuccess: {},
-  doFillStartTurnSaveFailure: {},
-  doFillStartTurnSaveSuccess: {},
-  doMoveWithDifficultTerrain: {},
-  doEndTargetTurn: {},
-  step: {},
+const MAX_STEPS = 24;
+const TIMEOUT = { timeout: MBT_TEST_TIMEOUT_MS };
+const SLOT_LEVELS = [2, 3, 4, 9] as const;
+const BLUR_SLOT = { spellLevel: 2, count: 3 } as const;
+const CREATURES = ["caster", "first", "second"] as const;
+/** spells.md:5033: "a 40-foot-tall, 20-foot-radius Cylinder", "Heavily Obscured". */
+const STORM_AREA = {
+  obscurement: "heavilyObscured",
+  kind: "pointOriginCylinder",
+  radiusFeet: 20,
+  heightFeet: 40,
 } as const;
 
-function createSleetStormAreaHazardDriver() {
+const driverSchema = {
+  init: { calm: mbtPickSchemas.bool },
+  doCast: { slotLevel: mbtPickSchemas.int },
+  doCastBlur: {},
+  doDodge: {},
+  doReport: { report: mbtPickSchemas.unknown },
+  doAnswerSavingThrow: { succeeded: mbtPickSchemas.bool },
+  doMove: {
+    areaFeet: mbtPickSchemas.int,
+    openFeet: mbtPickSchemas.int,
+    crawls: mbtPickSchemas.bool,
+  },
+  doStandUp: {},
+  doEndConcentration: {},
+  doEndTurn: {},
+} as const;
+
+function createSleetStormDriver() {
   return defineDriver(driverSchema, () => {
-    let state = initialRuntimeState();
+    let play: ZonePlay | undefined;
+    const current = () => {
+      if (play === undefined) throw new Error("Expected an opened battle.");
+      return play;
+    };
     return {
       init: () => {
-        state = initialRuntimeState();
+        play = openedBattle();
       },
-      doCastSleetStorm: () => {
-        state = castSleetStorm(state);
+      doCast: ({ slotLevel }) => {
+        play = afterSleetStorm(current(), slotLevel);
       },
-      doEndCasterTurn: () => {
-        state = endCasterTurn(state);
+      doCastBlur: () => {
+        play = afterBlur(current());
       },
-      doSupplyEntryTriggerFact: () => {
-        state = supplySleetStormTriggerFact(state, "entersArea");
+      doDodge: () => {
+        play = afterDodge(current());
       },
-      doSupplyStartTurnTriggerFact: () => {
-        state = supplySleetStormTriggerFact(state, "startsTurnInArea");
+      doReport: ({ report }) => {
+        play = afterReport(current(), quintReport(report));
       },
-      doFillEntrySaveFailure: () => {
-        state = fillSleetStormSave(state, "entersArea", false);
+      doAnswerSavingThrow: ({ succeeded }) => {
+        play = afterSavingThrow(current(), succeeded);
       },
-      doFillEntrySaveSuccess: () => {
-        state = fillSleetStormSave(state, "entersArea", true);
+      doMove: ({ areaFeet, openFeet, crawls }) => {
+        play = afterStormMovement(current(), areaFeet, openFeet, crawls);
       },
-      doFillStartTurnSaveFailure: () => {
-        state = fillSleetStormSave(state, "startsTurnInArea", false);
+      doStandUp: () => {
+        play = begunCommand(current(), "standFromProne");
       },
-      doFillStartTurnSaveSuccess: () => {
-        state = fillSleetStormSave(state, "startsTurnInArea", true);
+      doEndConcentration: () => {
+        play = begunCommand(current(), "endConcentration");
       },
-      doMoveWithDifficultTerrain: () => {
-        state = moveWithDifficultTerrain(state);
+      doEndTurn: () => {
+        play = begunCommand(current(), "endTurn");
       },
-      doEndTargetTurn: () => {
-        state = endTargetTurn(state);
-      },
-      step: () => {},
-      getState: () => sleetStormProjection(state),
+      getState: () => projection(current()),
     };
   });
 }
 
-const sleetStormStateCheck = stateCheck(
-  normalizeSleetStormQuintState,
-  compareSleetStormStates,
-);
+const openedBattle = (): ZonePlay => ({
+  battle: openedPlay(
+    spellBattle({
+      preparedSpells: [spellRecord(sleetStormUnitId)],
+      spellSlots: SLOT_LEVELS.map((spellLevel) => ({ spellLevel, count: 1 })),
+      targetSpellcasting: wizardSpellcasting({
+        preparedSpells: [spellRecord(blurUnitId)],
+        spellSlots: [BLUR_SLOT],
+      }),
+      extraTargetIds: [CREATURE_IDS.second],
+    }),
+  ),
+  refusal: null,
+});
 
-describe("Sleet Storm area hazard MBT parity", () => {
-  it("uses caller-supplied area facts for casting, Difficult Terrain, and obscurement", () => {
-    const cast = castSleetStorm(initialRuntimeState());
-    const targetTurn = endCasterTurn(cast);
-    const moved = moveWithDifficultTerrain(targetTurn);
+const afterSleetStorm = (play: ZonePlay, slotLevel: number) =>
+  afterCast(play, sleetStormUnitId, slotLevel, sleetStormAreaFill);
 
-    expect(sleetStormProjection(cast)).toMatchObject({
-      hazardActive: true,
-      casterConcentrating: true,
-      heavilyObscured: true,
-      actionAvailable: false,
-    });
-    expect(sleetStormProjection(moved)).toMatchObject({
-      hazardActive: true,
-      movementSpentFeet: sleetStormMovementSpentFeet,
-      lastResult: "moved",
-    });
+const blurAct = ({ battle }: ZonePlay) =>
+  maybeSpellAct({
+    session: battle.session,
+    spellId: blurUnitId,
+    slotLevel: BLUR_SLOT.spellLevel,
   });
 
-  it("applies Prone and breaks target Concentration on a failed entry save", () => {
-    const cast = castSleetStorm(initialRuntimeState());
-    const targetTurn = endCasterTurn(cast);
-    const supplied = supplySleetStormTriggerFact(targetTurn, "entersArea");
-    const failed = fillSleetStormSave(supplied, "entersArea", false);
+const afterBlur = (play: ZonePlay) => begun(play, blurAct(play), "Blur");
 
-    expect(sleetStormProjection(failed)).toMatchObject({
-      targetProne: true,
-      targetConcentrating: false,
-      savedThisTurn: true,
-      hazardActive: true,
-      lastResult: "prone",
-    });
+const isProne = ({ battle }: ZonePlay, creature: Creature): boolean =>
+  combatantConditions(
+    BATTLE_WITHOUT_AURAS,
+    requireCombatant(battle.session.state, CREATURE_IDS[creature]),
+  ).prone;
+
+/** A Prone creature can only crawl (rules-glossary.md:1187). */
+const afterStormMovement = (
+  play: ZonePlay,
+  areaFeet: number,
+  openFeet: number,
+  crawls: boolean,
+) =>
+  afterMovement(play, {
+    areaFeet,
+    openFeet,
+    crawls,
   });
 
-  it.each([true, false])(
-    "charges the target's crawling cost after an entry save (success: %s)",
-    (succeeded) => {
-      const targetTurn = endCasterTurn(castSleetStorm(initialRuntimeState()));
-      const supplied = supplySleetStormTriggerFact(targetTurn, "entersArea");
-      const saved = fillSleetStormSave(supplied, "entersArea", succeeded);
-      const moved = moveWithDifficultTerrain(saved);
+const acting = ({ battle }: ZonePlay): Creature =>
+  creatureOf(currentActorId(battle.session.state));
 
+type Projection = {
+  readonly prone: readonly Creature[];
+  readonly casterConcentrates: boolean;
+  /** On Blur. */
+  readonly firstConcentrates: boolean;
+  /** The rounds that each storm still lasts. */
+  readonly storms: readonly (number | string)[];
+  readonly obscuredAreas: readonly unknown[];
+  readonly question: SavingThrowQuestion | null;
+  /** Whose turn it is, and what is offered. Null at a question. */
+  readonly turn: {
+    readonly acting: Creature;
+    readonly castLevels: readonly number[];
+    readonly blur: boolean;
+    readonly dodge: boolean;
+    readonly standUp: boolean;
+    readonly reports: readonly string[];
+    readonly movement: MovementOffer;
+  } | null;
+  readonly refusal: ZonePlay["refusal"];
+};
+
+function projection(play: ZonePlay): Projection {
+  const question = askedQuestion(play);
+  return {
+    prone: CREATURES.filter((creature) => isProne(play, creature)),
+    casterConcentrates: casterConcentrates(play),
+    firstConcentrates:
+      requireCombatant(play.battle.session.state, CREATURE_IDS.first)
+        .concentration !== null,
+    storms: areaDurations(play, "persistentAreaSaveComposite"),
+    obscuredAreas: obscuredAreas(play),
+    question,
+    turn:
+      question === null
+        ? {
+            acting: acting(play),
+            castLevels: castLevelsOffered(play, sleetStormUnitId, SLOT_LEVELS),
+            blur: blurAct(play) !== undefined,
+            dodge: dodgeAct(play) !== undefined,
+            standUp: commandAct(play.battle, "standFromProne") !== undefined,
+            reports: offeredReports(play),
+            movement: movementOffer(play),
+          }
+        : null,
+    refusal: play.refusal,
+  };
+}
+
+function askedQuestion({ battle }: ZonePlay): SavingThrowQuestion | null {
+  if (battle.pending === null) return null;
+  const hole = onlyHole(battle);
+  if (hole.kind !== "savingThrowOutcome") throw unexpectedQuestion(hole);
+  return savingThrowQuestion(hole);
+}
+
+function quintProjection(raw: unknown): Projection {
+  const state = quintStateRecord(raw);
+  const obscurement = quintObscurement(state);
+  const battle = quintRecordField(state, "qBattle");
+  const storm = quintField(battle, "storm");
+  const falls = quintVariantTag(storm) !== "NoSleetStorm";
+  const question = quintQuestion(quintField(battle, "question"));
+  const leftFeet = numberFromQuintInt(state["qMovementLeft"], "qMovementLeft");
+  const prone = quintSet(battle["prone"], "prone").map(quintCreature);
+  return {
+    prone: CREATURES.filter((creature) => prone.includes(creature)),
+    casterConcentrates: falls,
+    firstConcentrates: booleanField(battle, "firstConcentrates"),
+    storms: falls
+      ? [
+          numberFromQuintInt(
+            quintStateRecord(quintVariantValue(storm, "SleetStormFalls"))[
+              "durationTicks"
+            ],
+            "durationTicks",
+          ),
+        ]
+      : [],
+    obscuredAreas:
+      obscurement === "unobscured" ? [] : [{ ...STORM_AREA, obscurement }],
+    question,
+    turn:
+      question === null
+        ? {
+            acting: quintCreature(quintRecordField(battle, "turn")["acting"]),
+            castLevels: quintLevels(state["qCastLevels"]),
+            blur: booleanField(state, "qCanCastBlur"),
+            dodge: booleanField(state, "qCanDodge"),
+            standUp: booleanField(state, "qCanStandUp"),
+            reports: quintReports(state["qSavesDue"]),
+            movement: { leftFeet, asksForAreaTerrain: leftFeet > 0 && falls },
+          }
+        : null,
+    refusal: booleanField(state, "qRefusedMove") ? TOO_LITTLE_MOVEMENT : null,
+  };
+}
+
+function quintQuestion(raw: unknown): SavingThrowQuestion | null {
+  const tag = quintVariantTag(raw, "question");
+  if (tag === "NoSleetStormQuestion") return null;
+  const asked = quintStateRecord(
+    quintVariantValue(raw, "SleetStormSaveQuestion"),
+  );
+  return {
+    kind: "savingThrow",
+    creature: quintCreature(asked["creature"]),
+    trigger: quintTrigger(asked["trigger"]),
+    ability: quintVariantMappedValue(
+      asked["ability"],
+      "ability",
+      { SleetStormDexteritySave: "dex" },
+      "saving throw ability",
+    ),
+    dc: numberFromQuintInt(asked["dc"], "dc"),
+    roll: quintSaveRoll(asked["roll"]),
+  };
+}
+
+const saved = (
+  play: ZonePlay,
+  creature: Creature,
+  trigger: AreaTrigger,
+  succeeded: boolean,
+) => afterSavingThrow(afterReport(play, { creature, trigger }), succeeded);
+
+/** The storm on the caster's second turn, over a creature with Blur. */
+const stormOverBlur = () =>
+  afterSleetStorm(afterTurns(afterBlur(afterTurns(openedBattle(), 1)), 2), 3);
+
+describe("Sleet Storm area hazard MBT parity", TIMEOUT, () => {
+  // spells.md:5035: "or have the Prone condition and lose Concentration".
+  it.each([
+    [
+      "the caster",
+      () =>
+        saved(afterSleetStorm(openedBattle(), 3), "caster", "enters", false),
+      { prone: ["caster"], casterConcentrates: false, storms: [] },
+    ],
+    [
+      "a creature that concentrates on Blur",
+      () => saved(stormOverBlur(), "first", "enters", false),
+      { prone: ["first"], casterConcentrates: true, firstConcentrates: false },
+    ],
+    [
+      "a creature next to them",
+      () => saved(stormOverBlur(), "second", "enters", false),
+      { prone: ["second"], casterConcentrates: true, firstConcentrates: true },
+    ],
+  ])("takes the footing and the Concentration of %s", (_, failed, expected) => {
+    expect(projection(failed())).toMatchObject(expected);
+  });
+
+  it.each(["caster", "first"] as const)(
+    "leaves the Concentration of %s alone when the save succeeds",
+    (creature) => {
       expect(
-        combatantConditions(
-          BATTLE_WITHOUT_AURAS,
-          requireCombatant(moved.battle.state, spellCasterId),
-        ).prone,
-      ).toBe(false);
-      expect(sleetStormProjection(moved)).toMatchObject({
-        targetProne: !succeeded,
-        movementSpentFeet: succeeded ? 15 : 25,
-        lastResult: "moved",
+        projection(saved(stormOverBlur(), creature, "enters", true)),
+      ).toMatchObject({
+        prone: [],
+        casterConcentrates: true,
+        firstConcentrates: true,
+        storms: [10],
       });
     },
   );
 
-  it("rejects a start-turn save after an entry save consumed the shared turn limit", () => {
-    const cast = castSleetStorm(initialRuntimeState());
-    const targetTurn = endCasterTurn(cast);
-    const supplied = supplySleetStormTriggerFact(targetTurn, "entersArea");
-    const saved = fillSleetStormSave(supplied, "entersArea", true);
-    const duplicateStartTurn = persistentAreaSaveCompositeSaveAct(
-      saved.battle.state,
-      spellTargetId,
-      "startsTurnInArea",
-    );
-
-    expect(
-      resolveBattleSubject({
-        state: saved.battle.state,
-        subject: duplicateStartTurn.subject,
-        fills: [],
-      }),
-    ).toMatchObject({
-      tag: "invalid",
-      reason: "staleSubject",
-      message:
-        "persistent-area save-composite save was already resolved for this target this turn.",
+  // rules-glossary.md:453 and 455.
+  it("ends with its caster's Concentration, or when another begins", () => {
+    const later = afterTurns(afterSleetStorm(openedBattle(), 3), 3);
+    expect(projection(later).storms).toEqual([9]);
+    expect(projection(begunCommand(later, "endConcentration"))).toMatchObject({
+      casterConcentrates: false,
+      storms: [],
+      obscuredAreas: [],
     });
-    expect(sleetStormProjection(saved)).toMatchObject({
-      savedThisTurn: true,
-      lastResult: "saved",
+    expect(projection(afterSleetStorm(later, 4))).toMatchObject({
+      casterConcentrates: true,
+      storms: [10],
+      obscuredAreas: [STORM_AREA],
     });
   });
 
-  it("marks successful start-turn saves and resets Sleet Storm ledgers on the next turn", () => {
-    const cast = castSleetStorm(initialRuntimeState());
-    const targetTurn = endCasterTurn(cast);
-    const supplied = supplySleetStormTriggerFact(
-      targetTurn,
-      "startsTurnInArea",
-    );
-    const saved = fillSleetStormSave(supplied, "startsTurnInArea", true);
-    const reset = endTargetTurn(saved);
+  // spells.md:5035: the caster starts no turn in a storm that it has just cast.
+  it("asks for a save at the start of a turn from the next turn on", () => {
+    const cast = afterSleetStorm(openedBattle(), 3);
+    expect(projection(cast).turn?.reports).toEqual([
+      "caster: enters",
+      "first: enters",
+      "second: enters",
+    ]);
+    expect(projection(afterTurns(cast, 3)).turn?.reports).toEqual([
+      "caster: enters",
+      "caster: startsTurn",
+      "first: enters",
+      "second: enters",
+    ]);
+  });
 
-    expect(sleetStormProjection(saved)).toMatchObject({
-      targetProne: false,
-      targetConcentrating: true,
-      savedThisTurn: true,
-      lastResult: "saved",
+  // rules-glossary.md:754: "until the start of your next turn".
+  it("lets a creature that dodges save with Advantage until its turn", () => {
+    const dodged = afterDodge(
+      afterTurns(afterSleetStorm(openedBattle(), 3), 1),
+    );
+    const rollMode = (turns: number) =>
+      projection(
+        afterReport(afterTurns(dodged, turns), {
+          creature: "first",
+          trigger: "enters",
+        }),
+      ).question?.roll.rollMode;
+    expect([rollMode(0), rollMode(2), rollMode(3)]).toEqual([
+      "advantage",
+      "advantage",
+      "normal",
+    ]);
+  });
+
+  // rules-glossary.md:725, 509 and 1187: a foot of crawling in the storm costs
+  // 3, and one outside it 2. To stand up costs 15 of a Speed of 30.
+  it("makes a Prone creature crawl or stand up", () => {
+    const fallen = saved(
+      afterTurns(afterSleetStorm(openedBattle(), 3), 1),
+      "first",
+      "startsTurn",
+      false,
+    );
+    expect(projection(afterStormMovement(fallen, 5, 5, true))).toMatchObject({
+      prone: ["first"],
+      refusal: null,
+      turn: { standUp: false, movement: { leftFeet: 5 } },
     });
-    expect(sleetStormProjection(reset)).toMatchObject({
-      savedThisTurn: false,
-      lastResult: "reset",
+    expect(projection(afterStormMovement(fallen, 10, 5, true))).toMatchObject({
+      refusal: TOO_LITTLE_MOVEMENT,
+      turn: { standUp: true, movement: { leftFeet: 30 } },
+    });
+    const standing = begunCommand(fallen, "standFromProne");
+    expect(projection(standing)).toMatchObject({
+      prone: [],
+      turn: { standUp: false, movement: { leftFeet: 15 } },
+    });
+    expect(projection(afterStormMovement(standing, 5, 5, false))).toMatchObject(
+      {
+        refusal: null,
+        turn: { movement: { leftFeet: 0 } },
+      },
+    );
+  });
+
+  // spells.md:5031 and playing-the-game.md:877. Too long for a random trace.
+  it("ends after ten rounds", () => {
+    const lastRound = afterTurns(afterSleetStorm(openedBattle(), 3), 27);
+    expect(projection(lastRound)).toMatchObject({
+      storms: [1],
+      casterConcentrates: true,
+    });
+    expect(projection(afterTurns(lastRound, 3))).toMatchObject({
+      storms: [],
+      obscuredAreas: [],
+      casterConcentrates: false,
+      turn: { acting: "caster", reports: [] },
     });
   });
 
-  it("rejects an entry save after a start-turn save consumed the shared turn limit", () => {
-    const cast = castSleetStorm(initialRuntimeState());
-    const targetTurn = endCasterTurn(cast);
-    const supplied = supplySleetStormTriggerFact(
-      targetTurn,
-      "startsTurnInArea",
-    );
-    const saved = fillSleetStormSave(supplied, "startsTurnInArea", true);
-    const duplicateEntry = persistentAreaSaveCompositeSaveAct(
-      saved.battle.state,
-      spellTargetId,
-      "entersArea",
-    );
-
-    expect(
-      resolveBattleSubject({
-        state: saved.battle.state,
-        subject: duplicateEntry.subject,
-        fills: [],
-      }),
-    ).toMatchObject({
-      tag: "invalid",
-      reason: "staleSubject",
-      message:
-        "persistent-area save-composite save was already resolved for this target this turn.",
-    });
-    expect(sleetStormProjection(saved)).toMatchObject({
-      savedThisTurn: true,
-      lastResult: "saved",
-    });
-  });
-
-  it("matches the TS reducer slice against bounded random MBT traces", async () => {
-    await run({
+  it("matches production battles against bounded random MBT traces", async () => {
+    await runMbt({
       spec: mbtSpecPath(
         import.meta.dirname,
         "battle-runtime-sleet-storm-area-hazard.mbt.qnt",
       ),
       init: "init",
       step: "step",
-      driver: createSleetStormAreaHazardDriver(),
-      backend: "typescript",
-      seed: process.env["QUINT_SEED"],
-      nTraces: mbtTraceCount(),
-      maxSteps: focusedMbtMaxSteps(6),
-      stateCheck: sleetStormStateCheck,
+      driver: createSleetStormDriver(),
+      maxSteps: MAX_STEPS,
+      stateCheck: stateCheck(quintProjection, (spec, runtime) => {
+        expect(runtime).toEqual(spec);
+        return true;
+      }),
     });
-  }, 120_000);
+  });
 });
-
-function initialRuntimeState(): SleetStormRuntimeState {
-  const battle = spellBattle({
-    preparedSpells: [spellRecord(sleetStormUnitId)],
-    spellSlots: [{ spellLevel: 3, count: 1 }],
-  });
-  return {
-    battle: battleRuntimeSessionForTest({
-      ...battle,
-      state: stateWithTargetConcentration(battle.state),
-    }),
-    currentTurnRole: "caster",
-    holes: [],
-    lastResult: "init",
-  };
-}
-
-function stateWithTargetConcentration(state: BattleState): BattleState {
-  const target = requireCombatant(state, spellTargetId);
-  const concentrationEffect = {
-    kind: "spellArmorClassBonus",
-    spellCombiningKey: SpellCombiningKeySchema.make("shield_of_faith"),
-    sourceProcedureRef: battleProcedureExecutionRefForTest(
-      String(syntheticTargetConcentrationSpellId),
-    ),
-    sourceCombatantId: spellTargetId,
-    bonus: 1,
-    negatesRepeatedDamageAllocation: false,
-    expiresAt: {
-      kind: "concentration",
-      combatantId: spellTargetId,
-    },
-  } as const;
-  const concentratingState = {
-    ...state,
-    combatants: new Map(state.combatants).set(spellTargetId, {
-      ...target,
-      concentration: {
-        sourceProcedureRef: battleProcedureExecutionRefForTest(
-          String(syntheticTargetConcentrationSpellId),
-        ),
-        effectKind: "spellEffect",
-      },
-    }),
-  };
-  return battleStateWithAllocatedEffectForTest({
-    state: concentratingState,
-    ownerId: spellTargetId,
-    effect: concentrationEffect,
-  });
-}
-
-function castSleetStorm(state: SleetStormRuntimeState): SleetStormRuntimeState {
-  const act = spellAct({
-    session: state.battle,
-    spellId: sleetStormUnitId,
-    slotLevel: 3,
-  });
-  const area = requireHole(act.initialHoles, "spellAreaChoice");
-  const result = requireResolved(
-    resolveBattleSubject({
-      state: state.battle.state,
-      subject: act.subject,
-      fills: [sleetStormAreaFill(area)],
-    }),
-    "Expected Sleet Storm cast to resolve.",
-  );
-  return {
-    ...state,
-    battle: battleRuntimeSessionForTest({
-      ...state.battle,
-      state: result.state,
-    }),
-    currentTurnRole: "caster",
-    holes: [],
-    lastResult: "resolved",
-  };
-}
-
-function endCasterTurn(state: SleetStormRuntimeState): SleetStormRuntimeState {
-  const result = requireResolved(
-    endTurn({ state: state.battle.state, actorId: spellCasterId }),
-    "Expected Sleet Storm caster End Turn to resolve.",
-  );
-  return {
-    ...state,
-    battle: battleRuntimeSessionForTest({
-      ...state.battle,
-      state: result.state,
-    }),
-    currentTurnRole: "target",
-    holes: [],
-    lastResult: "resolved",
-  };
-}
-
-function supplySleetStormTriggerFact(
-  state: SleetStormRuntimeState,
-  trigger: "entersArea" | "startsTurnInArea",
-): SleetStormRuntimeState {
-  const act = persistentAreaSaveCompositeSaveAct(
-    state.battle.state,
-    spellTargetId,
-    trigger,
-  );
-  const result = resolveBattleSubject({
-    state: state.battle.state,
-    subject: act.subject,
-    fills: [],
-  });
-  expect(result).toMatchObject({ tag: "needsHoles" });
-  if (result.tag !== "needsHoles") {
-    throw new Error("Expected Sleet Storm area-hazard save hole.");
-  }
-  return {
-    ...state,
-    holes: battleResolutionHolesForTest(result),
-    lastResult: "needsHoles",
-  };
-}
-
-function fillSleetStormSave(
-  state: SleetStormRuntimeState,
-  trigger: "entersArea" | "startsTurnInArea",
-  succeeded: boolean,
-): SleetStormRuntimeState {
-  const save = requireSleetStormSaveHole(state.holes, trigger);
-  const act = persistentAreaSaveCompositeSaveAct(
-    state.battle.state,
-    spellTargetId,
-    trigger,
-  );
-  const result = requireResolved(
-    resolveBattleSubject({
-      state: state.battle.state,
-      subject: act.subject,
-      fills: [
-        singleTargetSavingThrowOutcomeFill(save, spellTargetId, succeeded),
-      ],
-    }),
-    "Expected Sleet Storm area-hazard save to resolve.",
-  );
-  return {
-    ...state,
-    battle: battleRuntimeSessionForTest({
-      ...state.battle,
-      state: result.state,
-    }),
-    holes: [],
-    lastResult: succeeded ? "saved" : "prone",
-  };
-}
-
-function moveWithDifficultTerrain(
-  state: SleetStormRuntimeState,
-): SleetStormRuntimeState {
-  const hazard = requireCombatant(
-    state.battle.state,
-    spellCasterId,
-  ).activeEffects.find(
-    (effect): effect is PersistentAreaSaveCompositeEffect =>
-      effect.kind === "persistentAreaSaveComposite" &&
-      effect.sourceCombatantId === spellCasterId &&
-      effect.areaId === sleetStormAreaId,
-  );
-  if (hazard === undefined) {
-    throw new Error("Expected active Sleet Storm area hazard.");
-  }
-  const moveSubject: BattleSubject = {
-    tag: "runtimeCommand",
-    actorId: spellTargetId,
-    command: "move",
-  };
-  const moveHole = requireResultHole(
-    resolveBattleSubject({
-      state: state.battle.state,
-      subject: moveSubject,
-      fills: [],
-    }),
-    "movement",
-  );
-  const result = requireResolved(
-    resolveBattleSubject({
-      state: state.battle.state,
-      subject: moveSubject,
-      fills: [
-        movementFill(moveHole, {
-          // SRD 5.2.1 "Crawling": a Prone mover crawls 5 feet of Difficult
-          // Terrain for 15 and 5 open feet for 10, so 25 in all.
-          path: combatantConditions(
-            BATTLE_WITHOUT_AURAS,
-            requireCombatant(state.battle.state, spellTargetId),
-          ).prone
-            ? testMovementPath(
-                {
-                  distanceFeet: 5,
-                  activity: "crawling",
-                  difficultTerrain: "areaDifficultTerrain",
-                },
-                { distanceFeet: 5, activity: "crawling" },
-              )
-            : testMovementPath(
-                { distanceFeet: 5, difficultTerrain: "areaDifficultTerrain" },
-                { distanceFeet: 5 },
-              ),
-          provokedOpportunityAttacks: [],
-          areaDifficultTerrain: {
-            kind: "areaDifficultTerrain",
-            sources: [
-              {
-                kind: "persistentAreaSaveComposite",
-                effectRef: hazard.effectRef,
-                sourceCombatantId: spellCasterId,
-                sourceProcedureRef: hazard.sourceProcedureRef,
-                areaId: sleetStormAreaId,
-              },
-            ],
-          },
-        }),
-      ],
-    }),
-    "Expected Sleet Storm Difficult Terrain movement to resolve.",
-  );
-  return {
-    ...state,
-    battle: battleRuntimeSessionForTest({
-      ...state.battle,
-      state: result.state,
-    }),
-    holes: [],
-    lastResult: "moved",
-  };
-}
-
-function endTargetTurn(state: SleetStormRuntimeState): SleetStormRuntimeState {
-  const result = requireResolved(
-    endTurn({ state: state.battle.state, actorId: spellTargetId }),
-    "Expected Sleet Storm target End Turn to resolve.",
-  );
-  return {
-    ...state,
-    battle: battleRuntimeSessionForTest({
-      ...state.battle,
-      state: result.state,
-    }),
-    currentTurnRole: "caster",
-    holes: [],
-    lastResult: "reset",
-  };
-}
-
-function sleetStormProjection(
-  state: SleetStormRuntimeState,
-): SleetStormAreaHazardState {
-  const caster = requireCombatant(state.battle.state, spellCasterId);
-  const target = requireCombatant(state.battle.state, spellTargetId);
-  const hazard = caster.activeEffects.find(
-    (effect): effect is PersistentAreaSaveCompositeEffect =>
-      effect.kind === "persistentAreaSaveComposite" &&
-      effect.sourceCombatantId === spellCasterId &&
-      effect.areaId === sleetStormAreaId,
-  );
-  const projection = {
-    currentTurnRole: state.currentTurnRole,
-    actionAvailable: canSpendAction(
-      state.battle.state.currentTurnResources,
-      "magic",
-    ),
-    spellAvailable:
-      maybeSpellAct({
-        session: state.battle,
-        spellId: sleetStormUnitId,
-        slotLevel: 3,
-      }) !== undefined,
-    hazardActive: hazard !== undefined,
-    casterConcentrating:
-      hazard !== undefined &&
-      caster.concentration?.sourceProcedureRef === hazard.sourceProcedureRef &&
-      caster.concentration.effectKind === "spellEffect",
-    targetConcentrating:
-      target.concentration?.sourceProcedureRef ===
-        battleProcedureExecutionRefForTest(
-          String(syntheticTargetConcentrationSpellId),
-        ) && target.concentration.effectKind === "spellEffect",
-    targetProne: combatantConditions(BATTLE_WITHOUT_AURAS, target).prone,
-    savedThisTurn: hazard?.savedThisTurn.includes(spellTargetId) ?? false,
-    movementSpentFeet: Number(target.movementSpentFeet),
-    heavilyObscured: battleObscurementZones(state.battle.state).some(
-      (zone) =>
-        zone.kind === "spellObscurementZone" &&
-        hazard !== undefined &&
-        zone.sourceProcedureRef === hazard.sourceProcedureRef &&
-        zone.sourceCombatantId === spellCasterId &&
-        zone.obscurement === "heavilyObscured" &&
-        zone.area.kind === "pointOriginCylinder" &&
-        zone.area.areaId === sleetStormAreaId,
-    ),
-    holes: battleHolesToSleetStormHoles(state.holes),
-    lastResult: state.lastResult,
-  };
-  expect(projection.casterConcentrating).toBe(projection.hazardActive);
-  expect(projection.heavilyObscured).toBe(projection.hazardActive);
-  return projection;
-}
-
-function requireSleetStormSaveHole(
-  holes: readonly BattleHole[],
-  trigger: "entersArea" | "startsTurnInArea",
-): Extract<BattleHole, { readonly kind: "savingThrowOutcome" }> {
-  const hole = holes.find(
-    (
-      candidate,
-    ): candidate is Extract<
-      BattleHole,
-      { readonly kind: "savingThrowOutcome" }
-    > =>
-      candidate.kind === "savingThrowOutcome" &&
-      "persistentAreaSaveComposite" in candidate &&
-      candidate.persistentAreaSaveComposite.trigger === trigger,
-  );
-  if (hole === undefined) {
-    throw new Error(
-      `Expected Sleet Storm ${trigger} Saving Throw outcome hole.`,
-    );
-  }
-  return hole;
-}
-
-function battleHolesToSleetStormHoles(
-  holes: readonly BattleHole[],
-): readonly SleetStormHole[] {
-  return holes
-    .map((hole) => {
-      if (
-        hole.kind === "savingThrowOutcome" &&
-        "persistentAreaSaveComposite" in hole
-      ) {
-        return hole.persistentAreaSaveComposite.trigger === "entersArea"
-          ? "EntrySavingThrowOutcome"
-          : "StartTurnSavingThrowOutcome";
-      }
-      throw new Error(`Unexpected Sleet Storm hole ${hole.kind}.`);
-    })
-    .sort();
-}
-
-function normalizeSleetStormQuintState(
-  raw: unknown,
-): SleetStormAreaHazardState {
-  const state = quintStateRecord(raw);
-  const protocol = decodeWitnessProtocolState({
-    state,
-    protocolField: "qProtocol",
-    noInvalidReason: "",
-    decodeHole: sleetStormHole,
-    compareHoles: (left, right) => left.localeCompare(right),
-  });
-  const scenarioResult = sleetStormLastResult(state["qScenarioOutcome"]);
-  assertWitnessProtocolConsistentWithScenario({
-    label: "Sleet Storm area hazard",
-    scenarioOutcome: scenarioResult,
-    protocol,
-  });
-  return {
-    currentTurnRole: sleetStormTurnRole(state["qCurrentTurnRole"]),
-    actionAvailable: booleanField(state, "qActionAvailable"),
-    spellAvailable: booleanField(state, "qSpellAvailable"),
-    hazardActive: booleanField(state, "qHazardActive"),
-    casterConcentrating: booleanField(state, "qCasterConcentrating"),
-    targetConcentrating: booleanField(state, "qTargetConcentrating"),
-    targetProne: booleanField(state, "qTargetProne"),
-    savedThisTurn: booleanField(state, "qSavedThisTurn"),
-    movementSpentFeet: numberFromQuintInt(
-      state["qMovementSpentFeet"],
-      "qMovementSpentFeet",
-    ),
-    heavilyObscured: booleanField(state, "qHeavilyObscured"),
-    holes: protocol.holes,
-    lastResult: scenarioResult,
-  };
-}
-
-function compareSleetStormStates(
-  quint: SleetStormAreaHazardState,
-  runtime: SleetStormAreaHazardState,
-): boolean {
-  return isDeepStrictEqual(quint, runtime);
-}
-
-function requireResolved(
-  result: BattleResolutionResult,
-  message: string,
-): Extract<BattleResolutionResult, { readonly tag: "resolved" }> {
-  expect(result).toMatchObject({ tag: "resolved" });
-  if (result.tag !== "resolved") {
-    throw new Error(message);
-  }
-  return result;
-}
-
-function sleetStormTurnRole(raw: unknown): SleetStormTurnRole {
-  if (raw === "caster" || raw === "target") return raw;
-  throw new Error(`Unknown Sleet Storm turn role: ${String(raw)}.`);
-}
-
-function sleetStormHole(raw: unknown): SleetStormHole {
-  if (
-    raw === "EntrySavingThrowOutcome" ||
-    raw === "StartTurnSavingThrowOutcome"
-  ) {
-    return raw;
-  }
-  throw new Error(`Unknown Sleet Storm hole: ${String(raw)}.`);
-}
-
-function sleetStormLastResult(raw: unknown): SleetStormLastResult {
-  return quintVariantMappedValue(
-    raw,
-    "qScenarioOutcome",
-    SLEET_STORM_LAST_RESULT_BY_SCENARIO_OUTCOME_TAG,
-    "Sleet Storm result",
-  );
-}

@@ -15,6 +15,7 @@ import { Schema } from "effect";
 import { chatGptToolsForExposure } from "./exposure-tools.ts";
 import {
   ReportedTableFactsSchema,
+  occasionalReportedTableFactOf,
   reportedTableFactOf,
 } from "./reported-table-facts.ts";
 import { shareToolSchemaDefinitions } from "../json-schema-sharing.ts";
@@ -204,16 +205,26 @@ export function chatGptBattleExecutionInputSchema(
       initialSchema,
       reactionSchema,
       reportedTableFactOf(tool),
+      occasionalReportedTableFactOf(tool),
     ),
     description:
       "Copy returned readyCalls arguments when present; otherwise use the current choice or tableFactsRequired arguments and requested facts. Add playSessionId; supply later facts through provide_battle_input.",
   };
 }
 
+function factProperty(
+  fact: ReturnType<typeof reportedTableFactOf>,
+): Readonly<Record<string, unknown>> {
+  return fact === undefined
+    ? {}
+    : { [fact]: generatedRecord(selectionSchema.properties)[fact] };
+}
+
 function battleSelectionInputSchema(
   initialSchema: McpObjectInputSchema | null,
   reactionSchema: ReturnType<typeof battleFillInputSchemaForOperation> | null,
   reportedFact: ReturnType<typeof reportedTableFactOf>,
+  occasionalFact: ReturnType<typeof occasionalReportedTableFactOf>,
 ): McpObjectInputSchema {
   const schema = {
     ...selectionSchema,
@@ -222,13 +233,8 @@ function battleSelectionInputSchema(
       ...(initialSchema === null
         ? {}
         : { actKey: generatedRecord(initialSchema.properties).actKey }),
-      ...(reportedFact === undefined
-        ? {}
-        : {
-            [reportedFact]: generatedRecord(selectionSchema.properties)[
-              reportedFact
-            ],
-          }),
+      ...factProperty(reportedFact),
+      ...factProperty(occasionalFact),
       ...(reactionSchema === null
         ? {}
         : { fill: generatedRecord(reactionSchema.properties).fill }),

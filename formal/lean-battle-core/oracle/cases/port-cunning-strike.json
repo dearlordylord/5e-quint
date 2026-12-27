@@ -1,0 +1,8 @@
+{
+  "about": "A Sneak Attack with a die less, and the target makes a save or is Poisoned. It repeats the save at the end of its turns.",
+  "roster": [
+    {"id": "rogue", "sheet": "rogue5", "init": 25, "with": {"weapon": "shortsword", "weaponUse": "dex", "mastery": true, "content": true, "features": ["sneak-attack", "cunning-strike", "mastery-vex"], "uses": {}}},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 5, "team": "foes"}
+  ],
+  "inputs": ["attack ogre", "d20 15", "dice 1", "end", "end", ["attack ogre", "d20 15 14", "cunning-strike/poison", "dice 1 2 3", "d20 1"], "end", "end", "d20 1", "end", "end", "d20 20", "end"]
+}

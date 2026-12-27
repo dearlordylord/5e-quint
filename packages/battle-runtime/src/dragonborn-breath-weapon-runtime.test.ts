@@ -1,5 +1,8 @@
 import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import {
+  battleProcedureExecutionRefForTest,
+  battleResolutionHolesForTest,
+} from "./battle-runtime.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.attack-action-area-save-damage-replacement
 
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
@@ -152,6 +155,82 @@ describe("Dragonborn Breath Weapon runtime", () => {
       );
     },
   );
+
+  // spells.md, "Resistance": "When the creature takes damage of the chosen
+  // type before the spell ends, the creature reduces the total damage taken by
+  // 1d4." "Ray of Enfeeblement": "it also subtracts 1d8 from all its damage
+  // rolls".
+  test("lowers the damage to an Assassin that fails by the Dragonborn's Ray of Enfeeblement die and the Assassin's Resistance die", () => {
+    const cast = {
+      sourceProcedureRef: battleProcedureExecutionRefForTest("ally-spell"),
+      sourceCombatantId: secondTargetId,
+      expiresAt: { kind: "concentration", combatantId: secondTargetId },
+    } as const;
+    const { state: base } = breathWeaponBattle({
+      statBlockTarget: mediumAssassin,
+    });
+    const state = battleStateWithAllocatedEffectForTest({
+      state: battleStateWithAllocatedEffectForTest({
+        state: base,
+        ownerId: spellCasterId,
+        effect: {
+          ...cast,
+          kind: "sourceDamageRollPenalty",
+          amount: { dice: 1, dieSize: 8 },
+        },
+      }),
+      ownerId: goblinId,
+      effect: {
+        ...cast,
+        kind: "spellDamageReduction",
+        amount: { dice: 1, dieSize: 4 },
+        damageType: "fire",
+        usedThisTurn: false,
+      },
+    });
+    const act = breathWeaponAct(state);
+    const resolve = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({ state, subject: act.subject, fills });
+    const asked = (fills: readonly BattleFill[]) => {
+      const result = resolve(fills);
+      if (result.tag !== "needsHoles") throw new Error(result.tag);
+      return requireHole(battleResolutionHolesForTest(result), "rolledDice");
+    };
+    const save = breathWeaponSavingThrowFill(
+      requireHole(act.initialHoles, "savingThrowOutcome"),
+      [{ targetId: goblinId, succeeded: false, withoutRoll: true }],
+      [goblinId],
+    );
+    const roll = rolledDiceFill(asked([save]), [5, 5]);
+    const penalty = asked([save, roll]);
+    expect(penalty.label).toBe("Source damage roll penalty (1d8)");
+    const ray = rolledDiceFill(penalty, [4]);
+    const reduction = asked([save, roll, ray]);
+    expect(reduction.label).toBe("Resistance damage reduction (1d4)");
+    expect(
+      resolve([save, roll, ray, rolledDiceFill(reduction, [5])]),
+    ).toMatchObject({
+      tag: "invalid",
+      message: "A die that lowers the damage doesn't match its question.",
+    });
+
+    // 10 less 4 is 6, halved by Evasion to 3, less 2.
+    const resolved = resolvedState(
+      resolve([save, roll, ray, rolledDiceFill(reduction, [2])]),
+    );
+    expect(currentHp(state, goblinId) - currentHp(resolved, goblinId)).toBe(1);
+    // A breath that catches nobody deals no damage, so no die lowers it.
+    const missesAll = breathWeaponSavingThrowFill(
+      requireHole(act.initialHoles, "savingThrowOutcome"),
+      [],
+      [],
+    );
+    expect(resolve([missesAll])).toMatchObject({ tag: "resolved" });
+    expect(resolve([missesAll, ray])).toMatchObject({
+      tag: "invalid",
+      message: "No target took the triggering damage.",
+    });
+  });
 
   test("positive unit-feature damage requests a repeat save and applies its outcome", () => {
     const session = breathWeaponBattle({ includeDamageRepeatSave: true });

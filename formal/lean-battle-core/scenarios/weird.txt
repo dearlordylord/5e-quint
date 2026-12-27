@@ -1,0 +1,22 @@
+grant 1 srd-weird.wis
+grant 2 srd-fire-giant
+grant 3 srd-ogre
+end
+end
+end
+srd-weird.wis 2 3
+dice 20
+d20 1
+d20 20
+end
+end
+end
+end
+d20 2
+dice 10
+end
+end
+end
+end
+d20 20
+end

@@ -33,7 +33,7 @@ export function boundPersistentAreaSaveConditionEffect(
   effect: EffectOf<"persistentAreaSaveCondition">,
 ): BoundPersistentAreaSaveConditionEffect | undefined {
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "persistentAreaSaveCondition"
+  return facts.procedure === "persistentAreaSaveCondition"
     ? { ...effect, save: { ability: facts.ability, dc: facts.dc } }
     : undefined;
 }
@@ -52,7 +52,7 @@ export function boundPersistentAreaSaveConditionEscapeEffect(
   effect: EffectOf<"persistentAreaSaveConditionEscape">,
 ): BoundPersistentAreaSaveConditionEscapeEffect | undefined {
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "persistentAreaSaveConditionEscape"
+  return facts.procedure === "persistentAreaSaveConditionEscape"
     ? {
         ...effect,
         sideFeet: facts.targeting.sideFeet,
@@ -76,7 +76,7 @@ export function boundPersistentAreaSaveCompositeEffect(
   effect: EffectOf<"persistentAreaSaveComposite">,
 ): BoundPersistentAreaSaveCompositeEffect | undefined {
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "persistentAreaSaveComposite"
+  return facts.procedure === "persistentAreaSaveComposite"
     ? {
         ...effect,
         hazard: facts.hazard,
@@ -98,7 +98,7 @@ export function boundAreaMovementDistanceDamageEffect(
   effect: EffectOf<"areaMovementDistanceDamage">,
 ): BoundAreaMovementDistanceDamageEffect | undefined {
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "areaMovementDistanceDamage"
+  return facts.procedure === "areaMovementDistanceDamage"
     ? {
         ...effect,
         damage: facts.damage,
@@ -131,7 +131,7 @@ export function boundDirectionalPersistentAreaEffect(
   )
     return undefined;
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "directionalPersistentArea"
+  return facts.procedure === "directionalPersistentArea"
     ? {
         ...effect,
         line: facts.targeting,
@@ -149,7 +149,7 @@ export function persistentAreaTraitRadiusFeet(
   | PersistentAreaTraitSpellProcedureExecution["targeting"]["radiusFeet"]
   | undefined {
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "persistentAreaTrait"
+  return facts.procedure === "persistentAreaTrait"
     ? facts.targeting.radiusFeet
     : undefined;
 }
@@ -161,7 +161,7 @@ export function magicalDarknessPointOriginRadiusFeet(
   | MagicalDarknessPointOriginSpellProcedureExecution["targeting"]["radiusFeet"]
   | undefined {
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "magicalDarknessPointOrigin"
+  return facts.procedure === "magicalDarknessPointOrigin"
     ? facts.targeting.radiusFeet
     : undefined;
 }
@@ -173,7 +173,7 @@ export function magicSuppressionEmanationRadiusFeet(
   | MagicSuppressionEmanationSpellProcedureExecution["targeting"]["radiusFeet"]
   | undefined {
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "magicSuppressionEmanation"
+  return facts.procedure === "magicSuppressionEmanation"
     ? facts.targeting.radiusFeet
     : undefined;
 }

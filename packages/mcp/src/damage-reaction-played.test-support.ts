@@ -50,6 +50,7 @@ export const PlayedSchema = Schema.Struct({
             Schema.Struct({
               combatantId: Schema.String,
               hp: Schema.Number,
+              conditions: Schema.Array(Schema.String),
               reactionAvailable: Schema.Boolean,
               movement: Schema.Struct({ speedFeet: Schema.Number }),
               awayFromBattlefield: Schema.optionalKey(Schema.String),
@@ -73,6 +74,7 @@ export const PlayedSchema = Schema.Struct({
         Schema.Struct({
           tag: Schema.String,
           message: Schema.optionalKey(Schema.String),
+          shovePushes: Schema.optionalKey(Schema.Array(JsonSchema)),
         }),
       ),
     }),

@@ -1,0 +1,26 @@
+ok awaiting=command round=1 actor=0 creatures=12/0/alive,10/0/alive,68/0/alive,68/0/alive
+ok awaiting=command round=1 actor=0 creatures=12/0/alive,10/0/alive,68/0/alive,68/0/alive
+rejected barred
+ok awaiting=command round=1 actor=0 creatures=12/0/alive,10/0/alive,68/0/alive,68/0/alive
+ok awaiting=attack-roll:0>3:advantage round=1 actor=0 creatures=12/0/alive,10/0/alive,68/0/alive,68/0/alive
+ok awaiting=reaction:srd-barbarian-frenzy:0 round=1 actor=0 creatures=12/0/alive,10/0/alive,68/0/alive,68/0/alive
+ok awaiting=damage-roll:3:1d6+2d6 round=1 actor=0 creatures=12/0/alive,10/0/alive,68/0/alive,68/0/alive
+ok awaiting=command round=1 actor=0 creatures=12/0/alive,10/0/alive,68/0/alive,60/0/alive
+ok awaiting=command round=1 actor=3 creatures=12/0/alive,10/0/alive,68/0/alive,60/0/alive
+ok awaiting=attack-roll:3>0:advantage round=1 actor=3 creatures=12/0/alive,10/0/alive,68/0/alive,60/0/alive
+ok awaiting=damage-roll:0:2d8 round=1 actor=3 creatures=12/0/alive,10/0/alive,68/0/alive,60/0/alive
+ok awaiting=reaction:srd-barbarian-retaliation:0 round=1 actor=3 creatures=9/0/alive,10/0/alive,68/0/alive,60/0/alive
+ok awaiting=attack-roll:0>3:advantage round=1 actor=3 creatures=9/0/alive,10/0/alive,68/0/alive,60/0/alive
+ok awaiting=damage-roll:3:1d6 round=1 actor=3 creatures=9/0/alive,10/0/alive,68/0/alive,60/0/alive
+ok awaiting=command round=1 actor=3 creatures=9/0/alive,10/0/alive,68/0/alive,54/0/alive
+ok awaiting=command round=1 actor=2 creatures=9/0/alive,10/0/alive,68/0/alive,54/0/alive
+ok awaiting=command round=1 actor=1 creatures=9/0/alive,10/0/alive,68/0/alive,54/0/alive
+ok awaiting=command round=1 actor=1 creatures=9/0/alive,10/0/alive,68/0/alive,54/0/alive,1/0/alive
+ok awaiting=command round=1 actor=4 creatures=9/0/alive,10/0/alive,68/0/alive,54/0/alive,1/0/alive
+rejected barred
+ok awaiting=command round=2 actor=0 creatures=9/0/alive,10/0/alive,68/0/alive,54/0/alive,1/0/alive
+ok awaiting=command round=2 actor=0 creatures=9/0/alive,10/0/alive,68/0/alive,54/0/alive,1/0/alive
+ok awaiting=attack-roll:0>3:advantage round=2 actor=0 creatures=9/0/alive,10/0/alive,68/0/alive,54/0/alive,1/0/alive
+ok awaiting=command round=2 actor=0 creatures=9/0/alive,10/0/alive,68/0/alive,54/0/alive,1/0/alive
+rejected feature-unavailable
+ok awaiting=command round=2 actor=3 creatures=9/0/alive,10/0/alive,68/0/alive,54/0/alive,1/0/alive

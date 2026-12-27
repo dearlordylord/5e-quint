@@ -1,6 +1,7 @@
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import { wizardLevelPathScenario } from "../../character-creation-runtime/src/wizard-level-path-scenario.test-support.ts";
+import { forcedMovement } from "./push-answers.test-support.ts";
 import {
   FIREBALL_AREA,
   THUNDERWAVE_AREA,
@@ -28,7 +29,6 @@ import {
   type Answer,
   BARBARIAN,
   CASTER,
-  FIGHTER,
   type Json,
   OGRE,
   SATYR,
@@ -110,10 +110,8 @@ describe.each(SURFACES)(
             [walksAwayFrom(OGRE)],
           );
           const hit = await table.react(provoked, "opportunityAttack", [
-            attacksFrom(BARBARIAN, 5),
             hits,
             rollsTwos,
-            declines,
           ]);
           const ended = await table.react(hit, "retaliationAttack", [
             attacksFrom(OGRE, 10),
@@ -161,28 +159,25 @@ const declinesInspiration: Answer = (hole) =>
     ? { value: "decline" }
     : undefined;
 
+const PushedHoleSchema = Schema.Struct({
+  pushRequest: Schema.Record(Schema.String, Schema.Unknown),
+});
+
 /** Tactical Master gives the Longsword the Push property for this attack. */
 const pushesWithLongsword: readonly Answer[] = [
-  attacksFrom(BARBARIAN, 5, (hole) => [
-    {
-      kind: "weaponMasteryPushDisposition",
-      attackerId: FIGHTER,
-      targetId: BARBARIAN,
-      ...Schema.decodeUnknownSync(
-        Schema.Struct({
-          attack: Schema.Struct({
-            selection: Schema.Record(Schema.String, Schema.Unknown),
-          }),
-        }),
-      )(hole).attack.selection,
-      disposition: pushed(10),
-    },
-  ]),
+  attacksFrom(BARBARIAN, 5),
   (hole) =>
     hole.label === "Tactical Master mastery replacement"
       ? { value: "push" }
       : undefined,
   (hole) => (hole.label === "Use Push" ? { value: "use" } : undefined),
+  (hole) =>
+    Schema.is(PushedHoleSchema)(hole)
+      ? {
+          value: hole.pushRequest.targetId,
+          spatialFacts: [forcedMovement(hole.pushRequest, pushed(10))],
+        }
+      : undefined,
   hits,
   keepsListedOrder,
   rollsTwos,
@@ -197,7 +192,7 @@ describe.each(SURFACES)("a hit that pushes, on the %s surface", (surface) => {
   const satyrKicks = (table: Table, feet: number) =>
     table.act(
       ({ summary }) => summary.includes("with Hooves"),
-      [attacksFrom(BARBARIAN, 5, satyrPushes(feet)), hits, rollsTwos, declines],
+      [attacksFrom(BARBARIAN, 5, satyrPushes(feet)), hits, rollsTwos],
     );
 
   it("offers no Retaliation from 15 feet after the Satyr's Hooves", async () => {
@@ -230,7 +225,6 @@ describe.each(SURFACES)("a hit that pushes, on the %s surface", (surface) => {
         attacksFrom(SATYR, 10),
         hits,
         rollsTwos,
-        declines,
       ]);
       expect(reactionIsAvailable(struck, BARBARIAN)).toBe(false);
       await table.endTurn();

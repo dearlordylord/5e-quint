@@ -1,3 +1,4 @@
+import { damageSourceFactsAsAsked } from "../../battle-runtime/src/damage-source-facts.test-support.ts";
 import { isConditionActiveEffectEndingBy } from "../../battle-runtime/src/active-effect/condition-ledger.ts";
 import { POINT_IN_PLAIN_VIEW } from "../../battle-runtime/src/call-lightning.test-support.ts";
 import { battleAreaId } from "../../battle-runtime/src/identity.ts";
@@ -28,14 +29,13 @@ import {
   goblinId,
   interruptDecisionFill,
   monkDeflectAttacksFocusResource,
+  pushedTargetFill,
   reactionModifierChoice,
   reactionModifierReductionRollFill,
   reactionModifierUnitRefWithProfile,
-  requireCharacterSpellProcedureRefForTest,
   requireHole,
   savingThrowOutcomeFill,
   skeletonId,
-  spellSlotInvocationRef,
   startBattleSessionRight,
   statBlockCreatureInit,
   targetFill,
@@ -565,6 +565,12 @@ describe("canonical Play Session continuation codec", () => {
           triggeredUseDecisionFill(
             requireHole(resolve(prefix), "triggeredUseDecision"),
             "use",
+          ),
+        );
+        prefix.push(
+          pushedTargetFill(
+            requireHole(resolve(prefix), "targetChoice"),
+            pushDisposition,
           ),
         );
       }
@@ -1344,23 +1350,18 @@ describe("canonical Play Session continuation codec", () => {
       findHole(attack.initialHoles, "targetChoice"),
       wizardId,
     );
-    const hellishRebuke = requireCharacterSpellProcedureRefForTest(
-      session,
-      wizardId,
-      spellSlotInvocationRef("hellish_rebuke", 2, "saveGatedDamage"),
-    );
     fill({
       ...targetChoice,
       spatialFacts: [
         ...(targetChoice.spatialFacts ?? []),
-        {
-          kind: "damageSourceWithinReactionRange",
-          reactorId: wizardId,
-          damageSourceId: fighterId,
-          sourceProcedureRef: hellishRebuke,
-          rangeFeet: movementFeet(60),
-          reactorCanSeeSource: true,
-        },
+        ...damageSourceFactsAsAsked(
+          findHole(attack.initialHoles, "targetChoice"),
+          {
+            nearSourceId: fighterId,
+            reactorIds: [wizardId],
+            reactorSeesSource: true,
+          },
+        ),
       ],
     });
     fill(

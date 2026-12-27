@@ -1,0 +1,35 @@
+grant 0 srd-bless
+grant 1 srd-bless
+grant 0 srd-dispel-magic.int
+grant 1 srd-shield-of-faith
+grant 2 srd-ogre
+srd-bless 0
+end
+end
+end
+srd-bless 0
+end
+attack 2
+d20 10 +3
+dice 1
+end
+end
+attack 1
+d20 14
+dice 2
+d20 1
+end
+end
+attack 2
+d20 10 +3
+dice 1
+end
+end
+end
+srd-shield-of-faith 0
+end
+srd-dispel-magic.int 0
+end
+end
+attack 0
+d20 5

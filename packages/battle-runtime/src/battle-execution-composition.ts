@@ -30,6 +30,7 @@ import {
   resolveAdmittedBattleSubject as resolveAdmittedBattleSubjectWithRegistry,
   resolveBattleInterrupt as resolveBattleInterruptWithRegistry,
   resolveAdmittedReplayContinuationSubject,
+  resolveContinuedSubjectCompletion,
 } from "./battle-reducer/dispatcher.ts";
 import {
   openCreatureFallsInterruptWindow as openCreatureFallsInterruptWindowStateOnly,
@@ -101,6 +102,23 @@ export function resolveAdmittedBattleSubject(
       ? options.handledInterruptTrigger
       : undefined,
   );
+}
+
+/** Completes a subject that went on by itself, and the Reaction that it was. */
+export function completeContinuedBattleSubject(input: {
+  readonly inputState: BattleState;
+  readonly result: BattleResolutionResult;
+  readonly subject: BattleSubject;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
+}): BattleResolutionResult {
+  const completed = resolveContinuedSubjectCompletion({
+    ...input,
+    executionRegistry: spellProcedureExecutionRegistry(),
+    attackResolvers: BATTLE_ATTACK_ROUTE_RESOLVERS,
+  });
+  return completed === input.result
+    ? completeBattleResolution(completed)
+    : battleResolutionWithExecutionSnapshot(input.inputState, completed);
 }
 
 type BattleInterruptDecisionFill = Extract<
@@ -525,7 +543,7 @@ function snapshotBattleProcedureResolution(
   );
 }
 
-export function completeBattleResolution(
+function completeBattleResolution(
   result: BattleResolutionResult,
 ): BattleResolutionResult {
   if (result.tag !== "resolved") return result;

@@ -33,7 +33,7 @@ import {
   directedMoveTargetsOf,
   type DirectedMoveSaveEffect,
 } from "./directed-move-discovery.ts";
-import { movementHole } from "./movement-holes.ts";
+import { directedMovementHole } from "./movement-holes.ts";
 import {
   parseBattleMovement,
   resolveMovementEffectsAfterMovement,
@@ -161,7 +161,12 @@ function resolveDirectedMoveExecution(
   const [movementFill, ...otherFills] = movementFillsFirst(input.fills);
   if (movementFill === undefined) {
     return needsHolesResult(state, subject, [
-      movementHole(state, subject.actorId),
+      directedMovementHole(
+        state,
+        subject.actorId,
+        subject.directionId,
+        input.battleObserverSenses,
+      ),
     ]);
   }
   /* v8 ignore start -- @preserve -- Malformed fill set: the directed move exposes exactly one Movement hole. */

@@ -25,7 +25,6 @@ import type {
   BattleFill,
   BattleHoleId,
   BattleState,
-  BattleTargetSpatialFact,
   BattleTemporaryHitPointChoiceHole,
   BattleTemporaryHitPointChoiceFill,
 } from "../battle-state-execution.ts";
@@ -33,7 +32,6 @@ import type { CombatantId } from "../identity.ts";
 import {
   enemyZeroHitPointTemporaryHitPointsProcedures,
   enemyZeroHitPointTemporaryHitPointsAwards,
-  enemyZeroHitPointTemporaryHitPointsTriggerApplies,
 } from "./enemy-zero-hit-point-temporary-hit-points.ts";
 import { damageRelationshipQuestionId } from "./damage-relationship-question-id.ts";
 import {
@@ -44,6 +42,7 @@ import {
   type PreparedBattleHitPointDamage,
 } from "./damage-apply.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-execution.ts";
+import { zeroHpLifecycleIsTerminal } from "./creature-state-leaves.ts";
 import {
   checkSharedDamageDispositions,
   answersSharedDamageDisposition,
@@ -227,7 +226,6 @@ export function damageRelationshipDecisionHole(input: {
   readonly damageEventHoleId: BattleHoleId;
   readonly damageSourceId: CombatantId;
   readonly targets: readonly DamageRelationshipApplication[];
-  readonly spatialFacts: readonly BattleTargetSpatialFact[];
 }): BattleDamageRelationshipDecisionHole | null {
   const projectedTargets = new Map(input.state.combatants);
   const zeroHitPointTransitionTargets = new Set<CombatantId>();
@@ -410,7 +408,6 @@ function currentDamageOccurrenceRelationshipHole(
     damageEventHoleId,
     damageSourceId,
     targets,
-    spatialFacts: application.spatialFacts ?? [],
   });
   return discovered === null
     ? null
@@ -448,8 +445,8 @@ function admittedNonAwardRelationships(
   for (const decision of facts) {
     if (decision.kind === "targetDamagedByCasterOrAlly")
       admitted.push(decision);
-    else if (!decision.targetIsEnemy)
-      admitted.push({ ...decision, targetIsEnemy: false });
+    else if (!decision.qualifies)
+      admitted.push({ ...decision, qualifies: false });
   }
   return admitted;
 }
@@ -532,7 +529,6 @@ function preparedTemporaryHitPointAwards(
     damageSourceId,
     targetId: application.target.combatantId,
     targetReducedToZeroHitPoints: prepared.targetReducedToZeroHitPoints,
-    spatialFacts: application.spatialFacts ?? [],
     relationshipDecisions: facts,
   });
 }
@@ -570,7 +566,7 @@ function admitPreparedDamageReceipts(input: {
       targetId,
       beneficiaryId: award.beneficiaryId,
       procedureRef: award.procedureRef,
-      targetIsEnemy: true,
+      qualifies: true,
       temporaryHitPointReceipt: { tag: "settled", choice: receipt.choice },
     });
   }
@@ -722,13 +718,26 @@ function relationshipHoleKey(damageEventHoleId: BattleHoleId): string {
   return `${String(damageEventHoleId)}:relationships`;
 }
 
-function damageRelationshipQuestions(input: {
+type DamageRelationshipQuestionInput = {
   readonly state: BattleState;
   readonly damageSourceId: CombatantId;
   readonly targetId: CombatantId;
   readonly targetTransitionsToZero: boolean;
-  readonly spatialFacts: readonly BattleTargetSpatialFact[];
-}): readonly BattleDamageRelationshipQuestionFacts[] {
+};
+
+function damageRelationshipQuestions(
+  input: DamageRelationshipQuestionInput,
+): readonly BattleDamageRelationshipQuestionFacts[] {
+  return [
+    ...conditionEndingQuestions(input),
+    ...(input.targetTransitionsToZero ? temporaryHitPointQuestions(input) : []),
+  ];
+}
+
+/** Conditions that end when their source or its ally damages the target. */
+function conditionEndingQuestions(
+  input: DamageRelationshipQuestionInput,
+): readonly BattleDamageRelationshipQuestionFacts[] {
   const questions: BattleDamageRelationshipQuestionFacts[] = [];
   const target = input.state.combatants.get(input.targetId);
   for (const effect of target?.activeEffects ?? []) {
@@ -749,33 +758,38 @@ function damageRelationshipQuestions(input: {
       });
     }
   }
-  for (const beneficiary of input.targetTransitionsToZero
-    ? input.state.combatants.values()
-    : []) {
-    if (!isCharacterBattleCreatureState(beneficiary)) {
+  return questions;
+}
+
+/** Whose Temporary Hit Points turn on this drop to 0 Hit Points. */
+function temporaryHitPointQuestions(
+  input: DamageRelationshipQuestionInput,
+): readonly BattleDamageRelationshipQuestionFacts[] {
+  const questions: BattleDamageRelationshipQuestionFacts[] = [];
+  for (const beneficiary of input.state.combatants.values()) {
+    if (
+      !isCharacterBattleCreatureState(beneficiary) ||
+      beneficiary.combatantId === input.targetId ||
+      zeroHpLifecycleIsTerminal(beneficiary)
+    ) {
       continue;
     }
-    for (const procedure of enemyZeroHitPointTemporaryHitPointsProcedures(
-      beneficiary,
-    )) {
-      const { execution, procedureRef } = procedure;
-      const triggerApplies = enemyZeroHitPointTemporaryHitPointsTriggerApplies({
-        procedureRef,
+    for (const {
+      execution,
+      procedureRef,
+    } of enemyZeroHitPointTemporaryHitPointsProcedures(beneficiary)) {
+      questions.push({
+        kind: "enemyZeroHitPointTemporaryHitPoints",
         beneficiaryId: beneficiary.combatantId,
-        damageSourceId: input.damageSourceId,
         targetId: input.targetId,
-        selfTrigger: execution.temporaryHitPoints.trigger.bySelf,
-        otherWithinFeet: execution.temporaryHitPoints.trigger.byOtherWithinFeet,
-        spatialFacts: input.spatialFacts,
+        procedureRef,
+        ...(beneficiary.combatantId === input.damageSourceId
+          ? {}
+          : {
+              targetWithinFeetOfBeneficiary:
+                execution.temporaryHitPoints.trigger.byOtherWithinFeet,
+            }),
       });
-      if (triggerApplies) {
-        questions.push({
-          kind: "enemyZeroHitPointTemporaryHitPoints",
-          beneficiaryId: beneficiary.combatantId,
-          targetId: input.targetId,
-          procedureRef,
-        });
-      }
     }
   }
   return questions;
@@ -812,7 +826,7 @@ function resolveDecisionAnswers(
       beneficiaryId: question.beneficiaryId,
       targetId: question.targetId,
       procedureRef: question.procedureRef,
-      targetIsEnemy: answer?.answer === true,
+      qualifies: answer?.answer === true,
     };
   });
   const first = decisions[0];

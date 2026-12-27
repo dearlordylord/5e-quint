@@ -36,6 +36,7 @@ import { fillsBelongToSpellCastHoles } from "../fill-hole-protocol.ts";
 import { invalidResult } from "../result-helpers.ts";
 import { resolveSpellActiveEffectCast } from "../spell-active-effect-resolution.ts";
 import { actionSpellCastCandidate } from "../spell-cast-candidate.ts";
+import { spellInvocationEffectiveSpellLevel } from "../spells-effective-level.ts";
 import {
   leveledSpellInvocationOptions,
   spellAdmissionActionCost,
@@ -284,13 +285,10 @@ function resolve(input: SpellProcedureProfileResolveInput<Invocation>) {
 function stateWithTurnEndEtherealPhaseSpell(
   state: BattleState,
   casterId: CombatantId,
-  {
-    expiresAt,
-    phaseRoll,
-    sourceProcedureRef,
-    spellCombiningKey,
-  }: BattleExecutableSpellInvocation<Invocation>,
+  invocation: BattleExecutableSpellInvocation<Invocation>,
 ): BattleState {
+  const { expiresAt, phaseRoll, sourceProcedureRef, spellCombiningKey } =
+    invocation;
   return replaceTargetSpellActiveEffect(
     state,
     casterId,
@@ -302,6 +300,7 @@ function stateWithTurnEndEtherealPhaseSpell(
       sourceProcedureRef,
       sourceCombatantId: casterId,
       phaseRoll,
+      sourceSpellLevel: spellInvocationEffectiveSpellLevel(invocation),
       spellCombiningKey,
       expiresAt,
     },

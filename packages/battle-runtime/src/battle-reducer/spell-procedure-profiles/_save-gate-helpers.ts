@@ -1655,7 +1655,7 @@ function isSaveGatedConditionSiblingShape(phase: SaveGatePhase): boolean {
   );
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- Canonical source for SaveGatedConditionVariant.
+// oxlint-disable-next-line dnd/type-only-unused -- Canonical source for SaveGatedConditionVariant.
 const SAVE_GATED_CONDITION_VARIANTS = [
   "charm",
   "domination",
@@ -4617,7 +4617,7 @@ type SaveGatedAttackEffectInventory = {
   readonly failures: readonly SaveGatedAttackRollAdvantageFailure[];
 };
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- Canonical source for SaveGatedAttackEffectRole.
+// oxlint-disable-next-line dnd/type-only-unused -- Canonical source for SaveGatedAttackEffectRole.
 const SAVE_GATED_ATTACK_EFFECT_ROLES = [
   "attack",
   "suppression",

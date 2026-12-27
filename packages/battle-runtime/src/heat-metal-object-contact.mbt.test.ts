@@ -6,19 +6,14 @@ import { canSpendAction } from "@dnd/shared-algebras/action-economy-algebra";
 import { describe, expect, it } from "vitest";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
@@ -50,6 +45,11 @@ import {
   type BattleResolutionResult,
 } from "./index.ts";
 import type { SpellObjectContactDamageActiveEffect } from "./active-effect/types.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const heatMetalObjectId = battleObjectId("focused-heat-metal-object");
 const heatMetalCastDamage = 7;
@@ -106,7 +106,6 @@ const driverSchema = {
   doEndTargetTurn: {},
   doRepeatContactDamage: {},
   doBreakConcentration: {},
-  step: {},
 } as const;
 
 function createHeatMetalObjectContactDriver() {
@@ -137,7 +136,6 @@ function createHeatMetalObjectContactDriver() {
       doBreakConcentration: () => {
         state = breakHeatMetalConcentration(state);
       },
-      step: () => {},
       getState: () => heatMetalProjection(state),
     };
   });
@@ -197,7 +195,7 @@ describe("Heat Metal object-contact MBT parity", () => {
   it(
     "matches the TS reducer slice against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-heat-metal-object-contact.mbt.qnt",
@@ -205,9 +203,7 @@ describe("Heat Metal object-contact MBT parity", () => {
         init: "init",
         step: "step",
         driver: createHeatMetalObjectContactDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(6),
+        maxSteps: 6,
         stateCheck: heatMetalStateCheck,
       });
     },

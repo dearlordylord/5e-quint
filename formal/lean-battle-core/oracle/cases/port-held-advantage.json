@@ -1,0 +1,9 @@
+{
+ "about": "Advantage of one attack against whoever is held.",
+ "roster": [
+  {"id": "mimic", "sheet": "srd-mimic", "init": 25, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party"},
+  {"id": "rogue", "sheet": "rogue5", "init": 5, "team": "party"}
+ ],
+ "inputs": [["pseudopod fighter", "d20 15", "dice 3 3"], "end", ["escape", "d20 20 3"], "end", "end", ["bite fighter", "d20 3 18", "dice 4 4 3"], "end", ["escape", "d20 20 19"], "end", "end", ["bite fighter", "d20 18", "dice 4 3"], "end"]
+}

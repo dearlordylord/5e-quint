@@ -18,4 +18,10 @@ module unitFeatureBreathWeaponCoreExamples {
       assert(breathWeaponAreaWidthFeet(BreathWeaponLine) == 5),
     }
   }
+
+  // .references/srd-5.2.1/character-origins.md:152: "On a successful save, a
+  // creature takes half as much damage."
+  run test_breath_weapon_halves_ten_damage_on_a_successful_save = {
+    assert(breathWeaponSuccessfulSaveDamage(10) == 5)
+  }
 }

@@ -2,7 +2,7 @@ import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { describe, expect, test } from "vitest";
 import { damageAmount, movementFeet } from "@dnd/shared/types";
-import type { BattleState } from "./battle-runtime.test-support.ts";
+import type { BattleFill, BattleState } from "./battle-runtime.test-support.ts";
 import type { BattleAfterDamageEvent } from "./battle-state-execution.ts";
 import {
   applyCondition,
@@ -473,6 +473,61 @@ describe("battle runtime: reactions, Ready, and sight facts", () => {
         },
       },
     });
+  });
+
+  test("a repeated save counts once when its area lists the creatures in another order", () => {
+    const session = wizardTurnWithReadiedRay("saveFailed");
+    const subject = magicSubject("acid_splash");
+    const save = savingThrowOutcomeFill(
+      requireHole(
+        resolveBattleSubject({ session, subject, fills: [] }),
+        "savingThrowOutcome",
+      ),
+      [skeletonId, wizardId].map((targetId) => ({
+        targetId,
+        succeeded: false,
+        withoutRoll: true as const,
+      })),
+    );
+    if (save.kind !== "savingThrowOutcome" || !("area" in save.value))
+      throw new Error("Expected the saves of an area.");
+    const { area } = save.value;
+    if (area === undefined) throw new Error("Expected the area.");
+    const reordered: BattleFill = {
+      ...save,
+      value: {
+        ...save.value,
+        area: {
+          ...area,
+          affectedTargetIds: [...area.affectedTargetIds].reverse(),
+        },
+      },
+    };
+    expect(reordered).not.toEqual(save);
+
+    let asked = resolveBattleSubject({ session, subject, fills: [save] });
+    while (
+      asked.tag === "needsHoles" &&
+      asked.frontier.kind === "interruptDecision"
+    ) {
+      asked = resolveBattleInterrupt({
+        state: asked.state,
+        fill: interruptDecisionFill(asked.frontier.decisionHole, {
+          kind: "decline",
+          responderId: wizardId,
+        }),
+      });
+    }
+    const damage = damageRollFill(requireHole(asked, "rolledDice"), 4);
+    if (asked.tag !== "needsHoles" || asked.frontier.kind !== "holes")
+      throw new Error("Expected the damage.");
+    const again = resolveBattleSubject({
+      state: asked.state,
+      subject: asked.frontier.replaySubject,
+      fills: [reordered, damage],
+    });
+    // The Wizard held a readied spell, so the damage asks for Concentration.
+    expect(requireHole(again, "concentrationSavingThrow")).toBeDefined();
   });
 
   test("save-failed and after-damage spell procedures open typed reaction windows", () => {

@@ -3,20 +3,20 @@
 import { describe, it } from "vitest";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   createHitPointRestorationOrderingDriver,
-  focusedMbtMaxSteps,
   hitPointRestorationOrderingStateCheck,
-  mbtSpecPath,
-  mbtTraceCount,
-  run,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 describe("Hit Point restoration ordering MBT", () => {
   it(
     "projects healing hole-frontier order and restored-HP lifecycle cleanup",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-hit-point-restoration-ordering.mbt.qnt",
@@ -24,9 +24,7 @@ describe("Hit Point restoration ordering MBT", () => {
         init: "init",
         step: "step",
         driver: createHitPointRestorationOrderingDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(4),
+        maxSteps: 4,
         stateCheck: hitPointRestorationOrderingStateCheck,
       });
     },

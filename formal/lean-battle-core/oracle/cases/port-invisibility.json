@@ -1,0 +1,40 @@
+{
+ "about": "Attacks against the invisible creature have Disadvantage. It ends with a spell, not with the end of a turn.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "invisibility",
+     "burning-hands"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "invisibility wizard",
+  "end",
+  "greatclub wizard",
+  "d20 2 3",
+  "end",
+  [
+   "burning-hands ogre",
+   "dice 1 1 1",
+   "d20 20"
+  ],
+  "end",
+  "greatclub wizard",
+  "d20 2",
+  "end"
+ ]
+}

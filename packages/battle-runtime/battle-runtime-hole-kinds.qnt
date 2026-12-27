@@ -26,6 +26,7 @@ module battleRuntimeHoleKinds {
     | DirectedMoveDirectionChoiceHoleKind
     | DirectionalPersistentAreaDirectionChoiceHoleKind
     | HitPointHealingDistributionHoleKind
+    | HealingPoolTouchHoleKind
     | InterruptDecisionHoleKind
     | ControlledVerticalSuspensionAltitudeChangeHoleKind
     | ControlledVerticalSuspensionInitialRiseHoleKind

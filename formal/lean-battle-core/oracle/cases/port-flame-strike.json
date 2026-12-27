@@ -1,0 +1,9 @@
+{
+  "about": "Two damage types, each halved by itself: 5d6 Fire and 5d6 Radiant. A fire giant takes no Fire.",
+  "roster": [
+    {"id": "cleric", "sheet": "caster-cleric", "init": 25, "with": {"spells": ["flame-strike"], "cantrips": []}},
+    {"id": "giant", "sheet": "srd-ogre", "init": 5},
+    {"id": "fire", "sheet": "srd-fire-giant", "init": 4}
+  ],
+  "inputs": [["flame-strike giant fire", "dice 1 1 1 1 3 1 1 1 1 1", "d20 20", "d20 1"], "end", "end", "end", ["flame-strike/6 giant fire", "dice 1 1 1 1 1 1 2 2 2 2 2 2", "d20 1", "d20 20"]]
+}

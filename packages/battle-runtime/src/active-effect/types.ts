@@ -49,7 +49,6 @@ import type { GlyphStoredSpellRelease } from "../procedure-execution/glyph-store
 import type { StatBlockAttachedSourceAttackLimit } from "@dnd/surface/surface/stat-block-types";
 import type {
   Ability,
-  CreatureSense,
   DamageType,
   DcSource,
   DiceExpr,
@@ -106,6 +105,7 @@ export type {
   TurnAnchoredBattleActiveEffectExpiration,
 } from "./expiration.ts";
 import type { BattleActiveEffectSource, OutlivesSource } from "./source.ts";
+import type { BattleStatBlockRuntimeSense } from "../stat-block-execution-state.ts";
 
 export type AreaSpellEffectHeightenedRepeatSaveRider = null | {
   readonly kind: "heightenedSpellTargetDisadvantage";
@@ -903,6 +903,14 @@ export type BattleActiveEffect = (
         { readonly kind: "duration" }
       >;
     })
+  | (BattleUnitFeatureEffectBase & {
+      /** Divine Sense; it ends early when its owner has the Incapacitated condition. */
+      readonly kind: "paladinDivineSense";
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "duration" }
+      >;
+    })
   | (BattleActiveEffectSource &
       BattleReplayAddressableEffect &
       SpeedModifier & {
@@ -1046,12 +1054,14 @@ export type BattleActiveEffect = (
     })
   | (BattleSpellEffectBase & {
       readonly kind: "persistentAreaSaveConditionEscape";
+      readonly castOn: BattleTurnAnchor;
       readonly areaId: BattleAreaId;
       readonly savedThisTurn: readonly CombatantId[];
       readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
     })
   | (BattleSpellEffectBase & {
       readonly kind: "persistentAreaSaveComposite";
+      readonly castOn: BattleTurnAnchor;
       readonly areaId: BattleAreaId;
       readonly savedThisTurn: readonly CombatantId[];
       readonly expiresAt: Extract<
@@ -1256,6 +1266,8 @@ export type BattleActiveEffect = (
        */
       readonly kind: "turnEndEtherealPhase";
       readonly phaseRoll: TurnEndEtherealPhaseRoll;
+      /** The level it was cast at, which Dispel Magic reads. */
+      readonly sourceSpellLevel: BattleSpellEffectLevel;
       /** The spell that made it: castings of one spell don't combine. */
       readonly spellCombiningKey: SpellCombiningKey;
       readonly expiresAt: Extract<
@@ -1610,7 +1622,7 @@ export type BattleActiveEffect = (
       readonly familiarId: CombatantId;
       readonly canSeeThroughFamiliar: true;
       readonly canHearThroughFamiliar: true;
-      readonly familiarSenses: readonly CreatureSense[];
+      readonly familiarSenses: readonly BattleStatBlockRuntimeSense[];
       readonly expiresAt: Extract<
         BattleActiveEffectExpiration,
         { readonly kind: "startOfTurn" }
@@ -1665,6 +1677,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "opportunityAttackDenied",
   "reactionsDenied",
   "paladinSacredWeapon",
+  "paladinDivineSense",
   "possession",
   "targetingSaveInterdiction",
   "savingThrowRollMode",

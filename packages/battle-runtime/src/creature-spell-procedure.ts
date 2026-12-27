@@ -10,6 +10,7 @@
 import type { ElapsedTimeTicks } from "@dnd/shared/elapsed-time";
 import type {
   RepeatSpatialMeleeSpellAttackProxyLiveSpellProcedureExecution,
+  RepositionMovableLightManifestationSpellProcedureExecution,
   SpellSiphoningAttackLiveProcedureExecution,
 } from "./procedure-execution/spell-procedure-execution.ts";
 import { Match, Result } from "effect";
@@ -79,13 +80,19 @@ export function creatureSpatialMeleeSpellAttackProxySource(
 }
 
 /** Live Stat Block repeats derive from their effect and retained initial cast. */
+type CreatureSpellEffectProcedure = (
+  | RepeatSpatialMeleeSpellAttackProxyLiveSpellProcedureExecution
+  | RepositionMovableLightManifestationSpellProcedureExecution
+) & { readonly sourceProcedureRef: BattleProcedureExecutionRef };
+
 export function creatureSpellEffectProcedures(
   actor: BattleCreatureState,
-): readonly (RepeatSpatialMeleeSpellAttackProxyLiveSpellProcedureExecution & {
-  readonly sourceProcedureRef: BattleProcedureExecutionRef;
-})[] {
+): readonly CreatureSpellEffectProcedure[] {
   if (actor.origin.kind !== "statBlock") return [];
-  return actor.activeEffects.flatMap((effect) => {
+  return actor.activeEffects.flatMap<CreatureSpellEffectProcedure>((effect) => {
+    if (effect.kind === "movableLightManifestation") {
+      return creatureMovableEmitterProcedure(actor, effect);
+    }
     if (
       effect.kind !== "spatialMeleeSpellAttackProxy" ||
       effect.sourceCombatantId !== actor.combatantId
@@ -125,6 +132,63 @@ export function creatureSpellEffectProcedures(
       },
     ];
   });
+}
+
+function movableEmitterHasCurrentConcentration(
+  actor: BattleCreatureState,
+  effect: Extract<
+    BattleActiveEffect,
+    { readonly kind: "movableLightManifestation" }
+  >,
+): boolean {
+  return (
+    effect.sourceCombatantId === actor.combatantId &&
+    effect.expiresAt.combatantId === actor.combatantId &&
+    effect.expiresAt.durationTicks > 0 &&
+    actor.concentration?.effectKind === "spellEffect" &&
+    actor.concentration.sourceProcedureRef === effect.sourceProcedureRef
+  );
+}
+
+function creatureMovableEmitterProcedure(
+  actor: BattleCreatureState,
+  effect: Extract<
+    BattleActiveEffect,
+    { readonly kind: "movableLightManifestation" }
+  >,
+): readonly CreatureSpellEffectProcedure[] {
+  if (!movableEmitterHasCurrentConcentration(actor, effect)) return [];
+  const source = creatureRetainedSpellProcedureExecution(
+    actor,
+    effect.sourceProcedureRef,
+  );
+  if (
+    source?.procedure !== "movableLightManifestation" ||
+    source.operation !== "create" ||
+    source.form !== effect.form
+  )
+    return [];
+  const ref = spellEffectProcedureRef(
+    effect.sourceProcedureRef,
+    effect.effectRef,
+  );
+  if (Result.isFailure(ref)) return [];
+  return [
+    {
+      spellRuleFacts: source.spellRuleFacts,
+      access: { tag: "spellEffect", sourceCombatantId: actor.combatantId },
+      resource: { tag: "none" },
+      procedure: "movableLightManifestation",
+      operation: "reposition",
+      actionCost: "bonusAction",
+      activeEffectRef: effect.effectRef,
+      sourceManifestationProcedureRef: effect.sourceProcedureRef,
+      maxMoveFeet: source.maxMoveFeet,
+      rangeFeet: source.rangeFeet,
+      spacingFeet: source.spacingFeet,
+      sourceProcedureRef: ref.success,
+    },
+  ];
 }
 
 /** Repeat attacks derive the originally selected dice from the paid casting procedure. */

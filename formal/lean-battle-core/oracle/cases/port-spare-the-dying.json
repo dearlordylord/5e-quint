@@ -1,0 +1,41 @@
+{
+ "about": "A dying creature is Stable and makes no more Death Saving Throws.",
+ "roster": [
+  {
+   "id": "c",
+   "sheet": "caster-cleric",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [],
+    "cantrips": [
+     "spare-the-dying"
+    ]
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 30,
+   "team": "foes"
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 22,
+   "team": "party",
+   "hp": 1
+  }
+ ],
+ "inputs": [
+  [
+   "greatclub fighter",
+   "d20 18",
+   "dice 1 1"
+  ],
+  "end",
+  "spare-the-dying fighter",
+  "end",
+  "end"
+ ]
+}

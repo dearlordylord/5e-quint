@@ -1,0 +1,75 @@
+{
+ "about": "Found by the fuzzer at seed 352, 364, 444, 490, 494, 503, 510, 559.",
+ "roster": [
+  {
+   "id": "sorcerer",
+   "sheet": "caster-sorcerer",
+   "with": {
+    "content": true,
+    "class": "sorcerer",
+    "level": 11,
+    "abilities": [
+     10,
+     14,
+     14,
+     16,
+     16,
+     16
+    ],
+    "saves": [
+     "con",
+     "cha"
+    ],
+    "ac": 12,
+    "speed": 30,
+    "maxHp": 68,
+    "features": [],
+    "slots": [
+     4,
+     3,
+     3,
+     3,
+     2,
+     1
+    ],
+    "weaponUse": "dex",
+    "without": [
+     "stunning-strike",
+     "divine-smite",
+     "deflect-attacks",
+     "uncanny-dodge",
+     "hellish-rebuke",
+     "cutting-words",
+     "cutting-words.damage",
+     "sneak-attack"
+    ],
+    "uses": {},
+    "spells": [],
+    "cantrips": []
+   },
+   "init": 20,
+   "team": "party"
+  },
+  {
+   "id": "drider",
+   "sheet": "srd-drider",
+   "init": 25,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "shove-prone sorcerer",
+  "d20 10 for=sorcerer.str",
+  "end",
+  [
+   "leave-reach drider",
+   "opportunity-attack",
+   "d20 10 10",
+   "dice 1 1"
+  ]
+ ],
+ "known": {
+  "finding": "F74",
+  "says": "at input 4 \"leave-reach drider & opportunity-attack & d20 10 10 & dice 1 1\": TS [turn.movement: 30 -> 20] Lean [turn.movement: 30 -> 25]"
+ }
+}

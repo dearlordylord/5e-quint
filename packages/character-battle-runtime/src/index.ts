@@ -16,6 +16,7 @@ import type { BattleSheetHistory } from "./battle-creature-init.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-source-scoped-casting
 import {
   admitHeldConsumable,
+  cannotRightItselfAfterBattle,
   combatantKnockedOutUnconscious,
   battleObjectIsOnGround,
   characterAbilityScores,
@@ -181,7 +182,6 @@ export {
   battleCreatureInitIssueLeaves,
   battleCreatureInitIssueMessage,
   battleCreatureInitIssues,
-  characterArmorClassState,
   characterBattleWeaponAttackInitProjection,
   characterBuildEquippedWeaponBattleBlockers,
   CHARACTER_WEAPON_ATTACK_SLOTS,
@@ -199,6 +199,7 @@ export {
 } from "./battle-character-build-projection.ts";
 export {
   characterBattleSupportProjection,
+  characterFeatureDamageResistances,
   characterBattleWeaponMasterySelections,
   type CharacterBattleSupportProjection,
   type BattleSupportProfileIssue,
@@ -1071,22 +1072,14 @@ function spellSlotSourceSpendForBattleDelta(input: {
   const ordinaryAvailable = ordinaryCount - ordinaryExpended;
   const createdAvailable = createdCount - createdExpended;
   const minimumCreatedSpend = Math.max(0, input.delta - ordinaryAvailable);
-  const maximumCreatedSpend = Math.min(input.delta, createdAvailable);
-  if (minimumCreatedSpend > maximumCreatedSpend) {
+  if (minimumCreatedSpend > createdAvailable) {
     return characterBattleHandoffValidationIssue(
       "battleSpellSlotExpenditureExceedsAvailable",
       "Battle handoff Spell Slot expenditure exceeds available Character Sheet Spell Slots.",
     );
   }
-  if (minimumCreatedSpend < maximumCreatedSpend) {
-    return characterSheetBattleHandoffIssue(
-      {
-        handoffReason: "spellSlotSourceAmbiguous",
-        spellLevel: input.spellLevel,
-      },
-      `Battle handoff Spell Slot expenditure is source-ambiguous for level ${input.spellLevel}.`,
-    );
-  }
+  // Slots of one level are alike in a battle, so the ordinary ones go first: a
+  // rest can give those back, but not a created one (ASSUMPTIONS.md A183).
   const createdSpend = resourceCount(minimumCreatedSpend);
   const ordinarySpend = resourceCount(input.delta - createdSpend);
   return Result.succeed({
@@ -1188,6 +1181,7 @@ function characterResourceExpendituresFromBattle(input: {
     ...battleExpenditures.success.freeCastExpenditures,
     ...battleExpenditures.success.useCountExpenditures,
     ...battleExpenditures.success.pointPoolExpenditures,
+    ...battleExpenditures.success.healingPoolExpenditures,
     ...characterSheetResourceExpenditureArray(
       druidWildShapeExpenditure.success,
     ),
@@ -1200,7 +1194,8 @@ type CharacterSheetBattleResourceExpenditure = Extract<
     readonly tag:
       | "spellAccessFreeCast"
       | "useCountResource"
-      | "pointPoolResource";
+      | "pointPoolResource"
+      | "layOnHandsHealingPool";
   }
 >;
 
@@ -1219,6 +1214,11 @@ type CharacterSheetBattlePointPoolExpenditure = Extract<
   { readonly tag: "pointPoolResource" }
 >;
 
+type CharacterSheetBattleHealingPoolExpenditure = Extract<
+  CharacterSheetBattleResourceExpenditure,
+  { readonly tag: "layOnHandsHealingPool" }
+>;
+
 function characterSheetResourceExpendituresByKindFromBattle(input: {
   readonly resources: readonly OwnedCharacterBattleResource[];
   readonly classLevels: CharacterBattleClassLevels;
@@ -1229,12 +1229,15 @@ function characterSheetResourceExpendituresByKindFromBattle(input: {
     readonly freeCastExpenditures: readonly CharacterSheetBattleFreeCastExpenditure[];
     readonly useCountExpenditures: readonly CharacterSheetBattleUseCountExpenditure[];
     readonly pointPoolExpenditures: readonly CharacterSheetBattlePointPoolExpenditure[];
+    readonly healingPoolExpenditures: readonly CharacterSheetBattleHealingPoolExpenditure[];
   },
   CharacterSheetBattleHandoffIssue
 > {
   const freeCastExpenditures: CharacterSheetBattleFreeCastExpenditure[] = [];
   const useCountExpenditures: CharacterSheetBattleUseCountExpenditure[] = [];
   const pointPoolExpenditures: CharacterSheetBattlePointPoolExpenditure[] = [];
+  const healingPoolExpenditures: CharacterSheetBattleHealingPoolExpenditure[] =
+    [];
   for (const resource of input.resources) {
     const expenditure = characterSheetResourceExpenditureFromBattle({
       resource,
@@ -1251,6 +1254,7 @@ function characterSheetResourceExpendituresByKindFromBattle(input: {
         spellAccessFreeCast: (value) => freeCastExpenditures.push(value),
         useCountResource: (value) => useCountExpenditures.push(value),
         pointPoolResource: (value) => pointPoolExpenditures.push(value),
+        layOnHandsHealingPool: (value) => healingPoolExpenditures.push(value),
       }),
     );
   }
@@ -1258,6 +1262,7 @@ function characterSheetResourceExpendituresByKindFromBattle(input: {
     freeCastExpenditures,
     useCountExpenditures,
     pointPoolExpenditures,
+    healingPoolExpenditures,
   });
 }
 
@@ -1291,6 +1296,7 @@ type CharacterBattleOwnedSheetResources = {
   readonly battleFreeCastKeys: ReadonlySet<string>;
   readonly battleUseCountResourceUnitIds: ReadonlySet<UnitRecord["id"]>;
   readonly battlePointPoolResourceUnitIds: ReadonlySet<CharacterSheetPointPoolResourceUnitId>;
+  readonly battleOwnsHealingPool: boolean;
 };
 
 function freeCastResourceKey(sourceUnitId: string, spellId: string): string {
@@ -1359,6 +1365,9 @@ function characterBattleResourceUnitIds(input: {
     battleFreeCastKeys,
     battleUseCountResourceUnitIds,
     battlePointPoolResourceUnitIds,
+    battleOwnsHealingPool: input.resources.some(
+      (resource) => characterBattleHealingPoolResource(resource) !== null,
+    ),
   };
 }
 
@@ -1383,6 +1392,12 @@ function characterSheetResourceExpenditureFromBattle(input: {
     return Result.succeed(null);
   }
   const resource = input.resource;
+  if (characterBattleHealingPoolResource(resource) !== null) {
+    return characterSheetHealingPoolExpenditureFromBattle({
+      ...input,
+      resource,
+    });
+  }
   const pointPoolExpenditure = characterSheetPointPoolExpenditureFromBattle({
     ...input,
     resource,
@@ -1658,6 +1673,64 @@ function characterSheetPointPoolExpenditureFromBattle(input: {
     : Result.succeed(null);
 }
 
+/** The pool of healing a battle counts in points (Lay On Hands). */
+function characterBattleHealingPoolResource(
+  resource: OwnedCharacterBattleResource,
+): OwnedCharacterBattleUnitResource | null {
+  return resource.tag === "unitResource" &&
+    resource.state.resource.kind === "charge_pool"
+    ? resource
+    : null;
+}
+
+function characterSheetHealingPoolExpenditureFromBattle(input: {
+  readonly resource: OwnedCharacterBattleUnitResource;
+  readonly classLevels: CharacterBattleClassLevels;
+  readonly sheetResources: readonly CharacterSheetResourceState[];
+}): Result.Result<
+  CharacterSheetBattleHealingPoolExpenditure | null,
+  CharacterSheetBattleHandoffIssue
+> {
+  const state = input.resource.state;
+  const executionFacts = ownedResourceExecutionFacts(input.resource);
+  const maxPoints = characterBattleResourceMaxPointsForExecutionFacts({
+    unit: input.resource.ownership.unit,
+    resource: executionFacts,
+    classLevels: input.classLevels,
+  });
+  if (maxPoints === undefined || !characterBattleResourceIsPointPool(state)) {
+    return characterBattleHandoffValidationIssue(
+      "pointPoolRemainingPointsInvalid",
+      "A pool of healing must carry finite remaining points during battle handoff.",
+    );
+  }
+  const sheetPool = input.sheetResources.find(
+    (candidate) => candidate.tag === "layOnHandsHealingPool",
+  );
+  if (
+    sheetPool === undefined ||
+    sheetPool.count !== maxPoints ||
+    !characterBattleResourceExecutionFactsEqual(state.resource, executionFacts)
+  ) {
+    return characterBattleHandoffValidationIssue(
+      "pointPoolCapacityMismatch",
+      "The battle's pool of healing must match the Character Sheet's pool.",
+    );
+  }
+  const expended = Number(maxPoints) - Number(state.pointsRemaining);
+  if (expended < 0) {
+    return characterBattleHandoffValidationIssue(
+      "pointPoolRemainingPointsInvalid",
+      "The pool of healing has more points left than it holds during battle handoff.",
+    );
+  }
+  return Result.succeed(
+    expended === 0
+      ? null
+      : { tag: "layOnHandsHealingPool", expended: resourceCount(expended) },
+  );
+}
+
 function characterSheetSpellAccessFreeCastExpenditureFromBattle(input: {
   readonly resource: OwnedCharacterBattleResource;
   readonly sheetResources: readonly CharacterSheetResourceState[];
@@ -1709,12 +1782,9 @@ function characterSheetSpellAccessFreeCastExpenditureFromBattle(input: {
 // the battle's remaining uses replace it.
 function retainedCharacterSheetResourceExpenditure(
   expenditure: CharacterSheetResourceExpenditure,
-  {
-    battleFreeCastKeys,
-    battleUseCountResourceUnitIds,
-    battlePointPoolResourceUnitIds,
-  }: CharacterBattleOwnedSheetResources,
+  owned: CharacterBattleOwnedSheetResources,
 ): boolean {
+  const { battleFreeCastKeys, battleUseCountResourceUnitIds } = owned;
   return (
     (expenditure.tag !== "spellAccessFreeCast" ||
       !battleFreeCastKeys.has(
@@ -1722,6 +1792,20 @@ function retainedCharacterSheetResourceExpenditure(
       )) &&
     (expenditure.tag !== "useCountResource" ||
       !battleUseCountResourceUnitIds.has(expenditure.unitId)) &&
+    retainedPointCountExpenditure(expenditure, owned)
+  );
+}
+
+/** A sheet's point pool or pool of healing stays unless the battle counted it. */
+function retainedPointCountExpenditure(
+  expenditure: CharacterSheetResourceExpenditure,
+  {
+    battlePointPoolResourceUnitIds,
+    battleOwnsHealingPool,
+  }: CharacterBattleOwnedSheetResources,
+): boolean {
+  return (
+    (expenditure.tag !== "layOnHandsHealingPool" || !battleOwnsHealingPool) &&
     (expenditure.tag !== "pointPoolResource" ||
       !isCharacterSheetPointPoolResourceUnitId(expenditure.unitId) ||
       !battlePointPoolResourceUnitIds.has(expenditure.unitId))
@@ -1869,6 +1953,9 @@ function characterBattleResourceExecutionFactsEqual(
       point_pool: (resource) =>
         right.kind === "point_pool" &&
         resource.poolId === right.poolId &&
+        characterBattleResourceCapsEqual(resource.cap, right.cap),
+      charge_pool: (resource) =>
+        right.kind === "charge_pool" &&
         characterBattleResourceCapsEqual(resource.cap, right.cap),
     }),
   );
@@ -2232,10 +2319,19 @@ function characterSheetConditionsFromBattle(
   // The character takes its conditions out of the battle: an aura's Immunity
   // holds only while it is in the aura, and a magic item's while it is worn.
   const conditions = combatantOwnConditions(combatant);
-  return CONDITIONS.filter(
+  const kept = CONDITIONS.filter(
     (condition): condition is Exclude<Condition, "unconscious"> =>
-      condition !== "unconscious" && hasCondition(conditions, condition),
+      condition !== "unconscious" &&
+      // Petrified or 0 Hit Points bring Incapacitated along, and end it too.
+      (condition === "incapacitated"
+        ? conditions.directIncapacitated
+        : hasCondition(conditions, condition)),
   );
+  // Out of combat it rights itself, unless a condition it keeps holds its
+  // Speed at 0 (ASSUMPTIONS A187).
+  return cannotRightItselfAfterBattle(combatant)
+    ? kept
+    : kept.filter((condition) => condition !== "prone");
 }
 
 function combatantHasActiveBattleLocalState(

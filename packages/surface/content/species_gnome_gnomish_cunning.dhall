@@ -24,7 +24,7 @@ let gnomishCunning =
       , name = "Gnomish Cunning"
       , provenance =
         { kind = "srd-5.2.1"
-        , section = "character-origins.md#Gnome"
+        , section = "character-origins.md:245"
         }
       , species = "gnome"
       }

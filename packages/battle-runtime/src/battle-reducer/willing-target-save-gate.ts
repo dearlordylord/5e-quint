@@ -1,5 +1,6 @@
 import * as Result from "effect/Result";
 import type {
+  BattleExecutableSpellInvocation,
   BattleResolutionResult,
   BattleSpellSavingThrowOutcomeValue,
   BattleState,
@@ -14,12 +15,15 @@ import {
   spellSavingThrowOutcomeHole,
 } from "./spells-damage-fills.ts";
 import { resolveSavingThrowOutcomes } from "./spells-resolve-save-gates.ts";
-import { spellTargetIsKnownWilling } from "./spells-targeting.ts";
+import {
+  spellTargetIsKnownWilling,
+  type UnwillingTargetSaveInvocation,
+} from "./spells-targeting.ts";
 import { maybeOpenConfiguredSpellCastReactionWindow } from "./spell-active-effect-resolution.ts";
 
-type WillingTargetSaveInvocation = Parameters<
-  typeof spellSavingThrowOutcomeHole
->[2];
+/** Its target question asks whether the target is willing. */
+type WillingTargetSaveInvocation =
+  BattleExecutableSpellInvocation<UnwillingTargetSaveInvocation>;
 
 export type WillingTargetSaveGate =
   | { readonly tag: "affected" }

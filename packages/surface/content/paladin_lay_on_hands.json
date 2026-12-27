@@ -28,11 +28,19 @@
             },
             "kind": "heal_hp",
             "target": "target_creature"
+          },
+          {
+            "condition": "poisoned",
+            "kind": "remove_condition",
+            "poolCost": 5
           }
         ],
         "kind": "direct"
       }
     ],
+    "range": {
+      "kind": "touch"
+    },
     "resetCadence": {
       "kind": "long_rest"
     },

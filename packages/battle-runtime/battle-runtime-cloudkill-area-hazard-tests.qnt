@@ -265,6 +265,42 @@ module battleRuntimeCloudkillAreaHazardTests {
     }
   }
 
+  run test_cloudkill_ends_when_its_damage_drops_the_caster_despite_a_successful_save = {
+    def afterConcentrationSave(casterHitPoints: int): CloudkillSemanticState = {
+      val targetTurn = endCloudkillCasterTurn({
+        ...castCloudkillAt(5),
+        casterHitPoints: casterHitPoints,
+      })
+      val sourceSave = beginCloudkillSourceTurn(
+        targetTurn,
+        CloudkillMovementBeforeOtherOccurrence,
+        List(CloudkillCaster, SecondaryCloudkillTarget),
+      )
+      resolveCloudkillSourceConcentrationSavingThrow(
+        resolveCloudkillDamage(
+          resolveCloudkillSavingThrow(sourceSave, true),
+          cloudkillFiveTwos,
+        ),
+        true,
+      )
+    }
+    val standing = afterConcentrationSave(6)
+    val dropped = afterConcentrationSave(5)
+    all {
+      assert(cloudkillIsActive(standing)),
+      assert(match standing.pending {
+        | CloudkillSavingThrowPending(data) =>
+            data.target == SecondaryCloudkillTarget
+        | _ => false
+      }),
+      assert(not(cloudkillIsActive(dropped))),
+      assert(not(dropped.casterConcentrating)),
+      assert(dropped.pending == NoCloudkillPendingResolution),
+      assert(dropped.casterHitPoints == 0),
+      assert(dropped.secondaryTargetHitPoints == 40),
+    }
+  }
+
   run test_cloudkill_concentration_wind_and_duration_cleanup_remove_obscurement = {
     val cast = castCloudkillAt(5)
     val concentrationEnded = endCloudkillConcentration(cast)

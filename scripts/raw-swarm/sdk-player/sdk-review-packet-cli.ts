@@ -204,6 +204,12 @@ function main(args: readonly string[]): void {
       path.endsWith("/rules-glossary.md");
     return cited ? [source(path)] : [];
   });
+  const assumptionsDir = resolve(repoRoot, "docs/assumptions");
+  const domainAssumptions = existsSync(assumptionsDir)
+    ? markdownFiles(assumptionsDir).map((absolutePath) =>
+        source(relative(repoRoot, absolutePath)),
+      )
+    : [];
   const packet = encodeSdkReviewPacket({
     audit: verifiedAudit.audit,
     retainedHeaderEvidence,
@@ -211,6 +217,7 @@ function main(args: readonly string[]): void {
     executionArtifacts,
     domainAuthorities: [
       source("ASSUMPTIONS.md"),
+      ...domainAssumptions,
       source("UBIQUITOUS_LANGUAGE.md"),
     ],
     rawAuthorities,

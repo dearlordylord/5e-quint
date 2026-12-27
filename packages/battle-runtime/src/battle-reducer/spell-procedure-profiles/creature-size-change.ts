@@ -201,7 +201,7 @@ const CREATURE_SIZE_CHANGE_DURATION_MINUTES = PositiveInteger(
   CREATURE_SIZE_CHANGE_DURATION_MINUTES_VALUE,
 );
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for CreatureSizeChangeFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for CreatureSizeChangeFailedFact.
 const CREATURE_SIZE_CHANGE_FAILED_FACTS = [
   "mechanics",
   "level",

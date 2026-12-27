@@ -123,6 +123,14 @@ module characterSheetFindFamiliarRitualMbt {
     replayFinish,
   }
 
+  action earlyStep = any {
+    start,
+    all { elapsed == 0, qState.lastTransition == "started", finishEarly },
+    all { elapsed == 0, qState.lastTransition == "rejected", advanceOne },
+    all { elapsed == 1, qState.lastTransition == "casting", staleElapsed },
+    all { elapsed == 1, qState.lastTransition == "rejected", overshoot },
+  }
+
   action restartStep = any {
     start,
     all { qState.nextOrdinal == 2, elapsed == 0, advanceToLastTick },

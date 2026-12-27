@@ -2,12 +2,16 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.FAILED_SAVING_THROW_REROLL
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.failed-saving-throw-reroll
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.failed-saving-throw-reaction-reroll
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.COUNTERCHARM
 // The D20 Tests other than attack rolls: saving throws (including
 // Concentration saves), ability checks and Death Saving Throws. Each roll
 // takes the natural-1 reroll and Heroic Inspiration, and a saving throw or
 // Death Saving Throw that stands failed also takes a failed saving throw
-// reroll, in the order its roller chooses (ASSUMPTIONS.md A55). Every owner that reads the roll
-// reads the roll that stands.
+// reroll, in the order its roller chooses (ASSUMPTIONS.md A55). A saving
+// throw whose hole names the conditions its effect applies also takes a
+// reactor's Reaction reroll while it stands failed. Every owner that reads the
+// roll reads the roll that stands.
 
 import {
   deathSavingThrowRollAfterD20Reroll,
@@ -15,16 +19,20 @@ import {
   type DeathSavingThrowRoll,
 } from "@dnd/shared-algebras/death-saves-algebra";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
+import type { CombatantId } from "../identity.ts";
 import { Match } from "effect";
 
+import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import {
   D20_TEST_NATURAL_ONE_REROLL_EFFECT_KIND,
+  FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
   FAILED_SAVING_THROW_REROLL_EFFECT_KIND,
   HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
   type BattleAbilityCheckD20TestRerollDecision,
   type BattleD20TestOutcome,
   type BattleD20TestRollKey,
   type BattleDeathSavingThrowD20TestRerollDecision,
+  type BattleFailedSavingThrowReactionRerollOption,
   type BattleFailedSavingThrowRerollOption,
   type BattleFill,
   type BattleD20TestRerollHoleOptions,
@@ -76,6 +84,17 @@ import {
   type FailedSavingThrowRerollUse,
 } from "./failed-saving-throw-reroll.ts";
 import {
+  battleStateAfterFailedSavingThrowReactionReroll,
+  failedSavingThrowReactionRerollIssue,
+  failedSavingThrowReactionRerollOptions,
+  failedSavingThrowReactionRerollReactor,
+  failedSavingThrowReactionRerollUseForRoll,
+  NO_FAILED_SAVING_THROW_REACTION_REROLL_USE,
+  savingThrowHoleWithFailedSavingThrowReactionRerollOptions,
+  type FailedSavingThrowReactionRerollContext,
+  type FailedSavingThrowReactionRerollUse,
+} from "./failed-saving-throw-reaction-reroll.ts";
+import {
   battleStateAfterHeroicInspirationReroll,
   d20TestHoleWithHeroicInspirationRerollOption,
   d20TestRerollDecisionTakesReroll,
@@ -103,6 +122,18 @@ export const SAVING_THROW_REROLL_SOURCES = [
 ] as const;
 type SavingThrowRerollSource = (typeof SAVING_THROW_REROLL_SOURCES)[number];
 
+/**
+ * The sources that may reroll a saving throw whose success the table rules:
+ * also a reactor's Reaction reroll, on a save whose effect names its
+ * conditions.
+ */
+export const SAVING_THROW_OUTCOME_REROLL_SOURCES = [
+  ...SAVING_THROW_REROLL_SOURCES,
+  "failedSavingThrowReaction",
+] as const;
+type SavingThrowOutcomeRerollSource =
+  (typeof SAVING_THROW_OUTCOME_REROLL_SOURCES)[number];
+
 /** The reroll sources a D20 Test hole is asked again with. */
 export type D20TestOutcomeRerollOptions =
   D20TestSourceFlags<D20TestOutcomeRerollSource>;
@@ -113,6 +144,7 @@ export type D20TestOutcomeRerollOptions =
  */
 export type SavingThrowRerollOptions = D20TestOutcomeRerollOptions & {
   readonly failedSavingThrowReroll?: BattleFailedSavingThrowRerollOption;
+  readonly failedSavingThrowReactionRerolls?: ReadonlyNonEmptyArray<BattleFailedSavingThrowReactionRerollOption>;
 };
 
 /** What the reroll sources an admitted D20 Test took cost its roller. */
@@ -123,6 +155,7 @@ export type D20TestRerollUses = {
 /** What the reroll sources an admitted saving throw took cost its roller. */
 export type SavingThrowRerollUses = D20TestRerollUses & {
   readonly failedSavingThrow: FailedSavingThrowRerollUse;
+  readonly failedSavingThrowReaction: FailedSavingThrowReactionRerollUse;
 };
 
 const NO_D20_TEST_REROLL_USES: D20TestRerollUses = {
@@ -132,6 +165,7 @@ const NO_D20_TEST_REROLL_USES: D20TestRerollUses = {
 const NO_SAVING_THROW_REROLL_USES: SavingThrowRerollUses = {
   ...NO_D20_TEST_REROLL_USES,
   failedSavingThrow: NO_FAILED_SAVING_THROW_REROLL_USE,
+  failedSavingThrowReaction: NO_FAILED_SAVING_THROW_REACTION_REROLL_USE,
 };
 
 /** Spends what each admitted D20 Test's rerolls cost, in order. */
@@ -153,9 +187,12 @@ export function battleStateAfterSavingThrowRerollUses(
 ): BattleState {
   return uses.reduce(
     (current, use) =>
-      battleStateAfterFailedSavingThrowReroll(
-        battleStateAfterD20TestRerollUses(current, [use]),
-        use.failedSavingThrow,
+      battleStateAfterFailedSavingThrowReactionReroll(
+        battleStateAfterFailedSavingThrowReroll(
+          battleStateAfterD20TestRerollUses(current, [use]),
+          use.failedSavingThrow,
+        ),
+        use.failedSavingThrowReaction,
       ),
     state,
   );
@@ -252,7 +289,11 @@ function heroicInspirationUse(
  * by the table's ruling on the roll that stands.
  */
 export function d20TestOutcomeRerolls<T extends BattleD20TestOutcome>(
-  input: D20TestRollContext & { readonly outcome: T },
+  input: D20TestRollContext & {
+    readonly outcome: T;
+    /** What the save's hole says for a reactor's Reaction reroll, if it offers one. */
+    readonly failedSavingThrowReactionReroll?: FailedSavingThrowReactionRerollContext;
+  },
 ): SavingThrowRerolls<T> {
   const outcome = input.outcome;
   if (outcome.withoutRoll === true) {
@@ -280,12 +321,18 @@ export function d20TestOutcomeRerolls<T extends BattleD20TestOutcome>(
       input.scope,
       input.roll,
     );
+  const reactionOptions = failedSavingThrowReactionRerollOptions({
+    state: input.state,
+    scope: input.scope,
+    roll: input.roll,
+    context: input.failedSavingThrowReactionReroll,
+  });
   const rules: D20TestDecisionRules<
     D20TestRolledOutcome,
     BattleRolledOutcomeD20TestRerollDecision,
-    SavingThrowRerollSource
+    SavingThrowOutcomeRerollSource
   > = {
-    sources: SAVING_THROW_REROLL_SOURCES,
+    sources: SAVING_THROW_OUTCOME_REROLL_SOURCES,
     step: (roll, decision) =>
       Match.value(decision).pipe(
         Match.discriminatorsExhaustive("effectKind")({
@@ -313,6 +360,16 @@ export function d20TestOutcomeRerolls<T extends BattleD20TestOutcome>(
               decision: failedSavingThrow,
             }),
           }),
+          [FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND]: (reaction) => ({
+            source: "failedSavingThrowReaction" as const,
+            issue: failedSavingThrowReactionRerollIssue({
+              options: reactionOptions,
+              recorded:
+                input.failedSavingThrowReactionReroll?.recorded === true,
+              succeeded: roll.succeeded,
+              decision: reaction,
+            }),
+          }),
         }),
       ),
     takes: d20TestRerollDecisionTakesReroll,
@@ -327,6 +384,8 @@ export function d20TestOutcomeRerolls<T extends BattleD20TestOutcome>(
           availability: failedSavingThrowAvailability,
           succeeded: roll.succeeded,
         }),
+      failedSavingThrowReaction: (roll) =>
+        reactionOptions.length > 0 && !roll.succeeded,
     },
   };
   const rerolls = d20TestDecisions({
@@ -337,6 +396,15 @@ export function d20TestOutcomeRerolls<T extends BattleD20TestOutcome>(
   return savingThrowRerollsAfterDecisions({
     facts,
     failedSavingThrowReroll: failedSavingThrowRerollOption(actor, input.roll),
+    failedSavingThrowReaction: failedSavingThrowReactionAfterDecisions({
+      options: reactionOptions,
+      offered:
+        rerolls.tag === "decisionsRequired" &&
+        rerolls.options.failedSavingThrowReaction,
+      taken:
+        rerolls.tag === "resolved" && rerolls.taken.failedSavingThrowReaction,
+      decisions: outcome.d20TestRerolls,
+    }),
     rerolls,
     rollThatStands: (roll) => ({
       ...outcome,
@@ -344,6 +412,30 @@ export function d20TestOutcomeRerolls<T extends BattleD20TestOutcome>(
       d20TestRoll: roll.d20TestRoll,
     }),
   });
+}
+
+/** The Reaction rerolls a re-ask offers, or the reactor whose reroll was taken. */
+function failedSavingThrowReactionAfterDecisions(input: {
+  readonly options: readonly BattleFailedSavingThrowReactionRerollOption[];
+  readonly offered: boolean;
+  readonly taken: boolean;
+  readonly decisions:
+    | readonly BattleRolledOutcomeD20TestRerollDecision[]
+    | undefined;
+}): {
+  readonly options:
+    | ReadonlyNonEmptyArray<BattleFailedSavingThrowReactionRerollOption>
+    | undefined;
+  readonly reactorId: CombatantId | undefined;
+} {
+  const [first, ...rest] = input.options;
+  return {
+    options:
+      input.offered && first !== undefined ? [first, ...rest] : undefined,
+    reactorId: input.taken
+      ? failedSavingThrowReactionRerollReactor(input.decisions)
+      : undefined,
+  };
 }
 
 /** An ability check's value after its reroll decisions: the total that stands. */
@@ -516,6 +608,7 @@ export function d20TestDeathSavingThrowRerolls(
   return savingThrowRerollsAfterDecisions({
     facts,
     failedSavingThrowReroll,
+    failedSavingThrowReaction: { options: undefined, reactorId: undefined },
     rerolls,
     rollThatStands: (roll) => roll,
   });
@@ -532,10 +625,19 @@ function savingThrowRerollsAfterDecisions<Roll, Result>(input: {
   readonly failedSavingThrowReroll:
     | BattleFailedSavingThrowRerollOption
     | undefined;
+  /** The reactors the hole is asked again with, and the one that took it. */
+  readonly failedSavingThrowReaction: {
+    readonly options:
+      | ReadonlyNonEmptyArray<BattleFailedSavingThrowReactionRerollOption>
+      | undefined;
+    readonly reactorId: CombatantId | undefined;
+  };
+  /** A saving throw's own sources; a ruled save's include the Reaction reroll. */
   readonly rerolls: D20TestDecisions<Roll, SavingThrowRerollSource>;
   readonly rollThatStands: (roll: Roll) => Result;
 }): SavingThrowRerolls<Result> {
   const { facts, failedSavingThrowReroll } = input;
+  const reactionOptions = input.failedSavingThrowReaction.options;
   return Match.value(input.rerolls).pipe(
     Match.discriminatorsExhaustive("tag")({
       invalid: (invalid): SavingThrowRerolls<Result> => invalid,
@@ -547,6 +649,9 @@ function savingThrowRerollsAfterDecisions<Roll, Result>(input: {
           ...(options.failedSavingThrow && failedSavingThrowReroll !== undefined
             ? { failedSavingThrowReroll }
             : {}),
+          ...(reactionOptions === undefined
+            ? {}
+            : { failedSavingThrowReactionRerolls: reactionOptions }),
         },
       }),
       resolved: (resolved): SavingThrowRerolls<Result> => ({
@@ -562,6 +667,12 @@ function savingThrowRerollsAfterDecisions<Roll, Result>(input: {
             scope: facts.context.scope,
             roll: facts.context.roll,
             rerolled: resolved.taken.failedSavingThrow,
+          }),
+          failedSavingThrowReaction: failedSavingThrowReactionRerollUseForRoll({
+            state: facts.context.state,
+            scope: facts.context.scope,
+            roll: facts.context.roll,
+            reactorId: input.failedSavingThrowReaction.reactorId,
           }),
         },
       }),
@@ -592,10 +703,17 @@ export function savingThrowHoleWithRerollOptions<
   T extends BattleSavingThrowRerollHoleOptions,
 >(hole: T, options: SavingThrowRerollOptions): T {
   const withD20TestRerolls = d20TestHoleWithRerollOptions(hole, options);
-  return options.failedSavingThrowReroll === undefined
-    ? withD20TestRerolls
-    : savingThrowHoleWithFailedSavingThrowRerollOption(
-        withD20TestRerolls,
-        options.failedSavingThrowReroll,
+  const withFailedSavingThrowReroll =
+    options.failedSavingThrowReroll === undefined
+      ? withD20TestRerolls
+      : savingThrowHoleWithFailedSavingThrowRerollOption(
+          withD20TestRerolls,
+          options.failedSavingThrowReroll,
+        );
+  return options.failedSavingThrowReactionRerolls === undefined
+    ? withFailedSavingThrowReroll
+    : savingThrowHoleWithFailedSavingThrowReactionRerollOptions(
+        withFailedSavingThrowReroll,
+        options.failedSavingThrowReactionRerolls,
       );
 }

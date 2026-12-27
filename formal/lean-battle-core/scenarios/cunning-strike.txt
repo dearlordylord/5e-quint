@@ -1,0 +1,23 @@
+grant 0 srd-weapon-rapier/dex
+grant 0 srd-rogue-sneak-attack
+grant 0 srd-rogue-cunning-strike
+grant 2 srd-ogre
+grant 3 srd-frost-giant
+attack 2:ally-near
+d20 15
+srd-rogue-cunning-strike/poison
+d20 1
+dice 1
+end
+end
+attack 0
+d20 2 1
+end
+d20 1
+end
+attack 3:ally-near
+d20 15
+decline
+srd-rogue-sneak-attack
+dice 1 1
+end
