@@ -18,6 +18,7 @@ import { resolveBattleRuntimeSubject } from "./battle-session-execution.ts";
 import { Result } from "effect";
 import { expect, test } from "vitest";
 import {
+  battlePendingTransactionEnvelopeForSession,
   restoreBattleRuntimeContinuation,
   retainBattleRuntimeContinuation,
   settleBattleRuntimeTransaction,
@@ -1216,10 +1217,7 @@ function acceptTouchHit(
   ]);
 }
 
-function restorePaidTouchHit(
-  result: BattleRuntimeTransactionResult,
-  seeking: boolean,
-) {
+function restorePendingTouch(result: BattleRuntimeTransactionResult) {
   if (result.tag !== "needsHoles")
     throw new Error("Expected an interrupted paid hit.");
   const retained = retainBattleRuntimeContinuation(
@@ -1231,8 +1229,24 @@ function restorePaidTouchHit(
     structuredClone(retained.success),
   );
   if (Result.isFailure(restored)) throw new Error(restored.failure);
+  const { session, transaction } = restored.success;
+  if (transaction === null) throw new Error("Expected a pending spell.");
+  expect(session.state).toEqual(result.resolution.session.state);
+  expect(
+    battlePendingTransactionEnvelopeForSession(transaction, session),
+  ).toEqual({
+    tag: "valid",
+    envelope: result.resolution.envelope,
+  });
+  return { session, transaction, archive: retained.success };
+}
+
+function restorePaidTouchHit(
+  result: BattleRuntimeTransactionResult,
+  seeking: boolean,
+) {
+  const { session, transaction, archive } = restorePendingTouch(result);
   if (seeking) {
-    const archive = structuredClone(retained.success);
     const { currentSession, pendingReplay, sessions } = archive;
     if (pendingReplay === null || pendingReplay.rootSession === currentSession)
       throw new Error("Expected a distinct settled prepayment root.");
@@ -1286,9 +1300,8 @@ function restorePaidTouchHit(
       failure:
         "Saved pending Battle transaction differs from its replayed predecessor.",
     });
-    expect(touchSorceryPoints(restored.success.session)).toBe(resourceCount(0));
   }
-  const corrupted = structuredClone(retained.success);
+  const corrupted = structuredClone(archive);
   const stack =
     corrupted.sessions[corrupted.currentSession]?.state.interruptStack;
   expect(stack).toHaveLength(1);
@@ -1309,24 +1322,18 @@ function restorePaidTouchHit(
     failure:
       "A saved attack-hit cast is missing its paid siphoning checkpoint.",
   });
-  expect(restored.success.session.state).toEqual(
-    result.resolution.session.state,
-  );
-  if (restored.success.transaction === null)
-    throw new Error("Expected restored paid attack-hit transaction.");
-  return transactionDriver(
-    restored.success.session,
-    restored.success.transaction,
-  );
+  return transactionDriver(session, transaction);
 }
 
 test.each([
-  { maintained: true, seeking: false },
-  { maintained: false, seeking: false },
-  { maintained: true, seeking: true },
+  { maintained: true, seeking: false, staleSave: false },
+  { maintained: false, seeking: false, staleSave: false },
+  { maintained: true, seeking: true, staleSave: false },
+  { maintained: false, seeking: true, staleSave: false },
+  { maintained: false, seeking: true, staleSave: true },
 ])(
-  "the paid Vampiric Touch hit resumes after a readied Ray and Concentration save (maintained $maintained, Seeking $seeking)",
-  ({ maintained, seeking }) => {
+  "the paid Vampiric Touch hit resumes after a readied Ray and Concentration save (maintained $maintained, Seeking $seeking, stale save $staleSave)",
+  ({ maintained, seeking, staleSave }) => {
     const casting = transactionDriver(interruptedTouchBattle(seeking));
     const ready = findAct(casting.session(), {
       tag: "actionSpell",
@@ -1375,7 +1382,18 @@ test.each([
     expectTouchResourcesPaid(casting.session());
     if (seeking)
       expect(touchSorceryPoints(casting.session())).toBe(resourceCount(0));
-    const driver = restorePaidTouchHit(paidHit, seeking);
+    let driver = restorePaidTouchHit(paidHit, seeking);
+    function playBoth(operation: TransactionOperation) {
+      const live = casting.settle(operation);
+      const recovered = driver.settle(operation);
+      expect(recovered.tag).toBe(live.tag);
+      expect(recovered.resolution.envelope).toEqual(live.resolution.envelope);
+      expect(driver.session().state).toEqual(casting.session().state);
+      return recovered;
+    }
+    function answerBoth(subject: BattleSubject, fills: readonly BattleFill[]) {
+      return playBoth({ kind: "ordinarySubject", subject, fills });
+    }
     if (offered.kind !== "interruptDecision" || offered.trigger !== "attackHit")
       throw new Error("Expected the accepted spell hit to trigger Ready.");
     expectTouchResourcesPaid(driver.session());
@@ -1399,7 +1417,7 @@ test.each([
     )
       throw new Error("Expected the second caster's readied spell.");
     const release = pendingReadiedSpellHoles(
-      driver.settle({
+      playBoth({
         kind: "interruptDecision",
         fill: interruptDecisionFill(offered.decisionHole, {
           kind: "resolve",
@@ -1414,32 +1432,63 @@ test.each([
     );
     const rayTarget = findHole(release.holes, "targetChoice");
     const rayAttack = pendingReadiedSpellHoles(
-      driver.subject(release.replaySubject, [targetFill(rayTarget, wizardId)]),
+      answerBoth(release.replaySubject, [targetFill(rayTarget, wizardId)]),
     );
     const rayDamage = pendingReadiedSpellHoles(
-      driver.subject(rayAttack.replaySubject, [
+      answerBoth(rayAttack.replaySubject, [
         attackRollFill(findHole(rayAttack.holes, "attackRoll"), {
           total: 20,
           naturalD20: 15,
         }),
       ]),
     );
-    const save = pendingReadiedSpellHoles(
-      driver.subject(rayDamage.replaySubject, [
-        damageRollFill(findHole(rayDamage.holes, "rolledDice"), 4),
-      ]),
-    );
+    const atSave = answerBoth(rayDamage.replaySubject, [
+      damageRollFill(findHole(rayDamage.holes, "rolledDice"), 4),
+    ]);
+    const save = pendingReadiedSpellHoles(atSave);
     const con = findHole(save.holes, "concentrationSavingThrow");
     expect(con).toMatchObject({
       combatantId: wizardId,
       dc: 10,
       damageAmount: 4,
     });
-    const resumed = pendingReadiedSpellHoles(
-      driver.subject(save.replaySubject, [
-        concentrationSavingThrowFill(con, maintained),
-      ]),
-    );
+    const restored = restorePendingTouch(atSave);
+    driver = transactionDriver(restored.session, restored.transaction);
+    if (staleSave) {
+      const rejected = driver.preview({
+        kind: "ordinarySubject",
+        subject: save.replaySubject,
+        fills: [
+          {
+            ...concentrationSavingThrowFill(con, !maintained),
+            holeId: holeId("stale-ray-concentration-save"),
+          },
+        ],
+      });
+      expect.soft(rejected.tag).toBe("invalid");
+      if (rejected.tag === "invalid")
+        expect(rejected.resolution.reason).toBe("invalidFill");
+      if (!("transaction" in rejected) || rejected.transaction === null)
+        throw new Error("Expected a retry after a stale Concentration save.");
+      expect(rejected.resolution.envelope).toEqual(atSave.resolution.envelope);
+      expect(rejected.resolution.session.state).toEqual(
+        casting.session().state,
+      );
+      driver = transactionDriver(
+        rejected.resolution.session,
+        rejected.transaction,
+      );
+    }
+    expectTouchResourcesPaid(driver.session());
+    if (seeking)
+      expect(touchSorceryPoints(driver.session())).toBe(resourceCount(0));
+
+    const atTouchDamage = answerBoth(save.replaySubject, [
+      concentrationSavingThrowFill(con, maintained),
+    ]);
+    const resumed = pendingReadiedSpellHoles(atTouchDamage);
+    const damage = restorePendingTouch(atTouchDamage);
+    driver = transactionDriver(damage.session, damage.transaction);
     expect(resumed.replaySubject).toEqual(cast.subject);
     expectTouchResourcesPaid(driver.session());
     if (seeking)
@@ -1454,7 +1503,7 @@ test.each([
       false,
     );
     expect(driver.session().state.combatants.get(fighterId)?.hp).toBe(30);
-    const finished = driver.subject(resumed.replaySubject, [
+    const finished = answerBoth(resumed.replaySubject, [
       damageRollFillWithGroups(findHole(resumed.holes, "rolledDice"), [
         [1, 2, 3],
       ]),
@@ -1467,8 +1516,9 @@ test.each([
     expect(driver.session().state.combatants.get(fighterId)?.hp).toBe(24);
     expectTouchContinuationOwnership(driver.session(), maintained);
     for (const actorId of [wizardId, fighterId, secondWizardId])
-      driver.subject({ tag: "runtimeCommand", actorId, command: "endTurn" });
+      answerBoth({ tag: "runtimeCommand", actorId, command: "endTurn" }, []);
     const next = discoverBattleActs(driver.session());
+    expect(next).toEqual(discoverBattleActs(casting.session()));
     expect(
       next.some(
         ({ subject }) => subject.tag === "action" && subject.action === "dodge",
