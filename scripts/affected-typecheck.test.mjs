@@ -1,5 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { spawnSync } from "node:child_process";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { affectedPackages, typecheckExitCode } from "./affected-typecheck.mjs";
 
 const packages = [
@@ -46,4 +58,312 @@ test("typecheck failures and changed inputs cannot pass; emergency outcomes reta
     typecheckExitCode({ status: null, signal: "SIGKILL" }, false),
     137,
   );
+});
+
+function planFixture(t) {
+  const root = mkdtempSync(join(tmpdir(), "dnd-verification-plan-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const run = (command, args) =>
+    spawnSync(command, args, { cwd: root, encoding: "utf8" });
+  const git = (...args) => {
+    const result = run("git", args);
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  mkdirSync(join(root, "scripts"));
+  for (const file of [
+    "affected-typecheck.mjs",
+    "plan-verification.mjs",
+    "workspace-projects.mjs",
+    "verification-receipts.mjs",
+  ])
+    copyFileSync(join(import.meta.dirname, file), join(root, "scripts", file));
+  writeFileSync(
+    join(root, "scripts/record-execution.cjs"),
+    'require("node:fs").writeFileSync(require("node:path").join(__dirname,"unexpected-check"),JSON.stringify({cwd:process.cwd()}));\n',
+  );
+  writeFileSync(join(root, "package.json"), JSON.stringify({ private: true }));
+  writeFileSync(
+    join(root, "pnpm-workspace.yaml"),
+    "packages:\n  - packages/*\n",
+  );
+  const manifests = [
+    { name: "surface", dependencies: {} },
+    { name: "sheet", dependencies: { surface: "workspace:*" } },
+    { name: "battle", dependencies: { surface: "workspace:*" } },
+    { name: "mcp", dependencies: { sheet: "workspace:*" } },
+    { name: "unrelated", dependencies: {} },
+    { name: "prototype", dependencies: {}, test: false },
+  ];
+  for (const { name, dependencies, test: hasTests = true } of manifests) {
+    mkdirSync(join(root, "packages", name, "content"), { recursive: true });
+    writeFileSync(
+      join(root, "packages", name, "package.json"),
+      JSON.stringify({
+        name,
+        private: true,
+        dependencies,
+        scripts: {
+          typecheck: "node ../../scripts/record-execution.cjs",
+          ...(hasTests
+            ? { test: "node ../../scripts/record-execution.cjs" }
+            : {}),
+        },
+      }),
+    );
+  }
+  writeFileSync(
+    join(root, "packages/surface/content/summon_dragon.json"),
+    '{"materialCostGp":null}\n',
+  );
+  git("init", "--quiet");
+  git("add", ".");
+  const commit = () =>
+    git(
+      "-c",
+      "user.name=Fixture",
+      "-c",
+      "user.email=fixture@example.invalid",
+      "commit",
+      "--quiet",
+      "-m",
+      "fixture",
+    );
+  commit();
+  const base = git("rev-parse", "HEAD");
+  const plan = (...args) =>
+    run(process.execPath, ["scripts/plan-verification.mjs", ...args]);
+  return { root, git, commit, base, plan };
+}
+
+test("committed Surface data changes plan Sheet, Runtime and transitive consumers without running checks", (t) => {
+  const fixture = planFixture(t);
+  writeFileSync(
+    join(fixture.root, "packages/surface/content/summon_dragon.json"),
+    '{"materialCostGp":500}\n',
+  );
+  fixture.git("add", ".");
+  fixture.commit();
+  const before = fixture.git("status", "--porcelain");
+  assert.equal(before, "");
+  const result = fixture.plan("--base", fixture.base);
+  assert.equal(result.status, 0, result.stderr);
+  const plan = JSON.parse(result.stdout);
+  assert.equal(plan.kind, "plan");
+  assert.equal(plan.base, fixture.base);
+  assert.equal(plan.revision, fixture.git("rev-parse", "HEAD"));
+  assert.deepEqual(plan.changedPaths, [
+    "packages/surface/content/summon_dragon.json",
+  ]);
+  assert.deepEqual(plan.packages.map(({ name }) => name).sort(), [
+    "battle",
+    "mcp",
+    "sheet",
+    "surface",
+  ]);
+  assert.equal(
+    plan.packages.find(({ name }) => name === "sheet").reason,
+    "downstream-consumer",
+  );
+  for (const script of ["typecheck", "test"]) {
+    const commands = plan[script === "test" ? "tests" : "typechecks"];
+    assert.deepEqual(
+      commands.find(({ package: name }) => name === "sheet"),
+      {
+        package: "sheet",
+        cwd: "packages/sheet",
+        argv: ["pnpm", "--filter", "sheet", "run", script],
+      },
+    );
+  }
+  assert.equal(fixture.git("status", "--porcelain"), before);
+  assert.equal(
+    existsSync(join(fixture.root, "scripts/unexpected-check")),
+    false,
+  );
+  assert.equal(existsSync(join(fixture.root, "node_modules")), false);
+});
+
+test("unowned root inputs widen the plan to every package and expose packages without tests", (t) => {
+  const fixture = planFixture(t);
+  mkdirSync(join(fixture.root, "plans"));
+  writeFileSync(join(fixture.root, "plans/catalog.json"), "{}\n");
+  writeFileSync(
+    join(fixture.root, "packages/surface/content/summon_dragon.json"),
+    '{"materialCostGp":500}\n',
+  );
+  const result = fixture.plan("--base", fixture.base);
+  assert.equal(result.status, 0, result.stderr);
+  const plan = JSON.parse(result.stdout);
+  assert.deepEqual(plan.unownedPaths, ["plans/catalog.json"]);
+  assert.equal(plan.packages.length, 6);
+  assert.equal(plan.typechecks.length, 6);
+  assert.equal(plan.tests.length, 5);
+  assert.deepEqual(plan.changedPaths, [
+    "packages/surface/content/summon_dragon.json",
+    "plans/catalog.json",
+  ]);
+  assert.equal(
+    plan.packages.find(({ name }) => name === "surface").reason,
+    "changed-package",
+  );
+  assert.deepEqual(
+    plan.packages.find(({ name }) => name === "prototype"),
+    {
+      name: "prototype",
+      directory: "packages/prototype",
+      reason: "workspace-fallback",
+      hasTests: false,
+    },
+  );
+  assert(!plan.tests.some(({ package: name }) => name === "prototype"));
+});
+
+test("a planned package command uses the owning directory even when launched from the workspace root", (t) => {
+  const fixture = planFixture(t);
+  writeFileSync(
+    join(fixture.root, "packages/surface/content/summon_dragon.json"),
+    '{"materialCostGp":500}\n',
+  );
+  const result = fixture.plan("--base", fixture.base);
+  assert.equal(result.status, 0, result.stderr);
+  const plan = JSON.parse(result.stdout);
+  const [command, ...args] = plan.tests.find(
+    ({ package: name }) => name === "sheet",
+  ).argv;
+  const execution = spawnSync(command, args, {
+    cwd: fixture.root,
+    encoding: "utf8",
+  });
+  assert.equal(execution.status, 0, execution.stderr);
+  const marker = JSON.parse(
+    readFileSync(join(fixture.root, "scripts/unexpected-check"), "utf8"),
+  );
+  assert.equal(marker.cwd, join(fixture.root, "packages/sheet"));
+});
+
+test("planning requires an explicit base instead of silently treating a clean composition as no work", (t) => {
+  const fixture = planFixture(t);
+  for (const args of [[], ["--base"], ["--base", fixture.base, "extra"]]) {
+    const result = fixture.plan(...args);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /plan:verification --base/);
+  }
+  const result = fixture.plan("--base", fixture.base);
+  assert.equal(result.status, 0, result.stderr);
+  const plan = JSON.parse(result.stdout);
+  assert.deepEqual(plan.changedPaths, []);
+  assert.deepEqual(plan.packages, []);
+  assert.deepEqual(plan.lints, []);
+});
+
+test("changed test code selects the current public type-aware lint before expensive checks", (t) => {
+  const fixture = planFixture(t);
+  const file = "packages/surface/src/surface/schema-base.test.ts";
+  mkdirSync(join(fixture.root, "packages/surface/src/surface"), {
+    recursive: true,
+  });
+  writeFileSync(
+    join(fixture.root, file),
+    "const encodedRange = { normal: 0, long: 30 };\ntype Encoded = typeof encodedRange;\n",
+  );
+  const result = fixture.plan("--base", fixture.base);
+  assert.equal(result.status, 0, result.stderr);
+  const plan = JSON.parse(result.stdout);
+  assert.deepEqual(plan.lints, [
+    {
+      cwd: ".",
+      argv: ["pnpm", "lint:oxlint", file],
+      underBroadArgv: ["node", "scripts/run-oxlint.mjs", file],
+    },
+  ]);
+  assert.equal(
+    existsSync(join(fixture.root, "scripts/unexpected-check")),
+    false,
+  );
+});
+
+test("shared lint policy changes select full lint rather than just checking the config file", (t) => {
+  const fixture = planFixture(t);
+  writeFileSync(join(fixture.root, "oxlint.config.ts"), "export default {};\n");
+  const result = fixture.plan("--base", fixture.base);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout).lints, [
+    {
+      cwd: ".",
+      argv: ["pnpm", "lint:oxlint"],
+      underBroadArgv: ["node", "scripts/run-oxlint.mjs"],
+    },
+  ]);
+});
+
+test("data-only changes do not invent a lint run with an empty source inventory", (t) => {
+  const fixture = planFixture(t);
+  writeFileSync(
+    join(fixture.root, "packages/surface/content/summon_dragon.json"),
+    '{"materialCostGp":500}\n',
+  );
+  const result = fixture.plan("--base", fixture.base);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout).lints, []);
+});
+
+test("the affected typecheck entrypoint cannot return a successful plan even without lifecycle environment", (t) => {
+  const fixture = planFixture(t);
+  for (const lifecycle of [
+    undefined,
+    "typecheck:affected",
+    "plan:verification",
+  ]) {
+    const env = { ...process.env };
+    if (lifecycle === undefined) delete env.npm_lifecycle_event;
+    else env.npm_lifecycle_event = lifecycle;
+    const result = spawnSync(
+      process.execPath,
+      ["scripts/affected-typecheck.mjs", "--plan", "--base", fixture.base],
+      { cwd: fixture.root, encoding: "utf8", env },
+    );
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Usage: pnpm typecheck:affected/);
+    assert.equal(result.stdout, "");
+  }
+});
+
+test("lint follows Oxlint policy for generated directories and declarations", (t) => {
+  const fixture = planFixture(t);
+  const files = [
+    "packages/surface/src/generated/aggregate.ts",
+    "packages/surface/src/ambient.d.ts",
+  ];
+  for (const file of files) {
+    mkdirSync(join(fixture.root, file, ".."), { recursive: true });
+    writeFileSync(join(fixture.root, file), "export {};\n");
+  }
+  const result = fixture.plan("--base", fixture.base);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout).lints[0].argv, [
+    "pnpm",
+    "lint:oxlint",
+    ...files.slice().sort(),
+  ]);
+});
+
+test("JSON inputs of shared lint rules select full root lint", (t) => {
+  for (const file of [
+    "scripts/eslint-rules/explicit-call-results-files.json",
+    "scripts/eslint-rules/workspace-import-direction-policy.json",
+  ]) {
+    const fixture = planFixture(t);
+    mkdirSync(join(fixture.root, "scripts/eslint-rules"), { recursive: true });
+    writeFileSync(join(fixture.root, file), "[]\n");
+    const result = fixture.plan("--base", fixture.base);
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout).lints, [
+      {
+        cwd: ".",
+        argv: ["pnpm", "lint:oxlint"],
+        underBroadArgv: ["node", "scripts/run-oxlint.mjs"],
+      },
+    ]);
+  }
 });
