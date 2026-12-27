@@ -10,8 +10,7 @@ import { isTrackedOngoingSpellLightEmitter } from "./magic-suppression-ongoing-e
 import { spellAreaChoiceHole } from "./spells-holes-fills.ts";
 import {
   castDarknessAndLightAffectEachOther,
-  spellCreatedDarknessEffects,
-  spellCreatedDarknessIsDispelledAt,
+  spellCreatedDarknessDispelledUpTo,
 } from "./sunlight-and-darkness.ts";
 
 type AreaChoiceSpellInvocation = Parameters<typeof spellAreaChoiceHole>[0];
@@ -27,15 +26,10 @@ export function spellAreaChoiceHoleWithOverlaps(
       ...hole,
       ...nonEmptyArrayProperty(
         "spellCreatedDarknessOverlapChoices",
-        spellCreatedDarknessEffects(state)
-          .filter((effect) =>
-            spellCreatedDarknessIsDispelledAt(
-              state,
-              effect,
-              invocation.dispelledSpellCreatedDarknessMaxSpellLevel,
-            ),
-          )
-          .map(({ effectRef, areaId }) => ({ effectRef, areaId })),
+        spellCreatedDarknessDispelledUpTo(
+          state,
+          invocation.dispelledSpellCreatedDarknessMaxSpellLevel,
+        ).map(({ effectRef, areaId }) => ({ effectRef, areaId })),
       ),
     };
   }

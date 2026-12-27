@@ -250,10 +250,8 @@ import {
 } from "./linked-defense-damage-share.ts";
 import { SELF_TRANSFORMATION_MODE_KINDS } from "./domain-constants.ts";
 import { areaWindStrengthHole } from "./area-wind-strength.ts";
-import {
-  environmentEndsPersistentArea,
-  type EnvironmentEndedPersistentAreaEffect,
-} from "./spell-effect-cleanup-procedures.ts";
+import { environmentEndsPersistentArea } from "./spell-effect-cleanup-procedures.ts";
+import type { EnvironmentEndedPersistentAreaEffect } from "./sunlight-and-darkness.ts";
 import { discoverLegendaryActionActs } from "./unit-feature-discovery.ts";
 import {
   activeSelfTransformationModeEffect,

@@ -14,7 +14,8 @@ module battleRuntimeSunlightEmissionMbt {
 
   pure val CREATURES: Set[str] = Set("caster", "rival")
   pure val DARKNESS_LEVELS: Set[int] = Set(2, 3, 4)
-  pure val LEVEL_THREE_SLOTS: int = 4
+  pure val SLOT_LEVELS: Set[int] = 1.to(4)
+  pure val SLOTS_PER_LEVEL: int = 4
   // Both edges of the Bright Light and of the Dim Light.
   pure val DISTANCES: Set[int] = Set(60, 61, 120, 121)
 
@@ -27,7 +28,8 @@ module battleRuntimeSunlightEmissionMbt {
   var qSunlight: Sunlight
   var qActing: str
   var qActionAvailable: bool
-  var qLevelThreeSlots: str -> int
+  // By creature, then by spell level.
+  var qSlots: str -> (int -> int)
 
   // What the battle shows and asks.
   var qRoundsLeft: int
@@ -71,7 +73,7 @@ module battleRuntimeSunlightEmissionMbt {
     sunlight: Sunlight,
     acting: str,
     actionAvailable: bool,
-    levelThreeSlots: str -> int
+    slots: str -> (int -> int)
   ): bool = {
     val sunlit = battles.get(acting).sunlit
     all {
@@ -79,7 +81,7 @@ module battleRuntimeSunlightEmissionMbt {
       qSunlight' = sunlight,
       qActing' = acting,
       qActionAvailable' = actionAvailable,
-      qLevelThreeSlots' = levelThreeSlots,
+      qSlots' = slots,
       qRoundsLeft' = if (sunlit) durationRounds - sunlight.rounds else 0,
       qDarkness' = darknessOf(battles),
       qConcentrating' = CREATURES.filter(creature => battles.get(creature).casterConcentrates),
@@ -88,7 +90,7 @@ module battleRuntimeSunlightEmissionMbt {
       qLevelsListingSunlight' =
         if (sunlit and actionAvailable)
           DARKNESS_LEVELS.filter(level =>
-            sunlightDispels(onConcentration(level), true) and (level == 3 implies levelThreeSlots.get(acting) > 0))
+            sunlightDispels(onConcentration(level), true) and slots.get(acting).get(level) > 0)
         else Set(),
       qLight' = lightOf(sunlit, sunlight.origin),
     }
@@ -105,21 +107,21 @@ module battleRuntimeSunlightEmissionMbt {
       { origin: FromPoint, rounds: roundsBefore },
       "caster",
       true,
-      CREATURES.mapBy(creature =>
-        if (shines and creature == "caster") LEVEL_THREE_SLOTS - 1 else LEVEL_THREE_SLOTS)
+      CREATURES.mapBy(creature => SLOT_LEVELS.mapBy(level =>
+        if (shines and creature == "caster" and level == 3) SLOTS_PER_LEVEL - 1 else SLOTS_PER_LEVEL))
     )
   }
 
-  // An action and a slot. Slots of the other levels never run out here.
+  // An action and a slot.
   action cast(battles: str -> Battle, sunlight: Sunlight, level: int): bool = all {
     qActionAvailable,
-    level == 3 implies qLevelThreeSlots.get(qActing) > 0,
+    qSlots.get(qActing).get(level) > 0,
     become(
       battles,
       sunlight,
       qActing,
       false,
-      qLevelThreeSlots.setBy(qActing, slots => if (level == 3) slots - 1 else slots)
+      qSlots.setBy(qActing, slots => slots.setBy(level, left => left - 1))
     ),
   }
 
@@ -165,7 +167,7 @@ module battleRuntimeSunlightEmissionMbt {
 
   // Nothing is cast.
   action goOn(battles: str -> Battle, sunlight: Sunlight, acting: str, actionAvailable: bool): bool =
-    become(battles, sunlight, acting, actionAvailable, qLevelThreeSlots)
+    become(battles, sunlight, acting, actionAvailable, qSlots)
 
   action doEndConcentration = all {
     qBattles.get(qActing).casterConcentrates,

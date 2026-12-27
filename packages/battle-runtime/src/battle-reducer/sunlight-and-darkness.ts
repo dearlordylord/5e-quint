@@ -53,7 +53,7 @@ export function spellCreatedDarknessEffects(
 }
 
 /** Whether sunlight that dispels Darkness up to this level dispels this one. */
-export function spellCreatedDarknessIsDispelledAt(
+function spellCreatedDarknessIsDispelledAt(
   state: BattleState,
   effect: SpellCreatedDarknessEffect,
   maxSpellLevel: BattleSpellEffectLevel,
@@ -65,8 +65,18 @@ export function spellCreatedDarknessIsDispelledAt(
   );
 }
 
+/** The standing Darkness that sunlight dispelling up to this level can reach. */
+export function spellCreatedDarknessDispelledUpTo(
+  state: BattleState,
+  maxSpellLevel: BattleSpellEffectLevel,
+): readonly SpellCreatedDarknessEffect[] {
+  return spellCreatedDarknessEffects(state).filter((effect) =>
+    spellCreatedDarknessIsDispelledAt(state, effect, maxSpellLevel),
+  );
+}
+
 /** The highest level of Darkness this light dispels, if it is such sunlight. */
-export function sunlightDispelledDarknessMaxSpellLevel(
+function sunlightDispelledDarknessMaxSpellLevel(
   state: BattleState,
   emitter: BattleStoredLightEmitter,
 ): BattleSpellEffectLevel | undefined {
@@ -131,8 +141,11 @@ export function sunlightEndsSpellCreatedDarkness(
   );
 }
 
-/** The areas that hold no creature in a condition that would end with them. */
-type ConditionFreePersistentAreaEffect =
+/**
+ * A persistent area that ends when something the table reports reaches it: a
+ * strong wind, or for magical Darkness the sunlight of a spell.
+ */
+export type EnvironmentEndedPersistentAreaEffect =
   | Extract<
       BattleActiveEffect,
       { readonly kind: "persistentAreaTrait" | "persistentAreaSaveComposite" }
@@ -145,7 +158,7 @@ type ConditionFreePersistentAreaEffect =
  */
 export function stateAfterPersistentAreaSpellEnds(
   state: BattleState,
-  effect: ConditionFreePersistentAreaEffect,
+  effect: EnvironmentEndedPersistentAreaEffect,
 ): BattleState {
   if (effect.expiresAt.kind === "concentration") {
     return breakBattleConcentration(state, effect.sourceCombatantId);

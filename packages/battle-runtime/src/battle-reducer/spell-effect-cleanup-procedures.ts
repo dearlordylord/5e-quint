@@ -13,7 +13,7 @@ import { breakBattleConcentration } from "./damage-apply.ts";
 import {
   stateAfterPersistentAreaSpellEnds,
   sunlightEndsSpellCreatedDarkness,
-  type SpellCreatedDarknessEffect,
+  type EnvironmentEndedPersistentAreaEffect,
 } from "./sunlight-and-darkness.ts";
 import { boundPersistentAreaSaveCompositeEffect } from "./persistent-spell-area-binding.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
@@ -24,17 +24,6 @@ import {
   linkedDefenseResistanceDamageShareSeparationFactsHole,
 } from "./linked-defense-damage-share.ts";
 import { areaWindStrengthHole } from "./area-wind-strength.ts";
-
-/**
- * A persistent area that ends when something the table reports reaches it: a
- * strong wind, or for magical Darkness the sunlight of a spell.
- */
-export type EnvironmentEndedPersistentAreaEffect =
-  | Extract<
-      BattleActiveEffect,
-      { readonly kind: "persistentAreaTrait" | "persistentAreaSaveComposite" }
-    >
-  | SpellCreatedDarknessEffect;
 
 export function environmentEndsPersistentArea(
   state: BattleState,

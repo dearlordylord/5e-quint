@@ -74,7 +74,7 @@ import { spellAreaChoiceHoleWithOverlaps } from "../spell-area-overlap-choices.t
 import { spellAreaChoiceHoleId } from "../spells-targeting.ts";
 import {
   spellCreatedDarknessEffects,
-  spellCreatedDarknessIsDispelledAt,
+  spellCreatedDarknessDispelledUpTo,
   stateAfterPersistentAreaSpellEnds,
 } from "../sunlight-and-darkness.ts";
 import type {
@@ -510,15 +510,10 @@ function sunlightAreaChoiceInvalidReason(
     return "Sunlight must come from a named point or object.";
   }
   const dispelled = new Set(
-    spellCreatedDarknessEffects(state)
-      .filter((effect) =>
-        spellCreatedDarknessIsDispelledAt(
-          state,
-          effect,
-          invocation.dispelledSpellCreatedDarknessMaxSpellLevel,
-        ),
-      )
-      .map(({ effectRef }) => effectRef),
+    spellCreatedDarknessDispelledUpTo(
+      state,
+      invocation.dispelledSpellCreatedDarknessMaxSpellLevel,
+    ).map(({ effectRef }) => effectRef),
   );
   const named = areaChoice.spellCreatedDarknessOverlaps.map(
     ({ effectRef }) => effectRef,

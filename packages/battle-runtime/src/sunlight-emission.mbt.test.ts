@@ -63,12 +63,9 @@ const CREATURE_IDS = { caster: spellCasterId, rival: spellTargetId } as const;
 const DARKNESS_LEVELS = [2, 3, 4] as const;
 type DarknessLevel = (typeof DARKNESS_LEVELS)[number];
 const DISTANCES = [60, 61, 120, 121] as const;
-const SPELL_SLOTS = [
-  { spellLevel: 1, count: 4 },
-  { spellLevel: 2, count: 4 },
-  { spellLevel: 3, count: 4 },
-  { spellLevel: 4, count: 4 },
-] as const;
+const SLOT_LEVELS = [1, 2, 3, 4] as const;
+type SlotLevel = (typeof SLOT_LEVELS)[number];
+const SPELL_SLOTS = SLOT_LEVELS.map((spellLevel) => ({ spellLevel, count: 4 }));
 const PREPARED = ["daylight", "darkness", "fog_cloud"];
 const LAMP = battleObjectId("lamp");
 const CLEARING = battleAreaId("clearing");
@@ -148,7 +145,7 @@ function roundsAfterDaylight(rounds: number): BattlePlay {
   const known = lateBattles.get(rounds);
   if (known !== undefined) return known;
   let play = afterSunlight(openedBattle(), false, []);
-  for (const _turn of Array(rounds * CREATURES.length).keys())
+  for (let turns = rounds * CREATURES.length; turns > 0; turns -= 1)
     play = begunCommand(play, "endTurn");
   lateBattles.set(rounds, play);
   return play;
@@ -172,11 +169,8 @@ function begunCommand(
   return begun(play, act);
 }
 
-const begunSpell = (
-  play: BattlePlay,
-  spellId: string,
-  slotLevel: 1 | 2 | 3 | 4,
-) => begun(play, spellAct({ session: play.session, spellId, slotLevel }));
+const begunSpell = (play: BattlePlay, spellId: string, slotLevel: SlotLevel) =>
+  begun(play, spellAct({ session: play.session, spellId, slotLevel }));
 
 type AreaValue = Extract<
   BattleFill,
@@ -288,7 +282,7 @@ function afterOverlap(play: BattlePlay, reached: Creature): BattlePlay {
 
 type Projection = {
   readonly acting: Creature;
-  readonly levelThreeSlots: readonly number[];
+  readonly slots: readonly string[];
   readonly roundsLeft: number;
   readonly darkness: readonly string[];
   readonly concentrating: readonly Creature[];
@@ -302,6 +296,8 @@ const inOrder = (names: readonly Creature[]) =>
   CREATURES.filter((creature) => names.includes(creature));
 
 const darknessText = (caster: Creature, level: number) => `${caster} ${level}`;
+const slotsText = (creature: Creature, level: number, left: number) =>
+  `${creature} level ${level}: ${left}`;
 const lightText = (distanceFeet: number, covered: boolean, light: string) =>
   `${distanceFeet} feet${covered ? ", covered" : ""}: ${light}`;
 
@@ -312,7 +308,11 @@ function projection(play: BattlePlay): Projection {
   );
   return {
     acting: acting(play),
-    levelThreeSlots: CREATURES.map((creature) => slotsLeft(state, creature)),
+    slots: CREATURES.flatMap((creature) =>
+      SLOT_LEVELS.map((level) =>
+        slotsText(creature, level, slotsLeft(state, creature, level)),
+      ),
+    ),
     roundsLeft: lights.reduce(
       (rounds, { expiresAt }) =>
         rounds +
@@ -343,11 +343,13 @@ function listings(play: BattlePlay) {
     ({ subject }) =>
       subject.tag === "actionSpell" && subject.mode.tag === "cast",
   );
-  // Fog Cloud's slots never run out, so without a cast the action is spent.
+  // The slots outlast a trace, so without a cast the action is spent.
   if (!casts) return { listedForSunlight: [], levelsListingSunlight: [] };
+  const sunlightLevel =
+    slotsLeft(play.session.state, acting(play), 3) > 0 ? 3 : 4;
   return {
     listedForSunlight: inOrder(
-      listedDarkness(begunSpell(play, "daylight", 4)).map(
+      listedDarkness(begunSpell(play, "daylight", sunlightLevel)).map(
         ({ caster }) => caster,
       ),
     ),
@@ -359,7 +361,11 @@ function listings(play: BattlePlay) {
   };
 }
 
-function slotsLeft(state: BattleState, creature: Creature, level = 3): number {
+function slotsLeft(
+  state: BattleState,
+  creature: Creature,
+  level: SlotLevel,
+): number {
   const { origin } = requireCombatant(state, CREATURE_IDS[creature]);
   const slot =
     origin.kind === "character"
@@ -391,18 +397,30 @@ function lightAt(
   );
 }
 
+function quintMap(raw: unknown): ReadonlyMap<unknown, unknown> {
+  if (!(raw instanceof Map)) throw new Error("Expected a map.");
+  return raw;
+}
+
 function quintProjection(raw: unknown): Projection {
   const state = quintStateRecord(raw);
   const records = (field: string) =>
     quintSet(quintField(state, field), field).map((entry) =>
       quintStateRecord(entry),
     );
-  const slots = quintField(state, "qLevelThreeSlots");
-  if (!(slots instanceof Map)) throw new Error("Expected a map of slots.");
+  const slots = quintMap(quintField(state, "qSlots"));
   return {
     acting: stringLiteralField(state, "qActing", CREATURES),
-    levelThreeSlots: CREATURES.map((creature) =>
-      numberFromQuintInt(slots.get(creature), "qLevelThreeSlots"),
+    slots: CREATURES.flatMap((creature) =>
+      [...quintMap(slots.get(creature))]
+        .map(([level, left]) =>
+          slotsText(
+            creature,
+            numberFromQuintInt(level, "level"),
+            numberFromQuintInt(left, "slots"),
+          ),
+        )
+        .sort(),
     ),
     roundsLeft: numberFromQuintInt(
       quintField(state, "qRoundsLeft"),
