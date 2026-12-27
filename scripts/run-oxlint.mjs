@@ -40,6 +40,9 @@ export function runCandidate(
   paths = ["."],
   semanticCheck = checkExplicitCallResults,
 ) {
+  const fix = paths.includes("--fix");
+  paths = paths.filter((path) => path !== "--fix");
+  if (paths.length === 0) paths = ["."];
   const result = spawnSync(
     "pnpm",
     [
@@ -51,6 +54,7 @@ export function runCandidate(
       "--format",
       "json",
       "--report-unused-disable-directives",
+      ...(fix ? ["--fix"] : []),
       ...paths,
     ],
     { cwd: root, encoding: "utf8", maxBuffer: 128 * 1024 * 1024 },
