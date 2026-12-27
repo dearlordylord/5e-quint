@@ -149,6 +149,16 @@ A full rewrite would let the two engines drift as contributors add rules. Extend
 
 The cost is a temporary boundary inside nested calls. A converted spell may wait for an existing Reaction that calls another converted procedure. If restoring the outer call requires guessing whether the child spent a slot or applying its damage again, stop and move the boundary. The first experiment uses TypeScript generators, typed returns and replay of accepted inputs. The [restoration law](#what-a-restart-must-preserve) still applies if we replace replay.
 
+### Who can ask for damage after a Reaction?
+
+The [first Runtime experiment](migration.md#phase-1-return-review) separated two questions. What does the waiting call need next? Does the saved transaction describe that call faithfully?
+
+After the readied Ray breaks Concentration, the caster can no longer repeat Vampiric Touch. The original cast still needs its damage roll. Starting that cast again against the current world can fail because the caster already spent the action and slot. Asking the waiting call preserves the distinction between finishing a paid attack and admitting another one.
+
+The waiting call also needs the right facts. Shield exposed the error in keeping a Boolean hit across the response. The roll stood, but the target's new AC made it miss. The attack procedure owns that calculation. The spell should receive the outcome without knowing whether anyone responded or how Runtime recovered the roll.
+
+Runtime must still check that the saved question belongs to this invocation. Two Rays can ask for identical dice. Even matching damage and final HP would hide an answer delivered to the wrong Ray. The experiment reconstructed a plausible question by skipping independent checks on saved layers. Keep those checks when changing how Runtime obtains the expected question.
+
 ## Why does the engine reject an answer to its own question?
 
 A creature fails its [Wisdom saving throw][rule-saving-throw] against [Command: Flee][rule-command]. It must spend its next turn moving away from the caster by the fastest available means. The table decides how the creature flees and moves it.

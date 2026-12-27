@@ -4,15 +4,9 @@
 
 ## Current frontier
 
-**[Phase 0 review](#phase-0-review) authorizes a bounded [phase 1 trial](https://github.com/dearlordylord/5e-quint/issues/1663).** No production procedure has switched. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) remains proposed. Start with regression tests against the existing Runtime. Record the architecture decision in #1349 before opening production implementation tasks. [ADR 0009](../../adr/0009-battle-continuation-checkpoints-and-frontiers.md) and [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md) govern the current engine.
+**Phase 1 stays in isolated comparison.** The [return review](#phase-1-return-review) on `0fb3e19da3` found that the original cast could resume without its special payment record. The candidate also skipped checks on saved layers. [Next experiment #1682](https://github.com/dearlordylord/5e-quint/issues/1682) must restore those checks and remove recovery decisions from Core before [MCP and MBT verification](https://github.com/dearlordylord/5e-quint/issues/1677).
 
-The first test is a **failed Concentration save inside the readied Ray**. Compare uninterrupted play with play restored at the save and again at Touch damage. Reject a mismatched answer before accepting the correct one. Check who owns the next question, then actually answer it. A restored snapshot can match while the next answer goes to the wrong call.
-
-- [#1669](https://github.com/dearlordylord/5e-quint/issues/1669) identified [two entries to switch together](#paid-cast-review).
-- [#1670](https://github.com/dearlordylord/5e-quint/issues/1670) found a [candidate handoff](#mixed-call-review). Use one Runtime history. Test an existing caller with a converted child as well.
-- [#1671](https://github.com/dearlordylord/5e-quint/issues/1671) measured the [existing behavior](#phase-0-review). Compare the candidate against the same workload and current master before switching.
-
-Update this section after each review. Name the last verified revision, active and candidate procedures, remaining legacy callers, temporary crossings and their removal conditions, unresolved differences and the next test. Track remaining procedure families, special recovery records, crossings and changes to the interpreter required by new rules.
+Both initial cast entries and the readied release still use the existing implementation in production. The experimental crossings exist only in tests. Remove each adapter when both sides use the same call protocol. Compare against current master and record the decision in [#1349](https://github.com/dearlordylord/5e-quint/issues/1349) before switching. [ADR 0011](../../adr/0011-battle-procedures-and-recovery.md) remains proposed. [ADR 0009](../../adr/0009-battle-continuation-checkpoints-and-frontiers.md) and [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md) govern the current engine.
 
 ## How two implementations can coexist
 
@@ -129,3 +123,11 @@ All three [production Runtime cases](https://github.com/dearlordylord/5e-quint/b
 Still missing are a failed save with Seeking, the Quickened route in this scene, rejection followed by correction on restored calls, a fresh process through both MCP surfaces and a Quint driver comparing this sequence against production. The [related MBT work](https://github.com/dearlordylord/5e-quint/issues/1585) needs the actual transaction, including the answer after the save. An independent expectation must catch a repeated spend even if both executions agree.
 
 [Timing baseline and reproduction](experiments/paid-hit/README.md). At the nested save, restoring the existing transaction took a median 50.4 ms without Seeking. Submitting the failed save to an already live transaction took 5.5 ms. These operations serve different purposes. Measure ordinary answers separately from restoration before deciding whether to reconstruct on each answer.
+
+### Phase 1 return review
+
+**[Single return experiment](https://github.com/dearlordylord/5e-quint/issues/1676), `0fb3e19da3` with the [paid hit fixtures](https://github.com/dearlordylord/5e-quint/pull/1680). Adjust.** The [retry fix](https://github.com/dearlordylord/5e-quint/pull/1678) let the table correct a stale save. All seven paid hit cases reached damage on the original cast. A failed save removed only the next turn's repeat. Shield, declining the Reaction and having no offer covered three more paths.
+
+The candidate ran Touch through the existing readied release into converted damage. The eleventh case began with an existing Ray caller. It rejected the other Ray's answer despite identical dice. Counting returns exposed an earlier version where the converted child never ran. Forcing a second delivery failed the guard. These crossings used one interrupt.
+
+The candidate rebuilt the entire transaction prefix for every live answer. It kept one history and omitted the initial cast's dedicated payment record, but the rule still branched on interruption. It bypassed independent layer checks to restore the paid parent's question. [Separate deriving the question from validating it](README.md#who-can-ask-for-damage-after-a-reaction). Repeat the failed save with a corrupt inner layer and a valid outer session. Stop if accepting the correct save requires weakening validation. Live cost, fresh-process recovery and production parity remain open.
