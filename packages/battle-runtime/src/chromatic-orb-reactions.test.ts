@@ -13,6 +13,8 @@ import {
 } from "./battle-runtime-transaction.ts";
 import {
   attackRollFill,
+  battleFrontierInterruptDecisionForState,
+  characterSpellInvocationRefForProcedureRefForTest,
   battleProcedureExecutionRefForSpellHoleForTest,
   concentrationSavingThrowFill,
   cuttingWordsAttackOnlyUnit,
@@ -326,7 +328,7 @@ function ward(targetId: CombatantId) {
 
 const NO_DAMAGE = { wizard: 0, ally: 0, guard: 0 };
 
-function magicInitiateOrbBattle() {
+function magicInitiateOrbBattle(freeSpell: typeof CHROMATIC_ORB | "shield") {
   const feat = unitLibrary.requireUnit("feat_magic_initiate_wizard");
   const wizard = unitLibrary.requireUnit("class_wizard");
   if (
@@ -338,17 +340,19 @@ function magicInitiateOrbBattle() {
     throw new Error(
       "Expected Magic Initiate (Wizard) and the Wizard spell list.",
     );
-  const orb = spellRecord(CHROMATIC_ORB);
+  const granted = spellRecord(freeSpell);
   return spellBattle({
     casterHp: 40,
     casterMaxHp: 40,
-    preparedSpells: [spellRecord("shield")],
+    preparedSpells: [
+      spellRecord(freeSpell === CHROMATIC_ORB ? "shield" : CHROMATIC_ORB),
+    ],
     spellSlots: [{ spellLevel: 1, count: 2 }],
     casterUnitRefs: [{ unit: feat, supportProfiles: [] }],
     casterResources: [
       {
         unit: feat,
-        spellAccessFreeCast: { spellId: orb.id, count: 1 },
+        spellAccessFreeCast: { spellId: granted.id, count: 1 },
         usesRemaining: 1,
       },
     ],
@@ -364,7 +368,7 @@ function magicInitiateOrbBattle() {
         },
         spellcastingAbilityModifier: 3,
         cantrips: [spellRecord("acid_splash"), spellRecord("light")],
-        levelOneSpell: orb,
+        levelOneSpell: granted,
       },
     ],
   });
@@ -472,21 +476,27 @@ describe("Reactions to Chromatic Orb", () => {
   );
 
   test.each([
-    { mode: "live", free: false },
-    { mode: "restored", free: false },
-    { mode: "live", free: true },
-    { mode: "restored", free: true },
-  ])(
-    "Shield against the caster's own critical hit requires an unused slot this turn ($mode, free Orb: $free)",
-    ({ mode, free }) => {
-      const session = free
-        ? magicInitiateOrbBattle()
-        : spellBattle({
-            casterHp: 40,
-            casterMaxHp: 40,
-            preparedSpells: [spellRecord(CHROMATIC_ORB), spellRecord("shield")],
-            spellSlots: [{ spellLevel: 1, count: 2 }],
-          });
+    { mode: "live", freeSpell: null },
+    { mode: "restored", freeSpell: null },
+    { mode: "live", freeSpell: CHROMATIC_ORB },
+    { mode: "restored", freeSpell: CHROMATIC_ORB },
+    { mode: "live", freeSpell: "shield" },
+    { mode: "restored", freeSpell: "shield" },
+  ] as const)(
+    "Shield against the caster's own critical hit uses at most one slot across both spells ($mode, free spell: $freeSpell)",
+    ({ mode, freeSpell }) => {
+      const session =
+        freeSpell !== null
+          ? magicInitiateOrbBattle(freeSpell)
+          : spellBattle({
+              casterHp: 40,
+              casterMaxHp: 40,
+              preparedSpells: [
+                spellRecord(CHROMATIC_ORB),
+                spellRecord("shield"),
+              ],
+              spellSlots: [{ spellLevel: 1, count: 2 }],
+            });
       const act = discoverBattleActs(session).find(
         ({ subject, presentation }) =>
           subject.tag === "actionSpell" &&
@@ -494,7 +504,7 @@ describe("Reactions to Chromatic Orb", () => {
           presentation.kind === "spell" &&
           presentation.invocation.spellId === CHROMATIC_ORB &&
           presentation.invocation.tag ===
-            (free ? "spellAccessFreeCast" : "spellSlot"),
+            (freeSpell === CHROMATIC_ORB ? "spellAccessFreeCast" : "spellSlot"),
       );
       assert.isDefined(act);
       const cast = castThroughReactions({
@@ -502,7 +512,31 @@ describe("Reactions to Chromatic Orb", () => {
         subject: act.subject,
         reopen: (pending) =>
           mode === "live" ? pending : reopenedCast(pending),
-        decide: castReactionSpell,
+        decide(responderId, state) {
+          if (freeSpell === "shield") {
+            const choices =
+              battleFrontierInterruptDecisionForState(state)?.choices ?? [];
+            expect(choices).toHaveLength(1);
+            const [choice] = choices;
+            assert.isDefined(choice);
+            if (
+              choice.kind !== "nestedProcedure" ||
+              choice.subject.command !== "castTriggeredReactionSpell"
+            )
+              throw new Error("Expected Magic Initiate Shield.");
+            expect(
+              characterSpellInvocationRefForProcedureRefForTest(
+                battleRuntimeSessionForTest({
+                  state,
+                  context: session.context,
+                }),
+                responderId,
+                choice.subject.procedureRef,
+              ),
+            ).toMatchObject({ tag: "spellAccessFreeCast", spellId: "shield" });
+          }
+          return castReactionSpell(responderId, state);
+        },
         answer(hole) {
           switch (hole.kind) {
             case "damageTypeChoice":
@@ -535,16 +569,30 @@ describe("Reactions to Chromatic Orb", () => {
           throw new Error("Unexpected question: " + hole.kind);
         },
       });
-      expect(cast.windows).toEqual(free ? [wizardId] : []);
+      expect(cast.windows).toEqual(freeSpell !== null ? [wizardId] : []);
       expect(cast.outcome).toBe("settled");
       expect(cast.state.combatants.get(wizardId)).toMatchObject({
         hp: 19,
-        reactionAvailable: !free,
+        reactionAvailable: freeSpell === null,
         origin: {
-          ...(free ? { resources: [{ usesRemaining: 0 }] } : {}),
           spellcasting: { spellSlots: [{ spellLevel: 1, expended: 1 }] },
         },
       });
+      if (freeSpell !== null) {
+        const freeUse = session.context.characters
+          .get(wizardId)
+          ?.resourceOwnership.find(
+            ({ purpose }) =>
+              purpose.tag === "spellAccessFreeCast" &&
+              purpose.spellId === freeSpell,
+          );
+        assert.isDefined(freeUse);
+        expect(cast.state.combatants.get(wizardId)?.origin).toMatchObject({
+          resources: [
+            { resourcePoolRef: freeUse.resourcePoolRef, usesRemaining: 0 },
+          ],
+        });
+      }
       expect(cast.state.currentTurnResources).toMatchObject({
         actionTakenThisTurn: true,
         spellSlotUsesThisTurn: [{ kind: "committed", combatantId: wizardId }],
