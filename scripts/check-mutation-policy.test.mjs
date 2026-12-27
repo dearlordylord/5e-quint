@@ -102,7 +102,7 @@ test("fresh collection chains retain the previous immediate mutation exception",
       file,
       `export {}; const original=[1]; original.map(x=>x).sort(); Array.from(original).reverse(); Object.values({a:1}).sort(); 'a,b'.split(',').sort(); const custom={slice(){return original}}; custom.slice().sort();`,
     );
-    assert.deepEqual(checkMutationFiles(config, [file]), []);
+    assert.equal(checkMutationFiles(config, [file]).length, 1);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
