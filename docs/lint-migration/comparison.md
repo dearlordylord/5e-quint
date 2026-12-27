@@ -1,0 +1,31 @@
+# ESLint migration experiment
+
+The existing ESLint command remains authoritative. The comparison runner records both tools at one Git revision, exact versions, exit statuses and raw diagnostics. Its candidate configuration is supplied explicitly so changes to policy are reviewable independently.
+
+Run with pnpm on Node 22 or newer. Source the resource owner helper and invoke the runner through the broad workspace lock. Pass the candidate config, the installed Oxlint executable and an output report path. Reports include complete diagnostics and should remain outside tracked source files.
+
+The paired fixtures exercise floating Promise detection. The invalid fixture must report a floating Promise and the valid fixture must pass that rule. These fixtures are deliberately narrow. They do not establish policy equivalence for the whole project.
+
+## Decisions requiring verification
+
+| Policy                              | Migration destination          | Required evidence                                                            |
+| ----------------------------------- | ------------------------------ | ---------------------------------------------------------------------------- |
+| Standard TypeScript and React rules | Oxlint built-ins               | Compare positive and negative diagnostics, options, fixes and package scopes |
+| Five syntactic D&D rules            | JavaScript plugins             | Existing rule fixtures, scope and import boundary cases                      |
+| Explicit call results               | Native TS 7.1 semantic checker | Preserve typed discarded result and untyped unused binding distinction       |
+| Functional immutability             | Replacement check              | Detect existing mutations with test exceptions preserved                     |
+| Functional prefer-tacit             | Retirement proposed            | Explicit decision before removal                                             |
+| Functional no-mixed-types           | Review or replacement          | Inventory violations before deciding                                         |
+| Sorting                             | Plugin or formatter            | Preserve ordering or approve intentional differences                         |
+| Double assertions                   | Syntax check                   | Reject chained assertions while accepting permitted assertions               |
+| Complexity                          | Dedicated migration            | Classic threshold 8, exact function identities and unchanged baseline        |
+| Instruction audit                   | Dedicated migration            | Positive probes and deliberately missing enforcement                         |
+| MCP and Surface inline suppression  | Enforced policy                | Attempted suppression cannot hide a violation                                |
+
+## Runtime evidence
+
+The isolated experiment installed Oxlint 1.99.0 and oxlint-tsgolint 7.1.2000. The arm64 backend binary embeds source revision `545e1071bf41a1204741a4d0ebff9cf170c82a0d` and a development TypeScript/tsc module. Its package version alone does not prove the embedded compiler is TypeScript 7.1.2. Exact compiler provenance remains unverified.
+
+## Limits
+
+A successful process exit does not establish equivalent coverage. Compare file scopes, disabled rules, ignored files, diagnostic locations and fixes. Preserve existing enforcement until each replacement is demonstrated. This experiment does not remove TypeScript 5 from unrelated consumers such as SDK tools and Madge.
