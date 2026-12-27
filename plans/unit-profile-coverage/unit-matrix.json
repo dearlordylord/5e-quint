@@ -39999,6 +39999,7 @@
         ],
         "status": "played-in-part",
         "testPaths": [
+          "packages/mcp/src/fixed-damage-created-play.test.ts",
           "packages/mcp/src/stones-endurance-play.test.ts"
         ]
       },
@@ -41717,14 +41718,11 @@
       "sourceRecordPath": "packages/surface/content/monk_stunning_strike.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "unit-feature.stunning-strike"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/created-battle-features-play.test.ts"
+        ]
       },
       "unitId": "monk_stunning_strike"
     },
@@ -43149,14 +43147,11 @@
       "sourceRecordPath": "packages/surface/content/rogue_cunning_action.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "unit-feature.alternate-action-cost"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/named-hit-uses-play.test.ts"
+        ]
       },
       "unitId": "rogue_cunning_action"
     },
@@ -43938,14 +43933,11 @@
       "sourceRecordPath": "packages/surface/content/rogue_sneak_attack.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "unit-feature.attack-damage-rider"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/named-hit-uses-play.test.ts"
+        ]
       },
       "unitId": "rogue_sneak_attack"
     },
@@ -50273,14 +50265,11 @@
       "sourceRecordPath": "packages/surface/content/paladin_aura_of_protection.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "unit-feature.emanation-aura"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/created-battle-features-play.test.ts"
+        ]
       },
       "unitId": "paladin_aura_of_protection"
     },
@@ -52235,18 +52224,11 @@
       "sourceRecordPath": "packages/surface/content/orc_relentless_endurance.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "sheet",
-            "profileId": "character-sheet.class-feature-use-count-resource"
-          },
-          {
-            "place": "battle",
-            "profileId": "unit-feature.zero-hit-point-replacement"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/created-battle-features-play.test.ts"
+        ]
       },
       "unitId": "orc_relentless_endurance"
     },
@@ -54047,14 +54029,11 @@
       "sourceRecordPath": "packages/surface/content/species_halfling_luck.json",
       "tablePlays": {
         "isSubset": true,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "unit-feature.d20-test-natural-one-reroll"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/created-battle-features-play.test.ts"
+        ]
       },
       "unitId": "species_halfling_luck"
     },
@@ -56420,14 +56399,11 @@
       "sourceRecordPath": "packages/surface/content/spirit_guardians.json",
       "tablePlays": {
         "isSubset": true,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-spirit-guardians-moving-emanation"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/created-battle-features-play.test.ts"
+        ]
       },
       "unitId": "spirit_guardians"
     },
@@ -61662,14 +61638,11 @@
       "sourceRecordPath": "packages/surface/content/divine_smite.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-after-hit-damage"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/fixed-damage-created-play.test.ts"
+        ]
       },
       "unitId": "divine_smite"
     },
@@ -65012,14 +64985,11 @@
       "sourceRecordPath": "packages/surface/content/hunters_mark.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-marked-damage-rider"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/created-battle-features-play.test.ts"
+        ]
       },
       "unitId": "hunters_mark"
     },
@@ -69047,6 +69017,7 @@
         ],
         "status": "owed",
         "testPaths": [
+          "packages/mcp/src/created-battle-features-play.test.ts",
           "packages/mcp/src/released-spell-rebuke-play.test.ts"
         ]
       },

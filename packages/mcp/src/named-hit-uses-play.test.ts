@@ -17,6 +17,7 @@ import {
   retainAcceptancePlaySessionAccess,
 } from "../test-support/mcp-acceptance-scenarios.ts";
 import { attacks } from "./attack-facts-answers.test-support.ts";
+import { accepted } from "./character-over-tools.test-support.ts";
 import {
   attacksFrom,
   declines,
@@ -42,7 +43,7 @@ const characterIdOf = (draft: string) =>
   `character:${encodeURIComponent(draft)}`;
 
 /** A Soldier Rogue 3 with the Rogue's own kit and a Dagger more. */
-function createRogue(table: Table) {
+function createRogue(table: Table, species = "species_orc") {
   return createAndFinalizeIteratively(table.connection.client, ROGUE_DRAFT, {
     classPath: ["class_rogue", "class_rogue", "class_rogue"],
     abilityScores: { str: 10, dex: 15, con: 13, int: 8, wis: 14, cha: 12 },
@@ -50,7 +51,7 @@ function createRogue(table: Table) {
     optionIdsForReturnedHole: (holeId) =>
       new Map<string, readonly string[]>([
         ["cc:draft:draft.background", ["background_soldier"]],
-        ["cc:draft:draft.species", ["species_orc"]],
+        ["cc:draft:draft.species", [species]],
         ["cc:draft:draft.languages", ["Dwarvish", "Goblin"]],
         ["cc:draft:draft.alignment", ["lawful_good"]],
         [
@@ -68,10 +69,13 @@ function createRogue(table: Table) {
 }
 
 /** Makes the characters through the tools and starts the battle. */
-async function startBattle(table: Table): Promise<void> {
+async function startBattle(
+  table: Table,
+  species = "species_orc",
+): Promise<void> {
   const { client, playSessionId } = table.connection;
   retainAcceptancePlaySessionAccess(client, { playSessionId });
-  expect(await createRogue(table)).toMatchObject({
+  expect(await createRogue(table, species)).toMatchObject({
     finalization: { tag: "ready" },
   });
   expect(
@@ -126,6 +130,24 @@ describe.each(SURFACES)("the uses of a hit on the %s surface", (surface) => {
     "names Sneak Attack and Savage Attacker in their questions, and Shield turns the Ogre's hit",
     { timeout: 300_000 },
     async () => {
+      let withoutSneakAttack = Number.NaN;
+      await Table.open(surface, async (table) => {
+        await startBattle(table);
+        const before = hitPointsOf(
+          await table.played("read_battle_state", {}),
+          OGRE,
+        );
+        const declined = await table.act(daggerAttack, [
+          attacks(OGRE, { allies: [WIZARD] }),
+          hits,
+          declines,
+          rollsTwos,
+        ]);
+        withoutSneakAttack =
+          Number(before) - Number(hitPointsOf(declined, OGRE));
+        expect(withoutSneakAttack).toBe(5);
+        await table.goesOn();
+      });
       await Table.open(surface, async (table) => {
         await startBattle(table);
         const full = hitPointsOf(
@@ -191,6 +213,12 @@ describe.each(SURFACES)("the uses of a hit on the %s surface", (surface) => {
           [declines, rollsTwos],
         );
         expect(full - Number(hitPointsOf(dealt, OGRE))).toBe(2 + 3 + 2 * 2);
+        table.shows({
+          unitId: "rogue_sneak_attack",
+          place: "battle",
+          withRecord: full - Number(hitPointsOf(dealt, OGRE)),
+          withoutRecord: withoutSneakAttack,
+        });
         await table.endTurn();
 
         // The Ogre's 14 hits the Wizard; with Shield it misses.
@@ -219,6 +247,57 @@ describe.each(SURFACES)("the uses of a hit on the %s surface", (surface) => {
         expect(hitPointsOf(shielded, WIZARD)).toBe(wizardFull);
         await table.goesOn();
       });
+    },
+  );
+
+  it(
+    "Cunning Action leaves the Attack action available after Dash",
+    { timeout: 300_000 },
+    async () => {
+      let withoutCunningAction: readonly string[] = [];
+      for (const bonusAction of [false, true]) {
+        await Table.open(surface, async (table) => {
+          await startBattle(table, "species_human");
+          const summary = bonusAction ? "Dash as a Bonus Action." : "Use Dash.";
+          await table.act((act) => act.summary === summary, []);
+          expect(await accepted(table, "read_battle_state", {})).toMatchObject({
+            envelope: {
+              checkpoint: {
+                combatants: expect.arrayContaining([
+                  expect.objectContaining({
+                    combatantId: ROGUE,
+                    movement: expect.objectContaining({
+                      speedFeet: 30,
+                      remainingFeet: 60,
+                    }),
+                  }),
+                ]),
+              },
+            },
+          });
+          const offered = await table.acts();
+          const attacksLeft = offered
+            .filter(daggerAttack)
+            .map((act) => act.summary);
+          expect(attacksLeft).toEqual(
+            bonusAction ? ["Take the Attack action with Dagger."] : [],
+          );
+          expect(
+            offered.some((act) => act.summary === "Dash as a Bonus Action."),
+          ).toBe(!bonusAction);
+          if (bonusAction) {
+            table.shows({
+              unitId: "rogue_cunning_action",
+              place: "battle",
+              withRecord: attacksLeft,
+              withoutRecord: withoutCunningAction,
+            });
+          } else {
+            withoutCunningAction = attacksLeft;
+          }
+          await table.goesOn();
+        });
+      }
     },
   );
 });

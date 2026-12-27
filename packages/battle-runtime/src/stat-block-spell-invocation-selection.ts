@@ -9,7 +9,10 @@ import {
   statBlockSpellInvocationActionCost,
 } from "./stat-block-execution-state.ts";
 import { Match, Option } from "effect";
-import { isStatBlockSpellCastProcedureExecution } from "./stat-block-spell-invocation-dispatch.ts";
+import {
+  isStatBlockSpellCastProcedureExecution,
+  statBlockSpellChildSelector,
+} from "./stat-block-spell-invocation-dispatch.ts";
 import type { BattleExecutableSpellInvocation } from "./battle-state-execution.ts";
 import { statBlockSpellInvocationProcedureRef } from "./identity.ts";
 import type {
@@ -164,7 +167,7 @@ export function statBlockSpellProcedureInvocations(
           ...facts,
           sourceProcedureRef: statBlockSpellInvocationProcedureRef(
             ref,
-            facts.procedure,
+            statBlockSpellChildSelector(facts),
           ),
         }));
       }),
@@ -272,10 +275,9 @@ export function statBlockSpellDispatchBindingsAreValid(
           ref.procedureRef === expected.procedureRef &&
           ref.groupOrdinal === expected.groupOrdinal &&
           ref.invocationOrdinal === expected.invocationOrdinal;
-        const procedures = invocation.dispatch.executions.map(
-          (execution) => execution.procedure,
-        );
-        if (new Set(procedures).size !== procedures.length) return false;
+        const childRefs = new Set<
+          import("./identity.ts").BattleProcedureExecutionRef
+        >();
         return invocation.dispatch.executions.every((execution) => {
           if (
             !isStatBlockSpellCastProcedureExecution(execution) ||
@@ -287,12 +289,22 @@ export function statBlockSpellDispatchBindingsAreValid(
             return false;
           if (!executionResourceMatchesGroup(execution, group, invocation))
             return false;
-          return executionTargetingMatchesInvocation(
-            execution,
-            procedure,
-            group,
-            invocation,
+          if (
+            !executionTargetingMatchesInvocation(
+              execution,
+              procedure,
+              group,
+              invocation,
+            )
+          )
+            return false;
+          const childRef = statBlockSpellInvocationProcedureRef(
+            expected,
+            statBlockSpellChildSelector(execution),
           );
+          if (childRefs.has(childRef)) return false;
+          childRefs.add(childRef);
+          return true;
         });
       }),
     );

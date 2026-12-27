@@ -1,0 +1,25 @@
+{
+  "testPath": "packages/mcp/src/fixed-damage-created-play.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "druid_wild_shape",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "divine_smite",
+      "place": "battle",
+      "withRecord": 8,
+      "withoutRecord": 4,
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}
