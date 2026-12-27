@@ -390,7 +390,7 @@ export type TranslatingAreaMembership =
 
 // For sight-dependent Emanations each entry describes its own caster's
 // view of the saver. Membership alone says nothing about that view.
-const SameSpellAreaMembershipSchema = Schema.Array(
+export const SameSpellAreaMembershipSchema = Schema.Array(
   Schema.Struct({
     ...AreaMembershipFields,
     casterSightFacts: Schema.optionalKey(ObserverSightSpatialFactsSchema),
@@ -616,6 +616,7 @@ export const SpellInvocationRefSchema = Schema.Union([
     procedure: Schema.Literals([
       "markedDamageRiderTransfer",
       "objectContactDamageRepeat",
+      "movableLightManifestation",
       "spatialMeleeSpellAttackProxy",
       "spellCreatedHeldObjectAttack",
       "spellSiphoningAttack",

@@ -509,3 +509,139 @@ describe("battle spell static mechanics admission", () => {
     ).toBe(true);
   });
 });
+
+test("unowned condition durations are refused before any Battle profile can admit them", async () => {
+  const { default: sunburst } =
+    await import("../../../../surface/content/sunburst.json");
+  const { default: sunbeam } =
+    await import("../../../../surface/content/sunbeam.json");
+  const fromSpell = (spell: ReturnType<typeof decodeSpellRecordForTest>) => ({
+    mechanics: spell.mechanics,
+    spellDefinitionRuleFacts: projectSpellDefinitionRuleFacts(spell.mechanics),
+  });
+  const expected = {
+    tag: "notBattleOwned",
+    reason: { kind: "unownedMechanicsFacet", facet: "conditionDuration" },
+  };
+  const base = spellRecord("invisibility");
+  expect(admitRegisteredSpellProcedureMechanics(fromSpell(base)).tag).toBe(
+    "admitted",
+  );
+  if (
+    base.mechanics.family !== "activation" ||
+    base.mechanics.phases[0].kind !== "direct"
+  )
+    throw new Error("Expected direct Invisibility");
+  const direct = base.mechanics.phases[0];
+  const fixed = {
+    kind: "apply_condition",
+    condition: "invisible",
+    duration: { unit: "minute", amount: 1 },
+  } as const;
+  const make = (effect: unknown) =>
+    decodeSpellRecordForTest({
+      ...base,
+      mechanics: {
+        ...base.mechanics,
+        phases: [{ ...direct, effects: [effect] }],
+      },
+    });
+  expect(
+    admitRegisteredSpellProcedureMechanics(fromSpell(make(fixed))),
+  ).toEqual(expected);
+  expect(
+    admitRegisteredSpellProcedureMechanics(
+      fromSpell(make({ kind: "composite", effects: [fixed] })),
+    ),
+  ).toEqual(expected);
+  expect(
+    admitRegisteredSpellProcedureMechanics(
+      fromSpell(decodeSpellRecordForTest(sunburst)),
+    ),
+  ).toEqual(expected);
+  expect(
+    admitRegisteredSpellProcedureMechanics(
+      fromSpell(decodeSpellRecordForTest(sunbeam)),
+    ),
+  ).toEqual(expected);
+});
+
+test("visible reposition destinations cannot be silently discarded by an existing profile", () => {
+  const base = spellRecord("moonbeam");
+  const source = (spell: ReturnType<typeof decodeSpellRecordForTest>) => ({
+    mechanics: spell.mechanics,
+    spellDefinitionRuleFacts: projectSpellDefinitionRuleFacts(spell.mechanics),
+  });
+  expect(admitRegisteredSpellProcedureMechanics(source(base)).tag).toBe(
+    "admitted",
+  );
+  if (base.mechanics.family !== "ongoing_effect")
+    throw new Error("Expected ongoing Moonbeam");
+  const operations = base.mechanics.operations.map((operation) =>
+    operation.effect.kind === "reposition_attachment"
+      ? {
+          ...operation,
+          effect: {
+            ...operation.effect,
+            destination: { kind: "visible_space", chooser: "caster" },
+          },
+        }
+      : operation,
+  );
+  const changed = decodeSpellRecordForTest({
+    ...base,
+    mechanics: { ...base.mechanics, operations },
+  });
+  expect(admitRegisteredSpellProcedureMechanics(source(changed))).toEqual({
+    tag: "notBattleOwned",
+    reason: {
+      kind: "unownedMechanicsFacet",
+      facet: "visibleRepositionDestination",
+    },
+  });
+});
+
+test("relative reach including objects cannot be dropped by an existing profile", () => {
+  const base = spellRecord("spiritual_weapon");
+  const source = (spell: ReturnType<typeof decodeSpellRecordForTest>) => ({
+    mechanics: spell.mechanics,
+    spellDefinitionRuleFacts: projectSpellDefinitionRuleFacts(spell.mechanics),
+  });
+  expect(admitRegisteredSpellProcedureMechanics(source(base)).tag).toBe(
+    "admitted",
+  );
+  if (
+    base.mechanics.family !== "ongoing_effect" ||
+    base.mechanics.initialPhase?.kind !== "attack_roll"
+  )
+    throw new Error("Expected Spiritual Weapon attack");
+  const attachment = base.mechanics.initialPhase.attachment;
+  if (attachment.kind !== "hole" || attachment.value.kind !== "target")
+    throw new Error("Expected target hole");
+  const changed = decodeSpellRecordForTest({
+    ...base,
+    mechanics: {
+      ...base.mechanics,
+      initialPhase: {
+        ...base.mechanics.initialPhase,
+        attachment: {
+          ...attachment,
+          value: {
+            ...attachment.value,
+            selection: {
+              ...attachment.value.selection,
+              targetKinds: ["creature", "object"],
+            },
+          },
+        },
+      },
+    },
+  });
+  expect(admitRegisteredSpellProcedureMechanics(source(changed))).toEqual({
+    tag: "notBattleOwned",
+    reason: {
+      kind: "unownedMechanicsFacet",
+      facet: "relativeCreatureOrObjectTarget",
+    },
+  });
+});

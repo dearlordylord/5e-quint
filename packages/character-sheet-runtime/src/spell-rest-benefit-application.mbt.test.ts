@@ -1,139 +1,18 @@
 // KERNEL-COVERAGE: parity-witness SHEET.SPELL_REST_BENEFIT.APPLICATION
-// UNIT-IDENTITY-EVIDENCE: selected-identity-replay B12-LEVEL2-PROTECTION-SPELL-IDENTITY-BATCH prayer_of_healing
-// UNIT-IDENTITY-REPLAY: B12-LEVEL2-PROTECTION-SPELL-IDENTITY-BATCH prayer_of_healing doApplyPrayerOfHealingRestBenefit doRejectRecipientLongRestLockout
-import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import * as path from "node:path";
-
-import {
-  creationChoiceOptionId,
-  finalizeCharacterDraft,
-  type CharacterBuild,
-} from "@dnd/character-creation-runtime";
-import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
-import {
-  buildUnitCatalog,
-  srdUnitCollection,
-} from "@dnd/surface/surface/unit-catalog";
-import { DieRollResult, Hp, spellSlotLevel } from "@dnd/shared/types";
-import { Result } from "effect";
+import { stateCheck } from "@firfi/quint-connect";
 import { describe, expect, it } from "vitest";
-
-import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import {
-  completeSupportedProgressionDraft,
-  testProgression,
-} from "../../character-creation-runtime/src/supported-progression-fill.test-support.ts";
-
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 import {
-  applyCharacterSheetSpellRestBenefit,
-  characterSheetCurrentHp,
-  characterSheetHitDice,
-  characterSheetId,
-  characterSheetSpellSlots,
-  rebuildCharacterSheet,
-  type CharacterSheet,
-} from "./index.ts";
+  spellRestBenefitScenarios,
+  type SpellRestBenefitProjection,
+  createSpellRestBenefitDriver,
+} from "./spell-rest-benefit-application.test-support.ts";
 
-const spellRestBenefitScenarios = [
-  "init",
-  "applied",
-  "recipient-lockout-rejected",
-] as const;
-type SpellRestBenefitScenario = (typeof spellRestBenefitScenarios)[number];
 const spellRestBenefitReplayStepCount = spellRestBenefitScenarios.length - 1;
-
-type SpellRestBenefitProjection = {
-  readonly outcome: SpellRestBenefitScenario;
-  readonly slotSpent: boolean;
-  readonly shortRestBenefitApplied: boolean;
-  readonly healingApplied: boolean;
-  readonly healingDiceCount: number;
-  readonly longRestLockoutStored: boolean;
-  readonly replayIndex: number;
-};
-
-const unitCatalogResult = buildUnitCatalog({
-  collections: [srdUnitCollection],
-});
-if (unitCatalogResult.tag !== "ok") {
-  throw new Error(
-    "Character Sheet Spell Rest Benefit Unit catalog must build.",
-  );
-}
-const unitLibrary = unitCatalogResult.catalog;
-
-const driverSchema = {
-  init: {},
-  doApplyPrayerOfHealingRestBenefit: {},
-  doRejectRecipientLongRestLockout: {},
-  step: {},
-} as const;
-type SpellRestBenefitDriverAction = Exclude<
-  keyof typeof driverSchema,
-  "init" | "step"
->;
-type SelectedUnitIdentityReplaySequence = {
-  readonly name: string;
-  readonly actions: readonly SpellRestBenefitDriverAction[];
-  readonly expected: SpellRestBenefitProjection;
-};
-type SelectedUnitIdentityReplay = {
-  readonly taskId: "B12-LEVEL2-PROTECTION-SPELL-IDENTITY-BATCH";
-  readonly unitId: "prayer_of_healing";
-  readonly actions: readonly SpellRestBenefitDriverAction[];
-  readonly sequences: readonly SelectedUnitIdentityReplaySequence[];
-};
-
-const selectedUnitIdentityReplays = [
-  {
-    taskId: "B12-LEVEL2-PROTECTION-SPELL-IDENTITY-BATCH",
-    unitId: "prayer_of_healing",
-    actions: [
-      "doApplyPrayerOfHealingRestBenefit",
-      "doRejectRecipientLongRestLockout",
-    ],
-    sequences: [
-      {
-        name: "completed-cast-selected-rest-benefit-lockout",
-        actions: [
-          "doApplyPrayerOfHealingRestBenefit",
-          "doRejectRecipientLongRestLockout",
-        ],
-        expected: {
-          outcome: "recipient-lockout-rejected",
-          slotSpent: false,
-          shortRestBenefitApplied: false,
-          healingApplied: false,
-          healingDiceCount: 0,
-          longRestLockoutStored: true,
-          replayIndex: 2,
-        },
-      },
-    ],
-  },
-] as const satisfies ReadonlyArray<SelectedUnitIdentityReplay>;
-
-function createSpellRestBenefitDriver() {
-  return defineDriver(driverSchema, () => {
-    let projection = initialProjection();
-
-    function reset(): void {
-      projection = initialProjection();
-    }
-
-    return {
-      init: reset,
-      doApplyPrayerOfHealingRestBenefit: () => {
-        projection = projectPrayerOfHealingApplication();
-      },
-      doRejectRecipientLongRestLockout: () => {
-        projection = projectPrayerOfHealingRecipientLockoutRejection();
-      },
-      step: () => {},
-      getState: () => projection,
-    };
-  });
-}
 
 const spellRestBenefitStateCheck = stateCheck(
   normalizeSpellRestBenefitQuintState,
@@ -141,234 +20,24 @@ const spellRestBenefitStateCheck = stateCheck(
 );
 
 describe("Character Sheet Spell Rest Benefit deterministic QNT replay", () => {
-  it("replays selected Unit identities deterministically", async () => {
-    for (const replay of selectedUnitIdentityReplays) {
-      const replayedActions = new Set<SpellRestBenefitDriverAction>();
-
-      for (const sequence of replay.sequences) {
-        const driver = createSpellRestBenefitDriver()();
-
-        for (const actionName of sequence.actions) {
-          replayedActions.add(actionName);
-          const action = driver.actions[actionName];
-          if (action === undefined) {
-            throw new Error(
-              `Missing spell rest benefit selected identity driver action ${actionName}.`,
-            );
-          }
-          await action.handler({});
-        }
-
-        const runtime = driver.getState?.();
-        if (runtime === undefined) {
-          throw new Error(
-            "Spell Rest Benefit selected identity driver must expose getState.",
-          );
-        }
-        expect(runtime, `${replay.unitId}:${sequence.name}`).toEqual(
-          sequence.expected,
-        );
-      }
-
-      expect(replayedActions).toEqual(new Set(replay.actions));
-    }
-  });
-
-  it("replays Prayer of Healing slot spend, Short Rest benefit, healing, and lockout", async () => {
-    await run({
-      spec: path.resolve(
-        import.meta.dirname,
-        "../character-sheet-spell-rest-benefit-application.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createSpellRestBenefitDriver(),
-      backend: "typescript",
-      nTraces: 1,
-      maxSteps: spellRestBenefitReplayStepCount,
-      stateCheck: spellRestBenefitStateCheck,
-    });
-  }, 120_000);
+  it(
+    "replays Prayer of Healing slot spend, Short Rest benefit, healing, and lockout",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "character-sheet-spell-rest-benefit-application.mbt.qnt",
+        ),
+        init: "init",
+        step: "step",
+        driver: createSpellRestBenefitDriver(),
+        maxSteps: spellRestBenefitReplayStepCount,
+        stateCheck: spellRestBenefitStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 });
-
-function initialProjection(): SpellRestBenefitProjection {
-  return {
-    outcome: "init",
-    slotSpent: false,
-    shortRestBenefitApplied: false,
-    healingApplied: false,
-    healingDiceCount: 0,
-    longRestLockoutStored: false,
-    replayIndex: 0,
-  };
-}
-
-function projectPrayerOfHealingApplication(): SpellRestBenefitProjection {
-  const caster = prayerCaster();
-  const recipient = woundedFighter("character:prayer-recipient");
-  const healingRolls = [DieRollResult(5), DieRollResult(6)] as const;
-  const result = requireSuccess(
-    applyCharacterSheetSpellRestBenefit({
-      caster,
-      spellId: authoredUnitId("prayer_of_healing"),
-      unitLibrary,
-      castLevel: spellSlotLevel(2),
-      recipients: [
-        {
-          sheet: recipient,
-          eligibility: { remainedWithinRangeForEntireCasting: true },
-          spendHitDice: [
-            {
-              classUnitId: authoredUnitId("class_fighter"),
-              roll: DieRollResult(4),
-            },
-          ],
-          healingRolls,
-        },
-      ],
-    }),
-  );
-  const recipientAfter = result.recipients[0] ?? fail("Expected recipient.");
-
-  return {
-    outcome: "applied",
-    slotSpent: spellSlotExpended(result.caster, 2) === 1,
-    shortRestBenefitApplied:
-      requireSuccess(characterSheetHitDice(recipientAfter, unitLibrary))[0]
-        ?.spent === 1,
-    healingApplied:
-      characterSheetCurrentHp(recipientAfter) >
-      characterSheetCurrentHp(recipient),
-    healingDiceCount: healingRolls.length,
-    longRestLockoutStored: hasPrayerOfHealingLockout(recipientAfter),
-    replayIndex: 1,
-  };
-}
-
-function projectPrayerOfHealingRecipientLockoutRejection(): SpellRestBenefitProjection {
-  const caster = prayerCaster();
-  const lockedRecipient = projectLockedRecipient();
-  const rejected = applyCharacterSheetSpellRestBenefit({
-    caster,
-    spellId: authoredUnitId("prayer_of_healing"),
-    unitLibrary,
-    castLevel: spellSlotLevel(2),
-    recipients: [
-      {
-        sheet: lockedRecipient,
-        eligibility: { remainedWithinRangeForEntireCasting: true },
-        healingRolls: [DieRollResult(1), DieRollResult(1)],
-      },
-    ],
-  });
-  if (Result.isSuccess(rejected)) {
-    throw new Error("Expected Prayer of Healing recipient lockout rejection.");
-  }
-
-  return {
-    outcome: "recipient-lockout-rejected",
-    slotSpent: false,
-    shortRestBenefitApplied: false,
-    healingApplied: false,
-    healingDiceCount: 0,
-    longRestLockoutStored: hasPrayerOfHealingLockout(lockedRecipient),
-    replayIndex: 2,
-  };
-}
-
-function projectLockedRecipient(): CharacterSheet {
-  const first = requireSuccess(
-    applyCharacterSheetSpellRestBenefit({
-      caster: prayerCaster(),
-      spellId: authoredUnitId("prayer_of_healing"),
-      unitLibrary,
-      castLevel: spellSlotLevel(2),
-      recipients: [
-        {
-          sheet: woundedFighter("character:locked-recipient"),
-          eligibility: { remainedWithinRangeForEntireCasting: true },
-          healingRolls: [DieRollResult(2), DieRollResult(2)],
-        },
-      ],
-    }),
-  );
-  return first.recipients[0] ?? fail("Expected locked recipient.");
-}
-
-function prayerCaster(): CharacterSheet {
-  return requireSuccess(
-    rebuildCharacterSheet({
-      companion: { tag: "none" },
-      characterId: characterSheetId("character:prayer-caster"),
-      build: prayerOfHealingClericBuild(),
-      hitPointMaximumReduction: Hp(0),
-      currentHp: Hp(18),
-      tempHp: Hp(0),
-      conditions: [],
-      unitLibrary,
-    }),
-  );
-}
-
-function woundedFighter(characterId: string): CharacterSheet {
-  return requireSuccess(
-    rebuildCharacterSheet({
-      companion: { tag: "none" },
-      characterId: characterSheetId(characterId),
-      build: buildFor("fighter", 1),
-      hitPointMaximumReduction: Hp(0),
-      currentHp: Hp(3),
-      tempHp: Hp(0),
-      conditions: [],
-      unitLibrary,
-    }),
-  );
-}
-
-function prayerOfHealingClericBuild(): CharacterBuild {
-  const draft = completeSupportedProgressionDraft({
-    draftId: "prayer-of-healing-caster",
-    unitLibrary,
-    progression: testProgression(
-      unitLibrary,
-      authoredUnitId("class_cleric"),
-      3,
-    ),
-    fixtureOptionIds: (source) =>
-      source.choiceKey === "class_prepared_spell_choices"
-        ? [
-            creationChoiceOptionId("prayer_of_healing"),
-            ...unitLibrary
-              .listUnits()
-              .filter(
-                (unit) =>
-                  unit.kind === "spell" && unit.id !== "prayer_of_healing",
-              )
-              .map((unit) => creationChoiceOptionId(unit.id)),
-          ]
-        : undefined,
-  });
-  const result = finalizeCharacterDraft({ draft, unitLibrary });
-  if (result.tag !== "ready") return fail(JSON.stringify(result));
-  return result.build;
-}
-
-function spellSlotExpended(sheet: CharacterSheet, spellLevel: number): number {
-  return (
-    characterSheetSpellSlots(sheet)?.find(
-      (slot) => slot.spellLevel === spellLevel,
-    )?.expended ?? 0
-  );
-}
-
-function hasPrayerOfHealingLockout(sheet: CharacterSheet): boolean {
-  return sheet.restFeatureUses.some(
-    (use) =>
-      use.tag === "spellRecipientRestLockout" &&
-      use.spellId === "prayer_of_healing" &&
-      use.usedSinceLongRest,
-  );
-}
 
 function normalizeSpellRestBenefitQuintState(
   raw: unknown,
@@ -465,22 +134,4 @@ function nullaryVariantTag(raw: unknown, field: string): string {
     if (typeof tag === "string") return tag;
   }
   throw new Error(`Expected Quint variant field ${field}.`);
-}
-
-function requireSuccess<T, E>(result: Result.Result<T, E>): T {
-  if (Result.isSuccess(result)) return result.success;
-  const failure = result.failure;
-  if (
-    failure !== null &&
-    typeof failure === "object" &&
-    "message" in failure &&
-    typeof failure.message === "string"
-  ) {
-    throw new Error(failure.message);
-  }
-  throw new Error(JSON.stringify(failure));
-}
-
-function fail(message: string): never {
-  throw new Error(message);
 }

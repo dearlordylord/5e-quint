@@ -62,6 +62,7 @@ export const level2MobilitySpellSelectedIdentityReplay = {
   describeLabel: "Level 2 mobility spell selected identity replay",
   taskId: "B11-LEVEL2-MOBILITY-SPELL-IDENTITY-BATCH",
   initialProjection: { lastResult: "init" },
+  expectedInitialProjection: { lastResult: "init" },
   units: [
     {
       unitId: alterSelfUnitId,

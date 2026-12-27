@@ -111,7 +111,7 @@ let fiendishLegacy =
         }
       , name = "Fiendish Legacy"
       , provenance =
-        { kind = "srd-5.2.1", section = "character-origins.md#Tiefling" }
+        { kind = "srd-5.2.1", section = "character-origins.md:335-372" }
       , species = "tiefling"
       }
 

@@ -1,0 +1,9 @@
+{
+  "about": "Four uses on the sheet. The fifth failed save stands, and a made save asks nothing.",
+  "leanDeclines": [122340, 122341],
+  "roster": [
+    {"id": "cleric", "sheet": "cleric1", "init": 25},
+    {"id": "lich", "sheet": "lich", "init": 18}
+  ],
+  "inputs": ["sacred-flame lich", "d20 2", "legendary-resistance", "end", "end", "sacred-flame lich", "d20 1", "legendary-resistance", "end", "end", "sacred-flame lich", "d20 5", "end", "end", "sacred-flame lich", "d20 1", "legendary-resistance", "end", "end", "sacred-flame lich", "d20 1", "legendary-resistance", "end", "end", "sacred-flame lich", "d20 1", "dice 8", "end"]
+}

@@ -4,8 +4,8 @@ import {
   OGRE,
   Table,
   type Json,
-  type Surface,
 } from "./damage-reaction-table.test-support.ts";
+import type { Surface } from "./surface-connection.test-support.ts";
 
 /** The character in the battles that it is taken to. */
 export const CHARACTER = "character";

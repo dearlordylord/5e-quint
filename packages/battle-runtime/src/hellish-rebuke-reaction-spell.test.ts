@@ -1,3 +1,4 @@
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import {
   BATTLE_WITHOUT_AURAS,
@@ -250,8 +251,9 @@ function acidArrowTakingAffinityBeforeHellishRebuke() {
     },
   });
   const act = spellAct({ session, spellId: acidArrowUnitId, slotLevel: 2 });
+  const targetQuestion = requireHole(act.initialHoles, "targetChoice");
   const plainTargetFill = spellTargetFill(
-    requireHole(act.initialHoles, "targetChoice"),
+    targetQuestion,
     acidArrowUnitId,
     damagerId,
     spellCasterId,
@@ -260,17 +262,11 @@ function acidArrowTakingAffinityBeforeHellishRebuke() {
     ...plainTargetFill,
     spatialFacts: [
       ...(plainTargetFill.spatialFacts ?? []),
-      {
-        kind: "damageSourceWithinReactionRange",
-        reactorId: spellCasterId,
-        damageSourceId: damagerId,
-        sourceProcedureRef: hellishRebukeProcedureRef(
-          session.state,
-          spellCasterId,
-        ),
-        rangeFeet: movementFeet(60),
-        reactorCanSeeSource: true,
-      },
+      ...damageSourceFactsAsAsked(targetQuestion, {
+        nearSourceId: damagerId,
+        reactorIds: [spellCasterId],
+        reactorSeesSource: true,
+      }),
     ],
   };
   const resolveCast = (fills: readonly BattleFill[]) =>
@@ -1287,8 +1283,8 @@ describe("Hellish Rebuke Reaction spell", () => {
     const state = battleWithHellishRebuke(srdSpellRecord(hellishRebukeUnitId));
     const result = resolveUnarmedStrikeAgainstCaster({
       state,
-      includeHellishRebukeTriggerFact: true,
-      hellishRebukeFactRangeFeet: movementFeet(120),
+      includeHellishRebukeTriggerFact: false,
+      volunteeredHellishRebukeRangeFeet: movementFeet(120),
     });
     expect(result).toMatchObject({
       tag: "resolved",
@@ -1327,8 +1323,8 @@ describe("Hellish Rebuke Reaction spell", () => {
     });
     const unseenWithinThirtyFeet = resolveUnarmedStrikeAgainstCaster({
       state: battleWithHellishRebuke(spell),
-      includeHellishRebukeTriggerFact: true,
-      hellishRebukeFactRangeFeet: movementFeet(30),
+      includeHellishRebukeTriggerFact: false,
+      volunteeredHellishRebukeRangeFeet: movementFeet(30),
       hellishRebukeReactorCanSeeSource: false,
     });
     expect(unseenWithinThirtyFeet).toMatchObject({ tag: "needsHoles" });
@@ -1361,7 +1357,8 @@ describe("Hellish Rebuke Reaction spell", () => {
     });
     const result = resolveUnarmedStrikeAgainstCaster({
       state,
-      includeHellishRebukeTriggerFact: true,
+      includeHellishRebukeTriggerFact: false,
+      volunteeredHellishRebukeRangeFeet: movementFeet(60),
     });
     expect(result).toMatchObject({
       tag: "resolved",
@@ -1390,7 +1387,8 @@ describe("Hellish Rebuke Reaction spell", () => {
     });
     const result = resolveUnarmedStrikeAgainstCaster({
       state,
-      includeHellishRebukeTriggerFact: true,
+      includeHellishRebukeTriggerFact: false,
+      volunteeredHellishRebukeRangeFeet: movementFeet(60),
     });
     expect(result).toMatchObject({
       tag: "resolved",
@@ -1633,7 +1631,7 @@ describe("Hellish Rebuke Reaction spell", () => {
     const damageResult = resolveBattleSubject({
       state: state.state,
       subject: magicMissileSubject(state),
-      fills: [magicMissileTargetAllocationFill(state.state, targetAllocation)],
+      fills: [magicMissileTargetAllocationFill(targetAllocation)],
     });
     if (damageResult.tag !== "needsHoles") {
       throw new Error("Expected Magic Missile damage hole.");
@@ -1646,7 +1644,7 @@ describe("Hellish Rebuke Reaction spell", () => {
       state: state.state,
       subject: magicMissileSubject(state),
       fills: [
-        magicMissileTargetAllocationFill(state.state, targetAllocation),
+        magicMissileTargetAllocationFill(targetAllocation),
         damageRollFillWithGroups(damage, [[1, 1, 1]]),
       ],
     });
@@ -1895,7 +1893,7 @@ function characterCreature(input: {
 function resolveUnarmedStrikeAgainstCaster(input: {
   readonly state: BattleRuntimeSession;
   readonly includeHellishRebukeTriggerFact: boolean;
-  readonly hellishRebukeFactRangeFeet?:
+  readonly volunteeredHellishRebukeRangeFeet?:
     | ReturnType<typeof movementFeet>
     | undefined;
   readonly hellishRebukeReactorCanSeeSource?: boolean | undefined;
@@ -1916,7 +1914,7 @@ function resolveUnarmedStrikeAgainstCaster(input: {
     state: input.state.state,
     hole: targetHole,
     includeHellishRebukeTriggerFact: input.includeHellishRebukeTriggerFact,
-    hellishRebukeFactRangeFeet: input.hellishRebukeFactRangeFeet,
+    volunteeredHellishRebukeRangeFeet: input.volunteeredHellishRebukeRangeFeet,
     hellishRebukeReactorCanSeeSource: input.hellishRebukeReactorCanSeeSource,
     includeReciprocalHellishRebukeTriggerFact:
       input.includeReciprocalHellishRebukeTriggerFact === true,
@@ -1954,7 +1952,7 @@ function attackTargetFill(input: {
   readonly state: BattleState;
   readonly hole: Extract<BattleHole, { readonly kind: "targetChoice" }>;
   readonly includeHellishRebukeTriggerFact: boolean;
-  readonly hellishRebukeFactRangeFeet?:
+  readonly volunteeredHellishRebukeRangeFeet?:
     | ReturnType<typeof movementFeet>
     | undefined;
   readonly hellishRebukeReactorCanSeeSource?: boolean | undefined;
@@ -1976,6 +1974,15 @@ function attackTargetFill(input: {
         ...input.hole.attack.selection,
       },
       ...(input.includeHellishRebukeTriggerFact
+        ? damageSourceFactsAsAsked(input.hole, {
+            nearSourceId: damagerId,
+            reactorIds: [spellCasterId],
+            reactorSeesSource: input.hellishRebukeReactorCanSeeSource ?? true,
+          })
+        : []),
+      // A report of the damager's range that the question didn't ask for, for
+      // the tests where the engine has to refuse it or has no question.
+      ...(input.volunteeredHellishRebukeRangeFeet !== undefined
         ? [
             {
               kind: "damageSourceWithinReactionRange" as const,
@@ -1985,7 +1992,7 @@ function attackTargetFill(input: {
                 input.state,
                 spellCasterId,
               ),
-              rangeFeet: input.hellishRebukeFactRangeFeet ?? movementFeet(60),
+              rangeFeet: input.volunteeredHellishRebukeRangeFeet,
               reactorCanSeeSource:
                 input.hellishRebukeReactorCanSeeSource ?? true,
             },
@@ -2123,7 +2130,6 @@ function magicMissileSubject(session: BattleRuntimeSession): BattleSubject {
 }
 
 function magicMissileTargetAllocationFill(
-  state: BattleState,
   hole: Extract<BattleHole, { readonly kind: "spellTargetAllocation" }>,
 ): Extract<BattleFill, { readonly kind: "spellTargetAllocation" }> {
   return {
@@ -2138,14 +2144,11 @@ function magicMissileTargetAllocationFill(
         sourceProcedureRef:
           battleProcedureExecutionRefForSpellHoleForTest(hole),
       },
-      {
-        kind: "damageSourceWithinReactionRange",
-        reactorId: spellCasterId,
-        damageSourceId: damagerId,
-        sourceProcedureRef: hellishRebukeProcedureRef(state, spellCasterId),
-        rangeFeet: movementFeet(60),
-        reactorCanSeeSource: true,
-      },
+      ...damageSourceFactsAsAsked(hole, {
+        nearSourceId: damagerId,
+        reactorIds: [spellCasterId],
+        reactorSeesSource: true,
+      }),
     ],
   };
 }

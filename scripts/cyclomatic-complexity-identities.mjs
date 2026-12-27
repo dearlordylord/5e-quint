@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import ts from "typescript";
+import { API } from "@typescript/native/sync";
+import * as ts from "@typescript/native/ast";
 
 function normalizedText(node, sourceFile) {
   return node.getText(sourceFile).replaceAll(/\s+/gu, " ").trim();
@@ -95,7 +96,7 @@ function lexicalOwners(node, sourceFile) {
   let parent = node.parent;
   let ownsExpression = ts.isFunctionExpression(node) && node.name !== undefined;
   while (parent !== undefined && !ts.isFunctionLike(parent)) {
-    if (ts.isClassLike(parent)) {
+    if (ts.isClassLikeDeclaration(parent)) {
       const name = declaredName(parent, sourceFile);
       owners.push(`class:${name ?? "anonymous"}`);
       ownsExpression = ts.isClassExpression(parent);
@@ -142,44 +143,53 @@ function functionIdentity(node, sourceFile) {
     : `${prefix}/binding:${name}`;
 }
 
-function functionNodeAtDiagnostic(sourceFile, line, column) {
-  const position = sourceFile.getPositionOfLineAndCharacter(
-    line - 1,
-    column - 1,
-  );
-  let match = null;
-  function visit(node) {
-    if (node.pos > position || position >= node.end) return;
-    if (ts.isFunctionLike(node)) match = node;
-    ts.forEachChild(node, visit);
-  }
-  visit(sourceFile);
-  if (match === null) {
-    throw new Error(
-      `No function syntax contains complexity diagnostic at ${sourceFile.fileName}:${line}:${column}.`,
-    );
-  }
-  return match;
-}
-
 export function complexityIdentityResolver() {
-  const sourceFiles = new Map();
+  const sources = new Map();
   return (filename, diagnostic) => {
-    let sourceFile = sourceFiles.get(filename);
-    if (sourceFile === undefined) {
-      const source = readFileSync(filename, "utf8");
-      sourceFile = ts.createSourceFile(
-        filename,
-        source,
-        ts.ScriptTarget.Latest,
-        true,
-        filename.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
-      );
-      sourceFiles.set(filename, sourceFile);
+    let source = sources.get(filename);
+    if (source === undefined) {
+      const api = new API();
+      try {
+        const lease = api.createSourceFile(
+          filename,
+          readFileSync(filename, "utf8"),
+        );
+        try {
+          const functions = [];
+          function visit(node) {
+            if (ts.isFunctionLike(node)) {
+              functions.push({
+                pos: node.pos,
+                end: node.end,
+                identity: functionIdentity(node, lease.sourceFile),
+              });
+            }
+            node.forEachChild(visit);
+          }
+          visit(lease.sourceFile);
+          source = { text: lease.sourceFile.text, functions };
+          sources.set(filename, source);
+        } finally {
+          lease.dispose();
+        }
+      } finally {
+        api.close();
+      }
     }
-    return functionIdentity(
-      functionNodeAtDiagnostic(sourceFile, diagnostic.line, diagnostic.column),
-      sourceFile,
+    const lines = source.text.split("\n");
+    const position =
+      lines
+        .slice(0, diagnostic.line - 1)
+        .reduce((offset, line) => offset + line.length + 1, 0) +
+      diagnostic.column -
+      1;
+    const match = source.functions.findLast(
+      (node) => node.pos <= position && position < node.end,
     );
+    if (match === undefined)
+      throw new Error(
+        `No function syntax contains complexity diagnostic at ${filename}:${diagnostic.line}:${diagnostic.column}.`,
+      );
+    return match.identity;
   };
 }

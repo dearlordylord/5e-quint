@@ -11,18 +11,14 @@ import {
   type Answers,
   type Player,
 } from "./character-play.test-support.ts";
-import {
-  attacksFrom,
-  rolls,
-  rollsTwos,
-} from "./damage-reaction-answers.test-support.ts";
+import { attacksFrom, rolls } from "./damage-reaction-answers.test-support.ts";
 import {
   hitPointsOf,
   offeredCommands,
   SURFACES,
   type Json,
-  type Surface,
 } from "./damage-reaction-table.test-support.ts";
+import type { Surface } from "./surface-connection.test-support.ts";
 
 type StyledClass = "paladin" | "ranger";
 
@@ -149,7 +145,7 @@ describe.each(SURFACES)("a level gained on the %s surface", (surface) => {
           const greatclub = (total: number) =>
             table.act(
               ({ summary }) => summary.includes("Greatclub"),
-              [attacksFrom(CHARACTER, 5), rolls(total), rollsTwos],
+              [attacksFrom(CHARACTER, 5), rolls(total)],
             );
           const offered = await greatclub(21);
           expect(offeredCommands(offered)).toContain(
@@ -161,7 +157,7 @@ describe.each(SURFACES)("a level gained on the %s surface", (surface) => {
           const missed = await table.react(
             offered,
             "castTriggeredReactionSpell",
-            [rollsTwos],
+            [],
           );
           expect(hitPointsOf(missed, CHARACTER)).toBe(
             hitPointsOf(offered, CHARACTER),

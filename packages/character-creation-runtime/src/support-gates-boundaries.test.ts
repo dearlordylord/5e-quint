@@ -53,16 +53,16 @@ import {
 
 const DEFAULT_CLASS_FRONTIERS = [
   ["class_barbarian", 10],
-  ["class_bard", 9],
+  ["class_bard", 10],
   ["class_cleric", 10],
-  ["class_druid", 8],
-  ["class_fighter", 10],
+  ["class_druid", 10],
+  ["class_fighter", 11],
   ["class_monk", 10],
-  ["class_paladin", 10],
+  ["class_paladin", 11],
   ["class_ranger", 13],
   ["class_rogue", 10],
-  ["class_sorcerer", 8],
-  ["class_warlock", 8],
+  ["class_sorcerer", 10],
+  ["class_warlock", 10],
   ["class_wizard", 10],
 ] as const;
 const progressionCapabilities =
@@ -107,12 +107,12 @@ describe("character creation support-profile boundaries", () => {
       testClassUnitId("class_fighter"),
     ]).flat();
 
-    // Fighter 10 / Wizard 9, then an eleventh Fighter level.
-    expect(supportsClassLevels("class_fighter", alternating)).toBe(true);
+    // Wizard 10 / Fighter 9, then an eleventh Wizard level.
+    expect(supportsClassLevels("class_wizard", alternating)).toBe(true);
     expect(
-      supportsClassLevels("class_fighter", [
+      supportsClassLevels("class_wizard", [
         ...alternating,
-        testClassUnitId("class_fighter"),
+        testClassUnitId("class_wizard"),
       ]),
     ).toBe(false);
   });

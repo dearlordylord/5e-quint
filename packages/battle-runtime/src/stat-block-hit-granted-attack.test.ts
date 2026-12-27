@@ -511,7 +511,8 @@ describe("battle runtime: an attack a Stat Block hit grants", () => {
     },
   );
 
-  test("a Bite that Sanctuary moves to another creature is still the one granted", () => {
+  // animals.md, Allosaurus: "can make one Bite attack against it".
+  test("a granted Bite at a warded creature has no other target, and is lost", () => {
     const start = againstSpellcaster("sanctuary");
     const clawed = battleStateWithAllocatedEffectForTest({
       state: afterClaws(start),
@@ -531,40 +532,40 @@ describe("battle runtime: an attack a Stat Block hit grants", () => {
       resolveBattleSubject({ state: clawed, subject, fills });
     const targetHole = requireHole(resolve([]), "targetChoice");
     const target = attackTargetFill(targetHole, goblinId, fighterId);
-    const moved = [
-      target,
-      {
-        kind: "targetingSaveInterdictionOutcome",
-        holeId: requireHole(
-          resolve([target]),
-          "targetingSaveInterdictionOutcome",
-        ).holeId,
-        value: {
-          succeeded: false,
-          withoutRoll: true,
-          failedOutcome: {
-            kind: "newTarget",
-            targetId: otherId,
-            spatialFacts:
-              attackTargetFill(targetHole, goblinId, otherId).spatialFacts ??
-              [],
-            replacementTargetKind: "attackRoll",
-          },
-        },
-      },
-    ] as const satisfies readonly BattleFill[];
-    const bitten = requireResolved(
-      resolve([
-        ...moved,
-        attackRollFill(requireHole(resolve(moved), "attackRoll"), HIT),
-      ]),
-    ).state;
-
-    expect(hpLost(clawed, bitten)).toBe(0);
-    expect(bitten.combatants.get(otherId)?.hp).toBe(
-      Number(clawed.combatants.get(otherId)?.hp) - BITE_DAMAGE,
+    const ward = requireHole(
+      resolve([target]),
+      "targetingSaveInterdictionOutcome",
     );
-    expect(offeredAttacks(bitten)).toEqual({});
+    expect(ward.choices).toEqual([]);
+    const answered = (
+      failedOutcome: NonNullable<
+        Extract<
+          BattleFill,
+          { readonly kind: "targetingSaveInterdictionOutcome" }
+        >["value"]["failedOutcome"]
+      >,
+    ) =>
+      resolve([
+        target,
+        {
+          kind: "targetingSaveInterdictionOutcome",
+          holeId: ward.holeId,
+          value: { succeeded: false, withoutRoll: true, failedOutcome },
+        },
+      ]);
+    expect(
+      answered({
+        kind: "newTarget",
+        targetId: otherId,
+        spatialFacts:
+          attackTargetFill(targetHole, goblinId, otherId).spatialFacts ?? [],
+        replacementTargetKind: "attackRoll",
+      }).tag,
+    ).toBe("invalid");
+
+    const lost = requireResolved(answered({ kind: "loseAttackOrSpell" })).state;
+    expect(hpLost(clawed, lost)).toBe(0);
+    expect(offeredAttacks(lost)).toEqual({});
   });
 
   test("a snapshot with the Bite still to make reads back unchanged", () => {

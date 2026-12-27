@@ -1,0 +1,22 @@
+end
+grapple 1:way-1
+d20 2
+end
+end
+move
+escape @1:way-1
+d20 2
+end
+shove-prone 3
+d20 7
+end
+attack 1
+d20 9 9
+stand-up
+end
+end
+escape
+d20 13
+move
+grapple 2
+end

@@ -1,0 +1,8 @@
+{
+ "about": "Not a creature that is too large.",
+ "roster": [
+  {"id": "warhorse-skeleton", "sheet": "srd-warhorse-skeleton", "init": 25, "team": "foes"},
+  {"id": "hill-giant", "sheet": "srd-hill-giant", "init": 15, "team": "party"}
+ ],
+ "inputs": [["hooves hill-giant:charged-warhorse-skeleton", "d20 18", "dice 1"], "end", "end"]
+}

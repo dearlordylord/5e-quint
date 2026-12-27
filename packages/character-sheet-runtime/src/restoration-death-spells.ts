@@ -162,7 +162,7 @@ type RemoveConditionEffect = {
   readonly kind: "remove_condition";
   readonly condition: unknown;
 };
-type ReviveDeadCreatureEffect = {
+type RaiseDeadRevivalEffect = {
   readonly kind: "revive_dead_creature";
   readonly deathWindow: {
     readonly unit: "minute" | "day";
@@ -170,7 +170,7 @@ type ReviveDeadCreatureEffect = {
   };
   readonly hitPoints: number;
   readonly spiritConsent: "can_refuse";
-  readonly excludedDeathCauses: readonly ["old_age"];
+  readonly excludedCreatureTypes: readonly ["undead"];
   readonly missingBodyParts: "not_restored";
   readonly returningOngoingEffects: {
     readonly conditions: "preserve_if_duration_ongoing";
@@ -193,7 +193,7 @@ type RaiseDeadProfile = {
   readonly spell: CharacterSheetSpellSource;
   readonly minimumCastLevel: SpellSlotLevel;
   readonly materialCostGp: number;
-  readonly revive: ReviveDeadCreatureEffect;
+  readonly revive: RaiseDeadRevivalEffect;
 };
 type ReincarnateProfile = {
   readonly spell: CharacterSheetSpellSource;
@@ -521,7 +521,7 @@ function raiseDeadProfileForSpell(input: {
   if (Result.isFailure(phase)) return Result.fail(phase.failure);
   /* v8 ignore next -- @preserve -- Unsupported authored Raise Dead data: the admitted direct phase requires an explicit effect list. */
   const effects: readonly unknown[] = phase.success.effects ?? [];
-  const revive = effects.find(isReviveDeadCreatureEffect);
+  const revive = effects.find(isRaiseDeadRevivalEffect);
   /* v8 ignore start -- @preserve -- Unsupported authored spell shape: Raise Dead lacks its admitted direct revival effect. */
   if (
     revive === undefined ||
@@ -720,9 +720,9 @@ function isRemoveConditionEffect(
   );
 }
 
-function isReviveDeadCreatureEffect(
+function isRaiseDeadRevivalEffect(
   effect: unknown,
-): effect is ReviveDeadCreatureEffect {
+): effect is RaiseDeadRevivalEffect {
   return (
     isRecord(effect) &&
     effect["kind"] === "revive_dead_creature" &&
@@ -730,13 +730,17 @@ function isReviveDeadCreatureEffect(
     typeof effect["hitPoints"] === "number" &&
     effect["spiritConsent"] === "can_refuse" &&
     effect["missingBodyParts"] === "not_restored" &&
-    Array.isArray(effect["excludedDeathCauses"]) &&
+    isUndeadExclusion(effect["excludedCreatureTypes"]) &&
     isRecord(effect["returningOngoingEffects"])
   );
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
   return typeof value === "object" && value !== null;
+}
+
+function isUndeadExclusion(value: unknown): value is readonly ["undead"] {
+  return Array.isArray(value) && value.length === 1 && value[0] === "undead";
 }
 
 function supportedGreaterRestorationConditions(
@@ -760,7 +764,7 @@ function supportedGreaterRestorationConditions(
 
 function raiseDeadEligibilityIssue(input: {
   readonly eligibility: CharacterSheetRaiseDeadEligibility;
-  readonly revive: ReviveDeadCreatureEffect;
+  readonly revive: RaiseDeadRevivalEffect;
 }): string | null {
   /* v8 ignore start -- @preserve -- Malformed Raise Dead input: the death window, creature history, body, or spirit consent fails the admitted eligibility facts. */
   if (

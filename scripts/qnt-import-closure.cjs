@@ -1,7 +1,9 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const IMPORT_RE = /from "((?:\.\/|\.\.\/)[A-Za-z0-9/_.-]+)"/g;
+// Quint takes any space, or none, before the path, and a path without "./".
+const IMPORT_RE = /\bfrom\s*"([^"]+)"/g;
+const STRING_OR_COMMENT_RE = /"[^"]*"|\/\*[\s\S]*?\*\/|\/\/.*/g;
 const RUN_RE = /^\s*run\s+([A-Za-z_][A-Za-z0-9_]*)\b/gm;
 
 function toRepoPath(root, file) {
@@ -26,9 +28,25 @@ function listQntFiles(directory, options = {}) {
   return files.sort((left, right) => left.localeCompare(right));
 }
 
+// Quint strings use double quotes only: `'` marks a next-state variable.
+function stripCommentsPreserveLines(source) {
+  return source.replace(STRING_OR_COMMENT_RE, (match) =>
+    match.startsWith('"') ? match : match.replace(/[^\n]/g, " "),
+  );
+}
+
+// The `var`, `action` and `run` keywords in the code, not in comments or strings.
+// A record field with such a name counts too: refusing it is the safe side.
+function runtimeDeclarations(source) {
+  const code = source.replace(STRING_OR_COMMENT_RE, " ");
+  return ["var", "action", "run"].filter((keyword) =>
+    new RegExp(`\\b${keyword}\\b`).test(code),
+  );
+}
+
 function dependenciesOf(file) {
   if (!fs.existsSync(file)) return [];
-  const source = fs.readFileSync(file, "utf8");
+  const source = stripCommentsPreserveLines(fs.readFileSync(file, "utf8"));
   return Array.from(source.matchAll(IMPORT_RE), (match) =>
     path.resolve(path.dirname(file), match[1] + ".qnt"),
   );
@@ -93,17 +111,10 @@ function pureVocabularyLeafIssues(root, relativePath, rationale) {
       `${relativePath}: pure vocabulary leaf must not import other modules.`,
     );
   }
-  const source = fs.readFileSync(file, "utf8");
-  for (const [label, pattern] of [
-    ["var", /^\s*var\b/m],
-    ["action", /^\s*action\b/m],
-    ["run", /^\s*run\b/m],
-  ]) {
-    if (pattern.test(source)) {
-      issues.push(
-        `${relativePath}: pure vocabulary leaf must not contain ${label} declarations.`,
-      );
-    }
+  for (const label of runtimeDeclarations(fs.readFileSync(file, "utf8"))) {
+    issues.push(
+      `${relativePath}: pure vocabulary leaf must not contain ${label} declarations.`,
+    );
   }
   return issues;
 }
@@ -118,5 +129,7 @@ module.exports = {
   pureVocabularyLeafIssues,
   repoPathToFile,
   runNames,
+  runtimeDeclarations,
+  stripCommentsPreserveLines,
   toRepoPath,
 };

@@ -1,0 +1,48 @@
+grant 0 hellish-rebuke
+grant 2 hellish-rebuke
+grant 1 shield
+grant 1 hellish-rebuke
+hellish-rebuke
+dodge
+end
+attack 1
+d20 15
+decline
+dice 4
+hellish-rebuke
+d20 7
+dice 1
+dice 13
+attack 0
+d20 18 15
+dice 3
+hellish-rebuke
+d20 5
+dice 5
+hellish-rebuke
+d20 3 9
+dice 9
+end
+attack 2
+d20 12
+dice 1
+end
+attack 2
+d20 2
+end
+attack 1
+d20 14
+shield
+end
+end
+end
+attack 0
+d20 14
+dice 1
+end
+attack 2
+d20 12
+dice 1
+hellish-rebuke
+d20 7
+dice 10

@@ -8,7 +8,11 @@ import type { BattleObserverSenses } from "./battle-reducer/observer-sight.ts";
 import { admitBattleResolutionInput } from "./battle-reducer/resolution-admission.ts";
 import { spellProcedureExecutionRegistry } from "./battle-reducer/spell-procedure-profiles/execution-composition.ts";
 import { resolveAdmittedBattleSubject } from "./battle-execution-composition.ts";
-import { testBattleCreatureStateWithConditions } from "./battle-runtime.test-support.ts";
+import {
+  battleFrontierInterruptDecisionForState,
+  findHole,
+  testBattleCreatureStateWithConditions,
+} from "./battle-runtime.test-support.ts";
 import { resolvePactOfTheChainFamiliarReactionAttack } from "./companion-reaction-attack.ts";
 import { snapshotBattle } from "./index.ts";
 import type {
@@ -96,11 +100,55 @@ export function opensOpportunityAttack(
   );
 }
 
+type Resolve = (
+  resolvers: ReturnType<typeof resolversWithSenses>,
+) => BattleResolutionResult;
+
+/** The movement question of a result, or the one that its Reaction would ask. */
+function movementQuestion(result: BattleResolutionResult) {
+  if (result.tag !== "needsHoles") throw new Error(`Got ${result.tag}.`);
+  const holes =
+    result.frontier.kind === "holes"
+      ? result.frontier.holes
+      : (battleFrontierInterruptDecisionForState(result.state)?.choices.flatMap(
+          (choice) =>
+            choice.kind === "nestedProcedure" ? choice.initialHoles : [],
+        ) ?? []);
+  return findHole(holes, "movement");
+}
+
+/**
+ * The movement question names a Blinded reactor only when the senses that the
+ * session supplies include Blindsight.
+ */
+export function expectQuestionReadsReactorSenses(
+  state: BattleState,
+  reactorId: CombatantId,
+  asks: Resolve,
+): void {
+  const named = (senses: ReturnType<BattleObserverSenses>) =>
+    movementQuestion(
+      asks(
+        resolversWithSenses(
+          withBlindedCombatant(state, reactorId),
+          (_state, observerId) => (observerId === reactorId ? senses : []),
+        ),
+      ),
+    ).opportunityAttackReactors.some(
+      (reactor) => reactor.reactorId === reactorId,
+    );
+  expect({
+    blindsight: named([{ kind: "blindsight", rangeFeet: 30 }]),
+    noSense: named([]),
+  }).toEqual({ blindsight: true, noSense: false });
+}
+
 /**
  * A route that moves a creature past a Blinded reactor opens the Opportunity
  * Attack only when the senses the session supplies include Blindsight. It
  * refuses an Invisible mover in a reactor's Truesight range when the threat
  * doesn't give the line, and reports the unchanged state the route started from.
+ * `asks` is the same movement before the table has answered its question.
  */
 export function expectRouteReadsReactorSenses(
   state: BattleState,
@@ -108,11 +156,11 @@ export function expectRouteReadsReactorSenses(
     readonly reactorId: CombatantId;
     readonly moverId: CombatantId;
   },
-  resolve: (
-    resolvers: ReturnType<typeof resolversWithSenses>,
-  ) => BattleResolutionResult,
+  resolve: Resolve,
+  asks: Resolve,
 ): void {
   const { reactorId, moverId } = creatures;
+  expectQuestionReadsReactorSenses(state, reactorId, asks);
   const blinded = withBlindedCombatant(state, reactorId);
   const opens = (rangeFeet: number | undefined) =>
     opensOpportunityAttack(

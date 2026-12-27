@@ -1,0 +1,19 @@
+name = "battle-core"
+defaultTargets = ["Dnd", "battle"]
+
+[[lean_lib]]
+name = "Dnd"
+
+[[lean_exe]]
+name = "battle"
+root = "Main"
+
+[[lean_exe]]
+name = "oracle-lean"
+srcDir = "oracle"
+root = "OracleRun"
+
+[[lean_exe]]
+name = "oracle-primitives"
+srcDir = "oracle"
+root = "LeanPrimitives"

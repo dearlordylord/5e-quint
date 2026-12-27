@@ -299,6 +299,8 @@ const ordinaryHolesFrontier = {
       actorId: "oracle:entered-actor",
       movementBudgetFeet: 30,
       speedKinds: [{ kind: "walk", movementBudgetFeet: 30 }],
+      opportunityAttackReactors: [],
+      factRequests: [],
     },
   ],
   acceptedFills: [],

@@ -1,0 +1,8 @@
+{
+  "about": "Save proficiencies of a stat block: a frost giant has +8 on Constitution and +3 on Wisdom saves.",
+  "roster": [
+    {"id": "wizard", "sheet": "caster-wizard", "init": 25, "with": {"spells": ["cone-of-cold", "hold-monster"], "cantrips": []}},
+    {"id": "giant", "sheet": "srd-frost-giant", "init": 5}
+  ],
+  "inputs": [["cone-of-cold giant", "dice 1 1 1 1 1 1 1 1", "d20 9"], "end", "end", ["hold-monster giant", "d20 14"], ["hold-monster giant", "d20 13"]]
+}

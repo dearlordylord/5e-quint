@@ -5,8 +5,9 @@
 --    wielding a Shield. This bonus increases when you reach certain Monk
 --    levels, as shown on the Monk Features table."
 --
--- This level 1-2 record owns the level-2 +10 ft. Speed projection. Later
--- Monk levels own the higher table values.
+-- Monk Features table, "Unarmored Movement" column: +10 ft. at Monk
+-- levels 2-5, +15 ft. at 6-9, +20 ft. at 10-13, +25 ft. at 14-17 and
+-- +30 ft. at 18-20. The tiers follow the Monk level.
 
 let Predicate =
       { kind : Text
@@ -37,6 +38,15 @@ let unarmoredMovement =
               [ { kind = "modify_speed"
                 , delta = 10
                 , unit = "feet"
+                , scaling =
+                  { axis = "class"
+                  , tiers =
+                    [ { atLevel = 6, delta = 15 }
+                    , { atLevel = 10, delta = 20 }
+                    , { atLevel = 14, delta = 25 }
+                    , { atLevel = 18, delta = 30 }
+                    ]
+                  }
                 }
               ]
           }

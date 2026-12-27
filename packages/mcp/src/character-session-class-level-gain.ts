@@ -7,6 +7,7 @@ import {
   type CharacterBuildClassLevelGainSchemaInput,
   type ClassLevelOpenChoices,
 } from "@dnd/character-creation-runtime";
+import type { CharacterSheetIssue } from "@dnd/character-sheet-runtime";
 import { Match, Result } from "effect";
 import type { McpPlaySessionRoot } from "./composition-root.ts";
 
@@ -47,7 +48,9 @@ export function runtimeIssueMessage(issue: {
  * The choices that a refused level gain still asks for. Each gives the start of
  * the gainedChoices entry that answers it, and the options to finish it with.
  */
-export function openClassLevelChoices(issue: CharacterBuildAdvancementIssue) {
+export function openClassLevelChoices(
+  issue: CharacterBuildAdvancementIssue | CharacterSheetIssue,
+) {
   if (!("openChoices" in issue) || issue.openChoices === undefined)
     return undefined;
   const { classLevel, holes } = issue.openChoices;

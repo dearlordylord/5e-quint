@@ -1,0 +1,38 @@
+{
+ "about": "Three darts, two for the ogre. Each does its own 1d4 + 1.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "magic-missile"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 9,
+   "team": "foes"
+  },
+  {
+   "id": "giant",
+   "sheet": "srd-hill-giant",
+   "init": 8,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "magic-missile ogre giant ogre",
+   "dice 1",
+   "dice 2",
+   "dice 3"
+  ],
+  "end"
+ ]
+}

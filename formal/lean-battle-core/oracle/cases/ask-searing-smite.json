@@ -1,0 +1,44 @@
+{
+ "about": "1d6 Fire at the hit, and again at the start of each turn of the target, with a Constitution save that ends it.",
+ "roster": [
+  {
+   "id": "paladin",
+   "sheet": "caster-paladin",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "searing-smite"
+    ],
+    "cantrips": [],
+    "weapon": "longsword",
+    "answers": [
+     "searing-smite"
+    ],
+    "features": [
+     "extra-attack"
+    ]
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 9,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "attack ogre",
+   "d20 19",
+   "searing-smite",
+   "dice 1 1"
+  ],
+  [
+   "end",
+   "dice 1",
+   "d20 1"
+  ],
+  "end"
+ ]
+}

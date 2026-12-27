@@ -1,0 +1,30 @@
+{
+ "about": "Cast again while it runs: a new slot and a new Dash.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "expeditious-retreat"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 20,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "expeditious-retreat",
+  "end",
+  "end",
+  "expeditious-retreat",
+  "end"
+ ]
+}

@@ -1,414 +1,550 @@
+// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-moonbeam-movable-zone
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.MOONBEAM_MOVABLE_ZONE_LIFECYCLE
-import { battleProcedureExecutionRefForTest } from "./battle-runtime.test-support.ts";
+//
+// Plays Moonbeam in production battles. The rules and their lines in the SRD
+// stand in battle-runtime-moonbeam-movable-zone.qnt, with what is left out.
 import { describe, expect, it } from "vitest";
-
+import { statBlockId } from "@dnd/shared/game-facts";
 import {
   MBT_TEST_TIMEOUT_MS,
-  booleanValue,
-  defineDriver,
-  focusedMbtMaxSteps,
   mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
+
+import { onlyHole, openedPlay } from "./battle-play.test-support.ts";
+import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
+import {
+  booleanField,
+  defineDriver,
   mbtPickSchemas,
-  mbtTraceCount,
   numberFromQuintInt,
+  quintField,
+  quintRecordField,
+  quintSet,
+  quintStateRecord,
+  quintVariantMappedValue,
   quintVariantTag,
   quintVariantValue,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
-  beginMovablePersistentAreaLaterTurn,
-  resolveMovablePersistentAreaCast,
-  resolveMovablePersistentAreaCylinderExit,
-  resolveMovablePersistentAreaReposition,
-  resolveMovablePersistentAreaSave,
-  resetMovablePersistentAreaSavedThisTurn,
-  resolveMovablePersistentAreaSpellCleanup,
-  type MovablePersistentAreaMovableZoneState,
-  type MovablePersistentAreaSaveTrigger,
-  type MovablePersistentAreaTargetShapeShiftState,
-} from "./battle-reducer/moonbeam-movable-zone.test-support.ts";
+  characterSeed,
+  startBattleSessionRight,
+  wizardSpellcasting,
+} from "./battle-runtime.test-support.ts";
 import {
-  battleSpellEffectOccurrenceId,
-  combatantId,
-  spellShapeShiftedRuntimeState,
-  trueFormRuntimeState,
-  type SpellShapeShiftedFormActiveEffect,
+  activeDruidWildShapeForm,
+  battleId,
+  discoverBattleActs,
+  type BattleSubject,
 } from "./index.ts";
+import {
+  afterCast,
+  afterConcentrationSave,
+  afterDamageRoll,
+  afterMoveDistance,
+  afterSavingThrow,
+  answered,
+  askedQuestion,
+  begun,
+  begunCommand,
+  casterConcentrates,
+  castLevelsOffered,
+  commandActs,
+  CREATURE_IDS,
+  creatureHitPoints,
+  creatureOf,
+  quintHitPoints,
+  quintSaveRoll,
+  zoneDurations,
+  type Creature,
+  type CreatureHitPoints,
+  type HitPoints,
+  type QuintRecord,
+  type ZonePlay,
+  type ZoneQuestion,
+} from "./movable-zone-play.test-support.ts";
+import {
+  moonbeamUnitId,
+  statBlockCatalog,
+  unitLibrary,
+} from "./unit-profile-admission-catalog.test-support.ts";
+import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import { moonbeamAreaFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
-const syntheticShapeCasterId = combatantId("synthetic-shape-caster");
-const syntheticShapeTargetId = combatantId("synthetic-shape-target");
-const syntheticSpellShapeShiftEffect: SpellShapeShiftedFormActiveEffect = {
-  kind: "spellShapeShiftedForm",
-  sourceCombatantId: syntheticShapeCasterId,
-  sourceProcedureRef: battleProcedureExecutionRefForTest(
-    String("synthetic_shape_spell"),
-  ),
-  sourceEffectId: battleSpellEffectOccurrenceId("synthetic-shape-effect"),
-  replacementForm: {
-    kind: "runtimeCreatureForm",
-    creatureSize: "large",
-  },
-  expiresAt: { kind: "concentration", combatantId: syntheticShapeCasterId },
-};
+const MAX_STEPS = 30;
+const TIMEOUT = { timeout: MBT_TEST_TIMEOUT_MS };
+const HIT_POINT_MAXIMUM = 100;
+const SLOT_LEVELS = [2, 3, 4, 9] as const;
+const BEAST_FORMS = [
+  "stat_block_rat",
+  "stat_block_riding_horse",
+  "stat_block_lizard",
+  "stat_block_cat",
+] as const;
 
-function syntheticSpellEffectTargetShapeShift(): Extract<
-  MovablePersistentAreaTargetShapeShiftState,
-  { readonly tag: "unsuppressed" }
-> {
-  return {
-    tag: "unsuppressed",
-    shapeShift: spellShapeShiftedRuntimeState({
-      targetCombatantId: syntheticShapeTargetId,
-      effect: syntheticSpellShapeShiftEffect,
-    }),
-  };
-}
-
-function initialState(
-  slotLedgerLevel: number,
-): MovablePersistentAreaMovableZoneState {
-  return {
-    actionAvailable: true,
-    zone: { tag: "absent" },
-    slotLedger: { slotLevel: slotLedgerLevel, slotsRemaining: 1 },
-    slotSpellCastThisTurn: false,
-    targetVitals: {
-      kind: "monsterCreature",
-      hitPoints: 20,
-      hitPointMaximum: 20,
-      temporaryHitPoints: 0,
-      dead: false,
-      unconscious: false,
-    },
-    targetShapeShift: {
-      tag: "unsuppressed",
-      shapeShift: trueFormRuntimeState(),
-    },
-  };
-}
+const CREATURE_BY_QUINT_TAG = {
+  MoonbeamCaster: "caster",
+  MoonbeamDruid: "first",
+  MoonbeamBystander: "second",
+} as const satisfies Readonly<Record<string, Creature>>;
+/** The only trigger of a save that the battle offers (issue #1186). */
+const ENDS_TURN = "endsTurnInArea";
+const TOO_FAR = {
+  reason: "invalidFill",
+  message:
+    "Movable zone reposition movement distance exceeds the spell's maximum.",
+} as const;
 
 const driverSchema = {
   init: {
-    slotLedgerLevel: mbtPickSchemas.int,
+    casterHitPoints: mbtPickSchemas.int,
+    druidHitPoints: mbtPickSchemas.int,
+    bystanderHitPoints: mbtPickSchemas.int,
+    calm: mbtPickSchemas.bool,
   },
-  doCastMoonbeam: {
-    slotLevel: mbtPickSchemas.int,
+  doCast: { slotLevel: mbtPickSchemas.int },
+  doBeginMove: {},
+  doAnswerMove: { moveFeet: mbtPickSchemas.int },
+  doEndTurnInBeam: {},
+  doAnswerSavingThrow: { succeeded: mbtPickSchemas.bool },
+  doAnswerDamage: {
+    firstDie: mbtPickSchemas.int,
+    otherDice: mbtPickSchemas.int,
   },
-  doMoonbeamSave: {
-    savingThrowSucceeded: mbtPickSchemas.bool,
-    rolledDamage: mbtPickSchemas.int,
-    trigger: mbtPickSchemas.unknown,
-  },
-  doReposition: {
-    moveFeet: mbtPickSchemas.int,
-  },
-  doBeginLaterTurn: {},
-  doResetSavedThisTurn: {},
-  doCylinderExit: {},
-  doSpellCleanup: {},
-  doShapeShift: {},
-  step: {},
+  doAnswerConcentration: { succeeded: mbtPickSchemas.bool },
+  doTakeBeastForm: {},
+  doLeaveBeastForm: {},
+  doDruidLeavesBeam: {},
+  doEndConcentration: {},
+  doEndTurn: {},
 } as const;
 
-function createMoonbeamMovableZoneDriver() {
+function createMoonbeamDriver() {
   return defineDriver(driverSchema, () => {
-    let state = initialState(2);
+    let play: ZonePlay | undefined;
+    const current = () => {
+      if (play === undefined) throw new Error("Expected an opened battle.");
+      return play;
+    };
     return {
-      init: ({ slotLedgerLevel }) => {
-        state = initialState(slotLedgerLevel);
+      init: ({ casterHitPoints, druidHitPoints, bystanderHitPoints }) => {
+        play = openedBattle({
+          caster: casterHitPoints,
+          first: druidHitPoints,
+          second: bystanderHitPoints,
+        });
       },
-      doCastMoonbeam: ({ slotLevel }) => {
-        state = resolveMovablePersistentAreaCast(state, slotLevel);
+      doCast: ({ slotLevel }) => {
+        play = afterMoonbeam(current(), slotLevel);
       },
-      doMoonbeamSave: ({ savingThrowSucceeded, rolledDamage, trigger }) => {
-        state = resolveMovablePersistentAreaSave(
-          state,
-          persistentAreaSaveDamageSaveTriggerFromQuint(trigger),
-          {
-            savingThrowSucceeded,
-            rolledDamage,
-            moveFeet: 0,
-          },
+      doBeginMove: () => {
+        play = begunCommand(current(), "movableZoneReposition");
+      },
+      doAnswerMove: ({ moveFeet }) => {
+        play = afterMoveDistance(current(), moveFeet);
+      },
+      doEndTurnInBeam: () => {
+        play = begunCommand(current(), "movableZoneSave");
+      },
+      doAnswerSavingThrow: ({ succeeded }) => {
+        play = afterSavingThrow(current(), succeeded);
+      },
+      doAnswerDamage: ({ firstDie, otherDice }) => {
+        play = afterDamageRoll(current(), firstDie, otherDice);
+      },
+      doAnswerConcentration: ({ succeeded }) => {
+        play = afterConcentrationSave(current(), succeeded);
+      },
+      doTakeBeastForm: () => {
+        play = afterBeastForm(current());
+      },
+      doLeaveBeastForm: () => {
+        play = begun(
+          current(),
+          wildShapeAct(current(), "dismiss"),
+          "leave the Beast form",
         );
       },
-      doReposition: ({ moveFeet }) => {
-        state = resolveMovablePersistentAreaReposition(state, moveFeet);
+      doDruidLeavesBeam: () => {
+        play = begunCommand(current(), "persistentAreaSaveDamageExit");
       },
-      doBeginLaterTurn: () => {
-        state = beginMovablePersistentAreaLaterTurn(state);
+      doEndConcentration: () => {
+        play = begunCommand(current(), "endConcentration");
       },
-      doResetSavedThisTurn: () => {
-        state = resetMovablePersistentAreaSavedThisTurn(state);
+      doEndTurn: () => {
+        play = begunCommand(current(), "endTurn");
       },
-      doCylinderExit: () => {
-        state = resolveMovablePersistentAreaCylinderExit(state);
-      },
-      doSpellCleanup: () => {
-        state = resolveMovablePersistentAreaSpellCleanup(state);
-      },
-      doShapeShift: () => {
-        if (state.targetShapeShift.tag !== "suppressedTrueForm") {
-          state = {
-            ...state,
-            targetShapeShift: syntheticSpellEffectTargetShapeShift(),
-          };
-        }
-      },
-      step: () => {},
-      getState: () => state,
+      getState: () => projection(current()),
     };
   });
 }
 
-const persistentAreaSaveDamageMovableZoneStateCheck = stateCheck(
-  normalizeMoonbeamMovableZoneQuintState,
-  compareMovablePersistentAreaMovableZoneState,
-);
-
-describe("Moonbeam movable zone MBT parity", () => {
-  it("rejects a cast whose requested slot level does not match the ledger", () => {
-    const state = initialState(2);
-
-    expect(resolveMovablePersistentAreaCast(state, 3)).toEqual(state);
+function openedBattle(hitPoints: HitPoints): ZonePlay {
+  const creature = (which: Creature, initiative: number) => ({
+    combatantId: CREATURE_IDS[which],
+    displayName: which,
+    initiative,
+    attack: null,
+    currentHp: hitPoints[which],
+    maxHp: HIT_POINT_MAXIMUM,
   });
-
-  it("derives active zone damage dice from the matching expended slot level", () => {
-    expect(resolveMovablePersistentAreaCast(initialState(4), 4)).toMatchObject({
-      zone: {
-        tag: "active",
-        damageDice: 4,
-        repositionMaxMoveFeet: 60,
-      },
-      slotLedger: {
-        slotLevel: 4,
-        slotsRemaining: 0,
-      },
-    });
-  });
-
-  it("limits Moonbeam damage to once per creature per turn", () => {
-    const cast = resolveMovablePersistentAreaCast(initialState(2), 2);
-    const first = resolveMovablePersistentAreaSave(cast, "appearsInArea", {
-      savingThrowSucceeded: false,
-      rolledDamage: 10,
-      moveFeet: 0,
-    });
-
-    expect(
-      resolveMovablePersistentAreaSave(first, "endsTurnInArea", {
-        savingThrowSucceeded: false,
-        rolledDamage: 10,
-        moveFeet: 0,
-      }),
-    ).toEqual(first);
-    expect(
-      resolveMovablePersistentAreaSave(
-        resetMovablePersistentAreaSavedThisTurn(first),
-        "endsTurnInArea",
-        {
-          savingThrowSucceeded: true,
-          rolledDamage: 10,
-          moveFeet: 0,
+  const session = startBattleSessionRight({
+    battleId: battleId("moonbeam-movable-zone-mbt"),
+    combatants: [
+      characterSeed({
+        ...creature("caster", 20),
+        classLevels: [{ className: "druid", level: 3 }],
+        spellcasting: {
+          ...wizardSpellcasting({
+            preparedSpells: [spellRecord(moonbeamUnitId)],
+            spellSlots: SLOT_LEVELS.map((spellLevel) => ({
+              spellLevel,
+              count: 1,
+            })),
+          }),
+          spellcastingSource: {
+            tag: "classSpellcasting",
+            className: "druid",
+            abilityModifier: 3,
+          },
         },
-      ).targetVitals.hitPoints,
-    ).toBe(5);
-  });
-
-  it("reverts admitted shape-shift on failed save and clears suppression on exit", () => {
-    const cast = {
-      ...resolveMovablePersistentAreaCast(initialState(2), 2),
-      targetShapeShift: syntheticSpellEffectTargetShapeShift(),
-    };
-    const failed = resolveMovablePersistentAreaSave(cast, "entersArea", {
-      savingThrowSucceeded: false,
-      rolledDamage: 8,
-      moveFeet: 0,
-    });
-
-    expect(failed.targetShapeShift.tag).toBe("suppressedTrueForm");
-    expect(
-      resolveMovablePersistentAreaCylinderExit(failed).targetShapeShift,
-    ).toEqual({
-      tag: "unsuppressed",
-      shapeShift: trueFormRuntimeState(),
-    });
-  });
-
-  it("repositions an active later-turn Moonbeam and consumes the Magic Action", () => {
-    const cast = resolveMovablePersistentAreaCast(initialState(2), 2);
-    const laterTurn = beginMovablePersistentAreaLaterTurn(cast);
-
-    expect(laterTurn).toMatchObject({
-      actionAvailable: true,
-      slotSpellCastThisTurn: false,
-      zone: { tag: "active", savedThisTurn: false },
-    });
-    expect(resolveMovablePersistentAreaReposition(laterTurn, 60)).toMatchObject(
-      {
-        actionAvailable: false,
-      },
-    );
-    expect(resolveMovablePersistentAreaReposition(laterTurn, 61)).toEqual(
-      laterTurn,
-    );
-  });
-
-  it(
-    "matches the TS reducer slice against bounded random MBT traces",
-    async () => {
-      await run({
-        spec: mbtSpecPath(
-          import.meta.dirname,
-          "battle-runtime-moonbeam-movable-zone.mbt.qnt",
+      }),
+      characterSeed({
+        ...creature("first", 10),
+        classLevels: [{ className: "druid", level: 2 }],
+        resources: [{ unit: unitLibrary.requireUnit("druid_wild_shape") }],
+        druidWildShapeAvailableForms: BEAST_FORMS.map((form) =>
+          assertStatBlockForTest(statBlockCatalog, statBlockId(form)),
         ),
-        init: "init",
-        step: "step",
-        driver: createMoonbeamMovableZoneDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(6),
-        stateCheck: persistentAreaSaveDamageMovableZoneStateCheck,
-      });
-    },
-    MBT_TEST_TIMEOUT_MS,
-  );
-});
+      }),
+      characterSeed(creature("second", 5)),
+    ],
+  });
+  return { battle: openedPlay(session), refusal: null };
+}
 
-function normalizeMoonbeamMovableZoneQuintState(
-  raw: unknown,
-): MovablePersistentAreaMovableZoneState {
-  if (raw == null || typeof raw !== "object" || Array.isArray(raw)) {
-    throw new Error("Expected Quint Moonbeam movable-zone state.");
-  }
-  const state: Readonly<Record<string, unknown>> = Object.fromEntries(
-    Object.entries(raw),
+const afterMoonbeam = (play: ZonePlay, slotLevel: number) =>
+  afterCast(play, moonbeamUnitId, slotLevel, moonbeamAreaFill);
+
+const wildShapeAct = (
+  { battle }: ZonePlay,
+  action: Extract<BattleSubject, { readonly tag: "druidWildShape" }>["action"],
+) =>
+  discoverBattleActs(battle.session).find(
+    ({ subject }) =>
+      subject.tag === "druidWildShape" && subject.action === action,
   );
+
+/** The Druid carries nothing, so the question about equipment decides nothing. */
+function afterBeastForm(play: ZonePlay): ZonePlay {
+  const asked = begun(
+    play,
+    wildShapeAct(play, "assumeForm"),
+    "take a Beast form",
+  );
+  const hole = onlyHole(asked.battle);
+  if (hole.kind !== "wildShapeEquipmentDisposition")
+    throw new Error(`Unexpected question: ${hole.kind}.`);
+  expect(hole.candidates).toEqual([]);
+  return answered(asked, {
+    kind: hole.kind,
+    holeId: hole.holeId,
+    value: { formLimbs: { kind: "cannotHandleObjects" }, choices: [] },
+  });
+}
+
+/** What the battle offers between two questions. */
+type Offers = {
+  readonly castLevels: readonly number[];
+  readonly moveBeam: boolean;
+  /** Whose turn can be reported to end in the Cylinder. */
+  readonly endsTurnInBeam: readonly Creature[];
+  readonly takeBeastForm: boolean;
+  readonly leaveBeastForm: boolean;
+  /** Whether the beam holds the Druid, whose turn it is, in true form. */
+  readonly druidLeavesBeam: boolean;
+};
+
+type Projection = {
+  readonly creatures: Readonly<Record<Creature, CreatureHitPoints>>;
+  readonly casterConcentrating: boolean;
+  readonly druidInBeastForm: boolean;
+  /** The rounds that each beam still lasts. */
+  readonly beams: readonly number[];
+  readonly question: ZoneQuestion | null;
+  /** Whose turn it is, and what is offered. Null at a question. */
+  readonly turn: { readonly acting: Creature; readonly offers: Offers } | null;
+  readonly refusal: ZonePlay["refusal"];
+};
+
+function projection(play: ZonePlay): Projection {
+  const { state } = play.battle.session;
+  const question = askedQuestion(play);
   return {
-    actionAvailable: booleanValue(
-      state["qActionAvailable"],
-      "qActionAvailable",
-    ),
-    zone: zoneFromQuintState(state),
-    slotLedger: {
-      slotLevel: numberFromQuintInt(
-        state["qSlotLedgerLevel"],
-        "qSlotLedgerLevel",
-      ),
-      slotsRemaining: numberFromQuintInt(
-        state["qSlotsRemaining"],
-        "qSlotsRemaining",
-      ),
+    creatures: {
+      caster: creatureHitPoints(play, "caster"),
+      first: creatureHitPoints(play, "first"),
+      second: creatureHitPoints(play, "second"),
     },
-    slotSpellCastThisTurn: booleanValue(
-      state["qSlotSpellCastThisTurn"],
-      "qSlotSpellCastThisTurn",
-    ),
-    targetVitals: {
-      kind: "monsterCreature",
-      hitPoints: numberFromQuintInt(
-        state["qTargetHitPoints"],
-        "qTargetHitPoints",
-      ),
-      hitPointMaximum: numberFromQuintInt(
-        state["qTargetHitPointMaximum"],
-        "qTargetHitPointMaximum",
-      ),
-      temporaryHitPoints: numberFromQuintInt(
-        state["qTargetTemporaryHitPoints"],
-        "qTargetTemporaryHitPoints",
-      ),
-      dead: booleanValue(state["qTargetDead"], "qTargetDead"),
-      unconscious: booleanValue(
-        state["qTargetUnconscious"],
-        "qTargetUnconscious",
-      ),
-    },
-    targetShapeShift: targetShapeShiftStateFromQuint(
-      state["qTargetShapeShift"],
-    ),
+    casterConcentrating: casterConcentrates(play),
+    druidInBeastForm:
+      activeDruidWildShapeForm(
+        state,
+        requireCombatant(state, CREATURE_IDS.first),
+      ) !== null,
+    beams: zoneDurations(play),
+    question,
+    turn:
+      question === null
+        ? {
+            acting: creatureOf(currentActorId(state)),
+            offers: offers(play),
+          }
+        : null,
+    refusal: play.refusal,
   };
 }
 
-function zoneFromQuintState(
-  state: Readonly<Record<string, unknown>>,
-): MovablePersistentAreaMovableZoneState["zone"] {
-  const zoneActive = booleanValue(state["qZoneActive"], "qZoneActive");
-  return zoneActive
-    ? {
-        tag: "active",
-        damageDice: numberFromQuintInt(
-          state["qZoneDamageDice"],
-          "qZoneDamageDice",
-        ),
-        durationTicks: numberFromQuintInt(
-          state["qZoneDurationTicks"],
-          "qZoneDurationTicks",
-        ),
-        repositionMaxMoveFeet: numberFromQuintInt(
-          state["qZoneRepositionMaxMoveFeet"],
-          "qZoneRepositionMaxMoveFeet",
-        ),
-        savedThisTurn: booleanValue(
-          state["qZoneSavedThisTurn"],
-          "qZoneSavedThisTurn",
-        ),
-      }
-    : { tag: "absent" };
+const offers = (play: ZonePlay): Offers => ({
+  castLevels: castLevelsOffered(play, moonbeamUnitId, SLOT_LEVELS),
+  moveBeam: commandActs(play, "movableZoneReposition").length > 0,
+  endsTurnInBeam: commandActs(play, "movableZoneSave").map(({ subject }) => {
+    expect(subject.trigger).toBe(ENDS_TURN);
+    return creatureOf(subject.actorId);
+  }),
+  takeBeastForm: wildShapeAct(play, "assumeForm") !== undefined,
+  leaveBeastForm: wildShapeAct(play, "dismiss") !== undefined,
+  druidLeavesBeam: commandActs(play, "persistentAreaSaveDamageExit").length > 0,
+});
+
+const quintCreature = (raw: unknown): Creature =>
+  quintVariantMappedValue(raw, "creature", CREATURE_BY_QUINT_TAG, "creature");
+
+function quintProjection(raw: unknown): Projection {
+  const state = quintStateRecord(raw);
+  const battle = quintRecordField(state, "qBattle");
+  const beam = quintBeam(battle);
+  const question = quintQuestion(quintField(battle, "question"));
+  const acting = quintCreature(battle["acting"]);
+  return {
+    creatures: {
+      caster: quintHitPoints(battle, "caster"),
+      first: quintHitPoints(battle, "druid"),
+      second: quintHitPoints(battle, "bystander"),
+    },
+    casterConcentrating: beam !== null,
+    druidInBeastForm: booleanField(battle, "inBeastForm"),
+    beams:
+      beam === null
+        ? []
+        : [numberFromQuintInt(beam["durationTicks"], "durationTicks")],
+    question,
+    turn:
+      question === null
+        ? {
+            acting,
+            offers: {
+              castLevels: quintSet(state["qCastLevels"], "qCastLevels")
+                .map((level) => numberFromQuintInt(level, "qCastLevels"))
+                .sort((left, right) => left - right),
+              moveBeam: booleanField(state, "qCanMove"),
+              endsTurnInBeam: booleanField(state, "qEndsTurnInBeam")
+                ? [acting]
+                : [],
+              takeBeastForm: booleanField(state, "qCanTakeBeastForm"),
+              leaveBeastForm: booleanField(state, "qCanLeaveBeastForm"),
+              druidLeavesBeam:
+                acting === "first" && beam !== null
+                  ? quintDruidHeld(state, beam)
+                  : false,
+            },
+          }
+        : null,
+    refusal: booleanField(state, "qRefusedTooFar") ? TOO_FAR : null,
+  };
 }
 
-function compareMovablePersistentAreaMovableZoneState(
-  runtime: MovablePersistentAreaMovableZoneState,
-  quint: MovablePersistentAreaMovableZoneState,
-): boolean {
-  try {
-    expect(runtime).toEqual(quint);
-  } catch (error) {
-    if (error instanceof Error) {
-      throw new Error(error.message);
-    }
-    throw error;
-  }
-  return true;
+/**
+ * Issue #1595: the battle doesn't hold a Druid whom the failed save that ended
+ * the Beast form dropped to 0 Hit Points. Only then is either answer accepted.
+ */
+const quintDruidHeld = (state: QuintRecord, beam: QuintRecord): boolean =>
+  booleanField(state, "qRevertedAtZero")
+    ? expect.any(Boolean)
+    : booleanField(beam, "holdsDruidInTrueForm");
+
+function quintBeam(battle: QuintRecord): QuintRecord | null {
+  const beam = quintField(battle, "beam");
+  return quintVariantTag(beam) === "NoMoonbeam"
+    ? null
+    : quintStateRecord(quintVariantValue(beam, "MoonbeamShines"));
 }
 
-function persistentAreaSaveDamageSaveTriggerFromQuint(
-  raw: unknown,
-): MovablePersistentAreaSaveTrigger {
-  const tag = quintVariantTag(raw);
-  if (tag === "MoonbeamAppearsInArea") return "appearsInArea";
-  if (tag === "MoonbeamAreaMovesIntoSpace") return "areaMovesIntoSpace";
-  if (tag === "MoonbeamEntersArea") return "entersArea";
-  if (tag === "MoonbeamEndsTurnInArea") return "endsTurnInArea";
-  throw new Error(`Unknown Quint Moonbeam save trigger: ${tag}`);
+function quintQuestion(raw: unknown): ZoneQuestion | null {
+  const tag = quintVariantTag(raw, "question");
+  if (tag === "NoMoonbeamQuestion") return null;
+  const asked = quintStateRecord(quintVariantValue(raw, tag));
+  const int = (field: string) => numberFromQuintInt(asked[field], field);
+  if (tag === "MoonbeamMovementQuestion")
+    return { kind: "movement", maxMoveFeet: int("maxMoveFeet") };
+  if (tag === "MoonbeamConcentrationQuestion")
+    return { kind: "concentration", dc: int("dc") };
+  const save = {
+    creature: quintCreature(asked["creature"]),
+    trigger: ENDS_TURN,
+  };
+  if (tag === "MoonbeamSaveQuestion")
+    return {
+      kind: "savingThrow",
+      ...save,
+      ability: quintVariantMappedValue(
+        asked["ability"],
+        "ability",
+        { MoonbeamConstitutionSave: "con" },
+        "saving throw ability",
+      ),
+      dc: int("dc"),
+      roll: quintSaveRoll(asked["roll"]),
+    };
+  if (tag === "MoonbeamDamageQuestion")
+    return {
+      kind: "damage",
+      ...save,
+      dice: int("dice"),
+      dieSize: int("dieSize"),
+      damageType: quintVariantMappedValue(
+        asked["damageType"],
+        "damageType",
+        { MoonbeamRadiantDamage: "radiant" },
+        "damage type",
+      ),
+    };
+  throw new Error(`Unexpected question ${tag}.`);
 }
 
-function targetShapeShiftStateFromQuint(
-  raw: unknown,
-): MovablePersistentAreaTargetShapeShiftState {
-  const tag = quintVariantTag(raw);
-  if (tag === "MoonbeamTargetSuppressedTrueForm") {
-    return { tag: "suppressedTrueForm" };
-  }
-  if (tag === "MoonbeamTargetUnsuppressed") {
-    const value = quintVariantValue(raw, "MoonbeamTargetUnsuppressed");
-    if (
-      value === null ||
-      typeof value !== "object" ||
-      !("shapeShift" in value)
-    ) {
-      throw new Error(
-        "Expected Quint Moonbeam unsuppressed shape-shift value.",
+describe("Moonbeam movable zone MBT parity", TIMEOUT, () => {
+  // spells.md:3976 and playing-the-game.md:1174: half of 9 is 4.
+  it.each([
+    [false, 31],
+    [true, 36],
+  ])(
+    "deals 9 to a creature whose save succeeds: %s, and rounds half down",
+    (succeeded, left) => {
+      const save = begunCommand(
+        begunCommand(
+          afterMoonbeam(openedBattle({ caster: 40, first: 40, second: 40 }), 2),
+          "endTurn",
+        ),
+        "movableZoneSave",
       );
-    }
-    const shapeShiftTag = quintVariantTag(value.shapeShift);
-    if (shapeShiftTag === "TrueForm") {
-      return { tag: "unsuppressed", shapeShift: trueFormRuntimeState() };
-    }
-    if (shapeShiftTag === "SpellEffectShapeShifted") {
-      return syntheticSpellEffectTargetShapeShift();
-    }
-    throw new Error(`Unknown Quint shared shape-shift state: ${shapeShiftTag}`);
-  }
-  throw new Error(`Unknown Quint Moonbeam shape-shift state: ${tag}`);
-}
+      const struck = afterDamageRoll(afterSavingThrow(save, succeeded), 4, 5);
+      expect(projection(struck)).toMatchObject({
+        creatures: { first: { hitPoints: left, temporaryHitPoints: 0 } },
+        turn: { acting: "second" },
+      });
+    },
+  );
+
+  // rules-glossary.md:457: half of 23 is 11, and half of 61 is 30.
+  it.each([
+    [3, [3, 10], 23, 11],
+    [9, [7, 6], 55, 27],
+    [9, [5, 7], 61, 30],
+    [9, [10, 10], 90, 30],
+  ] as const)(
+    "asks the caster of a level %i beam that rolls %j for its Concentration",
+    (slotLevel, [firstDie, otherDice], damage, dc) => {
+      const save = begunCommand(
+        afterMoonbeam(
+          openedBattle({ caster: 100, first: 40, second: 40 }),
+          slotLevel,
+        ),
+        "movableZoneSave",
+      );
+      const asked = afterDamageRoll(
+        afterSavingThrow(save, false),
+        firstDie,
+        otherDice,
+      );
+      expect(projection(asked).question).toEqual({ kind: "concentration", dc });
+      expect(projection(afterConcentrationSave(asked, true))).toMatchObject({
+        creatures: { caster: { hitPoints: 100 - damage } },
+        casterConcentrating: true,
+      });
+    },
+  );
+
+  // spells.md:3976. About half of the random runs never get this far.
+  it("holds a reverted Druid in true form until they leave", () => {
+    const beastInBeam = afterBeastForm(
+      begunCommand(
+        afterMoonbeam(openedBattle({ caster: 40, first: 40, second: 40 }), 2),
+        "endTurn",
+      ),
+    );
+    const reverted = afterDamageRoll(
+      afterSavingThrow(begunCommand(beastInBeam, "movableZoneSave"), false),
+      4,
+      5,
+    );
+    const nextTurn = begunCommand(begunCommand(reverted, "endTurn"), "endTurn");
+    expect(projection(nextTurn)).toMatchObject({
+      druidInBeastForm: false,
+      turn: {
+        acting: "first",
+        offers: { takeBeastForm: false, druidLeavesBeam: true },
+      },
+    });
+    const left = begunCommand(nextTurn, "persistentAreaSaveDamageExit");
+    expect(projection(left)).toMatchObject({
+      turn: {
+        acting: "first",
+        offers: { takeBeastForm: true, druidLeavesBeam: false },
+      },
+    });
+    expect(projection(afterBeastForm(left)).druidInBeastForm).toBe(true);
+  });
+
+  // spells.md:3973 and playing-the-game.md:877. Too long for a random trace.
+  it("ends after ten rounds", () => {
+    const round = (play: ZonePlay) =>
+      begunCommand(
+        begunCommand(begunCommand(play, "endTurn"), "endTurn"),
+        "endTurn",
+      );
+    let play = afterMoonbeam(
+      openedBattle({ caster: 40, first: 40, second: 40 }),
+      2,
+    );
+    for (let rounds = 1; rounds < 10; rounds += 1) play = round(play);
+    expect(projection(play)).toMatchObject({
+      beams: [1],
+      casterConcentrating: true,
+    });
+    expect(projection(round(play))).toMatchObject({
+      beams: [],
+      casterConcentrating: false,
+      turn: { acting: "caster", offers: { moveBeam: false } },
+    });
+  });
+
+  it("matches production battles against bounded random MBT traces", async () => {
+    await runMbt({
+      spec: mbtSpecPath(
+        import.meta.dirname,
+        "battle-runtime-moonbeam-movable-zone.mbt.qnt",
+      ),
+      init: "init",
+      step: "step",
+      driver: createMoonbeamDriver(),
+      maxSteps: MAX_STEPS,
+      stateCheck: stateCheck(quintProjection, (spec, runtime) => {
+        expect(runtime).toEqual(spec);
+        return true;
+      }),
+    });
+  });
+});

@@ -1,0 +1,48 @@
+{
+ "about": "The breath of a Dragonborn hits somebody who concentrates.",
+ "roster": [
+  {
+   "id": "cleric",
+   "sheet": "caster-cleric",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "bless"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "dragonborn",
+   "sheet": "fighter5",
+   "init": 20,
+   "team": "foes",
+   "with": {
+    "content": true,
+    "features": [
+     "extra-attack",
+     "species-dragonborn-breath-weapon"
+    ],
+    "uses": {},
+    "species": "dragonborn",
+    "ancestry": "green"
+   }
+  }
+ ],
+ "inputs": [
+  "bless cleric",
+  "end",
+  [
+   "attack-action",
+   "species-dragonborn-breath-weapon/green cleric",
+   "d20 1 +1 for=cleric.dex",
+   "dice 10 10",
+   "?d20 1 +1 for=cleric.concentration"
+  ]
+ ],
+ "known": {
+  "finding": "F104",
+  "says": "at input 3 \"attack-action & species-dragonborn-breath-weapon/green cleric & d20 1 +1 for=cleric.dex & dice 10 10 & ?d20 1 +1 for=cleric.concentration\": TS [] Lean [- cleric has bless; - cleric has concentrating]"
+ }
+}

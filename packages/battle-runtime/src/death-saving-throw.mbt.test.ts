@@ -10,21 +10,16 @@ import {
 } from "@dnd/shared-algebras/death-saves-algebra";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
   mbtPickSchemas,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
   quintVariantValue,
-  run,
   stateCheck,
   stringLiteralValue,
   type MbtWitnessLastResult,
@@ -50,6 +45,11 @@ import {
   type BattleRuntimeSession,
   type CombatantId,
 } from "./index.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 // Runtime path: the session fixture is created through `startBattleSessionRight`;
 // the end-turn command and fills use `resolveBattleRuntimeSubject`, and the
@@ -81,6 +81,7 @@ type DeathSavingThrowMbtFrontier =
 
 type DeathSavingThrowMbtProjection = {
   readonly currentTurnRole: DeathSavingThrowMbtTurnRole;
+  readonly currentTurnStarted: boolean;
   readonly frontier: DeathSavingThrowMbtFrontier;
   readonly targetHp: number;
   readonly targetUnconscious: boolean;
@@ -98,16 +99,20 @@ const deathSavingThrowTargetId = combatantId("death-saving-throw-target");
 const deathSavingThrowDriverSchema = {
   init: {},
   doDiscoverEndTurnDeathSavingThrow: {},
+  doStartActorTurnAfterDeath: {},
+  doEndTurnPastDeadTarget: {},
   doFillDeathSavingThrow: {
     roll: mbtPickSchemas.int,
   },
   doRejectStaleDeathSavingThrow: {},
   doRejectWrongActorEndTurnAfterResolved: {},
+  doFillNextFace: {
+    roll: mbtPickSchemas.int,
+  },
+  doStartNextBattle: {},
   doRetryDiscover: {},
   doRetryReject: {},
   doRetryAccept: {},
-  retryStep: {},
-  step: {},
 } as const;
 
 function createDeathSavingThrowDriver() {
@@ -139,6 +144,12 @@ function createDeathSavingThrowDriver() {
       const result = resolveBattleRuntimeSubject({ session, subject, fills });
       expect(direct.tag).toBe(result.tag);
       expect(direct.envelope).toEqual(result.envelope);
+      record(result);
+    }
+
+    function record(
+      result: ReturnType<typeof resolveBattleRuntimeSubject>,
+    ): void {
       session = result.session;
       envelope = result.envelope;
       lastResult = result.tag;
@@ -159,6 +170,18 @@ function createDeathSavingThrowDriver() {
       doDiscoverEndTurnDeathSavingThrow: () => {
         submit([]);
       },
+      doStartActorTurnAfterDeath: () => {
+        record(
+          resolveBattleRuntimeSubject({
+            session,
+            subject: { ...subject, command: "startTurn" },
+            fills: [],
+          }),
+        );
+      },
+      doEndTurnPastDeadTarget: () => {
+        submit([]);
+      },
       doFillDeathSavingThrow: ({ roll }) => {
         fillDeathSavingThrow(roll);
       },
@@ -174,6 +197,10 @@ function createDeathSavingThrowDriver() {
       doRejectWrongActorEndTurnAfterResolved: () => {
         submit(fills);
       },
+      doFillNextFace: ({ roll }) => {
+        fillDeathSavingThrow(roll);
+      },
+      doStartNextBattle: reset,
       doRetryDiscover: () => submit([]),
       doRetryReject: () => {
         const hole = findHole(battleRuntimeHoles(envelope), "deathSavingThrow");
@@ -185,10 +212,9 @@ function createDeathSavingThrowDriver() {
         ]);
       },
       doRetryAccept: () => fillDeathSavingThrow(5),
-      retryStep: () => {},
-      step: () => {},
       getState: () =>
         projectDeathSavingThrowMbtState({
+          session,
           envelope,
           lastResult,
           lastInvalidReason,
@@ -210,9 +236,30 @@ const deathSavingThrowStateCheck = stateCheck(
 
 describe("Death Saving Throw MBT parity", () => {
   it(
+    "rolls both sides of each edge of a Death Saving Throw in every trace",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "battle-runtime-death-saving-throw.mbt.qnt",
+        ),
+        init: "init",
+        step: "everyFaceStep",
+        driver: createDeathSavingThrowDriver(),
+        // Discover and fill for each of six faces, a new battle between two, and
+        // the two steps after the target's death.
+        maxSteps: 19,
+        needsAllSteps: true,
+        stateCheck: deathSavingThrowStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
+
+  it(
     "retries a stale Death Saving Throw through direct and subject SDK paths",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-death-saving-throw.mbt.qnt",
@@ -220,8 +267,6 @@ describe("Death Saving Throw MBT parity", () => {
         init: "init",
         step: "retryStep",
         driver: createDeathSavingThrowDriver(),
-        backend: "typescript",
-        nTraces: 1,
         maxSteps: 3,
         stateCheck: deathSavingThrowStateCheck,
       });
@@ -232,7 +277,7 @@ describe("Death Saving Throw MBT parity", () => {
   it(
     "replays start-turn Death Saving Throw holes for a Character Build combatant",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-death-saving-throw.mbt.qnt",
@@ -240,9 +285,7 @@ describe("Death Saving Throw MBT parity", () => {
         init: "init",
         step: "step",
         driver: createDeathSavingThrowDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(5),
+        maxSteps: 5,
         stateCheck: deathSavingThrowStateCheck,
       });
     },
@@ -268,6 +311,7 @@ function normalizeDeathSavingThrowQuintState(
       "qState.currentTurnRole",
       DEATH_SAVING_THROW_MBT_TURN_ROLES,
     ),
+    currentTurnStarted: booleanField(state, "currentTurnStarted"),
     frontier: normalizeDeathSavingThrowFrontier(quintField(state, "frontier")),
     targetHp: numberFromQuintInt(
       quintField(state, "targetHp"),
@@ -295,6 +339,7 @@ function normalizeDeathSavingThrowQuintState(
 }
 
 function projectDeathSavingThrowMbtState(input: {
+  readonly session: BattleRuntimeSession;
   readonly envelope: ReturnType<typeof currentBattleCheckpointFrontierEnvelope>;
   readonly lastResult: DeathSavingThrowMbtLastResult;
   readonly lastInvalidReason: DeathSavingThrowMbtLastInvalidReason;
@@ -313,6 +358,7 @@ function projectDeathSavingThrowMbtState(input: {
   return {
     currentTurnRole:
       snapshot.currentActorId === deathSavingThrowTargetId ? "target" : "actor",
+    currentTurnStarted: input.session.state.currentTurnStart === "started",
     frontier: projectDeathSavingThrowFrontier(input.envelope),
     targetHp: target.hp,
     targetUnconscious: target.conditions.includes("unconscious"),

@@ -1,0 +1,6 @@
+grant 0 srd-ogre
+grant 0 srd-paladin-sacred-weapon
+grant 1 srd-ogre
+srd-paladin-sacred-weapon
+attack-again 1
+d20 4

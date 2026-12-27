@@ -204,7 +204,7 @@ type ObjectContactDamageMechanicsFacts = SpellDefinitionRuleFacts & {
   readonly damage: ObjectContactDamageDamageProjection;
   readonly damageType: Extract<DamageType, "fire">;
 };
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for ObjectContactDamageFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for ObjectContactDamageFailedFact.
 const OBJECT_CONTACT_DAMAGE_FAILED_FACTS = [
   "level",
   "school",

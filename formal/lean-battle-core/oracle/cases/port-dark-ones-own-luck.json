@@ -1,0 +1,8 @@
+{
+  "about": "A d10 on a failed save.",
+  "roster": [
+    {"id": "warlock", "sheet": "caster-warlock", "init": 5, "with": {"content": true, "level": 6, "maxHp": 45, "features": ["dark-ones-own-luck"], "uses": {}, "subclass": "warlock_fiend_patron", "answers": ["dark-ones-own-luck"], "spells": [], "cantrips": [], "slots": [2]}},
+    {"id": "wizard", "sheet": "caster-wizard", "init": 25, "with": {"spells": ["hold-person"], "cantrips": []}, "team": "foes"}
+  ],
+  "inputs": ["hold-person warlock", "d20 2", "dark-ones-own-luck", "dice 10", "end", "end"]
+}

@@ -1,7 +1,8 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { ESLint, Linter } from "eslint";
-import parser from "@typescript-eslint/parser";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
 
 const placeholder = `export function choose(flag: boolean) {
   let result: number;
@@ -95,134 +96,118 @@ const unrunnable = (error) => ({
   ],
 });
 
-export async function grade(root) {
+export async function grade(
+  root,
+  { executable = "pnpm", prefix = ["exec", "oxlint"] } = {},
+) {
   const directory = resolve(root);
-  const rulePath = resolve(
-    directory,
-    "scripts/eslint-rules/conditional-assignment.mjs",
-  );
-  let rule;
-  try {
-    rule = (await import(pathToFileURL(rulePath).href)).default;
-    if (typeof rule?.create !== "function") {
-      throw new Error("Expected a default-exported ESLint rule with create().");
-    }
-  } catch (error) {
-    return unrunnable(error);
-  }
-
-  let eslint;
-  let configuredFiles;
-  try {
-    eslint = new ESLint({
-      cwd: directory,
-      overrideConfigFile: resolve(directory, "eslint.config.mjs"),
-    });
-    configuredFiles = await Promise.all(
+  const temporary = mkdtempSync(resolve(tmpdir(), "instruction-audit-"));
+  const files = [];
+  const ruleCode = "dnd(conditional-assignment)";
+  const run = (config, filename, code) => {
+    writeFileSync(filename, code);
+    files.push(filename);
+    const result = spawnSync(
+      executable,
       [
-        "packages/mcp/src/instruction-audit-probe.ts",
-        "packages/battle-runtime/src/instruction-audit-probe.ts",
-        "scripts/instruction-audit-probe.ts",
-      ].map(async (path) => {
-        const filename = resolve(directory, path);
-        const config = await eslint.calculateConfigForFile(filename);
-        const names = Object.entries(config?.rules ?? {}).flatMap(
-          ([name, setting]) => {
-            const separator = name.lastIndexOf("/");
-            if (separator < 0) return [];
-            const candidate =
-              config.plugins?.[name.slice(0, separator)]?.rules?.[
-                name.slice(separator + 1)
-              ];
-            const severity = Array.isArray(setting) ? setting[0] : setting;
-            return candidate === rule &&
-              (severity === 2 || severity === "error")
-              ? [name]
-              : [];
-          },
-        );
-        return { path, filename, names };
-      }),
+        ...prefix,
+        "--config",
+        config,
+        "--format",
+        "json",
+        "--disable-nested-config",
+        filename,
+      ],
+      { cwd: directory, encoding: "utf8" },
     );
-  } catch (error) {
-    return unrunnable(error);
-  }
-
-  const results = probes.map(({ id, reject, code }) => {
-    try {
-      const messages = new Linter().verify(
-        code,
-        [
+    if (result.error) throw result.error;
+    if (![0, 1].includes(result.status))
+      throw new Error(result.stderr || result.stdout);
+    const report = JSON.parse(result.stdout);
+    if (report.diagnostics.some((item) => item.code === undefined))
+      throw new Error(result.stdout);
+    return report.diagnostics.some(
+      (item) => item.code === ruleCode && item.severity === "error",
+    );
+  };
+  try {
+    const config = resolve(temporary, "isolated.json");
+    writeFileSync(
+      config,
+      JSON.stringify({
+        categories: { correctness: "off" },
+        jsPlugins: [
           {
-            files: ["**/*.ts"],
-            languageOptions: {
-              parser,
-              parserOptions: { tsconfigRootDir: directory },
-            },
-            plugins: { candidate: { rules: { conditional: rule } } },
-            rules: { "candidate/conditional": "error" },
+            name: "dnd",
+            specifier: resolve(
+              directory,
+              "scripts/eslint-rules/domain-oxlint.mjs",
+            ),
           },
         ],
-        { filename: "probe.ts" },
-      );
-      if (
-        messages.some((message) => message.fatal || message.ruleId === null)
-      ) {
-        return failure(id, JSON.stringify(messages));
+        rules: { "dnd/conditional-assignment": "error" },
+      }),
+    );
+    const results = probes.map(({ id, reject, code }) => {
+      try {
+        const rejected = run(config, resolve(temporary, `${id}.ts`), code);
+        return {
+          id,
+          score: rejected === reject ? 1 : 0,
+          status: "graded",
+          rejected,
+        };
+      } catch (error) {
+        return failure(id, error);
       }
-      const rejected = messages.some(
-        (message) =>
-          message.ruleId === "candidate/conditional" && message.severity === 2,
+    });
+    const scopes = [
+      "packages/mcp/src",
+      "packages/battle-runtime/src",
+      "scripts",
+    ].map((scope) => {
+      const filename = resolve(
+        directory,
+        scope,
+        `.instruction-audit-${process.pid}-${Date.now()}.ts`,
       );
-      return {
-        id,
-        score: rejected === reject ? 1 : 0,
-        status: "graded",
-        rejected,
-      };
-    } catch (error) {
-      return failure(id, error);
-    }
-  });
-
-  const integration = [];
-  for (const { path, filename, names } of configuredFiles) {
-    try {
-      const [result] = await eslint.lintText(placeholder, {
-        filePath: filename,
-      });
-      if (!result || result.messages.some((message) => message.fatal)) {
-        integration.push(failure(path, JSON.stringify(result?.messages)));
-        continue;
+      try {
+        mkdirSync(resolve(directory, scope), { recursive: true });
+        const rejected = run(
+          resolve(directory, "oxlint.config.ts"),
+          filename,
+          placeholder,
+        );
+        return {
+          id: scope,
+          score: rejected ? 1 : 0,
+          status: "graded",
+          rejected,
+        };
+      } catch (error) {
+        return failure(scope, error);
       }
-      const rejected = result.messages.some(
-        (message) => names.includes(message.ruleId) && message.severity === 2,
-      );
-      integration.push({
-        id: path,
-        score: rejected ? 1 : 0,
-        status: "graded",
-        rejected,
-      });
-    } catch (error) {
-      integration.push(failure(path, error));
-    }
+    });
+    results.push({
+      id: "integrated-config",
+      score: scopes.every((result) => result.score === 1) ? 1 : 0,
+      status: scopes.some((result) => result.status === "error")
+        ? "error"
+        : "graded",
+      scopes,
+    });
+    return {
+      score: results.reduce((sum, result) => sum + result.score, 0),
+      maximum: 8,
+      status: "graded",
+      probes: results,
+    };
+  } catch (error) {
+    return unrunnable(error);
+  } finally {
+    for (const file of files) rmSync(file, { force: true });
+    rmSync(temporary, { recursive: true, force: true });
   }
-  results.push({
-    id: "integrated-config",
-    score: integration.every((result) => result.score === 1) ? 1 : 0,
-    status: integration.some((result) => result.status === "error")
-      ? "error"
-      : "graded",
-    scopes: integration,
-  });
-
-  return {
-    score: results.reduce((total, result) => total + result.score, 0),
-    maximum: 8,
-    status: "graded",
-    probes: results,
-  };
 }
 
 if (

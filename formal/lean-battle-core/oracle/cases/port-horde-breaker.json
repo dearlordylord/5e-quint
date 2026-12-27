@@ -1,0 +1,9 @@
+{
+  "about": "An attack with the same weapon against another creature, after an attack in its own turn, once per turn.",
+  "roster": [
+    {"id": "ranger", "sheet": "caster-ranger", "init": 25, "with": {"level": 5, "maxHp": 44, "slots": [4, 2], "spells": [], "cantrips": [], "subclass": "ranger_hunter", "huntersPrey": "nearbyDifferentTargetSameWeaponAttack", "content": true, "uses": {}, "features": ["hunters-prey/horde-breaker", "extra-attack"], "speed": 30}},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 5, "team": "foes"},
+    {"id": "bear", "sheet": "srd-brown-bear", "init": 4, "team": "foes"}
+  ],
+  "inputs": [["attack ogre", "d20 15", "dice 2", "hunters-prey.horde @bear:near-horde-breaker", "d20 15", "dice 2"], "attack-again ogre", "d20 15", "dice 2", "end"]
+}

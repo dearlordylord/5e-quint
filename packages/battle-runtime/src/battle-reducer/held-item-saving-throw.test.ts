@@ -400,7 +400,7 @@ describe("a Wand of Paralysis", () => {
         },
       ]),
     ).toBe(
-      `${id} automatically succeeds on this saving throw; its outcome is a success without a roll.`,
+      `${id} automatically succeeds on this saving throw: give a success without a roll. Whoever plays it can also choose a failure without a roll.`,
     );
     expect(isParalyzed(afterRay(session, true, { at: id }), id)).toBe(false);
 
