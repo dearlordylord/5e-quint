@@ -17,7 +17,9 @@ import {
   type SrdStatBlockParityIssue,
 } from "../../../../scripts/srd521-stat-block-parity.ts";
 
+import { StatBlockProcedureResourceOrdinalSchema } from "./schema.ts";
 import { srdStatBlockCollection } from "./stat-block-catalog.ts";
+import type { StatBlockProcedureEntry } from "./stat-block-types.ts";
 import {
   normalizeStatBlockIdentity,
   type NormalizedStatBlockIdentity,
@@ -218,6 +220,11 @@ function mutateOccurrenceLines(
   return contents;
 }
 
+type StatBlockTextOnlyProcedureEntry = Extract<
+  StatBlockProcedureEntry,
+  { readonly kind: "textOnly" }
+>;
+
 // Deliberately exercise the text-only parser, independently of the installed
 // executable Spellcasting record. Description transcribed from SRD Giant Owl.
 function textOnlyGiantOwlFixture() {
@@ -237,15 +244,20 @@ function textOnlyGiantOwlFixture() {
   if (spellcasting === undefined) {
     throw new Error("Giant Owl fixture requires executable Spellcasting");
   }
-  const textOnlySpellcasting = {
+  const textOnlySpellcasting: StatBlockTextOnlyProcedureEntry = {
     kind: "textOnly",
     name: "Spellcasting",
     description:
       "The owl casts one of the following spells, requiring no spell components and using Wisdom as the spellcasting ability:\n\nAt Will: *Detect Evil and Good*, *Detect Magic*\n1/Day: *Clairvoyance*",
     procedureOrdinal: spellcasting.procedureOrdinal,
     reason: "unsupported_procedure_family",
-    resourceRefs: { kind: "some", ordinals: [PositiveInteger(1)] },
-  } as const;
+    resourceRefs: {
+      kind: "some",
+      ordinals: [
+        StatBlockProcedureResourceOrdinalSchema.make(PositiveInteger(1)),
+      ],
+    },
+  };
   const replaceSpellcasting = (entry: (typeof actions)[number]) =>
     entry === spellcasting ? textOnlySpellcasting : entry;
   const [firstAction, ...remainingActions] = actions;
