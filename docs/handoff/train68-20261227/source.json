@@ -1,0 +1,124 @@
+{
+  "sourceHead": "75b440e879b87db3d9b8761709786eb4c7a949db",
+  "tree": "0ecfa240e4d86eb72522e6e1cf009b40288950a4",
+  "base": "dd4d46a7c9a1c782af0d188bcf0ce035f95ad475",
+  "measuredHead": "983a3eb77ad476971f8c1c8c310e86ea78ab488f",
+  "finalDelta": "ONLY reviewed API size/content fields",
+  "paths": [
+    {
+      "path": "distribution/CHANGELOG.md",
+      "blob": "c8c0a56c46aafed8754b12663d7521519f63c396",
+      "sha256": "26459a87510b3c42b392f5bc32b6cd0de0fa962a599c1f1e18db0e6fae060a20"
+    },
+    {
+      "path": "docs/agents/verification.md",
+      "blob": "70d8365a918dacaac0f29d37e1eea45d094db27d",
+      "sha256": "0a49311f63e099da3386fc36fae4b5049e5ac29a5c2b3432813e60b9732131f4"
+    },
+    {
+      "path": "packages/app/src/components/character-creation/CharacterCreationPage.tsx",
+      "blob": "7cbb4fcf936c61af3a4e0c1b8e2daec6df41e014",
+      "sha256": "858fa030f6901dffc7738fccb7316d816a58851ae330fce6f80b460c37cf9228"
+    },
+    {
+      "path": "packages/character-sheet-runtime/src/class-level-path-sheet-comparison.test-support.ts",
+      "blob": "8f885fe72f1d7888d619c9477095568ffa7a8c69",
+      "sha256": "2700d0dbc82d0e38c3cf6f907b930ed588b7e3b3f7ce4cc5342e37aff8a4bc5f"
+    },
+    {
+      "path": "packages/character-sheet-runtime/src/druid-level-path-sheet-comparison.test.ts",
+      "blob": "ccfaeeab0f7e3433f1a1ed47a0d0fe0969550f42",
+      "sha256": "568f07aa631a5e9b95e879beafcb6ae7e2d161faad9ffb30f9d5f6273644a695"
+    },
+    {
+      "path": "packages/character-sheet-runtime/src/index.ts",
+      "blob": "1129543a23ab29aebaa304f835ccd8185cb7ba59",
+      "sha256": "30db29210a8f5b8f1ea13831f7709f4f88638ccb671d500c22154d7406ba9317"
+    },
+    {
+      "path": "packages/character-sheet-runtime/src/monk-level-path-sheet-comparison.test.ts",
+      "blob": "5cb5d5f770b7c9ceda02a8f3e822b91a6cae2e9f",
+      "sha256": "e51115e6eb0a919ff4c219dd6e248e501e55db246005c570e5d35d92ec1a22b2"
+    },
+    {
+      "path": "packages/character-sheet-runtime/src/resource-recovery-records.test.ts",
+      "blob": "dd15715bbee8b8ba0a3811afc978dd84ebbad50e",
+      "sha256": "172d9c0df635a27cca98719a46dad08c2dd27bfdad4f82018b54741a95a025b1"
+    },
+    {
+      "path": "packages/character-sheet-runtime/src/resources.ts",
+      "blob": "1985655ea0b68b25d484006c4c59455bb7e56ce4",
+      "sha256": "c65cb4a7f7f8af5a7ecb9fe99d0f9e48e4e3c8b4e02dc213c32bad58cb9ce338"
+    },
+    {
+      "path": "packages/character-sheet-runtime/src/sheet-types.ts",
+      "blob": "3fc4b8eeadadc88b9de54561419a79bcbb46a287",
+      "sha256": "90fd725b244901e73a1abb48edb712d9b38cf0eabc391379d56b7c19f592d8e9"
+    },
+    {
+      "path": "packages/character-sheet-runtime/src/sorcerer-level-path-sheet-comparison.test.ts",
+      "blob": "2023a05371cb17c30124f0240ab789d645af7376",
+      "sha256": "e6689c0066eacf2d2c5fc8a17090c484ecd0baea2a63e2007b24e945c06ee771"
+    },
+    {
+      "path": "packages/character-sheet-runtime/src/warlock-level-path-sheet-comparison.test.ts",
+      "blob": "8541433bfa8eb144c8be19c3a4174aa391dc7cea",
+      "sha256": "df6aef0dc560e1dddf04c0ee317f41d4acc98965d2de27405d7d4b5b944fe619"
+    },
+    {
+      "path": "packages/character-sheet-runtime/src/wizard-level-path-sheet-comparison.test.ts",
+      "blob": "a8306129403c3cfb551d3db2e9c7930581bfd8f2",
+      "sha256": "347a32276b2ddf521c8ea0612b44aa388f7e65f2b05d7a75ebd40805c783d3f1"
+    },
+    {
+      "path": "packages/mcp/src/arcane-recovery-table.test.ts",
+      "blob": "ab6ac7f913383d015b16d11537ffbaa29d88104c",
+      "sha256": "7135cb342d6fb1746a66c2a316dac6b6644fe331b4bed0daea0f724f0b4dd5aa"
+    },
+    {
+      "path": "packages/mcp/src/battle-surface-client.test-support.ts",
+      "blob": "fc313f0b2225c5c2d1d1ae083e11c9f0b84e2b06",
+      "sha256": "0d43f074c23848500e0802d4cdcee8a00290cafb0de86587c41e0b8e5857e474"
+    },
+    {
+      "path": "packages/mcp/src/character-session-rows.ts",
+      "blob": "1ab52a44f72018a4b73040f69d22d92001c069a5",
+      "sha256": "d156b7a3ee82aa901d0573728b9ff79234655141f69a78c483381ad6146d394b"
+    },
+    {
+      "path": "packages/mcp/src/character-tool-output.test.ts",
+      "blob": "6afe63f62850acb67902d09aa2f84ae785e8d5a7",
+      "sha256": "2b7e56e00933761740626f06f2fd72750419ab693ddd50bdddc71d1892b7a45a"
+    },
+    {
+      "path": "packages/mcp/src/character-tool-output.ts",
+      "blob": "130d2d409f557f381673c53128c664675ba633a7",
+      "sha256": "d450cb47ede67dac7d8f499100a6849ab94fc4afc28e6c3d42288c32862b3229"
+    },
+    {
+      "path": "scripts/affected-typecheck.mjs",
+      "blob": "2d62b276e1a70366a1b03049a9cae4e3c2bebabe",
+      "sha256": "35f00e5b707175677c2f69a3ed37bd62fe38a76687d60b9227c36e03a84af70c"
+    },
+    {
+      "path": "scripts/affected-typecheck.test.mjs",
+      "blob": "19c8fc29230b5b0c1db9dd4c42a1b61b649b7886",
+      "sha256": "d0bb4b9801b83d76344034f6e0ed5119b596f1f9c0ac86c686d9d84c0e0e8210"
+    },
+    {
+      "path": "scripts/audit-character-sheet-runtime-split.mjs",
+      "blob": "655d601bc649a997abbb94e5ee7821f8e5c6ea90",
+      "sha256": "59476a2b8f37613775b88e24046c78eb2d7cfc503a3da9f34c8657b5251d3b4e"
+    },
+    {
+      "path": "scripts/plan-verification.mjs",
+      "blob": "b98b622be5ed5825adabce4b69769778c1603d08",
+      "sha256": "f57c8a7a7ba96a408f8e2757548c64874b949ccaaef7f725d731d02f62cf6f76"
+    },
+    {
+      "path": "scripts/raw-swarm/sdk-player/public-declaration-manifest.json",
+      "blob": "ac88beb4e591a3c94d17f7e7e548471f7c07e87b",
+      "sha256": "310ef0763bb8c396a7f24870df03b1851bc4345bdabbee87d82f8c60127e268b"
+    }
+  ]
+}

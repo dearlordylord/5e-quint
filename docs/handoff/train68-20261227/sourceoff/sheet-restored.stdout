@@ -1,0 +1,15 @@
+
+> @dnd/character-sheet-runtime@0.0.0 test <checkout>/packages/character-sheet-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/resource-recovery-records.test.ts --testTimeout=300000 --maxWorkers=1 --reporter=default --reporter=json --outputFile=<private-run>/train68-sourceoff-continuation-v2/sheet-restored.vitest.json
+
+
+ RUN  v4.1.11 <checkout>/packages/character-sheet-runtime
+
+ ✓ src/resource-recovery-records.test.ts (8 tests) 136ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  21:53:03
+   Duration  9.71s (transform 6.16s, setup 0ms, import 9.38s, tests 136ms, environment 0ms)
+
+JSON report written to <private-run>/train68-sourceoff-continuation-v2/sheet-restored.vitest.json

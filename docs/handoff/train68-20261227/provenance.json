@@ -1,0 +1,480 @@
+{
+  "mode": "Docs-only PREP, no new execution",
+  "originals": [
+    {
+      "public": "reviews/source1707-code-review.md",
+      "originalLabel": "source1707-code-review.md",
+      "originalSHA256": "fe720bc390e112a9f7c337bd35c2eeabb97a39ac828cc7bb39a401b6f82b1da0",
+      "publicSHA256": "fe720bc390e112a9f7c337bd35c2eeabb97a39ac828cc7bb39a401b6f82b1da0",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "reviews/source1707-rule-review.md",
+      "originalLabel": "source1707-rule-review.md",
+      "originalSHA256": "33df3bec7900ca5d1cc4584d0014b9ac9d5946a311bd90f66d0fdf85f867757c",
+      "publicSHA256": "e7cd3905f2f2c4562ec97a4ff6bc9b8ee3a7c80b025fc6c8b57822cb8c622103",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "reviews/train68-api-code-review.md",
+      "originalLabel": "train68-api-code-review.md",
+      "originalSHA256": "b152f5aed7643c4d1d413971bcff07ba95a5ded0c73b418506b75e8eadbb2049",
+      "publicSHA256": "b152f5aed7643c4d1d413971bcff07ba95a5ded0c73b418506b75e8eadbb2049",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "reviews/train68-api-rule-review.md",
+      "originalLabel": "train68-api-rule-review.md",
+      "originalSHA256": "007975cbd31d5a36a9a6ff28cc438a063bd064d4776134a7dff2f4177c69e343",
+      "publicSHA256": "007975cbd31d5a36a9a6ff28cc438a063bd064d4776134a7dff2f4177c69e343",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "owning/report.md",
+      "originalLabel": "train68-early-prep/terminal-report.md",
+      "originalSHA256": "2bb8c0f61a6af270695885e6cd0bff639e67cea417aa980993f0791a53140725",
+      "publicSHA256": "2bb8c0f61a6af270695885e6cd0bff639e67cea417aa980993f0791a53140725",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "owning/root-oxlint.json",
+      "originalLabel": "train68-early-prep/actual-owning/stages/root-oxlint.json",
+      "originalSHA256": "c7d5643540cdf4b46ecc4661ea54aef86a6a01c1b8f8880ed780777009c5a6b7",
+      "publicSHA256": "2b73c89a3c043a9070919110edad1818947119cf328c03c5baeb266d24559af2",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "owning/root-oxlint.stdout",
+      "originalLabel": "train68-early-prep/actual-owning/stages/root-oxlint.stdout",
+      "originalSHA256": "03fd3d3df82ceddd42e8c95c7a991a2f6a5f99a590f3fcb6b2e745b7ea4bc2a1",
+      "publicSHA256": "03fd3d3df82ceddd42e8c95c7a991a2f6a5f99a590f3fcb6b2e745b7ea4bc2a1",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "owning/root-oxlint.stderr",
+      "originalLabel": "train68-early-prep/actual-owning/stages/root-oxlint.stderr",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "owning/workspace-typecheck.json",
+      "originalLabel": "train68-early-prep/actual-owning/stages/workspace-typecheck.json",
+      "originalSHA256": "aabdf342432057f87763fd0ac9a15fc65cb18682c00ad8582598a55a4aae2a69",
+      "publicSHA256": "79e1a45e82f53be7541c29fdfffa1365c7c2e07b4293ac20fee01c5f80ebbf3e",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "owning/workspace-typecheck.stdout",
+      "originalLabel": "train68-early-prep/actual-owning/stages/workspace-typecheck.stdout",
+      "originalSHA256": "42c6a8b0f2cc197fa1f8583e2a75724babb9c15908ff7dd4e660fa2153eaaec3",
+      "publicSHA256": "62f6a595689784767fef2a7b9583ea61879d0d937ea981c79c76157675416870",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "owning/workspace-typecheck.stderr",
+      "originalLabel": "train68-early-prep/actual-owning/stages/workspace-typecheck.stderr",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "owning/sheet-focused.json",
+      "originalLabel": "train68-early-prep/actual-owning/stages/sheet-focused.json",
+      "originalSHA256": "dddbd2071f4e1a82af71e9cef7d0bbb6184c86af7a8d3d118fc469bacd40725f",
+      "publicSHA256": "2579f336a632a037ed9250e345c5096f6de55884775b28ab9e0108ea86ec21b3",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "owning/sheet-focused.stdout",
+      "originalLabel": "train68-early-prep/actual-owning/stages/sheet-focused.stdout",
+      "originalSHA256": "1914b0a57ea88d5b3465e1ad05daf0d63f9bb169fd852c1a0531ff59884ae0e5",
+      "publicSHA256": "b19cb218afbbfae061cc626039c40c0738ade029e8dc408267aac849b7e89b55",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "owning/sheet-focused.stderr",
+      "originalLabel": "train68-early-prep/actual-owning/stages/sheet-focused.stderr",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "owning/mcp-focused.json",
+      "originalLabel": "train68-early-prep/actual-owning/stages/mcp-focused.json",
+      "originalSHA256": "8095cc614d5a19cc4e1b087cf887276f15b815d6eb589c526660613257cdaa23",
+      "publicSHA256": "ba5f5681a49d86124e503961c4da430fc6f5470d011aa3edd3b14c5cf4c21958",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "owning/mcp-focused.stdout",
+      "originalLabel": "train68-early-prep/actual-owning/stages/mcp-focused.stdout",
+      "originalSHA256": "a921538f4a0c0127d6db100b3e4ca4c2373d9e1115a399e9685bb4eac3115fd6",
+      "publicSHA256": "09e32fbb9933f9320d23e2709e45902fc7a141873b910a10a05e8f19b0b4dc8d",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "owning/mcp-focused.stderr",
+      "originalLabel": "train68-early-prep/actual-owning/stages/mcp-focused.stderr",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "owning/complexity.json",
+      "originalLabel": "train68-early-prep/actual-owning/stages/complexity.json",
+      "originalSHA256": "60db035b8899979787201611489d6e18ecf482ec2604a943488ca6229b0ac5b7",
+      "publicSHA256": "1f9abc4863689fcea64841765c09a5f2e18ca44d4c1ca9d88277c348a4823cbe",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "owning/complexity.stdout",
+      "originalLabel": "train68-early-prep/actual-owning/stages/complexity.stdout",
+      "originalSHA256": "0a0b998575757c0d1a41c399fdc956dd601a50143c6fba9d7ae4f3fd4cd4987b",
+      "publicSHA256": "a647ad786cf8328a7753f763fa8879ae71c4008e632c8acb1fa72e8ef60cdce0",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "owning/complexity.stderr",
+      "originalLabel": "train68-early-prep/actual-owning/stages/complexity.stderr",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "owning/verification-plan.json",
+      "originalLabel": "train68-early-prep/actual-owning/stages/verification-plan.json",
+      "originalSHA256": "e20f2b82ca412bc96c497ecb6184d9f579f42a0f047c7778d26e12237821710b",
+      "publicSHA256": "4954a73cd9935e13c2e792459748f25200a539dd4bb5c0579a4770fd8fbed287",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "owning/verification-plan.stdout",
+      "originalLabel": "train68-early-prep/actual-owning/stages/verification-plan.stdout",
+      "originalSHA256": "1af7abe48a719818bafffcb907233dbed8d675a0c8a981e2a8a8c9008e04641c",
+      "publicSHA256": "1af7abe48a719818bafffcb907233dbed8d675a0c8a981e2a8a8c9008e04641c",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "owning/verification-plan.stderr",
+      "originalLabel": "train68-early-prep/actual-owning/stages/verification-plan.stderr",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "sourceoff/report.md",
+      "originalLabel": "train68-sourceoff-prep/continuation-v2/terminal-report.md",
+      "originalSHA256": "1396a677a24266111ce677f18c384da5bd5da68de3944ba5ac61798878ce91cc",
+      "publicSHA256": "1396a677a24266111ce677f18c384da5bd5da68de3944ba5ac61798878ce91cc",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "sourceoff/original-sheet-failure.txt",
+      "originalLabel": "train68-sourceoff-prep/actual-failure/failure.txt",
+      "originalSHA256": "1e5afed8565b807b024009f54a9feb83c88079dfb5fe69e548b9ee5cdeb1cca5",
+      "publicSHA256": "7ddca4181ec08aaad8c893cab0d7bc6f6602c3ddf8af477f10effb24c858ae52",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "sourceoff/sheet-old.stdout",
+      "originalLabel": "train68-sourceoff-prep/actual-failure/sheet-old.stdout",
+      "originalSHA256": "8c186ea95f3bf02e5a3fcc4aa896579d8f629664255959ee62f36b7e1e24d4a0",
+      "publicSHA256": "6cb910a09c0537846171d3c5cd94101c4d1b2e57e56a8ece55587545dbf63854",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "sourceoff/sheet-old.stderr",
+      "originalLabel": "train68-sourceoff-prep/actual-failure/sheet-old.stderr",
+      "originalSHA256": "79e77e530ee292c34362649df56827b3a363453299962d02d03282dbffa91c38",
+      "publicSHA256": "79e77e530ee292c34362649df56827b3a363453299962d02d03282dbffa91c38",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "sourceoff/sheet-old.child.json",
+      "originalLabel": "train68-sourceoff-prep/actual-failure/sheet-old.child.json",
+      "originalSHA256": "03cf24c6b0711f8e35da6b50c75ee9fc7d9766bdf3812abb40fae2b367cbec8f",
+      "publicSHA256": "0331355dea40b5ad733272b221d6dbaee2bda7335a98508fb27db422d1ed91ee",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "sourceoff/mcp-old.stdout",
+      "originalLabel": "train68-sourceoff-prep/continuation-v2/actual/mcp-old.stdout",
+      "originalSHA256": "34d52fd890d66804cb984755318c3125ffd44f68773f203636dd996773297278",
+      "publicSHA256": "b186db3c9936cae920da0369c052fa8a55b34c2d1ebaa049ecb39d8ee337dea3",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "sourceoff/mcp-old.stderr",
+      "originalLabel": "train68-sourceoff-prep/continuation-v2/actual/mcp-old.stderr",
+      "originalSHA256": "d5e4441905bf7b4a32d179baaf3fe23889ed4fa7bc53b596960b35841ad136b6",
+      "publicSHA256": "d5e4441905bf7b4a32d179baaf3fe23889ed4fa7bc53b596960b35841ad136b6",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "sourceoff/mcp-old.child.json",
+      "originalLabel": "train68-sourceoff-prep/continuation-v2/actual/mcp-old.child.json",
+      "originalSHA256": "c74c23e72412b44d893e1e595fb3ee2f8cc5710e498bbc37ed7fea4b6ecc01bb",
+      "publicSHA256": "2b34c4cb3f074cb3226f6cad50f050cfad287392572466102920f298e77e4308",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "sourceoff/sheet-restored.stdout",
+      "originalLabel": "train68-sourceoff-prep/continuation-v2/actual/sheet-restored.stdout",
+      "originalSHA256": "076f38c5366e6e09e7899b8ad32f28a10d2bdab8a3011a8e4ecd4aea68d942ba",
+      "publicSHA256": "0db1a3cb68fb15f18dd27b4d09e4a96e4f5bcf6eec511d342ea94f2aa75d4cba",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "sourceoff/sheet-restored.stderr",
+      "originalLabel": "train68-sourceoff-prep/continuation-v2/actual/sheet-restored.stderr",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "sourceoff/sheet-restored.child.json",
+      "originalLabel": "train68-sourceoff-prep/continuation-v2/actual/sheet-restored.child.json",
+      "originalSHA256": "e26e091a29a7d348a7bd2ddec8cdc109a81f0de7e66501c9ce73feee27cf88ee",
+      "publicSHA256": "23ea3540511b72b2a99bcf8f5ecd67afae659d89ffa5cf81d9bcf691998981d3",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "sourceoff/mcp-restored.stdout",
+      "originalLabel": "train68-sourceoff-prep/continuation-v2/actual/mcp-restored.stdout",
+      "originalSHA256": "fe8bbce9659a6a7f96d07a7a9e41fefbbe54cc894e5c5be86f65b25436384a8f",
+      "publicSHA256": "4b39411d2826f02abec1e49265920c2599b3e9f8c6dee7917337d3bce2e88e3e",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "sourceoff/mcp-restored.stderr",
+      "originalLabel": "train68-sourceoff-prep/continuation-v2/actual/mcp-restored.stderr",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "sourceoff/mcp-restored.child.json",
+      "originalLabel": "train68-sourceoff-prep/continuation-v2/actual/mcp-restored.child.json",
+      "originalSHA256": "a550bdfe011b08824566dacf94be09f3cb8ef824d1d2d341c63910f4bf835234",
+      "publicSHA256": "2d7ed272511d8d6a42c3af83d0c6d7f30255918b30d1aa1b1859c6d7662ac5df",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "sourceoff/retained-sheet-classification.json",
+      "originalLabel": "train68-sourceoff-prep/continuation-v2/actual/retained-sheet-classification.json",
+      "originalSHA256": "ff8bf5d53268350802093f9dd7f0df24014ae1a796e176b12e2bee06be46af87",
+      "publicSHA256": "66f4405c3f009bba73e3b6361201fac8a3f01e5325753efbc93b93ffaed4bb0e",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "generation/first-public.child.json",
+      "originalLabel": "train68-generation-prep/actual-first/first/public.child.json",
+      "originalSHA256": "fe9a9f770973c562c680a8e8594464bb1fb7790f293468066c300b1434f13703",
+      "publicSHA256": "b989704f00417358e42c4dc13216f643dde71ba647994e6fecf605a69c660449",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "generation/first-public.stdout.log",
+      "originalLabel": "train68-generation-prep/actual-first/first/public.stdout.log",
+      "originalSHA256": "5368870a04e4ae3f12442108bd0b3c427a9350b107b742aeb5663c54f907186a",
+      "publicSHA256": "e586aa77a12bbc2c7a2179549fc095968be30f4de90022adf168f3af583bc848",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "generation/first-steps.json",
+      "originalLabel": "train68-generation-prep/actual-first/first/steps.json",
+      "originalSHA256": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+      "publicSHA256": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "generation/first-report-verdict.json",
+      "originalLabel": "train68-generation-prep/actual-first/first/report-verdict.json",
+      "originalSHA256": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+      "publicSHA256": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "generation/second-public.child.json",
+      "originalLabel": "train68-generation-prep/actual-second/second/public.child.json",
+      "originalSHA256": "245a5688bb5268715d1dd0e165638844ffbe3334dfcfb126e0c92e6a96d25c34",
+      "publicSHA256": "200d6978c8bc336f6e60c4f9cf9a6f0653343461bf7b5dfdf170c27d2a002c7b",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "generation/second-public.stdout.log",
+      "originalLabel": "train68-generation-prep/actual-second/second/public.stdout.log",
+      "originalSHA256": "5368870a04e4ae3f12442108bd0b3c427a9350b107b742aeb5663c54f907186a",
+      "publicSHA256": "e586aa77a12bbc2c7a2179549fc095968be30f4de90022adf168f3af583bc848",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "generation/second-steps.json",
+      "originalLabel": "train68-generation-prep/actual-second/second/steps.json",
+      "originalSHA256": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+      "publicSHA256": "6c330014b578c46227e3496dd3e5689b91bb864c54d5f392f4f1c0cfba89a9a9",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "generation/second-report-verdict.json",
+      "originalLabel": "train68-generation-prep/actual-second/second/report-verdict.json",
+      "originalSHA256": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+      "publicSHA256": "5b328313ac65542f1e48e332ab1d4be1fcd4741ffc7de51fef0b6dd11a09785a",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "generation/pair-verification.json",
+      "originalLabel": "train68-generation-prep/terminal-verification.json",
+      "originalSHA256": "868fdaf784a927847ca8cb8d7b71979d098103f44a550b7cde906c32f5f8af0f",
+      "publicSHA256": "868fdaf784a927847ca8cb8d7b71979d098103f44a550b7cde906c32f5f8af0f",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "api/complete-declarations.diff",
+      "originalLabel": "train68-api-prep/actual/api/complete-declarations.diff",
+      "originalSHA256": "fa5f3640f502bb6a056842e6afad4bf973af7d122afff0452527e690b5301d64",
+      "publicSHA256": "fa5f3640f502bb6a056842e6afad4bf973af7d122afff0452527e690b5301d64",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "api/report.md",
+      "originalLabel": "train68-api-prep/terminal-report.md",
+      "originalSHA256": "c31e5a49b2435636da7c0d4f271f11a3a1add99eff79710b5756fab1d0d061e0",
+      "publicSHA256": "c31e5a49b2435636da7c0d4f271f11a3a1add99eff79710b5756fab1d0d061e0",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "api/child.json",
+      "originalLabel": "train68-api-prep/actual/api/child.json",
+      "originalSHA256": "88dcb05834c4515bb38b58df69db4de1b717cd7635269584e057bb7f7d77132e",
+      "publicSHA256": "aacdff0dcd6a0a6ef4cc7c334d012e5728a829b5b1fd5e1f0999a1b181348365",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "api/result.json",
+      "originalLabel": "train68-api-prep/actual/api/result.json",
+      "originalSHA256": "5fb83a5730c021edbe2f7e4686693853f68230071b7fb04f62c631a234168af9",
+      "publicSHA256": "b8966a4b4d1da6aed49afb74f3ab7669e7e85b1597fda40f67b8f9529550028b",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "api/comparison.json",
+      "originalLabel": "train68-api-prep/actual/api/comparison.json",
+      "originalSHA256": "b6cdcbc17df760e68325cccdf19fa4b1becd7434532cd0ac836b3cebcbba61e6",
+      "publicSHA256": "226f3a1680315734c74ba617ee829ef1c7cebc4e71cf2803c8e6547f51577830",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "api/native-version.json",
+      "originalLabel": "train68-api-prep/actual/api/native-version.json",
+      "originalSHA256": "53aeb2bac42fbef294cc126cae21a54effc32d77b0104edd1f7ac09e9be5d27b",
+      "publicSHA256": "19a1c400bbeb8a3159f071bac1896f982b6f8011a8a1a3c6b089e72e261e8eca",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "api/native-version.stdout",
+      "originalLabel": "train68-api-prep/actual/api/native-version.stdout",
+      "originalSHA256": "41024334022fa58f9c7337359517de307cbcfc6055c19f2b734245eacc2fe97a",
+      "publicSHA256": "41024334022fa58f9c7337359517de307cbcfc6055c19f2b734245eacc2fe97a",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "api/native-version.stderr",
+      "originalLabel": "train68-api-prep/actual/api/native-version.stderr",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "api/stderr",
+      "originalLabel": "train68-api-prep/actual/api/stderr",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "api/declaration-review.json",
+      "originalLabel": "train68-api-prep/actual/api/api-bundle/declaration-review.json",
+      "originalSHA256": "00d63fd33e5b4fc9d246e557a936eb45361b6383e953f732dd0f6fb0e0bfe95b",
+      "publicSHA256": "38cfb9aef83d630e93dd8ffa68ce519e5d0280302e75b6e137dcd8a68106dfe5",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "source19-carry.json",
+      "originalLabel": "train68-source19-carry.json",
+      "originalSHA256": "1bd734490dba4e50c227dfacd7dc91701449464de31a4b4f5be23a23ad422552",
+      "publicSHA256": "1bd734490dba4e50c227dfacd7dc91701449464de31a4b4f5be23a23ad422552",
+      "transformation": "Private absolute paths replaced with visible non-runnable placeholders; original results unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "api-confirm/report.md",
+      "originalLabel": "train68-api-confirm-prep/terminal-report.md",
+      "originalSHA256": "b7a073f5986c5af1ba9ac2699a8e0658d01ccb2147f406108ad4d8c94bfb4f3a",
+      "publicSHA256": "b7a073f5986c5af1ba9ac2699a8e0658d01ccb2147f406108ad4d8c94bfb4f3a",
+      "transformation": "Private absolute paths replaced; original result unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "api-confirm/child.json",
+      "originalLabel": "train68-api-confirm-prep/actual/api/child.json",
+      "originalSHA256": "a21377cd79f3a0b56cbc4243790fb50275d1e1e5ec98c4f3b75e2812805f4a05",
+      "publicSHA256": "35813f2638d748f261bc4b378eb0a53ccc267eed2c81e486e07f5c1f2364eabc",
+      "transformation": "Private absolute paths replaced; original result unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "api-confirm/result.json",
+      "originalLabel": "train68-api-confirm-prep/actual/api/result.json",
+      "originalSHA256": "ad3ac2d23d80c737569225e1f87e10d7d87fc9e8889c8686f8fda627e5d2bc22",
+      "publicSHA256": "6c58bbbc4f1d0113593bf750edf7e19751473d054c956a3d1f120948a0b48205",
+      "transformation": "Private absolute paths replaced; original result unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "api-confirm/comparison.json",
+      "originalLabel": "train68-api-confirm-prep/actual/api/comparison.json",
+      "originalSHA256": "eb507476254097c77573b6f495af1a382e6f3a74a09a8969d15fd73f1765e50e",
+      "publicSHA256": "c936ad699cb96ab83b4dd508b25f92dc94c2beb390f76eb6f46c14187bf37d61",
+      "transformation": "Private absolute paths replaced; original result unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "api-confirm/complete-declarations.diff",
+      "originalLabel": "train68-api-confirm-prep/actual/api/complete-declarations.diff",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transformation": "Private absolute paths replaced; original result unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "api-confirm/native-version.json",
+      "originalLabel": "train68-api-confirm-prep/actual/api/native-version.json",
+      "originalSHA256": "53aeb2bac42fbef294cc126cae21a54effc32d77b0104edd1f7ac09e9be5d27b",
+      "publicSHA256": "19a1c400bbeb8a3159f071bac1896f982b6f8011a8a1a3c6b089e72e261e8eca",
+      "transformation": "Private absolute paths replaced; original result unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "api-confirm/native-version.stdout",
+      "originalLabel": "train68-api-confirm-prep/actual/api/native-version.stdout",
+      "originalSHA256": "41024334022fa58f9c7337359517de307cbcfc6055c19f2b734245eacc2fe97a",
+      "publicSHA256": "41024334022fa58f9c7337359517de307cbcfc6055c19f2b734245eacc2fe97a",
+      "transformation": "Private absolute paths replaced; original result unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "api-confirm/stderr",
+      "originalLabel": "train68-api-confirm-prep/actual/api/stderr",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transformation": "Private absolute paths replaced; original result unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    },
+    {
+      "public": "api-confirm/declaration-review.json",
+      "originalLabel": "train68-api-confirm-prep/actual/api/api-bundle/declaration-review.json",
+      "originalSHA256": "881dcba6fb6760ef052ae5c39c2e617ecd884c4c55f0469a503ee897600bc31d",
+      "publicSHA256": "4b1d4ac42a7ae3219722077956800332df98b0f2d7da05f2e6b4915a2599b09d",
+      "transformation": "Private absolute paths replaced; original result unchanged. Normal Prettier formatting applied to Markdown/JSON only."
+    }
+  ],
+  "omissions": [
+    "Full source/dependency/inode/store inventories",
+    "Full480DTS archive",
+    "Private operational helpers"
+  ],
+  "redaction": "Only private absolute paths transformed; original failure exits retained."
+}

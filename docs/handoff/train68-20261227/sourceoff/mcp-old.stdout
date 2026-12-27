@@ -1,0 +1,20 @@
+
+> @dnd/mcp@ test <checkout>/packages/mcp
+> vitest run src/arcane-recovery-table.test.ts --testTimeout=300000 --maxWorkers=1 --reporter=default --reporter=json --outputFile=<private-run>/train68-sourceoff-continuation-v2/mcp-old.vitest.json
+
+
+ RUN  v4.1.11 <checkout>/packages/mcp
+
+ ❯ src/arcane-recovery-table.test.ts (2 tests | 2 failed) 3213ms
+   × a Wizard uses Arcane Recovery once until a Long Rest on the regular surface 1475ms
+   × a Wizard uses Arcane Recovery once until a Long Rest on the chatgpt surface 1736ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  21:52:04
+   Duration  35.68s (transform 21.31s, setup 0ms, import 32.27s, tests 3.21s, environment 0ms)
+
+JSON report written to <private-run>/train68-sourceoff-continuation-v2/mcp-old.vitest.json
+<checkout>/packages/mcp:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/mcp@ test: `vitest run src/arcane-recovery-table.test.ts --testTimeout=300000 --maxWorkers=1 --reporter=default --reporter=json --outputFile=<private-run>/train68-sourceoff-continuation-v2/mcp-old.vitest.json`
+Exit status 1

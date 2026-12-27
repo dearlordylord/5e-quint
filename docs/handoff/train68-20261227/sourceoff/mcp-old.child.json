@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/arcane-recovery-table.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=<private-run>/train68-sourceoff-continuation-v2/mcp-old.vitest.json"
+  ],
+  "cwd": "<checkout>",
+  "startedEpoch": 1798408323.1761775,
+  "elapsedSeconds": 36.99714159965515,
+  "exit": 1
+}

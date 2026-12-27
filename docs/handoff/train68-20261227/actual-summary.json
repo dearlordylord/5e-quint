@@ -1,0 +1,254 @@
+{
+  "measuredHead": "983a3eb77ad476971f8c1c8c310e86ea78ab488f",
+  "owning": {
+    "status": "EARLY_OWNING_PASS_NOT_GEN_OR_API",
+    "controllerExit": 0,
+    "finalGuardExit": 0,
+    "sheet": {
+      "filesPassed": 6,
+      "testsPassed": 13
+    },
+    "mcp": {
+      "filesPassed": 2,
+      "testsPassed": 16,
+      "arcaneRecoveryPublicCases": ["regular", "chatgpt"],
+      "claims": "actual fulltest2PASS; offered Wizard spell/expenditure/onceLongRest refusal/ordinaryShortRest retention/LongRest reset/end once; source-bound test, not a generic live-service campaign"
+    },
+    "archive": {
+      "sha256": "4e476847b4b2ab2460ea72352795fdf22a856ff8c6793b7dc34694333e5f73e1",
+      "bytes": 27145167,
+      "regularFiles": 78
+    },
+    "sourceBindings": {
+      "packages/character-sheet-runtime/src/resources.ts": "c65cb4a7f7f8af5a7ecb9fe99d0f9e48e4e3c8b4e02dc213c32bad58cb9ce338",
+      "packages/character-sheet-runtime/src/resource-recovery-records.test.ts": "172d9c0df635a27cca98719a46dad08c2dd27bfdad4f82018b54741a95a025b1",
+      "packages/mcp/src/arcane-recovery-table.test.ts": "7135cb342d6fb1746a66c2a316dac6b6644fe331b4bed0daea0f724f0b4dd5aa",
+      "packages/mcp/src/battle-surface-client.test-support.ts": "0d43f074c23848500e0802d4cdcee8a00290cafb0de86587c41e0b8e5857e474"
+    }
+  },
+  "sourceoff": {
+    "status": "BOUNDED_CONTINUATION_PASS_ORIGINAL_FAILURE_PRESERVED",
+    "wrapperExit": 0,
+    "phaseExit": 0,
+    "finalGuardExit": 0,
+    "originalSheetOld": {
+      "wrapperExit": 1,
+      "finalGuardExit": 1,
+      "failed": 2,
+      "passed": 6,
+      "rerun": false,
+      "rawSHA256": "e5df224a94fc6cdf0ded4f3f772a5797d4101bb5b06126f74698ca8ea899496d",
+      "offlineClassification": {
+        "classification": "INTENDED_ROW_ABSENCE_2FAIL_6PASS",
+        "failedNames": [
+          "Character Sheet runtime / resource recovery records 'Arcane Recovery' is a sheet resource spent by its use and restored by a Long Rest",
+          "Character Sheet runtime / resource recovery records 'Sorcerous Restoration' is a sheet resource spent by its use and restored by a Long Rest"
+        ],
+        "unlimitedControl": "PASS",
+        "originalControllerExit": 1,
+        "originalFinalGuardExit": 1,
+        "notNewExecution": true
+      }
+    },
+    "actualRuns": {
+      "mcp-old": {
+        "child": {
+          "argv": [
+            "pnpm",
+            "--filter",
+            "@dnd/mcp",
+            "test",
+            "src/arcane-recovery-table.test.ts",
+            "--testTimeout=300000",
+            "--maxWorkers=1",
+            "--reporter=default",
+            "--reporter=json",
+            "--outputFile=<private-run>/train68-sourceoff-continuation-v2/mcp-old.vitest.json"
+          ],
+          "cwd": "<checkout>",
+          "startedEpoch": 1798408323.1761775,
+          "elapsedSeconds": 36.99714159965515,
+          "exit": 1
+        },
+        "failed": 2,
+        "passed": 0,
+        "assertions": [
+          {
+            "fullName": "a Wizard uses Arcane Recovery once until a Long Rest on the regular surface",
+            "status": "failed",
+            "failureMessages": [
+              "SchemaError: Missing key\n  at [\"characters\"][0][\"resources\"][0]"
+            ]
+          },
+          {
+            "fullName": "a Wizard uses Arcane Recovery once until a Long Rest on the chatgpt surface",
+            "status": "failed",
+            "failureMessages": [
+              "SchemaError: Missing key\n  at [\"characters\"][0][\"resources\"][0]"
+            ]
+          }
+        ]
+      },
+      "sheet-restored": {
+        "child": {
+          "argv": [
+            "pnpm",
+            "--filter",
+            "@dnd/character-sheet-runtime",
+            "test",
+            "src/resource-recovery-records.test.ts",
+            "--testTimeout=300000",
+            "--maxWorkers=1",
+            "--reporter=default",
+            "--reporter=json",
+            "--outputFile=<private-run>/train68-sourceoff-continuation-v2/sheet-restored.vitest.json"
+          ],
+          "cwd": "<checkout>",
+          "startedEpoch": 1798408382.9088619,
+          "elapsedSeconds": 10.872670650482178,
+          "exit": 0
+        },
+        "failed": 0,
+        "passed": 8,
+        "assertions": [
+          {
+            "fullName": "Character Sheet runtime / resource recovery records a Spell Slot recovery cap follows the record's rounding",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "fullName": "Character Sheet runtime / resource recovery records a recovery records a lockout only when its record has a limit",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "fullName": "Character Sheet runtime / resource recovery records 'Arcane Recovery' is a sheet resource spent by its use and restored by a Long Rest",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "fullName": "Character Sheet runtime / resource recovery records 'Sorcerous Restoration' is a sheet resource spent by its use and restored by a Long Rest",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "fullName": "Character Sheet runtime / resource recovery records a recovery without a limit is not a sheet resource",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "fullName": "Character Sheet runtime / resource recovery records a point recovery cap follows the record's rounding",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "fullName": "Character Sheet runtime / resource recovery records a point recovery without a limit can be repeated before a Long Rest",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "fullName": "Character Sheet runtime / resource recovery records a use recovery happens at the rest its record names",
+            "status": "passed",
+            "failureMessages": []
+          }
+        ]
+      },
+      "mcp-restored": {
+        "child": {
+          "argv": [
+            "pnpm",
+            "--filter",
+            "@dnd/mcp",
+            "test",
+            "src/arcane-recovery-table.test.ts",
+            "--testTimeout=300000",
+            "--maxWorkers=1",
+            "--reporter=default",
+            "--reporter=json",
+            "--outputFile=<private-run>/train68-sourceoff-continuation-v2/mcp-restored.vitest.json"
+          ],
+          "cwd": "<checkout>",
+          "startedEpoch": 1798408416.4727132,
+          "elapsedSeconds": 37.486546754837036,
+          "exit": 0
+        },
+        "failed": 0,
+        "passed": 2,
+        "assertions": [
+          {
+            "fullName": "a Wizard uses Arcane Recovery once until a Long Rest on the regular surface",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "fullName": "a Wizard uses Arcane Recovery once until a Long Rest on the chatgpt surface",
+            "status": "passed",
+            "failureMessages": []
+          }
+        ]
+      }
+    },
+    "archive": {
+      "sha256": "ed77390d274a7bd59c676a069e11dc398e3bb0d86dc107ad9af791c4730bc380",
+      "bytes": 35096891,
+      "regularFiles": 139
+    },
+    "scope": "No types/GEN/API/install/newplay campaign"
+  },
+  "api": {
+    "status": "COMPLETED_ORDINARY_CANDIDATE_NOT_APPROVED",
+    "ordinaryChild": {
+      "argv": [
+        "pnpm",
+        "exec",
+        "tsx",
+        "scripts/raw-swarm/sdk-player/declaration-diagnostics-cli.ts",
+        "--out",
+        "<private-run>/train68-api-candidate-v1/api/api-bundle"
+      ],
+      "cwd": "<checkout>",
+      "exit": 1,
+      "TMPDIR": "<private-run>/train68-api-candidate-v1/api/tmp",
+      "elapsedSeconds": 149.78173828125
+    },
+    "native": {
+      "banner": "Version 7.0.2",
+      "exit": 0,
+      "rawSHA256": "41024334022fa58f9c7337359517de307cbcfc6055c19f2b734245eacc2fe97a"
+    },
+    "mode": "emit",
+    "cache": "miss",
+    "matchesReview": false,
+    "measure": {
+      "files": 480,
+      "bytes": 11013825
+    },
+    "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d",
+    "contentLedgerSha256": "faf5bc5f72c56b6520627e204ffeceba0f4bb3fe57289bad05e07f28f10f36d1",
+    "BASE": {
+      "measure": {
+        "files": 480,
+        "bytes": 11013383
+      },
+      "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d",
+      "contentLedgerSha256": "1226a126cc139338cbc68a3d985b89ebf58f5fab9f83e9f2aca8ecea3a27fdcb"
+    },
+    "physicalBodiesRehashed": {
+      "HEAD": 480,
+      "BASE": 480,
+      "changed": [
+        "packages/character-sheet-runtime/src/index.d.ts",
+        "packages/character-sheet-runtime/src/sheet-types.d.ts"
+      ],
+      "equal": 478,
+      "added": [],
+      "removed": []
+    },
+    "archive": {
+      "sha256": "fe97a9b38a86469a982728657dba4a443979640709a31a558ff2e0a171c3a6ce",
+      "bytes": 15771796,
+      "regularFiles": 1744
+    }
+  },
+  "limit": "Retained actual summaries, not new executions. Large source/dependency/body archives omitted."
+}

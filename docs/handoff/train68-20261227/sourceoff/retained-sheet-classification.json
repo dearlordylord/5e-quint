@@ -1,0 +1,11 @@
+{
+  "classification": "INTENDED_ROW_ABSENCE_2FAIL_6PASS",
+  "failedNames": [
+    "Character Sheet runtime / resource recovery records 'Arcane Recovery' is a sheet resource spent by its use and restored by a Long Rest",
+    "Character Sheet runtime / resource recovery records 'Sorcerous Restoration' is a sheet resource spent by its use and restored by a Long Rest"
+  ],
+  "unlimitedControl": "PASS",
+  "originalControllerExit": 1,
+  "originalFinalGuardExit": 1,
+  "notNewExecution": true
+}

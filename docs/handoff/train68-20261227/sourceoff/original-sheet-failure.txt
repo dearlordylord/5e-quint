@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "<private-run>/train68-sourceoff-v1/run.py", line 34, in <module>
+    tests('sheet','old');guard('own-mutant-sheet-after')
+    ^^^^^^^^^^^^^^^^^^^^
+  File "<private-run>/train68-sourceoff-v1/run.py", line 18, in tests
+    expected=json.loads((E/'expected-negative-identities.json').read_text())[name];assert sorted(a['fullName'] for a in red)==sorted(expected),'STOP unexpected failing identities'
+                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: STOP unexpected failing identities

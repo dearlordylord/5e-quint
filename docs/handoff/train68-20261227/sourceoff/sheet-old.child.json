@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/character-sheet-runtime",
+    "test",
+    "src/resource-recovery-records.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile=<private-run>/train68-sourceoff-v1/sheet-old.vitest.json"
+  ],
+  "cwd": "<checkout>",
+  "startedEpoch": 1798408074.911416,
+  "elapsedSeconds": 12.25305700302124,
+  "exit": 1
+}

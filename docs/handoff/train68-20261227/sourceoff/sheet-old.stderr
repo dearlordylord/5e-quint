@@ -1,0 +1,61 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/resource-recovery-records.test.ts > Character Sheet runtime / resource recovery records > 'Arcane Recovery' is a sheet resource spent by its use and restored by a Long Rest
+AssertionError: expected [] to deeply equal [ { tag: 'resourceRecovery', …(4) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "count": 1,
+-     "expended": 0,
+-     "resetCadence": {
+-       "kind": "long_rest",
+-     },
+-     "tag": "resourceRecovery",
+-     "unitId": "wizard_arcane_recovery",
+-   },
+- ]
++ []
+
+ ❯ src/resource-recovery-records.test.ts:196:35
+    194|         expended: 0,
+    195|       };
+    196|       expect(recoveries(fresh())).toEqual([available]);
+       |                                   ^
+    197|
+    198|       const used = requireSuccess(use());
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/resource-recovery-records.test.ts > Character Sheet runtime / resource recovery records > 'Sorcerous Restoration' is a sheet resource spent by its use and restored by a Long Rest
+AssertionError: expected [] to deeply equal [ { tag: 'resourceRecovery', …(4) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "count": 1,
+-     "expended": 0,
+-     "resetCadence": {
+-       "kind": "long_rest",
+-     },
+-     "tag": "resourceRecovery",
+-     "unitId": "sorcerer_sorcerous_restoration",
+-   },
+- ]
++ []
+
+ ❯ src/resource-recovery-records.test.ts:196:35
+    194|         expended: 0,
+    195|       };
+    196|       expect(recoveries(fresh())).toEqual([available]);
+       |                                   ^
+    197|
+    198|       const used = requireSuccess(use());
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

@@ -1,0 +1,7 @@
+{
+  "argv": ["pnpm", "run", "typecheck:turbo"],
+  "cwd": "<checkout>",
+  "exit": 0,
+  "elapsedSeconds": 190.39707207679749,
+  "startedEpoch": 1798407205.8676388
+}

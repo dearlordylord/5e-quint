@@ -1,0 +1,17 @@
+
+> @dnd/mcp@ test <checkout>/packages/mcp
+> vitest run src/arcane-recovery-table.test.ts --testTimeout=300000 --maxWorkers=1 --reporter=default --reporter=json --outputFile=<private-run>/train68-sourceoff-continuation-v2/mcp-restored.vitest.json
+
+
+ RUN  v4.1.11 <checkout>/packages/mcp
+
+ ✓ src/arcane-recovery-table.test.ts (2 tests) 4132ms
+   ✓ a Wizard uses Arcane Recovery once until a Long Rest on the regular surface  1964ms
+   ✓ a Wizard uses Arcane Recovery once until a Long Rest on the chatgpt surface  2166ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  21:53:37
+   Duration  36.13s (transform 21.01s, setup 0ms, import 31.79s, tests 4.13s, environment 0ms)
+
+JSON report written to <private-run>/train68-sourceoff-continuation-v2/mcp-restored.vitest.json

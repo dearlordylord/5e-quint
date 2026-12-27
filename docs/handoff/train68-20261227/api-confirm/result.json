@@ -1,0 +1,17 @@
+{
+  "status": "STRICT_ORDINARY_API_PASS",
+  "head": "75b440e879b87db3d9b8761709786eb4c7a949db",
+  "ordinaryChildExit": 0,
+  "actual": {
+    "measure": {
+      "files": 480,
+      "bytes": 11013825
+    },
+    "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d",
+    "contentLedgerSha256": "faf5bc5f72c56b6520627e204ffeceba0f4bb3fe57289bad05e07f28f10f36d1"
+  },
+  "physicalFiles": 480,
+  "cache": "miss",
+  "approvedPhysicalBodiesEqual": true,
+  "ledgerEdited": false
+}

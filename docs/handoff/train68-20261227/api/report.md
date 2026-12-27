@@ -1,0 +1,9 @@
+# Train68 ordinary API candidate — complete, NOT APPROVED
+
+Head983a3eb77ad476971f8c1c8c310e86ea78ab488f/tree1142514c0b3a5a378d868654a4e6fbc77897cbfb. Root-observed controller40326exit0; actual ordinarychild1/149.782s retained, statusCANDIDATE_NOT_APPROVED. Native rawbannerVersion7.0.2/child0; real modeemit/cacheMISS/matchesReviewfalse. This is a completed fresh emission differing from reviewed ledger, not compiler failure or strictAPI0. Full original child/rawstdout/stderr/report unchanged.
+
+All480HEAD and480approvedBASE physical bodies independently rehashed. HEAD11013825B/contentfaf5bc5f72c56b6520627e204ffeceba0f4bb3fe57289bad05e07f28f10f36d1; BASE11013383B/content1226a126cc139338cbc68a3d985b89ebf58f5fab9f83e9f2aca8ecea3a27fdcb. Pathde07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d unchanged. Exactly2changed/478equal/noaddedremoved: character-sheet-runtime index.d.ts and sheet-types.d.ts. Complete diff regenerated from physical bodies and equal retained CLI diff. Changes expose CharacterSheetResourceRecoveryState and include it in resource union; semantic acceptance belongs to independent reviewers, not this collector. Author607 ledger not used.
+
+Full source11339/Git/index assertion/modules52241/inodes49956/actualcritical/shared beforeafterguards exact. Root controller completion establishes this command exited; no new remote process/lease probe performed. No rerun/install/ledgerwrite/confirmation. Full480bodies at actual/api/api-bundle/declarations; BASEactual/BASE-declarations; allhashes/maps/diff/report paths in terminal-verification.json.
+
+Archive1744regularfiles15,771,796B SHAfe97a9b38a86469a982728657dba4a443979640709a31a558ff2e0a171c3a6ce, allmembers independently hashed (inventory.json). Two independent artifactreviews/manual2fieldledger/separatefreshordinaryconfirmation remain pending.

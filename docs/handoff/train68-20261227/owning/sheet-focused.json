@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/character-sheet-runtime",
+    "test",
+    "src/resource-recovery-records.test.ts",
+    "src/druid-level-path-sheet-comparison.test.ts",
+    "src/monk-level-path-sheet-comparison.test.ts",
+    "src/sorcerer-level-path-sheet-comparison.test.ts",
+    "src/warlock-level-path-sheet-comparison.test.ts",
+    "src/wizard-level-path-sheet-comparison.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1"
+  ],
+  "cwd": "<checkout>",
+  "exit": 0,
+  "elapsedSeconds": 12.479134321212769,
+  "startedEpoch": 1798407408.3562558
+}

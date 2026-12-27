@@ -1,0 +1,96 @@
+{
+  "status": "STRICT_ORDINARY_API_PASS",
+  "head": "75b440e879b87db3d9b8761709786eb4c7a949db",
+  "tree": "0ecfa240e4d86eb72522e6e1cf009b40288950a4",
+  "rootObservedControllerExit": 0,
+  "ordinaryChild": {
+    "argv": [
+      "pnpm",
+      "exec",
+      "tsx",
+      "scripts/raw-swarm/sdk-player/declaration-diagnostics-cli.ts",
+      "--out",
+      "<private-run>/train68-api-confirm-v1/api/api-bundle"
+    ],
+    "cwd": "<checkout>",
+    "exit": 0,
+    "TMPDIR": "<private-run>/train68-api-confirm-v1/api/tmp",
+    "elapsedSeconds": 157.4772551059723
+  },
+  "nativeBanner": "Version 7.0.2",
+  "mode": "emit",
+  "cache": "miss",
+  "matchesReview": true,
+  "measure": {
+    "files": 480,
+    "bytes": 11013825
+  },
+  "contentLedgerSha256": "faf5bc5f72c56b6520627e204ffeceba0f4bb3fe57289bad05e07f28f10f36d1",
+  "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d",
+  "approvedPhysicalBodiesEqual": true,
+  "all480Equal": true,
+  "changed": [],
+  "fullBeforeAfterSourceGitModuleInodeCriticalSharedEqual": true,
+  "sourceFiles": 11339,
+  "moduleRecords": 52241,
+  "inodeRecords": 49956,
+  "mapHashes": [
+    {
+      "artifact": "own-api-before-source.json",
+      "sha256": "305838277edfeb4791225754b5e396680e46b8a7b2ced659042f997bf6e28f00"
+    },
+    {
+      "artifact": "own-api-before-modules.json",
+      "sha256": "42fabdd9cdc51f03cb94f2f96632baa3faaa01f1130406dc377e38332c4ca9bf"
+    },
+    {
+      "artifact": "own-api-before-inodes.json",
+      "sha256": "0dd0477a3c4f63e495d81d1c693be83fbe77e3ad86a780d62648e8ff723480b6"
+    },
+    {
+      "artifact": "own-api-before-critical.json",
+      "sha256": "a53617b58eeef689f968ec2420bc53b093f0981147ed1329c17c8b19fa31711d"
+    },
+    {
+      "artifact": "own-api-before-git.json",
+      "sha256": "8de1103d461350a0fa0c79c37361bcef84b2774f44f6ebdb2369f6f2b4cb8c3b"
+    },
+    {
+      "artifact": "own-api-after-source.json",
+      "sha256": "305838277edfeb4791225754b5e396680e46b8a7b2ced659042f997bf6e28f00"
+    },
+    {
+      "artifact": "own-api-after-modules.json",
+      "sha256": "42fabdd9cdc51f03cb94f2f96632baa3faaa01f1130406dc377e38332c4ca9bf"
+    },
+    {
+      "artifact": "own-api-after-inodes.json",
+      "sha256": "0dd0477a3c4f63e495d81d1c693be83fbe77e3ad86a780d62648e8ff723480b6"
+    },
+    {
+      "artifact": "own-api-after-critical.json",
+      "sha256": "a53617b58eeef689f968ec2420bc53b093f0981147ed1329c17c8b19fa31711d"
+    },
+    {
+      "artifact": "own-api-after-git.json",
+      "sha256": "8de1103d461350a0fa0c79c37361bcef84b2774f44f6ebdb2369f6f2b4cb8c3b"
+    },
+    {
+      "artifact": "shared-rebind-own-api-before.json",
+      "sha256": "62cf047fedd8846ca3d679a04585c161e8e77031a0aac985025d42abc64afe3e"
+    },
+    {
+      "artifact": "shared-rebind-own-api-after.json",
+      "sha256": "62cf047fedd8846ca3d679a04585c161e8e77031a0aac985025d42abc64afe3e"
+    }
+  ],
+  "archive": {
+    "sha256": "de1dfde12a270ab1541f931ef1b2bc66f048d0253209c1e901dc65eccfff651d",
+    "bytes": 15896267,
+    "regularFiles": 1744
+  },
+  "oldCandidateChild1": "preserved separately at train68-api-prep/actual, not relabelled",
+  "release": "parent controller terminal establishes this command completed; no additionalremoteprobe",
+  "scope": "strictcurrentledgerconfirmation; no GEN/types/tests/install repeat",
+  "publicRepresentation": "Map hash entries represented as artifact/sha256 pairs; original map bytes/hashes unchanged."
+}

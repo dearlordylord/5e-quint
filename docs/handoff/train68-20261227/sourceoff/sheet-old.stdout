@@ -1,0 +1,26 @@
+
+> @dnd/character-sheet-runtime@0.0.0 test <checkout>/packages/character-sheet-runtime
+> vitest run --exclude "**/*.mbt.test.ts" src/resource-recovery-records.test.ts --testTimeout=300000 --maxWorkers=1 --reporter=default --reporter=json --outputFile=<private-run>/train68-sourceoff-v1/sheet-old.vitest.json
+
+
+ RUN  v4.1.11 <checkout>/packages/character-sheet-runtime
+
+ ❯ src/resource-recovery-records.test.ts (8 tests | 2 failed) 130ms
+     ✓ a Spell Slot recovery cap follows the record's rounding 27ms
+     ✓ a recovery records a lockout only when its record has a limit 12ms
+     × 'Arcane Recovery' is a sheet resource spent by its use and restored by a Long Rest 13ms
+     × 'Sorcerous Restoration' is a sheet resource spent by its use and restored by a Long Rest 10ms
+     ✓ a recovery without a limit is not a sheet resource 5ms
+     ✓ a point recovery cap follows the record's rounding 17ms
+     ✓ a point recovery without a limit can be repeated before a Long Rest 19ms
+     ✓ a use recovery happens at the rest its record names 24ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 passed (8)
+   Start at  21:47:55
+   Duration  11.02s (transform 7.10s, setup 0ms, import 10.69s, tests 130ms, environment 0ms)
+
+JSON report written to <private-run>/train68-sourceoff-v1/sheet-old.vitest.json
+<checkout>/packages/character-sheet-runtime:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @dnd/character-sheet-runtime@0.0.0 test: `vitest run --exclude "**/*.mbt.test.ts" src/resource-recovery-records.test.ts --testTimeout=300000 --maxWorkers=1 --reporter=default --reporter=json --outputFile=<private-run>/train68-sourceoff-v1/sheet-old.vitest.json`
+Exit status 1

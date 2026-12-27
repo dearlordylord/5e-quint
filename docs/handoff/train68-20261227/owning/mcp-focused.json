@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "pnpm",
+    "--filter",
+    "@dnd/mcp",
+    "test",
+    "src/arcane-recovery-table.test.ts",
+    "src/character-tool-output.test.ts",
+    "--testTimeout=300000",
+    "--maxWorkers=1"
+  ],
+  "cwd": "<checkout>",
+  "exit": 0,
+  "elapsedSeconds": 36.4662721157074,
+  "startedEpoch": 1798407444.423713
+}

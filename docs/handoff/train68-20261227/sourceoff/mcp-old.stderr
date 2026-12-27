@@ -1,0 +1,9 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/arcane-recovery-table.test.ts > a Wizard uses Arcane Recovery once until a Long Rest on the regular surface
+ FAIL  src/arcane-recovery-table.test.ts > a Wizard uses Arcane Recovery once until a Long Rest on the chatgpt surface
+SchemaError: Missing key
+  at ["characters"][0]["resources"][0]
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+

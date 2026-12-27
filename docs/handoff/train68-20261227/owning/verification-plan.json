@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "pnpm",
+    "--silent",
+    "plan:verification",
+    "--base",
+    "64aef1c0c9088e200eca46f7a07133d770feb7f3",
+    "--typechecks",
+    "workspace"
+  ],
+  "cwd": "<checkout>",
+  "exit": 0,
+  "elapsedSeconds": 1.211158037185669,
+  "startedEpoch": 1798407179.2935843
+}

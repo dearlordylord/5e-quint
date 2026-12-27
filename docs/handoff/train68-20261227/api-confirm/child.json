@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "pnpm",
+    "exec",
+    "tsx",
+    "scripts/raw-swarm/sdk-player/declaration-diagnostics-cli.ts",
+    "--out",
+    "<private-run>/train68-api-confirm-v1/api/api-bundle"
+  ],
+  "cwd": "<checkout>",
+  "exit": 0,
+  "TMPDIR": "<private-run>/train68-api-confirm-v1/api/tmp",
+  "elapsedSeconds": 157.4772551059723
+}

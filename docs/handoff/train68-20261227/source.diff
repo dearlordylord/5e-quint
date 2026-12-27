@@ -1,0 +1,984 @@
+diff --git a/distribution/CHANGELOG.md b/distribution/CHANGELOG.md
+index cc2d91b088..c8c0a56c46 100644
+--- a/distribution/CHANGELOG.md
++++ b/distribution/CHANGELOG.md
+@@ -2,6 +2,10 @@
+ 
+ ## 0.2.0 — unreleased
+ 
++- Breaking: `characterSheetResources` lists each recovery that works once until a Long
++  Rest, such as the Wizard's Arcane Recovery, as a new `resourceRecovery`
++  resource with its `count` and `expended`, which MCP's character output shows
++  too. Code that matches every resource `tag` needs a case for it.
+ - Changed: a `triggeredUseDecision` after a hit names its spell or feature in
+   `label`, and what a casting of the spell costs: "Use Sneak Attack with this
+   hit's damage roll", "Use Divine Smite (Level 2 Spell Slot) with this hit's
+diff --git a/docs/agents/verification.md b/docs/agents/verification.md
+index 11d4212940..70d8365a91 100644
+--- a/docs/agents/verification.md
++++ b/docs/agents/verification.md
+@@ -41,6 +41,25 @@ rejects unused locals and the scripts of battle-runtime,
+ character-battle-runtime, mcp and opaque-oracle do not, so a focused check can
+ pass where `pnpm typecheck` fails.
+ 
++To avoid checking shared Node sources again for each affected package, select
++`pnpm --silent plan:verification --base REVISION --typechecks workspace`.
++The default is `--typechecks packages`. Both keep the same affected `packages`
++and per-package `typechecks` inventory. Run `typecheckExecution.commands` for the
++selected strategy, rather than also running the inventory. With no affected
++packages that command list is empty. Planning never executes a check.
++
++Workspace execution names `pnpm typecheck` from the repository root (`cwd: "."`).
++Under an existing broad lock use its `underBroadArgv`,
++`pnpm run typecheck:turbo`, to avoid taking a second lock. The planner rejects a
++missing or changed public route instead of inventing a command. This selection
++checks the whole workspace, including unrelated packages: Node packages share a
++program, while browser and prototype packages outside its include list run their
++own checks. The existing runner validates package compiler options, include
++shapes and typecheck scripts, and runs the MCP continuation-codec check. Its
++stricter unused-local checks remain enabled. This changes execution coverage,
++not the affected inventory, lint selection or test selection. It does not change
++`pnpm typecheck:affected` execution.
++
+ Type checking uses TypeScript 7.1. The alias `@typescript/native-7.0` keeps 7.0
+ for declaration emit, the npm distribution build and MCP operation accounting,
+ whose launcher internals and compiler APIs changed in 7.1; it can go once those
+diff --git a/packages/app/src/components/character-creation/CharacterCreationPage.tsx b/packages/app/src/components/character-creation/CharacterCreationPage.tsx
+index 4f1fb3a1b4..7cbb4fcf93 100644
+--- a/packages/app/src/components/character-creation/CharacterCreationPage.tsx
++++ b/packages/app/src/components/character-creation/CharacterCreationPage.tsx
+@@ -32,12 +32,14 @@ function issueKey(issue: CreationBatchFillIssue): string {
+   return `${issue.tag}-${issue.code}-${issue.message}`
+ }
+ 
+-function characterSheetResourceSourceUnitId(resource: CharacterSheetSummary["resources"][number]): string {
++function characterSheetResourceLabel(resource: CharacterSheetSummary["resources"][number]): string {
+   return Match.value(resource).pipe(
+     Match.when({ tag: "layOnHandsHealingPool" }, ({ unitId }) => unitId),
+     Match.when({ tag: "spellAccessFreeCast" }, ({ sourceUnitId }) => sourceUnitId),
+     Match.when({ tag: "useCountResource" }, ({ unitId }) => unitId),
+     Match.when({ tag: "pointPoolResource" }, ({ unitId }) => unitId),
++    // Natural Recovery has a use-count row of its own as well.
++    Match.when({ tag: "resourceRecovery" }, ({ unitId }) => `${unitId} (recovery)`),
+     Match.exhaustive
+   )
+ }
+@@ -327,7 +329,7 @@ export function CharacterCreationPage() {
+                             : summary.success.resources
+                                 .map(
+                                   (resource) =>
+-                                    `${characterSheetResourceSourceUnitId(resource)}: ${resource.expended}/${resource.count}`
++                                    `${characterSheetResourceLabel(resource)}: ${resource.expended}/${resource.count}`
+                                 )
+                                 .join(", ")}
+                         </dd>
+diff --git a/packages/character-sheet-runtime/src/class-level-path-sheet-comparison.test-support.ts b/packages/character-sheet-runtime/src/class-level-path-sheet-comparison.test-support.ts
+index 10745a46db..8f885fe72f 100644
+--- a/packages/character-sheet-runtime/src/class-level-path-sheet-comparison.test-support.ts
++++ b/packages/character-sheet-runtime/src/class-level-path-sheet-comparison.test-support.ts
+@@ -43,7 +43,9 @@ export type ClassLevelSheetValues = {
+ const resourceKey = (resource: CharacterSheetResourceState): string =>
+   resource.tag === "spellAccessFreeCast"
+     ? `${resource.sourceUnitId}:${resource.spellId}`
+-    : resource.unitId;
++    : resource.tag === "resourceRecovery"
++      ? `${resource.unitId}:recovery`
++      : resource.unitId;
+ 
+ /**
+  * SRD 5.2.1 Orc, the species every scenario's draft takes: Adrenaline Rush has
+diff --git a/packages/character-sheet-runtime/src/druid-level-path-sheet-comparison.test.ts b/packages/character-sheet-runtime/src/druid-level-path-sheet-comparison.test.ts
+index 2cca72fa11..ccfaeeab0f 100644
+--- a/packages/character-sheet-runtime/src/druid-level-path-sheet-comparison.test.ts
++++ b/packages/character-sheet-runtime/src/druid-level-path-sheet-comparison.test.ts
+@@ -18,9 +18,18 @@ test("Druid 9 and 10 sheets agree on proficiency bonus and resource maximums whe
+     resourceMaximums: {
+       // SRD 5.2.1 Druid table: 3 Wild Shape uses at 9 and 10
+       // (classes.md:3264, 3283). Natural Recovery casts a Circle spell without
+-      // a slot once per Long Rest (classes.md:4538).
+-      9: { druid_wild_shape: 3, druid_natural_recovery: 1 },
+-      10: { druid_wild_shape: 3, druid_natural_recovery: 1 },
++      // a slot once per Long Rest (classes.md:4538), and separately recovers
++      // Spell Slots once per Long Rest (classes.md:4540).
++      9: {
++        druid_wild_shape: 3,
++        druid_natural_recovery: 1,
++        "druid_natural_recovery:recovery": 1,
++      },
++      10: {
++        druid_wild_shape: 3,
++        druid_natural_recovery: 1,
++        "druid_natural_recovery:recovery": 1,
++      },
+     },
+   });
+ });
+diff --git a/packages/character-sheet-runtime/src/index.ts b/packages/character-sheet-runtime/src/index.ts
+index 3f86acad41..1129543a23 100644
+--- a/packages/character-sheet-runtime/src/index.ts
++++ b/packages/character-sheet-runtime/src/index.ts
+@@ -274,6 +274,7 @@ export type {
+   CharacterSheetRetainedCompanionProtocolTag,
+   CharacterSheetRetainedCompanionResolvedFormProof,
+   CharacterSheetRetainedCompanionState,
++  CharacterSheetResourceRecoveryState,
+   CharacterSheetResourceState,
+   CharacterSheetSpellAccess,
+   CharacterSheetSpellAccessFreeCastExpenditure,
+diff --git a/packages/character-sheet-runtime/src/monk-level-path-sheet-comparison.test.ts b/packages/character-sheet-runtime/src/monk-level-path-sheet-comparison.test.ts
+index f37b6f4d77..5cb5d5f770 100644
+--- a/packages/character-sheet-runtime/src/monk-level-path-sheet-comparison.test.ts
++++ b/packages/character-sheet-runtime/src/monk-level-path-sheet-comparison.test.ts
+@@ -9,8 +9,16 @@ test("Monk 9 and 10 sheets agree on proficiency bonus and resource maximums whet
+     resourceMaximums: {
+       // SRD 5.2 Monk Focus Points column; Wholeness of Body is Wisdom 15 (+2)
+       // after the level-8 increase.
+-      9: { monk_monks_focus: 9, monk_wholeness_of_body: 2 },
+-      10: { monk_monks_focus: 10, monk_wholeness_of_body: 2 },
++      9: {
++        monk_monks_focus: 9,
++        monk_wholeness_of_body: 2,
++        "monk_uncanny_metabolism:recovery": 1,
++      },
++      10: {
++        monk_monks_focus: 10,
++        monk_wholeness_of_body: 2,
++        "monk_uncanny_metabolism:recovery": 1,
++      },
+     },
+   });
+ });
+diff --git a/packages/character-sheet-runtime/src/resource-recovery-records.test.ts b/packages/character-sheet-runtime/src/resource-recovery-records.test.ts
+index e8c8e376d8..dd15715bbe 100644
+--- a/packages/character-sheet-runtime/src/resource-recovery-records.test.ts
++++ b/packages/character-sheet-runtime/src/resource-recovery-records.test.ts
+@@ -13,6 +13,8 @@ import {
+   Hp,
+   SORCERER_FONT_OF_MAGIC_UNIT_ID,
+   characterSheetId,
++  characterSheetResources,
++  completeLongRest,
+   completeShortRest,
+   rebuildCharacterSheetFixture,
+   requireSuccess,
+@@ -156,6 +158,65 @@ describe("Character Sheet runtime / resource recovery records", () => {
+     ]);
+   });
+ 
++  // SRD 5.2.1 classes.md, Arcane Recovery and Sorcerous Restoration: once used,
++  // the feature can't be used again until you finish a Long Rest.
++  test.each([
++    {
++      name: "Arcane Recovery",
++      unitId: ARCANE_RECOVERY,
++      fresh: levelThreeWizard,
++      use: () =>
++        arcaneRecoveryOfTwoLevelOneSlots(levelThreeWizard(), unitLibrary),
++    },
++    {
++      name: "Sorcerous Restoration",
++      unitId: SORCEROUS_RESTORATION,
++      fresh: levelFiveSorcerer,
++      use: () =>
++        completeShortRest({
++          sheet: levelFiveSorcerer(),
++          unitLibrary,
++          sorcerousRestoration: { recoverSorceryPoints: resourceCount(2) },
++        }),
++    },
++  ])(
++    "$name is a sheet resource spent by its use and restored by a Long Rest",
++    ({ unitId, fresh, use }) => {
++      const recoveries = (sheet: ReturnType<typeof fresh>) =>
++        requireSuccess(characterSheetResources(sheet, unitLibrary)).filter(
++          ({ tag }) => tag === "resourceRecovery",
++        );
++      const available = {
++        tag: "resourceRecovery",
++        unitId,
++        resetCadence: { kind: "long_rest" },
++        count: 1,
++        expended: 0,
++      };
++      expect(recoveries(fresh())).toEqual([available]);
++
++      const used = requireSuccess(use());
++      expect(recoveries(used)).toEqual([{ ...available, expended: 1 }]);
++
++      const shortRested = requireSuccess(
++        completeShortRest({ sheet: used, unitLibrary }),
++      );
++      expect(recoveries(shortRested)).toEqual([{ ...available, expended: 1 }]);
++
++      const longRested = requireSuccess(
++        completeLongRest({ sheet: shortRested, unitLibrary }),
++      );
++      expect(recoveries(longRested)).toEqual([available]);
++    },
++  );
++
++  test("a recovery without a limit is not a sheet resource", () => {
++    const unlimited = catalogWithRecovery(ARCANE_RECOVERY, withoutLimit);
++    expect(
++      requireSuccess(characterSheetResources(levelThreeWizard(), unlimited)),
++    ).not.toContainEqual(expect.objectContaining({ tag: "resourceRecovery" }));
++  });
++
+   test("a point recovery cap follows the record's rounding", () => {
+     const sheet = levelFiveSorcerer();
+     const recoverThree = (library: typeof unitLibrary) =>
+diff --git a/packages/character-sheet-runtime/src/resources.ts b/packages/character-sheet-runtime/src/resources.ts
+index b3054468ea..1985655ea0 100644
+--- a/packages/character-sheet-runtime/src/resources.ts
++++ b/packages/character-sheet-runtime/src/resources.ts
+@@ -88,6 +88,7 @@ import {
+   type CharacterSheetPointPoolResource,
+   type CharacterSheetPointPoolResourceUnitId,
+   type CharacterSheetResourceExpenditure,
++  type CharacterSheetResourceRecoveryState,
+   type CharacterSheetResourceState,
+   type CharacterSheetSorcerousRestorationInput,
+   type CharacterSheetSorceryPointPoolResourceState,
+@@ -216,9 +217,38 @@ export function characterSheetResources(
+     });
+   }
+ 
++  resources.push(...limitedResourceRecoveries(sheet, unitLibrary));
+   return Result.succeed(resources);
+ }
+ 
++/**
++ * The features whose recovery works once until a Long Rest, such as Arcane
++ * Recovery. The sheet's rest feature uses say whether that use is spent.
++ */
++function limitedResourceRecoveries(
++  sheet: CharacterSheet<SheetBuildHistory>,
++  unitLibrary: UnitCatalog,
++): readonly CharacterSheetResourceRecoveryState[] {
++  return characterBuildFeatureUnitIds(sheet.build, unitLibrary).flatMap(
++    (unitId) => {
++      const unit = unitLibrary.getUnit(unitId);
++      if (Option.isNone(unit)) return [];
++      if (featureResourceRecovery(unit.value)?.limit === undefined) return [];
++      return [
++        {
++          tag: "resourceRecovery",
++          unitId,
++          resetCadence: { kind: "long_rest" },
++          count: resourceCount(1),
++          expended: resourceCount(
++            resourceRecoveryUsedSinceLongRest(sheet, unitId) ? 1 : 0,
++          ),
++        },
++      ];
++    },
++  );
++}
++
+ export function characterSheetMonksFocusSaveDc(
+   sheet: CharacterSheet<SheetBuildHistory>,
+   unitLibrary: UnitCatalog,
+diff --git a/packages/character-sheet-runtime/src/sheet-types.ts b/packages/character-sheet-runtime/src/sheet-types.ts
+index a96ef9c754..3fc4b8eead 100644
+--- a/packages/character-sheet-runtime/src/sheet-types.ts
++++ b/packages/character-sheet-runtime/src/sheet-types.ts
+@@ -993,7 +993,20 @@ export type CharacterSheetPointPoolResource = CharacterBuildResource & {
+   >;
+ };
+ 
++/** A feature's recovery that works once until a Long Rest. */
++export type CharacterSheetResourceRecoveryState = {
++  readonly tag: "resourceRecovery";
++  readonly unitId: UnitRecord["id"];
++  readonly resetCadence: Extract<
++    RestResetCadence,
++    { readonly kind: "long_rest" }
++  >;
++  readonly count: ResourceCount;
++  readonly expended: ResourceCount;
++};
++
+ export type CharacterSheetResourceState =
++  | CharacterSheetResourceRecoveryState
+   | (CharacterSheetLayOnHandsResource & {
+       readonly tag: "layOnHandsHealingPool";
+       readonly count: ResourceCount;
+diff --git a/packages/character-sheet-runtime/src/sorcerer-level-path-sheet-comparison.test.ts b/packages/character-sheet-runtime/src/sorcerer-level-path-sheet-comparison.test.ts
+index adbf5002f9..2023a05371 100644
+--- a/packages/character-sheet-runtime/src/sorcerer-level-path-sheet-comparison.test.ts
++++ b/packages/character-sheet-runtime/src/sorcerer-level-path-sheet-comparison.test.ts
+@@ -7,8 +7,16 @@ import { unitLibrary } from "./test-support.test-support.ts";
+ test("Sorcerer 9 and 10 sheets agree on proficiency bonus and resource maximums whether created directly or advanced from 8", () => {
+   expectClassLevelSheetsAgree(sorcererLevelPathScenario, unitLibrary, {
+     resourceMaximums: {
+-      9: { sorcerer_font_of_magic: 9, sorcerer_innate_sorcery: 2 },
+-      10: { sorcerer_font_of_magic: 10, sorcerer_innate_sorcery: 2 },
++      9: {
++        sorcerer_font_of_magic: 9,
++        sorcerer_innate_sorcery: 2,
++        "sorcerer_sorcerous_restoration:recovery": 1,
++      },
++      10: {
++        sorcerer_font_of_magic: 10,
++        sorcerer_innate_sorcery: 2,
++        "sorcerer_sorcerous_restoration:recovery": 1,
++      },
+     },
+   });
+ });
+diff --git a/packages/character-sheet-runtime/src/warlock-level-path-sheet-comparison.test.ts b/packages/character-sheet-runtime/src/warlock-level-path-sheet-comparison.test.ts
+index 60b5c8c8e8..8541433bfa 100644
+--- a/packages/character-sheet-runtime/src/warlock-level-path-sheet-comparison.test.ts
++++ b/packages/character-sheet-runtime/src/warlock-level-path-sheet-comparison.test.ts
+@@ -10,13 +10,16 @@ test("Fresh Warlock 9 and 10 sheets agree on proficiency, skill bonuses and reso
+       // Contact Patron casts Contact Other Plane once per Long Rest
+       // (classes.md:9010-9014). Dark One's Own Luck has as many uses as the
+       // Charisma modifier, +3 here (classes.md:9782-9786).
++      // Magical Cunning works once per Long Rest (classes.md:9000).
+       9: {
+         "warlock_contact_patron:contact_other_plane": 1,
+         warlock_dark_ones_own_luck: 3,
++        "warlock_magical_cunning:recovery": 1,
+       },
+       10: {
+         "warlock_contact_patron:contact_other_plane": 1,
+         warlock_dark_ones_own_luck: 3,
++        "warlock_magical_cunning:recovery": 1,
+       },
+     },
+     // A Fiend Warlock 10 sheet holds the damage type Fiendish Resilience
+diff --git a/packages/character-sheet-runtime/src/wizard-level-path-sheet-comparison.test.ts b/packages/character-sheet-runtime/src/wizard-level-path-sheet-comparison.test.ts
+index c9b8a0b4a3..a830612940 100644
+--- a/packages/character-sheet-runtime/src/wizard-level-path-sheet-comparison.test.ts
++++ b/packages/character-sheet-runtime/src/wizard-level-path-sheet-comparison.test.ts
+@@ -6,6 +6,9 @@ import { unitLibrary } from "./test-support.test-support.ts";
+ 
+ test("Wizard 9 and 10 sheets agree on proficiency bonus and resource maximums whether created directly or advanced from 8", () => {
+   expectClassLevelSheetsAgree(wizardLevelPathScenario, unitLibrary, {
+-    resourceMaximums: { 9: {}, 10: {} },
++    resourceMaximums: {
++      9: { "wizard_arcane_recovery:recovery": 1 },
++      10: { "wizard_arcane_recovery:recovery": 1 },
++    },
+   });
+ });
+diff --git a/packages/mcp/src/arcane-recovery-table.test.ts b/packages/mcp/src/arcane-recovery-table.test.ts
+new file mode 100644
+index 0000000000..ab6ac7f913
+--- /dev/null
++++ b/packages/mcp/src/arcane-recovery-table.test.ts
+@@ -0,0 +1,178 @@
++// A table that plays a Wizard's Arcane Recovery through the MCP tools: from the
++// spell that spends a Spell Slot to the rest that gives the feature back.
++import { Client } from "@modelcontextprotocol/sdk/client/index.js";
++import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
++import { ELAPSED_TIME_TICKS_PER_HOUR } from "@dnd/shared/elapsed-time";
++import { Schema } from "effect";
++import { expect, test } from "vitest";
++import {
++  callTool,
++  createAndFinalizeElfWizardTwo,
++  expectToolError,
++  playSessionId,
++  testCharacterId,
++  type JsonObject,
++} from "../test-support/mcp-acceptance-scenarios.ts";
++import { callForJson, openAct } from "./battle-surface-client.test-support.ts";
++import { sendsDartsAt } from "./damage-reaction-answers.test-support.ts";
++import { MCP_TOOL_SURFACES, type McpToolSurface } from "./mcp-tool-surface.ts";
++import { createDndMcpProtocolServer } from "./protocol-server.ts";
++
++const DRAFT = "draft:arcane-recovery";
++const WIZARD = testCharacterId(DRAFT);
++
++const RecoverySchema = Schema.Struct({
++  tag: Schema.Literal("resourceRecovery"),
++  unitId: Schema.String,
++  count: Schema.Number,
++  expended: Schema.Number,
++});
++const CharactersSchema = Schema.Struct({
++  characters: Schema.Tuple([
++    Schema.Struct({
++      spellSlots: Schema.Array(
++        Schema.Struct({ spellLevel: Schema.Number, expended: Schema.Number }),
++      ),
++      resources: Schema.Tuple([RecoverySchema]),
++    }),
++  ]),
++});
++async function sheet(client: Client) {
++  const {
++    characters: [
++      {
++        spellSlots,
++        resources: [recovery],
++      },
++    ],
++  } = Schema.decodeUnknownSync(CharactersSchema)(
++    await callTool(client, "list_characters", {}),
++  );
++  return { spellSlots, recovery };
++}
++
++/** Casts Magic Missile in a battle, from its offer to the battle's end. */
++async function castMagicMissileInBattle(
++  client: Client,
++  surface: McpToolSurface,
++) {
++  await callTool(client, "start_battle", {
++    battleId: "arcane-recovery",
++    initiativeMode: "direct",
++    companionAdmissions: [],
++    initialCombatants: [
++      {
++        kind: "characterSession",
++        ammunitionStocks: [],
++        characterId: WIZARD,
++        combatantId: "wizard",
++        initiative: 20,
++      },
++      {
++        kind: "statBlock",
++        ammunitionStocks: [{ ammunition: "arrow", remaining: 20 }],
++        statBlockId: "stat_block_skeleton",
++        combatantId: "skeleton",
++        initiative: 10,
++        admissionSource: { kind: "encounterParticipant" },
++      },
++    ],
++  });
++  const session = { playSessionId: await playSessionId(client) };
++  const cast = await openAct(
++    surface,
++    (name, args) => callForJson(client, name, { ...session, ...args }),
++    "Magic Missile",
++  );
++  const targets = "spellTargetAllocation";
++  const aim = sendsDartsAt("skeleton")(cast.question(targets));
++  if (aim === undefined) throw new Error("Expected Magic Missile's targets.");
++  await cast.answer(targets, aim.value, aim.spatialFacts);
++  const { tag } = await cast.answer("rolledDice", [{ results: [1, 1, 1] }]);
++  expect(tag).toBe("resolved");
++  await callTool(client, "end_battle", {});
++}
++
++function rest(surface: McpToolSurface, operation: JsonObject) {
++  const tool = {
++    regular: "apply_character_session_operation",
++    chatgpt:
++      operation.kind === "completeLongRest"
++        ? "complete_long_rest"
++        : "complete_short_rest",
++  }[surface];
++  return [tool, { characterId: WIZARD, operation }] as const;
++}
++
++test.each(MCP_TOOL_SURFACES)(
++  "a Wizard uses Arcane Recovery once until a Long Rest on the %s surface",
++  async (surface) => {
++    const [clientTransport, serverTransport] =
++      InMemoryTransport.createLinkedPair();
++    const host = createDndMcpProtocolServer(undefined, undefined, {
++      requestIdentity: { tag: "localProcess" },
++      toolSurface: surface,
++    });
++    const client = new Client({ name: "arcane-recovery", version: "0.1.0" });
++    await host.server.connect(serverTransport);
++    await client.connect(clientTransport);
++    try {
++      await createAndFinalizeElfWizardTwo(client, DRAFT);
++      const available = {
++        tag: "resourceRecovery",
++        unitId: "wizard_arcane_recovery",
++        count: 1,
++        expended: 0,
++      };
++      expect((await sheet(client)).recovery).toEqual(available);
++
++      await castMagicMissileInBattle(client, surface);
++      const afterBattle = await sheet(client);
++      expect(afterBattle).toEqual({
++        spellSlots: [{ spellLevel: 1, expended: 1 }],
++        recovery: available,
++      });
++
++      const shortRest = {
++        kind: "completeShortRest",
++        restedTicks: ELAPSED_TIME_TICKS_PER_HOUR,
++      };
++      const recover = {
++        ...shortRest,
++        spellSlotRecoveries: [
++          {
++            featureUnitId: afterBattle.recovery.unitId,
++            refundSpellSlots: [{ spellLevel: 1, count: 1 }],
++          },
++        ],
++      };
++      await callTool(client, ...rest(surface, recover));
++      const spent = {
++        spellSlots: [{ spellLevel: 1, expended: 0 }],
++        recovery: { ...available, expended: 1 },
++      };
++      expect(await sheet(client)).toEqual(spent);
++
++      const refused = await expectToolError(client, ...rest(surface, recover));
++      expect(JSON.stringify(refused)).toContain(
++        "cannot be used again until a Long Rest",
++      );
++      await callTool(client, ...rest(surface, shortRest));
++      expect(await sheet(client)).toEqual(spent);
++
++      await callTool(
++        client,
++        ...rest(surface, {
++          kind: "completeLongRest",
++          timing: { tag: "noPriorLongRest" },
++          restedTicks: ELAPSED_TIME_TICKS_PER_HOUR * 8,
++        }),
++      );
++      expect((await sheet(client)).recovery).toEqual(available);
++    } finally {
++      await client.close();
++      await host.server.close();
++    }
++  },
++  60_000,
++);
+diff --git a/packages/mcp/src/battle-surface-client.test-support.ts b/packages/mcp/src/battle-surface-client.test-support.ts
+index c91d5a6826..fc313f0b22 100644
+--- a/packages/mcp/src/battle-surface-client.test-support.ts
++++ b/packages/mcp/src/battle-surface-client.test-support.ts
+@@ -59,7 +59,18 @@ const PlayedSchema = Schema.Struct({
+   ),
+ });
+ 
+-/** Plays one act of a battle through an MCP client, one answer at a time. */
++/** Calls a tool and returns the JSON of its reply. */
++export async function callForJson(client: Client, name: string, args: Json) {
++  const { content } = Schema.decodeUnknownSync(
++    Schema.Struct({
++      content: Schema.Tuple([Schema.Struct({ text: Schema.String })]),
++    }),
++  )(await client.callTool({ name, arguments: args }));
++  const json: unknown = JSON.parse(content[0].text);
++  return json;
++}
++
++/** Plays one act of a battle given to the server, one answer at a time. */
+ export async function castOver(
+   surface: Surface,
+   session: BattleRuntimeSession,
+@@ -76,26 +87,40 @@ export async function castOver(
+   await host.server.connect(serverTransport);
+   await client.connect(clientTransport);
+ 
+-  const call = async (name: string, args: Json): Promise<unknown> => {
+-    const { content } = Schema.decodeUnknownSync(
+-      Schema.Struct({
+-        content: Schema.Tuple([Schema.Struct({ text: Schema.String })]),
+-      }),
+-    )(await client.callTool({ name, arguments: args }));
+-    return JSON.parse(content[0].text);
+-  };
+   const { playSessionId } = Schema.decodeUnknownSync(
+     Schema.Struct({ playSessionId: PlaySessionIdSchema }),
+-  )(await call("create_play_session", {}));
++  )(await callForJson(client, "create_play_session", {}));
+   const dealt = await host.playSessions.run(playSessionId, LOCAL_HOST, (root) =>
+     root.sessionStore.storeActiveBattle(session),
+   );
+   expect(Result.isSuccess(dealt)).toBe(true);
+-  const play = async (name: string, args: Json) => {
+-    const json = await call(name, { playSessionId, ...args });
++  const callInSession = async (name: string, args: Json) => {
++    const json = await callForJson(client, name, { playSessionId, ...args });
+     await host.playSessions.run(playSessionId, LOCAL_HOST, (root) =>
+       expectSavedShape(root, name),
+     );
++    return json;
++  };
++  return {
++    ...(await openAct(surface, callInSession, act)),
++    async close() {
++      await client.close();
++      await host.server.close();
++    },
++  };
++}
++
++/**
++ * Takes one offered act of a battle, the surface's way. `callInSession` calls
++ * a tool in the battle's Play Session and returns the JSON of its reply.
++ */
++export async function openAct(
++  surface: Surface,
++  callInSession: (name: string, args: Json) => Promise<unknown>,
++  act: string,
++) {
++  const play = async (name: string, args: Json) => {
++    const json = await callInSession(name, args);
+     try {
+       return Schema.decodeUnknownSync(PlayedSchema)(json);
+     } catch {
+@@ -136,11 +161,7 @@ export async function castOver(
+     /** The act's open question of this kind, as the surface shows it. */
+     question: requireQuestion,
+     /** Answers the act's question of this kind. */
+-    async answer(
+-      kind: string,
+-      value: Json | readonly Json[] | string,
+-      spatialFacts?: readonly Json[],
+-    ) {
++    async answer(kind: string, value: unknown, spatialFacts?: unknown) {
+       const facts =
+         spatialFacts ?? (kind === "spellTargetList" ? [] : undefined);
+       const fill = {
+@@ -166,9 +187,5 @@ export async function castOver(
+           )?.hp,
+       };
+     },
+-    async close() {
+-      await client.close();
+-      await host.server.close();
+-    },
+   };
+ }
+diff --git a/packages/mcp/src/character-session-rows.ts b/packages/mcp/src/character-session-rows.ts
+index c3e612373f..1ab52a44f7 100644
+--- a/packages/mcp/src/character-session-rows.ts
++++ b/packages/mcp/src/character-session-rows.ts
+@@ -411,6 +411,15 @@ function characterSheetResourceDisplayRow(
+         expended,
+       }),
+     ),
++    Match.when(
++      { tag: "resourceRecovery" },
++      ({ tag, unitId, count, expended }) => ({
++        tag,
++        unitId,
++        count,
++        expended,
++      }),
++    ),
+     Match.when(
+       { tag: "pointPoolResource" },
+       ({ tag, unitId, count, expended }) => ({
+diff --git a/packages/mcp/src/character-tool-output.test.ts b/packages/mcp/src/character-tool-output.test.ts
+index e9431b85b5..6afe63f628 100644
+--- a/packages/mcp/src/character-tool-output.test.ts
++++ b/packages/mcp/src/character-tool-output.test.ts
+@@ -143,6 +143,22 @@ const malformedCharacterSheetProjections = [
+       typeof CharacterSessionSheetProjectionSchema
+     >,
+   ],
++  [
++    "limited recoveries",
++    {
++      ...normalCharacterSheetProjection,
++      resources: [
++        {
++          tag: "resourceRecovery",
++          unitId: "resource_synthetic",
++          count: 1,
++          expended: 2,
++        },
++      ],
++    } satisfies Schema.Codec.Encoded<
++      typeof CharacterSessionSheetProjectionSchema
++    >,
++  ],
+   [
+     "free casts",
+     {
+diff --git a/packages/mcp/src/character-tool-output.ts b/packages/mcp/src/character-tool-output.ts
+index 96492c9a2a..130d2d409f 100644
+--- a/packages/mcp/src/character-tool-output.ts
++++ b/packages/mcp/src/character-tool-output.ts
+@@ -137,6 +137,12 @@ const CharacterSheetUnitResourceDisplayRowSchema = Schema.Union([
+     count: NonNegativeIntegerSchema,
+     expended: NonNegativeIntegerSchema,
+   }).pipe(ResourceExpenditureWithinCapacitySchemaCheck),
++  Schema.Struct({
++    tag: Schema.Literal("resourceRecovery"),
++    unitId: UnitId,
++    count: NonNegativeIntegerSchema,
++    expended: NonNegativeIntegerSchema,
++  }).pipe(ResourceExpenditureWithinCapacitySchemaCheck),
+   Schema.Struct({
+     tag: Schema.Literal("pointPoolResource"),
+     unitId: UnitId,
+diff --git a/scripts/affected-typecheck.mjs b/scripts/affected-typecheck.mjs
+index ec4dc1e9cf..2d62b276e1 100644
+--- a/scripts/affected-typecheck.mjs
++++ b/scripts/affected-typecheck.mjs
+@@ -98,14 +98,45 @@ export function affectedWorkspace(root, revision) {
+   };
+ }
+ 
+-export function verificationPlan({
+-  base,
+-  revision,
+-  paths,
+-  lintPaths,
+-  packages,
+-  affected,
+-}) {
++export function workspaceTypecheckCommand(root) {
++  const { scripts } = JSON.parse(
++    readFileSync(resolve(root, "package.json"), "utf8"),
++  );
++  assert.equal(
++    scripts?.typecheck,
++    ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm run typecheck:turbo",
++    "Workspace typecheck public lock route is missing or changed",
++  );
++  assert.equal(
++    scripts?.["typecheck:turbo"],
++    "scripts/assert-resource-lock.sh broad && node scripts/typecheck-workspace.mjs",
++    "Workspace typecheck under-broad route is missing or changed",
++  );
++  for (const file of [
++    "scripts/typecheck-workspace.mjs",
++    "tsconfig.workspace.json",
++  ])
++    assert(
++      existsSync(resolve(root, file)),
++      `Workspace typecheck requires ${file}`,
++    );
++  return {
++    cwd: ".",
++    argv: ["pnpm", "typecheck"],
++    underBroadArgv: ["pnpm", "run", "typecheck:turbo"],
++  };
++}
++
++export function verificationPlan(
++  { base, revision, paths, lintPaths, packages, affected },
++  { typechecks = "packages", workspaceCommand } = {},
++) {
++  assert(
++    ["packages", "workspace"].includes(typechecks),
++    "Unknown typecheck strategy",
++  );
++  if (typechecks === "workspace")
++    assert(workspaceCommand, "Workspace typecheck route is required");
+   const owner = (path) =>
+     packages.find((pkg) => path.startsWith(`${pkg.directory}/`));
+   const unownedPaths = paths.filter((path) => owner(path) === undefined);
+@@ -137,6 +168,15 @@ export function verificationPlan({
+       hasTests: pkg.hasTests,
+     })),
+     typechecks: affected.map((pkg) => command(pkg, "typecheck")),
++    typecheckExecution: {
++      strategy: typechecks,
++      commands:
++        affected.length === 0
++          ? []
++          : typechecks === "workspace"
++            ? [workspaceCommand]
++            : affected.map((pkg) => command(pkg, "typecheck")),
++    },
+     lints:
+       sharedLintInputs || lintPaths.length > 0
+         ? [
+diff --git a/scripts/affected-typecheck.test.mjs b/scripts/affected-typecheck.test.mjs
+index ad735bcf9f..19c8fc2923 100644
+--- a/scripts/affected-typecheck.test.mjs
++++ b/scripts/affected-typecheck.test.mjs
+@@ -82,7 +82,23 @@ function planFixture(t) {
+     join(root, "scripts/record-execution.cjs"),
+     'require("node:fs").writeFileSync(require("node:path").join(__dirname,"unexpected-check"),JSON.stringify({cwd:process.cwd()}));\n',
+   );
+-  writeFileSync(join(root, "package.json"), JSON.stringify({ private: true }));
++  writeFileSync(
++    join(root, "package.json"),
++    JSON.stringify({
++      private: true,
++      scripts: {
++        typecheck:
++          ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm run typecheck:turbo",
++        "typecheck:turbo":
++          "scripts/assert-resource-lock.sh broad && node scripts/typecheck-workspace.mjs",
++      },
++    }),
++  );
++  writeFileSync(
++    join(root, "scripts/typecheck-workspace.mjs"),
++    'throw new Error("planning must not execute this");\n',
++  );
++  writeFileSync(join(root, "tsconfig.workspace.json"), "{}\n");
+   writeFileSync(
+     join(root, "pnpm-workspace.yaml"),
+     "packages:\n  - packages/*\n",
+@@ -367,3 +383,102 @@ test("JSON inputs of shared lint rules select full root lint", (t) => {
+     ]);
+   }
+ });
++
++test("workspace execution replaces repeated calls without changing affected inventory or running checks", (t) => {
++  const fixture = planFixture(t);
++  writeFileSync(
++    join(fixture.root, "packages/surface/content/summon_dragon.json"),
++    "{}\n",
++  );
++  const ordinary = fixture.plan("--base", fixture.base);
++  const selected = fixture.plan(
++    "--base",
++    fixture.base,
++    "--typechecks",
++    "workspace",
++  );
++  assert.equal(ordinary.status, 0, ordinary.stderr);
++  assert.equal(selected.status, 0, selected.stderr);
++  const defaultPlan = JSON.parse(ordinary.stdout);
++  const workspacePlan = JSON.parse(selected.stdout);
++  assert.deepEqual(workspacePlan.packages, defaultPlan.packages);
++  assert.deepEqual(workspacePlan.typechecks, defaultPlan.typechecks);
++  assert.deepEqual(defaultPlan.typecheckExecution, {
++    strategy: "packages",
++    commands: defaultPlan.typechecks,
++  });
++  assert.equal(defaultPlan.typecheckExecution.commands.length, 4);
++  assert.deepEqual(workspacePlan.typecheckExecution, {
++    strategy: "workspace",
++    commands: [
++      {
++        cwd: ".",
++        argv: ["pnpm", "typecheck"],
++        underBroadArgv: ["pnpm", "run", "typecheck:turbo"],
++      },
++    ],
++  });
++  assert.equal(
++    existsSync(join(fixture.root, "scripts/unexpected-check")),
++    false,
++  );
++  assert.equal(existsSync(join(fixture.root, "node_modules")), false);
++});
++
++test("workspace selection has no execution when nothing changed", (t) => {
++  const fixture = planFixture(t);
++  const result = fixture.plan(
++    "--base",
++    fixture.base,
++    "--typechecks",
++    "workspace",
++  );
++  assert.equal(result.status, 0, result.stderr);
++  assert.deepEqual(JSON.parse(result.stdout).typecheckExecution, {
++    strategy: "workspace",
++    commands: [],
++  });
++});
++
++test("workspace planning fails closed for missing or changed routes", (t) => {
++  for (const missing of [
++    "typecheck",
++    "typecheck:turbo",
++    "scripts/typecheck-workspace.mjs",
++    "tsconfig.workspace.json",
++  ]) {
++    const fixture = planFixture(t);
++    if (missing.startsWith("scripts/") || missing.endsWith(".json")) {
++      rmSync(join(fixture.root, missing));
++    } else {
++      const path = join(fixture.root, "package.json");
++      const manifest = JSON.parse(readFileSync(path, "utf8"));
++      manifest.scripts[missing] = "node scripts/record-execution.cjs";
++      writeFileSync(path, JSON.stringify(manifest));
++    }
++    const result = fixture.plan(
++      "--base",
++      fixture.base,
++      "--typechecks",
++      "workspace",
++    );
++    assert.notEqual(result.status, 0);
++    assert.match(result.stderr, /Workspace typecheck/);
++    assert.equal(result.stdout, "");
++  }
++});
++
++test("planner rejects unknown strategies, incomplete options and extra arguments", (t) => {
++  const fixture = planFixture(t);
++  for (const tail of [
++    ["--typechecks", "turbo"],
++    ["--typechecks"],
++    ["--unknown", "workspace"],
++    ["--typechecks", "workspace", "extra"],
++  ]) {
++    const result = fixture.plan("--base", fixture.base, ...tail);
++    assert.notEqual(result.status, 0);
++    assert.match(result.stderr, /Usage:/);
++    assert.equal(result.stdout, "");
++  }
++});
+diff --git a/scripts/audit-character-sheet-runtime-split.mjs b/scripts/audit-character-sheet-runtime-split.mjs
+index 554628ae79..655d601bc6 100644
+--- a/scripts/audit-character-sheet-runtime-split.mjs
++++ b/scripts/audit-character-sheet-runtime-split.mjs
+@@ -166,6 +166,7 @@ const EXPECTED_EXPORTS = [
+   "CharacterSheetRebuildInput",
+   "CharacterSheetWithSpellSlots",
+   "CharacterSheetResourceExpenditure",
++  "CharacterSheetResourceRecoveryState",
+   "CharacterSheetResourceState",
+   "CharacterSheetSpellAccess",
+   "CharacterSheetSpellAccessFreeCastExpenditure",
+diff --git a/scripts/plan-verification.mjs b/scripts/plan-verification.mjs
+index 4d3336426c..b98b622be5 100644
+--- a/scripts/plan-verification.mjs
++++ b/scripts/plan-verification.mjs
+@@ -1,14 +1,31 @@
+ import assert from "node:assert/strict";
+ import { resolve } from "node:path";
+-import { affectedWorkspace, verificationPlan } from "./affected-typecheck.mjs";
++import {
++  affectedWorkspace,
++  verificationPlan,
++  workspaceTypecheckCommand,
++} from "./affected-typecheck.mjs";
+ 
+ const args = process.argv.slice(2);
+ assert(
+-  args.length === 2 && args[0] === "--base" && args[1],
+-  "Usage: pnpm plan:verification --base <revision>",
++  (args.length === 2 || args.length === 4) &&
++    args[0] === "--base" &&
++    args[1] &&
++    !args[1].startsWith("--") &&
++    (args.length === 2 ||
++      (args[2] === "--typechecks" &&
++        ["packages", "workspace"].includes(args[3]))),
++  "Usage: pnpm plan:verification --base <revision> [--typechecks packages|workspace]",
+ );
+ const workspace = affectedWorkspace(
+   resolve(import.meta.dirname, ".."),
+   args[1],
+ );
+-process.stdout.write(`${JSON.stringify(verificationPlan(workspace))}\n`);
++const typechecks = args[3] ?? "packages";
++const workspaceCommand =
++  typechecks === "workspace"
++    ? workspaceTypecheckCommand(resolve(import.meta.dirname, ".."))
++    : undefined;
++process.stdout.write(
++  `${JSON.stringify(verificationPlan(workspace, { typechecks, workspaceCommand }))}\n`,
++);
+diff --git a/scripts/raw-swarm/sdk-player/public-declaration-manifest.json b/scripts/raw-swarm/sdk-player/public-declaration-manifest.json
+index fd458540f8..ac88beb4e5 100644
+--- a/scripts/raw-swarm/sdk-player/public-declaration-manifest.json
++++ b/scripts/raw-swarm/sdk-player/public-declaration-manifest.json
+@@ -7,8 +7,8 @@
+   },
+   "measure": {
+     "files": 480,
+-    "bytes": 11013383
++    "bytes": 11013825
+   },
+   "pathLedgerSha256": "de07b1db2c7859c6b7e995d149b7344b569f2e0c8e4c009785e38defd9a6643d",
+-  "contentLedgerSha256": "1226a126cc139338cbc68a3d985b89ebf58f5fab9f83e9f2aca8ecea3a27fdcb"
++  "contentLedgerSha256": "faf5bc5f72c56b6520627e204ffeceba0f4bb3fe57289bad05e07f28f10f36d1"
+ }

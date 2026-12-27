@@ -1,0 +1,8 @@
+{
+  "argv": [
+    "node",
+    "<checkout>/node_modules/@typescript/native-7.0/bin/tsc",
+    "--version"
+  ],
+  "exit": 0
+}
