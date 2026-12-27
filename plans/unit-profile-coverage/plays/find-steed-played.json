@@ -12,6 +12,15 @@
     },
     {
       "by": "act",
+      "unitId": "hellish_rebuke",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
       "unitId": "ice_knife",
       "place": "battle",
       "surfaces": [

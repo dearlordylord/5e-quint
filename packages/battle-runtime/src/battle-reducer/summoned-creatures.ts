@@ -22,7 +22,8 @@ type SummoningBattle = Pick<BattleState, "combatants">;
 
 /**
  * Whether the creature has to leave the battle, because what its spell says
- * ends its stay has happened. It leaves once the procedure that made it is over.
+ * ends its stay has happened. It is off the battlefield from then on, and is
+ * removed once no procedure is open.
  */
 export function summonedCreatureIsLeaving(
   state: SummoningBattle,

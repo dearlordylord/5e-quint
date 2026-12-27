@@ -153,7 +153,6 @@ import { retainedStoredFormForPresentCompanion } from "../companion-stored-form.
 import { spawnedCompanionDisappearedAtZeroHitPointsState } from "../companion-state.ts";
 import type { ZeroHpLifecycle } from "../zero-hp-lifecycle.ts";
 import { removeCombatantsFromBattle } from "./combatant-removal.ts";
-import { battleWithoutLeavingSummonedCreatures } from "./summoned-creature-departure.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
 import {
   appliedHitPointMaximumIncreaseAmount,
@@ -751,7 +750,7 @@ function battleAfterZeroHitPointConsequences(input: {
   return battleStateAfterLinkedDefenseResistanceDamageShareCasterZeroHitPoints(
     input.shareDamage(
       applySpawnedCompanionZeroHitPointDisappearanceAfterDamage({
-        state: battleWithoutLeavingSummonedCreatures(input.state),
+        state: input.state,
         targetId: input.target.combatantId,
         priorHp: input.target.hp,
         nextHp: input.nextHp,

@@ -11375,6 +11375,10 @@
         {
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/find-steed-selected-identity.mbt.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/summoned-creatures.mbt.test.ts"
         }
       ]
     }
@@ -63691,6 +63695,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/find-steed-selected-identity.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/summoned-creatures.mbt.test.ts"
             }
           ]
         }

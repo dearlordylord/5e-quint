@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.CREATURE_SUMMONING
+// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-creature-summoning
 // RAW trace: .references/srd-5.2.1/spells.md, "Find Steed". Two casters summon
 // steeds in a fight with a monster. The model says who is in the battle and
 // whose turn it is; the driver plays each step through the acts that the battle

@@ -7,6 +7,7 @@ import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import {
   castsSpell,
+  confirmsEachRelationship,
   withLevelTwoSlot,
 } from "./impossible-spell-battle.test-support.ts";
 import { tenFeet } from "./damage-reaction-battle.test-support.ts";
@@ -21,6 +22,7 @@ import {
   dealsOrdinaryDamage,
   failsSave,
   inTurn,
+  reportsAsAsked,
   rolls,
   rollsSpellDamage,
   rollsTwos,
@@ -41,10 +43,11 @@ import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
 const PALADIN = "paladin";
 const SORCERER = "sorcerer";
+const WARLOCK = "warlock";
 const MONSTER = "monster";
 const STEED = "steed";
 const SECOND_STEED = "second-steed";
-const CAST_SHIELD = "castTriggeredReactionSpell";
+const CAST_REACTION_SPELL = "castTriggeredReactionSpell";
 const OGRES_HIT_POINTS = 68;
 
 const COMMON = ["background_soldier", "species_human", "option_b"];
@@ -79,8 +82,25 @@ const SORCERER_WISHES: CharacterWishes = {
   ],
 };
 
-/** The tools make the Paladin and the Sorcerer, who act before the monster. */
-async function startsBattle(table: Table, statBlockId: string): Promise<void> {
+const WARLOCK_WISHES: CharacterWishes = {
+  name: WARLOCK,
+  classPath: [
+    "class_warlock",
+    "class_warlock",
+    "class_warlock",
+    "class_warlock",
+    "class_warlock",
+  ],
+  abilityScores: { str: 8, dex: 14, con: 13, int: 12, wis: 10, cha: 15 },
+  options: [...COMMON, "two_and_one:cha:con", "hellish_rebuke"],
+};
+
+/** The tools make the Paladin and an ally, who act before the monster. */
+async function startsBattle(
+  table: Table,
+  statBlockId: string,
+  ally: CharacterWishes,
+): Promise<void> {
   const joins = async (wishes: CharacterWishes, initiative: number) => ({
     kind: "characterSession",
     characterId: await createsCharacter(table, wishes),
@@ -94,7 +114,7 @@ async function startsBattle(table: Table, statBlockId: string): Promise<void> {
     companionAdmissions: [],
     initialCombatants: [
       await joins(PALADIN_WISHES, 18),
-      await joins(SORCERER_WISHES, 12),
+      await joins(ally, 12),
       {
         kind: "statBlock",
         statBlockId,
@@ -111,11 +131,11 @@ const plays =
   (
     surface: (typeof SURFACES)[number],
     play: (table: Table) => Promise<void>,
-    statBlockId = "stat_block_ogre",
+    { statBlockId = "stat_block_ogre", ally = SORCERER_WISHES } = {},
   ) =>
   () =>
     Table.openSaved(surface, async (table) => {
-      await startsBattle(table, statBlockId);
+      await startsBattle(table, statBlockId, ally);
       await play(table);
     });
 
@@ -260,8 +280,8 @@ describe.each(SURFACES)("Find Steed played on the %s surface", (surface) => {
       const steedsTurn = await nextTurn(table);
       expect(checkpointOf(steedsTurn).currentActorId).toBe(STEED);
       const hit = await slams(table, [rolls(15)]);
-      expect(offeredCommands(hit)).toContain(CAST_SHIELD);
-      const shielded = await table.react(hit, CAST_SHIELD, []);
+      expect(offeredCommands(hit)).toContain(CAST_REACTION_SPELL);
+      const shielded = await table.react(hit, CAST_REACTION_SPELL, []);
       expect(hitPointsOf(shielded, SORCERER)).toBe(hitPointsOf(cast, SORCERER));
       await table.endTurn();
       await table.endTurn();
@@ -369,6 +389,38 @@ describe.each(SURFACES)("Find Steed played on the %s surface", (surface) => {
   );
 
   it(
+    "is gone in the middle of another creature's move, which goes on",
+    plays(
+      surface,
+      async (table) => {
+        await table.act(findSteed("spellSlot"), [appears(FEY)]);
+        await table.endTurn();
+        await table.endTurn();
+        const provoked = await table.act(
+          ({ label }) => label === "Move",
+          [walksAwayFrom(STEED)],
+        );
+        const hit = await table.react(provoked, "opportunityAttack", [
+          attacksFrom(WARLOCK, 5, reportsAsAsked),
+          rolls(25),
+          rollsTwos,
+        ]);
+        const rebuked = await table.react(hit, CAST_REACTION_SPELL, [
+          failsSave(STEED),
+          rollsSpellDamage(10, 10, 10, 10),
+          // Dark One's Blessing: the steed is an enemy.
+          confirmsEachRelationship,
+        ]);
+        expect(creatureOf(rebuked, STEED)).toBeUndefined();
+        expect(checkpointOf(rebuked).currentActorId).toBe(WARLOCK);
+        expect(creatureOf(rebuked, WARLOCK)?.movement.spentFeet).toBe(10);
+        await table.goesOn();
+      },
+      { ally: WARLOCK_WISHES },
+    ),
+  );
+
+  it(
     "takes the steed away when its caster dies, and the battle ends",
     plays(
       surface,
@@ -387,7 +439,7 @@ describe.each(SURFACES)("Find Steed played on the %s surface", (surface) => {
         expect(creatureOf(killed, STEED)).toBeUndefined();
         await table.goesOn();
       },
-      "stat_block_fire_giant",
+      { statBlockId: "stat_block_fire_giant" },
     ),
   );
 

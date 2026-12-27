@@ -12,7 +12,10 @@ import {
   combatantConditions,
   type CombatantConditionsBattle,
 } from "./combatant-conditions.ts";
-import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
+import {
+  combatantIsAwayFromBattlefield,
+  combatantIsOffBattlefield,
+} from "./away-from-battlefield.ts";
 import { hasOpportunityAttackReactionOfAHead } from "./multiple-heads.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type {
@@ -502,7 +505,7 @@ export function combatantCanTakeActions(
     combatant != null &&
     !isIncapacitated(combatantConditions(state, combatant)) &&
     !zeroHpLifecycleIsTerminal(combatant) &&
-    !combatantIsAwayFromBattlefield(combatant)
+    !combatantIsOffBattlefield(state, combatant)
   );
 }
 

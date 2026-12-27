@@ -9,10 +9,10 @@ import { currentActorId } from "./creature-state-leaves.ts";
 import { summonedCreatureIsLeaving } from "./summoned-creatures.ts";
 
 /**
- * The battle without the summoned creatures whose stay has ended. The rest of
- * a spell then passes them over. One whose turn it is goes with the end of that
- * turn, which comes once the open procedure is over. When nobody is left to take
- * a turn, it stays.
+ * The battle without the summoned creatures whose stay has ended, once no
+ * procedure is open: removing a creature ends the open ones, also those of the
+ * creatures that stay. One whose turn it is goes when that turn passes on. When
+ * nobody is left to take a turn, it stays.
  */
 export function battleWithoutLeavingSummonedCreatures(
   state: BattleState,

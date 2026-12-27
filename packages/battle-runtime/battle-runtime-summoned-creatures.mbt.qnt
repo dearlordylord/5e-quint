@@ -1,5 +1,7 @@
 // -*- mode: Bluespec; -*-
 // KERNEL-COVERAGE: qnt-owner BATTLE.SPELL.CREATURE_SUMMONING
+// UNIT-PROFILE-COVERAGE: qnt-owner spell.invocation-creature-summoning
+// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-creature-summoning
 
 module battleRuntimeSummonedCreaturesMbt {
   import spellCreatureSummoning.* from "../shared-algebras/proofs/rule-core/spell-creature-summoning"

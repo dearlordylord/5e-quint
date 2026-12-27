@@ -27,6 +27,7 @@ import type {
 import type { CombatantId } from "../identity.ts";
 import { targetingSaveInterdictionNewTarget } from "./d20-test-rolls-that-stand.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
+import { summonedCreatureIsLeaving } from "./summoned-creatures.ts";
 
 type CombatantsBattle = Pick<BattleState, "combatants">;
 
@@ -53,13 +54,30 @@ export function combatantIsAwayFromBattlefield(
   );
 }
 
+/**
+ * Whether the creature is away, or a spell brought it and its stay has ended. It
+ * is gone from that moment, and leaves the battle once every open procedure is
+ * over.
+ */
+export function combatantIsOffBattlefield(
+  state: CombatantsBattle,
+  combatant: BattleCreatureState,
+): boolean {
+  return (
+    combatantIsAwayFromBattlefield(combatant) ||
+    summonedCreatureIsLeaving(state, combatant)
+  );
+}
+
 /** The creature, or undefined when it isn't on the battlefield. */
 export function combatantOnBattlefield(
   state: CombatantsBattle,
   combatantId: CombatantId,
 ): BattleCreatureState | undefined {
   const combatant = state.combatants.get(combatantId);
-  return combatantIsAwayFromBattlefield(combatant) ? undefined : combatant;
+  return combatant === undefined || combatantIsOffBattlefield(state, combatant)
+    ? undefined
+    : combatant;
 }
 
 /** The battle's creatures that are on the battlefield, in the battle's order. */
@@ -67,7 +85,7 @@ export function combatantsOnBattlefield(
   state: CombatantsBattle,
 ): readonly BattleCreatureState[] {
   return [...state.combatants.values()].filter(
-    (combatant) => !combatantIsAwayFromBattlefield(combatant),
+    (combatant) => !combatantIsOffBattlefield(state, combatant),
   );
 }
 
