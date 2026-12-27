@@ -1,63 +1,81 @@
 // -*- mode: Bluespec; -*-
 // UNIT-PROFILE-COVERAGE: qnt-owner spell.invocation-insect-plague-area-hazard
-
 // KERNEL-COVERAGE: qnt-owner BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE
 //
-// SRD-named BattleState projection and proof witness over the identity-free
-// persistent-area and trigger semantic owners. Table-supplied membership facts
-// select a qualified trigger; this witness deliberately does not derive
-// geometry, paths, line of sight, or occupants.
+// Insect Plague in a battle of its caster and two other creatures, who take
+// turns in this order. The rules, in .references/srd-5.2.1:
 //
-// RAW anchors:
-// - spells.md "Insect Plague": Action; level 5;
-//   Concentration up to 10 minutes; 20-foot-radius Sphere; Lightly Obscured
-//   and Difficult Terrain; Constitution save for 4d10 Piercing damage or half
-//   when the swarm appears, on first entry in a turn, or at end of turn; one
-//   save per creature per turn; +1d10 per slot level above 5.
-// - rules-glossary.md "Area of Effect", "Concentration", "Damage",
-//   "Difficult Terrain", and "Lightly Obscured".
-// - UBIQUITOUS_LANGUAGE.md entries for Turn Structure, Movement, Damage,
-//   Concentration, Saving Throw, Spell Slot, and Area of Effect.
+// - spells.md:3368-3381: the casting, the damage, who saves and when, and the
+//   higher-level slots. The numbers stand beside their lines below.
+// - playing-the-game.md:1174: half damage rounds down.
+// - rules-glossary.md:453-459: what ends Concentration, and the DC to keep it.
+// - battle-runtime-standing-area-turn.qnt has what the standing areas share.
+//
+// Left out:
+// - One damage roll for all creatures that save at the same time
+//   (playing-the-game.md:1170). The battle rolls for each (issue #1541).
+// - The caster's end of Concentration on another creature's turn (#1540).
+// - Damage to a creature that is already at 0 Hit Points.
+// - Ordering the table's end-of-turn report after every other act of that turn.
+// - The range and the place of the Sphere: the table's.
 
 module battleRuntimeInsectPlagueAreaHazard {
   import battleRuntimeAreaTriggerTiming.* from "./battle-runtime-area-trigger-timing"
   import battleRuntimePersistentAreaCore.* from "./battle-runtime-persistent-area-core"
+  import battleRuntimeStandingAreaTurn.* from "./battle-runtime-standing-area-turn"
   import hitPointDamage.* from "../shared-algebras/proofs/rule-core/hit-point-damage"
-  import spellSlotExpenditure.* from "../shared-algebras/proofs/rule-core/spell-slot-expenditure"
 
+  // spells.md:3370, "Level 5".
   pure val insectPlagueMinimumSlotLevel: int = 5
+  // :3375, "Concentration, up to 10 minutes".
+  pure val insectPlagueDurationTicks: int = 100
+  // :3379, "4d10 Piercing damage".
   pure val insectPlagueBaseDamageDice: int = 4
   pure val insectPlagueDamageDieSize: int = 10
-  pure val insectPlagueRadiusFeet: int = 20
-  pure val insectPlagueDurationTicks: int = 100
-  pure val insectPlagueLifecycle: PersistentAreaLifecycle = StationaryPersistentArea
+  // :3379, "When the swarm appears", "when it enters the spell's area for the
+  // first time on a turn or ends its turn there".
+  pure val insectPlagueSaveTimings: Set[AreaEffectTriggerTiming] =
+    Set(AreaAppearsInSpace, CreatureEntersArea, CreatureEndsTurnInArea)
 
-  type InsectPlagueSaveTrigger =
-    | InsectPlagueAppearanceOccurrence
-    | InsectPlagueFirstEntryOccurrence
-    | InsectPlagueTargetTurnEndOccurrence
+  type InsectPlagueSavingThrowAbility = | InsectPlagueConstitutionSave
+  type InsectPlagueDamageType = | InsectPlaguePiercingDamage
 
-  type InsectPlagueArea =
-    | InsectPlagueAreaAbsent
-    | InsectPlagueAreaActive({
-        occurrenceOrdinal: int,
-        damageDice: int,
-        durationTicks: int,
-        radiusFeet: int,
-        appearanceOccurrenceOpen: bool,
-        savedThisTurn: bool,
+  type InsectPlagueSwarm =
+    | NoInsectPlague
+    | InsectPlagueSwarms({ damageDice: int, durationTicks: int })
+
+  type InsectPlagueQuestion =
+    | NoInsectPlagueQuestion
+    | InsectPlagueSaveQuestion({
+        creature: AreaCreature,
+        trigger: AreaEffectTriggerTiming,
+        ability: InsectPlagueSavingThrowAbility,
+        dc: int,
+        roll: PersistentAreaSaveRoll,
       })
+    | InsectPlagueDamageQuestion({
+        creature: AreaCreature,
+        trigger: AreaEffectTriggerTiming,
+        saveSucceeded: bool,
+        dice: int,
+        dieSize: int,
+        damageType: InsectPlagueDamageType,
+      })
+    | InsectPlagueConcentrationQuestion({ damage: int, dc: int })
 
-  type InsectPlagueAreaHazardState = {
-    actionAvailable: bool,
-    targetTurn: bool,
-    area: InsectPlagueArea,
-    nextOccurrenceOrdinal: int,
-    slotLedger: SpellSlotLedger,
-    slotSpellCastThisTurn: bool,
-    targetVitals: CreatureVitals,
+  type InsectPlagueBattle = {
+    turn: AreaTurn,
+    spellSaveDc: int,
+    speedFeet: int,
+    slotLevels: Set[int],
+    swarm: InsectPlagueSwarm,
+    question: InsectPlagueQuestion,
+    caster: CreatureVitals,
+    first: CreatureVitals,
+    second: CreatureVitals,
   }
 
+  // :3381, "1d10 for each spell slot level above 5".
   pure def insectPlagueDamageDice(slotLevel: int): int =
     persistentAreaScaledDamageDice(
       slotLevel,
@@ -65,171 +83,186 @@ module battleRuntimeInsectPlagueAreaHazard {
       insectPlagueBaseDamageDice,
     )
 
-  pure def insectPlagueDamageRollAccepted(rolledDamage: int, damageDice: int): bool =
-    persistentAreaDamageRollAccepted(
-      rolledDamage,
-      damageDice,
-      insectPlagueDamageDieSize,
-    )
-
-  pure def insectPlagueSaveTriggerTiming(
-    trigger: InsectPlagueSaveTrigger,
-  ): AreaEffectTriggerTiming =
-    match trigger {
-      | InsectPlagueAppearanceOccurrence => AreaAppearsInSpace
-      | InsectPlagueFirstEntryOccurrence => CreatureEntersArea
-      | InsectPlagueTargetTurnEndOccurrence => CreatureEndsTurnInArea
+  pure def insectPlagueVitals(battle: InsectPlagueBattle, creature: AreaCreature): CreatureVitals =
+    match creature {
+      | AreaCaster => battle.caster
+      | FirstCreature => battle.first
+      | SecondCreature => battle.second
     }
 
-  pure def insectPlagueTriggerIsAvailable(
-    area: {
-      occurrenceOrdinal: int,
-      damageDice: int,
-      durationTicks: int,
-      radiusFeet: int,
-      appearanceOccurrenceOpen: bool,
-      savedThisTurn: bool,
-    },
-    targetTurn: bool,
-    trigger: InsectPlagueSaveTrigger,
-  ): bool =
-    match trigger {
-      | InsectPlagueAppearanceOccurrence => area.appearanceOccurrenceOpen
-      | InsectPlagueFirstEntryOccurrence => true
-      | InsectPlagueTargetTurnEndOccurrence => targetTurn
-    }
+  pure def insectPlagueStanding(battle: InsectPlagueBattle, creature: AreaCreature): bool =
+    insectPlagueVitals(battle, creature).hitPoints > 0
 
-  pure def resolveInsectPlagueCast(
-    state: InsectPlagueAreaHazardState,
-    slotLevel: int,
-  ): InsectPlagueAreaHazardState =
+  pure def insectPlagueActive(battle: InsectPlagueBattle): bool = battle.swarm != NoInsectPlague
+
+  pure def insectPlagueSettled(battle: InsectPlagueBattle): bool =
+    battle.question == NoInsectPlagueQuestion
+
+  // :3372, an Action.
+  pure def insectPlagueCastLevels(battle: InsectPlagueBattle): Set[int] =
     if (
-      state.targetTurn or
-      not(state.actionAvailable) or
-      slotLevel < insectPlagueMinimumSlotLevel
+      insectPlagueSettled(battle) and
+      battle.turn.acting == AreaCaster and
+      battle.turn.actionAvailable and
+      insectPlagueStanding(battle, AreaCaster)
     )
-      state
-    else {
-      val slotState = {
-        slotLedger: state.slotLedger,
-        slotSpellCastThisTurn: state.slotSpellCastThisTurn,
-      }
-      val slotResult = applySpellSlotExpenditure(
-        slotState,
-        SpellSlotExpenditureRequired({ slotLevel: slotLevel }),
-      )
-      if (not(spellSlotExpenditureAccepted(slotResult)))
-        state
-      else {
-        val nextSlotState = spellSlotExpenditureResultState(slotState, slotResult)
-        {
-          ...state,
-          actionAvailable: false,
-          area: InsectPlagueAreaActive({
-            occurrenceOrdinal: state.nextOccurrenceOrdinal,
-            damageDice: insectPlagueDamageDice(slotLevel),
-            durationTicks: insectPlagueDurationTicks,
-            radiusFeet: insectPlagueRadiusFeet,
-            appearanceOccurrenceOpen: true,
-            savedThisTurn: false,
-          }),
-          nextOccurrenceOrdinal: state.nextOccurrenceOrdinal + 1,
-          slotLedger: nextSlotState.slotLedger,
-          slotSpellCastThisTurn: nextSlotState.slotSpellCastThisTurn,
-        }
-      }
+      battle.slotLevels.filter(level => level >= insectPlagueMinimumSlotLevel)
+    else
+      Set()
+
+  // Another casting ends the Concentration on the first (rules-glossary.md:455).
+  pure def castInsectPlague(battle: InsectPlagueBattle, slotLevel: int): InsectPlagueBattle =
+    {
+      ...battle,
+      turn: afterAreaCast(battle.turn),
+      slotLevels: battle.slotLevels.exclude(Set(slotLevel)),
+      swarm: InsectPlagueSwarms({
+        damageDice: insectPlagueDamageDice(slotLevel),
+        durationTicks: insectPlagueDurationTicks,
+      }),
     }
 
-  pure def resolveInsectPlagueSave(
-    state: InsectPlagueAreaHazardState,
-    trigger: InsectPlagueSaveTrigger,
-    savingThrowSucceeded: bool,
-    rolledDamage: int,
-  ): InsectPlagueAreaHazardState =
-    match state.area {
-      | InsectPlagueAreaAbsent => state
-      | InsectPlagueAreaActive(area) =>
-          if (
-            not(insectPlagueTriggerIsAvailable(area, state.targetTurn, trigger)) or
-            not(areaEffectTriggerCanResolve(
-              true,
-              true,
-              onceAcrossQualifiedAreaTriggersProfile(
-                Set(
-                  AreaAppearsInSpace,
-                  CreatureEntersArea,
-                  CreatureEndsTurnInArea,
-                ),
-                area.savedThisTurn,
-              ),
-              insectPlagueSaveTriggerTiming(trigger),
-            )) or
-            not(insectPlagueDamageRollAccepted(rolledDamage, area.damageDice))
-          )
-            state
-          else {
-            val damage = persistentAreaDamageAfterSave(
-              rolledDamage,
-              savingThrowSucceeded,
-            )
-            val damageResult = applyResolvedDamageToPositiveHitPoints(state.targetVitals, damage)
-            {
-              ...state,
-              area: InsectPlagueAreaActive({ ...area, savedThisTurn: true }),
-              targetVitals: damageResult.vitals,
-            }
+  pure def insectPlagueSavesDue(
+    battle: InsectPlagueBattle,
+  ): Set[(AreaCreature, AreaEffectTriggerTiming)] =
+    if (insectPlagueSettled(battle) and insectPlagueActive(battle))
+      areaSavesDue(battle.turn, insectPlagueSaveTimings)
+    else
+      Set()
+
+  // Nobody here has anything that changes a Constitution saving throw.
+  pure def beginInsectPlagueSave(
+    battle: InsectPlagueBattle,
+    creature: AreaCreature,
+    trigger: AreaEffectTriggerTiming,
+  ): InsectPlagueBattle =
+    {
+      ...battle,
+      question: InsectPlagueSaveQuestion({
+        creature: creature,
+        trigger: trigger,
+        ability: InsectPlagueConstitutionSave,
+        dc: battle.spellSaveDc,
+        roll: persistentAreaPlainSaveRoll,
+      }),
+    }
+
+  pure def answerInsectPlagueSave(battle: InsectPlagueBattle, succeeded: bool): InsectPlagueBattle =
+    match battle.question {
+      | InsectPlagueSaveQuestion(save) =>
+          match battle.swarm {
+            | NoInsectPlague => battle
+            | InsectPlagueSwarms(swarm) =>
+                {
+                  ...battle,
+                  question: InsectPlagueDamageQuestion({
+                    creature: save.creature,
+                    trigger: save.trigger,
+                    saveSucceeded: succeeded,
+                    dice: swarm.damageDice,
+                    dieSize: insectPlagueDamageDieSize,
+                    damageType: InsectPlaguePiercingDamage,
+                  }),
+                }
           }
+      | _ => battle
     }
 
-  pure def beginInsectPlagueLaterTurn(
-    state: InsectPlagueAreaHazardState,
-  ): InsectPlagueAreaHazardState =
-    match state.area {
-      | InsectPlagueAreaAbsent => {
-          ...state,
-          actionAvailable: true,
-          targetTurn: not(state.targetTurn),
-          slotSpellCastThisTurn: false,
-        }
-      | InsectPlagueAreaActive(area) => {
-          val nextDurationTicks =
-            if (state.targetTurn) area.durationTicks - 1 else area.durationTicks
-          {
-            ...state,
-            actionAvailable: true,
-            targetTurn: not(state.targetTurn),
-            area:
-              if (nextDurationTicks <= 0)
-                InsectPlagueAreaAbsent
-              else
-                InsectPlagueAreaActive({
-                  ...area,
-                  durationTicks: nextDurationTicks,
-                  appearanceOccurrenceOpen: false,
-                  savedThisTurn: false,
-                }),
-            slotSpellCastThisTurn: false,
+  // :3379, "or half as much damage on a successful one". Only the caster
+  // concentrates.
+  pure def answerInsectPlagueDamage(battle: InsectPlagueBattle, rolled: int): InsectPlagueBattle =
+    match battle.question {
+      | InsectPlagueDamageQuestion(asked) => {
+          val damage = persistentAreaDamageAfterSave(rolled, asked.saveSucceeded)
+          val saved = {
+            ...battle,
+            turn: afterAreaSave(battle.turn, asked.creature),
+            question: NoInsectPlagueQuestion,
+          }
+          match asked.creature {
+            | AreaCaster =>
+                {
+                  ...battle,
+                  question: InsectPlagueConcentrationQuestion({
+                    damage: damage,
+                    dc: concentrationSavingThrowDc(damage),
+                  }),
+                }
+            | FirstCreature => { ...saved, first: insectPlagueDamaged(battle.first, damage) }
+            | SecondCreature => { ...saved, second: insectPlagueDamaged(battle.second, damage) }
           }
         }
+      | _ => battle
     }
 
-  pure def resolveInsectPlagueConcentrationCleanup(
-    state: InsectPlagueAreaHazardState,
-  ): InsectPlagueAreaHazardState =
-    { ...state, area: InsectPlagueAreaAbsent }
-
-  pure def insectPlagueAreaActive(state: InsectPlagueAreaHazardState): bool =
-    match state.area {
-      | InsectPlagueAreaAbsent => false
-      | InsectPlagueAreaActive(_) => true
+  // rules-glossary.md:457 and 459: a failed save ends Concentration, and so
+  // does the Incapacitated condition of a caster at 0 Hit Points.
+  pure def answerInsectPlagueConcentration(
+    battle: InsectPlagueBattle,
+    succeeded: bool,
+  ): InsectPlagueBattle =
+    match battle.question {
+      | InsectPlagueConcentrationQuestion(asked) => {
+          val struck = {
+            ...battle,
+            turn: afterAreaSave(battle.turn, AreaCaster),
+            question: NoInsectPlagueQuestion,
+            caster: insectPlagueDamaged(battle.caster, asked.damage),
+          }
+          if (succeeded and insectPlagueStanding(struck, AreaCaster))
+            struck
+          else
+            endInsectPlagueConcentration(struck)
+        }
+      | _ => battle
     }
 
-  pure def insectPlagueAreaLightlyObscured(state: InsectPlagueAreaHazardState): bool =
-    insectPlagueAreaActive(state)
+  pure def insectPlagueDamaged(vitals: CreatureVitals, damage: int): CreatureVitals =
+    applyResolvedDamageToPositiveHitPoints(vitals, damage).vitals
 
-  pure def insectPlagueAreaDifficultTerrain(state: InsectPlagueAreaHazardState): bool =
-    insectPlagueAreaActive(state)
+  // spells.md:3377: "its area is Lightly Obscured and Difficult Terrain."
+  pure def insectPlagueAreaObscurement(battle: InsectPlagueBattle): str =
+    if (insectPlagueActive(battle)) "lightlyObscured" else "unobscured"
 
-  pure def insectPlagueConcentrationActive(state: InsectPlagueAreaHazardState): bool =
-    insectPlagueAreaActive(state)
+  pure def insectPlagueAreaLightlyObscured(battle: InsectPlagueBattle): bool =
+    insectPlagueAreaObscurement(battle) == "lightlyObscured"
+
+  // :3377: Difficult Terrain. A creature at 0 Hit Points is
+  // Unconscious, and its Speed is 0 (rules-glossary.md:1509).
+  pure def insectPlagueMovementLeft(battle: InsectPlagueBattle): int =
+    if (insectPlagueSettled(battle) and insectPlagueStanding(battle, battle.turn.acting))
+      movementLeftFeet(battle.turn, battle.speedFeet)
+    else
+      0
+
+  pure def moveThroughInsectPlague(
+    battle: InsectPlagueBattle,
+    areaFeet: int,
+    openFeet: int,
+  ): InsectPlagueBattle =
+    {
+      ...battle,
+      turn: afterMovement(battle.turn, areaMovementCostFeet(false, areaFeet, openFeet)),
+    }
+
+  pure def endInsectPlagueConcentration(battle: InsectPlagueBattle): InsectPlagueBattle =
+    { ...battle, swarm: NoInsectPlague }
+
+  pure def endInsectPlagueTurn(battle: InsectPlagueBattle): InsectPlagueBattle = {
+    val turn = newAreaTurn(nextAreaCreature(battle.turn.acting))
+    {
+      ...battle,
+      turn: turn,
+      swarm: match battle.swarm {
+        | NoInsectPlague => NoInsectPlague
+        | InsectPlagueSwarms(swarm) => {
+            val ticksLeft = areaTicksLeft(turn, swarm.durationTicks)
+            if (ticksLeft <= 0)
+              NoInsectPlague
+            else
+              InsectPlagueSwarms({ ...swarm, durationTicks: ticksLeft })
+          }
+      },
+    }
+  }
 }
