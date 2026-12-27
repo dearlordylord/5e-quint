@@ -29,7 +29,7 @@ import type {
   CombatantId,
 } from "../../identity.ts";
 import type {
-  SpellAccessInvocationResource,
+  SpellAccessFreeCastInvocationResource,
   SpellSlotInvocationResource,
 } from "../../procedure-execution/spell-invocation-vocabulary.ts";
 import type { ChainedSpellFillSet } from "../spells-resolve-chained.ts";
@@ -356,7 +356,7 @@ export type TriggeredReactionSaveGatedDamageExecution = Extract<
   readonly castingTime: { readonly kind: "reaction" };
   readonly resource:
     | SpellSlotInvocationResource
-    | SpellAccessInvocationResource;
+    | SpellAccessFreeCastInvocationResource;
 };
 
 export type TriggeredReactionSaveGatedDamageResolution = {

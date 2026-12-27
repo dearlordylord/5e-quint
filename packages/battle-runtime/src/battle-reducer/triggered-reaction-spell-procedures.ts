@@ -59,9 +59,8 @@ import { invalidResult } from "./result-helpers.ts";
 import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
 import { stateAfterSpellCastDeclared } from "./spell-cast-declaration.ts";
 import { activeOngoingFeaturesPreventSpellInvocation } from "./spells-invocation-guards.ts";
-import { completeReactionSpellSlotCast } from "./reaction-spell-resolution.ts";
+import { expendReactionSpellSlot } from "./reaction-spell-resolution.ts";
 import {
-  isSpellAccessResource,
   spendSpellAccessResource,
   type SpellCastResourceSpendResult,
 } from "./spells-resolve-resources.ts";
@@ -187,7 +186,7 @@ export function resolveCastTriggeredReactionSpellCommand(
   }
 
   if (invocation.procedure === "saveGatedDamage") {
-    /* v8 ignore next -- @preserve -- A character's save-gated Reaction spells are admitted only with a spell slot or the spend of the spell's own access. */
+    /* v8 ignore next -- @preserve -- A character's save-gated Reaction spells are admitted only with a spell slot or a free cast. */
     if (!isPreparedSaveGatedDamageReaction(invocation)) {
       return invalidResult(
         input.state,
@@ -349,7 +348,7 @@ function isPreparedSaveGatedDamageReaction(
   return (
     invocation.access.tag === "prepared" &&
     (invocation.resource.tag === "spellSlot" ||
-      isSpellAccessResource(invocation.resource))
+      invocation.resource.tag === "spellAccessFreeCast")
   );
 }
 
@@ -781,7 +780,7 @@ export function resolveTriggeredReactionSaveGatedDamage(
     return invalidResult(input.state, "invalidFill", damage.message);
   }
   const paid = payForSaveGatedDamageReaction(damage.state, input);
-  if (paid.tag !== "resolved") {
+  if (paid.tag === "invalid") {
     return paid;
   }
   return openAfterDamageSequenceInterruptWindow({
@@ -809,14 +808,14 @@ export function resolveTriggeredReactionSaveGatedDamage(
   });
 }
 
-/** Expends the slot, or the spend that comes with the spell's own access. */
+/** Expends the slot or the free cast. */
 function payForSaveGatedDamageReaction(
   state: BattleState,
   input: Parameters<typeof resolveTriggeredReactionSaveGatedDamage>[0],
-): SpellCastResourceSpendResult | BattleResolutionResult {
+): SpellCastResourceSpendResult {
   const { reactorId } = input.subject;
   const { resource } = input.invocation;
-  return isSpellAccessResource(resource)
+  return resource.tag === "spellAccessFreeCast"
     ? spendSpellAccessResource(
         state,
         reactorId,
@@ -824,7 +823,7 @@ function payForSaveGatedDamageReaction(
         input.invocation,
         input.state,
       )
-    : completeReactionSpellSlotCast({
+    : expendReactionSpellSlot({
         effectedState: state,
         errorState: input.state,
         casterId: reactorId,

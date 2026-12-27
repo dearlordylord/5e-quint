@@ -2520,6 +2520,12 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/reaction-casting-time.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-hellish-rebuke.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": [
@@ -5286,6 +5292,12 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/hellish-rebuke.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-hellish-rebuke.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": ["battle.spell-access-source-scoped-casting"],

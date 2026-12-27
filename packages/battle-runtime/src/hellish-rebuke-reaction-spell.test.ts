@@ -58,6 +58,7 @@ import {
   snapshotBattle,
 } from "./battle-runtime.test-support.ts";
 import type { BattleInterruptSubject } from "./battle-subjects.ts";
+import { infernalTiefling } from "./infernal-tiefling.test-support.ts";
 import { saveGatedConditionWithRepeatDurationTicks } from "./unit-profile-admission-catalog.test-support.ts";
 import {
   requireCombatant,
@@ -431,7 +432,7 @@ describe("Hellish Rebuke Reaction spell", () => {
                   },
                 ],
               ),
-              // 2d10: a free cast is at the spell's own level.
+              // 2d10: a free cast is at the spell's own level, not the slot's.
               damageRollFillWithGroups(
                 requireHole(choice.initialHoles, "rolledDice"),
                 [[2, 3]],
@@ -1809,54 +1810,13 @@ function battleWithHellishRebuke(
   return result.success;
 }
 
-/** A Wizard who has Hellish Rebuke from the Fiendish Legacy trait, and a slot. */
 function battleWithInfernalTiefling(): BattleRuntimeSession {
-  const legacy = unitLibrary.requireUnit("species_tiefling_fiendish_legacy");
-  if (legacy.kind !== "species_trait") {
-    throw new Error("Expected the Fiendish Legacy species trait.");
-  }
-  const spell = srdSpellRecord(hellishRebukeUnitId);
-  return battleWithHellishRebuke(spell, {
-    casterFeatures: {
-      characterUnitRefs: [{ unit: legacy, supportProfiles: [] }],
-      resources: [
-        {
-          unit: legacy,
-          spellAccessFreeCast: { spellId: spell.id, count: 1 },
-          usesRemaining: 1,
-        },
-      ],
-    },
-    casterSpellcasting: {
-      spellcastingSource: {
-        tag: "classSpellcasting",
-        className: "wizard",
-        abilityModifier: abilityModifier(3),
-      },
-      proficiencyBonus: proficiencyBonus(2),
-      canCastSpells: true,
-      cantrips: [],
-      preparedSpells: [],
-      featurePreparedSpells: [],
-      spellAccesses: [
-        {
-          source: {
-            tag: "speciesTrait",
-            sourceUnit: legacy,
-            grantSelection: {
-              tag: "lineageOption",
-              lineageOptionId: "infernal",
-            },
-          },
-          spellcastingAbilityModifier: 3,
-          cantrips: [srdSpellRecord("fire_bolt")],
-          alwaysPreparedSpells: [spell],
-        },
-      ],
-      spellbookRitualSpellAccesses: [],
-      invocationSpellAccesses: [],
-      spellSlots: [{ spellLevel: 1, count: 1 }],
-    },
+  const { spellcasting, ...casterFeatures } = infernalTiefling([
+    { spellLevel: 2, count: 1 },
+  ]);
+  return battleWithHellishRebuke(srdSpellRecord(hellishRebukeUnitId), {
+    casterFeatures,
+    casterSpellcasting: spellcasting,
   });
 }
 
