@@ -8,13 +8,14 @@ module battleRuntimeChainedAttackSequenceMbt {
     | TargetChoice0
     | AttackRoll0
     | DamageRoll0
+    | HellishRebukeDecision
     | TargetChoice1
     | NobodyNear1
     | AttackRoll1
     | DamageRoll1
     | TargetChoice2
     | NobodyNear2
-  type ChainedAttackSequenceScenarioOutcome = | Init | AwaitingDamageType | AwaitingInitialTarget | AwaitingStep0Attack | AwaitingStep0Damage | Step0NoLeapComplete | AwaitingFirstLeapTarget | AwaitingStep1Attack | AwaitingStep1Damage | Slot1LeapLimitComplete | AwaitingSecondLeapTarget | FirstLeapNobodyNear
+  type ChainedAttackSequenceScenarioOutcome = | Init | AwaitingDamageType | AwaitingInitialTarget | AwaitingStep0Attack | AwaitingStep0Damage | AwaitingHellishRebuke | Step0NoLeapComplete | AwaitingFirstLeapTarget | AwaitingStep1Attack | AwaitingStep1Damage | Slot1LeapLimitComplete | AwaitingSecondLeapTarget | FirstLeapNobodyNear
 
 
 
@@ -27,7 +28,18 @@ module battleRuntimeChainedAttackSequenceMbt {
   // - .references/srd-5.2.1/rules-glossary.md#Spell Attack.
   // - UBIQUITOUS_LANGUAGE.md: Spell Attack, Damage Roll, Damage Type, Spell
   //   Slot, and Cast Level.
+  // - .references/srd-5.2.1/spells.md#Hellish Rebuke and
+  //   .references/srd-5.2.1/playing-the-game.md#Reactions, A190.
+  // Only the first target can respond. It sees the caster within 60 feet.
+  type RebukeState = {
+    orbSlotLevels: Set[int],
+    casterHp: int,
+    reactionAvailable: bool,
+    slotsLeft: int,
+  }
+
   type WitnessState = {
+    rebuke: RebukeState,
     qDamageType: str,
     qSlotLevel: int,
     qTargeted: Set[str],
@@ -89,6 +101,7 @@ module battleRuntimeChainedAttackSequenceMbt {
 
 
   action recordChainedAttackState(
+    rebuke: RebukeState,
     damageType: str,
     slotLevel: int,
     targeted: Set[str],
@@ -110,6 +123,7 @@ module battleRuntimeChainedAttackSequenceMbt {
     protocol: WitnessProtocol[WitnessHole],
   ): bool = all {
     qState' = {
+      rebuke: rebuke,
       qDamageType: damageType,
       qSlotLevel: slotLevel,
       qTargeted: targeted,
@@ -132,7 +146,12 @@ module battleRuntimeChainedAttackSequenceMbt {
     },
   }
 
-  action init = recordChainedAttackState(
+  action init = initBattle(Set(1, 2), 0)
+  // The Rebuke walks use a level 1 orb so the second hit ends the cast.
+  action initWithRebuke = initBattle(Set(1), 1)
+
+  action initBattle(orbSlotLevels: Set[int], slotsLeft: int): bool = recordChainedAttackState(
+    { orbSlotLevels: orbSlotLevels, casterHp: 12, reactionAvailable: true, slotsLeft: slotsLeft },
     noDamageType,
     0,
     Set(),
@@ -155,10 +174,11 @@ module battleRuntimeChainedAttackSequenceMbt {
   )
 
   action doStartCast = {
-    nondet slotLevel = 1.to(2).oneOf()
+    nondet slotLevel = qState.rebuke.orbSlotLevels.oneOf()
     all {
       qScenarioOutcome == Init,
       recordChainedAttackState(
+        qState.rebuke,
         noDamageType,
         slotLevel,
         Set(),
@@ -187,6 +207,7 @@ module battleRuntimeChainedAttackSequenceMbt {
     all {
       protocolHoles == damageTypeChoiceHoles,
       recordChainedAttackState(
+        qState.rebuke,
         damageType,
         qSlotLevel,
         Set(),
@@ -213,6 +234,7 @@ module battleRuntimeChainedAttackSequenceMbt {
   action doChooseInitialTarget = all {
     protocolHoles == targetChoice0Holes,
     recordChainedAttackState(
+      qState.rebuke,
       qDamageType,
       qSlotLevel,
       Set(firstTarget),
@@ -238,6 +260,7 @@ module battleRuntimeChainedAttackSequenceMbt {
   action doResolveStep0AttackHit = all {
     protocolHoles == attackRoll0Holes,
     recordChainedAttackState(
+      qState.rebuke,
       qDamageType,
       qSlotLevel,
       qTargeted,
@@ -265,6 +288,7 @@ module battleRuntimeChainedAttackSequenceMbt {
     all {
       protocolHoles == damageRoll0Holes,
       recordChainedAttackState(
+        qState.rebuke,
         qDamageType,
         qSlotLevel,
         qTargeted,
@@ -290,9 +314,11 @@ module battleRuntimeChainedAttackSequenceMbt {
 
   action doResolveStep0DamageDuplicate = {
     val damageTotal = if (qSlotLevel == 1) 9 else 10
+    val canRebuke = qState.rebuke.reactionAvailable and qState.rebuke.slotsLeft > 0
     all {
       protocolHoles == damageRoll0Holes,
       recordChainedAttackState(
+        qState.rebuke,
         qDamageType,
         qSlotLevel,
         qTargeted,
@@ -310,17 +336,38 @@ module battleRuntimeChainedAttackSequenceMbt {
         0,
         0,
         false,
-        AwaitingFirstLeapTarget,
-    witnessNeedsHoles(targetChoice1Holes),
-  ),
+        if (canRebuke) AwaitingHellishRebuke else AwaitingFirstLeapTarget,
+        witnessNeedsHoles(if (canRebuke) Set(HellishRebukeDecision) else targetChoice1Holes),
+      ),
     }
   }
+
+  action resumeLeap(rebuke: RebukeState): bool = all {
+    protocolHoles == Set(HellishRebukeDecision),
+    qState' = {
+      ...qState,
+      rebuke: rebuke,
+      qScenarioOutcome: AwaitingFirstLeapTarget,
+      protocol: witnessNeedsHoles(targetChoice1Holes),
+    },
+  }
+
+  action doDeclineRebuke = resumeLeap(qState.rebuke)
+
+  // The caster fails the Dexterity save. The two d10s show 2 and 3.
+  action doCastRebuke = resumeLeap({
+    ...qState.rebuke,
+    casterHp: qState.rebuke.casterHp - (2 + 3),
+    reactionAvailable: false,
+    slotsLeft: qState.rebuke.slotsLeft - 1,
+  })
 
   action doChooseFirstLeapTarget = all {
     protocolHoles == targetChoice1Holes,
     qTargeted == Set(firstTarget),
     qLeapsUsed < qSlotLevel,
     recordChainedAttackState(
+      qState.rebuke,
       qDamageType,
       qSlotLevel,
       Set(firstTarget, secondTarget),
@@ -347,6 +394,7 @@ module battleRuntimeChainedAttackSequenceMbt {
   action doFirstLeapFindsNobody = all {
     protocolHoles == targetChoice1Holes,
     recordChainedAttackState(
+      qState.rebuke,
       qDamageType,
       qSlotLevel,
       qTargeted,
@@ -372,6 +420,7 @@ module battleRuntimeChainedAttackSequenceMbt {
   action doResolveStep1AttackHit = all {
     protocolHoles == attackRoll1Holes,
     recordChainedAttackState(
+      qState.rebuke,
       qDamageType,
       qSlotLevel,
       qTargeted,
@@ -398,6 +447,7 @@ module battleRuntimeChainedAttackSequenceMbt {
     qSlotLevel == 1,
     protocolHoles == damageRoll1Holes,
     recordChainedAttackState(
+      qState.rebuke,
       qDamageType,
       qSlotLevel,
       qTargeted,
@@ -424,6 +474,7 @@ module battleRuntimeChainedAttackSequenceMbt {
     qSlotLevel == 2,
     protocolHoles == damageRoll1Holes,
     recordChainedAttackState(
+      qState.rebuke,
       qDamageType,
       qSlotLevel,
       qTargeted,
@@ -444,6 +495,30 @@ module battleRuntimeChainedAttackSequenceMbt {
       AwaitingSecondLeapTarget,
     witnessNeedsHoles(targetChoice2Holes),
   ),
+  }
+
+  action declineRebukeStep = any {
+    doStartCast,
+    doChooseDamageType,
+    doChooseInitialTarget,
+    doResolveStep0AttackHit,
+    doResolveStep0DamageDuplicate,
+    doDeclineRebuke,
+    doChooseFirstLeapTarget,
+    doResolveStep1AttackHit,
+    doResolveStep1DuplicateDamageSlot1Limit,
+  }
+
+  action castRebukeStep = any {
+    doStartCast,
+    doChooseDamageType,
+    doChooseInitialTarget,
+    doResolveStep0AttackHit,
+    doResolveStep0DamageDuplicate,
+    doCastRebuke,
+    doChooseFirstLeapTarget,
+    doResolveStep1AttackHit,
+    doResolveStep1DuplicateDamageSlot1Limit,
   }
 
   action step = any {
