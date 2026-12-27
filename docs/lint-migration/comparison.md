@@ -24,7 +24,7 @@ The paired fixtures exercise floating Promise detection. The invalid fixture mus
 
 ## Runtime evidence
 
-The isolated experiment installed Oxlint 1.99.0 and oxlint-tsgolint 7.1.2000. The arm64 backend binary embeds source revision `545e1071bf41a1204741a4d0ebff9cf170c82a0d` and a development TypeScript/tsc module. Its package version alone does not prove the embedded compiler is TypeScript 7.1.2. Exact compiler provenance remains unverified.
+The isolated experiment installed Oxlint 1.99.0 and oxlint-tsgolint 7.1.2000. The arm64 backend binary embeds source revision `545e1071bf41a1204741a4d0ebff9cf170c82a0d` and a development TypeScript/tsc module. Its package version alone does not prove the embedded compiler is TypeScript 7.1.2. The [backend source tree](https://github.com/oxc-project/tsgolint/tree/545e1071bf41a1204741a4d0ebff9cf170c82a0d) pins its TypeScript submodule to `715a8bf8d11b6ffac48be74167ea8caefa09e7a7`. That revision declares [compiler version 7.1.2](https://github.com/microsoft/TypeScript/blob/715a8bf8d11b6ffac48be74167ea8caefa09e7a7/tsc/internal/core/version.go). This establishes source provenance beyond the package version. The backend has no supported version-reporting command, so a build-time version override has not been independently excluded.
 
 ## Limits
 
