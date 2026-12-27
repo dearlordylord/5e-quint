@@ -1,6 +1,7 @@
 import { isDeepStrictEqual as same } from "node:util";
 import { initialReactions, advanceReactions, assertReactions } from "./reaction-ledger.mjs";
 import { secondWindBinding, openResourceLedger, advanceResourceLedger, assertResourceLedger } from "./resource-ledger.mjs";
+import { initialDuration, advanceAcceptedDuration, assertDuration } from "./duration-ledger.mjs";
 
 const HOLE = "battle:unit-feature:self-bonus-action-healing:healing-roll";
 const freeze = Object.freeze;
@@ -70,7 +71,8 @@ function initialResource(roster, sheets, state, snapshot, opening) {
 
 export function initialAcceptedLedgers(roster, sheets, state, snapshot, admissions, opening) {
   return freeze({ reaction: initialReactions(roster, sheets, state, snapshot, admissions),
-    resource: initialResource(roster, sheets, state, snapshot, opening) });
+    resource: initialResource(roster, sheets, state, snapshot, opening),
+    duration: initialDuration(roster.map(({ id }) => id), state, opening?.snapshot) });
 }
 
 function advanceResource(resource, transition) {
@@ -108,10 +110,12 @@ function advanceResource(resource, transition) {
 }
 
 export function advanceAcceptedLedgers(value, transition) {
-  return freeze({ reaction: advanceReactions(value.reaction, transition), resource: advanceResource(value.resource, transition) });
+  return freeze({ reaction: advanceReactions(value.reaction, transition), resource: advanceResource(value.resource, transition),
+    duration: advanceAcceptedDuration(value.duration, transition) });
 }
 
 export function assertAcceptedLedgers(value) {
   assertReactions(value.reaction);
   if (value.resource.ledger) assertResourceLedger(value.resource.ledger);
+  assertDuration(value.duration);
 }

@@ -76,6 +76,7 @@ import type {
 
 import {
   classFeatureGrantChoiceHoles,
+  passiveGrantChoiceHoles,
   subclassChoiceHolesAtLevel,
   selectedFeatAbilityScoreIncreaseOptions,
   choiceOptionIdsFitHole,
@@ -4828,10 +4829,18 @@ function applyNewClassLevelChoices(input: {
     choices.push(selection);
     return Result.succeed(undefined);
   };
-  for (const hole of subclassHoles) {
-    const applied = applyHole(hole);
-    if (Result.isFailure(applied)) return Result.fail(applied.failure);
-  }
+  const applyHoles = (
+    holes: readonly ChoiceCreationHole[],
+  ): Result.Result<void, CharacterBuildAdvancementIssue> => {
+    for (const hole of holes) {
+      const applied = applyHole(hole);
+      if (Result.isFailure(applied)) return Result.fail(applied.failure);
+    }
+    return Result.succeed(undefined);
+  };
+  const appliedSubclassHoles = applyHoles(subclassHoles);
+  if (Result.isFailure(appliedSubclassHoles))
+    return Result.fail(appliedSubclassHoles.failure);
   const selectedFeatures =
     finalizedClassChoiceFeaturesForSupportedChoices(choices);
   const subclassGrants = [...input.build.features, ...selectedFeatures].flatMap(
@@ -4856,8 +4865,47 @@ function applyNewClassLevelChoices(input: {
   const ownedFeatures = new Set(
     characterBuildFeatureUnitIds(input.build, input.unitLibrary),
   );
-  const holes = [...input.classUnit.featureGrants, ...subclassGrants]
-    .filter((grant) => grant.level === nextLevel)
+  const featureGrants = [...input.classUnit.featureGrants, ...subclassGrants];
+  const currentGrants = featureGrants.filter(
+    (grant) => grant.level === nextLevel,
+  );
+  const earlierOwnedUnits = new Set(
+    featureGrants
+      .filter(
+        (grant) =>
+          grant.level < nextLevel &&
+          ownedFeatures.has(grant.unitId) &&
+          !currentGrants.some((current) => current.unitId === grant.unitId),
+      )
+      .map((grant) => grant.unitId),
+  );
+  const additionalExpertiseHoles: ChoiceCreationHole[] = [];
+  for (const unitId of earlierOwnedUnits) {
+    for (const grant of expertiseGrantsIncreasingAtLevel(
+      unitId,
+      input.unitLibrary,
+      classLevel,
+    )) {
+      const earnedHoles = passiveGrantChoiceHoles(
+        unitId,
+        grant,
+        input.unitLibrary,
+        {
+          classLevel: nextLevel,
+          classLevelBeforeRepeatingExpertiseGrant: classLevel,
+          ownedSkillProficiencies: proficiencies.success.skills,
+          ownedSkillExpertise: proficiencies.success.expertise,
+          excludedMagicInitiateSpellLists: [],
+        },
+      );
+      if (earnedHoles.length !== 1)
+        return invalid(
+          "Newly earned Expertise requires its full eligible choice count.",
+        );
+      additionalExpertiseHoles.push(...earnedHoles);
+    }
+  }
+  const holes = currentGrants
     .flatMap((grant) =>
       classFeatureGrantChoiceHoles(grant.unitId, input.unitLibrary, {
         classLevel: nextLevel,
@@ -4870,22 +4918,20 @@ function applyNewClassLevelChoices(input: {
         ownedToolProficiencies: proficiencies.success.tools,
       }),
     )
-    .filter((hole) => isLevelUpClassFeatureChoiceHole(hole, input.unitLibrary));
-  for (const hole of holes) {
-    const applied = applyHole(hole);
-    if (Result.isFailure(applied)) return Result.fail(applied.failure);
-  }
+    .filter((hole) => isLevelUpClassFeatureChoiceHole(hole, input.unitLibrary))
+    .concat(additionalExpertiseHoles);
+  const appliedFeatureHoles = applyHoles(holes);
+  if (Result.isFailure(appliedFeatureHoles))
+    return Result.fail(appliedFeatureHoles.failure);
   if (selected.size !== gains.length)
     return invalid(
-      "Gained choices must originate from a newly earned class or subclass grant.",
+      "Gained choices must originate from choices earned by this class level.",
     );
   const gainedProficiencies = gainedProficiencySubjects(
     choices,
     input.unitLibrary,
   );
-  if (Result.isFailure(gainedProficiencies))
-    return Result.fail(gainedProficiencies.failure);
-  return Result.succeed({
+  return Result.map(gainedProficiencies, (proficiencyChoices) => ({
     ...input.build,
     features: [
       ...input.build.features,
@@ -4894,9 +4940,33 @@ function applyNewClassLevelChoices(input: {
     ],
     proficiencyChoices: [
       ...input.build.proficiencyChoices,
-      ...gainedProficiencies.success,
+      ...proficiencyChoices,
     ],
-  });
+  }));
+}
+
+function expertiseGrantsIncreasingAtLevel(
+  featureUnitId: UnitRecord["id"],
+  unitLibrary: UnitCatalog,
+  previousClassLevel: number,
+): readonly Extract<EffectAtom, { readonly kind: "grant_expertise" }>[] {
+  const unit = unitLibrary.getUnit(featureUnitId);
+  if (Option.isNone(unit)) return [];
+  const projection = projectCharacterCreationFeature(unit.value);
+  if (
+    projection.tag !== "readable" ||
+    projection.value.kind !== "class_feature" ||
+    projection.value.facts.mechanics.family !== "passive"
+  )
+    return [];
+  return projection.value.facts.mechanics.grants.filter(
+    (
+      grant,
+    ): grant is Extract<EffectAtom, { readonly kind: "grant_expertise" }> =>
+      grant.kind === "grant_expertise" &&
+      classLevelChoiceCountAtLevel(grant.choiceCount, previousClassLevel + 1) >
+        classLevelChoiceCountAtLevel(grant.choiceCount, previousClassLevel),
+  );
 }
 
 function isLevelUpClassFeatureChoiceHole(
