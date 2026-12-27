@@ -159,6 +159,12 @@ The waiting call also needs the right facts. Shield exposed the error in keeping
 
 Runtime must still check that the saved question belongs to this invocation. Two Rays can ask for identical dice. Even matching damage and final HP would hide an answer delivered to the wrong Ray. The experiment reconstructed a plausible question by skipping independent checks on saved layers. Keep those checks when changing how Runtime obtains the expected question.
 
+### Which world does a reconstructed call read?
+
+A test procedure read AC, let the target cast Shield, then read AC again. Both live and restored execution initially returned 15 twice. Restarting the procedure with the latest state had changed the value a local variable held before the response. The ordinary attack still missed, so comparing the final outcome alone hid the error.
+
+The [experiment](migration.md#phase-1-procedure-review) recovered 10 then 15 by reading the original attack state until the response returned and the current state afterward. That fix covers one window. More generally, a reconstructed read must see the world at the point in play when the procedure made it. A rule should be able to keep the first value and ask for the second without teaching Runtime which locals to save.
+
 ## Why does the engine reject an answer to its own question?
 
 A creature fails its [Wisdom saving throw][rule-saving-throw] against [Command: Flee][rule-command]. It must spend its next turn moving away from the caster by the fastest available means. The table decides how the creature flees and moves it.
