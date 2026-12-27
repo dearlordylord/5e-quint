@@ -88,8 +88,11 @@ import {
   combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
   removeConditionEffectFromTarget,
 } from "../spell-condition-effects-helpers.ts";
-import { isConditionActiveEffectEndingBy } from "../../active-effect/condition-ledger.ts";
-import type { ConditionActiveEffectEndingBy } from "../../active-effect/types.ts";
+import {
+  givesCondition,
+  isConditionEndedByCastersSide,
+  type ConditionEndedByCastersSide,
+} from "../../active-effect/condition-ledger.ts";
 import { creatureRetainedSpellProcedureExecution } from "../../creature-spell-procedure.ts";
 import type { BattleSpellEffectLevel } from "../spells-effective-level.ts";
 import type { SpellFillSet } from "../spells-resolve-fill-set.ts";
@@ -969,8 +972,7 @@ type SpellEndTargetStateEffect = Extract<
 >;
 
 /** A charm that also ends when its caster or an ally of the caster does damage. */
-type SpellCharmEffect = BattleActiveEffect &
-  ConditionActiveEffectEndingBy<"escape">;
+type SpellCharmEffect = BattleActiveEffect & ConditionEndedByCastersSide;
 
 type BattleTrackedOngoingSpellOccurrence =
   | {
@@ -1655,8 +1657,7 @@ function isSpellCharmEffect(
   effect: BattleActiveEffect,
 ): effect is SpellCharmEffect {
   return (
-    isConditionActiveEffectEndingBy(effect, "escape") &&
-    effect.end.escape.kind === "targetDamagedByCasterOrAlly"
+    isConditionEndedByCastersSide(effect) && givesCondition(effect, "charmed")
   );
 }
 

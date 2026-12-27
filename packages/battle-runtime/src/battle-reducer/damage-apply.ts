@@ -43,6 +43,7 @@ import type {
 import {
   isConditionActiveEffect,
   isConditionActiveEffectEndingBy,
+  isConditionEndedByCastersSide,
 } from "../active-effect/condition-ledger.ts";
 import type {
   StatBlockAttackLimit,
@@ -1700,8 +1701,7 @@ export function removeSpellConditionEffectsFromTargetDamagedByCasterOrAlly(
   }
   const endedByCastersSide = target.activeEffects.filter(
     (effect): effect is ConditionActiveEffect =>
-      isConditionActiveEffectEndingBy(effect, "escape") &&
-      effect.end.escape.kind === "targetDamagedByCasterOrAlly" &&
+      isConditionEndedByCastersSide(effect) &&
       (damageSourceId === effect.sourceCombatantId ||
         relationshipDecisions.some(
           (decision) =>

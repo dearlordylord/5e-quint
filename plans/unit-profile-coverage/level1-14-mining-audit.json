@@ -44526,7 +44526,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, and Death Ward damage-to-zero protection. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -45673,7 +45673,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, and Death Ward damage-to-zero protection. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -46545,7 +46545,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, and Death Ward damage-to-zero protection. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -47201,7 +47201,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, and Death Ward damage-to-zero protection. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -47531,7 +47531,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, and Death Ward damage-to-zero protection. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -48293,7 +48293,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, and Death Ward damage-to-zero protection. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -49271,7 +49271,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, and Death Ward damage-to-zero protection. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -50092,7 +50092,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, and Death Ward damage-to-zero protection. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -67901,7 +67901,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "broader ongoing Spell Effect occurrence model; table spatial witness and magical-effect identity owner",
-          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, and Death Ward damage-to-zero protection. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
+          "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, Death Ward damage-to-zero protection, and the charms of Charm Person, Charm Monster and Suggestion. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model.; The battle runtime consumes typed target-within-range facts supplied by the table boundary; it does not infer map geometry or choose table-visible magical-effect identities automatically.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },

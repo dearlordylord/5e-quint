@@ -1190,6 +1190,8 @@ const BEAST_DOMINATION_DURATION_TIERS = [
   { atSlot: 6, amount: 60 },
   { atSlot: 7, amount: 480 },
 ] as const;
+// spells.md "Suggestion": "Level 2 Enchantment", "Range: 30 feet" and
+// "Duration: Concentration, up to 8 hours".
 const SUGGESTED_ACTIVITY_SPELL_LEVEL = 2;
 const SUGGESTED_ACTIVITY_RANGE_FEET = 30;
 const SUGGESTED_ACTIVITY_DURATION_HOURS = 8;

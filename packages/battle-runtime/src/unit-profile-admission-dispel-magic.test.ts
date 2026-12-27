@@ -82,6 +82,7 @@ import {
 } from "./index.ts";
 import {
   antimagicFieldUnitId,
+  charmMonsterUnitId,
   charmPersonUnitId,
   continualFlameUnitId,
   dispelMagicUnitId,
@@ -2205,31 +2206,63 @@ describe("SRD Dispel Magic ongoing spell ending admission", () => {
     },
   );
 
-  test("Dispel Magic ends Charm Person on the creature it is aimed at only", () => {
-    const { state, act } = charmedThenDispelling({
+  // A level 3 slot ends the level 2 Charm Person, and needs a check of "DC 10 plus
+  // that spell's level" for the level 5 Charm Monster.
+  test.each([
+    {
+      spell: "Charm Person",
       charmId: charmPersonUnitId,
       slotLevel: 2,
-      targetIds: [spellTargetId, charmedOnlookerId],
-    });
-    const dispelled = requireResolved(
-      resolveBattleSubject({
-        state,
-        subject: act.subject,
-        fills: [
-          ongoingSpellTargetFill({
-            hole: requireHole(act.initialHoles, "ongoingSpellTargetChoice"),
-            target: { kind: "combatant", combatantId: spellTargetId },
-          }),
-        ],
-      }),
-    ).state;
-    expect(
-      requireCombatant(dispelled, spellTargetId).activeEffects,
-    ).toHaveLength(0);
-    expect(
-      requireCombatant(dispelled, charmedOnlookerId).activeEffects,
-    ).toHaveLength(1);
-  });
+      dc: null,
+    },
+    {
+      spell: "Charm Monster",
+      charmId: charmMonsterUnitId,
+      slotLevel: 5,
+      dc: 15,
+    },
+  ] as const)(
+    "Dispel Magic ends $spell on the creature it is aimed at only",
+    ({ charmId, slotLevel, dc }) => {
+      const { state, act } = charmedThenDispelling({
+        charmId,
+        slotLevel,
+        targetIds: [spellTargetId, charmedOnlookerId],
+      });
+      const dispel = (...fills: readonly BattleFill[]) =>
+        resolveBattleSubject({
+          state,
+          subject: act.subject,
+          fills: [
+            ongoingSpellTargetFill({
+              hole: requireHole(act.initialHoles, "ongoingSpellTargetChoice"),
+              target: { kind: "combatant", combatantId: spellTargetId },
+            }),
+            ...fills,
+          ],
+        });
+      const expectCharms = (
+        result: ReturnType<typeof resolveBattleSubject>,
+        expected: { readonly target: number; readonly onlooker: number },
+      ) => {
+        const { state: after } = requireResolved(result);
+        expect({
+          target: requireCombatant(after, spellTargetId).activeEffects.length,
+          onlooker: requireCombatant(after, charmedOnlookerId).activeEffects
+            .length,
+        }).toEqual(expected);
+      };
+      if (dc === null) {
+        expectCharms(dispel(), { target: 0, onlooker: 1 });
+        return;
+      }
+      const check = requireResultHole(dispel(), "spellcastingAbilityCheck");
+      expect(check).toMatchObject({ dc });
+      const checks = (total: number) => dispel(abilityCheckFill(check, total));
+      expectCharms(checks(dc - 1), { target: 1, onlooker: 1 });
+      expectCharms(checks(dc), { target: 0, onlooker: 1 });
+    },
+  );
 
   test("higher-level tracked Spiritual Weapon occurrences use the Dispel Magic ability-check gate", () => {
     const { state, effect } = stateWithBoundSpiritualWeaponEffect(4);

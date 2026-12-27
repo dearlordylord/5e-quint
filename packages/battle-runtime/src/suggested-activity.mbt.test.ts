@@ -1,6 +1,9 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.SUGGESTED_ACTIVITY
-// RAW trace: .references/srd-5.2.1/spells.md, "Suggestion". The caster speaks to
-// one creature, and a goblin that acts last may be the caster's ally. The model
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.DISPEL_MAGIC_ONGOING_SPELL_ENDING
+// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-ongoing-spell-ending
+// RAW trace: .references/srd-5.2.1/spells.md, "Suggestion" and "Dispel Magic". The
+// caster speaks to one creature, and may cast Dispel Magic on it or on the spell; a
+// goblin that acts last may be the caster's ally. The model
 // says who can be addressed and when the spell ends; the driver plays each step
 // through the acts that the battle offers.
 import { canSpendAction } from "@dnd/shared-algebras/action-economy-algebra";
@@ -39,6 +42,7 @@ import {
   type BattleHole,
 } from "./index.ts";
 import {
+  dispelMagicUnitId,
   rayOfFrostUnitId,
   spellCasterId,
   spellTargetId,
@@ -63,18 +67,17 @@ import {
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
 const TARGET_HIT_POINTS = 100;
+const DISPEL_SLOT_LEVEL = 3;
 const COMPLETED = "completeSuggestedActivity";
 const goblinId = combatantId("suggested-activity-goblin");
 /** In Initiative order: the model names a creature by its place in it. */
 const CREATURES = [spellCasterId, spellTargetId, goblinId] as const;
 
 const driverSchema = {
-  init: {},
-  doCast: {
-    seen: mbtPickSchemas.bool,
-    understands: mbtPickSchemas.bool,
-    saveSucceeds: mbtPickSchemas.bool,
-  },
+  init: { persuadedAtLevel: mbtPickSchemas.int },
+  doCast: { spellLevel: mbtPickSchemas.int, saveSucceeds: mbtPickSchemas.bool },
+  doCastInVain: { seen: mbtPickSchemas.bool },
+  doDispel: { atCreature: mbtPickSchemas.bool, checkTotal: mbtPickSchemas.int },
   doStrike: { hits: mbtPickSchemas.bool, asAlly: mbtPickSchemas.bool },
   doReportActivity: {},
   doEndConcentration: {},
@@ -85,11 +88,15 @@ const openingPlay = (): BattlePlay =>
   openedPlay(
     spellBattle({
       cantrips: [spellRecord(rayOfFrostUnitId)],
-      preparedSpells: [spellRecord(suggestionUnitId)],
+      preparedSpells: [
+        spellRecord(suggestionUnitId),
+        spellRecord(dispelMagicUnitId),
+      ],
       // More than a caster can use in the steps of one trace.
       spellSlots: [
-        { spellLevel: 2, count: 3 },
-        { spellLevel: 3, count: 3 },
+        { spellLevel: 2, count: 5 },
+        { spellLevel: DISPEL_SLOT_LEVEL, count: 5 },
+        { spellLevel: 5, count: 5 },
       ],
       targetHp: TARGET_HIT_POINTS,
       targetMaxHp: TARGET_HIT_POINTS,
@@ -109,26 +116,58 @@ function required(act: AvailableBattleAct | undefined): AvailableBattleAct {
   return act;
 }
 
-type Addressee = { readonly seen: boolean; readonly understands: boolean };
+const castAct = (
+  { session }: BattlePlay,
+  spellId: string,
+  slotLevel: number,
+): AvailableBattleAct => spellAct({ session, spellId, slotLevel });
 
-/** What the table says about the creature, which the battle may refuse. */
-function addressedFill(
-  hole: BattleHole,
-  { seen, understands }: Addressee,
-): BattleFill {
-  const said = spellTargetListFill(
+/** Everything the table can say about the creature that the caster addresses. */
+const addressedFill = (hole: BattleHole) =>
+  spellTargetListFill(
     requireHole([hole], "spellTargetList"),
     spellCasterId,
     suggestionUnitId,
     [spellTargetId],
   );
-  return {
-    ...said,
-    spatialFacts: said.spatialFacts.filter(
-      ({ kind }) =>
-        (seen || kind !== "spellTarget") &&
-        (understands || kind !== "spellTargetHearsAndUnderstandsCaster"),
+
+const turnEnded = (play: BattlePlay): BattlePlay =>
+  begun(play, required(commandAct(play, "endTurn")));
+
+/** Suggestion at this level, on a creature that saves against it or doesn't. */
+function suggested(
+  play: BattlePlay,
+  spellLevel: number,
+  succeeded: boolean,
+): BattlePlay {
+  const asked = begun(play, castAct(play, suggestionUnitId, spellLevel));
+  const addressed = answered(asked, addressedFill(onlyHole(asked)));
+  return answered(
+    addressed,
+    savingThrowOutcomeFill(
+      requireHole([onlyHole(addressed)], "savingThrowOutcome"),
+      [{ targetId: spellTargetId, succeeded, withoutRoll: true }],
     ),
+  );
+}
+
+/** Dispel Magic's target: the Charmed creature, or the spell on it. */
+function dispelledFill(hole: BattleHole, atCreature: boolean): BattleFill {
+  const { holeId, choices, targetSpatialFactRequest } = requireHole(
+    [hole],
+    "ongoingSpellTargetChoice",
+  );
+  const value = choices.find((choice) =>
+    atCreature
+      ? choice.kind === "combatant" && choice.combatantId === spellTargetId
+      : choice.kind === "magicalEffect",
+  );
+  if (value === undefined) throw new Error("Expected the target on offer.");
+  return {
+    kind: "ongoingSpellTargetChoice",
+    holeId,
+    value,
+    spatialFacts: [{ ...targetSpatialFactRequest, target: value }],
   };
 }
 
@@ -164,39 +203,61 @@ const createSuggestedActivityDriver = () =>
   defineDriver(driverSchema, () => {
     let play = openingPlay();
     let refused = false;
+    let checkDc = 0;
     const plays = (next: BattlePlay) => {
       play = next;
       refused = false;
+      checkDc = 0;
     };
     return {
-      init: () => plays(openingPlay()),
-      doCast: ({ saveSucceeds, ...addressee }) => {
-        const asked = begun(
-          play,
-          spellAct({ session: play.session, spellId: suggestionUnitId }),
-        );
-        const said = tryAnswer(
-          asked,
-          addressedFill(onlyHole(asked), addressee),
-        );
+      init: ({ persuadedAtLevel }) => {
+        const opening = openingPlay();
         plays(
-          said.tag === "refused"
-            ? cancelled(said.play)
-            : answered(
-                said.play,
-                savingThrowOutcomeFill(
-                  requireHole([onlyHole(said.play)], "savingThrowOutcome"),
-                  [
-                    {
-                      targetId: spellTargetId,
-                      succeeded: saveSucceeds,
-                      withoutRoll: true,
-                    },
-                  ],
-                ),
+          persuadedAtLevel === 0
+            ? opening
+            : CREATURES.reduce(
+                turnEnded,
+                suggested(opening, persuadedAtLevel, false),
               ),
         );
-        refused = said.tag === "refused";
+      },
+      doCast: ({ spellLevel, saveSucceeds }) =>
+        plays(suggested(play, spellLevel, saveSucceeds)),
+      doCastInVain: ({ seen }) => {
+        const asked = begun(play, castAct(play, suggestionUnitId, 2));
+        const said = addressedFill(onlyHole(asked));
+        const unsaid = seen
+          ? "spellTargetHearsAndUnderstandsCaster"
+          : "spellTarget";
+        const refusal = tryAnswer(asked, {
+          ...said,
+          spatialFacts: said.spatialFacts.filter(({ kind }) => kind !== unsaid),
+        });
+        plays(cancelled(refusal.play));
+        refused = refusal.tag === "refused";
+      },
+      doDispel: ({ atCreature, checkTotal }) => {
+        const asked = begun(
+          play,
+          castAct(play, dispelMagicUnitId, DISPEL_SLOT_LEVEL),
+        );
+        const aimed = answered(
+          asked,
+          dispelledFill(onlyHole(asked), atCreature),
+        );
+        if (aimed.pending === null) return plays(aimed);
+        const check = requireHole(
+          [onlyHole(aimed)],
+          "spellcastingAbilityCheck",
+        );
+        plays(
+          answered(aimed, {
+            kind: "abilityCheck",
+            holeId: check.holeId,
+            value: { total: checkTotal },
+          }),
+        );
+        checkDc = check.dc;
       },
       doStrike: (strike) => {
         const attackerId = currentActorId(play.session.state);
@@ -214,20 +275,22 @@ const createSuggestedActivityDriver = () =>
         plays(begun(play, required(commandAct(play, COMPLETED)))),
       doEndConcentration: () =>
         plays(begun(play, required(commandAct(play, "endConcentration")))),
-      doEndTurn: () =>
-        plays(begun(play, required(commandAct(play, "endTurn")))),
-      getState: () => projection(play, refused),
+      doEndTurn: () => plays(turnEnded(play)),
+      getState: () => projection(play, { refused, checkDc }),
     };
   });
 
-function projection(play: BattlePlay, refused: boolean) {
+function projection(
+  play: BattlePlay,
+  step: { readonly refused: boolean; readonly checkDc: number },
+) {
   const { state } = play.session;
   const target = requireCombatant(state, spellTargetId);
   return {
     turnOf: CREATURES.indexOf(currentActorId(state)),
     acted: !canSpendAction(state.currentTurnResources, "magic"),
     damageTaken: TARGET_HIT_POINTS - Number(target.hp),
-    refused,
+    ...step,
     charmed: optionalCombatantConditions(target)?.charmed === true,
     offersReport: commandAct(play, COMPLETED) !== undefined,
     concentrates: requireCombatant(state, spellCasterId).concentration !== null,
@@ -242,6 +305,7 @@ function normalizeQuintState(raw: unknown): ReturnType<typeof projection> {
     acted: booleanField(state, "qActed"),
     damageTaken: numberFromQuintInt(state["qDamageTaken"], "qDamageTaken"),
     refused: booleanField(state, "qRefused"),
+    checkDc: numberFromQuintInt(state["qCheckDc"], "qCheckDc"),
     charmed,
     offersReport: charmed,
     concentrates: booleanField(state, "qConcentrates"),
@@ -260,7 +324,7 @@ it(
       step: "step",
       driver: createSuggestedActivityDriver(),
       maxSteps: 14,
-      stateCheck: stateCheck(normalizeQuintState, (runtime, quint) => {
+      stateCheck: stateCheck(normalizeQuintState, (quint, runtime) => {
         expect(runtime).toEqual(quint);
         return true;
       }),

@@ -17,6 +17,8 @@ import {
 } from "./index.ts";
 import { describe, expect, test } from "vitest";
 import {
+  charmPersonUnitId,
+  commandUnitId,
   spellCasterId,
   spellTargetId,
   suggestionUnitId,
@@ -149,6 +151,17 @@ const offeredCompletions = (state: BattleState) =>
 
 const completionTexts = (state: BattleState) =>
   completionActs(state).map(({ text }) => text);
+
+/** The table's report is on offer in this battle, and it ends the spell. */
+function expectReportEndsIt(state: BattleState): void {
+  const [subject] = offeredCompletions(state);
+  if (subject === undefined) throw new Error("Expected a completion act.");
+  const done = requireResolved(
+    resolveBattleSubject({ state, subject, fills: [] }),
+  );
+  expect(isCharmed(done)).toBe(false);
+  expect(concentration(done)).toBeNull();
+}
 
 /** The goblin's Scimitar hits the persuaded creature on the goblin's turn. */
 function goblinStrikes(charmed: BattleState, goblinIsAlly: boolean) {
@@ -344,6 +357,145 @@ describe("Suggestion", () => {
         resolveBattleSubject({ state: done, subject, fills: [] }),
       ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
     }
+  });
+
+  test("the report takes no answers", () => {
+    const session = suggestionBattle();
+    const state = persuadedCreature(session);
+    const [subject] = offeredCompletions(state);
+    if (subject === undefined) throw new Error("Expected a completion act.");
+    const answer = suggestTo(suggestionAct(session).targets);
+    expect(
+      resolveBattleSubject({ state, subject, fills: [answer] }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message: "A completed suggested activity accepts no fills.",
+    });
+  });
+
+  test("the table can report it on the turn of a creature that Command halts", () => {
+    const session = suggestionBattle({
+      preparedSpells: [
+        spellRecord(suggestionUnitId),
+        spellRecord(commandUnitId),
+      ],
+      spellSlots: [
+        { spellLevel: 1, count: 1 },
+        { spellLevel: 2, count: 1 },
+      ],
+    });
+    const charmed = requireResolved(
+      endTurn({
+        state: atTurnOf(persuadedCreature(session), goblinId),
+        actorId: goblinId,
+      }),
+    );
+    const command = spellAct({
+      session: battleRuntimeSessionForTest({ ...session, state: charmed }),
+      spellId: commandUnitId,
+      slotLevel: 1,
+    });
+    const halts = (...fills: readonly BattleFill[]) =>
+      resolveBattleSubject({
+        state: charmed,
+        subject: command.subject,
+        fills: [
+          spellTargetListFill(
+            requireHole(command.initialHoles, "spellTargetList"),
+            spellCasterId,
+            commandUnitId,
+            [spellTargetId],
+          ),
+          {
+            kind: "compelledBehaviorOptionChoice",
+            holeId: requireHole(
+              command.initialHoles,
+              "compelledBehaviorOptionChoice",
+            ).holeId,
+            value: "halt",
+          },
+          ...fills,
+        ],
+      });
+    const halted = atTurnOf(
+      requireResolved(
+        halts(
+          savingThrowOutcomeFill(
+            requireResultHole(halts(), "savingThrowOutcome"),
+            [{ targetId: spellTargetId, succeeded: false, withoutRoll: true }],
+          ),
+        ),
+      ),
+      spellTargetId,
+    );
+    expect(halted.currentTurnResources.compelledHalt).toBeDefined();
+    expectReportEndsIt(halted);
+  });
+
+  test("the table can report it on the turn of a creature that is on another plane", () => {
+    const state = atTurnOf(persuadedCreature(), goblinId);
+    expectReportEndsIt({
+      ...state,
+      combatants: new Map(state.combatants).set(goblinId, {
+        ...requireCombatant(state, goblinId),
+        onAnotherPlane: true,
+      }),
+    });
+  });
+
+  // spells.md "Charm Person" has no activity to complete: the charm lasts "until
+  // the spell ends or until you or your allies damage it".
+  test("a creature charmed by Charm Person has no activity to complete", () => {
+    const session = suggestionBattle({
+      preparedSpells: [spellRecord(charmPersonUnitId)],
+      spellSlots: [{ spellLevel: 1, count: 1 }],
+    });
+    const cast = spellAct({ session, spellId: charmPersonUnitId });
+    const charms = (...fills: readonly BattleFill[]) =>
+      resolveBattleSubject({
+        state: session.state,
+        subject: cast.subject,
+        fills: [
+          spellTargetListFill(
+            requireHole(cast.initialHoles, "spellTargetList"),
+            spellCasterId,
+            charmPersonUnitId,
+            [spellTargetId],
+          ),
+          ...fills,
+        ],
+      });
+    const state = requireResolved(
+      charms(
+        savingThrowOutcomeFill(
+          requireResultHole(charms(), "savingThrowOutcome"),
+          [{ targetId: spellTargetId, succeeded: false, withoutRoll: true }],
+        ),
+      ),
+    );
+    expect(isCharmed(state)).toBe(true);
+    expect(offeredCompletions(state)).toEqual([]);
+
+    const [charm] = requireCombatant(state, spellTargetId).activeEffects;
+    if (charm === undefined) throw new Error("Expected the charm.");
+    expect(
+      resolveBattleSubject({
+        state,
+        subject: {
+          tag: "runtimeCommand",
+          actorId: spellCasterId,
+          command: "completeSuggestedActivity",
+          effectRef: charm.effectRef,
+          targetId: spellTargetId,
+        },
+        fills: [],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "staleSubject",
+      message: "The creature no longer pursues that suggestion.",
+    });
   });
 
   test("the charm ends when the caster stops concentrating", () => {

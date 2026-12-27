@@ -2087,7 +2087,10 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
       targetId: spellTargetId,
       sourceProcedureRef,
     };
-    expect(release([]).tag).not.toBe("needsHoles");
+    expect(release([])).toMatchObject({
+      tag: "invalidWitness",
+      message: "The spell's target must hear and understand the caster.",
+    });
     const save = requireReleaseHole(
       expectNeedsReleaseHoles(release([], hears)),
       "savingThrowOutcome",

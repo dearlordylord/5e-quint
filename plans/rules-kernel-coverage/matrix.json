@@ -1254,13 +1254,20 @@
           "ownerPath": "packages/battle-runtime/src/dispel-magic-ongoing-spell-ending.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-dispel-magic-ongoing-spell-ending.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/suggested-activity.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-suggested-activity.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": ["spell.invocation-ongoing-spell-ending"],
       "qntOwners": [
         "packages/battle-runtime/battle-runtime-ongoing-spell-dispel.qnt",
         "packages/battle-runtime/battle-runtime-light-emitters.qnt",
-        "packages/battle-runtime/battle-runtime-object-contact-damage.qnt"
+        "packages/battle-runtime/battle-runtime-object-contact-damage.qnt",
+        "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -19501,8 +19508,11 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Models one casting on one creature: whom the caster can address, the save against the cast, and how the spell and the caster's Concentration end: damage from the caster's side, the completed activity, or time.",
-      "obligationIds": ["BATTLE.SPELL.SUGGESTED_ACTIVITY"],
+      "evidence": "Models one casting on one creature: whom the caster can address, the save against the cast, and how the spell and the caster's Concentration end: damage from the caster's side, the completed activity, Dispel Magic, or time.",
+      "obligationIds": [
+        "BATTLE.SPELL.DISPEL_MAGIC_ONGOING_SPELL_ENDING",
+        "BATTLE.SPELL.SUGGESTED_ACTIVITY"
+      ],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt",
       "role": "semantic-core"
     },
@@ -25124,7 +25134,8 @@
       "semanticCore": [
         "packages/battle-runtime/battle-runtime-ongoing-spell-dispel.qnt",
         "packages/battle-runtime/battle-runtime-light-emitters.qnt",
-        "packages/battle-runtime/battle-runtime-object-contact-damage.qnt"
+        "packages/battle-runtime/battle-runtime-object-contact-damage.qnt",
+        "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt"
       ],
       "status": "generation-subset-clean"
     },

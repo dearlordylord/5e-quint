@@ -4,7 +4,7 @@
 // suggestion and how the creature pursues it stay with the table, so the table
 // reports the completion: "if the suggested activity can be completed in a shorter
 // time, the spell ends for the target upon completing it" (SRD 5.2.1 "Suggestion").
-import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
+import { isConditionEndedByCastersSide } from "../active-effect/condition-ledger.ts";
 import type { ConditionActiveEffect } from "../active-effect/types.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import type {
@@ -82,8 +82,7 @@ function endsWithSuggestedActivity(
   effect: BattleActiveEffect,
 ): effect is ConditionActiveEffect {
   return (
-    isConditionActiveEffectEndingBy(effect, "escape") &&
-    effect.end.escape.kind === "targetDamagedByCasterOrAlly" &&
+    isConditionEndedByCastersSide(effect) &&
     effect.end.escape.alsoEndsWhen === "suggestedActivityCompleted"
   );
 }

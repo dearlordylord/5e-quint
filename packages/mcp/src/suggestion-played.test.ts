@@ -34,7 +34,7 @@ import {
   reactionIsAvailable,
 } from "./damage-reaction-table.test-support.ts";
 import { castsSpell } from "./impossible-spell-battle.test-support.ts";
-import { castsAtOnly } from "./spell-target-answers.test-support.ts";
+import { castsAtOnly, dispelsOn } from "./spell-target-answers.test-support.ts";
 import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
 const SORCERER: CharacterWishes = {
@@ -100,6 +100,9 @@ const HearingHoleSchema = Schema.Struct({
   }),
 });
 
+const hearingAsked = (hole: Json): Json =>
+  Schema.decodeUnknownSync(HearingHoleSchema)(hole).targetHearingFactRequest;
+
 /** The caster speaks to the Ogre, which hears and understands it or doesn't. */
 const suggestsToOgre =
   (understands = true): Answer =>
@@ -162,10 +165,7 @@ async function withdrawsCast(table: Table): Promise<void> {
   const { json } = await table.call("read_battle_state", {});
   const { actionCancellation: guidance } =
     Schema.decodeUnknownSync(CancellationSchema)(json).operation.result;
-  if (guidance.kind === "unavailable") {
-    expect(guidance.reason).toBe("noPendingTransaction");
-    return;
-  }
+  if (guidance.kind === "unavailable") throw new Error(guidance.reason);
   const { refused, text } = await table.call(guidance.tool, guidance.arguments);
   expect(refused, text).toBe(false);
 }
@@ -193,27 +193,12 @@ const savesAgainstIt = says("savingThrowOutcome", {
   ],
 });
 
-const DispelHoleSchema = Schema.Struct({
-  kind: Schema.Literal("ongoingSpellTargetChoice"),
-  targetSpatialFactRequest: JsonSchema,
-  choices: Schema.Array(
-    Schema.StructWithRest(Schema.Struct({ kind: Schema.String }), [JsonSchema]),
-  ),
-});
-
-/** Dispel Magic aimed at the Ogre, or at the spell on it, within its range. */
-const dispels =
-  (kind: string): Answer =>
-  (hole) => {
-    if (!Schema.is(DispelHoleSchema)(hole)) return undefined;
-    const target = hole.choices.find(
-      (choice) => choice.kind === kind && (choice.combatantId ?? OGRE) === OGRE,
-    );
-    return {
-      value: target,
-      spatialFacts: [{ ...hole.targetSpatialFactRequest, target }],
-    };
-  };
+/** The second Spell Slot level that the caster can use for the spell. */
+const secondActOf = (spell: string) => {
+  let seen = 0;
+  return (act: { readonly summary: string }) =>
+    castsSpell(spell)(act) && ++seen === 2;
+};
 
 async function endTurns(table: Table, count: number): Promise<void> {
   for (let ended = 0; ended < count; ended += 1) await table.endTurn();
@@ -280,13 +265,18 @@ describe.each(SURFACES)("Suggestion on the %s surface", (surface) => {
           hole.kind === "spellTargetList"
             ? { ...suggestsToOgre()(hole), value: { targetIds } }
             : undefined;
-      await expect(
-        table.act(castsSpell("Suggestion"), [
-          noting(questions),
-          namesTargets(),
-        ]),
-      ).rejects.toThrow("Spell must target at least 1 creature.");
-      const targets = asked(questions, "spellTargetList");
+      const namesNobody = async (
+        casting: Parameters<Table["act"]>[0],
+      ): Promise<Json> => {
+        questions.length = 0;
+        await expect(
+          table.act(casting, [noting(questions), namesTargets()]),
+        ).rejects.toThrow("Spell must target at least 1 creature.");
+        return asked(questions, "spellTargetList");
+      };
+      const withLevelThreeSlot = await namesNobody(secondActOf("Suggestion"));
+      await withdrawsCast(table);
+      const targets = await namesNobody(castsSpell("Suggestion"));
       const right = { ...suggestsToOgre()(targets) };
       const outOfRange =
         "Spell targets must be combatants within the selected spell's supported range.";
@@ -301,6 +291,25 @@ describe.each(SURFACES)("Suggestion on the %s surface", (surface) => {
       ] as const)
         await expect(answers(targets, { ...right, ...fill })).rejects.toThrow(
           message,
+        );
+      // The Ogre is in sight and range, and the hearing fact is about something else.
+      const { spatialFacts: seen } = { ...castsAtOnly(OGRE)(targets) };
+      for (const wrong of [
+        { targetId: SECOND_OGRE },
+        { targetId: OGRE, casterId: SECOND_OGRE },
+        { ...hearingAsked(withLevelThreeSlot), targetId: OGRE },
+      ])
+        await expect(
+          answers(targets, {
+            ...right,
+            spatialFacts: [
+              ...Schema.decodeUnknownSync(Schema.Array(JsonSchema))(seen),
+              // refused-fact: it answers for another creature, caster or casting.
+              { ...hearingAsked(targets), ...wrong },
+            ],
+          }),
+        ).rejects.toThrow(
+          "The spell's target must hear and understand the caster.",
         );
       await withdrawsCast(table);
       expect(await ogreIsCharmed(table)).toBe(false);
@@ -401,11 +410,11 @@ describe.each(SURFACES)("Suggestion on the %s surface", (surface) => {
   it.each([
     { named: "the Ogre", kind: "combatant" },
     { named: "the spell on it", kind: "magicalEffect" },
-  ])("ends when Dispel Magic is cast on $named", ({ kind }) =>
+  ] as const)("ends when Dispel Magic is cast on $named", ({ kind }) =>
     plays(surface, async (table) => {
       await persuadesOgre(table);
       await endTurns(table, 3);
-      await table.act(castsSpell("Dispel Magic"), [dispels(kind)]);
+      await table.act(castsSpell("Dispel Magic"), [dispelsOn(OGRE, kind)]);
       expect(await ogreIsCharmed(table)).toBe(false);
       expect(await offers(table, ACTIVITY_COMPLETED)).toBe(false);
       expect(await offers(table, CONCENTRATING)).toBe(false);

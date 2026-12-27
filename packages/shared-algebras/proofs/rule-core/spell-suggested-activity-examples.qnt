@@ -37,6 +37,13 @@ module spellSuggestedActivityExamples {
     assert(afterActivity(pursuing, false) == pursuing),
   }
 
+  run test_dispel_magic_ends_it_with_the_slot_or_with_a_check = all {
+    assert(afterDispel(pursuing, 2, 3, 1) == Free),
+    assert(afterDispel(pursuing, 5, 3, 14) == pursuing),
+    assert(afterDispel(pursuing, 5, 3, 15) == Free),
+    assert(afterDispel(pursuing, 5, 5, 1) == Free),
+  }
+
   run test_the_spell_ends_with_its_time = all {
     assert(isCharmed(afterMinutes(pursuing, 479))),
     assert(afterMinutes(pursuing, 480) == Free),

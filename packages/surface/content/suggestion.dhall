@@ -2,6 +2,9 @@
 --
 -- RAW clauses (Spells/Descriptions-S-Z#Suggestion, punctuation normalized to
 -- ASCII):
+--   "Casting Time: Action", "Range: 30 feet",
+--   "Components: V, M (a drop of honey)",
+--   "Duration: Concentration, up to 8 hours"
 --   "You suggest a course of activity-described in no more than 25
 --    words-to one creature you can see within range that can hear
 --    and understand you."

@@ -1,6 +1,6 @@
 // -*- mode: Bluespec; -*-
-// KERNEL-COVERAGE: qnt-owner BATTLE.SPELL.SUGGESTED_ACTIVITY
-// UNIT-PROFILE-COVERAGE: qnt-owner spell.invocation-suggested-activity
+// KERNEL-COVERAGE: qnt-owner BATTLE.SPELL.SUGGESTED_ACTIVITY BATTLE.SPELL.DISPEL_MAGIC_ONGOING_SPELL_ENDING
+// UNIT-PROFILE-COVERAGE: qnt-owner spell.invocation-suggested-activity spell.invocation-ongoing-spell-ending
 
 module spellSuggestedActivity {
   // SRD 5.2.1 spells.md, Suggestion: "The target must succeed on a Wisdom
@@ -50,6 +50,23 @@ module spellSuggestedActivity {
   // ends for the target upon completing it." The table says when.
   pure def afterActivity(suggestion: Suggestion, completed: bool): Suggestion =
     if (completed) Free else suggestion
+
+  // SRD 5.2.1 spells.md, Dispel Magic: "Any ongoing spell of level 3 or lower on
+  // the target ends. For each ongoing spell of level 4 or higher on the target,
+  // make an ability check using your spellcasting ability (DC 10 plus that
+  // spell's level)." With a higher slot, a spell up to the slot's level ends.
+  pure def dispelAsksForCheck(spellLevel: int, slotLevel: int): bool = spellLevel > slotLevel
+
+  pure def dispelCheckDc(spellLevel: int): int = 10 + spellLevel
+
+  pure def afterDispel(
+    suggestion: Suggestion,
+    spellLevel: int,
+    slotLevel: int,
+    checkTotal: int
+  ): Suggestion =
+    if (dispelAsksForCheck(spellLevel, slotLevel) and checkTotal < dispelCheckDc(spellLevel)) suggestion
+    else Free
 
   pure def afterMinutes(suggestion: Suggestion, minutes: int): Suggestion =
     match suggestion {

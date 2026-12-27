@@ -24,6 +24,36 @@ export const castsAtOnly =
     };
   };
 
+const DispelHoleSchema = Schema.Struct({
+  kind: Schema.Literal("ongoingSpellTargetChoice"),
+  targetSpatialFactRequest: Schema.Record(Schema.String, Schema.Unknown),
+  choices: Schema.Array(
+    Schema.Struct({
+      kind: Schema.String,
+      combatantId: Schema.optionalKey(Schema.String),
+      effect: Schema.optionalKey(Schema.Unknown),
+    }),
+  ),
+});
+
+/** Dispel Magic aimed at a creature in range, or at the first spell on offer. */
+export const dispelsOn =
+  (
+    targetId: string,
+    aim: "combatant" | "magicalEffect" = "combatant",
+  ): Answer =>
+  (hole) => {
+    if (!Schema.is(DispelHoleSchema)(hole)) return undefined;
+    const target = hole.choices.find(
+      ({ kind, combatantId = targetId }) =>
+        kind === aim && combatantId === targetId,
+    );
+    return {
+      value: target,
+      spatialFacts: [{ ...hole.targetSpatialFactRequest, target }],
+    };
+  };
+
 /** Deflect Attacks sends the damage at a creature within 5 feet of the Monk. */
 export const redirectsAt =
   (monkId: string, targetId: string): Answer =>
