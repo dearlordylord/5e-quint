@@ -276,12 +276,15 @@ describe.each(SURFACES)("the uses of a hit on the %s surface", (surface) => {
             },
           });
           const offered = await table.acts();
+          const carriedDaggerAttack =
+            "Take the Attack action with Dagger. Draw the carried Dagger and equip it in the main hand before the attack.";
           const attacksLeft = offered
-            .filter(daggerAttack)
+            .filter(
+              (act) =>
+                act.label === "Attack" && act.summary === carriedDaggerAttack,
+            )
             .map((act) => act.summary);
-          expect(attacksLeft).toEqual(
-            bonusAction ? ["Take the Attack action with Dagger."] : [],
-          );
+          expect(attacksLeft).toEqual(bonusAction ? [carriedDaggerAttack] : []);
           expect(
             offered.some((act) => act.summary === "Dash as a Bonus Action."),
           ).toBe(!bonusAction);

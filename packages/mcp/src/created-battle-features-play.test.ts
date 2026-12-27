@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Schema } from "effect";
-import { attacks } from "./attack-facts-answers.test-support.ts";
+import { attacks, FactsSchema } from "./attack-facts-answers.test-support.ts";
 import {
   accepted,
   createsCharacter,
@@ -206,6 +206,41 @@ describe.each(SURFACES)(
         for (const use of [false, true]) {
           await Table.open(surface, async (table) => {
             await starts(table, FIGHTER);
+            const javelinTarget: Answer = (hole) => {
+              const fill = attacks(OGRE, {})(hole);
+              if (fill === undefined) return undefined;
+              const { attack } = Schema.decodeUnknownSync(
+                Schema.Struct({
+                  attack: Schema.Struct({
+                    actorId: Schema.String,
+                    requiresThrownWeaponLanding: Schema.Literal(true),
+                    selection: Schema.Struct({ procedureRef: Schema.String }),
+                  }),
+                }),
+              )(hole);
+              console.log(
+                "HALFLING_JAVELIN_TARGET_QUESTION",
+                JSON.stringify({
+                  hole,
+                  requiredFact: "thrownWeaponLanding",
+                  attackerId: attack.actorId,
+                  procedureRef: attack.selection.procedureRef,
+                }),
+              );
+              return {
+                ...fill,
+                spatialFacts: [
+                  ...Schema.decodeUnknownSync(FactsSchema)(fill).spatialFacts,
+                  {
+                    kind: "thrownWeaponLanding",
+                    attackerId: attack.actorId,
+                    procedureRef: attack.selection.procedureRef,
+                    // The table chooses this ground place, without coordinates.
+                    positionId: "halfling-javelin-ground",
+                  },
+                ],
+              };
+            };
             let sentNaturalOne = false;
             const naturalOne: Answer = (hole) => {
               if (hole.kind !== "attackRoll") return undefined;
@@ -243,9 +278,9 @@ describe.each(SURFACES)(
             };
             const struck = await table.act(
               ({ summary }) =>
-                summary === "Take the Attack action with Javelin.",
+                summary === "Take the Attack action by throwing Javelin.",
               [
-                attacks(OGRE, {}),
+                javelinTarget,
                 naturalOne,
                 ifAsked(rollsTwos),
                 ifAsked(declines),
@@ -309,7 +344,8 @@ describe.each(SURFACES)(
                 : undefined;
             const struck = await table.act(
               ({ summary }) =>
-                summary === "Take the Attack action with Greatclub.",
+                summary ===
+                "Take the Attack action with Greatclub (roll damage).",
               [attacksFrom(HERO, 5), hits, damage, disposition],
             );
             const hp = Number(hitPointsOf(struck, HERO));
