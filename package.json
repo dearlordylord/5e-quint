@@ -134,6 +134,7 @@
     "review:traits": "node scripts/semantic-review/traits-server.mjs",
     "srd:passage": "node scripts/srd521/passage.mjs",
     "wayfinder:frontier": "node scripts/wayfinder-frontier.mjs",
+    "check:explicit-call-results": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh node scripts/check-explicit-call-results.mjs",
     "check:eslint-rules:self-test": "node --test scripts/eslint-rules/*.test.mjs",
     "check:instruction-audit:self-test": "node --test scripts/instruction-audit/*.test.mjs scripts/srd521/passage.test.mjs",
     "check:script-contracts": "node --test scripts/run-mbt.test.mjs scripts/mbt-reach.test.mjs scripts/mbt-warm-cache.test.mjs scripts/review-report.test.mjs scripts/wayfinder-frontier.test.mjs scripts/qa/classification.test.mjs scripts/semantic-review/traits-review-summary.test.mjs scripts/sdk-raw-integration-*.test.mjs scripts/srd521/*.test.mjs operations/public-mcp/migrations/prepare.test.mjs scripts/plugin-local-tunnel.test.mjs scripts/search-output-report.test.mjs && pnpm check:regenerate",
