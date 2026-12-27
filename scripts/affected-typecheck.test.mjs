@@ -82,7 +82,23 @@ function planFixture(t) {
     join(root, "scripts/record-execution.cjs"),
     'require("node:fs").writeFileSync(require("node:path").join(__dirname,"unexpected-check"),JSON.stringify({cwd:process.cwd()}));\n',
   );
-  writeFileSync(join(root, "package.json"), JSON.stringify({ private: true }));
+  writeFileSync(
+    join(root, "package.json"),
+    JSON.stringify({
+      private: true,
+      scripts: {
+        typecheck:
+          ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm run typecheck:turbo",
+        "typecheck:turbo":
+          "scripts/assert-resource-lock.sh broad && node scripts/typecheck-workspace.mjs",
+      },
+    }),
+  );
+  writeFileSync(
+    join(root, "scripts/typecheck-workspace.mjs"),
+    'throw new Error("planning must not execute this");\n',
+  );
+  writeFileSync(join(root, "tsconfig.workspace.json"), "{}\n");
   writeFileSync(
     join(root, "pnpm-workspace.yaml"),
     "packages:\n  - packages/*\n",
@@ -365,5 +381,104 @@ test("JSON inputs of shared lint rules select full root lint", (t) => {
         underBroadArgv: ["node", "scripts/run-oxlint.mjs"],
       },
     ]);
+  }
+});
+
+test("workspace execution replaces repeated calls without changing affected inventory or running checks", (t) => {
+  const fixture = planFixture(t);
+  writeFileSync(
+    join(fixture.root, "packages/surface/content/summon_dragon.json"),
+    "{}\n",
+  );
+  const ordinary = fixture.plan("--base", fixture.base);
+  const selected = fixture.plan(
+    "--base",
+    fixture.base,
+    "--typechecks",
+    "workspace",
+  );
+  assert.equal(ordinary.status, 0, ordinary.stderr);
+  assert.equal(selected.status, 0, selected.stderr);
+  const defaultPlan = JSON.parse(ordinary.stdout);
+  const workspacePlan = JSON.parse(selected.stdout);
+  assert.deepEqual(workspacePlan.packages, defaultPlan.packages);
+  assert.deepEqual(workspacePlan.typechecks, defaultPlan.typechecks);
+  assert.deepEqual(defaultPlan.typecheckExecution, {
+    strategy: "packages",
+    commands: defaultPlan.typechecks,
+  });
+  assert.equal(defaultPlan.typecheckExecution.commands.length, 4);
+  assert.deepEqual(workspacePlan.typecheckExecution, {
+    strategy: "workspace",
+    commands: [
+      {
+        cwd: ".",
+        argv: ["pnpm", "typecheck"],
+        underBroadArgv: ["pnpm", "run", "typecheck:turbo"],
+      },
+    ],
+  });
+  assert.equal(
+    existsSync(join(fixture.root, "scripts/unexpected-check")),
+    false,
+  );
+  assert.equal(existsSync(join(fixture.root, "node_modules")), false);
+});
+
+test("workspace selection has no execution when nothing changed", (t) => {
+  const fixture = planFixture(t);
+  const result = fixture.plan(
+    "--base",
+    fixture.base,
+    "--typechecks",
+    "workspace",
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout).typecheckExecution, {
+    strategy: "workspace",
+    commands: [],
+  });
+});
+
+test("workspace planning fails closed for missing or changed routes", (t) => {
+  for (const missing of [
+    "typecheck",
+    "typecheck:turbo",
+    "scripts/typecheck-workspace.mjs",
+    "tsconfig.workspace.json",
+  ]) {
+    const fixture = planFixture(t);
+    if (missing.startsWith("scripts/") || missing.endsWith(".json")) {
+      rmSync(join(fixture.root, missing));
+    } else {
+      const path = join(fixture.root, "package.json");
+      const manifest = JSON.parse(readFileSync(path, "utf8"));
+      manifest.scripts[missing] = "node scripts/record-execution.cjs";
+      writeFileSync(path, JSON.stringify(manifest));
+    }
+    const result = fixture.plan(
+      "--base",
+      fixture.base,
+      "--typechecks",
+      "workspace",
+    );
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Workspace typecheck/);
+    assert.equal(result.stdout, "");
+  }
+});
+
+test("planner rejects unknown strategies, incomplete options and extra arguments", (t) => {
+  const fixture = planFixture(t);
+  for (const tail of [
+    ["--typechecks", "turbo"],
+    ["--typechecks"],
+    ["--unknown", "workspace"],
+    ["--typechecks", "workspace", "extra"],
+  ]) {
+    const result = fixture.plan("--base", fixture.base, ...tail);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Usage:/);
+    assert.equal(result.stdout, "");
   }
 });
