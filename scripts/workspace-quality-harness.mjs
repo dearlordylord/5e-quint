@@ -736,7 +736,8 @@ function duplicationPercentage(reportPath) {
 
 async function checkCyclomaticComplexity(pruneBaseline) {
   checkInventory();
-  const { complexityResults } = await import("./cyclomatic-complexity-oxlint.mjs");
+  const { complexityResults } =
+    await import("./cyclomatic-complexity-oxlint.mjs");
   const { complexityIdentityResolver } =
     await import("./cyclomatic-complexity-identities.mjs");
   const results = complexityResults(ROOT, Object.keys(PACKAGE_POLICIES));
