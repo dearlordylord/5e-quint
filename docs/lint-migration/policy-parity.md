@@ -17,3 +17,11 @@ Retire `functional/prefer-tacit`. Requiring point-free expressions is a stylisti
 Keep import and destructuring sorting through the existing JavaScript plugins hosted by Oxlint. Preserve mutation protection through the TypeScript 7.1 checker. Preserve the justified branded-map assertion exception and the prohibition on suppressing MCP and Surface checks.
 
 A final dependency inventory must distinguish the old ESLint runtime and parser stack from plugins whose npm names still begin with eslint. Such a name alone does not demonstrate a dependency on the old compiler.
+
+## Final entry points
+
+The ordinary root and package lint commands now invoke the composed Oxlint driver. It enforces warnings, runs the native semantic and mutation checks, and checks MCP and Surface suppression comments outside the suppressible linter. Scoped commands retain the global explicit-call-result gate so selecting one directory cannot bypass it. App autofix still invokes Oxlint fixes before formatting.
+
+The migration preserves the TypeScript ESLint distinction between runtime values and values used only by type queries through the dedicated type-only-unused rule. Existing justified tuple exemptions use that exact replacement rule. Typed discard exceptions remain limited to the existing fourteen-file semantic scope and exact binding spans.
+
+The two sorting plugins run through Oxlint's JavaScript API. The pnpm package hook removes only their ESLint host peer requirements because neither needs the ESLint runtime under that host. The frozen installation resolves no ESLint runtime. Other TypeScript consumers, including Madge and SDK tools, still own legacy compiler dependencies outside this migration.
