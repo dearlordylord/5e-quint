@@ -135,7 +135,7 @@ const hitsSecondNear =
   };
 
 const club = ({ summary }: { readonly summary: string }) =>
-  summary === "Take the Attack action with Greatclub.";
+  summary === "Take the Attack action with Greatclub (roll damage).";
 const punch = ({ summary }: { readonly summary: string }) =>
   summary === "Take the Attack action with Unarmed Strike.";
 const isMove = ({ label }: { readonly label: string }) => label === "Move";

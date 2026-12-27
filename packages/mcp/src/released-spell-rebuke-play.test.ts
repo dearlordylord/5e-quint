@@ -214,7 +214,8 @@ async function readies(table: Table, id: string, act: string) {
 /** The Ogre's hit on the Warlock sets off the caster's readied spell. */
 async function ogreHitReleases(table: Table, release: readonly Answer[]) {
   const hit = await table.act(
-    ({ summary }) => summary === "Take the Attack action with Greatclub.",
+    ({ summary }) =>
+      summary === "Take the Attack action with Greatclub (roll damage).",
     [attacksFrom(WARLOCK, 5), hits],
   );
   return table.react(hit, "releaseReadiedSpell", release);

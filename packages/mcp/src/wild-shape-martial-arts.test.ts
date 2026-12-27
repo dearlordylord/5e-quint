@@ -168,7 +168,9 @@ describe.each(SURFACES)(
           // Piercing and 1d4 Poison, rolled as 2.
           const bite: Json[] = [];
           const bitten = await table.act(
-            ({ summary }) => summary === "Take the Attack action with Bite.",
+            ({ summary }) =>
+              summary ===
+              "Take the Attack action with Bite (listed damage, roll damage).",
             [noting(bite), attacksFrom(OGRE, 5), hits, rollsTwos],
           );
           expect(attackRoll(bite).attack.kind).toBe("statBlockAttack");
