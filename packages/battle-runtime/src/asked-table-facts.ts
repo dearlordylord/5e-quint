@@ -426,6 +426,9 @@ const FACTS_BY_FIELD: FactsByField<BattleHole> = {
     ...factsByField(request, SPELL_TARGET_FACTS),
   ],
   requiresKnownWillingTargets: () => ["spellTargetKnownWilling"],
+  requiresTargetsHearAndUnderstandCaster: () => [
+    "spellTargetHearsAndUnderstandsCaster",
+  ],
   // A Touch spell that a familiar delivers asks these of its target.
   requiresKnownWillingTarget: () => ["spellTargetKnownWilling"],
   asksWhetherTargetIsWilling: () => ["spellTargetKnownWilling"],

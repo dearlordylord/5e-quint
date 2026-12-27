@@ -1,10 +1,15 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-suggested-activity
+// .references/srd-5.2.1/spells.md, "Suggestion", played from the casting to the
+// end of the battle, with a Sorcerer that the tools make.
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
-import { createClassLevelPathBuild } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
-import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
-import { wizardLevelPathScenario } from "../../character-creation-runtime/src/wizard-level-path-scenario.test-support.ts";
 import { BattleActionCancellationGuidanceSchema } from "./battle-action-cancellation-guidance.ts";
+import { says } from "./cancelled-battle-action.test-support.ts";
+import {
+  type CharacterWishes,
+  createsCharacter,
+} from "./character-over-tools.test-support.ts";
+import { conditionsOf } from "./chosen-target-battle.test-support.ts";
 import {
   attacksFrom,
   castsAt,
@@ -15,7 +20,7 @@ import {
   rollsSpellDamage,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
-import { twoOgresAnd } from "./damage-reaction-battle.test-support.ts";
+import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
   CASTER,
@@ -28,32 +33,64 @@ import {
   hitPointsOf,
   reactionIsAvailable,
 } from "./damage-reaction-table.test-support.ts";
+import { castsSpell } from "./impossible-spell-battle.test-support.ts";
+import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
-/** Suggestion for Misty Step, and Dispel Magic prepared for Wall of Fire. */
-const persuasiveSpells = (optionIds: readonly string[]): readonly string[] =>
-  optionIds.map((id) => {
-    if (id === "misty_step") return "suggestion";
-    return id === "wall_of_fire" && !optionIds.includes("dispel_magic")
-      ? "dispel_magic"
-      : id;
-  });
-
-/** The created Evoker 8 of the Wizard path, with those spells. */
-const persuasiveWizard = {
-  ...wizardLevelPathScenario,
-  levels: {
-    ...wizardLevelPathScenario.levels,
-    8: {
-      choices: wizardLevelPathScenario.levels[8].choices.map((choice) => ({
-        ...choice,
-        optionIds: persuasiveSpells(choice.optionIds),
-      })),
-    },
-  },
+const SORCERER: CharacterWishes = {
+  name: CASTER,
+  classPath: [
+    "class_sorcerer",
+    "class_sorcerer",
+    "class_sorcerer",
+    "class_sorcerer",
+    "class_sorcerer",
+  ],
+  abilityScores: { str: 8, dex: 13, con: 14, int: 10, wis: 12, cha: 15 },
+  options: [
+    "background_soldier",
+    "species_human",
+    "option_b",
+    "two_and_one:cha:con",
+    "fire_bolt",
+    "suggestion",
+    "shield",
+    "dispel_magic",
+  ],
 };
 
-const suggestionBattle = () =>
-  twoOgresAnd(createClassLevelPathBuild(persuasiveWizard, unitLibrary, 8));
+const ogre = (combatantId: string, initiative: number) => ({
+  kind: "statBlock",
+  statBlockId: "stat_block_ogre",
+  combatantId,
+  initiative,
+  ammunitionStocks: [],
+  admissionSource: { kind: "encounterParticipant" },
+});
+
+/** The Sorcerer goes first, against two Ogres. */
+const plays =
+  (surface: (typeof SURFACES)[number], play: (table: Table) => Promise<void>) =>
+  () =>
+    Table.openSaved(surface, async (table) => {
+      const characterId = await createsCharacter(table, SORCERER);
+      await table.played("start_battle", {
+        battleId: "battle:suggestion",
+        initiativeMode: "direct",
+        companionAdmissions: [],
+        initialCombatants: [
+          {
+            kind: "characterSession",
+            characterId,
+            combatantId: CASTER,
+            initiative: 20,
+            ammunitionStocks: [],
+          },
+          ogre(OGRE, 10),
+          ogre(SECOND_OGRE, 5),
+        ],
+      });
+      await play(table);
+    });
 
 const TargetsHoleSchema = Schema.Struct({
   requiresTargetsHearAndUnderstandCaster: Schema.Literal(true),
@@ -73,13 +110,19 @@ const suggestsToOgre =
       Schema.decodeUnknownSync(TargetsHoleSchema)(
         hole,
       ).spellTargetSpatialFactRequest;
-    const aboutOgre = { casterId, targetId: OGRE, sourceProcedureRef };
     return {
       value: { targetIds: [OGRE] },
       spatialFacts: [
-        { kind: "spellTarget", ...aboutOgre },
+        { kind: "spellTarget", casterId, targetId: OGRE, sourceProcedureRef },
         ...(understands
-          ? [{ kind: "spellTargetHearsAndUnderstandsCaster", ...aboutOgre }]
+          ? [
+              {
+                kind: "spellTargetHearsAndUnderstandsCaster",
+                casterId,
+                targetId: OGRE,
+                sourceProcedureRef,
+              },
+            ]
           : []),
       ],
     };
@@ -101,34 +144,8 @@ const isCastersAlly =
         }
       : undefined;
 
-const StateSchema = Schema.Struct({
-  operation: Schema.Struct({
-    result: Schema.Struct({
-      envelope: Schema.Struct({
-        checkpoint: Schema.Struct({
-          combatants: Schema.Array(
-            Schema.Struct({
-              combatantId: Schema.String,
-              conditions: Schema.Array(Schema.String),
-            }),
-          ),
-        }),
-      }),
-    }),
-  }),
-});
-
-async function ogreIsCharmed(table: Table): Promise<boolean> {
-  const { json } = await table.call("read_battle_state", {});
-  const { combatants } =
-    Schema.decodeUnknownSync(StateSchema)(json).operation.result.envelope
-      .checkpoint;
-  return (
-    combatants
-      .find(({ combatantId }) => combatantId === OGRE)
-      ?.conditions.includes("charmed") === true
-  );
-}
+const ogreIsCharmed = async (table: Table): Promise<boolean> =>
+  (await conditionsOf(table, OGRE))?.includes("charmed") === true;
 
 const actSummaries = async (table: Table): Promise<readonly string[]> =>
   (await table.acts()).map(({ label, summary }) => `${label} ${summary}`);
@@ -173,64 +190,56 @@ const strikesOgre = (asAlly: boolean): readonly Answer[] => [
   isCastersAlly(asAlly),
 ];
 
-const savesAgainstIt: Answer = (hole) =>
-  hole.kind === "savingThrowOutcome"
-    ? {
-        value: {
-          outcomes: [
-            {
-              targetId: OGRE,
-              succeeded: true,
-              d20TestRoll: { tag: "single", naturalD20: 19 },
-            },
-          ],
-        },
-      }
-    : undefined;
-
-const DispelHoleSchema = Schema.Struct({
-  casterId: Schema.String,
-  procedureRef: Schema.String,
-  rangeFeet: Schema.Number,
+const savesAgainstIt = says("savingThrowOutcome", {
+  outcomes: [
+    {
+      targetId: OGRE,
+      succeeded: true,
+      d20TestRoll: { tag: "single", naturalD20: 19 },
+    },
+  ],
 });
 
-/** Dispel Magic aimed at the Ogre, within its range. */
-const endsSpellsOnOgre: Answer = (hole) => {
-  if (hole.kind !== "ongoingSpellTargetChoice") return undefined;
-  const { casterId, procedureRef, rangeFeet } =
-    Schema.decodeUnknownSync(DispelHoleSchema)(hole);
-  const target = { kind: "combatant", combatantId: OGRE };
-  return {
-    value: target,
-    spatialFacts: [
-      {
-        kind: "ongoingSpellTargetWithinRange",
-        casterId,
-        sourceProcedureRef: procedureRef,
-        target,
-        rangeFeet,
-      },
-    ],
+const DispelHoleSchema = Schema.Struct({
+  kind: Schema.Literal("ongoingSpellTargetChoice"),
+  targetSpatialFactRequest: JsonSchema,
+  choices: Schema.Array(
+    Schema.StructWithRest(Schema.Struct({ kind: Schema.String }), [JsonSchema]),
+  ),
+});
+
+/** Dispel Magic aimed at the Ogre, or at the spell on it, within its range. */
+const dispels =
+  (kind: string): Answer =>
+  (hole) => {
+    if (!Schema.is(DispelHoleSchema)(hole)) return undefined;
+    const target = hole.choices.find(
+      (choice) => choice.kind === kind && (choice.combatantId ?? OGRE) === OGRE,
+    );
+    return {
+      value: target,
+      spatialFacts: [{ ...hole.targetSpatialFactRequest, target }],
+    };
   };
-};
 
 async function endTurns(table: Table, count: number): Promise<void> {
   for (let ended = 0; ended < count; ended += 1) await table.endTurn();
 }
 
 const persuadesOgre = (table: Table) =>
-  table.act(casts("Suggestion"), [suggestsToOgre(), failsSave(OGRE)]);
+  table.act(castsSpell("Suggestion"), [suggestsToOgre(), failsSave(OGRE)]);
 
 // spells.md "Suggestion": "The target must succeed on a Wisdom saving throw or
 // have the Charmed condition for the duration or until you or your allies deal
 // damage to the target."
 describe.each(SURFACES)("Suggestion on the %s surface", (surface) => {
-  it("charms the Ogre until the table reports its activity done", async () => {
-    await Table.play(surface, suggestionBattle(), async (table) => {
+  it(
+    "charms the Ogre until the table reports its activity done",
+    plays(surface, async (table) => {
       // The table is asked whether the Ogre hears and understands.
       const questions: Json[] = [];
       await expect(
-        table.act(casts("Suggestion"), [
+        table.act(castsSpell("Suggestion"), [
           noting(questions),
           suggestsToOgre(false),
         ]),
@@ -256,11 +265,12 @@ describe.each(SURFACES)("Suggestion on the %s surface", (surface) => {
       await endTurns(table, 2);
       expect(await offers(table, CONCENTRATING)).toBe(false);
       await table.goesOn();
-    });
-  });
+    }),
+  );
 
-  it("refuses each wrong answer and lets the cast be withdrawn", async () => {
-    await Table.play(surface, suggestionBattle(), async (table) => {
+  it(
+    "refuses each wrong answer and lets the cast be withdrawn",
+    plays(surface, async (table) => {
       const questions: Json[] = [];
       const answers = async (hole: Json, fill: Json) =>
         table.settle(
@@ -278,7 +288,10 @@ describe.each(SURFACES)("Suggestion on the %s surface", (surface) => {
             ? { ...suggestsToOgre()(hole), value: { targetIds } }
             : undefined;
       await expect(
-        table.act(casts("Suggestion"), [noting(questions), namesTargets()]),
+        table.act(castsSpell("Suggestion"), [
+          noting(questions),
+          namesTargets(),
+        ]),
       ).rejects.toThrow("Spell must target at least 1 creature.");
       const targets = asked(questions, "spellTargetList");
       const right = { ...suggestsToOgre()(targets) };
@@ -303,7 +316,7 @@ describe.each(SURFACES)("Suggestion on the %s surface", (surface) => {
         "Target-list save-gate spell Saving Throw outcomes must match the selected targets.";
       // The slot is still there. Now the Ogre is named, and its save asked.
       await expect(
-        table.act(casts("Suggestion"), [
+        table.act(castsSpell("Suggestion"), [
           suggestsToOgre(),
           noting(questions),
           failsSave(SECOND_OGRE),
@@ -317,18 +330,18 @@ describe.each(SURFACES)("Suggestion on the %s surface", (surface) => {
       expect(await ogreIsCharmed(table)).toBe(true);
       await table.act(casts(ACTIVITY_COMPLETED), []);
       await table.goesOn();
-    });
-  });
+    }),
+  );
 
-  it("keeps the Ogre charmed while the caster turns a blow with Shield", async () => {
-    await Table.play(surface, suggestionBattle(), async (table) => {
+  it(
+    "keeps the Ogre charmed while the caster turns a blow with Shield",
+    plays(surface, async (table) => {
       await persuadesOgre(table);
       await table.endTurn();
       await table.endTurn();
       const hit = await table.act(casts("Greatclub"), [
         attacksFrom(CASTER, 5),
         rolls(15),
-        rollsTwos,
       ]);
       const shielded = await table.react(hit, "castTriggeredReactionSpell", []);
       expect(hitPointsOf(shielded, CASTER)).toBe(hitPointsOf(hit, CASTER));
@@ -337,20 +350,25 @@ describe.each(SURFACES)("Suggestion on the %s surface", (surface) => {
       await table.act(casts(ACTIVITY_COMPLETED), []);
       expect(await ogreIsCharmed(table)).toBe(false);
       await table.goesOn();
-    });
-  });
+    }),
+  );
 
-  it("does nothing to an Ogre that saves", async () => {
-    await Table.play(surface, suggestionBattle(), async (table) => {
-      await table.act(casts("Suggestion"), [suggestsToOgre(), savesAgainstIt]);
+  it(
+    "does nothing to an Ogre that saves",
+    plays(surface, async (table) => {
+      await table.act(castsSpell("Suggestion"), [
+        suggestsToOgre(),
+        savesAgainstIt,
+      ]);
       expect(await ogreIsCharmed(table)).toBe(false);
       expect(await offers(table, CONCENTRATING)).toBe(false);
       await table.goesOn();
-    });
-  });
+    }),
+  );
 
-  it("ends when an ally of the caster damages the Ogre, not when anyone else does", async () => {
-    await Table.play(surface, suggestionBattle(), async (table) => {
+  it(
+    "ends when an ally of the caster damages the Ogre, not when anyone else does",
+    plays(surface, async (table) => {
       await persuadesOgre(table);
       expect(await ogreIsCharmed(table)).toBe(true);
       expect(await offers(table, CONCENTRATING)).toBe(true);
@@ -368,34 +386,39 @@ describe.each(SURFACES)("Suggestion on the %s surface", (surface) => {
       await table.endTurn();
       expect(await offers(table, CONCENTRATING)).toBe(false);
       await table.goesOn();
-    });
-  });
+    }),
+  );
 
-  it("ends when the caster damages the Ogre", async () => {
-    await Table.play(surface, suggestionBattle(), async (table) => {
+  it(
+    "ends when the caster damages the Ogre",
+    plays(surface, async (table) => {
       await persuadesOgre(table);
       await endTurns(table, 3);
-      await table.act(casts("Fire Bolt"), [
-        castsAt(OGRE, () => [], { distanceFeet: 20, cover: "none" }),
+      await table.act(castsSpell("Fire Bolt"), [
+        castsAt(OGRE, undefined, { distanceFeet: 60 }),
         hits,
         rollsSpellDamage(3, 4),
-        rollsTwos,
       ]);
       expect(await ogreIsCharmed(table)).toBe(false);
       expect(await offers(table, CONCENTRATING)).toBe(false);
       await table.goesOn();
-    });
-  });
+    }),
+  );
 
-  it("ends when the caster aims Dispel Magic at the Ogre", async () => {
-    await Table.play(surface, suggestionBattle(), async (table) => {
+  it.each([
+    { named: "the Ogre", kind: "combatant" },
+    { named: "the spell on it", kind: "magicalEffect" },
+  ])("ends when Dispel Magic is cast on $named", ({ kind }) =>
+    plays(surface, async (table) => {
       await persuadesOgre(table);
       await endTurns(table, 3);
-      await table.act(casts("Dispel Magic"), [endsSpellsOnOgre]);
+      await table.act(castsSpell("Dispel Magic"), [dispels(kind)]);
       expect(await ogreIsCharmed(table)).toBe(false);
       expect(await offers(table, ACTIVITY_COMPLETED)).toBe(false);
       expect(await offers(table, CONCENTRATING)).toBe(false);
       await table.goesOn();
-    });
-  });
+    })(),
+  );
 });
+
+playsGoOnRecord(import.meta.filename);

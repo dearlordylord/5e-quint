@@ -19,6 +19,7 @@ import { endsReaction, type Handling } from "./handling.test-support.ts";
 import {
   askedSight,
   damageReactionFacts,
+  hearsAndUnderstands,
   knownWilling,
   spellTargetFact,
 } from "./target-facts.test-support.ts";
@@ -79,6 +80,9 @@ function listFacts(
     spellTargetFact(request, target, ruling),
     ...(question.requiresKnownWillingTargets === true && target !== CASTER
       ? [knownWilling(request, target)]
+      : []),
+    ...(question.requiresTargetsHearAndUnderstandCaster === true
+      ? [hearsAndUnderstands(request, target)]
       : []),
     ...sphereFacts(question, target),
   ];

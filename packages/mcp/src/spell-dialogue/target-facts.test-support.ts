@@ -76,6 +76,20 @@ export const knownWilling = (
   sourceProcedureRef,
 });
 
+/** The caster speaks to the creature, which hears and understands it. */
+export const hearsAndUnderstands = (
+  { casterId, sourceProcedureRef }: Request,
+  targetId: CombatantId,
+): Extract<
+  BattleTargetSpatialFact,
+  { readonly kind: "spellTargetHearsAndUnderstandsCaster" }
+> => ({
+  kind: "spellTargetHearsAndUnderstandsCaster",
+  casterId,
+  targetId,
+  sourceProcedureRef,
+});
+
 const spirit = (
   request: Request,
   targetId: CombatantId,

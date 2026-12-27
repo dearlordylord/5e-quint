@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 248,
-      "numerator": 243,
+      "denominator": 249,
+      "numerator": 244,
       "percent": "98%"
     },
     "qntProofCoverage": {
-      "denominator": 248,
-      "numerator": 237,
+      "denominator": 249,
+      "numerator": 238,
       "percent": "95.6%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 294,
-      "numerator": 280,
-      "percent": "95.2%"
+      "denominator": 295,
+      "numerator": 281,
+      "percent": "95.3%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 294,
-      "numerator": 292,
+      "denominator": 295,
+      "numerator": 293,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "98.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 248,
-      "numerator": 243,
+      "denominator": 249,
+      "numerator": 244,
       "percent": "98%"
     },
     "runtimeParityCoverage": {
-      "denominator": 248,
-      "numerator": 243,
+      "denominator": 249,
+      "numerator": 244,
       "percent": "98%"
     },
     "selectedIdentityReplayCoverage": {
@@ -10390,6 +10390,33 @@
       ]
     },
     {
+      "id": "spell.invocation-suggested-activity",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts",
+        "packages/battle-runtime/src/battle-reducer/suggested-activity.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits a save-gated condition spell by shape: one creature the caster sees and that hears and understands it, Concentration up to 8 hours, a failed save that gives Charmed, and two early ends, by damage from the caster or an ally and by the completed activity. Whether the target hears and understands the caster, whose ally a damage source is, and when the activity is completed are table facts. What is suggested, whether it is achievable and harmless, and how the target pursues it stay with the table.",
+      "taskRefs": [
+        "SPELLS-L2-SUGGESTION-QNT",
+        "SPELLS-L2-SUGGESTION"
+      ],
+      "title": "Spell invocation's failed save gives one creature that hears and understands the caster the Charmed condition for the caster's Concentration, until the caster's side damages it or it completes the suggested activity",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-suggested-activity-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-suggestion.test.ts"
+        }
+      ]
+    },
+    {
       "id": "magic-item.weapon-bonus-template",
       "profileKind": "persistent-effect",
       "qntOwners": [
@@ -11349,13 +11376,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 294,
-        "numerator": 280,
-        "percent": "95.2%"
+        "denominator": 295,
+        "numerator": 281,
+        "percent": "95.3%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 294,
-        "numerator": 292,
+        "denominator": 295,
+        "numerator": 293,
         "percent": "99.3%"
       }
     },
@@ -13840,7 +13867,7 @@
             "obligationId": "BATTLE.SPELL.DISPEL_MAGIC_ONGOING_SPELL_ENDING",
             "runtime": "battle",
             "status": "covered",
-            "title": "Battle Dispel Magic target-scoped ongoing spell ending for tracked spell-light, object-contact, and Spiritual Weapon occurrences, including higher-level ability-check gating"
+            "title": "Battle Dispel Magic target-scoped ongoing spell ending for tracked spell-light, object-contact, Spiritual Weapon, and charm occurrences, including higher-level ability-check gating"
           }
         ],
         "profileId": "spell.invocation-ongoing-spell-ending",
@@ -16005,6 +16032,22 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-domination.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.SUGGESTED_ACTIVITY",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell's failed save charms one creature that hears and understands the caster, while the caster concentrates, until the caster or an ally damages the creature or it completes the activity suggested to it"
+          }
+        ],
+        "profileId": "spell.invocation-suggested-activity",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt"
         ]
       },
       {
@@ -32208,6 +32251,22 @@
     },
     {
       "claimKind": "qnt-proof",
+      "note": "The model lets the caster address a creature it sees that isn't Deafened and hears and understands it, charms the target on a failed save, and ends the spell and the Concentration on a success, an immunity, damage above 0 from the caster or an ally, the completed activity, or the end of its time.",
+      "profileIds": [
+        "spell.invocation-suggested-activity"
+      ],
+      "taskId": "SPELLS-L2-SUGGESTION-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Suggestion from its Surface record, offer one creature that isn't Deafened at levels 2 and 5, refuse a target not reported to hear and understand the caster, charm it for up to 8 hours of Concentration, and end the charm and the Concentration on a success, an immunity to Charmed, damage from the caster's ally but not from anybody else, the completed activity reported on any creature's turn, and the end of the Concentration.",
+      "profileIds": [
+        "spell.invocation-suggested-activity"
+      ],
+      "taskId": "SPELLS-L2-SUGGESTION"
+    },
+    {
+      "claimKind": "qnt-proof",
       "note": "Weapon bonus template rule-core examples cover the +1 and +3 attack and damage bonuses, a nonmagical weapon, and Magic Weapon refusing a magic weapon.",
       "profileIds": [
         "magic-item.weapon-bonus-template"
@@ -32983,14 +33042,14 @@
         "installedUnitDenominator": 256,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 244,
-        "profileSubsetSupportedUnits": 82,
+        "profileFactDenominator": 245,
+        "profileSubsetSupportedUnits": 83,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 154,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 153,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 72
+        "unsupportedOrOtherUnits": 71
       },
       {
         "executableUnitDenominator": 157,
@@ -61336,14 +61395,11 @@
       "sourceRecordPath": "packages/surface/content/dispel_magic.json",
       "tablePlays": {
         "isSubset": true,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-ongoing-spell-ending"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/suggestion-played.test.ts"
+        ]
       },
       "unitId": "dispel_magic"
     },
@@ -73551,18 +73607,87 @@
       "claim": {
         "battleReadinessClosure": {
           "kind": "social-knowledge-effect",
-          "owner": "runtime-detached table/social suggestion adjudication owner",
-          "reason": "Suggestion's hearing/understanding gate, suggested course of activity, achievable and obvious-damage judgment, Charmed target pursuit, and activity-completion ending require table/player choice and social adjudication facts; promoted battle runtime must not infer or enforce commanded behavior from authored spell identity."
+          "owner": "table and controller of the persuaded creature",
+          "reason": "The runtime owns cast admission, the save, the Charmed condition, its duration and its ends. What is suggested, whether it is achievable and harmless, and how the target pursues it are the table's."
         },
-        "reason": "Suggestion is authored and installed as an SRD Surface Spell Definition with Action casting that spends a level-2 Spell Slot, 30-foot range, V/M honey component, caster-owned Concentration up to 8 hours, one creature target, Wisdom Saving Throw against the caster's Spell Save DC, failed-save Charmed condition for the spell duration, and early ending when the caster or allies deal damage to the target. Task 6 claims no promoted battle-runtime profile because hearing and understanding, the player-authored suggested activity, achievable and obvious-damage judgment, target pursuit, and activity-completion ending are runtime-detached table/social adjudication facts outside promoted battle Unit profiles.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "table suggestion adjudication owner",
+              "reason": "The rules leave the course of activity to the caster's words and its judgment to the table. The engine keeps no text and doesn't choose the target's actions."
+            },
+            "mechanic": "the words of the suggestion, whether they sound achievable and involve no obvious damage, and the target's pursuit of the activity"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-suggested-activity"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Suggestion admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-2-or-higher Spell Slot casting from the authored SRD Suggestion Unit on one creature within 30 feet that the caster can see and that the table reports as hearing and understanding the caster; a Deafened creature isn't a legal target",
+          "Wisdom save against the cast",
+          "a failed save gives the target the Charmed condition while the caster concentrates, up to 8 hours with any slot",
+          "damage to the target from the caster or, when the table reports it, an ally of the caster ends the spell and the caster's Concentration",
+          "the table's report that the target completed the suggested activity ends the spell and the caster's Concentration"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-suggestion.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L2-SUGGESTION"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-suggested-activity",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-suggested-activity.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts",
+            "packages/battle-runtime/src/battle-reducer/suggested-activity.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits a save-gated condition spell by shape: one creature the caster sees and that hears and understands it, Concentration up to 8 hours, a failed save that gives Charmed, and two early ends, by damage from the caster or an ally and by the completed activity. Whether the target hears and understands the caster, whose ally a damage source is, and when the activity is completed are table facts. What is suggested, whether it is achievable and harmless, and how the target pursues it stay with the table.",
+          "taskRefs": [
+            "SPELLS-L2-SUGGESTION-QNT",
+            "SPELLS-L2-SUGGESTION"
+          ],
+          "title": "Spell invocation's failed save gives one creature that hears and understands the caster the Charmed condition for the caster's Concentration, until the caster's side damages it or it completes the suggested activity",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-suggested-activity-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-suggestion.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/suggestion.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/suggestion-played.test.ts"
+        ]
+      },
       "unitId": "suggestion"
     },
     {
