@@ -197,9 +197,11 @@
       "qntOwners": [
         "packages/battle-runtime/battle-runtime-persistent-area-core.qnt",
         "packages/battle-runtime/battle-runtime-area-trigger-timing.qnt",
-        "packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.qnt"
+        "packages/battle-runtime/battle-runtime-sleet-storm-area-hazard.qnt",
+        "packages/battle-runtime/battle-runtime-sleet-storm-battle.qnt",
+        "packages/battle-runtime/battle-runtime-standing-area-turn.qnt"
       ],
-      "reason": "The promoted Sleet Storm runtime consumes caller-supplied area identity, movement facts, and entry/start-turn trigger subjects. Automatic geometry, pathfinding, area membership, and exposed-flame state are explicit table/environment boundaries.",
+      "reason": "The promoted Sleet Storm runtime consumes caller-supplied area identity, movement facts, and entry/start-turn trigger subjects. Automatic geometry, pathfinding, area membership, and exposed-flame state are explicit table/environment boundaries. The focused MBT is the witness. It plays battles over many turns through the battle transaction. It compares the slot levels, who can save on an entry or at the start of a turn, one save a turn, the save's ability, DC and roll with and without a Dodge, the Prone condition and the lost Concentration of the caster and of another creature, crawling, standing up, the feet that Difficult Terrain leaves, the Heavily Obscured Cylinder, ten rounds of duration, and the end of the storm with the caster's Concentration. The end of Concentration on another creature's turn waits for issue #1540. The obscurement value comes from the spell core; the Cylinder dimensions are literal SRD expectations in the driver. Attack-roll consequences of Prone and Dodge are not modelled. Traces expire the storm before a turn-start save, without exploring the choice in rules-glossary.md:1297. Consolidating the older proof core with the played core is tracked in issue #1608.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-area-save-composite.ts",
@@ -237,9 +239,10 @@
       "qntOwners": [
         "packages/battle-runtime/battle-runtime-persistent-area-core.qnt",
         "packages/battle-runtime/battle-runtime-area-trigger-timing.qnt",
-        "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.qnt"
+        "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.qnt",
+        "packages/battle-runtime/battle-runtime-standing-area-turn.qnt"
       ],
-      "reason": "The promoted Insect Plague runtime consumes caller-supplied area identity, movement facts, appears-in-area, enters-area, and ends-turn-in-area trigger subjects, then owns Concentration duration, active Sphere effect state, Difficult Terrain and Lightly Obscured projections, one shared once-per-turn save ledger, Constitution save-for-half Piercing damage, slot scaling, and cleanup. Automatic Sphere geometry, pathfinding, area membership derivation, and environmental swarm presentation are explicit table/spatial boundaries. The identity-free persistent-area and trigger QNT semantic owners, SRD-named BattleState projection/proof witness, and connected MBT witness cover the reducer-owned lifecycle and its production projection.",
+      "reason": "The table supplies the Sphere's geometry, who is in it, and the path through it. The focused MBT is the witness. It plays battles over many turns through the battle transaction. It compares the slot levels, who can save when the swarm appears, is entered or a turn ends in it, one save a turn, the save's ability, DC and roll, damage dice and half damage, the feet that Difficult Terrain leaves, the Lightly Obscured Sphere, a hundred rounds of duration, and the end of the swarm with the caster's Concentration. It does not compare one damage roll for creatures that save at the same time: the battle rolls for each (issue #1541). The end of Concentration on another creature's turn waits for issue #1540. The obscurement value comes from the spell core; the area dimensions are literal SRD expectations in the driver. End-of-turn reports are supplied by the table; their ordering after other acts is not checked. Death Saving Throws are answered with 10 between model steps.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/stationary-persistent-area-save-damage.ts",
@@ -1028,8 +1031,11 @@
       "qntOwners": [
         "packages/battle-runtime/battle-runtime-persistent-area-core.qnt",
         "packages/battle-runtime/battle-runtime-area-trigger-timing.qnt",
-        "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt"
+        "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt",
+        "packages/battle-runtime/battle-runtime-web-battle.qnt",
+        "packages/battle-runtime/battle-runtime-standing-area-turn.qnt"
       ],
+      "reason": "The table supplies the Cube's geometry, who is in it, what holds the webs, and exposure to fire. The webs' 5-foot depth and 2d4 Fire damage are not modelled. The focused MBT is the witness. It plays battles over many turns through the battle transaction. It compares the slot levels, who can save on an entry or at the start of a turn, one save a turn, the save's ability, DC and roll with a Dodge or the Restrained condition, the escape check and its action, a creature that leaves the webs on its own turn, the feet that Difficult Terrain leaves, the Lightly Obscured Cube, an hour of duration, and the end of the webs and their hold with the caster's Concentration. It does not compare a creature that leaves the webs on another creature's turn, whom the battle keeps Restrained until its own turn (issue #1605), nor a save after a lost Dodge whose benefits the battle gives back (issue #1606; Igor ruled that another Dodge is required). The end of Concentration on another creature's turn waits for issue #1540. The obscurement value comes from the spell core; the Cube dimensions are literal SRD expectations in the driver. Attack-roll consequences of Dodge and Restrained are not modelled. Traces expire the webs before a turn-start save, without exploring the choice in rules-glossary.md:1297. Consolidating the older proof core with the played core is tracked in issue #1608.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
@@ -18105,7 +18111,7 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.qnt is an SRD-named BattleState instantiation and projection proof for the identity-free persistent-area and trigger semantic cores.",
+      "evidence": "The Insect Plague rules that the focused MBT compares with the battle, over the identity-free persistent-area and trigger cores.",
       "obligationIds": ["BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.qnt",
       "role": "proof-only"
@@ -19886,6 +19892,28 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stones-endurance-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "The turn rules that Insect Plague, Sleet Storm and Web share: who can save now, once per turn, and what a foot in the area costs.",
+      "obligationIds": [
+        "BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE",
+        "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
+        "BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE"
+      ],
+      "ownerPath": "packages/battle-runtime/battle-runtime-standing-area-turn.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "The Sleet Storm rules that the focused MBT compares with the battle: casting, saves, Prone, lost Concentration, Dodge, movement and duration.",
+      "obligationIds": ["BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-sleet-storm-battle.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "The Web rules that the focused MBT compares with the battle: casting, saves, Restrained, escape, Dodge, movement and duration.",
+      "obligationIds": ["BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-web-battle.qnt",
+      "role": "semantic-core"
     }
   ],
   "qntRegistry": [
@@ -20892,6 +20920,11 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-sleet-storm-battle.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-slow-fall.qnt",
       "role": "proof-only"
     },
@@ -21029,6 +21062,11 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-standing-area-turn.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-stat-block-action-ordering.qnt",
       "role": "semantic-core"
     },
@@ -21155,6 +21193,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-weapon-shield-reaction-resolution.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-web-battle.qnt",
       "role": "semantic-core"
     },
     {

@@ -1,9 +1,8 @@
 /**
- * Plays an area that its caster moves, Moonbeam's Cylinder or the Flaming
- * Sphere, among three creatures who take turns. The two model-based tests share
- * how such a battle's questions are read and answered, and how the parts that
- * both Quint models have are read. Expected values and the choice of an act stay
- * in the models and the tests.
+ * Plays moved and standing spell areas among three creatures who take turns.
+ * The area models share how battle questions are read and answered, and how
+ * their common Quint records are read. Expected values and the choice of an act
+ * stay in the models and the tests.
  */
 import { movementFeet } from "@dnd/shared/types";
 
@@ -210,12 +209,16 @@ export function afterDamageRoll(
   otherDice: number,
 ): ZonePlay {
   const hole = onlyHole(play.battle);
-  if (hole.kind !== "rolledDice" || !("movableZone" in hole))
-    throw unexpectedQuestion(hole);
-  const others = Array.from(
-    { length: hole.movableZone.damage.expr.dice - 1 },
-    () => otherDice,
-  );
+  if (hole.kind !== "rolledDice") throw unexpectedQuestion(hole);
+  const damage =
+    "movableZone" in hole
+      ? hole.movableZone.damage
+      : "persistentAreaSaveDamage" in hole &&
+          hole.persistentAreaSaveDamage.topology === "stationary"
+        ? hole.persistentAreaSaveDamage.damage
+        : undefined;
+  if (damage === undefined) throw unexpectedQuestion(hole);
+  const others = Array.from({ length: damage.expr.dice - 1 }, () => otherDice);
   return answered(
     play,
     damageRollFillWithGroups(hole, [[firstDie, ...others]]),
@@ -240,6 +243,26 @@ export type SaveRoll = {
   readonly succeedsAutomatically: boolean;
   readonly failsAutomatically: boolean;
 };
+
+export function savingThrowFacts(
+  hole: Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>,
+): {
+  readonly ability: string;
+  readonly dc: number | string;
+  readonly roll: SaveRoll;
+} {
+  return {
+    ability: hole.ability,
+    dc: hole.dc.kind === "fixed" ? Number(hole.dc.dc) : hole.dc.kind,
+    roll: {
+      rollMode:
+        hole.targetRollModes.map(({ rollMode }) => rollMode).join() || "normal",
+      bonuses: hole.targetBonuses,
+      succeedsAutomatically: hole.targetAutomaticSuccesses !== undefined,
+      failsAutomatically: hole.targetAutomaticFailures.length > 0,
+    },
+  };
+}
 
 export type ZoneQuestion =
   | { readonly kind: "movement"; readonly maxMoveFeet: number }
@@ -280,16 +303,7 @@ export function askedQuestion({ battle }: ZonePlay): ZoneQuestion | null {
       kind: "savingThrow",
       creature: creatureOf(hole.movableZone.targetId),
       trigger: hole.movableZone.trigger,
-      ability: hole.ability,
-      dc: hole.dc.kind === "fixed" ? Number(hole.dc.dc) : hole.dc.kind,
-      roll: {
-        rollMode:
-          hole.targetRollModes.map(({ rollMode }) => rollMode).join() ||
-          "normal",
-        bonuses: hole.targetBonuses,
-        succeedsAutomatically: hole.targetAutomaticSuccesses !== undefined,
-        failsAutomatically: hole.targetAutomaticFailures.length > 0,
-      },
+      ...savingThrowFacts(hole),
     };
   if (hole.kind === "rolledDice" && "movableZone" in hole) {
     const { targetId, trigger, damage } = hole.movableZone;
