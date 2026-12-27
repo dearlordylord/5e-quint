@@ -10346,16 +10346,24 @@
           "ownerPath": "packages/battle-runtime/src/find-steed-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-find-steed.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/summoned-creatures.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-summoned-creatures.mbt.qnt",
+          "stepAction": "step"
         }
       ],
       "profiles": ["spell.invocation-creature-summoning"],
       "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt"
+        "packages/shared-algebras/proofs/rule-core/spell-creature-summoning.qnt",
+        "packages/battle-runtime/battle-runtime-summoned-creatures.mbt.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-summoning.ts",
         "packages/battle-runtime/src/battle-reducer/summoned-creature-combatants.ts",
+        "packages/battle-runtime/src/battle-reducer/summoned-creature-departure.ts",
         "packages/battle-runtime/src/battle-reducer/summoned-creatures.ts"
       ],
       "status": "covered",
@@ -19968,6 +19976,12 @@
       "obligationIds": ["BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-sleet-storm-battle.qnt",
       "role": "semantic-core"
+    },
+    {
+      "evidence": "Random turns of two casters, their steeds and a monster: castings from near and too far away, hits that kill a caster or a steed, also on a steed's own turn, checked against the summoning model through the acts that the battle offers.",
+      "obligationIds": ["BATTLE.SPELL.CREATURE_SUMMONING"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-summoned-creatures.mbt.qnt",
+      "role": "mbt-fixture"
     },
     {
       "evidence": "The Web rules that the focused MBT compares with the battle: casting, saves, Restrained, escape, Dodge, movement and duration.",

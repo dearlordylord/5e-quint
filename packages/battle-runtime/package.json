@@ -73,6 +73,7 @@
     "test:mbt:spell-created-held-object-lifecycle": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/spell-created-held-object-lifecycle.mbt.test.ts",
     "test:mbt:spell-sequencing-integration": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/spell-sequencing-integration.mbt.test.ts",
     "test:mbt:spike-growth-movement-hazard": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/spike-growth-movement-hazard.mbt.test.ts",
+    "test:mbt:summoned-creatures": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/summoned-creatures.mbt.test.ts",
     "test:mbt:warding-bond-damage-sharing": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/warding-bond-damage-sharing.mbt.test.ts",
     "test:mbt:web-restraint-hazard": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/web-restraint-hazard.mbt.test.ts",
     "test:mbt:weapon-attack-ordering": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/weapon-attack-ordering.mbt.test.ts",

@@ -6,12 +6,18 @@
 
 import { movementFeet } from "@dnd/shared/types";
 import type { StatBlockRecord } from "@dnd/surface/surface/types";
+import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import { creatureSummoningProfile } from "./battle-reducer/spell-procedure-profiles/creature-summoning.ts";
+import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
 import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
-import { snapshotBattle } from "./index.ts";
+import {
+  discoverBattleActs,
+  removeBattleRuntimeCombatants,
+  snapshotBattle,
+} from "./index.ts";
 import { withKilledCreature } from "./revivify.test-support.ts";
 import { readBack } from "./stat-block-attack-rider.test-support.ts";
 import {
@@ -199,9 +205,13 @@ describe("Find Steed", () => {
 
   test("survives a save, and the acts it offers are still its own", () => {
     const session = turnEnded(withSteed());
-    expect(readBack(session, session.state)).toMatchObject({
-      _tag: "Success",
-    });
+    const restored = Result.getOrThrow(readBack(session, session.state));
+    expect(requireCombatant(restored, steedId)).toEqual(
+      requireCombatant(session.state, steedId),
+    );
+    expect(
+      discoverBattleActs(battleRuntimeSessionWithState(session, restored)),
+    ).toEqual(discoverBattleActs(session));
   });
 
   // "The steed disappears if it drops to 0 Hit Points or if you die."
@@ -250,6 +260,23 @@ describe("Find Steed", () => {
       expect(has(down, steedId)).toBe(true);
       const dead = turnEnded(withKilledCreature(goblinTurn, spellCasterId));
       expect(has(dead, steedId)).toBe(false);
+    });
+
+    // ASSUMPTIONS.md A211.
+    test("but not when the table takes its living caster out", () => {
+      const session = Result.getOrThrow(
+        removeBattleRuntimeCombatants({
+          session: turnEnded(withSteed()),
+          combatantIds: [spellCasterId],
+        }),
+      );
+      expect(order(session)).toEqual([steedId, spellTargetId]);
+      const restored = Result.getOrThrow(readBack(session, session.state));
+      const reopened = battleRuntimeSessionWithState(session, restored);
+      expect(order(turnEnded(turnEnded(reopened)))).toEqual([
+        steedId,
+        spellTargetId,
+      ]);
     });
 
     test("after its turn, when it is killed on that turn", () => {

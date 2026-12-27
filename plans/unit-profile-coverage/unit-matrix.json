@@ -11354,6 +11354,7 @@
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-summoning.ts",
         "packages/battle-runtime/src/battle-reducer/summoned-creature-combatants.ts",
+        "packages/battle-runtime/src/battle-reducer/summoned-creature-departure.ts",
         "packages/battle-runtime/src/battle-reducer/summoned-creatures.ts"
       ],
       "sourceBoundary": "Battle runtime admits the spell by shape: an instantaneous spell with a casting time of an action and a range in feet, that prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, and says that the creature shares the caster's Initiative and obeys without an action. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A211), its turn, Hit Points and attacks, its replacement by another casting and its disappearance. The table gives the creature's id, its unoccupied space and distance, and decides what it does.",
@@ -63669,6 +63670,7 @@
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-summoning.ts",
             "packages/battle-runtime/src/battle-reducer/summoned-creature-combatants.ts",
+            "packages/battle-runtime/src/battle-reducer/summoned-creature-departure.ts",
             "packages/battle-runtime/src/battle-reducer/summoned-creatures.ts"
           ],
           "sourceBoundary": "Battle runtime admits the spell by shape: an instantaneous spell with a casting time of an action and a range in feet, that prints the Stat Block of the creature it brings, whose numbers may grow with the slot or follow the caster's spell attack modifier, and says that the creature shares the caster's Initiative and obeys without an action. The Stat Block of each form and slot is prepared before the battle. The runtime owns the cast, the creature's place in the Initiative order (ASSUMPTIONS A211), its turn, Hit Points and attacks, its replacement by another casting and its disappearance. The table gives the creature's id, its unoccupied space and distance, and decides what it does.",

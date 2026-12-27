@@ -5,7 +5,10 @@
 // disappears if it drops to 0 Hit Points or if you die."
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
-import { castsSpell } from "./impossible-spell-battle.test-support.ts";
+import {
+  castsSpell,
+  withLevelTwoSlot,
+} from "./impossible-spell-battle.test-support.ts";
 import { tenFeet } from "./damage-reaction-battle.test-support.ts";
 import {
   accepted,
@@ -175,7 +178,7 @@ const hitsCritically: Answer = ({ kind }) =>
     ? { value: { total: 30, d20TestRoll: { tag: "single", naturalD20: 20 } } }
     : undefined;
 /** The monster's Critical Hit, with the highest roll on each of its dice. */
-const hitsHardest: readonly Answer[] = [
+const rollsHighest: readonly Answer[] = [
   hitsCritically,
   (hole) =>
     hole.kind === "rolledDice"
@@ -187,8 +190,9 @@ const hitsHardest: readonly Answer[] = [
           })),
         }
       : undefined,
-  dealsOrdinaryDamage,
 ];
+/** The same for a hit that brings its target to 0 Hit Points. */
+const hitsHardest = [...rollsHighest, dealsOrdinaryDamage];
 const monsterAttacks = (
   table: Table,
   attack: string,
@@ -385,6 +389,45 @@ describe.each(SURFACES)("Find Steed played on the %s surface", (surface) => {
       },
       "stat_block_fire_giant",
     ),
+  );
+
+  // The same assumption, for a steed that goes because its caster died.
+  it(
+    "is gone for the rest of the spell that kills its caster",
+    plays(surface, async (table) => {
+      const atThePaladin = castsAt(PALADIN, undefined, { distanceFeet: 30 });
+      const atTheSteed = castsAt(STEED, undefined, { distanceFeet: 30 });
+      let attackRolls = 0;
+
+      await table.act(findSteed("spellSlot"), [appears(FEY)]);
+      await table.endTurn();
+      await table.endTurn();
+      await table.endTurn();
+      const wounded = await monsterAttacks(
+        table,
+        "Greatclub",
+        PALADIN,
+        rollsHighest,
+      );
+      expect(hitPointsOf(wounded, PALADIN)).toBe(8);
+      await table.endTurn();
+      await table.endTurn();
+      await table.endTurn();
+      // A level 3 slot makes four rays. The first drops the Paladin, and the
+      // next two are each two failed Death Saving Throws.
+      const rays = await table.act(withLevelTwoSlot("Scorching Ray"), [
+        inTurn(atThePaladin, atThePaladin, atThePaladin, atTheSteed),
+        (hole) => {
+          const roll = hitsCritically(hole);
+          if (roll !== undefined) attackRolls += 1;
+          return roll;
+        },
+        rollsSpellDamage(2, 2, 2, 2),
+      ]);
+      expect(attackRolls).toBe(3);
+      expect(creatureOf(rays, STEED)).toBeUndefined();
+      await table.goesOn();
+    }),
   );
 
   it(

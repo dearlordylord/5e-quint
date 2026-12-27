@@ -19,12 +19,8 @@ import {
   type StatBlockCombatantTemplate,
 } from "../stat-block-combatant-template.ts";
 import { removeCombatantsFromBattle } from "./combatant-removal.ts";
-import { currentActorId } from "./creature-state-leaves.ts";
 import { addBattleStatBlockCombatant } from "./stat-block-combatant-execution.ts";
-import {
-  creaturesReplacedBySummoning,
-  summonedCreatureIsLeaving,
-} from "./summoned-creatures.ts";
+import { creaturesReplacedBySummoning } from "./summoned-creatures.ts";
 
 /**
  * The battle as a spell brings a creature into it, in place of those the
@@ -81,24 +77,4 @@ export function battleWithSummonedCreature({
   if (Result.isFailure(joined))
     throw new Error("A summoned creature is ready to join the battle.");
   return joined.success;
-}
-
-/**
- * The battle without the summoned creatures whose stay has ended. When nobody
- * is left to take a turn the order stands still, and so does a creature whose
- * turn it is.
- */
-export function battleWithoutLeavingSummonedCreatures(
-  state: BattleState,
-): BattleState {
-  const leaving = [...state.combatants.values()].flatMap((creature) =>
-    summonedCreatureIsLeaving(state, creature) ? [creature.combatantId] : [],
-  );
-  if (leaving.length === 0 || leaving.includes(currentActorId(state))) {
-    return state;
-  }
-  return Result.getOrElse(
-    removeCombatantsFromBattle({ state, combatantIds: leaving }),
-    () => state,
-  );
 }

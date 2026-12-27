@@ -155,23 +155,23 @@ type Facts = SpellMechanicsAdmissionSource["spellDefinitionRuleFacts"] & {
   readonly summoning: SpellCreatureSummoning;
 };
 
-function unsupportedFacts(
-  mechanics: SpawnedCreatureMechanics,
-  rangeFeet: ReturnType<typeof spellDefinitionPointRangeFeet>,
-  forms: ReturnType<typeof printedSummonableCreatures>,
-): readonly Issue[] {
+function summonableForms(
+  mechanics: Parameters<typeof printedSummonableCreatures>[0],
+): ReturnType<typeof printedSummonableCreatures> {
+  return mechanics.mount === undefined &&
+    mechanics.companionLifecycle === undefined
+    ? printedSummonableCreatures(mechanics)
+    : null;
+}
+
+const creatureIssue = () => issue("creature", spellSpawnedCreaturePath());
+
+/** What battle can't run, apart from the range and the creatures. */
+function otherIssues(mechanics: SpawnedCreatureMechanics): readonly Issue[] {
   return [
     ...(mechanics.castingTime.kind === "action"
       ? []
       : [issue("castingTime", spellMechanicsHeaderPath("castingTime"))]),
-    ...(rangeFeet === undefined
-      ? [issue("range", spellMechanicsHeaderPath("range"))]
-      : []),
-    ...(forms === null ||
-    mechanics.mount !== undefined ||
-    mechanics.companionLifecycle !== undefined
-      ? [issue("creature", spellSpawnedCreaturePath())]
-      : []),
     ...(controlIsSupported(mechanics)
       ? []
       : [issue("control", spellSpawnedCreatureControlPath())]),
@@ -180,6 +180,13 @@ function unsupportedFacts(
       : [issue("dismissal", spellSpawnedCreatureDismissalPath())]),
   ];
 }
+
+const unsupportedBecause = (
+  ...issues: readonly [Issue, ...Issue[]]
+): { readonly tag: "unsupported"; readonly issues: typeof issues } => ({
+  tag: "unsupported",
+  issues,
+});
 
 function admitMechanics(
   source: SpellMechanicsAdmissionSource,
@@ -198,15 +205,17 @@ function admitMechanics(
     return { tag: "notRepresented" };
   }
   const rangeFeet = spellDefinitionPointRangeFeet(mechanics.range);
-  const forms = printedSummonableCreatures(mechanics);
-  const unsupported = spellProcedureNonEmpty(
-    unsupportedFacts(mechanics, rangeFeet, forms),
-  );
-  if (unsupported !== undefined)
-    return { tag: "unsupported", issues: unsupported };
-  /* v8 ignore next 2 -- @preserve -- Internal invariant: both are issues above. */
-  if (rangeFeet === undefined || forms === null)
-    return { tag: "notRepresented" };
+  const forms = summonableForms(mechanics);
+  const others = otherIssues(mechanics);
+  if (rangeFeet === undefined)
+    return unsupportedBecause(
+      issue("range", spellMechanicsHeaderPath("range")),
+      ...(forms === null ? [creatureIssue()] : []),
+      ...others,
+    );
+  if (forms === null) return unsupportedBecause(creatureIssue(), ...others);
+  const unsupported = spellProcedureNonEmpty(others);
+  if (unsupported !== undefined) return unsupportedBecause(...unsupported);
 
   const facts = {
     ...source.spellDefinitionRuleFacts,

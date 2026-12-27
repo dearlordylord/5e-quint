@@ -62,7 +62,7 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 **Assumption:** A creature that a spell brings into the battle on its caster's Initiative count (Find Steed) takes its turn directly after its caster's, ahead of any other creature with that count, and has a whole turn from the round it appears in.
 
 - **Unridden steed:** It acts as its Stat Block says, and the table chooses what it does, also while its caster is Incapacitated.
-- **Leaving:** The steed leaves the battle at 0 Hit Points or when its caster dies; killed on its own turn, that turn is over. One that an attack knocks out has 1 Hit Point and stays, and so does the steed of a caster at 0 Hit Points who isn't dead. What it wore or carried lies where the table says.
+- **Leaving:** The steed leaves the battle at 0 Hit Points or when its caster dies; killed on its own turn, that turn is over. One that an attack knocks out has 1 Hit Point and stays, and so does the steed of a caster at 0 Hit Points who isn't dead, or of a living caster whom the table takes out of the battle. What it wore or carried lies where the table says.
 
 **Rules basis / gap:** `spells.md`, "Find Steed" says that the steed "shares your Initiative count", and that it "takes its turn immediately after yours" while its caster is Incapacitated, but not in what order the two act otherwise; `playing-the-game.md`, "Initiative" leaves the order of equal counts to the GM or the players. The model takes the one order the entry names, so that it doesn't change with a condition.
 

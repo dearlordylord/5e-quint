@@ -1,5 +1,4 @@
 import { statBlockId } from "@dnd/shared/game-facts";
-import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { SpellRecord } from "@dnd/surface/surface/types";
 import { Result } from "effect";
 
@@ -17,10 +16,7 @@ import { mapReadonlyNonEmptyArray } from "./readonly-non-empty-array.ts";
 import { admitStatBlockCombatantTemplate } from "./stat-block-combatant-admission.ts";
 import type { BattleStatBlockExecutionSource } from "./stat-block-execution-state.ts";
 import { spellPrintsItsCreature } from "./summonable-creature-mechanics.ts";
-import {
-  summonableCreatureProjections,
-  type SummonableCreatureProjection,
-} from "./summonable-creature-projection.ts";
+import { summonableCreatureProjections } from "./summonable-creature-projection.ts";
 
 /**
  * Everything the character's summoning spells can bring into the battle, by
@@ -64,7 +60,10 @@ export function characterSummonableCreatures(input: {
     ),
     presentations: summonable.map(({ procedureRef, projections }) => ({
       procedureRef,
-      creatures: creaturePresentations(projections),
+      creatures: mapReadonlyNonEmptyArray(
+        projections,
+        ({ presentation }) => presentation,
+      ),
     })),
   };
 }
@@ -89,13 +88,4 @@ function combatantTemplate(
   if (Result.isFailure(template))
     throw new Error("A summoned creature's Stat Block is ready for battle.");
   return template.success;
-}
-
-function creaturePresentations(
-  projections: ReadonlyNonEmptyArray<SummonableCreatureProjection>,
-): SummonableCreaturePresentations["creatures"] {
-  return mapReadonlyNonEmptyArray(
-    projections,
-    ({ presentation }) => presentation,
-  );
 }
