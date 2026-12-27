@@ -613,6 +613,8 @@ structure MayReact (rs : RuleSet) (s : State) (ctx : Ctx) (r : CreatureId) (spec
   requires : ∀ x ∈ spec.requires, s.meets r c x = true := by nofun
   sourceRequires : ∀ x ∈ spec.sourceRequires, s.meets ctx.source d x = true := by nofun
   pays : spec.forced = true ∨ c.lacks spec.price = none
+  bonusTurn : spec.forced = true ∨ spec.price.budget.bonusActions = 0 ∨ s.actorId? = some r := by
+    first | exact .inl rfl | exact .inr (.inl rfl) | exact .inr (.inr (by assumption)) | assumption
   /-- A spell with a Verbal component needs a place where there is sound. -/
   speaks : spec.forced = true ∨ (spec.verbal && s.hushed ctx.facts r) = false := by first | exact .inl rfl | exact .inr rfl | assumption
   provoker : spec.aim = .source → d.life = .alive := by nofun
@@ -655,10 +657,10 @@ theorem mayReact_iff {ctx : Ctx} {r : CreatureId} {spec : ReactionSpec} {c d : C
   · intro h
     simp only [eligible, hc, hd, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, Bool.or_eq_true] at h
     refine { alive := ?_, role := ?_, hit := ?_, miss := ?_, requires := ?_, sourceRequires := ?_
-             pays := ?_, speaks := ?_, provoker := ?_, victim := ?_, placed := ?_, willing := ?_
+             pays := ?_, bonusTurn := ?_, speaks := ?_, provoker := ?_, victim := ?_, placed := ?_, willing := ?_
              targetRequires := ?_, occasion := ?_, failed := ?_, unmade := ?_, struck := ?_, armed := ?_, fresh := ?_, foe := ?_, near := ?_, provoked := ?_, crowd := ?_, hangs := ?_ } <;>
       grind [RuleSet.stands, RuleSet.holds, State.standing, Option.any_eq_true, List.isEmpty_iff]
-  · rintro ⟨hal, hrole, hhit, hmiss, hreq, hsreq, hpay, hspeak, hprov, hvic, hplace, hwill, ht', hocc, hfail, hun, hstr, harm, hfresh, hfoe, hnear, hslip, hcrowd, hhang⟩
+  · rintro ⟨hal, hrole, hhit, hmiss, hreq, hsreq, hpay, hbonus, hspeak, hprov, hvic, hplace, hwill, ht', hocc, hfail, hun, hstr, harm, hfresh, hfoe, hnear, hslip, hcrowd, hhang⟩
     have hslip : (!(spec.chases && rs.slips ctx d)) = true := by cases h : spec.chases <;> simp_all
     have hal : ((c.life == .alive) != spec.posthumous) = true := by
       cases hp : spec.posthumous <;> simp_all
@@ -675,8 +677,10 @@ theorem mayReact_iff {ctx : Ctx} {r : CreatureId} {spec : ReactionSpec} {c d : C
       by_cases ha : spec.aim = .source
       · exact .inr (hwill ha)
       · exact .inl ha
-    have hpay : spec.forced = true ∨ c.lacks spec.price = none ∧ (spec.verbal && s.hushed ctx.facts r) = false :=
-      hpay.elim .inl fun h => hspeak.elim .inl fun h' => .inr ⟨h, h'⟩
+    have hpay : spec.forced = true ∨ (c.lacks spec.price = none ∧
+        (spec.price.budget.bonusActions = 0 ∨ s.actorId? = some r)) ∧
+        (spec.verbal && s.hushed ctx.facts r) = false :=
+      hpay.elim .inl fun h => hbonus.elim .inl fun ht => hspeak.elim .inl fun h' => .inr ⟨⟨h, ht⟩, h'⟩
     simp only [eligible, hc, hd, hal, hslip, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, Bool.or_eq_true,
       List.isEmpty_iff, Option.any_eq_true, Bool.not_eq_true', bne_iff_ne]
     exact ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨trivial, hnear⟩, hrole⟩, hstands⟩, hstanding⟩, hplace⟩, hreq⟩, hsreq⟩, ht'⟩, hocc⟩, hfresh⟩, trivial⟩, hfoe⟩, harm⟩, hwill⟩, hpay⟩
