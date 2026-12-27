@@ -1,3 +1,4 @@
+import typeOnlyUnused from "./type-only-unused.mjs";
 import assertedMembership from "./asserted-membership.mjs";
 import conditionalAssignment from "./conditional-assignment.mjs";
 import sharedFixedValues from "./shared-fixed-values.mjs";
@@ -7,6 +8,7 @@ import workspaceImportDirection from "./workspace-import-direction.mjs";
 export default {
   meta: { name: "dnd" },
   rules: {
+    "type-only-unused": typeOnlyUnused,
     "asserted-membership": assertedMembership,
     "conditional-assignment": conditionalAssignment,
     "shared-fixed-values": sharedFixedValues,

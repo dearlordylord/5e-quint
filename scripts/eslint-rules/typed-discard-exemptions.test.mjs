@@ -24,3 +24,21 @@ test("filters only the approved binding span and unused-variable rule", () => {
     others,
   );
 });
+
+test("type-only unused uses the same exact scoped discard span", () => {
+  const diagnostic = {
+    filename: "a.ts",
+    code: "dnd(type-only-unused)",
+    labels: [{ span: { offset: 1, length: 2 } }],
+  };
+  assert.deepEqual(
+    filterTypedDiscardDiagnostics(
+      [diagnostic],
+      [{ filename: "a.ts", offset: 1, length: 2 }],
+    ),
+    [],
+  );
+  assert.deepEqual(filterTypedDiscardDiagnostics([diagnostic], []), [
+    diagnostic,
+  ]);
+});
