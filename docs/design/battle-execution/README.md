@@ -6,7 +6,7 @@
 
 **Where we stopped.** The [Orb experiment](#what-survives-the-leap-to-f) worked with existing Surface data. Adding Uncanny Dodge changed shared attack handling and left both spell interpreters alone. [What makes a good design?](#what-makes-a-good-design) asks whether that separation holds when the next rule arrives.
 
-**Next step.** Follow the [migration plan and current frontier](migration.md#current-frontier). First map a paid Vampiric Touch hit interrupted by a readied Ray. Can the new caller resume after the existing child returns without charging the slot twice? Consult the [draft criteria](https://github.com/dearlordylord/5e-quint/issues/1661) from the outset. Calibrate them after two production migrations.
+**Next step.** The [migration review](migration.md#phase-1-transaction-review) found two ways to resume the same paid hit. A transaction can return to a waiting call. A direct Runtime caller still needs the old payment checkpoint. Can both use the same procedure after the target declines Shield? Use the [draft criteria](https://github.com/dearlordylord/5e-quint/issues/1661) during the work and calibrate them after two production migrations.
 
 ### What we agreed to require
 
@@ -164,6 +164,10 @@ Runtime must still check that the saved question belongs to this invocation. Two
 A test procedure read AC, let the target cast Shield, then read AC again. Both live and restored execution initially returned 15 twice. Restarting the procedure with the latest state had changed the value a local variable held before the response. The ordinary attack still missed, so comparing the final outcome alone hid the error.
 
 The [experiment](migration.md#phase-1-procedure-review) recovered 10 then 15 by reading the original attack state until the response returned and the current state afterward. That fix covers one window. More generally, a reconstructed read must see the world at the point in play when the procedure made it. A rule should be able to keep the first value and ask for the second without teaching Runtime which locals to save.
+
+A [second experiment](migration.md#phase-1-transaction-review) found a mistake that even a live versus restored comparison missed. A readied Ray dealt 4 damage, leaving the original attacker at 14 HP. After the next die roll, both runs reopened the response window, refunded the Reaction and put the attacker back at 18 HP. They agreed because both restarted from the same wrong state.
+
+A caller can keep the roll it made before the response and still need the child's changes afterward. In this experiment, starting the next request from the state the child returned preserved both. Check the expected world at each question independently of whether the two runs agree.
 
 ### What does a procedure need to yield?
 
