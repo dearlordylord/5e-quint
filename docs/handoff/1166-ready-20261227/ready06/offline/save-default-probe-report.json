@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "cases": [
+    "actual empty projections give single13 failed",
+    "explicit cancelling normal also gives single",
+    "wrong qualification DC refused",
+    "cleanup uses actual wrongDC without qualification",
+    "qualification refuses advantage",
+    "cleanup honors actual advantage",
+    "qualification refuses disadvantage",
+    "cleanup honors actual disadvantage",
+    "unknown mode refused",
+    "unrecognized bonus refused",
+    "wrong source refused",
+    "offered failed-save reaction declined",
+    "unknown offered reaction refused",
+    "unknown added save decision refused"
+  ],
+  "actualPrefix8Sha256": "37678d21f6dbd939b9fe441fb092cebf2174f070ea1dea1243c5ce1d267981df",
+  "controllerSha256": "07537bd93b33d4b8aed1db7233e71cd84d1fa8d18dfd2bedee751b1ac4b36232",
+  "liveSdkCalls": 0,
+  "engineActions": 0,
+  "limits": "Direct helper assertions and source binding only; no tool/engine admission."
+}

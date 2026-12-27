@@ -1,0 +1,4 @@
+
+> @dnd/character-battle-runtime@0.0.0 typecheck packages/character-battle-runtime
+> tsc --noEmit --singleThreaded
+

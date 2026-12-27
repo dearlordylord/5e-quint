@@ -1,0 +1,16 @@
+{
+  "launch.sh": "e169c7e0ef4dfa0113e58b052978b0f05e75f90034c2062bdc82e5c2eae875d2",
+  "ready-launcher.sh": "908b4be95d5ab3be4de97b31e517260d72cb4e1c05e9d732e5c087b165c6ae09",
+  "owning-child.sh": "9b9d9b4c9126bdcdd63f9fc458fa7fb9fbd4ad2f28e82924c06138535072baf6",
+  "commands.json": "efd4f169eff9fa1ccc5788288894e7cb33c5f24419929bc3a565db194735a2bc",
+  "owning.py": "649e5ada4779addca7c15fc7d1ff11df699c14563f0bad469323c9eb5cb8e3f9",
+  "guard.py": "fae5e0c5a4c54498be86d5cb9f3c1432e9d6ccfd7db5abb175f538532ce72f84",
+  "shared-state.py": "3643664b7dd0a12920cd20aa9d634738095622b355f5aae9f961573e93e7942d",
+  "lore-ready-controller.mjs": "c915300ca70523a75f7181bb7ce0435eb1d83595280acba11af373383cab52e6",
+  "lore-ready-host.mjs": "3fbdfe22ddf28177e729c0b58fc14016069e19b7245964035c31e941d9fa320e",
+  "f83-controller-cd5e.mjs": "cd5e127a6b533ac78f9409b394e931468211f6a82449195176962259f888f084",
+  "file-input.mjs": "967cd1159f8ff6ebb305d7827f04f9b7bb03f922f8041d8d7e1da24825a601b1",
+  "tool-arguments.mjs": "487478247e8734e7a7a286af7324090fdfdbaa4eb7e59a4a26867e41ea6705ae",
+  "tool-delivery.mjs": "db6ca5084f1b9b9155553eadccc1a31c079cc91df2272d7e7bec94d4e70bea91",
+  "lifecycle-state.mjs": "ff97c5517f581bd10567d1e3fabe9cff5c4209f6b5d2ace32f23a3bbb134be6b"
+}

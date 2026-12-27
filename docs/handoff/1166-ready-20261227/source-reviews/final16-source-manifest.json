@@ -1,0 +1,106 @@
+{
+  "base": "668d98dfd0ea4c0213218713038295e5e2c9fbac",
+  "worktree": "[historical-checkout-path omitted]",
+  "paths": [
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/creature-state.ts",
+      "before": "f6a390b7a0829d464977f8afe6f933e46c303b519a6fc3019a0452f53ff16d98",
+      "after": "789e8a3884da1b466aca675d52d60578de9e56c672d85a3bf448497e71414d57",
+      "baseBlob": "01d41c8f972b589288a1c90fa058f9493eedad09"
+    },
+    {
+      "path": "packages/battle-runtime/src/character-battle-resources.ts",
+      "before": "45ff4471d3596223a9bedd829834fed2886f82877d6f9b2de11010c72a7b55a2",
+      "after": "a716a0864dc0dc9428ac28812545409e65d2d50f629ec4d9449a8b5fb8a44278",
+      "baseBlob": "e3a7ae58878a0a10ebdb5e708ce08ad00b73738a"
+    },
+    {
+      "path": "packages/battle-runtime/src/chosen-feature-prepared-spells.test.ts",
+      "before": null,
+      "after": "24386b4a699bde66eb33ae78899c04ca5d3b802c9d270a35d3da483859687be8",
+      "baseBlob": "HEAD:packages/battle-runtime/src/chosen-feature-prepared-spells.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/chosen-feature-prepared-spells.ts",
+      "before": null,
+      "after": "a82f9b445e282e15a823bd5c237edb5a9889dbdddb8ad79b4418ba8c5b0d7093",
+      "baseBlob": "HEAD:packages/battle-runtime/src/chosen-feature-prepared-spells.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/two-class-spellcasting.test.ts",
+      "before": "f341bb1bf09c22658ff2e6adf3777b5e2fb082ace9da73792debe6965fc371b7",
+      "after": "146713eba82c0f9880e604195d0e72cef5a195bc6bbbc67db3f8b479eadf7f89",
+      "baseBlob": "ad20c064b8a68df3e8114901b5b6b8b4f509ebed"
+    },
+    {
+      "path": "packages/character-battle-runtime/src/bard-feature-sdk.test.ts",
+      "before": "f8a07d3da74a1443a1931a8d1db48f755567205a3bfe967a3d293c8bb01ed85c",
+      "after": "04d142448c45a49d7f65818cc829de49e77e7f74d3dc81181c55fbf10af36b15",
+      "baseBlob": "5df873658f5a639f73fa407f4379ad529c8ac208"
+    },
+    {
+      "path": "packages/character-battle-runtime/src/battle-character-build-projection.ts",
+      "before": "38fcb35c08a482e1f969799776bdcf2b6a73539f0526249a381a420a6b41a3b0",
+      "after": "bcd226198aa84e791bba7b1cff68cbbcfb512d9f263cc3bdd89ae54be60ee689",
+      "baseBlob": "54c61f2eafbb6291d6dfe72b25a1e2dd0164038e"
+    },
+    {
+      "path": "packages/character-battle-runtime/src/battle-feature-prepared-spell-accesses.ts",
+      "before": "fa810d15d4da2779126d21f753356d5b0e9b6f6d6d549a8b8ea454cae184a6c4",
+      "after": "fe2f20c30bfcaee84e1b9f31c39523ded41df18a0b05dfcc3db267d2000ba530",
+      "baseBlob": "a45c0036b5aab247487ac171f1b42ebefecdc041"
+    },
+    {
+      "path": "packages/character-battle-runtime/src/character-build-class-spell-battle-support.ts",
+      "before": "f4a90ceefb70d7a8253a72dab9e9c23bf65d2f883c8a467bdff821fdf6545d76",
+      "after": "af73d4e32140617da2dbd465812e4b28fc6f0572f14f245f2f094cb1d69cb3dd",
+      "baseBlob": "76d64eb893e3faf193711826ee2d2c6176561a6e"
+    },
+    {
+      "path": "packages/character-battle-runtime/src/lore-discoveries-sdk.test.ts",
+      "before": null,
+      "after": "e1d734c613adb66ac94b633200bb05d6f5a1124e89353a1985e243afe673acc3",
+      "baseBlob": "HEAD:packages/character-battle-runtime/src/lore-discoveries-sdk.test.ts"
+    },
+    {
+      "path": "packages/character-battle-runtime/src/magical-discoveries-battle-support.test.ts",
+      "before": "21eee2b73a2db0f540f4f2ebf27092c6782b3a8525f26ee7eba43e2a1b62d8ac",
+      "after": "c7872620072a9b222e2c554d8047e4e827b20254ee12a886f214e7d74228822e",
+      "baseBlob": "f96f27c2722b4a1c228b43a9d68defb17d8e971f"
+    },
+    {
+      "path": "packages/character-creation-runtime/src/chosen-prepared-spell-access.ts",
+      "before": "596fcf3e217c95773b521ab3684d395551536fb79374d3927d9e40b263b9a48e",
+      "after": "a795f4bfbc43a69d17f5f1fbd5ce6da6cbb0338b3a98b627b8ea96c652aa93dd",
+      "baseBlob": "9d489de2a75e8a75e83778a106d06348d733dbc9"
+    },
+    {
+      "path": "packages/mcp/src/lore-discoveries-source-collision.test.ts",
+      "before": null,
+      "after": "373a4402336074b5c12ae9f76ae9935c44e937af5780da0ed570697c497d10f8",
+      "baseBlob": "HEAD:packages/mcp/src/lore-discoveries-source-collision.test.ts"
+    },
+    {
+      "path": "packages/mcp/src/lore-magical-discoveries-play.test.ts",
+      "before": null,
+      "after": "e0b378b2377114c9b905c1737034d06def329c1fd1e3412d6aaeb6f42863c8cf",
+      "baseBlob": "HEAD:packages/mcp/src/lore-magical-discoveries-play.test.ts"
+    },
+    {
+      "path": "packages/mcp/src/lore-triple-source-play.test.ts",
+      "before": null,
+      "after": "09218d4094f1bc5eea351bcfcc4875599e665b2b689382261e4ac2d46bd8e7b9",
+      "baseBlob": "HEAD:packages/mcp/src/lore-triple-source-play.test.ts"
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-act-composition.ts",
+      "before": "3448ecf62e465d7bedf6c41488fbe4de92f6a7a56ba71906ffa31c3e3e01e528",
+      "after": "4653c078811eebc141e0945acffd9685d673a53cdc02118971d694a1f3423e71",
+      "baseBlob": "53cabf2e8fd653887c3faaab1861deb0a631cac5"
+    }
+  ],
+  "count": 16,
+  "rendererAuthorized": "integrator exact three-hunk designA clearance",
+  "review": "16-path delta pending",
+  "heavy": "NOT RUN"
+}

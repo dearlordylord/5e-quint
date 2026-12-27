@@ -1,0 +1,62 @@
+{
+  "numTotalTestSuites": 1,
+  "numPassedTestSuites": 0,
+  "numFailedTestSuites": 1,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 2,
+  "numPassedTests": 1,
+  "numFailedTests": 1,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798394193535,
+  "success": false,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "the battle projection rejects malformed saved grants before the correlation helper can omit them",
+          "status": "passed",
+          "title": "the battle projection rejects malformed saved grants before the correlation helper can omit them",
+          "duration": 12.990205000001879,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "the selected cantrip uses Bard Charisma and no slot, beside the selected leveled spell",
+          "status": "failed",
+          "title": "the selected cantrip uses Bard Charisma and no slot, beside the selected leveled spell",
+          "duration": 57.803155000001425,
+          "failureMessages": [
+            "Error: Expected Result.succeed, got {\"tag\":\"battleCreatureInitIssue\",\"message\":\"Chosen prepared spells require their owning class's Spellcasting source.\",\"phase\":\"derivedState\",\"reason\":\"characterBuildProjection\"}.\n    at requireResultSuccess (packages/character-battle-runtime/src/result.test-support.ts:5:9)\n    at packages/character-battle-runtime/src/sdk-integration.test-support.ts:331:5\n    at Array.map (<anonymous>)\n    at battleSessionFromSheets (packages/character-battle-runtime/src/sdk-integration.test-support.ts:330:43)\n    at packages/character-battle-runtime/src/lore-discoveries-sdk.test.ts:132:19\n    at file://node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file://node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file://node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file://node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+          ],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798394214738,
+      "endTime": 1798394214808.8032,
+      "status": "failed",
+      "message": "",
+      "name": "packages/character-battle-runtime/src/lore-discoveries-sdk.test.ts"
+    }
+  ]
+}

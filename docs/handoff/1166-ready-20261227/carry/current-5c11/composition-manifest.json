@@ -1,0 +1,106 @@
+{
+  "source": "b7071afc0cb319c417b3741cfd39735d60b989d2",
+  "previousComposition": "67495e546eb2a6190b2f9bdebd6c9fedd1213227",
+  "newBase": "5c11fc745032bba571a52d54f39c152a19ca7700",
+  "indexTree": "ed101073613bde3f8920557f2ad13721e4af8b78",
+  "source16": [
+    {
+      "path": "packages/battle-runtime/src/battle-reducer/creature-state.ts",
+      "sourceBlob": "59e1ebdd6443780034eed69e85dd7be6c6c9f86f",
+      "indexBlob": "59e1ebdd6443780034eed69e85dd7be6c6c9f86f",
+      "equal": true
+    },
+    {
+      "path": "packages/battle-runtime/src/character-battle-resources.ts",
+      "sourceBlob": "595adc89052dffbc6f7b419881bca4f5f69be4d7",
+      "indexBlob": "595adc89052dffbc6f7b419881bca4f5f69be4d7",
+      "equal": true
+    },
+    {
+      "path": "packages/battle-runtime/src/chosen-feature-prepared-spells.test.ts",
+      "sourceBlob": "52c66d1bcd1c03f5623a11222737370ad57a8bb3",
+      "indexBlob": "52c66d1bcd1c03f5623a11222737370ad57a8bb3",
+      "equal": true
+    },
+    {
+      "path": "packages/battle-runtime/src/chosen-feature-prepared-spells.ts",
+      "sourceBlob": "fbc90c296ca1078db2aa6fedd55bba97e4b47ffd",
+      "indexBlob": "fbc90c296ca1078db2aa6fedd55bba97e4b47ffd",
+      "equal": true
+    },
+    {
+      "path": "packages/battle-runtime/src/two-class-spellcasting.test.ts",
+      "sourceBlob": "a17aa90cc289a2e6b64b01ffc3f8328a64e12177",
+      "indexBlob": "a17aa90cc289a2e6b64b01ffc3f8328a64e12177",
+      "equal": true
+    },
+    {
+      "path": "packages/character-battle-runtime/src/bard-feature-sdk.test.ts",
+      "sourceBlob": "f6b2104273e8b688ea2c6ab57bcd7bf3da9d004f",
+      "indexBlob": "f6b2104273e8b688ea2c6ab57bcd7bf3da9d004f",
+      "equal": true
+    },
+    {
+      "path": "packages/character-battle-runtime/src/battle-character-build-projection.ts",
+      "sourceBlob": "8acfa06d39b9e8e228e8f5293e36a2e1e40a6dc2",
+      "indexBlob": "8acfa06d39b9e8e228e8f5293e36a2e1e40a6dc2",
+      "equal": true
+    },
+    {
+      "path": "packages/character-battle-runtime/src/battle-feature-prepared-spell-accesses.ts",
+      "sourceBlob": "293e5fc6bed5c3a1228fa32f1e206d18efa5b26b",
+      "indexBlob": "293e5fc6bed5c3a1228fa32f1e206d18efa5b26b",
+      "equal": true
+    },
+    {
+      "path": "packages/character-battle-runtime/src/character-build-class-spell-battle-support.ts",
+      "sourceBlob": "4f551b38d254f276146ba0114eac62e4a1d0207b",
+      "indexBlob": "4f551b38d254f276146ba0114eac62e4a1d0207b",
+      "equal": true
+    },
+    {
+      "path": "packages/character-battle-runtime/src/lore-discoveries-sdk.test.ts",
+      "sourceBlob": "dcf4abe7f752a0085a5155faf30d7a7cb67a8b22",
+      "indexBlob": "dcf4abe7f752a0085a5155faf30d7a7cb67a8b22",
+      "equal": true
+    },
+    {
+      "path": "packages/character-battle-runtime/src/magical-discoveries-battle-support.test.ts",
+      "sourceBlob": "cff1145a77da94c57a821f354db863de9bd82fe5",
+      "indexBlob": "cff1145a77da94c57a821f354db863de9bd82fe5",
+      "equal": true
+    },
+    {
+      "path": "packages/character-creation-runtime/src/chosen-prepared-spell-access.ts",
+      "sourceBlob": "8e88e305aad84079d3699dec041ffcb01d78d0f6",
+      "indexBlob": "8e88e305aad84079d3699dec041ffcb01d78d0f6",
+      "equal": true
+    },
+    {
+      "path": "packages/mcp/src/lore-discoveries-source-collision.test.ts",
+      "sourceBlob": "1992ab439e005aed66b47b0db56c149f8fcd2724",
+      "indexBlob": "1992ab439e005aed66b47b0db56c149f8fcd2724",
+      "equal": true
+    },
+    {
+      "path": "packages/mcp/src/lore-magical-discoveries-play.test.ts",
+      "sourceBlob": "2e7fdd565620bfe43071a35b7cdc99d29cac218c",
+      "indexBlob": "2e7fdd565620bfe43071a35b7cdc99d29cac218c",
+      "equal": true
+    },
+    {
+      "path": "packages/mcp/src/lore-triple-source-play.test.ts",
+      "sourceBlob": "1a89dce2c94e56197af8b08ad7f9b444cbe88f6d",
+      "indexBlob": "1a89dce2c94e56197af8b08ad7f9b444cbe88f6d",
+      "equal": true
+    },
+    {
+      "path": "packages/battle-runtime/src/battle-act-composition.ts",
+      "sourceBlob": "2d5da57023b643a90973be6c78b757afdc7adcd5",
+      "indexBlob": "2d5da57023b643a90973be6c78b757afdc7adcd5",
+      "equal": true
+    }
+  ],
+  "outside16DifferencesFromNewBase": [],
+  "conflicts": []
+}

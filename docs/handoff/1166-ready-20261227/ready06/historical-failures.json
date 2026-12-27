@@ -1,0 +1,13 @@
+{
+  "Ready04": {
+    "result": "CLEANUP_FAILED_TERMINATED_EPHEMERAL",
+    "cause": "Regular release request omitted retained subject. Top-level schema refused before SDK call. Pending interrupt prevented end; final read active.",
+    "endReadNoneProven": false
+  },
+  "Ready05": {
+    "result": "CLEANUP_FAILED_TERMINATED_EPHEMERAL",
+    "cause": "Driver and cleanup required explicit normal save projection; actual fixed DC14 question had empty mode/bonus arrays. No save answer sent; final read active.",
+    "endReadNoneProven": false
+  },
+  "limit": "Ephemeral process settlement is not historical gameplay cleanup. No later run changes these outcomes."
+}

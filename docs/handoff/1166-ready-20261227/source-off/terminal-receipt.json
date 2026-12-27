@@ -1,0 +1,23 @@
+{
+  "source": "cda08483e8de5c6766a70ebcbb4dec0d18ec605a",
+  "stages": [
+    ["clean", 0],
+    ["apply-omission", 0],
+    ["omitted", 1],
+    ["restore", 0],
+    ["restored", 0]
+  ],
+  "restoredSha256": "fe2f20c30bfcaee84e1b9f31c39523ded41df18a0b05dfcc3db267d2000ba530",
+  "sourceCount": 11341,
+  "sourceBeforeAfterEqual": true,
+  "moduleDeltas": [
+    "packages/character-battle-runtime/node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json"
+  ],
+  "moduleRootsEqual": true,
+  "allProcessGroupsSettled": true,
+  "finalGuards": [0, 0, 0],
+  "wrapperExit": 0,
+  "exportFileHashesVerified": 62,
+  "claims": "released",
+  "limits": "SDK two-case causal evidence only; no new public, generation, API or CI qualification."
+}

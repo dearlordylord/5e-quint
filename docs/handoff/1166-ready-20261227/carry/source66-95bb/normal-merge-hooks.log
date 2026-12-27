@@ -1,0 +1,43 @@
+Checking QNT inventory...
+
+> @ check:qnt-inventory [historical-checkout-path omitted]
+> node scripts/check-qnt-inventory.cjs
+
+QNT inventory check passed.
+- 1046 QNT files
+- 1046 files reachable from executable QNT roots
+- 1 battle-inductive-proof
+- 13 package-or-source-referenced-qnt
+- 185 referenced-mbt-driver
+- 351 run-block-proof
+- 20 shared-inductive-proof
+Running lint-staged...
+[STARTED] Backing up original state...
+[COMPLETED] Backed up original state in git stash (8e930d3dca)
+[STARTED] Running tasks for staged files...
+[STARTED] package.json — 5 files
+[STARTED] *.{cjs,css,cts,html,js,jsx,json,md,mjs,mts,scss,ts,tsx} — 5 files
+[STARTED] !(*pnpm-lock).{yaml,yml} — 0 files
+[SKIPPED] !(*pnpm-lock).{yaml,yml} — no files
+[STARTED] prettier --write
+[COMPLETED] prettier --write
+[COMPLETED] *.{cjs,css,cts,html,js,jsx,json,md,mjs,mts,scss,ts,tsx} — 5 files
+[COMPLETED] package.json — 5 files
+[COMPLETED] Running tasks for staged files...
+[STARTED] Applying modifications from tasks...
+[COMPLETED] Applying modifications from tasks...
+[STARTED] Cleaning up temporary files...
+[COMPLETED] Cleaning up temporary files...
+Running gitleaks to check for secrets...
+
+    ○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+12:12PM INF 0 commits scanned.
+12:12PM INF scanned ~16958 bytes (16.96 KB) in 110ms
+12:12PM INF no leaks found
+No secrets detected
+[igor/a-1166-source66-95bb a990ae1ece] Carry current verification planner into Lore source composition

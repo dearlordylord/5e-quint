@@ -1,0 +1,158 @@
+{
+  "numTotalTestSuites": 9,
+  "numPassedTestSuites": 9,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 10,
+  "numPassedTests": 10,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798402996310,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Lore Magical Discoveries over regular MCP"],
+          "fullName": "Lore Magical Discoveries over regular MCP uses readable sources through end_battle (equal modifiers: false)",
+          "status": "passed",
+          "title": "uses readable sources through end_battle (equal modifiers: false)",
+          "duration": 4979.6931049999985,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Lore Magical Discoveries over regular MCP"],
+          "fullName": "Lore Magical Discoveries over regular MCP uses readable sources through end_battle (equal modifiers: true)",
+          "status": "passed",
+          "title": "uses readable sources through end_battle (equal modifiers: true)",
+          "duration": 3183.0823049999963,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Lore Magical Discoveries over chatgpt MCP"],
+          "fullName": "Lore Magical Discoveries over chatgpt MCP uses readable sources through end_battle (equal modifiers: false)",
+          "status": "passed",
+          "title": "uses readable sources through end_battle (equal modifiers: false)",
+          "duration": 5971.284716000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Lore Magical Discoveries over chatgpt MCP"],
+          "fullName": "Lore Magical Discoveries over chatgpt MCP uses readable sources through end_battle (equal modifiers: true)",
+          "status": "passed",
+          "title": "uses readable sources through end_battle (equal modifiers: true)",
+          "duration": 4320.866216000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798403024168,
+      "endTime": 1798403042624.8662,
+      "status": "passed",
+      "message": "",
+      "name": "packages/mcp/src/lore-discoveries-source-collision.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Lore Magical Discoveries over regular MCP"],
+          "fullName": "Lore Magical Discoveries over regular MCP creates Lore6 and casts both discoveries through end_battle",
+          "status": "passed",
+          "title": "creates Lore6 and casts both discoveries through end_battle",
+          "duration": 1966.1840299999967,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Lore Magical Discoveries over chatgpt MCP"],
+          "fullName": "Lore Magical Discoveries over chatgpt MCP creates Lore6 and casts both discoveries through end_battle",
+          "status": "passed",
+          "title": "creates Lore6 and casts both discoveries through end_battle",
+          "duration": 2651.969186000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798403052022,
+      "endTime": 1798403056640.9692,
+      "status": "passed",
+      "message": "",
+      "name": "packages/mcp/src/lore-magical-discoveries-play.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["Lore Magical Discoveries over regular MCP"],
+          "fullName": "Lore Magical Discoveries over regular MCP keeps newly added Bard distinct from two grants (equal modifiers: false)",
+          "status": "passed",
+          "title": "keeps newly added Bard distinct from two grants (equal modifiers: false)",
+          "duration": 2108.223306,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Lore Magical Discoveries over regular MCP"],
+          "fullName": "Lore Magical Discoveries over regular MCP keeps newly added Bard distinct from two grants (equal modifiers: true)",
+          "status": "passed",
+          "title": "keeps newly added Bard distinct from two grants (equal modifiers: true)",
+          "duration": 1950.2648599999957,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Lore Magical Discoveries over chatgpt MCP"],
+          "fullName": "Lore Magical Discoveries over chatgpt MCP keeps newly added Bard distinct from two grants (equal modifiers: false)",
+          "status": "passed",
+          "title": "keeps newly added Bard distinct from two grants (equal modifiers: false)",
+          "duration": 2608.144975999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["Lore Magical Discoveries over chatgpt MCP"],
+          "fullName": "Lore Magical Discoveries over chatgpt MCP keeps newly added Bard distinct from two grants (equal modifiers: true)",
+          "status": "passed",
+          "title": "keeps newly added Bard distinct from two grants (equal modifiers: true)",
+          "duration": 2675.5124359999973,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798403042653,
+      "endTime": 1798403051995.5125,
+      "status": "passed",
+      "message": "",
+      "name": "packages/mcp/src/lore-triple-source-play.test.ts"
+    }
+  ]
+}

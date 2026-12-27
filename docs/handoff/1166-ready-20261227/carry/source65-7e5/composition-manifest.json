@@ -1,0 +1,230 @@
+{
+  "status": "SOURCE_ONLY_NO_NEW_EXECUTION",
+  "parents": [
+    "cda08483e8de5c6766a70ebcbb4dec0d18ec605a",
+    "7e5f351218de9fe167a5c412491f2bf15716dfa9"
+  ],
+  "stagedTree": "804c3a1b9248cfe898b20def238a523f4de1ead5",
+  "paths1166": {
+    "packages/battle-runtime/src/battle-act-composition.ts": {
+      "candidate": {
+        "mode": "100644",
+        "oid": "97a3faa9f1feacf9c003438f55b1ed1c3adffd2c"
+      },
+      "original1166": {
+        "mode": "100644",
+        "oid": "2d5da57023b643a90973be6c78b757afdc7adcd5"
+      },
+      "source65": {
+        "mode": "100644",
+        "oid": "2ffee8d5afc1d6e020b0852ada228e5f401cb02c"
+      }
+    },
+    "packages/battle-runtime/src/battle-reducer/creature-state.ts": {
+      "candidate": {
+        "mode": "100644",
+        "oid": "59e1ebdd6443780034eed69e85dd7be6c6c9f86f"
+      },
+      "original1166": {
+        "mode": "100644",
+        "oid": "59e1ebdd6443780034eed69e85dd7be6c6c9f86f"
+      },
+      "source65": {
+        "mode": "100644",
+        "oid": "01d41c8f972b589288a1c90fa058f9493eedad09"
+      }
+    },
+    "packages/battle-runtime/src/character-battle-resources.ts": {
+      "candidate": {
+        "mode": "100644",
+        "oid": "595adc89052dffbc6f7b419881bca4f5f69be4d7"
+      },
+      "original1166": {
+        "mode": "100644",
+        "oid": "595adc89052dffbc6f7b419881bca4f5f69be4d7"
+      },
+      "source65": {
+        "mode": "100644",
+        "oid": "e3a7ae58878a0a10ebdb5e708ce08ad00b73738a"
+      }
+    },
+    "packages/battle-runtime/src/chosen-feature-prepared-spells.test.ts": {
+      "candidate": {
+        "mode": "100644",
+        "oid": "52c66d1bcd1c03f5623a11222737370ad57a8bb3"
+      },
+      "original1166": {
+        "mode": "100644",
+        "oid": "52c66d1bcd1c03f5623a11222737370ad57a8bb3"
+      },
+      "source65": null
+    },
+    "packages/battle-runtime/src/chosen-feature-prepared-spells.ts": {
+      "candidate": {
+        "mode": "100644",
+        "oid": "fbc90c296ca1078db2aa6fedd55bba97e4b47ffd"
+      },
+      "original1166": {
+        "mode": "100644",
+        "oid": "fbc90c296ca1078db2aa6fedd55bba97e4b47ffd"
+      },
+      "source65": null
+    },
+    "packages/battle-runtime/src/two-class-spellcasting.test.ts": {
+      "candidate": {
+        "mode": "100644",
+        "oid": "a17aa90cc289a2e6b64b01ffc3f8328a64e12177"
+      },
+      "original1166": {
+        "mode": "100644",
+        "oid": "a17aa90cc289a2e6b64b01ffc3f8328a64e12177"
+      },
+      "source65": {
+        "mode": "100644",
+        "oid": "ad20c064b8a68df3e8114901b5b6b8b4f509ebed"
+      }
+    },
+    "packages/character-battle-runtime/src/bard-feature-sdk.test.ts": {
+      "candidate": {
+        "mode": "100644",
+        "oid": "f6b2104273e8b688ea2c6ab57bcd7bf3da9d004f"
+      },
+      "original1166": {
+        "mode": "100644",
+        "oid": "f6b2104273e8b688ea2c6ab57bcd7bf3da9d004f"
+      },
+      "source65": {
+        "mode": "100644",
+        "oid": "5df873658f5a639f73fa407f4379ad529c8ac208"
+      }
+    },
+    "packages/character-battle-runtime/src/battle-character-build-projection.ts": {
+      "candidate": {
+        "mode": "100644",
+        "oid": "8acfa06d39b9e8e228e8f5293e36a2e1e40a6dc2"
+      },
+      "original1166": {
+        "mode": "100644",
+        "oid": "8acfa06d39b9e8e228e8f5293e36a2e1e40a6dc2"
+      },
+      "source65": {
+        "mode": "100644",
+        "oid": "54c61f2eafbb6291d6dfe72b25a1e2dd0164038e"
+      }
+    },
+    "packages/character-battle-runtime/src/battle-feature-prepared-spell-accesses.ts": {
+      "candidate": {
+        "mode": "100644",
+        "oid": "293e5fc6bed5c3a1228fa32f1e206d18efa5b26b"
+      },
+      "original1166": {
+        "mode": "100644",
+        "oid": "293e5fc6bed5c3a1228fa32f1e206d18efa5b26b"
+      },
+      "source65": {
+        "mode": "100644",
+        "oid": "a45c0036b5aab247487ac171f1b42ebefecdc041"
+      }
+    },
+    "packages/character-battle-runtime/src/character-build-class-spell-battle-support.ts": {
+      "candidate": {
+        "mode": "100644",
+        "oid": "4f551b38d254f276146ba0114eac62e4a1d0207b"
+      },
+      "original1166": {
+        "mode": "100644",
+        "oid": "4f551b38d254f276146ba0114eac62e4a1d0207b"
+      },
+      "source65": {
+        "mode": "100644",
+        "oid": "76d64eb893e3faf193711826ee2d2c6176561a6e"
+      }
+    },
+    "packages/character-battle-runtime/src/lore-discoveries-sdk.test.ts": {
+      "candidate": {
+        "mode": "100644",
+        "oid": "dcf4abe7f752a0085a5155faf30d7a7cb67a8b22"
+      },
+      "original1166": {
+        "mode": "100644",
+        "oid": "dcf4abe7f752a0085a5155faf30d7a7cb67a8b22"
+      },
+      "source65": null
+    },
+    "packages/character-battle-runtime/src/magical-discoveries-battle-support.test.ts": {
+      "candidate": {
+        "mode": "100644",
+        "oid": "cff1145a77da94c57a821f354db863de9bd82fe5"
+      },
+      "original1166": {
+        "mode": "100644",
+        "oid": "cff1145a77da94c57a821f354db863de9bd82fe5"
+      },
+      "source65": {
+        "mode": "100644",
+        "oid": "f96f27c2722b4a1c228b43a9d68defb17d8e971f"
+      }
+    },
+    "packages/character-creation-runtime/src/chosen-prepared-spell-access.ts": {
+      "candidate": {
+        "mode": "100644",
+        "oid": "8e88e305aad84079d3699dec041ffcb01d78d0f6"
+      },
+      "original1166": {
+        "mode": "100644",
+        "oid": "8e88e305aad84079d3699dec041ffcb01d78d0f6"
+      },
+      "source65": {
+        "mode": "100644",
+        "oid": "9d489de2a75e8a75e83778a106d06348d733dbc9"
+      }
+    },
+    "packages/mcp/src/lore-discoveries-source-collision.test.ts": {
+      "candidate": {
+        "mode": "100644",
+        "oid": "1992ab439e005aed66b47b0db56c149f8fcd2724"
+      },
+      "original1166": {
+        "mode": "100644",
+        "oid": "1992ab439e005aed66b47b0db56c149f8fcd2724"
+      },
+      "source65": null
+    },
+    "packages/mcp/src/lore-magical-discoveries-play.test.ts": {
+      "candidate": {
+        "mode": "100644",
+        "oid": "2e7fdd565620bfe43071a35b7cdc99d29cac218c"
+      },
+      "original1166": {
+        "mode": "100644",
+        "oid": "2e7fdd565620bfe43071a35b7cdc99d29cac218c"
+      },
+      "source65": null
+    },
+    "packages/mcp/src/lore-triple-source-play.test.ts": {
+      "candidate": {
+        "mode": "100644",
+        "oid": "1a89dce2c94e56197af8b08ad7f9b444cbe88f6d"
+      },
+      "original1166": {
+        "mode": "100644",
+        "oid": "1a89dce2c94e56197af8b08ad7f9b444cbe88f6d"
+      },
+      "source65": null
+    }
+  },
+  "outside16DifferentFrom65": [],
+  "original1166BlobsChanged": [
+    "packages/battle-runtime/src/battle-act-composition.ts"
+  ],
+  "mergeConflicts": false,
+  "limits": "Generation/API/public/owning checks NOT RUN on this composition. Prior48PASS and sourceoff belong to cda084 only.",
+  "sourceCommit": "eb5e24b0c304de1765b7f8bac9d7e0ec157696c2",
+  "branch": "igor/a-1166-source65-7e5",
+  "clean": true,
+  "reviews": {
+    "code-carry-review.md": "3b8b7145abef864aa2fd75c0c3b62733d4b6f7995594b76a5483f39fe9a227e2",
+    "rule-carry-review.md": "23febb5db44d4a876d83e7fc6abeb84c2dd07bdb1a07dd4925b9a82aa1ebeb20"
+  },
+  "hookLimitation": "Fresh worktree had no .husky/_ launcher, so commit did not run hooks automatically. Explicit bash .husky/pre-commit later exited0, but index was clean: lint-staged selected0 and gitleaks scanned0. This does not prove staged-delta formatting or secret scan."
+}

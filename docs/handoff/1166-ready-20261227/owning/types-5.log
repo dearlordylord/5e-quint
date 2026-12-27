@@ -1,0 +1,9 @@
+
+> @dnd/mcp@ typecheck packages/mcp
+> pnpm run check:continuation-codec && tsc --noEmit --singleThreaded
+
+
+> @dnd/mcp@ check:continuation-codec packages/mcp
+> node scripts/continuation-codec.mjs --check
+
+{"descriptors":13387,"refinements":65,"bytes":2278885}

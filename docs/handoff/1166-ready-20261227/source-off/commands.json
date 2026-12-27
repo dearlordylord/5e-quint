@@ -1,0 +1,80 @@
+[
+  {
+    "label": "clean",
+    "cwd": "packages/character-battle-runtime",
+    "kind": "vitest",
+    "expectedFiles": 1,
+    "expectedExit": 0,
+    "passed": 2,
+    "failed": 0,
+    "command": [
+      "pnpm",
+      "test",
+      "src/lore-discoveries-sdk.test.ts",
+      "--pool=threads",
+      "--maxWorkers=1",
+      "--no-file-parallelism",
+      "--reporter=default",
+      "--reporter=json",
+      "--outputFile=/srv/evidence/igor-a-1166-cda-sourceoff-v1/clean.json"
+    ]
+  },
+  {
+    "label": "apply-omission",
+    "cwd": ".",
+    "command": [
+      "python3",
+      "/srv/evidence/igor-a-1166-cda-sourceoff-v1/mutate.py",
+      "omit"
+    ]
+  },
+  {
+    "label": "omitted",
+    "cwd": "packages/character-battle-runtime",
+    "kind": "vitest",
+    "expectedFiles": 1,
+    "expectedExit": 1,
+    "passed": 1,
+    "failed": 1,
+    "command": [
+      "pnpm",
+      "test",
+      "src/lore-discoveries-sdk.test.ts",
+      "--pool=threads",
+      "--maxWorkers=1",
+      "--no-file-parallelism",
+      "--reporter=default",
+      "--reporter=json",
+      "--outputFile=/srv/evidence/igor-a-1166-cda-sourceoff-v1/omitted.json"
+    ]
+  },
+  {
+    "label": "restore",
+    "cwd": ".",
+    "command": [
+      "python3",
+      "/srv/evidence/igor-a-1166-cda-sourceoff-v1/mutate.py",
+      "restore"
+    ]
+  },
+  {
+    "label": "restored",
+    "cwd": "packages/character-battle-runtime",
+    "kind": "vitest",
+    "expectedFiles": 1,
+    "expectedExit": 0,
+    "passed": 2,
+    "failed": 0,
+    "command": [
+      "pnpm",
+      "test",
+      "src/lore-discoveries-sdk.test.ts",
+      "--pool=threads",
+      "--maxWorkers=1",
+      "--no-file-parallelism",
+      "--reporter=default",
+      "--reporter=json",
+      "--outputFile=/srv/evidence/igor-a-1166-cda-sourceoff-v1/restored.json"
+    ]
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "source": "a990ae1ece5669b8dd787b2345d37a031cc39359",
+  "stages": [
+    {
+      "label": "ready-play",
+      "command": ["bash", "ready06/ready-launcher.sh"],
+      "cwd": "/srv/w/igor-a-1166-source-668",
+      "startedUTC": "2026-12-27T22:01:13.510955+00:00",
+      "pgid": 2362075,
+      "settlementEvents": [
+        {
+          "signal": null,
+          "members": []
+        }
+      ],
+      "remainingGroupMembers": [],
+      "exit": 0,
+      "finishedUTC": "2026-12-27T22:02:31.216418+00:00"
+    }
+  ],
+  "executionBudgetSeconds": 900,
+  "budgetIncludesInstall": false,
+  "allProcessGroupsSettled": true,
+  "node": "v24.22.3",
+  "pnpm": "10.29.3",
+  "projectNode": "v24.22.3",
+  "exit": 0,
+  "finishedUTC": "2026-12-27T22:02:31.217430+00:00"
+}

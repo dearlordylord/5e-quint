@@ -1,0 +1,12 @@
+{
+  "source": "a990ae1ece5669b8dd787b2345d37a031cc39359",
+  "files": {
+    "packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts": "2b7686556c47ed3b4450263c91f3a402414a7dc29fa4106d24685e7e0cfbb908",
+    "packages/battle-runtime/src/d20-test-circumstance.ts": "f65ab2ef78eb8c8823328dd3c11134692f6e8d31d9837afc3f7e3f6e315b14b2",
+    "packages/battle-runtime/src/battle-state-execution.ts": "3088b706c0cf56ed4a9da20d225ff9cb9c235d26fdcf7c42289b17561a220b8d",
+    "packages/mcp/src/damage-reaction-answers.test-support.ts": "0638f50f8d52e4848b37414f8ca5d34b4a4b1ea06e7eabf2452b8cd97b1f251c",
+    "packages/mcp/src/spell-dialogue/rolls.test-support.ts": "fa1baf68ab58debd0f52df0e79659c3bd0acc7adc37ac43f7fb57be2b6d42c09",
+    "packages/mcp/src/lore-discoveries-source-collision.test.ts": "373a4402336074b5c12ae9f76ae9935c44e937af5780da0ed570697c497d10f8",
+    "packages/surface/content/stat_block_ogre.json": "13dee45ba4c52cc37d2903e58032c582838966a8437a34367d0581f796e891a2"
+  }
+}

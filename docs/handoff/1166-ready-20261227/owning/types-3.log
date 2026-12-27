@@ -1,0 +1,4 @@
+
+> @dnd/character-creation-runtime@0.0.0 typecheck packages/character-creation-runtime
+> tsc --noEmit
+

@@ -1,0 +1,120 @@
+{
+  "scope": "OFFLINE source-only full-request regression; unchanged real run()/Controller.call()/fileInput IPC + real toolArguments, actual captured tool schemas and unchanged Draft2020 helper",
+  "liveSdkCalls": 0,
+  "engineActions": 0,
+  "cases": [
+    {
+      "name": "old05-actual-empty-mode-fails",
+      "oldBaseline": true,
+      "unknownCleanup": false,
+      "requests": 10,
+      "validationFailures": 0,
+      "surfaces": {
+        "regular": {
+          "status": "INCOMPLETE",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     rollMode: 'normal',\n-     targetId: 'ogre'\n-   }\n- ]\n",
+          "cleanupFailure": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   {\n-     rollMode: 'normal',\n-     targetId: 'ogre'\n-   }\n- ]\n"
+        }
+      }
+    },
+    {
+      "name": "new06-actual-prefix8-both-surfaces",
+      "oldBaseline": false,
+      "unknownCleanup": false,
+      "requests": 34,
+      "validationFailures": 0,
+      "surfaces": {
+        "regular": {
+          "status": "COMPLETE"
+        },
+        "chatgpt": {
+          "status": "COMPLETE"
+        }
+      }
+    },
+    {
+      "name": "qualification-regular-wrongDC",
+      "oldBaseline": false,
+      "failureSurface": "regular",
+      "unknownCleanup": false,
+      "requests": 15,
+      "validationFailures": 0,
+      "surfaces": {
+        "regular": {
+          "status": "INCOMPLETE",
+          "cleanupReadNone": true,
+          "error": "AssertionError [ERR_ASSERTION]: Selected Bard Sacred Flame DC\n+ actual - expected\n\n  {\n+   dc: 13,\n-   dc: 14,\n    kind: 'fixed'\n  }\n"
+        }
+      }
+    },
+    {
+      "name": "qualification-regular-advantage",
+      "oldBaseline": false,
+      "failureSurface": "regular",
+      "unknownCleanup": false,
+      "requests": 15,
+      "validationFailures": 0,
+      "surfaces": {
+        "regular": {
+          "status": "INCOMPLETE",
+          "cleanupReadNone": true,
+          "error": "AssertionError [ERR_ASSERTION]: Unexpected qualification save mode"
+        }
+      }
+    },
+    {
+      "name": "qualification-chatgpt-wrongDC",
+      "oldBaseline": false,
+      "failureSurface": "chatgpt",
+      "unknownCleanup": false,
+      "requests": 32,
+      "validationFailures": 0,
+      "surfaces": {
+        "regular": {
+          "status": "COMPLETE"
+        },
+        "chatgpt": {
+          "status": "INCOMPLETE",
+          "cleanupReadNone": true,
+          "error": "AssertionError [ERR_ASSERTION]: Selected Bard Sacred Flame DC\n+ actual - expected\n\n  {\n+   dc: 13,\n-   dc: 14,\n    kind: 'fixed'\n  }\n"
+        }
+      }
+    },
+    {
+      "name": "qualification-chatgpt-advantage",
+      "oldBaseline": false,
+      "failureSurface": "chatgpt",
+      "unknownCleanup": false,
+      "requests": 32,
+      "validationFailures": 0,
+      "surfaces": {
+        "regular": {
+          "status": "COMPLETE"
+        },
+        "chatgpt": {
+          "status": "INCOMPLETE",
+          "cleanupReadNone": true,
+          "error": "AssertionError [ERR_ASSERTION]: Unexpected qualification save mode"
+        }
+      }
+    }
+  ],
+  "manifest": {
+    "/home/node/.claude/orchestrate/planned-igor/resumed-a-b/1166-resumption/ready-release-run-05/sdk-export/actual/regular-ready-initial.json": "19722fba137931768733476738d35b5a4c65391d9851ed9a0f5669b0aee4aa72",
+    "/home/node/.claude/orchestrate/planned-igor/resumed-a-b/1166-resumption/ready-release-run-05/sdk-export/actual/regular-continuation-8.json": "37678d21f6dbd939b9fe441fb092cebf2174f070ea1dea1243c5ce1d267981df",
+    "/home/node/.claude/orchestrate/planned-igor/resumed-a-b/1166-resumption/ready-release-run/export/actual/chatgpt-ready-initial.json": "5988b69bfee4f0803ba534e5c68f3b8cfe8d93f4c8a16fea9f2e2b3df45332b1",
+    "/home/node/.claude/orchestrate/planned-igor/resumed-a-b/1166-resumption/ready-release-run-05/sdk-export/actual/regular-tools-first.json": "6bef88ed2ec0c64f7e63c04d298b150791a06c05d1dbfed485f3f999b262fa47",
+    "/home/node/.claude/orchestrate/planned-igor/resumed-a-b/1166-resumption/ready-release-run/export/actual/chatgpt-tools-first.json": "f40f9741f4d77497c098fdf236babed9ecc19b733997ffe90972c38bad37b890",
+    "/home/node/.claude/orchestrate/planned-igor/resumed-a-b/1166-resumption/ready-release-run-06/lore-ready-controller.mjs": "07537bd93b33d4b8aed1db7233e71cd84d1fa8d18dfd2bedee751b1ac4b36232",
+    "/home/node/.claude/orchestrate/planned-igor/resumed-a-b/1166-resumption/ready-release-run-06/lore-ready-host.mjs": "3fbdfe22ddf28177e729c0b58fc14016069e19b7245964035c31e941d9fa320e",
+    "/home/node/.claude/orchestrate/planned-igor/resumed-a-b/1166-resumption/ready-release-run-06/f83-controller-cd5e.mjs": "cd5e127a6b533ac78f9409b394e931468211f6a82449195176962259f888f084",
+    "/home/node/.claude/orchestrate/planned-igor/resumed-a-b/1166-resumption/ready-release-run-06/file-input.mjs": "967cd1159f8ff6ebb305d7827f04f9b7bb03f922f8041d8d7e1da24825a601b1",
+    "/home/node/.claude/orchestrate/planned-igor/resumed-a-b/1166-resumption/ready-release-run-06/tool-arguments.mjs": "487478247e8734e7a7a286af7324090fdfdbaa4eb7e59a4a26867e41ea6705ae"
+  },
+  "limits": [
+    "Regular prefix through fixedDC14 save captured actual05 (0–8); ChatGPT initial captured attempt1. Qualified variants source-derived.",
+    "Only remaining damage/settlement/end replies and qualification variants source-derived. Future ChatGPT actKeys are explicit format-only test sentinels, never submitted to an engine.",
+    "Synthetic end/readnone here proves request/control flow only, NEVER historical04 cleanup or gameplay.",
+    "No fresh source/API/GEN/CI/product qualification."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "historicalSource": "cda08483e8de5c6766a70ebcbb4dec0d18ec605a",
+  "currentSource": "a990ae1ece5669b8dd787b2345d37a031cc39359",
+  "files": [
+    {
+      "path": "packages/character-battle-runtime/src/battle-feature-prepared-spell-accesses.ts",
+      "historicalAndCurrentBlob": "293e5fc6bed5c3a1228fa32f1e206d18efa5b26b"
+    },
+    {
+      "path": "packages/character-battle-runtime/src/lore-discoveries-sdk.test.ts",
+      "historicalAndCurrentBlob": "dcf4abe7f752a0085a5155faf30d7a7cb67a8b22"
+    }
+  ],
+  "claim": "Byte equality only, not a new execution."
+}

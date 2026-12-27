@@ -1,0 +1,223 @@
+{
+  "kind": "plan",
+  "base": "95bb32ebcdfbdb653939a1f1ccfad4a6581bb9b9",
+  "revision": "a990ae1ece5669b8dd787b2345d37a031cc39359",
+  "changedPaths": [
+    "packages/battle-runtime/src/battle-act-composition.ts",
+    "packages/battle-runtime/src/battle-reducer/creature-state.ts",
+    "packages/battle-runtime/src/character-battle-resources.ts",
+    "packages/battle-runtime/src/chosen-feature-prepared-spells.test.ts",
+    "packages/battle-runtime/src/chosen-feature-prepared-spells.ts",
+    "packages/battle-runtime/src/two-class-spellcasting.test.ts",
+    "packages/character-battle-runtime/src/bard-feature-sdk.test.ts",
+    "packages/character-battle-runtime/src/battle-character-build-projection.ts",
+    "packages/character-battle-runtime/src/battle-feature-prepared-spell-accesses.ts",
+    "packages/character-battle-runtime/src/character-build-class-spell-battle-support.ts",
+    "packages/character-battle-runtime/src/lore-discoveries-sdk.test.ts",
+    "packages/character-battle-runtime/src/magical-discoveries-battle-support.test.ts",
+    "packages/character-creation-runtime/src/chosen-prepared-spell-access.ts",
+    "packages/mcp/src/lore-discoveries-source-collision.test.ts",
+    "packages/mcp/src/lore-magical-discoveries-play.test.ts",
+    "packages/mcp/src/lore-triple-source-play.test.ts"
+  ],
+  "unownedPaths": [],
+  "packages": [
+    {
+      "name": "@dnd/app",
+      "directory": "packages/app",
+      "reason": "downstream-consumer",
+      "hasTests": true
+    },
+    {
+      "name": "@dnd/battle-runtime",
+      "directory": "packages/battle-runtime",
+      "reason": "changed-package",
+      "hasTests": true
+    },
+    {
+      "name": "@dnd/character-battle-runtime",
+      "directory": "packages/character-battle-runtime",
+      "reason": "changed-package",
+      "hasTests": true
+    },
+    {
+      "name": "@dnd/character-creation-runtime",
+      "directory": "packages/character-creation-runtime",
+      "reason": "changed-package",
+      "hasTests": true
+    },
+    {
+      "name": "@dnd/character-sheet-runtime",
+      "directory": "packages/character-sheet-runtime",
+      "reason": "downstream-consumer",
+      "hasTests": true
+    },
+    {
+      "name": "@dnd/mcp",
+      "directory": "packages/mcp",
+      "reason": "changed-package",
+      "hasTests": true
+    },
+    {
+      "name": "@dnd/opaque-oracle",
+      "directory": "packages/opaque-oracle",
+      "reason": "downstream-consumer",
+      "hasTests": true
+    }
+  ],
+  "typechecks": [
+    {
+      "package": "@dnd/app",
+      "cwd": "packages/app",
+      "argv": ["pnpm", "--filter", "@dnd/app", "run", "typecheck"]
+    },
+    {
+      "package": "@dnd/battle-runtime",
+      "cwd": "packages/battle-runtime",
+      "argv": ["pnpm", "--filter", "@dnd/battle-runtime", "run", "typecheck"]
+    },
+    {
+      "package": "@dnd/character-battle-runtime",
+      "cwd": "packages/character-battle-runtime",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/character-battle-runtime",
+        "run",
+        "typecheck"
+      ]
+    },
+    {
+      "package": "@dnd/character-creation-runtime",
+      "cwd": "packages/character-creation-runtime",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/character-creation-runtime",
+        "run",
+        "typecheck"
+      ]
+    },
+    {
+      "package": "@dnd/character-sheet-runtime",
+      "cwd": "packages/character-sheet-runtime",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/character-sheet-runtime",
+        "run",
+        "typecheck"
+      ]
+    },
+    {
+      "package": "@dnd/mcp",
+      "cwd": "packages/mcp",
+      "argv": ["pnpm", "--filter", "@dnd/mcp", "run", "typecheck"]
+    },
+    {
+      "package": "@dnd/opaque-oracle",
+      "cwd": "packages/opaque-oracle",
+      "argv": ["pnpm", "--filter", "@dnd/opaque-oracle", "run", "typecheck"]
+    }
+  ],
+  "lints": [
+    {
+      "cwd": ".",
+      "underBroadArgv": [
+        "node",
+        "scripts/run-oxlint.mjs",
+        "packages/battle-runtime/src/battle-act-composition.ts",
+        "packages/battle-runtime/src/battle-reducer/creature-state.ts",
+        "packages/battle-runtime/src/character-battle-resources.ts",
+        "packages/battle-runtime/src/chosen-feature-prepared-spells.test.ts",
+        "packages/battle-runtime/src/chosen-feature-prepared-spells.ts",
+        "packages/battle-runtime/src/two-class-spellcasting.test.ts",
+        "packages/character-battle-runtime/src/bard-feature-sdk.test.ts",
+        "packages/character-battle-runtime/src/battle-character-build-projection.ts",
+        "packages/character-battle-runtime/src/battle-feature-prepared-spell-accesses.ts",
+        "packages/character-battle-runtime/src/character-build-class-spell-battle-support.ts",
+        "packages/character-battle-runtime/src/lore-discoveries-sdk.test.ts",
+        "packages/character-battle-runtime/src/magical-discoveries-battle-support.test.ts",
+        "packages/character-creation-runtime/src/chosen-prepared-spell-access.ts",
+        "packages/mcp/src/lore-discoveries-source-collision.test.ts",
+        "packages/mcp/src/lore-magical-discoveries-play.test.ts",
+        "packages/mcp/src/lore-triple-source-play.test.ts"
+      ],
+      "argv": [
+        "pnpm",
+        "lint:oxlint",
+        "packages/battle-runtime/src/battle-act-composition.ts",
+        "packages/battle-runtime/src/battle-reducer/creature-state.ts",
+        "packages/battle-runtime/src/character-battle-resources.ts",
+        "packages/battle-runtime/src/chosen-feature-prepared-spells.test.ts",
+        "packages/battle-runtime/src/chosen-feature-prepared-spells.ts",
+        "packages/battle-runtime/src/two-class-spellcasting.test.ts",
+        "packages/character-battle-runtime/src/bard-feature-sdk.test.ts",
+        "packages/character-battle-runtime/src/battle-character-build-projection.ts",
+        "packages/character-battle-runtime/src/battle-feature-prepared-spell-accesses.ts",
+        "packages/character-battle-runtime/src/character-build-class-spell-battle-support.ts",
+        "packages/character-battle-runtime/src/lore-discoveries-sdk.test.ts",
+        "packages/character-battle-runtime/src/magical-discoveries-battle-support.test.ts",
+        "packages/character-creation-runtime/src/chosen-prepared-spell-access.ts",
+        "packages/mcp/src/lore-discoveries-source-collision.test.ts",
+        "packages/mcp/src/lore-magical-discoveries-play.test.ts",
+        "packages/mcp/src/lore-triple-source-play.test.ts"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "package": "@dnd/app",
+      "cwd": "packages/app",
+      "argv": ["pnpm", "--filter", "@dnd/app", "run", "test"]
+    },
+    {
+      "package": "@dnd/battle-runtime",
+      "cwd": "packages/battle-runtime",
+      "argv": ["pnpm", "--filter", "@dnd/battle-runtime", "run", "test"]
+    },
+    {
+      "package": "@dnd/character-battle-runtime",
+      "cwd": "packages/character-battle-runtime",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/character-battle-runtime",
+        "run",
+        "test"
+      ]
+    },
+    {
+      "package": "@dnd/character-creation-runtime",
+      "cwd": "packages/character-creation-runtime",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/character-creation-runtime",
+        "run",
+        "test"
+      ]
+    },
+    {
+      "package": "@dnd/character-sheet-runtime",
+      "cwd": "packages/character-sheet-runtime",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@dnd/character-sheet-runtime",
+        "run",
+        "test"
+      ]
+    },
+    {
+      "package": "@dnd/mcp",
+      "cwd": "packages/mcp",
+      "argv": ["pnpm", "--filter", "@dnd/mcp", "run", "test"]
+    },
+    {
+      "package": "@dnd/opaque-oracle",
+      "cwd": "packages/opaque-oracle",
+      "argv": ["pnpm", "--filter", "@dnd/opaque-oracle", "run", "test"]
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "status": "COMPLETE_BOUNDED_PUBLIC_PLAY",
+  "source": "a990ae1ece5669b8dd787b2345d37a031cc39359",
+  "controllerSha256": "c915300ca70523a75f7181bb7ce0435eb1d83595280acba11af373383cab52e6",
+  "hostSha256": "3fbdfe22ddf28177e729c0b58fc14016069e19b7245964035c31e941d9fa320e",
+  "ownerExit": 0,
+  "hostExit": 0,
+  "controllerExit": 0,
+  "finalGuards": [0, 0, 0, 0],
+  "allProcessGroupsSettled": true,
+  "verifiedExportFiles": 334,
+  "surfaces": {
+    "regular": {
+      "status": "COMPLETE",
+      "dc": 14,
+      "ogreHp": {
+        "before": 68,
+        "after": 64
+      },
+      "bardHp": {
+        "before": 39,
+        "after": 31
+      },
+      "reactionSpent": true,
+      "concentrationEnded": true,
+      "heldReadiedSpells": 0,
+      "slotsBeforeAfter": [
+        {
+          "spellLevel": 1,
+          "count": 4,
+          "expended": 0
+        },
+        {
+          "spellLevel": 2,
+          "count": 3,
+          "expended": 0
+        },
+        {
+          "spellLevel": 3,
+          "count": 3,
+          "expended": 0
+        }
+      ],
+      "endReadNone": true,
+      "controllerRequests": 17
+    },
+    "chatgpt": {
+      "status": "COMPLETE",
+      "dc": 14,
+      "ogreHp": {
+        "before": 68,
+        "after": 64
+      },
+      "bardHp": {
+        "before": 39,
+        "after": 31
+      },
+      "reactionSpent": true,
+      "concentrationEnded": true,
+      "heldReadiedSpells": 0,
+      "slotsBeforeAfter": [
+        {
+          "spellLevel": 1,
+          "count": 4,
+          "expended": 0
+        },
+        {
+          "spellLevel": 2,
+          "count": 3,
+          "expended": 0
+        },
+        {
+          "spellLevel": 3,
+          "count": 3,
+          "expended": 0
+        }
+      ],
+      "endReadNone": true,
+      "controllerRequests": 18
+    }
+  },
+  "actualReceipts": [
+    "sdk-export/owning-receipt.json",
+    "sdk-export/actual/ready-controller-receipt.json",
+    "sdk-export/actual/receipt.json"
+  ],
+  "limits": [
+    "One declared Lore Bard Sacred Flame Ready scenario per surface on frozen a990; not exhaustive menus/equal-legacy ambiguity/recovery proof.",
+    "No GEN/API/CI/current-master/whole1166 readiness from this run.",
+    "Historical04/05 CLEANUP_FAILED_TERMINATED_EPHEMERAL and unproven readnone remain unchanged."
+  ],
+  "next": "Root review actual terminal; no automatic further execution."
+}

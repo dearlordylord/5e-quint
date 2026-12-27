@@ -1,0 +1,41 @@
+{
+  "status": "SOURCE_ONLY_ACCEPTED_NO_SDK_GO",
+  "productSource": "a990ae1ece5669b8dd787b2345d37a031cc39359",
+  "failedPremise": "Synthetic downstream replies represented real optional/default projections. Actual05 prefix8 has empty mode/bonus projections, not invented explicit normal.",
+  "evidence": {
+    "actual": "../ready-release-run-05/sdk-export/actual/regular-continuation-8.json",
+    "sourceSemantics": "source-semantics-binding.json",
+    "audit": "premise-and-remaining-audit.md",
+    "wholeRun": "offline-tape-01/report.json",
+    "direct14": "save-default-probe-report.json",
+    "finalGuard9": "save-extra-decisions-probe-report.json"
+  },
+  "performed": {
+    "offlineWholeRunCases": 6,
+    "directInitialCases": 14,
+    "directFinalGuardCases": 9,
+    "liveSdkCalls": 0,
+    "engineActions": 0
+  },
+  "behavior": "Old05 failure reproduced on captured actual prefix; corrected real run/Table.call/fileInput requests schema-valid on both response tapes. Four altered qualification cases remain INCOMPLETE while independent cleanup follows fixture responses to end/readnone.",
+  "hashes": {
+    "lore-ready-controller.mjs": "c915300ca70523a75f7181bb7ce0435eb1d83595280acba11af373383cab52e6",
+    "lore-ready-host.mjs": "3fbdfe22ddf28177e729c0b58fc14016069e19b7245964035c31e941d9fa320e",
+    "whole-request-tape.mjs": "2282f3bf616c5c9cd8b69c7f5ab4c2c932bb1e9225a26e2a61c15a3395351286",
+    "save-default-probe.mjs": "9993c4507305649f39b674b457b8cb353e1a84256b673ddd4dddc2ee472091d0",
+    "save-extra-decisions-probe.mjs": "45b23959ff04773fbf6484cd5ca06061fd630e44d9ee35f4d13268149de95458",
+    "code-review.md": "a8abbb2d4f4971abe96309c971f3de1d286e9a126e31dc2cedbfa85e47c303fd",
+    "rule-review.md": "1c559d2a8d4c9adaff187d392eae8d7bf90b8311d61fb4966d536ec258c0dda9"
+  },
+  "reviews": {
+    "CODE": "ACCEPT_SOURCE_ONLY_FINAL_GUARD_CARRY",
+    "RULE": "ACCEPT_SOURCE_ONLY_FINAL_GUARD_CARRY"
+  },
+  "carryLimit": "Six whole-run and fourteen initial direct cases predate refusal-only guard extension. Nine direct cases execute final controller; added guards match unchanged positive captured/tape questions. Both exact final carry reviews accepted. No fresh whole-run claim.",
+  "limits": [
+    "Captured regular prefix0–8 is live historical evidence; ChatGPT future and remaining damage/settlement/end source-derived.",
+    "No current gameplay/admission/cleanup proof from fixtures.",
+    "Ready04 and05 CLEANUP_FAILED_TERMINATED_EPHEMERAL; readnone not proven.",
+    "No SDK/R2 retry, GEN/API/CI/product change or resource claim."
+  ]
+}

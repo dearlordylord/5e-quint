@@ -1,0 +1,6 @@
+{
+  "status": "PASS",
+  "cases": 9,
+  "scope": "Eight unsupported decision/fact/target shapes refuse; actual saved question still accepted. No SDK/engine.",
+  "controllerSha256": "c915300ca70523a75f7181bb7ce0435eb1d83595280acba11af373383cab52e6"
+}

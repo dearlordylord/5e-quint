@@ -1,0 +1,339 @@
+{
+  "numTotalTestSuites": 3,
+  "numPassedTestSuites": 3,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 29,
+  "numPassedTests": 29,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798402938233,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["chosen class prepared-spell grant admission"],
+          "fullName": "chosen class prepared-spell grant admission validates the complete pair separately from zero, one or two admitted records",
+          "status": "passed",
+          "title": "validates the complete pair separately from zero, one or two admitted records",
+          "duration": 5.263041999998677,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["chosen class prepared-spell grant admission"],
+          "fullName": "chosen class prepared-spell grant admission rejects missing, wrong-family, missing-owner, unearned and repeated sources even for an empty subset",
+          "status": "passed",
+          "title": "rejects missing, wrong-family, missing-owner, unearned and repeated sources even for an empty subset",
+          "duration": 1.2679000000025553,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["chosen class prepared-spell grant admission"],
+          "fullName": "chosen class prepared-spell grant admission rejects duplicate, off-list, over-level, conflicting and unrelated list evidence",
+          "status": "passed",
+          "title": "rejects duplicate, off-list, over-level, conflicting and unrelated list evidence",
+          "duration": 1.3303809999997611,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["chosen class prepared-spell grant admission"],
+          "fullName": "chosen class prepared-spell grant admission rejects duplicate, unselected or wrong-level admitted records",
+          "status": "passed",
+          "title": "rejects duplicate, unselected or wrong-level admitted records",
+          "duration": 2.0853530000022147,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["chosen class prepared-spell grant admission"],
+          "fullName": "chosen class prepared-spell grant admission pooled higher slots do not expand the owning class's selection ceiling",
+          "status": "passed",
+          "title": "pooled higher slots do not expand the owning class's selection ceiling",
+          "duration": 0.5585289999980887,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": ["chosen class prepared-spell grant admission"],
+          "fullName": "chosen class prepared-spell grant admission a secondary Bard retains its own ability and deduplicates only within that class",
+          "status": "passed",
+          "title": "a secondary Bard retains its own ability and deduplicates only within that class",
+          "duration": 37.14530499999819,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798402959046,
+      "endTime": 1798402959093.1453,
+      "status": "passed",
+      "message": "",
+      "name": "packages/battle-runtime/src/chosen-feature-prepared-spells.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "chosen cross-list spells cast as the secondary class, paying slots only for leveled spells",
+          "status": "passed",
+          "title": "chosen cross-list spells cast as the secondary class, paying slots only for leveled spells",
+          "duration": 289.9734439999993,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "each class's spell uses that class's ability for its save DC",
+          "status": "passed",
+          "title": "each class's spell uses that class's ability for its save DC",
+          "duration": 34.738947000001644,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "a spell prepared through both classes is offered once for each",
+          "status": "passed",
+          "title": "a spell prepared through both classes is offered once for each",
+          "duration": 42.2582250000014,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "a readied spell keeps its class through a saved battle until its release",
+          "status": "passed",
+          "title": "a readied spell keeps its class through a saved battle until its release",
+          "duration": 49.4200579999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "a spell a class feature prepares belongs to that feature's class",
+          "status": "passed",
+          "title": "a spell a class feature prepares belongs to that feature's class",
+          "duration": 35.463959000000614,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'Turn Undead' is refused when only another class's Spellcasting is listed",
+          "status": "passed",
+          "title": "'Turn Undead' is refused when only another class's Spellcasting is listed",
+          "duration": 19.144141000000673,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'Favored Enemy' is refused when only another class's Spellcasting is listed",
+          "status": "passed",
+          "title": "'Favored Enemy' is refused when only another class's Spellcasting is listed",
+          "duration": 17.967883000001166,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'Armor of Shadows' is refused when only another class's Spellcasting is listed",
+          "status": "passed",
+          "title": "'Armor of Shadows' is refused when only another class's Spellcasting is listed",
+          "duration": 16.956707000001188,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'Book of Shadows' is refused when only another class's Spellcasting is listed",
+          "status": "passed",
+          "title": "'Book of Shadows' is refused when only another class's Spellcasting is listed",
+          "duration": 24.977553000000626,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'Turn Undead' is refused without any class's Spellcasting",
+          "status": "passed",
+          "title": "'Turn Undead' is refused without any class's Spellcasting",
+          "duration": 13.816777000000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'Divine Spark' is refused without any class's Spellcasting",
+          "status": "passed",
+          "title": "'Divine Spark' is refused without any class's Spellcasting",
+          "duration": 14.944674999998824,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'Abjure Foes' is refused without any class's Spellcasting",
+          "status": "passed",
+          "title": "'Abjure Foes' is refused without any class's Spellcasting",
+          "duration": 13.512133000000176,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "'Land\\'s Aid' is refused without any class's Spellcasting",
+          "status": "passed",
+          "title": "'Land\\'s Aid' is refused without any class's Spellcasting",
+          "duration": 23.698372999999265,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "Circle Spells belong to the Druid's Spellcasting",
+          "status": "passed",
+          "title": "Circle Spells belong to the Druid's Spellcasting",
+          "duration": 36.22480999999971,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "a Magic Initiate spell's save DC uses the feat's ability",
+          "status": "passed",
+          "title": "a Magic Initiate spell's save DC uses the feat's ability",
+          "duration": 49.32597600000008,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "Magic Initiate's free cast is the feat's, not that of a class that prepares the spell",
+          "status": "passed",
+          "title": "Magic Initiate's free cast is the feat's, not that of a class that prepares the spell",
+          "duration": 35.987725999999384,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "a class feature's free cast is that of its own class",
+          "status": "passed",
+          "title": "a class feature's free cast is that of its own class",
+          "duration": 22.430833000002167,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "Turn Undead uses the Cleric's spell save DC",
+          "status": "passed",
+          "title": "Turn Undead uses the Cleric's spell save DC",
+          "duration": 13.948899999999412,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "Innate Sorcery raises the save DC of Sorcerer spells only",
+          "status": "passed",
+          "title": "Innate Sorcery raises the save DC of Sorcerer spells only",
+          "duration": 80.42802599999777,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "a save against the 'bard''s spell asks for DC 11, also when it repeats",
+          "status": "passed",
+          "title": "a save against the 'bard''s spell asks for DC 11, also when it repeats",
+          "duration": 33.06696099999681,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "a save against the 'wizard''s spell asks for DC 13, also when it repeats",
+          "status": "passed",
+          "title": "a save against the 'wizard''s spell asks for DC 13, also when it repeats",
+          "duration": 35.26283499999772,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "a class can't give spells twice",
+          "status": "passed",
+          "title": "a class can't give spells twice",
+          "duration": 2.2625150000021677,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "Divine Spark's save DC is the Cleric's beside a Wizard's",
+          "status": "passed",
+          "title": "Divine Spark's save DC is the Cleric's beside a Wizard's",
+          "duration": 15.397762000000512,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1798402958095,
+      "endTime": 1798402959017.3977,
+      "status": "passed",
+      "message": "",
+      "name": "packages/battle-runtime/src/two-class-spellcasting.test.ts"
+    }
+  ]
+}

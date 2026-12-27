@@ -1,0 +1,596 @@
+{
+  "source": "a990ae1ece5669b8dd787b2345d37a031cc39359",
+  "stages": [
+    {
+      "label": "early-lint-0",
+      "command": [
+        "node",
+        "scripts/run-oxlint.mjs",
+        "packages/battle-runtime/src/battle-act-composition.ts",
+        "packages/battle-runtime/src/battle-reducer/creature-state.ts",
+        "packages/battle-runtime/src/character-battle-resources.ts",
+        "packages/battle-runtime/src/chosen-feature-prepared-spells.test.ts",
+        "packages/battle-runtime/src/chosen-feature-prepared-spells.ts",
+        "packages/battle-runtime/src/two-class-spellcasting.test.ts",
+        "packages/character-battle-runtime/src/bard-feature-sdk.test.ts",
+        "packages/character-battle-runtime/src/battle-character-build-projection.ts",
+        "packages/character-battle-runtime/src/battle-feature-prepared-spell-accesses.ts",
+        "packages/character-battle-runtime/src/character-build-class-spell-battle-support.ts",
+        "packages/character-battle-runtime/src/lore-discoveries-sdk.test.ts",
+        "packages/character-battle-runtime/src/magical-discoveries-battle-support.test.ts",
+        "packages/character-creation-runtime/src/chosen-prepared-spell-access.ts",
+        "packages/mcp/src/lore-discoveries-source-collision.test.ts",
+        "packages/mcp/src/lore-magical-discoveries-play.test.ts",
+        "packages/mcp/src/lore-triple-source-play.test.ts"
+      ],
+      "cwd": "/srv/w/igor-a-1166-source-668",
+      "startedUTC": "2026-12-27T20:14:22.427004+00:00",
+      "pgid": 2149986,
+      "settlementEvents": [
+        {
+          "signal": null,
+          "members": []
+        }
+      ],
+      "remainingGroupMembers": [],
+      "exit": 0,
+      "finishedUTC": "2026-12-27T20:14:31.260713+00:00"
+    },
+    {
+      "label": "types-0",
+      "command": ["pnpm", "--filter", "@dnd/app", "run", "typecheck"],
+      "cwd": "packages/app",
+      "startedUTC": "2026-12-27T20:14:31.261523+00:00",
+      "pgid": 2150550,
+      "settlementEvents": [
+        {
+          "signal": null,
+          "members": []
+        }
+      ],
+      "remainingGroupMembers": [],
+      "exit": 0,
+      "finishedUTC": "2026-12-27T20:15:47.549243+00:00"
+    },
+    {
+      "label": "types-1",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@dnd/battle-runtime",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "packages/battle-runtime",
+      "startedUTC": "2026-12-27T20:15:47.549783+00:00",
+      "pgid": 2154423,
+      "settlementEvents": [
+        {
+          "signal": null,
+          "members": []
+        }
+      ],
+      "remainingGroupMembers": [],
+      "exit": 0,
+      "finishedUTC": "2026-12-27T20:17:42.687997+00:00"
+    },
+    {
+      "label": "types-2",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@dnd/character-battle-runtime",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "packages/character-battle-runtime",
+      "startedUTC": "2026-12-27T20:17:42.688886+00:00",
+      "pgid": 2160251,
+      "settlementEvents": [
+        {
+          "signal": null,
+          "members": []
+        }
+      ],
+      "remainingGroupMembers": [],
+      "exit": 0,
+      "finishedUTC": "2026-12-27T20:19:00.306780+00:00"
+    },
+    {
+      "label": "types-3",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@dnd/character-creation-runtime",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "packages/character-creation-runtime",
+      "startedUTC": "2026-12-27T20:19:00.307356+00:00",
+      "pgid": 2164180,
+      "settlementEvents": [
+        {
+          "signal": null,
+          "members": []
+        }
+      ],
+      "remainingGroupMembers": [],
+      "exit": 0,
+      "finishedUTC": "2026-12-27T20:19:07.127093+00:00"
+    },
+    {
+      "label": "types-4",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@dnd/character-sheet-runtime",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "packages/character-sheet-runtime",
+      "startedUTC": "2026-12-27T20:19:07.128320+00:00",
+      "pgid": 2164550,
+      "settlementEvents": [
+        {
+          "signal": null,
+          "members": []
+        }
+      ],
+      "remainingGroupMembers": [],
+      "exit": 0,
+      "finishedUTC": "2026-12-27T20:19:14.752160+00:00"
+    },
+    {
+      "label": "types-5",
+      "command": ["pnpm", "--filter", "@dnd/mcp", "run", "typecheck"],
+      "cwd": "packages/mcp",
+      "startedUTC": "2026-12-27T20:19:14.752738+00:00",
+      "pgid": 2164955,
+      "settlementEvents": [
+        {
+          "signal": null,
+          "members": []
+        }
+      ],
+      "remainingGroupMembers": [],
+      "exit": 0,
+      "finishedUTC": "2026-12-27T20:21:01.965847+00:00"
+    },
+    {
+      "label": "types-6",
+      "command": ["pnpm", "--filter", "@dnd/opaque-oracle", "run", "typecheck"],
+      "cwd": "packages/opaque-oracle",
+      "startedUTC": "2026-12-27T20:21:01.967037+00:00",
+      "pgid": 2170390,
+      "settlementEvents": [
+        {
+          "signal": null,
+          "members": []
+        }
+      ],
+      "remainingGroupMembers": [],
+      "exit": 0,
+      "finishedUTC": "2026-12-27T20:22:17.353297+00:00"
+    },
+    {
+      "label": "runtime-tests",
+      "command": [
+        "/srv/run-remote.sh",
+        "vitest",
+        "6",
+        "364",
+        "packages/battle-runtime",
+        "pnpm",
+        "test",
+        "src/chosen-feature-prepared-spells.test.ts",
+        "src/two-class-spellcasting.test.ts",
+        "--pool=threads",
+        "--maxWorkers=1",
+        "--no-file-parallelism",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=/srv/evidence/igor-a-1166-66-owning-v1/runtime-tests.json"
+      ],
+      "cwd": "packages/battle-runtime",
+      "startedUTC": "2026-12-27T20:22:17.354257+00:00",
+      "pgid": 2174192,
+      "settlementEvents": [
+        {
+          "signal": null,
+          "members": []
+        }
+      ],
+      "remainingGroupMembers": [],
+      "exit": 0,
+      "finishedUTC": "2026-12-27T20:22:39.453474+00:00",
+      "selectedFiles": [
+        {
+          "path": "packages/battle-runtime/src/chosen-feature-prepared-spells.test.ts",
+          "assertions": 6,
+          "failed": 0
+        },
+        {
+          "path": "packages/battle-runtime/src/two-class-spellcasting.test.ts",
+          "assertions": 23,
+          "failed": 0
+        }
+      ],
+      "counts": {
+        "numTotalTests": 29,
+        "numPassedTests": 29,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "success": true
+      }
+    },
+    {
+      "label": "character-tests",
+      "command": [
+        "/srv/run-remote.sh",
+        "vitest",
+        "6",
+        "342",
+        "packages/character-battle-runtime",
+        "pnpm",
+        "test",
+        "src/bard-feature-sdk.test.ts",
+        "src/magical-discoveries-battle-support.test.ts",
+        "src/lore-discoveries-sdk.test.ts",
+        "--pool=threads",
+        "--maxWorkers=1",
+        "--no-file-parallelism",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=/srv/evidence/igor-a-1166-66-owning-v1/character-tests.json"
+      ],
+      "cwd": "packages/character-battle-runtime",
+      "startedUTC": "2026-12-27T20:22:39.455291+00:00",
+      "pgid": 2175354,
+      "settlementEvents": [
+        {
+          "signal": null,
+          "members": []
+        }
+      ],
+      "remainingGroupMembers": [],
+      "exit": 0,
+      "finishedUTC": "2026-12-27T20:23:15.403904+00:00",
+      "selectedFiles": [
+        {
+          "path": "packages/character-battle-runtime/src/bard-feature-sdk.test.ts",
+          "assertions": 6,
+          "failed": 0
+        },
+        {
+          "path": "packages/character-battle-runtime/src/lore-discoveries-sdk.test.ts",
+          "assertions": 2,
+          "failed": 0
+        },
+        {
+          "path": "packages/character-battle-runtime/src/magical-discoveries-battle-support.test.ts",
+          "assertions": 1,
+          "failed": 0
+        }
+      ],
+      "counts": {
+        "numTotalTests": 9,
+        "numPassedTests": 9,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "success": true
+      }
+    },
+    {
+      "label": "mcp-tests",
+      "command": [
+        "/srv/run-remote.sh",
+        "vitest",
+        "6",
+        "306",
+        "packages/mcp",
+        "pnpm",
+        "test",
+        "src/lore-discoveries-source-collision.test.ts",
+        "src/lore-magical-discoveries-play.test.ts",
+        "src/lore-triple-source-play.test.ts",
+        "--pool=threads",
+        "--maxWorkers=1",
+        "--no-file-parallelism",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=/srv/evidence/igor-a-1166-66-owning-v1/mcp-tests.json"
+      ],
+      "cwd": "packages/mcp",
+      "startedUTC": "2026-12-27T20:23:15.405467+00:00",
+      "pgid": 2177193,
+      "settlementEvents": [
+        {
+          "signal": null,
+          "members": []
+        }
+      ],
+      "remainingGroupMembers": [],
+      "exit": 0,
+      "finishedUTC": "2026-12-27T20:24:17.097074+00:00",
+      "selectedFiles": [
+        {
+          "path": "packages/mcp/src/lore-discoveries-source-collision.test.ts",
+          "assertions": 4,
+          "failed": 0
+        },
+        {
+          "path": "packages/mcp/src/lore-magical-discoveries-play.test.ts",
+          "assertions": 2,
+          "failed": 0
+        },
+        {
+          "path": "packages/mcp/src/lore-triple-source-play.test.ts",
+          "assertions": 4,
+          "failed": 0
+        }
+      ],
+      "counts": {
+        "numTotalTests": 10,
+        "numPassedTests": 10,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "success": true
+      }
+    },
+    {
+      "label": "complexity",
+      "command": ["pnpm", "check:complexity"],
+      "cwd": "/srv/w/igor-a-1166-source-668",
+      "startedUTC": "2026-12-27T20:24:17.099333+00:00",
+      "pgid": 2180354,
+      "settlementEvents": [
+        {
+          "signal": null,
+          "members": []
+        }
+      ],
+      "remainingGroupMembers": [],
+      "exit": 0,
+      "finishedUTC": "2026-12-27T20:24:35.075754+00:00"
+    }
+  ],
+  "executionBudgetSeconds": 900,
+  "budgetIncludesInstall": false,
+  "allProcessGroupsSettled": true,
+  "node": "v24.22.3",
+  "pnpm": "10.29.3",
+  "projectNode": "v24.22.3",
+  "compilerVersion": "Version 7.1.2",
+  "plannerArgv": [
+    "pnpm",
+    "--silent",
+    "plan:verification",
+    "--base",
+    "95bb32ebcdfbdb653939a1f1ccfad4a6581bb9b9"
+  ],
+  "actualPlan": {
+    "kind": "plan",
+    "base": "95bb32ebcdfbdb653939a1f1ccfad4a6581bb9b9",
+    "revision": "a990ae1ece5669b8dd787b2345d37a031cc39359",
+    "changedPaths": [
+      "packages/battle-runtime/src/battle-act-composition.ts",
+      "packages/battle-runtime/src/battle-reducer/creature-state.ts",
+      "packages/battle-runtime/src/character-battle-resources.ts",
+      "packages/battle-runtime/src/chosen-feature-prepared-spells.test.ts",
+      "packages/battle-runtime/src/chosen-feature-prepared-spells.ts",
+      "packages/battle-runtime/src/two-class-spellcasting.test.ts",
+      "packages/character-battle-runtime/src/bard-feature-sdk.test.ts",
+      "packages/character-battle-runtime/src/battle-character-build-projection.ts",
+      "packages/character-battle-runtime/src/battle-feature-prepared-spell-accesses.ts",
+      "packages/character-battle-runtime/src/character-build-class-spell-battle-support.ts",
+      "packages/character-battle-runtime/src/lore-discoveries-sdk.test.ts",
+      "packages/character-battle-runtime/src/magical-discoveries-battle-support.test.ts",
+      "packages/character-creation-runtime/src/chosen-prepared-spell-access.ts",
+      "packages/mcp/src/lore-discoveries-source-collision.test.ts",
+      "packages/mcp/src/lore-magical-discoveries-play.test.ts",
+      "packages/mcp/src/lore-triple-source-play.test.ts"
+    ],
+    "unownedPaths": [],
+    "packages": [
+      {
+        "name": "@dnd/app",
+        "directory": "packages/app",
+        "reason": "downstream-consumer",
+        "hasTests": true
+      },
+      {
+        "name": "@dnd/battle-runtime",
+        "directory": "packages/battle-runtime",
+        "reason": "changed-package",
+        "hasTests": true
+      },
+      {
+        "name": "@dnd/character-battle-runtime",
+        "directory": "packages/character-battle-runtime",
+        "reason": "changed-package",
+        "hasTests": true
+      },
+      {
+        "name": "@dnd/character-creation-runtime",
+        "directory": "packages/character-creation-runtime",
+        "reason": "changed-package",
+        "hasTests": true
+      },
+      {
+        "name": "@dnd/character-sheet-runtime",
+        "directory": "packages/character-sheet-runtime",
+        "reason": "downstream-consumer",
+        "hasTests": true
+      },
+      {
+        "name": "@dnd/mcp",
+        "directory": "packages/mcp",
+        "reason": "changed-package",
+        "hasTests": true
+      },
+      {
+        "name": "@dnd/opaque-oracle",
+        "directory": "packages/opaque-oracle",
+        "reason": "downstream-consumer",
+        "hasTests": true
+      }
+    ],
+    "typechecks": [
+      {
+        "package": "@dnd/app",
+        "cwd": "packages/app",
+        "argv": ["pnpm", "--filter", "@dnd/app", "run", "typecheck"]
+      },
+      {
+        "package": "@dnd/battle-runtime",
+        "cwd": "packages/battle-runtime",
+        "argv": ["pnpm", "--filter", "@dnd/battle-runtime", "run", "typecheck"]
+      },
+      {
+        "package": "@dnd/character-battle-runtime",
+        "cwd": "packages/character-battle-runtime",
+        "argv": [
+          "pnpm",
+          "--filter",
+          "@dnd/character-battle-runtime",
+          "run",
+          "typecheck"
+        ]
+      },
+      {
+        "package": "@dnd/character-creation-runtime",
+        "cwd": "packages/character-creation-runtime",
+        "argv": [
+          "pnpm",
+          "--filter",
+          "@dnd/character-creation-runtime",
+          "run",
+          "typecheck"
+        ]
+      },
+      {
+        "package": "@dnd/character-sheet-runtime",
+        "cwd": "packages/character-sheet-runtime",
+        "argv": [
+          "pnpm",
+          "--filter",
+          "@dnd/character-sheet-runtime",
+          "run",
+          "typecheck"
+        ]
+      },
+      {
+        "package": "@dnd/mcp",
+        "cwd": "packages/mcp",
+        "argv": ["pnpm", "--filter", "@dnd/mcp", "run", "typecheck"]
+      },
+      {
+        "package": "@dnd/opaque-oracle",
+        "cwd": "packages/opaque-oracle",
+        "argv": ["pnpm", "--filter", "@dnd/opaque-oracle", "run", "typecheck"]
+      }
+    ],
+    "lints": [
+      {
+        "cwd": ".",
+        "underBroadArgv": [
+          "node",
+          "scripts/run-oxlint.mjs",
+          "packages/battle-runtime/src/battle-act-composition.ts",
+          "packages/battle-runtime/src/battle-reducer/creature-state.ts",
+          "packages/battle-runtime/src/character-battle-resources.ts",
+          "packages/battle-runtime/src/chosen-feature-prepared-spells.test.ts",
+          "packages/battle-runtime/src/chosen-feature-prepared-spells.ts",
+          "packages/battle-runtime/src/two-class-spellcasting.test.ts",
+          "packages/character-battle-runtime/src/bard-feature-sdk.test.ts",
+          "packages/character-battle-runtime/src/battle-character-build-projection.ts",
+          "packages/character-battle-runtime/src/battle-feature-prepared-spell-accesses.ts",
+          "packages/character-battle-runtime/src/character-build-class-spell-battle-support.ts",
+          "packages/character-battle-runtime/src/lore-discoveries-sdk.test.ts",
+          "packages/character-battle-runtime/src/magical-discoveries-battle-support.test.ts",
+          "packages/character-creation-runtime/src/chosen-prepared-spell-access.ts",
+          "packages/mcp/src/lore-discoveries-source-collision.test.ts",
+          "packages/mcp/src/lore-magical-discoveries-play.test.ts",
+          "packages/mcp/src/lore-triple-source-play.test.ts"
+        ],
+        "argv": [
+          "pnpm",
+          "lint:oxlint",
+          "packages/battle-runtime/src/battle-act-composition.ts",
+          "packages/battle-runtime/src/battle-reducer/creature-state.ts",
+          "packages/battle-runtime/src/character-battle-resources.ts",
+          "packages/battle-runtime/src/chosen-feature-prepared-spells.test.ts",
+          "packages/battle-runtime/src/chosen-feature-prepared-spells.ts",
+          "packages/battle-runtime/src/two-class-spellcasting.test.ts",
+          "packages/character-battle-runtime/src/bard-feature-sdk.test.ts",
+          "packages/character-battle-runtime/src/battle-character-build-projection.ts",
+          "packages/character-battle-runtime/src/battle-feature-prepared-spell-accesses.ts",
+          "packages/character-battle-runtime/src/character-build-class-spell-battle-support.ts",
+          "packages/character-battle-runtime/src/lore-discoveries-sdk.test.ts",
+          "packages/character-battle-runtime/src/magical-discoveries-battle-support.test.ts",
+          "packages/character-creation-runtime/src/chosen-prepared-spell-access.ts",
+          "packages/mcp/src/lore-discoveries-source-collision.test.ts",
+          "packages/mcp/src/lore-magical-discoveries-play.test.ts",
+          "packages/mcp/src/lore-triple-source-play.test.ts"
+        ]
+      }
+    ],
+    "tests": [
+      {
+        "package": "@dnd/app",
+        "cwd": "packages/app",
+        "argv": ["pnpm", "--filter", "@dnd/app", "run", "test"]
+      },
+      {
+        "package": "@dnd/battle-runtime",
+        "cwd": "packages/battle-runtime",
+        "argv": ["pnpm", "--filter", "@dnd/battle-runtime", "run", "test"]
+      },
+      {
+        "package": "@dnd/character-battle-runtime",
+        "cwd": "packages/character-battle-runtime",
+        "argv": [
+          "pnpm",
+          "--filter",
+          "@dnd/character-battle-runtime",
+          "run",
+          "test"
+        ]
+      },
+      {
+        "package": "@dnd/character-creation-runtime",
+        "cwd": "packages/character-creation-runtime",
+        "argv": [
+          "pnpm",
+          "--filter",
+          "@dnd/character-creation-runtime",
+          "run",
+          "test"
+        ]
+      },
+      {
+        "package": "@dnd/character-sheet-runtime",
+        "cwd": "packages/character-sheet-runtime",
+        "argv": [
+          "pnpm",
+          "--filter",
+          "@dnd/character-sheet-runtime",
+          "run",
+          "test"
+        ]
+      },
+      {
+        "package": "@dnd/mcp",
+        "cwd": "packages/mcp",
+        "argv": ["pnpm", "--filter", "@dnd/mcp", "run", "test"]
+      },
+      {
+        "package": "@dnd/opaque-oracle",
+        "cwd": "packages/opaque-oracle",
+        "argv": ["pnpm", "--filter", "@dnd/opaque-oracle", "run", "test"]
+      }
+    ]
+  },
+  "exit": 0,
+  "finishedUTC": "2026-12-27T20:24:35.076617+00:00"
+}

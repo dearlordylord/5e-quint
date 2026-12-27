@@ -1,0 +1,64 @@
+[
+  {
+    "label": "runtime-tests",
+    "cwd": "packages/battle-runtime",
+    "kind": "vitest",
+    "expectedFiles": 2,
+    "command": [
+      "pnpm",
+      "test",
+      "src/chosen-feature-prepared-spells.test.ts",
+      "src/two-class-spellcasting.test.ts",
+      "--pool=threads",
+      "--maxWorkers=1",
+      "--no-file-parallelism",
+      "--reporter=default",
+      "--reporter=json",
+      "--outputFile=/srv/evidence/igor-a-1166-66-owning-v1/runtime-tests.json"
+    ]
+  },
+  {
+    "label": "character-tests",
+    "cwd": "packages/character-battle-runtime",
+    "kind": "vitest",
+    "expectedFiles": 3,
+    "command": [
+      "pnpm",
+      "test",
+      "src/bard-feature-sdk.test.ts",
+      "src/magical-discoveries-battle-support.test.ts",
+      "src/lore-discoveries-sdk.test.ts",
+      "--pool=threads",
+      "--maxWorkers=1",
+      "--no-file-parallelism",
+      "--reporter=default",
+      "--reporter=json",
+      "--outputFile=/srv/evidence/igor-a-1166-66-owning-v1/character-tests.json"
+    ]
+  },
+  {
+    "label": "mcp-tests",
+    "cwd": "packages/mcp",
+    "kind": "vitest",
+    "expectedFiles": 3,
+    "command": [
+      "pnpm",
+      "test",
+      "src/lore-discoveries-source-collision.test.ts",
+      "src/lore-magical-discoveries-play.test.ts",
+      "src/lore-triple-source-play.test.ts",
+      "--pool=threads",
+      "--maxWorkers=1",
+      "--no-file-parallelism",
+      "--reporter=default",
+      "--reporter=json",
+      "--outputFile=/srv/evidence/igor-a-1166-66-owning-v1/mcp-tests.json"
+    ]
+  },
+  {
+    "label": "complexity",
+    "cwd": ".",
+    "kind": "node",
+    "command": ["pnpm", "check:complexity"]
+  }
+]
