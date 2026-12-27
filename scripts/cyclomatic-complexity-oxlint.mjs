@@ -1,6 +1,8 @@
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { readFileSync, statSync } from "node:fs";
+import { isAbsolute, relative, resolve, sep } from "node:path";
+
+import { complexitySuppressionDiagnostics } from "./check-inline-suppressions.mjs";
 
 export function complexityResults(
   root,
@@ -8,28 +10,73 @@ export function complexityResults(
   executable = "pnpm",
   prefix = ["exec", "oxlint"],
 ) {
-  const result = spawnSync(
-    executable,
-    [
-      ...prefix,
-      "--config",
-      "oxlint.complexity.json",
-      "--format",
-      "json",
-      "--disable-nested-config",
-      "--threads",
-      "2",
-      ...packages.map((name) => `packages/${name}/src`),
-    ],
-    { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
-  );
+  const args = [
+    ...prefix,
+    "--config",
+    "oxlint.complexity.json",
+    "--format",
+    "json",
+    "--disable-nested-config",
+    "--threads",
+    "2",
+    ...packages.map((name) => `packages/${name}/src`),
+  ];
+  const options = { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 };
+  const inventory = spawnSync(executable, [...args, "--debug=files"], options);
+  if (inventory.error) throw inventory.error;
+  if (inventory.status !== 0 || inventory.stderr.trim() !== "")
+    throw new Error(`Oxlint complexity inventory failed: ${inventory.stderr}`);
+  const entries = inventory.stdout.trimEnd().split("\n");
+  const filesSelected = entries.map((entry) => {
+    const file = resolve(root, entry);
+    if (
+      entry === "" ||
+      /[\r\0]/u.test(entry) ||
+      !packages.some((name) => {
+        const within = relative(resolve(root, "packages", name, "src"), file);
+        return (
+          within !== "" &&
+          within !== ".." &&
+          !within.startsWith(`..${sep}`) &&
+          !isAbsolute(within)
+        );
+      }) ||
+      !statSync(file).isFile()
+    )
+      throw new Error(`Invalid Oxlint complexity inventory entry: ${entry}`);
+    return file;
+  });
+  if (
+    filesSelected.length === 0 ||
+    new Set(filesSelected).size !== filesSelected.length
+  )
+    throw new Error(
+      "Oxlint complexity analysis selected no files or duplicate files",
+    );
+  const suppressions = complexitySuppressionDiagnostics(filesSelected);
+  if (suppressions.length > 0)
+    throw new Error(
+      suppressions
+        .map(
+          (diagnostic) =>
+            `${relative(root, diagnostic.filename)}:${diagnostic.offset}: ${diagnostic.message}`,
+        )
+        .join("\n"),
+    );
+  const result = spawnSync(executable, args, options);
   if (result.error) throw result.error;
   if (result.status !== 0 && result.status !== 1) {
     throw new Error(`Oxlint complexity analysis failed: ${result.stderr}`);
   }
   const report = JSON.parse(result.stdout);
-  if (!Number.isInteger(report.number_of_files) || report.number_of_files < 1) {
-    throw new Error("Oxlint complexity analysis selected no files");
+  if (
+    !Number.isInteger(report.number_of_files) ||
+    report.number_of_files < 1 ||
+    report.number_of_files !== filesSelected.length
+  ) {
+    throw new Error(
+      "Oxlint complexity analysis inventory did not match selected files",
+    );
   }
   const files = new Map();
   for (const diagnostic of report.diagnostics) {

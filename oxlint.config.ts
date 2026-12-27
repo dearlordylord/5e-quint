@@ -1,4 +1,5 @@
 import { defineConfig } from "oxlint";
+import explicitCallResultsFiles from "./scripts/eslint-rules/explicit-call-results-files.json" with { type: "json" };
 import { createRequire } from "node:module";
 const appRequire = createRequire(
   new URL("./packages/app/package.json", import.meta.url),
@@ -56,6 +57,10 @@ export default defineConfig({
   ],
   rules: {},
   overrides: [
+    {
+      files: explicitCallResultsFiles,
+      rules: { "dnd/typed-discards": "error" },
+    },
     {
       files: ["**/*.js", "**/*.mjs", "**/*.cjs"],
       env: { node: true },
