@@ -1,0 +1,53 @@
+grant 1 shield
+leave-reach 3
+end
+decline
+leave-reach 3
+opportunity-attack
+d20 13
+dice 4
+leave-reach 3
+leave-reach 2
+decline
+disengage
+leave-reach 2
+leave-reach 2
+leave-reach 2
+end
+leave-reach 0
+opportunity-attack
+d20 20
+dice 10
+dodge
+leave-reach 1
+opportunity-attack
+d20 19 4
+end
+leave-reach 2
+opportunity-attack
+d20 13
+shield
+leave-reach 2
+end
+leave-reach 2
+end
+leave-reach 0
+decline
+end
+leave-reach 2
+opportunity-attack
+d20 19
+shield
+dice 3
+end
+end
+end
+leave-reach 2
+opportunity-attack
+d20 20
+dice 3
+end
+leave-reach 0
+opportunity-attack
+d20 20
+dice 7

@@ -117,7 +117,7 @@ export function createDndMcpProtocolServer(
   const requestIdentity =
     options.requestIdentity ?? createLocalPlaySessionRequestIdentity();
   const toolSurface = options.toolSurface ?? "regular";
-  const protocolDefinitions = buildAdvertisedToolDefinitions(
+  const protocolDefinitions = advertisedToolDefinitions(
     toolSurface === "chatgpt" ? chatGptExecutionToolDefinitions : definitions,
     requestIdentity.tag === "localProcess" ? "localProcess" : "hosted",
     toolSurface,
@@ -129,6 +129,28 @@ export function createDndMcpProtocolServer(
     requestIdentity,
     toolSurface,
   });
+}
+
+const ADVERTISED = new WeakMap<
+  readonly ProtocolToolDefinition[],
+  Map<string, readonly ProtocolToolDefinition[]>
+>();
+
+/** What servers in one process advertise, built once for the same definitions. */
+function advertisedToolDefinitions(
+  definitions: readonly ProtocolToolDefinition[],
+  transport: "hosted" | "localProcess",
+  toolSurface: McpToolSurface,
+): readonly ProtocolToolDefinition[] {
+  const known =
+    ADVERTISED.get(definitions) ??
+    new Map<string, readonly ProtocolToolDefinition[]>();
+  const key = `${transport} ${toolSurface}`;
+  const advertised =
+    known.get(key) ??
+    buildAdvertisedToolDefinitions(definitions, transport, toolSurface);
+  ADVERTISED.set(definitions, known.set(key, advertised));
+  return advertised;
 }
 
 export type HostedMcpProtocolHostFactory = (

@@ -116,7 +116,7 @@ type TargetingSaveInterdictionMechanicsFacts = SpellDefinitionRuleFacts & {
   readonly saveDc: TargetingSaveInterdictionInvocation["activeEffect"]["save"]["dc"];
 };
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- This module-private tuple is the canonical source for TargetingSaveInterdictionFailedFact.
+// oxlint-disable-next-line dnd/type-only-unused -- This module-private tuple is the canonical source for TargetingSaveInterdictionFailedFact.
 const TARGETING_SAVE_INTERDICTION_FAILED_FACTS = [
   "level",
   "school",

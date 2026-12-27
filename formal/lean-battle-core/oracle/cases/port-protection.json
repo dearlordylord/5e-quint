@@ -1,0 +1,43 @@
+{
+ "about": "Fiends have Disadvantage, others have not.",
+ "roster": [
+  {
+   "id": "w",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "protection-from-evil-and-good"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "imp",
+   "sheet": "srd-imp",
+   "init": 15,
+   "team": "foes"
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 14,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "protection-from-evil-and-good w",
+  "end",
+  [
+   "sting w",
+   "d20 15 2"
+  ],
+  "end",
+  [
+   "greatclub w",
+   "d20 2"
+  ],
+  "end"
+ ]
+}

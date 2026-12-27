@@ -1,0 +1,8 @@
+{
+  "about": "The Advantage ends with the caster's next turn.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "skeleton", "sheet": "skeleton", "init": 10}
+  ],
+  "inputs": ["guiding-bolt skeleton", "d20 12", "dice 1 1 1 1", "end", "end", "end", "end", "attack skeleton", "d20 3"]
+}

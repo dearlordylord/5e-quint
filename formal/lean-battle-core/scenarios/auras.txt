@@ -1,0 +1,21 @@
+grant 1 srd-ghast
+grant 2 srd-salamander
+grant 3 srd-will-o-wisp
+end @3:in-salamander-aura
+end @3:in-object-will-o-wisp @2:in-ghast-aura
+dice 4
+d20 1
+end @0:in-salamander-aura @1:in-salamander-aura @3:in-salamander-aura
+dice 7
+end @0:in-ghast-aura
+d20 20
+attack 3
+d20 2
+end @3:in-ghast-aura
+end @2:in-ghast-aura
+d20 20
+end
+end
+end
+end
+end @2:in-ghast-aura

@@ -443,8 +443,11 @@ export function tableFactsAtUse(input: {
   readonly useRef: BattleProcedureExecutionRef;
   readonly attackerId: CombatantId;
   readonly targetId: CombatantId;
-  /** The question the follow-up asks the table. */
+  /** The question the follow-up asks the table, and the fact that answers it. */
   readonly label: string;
+  readonly request: NonNullable<
+    BattleTargetChoiceHole["targetSpatialFactRequest"]
+  >;
 }): TableFactsAtUse {
   if (
     !input.earlier.relocatedCreatureIds.has(input.attackerId) &&
@@ -464,6 +467,7 @@ export function tableFactsAtUse(input: {
         choices: [input.targetId],
         procedureRef: input.useRef,
         requiresTableSpatialFact: true,
+        targetSpatialFactRequest: input.request,
       },
     };
   }

@@ -1,5 +1,13 @@
+import assert from "node:assert/strict";
 import { buildUnitCatalog } from "../packages/surface/src/surface/unit-catalog.ts";
 import { spellcastingPressureAdmissionEvidence } from "./stat-block-spell-admission-evidence.ts";
+import {
+  PRE_RESOLUTION_BASELINE_REVISION,
+  classifyHistoricalSpellReferences,
+  projectSpellReferences,
+  readHistoricalSpellReferencePopulation,
+  type HistoricalSpellReferencePopulation,
+} from "./stat-block-procedure-pressure-history.ts";
 import {
   existsSync,
   mkdirSync,
@@ -14,6 +22,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { format } from "prettier";
 
+import { decodeStatBlockRecordSync } from "../packages/surface/src/surface/schema.ts";
 import { srdStatBlockCollection } from "../packages/surface/src/surface/stat-block-catalog.ts";
 import {
   resolveAuthoredUnitReference,
@@ -22,6 +31,7 @@ import {
 import type {
   SpellRecord,
   StatBlockRecord,
+  StatBlockProcedureEntry,
 } from "../packages/surface/src/surface/types.ts";
 import {
   analyzeStatBlockProcedurePressure,
@@ -115,8 +125,6 @@ const UNIT_PROFILE_COVERAGE_MATRIX_PATH =
   "plans/unit-profile-coverage/unit-matrix.json";
 const PRE_RESOLUTION_BASELINE_PATH =
   "plans/stat-block-procedure-pressure/pre-resolution-baseline.json";
-const PRE_RESOLUTION_BASELINE_REVISION =
-  "312a425f5a1ae9723ff192aaadb1ee1600befa27" as const;
 const PRE_RESOLUTION_BASELINE_CATALOG_SOURCE_PATH =
   "packages/surface/src/surface/unit-catalog.ts" as const;
 
@@ -183,11 +191,17 @@ export async function buildStatBlockProcedurePressureArtifacts(): Promise<StatBl
   );
   const baseline = readPreResolutionSpellReferenceBaseline();
   const source = statBlockSpellReferenceClassificationSource();
-  assertPreResolutionBaselineProvenance({
-    baseline,
-    records: srdStatBlockCollection.statBlocks,
-    resolveUnitReference: source.resolveUnitReference,
-  });
+  assertPreResolutionBaselineProvenance(baseline);
+  const historical = readHistoricalSpellReferencePopulation((sourcePath) =>
+    readGitRevisionFile(PRE_RESOLUTION_BASELINE_REVISION, sourcePath).toString(
+      "utf8",
+    ),
+  );
+  const historicalClassification = classifyHistoricalSpellReferences(
+    historical,
+    baseline.definitionIds.profiled,
+  );
+  assertHistoricalBaselineMembership(baseline, historicalClassification);
   const spellReferenceClassifications =
     classifyUnrestrictedStatBlockSpellReferences(
       srdStatBlockCollection.statBlocks,
@@ -199,22 +213,10 @@ export async function buildStatBlockProcedurePressureArtifacts(): Promise<StatBl
     sourceAuthority,
     source,
   );
-  const baselineSource = preResolutionSpellReferenceClassificationSource(
-    source,
-    baseline,
-  );
   const preResolutionSpellReferenceClassifications =
-    classifyUnrestrictedStatBlockSpellReferences(
-      srdStatBlockCollection.statBlocks,
-      sourceAuthority,
-      baselineSource,
-    );
+    historicalClassification.rows;
   const preResolutionDefinitionCounts =
-    countUnrestrictedStatBlockSpellReferenceDefinitions(
-      srdStatBlockCollection.statBlocks,
-      sourceAuthority,
-      baselineSource,
-    );
+    historicalClassification.definitionCounts;
   const report: GeneratedStatBlockProcedurePressureReport = {
     ...pressureReport,
     spellReferenceClassifications,
@@ -230,11 +232,10 @@ export async function buildStatBlockProcedurePressureArtifacts(): Promise<StatBl
       ),
     },
   };
-  assertPreResolutionBaselineBijection({
-    baseline,
+  assertCurrentSpellReferencePopulation({
     records: srdStatBlockCollection.statBlocks,
     currentRows: spellReferenceClassifications,
-    baselineRows: preResolutionSpellReferenceClassifications,
+    definitionCounts,
     source,
   });
   return {
@@ -257,34 +258,6 @@ function statBlockSpellReferenceClassificationSource(): StatBlockSpellReferenceC
     resolveUnitReference: (authoredReference) =>
       resolveAuthoredUnitReference(authoredReference, srdUnitCollection.units)
         ?.canonicalUnitId,
-  };
-}
-
-function preResolutionSpellReferenceClassificationSource(
-  source: StatBlockSpellReferenceClassificationSource,
-  baseline: PreResolutionSpellReferenceBaseline,
-): StatBlockSpellReferenceClassificationSource {
-  const baselineDefinitionIds = new Set(baseline.definitionIds.shipped);
-  const expectedDefinitionIds = new Set([
-    ...baseline.definitionIds.shipped,
-    ...baseline.definitionIds.unresolved,
-  ]);
-  const missingDefinitions = [...expectedDefinitionIds].filter(
-    (unitId) => !source.definitions.has(unitId),
-  );
-  if (missingDefinitions.length > 0) {
-    throw new Error(
-      `Pinned pre-resolution baseline definitions are absent from the current authored catalog: ${missingDefinitions.join(", ")}`,
-    );
-  }
-  return {
-    definitions: new Map(
-      [...source.definitions].filter(([unitId]) =>
-        baselineDefinitionIds.has(unitId),
-      ),
-    ),
-    profiledDefinitionIds: new Set(baseline.definitionIds.profiled),
-    resolveUnitReference: source.resolveUnitReference,
   };
 }
 
@@ -533,13 +506,9 @@ function unrestrictedSpellReferenceDefinitionIds(
   return definitionIds;
 }
 
-function assertPreResolutionBaselineProvenance(args: {
-  readonly baseline: PreResolutionSpellReferenceBaseline;
-  readonly records: readonly StatBlockRecord[];
-  readonly resolveUnitReference: (
-    authoredReference: string,
-  ) => string | undefined;
-}): void {
+function assertPreResolutionBaselineProvenance(
+  baseline: PreResolutionSpellReferenceBaseline,
+): void {
   const revision = execFileSync(
     "git",
     ["rev-parse", "--verify", `${PRE_RESOLUTION_BASELINE_REVISION}^{commit}`],
@@ -551,7 +520,7 @@ function assertPreResolutionBaselineProvenance(args: {
     );
   }
 
-  for (const snapshot of args.baseline.provenance.sourceSnapshots) {
+  for (const snapshot of baseline.provenance.sourceSnapshots) {
     assertBaselineSourceSnapshot(
       snapshot,
       PRE_RESOLUTION_BASELINE_REVISION,
@@ -559,50 +528,9 @@ function assertPreResolutionBaselineProvenance(args: {
     );
   }
   assertBaselineSourceSnapshot(
-    args.baseline.provenance.catalogSource,
+    baseline.provenance.catalogSource,
     PRE_RESOLUTION_BASELINE_REVISION,
     "Unit catalog source",
-  );
-
-  const expectedDefinitionIds = new Set([
-    ...args.baseline.definitionIds.shipped,
-    ...args.baseline.definitionIds.unresolved,
-  ]);
-  const historicalCatalog = readGitRevisionFile(
-    PRE_RESOLUTION_BASELINE_REVISION,
-    args.baseline.provenance.catalogSource.sourcePath,
-  ).toString("utf8");
-  const importedContentIds = new Set(
-    [
-      ...historicalCatalog.matchAll(
-        /from\s+["']\.\.\/\.\.\/content\/([^"']+)\.json["'];/g,
-      ),
-    ].map((match) => match[1] ?? ""),
-  );
-  const historicalShippedDefinitionIds = new Set(
-    [...importedContentIds].filter((unitId) =>
-      expectedDefinitionIds.has(unitId),
-    ),
-  );
-  assertStringSetEqual(
-    historicalShippedDefinitionIds,
-    new Set(args.baseline.definitionIds.shipped),
-    "historical pre-resolution shipped definition membership",
-  );
-
-  const observedDefinitionIds = unrestrictedSpellReferenceDefinitionIds(
-    args.records,
-    args.resolveUnitReference,
-  );
-  const historicalUnresolvedDefinitionIds = new Set(
-    [...observedDefinitionIds].filter(
-      (definitionId) => !historicalShippedDefinitionIds.has(definitionId),
-    ),
-  );
-  assertStringSetEqual(
-    historicalUnresolvedDefinitionIds,
-    new Set(args.baseline.definitionIds.unresolved),
-    "historical pre-resolution unresolved definition membership",
   );
 }
 
@@ -661,75 +589,70 @@ function assertStringSetEqual(
   }
 }
 
-function assertPreResolutionBaselineBijection(args: {
-  readonly baseline: PreResolutionSpellReferenceBaseline;
-  readonly records: readonly StatBlockRecord[];
-  readonly currentRows: readonly StatBlockSpellReferenceClassification[];
-  readonly baselineRows: readonly StatBlockSpellReferenceClassification[];
-  readonly source: StatBlockSpellReferenceClassificationSource;
-}): void {
-  const baselineRowSet = assertUniqueStrings(
-    args.baseline.rowIds,
-    "pre-resolution baseline rowIds",
-  );
-  const currentRowIds = args.currentRows.map(({ rowId }) => rowId);
-  const currentRowSet = assertUniqueStrings(
-    currentRowIds,
-    "current spell-reference classification rowIds",
+function assertHistoricalBaselineMembership(
+  baseline: PreResolutionSpellReferenceBaseline,
+  historical: ReturnType<typeof classifyHistoricalSpellReferences>,
+): void {
+  assertStringSetEqual(
+    historical.shippedDefinitionIds,
+    new Set(baseline.definitionIds.shipped),
+    "historical pre-resolution shipped definition membership",
   );
   assertStringSetEqual(
-    currentRowSet,
-    baselineRowSet,
-    "current classification row denominator",
-  );
-  const baselineClassificationRowSet = assertUniqueStrings(
-    args.baselineRows.map(({ rowId }) => rowId),
-    "pre-resolution classification rowIds",
+    historical.unresolvedDefinitionIds,
+    new Set(baseline.definitionIds.unresolved),
+    "historical pre-resolution unresolved definition membership",
   );
   assertStringSetEqual(
-    baselineClassificationRowSet,
-    baselineRowSet,
+    assertUniqueStrings(
+      historical.rows.map(({ rowId }) => rowId),
+      "pre-resolution classification rowIds",
+    ),
+    new Set(baseline.rowIds),
     "pre-resolution classification row denominator",
   );
-  const currentUnresolvedRowSet = assertUniqueStrings(
-    args.currentRows
-      .filter(({ definitionStatus }) => definitionStatus === "unresolved")
-      .map(({ rowId }) => rowId),
-    "current unresolved spell-reference rowIds",
+  assertStringSetEqual(
+    new Set(
+      historical.rows
+        .filter(({ definitionStatus }) => definitionStatus === "unresolved")
+        .map(({ rowId }) => rowId),
+    ),
+    new Set(baseline.unresolvedRowIds),
+    "pinned pre-resolution unresolved row membership",
+  );
+}
+
+function assertCurrentSpellReferencePopulation(args: {
+  readonly records: readonly StatBlockRecord[];
+  readonly currentRows: readonly StatBlockSpellReferenceClassification[];
+  readonly definitionCounts: StatBlockSpellReferenceDefinitionCounts;
+  readonly source: StatBlockSpellReferenceClassificationSource;
+}): void {
+  const currentRowSet = assertUniqueStrings(
+    args.currentRows.map(({ rowId }) => rowId),
+    "current spell-reference classification rowIds",
+  );
+  const projectedReferences = projectSpellReferences(args.records);
+  assertStringSetEqual(
+    currentRowSet,
+    assertUniqueStrings(
+      projectedReferences.map(({ rowId }) => rowId),
+      "current unrestricted spell-reference slots",
+    ),
+    "current classification row denominator",
   );
   assertStringSetEqual(
-    currentUnresolvedRowSet,
+    new Set(
+      args.currentRows
+        .filter(({ definitionStatus }) => definitionStatus === "unresolved")
+        .map(({ rowId }) => rowId),
+    ),
     new Set(),
     "current unresolved spell-reference rows",
   );
-  const baselineUnresolvedRowSet = new Set(args.baseline.unresolvedRowIds);
-  const historicalRowIdByCurrentRowId = verifiedHistoricalSpellOrderRebinding(
-    args.records,
-  );
-  const observedPreResolutionUnresolvedRowSet = assertUniqueStrings(
-    args.baselineRows
-      .filter(({ definitionStatus }) => definitionStatus === "unresolved")
-      .map(({ rowId }) => historicalRowIdByCurrentRowId.get(rowId) ?? rowId),
-    "pre-resolution unresolved spell-reference rowIds",
-  );
-  assertStringSetEqual(
-    observedPreResolutionUnresolvedRowSet,
-    baselineUnresolvedRowSet,
-    "pinned pre-resolution unresolved row membership",
-  );
-
-  const expectedDefinitionIds = new Set([
-    ...args.baseline.definitionIds.shipped,
-    ...args.baseline.definitionIds.unresolved,
-  ]);
   const observedDefinitionIds = unrestrictedSpellReferenceDefinitionIds(
     args.records,
     args.source.resolveUnitReference,
-  );
-  assertStringSetEqual(
-    observedDefinitionIds,
-    expectedDefinitionIds,
-    "current unrestricted spell-reference definition membership",
   );
   const missingAuthoredDefinitions = [...observedDefinitionIds].filter(
     (definitionId) => !args.source.definitions.has(definitionId),
@@ -739,87 +662,21 @@ function assertPreResolutionBaselineBijection(args: {
       `Current unrestricted spell-reference definitions are absent from the authored catalog: ${missingAuthoredDefinitions.join(", ")}`,
     );
   }
-}
-
-function verifiedHistoricalSpellOrderRebinding(
-  records: readonly StatBlockRecord[],
-): ReadonlyMap<string, string> {
-  const sourcePath =
-    "packages/surface/content/stat_block_ancient_bronze_dragon.json";
-  const spellIds = (
-    contents: Buffer,
-    label: string,
-  ): { readonly recordId: string; readonly spellIds: readonly string[] } => {
-    const parsed: unknown = JSON.parse(contents.toString("utf8"));
-    if (
-      !isUnknownRecord(parsed) ||
-      typeof parsed.id !== "string" ||
-      !isUnknownRecord(parsed.statBlock)
-    ) {
-      throw new Error(`${label} is not a Stat Block record.`);
-    }
-    const actions = parsed.statBlock.actions;
-    if (!Array.isArray(actions)) {
-      throw new Error(`${label} has no action list.`);
-    }
-    const action = actions.find(
-      (candidate) =>
-        isUnknownRecord(candidate) && candidate.procedureOrdinal === 5,
-    );
-    if (!isUnknownRecord(action) || !isUnknownRecord(action.procedure)) {
-      throw new Error(`${label} has no fifth spellcasting action.`);
-    }
-    const groups = action.procedure.groups;
-    const group = Array.isArray(groups) ? groups[1] : undefined;
-    if (!isUnknownRecord(group) || group.kind !== "limited") {
-      throw new Error(`${label} has no second limited spell group.`);
-    }
-    const spells = group.spells;
-    if (!Array.isArray(spells)) {
-      throw new Error(`${label} has malformed limited spell references.`);
-    }
-    return {
-      recordId: parsed.id,
-      spellIds: spells.map((spell: unknown) => {
-        if (!isUnknownRecord(spell) || typeof spell.spellId !== "string") {
-          throw new Error(`${label} has a malformed limited spell reference.`);
-        }
-        return spell.spellId;
-      }),
-    };
-  };
-  const historical = spellIds(
-    readGitRevisionFile(PRE_RESOLUTION_BASELINE_REVISION, sourcePath),
-    "Pinned pre-resolution record",
+  assert.equal(
+    args.definitionCounts.total,
+    observedDefinitionIds.size,
+    "current distinct definition denominator",
   );
-  const current = spellIds(
-    readFileSync(join(process.cwd(), sourcePath)),
-    "Current authored record",
+  assert.equal(
+    args.definitionCounts.shipped,
+    observedDefinitionIds.size,
+    "current shipped definition denominator",
   );
-  const currentRecordIndex = records.findIndex(
-    (record) => record.id === current.recordId,
+  assert.equal(
+    args.definitionCounts.unresolved,
+    0,
+    "current unresolved definition denominator",
   );
-  if (
-    historical.recordId !== current.recordId ||
-    currentRecordIndex < 0 ||
-    historical.spellIds.length !== current.spellIds.length ||
-    historical.spellIds.length < 2 ||
-    historical.spellIds[0] !== current.spellIds[1] ||
-    historical.spellIds[1] !== current.spellIds[0] ||
-    historical.spellIds
-      .slice(2)
-      .some((spellId, index) => spellId !== current.spellIds[index + 2])
-  ) {
-    throw new Error(
-      "The pinned and current limited spell references no longer differ by the reviewed two-spell order change.",
-    );
-  }
-  const rowId = (spellOrdinal: number) =>
-    `stat-block-${String(currentRecordIndex + 1)}:${JSON.stringify({ kind: "spellReference", section: "actions", procedureOrdinal: 5, groupOrdinal: 2, spellOrdinal })}`;
-  return new Map([
-    [rowId(1), rowId(2)],
-    [rowId(2), rowId(1)],
-  ]);
 }
 
 function profiledSpellDefinitionIds(
@@ -1096,7 +953,7 @@ function renderStatBlockProcedurePressureMarkdown(
       return `| ${view} | ${String(summary.total)} | ${String(summary.distinctDefinitionCount)} | ${String(summary.unresolvedDefinitionCount)} | ${String(summary.definitionStatus.shipped)} | ${String(summary.definitionStatus.unresolved)} | ${String(summary.profileStatus.profiled)} | ${String(summary.profileStatus.unprofiled)} | ${String(summary.facets.longCasting)} | ${String(summary.facets.shippedConcentration)} |`;
     }),
     "",
-    `The pre-resolution view is the pinned SRD baseline in \`${PRE_RESOLUTION_BASELINE_PATH}\`, used to prove the #418 partition: 286 = 104 shipped/profiled + 111 shipped/unprofiled + 71 unresolved, with 21 long-casting rows and 104 shipped Concentration rows. The current view reflects the admitted SRD definitions; these rows remain non-executable until a typed owner admits them.`,
+    `The pre-resolution view reconstructs the historical authored reference population and spell metadata at ${PRE_RESOLUTION_BASELINE_REVISION}, checked against the frozen baseline in \`${PRE_RESOLUTION_BASELINE_PATH}\`, used to prove the #418 partition: 286 = 104 shipped/profiled + 111 shipped/unprofiled + 71 unresolved, with 21 long-casting rows and 104 shipped Concentration rows. The current view independently classifies today's authored unrestricted references against today's catalog and profiles. Its row and definition denominators can change when a text-only procedure becomes structured; classification alone does not establish executable admission.`,
     "",
     "## Bounded generic capability proposals",
     "",
@@ -1149,123 +1006,226 @@ function runSpellReferenceClassificationSelfTest(): void {
   );
   const currentSource = statBlockSpellReferenceClassificationSource();
   const baseline = readPreResolutionSpellReferenceBaseline();
-  assertPreResolutionBaselineProvenance({
-    baseline,
-    records: srdStatBlockCollection.statBlocks,
-    resolveUnitReference: currentSource.resolveUnitReference,
-  });
-  const baselineSource = preResolutionSpellReferenceClassificationSource(
-    currentSource,
-    baseline,
+  assertPreResolutionBaselineProvenance(baseline);
+  const historical = readHistoricalSpellReferencePopulation((sourcePath) =>
+    readGitRevisionFile(PRE_RESOLUTION_BASELINE_REVISION, sourcePath).toString(
+      "utf8",
+    ),
   );
-  const baselineRows = classifyUnrestrictedStatBlockSpellReferences(
-    srdStatBlockCollection.statBlocks,
-    sourceAuthority,
-    baselineSource,
+  const classified = classifyHistoricalSpellReferences(
+    historical,
+    baseline.definitionIds.profiled,
   );
-  const baselineDefinitionCounts =
-    countUnrestrictedStatBlockSpellReferenceDefinitions(
-      srdStatBlockCollection.statBlocks,
-      sourceAuthority,
-      baselineSource,
-    );
+  assertHistoricalBaselineMembership(baseline, classified);
   const baselineSummary = summarizeSpellReferenceClassifications(
-    baselineRows,
-    baselineDefinitionCounts,
+    classified.rows,
+    classified.definitionCounts,
   );
-  if (
-    baselineSummary.total !== 286 ||
-    baselineSummary.distinctDefinitionCount !== 101 ||
-    baselineSummary.unresolvedDefinitionCount !== 35 ||
-    baselineSummary.primaryPartition.shippedProfiled !== 104 ||
-    baselineSummary.primaryPartition.shippedUnprofiled !== 111 ||
-    baselineSummary.primaryPartition.unresolved !== 71 ||
-    baselineSummary.facets.longCasting !== 21 ||
-    baselineSummary.facets.shippedConcentration !== 104
-  ) {
-    throw new Error(
-      `Unexpected pre-resolution Stat Block spell-reference classification: ${JSON.stringify(baselineSummary)}`,
-    );
-  }
-  if (
-    baselineSummary.primaryPartition.shippedProfiled +
-      baselineSummary.primaryPartition.shippedUnprofiled +
-      baselineSummary.primaryPartition.unresolved !==
-    baselineSummary.total
-  ) {
-    throw new Error(
-      `Pre-resolution primary partition does not cover its denominator: ${JSON.stringify(baselineSummary.primaryPartition)}`,
-    );
-  }
-  for (const row of baselineRows) {
-    const primaryBucket =
-      row.definitionStatus === "unresolved"
-        ? "unresolved"
-        : row.profileStatus === "profiled"
-          ? "shippedProfiled"
-          : "shippedUnprofiled";
-    if (
-      (primaryBucket === "unresolved" &&
-        row.definitionStatus !== "unresolved") ||
-      (primaryBucket !== "unresolved" && row.definitionStatus !== "shipped")
-    ) {
-      throw new Error(
-        `Primary classification buckets are not disjoint: ${JSON.stringify(row)}`,
-      );
-    }
-  }
-  const currentRows = classifyUnrestrictedStatBlockSpellReferences(
-    srdStatBlockCollection.statBlocks,
-    sourceAuthority,
-    currentSource,
-  );
-  const currentDefinitionCounts =
-    countUnrestrictedStatBlockSpellReferenceDefinitions(
-      srdStatBlockCollection.statBlocks,
+  assert.deepEqual(baselineSummary, {
+    total: 286,
+    distinctDefinitionCount: 101,
+    unresolvedDefinitionCount: 35,
+    definitionStatus: { shipped: 215, unresolved: 71 },
+    profileStatus: { profiled: 104, unprofiled: 182 },
+    primaryPartition: {
+      shippedProfiled: 104,
+      shippedUnprofiled: 111,
+      unresolved: 71,
+    },
+    facets: { longCasting: 21, shippedConcentration: 104 },
+  });
+  const classifyCurrent = (records: readonly StatBlockRecord[]) => {
+    const rows = classifyUnrestrictedStatBlockSpellReferences(
+      records,
       sourceAuthority,
       currentSource,
     );
-  const currentSummary = summarizeSpellReferenceClassifications(
-    currentRows,
-    currentDefinitionCounts,
-  );
-  assertPreResolutionBaselineBijection({
-    baseline,
-    records: srdStatBlockCollection.statBlocks,
-    currentRows,
-    baselineRows,
-    source: currentSource,
-  });
-  if (
-    currentSummary.total !== 286 ||
-    currentSummary.distinctDefinitionCount !== 101 ||
-    currentSummary.unresolvedDefinitionCount !== 0 ||
-    currentSummary.definitionStatus.shipped !== 286 ||
-    currentSummary.definitionStatus.unresolved !== 0
-  ) {
-    throw new Error(
-      `Unexpected current Stat Block spell-reference classification: ${JSON.stringify(currentSummary)}`,
-    );
-  }
-  const derivedCurrentFacets = {
-    longCasting: currentRows.filter(
-      ({ castingTimeKind }) =>
-        castingTimeKind === "minutes" || castingTimeKind === "hours",
-    ).length,
-    shippedConcentration: currentRows.filter(
-      ({ definitionStatus, durationKind }) =>
-        definitionStatus === "shipped" && durationKind === "concentration",
-    ).length,
+    const definitionCounts =
+      countUnrestrictedStatBlockSpellReferenceDefinitions(
+        records,
+        sourceAuthority,
+        currentSource,
+      );
+    assertCurrentSpellReferencePopulation({
+      records,
+      currentRows: rows,
+      definitionCounts,
+      source: currentSource,
+    });
+    return summarizeSpellReferenceClassifications(rows, definitionCounts);
   };
-  if (
-    currentSummary.facets.longCasting !== derivedCurrentFacets.longCasting ||
-    currentSummary.facets.shippedConcentration !==
-      derivedCurrentFacets.shippedConcentration
-  ) {
-    throw new Error(
-      `Current spell-reference facets are not derived from current rows: ${JSON.stringify({ summary: currentSummary.facets, derived: derivedCurrentFacets })}`,
+  classifyCurrent(srdStatBlockCollection.statBlocks);
+  const unicorn = srdStatBlockCollection.statBlocks.find(
+    (record) => record.id === "stat_block_unicorn",
+  );
+  const firstEntry = unicorn?.statBlock.actions?.[0];
+  const secondEntry = unicorn?.statBlock.actions?.[1];
+  assert(
+    unicorn !== undefined &&
+      firstEntry !== undefined &&
+      secondEntry !== undefined,
+  );
+  const spellcastingEntry = (
+    spellIds: readonly [string, ...string[]],
+    procedureOrdinal: StatBlockProcedureEntry["procedureOrdinal"],
+  ) => ({
+    kind: "executable",
+    procedureOrdinal,
+    resourceRefs: { kind: "none" },
+    procedure: {
+      kind: "spellcasting",
+      name: "Synthetic Spellcasting",
+      ability: "cha",
+      spellSaveDc: { kind: "fixed", dc: 14 },
+      groups: [
+        {
+          kind: "at_will",
+          resourceRefs: { kind: "none" },
+          spells: [
+            { spellId: spellIds[0] },
+            ...spellIds.slice(1).map((spellId) => ({ spellId })),
+          ],
+        },
+      ],
+    },
+  });
+  const textOnly: StatBlockProcedureEntry = {
+    kind: "textOnly",
+    procedureOrdinal: secondEntry.procedureOrdinal,
+    resourceRefs: { kind: "none" },
+    name: "Synthetic text-only Spellcasting",
+    description: "Synthetic unstructured spell reference.",
+    reason: "unsupported_action_shape",
+  };
+  const fixture = decodeStatBlockRecordSync({
+    ...unicorn,
+    statBlock: {
+      ...unicorn.statBlock,
+      actions: [
+        spellcastingEntry(["detect_magic"], firstEntry.procedureOrdinal),
+        textOnly,
+      ],
+      bonusActions: [textOnly],
+      reactions: [textOnly],
+      ...(unicorn.statBlock.legendaryActions === undefined
+        ? {}
+        : {
+            legendaryActions: {
+              ...unicorn.statBlock.legendaryActions,
+              entries: [textOnly],
+            },
+          }),
+    },
+  });
+  const currentSummary = classifyCurrent([fixture]);
+  const promoted = (
+    spellIds: readonly [string, ...string[]],
+  ): readonly StatBlockRecord[] => [
+    decodeStatBlockRecordSync({
+      ...fixture,
+      statBlock: {
+        ...fixture.statBlock,
+        actions: [
+          spellcastingEntry(["detect_magic"], firstEntry.procedureOrdinal),
+          spellcastingEntry(spellIds, secondEntry.procedureOrdinal),
+        ],
+      },
+    }),
+  ];
+  const promotionSummary = classifyCurrent(promoted(["calm_emotions"]));
+  assert.equal(
+    promotionSummary.total,
+    currentSummary.total + 1,
+    "promotion adds a current reference row",
+  );
+  assert.equal(
+    promotionSummary.distinctDefinitionCount,
+    currentSummary.distinctDefinitionCount + 1,
+    "promotion adds a current definition, not a historical unresolved definition",
+  );
+  assert.equal(
+    promotionSummary.definitionStatus.shipped,
+    currentSummary.definitionStatus.shipped + 1,
+  );
+  const duplicateSummary = classifyCurrent(
+    promoted(["calm_emotions", "detect_magic"]),
+  );
+  assert.equal(
+    duplicateSummary.total,
+    promotionSummary.total + 1,
+    "an existing definition adds only a row",
+  );
+  assert.equal(
+    duplicateSummary.distinctDefinitionCount,
+    promotionSummary.distinctDefinitionCount,
+  );
+  assert.throws(
+    () => classifyCurrent(promoted(["synthetic_missing_spell"])),
+    /current unresolved spell-reference rows/,
+  );
+  assert.deepEqual(
+    classifyHistoricalSpellReferences(
+      historical,
+      baseline.definitionIds.profiled,
+    ),
+    classified,
+    "current promotion leaves the historical population unchanged",
+  );
+  runHistoricalPopulationNegativeControls(historical, baseline);
+}
+
+function runHistoricalPopulationNegativeControls(
+  historical: HistoricalSpellReferencePopulation,
+  baseline: PreResolutionSpellReferenceBaseline,
+): void {
+  const reference = historical.references[0];
+  assert(reference !== undefined);
+  const withHistoricalReference = (spellId: string) =>
+    classifyHistoricalSpellReferences(
+      {
+        ...historical,
+        references: [...historical.references, { ...reference, spellId }],
+      },
+      baseline.definitionIds.profiled,
     );
-  }
+  assert.throws(
+    () =>
+      assertHistoricalBaselineMembership(
+        baseline,
+        withHistoricalReference("calm_emotions"),
+      ),
+    /historical pre-resolution shipped definition membership differs .*extra: calm_emotions/,
+  );
+  assert.throws(
+    () =>
+      assertHistoricalBaselineMembership(
+        baseline,
+        withHistoricalReference("synthetic_missing_spell"),
+      ),
+    /historical pre-resolution unresolved definition membership differs .*extra: synthetic_missing_spell/,
+  );
+  assert.throws(
+    () =>
+      assertHistoricalBaselineMembership(
+        { ...baseline, rowIds: baseline.rowIds.slice(1) },
+        classifyHistoricalSpellReferences(
+          historical,
+          baseline.definitionIds.profiled,
+        ),
+      ),
+    /pre-resolution classification row denominator/,
+  );
+  const snapshot = baseline.provenance.sourceSnapshots[0];
+  assert(snapshot !== undefined);
+  assert.throws(
+    () =>
+      assertBaselineSourceSnapshot(
+        { ...snapshot, sha256: "0".repeat(64) },
+        PRE_RESOLUTION_BASELINE_REVISION,
+        "Synthetic historical source corruption",
+      ),
+    /does not match its pinned SHA-256 digest/,
+  );
 }
 
 function runSelfTest(): void {

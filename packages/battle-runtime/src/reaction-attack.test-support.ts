@@ -96,11 +96,14 @@ export function beginReaction(
   targetState?: (state: BattleState) => BattleState,
   retaliationWitness = false,
   weapon: string = WEAPON,
+  /** The battle, when not the usual one of the kind. */
+  battle?: BattleState,
 ) {
   const initial =
-    kind === "retaliationAttack"
+    battle ??
+    (kind === "retaliationAttack"
       ? retaliationBattle()
-      : fighterVsGoblinBattle(grazeSeed);
+      : fighterVsGoblinBattle(grazeSeed));
   const state = targetState === undefined ? initial : targetState(initial);
   const selection = attackExecutionSelectionForSubjectForTest(
     fighterAttackSubject(state, weapon),
@@ -147,10 +150,6 @@ export function beginReaction(
           attackExecutionSelectionForSubjectForTest(subject),
           movementFeet(5),
         ),
-        retaliationDamageSourceFactForTest(state, {
-          reactorId: fighterId,
-          damageSourceId: goblinId,
-        }),
       ]);
       const roll = requireHole(
         resolveBattleSubject({ state, subject, fills: [targeted] }),

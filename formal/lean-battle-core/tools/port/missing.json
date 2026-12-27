@@ -1,0 +1,670 @@
+{
+ "primitives": {
+  "damage and healing at a turn boundary": {
+   "by": "vocabulary",
+   "data": "the Troll and its limbs: at 0 Hit Points they are not dead and make no Death Saving Throws, and a battle in which one could still get up is not over",
+   "when": "start or end of a turn of the bearer or the source"
+  },
+  "something happens when a creature drops to 0": {
+   "by": "vocabulary",
+   "data": "stat blocks only: heads that die and grow, limbs that become creatures, a shape instead of dropping",
+   "when": "after `dealDamage`"
+  },
+  "Hit Point maximum for a while": {
+   "by": "vocabulary",
+   "data": "`Packet.drainsTo` is there. Aid: `EffectKind.maxHp : Nat`, taken back by whatever ends an effect (`endOn`, `loseEffect`, `unfocus`, `tick`), or a maximum that is computed and `hp_le` with it",
+   "when": "an operation or an effect"
+  },
+  "the rest of the riders on a hit": {
+   "by": "vocabulary",
+   "data": "Open Hand Technique waits for Flurry of Blows: owed attacks that have to be Unarmed Strikes",
+   "when": "after the attack roll"
+  },
+  "a second set of targets": {
+   "by": "vocabulary",
+   "data": "`Deed.announce` with `Others.targetAnd` is there. Chromatic Orb leaps if two of its dice show the same number: the caller gives sums only",
+   "when": "after the first body"
+  },
+  "lasting area": {
+   "by": "vocabulary",
+   "data": "`Aura.immunities` and `Aura.mute` are there (Silence). Left: a maximum of Hit Points that cannot fall, healing at the start of a turn there, a check that ends being held",
+   "when": "the caller's words, start and end of turns"
+  },
+  "an action for as long as a spell lasts": {
+   "by": "vocabulary",
+   "data": "`Deed.announce` and an answer `onBehalf` are there. Mind Spike: the record leaves out that the Invisible condition does not help against the caster",
+   "when": "on a later turn of the caster"
+  },
+  "Dash, Disengage and Dodge as operations": {
+   "by": "vocabulary",
+   "data": "`Amount.halfSpeed`, `Requirement.unmoved` are there, Disengage and Dodge are borrowed. Instinctive Pounce waits for the record of Rage only",
+   "when": "an operation of a body"
+  },
+  "another shape chosen from the content": {
+   "by": "vocabulary",
+   "data": "a table of shapes in the `RuleSet` and `Op.transform` with a number that the player says, for a target too. One action for each Beast, ability and slot would be some 1,500 actions",
+   "when": "an operation of a body"
+  },
+  "a summoned creature with a sheet of its own": {
+   "by": "vocabulary",
+   "data": "`Op.summon` with numbers of the caster, and several creatures of sizes that the caster divides up",
+   "when": "an operation of a body"
+  },
+  "the spells that an item casts": {
+   "by": "other records",
+   "data": "nothing: it opens with the spells",
+   "when": ""
+  },
+  "save that some creatures fail or make by themselves": {
+   "by": "vocabulary",
+   "data": "`Deed.settle` is there. Animal Messenger asks for the Challenge Rating, and no sheet has it",
+   "when": "instead of the d20"
+  },
+  "a body that depends on the target": {
+   "by": "vocabulary",
+   "data": "`Like.hpAtMost`, `Guard.if_` are there. Left: a save of the *attacker* before it attacks or casts (Sanctuary), and what a failure does to its attack",
+   "when": "when the operation is reached"
+  },
+  "leaving the battle and coming back": {
+   "by": "vocabulary",
+   "data": "`EffectKind.away` is there",
+   "when": "an effect that ends"
+  },
+  "counted saves": {
+   "by": "vocabulary",
+   "data": "`Like.bearsTimes` and `Requirement.unlike` are there. Flesh to Stone: the record leaves out that Constructs succeed",
+   "when": "after a repeated save"
+  },
+  "repeated save with a difference": {
+   "by": "vocabulary",
+   "data": "stages, Advantage, and only out of sight are there. Compulsion: after a movement that the caster directs",
+   "when": "a forced reaction"
+  },
+  "reviving and stabilizing": {
+   "by": "vocabulary",
+   "data": "`Deed.stabilize` is there. The frame admits reviving (`Evolves`), and `Op.revives` waits for it. Left: the turn on which each creature died (A126), a dead target, the spirit's answer",
+   "when": "an operation of a body"
+  },
+  "ending the spells of others": {
+   "by": "vocabulary",
+   "data": "`EffectInstance.level`, set where an effect is given, also by an answer that belongs to a spell; and one check for each spell of a higher level, so a loop over what lies on the target",
+   "when": "an operation of a body"
+  },
+  "orders that a creature must follow": {
+   "by": "vocabulary",
+   "data": "Compulsion: a Bonus Action of the caster gives a direction each turn, and the creature has to use its movement",
+   "when": "at the start of its turn"
+  },
+  "images that take hits": {
+   "by": "vocabulary",
+   "data": "`Deed.divert` is there. The Tarrasque is about being targeted, before any roll",
+   "when": "after a hit"
+  },
+  "words of the SRD that the record leaves out": {
+   "by": "content",
+   "data": "the record has to be completed in production first (`gaps.json` quotes the text)",
+   "when": ""
+  },
+  "mapper only": {
+   "by": "mapper",
+   "data": "the vocabulary has it",
+   "when": ""
+  },
+  "barriers and objects": {
+   "by": "decision",
+   "data": "nothing, if the caller can say it with `out-of-range`, `total-cover` and `move`; a table of objects with Hit Points if not",
+   "when": ""
+  },
+  "one record's own rule": {
+   "by": "vocabulary",
+   "data": "used by one record: look at the record first",
+   "when": ""
+  }
+ },
+ "words": [
+  [
+   "feature:spell_save_protected_creatures",
+   "save that some creatures fail or make by themselves"
+  ],
+  [
+   "field:multiattack.perLivingHead",
+   "something happens when a creature drops to 0"
+  ],
+  [
+   "trait:Regeneration",
+   "damage and healing at a turn boundary"
+  ],
+  [
+   "trait:Fire Aura",
+   "damage and healing at a turn boundary"
+  ],
+  [
+   "operation:on_caster_turn_start",
+   "damage and healing at a turn boundary"
+  ],
+  [
+   "operation:on_caster_turn_end",
+   "damage and healing at a turn boundary"
+  ],
+  [
+   "trait:Gibbering",
+   "damage and healing at a turn boundary"
+  ],
+  [
+   "trait:Mucus Cloud",
+   "damage and healing at a turn boundary"
+  ],
+  [
+   "trait:Water Susceptibility",
+   "damage and healing at a turn boundary"
+  ],
+  [
+   "trait:Misty Escape",
+   "something happens when a creature drops to 0"
+  ],
+  [
+   "trait:Loathsome*",
+   "something happens when a creature drops to 0"
+  ],
+  [
+   "trait:Multiple Heads",
+   "something happens when a creature drops to 0"
+  ],
+  [
+   "trait:Reactive Heads",
+   "something happens when a creature drops to 0"
+  ],
+  [
+   "effect:modify_max_hp(for a while)",
+   "Hit Point maximum for a while"
+  ],
+  [
+   "onHit:decrease_hit_point_maximum_by_damage_taken",
+   "Hit Point maximum for a while"
+  ],
+  [
+   "effect:block_max_hp_reduction",
+   "Hit Point maximum for a while"
+  ],
+  [
+   "effect:modify_max_hp(linked)",
+   "Hit Point maximum for a while"
+  ],
+  [
+   "hit:*",
+   "the rest of the riders on a hit"
+  ],
+  [
+   "feature:brutal_strike",
+   "the rest of the riders on a hit"
+  ],
+  [
+   "feature:stunning_strike",
+   "the rest of the riders on a hit"
+  ],
+  [
+   "feature:open_hand_technique",
+   "the rest of the riders on a hit"
+  ],
+  [
+   "feature:weapon_mastery_property_replacement",
+   "the rest of the riders on a hit"
+  ],
+  [
+   "value:node.attackSource*",
+   "the rest of the riders on a hit"
+  ],
+  [
+   "phase:second target set",
+   "a second set of targets"
+  ],
+  [
+   "field:attack_roll.continue",
+   "a second set of targets"
+  ],
+  [
+   "zone:*",
+   "lasting area"
+  ],
+  [
+   "operation:on_creature_*",
+   "lasting area"
+  ],
+  [
+   "trait:Aberrant Ground",
+   "lasting area"
+  ],
+  [
+   "field:area.*",
+   "lasting area"
+  ],
+  [
+   "effect:area_*",
+   "lasting area"
+  ],
+  [
+   "operation:on_effect_starts",
+   "lasting area"
+  ],
+  [
+   "operation:on_caster_spends_action",
+   "an action for as long as a spell lasts"
+  ],
+  [
+   "operation:on_attached_spends_action",
+   "an action for as long as a spell lasts"
+  ],
+  [
+   "field:mechanics.repeatAttack",
+   "an action for as long as a spell lasts"
+  ],
+  [
+   "concentration:*",
+   "an action for as long as a spell lasts"
+  ],
+  [
+   "feature:alternate_action_cost",
+   "Dash, Disengage and Dodge as operations"
+  ],
+  [
+   "effect:grant_alternate_action_cost",
+   "Dash, Disengage and Dodge as operations"
+  ],
+  [
+   "effect:take_standard_action",
+   "Dash, Disengage and Dodge as operations"
+  ],
+  [
+   "feature:bonus_action_healing_movement_rider",
+   "Dash, Disengage and Dodge as operations"
+  ],
+  [
+   "feature:ongoing_feature_activation_movement_rider",
+   "Dash, Disengage and Dodge as operations"
+  ],
+  [
+   "feature:steady_aim",
+   "Dash, Disengage and Dodge as operations"
+  ],
+  [
+   "field:bonus_action.action",
+   "Dash, Disengage and Dodge as operations"
+  ],
+  [
+   "effect:transform_target",
+   "another shape chosen from the content"
+  ],
+  [
+   "effect:set_size_category",
+   "another shape chosen from the content"
+  ],
+  [
+   "effect:choose_effect_mode",
+   "another shape chosen from the content"
+  ],
+  [
+   "effect:revert_shape_shift_to_true_form",
+   "another shape chosen from the content"
+  ],
+  [
+   "effect:suppress_shape_shifting_while_in_area",
+   "another shape chosen from the content"
+  ],
+  [
+   "family:spawned_creature",
+   "a summoned creature with a sheet of its own"
+  ],
+  [
+   "feature:spawned_creature",
+   "a summoned creature with a sheet of its own"
+  ],
+  [
+   "family:templated_multi_spawn",
+   "a summoned creature with a sheet of its own"
+  ],
+  [
+   "feature:druid_wild_companion_spell_cast",
+   "a summoned creature with a sheet of its own"
+  ],
+  [
+   "field:mechanics.deathAftermath",
+   "a summoned creature with a sheet of its own"
+  ],
+  [
+   "effect:grant_spell_access(spells without a translation)",
+   "the spells that an item casts"
+  ],
+  [
+   "effect:grant_spell_access(charge_cast)",
+   "the spells that an item casts"
+  ],
+  [
+   "field:save_gate.auto*",
+   "save that some creatures fail or make by themselves"
+  ],
+  [
+   "effect:conditional_by_current_hp",
+   "a body that depends on the target"
+  ],
+  [
+   "predicate:*",
+   "a body that depends on the target"
+  ],
+  [
+   "operation:on_attached_targeted",
+   "a body that depends on the target"
+  ],
+  [
+   "effect:transport_exile",
+   "leaving the battle and coming back"
+  ],
+  [
+   "content:leaves the battle",
+   "leaving the battle and coming back"
+  ],
+  [
+   "family:stone_merge",
+   "leaving the battle and coming back"
+  ],
+  [
+   "field:repeatSaves.failuresRequired",
+   "counted saves"
+  ],
+  [
+   "field:repeatSaves.onFailureThreshold",
+   "counted saves"
+  ],
+  [
+   "field:repeatSaves.successesRequired",
+   "counted saves"
+  ],
+  [
+   "effect:repeat_save_counter",
+   "counted saves"
+  ],
+  [
+   "effect:condition_persists_after_full_duration",
+   "counted saves"
+  ],
+  [
+   "field:repeatSaves.rollMode",
+   "repeated save with a difference"
+  ],
+  [
+   "field:repeatSaves.onlyWhen",
+   "repeated save with a difference"
+  ],
+  [
+   "repeat:*",
+   "repeated save with a difference"
+  ],
+  [
+   "effect:make_stable",
+   "reviving and stabilizing"
+  ],
+  [
+   "effect:revive_dead_creature",
+   "reviving and stabilizing"
+  ],
+  [
+   "target:dead",
+   "reviving and stabilizing"
+  ],
+  [
+   "target:zero_hp_not_dead",
+   "reviving and stabilizing"
+  ],
+  [
+   "effect:end_ongoing_spells",
+   "ending the spells of others"
+  ],
+  [
+   "phase:ability_check_gate",
+   "ending the spells of others"
+  ],
+  [
+   "effect:suppress_ongoing_magic_effects",
+   "ending the spells of others"
+  ],
+  [
+   "effect:suppress_magic_items",
+   "ending the spells of others"
+  ],
+  [
+   "effect:compelled_*",
+   "orders that a creature must follow"
+  ],
+  [
+   "effect:caster_directed_movement",
+   "orders that a creature must follow"
+  ],
+  [
+   "effect:forced_reaction_movement",
+   "orders that a creature must follow"
+  ],
+  [
+   "effect:roll_turn_behavior",
+   "orders that a creature must follow"
+  ],
+  [
+   "trait:Berserk",
+   "orders that a creature must follow"
+  ],
+  [
+   "effect:force_drop_item",
+   "orders that a creature must follow"
+  ],
+  [
+   "family:passive_hit_intercept",
+   "images that take hits"
+  ],
+  [
+   "trait:Reflective Carapace",
+   "images that take hits"
+  ],
+  [
+   "content:left out",
+   "words of the SRD that the record leaves out"
+  ],
+  [
+   "content:no effects",
+   "words of the SRD that the record leaves out"
+  ],
+  [
+   "effect:grant_spell_access(no record*",
+   "words of the SRD that the record leaves out"
+  ],
+  [
+   "feature:magic_initiate",
+   "words of the SRD that the record leaves out"
+  ],
+  [
+   "duration:none*",
+   "words of the SRD that the record leaves out"
+  ],
+  [
+   "duration:instantaneous*",
+   "words of the SRD that the record leaves out"
+  ],
+  [
+   "duration:round",
+   "words of the SRD that the record leaves out"
+  ],
+  [
+   "absent:*",
+   "words of the SRD that the record leaves out"
+  ],
+  [
+   "field:mechanics.authoredConditionalMechanics",
+   "words of the SRD that the record leaves out"
+  ],
+  [
+   "value:linear_per_level.startingAtLevel",
+   "words of the SRD that the record leaves out"
+  ],
+  [
+   "feature:class_feature*",
+   "mapper only"
+  ],
+  [
+   "feature:resource_container",
+   "mapper only"
+  ],
+  [
+   "amount:resource_spent_linear",
+   "mapper only"
+  ],
+  [
+   "uses:charge_pool(initial count)",
+   "mapper only"
+  ],
+  [
+   "damageType:*",
+   "mapper only"
+  ],
+  [
+   "cap:proficiency_bonus",
+   "mapper only"
+  ],
+  [
+   "effect:grant_spell_access(at_will)",
+   "mapper only"
+  ],
+  [
+   "early:caster_recasts_spell",
+   "mapper only"
+  ],
+  [
+   "effect:effect_of_spell",
+   "mapper only"
+  ],
+  [
+   "field:save_gate.saveAppliesIf",
+   "mapper only"
+  ],
+  [
+   "value:target_effect_escape_action*",
+   "mapper only"
+  ],
+  [
+   "effect:remove_equipment_requirement",
+   "mapper only"
+  ],
+  [
+   "effect:suppress_roll_disadvantage",
+   "mapper only"
+  ],
+  [
+   "family:minor_magic_effect_menu",
+   "mapper only"
+  ],
+  [
+   "family:modal_ongoing_effect",
+   "mapper only"
+  ],
+  [
+   "field:direct.mode",
+   "mapper only"
+  ],
+  [
+   "duration:slot_tiered",
+   "mapper only"
+  ],
+  [
+   "field:value.upcastTiers",
+   "mapper only"
+  ],
+  [
+   "field:selection.*",
+   "mapper only"
+  ],
+  [
+   "sheet:qualified condition immunity",
+   "mapper only"
+  ],
+  [
+   "sheet:resistances choose_one_from",
+   "mapper only"
+  ],
+  [
+   "early:target_makes_attack_roll",
+   "mapper only"
+  ],
+  [
+   "target:object+location",
+   "mapper only"
+  ],
+  [
+   "effect:grant_spell_access*",
+   "mapper only"
+  ],
+  [
+   "effect:create_object",
+   "barriers and objects"
+  ],
+  [
+   "effect:block_*",
+   "barriers and objects"
+  ],
+  [
+   "effect:cannot_be_dispelled_by_spell",
+   "barriers and objects"
+  ],
+  [
+   "effect:object_*",
+   "barriers and objects"
+  ],
+  [
+   "effect:prevent_creature_passage",
+   "barriers and objects"
+  ],
+  [
+   "effect:grant_cover",
+   "barriers and objects"
+  ],
+  [
+   "effect:ordered_barrier_layers",
+   "barriers and objects"
+  ],
+  [
+   "effect:allow_designated*",
+   "barriers and objects"
+  ],
+  [
+   "effect:end_if_created*",
+   "barriers and objects"
+  ],
+  [
+   "attachment:held_weapon",
+   "barriers and objects"
+  ],
+  [
+   "effect:spell_created_held_object",
+   "barriers and objects"
+  ],
+  [
+   "field:concentration.permanent*",
+   "barriers and objects"
+  ],
+  [
+   "operation:on_object*",
+   "barriers and objects"
+  ],
+  [
+   "operation:on_structure*",
+   "barriers and objects"
+  ],
+  [
+   "effect:collapse_structure",
+   "barriers and objects"
+  ],
+  [
+   "effect:damage_structure",
+   "barriers and objects"
+  ],
+  [
+   "*",
+   "one record's own rule"
+  ]
+ ]
+}

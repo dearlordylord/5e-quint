@@ -1,7 +1,6 @@
 import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./battle-reducer/reaction-triggered-spells.ts";
-import { enemyZeroHitPointTemporaryHitPointsTriggerApplies } from "./battle-reducer/enemy-zero-hit-point-temporary-hit-points.ts";
 import {
   attackRollFill as attackRollFillWithMode,
   battleResolutionHolesForTest,
@@ -465,14 +464,6 @@ describe("Chromatic Orb chained spell attack", () => {
         rangeFeet: movementFeet(5),
         reactorCanSeeSource: false,
       },
-      {
-        kind: "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange",
-        beneficiaryId: secondTargetId,
-        damageSourceId: spellCasterId,
-        targetId: firstTargetId,
-        sourceProcedureRef: invocation.sourceProcedureRef,
-        rangeFeet: movementFeet(10),
-      },
     ] as const;
     const contextParse = chainedSpellFillSet(
       [
@@ -502,19 +493,8 @@ describe("Chromatic Orb chained spell attack", () => {
     ).toEqual([
       // The spell's own distance settles the range of a Reaction to its damage.
       expect.objectContaining({ kind: "spellTarget", distanceFeet: 5 }),
-      ...damageContextFacts.slice(0, 2),
+      ...damageContextFacts,
     ]);
-    expect(
-      enemyZeroHitPointTemporaryHitPointsTriggerApplies({
-        procedureRef: invocation.sourceProcedureRef,
-        beneficiaryId: secondTargetId,
-        damageSourceId: spellCasterId,
-        targetId: firstTargetId,
-        selfTrigger: true,
-        otherWithinFeet: movementFeet(10),
-        spatialFacts: retainedFacts,
-      }),
-    ).toBe(true);
 
     const duplicateSightFact = {
       kind: "attackAttackerCannotSeeTarget" as const,

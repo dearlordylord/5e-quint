@@ -44,28 +44,97 @@ let forceDamage : DamageEffect =
             }
       }
 
-let OngoingEffect : Type =
+let swordHoleId = "arcane_sword"
+
+let TargetRelativePosition : Type =
+      { kind : Text, attachmentHoleId : Text, feet : Natural }
+
+let targetWithinSwordReach : TargetRelativePosition =
+      { kind = "within_feet_of_attachment"
+      , attachmentHoleId = swordHoleId
+      , feet = 5
+      }
+
+let TargetSelection : Type =
+      { mode : Text
+      , targetKinds : Optional (List Text)
+      , relativePosition : Optional TargetRelativePosition
+      }
+
+let AttackTargetAttachmentValue : Type =
+      { kind : Text, selection : TargetSelection }
+
+let AttackTargetAttachment : Type =
+      { kind : Text
+      , holeId : Text
+      , label : Text
+      , value : AttackTargetAttachmentValue
+      }
+
+let swordAttackTarget : AttackTargetAttachment =
+      { kind = "hole"
+      , holeId = "arcane_sword_attack_target"
+      , label = "target within 5 feet of the sword"
+      , value =
+          { kind = "target"
+          , selection =
+              { mode = "one"
+              , targetKinds = Some [ "creature", "object" ]
+              , relativePosition = Some targetWithinSwordReach
+              }
+          }
+      }
+
+let OngoingChildEffect : Type =
       { kind : Text
       , maxMoveFeet : Optional Natural
+      , destination : Optional { kind : Text, chooser : Text }
+      , attachment : Optional AttackTargetAttachment
       , attackKind : Optional Text
       , onHit : Optional (List DamageEffect)
       , onMiss : Optional (List DamageEffect)
       }
 
-let moveSword : OngoingEffect =
+let moveSword : OngoingChildEffect =
       { kind = "reposition_attachment"
       , maxMoveFeet = Some 30
+      , destination = Some { kind = "visible_space", chooser = "caster" }
+      , attachment = None AttackTargetAttachment
       , attackKind = None Text
       , onHit = None (List DamageEffect)
       , onMiss = None (List DamageEffect)
       }
 
-let repeatAttack : OngoingEffect =
+let repeatAttack : OngoingChildEffect =
       { kind = "attack_roll"
       , maxMoveFeet = None Natural
+      , destination = None { kind : Text, chooser : Text }
+      , attachment = Some swordAttackTarget
       , attackKind = Some "melee_spell_attack"
       , onHit = Some [ forceDamage ]
       , onMiss = Some [ noEffect ]
+      }
+
+let OngoingEffect : Type =
+      { kind : Text
+      , maxMoveFeet : Optional Natural
+      , destination : Optional { kind : Text, chooser : Text }
+      , attachment : Optional AttackTargetAttachment
+      , attackKind : Optional Text
+      , onHit : Optional (List DamageEffect)
+      , onMiss : Optional (List DamageEffect)
+      , effects : Optional (List OngoingChildEffect)
+      }
+
+let laterTurnMoveAndAttack : OngoingEffect =
+      { kind = "composite_ongoing"
+      , maxMoveFeet = None Natural
+      , destination = None { kind : Text, chooser : Text }
+      , attachment = None AttackTargetAttachment
+      , attackKind = None Text
+      , onHit = None (List DamageEffect)
+      , onMiss = None (List DamageEffect)
+      , effects = Some [ moveSword, repeatAttack ]
       }
 
 let arcaneSword =
@@ -87,6 +156,7 @@ let arcaneSword =
               { v = True
               , s = True
               , m = Some "a miniature sword worth 250+ GP"
+              , materialCostGp = 250
               }
           , duration =
               { kind = "concentration"
@@ -103,15 +173,7 @@ let arcaneSword =
               }
           , initialPhase =
               { kind = "attack_roll"
-              , attachment =
-                  { kind = "hole"
-                  , holeId = "arcane_sword_attack_target"
-                  , label = "target within 5 feet of the sword"
-                  , value =
-                      { kind = "target"
-                      , selection = { mode = "one" }
-                      }
-                  }
+              , attachment = swordAttackTarget
               , attackKind = "melee_spell_attack"
               , onHit = [ forceDamage ]
               , onMiss = [ noEffect ]
@@ -120,14 +182,9 @@ let arcaneSword =
               [ { trigger =
                     { kind = "on_caster_spends_action"
                     , cost = { kind = "bonus_action" }
+                    , laterTurnsOnly = True
                     }
-                , effect = moveSword
-                }
-              , { trigger =
-                    { kind = "on_caster_spends_action"
-                    , cost = { kind = "bonus_action" }
-                    }
-                , effect = repeatAttack
+                , effect = laterTurnMoveAndAttack
                 }
               ]
           }

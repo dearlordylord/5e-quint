@@ -1,0 +1,50 @@
+grant 0 srd-ogre
+grant 1 srd-sleep.wis
+grant 1 srd-hideous-laughter.wis
+grant 1 srd-fear.wis
+grant 1 srd-contagion.wis
+grant 2 srd-ogre
+grant 3 srd-ogre
+end
+end
+end
+srd-sleep.wis 3 2 0:exempt
+d20 2
+d20 3
+end
+end
+attack 1
+end
+d20 2
+end
+d20 2
+srd-sleep.escape.wis 2
+end
+attack 3
+d20 18 17
+dice 4
+end
+stand-up
+attack 1
+d20 2
+end
+end
+srd-hideous-laughter.wis 2
+d20 2
+end
+attack 2
+d20 18 17
+dice 4
+d20 2 3
+end
+end
+stand-up
+end
+d20 20
+srd-fear.wis 3
+d20 2
+end
+end
+attack 1
+end
+end

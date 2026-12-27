@@ -1,3 +1,4 @@
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import {
   battleGroundObjectState,
   battleObjectIsOnGround,
@@ -56,9 +57,7 @@ import {
   savingThrowOutcomeFill,
   reactionModifierChoice,
   reactionModifierUnitRef,
-  requireCharacterSpellProcedureRefForTest,
   resolveBattleInterrupt,
-  spellSlotInvocationRef,
   uncannyDodgeUnit,
   battleId,
   battleProcedureExecutionRefForTest,
@@ -515,12 +514,24 @@ describe("battle runtime: thrown weapon attacks", () => {
       );
 
     expect(summariesAfter("stow")).toEqual([
-      "Take the Attack action by throwing Dagger.",
-      "Take the Attack action with Unarmed Strike.",
+      "Take the Attack action by throwing Dagger. Stow Dagger held in the main hand before the attack.",
+      "Take the Attack action with Unarmed Strike. Stow Dagger held in the main hand before the attack.",
     ]);
     expect(summariesAfter("drop")).toEqual([
-      "Take the Attack action with Unarmed Strike.",
+      "Take the Attack action with Unarmed Strike. Drop Dagger held in the main hand before the attack.",
     ]);
+    expect(
+      acts.filter(
+        ({ subject }) =>
+          subject.tag === "action" &&
+          subject.action === "attack" &&
+          "weaponChange" in subject &&
+          subject.weaponChange?.kind === "drop" &&
+          subject.weaponChange.objectId === mainDaggerId &&
+          "weaponDelivery" in subject &&
+          subject.weaponDelivery === "thrown",
+      ),
+    ).toHaveLength(0);
   });
 
   test("a thrown Dagger lands at the table's position on a hit, out of the hand, and its owner can pick it up", () => {
@@ -1749,30 +1760,20 @@ describe("battle runtime: thrown weapon attacks", () => {
     const session = battleWithHellishRebukeTarget();
     const state = session.state;
     const subject = attackSubjectFor(state, "thrown");
-    const rebuke = requireCharacterSpellProcedureRefForTest(
-      session,
-      rebukerId,
-      spellSlotInvocationRef("hellish_rebuke", 2, "saveGatedDamage"),
+    const question = requireHole(
+      resolveBattleSubject({ state, subject, fills: [] }),
+      "targetChoice",
     );
-    const defaultTarget = targetFill(
-      requireHole(
-        resolveBattleSubject({ state, subject, fills: [] }),
-        "targetChoice",
-      ),
-      rebukerId,
-    );
+    const defaultTarget = targetFill(question, rebukerId);
     const target: BattleFill = {
       ...defaultTarget,
       spatialFacts: [
         ...(defaultTarget.spatialFacts ?? []),
-        {
-          kind: "damageSourceWithinReactionRange",
-          reactorId: rebukerId,
-          damageSourceId: fighterId,
-          sourceProcedureRef: rebuke,
-          rangeFeet: movementFeet(60),
-          reactorCanSeeSource: true,
-        },
+        ...damageSourceFactsAsAsked(question, {
+          nearSourceId: fighterId,
+          reactorIds: [rebukerId],
+          reactorSeesSource: true,
+        }),
       ],
     };
     const roll = attackRollFill(
@@ -2092,11 +2093,6 @@ describe("battle runtime: a thrown Dart", () => {
         spellSlots: [{ spellLevel: 2, count: 1 }],
       }),
     });
-    const rebuke = requireCharacterSpellProcedureRefForTest(
-      session,
-      spellTargetId,
-      spellSlotInvocationRef("hellish_rebuke", 2, "saveGatedDamage"),
-    );
     const act = spellAct({ session, spellId: trueStrikeUnitId });
     const damageType: BattleFill = {
       kind: "damageTypeChoice",
@@ -2104,27 +2100,26 @@ describe("battle runtime: a thrown Dart", () => {
       value: "radiant",
     };
     const state = session.state;
-    const landingTarget = dartTargetFill(
-      dartHoles(
-        resolveBattleSubject({
-          state,
-          subject: act.subject,
-          fills: [damageType],
-        }),
-      ),
+    const questions = dartHoles(
+      resolveBattleSubject({
+        state,
+        subject: act.subject,
+        fills: [damageType],
+      }),
     );
+    const landingTarget = dartTargetFill(questions);
     const target: BattleFill = {
       ...landingTarget,
       spatialFacts: [
         ...(landingTarget.spatialFacts ?? []),
-        {
-          kind: "damageSourceWithinReactionRange",
-          reactorId: spellTargetId,
-          damageSourceId: spellCasterId,
-          sourceProcedureRef: rebuke,
-          rangeFeet: movementFeet(60),
-          reactorCanSeeSource: true,
-        },
+        ...damageSourceFactsAsAsked(
+          requireFixtureHole(questions, "targetChoice"),
+          {
+            nearSourceId: spellCasterId,
+            reactorIds: [spellTargetId],
+            reactorSeesSource: true,
+          },
+        ),
       ],
     };
     const roll = attackRollFill(

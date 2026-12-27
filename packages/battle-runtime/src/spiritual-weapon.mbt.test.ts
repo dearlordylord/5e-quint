@@ -7,13 +7,9 @@ import {
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 
@@ -25,6 +21,11 @@ import {
   movementFeet,
   proficiencyBonus,
 } from "@dnd/shared/types";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
@@ -109,7 +110,6 @@ const spatialMeleeSpellAttackProxyDriverSchema = {
   doFillRepeatTargetAndForce: {},
   doFillRepeatAttackHit: {},
   doFillRepeatDamageLow: {},
-  step: {},
 } as const;
 
 function createSpiritualWeaponDriver() {
@@ -251,7 +251,6 @@ function createSpiritualWeaponDriver() {
         const damage = requireSpiritualWeaponHole(holes, "rolledDice");
         submit([...fills, damageRollFillWithGroups(damage, [[2]])]);
       },
-      step: () => {},
       getState: () =>
         projectSpiritualWeaponMbtState({
           state,
@@ -272,21 +271,23 @@ const spatialMeleeSpellAttackProxyStateCheck = stateCheck(
 );
 
 describe("Spiritual Weapon MBT parity", () => {
-  it("replays force placement and movement, with an attack and without one", async () => {
-    await run({
-      spec: mbtSpecPath(
-        import.meta.dirname,
-        "battle-runtime-spiritual-weapon.mbt.qnt",
-      ),
-      init: "init",
-      step: "step",
-      driver: createSpiritualWeaponDriver(),
-      backend: "typescript",
-      nTraces: mbtTraceCount(),
-      maxSteps: focusedMbtMaxSteps(6),
-      stateCheck: spatialMeleeSpellAttackProxyStateCheck,
-    });
-  }, 120_000);
+  it(
+    "replays force placement and movement, with an attack and without one",
+    async () => {
+      await runMbt({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "battle-runtime-spiritual-weapon.mbt.qnt",
+        ),
+        init: "init",
+        step: "step",
+        driver: createSpiritualWeaponDriver(),
+        maxSteps: 6,
+        stateCheck: spatialMeleeSpellAttackProxyStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
 });
 
 function normalizeSpiritualWeaponQuintState(

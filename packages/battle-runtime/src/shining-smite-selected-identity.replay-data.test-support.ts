@@ -35,6 +35,7 @@ export const shiningSmiteSelectedIdentityReplay = {
   describeLabel: "Shining Smite selected identity replay",
   taskId: "B25-SHINING-SMITE-IDENTITY-WITNESS",
   initialProjection: { lastResult: "init" },
+  expectedInitialProjection: { lastResult: "init" },
   units: [
     {
       unitId: shiningSmiteUnitId,

@@ -18,7 +18,7 @@ let animateObjects =
       , name = "Animate Objects"
       , provenance =
           { kind = "srd-5.2.1"
-          , section = "spells.md#Animate Objects"
+          , section = "spells.md#Animate Objects; spells.md:412-471"
           }
 
       , mechanics =

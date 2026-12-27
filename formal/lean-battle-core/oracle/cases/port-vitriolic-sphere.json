@@ -1,0 +1,9 @@
+{
+  "about": "10d4 Acid, half on a success, and 5d4 at the end of the next turn of whoever failed.",
+  "roster": [
+    {"id": "wizard", "sheet": "caster-wizard", "init": 25, "with": {"spells": ["vitriolic-sphere"], "cantrips": []}},
+    {"id": "a", "sheet": "srd-ogre", "init": 5},
+    {"id": "b", "sheet": "srd-frost-giant", "init": 4}
+  ],
+  "inputs": [["vitriolic-sphere a b", "dice 1 1 1 1 1 1 1 1 1 1", "d20 1", "d20 20"], "end", "end", "dice 1 1 1 1 2", "end", "end", "end"]
+}

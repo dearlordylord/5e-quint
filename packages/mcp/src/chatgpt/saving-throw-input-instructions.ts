@@ -1,11 +1,17 @@
 // Instructions for the facts a saving throw fill reports: its roll, the cover
 // on its outcomes, the targets that fail without rolling, an elf the effect
-// spares, whether a failure was by 5 or more, a failed save its creature can
-// choose to succeed on, a Grapple or Shove target's choice of save, and what a
-// failed save against a Shove or a ward does.
+// spares, whether a failure was by 5 or more, who still decides about a roll, a
+// failed save its creature can choose to succeed on or another creature's
+// Reaction can have rerolled, a Grapple or Shove target's choice of save, and
+// what a failed save against a Shove or a ward does.
 import { savingThrowCoverRuling, type BattleHole } from "@dnd/battle-runtime";
 import { coverBonus } from "@dnd/shared-algebras/cover-algebra";
 import { Match } from "effect";
+import {
+  AUTOMATIC_SAVE_SUCCESS_INSTRUCTION,
+  AUTOMATIC_SLEEP_SAVE_SUCCESS_INSTRUCTION,
+  AUTOMATIC_WARD_SAVE_SUCCESS_INSTRUCTION,
+} from "../automatic-save-success-instructions.ts";
 
 /** The instructions for a saving throw hole's roll, cover, automatic failures and choices. */
 export function savingThrowInputInstructions(
@@ -19,7 +25,9 @@ export function savingThrowInputInstructions(
     ...wardSaveRollInstructions(hole),
     ...unaffectedElfInstructions(hole),
     ...failureByFiveOrMoreInstructions(hole),
+    ...undecidedRollerInstructions(hole),
     ...failedSavingThrowSuccessInstructions(hole),
+    ...failedSavingThrowReactionRerollInstructions(hole),
     ...strengthOrDexteritySaveInstructions(hole),
     ...savingThrowFailureInstructions(hole),
   ];
@@ -34,6 +42,15 @@ function savingThrowRollInstructions(hole: BattleHole): readonly string[] {
         "For every rolled Saving Throw, include d20TestRoll with the actual natural d20 result and succeeded after the target's modifiers. withoutRoll: true is only for a rules-supported outcome that required no roll; it is not a replacement for missing roll data.",
       ]
     : [];
+}
+
+function undecidedRollerInstructions(hole: BattleHole): readonly string[] {
+  return hole.kind !== "savingThrowOutcome" ||
+    hole.undecidedRollerIds === undefined
+    ? []
+    : [
+        "The creatures in undecidedRollerIds still have something to decide about their roll, and no other creature has. What this question offers is for the first of them. Give the same fill again with that creature's decision added to its outcome, and keep the other outcomes as they were accepted. The next creature is asked after that.",
+      ];
 }
 
 // SRD 5.2.1 Legendary Resistance: "If the [monster] fails a saving throw, it
@@ -52,6 +69,22 @@ function failedSavingThrowSuccessInstructions(
   ];
 }
 
+// SRD 5.2.1 Countercharm: "If you or a creature within 30 feet of you fails a
+// saving throw ..., you can take a Reaction to cause the save to be rerolled".
+function failedSavingThrowReactionRerollInstructions(
+  hole: BattleHole,
+): readonly string[] {
+  if (
+    !("failedSavingThrowReactionRerolls" in hole) ||
+    hole.failedSavingThrowReactionRerolls === undefined
+  ) {
+    return [];
+  }
+  return [
+    "The creature with the rollerId in failedSavingThrowReactionRerolls failed this saving throw, and a creature named there as reactorId can take its Reaction to have the save rerolled. Ask whoever plays the reactor, then give the same fill again with d20TestRerolls on that roller's outcome, which keeps its first roll and succeeded as they were accepted. To take it, add kind reroll with the option's effectKind and reactorId, and the new roll as replacement: two d20s with Advantage when newRollMode is advantage, one d20 when it is normal. When reactorWithinRangeFact is required, the table must confirm that the roller is within rangeFeet of the reactor; then add reactorWithinRange true. If it isn't, or nobody takes the Reaction, add kind decline with the effectKind. The new roll stands, and one Reaction rerolls one creature's save.",
+  ];
+}
+
 function savingThrowAutomaticSuccessInstructions(
   hole: BattleHole,
 ): readonly string[] {
@@ -64,8 +97,8 @@ function savingThrowAutomaticSuccessInstructions(
   return [
     "areaInput" in hole &&
     hole.areaInput?.kind === "stagedConditionAreaMembership"
-      ? "Each selected creature listed in targetAutomaticSuccesses succeeds without rolling. Keep it in affectedTargetIds. If it does not sleep or has Immunity to the Exhaustion condition, omit it from outcomes. Otherwise give its outcome succeeded true and withoutRoll true, with no d20TestRoll."
-      : "Each target in targetAutomaticSuccesses succeeds on this saving throw without rolling. Give its outcome succeeded true and withoutRoll true, with no d20TestRoll.",
+      ? AUTOMATIC_SLEEP_SAVE_SUCCESS_INSTRUCTION
+      : AUTOMATIC_SAVE_SUCCESS_INSTRUCTION,
   ];
 }
 
@@ -74,9 +107,7 @@ function savingThrowAutomaticSuccessInstructions(
 function wardSaveRollInstructions(hole: BattleHole): readonly string[] {
   if (hole.kind !== "targetingSaveInterdictionOutcome") return [];
   if (hole.automaticSuccess === true) {
-    return [
-      "The creature in triggeringCombatantId succeeds on this saving throw without rolling. Give succeeded true and withoutRoll true, with no d20TestRoll.",
-    ];
+    return [AUTOMATIC_WARD_SAVE_SUCCESS_INSTRUCTION];
   }
   return hole.rollMode === undefined
     ? []
@@ -164,7 +195,9 @@ function savingThrowFailureInstructions(hole: BattleHole): readonly string[] {
   }
   if (hole.kind === "targetingSaveInterdictionOutcome") {
     return [
-      "When the creature fails, add failedOutcome with what its player chooses: kind newTarget with the new target's facts, or kind loseAttackOrSpell. Omit it when the creature succeeds.",
+      hole.choices.length === 0
+        ? "When the creature fails, add failedOutcome with kind loseAttackOrSpell: the tools can't turn this attack or spell to another creature. Omit it when the creature succeeds."
+        : "When the creature fails, add failedOutcome with what its player chooses: kind newTarget with the new target's facts, or kind loseAttackOrSpell. Omit it when the creature succeeds.",
     ];
   }
   return [];

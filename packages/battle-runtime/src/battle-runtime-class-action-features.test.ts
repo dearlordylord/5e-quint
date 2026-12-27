@@ -41,7 +41,10 @@ import { castFlyAndAdvanceToCasterTurnForTest } from "./spell-effect-fixture.tes
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L19D-03-BRUTAL-STRIKE-HAMSTRING barbarian_brutal_strike
 import { classLevel } from "@dnd/shared/types";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
-import type { CreatureNamedAttackRoll } from "@dnd/surface/surface/types";
+import {
+  FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID,
+  type CreatureNamedAttackRoll,
+} from "@dnd/surface/surface/types";
 import { Result, Schema } from "effect";
 import {
   battleActUnitPresentation,
@@ -120,13 +123,18 @@ import {
   battleStateWithAllocatedEffectOccurrencesForTest,
 } from "./battle-runtime.test-support.ts";
 import { projectAuthoredStatBlock } from "./stat-block-authored-projection.ts";
+import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
   BRUTAL_STRIKE_SUPPORT_PROFILE,
+  battleUnitRefWithSupportProfiles,
   battleUnitSupportProfilesForUnit,
 } from "./unit-feature-support.ts";
 import { battleAmmunitionStock } from "./battle-ammunition.ts";
 import { activeRageDamageBonusForFrenzy } from "./battle-reducer/barbarian-frenzy.ts";
-import { ongoingFeatureDamageModifier } from "./battle-reducer/damage-helpers.ts";
+import {
+  damageAmountAfterTargetAdjustments,
+  ongoingFeatureDamageModifier,
+} from "./battle-reducer/damage-helpers.ts";
 import { resolveSelectedAttackProcedure } from "./battle-reducer/attack-main.ts";
 import { BattleHoleSchema } from "./battle-reducer/battle-codecs.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
@@ -157,6 +165,7 @@ import {
   requireCharacterSpellProcedureRefForTest,
   requireCharacterUnitProcedureRefForTest,
 } from "./battle-runtime.test-support.ts";
+import { outOfSightForTest } from "./target-out-of-sight.test-support.ts";
 
 function requireRecklessAttackProcedureRef(state: BattleState) {
   const actor = state.combatants.get(fighterId);
@@ -1438,6 +1447,59 @@ describe("battle runtime: class action features", () => {
       reason: "staleSubject",
       message: "Steady Aim Bonus Action is no longer available.",
     });
+  });
+
+  test("Rage and a rest-chosen Resistance to the same type halve the damage once", () => {
+    // SRD 5.2.1 playing-the-game.md:1187: "Multiple instances of Resistance
+    // or Vulnerability that affect the same damage type count as only one
+    // instance."
+    const unit = unitLibrary.requireUnit("warlock_fiendish_resilience");
+    const resilience = battleUnitRefWithSupportProfiles({
+      unitRef: { unitId: unit.id },
+      unit,
+      sourceFacts: {
+        restChoices: { [FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID]: "slashing" },
+      },
+    });
+    if (Result.isFailure(resilience))
+      throw new Error(resilience.failure.message);
+    const session = startBattleSessionRight({
+      battleId: battleId("battle-rage-and-chosen-resistance"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          classLevels: [{ className: "barbarian", level: 1 }],
+          resources: [rageResource()],
+          characterUnitRefs: [resilience.success],
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+      ],
+    });
+    const raging = requireResolved(
+      resolveBattleSubject({
+        state: session.state,
+        subject: {
+          tag: "unitFeature",
+          actorId: fighterId,
+          procedureRef: requireCharacterUnitProcedureRefForTest(
+            session,
+            fighterId,
+            "barbarian_rage",
+          ),
+        },
+        fills: [],
+      }),
+    ).state;
+    const slashingTaken = (state: typeof raging) =>
+      damageAmountAfterTargetAdjustments(
+        state,
+        requireCombatant(state, fighterId),
+        9,
+        "slashing",
+      );
+
+    expect(slashingTaken(session.state)).toBe(4);
+    expect(slashingTaken(raging)).toBe(4);
   });
 
   test("Rage enters a reusable ongoing feature and applies damage and Resistance riders", () => {
@@ -2789,27 +2851,24 @@ describe("battle runtime: class action features", () => {
         state: activated,
         subject,
         fills: [
-          targetFill(target, goblinId, [
-            {
-              kind: "spellTarget",
-              casterId: fighterId,
-              targetId: goblinId,
-              sourceProcedureRef: battleProcedureExecutionRefForTest(
-                String("ray_of_frost"),
-              ),
-              distanceFeet: movementFeet(30),
-            },
-            {
-              kind: "attackAttackerCannotSeeTarget",
-              attackerId: fighterId,
-              targetId: goblinId,
-            },
-            {
-              kind: "attackTargetCannotSeeAttacker",
-              attackerId: fighterId,
-              targetId: goblinId,
-            },
-          ]),
+          outOfSightForTest(
+            targetFill(target, goblinId, [
+              {
+                kind: "spellTarget",
+                casterId: fighterId,
+                targetId: goblinId,
+                sourceProcedureRef: battleProcedureExecutionRefForTest(
+                  String("ray_of_frost"),
+                ),
+                distanceFeet: movementFeet(30),
+              },
+              {
+                kind: "attackTargetCannotSeeAttacker",
+                attackerId: fighterId,
+                targetId: goblinId,
+              },
+            ]),
+          ),
         ],
       }),
       "attackRoll",
@@ -5122,8 +5181,7 @@ describe("battle runtime: class action features", () => {
     );
 
     // Ordered the other way, Forceful Blow's push comes first, so Punch and
-    // Grab names its target again for the table's fresh reach before its
-    // grapple.
+    // Grab asks how far its target is now before its grapple.
     const brutalStrikeFirst = [
       targetFill(target, goblinId),
       unitFeatureDecisionFill(decision, "use"),
@@ -5153,6 +5211,11 @@ describe("battle runtime: class action features", () => {
     expect(reach).toMatchObject({
       choices: [goblinId],
       requiresTableSpatialFact: true,
+      targetSpatialFactRequest: {
+        kind: "attackTargetDistance",
+        actorId: fighterId,
+        ...attackExecutionSelectionForSubjectForTest(attackSubject),
+      },
     });
     const distance = (feet: number) =>
       attackTargetDistanceSpatialFact(
@@ -5169,15 +5232,8 @@ describe("battle runtime: class action features", () => {
     for (const answer of [
       {},
       { spatialFacts: [] },
-      {
-        spatialFacts: [
-          {
-            kind: "grappleTargetWithinReach" as const,
-            grapplerId: wizardId,
-            targetId: goblinId,
-          },
-        ],
-      },
+      { spatialFacts: [statedWithinReach] },
+      { spatialFacts: [{ ...distance(15), targetId: wizardId }] },
       { spatialFacts: [{ ...distance(15), actorId: wizardId }] },
       { spatialFacts: [distance(5), distance(15)] },
       { spatialFacts: [statedWithinReach, distance(15)] },
@@ -5239,7 +5295,7 @@ describe("battle runtime: class action features", () => {
         kind: "targetChoice" as const,
         holeId: reach.holeId,
         value: goblinId,
-        spatialFacts: [statedWithinReach],
+        spatialFacts: [distance(5)],
       },
     ];
     const freshGrapple = requireHole(
@@ -5250,24 +5306,6 @@ describe("battle runtime: class action features", () => {
       }),
       "grappleOutcome",
     );
-    expect(
-      requireHole(
-        resolveBattleSubject({
-          state: afterRoll.state,
-          subject: attackSubject,
-          fills: [
-            ...brutalStrikeFirst,
-            {
-              kind: "targetChoice",
-              holeId: reach.holeId,
-              value: goblinId,
-              spatialFacts: [distance(5)],
-            },
-          ],
-        }),
-        "grappleOutcome",
-      ).holeId,
-    ).toBe(freshGrapple.holeId);
     const freshGrappleFill = grappleOutcomeFill(freshGrapple, false);
     const freshDamage = requireHole(
       resolveBattleSubject({

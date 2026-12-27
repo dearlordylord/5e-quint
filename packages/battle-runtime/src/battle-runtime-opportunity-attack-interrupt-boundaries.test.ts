@@ -69,7 +69,6 @@ import {
   type CombatantId,
   wizardId,
   wizardSpellcasting,
-  retaliationDamageSourceFactForTest,
 } from "./battle-runtime.test-support.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./battle-reducer/creature-hit-point-state.ts";
@@ -363,30 +362,16 @@ function startRetaliationAfterSkeletonOpportunityAttack(
     battleResolutionHolesForTest(startedOpportunity),
     "attackRoll",
   );
-  const retaliationDistanceFact: BattleFill = {
-    kind: "targetSpatialFacts",
-    holeId: ATTACK_TARGET_HOLE_ID,
-    spatialFacts: [
-      retaliationDamageSourceFactForTest(awaitingOpportunity.state, {
-        reactorId: fighterId,
-        damageSourceId: skeletonId,
-      }),
-    ],
-  };
   const rolled = resolveBattleSubject({
     state: startedOpportunity.state,
     subject: opportunityChoice.subject,
-    fills: [
-      retaliationDistanceFact,
-      attackRollFill(attackRoll, { total: 20, naturalD20: 15 }),
-    ],
+    fills: [attackRollFill(attackRoll, { total: 20, naturalD20: 15 })],
   });
   const damage = requireHole(rolled, "rolledDice");
   const awaitingRetaliation = resolveBattleSubject({
     state: startedOpportunity.state,
     subject: opportunityChoice.subject,
     fills: [
-      retaliationDistanceFact,
       attackRollFill(attackRoll, { total: 20, naturalD20: 15 }),
       damageRollFill(damage, 4),
     ],

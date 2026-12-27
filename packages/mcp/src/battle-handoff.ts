@@ -3,10 +3,10 @@ import type {
   BattleRuntimeSession,
   CombatantId,
 } from "@dnd/battle-runtime";
-import { settleCharacterSheetFromBattle } from "@dnd/character-battle-runtime";
 import type { CharacterSheetId } from "@dnd/character-sheet-runtime";
 import { Result, Match } from "effect";
 
+import { settleDepartingCharacter } from "./character-departure.ts";
 import type { McpPlaySessionRoot } from "./composition-root.ts";
 import type {
   AvailableCharacterSession,
@@ -77,7 +77,7 @@ export function settleCharacterSessionsFromBattle(
         actualBattleId: session.battleId,
       });
     }
-    const settledSession = settleCharacterSheetFromBattle({
+    const settledSession = settleDepartingCharacter({
       battleSession,
       combatantId: combatant.combatantId,
       sheet: session.sheet,

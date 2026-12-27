@@ -969,6 +969,7 @@ function resolveTriggeredArmorDefense(
     !triggeredArmorDefenseSpellMatchesTrigger(
       input.invocation,
       input.input.frame,
+      input.input.subject.reactorId,
     )
   ) {
     return invalidResult(

@@ -1,1242 +1,771 @@
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-cloudkill-area-hazard
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.CLOUDKILL_AREA_HAZARD_LIFECYCLE
 //
-// RAW trace:
-// - .references/srd-5.2.1/spells.md#Cloudkill
-// - .references/srd-5.2.1/rules-glossary.md#Concentration,
-//   #Area-of-Effect, #Sphere-Area-of-Effect, #Heavily-Obscured, and
-//   #Simultaneous-Effects
-// - .references/srd-5.2.1/playing-the-game.md#Saving-Throws-and-Damage
-// - .references/srd-5.2.1/gameplay-toolbox.md#Strong-Wind
-import { canSpendAction } from "@dnd/shared-algebras/action-economy-algebra";
-import { Hp, movementFeet } from "@dnd/shared/types";
+// RAW trace, in .references/srd-5.2.1:
+// - spells.md:1030-1038: ten minutes of Concentration, a Heavily Obscured
+//   20-foot-radius Sphere, 5d8 Poison damage or half, a save when it appears,
+//   moves onto a creature, is entered or a turn ends in it, one save a turn,
+//   10 feet at the start of the caster's turn, 1d8 more for each slot level.
+// - playing-the-game.md:1174: half damage rounds down.
+// - spells.md:244: the spell save DC.
+// - rules-glossary.md:453-459: what ends Concentration, and the DC to keep it.
+// - gameplay-toolbox.md:299: strong wind disperses fog.
 import { describe, expect, it } from "vitest";
-
 import {
   MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
+
+import {
   booleanField,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
+  mbtPickSchemas,
   numberFromQuintInt,
+  quintField,
+  quintList,
   quintRecordField,
+  quintSet,
   quintStateRecord,
+  quintVariantMappedValue,
   quintVariantTag,
-  run,
+  quintVariantValue,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
-  battleFrontierInterruptDecisionForState,
+  answered as answeredInBattle,
+  begun as begunInBattle,
+  commandAct,
+  onlyHole,
+  openedPlay,
+  type BattlePlay,
+} from "./battle-play.test-support.ts";
+import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
+import {
   concentrationSavingThrowFill,
+  deathSavingThrowFill,
 } from "./battle-runtime.test-support.ts";
-import { battleObscurementZones } from "./unit-profile-admission.test-support.ts";
 import {
-  damageRollFillWithGroups,
-  interruptDecisionFill,
-  requireHole,
-  requireResultHole,
-} from "./unit-profile-admission-creature-fixture.test-support.ts";
-import {
-  cloudkillAreaFill,
-  cloudkillAreaHazardSaveAct,
-  maybeSpellAct,
-  singleTargetSavingThrowOutcomeFill,
-  spellAct,
-} from "./unit-profile-admission-spell-fill.test-support.ts";
-import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
-import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
+  battleObscurementZones,
+  combatantId,
+  discoverBattleActs,
+  type AvailableBattleAct,
+  type BattleFill,
+  type BattleHole,
+  type BattleRuntimeCommand,
+  type CombatantId,
+} from "./index.ts";
 import {
   cloudkillUnitId,
   spellCasterId,
   spellTargetId,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
-  combatantId,
-  discoverBattleActs,
-  endTurn,
-  interruptChoiceResponderId,
-  resolveBattleInterrupt,
-  resolveBattleSubject,
-  snapshotBattle,
-  type BattleActiveEffect,
-  type BattleFill,
-  type BattleResolutionResult,
-  type BattleRuntimeSession,
-  type BattleState,
-  type BattleSubject,
-  type CombatantId,
-} from "./index.ts";
-import type {
-  BattleTranslatingPersistentAreaSaveDamageRollHole,
-  BattleTranslatingPersistentAreaSaveDamageSavingThrowOutcomeHole,
-  BattlePersistentAreaSourceTurnTranslationFill,
-  BattlePersistentAreaSourceTurnTranslationHole,
-} from "./battle-state-execution.ts";
-import { boundPersistentAreaSaveDamageEffect } from "./battle-reducer/persistent-area-save-damage-binding.ts";
+  damageRollFillWithGroups,
+  requireCombatant,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
+import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
+import {
+  cloudkillAreaFill,
+  maybeSpellAct,
+  singleTargetSavingThrowOutcomeFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
+import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
-type CloudkillMbtTarget = "none" | "source" | "primary" | "secondary";
-type CloudkillMbtPending =
-  | "none"
-  | "savingThrow"
-  | "damage"
-  | "concentrationSavingThrow";
-type CloudkillMbtOutcome =
-  | "init"
-  | "cast"
-  | "appearanceSave"
-  | "appearanceDamage"
-  | "appearanceResolved"
-  | "targetTurn"
-  | "movementSave"
-  | "movementDamage"
-  | "sourceConcentrationSave"
-  | "movementResolved"
-  | "concentrationEnded"
-  | "strongWindEnded";
+/** In Initiative order. */
+const CREATURE_IDS = {
+  caster: spellCasterId,
+  primary: spellTargetId,
+  secondary: combatantId("cloudkill-secondary-target"),
+} as const;
+type Creature = keyof typeof CREATURE_IDS;
+const CREATURES = ["caster", "primary", "secondary"] as const;
 
-type CloudkillMbtProjection = {
-  readonly casterTurn: boolean;
-  readonly actionAvailable: boolean;
-  readonly spellAvailable: boolean;
-  readonly hazardActive: boolean;
-  readonly casterConcentrating: boolean;
-  readonly slotLevel: number;
-  readonly damageDice: number;
-  readonly durationTicks: number;
-  readonly radiusFeet: number;
-  readonly heavilyObscured: boolean;
-  readonly sourceSavedThisTurn: boolean;
-  readonly primarySavedThisTurn: boolean;
-  readonly secondarySavedThisTurn: boolean;
-  readonly casterHitPoints: number;
-  readonly primaryHitPoints: number;
-  readonly secondaryHitPoints: number;
-  readonly lastMovementDistanceFeet: number;
-  readonly pending: CloudkillMbtPending;
-  readonly pendingTarget: CloudkillMbtTarget;
-  readonly remainingTarget: CloudkillMbtTarget;
-  readonly savingThrowSucceeded: boolean;
-  readonly outcome: CloudkillMbtOutcome;
+const CREATURE_BY_QUINT_TAG = {
+  CloudkillCaster: "caster",
+  PrimaryCloudkillTarget: "primary",
+  SecondaryCloudkillTarget: "secondary",
+} as const satisfies Readonly<Record<string, Creature>>;
+
+type Trigger = "appears" | "enters" | "endsTurn" | "movesOnto";
+const TRIGGER_BY_QUINT_TAG = {
+  CloudkillAppearsInArea: "appears",
+  CloudkillCreatureEntersArea: "enters",
+  CloudkillCreatureEndsTurnInArea: "endsTurn",
+  CloudkillMovesIntoSpace: "movesOnto",
+} as const satisfies Readonly<Record<string, Trigger>>;
+const TRIGGER_BY_REPORT_KIND: Readonly<Record<string, Trigger>> = {
+  appearsInArea: "appears",
+  firstEntryOnTurn: "enters",
+  turnEndInArea: "endsTurn",
+};
+const TRIGGER_BY_HOLE_TRIGGER: Readonly<Record<string, Trigger>> = {
+  appearsInArea: "appears",
+  entersArea: "enters",
+  endsTurnInArea: "endsTurn",
+  movesIntoSpace: "movesOnto",
 };
 
-type CloudkillPendingProcedure = {
-  readonly kind: "appearance" | "movement";
-  readonly state: BattleState;
-  readonly subject: BattleSubject;
-  readonly fills: readonly BattleFill[];
-  readonly result: Extract<
-    BattleResolutionResult,
-    { readonly tag: "needsHoles" }
-  >;
+const MAX_STEPS = 20;
+const HIT_POINT_MAXIMUM = 100;
+const SLOT_LEVELS = [5, 6, 9] as const;
+/** A success that neither ends the Death Saving Throws nor heals. */
+const DEATH_SAVING_THROW_ROLL = 10;
+
+type HitPoints = Readonly<Record<Creature, number>>;
+
+type Play = {
+  readonly battle: BattlePlay;
+  /** How far the battle said that the present cloud moves, in all. */
+  readonly movedFeet: number;
 };
-
-type CloudkillMbtRuntimeState = {
-  readonly battle: BattleRuntimeSession;
-  readonly configuredSlotLevel: number;
-  readonly pendingProcedure: CloudkillPendingProcedure | null;
-  readonly lastMovementDistanceFeet: number;
-  readonly remainingTarget: CloudkillMbtTarget;
-  readonly savingThrowSucceeded: boolean;
-  readonly outcome: CloudkillMbtOutcome;
-};
-
-type CloudkillEffect = Extract<
-  BattleActiveEffect,
-  {
-    readonly kind: "persistentAreaSaveDamage";
-    readonly lifecycle: "sourceTurnTranslation";
-  }
->;
-
-const secondaryTargetId = combatantId("cloudkill-mbt-secondary-target");
 
 const driverSchema = {
-  CloudkillMbtInitAction: {},
-  CloudkillMbtSixthLevelCastAction: {},
-  CloudkillMbtAppearanceHalfDamageAction: {},
-  CloudkillMbtAppearanceFailedSaveD8OneAction: {},
-  CloudkillMbtAppearanceFailedSaveD8TwoAction: {},
-  CloudkillMbtAppearanceFailedSaveD8ThreeAction: {},
-  CloudkillMbtAppearanceFailedSaveD8FourAction: {},
-  CloudkillMbtAppearanceFailedSaveD8FiveAction: {},
-  CloudkillMbtAppearanceFailedSaveD8SixAction: {},
-  CloudkillMbtAppearanceFailedSaveD8SevenAction: {},
-  CloudkillMbtAppearanceFailedSaveD8EightAction: {},
-  CloudkillMbtMovementNextTargetSaveCheckpointAction: {},
-  CloudkillMbtOrderedMovementClosureAction: {},
-  CloudkillMbtSourceConcentrationCheckpointAction: {},
-  CloudkillMbtSourceConcentrationCancellationAction: {},
-  CloudkillMbtStrongWindCleanupAction: {},
+  init: {
+    casterHitPoints: mbtPickSchemas.int,
+    primaryHitPoints: mbtPickSchemas.int,
+    secondaryHitPoints: mbtPickSchemas.int,
+    calm: mbtPickSchemas.bool,
+  },
+  doCast: { slotLevel: mbtPickSchemas.int },
+  doReport: { report: mbtPickSchemas.unknown },
+  doAnswerSavingThrow: { succeeded: mbtPickSchemas.bool },
+  doAnswerDamage: {
+    firstDie: mbtPickSchemas.int,
+    otherDice: mbtPickSchemas.int,
+  },
+  doAnswerConcentration: { succeeded: mbtPickSchemas.bool },
+  doEndTurn: {},
+  doCloudMoves: { order: mbtPickSchemas.unknown },
+  doMeasureWind: { strong: mbtPickSchemas.bool },
+  doEndConcentration: {},
 } as const;
 
-function createCloudkillMbtDriver() {
+function createCloudkillDriver() {
   return defineDriver(driverSchema, () => {
-    let state = initialRuntimeState(5);
+    let play: Play | undefined;
+    const current = () => {
+      if (play === undefined) throw new Error("Expected an opened battle.");
+      return play;
+    };
     return {
-      CloudkillMbtInitAction: () => {
-        state = initialRuntimeState(5);
+      init: ({ casterHitPoints, primaryHitPoints, secondaryHitPoints }) => {
+        play = openedBattle({
+          caster: casterHitPoints,
+          primary: primaryHitPoints,
+          secondary: secondaryHitPoints,
+        });
       },
-      CloudkillMbtSixthLevelCastAction: () => {
-        state = castCloudkill(initialRuntimeState(6));
+      doCast: ({ slotLevel }) => {
+        play = afterCast(current(), slotLevel);
       },
-      CloudkillMbtAppearanceHalfDamageAction: () => {
-        state = resolvePendingDamage(
-          resolvePendingSave(
-            discoverAppearanceSave(castCloudkill(initialRuntimeState(5))),
-            true,
-            "appearanceDamage",
-          ),
-          2,
-          "appearanceResolved",
+      doReport: ({ report }) => {
+        const [creature, trigger] = quintReport(report);
+        play = afterReport(current(), creature, trigger);
+      },
+      doAnswerSavingThrow: ({ succeeded }) => {
+        play = afterSavingThrow(current(), succeeded);
+      },
+      doAnswerDamage: ({ firstDie, otherDice }) => {
+        play = afterDamageRoll(current(), firstDie, otherDice);
+      },
+      doAnswerConcentration: ({ succeeded }) => {
+        play = afterConcentrationSave(current(), succeeded);
+      },
+      doEndTurn: () => {
+        play = afterEndTurn(current());
+      },
+      doCloudMoves: ({ order }) => {
+        play = afterCloudMovement(
+          current(),
+          quintList(order, "order").map(quintCreature),
         );
       },
-      CloudkillMbtAppearanceFailedSaveD8OneAction: () => {
-        state = cloudkillAppearanceFailedSave(1);
+      doMeasureWind: ({ strong }) => {
+        play = afterWind(current(), strong);
       },
-      CloudkillMbtAppearanceFailedSaveD8TwoAction: () => {
-        state = cloudkillAppearanceFailedSave(2);
+      doEndConcentration: () => {
+        play = afterEndConcentration(current());
       },
-      CloudkillMbtAppearanceFailedSaveD8ThreeAction: () => {
-        state = cloudkillAppearanceFailedSave(3);
-      },
-      CloudkillMbtAppearanceFailedSaveD8FourAction: () => {
-        state = cloudkillAppearanceFailedSave(4);
-      },
-      CloudkillMbtAppearanceFailedSaveD8FiveAction: () => {
-        state = cloudkillAppearanceFailedSave(5);
-      },
-      CloudkillMbtAppearanceFailedSaveD8SixAction: () => {
-        state = cloudkillAppearanceFailedSave(6);
-      },
-      CloudkillMbtAppearanceFailedSaveD8SevenAction: () => {
-        state = cloudkillAppearanceFailedSave(7);
-      },
-      CloudkillMbtAppearanceFailedSaveD8EightAction: () => {
-        state = cloudkillAppearanceFailedSave(8);
-      },
-      CloudkillMbtMovementNextTargetSaveCheckpointAction: () => {
-        state = cloudkillOrderedMovementNextTargetSaveCheckpoint();
-      },
-      CloudkillMbtOrderedMovementClosureAction: () => {
-        state = resolvePendingDamage(
-          resolvePendingSave(
-            cloudkillOrderedMovementNextTargetSaveCheckpoint(),
-            true,
-            "movementDamage",
-          ),
-          2,
-          "movementResolved",
-        );
-      },
-      CloudkillMbtSourceConcentrationCheckpointAction: () => {
-        state = cloudkillSourceConcentrationCheckpoint();
-      },
-      CloudkillMbtSourceConcentrationCancellationAction: () => {
-        state = resolveSourceConcentrationSave(
-          cloudkillSourceConcentrationCheckpoint(),
-          false,
-        );
-      },
-      CloudkillMbtStrongWindCleanupAction: () => {
-        state = disperseWithStrongWind(castCloudkill(initialRuntimeState(5)));
-      },
-      getState: () => cloudkillMbtProjection(state),
-      config: () => ({ nondetPath: ["qReplayAction"] }),
+      getState: () => projection(current()),
     };
   });
 }
 
-const cloudkillMbtStateCheck = stateCheck(
-  normalizeCloudkillMbtQuintState,
-  compareCloudkillMbtStates,
-);
+function openedBattle(hitPoints: HitPoints): Play {
+  return {
+    battle: openedPlay(
+      spellBattle({
+        preparedSpells: [spellRecord(cloudkillUnitId)],
+        spellSlots: SLOT_LEVELS.map((spellLevel) => ({ spellLevel, count: 1 })),
+        casterHp: hitPoints.caster,
+        casterMaxHp: HIT_POINT_MAXIMUM,
+        targetHp: hitPoints.primary,
+        targetMaxHp: HIT_POINT_MAXIMUM,
+        extraTargetIds: [CREATURE_IDS.secondary],
+        extraTargetHp: hitPoints.secondary,
+        extraTargetMaxHp: HIT_POINT_MAXIMUM,
+      }),
+    ),
+    movedFeet: 0,
+  };
+}
+
+function afterCast(play: Play, slotLevel: number): Play {
+  const act = maybeSpellAct({
+    session: play.battle.session,
+    spellId: cloudkillUnitId,
+    slotLevel,
+  });
+  if (act === undefined)
+    throw new Error(`Expected Cloudkill with a level ${slotLevel} slot.`);
+  const asked = begun(play, act);
+  const hole = onlyHole(asked.battle);
+  if (hole.kind !== "spellAreaChoice") throw unexpectedQuestion(hole);
+  return { ...answered(asked, cloudkillAreaFill(hole)), movedFeet: 0 };
+}
+
+function afterReport(play: Play, creature: Creature, trigger: Trigger): Play {
+  const act = discoverBattleActs(play.battle.session).find((candidate) => {
+    const report = offeredReport(candidate);
+    return report?.creature === creature && report.trigger === trigger;
+  });
+  if (act === undefined)
+    throw new Error(`Expected the report that ${creature}: ${trigger}.`);
+  return begun(play, act);
+}
+
+function offeredReport({
+  subject,
+}: AvailableBattleAct):
+  | { readonly creature: Creature; readonly trigger: Trigger }
+  | undefined {
+  return subject.tag === "runtimeCommand" &&
+    subject.command === "persistentAreaSaveDamageSave"
+    ? {
+        creature: creatureOf(subject.actorId),
+        trigger: known(
+          TRIGGER_BY_REPORT_KIND,
+          subject.areaMembershipTrigger.kind,
+        ),
+      }
+    : undefined;
+}
+
+function afterSavingThrow(play: Play, succeeded: boolean): Play {
+  const hole = onlyHole(play.battle);
+  if (hole.kind !== "savingThrowOutcome") throw unexpectedQuestion(hole);
+  const { targetId } = cloudQuestion(hole);
+  return answered(
+    play,
+    singleTargetSavingThrowOutcomeFill(hole, targetId, succeeded),
+  );
+}
+
+/** Rolls as many dice as the battle asks for. */
+function afterDamageRoll(
+  play: Play,
+  firstDie: number,
+  otherDice: number,
+): Play {
+  const hole = onlyHole(play.battle);
+  if (hole.kind !== "rolledDice") throw unexpectedQuestion(hole);
+  const { dice } = cloudQuestion(hole).damage.expr;
+  const rolled = [
+    firstDie,
+    ...Array.from({ length: dice - 1 }, () => otherDice),
+  ];
+  return answered(play, damageRollFillWithGroups(hole, [rolled]));
+}
+
+function afterConcentrationSave(play: Play, succeeded: boolean): Play {
+  const hole = onlyHole(play.battle);
+  if (hole.kind !== "concentrationSavingThrow") throw unexpectedQuestion(hole);
+  return answered(play, concentrationSavingThrowFill(hole, succeeded));
+}
+
+function afterEndTurn(play: Play): Play {
+  return begun(play, requireCommand(play, "endTurn"));
+}
+
+function afterCloudMovement(play: Play, order: readonly Creature[]): Play {
+  const asked = afterEndTurn(play);
+  const hole = onlyHole(asked.battle);
+  if (hole.kind !== "persistentAreaSourceTurnTranslation")
+    throw unexpectedQuestion(hole);
+  expect(hole.directionRequirement).toBe("awayFromSource");
+  return {
+    ...answered(asked, {
+      kind: hole.kind,
+      holeId: hole.holeId,
+      value: {
+        affectedCombatantIdsInResolutionOrder: order.map(
+          (creature) => CREATURE_IDS[creature],
+        ),
+      },
+    }),
+    movedFeet: play.movedFeet + Number(hole.distanceFeet),
+  };
+}
+
+function afterWind(play: Play, strong: boolean): Play {
+  const asked = begun(
+    play,
+    requireCommand(play, "endPersistentAreaSaveDamageForEnvironment"),
+  );
+  const hole = onlyHole(asked.battle);
+  if (hole.kind !== "areaWindStrength") throw unexpectedQuestion(hole);
+  return answered(asked, {
+    kind: hole.kind,
+    holeId: hole.holeId,
+    value: { kind: strong ? "strong" : "notStrong" },
+  });
+}
+
+function afterEndConcentration(play: Play): Play {
+  return begun(play, requireCommand(play, "endConcentration"));
+}
+
+function requireCommand(
+  { battle }: Play,
+  command: BattleRuntimeCommand,
+): AvailableBattleAct {
+  const act = commandAct(battle, command);
+  if (act === undefined) throw new Error(`Expected the act ${command}.`);
+  return act;
+}
+
+function begun(play: Play, act: AvailableBattleAct): Play {
+  return { ...play, battle: pastDeathSaves(begunInBattle(play.battle, act)) };
+}
+
+function answered(play: Play, fill: BattleFill): Play {
+  return {
+    ...play,
+    battle: pastDeathSaves(answeredInBattle(play.battle, fill)),
+  };
+}
+
+/** Answers a Death Saving Throw, which no step stands for. */
+function pastDeathSaves(battle: BattlePlay): BattlePlay {
+  if (battle.pending === null) return battle;
+  const hole = onlyHole(battle);
+  return hole.kind === "deathSavingThrow"
+    ? pastDeathSaves(
+        answeredInBattle(
+          battle,
+          deathSavingThrowFill(hole, DEATH_SAVING_THROW_ROLL),
+        ),
+      )
+    : battle;
+}
+
+const unexpectedQuestion = ({ kind }: BattleHole) =>
+  new Error(`Unexpected question: ${kind}.`);
+
+/** What a question about the moving cloud's save or damage says of it. */
+function cloudQuestion<
+  Hole extends Extract<
+    BattleHole,
+    { readonly kind: "savingThrowOutcome" | "rolledDice" }
+  >,
+>(hole: Hole) {
+  if (
+    !("persistentAreaSaveDamage" in hole) ||
+    hole.persistentAreaSaveDamage.topology !== "translating"
+  )
+    throw unexpectedQuestion(hole);
+  return hole.persistentAreaSaveDamage as Extract<
+    Hole,
+    {
+      readonly persistentAreaSaveDamage: { readonly topology: "translating" };
+    }
+  >["persistentAreaSaveDamage"];
+}
+
+type Question =
+  | {
+      readonly kind: "savingThrow";
+      readonly creature: Creature;
+      readonly trigger: Trigger;
+      readonly ability: string;
+      /** What the question shows: a number, not whose spell sets it. */
+      readonly dc: number | string;
+    }
+  | {
+      readonly kind: "damage";
+      readonly creature: Creature;
+      readonly trigger: Trigger;
+      readonly dice: number;
+      readonly damageType: string;
+    }
+  | { readonly kind: "concentration"; readonly dc: number };
+
+type Projection = {
+  readonly hitPoints: HitPoints;
+  readonly casterConcentrating: boolean;
+  readonly question: Question | null;
+  /** Whose turn it is. Null at a question, which can lie between two turns. */
+  readonly acting: Creature | null;
+  readonly clouds: readonly {
+    readonly durationTicks: number;
+    readonly movedFeet: number;
+  }[];
+  readonly obscuredAreas: readonly {
+    readonly heavilyObscured: boolean;
+    readonly radiusFeet: number;
+  }[];
+  readonly reports: readonly string[];
+  readonly castLevels: readonly number[];
+};
+
+function projection({ battle, movedFeet }: Play): Projection {
+  const { session, pending } = battle;
+  const asked = pending === null ? null : onlyHole(battle);
+  const { state } = session;
+  const hitPoints = (creature: Creature) =>
+    Number(requireCombatant(state, CREATURE_IDS[creature]).hp);
+  const acts = asked === null ? discoverBattleActs(session) : [];
+  return {
+    hitPoints: {
+      caster: hitPoints("caster"),
+      primary: hitPoints("primary"),
+      secondary: hitPoints("secondary"),
+    },
+    casterConcentrating:
+      requireCombatant(state, spellCasterId).concentration !== null,
+    question: asked === null ? null : askedQuestion(asked),
+    acting: asked === null ? creatureOf(currentActorId(state)) : null,
+    clouds: [...state.combatants.values()]
+      .flatMap(({ activeEffects }) => activeEffects)
+      .flatMap((effect) =>
+        effect.kind === "persistentAreaSaveDamage" &&
+        effect.expiresAt.kind === "concentration"
+          ? [
+              {
+                durationTicks: Number(effect.expiresAt.durationTicks),
+                movedFeet,
+              },
+            ]
+          : [],
+      ),
+    obscuredAreas: battleObscurementZones(state).map((zone) => {
+      if (
+        zone.kind !== "spellObscurementZone" ||
+        zone.area.kind !== "pointOriginSphere"
+      )
+        throw new Error(`Unexpected obscured area: ${JSON.stringify(zone)}.`);
+      return {
+        heavilyObscured: zone.obscurement === "heavilyObscured",
+        radiusFeet: Number(zone.area.radiusFeet),
+      };
+    }),
+    reports: acts
+      .flatMap((act) => offeredReport(act) ?? [])
+      .map(reportName)
+      .sort(),
+    castLevels:
+      asked === null
+        ? SLOT_LEVELS.filter(
+            (slotLevel) =>
+              maybeSpellAct({
+                session,
+                spellId: cloudkillUnitId,
+                slotLevel,
+              }) !== undefined,
+          )
+        : [],
+  };
+}
+
+function askedQuestion(hole: BattleHole): Question {
+  if (hole.kind === "concentrationSavingThrow")
+    return { kind: "concentration", dc: Number(hole.dc) };
+  if (hole.kind === "savingThrowOutcome") {
+    const { targetId, trigger } = cloudQuestion(hole);
+    return {
+      kind: "savingThrow",
+      creature: creatureOf(targetId),
+      trigger: known(TRIGGER_BY_HOLE_TRIGGER, trigger),
+      ability: hole.ability,
+      dc: hole.dc.kind === "fixed" ? Number(hole.dc.dc) : hole.dc.kind,
+    };
+  }
+  if (hole.kind === "rolledDice") {
+    const { targetId, trigger, damage } = cloudQuestion(hole);
+    return {
+      kind: "damage",
+      creature: creatureOf(targetId),
+      trigger: known(TRIGGER_BY_HOLE_TRIGGER, trigger),
+      dice: damage.expr.dice,
+      damageType: damage.damageType,
+    };
+  }
+  throw unexpectedQuestion(hole);
+}
+
+const reportName = ({
+  creature,
+  trigger,
+}: {
+  readonly creature: Creature;
+  readonly trigger: Trigger;
+}) => `${creature}: ${trigger}`;
+
+function creatureOf(id: CombatantId): Creature {
+  const creature = CREATURES.find(
+    (candidate) => CREATURE_IDS[candidate] === id,
+  );
+  if (creature === undefined) throw new Error(`Unexpected creature ${id}.`);
+  return creature;
+}
+
+function known(
+  triggers: Readonly<Record<string, Trigger>>,
+  name: string,
+): Trigger {
+  const trigger = triggers[name];
+  if (trigger === undefined) throw new Error(`Unexpected trigger ${name}.`);
+  return trigger;
+}
+
+const quintCreature = (raw: unknown): Creature =>
+  quintVariantMappedValue(raw, "creature", CREATURE_BY_QUINT_TAG, "creature");
+const quintTrigger = (raw: unknown): Trigger =>
+  quintVariantMappedValue(raw, "trigger", TRIGGER_BY_QUINT_TAG, "trigger");
+
+function quintReport(raw: unknown): readonly [Creature, Trigger] {
+  const [creature, trigger] = quintList(raw, "report");
+  return [quintCreature(creature), quintTrigger(trigger)];
+}
+
+function quintProjection(raw: unknown): Projection {
+  const state = quintStateRecord(raw);
+  const cloudkill = quintRecordField(state, "qCloudkill");
+  const cloud = quintCloud(cloudkill);
+  const asked = quintQuestion(
+    cloudkill,
+    cloud,
+    quintField(state, "qSavingThrow"),
+  );
+  const int = (field: string) => numberFromQuintInt(cloudkill[field], field);
+  return {
+    hitPoints: {
+      caster: int("casterHitPoints"),
+      primary: int("primaryTargetHitPoints"),
+      secondary: int("secondaryTargetHitPoints"),
+    },
+    casterConcentrating: booleanField(cloudkill, "casterConcentrating"),
+    question: asked,
+    acting: asked === null ? quintCreature(state["qActing"]) : null,
+    clouds:
+      cloud === null
+        ? []
+        : [
+            {
+              durationTicks: numberFromQuintInt(
+                cloud["durationTicks"],
+                "durationTicks",
+              ),
+              movedFeet: numberFromQuintInt(
+                cloud["centerDistanceFromSourceFeet"],
+                "centerDistanceFromSourceFeet",
+              ),
+            },
+          ],
+    obscuredAreas:
+      cloud === null
+        ? []
+        : [
+            {
+              heavilyObscured: booleanField(cloud, "heavilyObscured"),
+              radiusFeet: numberFromQuintInt(cloud["radiusFeet"], "radiusFeet"),
+            },
+          ],
+    reports: quintSet(state["qReports"], "qReports")
+      .map((report) => {
+        const [creature, trigger] = quintReport(report);
+        return reportName({ creature, trigger });
+      })
+      .sort(),
+    castLevels: quintSet(state["qCastLevels"], "qCastLevels")
+      .map((level) => numberFromQuintInt(level, "qCastLevels"))
+      .sort((left, right) => left - right),
+  };
+}
+
+type QuintRecord = Readonly<Record<string, unknown>>;
+
+function quintCloud(cloudkill: QuintRecord): QuintRecord | null {
+  const lifecycle = quintField(cloudkill, "lifecycle");
+  return quintVariantTag(lifecycle, "lifecycle") === "CloudkillActive"
+    ? quintStateRecord(quintVariantValue(lifecycle, "CloudkillActive"))
+    : null;
+}
+
+function quintQuestion(
+  cloudkill: QuintRecord,
+  cloud: QuintRecord | null,
+  savingThrow: unknown,
+): Question | null {
+  const pending = quintField(cloudkill, "pending");
+  const tag = quintVariantTag(pending, "pending");
+  if (tag === "NoCloudkillPendingResolution") return null;
+  if (tag === "CloudkillConcentrationSavingThrowPending") {
+    const { dc } = quintStateRecord(
+      quintVariantValue(savingThrow, "ConcentrationSavingThrow"),
+    );
+    return { kind: "concentration", dc: numberFromQuintInt(dc, "dc") };
+  }
+  const about = quintStateRecord(quintVariantValue(pending, tag));
+  const save = {
+    creature: quintCreature(about["target"]),
+    trigger: quintTrigger(about["trigger"]),
+  };
+  if (tag === "CloudkillSavingThrowPending") {
+    const { ability, dc } = quintStateRecord(
+      quintVariantValue(savingThrow, "SpellSavingThrow"),
+    );
+    return {
+      kind: "savingThrow",
+      ...save,
+      ability: quintVariantMappedValue(
+        ability,
+        "ability",
+        { CloudkillConstitutionSave: "con" },
+        "saving throw ability",
+      ),
+      dc: numberFromQuintInt(dc, "dc"),
+    };
+  }
+  if (tag === "CloudkillDamagePending" && cloud !== null)
+    return {
+      kind: "damage",
+      ...save,
+      dice: numberFromQuintInt(cloud["damageDice"], "damageDice"),
+      damageType: quintVariantMappedValue(
+        cloud["damageType"],
+        "damageType",
+        { CloudkillPoisonDamage: "poison" },
+        "damage type",
+      ),
+    };
+  throw new Error(`Unexpected pending resolution ${tag}.`);
+}
+
+/** The cloud at the start of the caster's next turn, with its save asked. */
+function cloudMovingOnto(
+  order: readonly Creature[],
+  hitPoints: Partial<HitPoints> = {},
+): Play {
+  const cast = afterCast(
+    openedBattle({ caster: 40, primary: 40, secondary: 40, ...hitPoints }),
+    5,
+  );
+  return afterCloudMovement(afterEndTurn(afterEndTurn(cast)), order);
+}
 
 describe("Cloudkill area-hazard MBT parity", () => {
-  it("projects the admitted RAW spell shape from the production reducer", () => {
-    const projection = cloudkillMbtProjection(
-      castCloudkill(initialRuntimeState(6)),
+  it("halves odd damage down on a successful save", () => {
+    const save = afterReport(
+      afterCast(openedBattle({ caster: 40, primary: 40, secondary: 40 }), 6),
+      "primary",
+      "appears",
     );
+    const roll = afterSavingThrow(save, true);
+    expect(projection(roll).question).toEqual({
+      kind: "damage",
+      creature: "primary",
+      trigger: "appears",
+      dice: 6,
+      damageType: "poison",
+    });
+    // 4 and five 1s are 9.
+    expect(projection(afterDamageRoll(roll, 4, 1)).hitPoints.primary).toBe(36);
+  });
 
-    expect(projection).toMatchObject({
-      actionAvailable: false,
-      spellAvailable: false,
-      hazardActive: true,
-      casterConcentrating: true,
-      slotLevel: 6,
-      damageDice: 6,
-      durationTicks: 100,
-      radiusFeet: 20,
-      heavilyObscured: true,
+  it("deals the damage of a movement when its last creature has saved", () => {
+    const first = afterSavingThrow(
+      cloudMovingOnto(["secondary", "primary"]),
+      false,
+    );
+    const second = afterDamageRoll(first, 2, 2);
+    expect(projection(second)).toMatchObject({
+      question: { creature: "primary", trigger: "movesOnto" },
+      hitPoints: { primary: 40, secondary: 40 },
+    });
+    const moved = afterDamageRoll(afterSavingThrow(second, true), 2, 2);
+    expect(projection(moved)).toMatchObject({
+      acting: "caster",
+      hitPoints: { primary: 35, secondary: 30 },
+      clouds: [{ durationTicks: 99, movedFeet: 10 }],
+      reports: ["caster: endsTurn", "caster: enters"],
     });
   });
 
-  it("retains table-supplied movement target order through both continuations", () => {
-    let state = castCloudkill(initialRuntimeState(5));
-    state = endCasterTurn(state);
-    state = beginSourceTurnMovement(state, [secondaryTargetId, spellTargetId]);
-
-    expect(cloudkillMbtProjection(state)).toMatchObject({
-      lastMovementDistanceFeet: 10,
-      pending: "savingThrow",
-      pendingTarget: "secondary",
-      remainingTarget: "primary",
-    });
-
-    state = resolvePendingSave(state, false, "movementDamage");
-    state = resolvePendingDamage(state, 2, "movementResolved");
-    expect(cloudkillMbtProjection(state)).toMatchObject({
-      pending: "savingThrow",
-      pendingTarget: "primary",
-      remainingTarget: "none",
-      secondarySavedThisTurn: false,
-      secondaryHitPoints: 40,
-    });
-
-    state = resolvePendingSave(state, true, "movementDamage");
-    state = resolvePendingDamage(state, 2, "movementResolved");
-    expect(cloudkillMbtProjection(state)).toMatchObject({
-      pending: "none",
-      primarySavedThisTurn: true,
-      secondarySavedThisTurn: true,
-      primaryHitPoints: 35,
-      secondaryHitPoints: 30,
+  it("halves odd damage above 20 down for the Concentration save", () => {
+    const save = afterReport(
+      afterCast(openedBattle({ caster: 40, primary: 40, secondary: 40 }), 5),
+      "caster",
+      "appears",
+    );
+    // 7 and four 4s are 23.
+    const asked = afterDamageRoll(afterSavingThrow(save, false), 7, 4);
+    expect(projection(asked).question).toEqual({
+      kind: "concentration",
+      dc: 11,
     });
   });
 
-  it(
-    "connects the staged next-target save checkpoint to its literal witness",
-    async () => {
-      expect(
-        cloudkillMbtProjection(
-          cloudkillOrderedMovementNextTargetSaveCheckpoint(),
+  it.each([
+    ["a failed Concentration save", 40, false, 35],
+    ["the caster's fall to 0 Hit Points", 5, true, 0],
+  ])(
+    "ends with %s before it reaches the next creature",
+    (_reason, hitPoints, succeeded, left) => {
+      const asked = afterDamageRoll(
+        afterSavingThrow(
+          cloudMovingOnto(["caster", "secondary"], { caster: hitPoints }),
+          true,
         ),
-      ).toMatchObject({
-        casterTurn: true,
-        durationTicks: 100,
-        lastMovementDistanceFeet: 10,
-        pending: "savingThrow",
-        pendingTarget: "primary",
-        remainingTarget: "none",
-        primarySavedThisTurn: false,
-        secondarySavedThisTurn: false,
-        primaryHitPoints: 40,
-        secondaryHitPoints: 40,
-        outcome: "movementSave",
+        2,
+        2,
+      );
+      expect(projection(asked).question).toEqual({
+        kind: "concentration",
+        dc: 10,
       });
-
-      await run({
-        spec: mbtSpecPath(
-          import.meta.dirname,
-          "battle-runtime-cloudkill-area-hazard.mbt.qnt",
-        ),
-        init: "init",
-        step: "doWitnessMovementNextTargetSaveCheckpoint",
-        driver: createCloudkillMbtDriver(),
-        backend: "typescript",
-        nTraces: 1,
-        maxSteps: focusedMbtMaxSteps(2),
-        stateCheck: cloudkillMbtStateCheck,
+      expect(
+        projection(afterConcentrationSave(asked, succeeded)),
+      ).toMatchObject({
+        question: null,
+        casterConcentrating: false,
+        hitPoints: { caster: left, secondary: 40 },
+        clouds: [],
+        obscuredAreas: [],
+        reports: [],
       });
     },
-    MBT_TEST_TIMEOUT_MS,
   );
 
-  it("cancels remaining movement targets when source damage breaks Concentration", () => {
-    let state = castCloudkill(initialRuntimeState(5));
-    state = endCasterTurn(state);
-    state = beginSourceTurnMovement(state, [spellCasterId, secondaryTargetId]);
-    state = resolvePendingSave(state, true, "movementDamage");
-    state = resolvePendingDamage(state, 2, "movementResolved");
-
-    expect(cloudkillMbtProjection(state)).toMatchObject({
-      pending: "concentrationSavingThrow",
-      pendingTarget: "source",
-      remainingTarget: "secondary",
-      casterHitPoints: 100,
-      secondaryHitPoints: 40,
-      outcome: "sourceConcentrationSave",
-    });
-
-    state = resolveSourceConcentrationSave(state, false);
-    expect(cloudkillMbtProjection(state)).toMatchObject({
-      hazardActive: false,
-      casterConcentrating: false,
-      pending: "none",
-      remainingTarget: "none",
-      casterHitPoints: 95,
-      secondaryHitPoints: 40,
-      outcome: "concentrationEnded",
-    });
-  });
-
-  it("removes the hazard and obscurement when strong wind is supplied", () => {
-    const dispersed = disperseWithStrongWind(
-      castCloudkill(initialRuntimeState(5)),
-    );
-
-    expect(cloudkillMbtProjection(dispersed)).toMatchObject({
-      hazardActive: false,
-      casterConcentrating: false,
-      durationTicks: 0,
-      radiusFeet: 0,
-      heavilyObscured: false,
-      outcome: "strongWindEnded",
-    });
-  });
-
   it(
-    "matches focused production Cloudkill traces against Quint",
+    "matches production battles against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-cloudkill-area-hazard.mbt.qnt",
         ),
         init: "init",
         step: "step",
-        driver: createCloudkillMbtDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(2),
-        stateCheck: cloudkillMbtStateCheck,
+        driver: createCloudkillDriver(),
+        maxSteps: MAX_STEPS,
+        stateCheck: stateCheck(quintProjection, (spec, runtime) => {
+          expect(runtime).toEqual(spec);
+          return true;
+        }),
       });
     },
     MBT_TEST_TIMEOUT_MS,
   );
 });
-
-function initialRuntimeState(slotLevel: number): CloudkillMbtRuntimeState {
-  const battle = cloudkillMbtBattle(slotLevel);
-  return {
-    battle: withBattleState(
-      battle,
-      battleStateWithCloudkillMbtCasterHitPoints(battle.state),
-    ),
-    configuredSlotLevel: slotLevel,
-    pendingProcedure: null,
-    lastMovementDistanceFeet: 0,
-    remainingTarget: "none",
-    savingThrowSucceeded: false,
-    outcome: "init",
-  };
-}
-
-function cloudkillMbtBattle(slotLevel: number): BattleRuntimeSession {
-  return spellBattle({
-    preparedSpells: [spellRecord(cloudkillUnitId)],
-    spellSlots: [{ spellLevel: cloudkillSlotLevel(slotLevel), count: 1 }],
-    targetHp: 40,
-    targetMaxHp: 40,
-    extraTargetIds: [secondaryTargetId],
-    extraTargetHp: 40,
-    extraTargetMaxHp: 40,
-  });
-}
-
-function battleStateWithCloudkillMbtCasterHitPoints(
-  state: BattleState,
-): BattleState {
-  const caster = state.combatants.get(spellCasterId);
-  if (caster === undefined)
-    throw new Error("Expected the Cloudkill MBT caster.");
-  if (caster.positiveHpUnconscious !== null) {
-    throw new Error("Expected a conscious positive-HP Cloudkill MBT caster.");
-  }
-  return {
-    ...state,
-    combatants: new Map(state.combatants).set(spellCasterId, {
-      ...caster,
-      hp: Hp(100),
-      maxHp: Hp(100),
-    }),
-  };
-}
-
-function castCloudkill(
-  state: CloudkillMbtRuntimeState,
-): CloudkillMbtRuntimeState {
-  const act = spellAct({
-    session: state.battle,
-    spellId: cloudkillUnitId,
-    slotLevel: state.configuredSlotLevel,
-  });
-  const areaHole = requireHole(act.initialHoles, "spellAreaChoice");
-  const resolved = requireResolved(
-    resolveBattleSubject({
-      state: state.battle.state,
-      subject: act.subject,
-      fills: [cloudkillAreaFill(areaHole)],
-    }),
-    "Expected Cloudkill cast to resolve.",
-  );
-  return {
-    ...state,
-    battle: withBattleState(state.battle, resolved.state),
-    outcome: "cast",
-  };
-}
-
-function discoverAppearanceSave(
-  state: CloudkillMbtRuntimeState,
-): CloudkillMbtRuntimeState {
-  const act = cloudkillAreaHazardSaveAct(
-    state.battle,
-    spellTargetId,
-    "appearsInArea",
-  );
-  const result = resolveBattleSubject({
-    state: state.battle.state,
-    subject: act.subject,
-    fills: [],
-  });
-  requireNeedsHoles(result, "Expected Cloudkill appearance save frontier.");
-  return {
-    ...state,
-    pendingProcedure: {
-      kind: "appearance",
-      state: state.battle.state,
-      subject: act.subject,
-      fills: [],
-      result,
-    },
-    outcome: "appearanceSave",
-  };
-}
-
-function endCasterTurn(
-  state: CloudkillMbtRuntimeState,
-): CloudkillMbtRuntimeState {
-  const resolved = requireResolved(
-    endTurn({ state: state.battle.state, actorId: spellCasterId }),
-    "Expected Cloudkill target turn to begin.",
-  );
-  return {
-    ...state,
-    battle: withBattleState(state.battle, resolved.state),
-    outcome: "targetTurn",
-  };
-}
-
-function cloudkillAppearanceFailedSave(
-  damageDiePip: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8,
-): CloudkillMbtRuntimeState {
-  return resolvePendingDamage(
-    resolvePendingSave(
-      discoverAppearanceSave(castCloudkill(initialRuntimeState(5))),
-      false,
-      "appearanceDamage",
-    ),
-    damageDiePip,
-    "appearanceResolved",
-  );
-}
-
-function cloudkillOrderedMovementNextTargetSaveCheckpoint(): CloudkillMbtRuntimeState {
-  const movement = beginSourceTurnMovement(
-    endCasterTurn(castCloudkill(initialRuntimeState(5))),
-    [secondaryTargetId, spellTargetId],
-  );
-  return resolvePendingDamage(
-    resolvePendingSave(movement, false, "movementDamage"),
-    2,
-    "movementResolved",
-  );
-}
-
-function cloudkillSourceConcentrationCheckpoint(): CloudkillMbtRuntimeState {
-  const movement = beginSourceTurnMovement(
-    endCasterTurn(castCloudkill(initialRuntimeState(5))),
-    [spellCasterId, secondaryTargetId],
-  );
-  return resolvePendingDamage(
-    resolvePendingSave(movement, true, "movementDamage"),
-    2,
-    "movementResolved",
-  );
-}
-
-function beginSourceTurnMovement(
-  state: CloudkillMbtRuntimeState,
-  orderedTargets: readonly CombatantId[],
-): CloudkillMbtRuntimeState {
-  let boundaryState = state.battle.state;
-  let boundaryActorId = snapshotBattle(boundaryState).currentActorId;
-  let frontier = endTurn({ state: boundaryState, actorId: boundaryActorId });
-  while (frontier.tag === "resolved") {
-    boundaryState = frontier.state;
-    boundaryActorId = snapshotBattle(boundaryState).currentActorId;
-    if (boundaryActorId === spellCasterId) {
-      throw new Error(
-        "Expected Cloudkill movement before the caster turn began.",
-      );
-    }
-    frontier = endTurn({ state: boundaryState, actorId: boundaryActorId });
-  }
-  requireNeedsHoles(frontier, "Expected Cloudkill movement frontier.");
-  const movementHole = requireResultHole(
-    frontier,
-    "persistentAreaSourceTurnTranslation",
-  );
-  expect(movementHole).toMatchObject({
-    distanceFeet: movementFeet(10),
-    directionRequirement: "awayFromSource",
-    requiresTableSpatialFact: true,
-  });
-  const movementFill = persistentAreaSourceTurnTranslationFill(
-    movementHole,
-    orderedTargets,
-  );
-  const result = endTurn({
-    state: boundaryState,
-    actorId: boundaryActorId,
-    fills: [movementFill],
-  });
-  const remainingTarget =
-    orderedTargets.length === 2 ? targetRole(orderedTargets[1]) : "none";
-  if (result.tag === "invalid") {
-    throw new Error(`Cloudkill movement was invalid: ${result.message}`);
-  }
-  if (result.tag === "resolved") {
-    return {
-      ...state,
-      battle: withBattleState(state.battle, result.state),
-      lastMovementDistanceFeet: Number(movementHole.distanceFeet),
-      remainingTarget: "none",
-      outcome: "movementResolved",
-    };
-  }
-  if (result.frontier.kind !== "holes") {
-    throw new Error("Expected Cloudkill movement frontier replay subject.");
-  }
-  return {
-    ...state,
-    pendingProcedure: {
-      kind: "movement",
-      state: boundaryState,
-      subject: result.frontier.replaySubject,
-      fills: [movementFill],
-      result,
-    },
-    lastMovementDistanceFeet: Number(movementHole.distanceFeet),
-    remainingTarget,
-    outcome: "movementSave",
-  };
-}
-
-function resolvePendingSave(
-  state: CloudkillMbtRuntimeState,
-  succeeded: boolean,
-  outcome: Extract<CloudkillMbtOutcome, "appearanceDamage" | "movementDamage">,
-): CloudkillMbtRuntimeState {
-  const pending = requirePendingProcedure(state);
-  const saveHole = cloudkillSaveHole(
-    requireResultHole(pending.result, "savingThrowOutcome"),
-  );
-  const fill = singleTargetSavingThrowOutcomeFill(
-    saveHole,
-    saveHole.persistentAreaSaveDamage.targetId,
-    succeeded,
-  );
-  const fills = [...pending.fills, fill];
-  const result = submitPendingProcedure(pending, fills);
-  requireNeedsHoles(result, "Expected Cloudkill damage or reaction frontier.");
-  const hasFailedSaveInterrupt = battleResolutionHolesForTest(result).some(
-    (hole) => hole.kind === "interruptDecision",
-  );
-  const damageFrontier = hasFailedSaveInterrupt
-    ? declineCloudkillFailedSaveInterrupt(result)
-    : result;
-  if (
-    !battleResolutionHolesForTest(damageFrontier).some(
-      (hole) => hole.kind === "rolledDice",
-    )
-  ) {
-    throw new Error(
-      `Expected Cloudkill damage frontier, got ${battleResolutionHolesForTest(
-        damageFrontier,
-      )
-        .map((hole) => hole.kind)
-        .join(", ")}.`,
-    );
-  }
-  let subject = pending.subject;
-  if (hasFailedSaveInterrupt) {
-    if (damageFrontier.frontier.kind !== "holes") {
-      throw new Error("Expected Cloudkill damage frontier replay subject.");
-    }
-    subject = damageFrontier.frontier.replaySubject;
-  }
-  return {
-    ...state,
-    pendingProcedure: {
-      ...pending,
-      state: hasFailedSaveInterrupt ? damageFrontier.state : pending.state,
-      subject,
-      fills,
-      result: damageFrontier,
-    },
-    savingThrowSucceeded: succeeded,
-    outcome,
-  };
-}
-
-function resolvePendingDamage(
-  state: CloudkillMbtRuntimeState,
-  damageDiePip: number,
-  resolvedOutcome: Extract<
-    CloudkillMbtOutcome,
-    "appearanceResolved" | "movementResolved"
-  >,
-): CloudkillMbtRuntimeState {
-  const pending = requirePendingProcedure(state);
-  const damageHole = cloudkillDamageHole(
-    requireResultHole(pending.result, "rolledDice"),
-  );
-  const dice = damageHole.persistentAreaSaveDamage.damage.expr.dice;
-  const fill = damageRollFillWithGroups(damageHole, [
-    Array.from({ length: dice }, () => damageDiePip),
-  ]);
-  const fills = [...pending.fills, fill];
-  const result = submitPendingProcedure(pending, fills);
-  if (result.tag === "invalid") {
-    throw new Error(`Cloudkill damage was invalid: ${result.message}`);
-  }
-  if (result.tag === "resolved") {
-    return {
-      ...state,
-      battle: withBattleState(state.battle, result.state),
-      pendingProcedure: null,
-      remainingTarget: "none",
-      savingThrowSucceeded: false,
-      outcome: resolvedOutcome,
-    };
-  }
-  if (
-    battleResolutionHolesForTest(result).some(
-      (hole) => hole.kind === "concentrationSavingThrow",
-    )
-  ) {
-    return {
-      ...state,
-      pendingProcedure: { ...pending, fills, result },
-      savingThrowSucceeded: false,
-      outcome: "sourceConcentrationSave",
-    };
-  }
-  const nextTarget = pendingTargetFromResult(result);
-  return {
-    ...state,
-    pendingProcedure: {
-      ...pending,
-      fills,
-      result,
-    },
-    remainingTarget: "none",
-    savingThrowSucceeded: false,
-    outcome:
-      nextTarget === "none"
-        ? resolvedOutcome
-        : pending.kind === "appearance"
-          ? "appearanceSave"
-          : "movementSave",
-  };
-}
-
-function resolveSourceConcentrationSave(
-  state: CloudkillMbtRuntimeState,
-  succeeded: boolean,
-): CloudkillMbtRuntimeState {
-  const pending = requirePendingProcedure(state);
-  const concentrationHole = requireResultHole(
-    pending.result,
-    "concentrationSavingThrow",
-  );
-  const fills = [
-    ...pending.fills,
-    concentrationSavingThrowFill(concentrationHole, succeeded),
-  ];
-  const result = submitPendingProcedure(pending, fills);
-  if (result.tag === "invalid") {
-    throw new Error(
-      `Cloudkill Concentration save was invalid: ${result.message}`,
-    );
-  }
-  if (!succeeded) {
-    if (result.tag !== "resolved") {
-      throw new Error("Expected failed source Concentration to end Cloudkill.");
-    }
-    return {
-      ...state,
-      battle: withBattleState(state.battle, result.state),
-      pendingProcedure: null,
-      remainingTarget: "none",
-      savingThrowSucceeded: false,
-      outcome: "concentrationEnded",
-    };
-  }
-  requireNeedsHoles(
-    result,
-    "Expected remaining Cloudkill movement target after maintained Concentration.",
-  );
-  if (
-    !battleResolutionHolesForTest(result).some(
-      (hole) => hole.kind === "savingThrowOutcome",
-    )
-  ) {
-    throw new Error("Expected the remaining Cloudkill movement save frontier.");
-  }
-  return {
-    ...state,
-    pendingProcedure: { ...pending, fills, result },
-    remainingTarget: "none",
-    savingThrowSucceeded: false,
-    outcome: "movementSave",
-  };
-}
-
-function disperseWithStrongWind(
-  state: CloudkillMbtRuntimeState,
-): CloudkillMbtRuntimeState {
-  const act = discoverBattleActs(state.battle).find(
-    (candidate) =>
-      candidate.subject.tag === "runtimeCommand" &&
-      candidate.subject.command === "endPersistentAreaSaveDamageForEnvironment",
-  );
-  if (act === undefined) {
-    throw new Error("Expected active Cloudkill strong-wind dispersal act.");
-  }
-  const windHole = requireHole(act.initialHoles, "areaWindStrength");
-  const resolved = requireResolved(
-    resolveBattleSubject({
-      state: state.battle.state,
-      subject: act.subject,
-      fills: [
-        {
-          kind: "areaWindStrength",
-          holeId: windHole.holeId,
-          value: { kind: "strong" },
-        },
-      ],
-    }),
-    "Expected strong wind to disperse Cloudkill.",
-  );
-  return {
-    ...state,
-    battle: withBattleState(state.battle, resolved.state),
-    outcome: "strongWindEnded",
-  };
-}
-
-function cloudkillMbtProjection(
-  state: CloudkillMbtRuntimeState,
-): CloudkillMbtProjection {
-  const battleState =
-    state.pendingProcedure?.result.state ?? state.battle.state;
-  const battle = withBattleState(state.battle, battleState);
-  const snapshot =
-    state.pendingProcedure?.result.snapshot ?? snapshotBattle(battleState);
-  const effect = activeCloudkill(battleState);
-  const effectOwner =
-    effect === undefined
-      ? undefined
-      : battleState.combatants.get(effect.sourceCombatantId);
-  const boundEffect =
-    effect === undefined || effectOwner === undefined
-      ? undefined
-      : boundPersistentAreaSaveDamageEffect(effectOwner, effect);
-  if (
-    boundEffect !== undefined &&
-    boundEffect.kind !== "sourceTurnTranslation"
-  ) {
-    throw new Error("Expected Cloudkill source-turn translation facts.");
-  }
-  const casterSnapshot = snapshot.combatants.find(
-    (combatant) => combatant.combatantId === spellCasterId,
-  );
-  if (casterSnapshot === undefined) {
-    throw new Error("Expected the Cloudkill caster snapshot.");
-  }
-  const savedThisTurn = effect?.savedThisTurn ?? [];
-  const pendingTarget =
-    state.pendingProcedure === null
-      ? "none"
-      : pendingTargetFromResult(state.pendingProcedure.result);
-  return {
-    casterTurn:
-      state.pendingProcedure?.kind === "movement" ||
-      snapshot.currentActorId === spellCasterId,
-    actionAvailable: canSpendAction(battleState.currentTurnResources, "magic"),
-    spellAvailable:
-      maybeSpellAct({
-        session: battle,
-        spellId: cloudkillUnitId,
-        slotLevel: state.configuredSlotLevel,
-      }) !== undefined,
-    hazardActive: effect !== undefined,
-    casterConcentrating: effect !== undefined && casterSnapshot.concentrating,
-    slotLevel: state.configuredSlotLevel,
-    damageDice: boundEffect?.facts.damage.expr.dice ?? 0,
-    durationTicks:
-      effect?.expiresAt.kind === "concentration"
-        ? Number(effect.expiresAt.durationTicks)
-        : 0,
-    radiusFeet:
-      boundEffect === undefined
-        ? 0
-        : Number(boundEffect.facts.targeting.radiusFeet),
-    heavilyObscured: battleObscurementZones(battleState).some(
-      (zone) =>
-        zone.kind === "spellObscurementZone" &&
-        zone.obscurement === "heavilyObscured" &&
-        zone.area.areaId === effect?.areaId,
-    ),
-    sourceSavedThisTurn: savedThisTurn.includes(spellCasterId),
-    primarySavedThisTurn: savedThisTurn.includes(spellTargetId),
-    secondarySavedThisTurn: savedThisTurn.includes(secondaryTargetId),
-    casterHitPoints: snapshotHitPoints(snapshot, spellCasterId),
-    primaryHitPoints: snapshotHitPoints(snapshot, spellTargetId),
-    secondaryHitPoints: snapshotHitPoints(snapshot, secondaryTargetId),
-    lastMovementDistanceFeet: state.lastMovementDistanceFeet,
-    pending: pendingPhase(state.pendingProcedure?.result),
-    pendingTarget,
-    remainingTarget: state.remainingTarget,
-    savingThrowSucceeded: state.savingThrowSucceeded,
-    outcome: state.outcome,
-  };
-}
-
-function snapshotHitPoints(
-  snapshot: ReturnType<typeof snapshotBattle>,
-  targetId: CombatantId,
-): number {
-  const target = snapshot.combatants.find(
-    (combatant) => combatant.combatantId === targetId,
-  );
-  if (target === undefined)
-    throw new Error("Expected Cloudkill target snapshot.");
-  return Number(target.hp);
-}
-
-function activeCloudkill(state: BattleState): CloudkillEffect | undefined {
-  return [...state.combatants.values()]
-    .flatMap((combatant) => combatant.activeEffects)
-    .find(
-      (effect): effect is CloudkillEffect =>
-        effect.kind === "persistentAreaSaveDamage" &&
-        effect.sourceCombatantId === spellCasterId,
-    );
-}
-
-function pendingPhase(
-  result: BattleResolutionResult | undefined,
-): CloudkillMbtPending {
-  if (result === undefined || result.tag === "resolved") return "none";
-  if (result.tag === "invalid") {
-    throw new Error(`Unexpected invalid Cloudkill frontier: ${result.message}`);
-  }
-  if (
-    battleResolutionHolesForTest(result).some(
-      (hole) => hole.kind === "savingThrowOutcome",
-    )
-  ) {
-    return "savingThrow";
-  }
-  if (
-    battleResolutionHolesForTest(result).some(
-      (hole) => hole.kind === "rolledDice",
-    )
-  ) {
-    return "damage";
-  }
-  if (
-    battleResolutionHolesForTest(result).some(
-      (hole) => hole.kind === "concentrationSavingThrow",
-    )
-  ) {
-    return "concentrationSavingThrow";
-  }
-  throw new Error(
-    "Expected a Cloudkill save, damage, or Concentration frontier.",
-  );
-}
-
-function pendingTargetFromResult(
-  result: BattleResolutionResult,
-): CloudkillMbtTarget {
-  if (result.tag !== "needsHoles") return "none";
-  if (
-    battleResolutionHolesForTest(result).some(
-      (hole) => hole.kind === "concentrationSavingThrow",
-    )
-  ) {
-    return "source";
-  }
-  const save = battleResolutionHolesForTest(result).find(
-    (
-      hole,
-    ): hole is BattleTranslatingPersistentAreaSaveDamageSavingThrowOutcomeHole =>
-      hole.kind === "savingThrowOutcome" && "persistentAreaSaveDamage" in hole,
-  );
-  if (save !== undefined) {
-    return targetRole(save.persistentAreaSaveDamage.targetId);
-  }
-  const damage = battleResolutionHolesForTest(result).find(
-    (hole): hole is BattleTranslatingPersistentAreaSaveDamageRollHole =>
-      hole.kind === "rolledDice" && "persistentAreaSaveDamage" in hole,
-  );
-  return damage === undefined
-    ? "none"
-    : targetRole(damage.persistentAreaSaveDamage.targetId);
-}
-
-function targetRole(targetId: CombatantId | undefined): CloudkillMbtTarget {
-  if (targetId === spellCasterId) return "source";
-  if (targetId === spellTargetId) return "primary";
-  if (targetId === secondaryTargetId) return "secondary";
-  return "none";
-}
-
-function persistentAreaSourceTurnTranslationFill(
-  hole: BattlePersistentAreaSourceTurnTranslationHole,
-  affectedCombatantIdsInResolutionOrder: readonly CombatantId[],
-): BattlePersistentAreaSourceTurnTranslationFill {
-  return {
-    kind: "persistentAreaSourceTurnTranslation",
-    holeId: hole.holeId,
-    value: { affectedCombatantIdsInResolutionOrder },
-  };
-}
-
-function cloudkillSaveHole(
-  hole: Extract<
-    import("./index.ts").BattleHole,
-    { readonly kind: "savingThrowOutcome" }
-  >,
-): BattleTranslatingPersistentAreaSaveDamageSavingThrowOutcomeHole {
-  if (!isTranslatingPersistentAreaSaveDamageHole(hole)) {
-    throw new Error("Expected Cloudkill saving throw hole.");
-  }
-  return hole;
-}
-
-function cloudkillDamageHole(
-  hole: Extract<
-    import("./index.ts").BattleHole,
-    { readonly kind: "rolledDice" }
-  >,
-): BattleTranslatingPersistentAreaSaveDamageRollHole {
-  if (!isTranslatingPersistentAreaSaveDamageHole(hole)) {
-    throw new Error("Expected Cloudkill damage roll hole.");
-  }
-  return hole;
-}
-
-function isTranslatingPersistentAreaSaveDamageHole<
-  Hole extends Extract<
-    import("./index.ts").BattleHole,
-    { readonly kind: "savingThrowOutcome" | "rolledDice" }
-  >,
->(
-  hole: Hole,
-): hole is Extract<
-  Hole,
-  {
-    readonly persistentAreaSaveDamage: { readonly topology: "translating" };
-  }
-> {
-  return (
-    "persistentAreaSaveDamage" in hole &&
-    hole.persistentAreaSaveDamage.topology === "translating"
-  );
-}
-
-function submitPendingProcedure(
-  pending: CloudkillPendingProcedure,
-  fills: readonly BattleFill[],
-): BattleResolutionResult {
-  return resolveBattleSubject({
-    state: pending.state,
-    subject: pending.subject,
-    fills,
-  });
-}
-
-function declineCloudkillFailedSaveInterrupt(
-  result: Extract<BattleResolutionResult, { readonly tag: "needsHoles" }>,
-): Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> {
-  const decisionHole = requireResultHole(result, "interruptDecision");
-  expect("pendingInterrupt" in result.snapshot).toBe(false);
-  const responder = battleFrontierInterruptDecisionForState(result.state)
-    ?.choices[0];
-  if (responder === undefined) {
-    throw new Error("Expected a Cloudkill failed-save reaction responder.");
-  }
-  const declined = resolveBattleInterrupt({
-    state: result.state,
-    fill: interruptDecisionFill(decisionHole, {
-      kind: "decline",
-      responderId: interruptChoiceResponderId(responder),
-    }),
-  });
-  requireNeedsHoles(declined, "Expected damage after declining the reaction.");
-  return declined;
-}
-
-function requirePendingProcedure(
-  state: CloudkillMbtRuntimeState,
-): CloudkillPendingProcedure {
-  if (state.pendingProcedure === null) {
-    throw new Error("Expected pending Cloudkill procedure.");
-  }
-  return state.pendingProcedure;
-}
-
-function requireNeedsHoles(
-  result: BattleResolutionResult,
-  message: string,
-): asserts result is Extract<
-  BattleResolutionResult,
-  { readonly tag: "needsHoles" }
-> {
-  if (result.tag !== "needsHoles") throw new Error(message);
-}
-
-function requireResolved(
-  result: BattleResolutionResult,
-  message: string,
-): Extract<BattleResolutionResult, { readonly tag: "resolved" }> {
-  if (result.tag !== "resolved") throw new Error(message);
-  return result;
-}
-
-function withBattleState(
-  session: BattleRuntimeSession,
-  state: BattleState,
-): BattleRuntimeSession {
-  return battleRuntimeSessionForTest({ ...session, state });
-}
-
-function cloudkillSlotLevel(slotLevel: number): 5 | 6 {
-  if (slotLevel === 5 || slotLevel === 6) return slotLevel;
-  throw new Error(
-    `Expected Cloudkill MBT slot level 5 or 6, got ${slotLevel}.`,
-  );
-}
-
-const CLOUDKILL_OUTCOME_BY_QUINT_TAG: Readonly<
-  Record<string, CloudkillMbtOutcome>
-> = {
-  CloudkillMbtInit: "init",
-  CloudkillMbtCast: "cast",
-  CloudkillMbtAppearanceSave: "appearanceSave",
-  CloudkillMbtAppearanceDamage: "appearanceDamage",
-  CloudkillMbtAppearanceResolved: "appearanceResolved",
-  CloudkillMbtTargetTurn: "targetTurn",
-  CloudkillMbtMovementSave: "movementSave",
-  CloudkillMbtMovementDamage: "movementDamage",
-  CloudkillMbtSourceConcentrationSave: "sourceConcentrationSave",
-  CloudkillMbtMovementResolved: "movementResolved",
-  CloudkillMbtConcentrationEnded: "concentrationEnded",
-  CloudkillMbtStrongWindEnded: "strongWindEnded",
-};
-
-const CLOUDKILL_TARGET_BY_QUINT_TAG: Readonly<
-  Record<string, CloudkillMbtTarget>
-> = {
-  NoCloudkillMbtTarget: "none",
-  SourceCloudkillMbtTarget: "source",
-  PrimaryCloudkillMbtTarget: "primary",
-  SecondaryCloudkillMbtTarget: "secondary",
-};
-
-const CLOUDKILL_PENDING_BY_QUINT_TAG: Readonly<
-  Record<string, CloudkillMbtPending>
-> = {
-  CloudkillMbtNoPending: "none",
-  CloudkillMbtSavingThrowPending: "savingThrow",
-  CloudkillMbtConcentrationSavingThrowPending: "concentrationSavingThrow",
-};
-
-function normalizeCloudkillMbtQuintState(raw: unknown): CloudkillMbtProjection {
-  const state = quintRecordField(quintStateRecord(raw), "qState");
-  return {
-    casterTurn: booleanField(state, "qCasterTurn"),
-    actionAvailable: booleanField(state, "qActionAvailable"),
-    spellAvailable: booleanField(state, "qSpellAvailable"),
-    hazardActive: booleanField(state, "qHazardActive"),
-    casterConcentrating: booleanField(state, "qCasterConcentrating"),
-    slotLevel: quintIntField(state, "qSlotLevel"),
-    damageDice: quintIntField(state, "qDamageDice"),
-    durationTicks: quintIntField(state, "qDurationTicks"),
-    radiusFeet: quintIntField(state, "qRadiusFeet"),
-    heavilyObscured: booleanField(state, "qHeavilyObscured"),
-    sourceSavedThisTurn: booleanField(state, "qSourceSavedThisTurn"),
-    primarySavedThisTurn: booleanField(state, "qPrimarySavedThisTurn"),
-    secondarySavedThisTurn: booleanField(state, "qSecondarySavedThisTurn"),
-    casterHitPoints: quintIntField(state, "qCasterHitPoints"),
-    primaryHitPoints: quintIntField(state, "qPrimaryHitPoints"),
-    secondaryHitPoints: quintIntField(state, "qSecondaryHitPoints"),
-    lastMovementDistanceFeet: quintIntField(state, "qLastMovementDistanceFeet"),
-    pending: quintVariantValue(
-      state["qPending"],
-      "qPending",
-      CLOUDKILL_PENDING_BY_QUINT_TAG,
-    ),
-    pendingTarget: quintVariantValue(
-      state["qPendingTarget"],
-      "qPendingTarget",
-      CLOUDKILL_TARGET_BY_QUINT_TAG,
-    ),
-    remainingTarget: quintVariantValue(
-      state["qRemainingTarget"],
-      "qRemainingTarget",
-      CLOUDKILL_TARGET_BY_QUINT_TAG,
-    ),
-    savingThrowSucceeded: booleanField(state, "qSavingThrowSucceeded"),
-    outcome: quintVariantValue(
-      state["qOutcome"],
-      "qOutcome",
-      CLOUDKILL_OUTCOME_BY_QUINT_TAG,
-    ),
-  };
-}
-
-function quintIntField(
-  state: Readonly<Record<string, unknown>>,
-  field: string,
-): number {
-  return numberFromQuintInt(state[field], field);
-}
-
-function quintVariantValue<Value extends string>(
-  raw: unknown,
-  field: string,
-  values: Readonly<Record<string, Value>>,
-): Value {
-  const tag = quintVariantTag(raw, field);
-  const value = values[tag];
-  if (value === undefined) {
-    throw new Error(`Unexpected Quint ${field} variant ${tag}.`);
-  }
-  return value;
-}
-
-function compareCloudkillMbtStates(
-  quint: CloudkillMbtProjection,
-  runtime: CloudkillMbtProjection,
-): boolean {
-  try {
-    expect(runtime).toEqual(quint);
-  } catch (error) {
-    if (error instanceof Error) {
-      throw new Error(
-        `${error.message}\nruntime=${JSON.stringify(runtime)}\nquint=${JSON.stringify(quint)}`,
-      );
-    }
-    throw error;
-  }
-  return true;
-}

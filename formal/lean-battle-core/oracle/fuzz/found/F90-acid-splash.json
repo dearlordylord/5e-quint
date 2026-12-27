@@ -1,0 +1,38 @@
+{
+ "about": "Acid Splash of an Evoker against Evasion.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "cantrips": [
+     "acid-splash"
+    ],
+    "subclass": "wizard_evoker",
+    "features": [
+     "potent-cantrip"
+    ],
+    "spells": []
+   }
+  },
+  {
+   "id": "assassin",
+   "sheet": "srd-assassin",
+   "init": 20,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "acid-splash assassin",
+   "d20 1 for=assassin.dex",
+   "dice 6 6 6 6"
+  ]
+ ],
+ "known": {
+  "finding": "F90",
+  "says": "at input 1 \"acid-splash assassin & d20 1 for=assassin.dex & dice 6 6 6 6\": TS [assassin.hp: 97 -> 73] Lean [assassin.hp: 97 -> 85]"
+ }
+}

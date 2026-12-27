@@ -16,6 +16,7 @@ import {
   ARMOR_TRAINING_CATEGORIES,
   SKILLS,
   WEAPON_PROFICIENCY_CATEGORIES,
+  type SpeciesAncestryBenefitId,
 } from "@dnd/surface/surface/types";
 import {
   CHARACTER_DRAFT_CHOICE_PATHS,
@@ -164,6 +165,12 @@ export const CreationHoleFactSchema = Schema.Union([
     source: ChoiceHoleSourceSchema,
     cardinality: ChoiceCardinalitySchema,
     options: Schema.Array(CreationChoiceOptionFactSchema),
+    addedSpellListOptions: Schema.optionalKey(
+      Schema.Struct({
+        max: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+        optionIds: Schema.Array(CreationChoiceOptionIdSchema),
+      }),
+    ),
   }),
   Schema.Struct({
     kind: Schema.Literal("abilityScores"),
@@ -249,6 +256,14 @@ const ORACLE_SPECIES_LINEAGE_IDS = [
   "chthonic",
   "infernal",
 ] as const satisfies readonly CharacterBuildSpeciesLineageId[];
+const ORACLE_GIANT_ANCESTRY_BENEFIT_IDS = [
+  "clouds_jaunt",
+  "fires_burn",
+  "frosts_chill",
+  "hills_tumble",
+  "stones_endurance",
+  "storms_thunder",
+] as const satisfies readonly SpeciesAncestryBenefitId[];
 const SpeciesChoiceFactsSchema = Schema.Union([
   Schema.Struct({
     draconicAncestry: Schema.Struct({
@@ -263,6 +278,12 @@ const SpeciesChoiceFactsSchema = Schema.Union([
       kind: Schema.Literal("speciesLineage"),
       lineageId: Schema.Literals(ORACLE_SPECIES_LINEAGE_IDS),
       spellcastingAbility: Schema.Literals(["int", "wis", "cha"]),
+    }),
+  }),
+  Schema.Struct({
+    giantAncestry: Schema.Struct({
+      kind: Schema.Literal("giantAncestry"),
+      benefitId: Schema.Literals(ORACLE_GIANT_ANCESTRY_BENEFIT_IDS),
     }),
   }),
 ]);
@@ -1001,6 +1022,7 @@ export function creationHoleFact(hole: CreationHole): CreationHoleFact {
         source,
         cardinality,
         options,
+        addedSpellListOptions,
         ...unprojected
       } = choice;
       noUnprojectedFields(unprojected);
@@ -1010,6 +1032,9 @@ export function creationHoleFact(hole: CreationHole): CreationHoleFact {
         source: choiceHoleSourceFact(source),
         cardinality: choiceCardinalityFact(cardinality),
         options: options.map(choiceOptionFact),
+        ...(addedSpellListOptions === undefined
+          ? {}
+          : { addedSpellListOptions }),
       };
     }),
     Match.when({ kind: "abilityScores" }, (abilityScores) => {
@@ -1145,10 +1170,23 @@ function speciesChoiceFactsFact(
     noUnprojectedFields(unprojectedAncestry);
     return { draconicAncestry: { kind, ancestorId } };
   }
+  if (facts.giantAncestry !== undefined) {
+    const {
+      giantAncestry,
+      draconicAncestry: _draconicAncestry,
+      speciesLineage: _speciesLineage,
+      ...unprojected
+    } = facts;
+    noUnprojectedFields(unprojected);
+    const { kind, benefitId, ...unprojectedAncestry } = giantAncestry;
+    noUnprojectedFields(unprojectedAncestry);
+    return { giantAncestry: { kind, benefitId } };
+  }
 
   const {
     speciesLineage,
     draconicAncestry: _draconicAncestry,
+    giantAncestry: _giantAncestry,
     ...unprojected
   } = facts;
   noUnprojectedFields(unprojected);

@@ -1,0 +1,8 @@
+{
+ "about": "The same spell twice does not add up, also not from slots of two levels.",
+ "roster": [
+  {"id": "ranger", "sheet": "caster-ranger", "init": 25, "team": "party", "with": {"spells": ["longstrider"], "cantrips": []}},
+  {"id": "ogre", "sheet": "srd-ogre", "init": 5, "team": "foes"}
+ ],
+ "inputs": ["longstrider ranger", "end", "end", "longstrider/2 ranger", "end", "end", "end"]
+}

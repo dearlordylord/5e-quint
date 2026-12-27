@@ -23,8 +23,8 @@ import {
   offeredCommands,
   SURFACES,
   type Json,
-  type Surface,
 } from "./damage-reaction-table.test-support.ts";
+import type { Surface } from "./surface-connection.test-support.ts";
 
 type StyledClass = "paladin" | "ranger";
 

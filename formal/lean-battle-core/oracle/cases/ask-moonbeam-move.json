@@ -1,0 +1,10 @@
+{
+ "about": "The beam is moved with a Magic action on a later turn, not on the turn of the casting. Nobody stands where it goes, because the engine does not hurt whom it is moved onto (F18). Who ends a turn in it then saves.",
+ "handWritten": "a cast for an empty place is a word of the hand-written module only",
+ "roster": [
+  {"id": "druid", "sheet": "druid3", "init": 25, "team": "party"},
+  {"id": "fighter", "sheet": "fighter5", "init": 18, "team": "foes"}
+ ],
+ "inputs": ["moonbeam-empty", "moonbeam-move", "end", "end", "moonbeam-move", "attack fighter", "end", "end @fighter:in-moonbeam", "d20 9", "dice 3 4", "moonbeam-move", "end", "end"],
+ "known": {"finding": "F65", "says": "at input 5 \"moonbeam-move\": TS [accepted; turn.action: 1 -> 0] Lean [rejected: bad-target]"}
+}

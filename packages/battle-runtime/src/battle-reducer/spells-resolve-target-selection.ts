@@ -25,6 +25,7 @@ import {
   spellSavingThrowOutcomeHole,
   spellTargetHole,
   spellTargetIsLegal,
+  spellTargetRefusal,
   spellTargetListHole,
   validateSpellTargetList,
 } from "./spells-holes-fills.ts";
@@ -116,15 +117,19 @@ export function spellSingleTargetSelection(input: {
       hole: spellTargetHole(input.state, input.actorId, input.invocation),
     };
   }
-  return spellTargetIsLegal(
+  const chosen = [
     input.state,
     input.actorId,
     input.fillSet.targetId,
     input.invocation,
     input.fillSet.targetSpatialFacts,
-  )
+  ] as const;
+  return spellTargetIsLegal(...chosen)
     ? { tag: "ok", targetIds: [input.fillSet.targetId] }
-    : { tag: "invalid", message: input.invalidTargetMessage };
+    : {
+        tag: "invalid",
+        message: spellTargetRefusal(input.invalidTargetMessage, ...chosen),
+      };
 }
 
 export function spellTargetListSelection(input: {

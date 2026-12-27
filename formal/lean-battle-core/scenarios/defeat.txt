@@ -1,0 +1,16 @@
+grant 0 burning-hands
+d20 10
+dice 5
+attack 9
+sacred-flame 2
+attack 0
+burning-hands 0
+dice 18
+d20 1
+second-wind
+attack 1
+d20 20
+dice 1
+bogus
+dice 7
+end

@@ -3999,8 +3999,6 @@ describe("battle runtime: Sorcerer Metamagic cast governor and Quickened Spell",
 
 const SAVE_CONDITION_METAMAGIC_SORCERY_POINTS = resourceCount(2);
 const CAREFUL_SAVE_CONDITION_PROTECTED_TARGET_ID = fighterId;
-const CAREFUL_SPELL_PROTECTED_TARGET_MUST_SUCCEED_MESSAGE =
-  "Each protected creature the spell affects must succeed on the saving throw without rolling.";
 type SaveConditionExpectedEffect =
   | Pick<
       Extract<BattleActiveEffect, { readonly kind: "conditionImmunity" }>,
@@ -4356,10 +4354,7 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
           },
         ],
       }),
-    ).toMatchObject({
-      tag: "invalid",
-      message: CAREFUL_SPELL_PROTECTED_TARGET_MUST_SUCCEED_MESSAGE,
-    });
+    ).not.toMatchObject({ tag: "invalid" });
   });
 
   test("Heightened Color Spray discovers its disadvantaged target before the area save", () => {
@@ -4665,7 +4660,7 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
       }),
     ).toMatchObject({
       tag: "invalid",
-      message: `${fighterId} automatically succeeds on this saving throw; its outcome is a success without a roll.`,
+      message: `${fighterId} automatically succeeds on this saving throw: give a success without a roll. Whoever plays it can also choose a failure without a roll.`,
     });
     const awaitingDamage = resolveBattleSubject({
       state,
@@ -4742,9 +4737,8 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
         ],
       });
 
-    expect(resolveWithFighterSucceeding(false)).toMatchObject({
+    expect(resolveWithFighterSucceeding(false)).not.toMatchObject({
       tag: "invalid",
-      message: CAREFUL_SPELL_PROTECTED_TARGET_MUST_SUCCEED_MESSAGE,
     });
     expect(resolveWithFighterSucceeding(true).tag).not.toBe("invalid");
   });
@@ -5004,10 +4998,7 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
             ]),
           ],
         }),
-      ).toMatchObject({
-        tag: "invalid",
-        message: CAREFUL_SPELL_PROTECTED_TARGET_MUST_SUCCEED_MESSAGE,
-      });
+      ).not.toMatchObject({ tag: "invalid" });
       const resolved = requireResolved(
         resolveBattleSubject({
           state: session.state,
@@ -5122,9 +5113,10 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
     });
 
     const targetFill = spellTargetListFill(targetHole, [skeletonId]);
-    const protectedTargetsFill = spellTargetListFill(protectedTargetsHole, [
-      skeletonId,
-    ]);
+    const protectedTargetsFill = {
+      ...spellTargetListFill(protectedTargetsHole, [skeletonId]),
+      spatialFacts: [],
+    };
     const optionFill: Extract<
       BattleFill,
       { readonly kind: "compelledBehaviorOptionChoice" }
@@ -5242,10 +5234,12 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
     });
     const { state } = session;
     const { subject, initialHoles } = carefulBurningHandsAct(session);
-    const protection = spellTargetListFill(
-      findHole(initialHoles, "spellTargetList"),
-      [fighterId],
-    );
+    const protection = {
+      ...spellTargetListFill(findHole(initialHoles, "spellTargetList"), [
+        fighterId,
+      ]),
+      spatialFacts: [],
+    };
     const save = savingThrowOutcomeFill(
       requireHole(
         resolveBattleSubject({ state, subject, fills: [protection] }),

@@ -1,0 +1,9 @@
+{
+  "about": "A paralyzed creature cannot act.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "fighter", "sheet": "fighter1", "init": 16},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["hold-person fighter", "d20 5", "end", "dodge", "second-wind", "attack goblin", "end", "d20 18"]
+}

@@ -1,3 +1,4 @@
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { describe, expect, test } from "vitest";
 import { Result, Schema } from "effect";
@@ -14,14 +15,11 @@ import {
   findHole,
   Hp,
   interruptDecisionFill,
-  requireCharacterSpellProcedureRefForTest,
   requireHole,
   resolveBattleInterrupt,
   resolveBattleSubject,
   savingThrowOutcomeFill,
-  movementFeet,
   spellRecord,
-  spellSlotInvocationRef,
   startBattleSessionRight,
   targetFill,
   testUnarmedStrikeDamageAttack,
@@ -93,23 +91,15 @@ describe("battle runtime: attack reaction coverage", () => {
     if (baseTargetFill.kind !== "targetChoice") {
       throw new Error("Expected a target-choice fill.");
     }
-    const hellishProcedureRef = requireCharacterSpellProcedureRefForTest(
-      session,
-      casterId,
-      spellSlotInvocationRef("hellish_rebuke", 2, "saveGatedDamage"),
-    );
     const targetChoice = {
       ...baseTargetFill,
       spatialFacts: [
         ...(baseTargetFill.spatialFacts ?? []),
-        {
-          kind: "damageSourceWithinReactionRange" as const,
-          reactorId: casterId,
-          damageSourceId: damagerId,
-          sourceProcedureRef: hellishProcedureRef,
-          rangeFeet: movementFeet(60),
-          reactorCanSeeSource: true,
-        },
+        ...damageSourceFactsAsAsked(targetHole, {
+          nearSourceId: damagerId,
+          reactorIds: [casterId],
+          reactorSeesSource: true,
+        }),
       ],
     } satisfies Extract<BattleFill, { readonly kind: "targetChoice" }>;
     const attackRollHole = requireHole(
