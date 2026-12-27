@@ -4,6 +4,7 @@ import { PositiveInteger } from "@dnd/shared/types";
 import { unitId } from "@dnd/shared/game-facts";
 import { battleSpellExecutionSourceFromAdmission } from "../../battle-state-execution.ts";
 import { spellProcedureExecution } from "../../character-execution-admission.ts";
+import { subtleSpellComponentProjectionFact } from "../metamagic-support.ts";
 import {
   spellAdmissionSource,
   spellRecord,
@@ -37,6 +38,87 @@ import type {
 } from "./support-spell-procedure-admission.test-support.js";
 
 describe("Roll-modifier spell procedure admission", () => {
+  test("keeps Bless's priced, nonconsumed material required through component projection", () => {
+    const source = spellAdmissionSource(spellRecord("bless"));
+    expect(source.mechanics.components).toEqual({
+      v: true,
+      s: true,
+      m: "a Holy Symbol worth 5+ GP",
+      materialCostGp: 5,
+    });
+    const result = rollModifierProfile.admitMechanics(mechanicsSource(source));
+    expect(result.tag).toBe("supported");
+    if (result.tag !== "supported") return;
+    const [invocation] = result.admitted.admit(
+      battleSpellExecutionSourceFromAdmission(source),
+      contextFor(source.castingSource),
+    );
+    expect(invocation).toBeDefined();
+    if (invocation === undefined) return;
+    const execution = spellProcedureExecution(invocation);
+    expect(execution.spellRuleFacts.components).toEqual({
+      verbal: true,
+      somatic: true,
+      hasMaterial: true,
+      hasPricedOrConsumedMaterial: true,
+    });
+    expect(subtleSpellComponentProjectionFact(execution)).toEqual({
+      suppressedComponents: [{ kind: "verbal" }, { kind: "somatic" }],
+      preservedComponents: [
+        { kind: "material", preservation: "pricedOrConsumed" },
+      ],
+    });
+  });
+
+  test("owns a malformed roll modifier with a different finite material price", () => {
+    const source = sourceWith("bless", (mechanics) => {
+      const updated = structuredClone(
+        replaceOngoingCharacteristicEffect(mechanics),
+      );
+      Reflect.set(updated.components, "materialCostGp", 7.5);
+      return updated;
+    });
+    const result = rollModifierProfile.admitMechanics(source);
+    expect(result.tag).toBe("unsupported");
+    if (result.tag !== "unsupported") return;
+    expect(result.issues).toContainEqual(
+      expectedIssue(
+        "rollModifier",
+        "effect",
+        spellOngoingOperationEffectPath(PositiveInteger(1)),
+      ),
+    );
+  });
+
+  test.each([undefined, Number.NaN, Number.POSITIVE_INFINITY, "5"])(
+    "does not own a malformed fallback with invalid material price %s",
+    (price) => {
+      const source = sourceWith("bless", (mechanics) => {
+        const updated = structuredClone(
+          replaceOngoingCharacteristicEffect(mechanics),
+        );
+        Reflect.set(updated.components, "materialCostGp", price);
+        return updated;
+      });
+      expect(rollModifierProfile.admitMechanics(source)).toEqual({
+        tag: "notRepresented",
+      });
+    },
+  );
+
+  test("does not own unknown component fields alongside a valid material price", () => {
+    const source = sourceWith("bless", (mechanics) => {
+      const updated = structuredClone(
+        replaceOngoingCharacteristicEffect(mechanics),
+      );
+      Reflect.set(updated.components, "syntheticMaterial", true);
+      return updated;
+    });
+    expect(rollModifierProfile.admitMechanics(source)).toEqual({
+      tag: "notRepresented",
+    });
+  });
+
   test("roll-modifier ownership excludes canonical and renamed condition-immunity turn-start temporary-hit-point mechanics", () => {
     const source = spellAdmissionSource(spellRecord("heroism"));
     const renamed = {
