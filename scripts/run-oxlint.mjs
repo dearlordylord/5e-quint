@@ -28,6 +28,7 @@ export function suppressionPolicyFiles(files) {
   return files.filter(
     (file) =>
       /^packages\/(mcp|surface)\/.*\.(ts|tsx|mts|cts|js|mjs|cjs)$/.test(file) &&
+      !/^packages\/surface\/content\//.test(file) &&
       !/(?:^|\/)(?:node_modules|dist|build|coverage|\.output|\.audit|\.artifacts|\.scratch|\.agents|\.quint-cache|\.references|\.turbo|\.worktrees)\//.test(
         file,
       ) &&

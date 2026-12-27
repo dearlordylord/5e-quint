@@ -70,6 +70,7 @@ test("suppression inventory keeps authored files and excludes ignored output", a
   ];
   const ignored = [
     "packages/app/src/main.ts",
+    "packages/surface/content/fixture.ts",
     "packages/mcp/node_modules/a/index.ts",
     "packages/surface/coverage/index.js",
     "packages/mcp/.audit/check.ts",
