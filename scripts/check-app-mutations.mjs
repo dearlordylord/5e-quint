@@ -7,10 +7,20 @@ import {
 } from "./check-mutation-policy.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url)).replace(/\/$/, "");
-const files = execFileSync("git", ["ls-files", "packages/app/src"], {
-  cwd: root,
-  encoding: "utf8",
-})
+const files = execFileSync(
+  "git",
+  [
+    "ls-files",
+    "--cached",
+    "--others",
+    "--exclude-standard",
+    "packages/app/src",
+  ],
+  {
+    cwd: root,
+    encoding: "utf8",
+  },
+)
   .trim()
   .split("\n")
   .map((file) => resolve(root, file));
