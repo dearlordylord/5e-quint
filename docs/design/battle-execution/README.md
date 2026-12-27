@@ -4,7 +4,7 @@
 
 [Issue #1349](https://github.com/dearlordylord/5e-quint/issues/1349) began with Reactions. The goal grew broader. **Core procedures should be able to call one another without knowing how execution pauses, persists or resumes.** The execution mechanism should know nothing about D&D Reactions.
 
-**Where we stopped.** Review [the casting and attack procedures](#what-does-counterspell-interrupt) and [the experiment with damage that waits](#what-must-survive-a-change-while-damage-waits). The hit must read current HP when it applies damage. The next design question is how to give it authority over just that hit. [Technical refusal](#is-a-countered-spell-a-rejected-input) must also remain distinct from completing a countered spell.
+**Where we stopped.** Review [the difference between declining and rejecting an answer](#what-happens-when-the-player-says-no). The [hit trial](#what-must-survive-a-change-while-damage-waits) bound one application to its attacker and target. [Healing after a response](#which-world-should-a-heal-use) used current HP. We still need to decide who may create a hit and when a game event becomes visible outside the attempt.
 
 **Working choice for Core.** After [#1693](https://github.com/dearlordylord/5e-quint/issues/1693#issuecomment-8114729765), try synchronous TypeScript generators. One reducer call runs until it needs more input or finishes. Delegation with `yield*` can return without ever asking the table. [Only external questions](#does-every-operation-need-a-command) need to suspend the call. Ordinary operations read current facts and apply changes. How to represent those changes remains open.
 
@@ -300,9 +300,19 @@ prepare 2 + 1       2 → 0                  install the prepared world → 3 HP
 keep the amount     2 → 0                  apply to current HP        → 1 HP
 ```
 
-[Keep installation private](https://github.com/dearlordylord/5e-quint/issues/1349#issuecomment-8129062843). The [Orb trial](#what-must-survive-a-change-while-damage-waits) tested intervening damage. A separate test should cover healing after a response.
+[Keep installation private](https://github.com/dearlordylord/5e-quint/issues/1349#issuecomment-8129062843). The [Orb trial](#what-must-survive-a-change-while-damage-waits) tested intervening damage. The next experiment bound healing before a response.
 
-**Proposed fixture.** Reuse [the paid Vampiric Touch hit](migration.md#paid-cast-review) against a Fighter at 30 HP. Bind healing to the Wizard at 18 HP. A second Wizard spends a Reaction to release a readied Ray of Frost. Its 4 damage leaves the first Wizard at 14 before the Touch damage roll. On either Concentration outcome, 6 damage should leave the Fighter at 24 and heal the Wizard to 17. Using the original 18 as the basis for healing would erase the Ray's damage. Check that the Reaction stays spent. The caller needs the damage dealt and a way to heal. It need not reconstruct the response.
+**What HP did Vampiric Touch use?** A Wizard at 18 HP has paid for the initial hit. Another Wizard releases a readied Ray of Frost for 4 damage. The first Wizard now has 14 HP. The original hit deals 6, taking the Fighter from 30 to 24. Healing adds 3 to **14**, leaving 17. Using the old 18 would have produced 21. Failing the Concentration save removes next turn's repeat. It does not undo the paid hit or the Reaction.
+
+The experimental parent ran these three steps. The response used the existing transaction. A private test adapter accepted its resulting battle. The parent could neither read nor install a battle.
+
+```ts
+yield * respond();
+const dealt = ops.damage();
+ops.heal(dealt);
+```
+
+Both save outcomes matched the production control with and without restoring the child transaction. The parent generator stayed live. This trial covered an Action cast. It leaves recovery of the whole procedure open.
 
 **Still open.** A pure function can transform a private copy without listing every possible change. To inspect its effect we must run it. If another rule needs to inspect a proposal first, try typed commands, possibly with a separate set per domain. We have not tested inferring those sets through recursive calls. Persistent data structures could share unchanged parts of snapshots. No result here requires merging simultaneous worlds or keeping an audit log for every rule.
 
@@ -316,7 +326,24 @@ A test called the Orb's damage procedure directly with a target at 40 HP. While 
 
 The implementer reused the existing damage procedure that requests relationship facts. While it waits, the target still has 6 HP. Answering yes leaves the target at zero and grants the attacker 6 temporary HP. Answering no leaves the target at zero without the benefit. The change touched the shared hit and its damage operation. The spell, execution engine and authored content stayed unchanged. The hit still passes Runtime's input shapes through to the existing procedure. We have only checked the direct attacker here.
 
-**Remaining risk.** A trusted procedure holding the damage operation could still call it twice, taking the target from 40 to 34 to 28 HP, or choose a third creature. The public host already checks repeated answers. Try binding the operation to this attacker, target and hit, then check that the next legitimate hit still works. [A separate test](procedures.md#can-the-procedure-spend-the-same-reaction-twice) caught the reuse of a completed payment.
+**Can a rule spend the same hit twice?** A trusted caller originally applied one operation twice, taking the target from 40 to 34 to 28 HP. It could also redirect the second application to a third creature. The revised operation binds attacker, target and critical status before it asks for damage. It stays usable across a request for more facts or a rejected save. Its first successful application consumes it. A separately bound hit still works.
+
+The rule holding that operation cannot redirect it. The code that creates operations can still create two for the same attack. Restrict that responsibility if a real caller needs the guarantee. [Spell payment](procedures.md#can-the-procedure-spend-the-same-reaction-twice) exposed a similar risk.
+
+#### What happens when the player says no?
+
+A player who declines a legal offer has answered the question. The procedure records the choice as a game event and continues. If someone else tries to answer for the player, Runtime rejects the input and keeps the original question open. It adds no game event.
+
+In the Orb trial, C can decline to counter A's Orb and still counter B's Shield. The decline records who passed and which spell they chose to let through. Referring only to C's Counterspell would make those two offers look alike. The first choice spends neither C's Reaction nor a slot. Countering the Shield uses both. If B fails the save, B has spent a Reaction and keeps the Shield slot. A's attack continues against B's unchanged AC. A declined offer and a countered spell are different events.
+
+| What happened                                         | What the procedure sees                     | What Runtime does                                                |
+| ----------------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------- |
+| C declines a legal offer                              | A choice about this particular spell        | Continues with the decision recorded                             |
+| B's Shield is countered                               | A completed cast with the countered outcome | Keeps the consequences of the interruption                       |
+| An answer is stale or belongs to another player       | No new game decision                        | Returns a typed refusal                                          |
+| The payment operation refuses an attempted settlement | No completed settlement                     | Discards the attempted answer and restores the previous question |
+
+The experiment kept ordered game events inside the attempt. Reconstructing a pending question recreated its events without publishing them again. Only the winning terminal reply from one live owner published the sequence. This tests one publication policy. A player can need to see a decision before the whole spell finishes. The game event and the timing of its delivery are separate design questions.
 
 #### Is a countered spell a rejected input?
 
