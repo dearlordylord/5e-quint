@@ -3221,7 +3221,7 @@
         "packages/character-creation-runtime/src/wizard-scholar.test.ts:discovers and finalizes Evocation Savant spellbook choices",
         "packages/character-creation-runtime/src/wizard-scholar.test.ts:rejects duplicate Evocation Savant spellbook selections",
         "packages/character-creation-runtime/src/wizard-scholar.test.ts:replays Evocation Savant acquisition versus later slot-access grant",
-        "packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts:selected-wizard-evocation-savant-finalizes-spellbook-grants"
+        "packages/character-creation-runtime/src/class-feature-selected-identity.test.ts:selected-wizard-evocation-savant-finalizes-spellbook-grants"
       ]
     },
     "srd521:classes:level-10:class-feature-grant:bard_magical_secrets": {

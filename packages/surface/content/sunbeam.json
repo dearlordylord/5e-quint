@@ -60,23 +60,18 @@
         "effects": [
           {
             "amount": {
-              "axis": "slot",
-              "base": {
+              "expr": {
                 "dice": 6,
                 "dieSize": 8
               },
-              "kind": "linear_per_level",
-              "perLevel": {
-                "dice": 1,
-                "dieSize": 8
-              },
-              "startingAtLevel": 1
+              "kind": "fixed"
             },
             "damageType": "radiant",
             "kind": "damage"
           },
           {
             "condition": "blinded",
+            "duration": "start_of_caster_next_turn",
             "kind": "apply_condition"
           }
         ],
@@ -109,23 +104,18 @@
             "effects": [
               {
                 "amount": {
-                  "axis": "slot",
-                  "base": {
+                  "expr": {
                     "dice": 6,
                     "dieSize": 8
                   },
-                  "kind": "linear_per_level",
-                  "perLevel": {
-                    "dice": 1,
-                    "dieSize": 8
-                  },
-                  "startingAtLevel": 1
+                  "kind": "fixed"
                 },
                 "damageType": "radiant",
                 "kind": "damage"
               },
               {
                 "condition": "blinded",
+                "duration": "start_of_caster_next_turn",
                 "kind": "apply_condition"
               }
             ],

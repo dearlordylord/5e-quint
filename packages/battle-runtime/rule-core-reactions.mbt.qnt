@@ -297,6 +297,7 @@ module ruleCoreReactionsMbt {
       qReactionWindow == NoReactionWindow,
       openHoles == Set(),
       qReactorReadiedMovementHeld,
+      qReactorReactionAvailable,
       recordProtocolState(
         offered,
         reportedReadyTrigger,
@@ -449,4 +450,59 @@ module ruleCoreReactionsMbt {
     doHoldReactorConcentrationAfterSmallDamage,
     doBreakReactorConcentrationAfterLargeDamage,
   }
+
+  val reactionWindowHasDecision =
+    (qReactionWindow == NoReactionWindow) == (openHoles == Set())
+
+  val reactionWindowClosed = and {
+    qReactionWindow == NoReactionWindow,
+    openHoles == Set(),
+    qPendingTrigger == noPendingTrigger,
+  }
+
+  run test_spent_reaction_prevents_readied_movement_offer = init
+    .then(doReadyMovementFixture)
+    .then(doOfferOpportunityAttack)
+    .expect(reactionWindowHasDecision)
+    .then(doTakeOpportunityAttack)
+    .expect(and {
+      reactionWindowClosed,
+      qReactorReadiedMovementHeld,
+      not(qReactorReactionAvailable),
+    })
+    .then(doOfferReadiedMovement.fail())
+
+  run test_readied_movement_fill_closes_window = init
+    .then(doReadyMovementFixture)
+    .then(doOfferReadiedMovement)
+    .expect(reactionWindowHasDecision)
+    .then(doTakeReadiedMovementFill)
+    .expect(and {
+      reactionWindowClosed,
+      not(qReactorReadiedMovementHeld),
+      not(qReactorReactionAvailable),
+    })
+
+  run test_readied_movement_short_closes_window = init
+    .then(doReadyMovementFixture)
+    .then(doOfferReadiedMovement)
+    .then(doTakeReadiedMovementShort)
+    .expect(reactionWindowClosed)
+
+  run test_declined_readied_movement_closes_window = init
+    .then(doReadyMovementFixture)
+    .then(doOfferReadiedMovement)
+    .then(doDeclineReadiedMovement)
+    .expect(reactionWindowClosed)
+
+  run test_rejected_readied_movement_keeps_decision = init
+    .then(doReadyMovementFixture)
+    .then(doOfferReadiedMovement)
+    .then(doRejectReadiedMovementZero)
+    .expect(and {
+      qReactionWindow != NoReactionWindow,
+      openHoles == Set("ReactionDecision"),
+    })
+    .then(doTakeReadiedMovementFill)
+    .expect(reactionWindowClosed)
 }

@@ -410,12 +410,6 @@ module reactionsContinuationsConcentration {
       setConcentrationForActor(concentration, actor, NoConcentration)
     } else concentration
 
-  pure def concentrationSavingThrowDc(effectiveDamage: int): int = {
-    val halfDamage = effectiveDamage / 2
-    val rawDc = if (halfDamage > 10) halfDamage else 10
-    if (rawDc > 30) 30 else rawDc
-  }
-
   pure def resolveConcentrationAfterDamage(
     concentration: ConcentrationState,
     effectiveDamage: int,

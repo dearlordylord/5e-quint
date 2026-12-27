@@ -2,13 +2,13 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "metrics": {
     "obligationJoinRows": {
-      "denominator": 193,
-      "numerator": 193,
+      "denominator": 194,
+      "numerator": 194,
       "percent": "100%"
     },
     "rulesKernelProfiles": {
-      "denominator": 74,
-      "numerator": 74,
+      "denominator": 75,
+      "numerator": 75,
       "percent": "100%"
     },
     "supportedUnits": {
@@ -42,10 +42,8 @@
       "obligationTitle": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -129,28 +127,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -279,28 +257,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -340,10 +298,8 @@
       "obligationTitle": "Battle Readied Spell Response hold, target-domain, release, resource, and Concentration procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -379,10 +335,12 @@
       "obligationTitle": "Battle creature-type protection, Charmed/Frightened/possession prevention, and relevant-effect Saving Throw Advantage",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-creature-type-protection-and-charm-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-protection-from-evil-and-good.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -454,75 +412,9 @@
       "parityWitnesses": [
         {
           "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
           "stepAction": "stepSpendAllSlots"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-          "stepAction": "step"
         },
         {
           "kind": "contract-test",
@@ -531,6 +423,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -603,75 +503,9 @@
       "parityWitnesses": [
         {
           "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
           "stepAction": "stepSpendAllSlots"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-          "stepAction": "step"
         },
         {
           "kind": "contract-test",
@@ -680,6 +514,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -704,75 +546,9 @@
       "parityWitnesses": [
         {
           "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
           "stepAction": "stepSpendAllSlots"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-          "stepAction": "step"
         },
         {
           "kind": "contract-test",
@@ -781,6 +557,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -804,11 +588,8 @@
       "obligationTitle": "Character Sheet Armor Class base formula selection from build, loadout, and class-feature facts",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "Armor Class base formula replay is a closed projection fixture over default unarmored AC, selected Barbarian and Monk Unarmored Defense Unit identity, light and medium armor Dexterity formulas, heavy fixed armor, and trained shield bonus. Selected formula identity is boundary evidence that a concrete class-feature or armor Unit chooses the right base formula; it is distinct from runtime Armor Class state, which remains the ArmorClassState/currentArmorClass projection owned by the shared armor-class semantic core and Character Sheet runtime. The input space is scalar formula selection over witnessed SRD loadout and selected-feature facts, so random branch interleavings are not the risk at this sheet projection boundary.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-sheet-runtime/src/armor-class-base-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-sheet-runtime/character-sheet-armor-class-base-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/armor-class-base-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -818,10 +599,6 @@
         {
           "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-class-base.qnt",
           "role": "semantic-core"
-        },
-        {
-          "ownerPath": "packages/character-sheet-runtime/character-sheet-armor-class-base-selected-identity.mbt.qnt",
-          "role": "mbt-fixture"
         },
         {
           "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-class-base-examples.qnt",
@@ -834,16 +611,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes Weapon Mastery weapon choices as selected CharacterBuild class-choice refs without owning selected mastery-property behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -851,8 +626,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -867,10 +642,8 @@
       "obligationTitle": "Character Creation Fighter and Barbarian class-level gains add Weapon Mastery selected weapon refs from the class-level count table",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-level-gain.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-weapon-mastery-level-gain.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-level-gain.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -894,10 +667,8 @@
       "obligationTitle": "Character Sheet Long Rest Weapon Mastery reselection uses class-level choice counts for Fighter and Barbarian",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-class-level-reselection.mbt.test.ts",
-          "qntSpecPath": "packages/character-sheet-runtime/character-sheet-weapon-mastery-class-level-reselection.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-class-level-reselection.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -975,75 +746,9 @@
       "parityWitnesses": [
         {
           "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
           "stepAction": "stepSpendAllSlots"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-          "stepAction": "step"
         },
         {
           "kind": "contract-test",
@@ -1052,6 +757,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -1080,75 +793,9 @@
       "parityWitnesses": [
         {
           "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
           "stepAction": "stepSpendAllSlots"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-          "stepAction": "step"
         },
         {
           "kind": "contract-test",
@@ -1157,6 +804,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -1174,16 +829,26 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/bard-expertise.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/ranger-expertise-level9.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/wizard-scholar.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -1191,8 +856,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -1282,10 +947,8 @@
       "obligationTitle": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -1369,28 +1032,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -1519,28 +1162,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -1580,10 +1203,8 @@
       "obligationTitle": "Battle Readied Spell Response hold, target-domain, release, resource, and Concentration procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -1619,10 +1240,8 @@
       "obligationTitle": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -1706,28 +1325,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -1856,28 +1455,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -1917,10 +1496,8 @@
       "obligationTitle": "Battle Readied Spell Response hold, target-domain, release, resource, and Concentration procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -2092,28 +1669,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -2153,10 +1710,8 @@
       "obligationTitle": "Battle Readied Spell Response hold, target-domain, release, resource, and Concentration procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -2214,16 +1769,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes class-feature option choices as selected CharacterBuild option, Unit ref, proficiency, cantrip, and Ability Check bonus facts without owning downstream option behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-cleric-druid-order-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -2231,8 +1784,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-cleric-druid-order-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -2247,10 +1800,8 @@
       "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-condition-saving-throw-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -2542,10 +2093,8 @@
       "obligationTitle": "Battle spell Hit Point restoration target selection, healing-roll holes, zero-Hit-Point recovery, and multi-target healing projection",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -2573,10 +2122,8 @@
       "obligationTitle": "Battle Dancing Lights source-owned emitter identities, Dim Light projection, Bonus Action reposition, spacing and range expiry, Concentration, and cleanup",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -2604,10 +2151,8 @@
       "obligationTitle": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -2691,28 +2236,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -2900,10 +2425,12 @@
       "obligationTitle": "Battle failed-save forced Reaction movement, no-movement fallback, movement fill admission, Opportunity Attack interruption, and continuation ordering",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-movement-forced-movement-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-forced-movement-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3039,16 +2566,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes class-feature option choices as selected CharacterBuild option, Unit ref, proficiency, cantrip, and Ability Check bonus facts without owning downstream option behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-cleric-druid-order-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3056,8 +2581,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-cleric-druid-order-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -3073,8 +2598,8 @@
       "parityWitnesses": [
         {
           "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/beam-sequence-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-beam-sequence-selected-identity.mbt.qnt",
+          "ownerPath": "packages/battle-runtime/src/eldritch-blast.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-eldritch-blast.mbt.qnt",
           "stepAction": "step"
         },
         {
@@ -3186,10 +2711,8 @@
       "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-condition-saving-throw-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -3360,10 +2883,12 @@
       "obligationTitle": "Battle Expeditious Retreat immediate Dash, Bonus Action and Spell Slot spend, Concentration-owned later Bonus Action Dash permission, and cleanup",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-movement-forced-movement-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-movement-buff-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3391,10 +2916,8 @@
       "obligationTitle": "Battle failed-save spell attack-roll Advantage effects from Saving Throw holes through active-effect application, Dim Light emitter projection, and Attack Roll projection",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3449,12 +2972,6 @@
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/scalar-buff-active-effects.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-scalar-buff-active-effects.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
           "stepAction": "step"
         }
       ],
@@ -3600,10 +3117,8 @@
       "obligationTitle": "Battle Feather Fall falling Reaction, target admission, per-target mitigation effect, descent-rate projection, landing cleanup, and table-elevation boundary",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3680,75 +3195,9 @@
       "parityWitnesses": [
         {
           "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
           "stepAction": "stepSpendAllSlots"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-          "stepAction": "step"
         },
         {
           "kind": "contract-test",
@@ -3757,6 +3206,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3774,16 +3231,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes class-feature feat choices as selected CharacterBuild class-choice refs without owning selected feat behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3791,8 +3246,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -3801,16 +3256,18 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.ADVANCEMENT.CLASS_FEATURE_REPLACEMENT",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation Fighter class-level gain replacement rewrites durable CharacterBuild progression and selected Fighting Style ownership without draft state",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -3818,8 +3275,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-replacement.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -3883,75 +3340,9 @@
       "parityWitnesses": [
         {
           "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
           "stepAction": "stepSpendAllSlots"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-          "stepAction": "step"
         },
         {
           "kind": "contract-test",
@@ -3960,6 +3351,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -4033,75 +3432,9 @@
       "parityWitnesses": [
         {
           "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
           "stepAction": "stepSpendAllSlots"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-          "stepAction": "step"
         },
         {
           "kind": "contract-test",
@@ -4110,6 +3443,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -4127,16 +3468,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes Weapon Mastery weapon choices as selected CharacterBuild class-choice refs without owning selected mastery-property behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -4144,8 +3483,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -4160,10 +3499,8 @@
       "obligationTitle": "Character Creation Fighter and Barbarian class-level gains add Weapon Mastery selected weapon refs from the class-level count table",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-level-gain.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-weapon-mastery-level-gain.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-level-gain.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -4187,10 +3524,8 @@
       "obligationTitle": "Character Sheet Long Rest Weapon Mastery reselection uses class-level choice counts for Fighter and Barbarian",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-class-level-reselection.mbt.test.ts",
-          "qntSpecPath": "packages/character-sheet-runtime/character-sheet-weapon-mastery-class-level-reselection.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-class-level-reselection.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -4214,10 +3549,8 @@
       "obligationTitle": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -4301,28 +3634,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -4362,10 +3675,8 @@
       "obligationTitle": "Battle Fog Cloud area identity, slot-scaled Heavily Obscured projection, Concentration ownership, strong-wind cleanup, and table-spatial boundary",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -4448,10 +3759,8 @@
       "obligationTitle": "Battle Grease ground hazard lifecycle, Difficult Terrain movement evidence, recurring Dexterity saves, Prone application, and cleanup",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -4526,10 +3835,8 @@
       "obligationTitle": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -4613,28 +3920,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -4763,28 +4050,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -4824,10 +4091,8 @@
       "obligationTitle": "Battle Readied Spell Response hold, target-domain, release, resource, and Concentration procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -4863,10 +4128,8 @@
       "obligationTitle": "Battle spell Hit Point restoration target selection, healing-roll holes, zero-Hit-Point recovery, and multi-target healing projection",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -4894,10 +4157,8 @@
       "obligationTitle": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -4981,28 +4242,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -5139,10 +4380,8 @@
           "ownerPath": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/reaction-casting-time.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-reaction-casting-time.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/reaction-casting-time.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -5202,10 +4441,8 @@
       "obligationTitle": "Battle spell condition immunity with start-turn Temporary Hit Point refresh and concentration cleanup",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -5241,10 +4478,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-mark-and-hex.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -5276,10 +4511,8 @@
       "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-condition-saving-throw-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -5395,10 +4628,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-mark-and-hex.test.ts"
         },
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -5430,10 +4661,8 @@
       "obligationTitle": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -5517,28 +4746,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -5578,10 +4787,8 @@
       "obligationTitle": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -5665,28 +4872,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -5815,28 +5002,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -5876,10 +5043,8 @@
       "obligationTitle": "Battle Readied Spell Response hold, target-domain, release, resource, and Concentration procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -5974,10 +5139,8 @@
       "obligationTitle": "Battle Jump target admission, one-minute active effect, once-per-target-turn jump movement replacement, landing witnesses, Prone result, and cleanup",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -6005,10 +5168,8 @@
       "obligationTitle": "Battle object-attached light emitter target admission, Bright and Dim Light projection, duration or until-dispelled persistence, recast replacement, and opaque-cover boundary",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -6059,12 +5220,6 @@
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/scalar-buff-active-effects.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-scalar-buff-active-effects.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
           "stepAction": "step"
         }
       ],
@@ -6121,28 +5276,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -6197,12 +5332,6 @@
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/scalar-buff-active-effects.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-scalar-buff-active-effects.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
           "stepAction": "step"
         }
       ],
@@ -6348,28 +5477,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -6409,10 +5518,8 @@
       "obligationTitle": "Battle Readied Spell Response hold, target-domain, release, resource, and Concentration procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -6448,10 +5555,8 @@
       "obligationTitle": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -6535,28 +5640,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -6685,28 +5770,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -6746,10 +5811,8 @@
       "obligationTitle": "Battle Readied Spell Response hold, target-domain, release, resource, and Concentration procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -6786,75 +5849,9 @@
       "parityWitnesses": [
         {
           "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
           "stepAction": "stepSpendAllSlots"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-          "stepAction": "step"
         },
         {
           "kind": "contract-test",
@@ -6863,6 +5860,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -6886,11 +5891,8 @@
       "obligationTitle": "Character Sheet Armor Class base formula selection from build, loadout, and class-feature facts",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "Armor Class base formula replay is a closed projection fixture over default unarmored AC, selected Barbarian and Monk Unarmored Defense Unit identity, light and medium armor Dexterity formulas, heavy fixed armor, and trained shield bonus. Selected formula identity is boundary evidence that a concrete class-feature or armor Unit chooses the right base formula; it is distinct from runtime Armor Class state, which remains the ArmorClassState/currentArmorClass projection owned by the shared armor-class semantic core and Character Sheet runtime. The input space is scalar formula selection over witnessed SRD loadout and selected-feature facts, so random branch interleavings are not the risk at this sheet projection boundary.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-sheet-runtime/src/armor-class-base-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-sheet-runtime/character-sheet-armor-class-base-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/armor-class-base-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -6900,10 +5902,6 @@
         {
           "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-class-base.qnt",
           "role": "semantic-core"
-        },
-        {
-          "ownerPath": "packages/character-sheet-runtime/character-sheet-armor-class-base-selected-identity.mbt.qnt",
-          "role": "mbt-fixture"
         },
         {
           "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-class-base-examples.qnt",
@@ -6923,75 +5921,9 @@
       "parityWitnesses": [
         {
           "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
           "stepAction": "stepSpendAllSlots"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-          "stepAction": "step"
         },
         {
           "kind": "contract-test",
@@ -7000,6 +5932,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7141,16 +6081,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes class-feature feat choices as selected CharacterBuild class-choice refs without owning selected feat behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7158,8 +6096,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -7168,16 +6106,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes class-feature option choices as selected CharacterBuild option, Unit ref, proficiency, cantrip, and Ability Check bonus facts without owning downstream option behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-cleric-druid-order-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7185,8 +6121,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-cleric-druid-order-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -7238,6 +6174,49 @@
         }
       ],
       "runtime": "character-sheet",
+      "tag": "obligation-evidence",
+      "unitId": "paladin_lay_on_hands"
+    },
+    {
+      "gaps": [],
+      "joinStatus": "covered",
+      "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+      "obligationStatus": "covered",
+      "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
+          "stepAction": "stepSpendAllSlots"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/barbarian-level7-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
+        }
+      ],
+      "parityWitnessScope": "rules-kernel-obligation",
+      "profileId": "unit-feature.touch-healing-pool",
+      "profileKind": "bonus-action",
+      "qntOwners": [
+        {
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt",
+          "role": "semantic-core"
+        }
+      ],
+      "runtime": "battle",
       "tag": "obligation-evidence",
       "unitId": "paladin_lay_on_hands"
     },
@@ -7306,16 +6285,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes Weapon Mastery weapon choices as selected CharacterBuild class-choice refs without owning selected mastery-property behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7323,8 +6300,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -7339,11 +6316,8 @@
       "obligationTitle": "Character Sheet Long Rest Weapon Mastery reselection replaces selected class-choice refs from Surface feature eligibility",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "DRP-T17 keeps Character Sheet Weapon Mastery reselection as a deterministic selected-identity replay, not a generative sheet-runtime MBT. The SRD fixture identities for Paladin, Ranger, and Rogue prove the package boundary can carry concrete selected Weapon Unit and feature Unit refs through initial choice projection and Long Rest reselection, while the reusable semantic core owns identity-free opaque-ref semantics: existing and requested choice count, duplicate rejection, eligible-ref admission, changed-choice derivation, Long Rest change limit, and accepted selected refs. The TS witness audits that every replayed selected and reselected weapon ref is admitted by the installed Surface Weapon Mastery profile and that the sheet stores only rewritten CharacterBuild selected class-choice refs, with no durable sheet-local Weapon Mastery roster or eligibility cache. Random branch interleavings are not the risk at this projection boundary.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-sheet-runtime/character-sheet-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7353,10 +6327,6 @@
         {
           "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt",
           "role": "semantic-core"
-        },
-        {
-          "ownerPath": "packages/character-sheet-runtime/character-sheet-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
         }
       ],
       "runtime": "character-sheet",
@@ -7371,10 +6341,8 @@
       "obligationTitle": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7458,28 +6426,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7608,28 +6556,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7669,10 +6597,8 @@
       "obligationTitle": "Battle Readied Spell Response hold, target-domain, release, resource, and Concentration procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7708,10 +6634,8 @@
       "obligationTitle": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7795,28 +6719,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7853,13 +6757,15 @@
       "joinStatus": "covered",
       "obligationId": "BATTLE.SPELL.HELD_LIGHT_EMITTER_LIFECYCLE",
       "obligationStatus": "covered",
-      "obligationTitle": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, hurl cleanup, duration cleanup, and table-presentation boundary",
+      "obligationTitle": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, persistence after hurl, duration cleanup, and table-presentation boundary",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-produce-flame-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-produce-flame.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7891,10 +6797,12 @@
       "obligationTitle": "Battle creature-type protection, Charmed/Frightened/possession prevention, and relevant-effect Saving Throw Advantage",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-creature-type-protection-and-charm-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/protection-from-evil-and-good-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-protection-from-evil-and-good.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7916,16 +6824,26 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/bard-expertise.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/ranger-expertise-level9.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/wizard-scholar.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7933,8 +6851,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -7943,16 +6861,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes class-feature feat choices as selected CharacterBuild class-choice refs without owning selected feat behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7960,8 +6876,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-feat-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -7970,16 +6886,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes class-feature option choices as selected CharacterBuild option, Unit ref, proficiency, cantrip, and Ability Check bonus facts without owning downstream option behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-cleric-druid-order-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -7987,8 +6901,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-cleric-druid-order-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/class-feature-option-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -7997,16 +6911,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes Weapon Mastery weapon choices as selected CharacterBuild class-choice refs without owning selected mastery-property behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -8014,8 +6926,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -8030,11 +6942,8 @@
       "obligationTitle": "Character Sheet Long Rest Weapon Mastery reselection replaces selected class-choice refs from Surface feature eligibility",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "DRP-T17 keeps Character Sheet Weapon Mastery reselection as a deterministic selected-identity replay, not a generative sheet-runtime MBT. The SRD fixture identities for Paladin, Ranger, and Rogue prove the package boundary can carry concrete selected Weapon Unit and feature Unit refs through initial choice projection and Long Rest reselection, while the reusable semantic core owns identity-free opaque-ref semantics: existing and requested choice count, duplicate rejection, eligible-ref admission, changed-choice derivation, Long Rest change limit, and accepted selected refs. The TS witness audits that every replayed selected and reselected weapon ref is admitted by the installed Surface Weapon Mastery profile and that the sheet stores only rewritten CharacterBuild selected class-choice refs, with no durable sheet-local Weapon Mastery roster or eligibility cache. Random branch interleavings are not the risk at this projection boundary.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-sheet-runtime/character-sheet-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -8044,10 +6953,6 @@
         {
           "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt",
           "role": "semantic-core"
-        },
-        {
-          "ownerPath": "packages/character-sheet-runtime/character-sheet-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
         }
       ],
       "runtime": "character-sheet",
@@ -8062,10 +6967,8 @@
       "obligationTitle": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -8149,28 +7052,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -8299,28 +7182,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -8360,10 +7223,8 @@
       "obligationTitle": "Battle Readied Spell Response hold, target-domain, release, resource, and Concentration procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -8399,10 +7260,8 @@
       "obligationTitle": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -8486,28 +7345,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -8636,28 +7475,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -8697,10 +7516,8 @@
       "obligationTitle": "Battle Readied Spell Response hold, target-domain, release, resource, and Concentration procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -8736,10 +7553,8 @@
       "obligationTitle": "Battle damage type choice and Resistance spell damage-reduction rolls feed by-type damage math and once-per-turn use state",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-roll-modifier-buff-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -8776,75 +7591,9 @@
       "parityWitnesses": [
         {
           "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
           "stepAction": "stepSpendAllSlots"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-          "stepAction": "step"
         },
         {
           "kind": "contract-test",
@@ -8853,6 +7602,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -8870,16 +7627,26 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/bard-expertise.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/ranger-expertise-level9.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/wizard-scholar.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -8887,8 +7654,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -8904,75 +7671,9 @@
       "parityWitnesses": [
         {
           "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
           "stepAction": "stepSpendAllSlots"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-          "stepAction": "step"
         },
         {
           "kind": "contract-test",
@@ -8981,6 +7682,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -9002,16 +7711,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes Weapon Mastery weapon choices as selected CharacterBuild class-choice refs without owning selected mastery-property behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -9019,8 +7726,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -9035,11 +7742,8 @@
       "obligationTitle": "Character Sheet Long Rest Weapon Mastery reselection replaces selected class-choice refs from Surface feature eligibility",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "DRP-T17 keeps Character Sheet Weapon Mastery reselection as a deterministic selected-identity replay, not a generative sheet-runtime MBT. The SRD fixture identities for Paladin, Ranger, and Rogue prove the package boundary can carry concrete selected Weapon Unit and feature Unit refs through initial choice projection and Long Rest reselection, while the reusable semantic core owns identity-free opaque-ref semantics: existing and requested choice count, duplicate rejection, eligible-ref admission, changed-choice derivation, Long Rest change limit, and accepted selected refs. The TS witness audits that every replayed selected and reselected weapon ref is admitted by the installed Surface Weapon Mastery profile and that the sheet stores only rewritten CharacterBuild selected class-choice refs, with no durable sheet-local Weapon Mastery roster or eligibility cache. Random branch interleavings are not the risk at this projection boundary.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-sheet-runtime/character-sheet-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-containers-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -9049,10 +7753,6 @@
         {
           "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-reselection.qnt",
           "role": "semantic-core"
-        },
-        {
-          "ownerPath": "packages/character-sheet-runtime/character-sheet-weapon-mastery-containers-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
         }
       ],
       "runtime": "character-sheet",
@@ -9067,10 +7767,8 @@
       "obligationTitle": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -9154,28 +7852,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -9304,28 +7982,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -9365,10 +8023,8 @@
       "obligationTitle": "Battle Readied Spell Response hold, target-domain, release, resource, and Concentration procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -9404,10 +8060,8 @@
       "obligationTitle": "Battle Sanctuary ward creation, direct-targeting interdiction, replacement target selection, area-effect exclusion, and target-action early end",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/sanctuary-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-sanctuary-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sanctuary-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -9615,12 +8269,6 @@
           "ownerPath": "packages/battle-runtime/src/scalar-buff-active-effects.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-scalar-buff-active-effects.mbt.qnt",
           "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -9731,10 +8379,8 @@
       "obligationTitle": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -9818,28 +8464,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -9968,28 +8594,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -10029,10 +8635,8 @@
       "obligationTitle": "Battle Readied Spell Response hold, target-domain, release, resource, and Concentration procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -10195,75 +8799,9 @@
       "parityWitnesses": [
         {
           "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
           "stepAction": "stepSpendAllSlots"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-          "stepAction": "step"
         },
         {
           "kind": "contract-test",
@@ -10272,6 +8810,14 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -10295,10 +8841,8 @@
       "obligationTitle": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -10382,28 +8926,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -10443,10 +8967,8 @@
       "obligationTitle": "Battle Spare the Dying target admission and zero-Hit-Point non-dead Stable lifecycle mutation",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/healing-stabilization-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/battle-runtime-healing-stabilization-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/healing-stabilization-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -10470,10 +8992,8 @@
       "obligationTitle": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -10557,28 +9077,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -10618,10 +9118,8 @@
       "obligationTitle": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -10705,28 +9203,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -10821,10 +9299,8 @@
       "obligationTitle": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -10908,28 +9384,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -11058,28 +9514,8 @@
       "obligationTitle": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-damage.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-restoration.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-          "stepAction": "step"
-        },
-        {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -11119,10 +9555,8 @@
       "obligationTitle": "Battle Readied Spell Response hold, target-domain, release, resource, and Concentration procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
-          "qntSpecPath": "packages/battle-runtime/rule-core-spell-readied-response.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -11152,16 +9586,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.ELDRITCH_INVOCATION.CHOICE_LIFECYCLE",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation Warlock Eldritch Invocation selection, level-gain count, prerequisite, repeatable choice, replacement, and duplicate-selection lifecycle without owning selected Eldritch Invocation runtime behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-creation-runtime/src/warlock-eldritch-invocations-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-warlock-eldritch-invocations-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/warlock-eldritch-invocations-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -11169,8 +9601,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-warlock-eldritch-invocations-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/eldritch-invocation-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -11179,16 +9611,14 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.SPELL_ACCESS.PACT_MAGIC_PROGRESSION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation Warlock Pact Magic Spell Access and Pact Slot progression from Surface class facts through build finalization and Warlock class-level gains",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-creation-runtime/src/warlock-eldritch-invocations-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-warlock-eldritch-invocations-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/warlock-eldritch-invocations-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -11196,8 +9626,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-warlock-eldritch-invocations-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/pact-magic-progression.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",
@@ -11212,7 +9642,7 @@
       "obligationTitle": "Character Sheet Spell Slot, created Spell Slot, Pact Slot, Arcane Recovery, and Magical Cunning transitions",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "DRP-T16 keeps Character Sheet Spell Slot/Pact Slot transitions as a deterministic replay. The replay is a closed fixture for typed slot-capacity validation, ordinary Spell Slot current expenditure, created Spell Slot delta state and Long Rest expiry, Pact Slot current expenditure, Short Rest Pact Slot recovery, Arcane Recovery ordinary Spell Slot refund and Pact Slot rejection, Long Rest ordinary/Pact Slot restoration, interrupted-rest no-benefit versus Short Rest benefit outcomes imported from the HP/rest owner, and Magical Cunning Pact Slot recovery. The reusable semantic core owns the slot-state facts, validation predicates, rest transition reducers, Arcane Recovery refund reducer, and Magical Cunning recovery count/reducer; the TS witness projects from Character Sheet state, Character Build slot pools, rest feature-use state, and package entrypoints instead of storing a parallel slot table or feature-resource model. Random action interleavings would duplicate those source facts rather than add coverage at this sheet state boundary.",
+          "deterministicReplayRationale": "DRP-T16 keeps Character Sheet Spell Slot/Pact Slot transitions as a deterministic replay. The replay is a closed fixture for typed slot-capacity validation, ordinary Spell Slot current expenditure, created Spell Slot delta state and Long Rest expiry, Pact Slot current expenditure, Short Rest Pact Slot recovery, Arcane Recovery ordinary Spell Slot refund and Pact Slot rejection, Long Rest ordinary/Pact Slot restoration, interrupted-rest no-benefit versus Short Rest benefit outcomes imported from the HP/rest owner, and Magical Cunning Pact Slot recovery. The reusable semantic core owns the slot-state facts, validation predicates, rest transition reducers, Arcane Recovery refund reducer, and Magical Cunning recovery count/reducer; steps 1 and 2 build no sheet, so the TS witness tests only the refusal and its message there; the other steps project from Character Sheet state, Character Build slot pools, rest feature-use state, and package entrypoints instead of storing a parallel slot table or feature-resource model. Random action interleavings would duplicate those source facts rather than add coverage at this sheet state boundary.",
           "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-sheet-runtime/src/spell-slots-pact-slots.mbt.test.ts",
           "qntSpecPath": "packages/character-sheet-runtime/character-sheet-spell-slots-pact-slots.mbt.qnt",
@@ -11244,7 +9674,7 @@
       "obligationTitle": "Character Sheet Spell Slot, created Spell Slot, Pact Slot, Arcane Recovery, and Magical Cunning transitions",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "DRP-T16 keeps Character Sheet Spell Slot/Pact Slot transitions as a deterministic replay. The replay is a closed fixture for typed slot-capacity validation, ordinary Spell Slot current expenditure, created Spell Slot delta state and Long Rest expiry, Pact Slot current expenditure, Short Rest Pact Slot recovery, Arcane Recovery ordinary Spell Slot refund and Pact Slot rejection, Long Rest ordinary/Pact Slot restoration, interrupted-rest no-benefit versus Short Rest benefit outcomes imported from the HP/rest owner, and Magical Cunning Pact Slot recovery. The reusable semantic core owns the slot-state facts, validation predicates, rest transition reducers, Arcane Recovery refund reducer, and Magical Cunning recovery count/reducer; the TS witness projects from Character Sheet state, Character Build slot pools, rest feature-use state, and package entrypoints instead of storing a parallel slot table or feature-resource model. Random action interleavings would duplicate those source facts rather than add coverage at this sheet state boundary.",
+          "deterministicReplayRationale": "DRP-T16 keeps Character Sheet Spell Slot/Pact Slot transitions as a deterministic replay. The replay is a closed fixture for typed slot-capacity validation, ordinary Spell Slot current expenditure, created Spell Slot delta state and Long Rest expiry, Pact Slot current expenditure, Short Rest Pact Slot recovery, Arcane Recovery ordinary Spell Slot refund and Pact Slot rejection, Long Rest ordinary/Pact Slot restoration, interrupted-rest no-benefit versus Short Rest benefit outcomes imported from the HP/rest owner, and Magical Cunning Pact Slot recovery. The reusable semantic core owns the slot-state facts, validation predicates, rest transition reducers, Arcane Recovery refund reducer, and Magical Cunning recovery count/reducer; steps 1 and 2 build no sheet, so the TS witness tests only the refusal and its message there; the other steps project from Character Sheet state, Character Build slot pools, rest feature-use state, and package entrypoints instead of storing a parallel slot table or feature-resource model. Random action interleavings would duplicate those source facts rather than add coverage at this sheet state boundary.",
           "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-sheet-runtime/src/spell-slots-pact-slots.mbt.test.ts",
           "qntSpecPath": "packages/character-sheet-runtime/character-sheet-spell-slots-pact-slots.mbt.qnt",
@@ -11276,11 +9706,8 @@
       "obligationTitle": "Character Sheet spellbook Ritual invocation projects from existing spellbook Spell Access and Ritual-tagged Spell Definitions",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "DRP-T18 keeps Character Sheet spellbook Ritual as a deterministic selected-identity replay. The selected Wizard Ritual Adept fixture covers the accepted spellbook case and the prepared-only rejection case, while concrete Wizard feature, spell, and source identity stay package-boundary evidence. The reusable semantic core owns the identity-free access facts and invocation projection constants: level-1+ Ritual-tagged Spell Definition, spellbook access path, spellbook Ritual Access feature present for that source, no Spell Slot cost, preparation not required, spellbook access, ten extra casting minutes, and reading from the spellbook. The replay also runs deterministic semantic-core branches for non-Ritual, non-leveled, and missing-feature rejection. The runtime projects the invocation from existing CharacterBuild spellbook Spell Access, the installed spellbook Ritual Access feature, and the Surface Spell Definition Ritual tag; it records no separate Ritual list and spends no Spell Slot, so random branch interleavings are not the risk at this projection boundary.",
-          "kind": "deterministic-qnt-replay",
-          "ownerPath": "packages/character-sheet-runtime/src/spellbook-ritual-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-sheet-runtime/character-sheet-spellbook-ritual-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/spellbook-ritual-selected-identity.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -11290,10 +9717,6 @@
         {
           "ownerPath": "packages/shared-algebras/proofs/rule-core/spellbook-ritual-access.qnt",
           "role": "semantic-core"
-        },
-        {
-          "ownerPath": "packages/character-sheet-runtime/character-sheet-spellbook-ritual-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
         }
       ],
       "runtime": "character-sheet",
@@ -11302,16 +9725,26 @@
     },
     {
       "gaps": [],
-      "joinStatus": "mapped-open",
+      "joinStatus": "covered",
       "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
       "obligationStatus": "covered",
       "obligationTitle": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
-          "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.mbt.test.ts",
-          "qntSpecPath": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt",
-          "stepAction": "step"
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/bard-expertise.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/ranger-expertise-level9.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/wizard-scholar.test.ts"
         }
       ],
       "parityWitnessScope": "rules-kernel-obligation",
@@ -11319,8 +9752,8 @@
       "profileKind": "character-creation",
       "qntOwners": [
         {
-          "ownerPath": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt",
-          "role": "selected-identity-trace"
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt",
+          "role": "semantic-core"
         }
       ],
       "runtime": "character-creation",

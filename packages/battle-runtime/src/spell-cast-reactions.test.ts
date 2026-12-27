@@ -18,7 +18,10 @@ import type {
   BattleRuntimeSession,
   BattleState,
 } from "./index.ts";
-import { castThroughReactions } from "./spell-cast-reactions.test-support.ts";
+import {
+  castThroughReactions,
+  nobodyReacts,
+} from "./spell-cast-reactions.test-support.ts";
 import {
   spellCasterId as defenderId,
   spellTargetId as attackerId,
@@ -97,6 +100,7 @@ test.each([
     session,
     subject: spellAct({ session, spellId }).subject,
     answer: answerFor(spellId, damageDice),
+    decide: nobodyReacts,
   });
 
   expect(cast).toEqual({ outcome: "settled", windows: [defenderId] });

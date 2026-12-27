@@ -1,0 +1,8 @@
+{
+  "about": "The same with Hold Monster. Here the engine says no.",
+  "roster": [
+    {"id": "wizard", "sheet": "caster-wizard", "init": 25, "with": {"spells": ["hold-monster"], "cantrips": []}},
+    {"id": "a", "sheet": "srd-ogre", "init": 5}
+  ],
+  "inputs": [["hold-monster a", "d20 20"]]
+}

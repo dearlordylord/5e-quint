@@ -1,5 +1,3 @@
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.metamagic-effective-level-extra-target
-// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.METAMAGIC_TWINNED_EFFECTIVE_LEVEL_EXTRA_TARGET
 // RAW trace:
 // - .references/srd-5.2.1/classes.md, "Twinned Spell":
 //   Twinned Spell costs 1 Sorcery Point and increases a spell's effective
@@ -19,7 +17,11 @@ import type { SelectedIdentityReplayWitness } from "./selected-identity-witness.
 export const sorcererMetamagicTwinnedSelectedIdentityReplay = {
   describeLabel: "Sorcerer Metamagic Twinned Spell selected identity replay",
   taskId: "L3META-07-TWINNED-SPELL-UPCAST-TARGETING",
-  initialProjection: {
+  initialProjection: projectBattleState(
+    twinnedSorcererMetamagicBattle(),
+    "init",
+  ),
+  expectedInitialProjection: {
     magicActionAvailable: true,
     bonusActionAvailable: true,
     sorceryPointsRemaining: 4,

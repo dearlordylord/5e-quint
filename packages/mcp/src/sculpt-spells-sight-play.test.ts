@@ -18,7 +18,6 @@ import { wizardLevelPathScenario } from "../../character-creation-runtime/src/wi
 import { cancelsAction } from "./cancelled-action.test-support.ts";
 import {
   attacksFrom,
-  declines,
   noting,
   rollsSpellDamage,
 } from "./damage-reaction-answers.test-support.ts";
@@ -216,7 +215,7 @@ describe.each(SURFACES)("an Evoker's battle on the %s surface", (surface) => {
       // The Skeleton's 14 hits AC 11; with Shield it misses.
       const hit = await table.act(
         ({ summary }) => summary.includes("with Shortsword"),
-        [attacksFrom(EVOKER, 5), missesThroughShield, declines],
+        [attacksFrom(EVOKER, 5), missesThroughShield],
       );
       expect(offeredCommands(hit)).toContain("castTriggeredReactionSpell");
       const shielded = await table.react(hit, "castTriggeredReactionSpell", []);

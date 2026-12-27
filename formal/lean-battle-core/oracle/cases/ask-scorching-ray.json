@@ -1,0 +1,38 @@
+{
+ "about": "Three rays, each with a target, an attack roll and damage of its own.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "scorching-ray"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 9,
+   "team": "foes"
+  },
+  {
+   "id": "giant",
+   "sheet": "srd-hill-giant",
+   "init": 8,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "scorching-ray ogre giant ogre",
+  "d20 20",
+  "dice 1 1 1 1",
+  "d20 19",
+  "dice 1 1",
+  "d20 1",
+  "end"
+ ]
+}

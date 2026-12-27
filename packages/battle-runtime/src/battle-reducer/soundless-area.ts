@@ -4,7 +4,7 @@
 // An area where no sound can be (Silence), and what it does to the creatures
 // entirely inside it: Immunity to Thunder damage, the Deafened condition, and no
 // casting with a Verbal component. The battle has no positions, so the area
-// records the creatures the table last reported inside it (ASSUMPTIONS.md A187).
+// records the creatures the table last reported inside it (ASSUMPTIONS.md A210).
 // RAW: .references/srd-5.2.1/spells.md, "Silence" ("Any creature or object
 // entirely inside the Sphere has Immunity to Thunder damage, and creatures have
 // the Deafened condition while entirely inside it. Casting a spell that includes

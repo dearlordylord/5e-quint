@@ -1,0 +1,9 @@
+{
+ "about": "The cloaker takes half of the damage, and the target the same amount.",
+ "roster": [
+  {"id": "cloaker", "sheet": "srd-cloaker", "init": 25, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party"},
+  {"id": "rogue", "sheet": "rogue5", "init": 10, "team": "party"}
+ ],
+ "inputs": [["attach fighter", "d20 15", "dice 3 3 3"], "end", "end", ["attack cloaker", "d20 18", "dice 5", "share"], "end", "attach rogue", ["tail rogue", "d20 2"], "end"]
+}

@@ -291,6 +291,31 @@ describe("casting a soundless area", () => {
     });
   });
 
+  test("refuses an area of another kind", () => {
+    const session = silenceBattle();
+    const { subject, fill } = silenceFill(session);
+    expect(
+      resolveBattleSubject({
+        state: session.state,
+        subject,
+        fills: [
+          {
+            kind: "spellAreaChoice",
+            holeId: fill.holeId,
+            value: {
+              kind: "unanchoredPointOriginSphereArea",
+              areaId: silenceAreaId,
+            },
+          },
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message: expect.stringContaining("The spell's area is a soundlessArea"),
+    });
+  });
+
   test("the fill round-trips", () => {
     const { fill } = silenceFill(silenceBattle(), {
       insideIds: [spellTargetId],

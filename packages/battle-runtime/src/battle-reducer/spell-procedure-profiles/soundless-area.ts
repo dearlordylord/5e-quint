@@ -337,15 +337,13 @@ function resolveSoundlessArea(
       spellAreaChoiceHole(input.invocation),
     ]);
   }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (areaChoice.kind !== "soundlessArea") {
     return invalidResult(
       state,
       "invalidFill",
-      "A soundless area casting names its area and the creatures inside it.",
+      "The spell's area is a soundlessArea: its areaId, and the insideIds of the creatures entirely inside it, the caster too if it is one.",
     );
   }
-  /* v8 ignore stop -- @preserve */
   const invalidReason = soundlessAreaChoiceInvalidReason(state, areaChoice);
   if (invalidReason !== undefined) {
     return invalidResult(state, "invalidFill", invalidReason);

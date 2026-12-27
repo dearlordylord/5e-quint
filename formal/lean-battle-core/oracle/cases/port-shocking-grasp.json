@@ -1,0 +1,32 @@
+{
+ "about": "No Opportunity Attacks until its next turn.",
+ "roster": [
+  {
+   "id": "w",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [],
+    "cantrips": [
+     "shocking-grasp"
+    ]
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "shocking-grasp ogre",
+   "d20 18",
+   "dice 3 3 3 3"
+  ],
+  "leave-reach ogre",
+  "end"
+ ]
+}

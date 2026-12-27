@@ -24,7 +24,6 @@ import {
   requireResolved,
   resolveBattleInterrupt,
   resolveBattleSubject,
-  retaliationDamageSourceFactForTest,
   startBattleRight,
   unitLibrary,
 } from "./battle-runtime.test-support.ts";
@@ -332,12 +331,6 @@ describe("battle runtime: a snapshot of alternative damage", () => {
     const damaged = rolledAttack({
       state,
       attackName: "Bites",
-      facts: [
-        retaliationDamageSourceFactForTest(state, {
-          reactorId: fighterId,
-          damageSourceId: goblinId,
-        }),
-      ],
       notation: "static",
     }).result;
     if (damaged.tag !== "needsHoles") throw new Error("Expected a Reaction.");

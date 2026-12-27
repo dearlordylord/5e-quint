@@ -1,0 +1,30 @@
+grant 0 sneak-attack
+grant 0 divine-smite
+grant 0 topple
+grant 2 shield
+grant 3 uncanny-dodge
+grant 3 legendary-resistance
+grant 1 fireball
+attack 2
+d20 13
+shield
+attack-again 2
+end
+end
+end
+fireball 2 3
+dice 20
+d20 9
+d20 3
+legendary-resistance
+end
+attack 3:ally-near
+d20 20
+uncanny-dodge
+sneak-attack
+topple
+d20 3
+decline
+divine-smite-undead
+dice 2 2 6
+end

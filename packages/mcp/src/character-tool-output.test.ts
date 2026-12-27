@@ -80,6 +80,11 @@ const normalCharacterSheetProjection = {
       expended: 0,
     },
   ],
+  passiveDefenses: {
+    damageResistances: ["fire"],
+    damageImmunities: [],
+    conditionImmunities: ["poisoned"],
+  },
 } as const satisfies Schema.Codec.Encoded<
   typeof CharacterSessionSheetProjectionSchema
 >;

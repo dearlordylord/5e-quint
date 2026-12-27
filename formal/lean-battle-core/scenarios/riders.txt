@@ -1,0 +1,41 @@
+grant 0 srd-weapon-greatsword
+grant 0 another-weapon
+grant 0 srd-weapon-shortsword/dex
+grant 0 another-weapon
+grant 0 srd-weapon-greataxe
+grant 0 srd-mastery-cleave
+grant 0 srd-mastery-vex
+grant 0 srd-mastery-graze
+grant 1 srd-ranger-hunters-prey/colossus-slayer
+grant 1 srd-hunters-mark
+grant 1 srd-ranger-superior-hunters-prey
+grant 2 srd-ogre
+grant 3 srd-ogre
+attack 2
+d20 15
+dice 4
+srd-mastery-cleave @3:near-mastery-cleave
+d20 18
+dice 4
+end
+end
+end
+srd-hunters-mark 2
+attack 2
+d20 15
+srd-ranger-hunters-prey
+dice 1 1 1
+srd-ranger-superior-hunters-prey @3:near-marked
+dice 6
+end
+attack 2 #2
+d20 15
+dice 1
+end
+end
+end
+end
+attack 2 #1
+d20 2 3
+srd-mastery-graze
+end

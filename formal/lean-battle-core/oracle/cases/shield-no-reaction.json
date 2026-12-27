@@ -1,0 +1,9 @@
+{
+  "about": "One Reaction per round.",
+  "roster": [
+    {"id": "goblin", "sheet": "goblin", "init": 25},
+    {"id": "skeleton", "sheet": "skeleton", "init": 22},
+    {"id": "wizard", "sheet": "wizard5", "init": 18}
+  ],
+  "inputs": ["attack wizard", "d20 12", "shield", "end", "attack wizard", "d20 15", "shield", "dice 2", "end"]
+}

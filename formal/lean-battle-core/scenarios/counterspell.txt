@@ -1,0 +1,37 @@
+grant 0 fireball
+grant 0 fireball
+grant 3 counterspell
+grant 2 counterspell
+grant 1 counterspell
+fireball 2 3
+decline
+counterspell
+d20 5
+attack 3
+end
+attack 1
+d20 2
+end
+end
+sacred-flame 3
+decline
+decline
+d20 5
+dice 2
+end
+fireball 2 3
+decline
+decline
+counterspell
+d20 4
+dice 8
+d20 20
+d20 20
+end
+end
+end
+sacred-flame 3
+counterspell
+d20 2
+second-wind
+end

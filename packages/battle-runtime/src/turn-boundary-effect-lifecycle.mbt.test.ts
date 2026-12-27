@@ -26,24 +26,24 @@ import {
 } from "./identity.ts";
 import { describe, expect, it } from "vitest";
 import { Result, Schema } from "effect";
-
 import {
   MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
+
+import {
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeReducerRoute,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
   quintField,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
   quintVariantValue,
-  run,
   stateCheck,
   type ReducerRouteEvent,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
@@ -257,14 +257,12 @@ const driverSchema = {
   doResolveTargetStartTurn: {},
   doDiscoverSourceNextTurn: {},
   doResolveSourceNextTurn: {},
-  step: {},
 } as const;
 
 const routeDriverSchema = {
   init: {},
   doResolveTargetStartTurn: {},
   doResolveSourceNextTurn: {},
-  step: {},
 } as const;
 
 const noOpenFrontier = {
@@ -493,7 +491,7 @@ describe("turn-boundary effect lifecycle MBT", () => {
   it(
     "compares turn-boundary public reducer route to copied qRoute",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-turn-boundary-effect-lifecycle.route.mbt.qnt",
@@ -501,9 +499,7 @@ describe("turn-boundary effect lifecycle MBT", () => {
         init: "init",
         step: "step",
         driver: createTurnBoundaryRouteReplayDriver(),
-        backend: "typescript",
-        nTraces: 1,
-        maxSteps: focusedMbtMaxSteps(2),
+        maxSteps: 2,
         stateCheck: turnBoundaryRouteStateCheck,
       });
     },
@@ -719,7 +715,7 @@ describe("turn-boundary effect lifecycle MBT", () => {
   it(
     "matches focused turn-boundary lifecycle traces against Quint",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-turn-boundary-effect-lifecycle.mbt.qnt",
@@ -727,9 +723,7 @@ describe("turn-boundary effect lifecycle MBT", () => {
         init: "init",
         step: "step",
         driver: createTurnBoundaryLifecycleDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(5),
+        maxSteps: 5,
         stateCheck: turnBoundaryLifecycleStateCheck,
       });
     },
@@ -759,7 +753,6 @@ function createTurnBoundaryLifecycleDriver() {
       doResolveSourceNextTurn: () => {
         state = resolveSourceNextTurn(state);
       },
-      step: () => {},
       getState: () => turnBoundaryLifecycleProjection(state),
     };
   });
@@ -783,7 +776,6 @@ function createTurnBoundaryRouteReplayDriver() {
       doResolveSourceNextTurn: () => {
         state = resolveSourceNextTurnRoute(state);
       },
-      step: () => {},
       getState: (): TurnBoundaryRouteProjection => ({
         surface: state.surface,
         route: state.route,

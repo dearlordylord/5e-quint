@@ -25,6 +25,7 @@ import type { SpellProcedureResolutionInput } from "./spell-procedure-profiles/r
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.metamagic-damage-type-substitution
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-slow-active-penalties
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE
+// KERNEL-COVERAGE: runtime-owner BATTLE.PROTOCOL.CONCENTRATION_BREAK_TEARDOWN
 // Save-gated spell resolution extracted from spells-resolve.ts.
 // Owns save-gated damage, condition, and attack-roll-advantage procedures.
 
@@ -1419,9 +1420,14 @@ export function resolveSaveGateDamageSpellAct(input: {
   }
   /* v8 ignore stop -- @preserve */
   if (input.invocation.targeting.kind === "singleCombatant") {
+    const targetHole = spellTargetHole(
+      input.input.state,
+      input.actorId,
+      input.invocation,
+    );
     if (input.fillSet.targetId === undefined) {
       return needsHolesResult(input.input.state, input.input.subject, [
-        spellTargetHole(input.input.state, input.actorId, input.invocation),
+        targetHole,
       ]);
     }
     const target = input.input.state.combatants.get(input.fillSet.targetId);
@@ -1450,7 +1456,20 @@ export function resolveSaveGateDamageSpellAct(input: {
       triggeringCombatantId: input.actorId,
       wardedCombatantId: target.combatantId,
       triggeringTargetEventId: ATTACK_TARGET_HOLE_ID,
+      targetChoices: spellTargetHole(
+        input.input.state,
+        input.actorId,
+        input.invocation,
+      ).choices,
       replacementTargetKind: "nonAttack",
+      ...optionalProperty(
+        "spellTargetSpatialFactRequest",
+        targetHole.spellTargetSpatialFactRequest,
+      ),
+      ...optionalProperty(
+        "damageTakenReactionRequests",
+        targetHole.damageTakenReactionRequests,
+      ),
       fills: input.input.fills,
     });
     if (interdictionCheck.tag === "needsHoles") {
@@ -1523,7 +1542,6 @@ export function resolveSaveGateDamageSpellAct(input: {
       /* v8 ignore stop -- @preserve */
       const rewrittenFills = fillsWithMovedTarget({
         fills: input.input.fills,
-        outcomeFill: interdictionCheck.outcomeFill,
         originalFill: originalTargetFill,
         movedFill: {
           ...originalTargetFill,
@@ -2427,6 +2445,7 @@ function settleSaveGateDamageCast(cast: {
   );
   const forcedMovement = resolveFailedSaveForcedReactionMovement({
     state: granted.state,
+    checkpointState: input.input.state,
     subject: input.input.subject,
     failedTargets: cast.failedTargets,
     invocation: input.invocation,
@@ -2665,7 +2684,7 @@ function resolveForcedReactionMovementWithoutRoute(
   movementHole: ReturnType<typeof readiedMovementHole>,
 ): BattleResolutionResult {
   if (canMove(movementHole) && input.movementFill === undefined) {
-    return needsHolesResult(input.state, input.subject, [
+    return needsHolesResult(input.checkpointState, input.subject, [
       { ...movementHole, acceptsNotTaken: true },
     ]);
   }
@@ -2692,6 +2711,11 @@ function resolveForcedReactionMovementWithoutRoute(
 
 function resolveFailedSaveForcedReactionMovement(input: {
   readonly state: BattleState;
+  /**
+   * The battle before the cast. The answer about the route resolves the cast
+   * again from its start, so this is what the question keeps, not the damage.
+   */
+  readonly checkpointState: BattleState;
   readonly subject:
     | ActionSpellBattleResolutionInput["subject"]
     | BonusActionSpellBattleResolutionInput["subject"];
@@ -2755,7 +2779,12 @@ function resolveFailedSaveForcedReactionMovement(input: {
   // The spell sends the target away from its caster, so a target Frightened of
   // the caster owes no fact about it.
   const casterId = input.subject.actorId;
-  const movementHole = readiedMovementHole(input.state, targetId, casterId);
+  const movementHole = readiedMovementHole(
+    input.state,
+    targetId,
+    input.battleObserverSenses,
+    casterId,
+  );
   if (input.movementFill?.kind !== "movement" || !canMove(movementHole)) {
     return resolveForcedReactionMovementWithoutRoute(
       input,
@@ -3400,6 +3429,7 @@ export function resolveCompelledNextTurnBehaviorSpellAct(input: {
     input.invocation,
     {
       metamagicSelections: metamagicSelections,
+      compelledBehaviorOption: chosen.option,
       targetSelection: spellFillSetTargetSelection(input.fillSet),
     },
   );
@@ -4084,23 +4114,20 @@ function validateProtectedCreatureOutcomes(input: {
   readonly allowedTargetIds: ReadonlySet<CombatantId>;
   readonly metamagicSelections: SaveMetamagicSelections;
 }): string | null {
-  const successesWithoutRoll = new Set(
+  const withoutRoll = new Set(
     input.outcomes
-      .filter((outcome) => outcome.succeeded && outcome.withoutRoll === true)
+      .filter((outcome) => outcome.withoutRoll === true)
       .map((outcome) => outcome.targetId),
   );
   // The choice came before the area: a creature outside it needed no
   // protection, and the cast goes on (ASSUMPTIONS A164).
-  const everyAffectedProtectedCreatureSucceeds = saveProtectedTargetIds(
-    input.metamagicSelections,
-  ).every(
+  const rolling = saveProtectedTargetIds(input.metamagicSelections).find(
     (targetId) =>
-      !input.allowedTargetIds.has(targetId) ||
-      successesWithoutRoll.has(targetId),
+      input.allowedTargetIds.has(targetId) && !withoutRoll.has(targetId),
   );
-  return everyAffectedProtectedCreatureSucceeds
+  return rolling === undefined
     ? null
-    : "Each protected creature the spell affects must succeed on the saving throw without rolling.";
+    : `The caster's Careful Spell or Sculpt Spells protects ${rolling}, which succeeds on the saving throw without rolling: give its outcome withoutRoll true.`;
 }
 
 function saveGatedDamageSpellCastTargetIds(

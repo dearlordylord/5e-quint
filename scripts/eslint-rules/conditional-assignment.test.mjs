@@ -1,23 +1,15 @@
+import { lintRuleWithOxlint } from "./oxlint-rule-test-support.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import parser from "@typescript-eslint/parser";
-import { Linter } from "eslint";
-import rule from "./conditional-assignment.mjs";
 
 const ruleId = "dnd/conditional-assignment";
 
 function lint(body) {
-  return new Linter().verify(
+  return lintRuleWithOxlint(
     `function example(flag: boolean, kind: number) {
   ${body}
 }`,
-    {
-      files: ["**/*.ts"],
-      languageOptions: { parser },
-      plugins: { dnd: { rules: { "conditional-assignment": rule } } },
-      rules: { [ruleId]: "error" },
-    },
-    { filename: "fixture.ts" },
+    "conditional-assignment",
   );
 }
 

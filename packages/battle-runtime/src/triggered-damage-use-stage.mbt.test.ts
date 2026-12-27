@@ -1,5 +1,10 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { NonNegativeInteger } from "@dnd/shared/types";
 import {
@@ -31,11 +36,8 @@ import {
   NO_REACTION_WINDOWS,
 } from "./battle-reducer/triggered-use-stage.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
   defineDriver,
-  run,
   stateCheck,
-  mbtSpecPath,
   booleanField,
   numberFromQuintInt,
   quintField,
@@ -189,23 +191,19 @@ describe("Triggered damage use stage canonical-core parity", () => {
     "compares actual order and decision frontiers for every bounded scenario",
     async () => {
       const visited = new Set<number>();
-      const driver = defineDriver(
-        { init: {}, doNext: {}, step: {} } as const,
-        () => {
-          let scenario = 0;
-          return {
-            init: () => {
-              scenario = 0;
-            },
-            doNext: () => {
-              scenario += 1;
-            },
-            step: () => {},
-            getState: () => projectRuntime(scenario),
-          };
-        },
-      );
-      await run({
+      const driver = defineDriver({ init: {}, doNext: {} } as const, () => {
+        let scenario = 0;
+        return {
+          init: () => {
+            scenario = 0;
+          },
+          doNext: () => {
+            scenario += 1;
+          },
+          getState: () => projectRuntime(scenario),
+        };
+      });
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-triggered-damage-use-stage.mbt.qnt",
@@ -213,10 +211,8 @@ describe("Triggered damage use stage canonical-core parity", () => {
         init: "init",
         step: "step",
         driver,
-        backend: "typescript",
-        seed: process.env["QUINT_SEED"] ?? "1",
-        nTraces: 1,
-        maxSteps: 14,
+        maxSteps: 13,
+        needsAllSteps: true,
         stateCheck: stateCheck(
           normalize,
           (spec: Projection, impl: Projection) => {

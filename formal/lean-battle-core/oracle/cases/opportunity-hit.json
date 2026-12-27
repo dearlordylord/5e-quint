@@ -1,0 +1,8 @@
+{
+  "about": "Leaving a reach lets the creature attack.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter1", "init": 20},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["leave-reach goblin", "opportunity-attack", "d20 15", "dice 3", "leave-reach goblin", "end"]
+}

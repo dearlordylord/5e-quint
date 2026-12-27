@@ -101,10 +101,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --strict-peer-dependencies
 
-      - name: Install Quint CLI
-        run: |
-          pnpm add --global @informalsystems/quint@0.31.0
-          pnpm exec quint --version
+      - name: Report the workspace Quint version
+        run: pnpm exec quint --version
 
       - name: Prepare the pinned Quint Rust evaluator
         if: matrix.lane == 'shared-algebras'

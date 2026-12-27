@@ -1,0 +1,73 @@
+{
+ "about": "Found by the fuzzer at seed 303, 346, 512, 984.",
+ "roster": [
+  {
+   "id": "bard",
+   "sheet": "caster-bard",
+   "with": {
+    "content": true,
+    "class": "bard",
+    "level": 3,
+    "abilities": [
+     10,
+     14,
+     14,
+     16,
+     16,
+     16
+    ],
+    "saves": [
+     "dex",
+     "cha"
+    ],
+    "ac": 12,
+    "speed": 30,
+    "maxHp": 24,
+    "features": [
+     "bardic-inspiration",
+     "cutting-words"
+    ],
+    "slots": [
+     4,
+     2
+    ],
+    "subclass": "bard_college_of_lore",
+    "weaponUse": "dex",
+    "without": [
+     "stunning-strike",
+     "divine-smite",
+     "deflect-attacks",
+     "uncanny-dodge",
+     "hellish-rebuke",
+     "cutting-words.damage",
+     "sneak-attack"
+    ],
+    "uses": {},
+    "spells": [],
+    "cantrips": [
+     "true-strike"
+    ]
+   },
+   "init": 25,
+   "team": "party"
+  },
+  {
+   "id": "ranger",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "true-strike/radiant ranger",
+   "d20 10",
+   "decline cutting-words",
+   "dice 1"
+  ]
+ ],
+ "known": {
+  "finding": "F76",
+  "says": "at input 1 \"true-strike/radiant ranger & d20 10 & decline cutting-words & dice 1\": TS [accepted] Lean [rejected: unexpected-input]"
+ }
+}

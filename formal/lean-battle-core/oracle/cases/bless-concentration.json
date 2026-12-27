@@ -1,0 +1,9 @@
+{
+  "about": "Damage asks for a Constitution save with the 1d4. Failure ends it on everybody.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "fighter", "sheet": "fighter1", "init": 16},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["bless cleric fighter", "end", "end", "attack cleric", "d20 15", "dice 2", "d20 5 +2", "end", "end"]
+}

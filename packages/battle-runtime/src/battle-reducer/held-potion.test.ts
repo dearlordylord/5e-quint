@@ -398,14 +398,6 @@ test("a Potion of Invisibility ends when the creature makes an attack roll", () 
     ),
     creature.combatantId,
     targetId,
-    undefined,
-    [
-      {
-        kind: "attackTargetCannotSeeAttacker",
-        attackerId: creature.combatantId,
-        targetId,
-      },
-    ],
   );
   const roll = requireHole(
     resolveBattleSubject({ state, subject, fills: [target] }),

@@ -426,7 +426,7 @@ function hitPointRestorationRouteOwner(
   if (fill === "rolledDice" && result.tag === "resolved") {
     return "battleHitPointAndZeroHpLifecycle";
   }
-  if (fill === "hitPointHealingDistribution") {
+  if (fill === "hitPointHealingDistribution" || fill === "healingPoolTouch") {
     return "battleHitPointAndZeroHpLifecycle";
   }
   return "battleHoleFrontier";
@@ -487,7 +487,9 @@ function isHitPointRestorationResolution(
     return true;
   }
   return (
-    subject.tag === "unitFeature" && fill.kind === "hitPointHealingDistribution"
+    subject.tag === "unitFeature" &&
+    (fill.kind === "hitPointHealingDistribution" ||
+      fill.kind === "healingPoolTouch")
   );
 }
 
@@ -505,7 +507,10 @@ function isHitPointRestorationDiscoverySubject(
   return (
     act.subject.tag === "unitFeature" &&
     act.initialHoles.some((hole) =>
-      battleReducerRouteHole(hole).includes("hitPointHealingDistribution"),
+      battleReducerRouteHole(hole).some(
+        (kind) =>
+          kind === "hitPointHealingDistribution" || kind === "healingPoolTouch",
+      ),
     )
   );
 }

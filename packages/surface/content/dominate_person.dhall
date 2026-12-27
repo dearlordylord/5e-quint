@@ -9,7 +9,9 @@
 --     allegiance (DM-agenda; no save-side advantage grammar yet).
 --     Authored save has no advantage granted; caller must impose if
 --     the table rules the fighting-you-or-allies predicate holds.
---   • Telepathic link / command channel is narrative — DM agenda.
+--   • Telepathic link / command channel is narrative — DM agenda. This
+--     includes commanding the target to take a Reaction, which costs the
+--     caster's own Reaction.
 
 let dominatePerson =
       { kind = "spell"
@@ -32,6 +34,13 @@ let dominatePerson =
               , upTo =
                   { unit = "minute"
                   , amount = 1
+                  -- SRD 5.2.1 spells.md:1974: slots 6/7/8+ last
+                  -- 10 minutes / 1 hour / 8 hours, expressed in minutes.
+                  , upcastTiers =
+                      [ { atSlot = 6, amount = 10 }
+                      , { atSlot = 7, amount = 60 }
+                      , { atSlot = 8, amount = 480 }
+                      ]
                   }
               }
           , phases =
@@ -46,6 +55,7 @@ let dominatePerson =
                             { mode = "one"
                             , targetKinds = [ "creature" ]
                             , typeFilter = [ "humanoid" ]
+                            , visibility = "caster_can_see"
                             }
                         }
                     }

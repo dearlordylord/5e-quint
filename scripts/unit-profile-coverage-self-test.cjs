@@ -99,7 +99,7 @@ const mindSpikeFixture = Object.freeze({
   sourceRecordPath: "packages/surface/content/mind_spike.json",
   selectedIdentityTaskId: "L13UG-A01-MIND-SPIKE-SELECTED-IDENTITY",
   selectedIdentityOwnerPath:
-    "packages/battle-runtime/src/mind-spike-selected-identity.mbt.test.ts",
+    "packages/battle-runtime/src/mind-spike-selected-identity.test.ts",
 });
 
 function writeFixtureJson(root, relativePath, value) {
@@ -1926,14 +1926,91 @@ function assertMiningAuditClassAccess(root) {
   }
 }
 
+/** A flow's scenario doesn't stand for a supported record of the scope. */
+function assertUnplayedRecordBlocks(inputs, scopeId) {
+  const unitId = "fixture_complete_unit";
+  const claim = { tag: "supported-profile", profileIds: [] };
+  for (const [status, expected] of [
+    ["owed", "blocked"],
+    ["played", "pass"],
+  ]) {
+    const gate = buildUltraGoldenGate({
+      ...inputs,
+      level13FullSupport: {
+        ...inputs.level13FullSupport,
+        groups: [{ status: "supported-profile", unitIds: [unitId] }],
+      },
+      unitMatrix: { units: [{ unitId, claim, tablePlays: { status } }] },
+    });
+    const layer = requireSelfTestLayer(
+      requireSelfTestScope(gate, scopeId),
+      "mcp-scenario-evidence",
+    );
+    if (layer.status !== expected) {
+      fail(
+        `Self-test failed: expected a record that is ${status} to leave the MCP layer ${expected}, got ${JSON.stringify(layer)}`,
+      );
+    }
+  }
+}
+
+// Every call that replays a spec counts, and an MBT file without one is an issue.
+function assertReplaySpecScan(tempDir, specPath) {
+  const root = path.join(tempDir, "replay-spec-scan");
+  const ownerPath = path.join(root, "src/scan.mbt.test.ts");
+  fs.mkdirSync(path.dirname(ownerPath), { recursive: true });
+  fs.copyFileSync(specPath, path.join(root, "fixture.mbt.qnt"));
+  const issuesFor = (call) => {
+    fs.writeFileSync(
+      ownerPath,
+      `// UNIT-IDENTITY-${"REPLAY"}: QMBT10 fixture_unit doReachableAction\n${call}\n`,
+    );
+    return validateOwnerClaims([], [], [], scanClaimFiles(root), []).filter(
+      (issue) => issue.includes("Quint step action set"),
+    );
+  };
+  for (const [call, issueCount] of [
+    [
+      'await run({ spec: mbtSpecPath(import.meta.dirname, "fixture.mbt.qnt"), step: "step" });',
+      0,
+    ],
+    [
+      'await runMbt({ spec: mbtSpecPath(import.meta.dirname, "fixture.mbt.qnt"), step: "step" });',
+      0,
+    ],
+    [
+      'await runMbt({ spec: path.resolve(import.meta.dirname, "../fixture.mbt.qnt"), step: "step" });',
+      0,
+    ],
+    ['await runMbt({ spec: SPEC, step: "step" });', 1],
+    [
+      '// await runMbt({ spec: mbtSpecPath(import.meta.dirname, "fixture.mbt.qnt"), step: "step" });',
+      1,
+    ],
+    [
+      '/* https://example.org */ const a = "/*"; await runMbt({ spec: mbtSpecPath(import.meta.dirname, "fixture.mbt.qnt"), step: "step" }); // */',
+      0,
+    ],
+  ]) {
+    const issues = issuesFor(call);
+    if (issues.length !== issueCount) {
+      fail(
+        `Self-test failed: expected ${issueCount} missing Quint step action set issues for ${call}, got ${JSON.stringify(issues)}`,
+      );
+    }
+  }
+}
+
 function runSelfTest(root) {
   require("./srd-unit-follow-up-plan.test.cjs").runSelfTest();
   require("./generated-markdown-snapshots.test.cjs").runSelfTest();
+  require("./table-plays.cjs").runSelfTest();
   const choiceClosureIssues =
     require("./level-lt4-choice-closure-check.cjs").runSelfTest();
   if (choiceClosureIssues.length > 0) {
     fail(`Choice closure self-test failed: ${choiceClosureIssues.join("; ")}`);
   }
+  require("./selected-identity-evidence-lane-self-test.cjs").runSelfTest();
   assertMiningSourceCompleteness(root);
   assertMiningAuditClassAccess(root);
   const levelTwoBands = characterLevelBands(2);
@@ -2725,7 +2802,7 @@ function runSelfTest(root) {
         ],
       },
     });
-    const completeLevel13Gate = buildUltraGoldenGate({
+    const completeLevel13Inputs = {
       level1FullSupport: completeLevelReport,
       level12FullSupport: completeLevelReport,
       level13FullSupport: completeLevel13Report,
@@ -2796,7 +2873,8 @@ function runSelfTest(root) {
       },
       selectedIdentityReplayEvidenceTag,
       unitMatrix: { units: [] },
-    });
+    };
+    const completeLevel13Gate = buildUltraGoldenGate(completeLevel13Inputs);
     const completeLevel13PassScope = requireSelfTestScope(
       completeLevel13Gate,
       completeLevel13ScopeId,
@@ -2828,6 +2906,7 @@ function runSelfTest(root) {
         );
       }
     }
+    assertUnplayedRecordBlocks(completeLevel13Inputs, completeLevel13ScopeId);
     const renderedCompleteLevel13Gate =
       renderUltraGoldenGate(completeLevel13Gate);
     for (const expectedRow of [
@@ -3013,6 +3092,7 @@ function runSelfTest(root) {
         `Self-test failed: expected matching deterministic replay action marker to pass, got ${JSON.stringify(issues)}`,
       );
     }
+    assertReplaySpecScan(tempDir, specPath);
     const splitReplayOwnerPath = path.join(
       tempDir,
       "packages/battle-runtime/src/split-selected-identity.test.ts",

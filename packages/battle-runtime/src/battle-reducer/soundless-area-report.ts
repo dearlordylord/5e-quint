@@ -2,7 +2,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SOUNDLESS_AREA
 //
 // The table reports which creatures are entirely inside a soundless area,
-// whenever that changes (ASSUMPTIONS.md A187).
+// whenever that changes (ASSUMPTIONS.md A210).
 // RAW: .references/srd-5.2.1/spells.md, "Silence" ("creatures have the Deafened
 // condition while entirely inside it").
 import type {

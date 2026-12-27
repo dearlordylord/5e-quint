@@ -92,6 +92,7 @@ import {
   castReactionSpell,
   castThroughReactions,
   reopenedCast,
+  nobodyReacts,
 } from "./spell-cast-reactions.test-support.ts";
 import {
   battleStateWithMagicResistanceForTest,
@@ -544,6 +545,7 @@ describe("a Shove answered through a battle saved at each step", () => {
             throw new Error(`Unexpected question: ${hole.kind}`);
           }),
         ),
+      decide: nobodyReacts,
     });
     const shoved = requireCombatant(finished.state, wizardId);
     expect(finished.outcome).toBe("settled");
@@ -905,14 +907,14 @@ describe("a failed save against Sanctuary", () => {
   /** The Scimitar, answered through its Reaction window, saved at each step. */
   function strike(
     decision: Pick<BattleD20TestOutcome, "failedSavingThrowSuccess">,
-    decide?: Parameters<typeof castThroughReactions>[0]["decide"],
+    decide: Parameters<typeof castThroughReactions>[0]["decide"],
   ) {
     let saves = 0;
     const finished = castThroughReactions({
       session: goblinTurn,
       subject,
       reopen: reopenedCast,
-      ...(decide === undefined ? {} : { decide }),
+      decide,
       answer: (asked) =>
         Match.value(asked).pipe(
           Match.discriminators("kind")({
@@ -942,7 +944,7 @@ describe("a failed save against Sanctuary", () => {
   }
 
   test("chosen to succeed, hits the warded creature and spends one use, also after a Reaction", () => {
-    expect(strike(succeed)).toEqual({
+    expect(strike(succeed, nobodyReacts)).toEqual({
       outcome: "settled",
       windows: [wizardId],
       // The roll, then the choice to succeed: not again after the Reaction.
@@ -963,7 +965,7 @@ describe("a failed save against Sanctuary", () => {
   });
 
   test("declined, moves the attack to the new target and spends none", () => {
-    expect(strike(decline)).toEqual({
+    expect(strike(decline, nobodyReacts)).toEqual({
       outcome: "settled",
       windows: [],
       saves: 2,
@@ -1045,6 +1047,7 @@ describe("a spell cast at a creature with Sanctuary", () => {
             throw new Error(`Unexpected question: ${hole.kind}`);
           }),
         ),
+      decide: nobodyReacts,
     });
     const { origin } = requireCombatant(finished.state, sorcererId);
     return {
@@ -1133,6 +1136,7 @@ describe("a spell cast at a creature with Sanctuary", () => {
             throw new Error(`Unexpected question: ${hole.kind}`);
           }),
         ),
+      decide: nobodyReacts,
     });
     expect(finished.outcome).toBe("settled");
     expect(asked).toEqual([false, true]);

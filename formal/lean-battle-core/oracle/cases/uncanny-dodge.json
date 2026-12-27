@@ -1,0 +1,47 @@
+{
+ "about": "Uncanny Dodge halves the whole damage of a hit, rounded down, for the Reaction.",
+ "roster": [
+  {
+   "id": "goblin",
+   "sheet": "goblin",
+   "init": 25
+  },
+  {
+   "id": "rogue",
+   "sheet": "rogue5",
+   "init": 18
+  },
+  {
+   "id": "bear",
+   "sheet": "brown_bear",
+   "init": 12
+  }
+ ],
+ "inputs": [
+  "attack rogue",
+  "d20 15",
+  "uncanny-dodge",
+  "dice 5",
+  "end",
+  "end",
+  "multiattack",
+  "bite-again rogue",
+  "d20 12",
+  "decline",
+  "dice 4",
+  "claw-again rogue",
+  "d20 2",
+  "end",
+  "attack rogue",
+  "d20 15",
+  "uncanny-dodge",
+  "dice 2",
+  "end",
+  "end",
+  "bite rogue",
+  "d20 14",
+  "uncanny-dodge",
+  "dice 1",
+  "end"
+ ]
+}

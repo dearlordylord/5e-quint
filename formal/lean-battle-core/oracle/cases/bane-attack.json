@@ -1,0 +1,8 @@
+{
+  "about": "A failed Charisma save, then -1d4 on attacks.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["bane goblin", "d20 5", "end", "attack cleric", "d20 10 -2", "end"]
+}

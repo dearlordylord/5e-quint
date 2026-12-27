@@ -19,22 +19,22 @@ import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { PHYSICAL_DAMAGE_TYPES } from "@dnd/shared/types";
 import { canSpendAction } from "@dnd/shared-algebras/action-economy-algebra";
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import {
   activeSelfTransformationModeEffect,
@@ -135,7 +135,6 @@ const driverSchema = {
   doReplaceChangeAppearance: {},
   doReplaceNaturalWeapons: {},
   doStutter: {},
-  step: {},
 } as const;
 
 function createSelfTransformationModeLifecycleDriver() {
@@ -175,7 +174,6 @@ function createSelfTransformationModeLifecycleDriver() {
         });
       },
       doStutter: () => {},
-      step: () => {},
       getState: () => selfTransformationProjection(state),
     };
   });
@@ -271,7 +269,7 @@ describe("Self-transformation mode lifecycle MBT parity", () => {
   it(
     "matches the focused self-transformation mode slice against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-self-transformation-mode-lifecycle.mbt.qnt",
@@ -279,9 +277,7 @@ describe("Self-transformation mode lifecycle MBT parity", () => {
         init: "init",
         step: "step",
         driver: createSelfTransformationModeLifecycleDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(6),
+        maxSteps: 6,
         stateCheck: selfTransformationStateCheck,
       });
     },

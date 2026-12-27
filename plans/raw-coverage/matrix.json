@@ -25520,8 +25520,8 @@
     "qntModeled": 23,
     "qntProved": 23,
     "runtimeMapped": 23,
-    "runtimeTested": 12,
-    "runtimeParityCovered": 19,
+    "runtimeTested": 16,
+    "runtimeParityCovered": 14,
     "outOfScopeSpans": 1725,
     "ambiguousSpans": 0,
     "rawReviewedSections": 2920
@@ -51867,16 +51867,16 @@
     },
     {
       "evidenceId": "QMBT4",
-      "coverageMetric": "runtime-parity",
-      "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+      "coverageMetric": "runtime-test",
+      "ownerPath": "packages/battle-runtime/src/rule-core-features.test.ts",
       "requirementIds": [
         "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
       ]
     },
     {
       "evidenceId": "QMBT5",
-      "coverageMetric": "runtime-parity",
-      "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
+      "coverageMetric": "runtime-test",
+      "ownerPath": "packages/battle-runtime/src/rule-core-spells.test.ts",
       "requirementIds": [
         "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
       ]
@@ -52003,8 +52003,8 @@
     },
     {
       "evidenceId": "SB-SPELL-INVOCATION-UNRESTRICTED-3",
-      "coverageMetric": "runtime-parity",
-      "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution.mbt.test.ts",
+      "coverageMetric": "runtime-test",
+      "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution-table.test.ts",
       "requirementIds": [
         "RAW-STAT-BLOCK-SPELL-INVOCATION-UNRESTRICTED-001"
       ]
@@ -52058,14 +52058,6 @@
       ]
     },
     {
-      "evidenceId": "SB-SPELLCASTING-LIMITED-GROUP-3",
-      "coverageMetric": "runtime-parity",
-      "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution.mbt.test.ts",
-      "requirementIds": [
-        "RAW-STAT-BLOCK-SPELLCASTING-LIMITED-GROUP-001"
-      ]
-    },
-    {
       "evidenceId": "SB-SPELLCASTING-AT-WILL-GROUP-1",
       "coverageMetric": "qnt-proof",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-at-will-spellcasting-group-examples.qnt",
@@ -52075,16 +52067,24 @@
     },
     {
       "evidenceId": "SB-SPELLCASTING-AT-WILL-GROUP-2",
-      "coverageMetric": "runtime-parity",
-      "ownerPath": "packages/battle-runtime/src/stat-block-at-will-spellcasting-group.mbt.test.ts",
+      "coverageMetric": "runtime-test",
+      "ownerPath": "packages/battle-runtime/src/stat-block-at-will-spellcasting-group.test.ts",
       "requirementIds": [
         "RAW-STAT-BLOCK-SPELLCASTING-AT-WILL-GROUP-001"
       ]
     },
     {
       "evidenceId": "SB-SPELLCASTING-AT-WILL-GROUP-3",
-      "coverageMetric": "runtime-parity",
-      "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution.mbt.test.ts",
+      "coverageMetric": "runtime-test",
+      "ownerPath": "packages/battle-runtime/src/stat-block-profiled-spell-execution-table.test.ts",
+      "requirementIds": [
+        "RAW-STAT-BLOCK-SPELLCASTING-AT-WILL-GROUP-001"
+      ]
+    },
+    {
+      "evidenceId": "SB-SPELLCASTING-AT-WILL-GROUP-4",
+      "coverageMetric": "runtime-test",
+      "ownerPath": "packages/battle-runtime/src/stat-block-spell-concentration.test.ts",
       "requirementIds": [
         "RAW-STAT-BLOCK-SPELLCASTING-AT-WILL-GROUP-001"
       ]
@@ -52123,8 +52123,8 @@
     },
     {
       "evidenceId": "SB-SPELLCASTING-CONCENTRATION-2",
-      "coverageMetric": "runtime-parity",
-      "ownerPath": "packages/battle-runtime/src/stat-block-spell-concentration.mbt.test.ts",
+      "coverageMetric": "runtime-test",
+      "ownerPath": "packages/battle-runtime/src/stat-block-spell-concentration.test.ts",
       "requirementIds": [
         "RAW-STAT-BLOCK-SPELLCASTING-CONCENTRATION-001"
       ]
@@ -75222,8 +75222,8 @@
       "qntModeled": true,
       "qntProved": true,
       "runtimeMapped": true,
-      "runtimeTested": false,
-      "runtimeParityCovered": true,
+      "runtimeTested": true,
+      "runtimeParityCovered": false,
       "evidenceClaims": [
         "QCORE9",
         "QMBT4"
@@ -80249,8 +80249,8 @@
       "qntModeled": true,
       "qntProved": true,
       "runtimeMapped": true,
-      "runtimeTested": false,
-      "runtimeParityCovered": true,
+      "runtimeTested": true,
+      "runtimeParityCovered": false,
       "evidenceClaims": [
         "QCORE10",
         "QMBT5"
@@ -81470,11 +81470,10 @@
       "qntProved": true,
       "runtimeMapped": true,
       "runtimeTested": true,
-      "runtimeParityCovered": true,
+      "runtimeParityCovered": false,
       "evidenceClaims": [
         "SB-SPELLCASTING-LIMITED-GROUP-1",
-        "SB-SPELLCASTING-LIMITED-GROUP-2",
-        "SB-SPELLCASTING-LIMITED-GROUP-3"
+        "SB-SPELLCASTING-LIMITED-GROUP-2"
       ],
       "trackerClaims": []
     },
@@ -81515,12 +81514,13 @@
       "qntModeled": true,
       "qntProved": true,
       "runtimeMapped": true,
-      "runtimeTested": false,
-      "runtimeParityCovered": true,
+      "runtimeTested": true,
+      "runtimeParityCovered": false,
       "evidenceClaims": [
         "SB-SPELLCASTING-AT-WILL-GROUP-1",
         "SB-SPELLCASTING-AT-WILL-GROUP-2",
-        "SB-SPELLCASTING-AT-WILL-GROUP-3"
+        "SB-SPELLCASTING-AT-WILL-GROUP-3",
+        "SB-SPELLCASTING-AT-WILL-GROUP-4"
       ],
       "trackerClaims": []
     },
@@ -81651,8 +81651,8 @@
       "qntModeled": true,
       "qntProved": true,
       "runtimeMapped": true,
-      "runtimeTested": false,
-      "runtimeParityCovered": true,
+      "runtimeTested": true,
+      "runtimeParityCovered": false,
       "evidenceClaims": [
         "SB-SPELLCASTING-CONCENTRATION-1",
         "SB-SPELLCASTING-CONCENTRATION-2"

@@ -1,0 +1,9 @@
+{
+ "about": "Whoever halts neither moves nor acts in its next turn. In the turn after that it does.",
+ "roster": [
+  {"id": "wizard", "sheet": "caster-cleric", "init": 25, "team": "party", "with": {"spells": ["command"], "cantrips": []}},
+  {"id": "ogre", "sheet": "srd-ogre", "init": 15, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 5, "team": "party"}
+ ],
+ "inputs": [["command/halt ogre", "d20 1"], "end", ["greatclub fighter"], "end", "end", "end", ["greatclub fighter", "d20 20"], "dice 1 1 1 1", "end"]
+}

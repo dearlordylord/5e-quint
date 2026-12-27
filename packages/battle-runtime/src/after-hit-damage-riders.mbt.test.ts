@@ -9,19 +9,20 @@ import { characterBattleResourceInitFromAdmissionInput } from "./character-battl
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-after-hit-damage spell.invocation-after-hit-restraint-turn-start-damage spell.invocation-after-hit-timed-damage-save spell.invocation-after-hit-damage-illumination
 
 import { describe, expect, it } from "vitest";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 import type { BattleActiveEffect } from "./battle-state-execution.ts";
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeReducerRoute,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
   mbtPickSchemas,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintRecordField,
@@ -32,7 +33,6 @@ import {
   reducerRouteResolveBattleSubject,
   reducerRouteResolveBattleSubjectWithoutFill,
   reducerRouteStartBattle,
-  run,
   stateCheck,
   type ReducerRouteEvent,
   type ReducerRouteFill,
@@ -308,10 +308,9 @@ const afterHitRouteDriverSchema = {
   doRouteIlluminationConcentration: {},
   doRouteIlluminationConcentrationBreak: {},
   doRouteIlluminationEffectCleanup: {},
-  step: {},
 } as const;
 type AfterHitRouteAction = keyof typeof afterHitRouteDriverSchema;
-type AfterHitRouteStepAction = Exclude<AfterHitRouteAction, "init" | "step">;
+type AfterHitRouteStepAction = Exclude<AfterHitRouteAction, "init">;
 
 const AFTER_HIT_ROUTE_STEP_ACTIONS = [
   "doRouteInterruptDecision",
@@ -989,7 +988,6 @@ function createAfterHitSpellsRouteDriver() {
         transition("doRouteIlluminationConcentrationBreak"),
       doRouteIlluminationEffectCleanup: () =>
         transition("doRouteIlluminationEffectCleanup"),
-      step: () => {},
       getState: () => state,
     };
   });
@@ -1090,7 +1088,6 @@ const afterHitDriverSchema = {
   doStartSearingSmite: {},
   doStartShiningSmite: {},
   doFinish: {},
-  step: {},
 } as const;
 type AfterHitDriverAction = keyof typeof afterHitDriverSchema;
 
@@ -1120,9 +1117,7 @@ function createAfterHitSpellsDriver(
       nextState: () => AfterHitRuntimeState,
     ): void => {
       state = nextState();
-      if (action !== "step") {
-        options.actionLog?.push(action);
-      }
+      options.actionLog?.push(action);
     };
     return {
       init: () => {
@@ -1277,7 +1272,6 @@ function createAfterHitSpellsDriver(
           lastResult: "resolved",
         }));
       },
-      step: () => {},
       getState: () => afterHitProjection(state),
     };
   });
@@ -1293,7 +1287,7 @@ describe("After-hit damage riders MBT parity", () => {
     "matches after-hit activation, spend, timed payloads, escape checks, and cleanup",
     async () => {
       const actionLog: string[] = [];
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-after-hit-damage-riders.mbt.qnt",
@@ -1301,9 +1295,8 @@ describe("After-hit damage riders MBT parity", () => {
         init: "init",
         step: "step",
         driver: createAfterHitSpellsDriver({ actionLog }),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(60),
+        maxSteps: 45,
+        needsAllSteps: true,
         stateCheck: afterHitStateCheck,
       });
       for (const action of REQUIRED_AFTER_HIT_ACTIONS) {
@@ -1316,7 +1309,7 @@ describe("After-hit damage riders MBT parity", () => {
   it(
     "routes after-hit rider owner surfaces without a whole-battle accumulator",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-after-hit-damage-riders.route.mbt.qnt",
@@ -1324,9 +1317,8 @@ describe("After-hit damage riders MBT parity", () => {
         init: "init",
         step: "step",
         driver: createAfterHitSpellsRouteDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(AFTER_HIT_ROUTE_STEP_ACTIONS.length),
+        maxSteps: AFTER_HIT_ROUTE_STEP_ACTIONS.length,
+        needsAllSteps: true,
         stateCheck: afterHitRouteStateCheck,
       });
     },

@@ -1,0 +1,19 @@
+ok awaiting=command round=1 actor=0 creatures=12/0/alive,10/0/alive,10/0/alive,68/0/alive
+ok awaiting=attack-roll:0>3 round=1 actor=0 creatures=12/0/alive,10/0/alive,10/0/alive,68/0/alive
+ok awaiting=reaction:srd-fighter-tactical-master/slow-push:0 round=1 actor=0 creatures=12/0/alive,10/0/alive,10/0/alive,68/0/alive
+ok awaiting=damage-roll:3:1d4 round=1 actor=0 creatures=12/0/alive,10/0/alive,10/0/alive,68/0/alive
+ok awaiting=command round=1 actor=0 creatures=12/0/alive,10/0/alive,10/0/alive,63/0/alive
+ok awaiting=command round=1 actor=3 creatures=12/0/alive,10/0/alive,10/0/alive,63/0/alive
+ok awaiting=attack-roll:3>0 round=1 actor=3 creatures=12/0/alive,10/0/alive,10/0/alive,63/0/alive
+ok awaiting=damage-roll:0:2d8 round=1 actor=3 creatures=12/0/alive,10/0/alive,10/0/alive,63/0/alive
+ok awaiting=command round=1 actor=3 creatures=0/0/dying,10/0/alive,10/0/alive,63/0/alive
+ok awaiting=command round=1 actor=2 creatures=0/0/dying,10/0/alive,10/0/alive,63/0/alive
+ok awaiting=command round=1 actor=1 creatures=0/0/dying,10/0/alive,10/0/alive,63/0/alive
+ok awaiting=death-save:0 round=2 actor=0 creatures=0/0/dying,10/0/alive,10/0/alive,63/0/alive
+rejected unexpected-input
+ok awaiting=command round=2 actor=3 creatures=0/0/dying:1:0,10/0/alive,10/0/alive,63/0/alive
+rejected unexpected-input
+rejected unexpected-input
+rejected unexpected-input
+ok awaiting=command round=2 actor=2 creatures=0/0/dying:1:0,10/0/alive,10/0/alive,63/0/alive
+ok awaiting=attack-roll:2>0:advantage round=2 actor=2 creatures=0/0/dying:1:0,10/0/alive,10/0/alive,63/0/alive

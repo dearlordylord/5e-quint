@@ -2,7 +2,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.FIND_FAMILIAR_COMPANION_LIFECYCLE
 import { spendActivationResource } from "@dnd/shared-algebras/action-economy-algebra";
 import type { MovementFeet } from "@dnd/shared/types";
-import type { CreatureSense } from "@dnd/surface/surface/types";
+import type { BattleStatBlockRuntimeSense } from "./stat-block-execution-state.ts";
 import { Match, Result } from "effect";
 
 import type {
@@ -19,7 +19,6 @@ import { combatantCanTakeReactions } from "./battle-reducer/creature-state-execu
 import { spellInvocationIsSpellcasting } from "./battle-reducer/spell-turn-resources.ts";
 import { characterSpellProcedure } from "./character-execution-queries.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
-import { optionalProperty } from "./optional-property.ts";
 import { spawnedCompanionEntryForOwner } from "./spawned-companion-state.ts";
 import { allocateBattleEffectExecutionRefForCreature } from "./effect-execution-ref.ts";
 import type {
@@ -399,6 +398,36 @@ function spendSpawnedCompanionReaction(input: {
   };
 }
 
+type SpawnedCompanionTouchSpellTargetFact = Extract<
+  BattleTargetSpatialFact,
+  { readonly kind: "spawnedCompanionTouchSpellTarget" }
+>;
+
+/**
+ * An attack asks for the caster's distance and sight too; the target's cover
+ * is the one from the familiar.
+ */
+function spellTargetFactsOfDelivery(
+  facts: readonly BattleTargetSpatialFact[],
+  delivery: SpawnedCompanionTouchSpellTargetFact,
+): readonly BattleTargetSpatialFact[] {
+  const casterFact = facts.find((fact) => fact.kind === "spellTarget");
+  return [
+    ...facts.filter(
+      (fact) =>
+        fact !== casterFact && fact.kind !== "spawnedCompanionTouchSpellTarget",
+    ),
+    {
+      ...casterFact,
+      kind: "spellTarget",
+      casterId: delivery.ownerId,
+      targetId: delivery.targetId,
+      sourceProcedureRef: delivery.sourceProcedureRef,
+      cover: delivery.cover ?? "none",
+    },
+  ];
+}
+
 function spawnedCompanionTouchDeliveryFills(input: {
   readonly fills: BattleResolutionInput["fills"];
   readonly ownerId: CombatantId;
@@ -443,12 +472,7 @@ function spawnedCompanionTouchDeliveryFills(input: {
     /* v8 ignore stop -- @preserve */
     const facts = fill.spatialFacts ?? [];
     const deliveryFact = facts.find(
-      (
-        fact,
-      ): fact is Extract<
-        BattleTargetSpatialFact,
-        { readonly kind: "spawnedCompanionTouchSpellTarget" }
-      > =>
+      (fact): fact is SpawnedCompanionTouchSpellTargetFact =>
         spawnedCompanionTouchSpellTargetFactMatches({
           fact,
           ownerId: input.ownerId,
@@ -464,18 +488,7 @@ function spawnedCompanionTouchDeliveryFills(input: {
     deliveryTargetFactSeen = true;
     fills.push({
       ...fill,
-      spatialFacts: [
-        ...facts.filter(
-          (fact) => fact.kind !== "spawnedCompanionTouchSpellTarget",
-        ),
-        {
-          kind: "spellTarget",
-          casterId: input.ownerId,
-          targetId: fill.value,
-          sourceProcedureRef: input.sourceProcedureRef,
-          ...optionalProperty("cover", deliveryFact.cover),
-        },
-      ],
+      spatialFacts: spellTargetFactsOfDelivery(facts, deliveryFact),
     });
   }
   if (targetChoiceCount === 0) {
@@ -509,7 +522,7 @@ function spawnedCompanionTouchSpellTargetFactMatches(input: {
 function spawnedCompanionSharedSensesEffect(input: {
   readonly casterId: CombatantId;
   readonly familiarId: CombatantId;
-  readonly familiarSenses: readonly CreatureSense[];
+  readonly familiarSenses: readonly BattleStatBlockRuntimeSense[];
   readonly effectRef: BattleEffectExecutionRef;
 }): CompanionSharedSensesEffect {
   return {

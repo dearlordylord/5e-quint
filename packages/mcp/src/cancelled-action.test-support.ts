@@ -26,7 +26,7 @@ const CancellationSchema = Schema.Struct({
 export async function cancelsAction(table: Table): Promise<void> {
   const { operation, chatGptBattleOperations } = Schema.decodeUnknownSync(
     CancellationSchema,
-  )(await table.accepted("read_battle_state", {}));
+  )((await table.call("read_battle_state", {})).json);
   const cancellation =
     operation.result.actionCancellation ??
     chatGptBattleOperations?.cancellation;
