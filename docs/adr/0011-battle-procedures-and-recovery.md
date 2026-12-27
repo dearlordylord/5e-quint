@@ -41,9 +41,56 @@ Minor Elementals doesn't count. Core collects the contributions for this hit,
 applies the combined damage once and returns the orb's dice to the caller.
 Neither spell needs direct access to the target's HP.
 
+The shared hit procedure asks which effects apply before rolling damage.
+An effect may need a choice at that point. For example, the caster chooses
+the damage type for Conjure Minor Elementals on each eligible hit. The
+orb keeps its original damage type across hits. Runtime has no
+rule about the order of these choices.
+
 A procedure keeps settled choices and rolls in local variables. It reads
 changeable facts when the rules require them. After Shield resolves, the
 attack compares its original roll with the target's current Armor Class.
+
+### Who sees a cost before the call returns?
+
+Once a spell spends a slot, nested calls must see that expenditure.
+In the [self-hit trial](../design/battle-execution/README.md#when-does-a-spell-slot-become-unavailable),
+waiting for the outer call to return allowed a Wizard to spend a second
+slot on Shield. The casting procedure decides when a cost takes effect.
+Runtime keeps that change visible to the rest of the attempt and decides
+whether the attempt can update the game.
+
+Separate the cost of attempting a spell from the cost of completing it.
+In the [Counterspell trial](../design/battle-execution/README.md#what-does-counterspell-interrupt),
+a failed save cost the caster an Action or Reaction but left the slot
+available. The same casting procedure handled an interruption of the
+original spell and an interruption of Shield. Recording an attack roll
+also remained separate from applying effects that require a confirmed hit.
+
+### Which calls reach the interpreter?
+
+For the first implementation, only a request for table input needs to
+suspend execution. A procedure can delegate to another with `yield*`.
+The child can ask its own questions before returning a game result.
+Reading current AC and spending a Reaction can be ordinary calls bound
+to the relevant creature. Keep the mutable world private to the operations
+that own it.
+
+Prefer returning a decision to handing a child permission to change the
+world. If the first hit alone can heal, a child can decide whether to heal
+from that hit. The caller knows the damage dealt and applies the healing.
+A cast-wide healing allowance alone would still let the second hit heal.
+
+### Alternative considered — typed commands
+
+The [Core trials](../design/battle-execution/README.md#alternative-considered--typed-commands-for-reads-and-changes)
+also tried sending reads and writes through the interpreter. A shared
+handler could observe the input and result of each operation. Even a
+local AC read then required a command and a return through the driver.
+Both designs could show exactly when a caster spent a Reaction but
+kept a spell slot.
+We would add a new kind of request if an operation needs handling across
+procedures that its domain owner cannot provide.
 
 ## What any recovery method must preserve
 
@@ -67,6 +114,31 @@ The procedure that needs input yields a typed execution request. Runtime
 derives the question the table sees (the Hole) from that request. It keeps
 any answer (fill) supplied in advance out of reach until the procedure asks
 for it and Runtime accepts it. A rejected fill leaves the same question open.
+
+Runtime binds each request to the particular call and its immutable
+starting state. Two casts in one battle can have the same participants,
+rolls and next question. Those facts cannot identify which cast may use
+the answer. Check the call, branch and request before validating the
+value. If a save belongs to a different call, fail restoration without
+replacing the current game. If an answer belongs to a different call,
+keep the current question open.
+
+A procedure can ask for a set of independent facts together. For example,
+two creatures may each owe a save. The table can answer either first.
+Runtime retains which answer belongs to which request. A rejected second
+answer leaves the first intact. Resume the procedure when all required
+answers arrive. If one result determines whether to ask the next question,
+use two successive calls.
+
+A pending question can keep its identity while another answer advances
+the transaction. Check the current revision separately. If two attempts
+restore the same revision, at most one may advance it. The other must
+observe the current state before trying again.
+
+Within one attempt, use the result of a successful check directly.
+For example, if advancing a ritual returns the updated character sheet,
+the procedure uses that sheet without advancing the ritual a second
+time. The prepared result stays local to this attempt.
 
 For replay, Runtime would keep the initial transaction snapshot and an
 ordered record of accepted operations. The record must identify the chosen
@@ -116,10 +188,15 @@ expected outcomes. Only one implementation can ask the table or commit
 changes for a given call. Switch at the procedure boundary and remove
 the replaced path.
 
-Runtime owns the transaction across old and new calls.
-An unfinished old procedure keeps its
-existing checkpoint. When it returns, the caller needs its result and the
-world it left behind. How to reconstruct the caller without applying the
+Runtime owns the transaction across old and new calls. Assign one owner
+before a procedure starts. When a [test caller](../design/battle-execution/README.md#who-still-owns-the-spell)
+took over an old damage question, the hit and payment succeeded but the
+old pending action prevented End Turn. Include the next legal action in
+each comparison.
+
+An unfinished old procedure keeps its existing checkpoint. When it
+returns, the caller needs its result and the world it left behind.
+How to reconstruct the caller without applying the
 nested changes twice is the first open implementation question. Test both
 call directions and a second crossing while the outer call waits. Stop if
 two paths can commit the same consequence.
@@ -144,9 +221,10 @@ families. If replay costs too much, test another recovery method against
 the same procedures before expanding the migration.
 
 The [Battle Execution Design Rationale (BEDR)][bedr] records the worked
-examples, alternatives and experiments behind this proposal. Its replay
-experiment compared fresh executions in one process. Recovery through MCP
-and calls between old and new procedures still need product tests.
+examples, alternatives and experiments behind this proposal. The [Orb trial](../design/battle-execution/README.md#when-does-a-spell-slot-become-unavailable)
+recovered one unfinished cast in a second Node process. Recovery through
+MCP, exclusive publication after restart and calls between old and new
+procedures still need product tests.
 
 [operations]: https://github.com/dearlordylord/5e-quint/blob/cca073788/packages/battle-runtime/src/battle-runtime-transaction.ts#L397-L414
 [touch-test]: https://github.com/dearlordylord/5e-quint/blob/825b369ca/packages/battle-runtime/src/battle-runtime-readied-attack-transaction.test.ts#L1324-L1487

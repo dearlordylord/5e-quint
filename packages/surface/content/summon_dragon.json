@@ -7,6 +7,7 @@
     },
     "components": {
       "m": "an object with the image of a dragon engraved on it worth 500+ GP",
+      "materialCostGp": 500,
       "s": true,
       "v": true
     },

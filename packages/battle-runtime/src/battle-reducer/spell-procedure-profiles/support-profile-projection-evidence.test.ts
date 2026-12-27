@@ -16,6 +16,7 @@ import {
   spellActivationPhasePath,
   spellDurationEndingPath,
   spellDurationValuePath,
+  spellMaterialComponentPath,
   spellOngoingAttachmentPath,
   spellOngoingOperationEffectPath,
   spellOngoingOperationPath,
@@ -112,6 +113,7 @@ describe("Support profile projection evidence", () => {
         spellOngoingAttachmentPath(),
         spellOngoingOperationPath(PositiveInteger(1)),
         spellOngoingOperationEffectPath(PositiveInteger(1)),
+        spellMaterialComponentPath("cost"),
       ],
     ],
     [

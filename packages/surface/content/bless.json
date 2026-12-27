@@ -27,6 +27,7 @@
     },
     "components": {
       "m": "a Holy Symbol worth 5+ GP",
+      "materialCostGp": 5,
       "s": true,
       "v": true
     },
