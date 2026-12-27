@@ -1,25 +1,16 @@
+import { lintRuleWithOxlint } from "./oxlint-rule-test-support.mjs";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { ESLint, Linter } from "eslint";
-import parser from "@typescript-eslint/parser";
-import rule, {
+import { ESLint } from "eslint";
+import {
   dependencyPolicyIssues,
   workspaceManifests,
 } from "./workspace-import-direction.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 function lint(code, file = "packages/battle-runtime/src/index.ts") {
-  return new Linter({ cwd: root }).verify(
-    code,
-    {
-      files: ["**/*.ts"],
-      languageOptions: { parser, parserOptions: { tsconfigRootDir: root } },
-      plugins: { dnd: { rules: { direction: rule } } },
-      rules: { "dnd/direction": "error" },
-    },
-    { filename: root + file },
-  );
+  return lintRuleWithOxlint(code, "workspace-import-direction", file);
 }
 
 for (const code of [

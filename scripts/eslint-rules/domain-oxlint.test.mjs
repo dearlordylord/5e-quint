@@ -96,3 +96,63 @@ for (const [rule, invalid, valid] of fixtures) {
     }
   });
 }
+
+test("actual Oxlint unused filtering keeps untyped and ordinary unused Unicode bindings", async () => {
+  const { API } = await import("@typescript/native/sync");
+  const { typedDiscardExemptions } =
+    await import("./explicit-call-results-native.mjs");
+  const { filterTypedDiscardDiagnostics } =
+    await import("./typed-discard-exemptions.mjs");
+  const directory = mkdtempSync(join(tmpdir(), "dnd-unused-"));
+  const filename = join(directory, "fixture.ts");
+  const code =
+    'const текст="😀"; declare function value():number; const _счёт:number=value(), _ignored=value(); const ordinary=value();';
+  writeFileSync(filename, code);
+  const api = new API();
+  try {
+    const config = join(directory, "oxlint.json");
+    writeFileSync(
+      config,
+      JSON.stringify({
+        categories: { correctness: "off" },
+        jsPlugins: [
+          {
+            name: "dnd",
+            specifier: resolve(root, "scripts/eslint-rules/domain-oxlint.mjs"),
+          },
+        ],
+        rules: {
+          "dnd/typed-discards": "error",
+          "no-unused-vars": ["error", { varsIgnorePattern: "^$" }],
+        },
+      }),
+    );
+    const result = spawnSync(
+      process.env.OXLINT_BINARY ?? "oxlint",
+      ["-c", config, "--format", "json", filename],
+      { cwd: directory, encoding: "utf8" },
+    );
+    assert.equal(result.status, 1, result.stderr);
+    const raw = JSON.parse(result.stdout).diagnostics;
+    const program = api.createProgram([filename], { types: [] });
+    try {
+      const exemptions = typedDiscardExemptions(
+        program.getSourceFile(filename),
+      ).map((item) => ({ ...item, filename: "fixture.ts" }));
+      const filtered = filterTypedDiscardDiagnostics(raw, exemptions);
+      assert.equal(raw.length - filtered.length, 1);
+      assert.ok(filtered.some((item) => item.code === "dnd(typed-discards)"));
+      const unused = filtered.filter(
+        (item) => item.code === "eslint(no-unused-vars)",
+      );
+      assert.equal(unused.length, 3);
+      assert.ok(unused.some((item) => item.message.includes("_ignored")));
+      assert.ok(unused.some((item) => item.message.includes("ordinary")));
+    } finally {
+      program.dispose();
+    }
+  } finally {
+    api.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
