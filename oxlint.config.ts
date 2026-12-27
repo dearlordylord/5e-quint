@@ -233,7 +233,7 @@ export default defineConfig({
       },
     },
     {
-      files: ["packages/{mcp,surface}/src/**/*.ts"],
+      files: ["packages/mcp/src/**/*.ts"],
       rules: {
         "max-lines": [
           "error",
