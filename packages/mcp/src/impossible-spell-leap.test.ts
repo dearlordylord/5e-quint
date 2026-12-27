@@ -173,12 +173,11 @@ describe.each(SURFACES)(
 
           const rebuked = await table.act(castsSpell("Chromatic Orb"), [
             ...orbHits(WARLOCK, reportsAsAsked),
-            leapsToNobody,
           ]);
           const done = await table.react(
             rebuked,
             "castTriggeredReactionSpell",
-            [failsSave(CASTER), rollsSpellDamage(2, 2, 2, 2)],
+            [failsSave(CASTER), rollsSpellDamage(2, 2, 2, 2), leapsToNobody],
           );
           expect(hitPointsOf(done, CASTER)).toBe(
             (hitPointsOf(rebuked, CASTER) ?? 0) - 8,

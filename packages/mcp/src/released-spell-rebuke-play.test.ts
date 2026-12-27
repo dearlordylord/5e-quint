@@ -19,6 +19,7 @@ import {
   castsAt,
   failsSave,
   hits,
+  inTurn,
   leapsTo,
   reportsAsAsked,
   reportsAsUnseen,
@@ -147,6 +148,7 @@ type Spell = {
   readonly name: string;
   readonly caster: CharacterWishes;
   readonly release: readonly Answer[];
+  readonly afterReaction?: readonly Answer[];
 };
 
 const SPELLS: readonly Spell[] = [
@@ -159,12 +161,12 @@ const SPELLS: readonly Spell[] = [
     name: "Chromatic Orb",
     caster: SORCERER,
     release: [
-      leapsTo(OGRE, 10),
       atWarlock,
       hits,
       dealsDamageOfType("fire"),
       rollsSpellDamage(1, 1, 1),
     ],
+    afterReaction: [leapsTo(OGRE, 10), hits, rollsSpellDamage(1, 1, 1)],
   },
   {
     name: "Fire Bolt",
@@ -253,15 +255,21 @@ describe.each(SURFACES)(
           const after = spell.rebukes
             ? await table.react(window, REBUKE, [
                 failsSave(CASTER),
-                rollsSpellDamage(5, 5),
+                inTurn(rollsSpellDamage(5, 5)),
+                ...(spell.afterReaction ?? []),
                 rollsOnes,
               ])
-            : await table.passesOnce(window, [rollsOnes]);
-          // 10 Fire damage drops the caster, whose release has ended.
+            : await table.passesOnce(window, [
+                ...(spell.afterReaction ?? []),
+                rollsOnes,
+              ]);
+          // The caster drops from 10 Fire damage; its released spell still finishes.
           expect(Number(hitPointsOf(after, CASTER))).toBe(
             spell.rebukes ? 0 : casterHp,
           );
           expect(Number(hitPointsOf(after, WARLOCK))).toBe(warlockHp - 6);
+          if (spell.name === "Chromatic Orb")
+            expect(hitPointsOf(after, OGRE)).toBe(68 - 3);
           // The release has ended: the caster holds no spell.
           expect(await concentrates(table, CASTER)).toBe(false);
           await table.goesOn();
