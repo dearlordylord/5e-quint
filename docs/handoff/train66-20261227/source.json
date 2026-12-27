@@ -1,0 +1,37 @@
+{
+  "base": "f70ae778f4e7f7a107e9dcd3e88f905a7191f64f",
+  "head": "95bb32ebcdfbdb653939a1f1ccfad4a6581bb9b9",
+  "tree": "fc8a9441319b24e17aab8400fc85ceb8c2c95bfc",
+  "changedPaths": [
+    {
+      "artifact": "docs/agents/verification.md",
+      "bytes": 12202,
+      "sha256": "788d902a83b024c52cff595cd90568eb34aa406a6a69c7fd3f81c5d31f94589d",
+      "gitBlob": "11d421294079a136ce31c4728e4eb626f32ee972"
+    },
+    {
+      "artifact": "package.json",
+      "bytes": 17981,
+      "sha256": "c4f890a1ccdfd3fd3d097d5993e4f7c5aeb9ebec9320fd675f3ab8c298cdbd8c",
+      "gitBlob": "86f7af68885357cb721b95cab8886a86d395e251"
+    },
+    {
+      "artifact": "scripts/affected-typecheck.mjs",
+      "bytes": 6754,
+      "sha256": "5b34aa2acc5812df1807965a17237b3248fe8d7b286b910e553f730fd4276eba",
+      "gitBlob": "ec4dc1e9cf64bf096818529f32d8b61c7dd9af47"
+    },
+    {
+      "artifact": "scripts/affected-typecheck.test.mjs",
+      "bytes": 12735,
+      "sha256": "e006eb7db5499d0c2541c6cf73594d0c745d859055b668771bfc96bbcbd4b531",
+      "gitBlob": "ad735bcf9fe2956084dd225a32c77ea110ea67d9"
+    },
+    {
+      "artifact": "scripts/plan-verification.mjs",
+      "bytes": 478,
+      "sha256": "178f26374c1c26d4665ab108ccbc90ee80d6f84a9945703993b51aae2e1a0d65",
+      "gitBlob": "4d3336426c685f2fa56d90c1fc6fdcb61e938e62"
+    }
+  ]
+}

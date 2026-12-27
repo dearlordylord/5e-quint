@@ -1,0 +1,14 @@
+{
+  "role": "producer execution; not integrated-head lint proof",
+  "exit": 0,
+  "tests": 15,
+  "pass": 15,
+  "selection": "payload.output[2].text JSON output field",
+  "originalToolResultSHA256": "b0687df5365f3294775421254e456d69183e057bf81d698113d1edaf026cb453",
+  "selectedStdoutSHA256": "48c7698c2e253f73478f322af22036e608296f35bba52b365369a15f0563806e",
+  "reproduceFromRepositoryRoot": [
+    "node",
+    "--test",
+    "scripts/affected-typecheck.test.mjs"
+  ]
+}

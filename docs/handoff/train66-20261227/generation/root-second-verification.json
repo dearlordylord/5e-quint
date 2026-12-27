@@ -1,0 +1,13 @@
+{
+  "head": "95bb32ebcdfbdb653939a1f1ccfad4a6581bb9b9",
+  "tree": "fc8a9441319b24e17aab8400fc85ceb8c2c95bfc",
+  "secondPublicExit": 0,
+  "secondControllerExit": 0,
+  "allFourSourceBodyMapsEqual": true,
+  "sourceFiles": 11338,
+  "secondBodyCopiesVerified": 22676,
+  "reports": 32,
+  "allImmutableGuardsEqual": true,
+  "secondArchiveSHA256": "95afc79d3a17e32de63bd20d395e9db552874f370a7687283e908af4c44f4d2d",
+  "elapsedSeconds": 588.5701036453247
+}

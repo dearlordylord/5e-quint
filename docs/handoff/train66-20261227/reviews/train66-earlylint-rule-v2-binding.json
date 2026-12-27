@@ -1,0 +1,22 @@
+{
+  "files": [
+    {
+      "artifact": "scripts/affected-typecheck.mjs",
+      "sha256": "5b34aa2acc5812df1807965a17237b3248fe8d7b286b910e553f730fd4276eba"
+    },
+    {
+      "artifact": "scripts/affected-typecheck.test.mjs",
+      "sha256": "e006eb7db5499d0c2541c6cf73594d0c745d859055b668771bfc96bbcbd4b531"
+    },
+    {
+      "artifact": "docs/agents/verification.md",
+      "sha256": "788d902a83b024c52cff595cd90568eb34aa406a6a69c7fd3f81c5d31f94589d"
+    }
+  ],
+  "deltaPatchSHA": "0dcab814897147739f290bf2097d19cdf43287d32bedd829ef2d87a3d4eb0125",
+  "producerRawSHA": "b0687df5365f3294775421254e456d69183e057bf81d698113d1edaf026cb453",
+  "previousReportSHA": "f3f315971e8456ebe4fbfae7fb2670c007a5cff46b167d3c53d9b4997422ef27",
+  "reportSHA": "2e2191d1f338404d18b29829f0743d746fd4d348e29b56344c8921a9d0e43c58",
+  "authoredNone": true,
+  "executed": false
+}

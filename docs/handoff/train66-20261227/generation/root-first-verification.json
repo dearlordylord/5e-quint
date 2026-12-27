@@ -1,0 +1,12 @@
+{
+  "public14Exit": 0,
+  "controllerExit": 78,
+  "changedPaths": [],
+  "retainedReportBodies": 32,
+  "fullSourceBodiesVerified": 22676,
+  "head": "95bb32ebcdfbdb653939a1f1ccfad4a6581bb9b9",
+  "tree": "fc8a9441319b24e17aab8400fc85ceb8c2c95bfc",
+  "allBeforeAfterMapsEqual": true,
+  "firstArchiveSHA256": "8ab07752295da9dd1dd5ee94d4c39ce594fba2e464e9fb23d4c9ff6bf902159e",
+  "elapsedSeconds": 597.7085556983948
+}

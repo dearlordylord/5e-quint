@@ -1,0 +1,41 @@
+{
+  "verdict": "ACCEPT bounded SOURCE CODE only",
+  "parent": "069e19747762eb1c058822778e1a9431dee37806",
+  "files": [
+    {
+      "artifact": "package.json",
+      "sha256": "c4f890a1ccdfd3fd3d097d5993e4f7c5aeb9ebec9320fd675f3ab8c298cdbd8c"
+    },
+    {
+      "artifact": "scripts/affected-typecheck.mjs",
+      "sha256": "69a0e6d21353d0abe9f851b4669d3816da1a10242791589d4b99e1daf6f5ef64"
+    },
+    {
+      "artifact": "scripts/affected-typecheck.test.mjs",
+      "sha256": "7093e6aebc29090213a06f4848be16993222fc79f20388d893e6c0897882e1b2"
+    },
+    {
+      "artifact": "docs/agents/verification.md",
+      "sha256": "975e4fa246c7b000c8e06c528f8eacd4017f3ac3eae67cff480787c46bf864a8"
+    },
+    {
+      "artifact": "scripts/plan-verification.mjs",
+      "sha256": "178f26374c1c26d4665ab108ccbc90ee80d6f84a9945703993b51aae2e1a0d65"
+    }
+  ],
+  "artifactSha256": "3a53f62675864ac45b14011ae05df8fa2e9533b914b1ffc7c0b5d6a09f193c5c",
+  "producerHistoricalBase": "d427a7dcfd2c23de9c20b77455067793bdb929e3",
+  "testsExecutedByReviewer": false,
+  "authorship": "None of the five product paths",
+  "readCoverage": [
+    "CONTRIBUTING.md",
+    "complete five changed bodies/deltas",
+    "parent affected-typecheck.mjs",
+    "scripts/workspace-projects.mjs",
+    "verification-receipts.mjs import/top-level boundary"
+  ],
+  "limitations": [
+    "No test/compiler/CI/remote execution",
+    "Planner is not qualification and cannot discover all data consumers"
+  ]
+}

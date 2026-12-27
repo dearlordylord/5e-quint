@@ -1,0 +1,28 @@
+{
+  "sourceHead": "95bb32ebcdfbdb653939a1f1ccfad4a6581bb9b9",
+  "sourceReview": "bounded CODE and RULE ACCEPT; original finding and V2 resolution retained",
+  "producerNodeTests": {
+    "passed": 15,
+    "role": "producer evidence"
+  },
+  "integratedOwning": {
+    "rootOxlint": 0,
+    "publicPlan": 0,
+    "complexity": 0,
+    "controller": 0,
+    "finalGuard": 0
+  },
+  "canonicalGenerationPair": {
+    "firstPublicExit": 0,
+    "firstControllerExit": 78,
+    "secondPublicExit": 0,
+    "secondControllerExit": 0,
+    "sourcePaths": 11338,
+    "changedPaths": 0,
+    "retainedMatchingReports": 32
+  },
+  "canonicalCI": "PENDING",
+  "landing": "PENDING",
+  "mergeReady": false,
+  "pullRequest": "1706; base f70ae778f4e7f7a107e9dcd3e88f905a7191f64f; five source paths"
+}

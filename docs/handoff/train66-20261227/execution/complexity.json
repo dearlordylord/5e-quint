@@ -1,0 +1,7 @@
+{
+  "argv": ["pnpm", "check:complexity"],
+  "cwd": "[isolated checkout]",
+  "exit": 0,
+  "elapsedSeconds": 17.885468244552612,
+  "startedEpoch": 1798400593.9484196
+}

@@ -1,0 +1,606 @@
+diff --git a/docs/agents/verification.md b/docs/agents/verification.md
+index 125e7c92ed..11d4212940 100644
+--- a/docs/agents/verification.md
++++ b/docs/agents/verification.md
+@@ -5,6 +5,34 @@ Use the owning pnpm scripts for the changed boundary. `pnpm typecheck:affected
+ separate scripts and resource locks. A changed rules obligation needs its owning
+ semantic witness, not only an import or coverage receipt.
+ 
++Before choosing focused checks, run `pnpm --silent plan:verification --base REVISION`,
++where REVISION is the base before the proposed changes, including on a clean
++integration branch. This reads the same package dependency graph as the affected
++typecheck. The JSON names changed files, owning packages and downstream consumers,
++then lists early `lints`, public typechecks and full-package test commands. Run
++the planned type-aware lint and types before tests and expensive generation or
++API qualification. Package types do not cover the lint policy: a value used only
++as a type can typecheck and still fail `dnd/type-only-unused`. A passing test does
++not establish that its fixture typechecks. Each command records the owning package
++directory. Execute checks through the normal resource locks and isolated runner.
++A lint row’s `argv` uses the public entrypoint, which acquires its own broad lock.
++When a runner already owns that lock, select `underBroadArgv` instead; never wrap
++the public lint entrypoint in a second broad lock. The lint still applies the
++repository’s type-aware and semantic policy, even when file paths are selected.
++Changes to shared lint rules, including their JSON policy inputs, select full root
++lint rather than limiting lint to the changed policy file.
++Early checks with old generated inputs are diagnostic. After regeneration,
++qualify the inputs that changed; an unchanged test file alone cannot carry the
++earlier result.
++
++An input outside the current package inventory selects the whole workspace;
++`unownedPaths` explains why. Packages without a test script are named with
++`hasTests: false`. The plan executes no checks and is not a passing receipt.
++It does not select other root-script checks, proof/model lanes, MCP play or semantic
++mutation witnesses, and package dependencies cannot reveal every data consumer.
++Review those boundaries explicitly rather than treating the plan as complete
++qualification or replacing full-package tests with a few matching filenames.
++
+ `pnpm typecheck` checks the Node packages as one program, defined by
+ [tsconfig.workspace.json](../../tsconfig.workspace.json), so shared sources are
+ checked once. A package outside that file is checked alone. Each package's own
+diff --git a/package.json b/package.json
+index 19b5078896..86f7af6888 100644
+--- a/package.json
++++ b/package.json
+@@ -115,6 +115,7 @@
+     "check:verification-workflow": "node --test scripts/verification-workflow.test.mjs scripts/linux-verification/runner.test.mjs",
+     "check:verification-platform": "node scripts/linux-verification/integration.mjs",
+     "check:affected-typecheck": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh node scripts/affected-typecheck.integration.mjs",
++    "plan:verification": "node scripts/plan-verification.mjs",
+     "typecheck:affected": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh node scripts/affected-typecheck.mjs",
+     "typecheck": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm run typecheck:turbo",
+     "typecheck:turbo": "scripts/assert-resource-lock.sh broad && node scripts/typecheck-workspace.mjs",
+diff --git a/scripts/affected-typecheck.mjs b/scripts/affected-typecheck.mjs
+index a856b80aed..ec4dc1e9cf 100644
+--- a/scripts/affected-typecheck.mjs
++++ b/scripts/affected-typecheck.mjs
+@@ -1,5 +1,5 @@
+ import assert from "node:assert/strict";
+-import { readFileSync } from "node:fs";
++import { existsSync, readFileSync } from "node:fs";
+ import { relative, resolve } from "node:path";
+ import { spawnSync } from "node:child_process";
+ import { pathToFileURL } from "node:url";
+@@ -8,8 +8,8 @@ import { workspaceProjectPaths } from "./workspace-projects.mjs";
+ 
+ const ROOT = resolve(import.meta.dirname, "..");
+ 
+-function capture(command, args) {
+-  const result = spawnSync(command, args, { cwd: ROOT, encoding: "utf8" });
++function capture(command, args, root = ROOT) {
++  const result = spawnSync(command, args, { cwd: root, encoding: "utf8" });
+   assert.equal(result.status, 0, result.stderr || `${command} failed`);
+   return result.stdout;
+ }
+@@ -37,30 +37,14 @@ export function typecheckExitCode(result, inputsStable) {
+   return result.status === 0 && inputsStable ? 0 : 1;
+ }
+ 
+-function main() {
+-  const lock = spawnSync("bash", ["scripts/assert-resource-lock.sh", "broad"], {
+-    cwd: ROOT,
+-    stdio: "inherit",
+-  });
+-  assert.equal(
+-    lock.status,
+-    0,
+-    "Use the public pnpm typecheck:affected command",
+-  );
+-  const args = process.argv.slice(2);
+-  assert(
+-    args.length === 0 || (args.length === 2 && args[0] === "--base"),
+-    "Usage: pnpm typecheck:affected [--base <revision>]",
+-  );
+-  const base = capture("git", [
+-    "rev-parse",
+-    "--verify",
+-    "--end-of-options",
+-    `${args[1] ?? "HEAD"}^{commit}`,
+-  ]).trim();
+-  const fingerprint = verificationInputs(ROOT);
+-  const packages = workspaceProjectPaths(ROOT)
+-    .filter((path) => path !== ROOT)
++export function affectedWorkspace(root, revision) {
++  const base = capture(
++    "git",
++    ["rev-parse", "--verify", "--end-of-options", `${revision}^{commit}`],
++    root,
++  ).trim();
++  const packages = workspaceProjectPaths(root)
++    .filter((path) => path !== root)
+     .map((path) => {
+       const manifest = JSON.parse(
+         readFileSync(resolve(path, "package.json"), "utf8"),
+@@ -72,7 +56,8 @@ function main() {
+       );
+       return {
+         name: manifest.name,
+-        directory: relative(ROOT, path),
++        directory: relative(root, path),
++        hasTests: typeof manifest.scripts?.test === "string",
+         dependencies: Object.keys({
+           ...manifest.dependencies,
+           ...manifest.devDependencies,
+@@ -84,24 +69,115 @@ function main() {
+   const paths = [
+     ...new Set(
+       [
+-        ...capture("git", [
+-          "diff",
+-          "--no-renames",
+-          "--name-only",
+-          "-z",
+-          base,
+-          "--",
+-        ]).split("\0"),
+-        ...capture("git", [
+-          "ls-files",
+-          "--others",
+-          "--exclude-standard",
+-          "-z",
+-        ]).split("\0"),
++        ...capture(
++          "git",
++          ["diff", "--no-renames", "--name-only", "-z", base, "--"],
++          root,
++        ).split("\0"),
++        ...capture(
++          "git",
++          ["ls-files", "--others", "--exclude-standard", "-z"],
++          root,
++        ).split("\0"),
+       ].filter(Boolean),
+     ),
+   ];
+   const affected = affectedPackages(packages, paths);
++  return {
++    base,
++    revision: capture("git", ["rev-parse", "HEAD"], root).trim(),
++    paths,
++    lintPaths: paths.filter(
++      (path) =>
++        /\.(?:[cm]?[jt]sx?)$/u.test(path) &&
++        !/\.gen\./u.test(path) &&
++        existsSync(resolve(root, path)),
++    ),
++    packages,
++    affected,
++  };
++}
++
++export function verificationPlan({
++  base,
++  revision,
++  paths,
++  lintPaths,
++  packages,
++  affected,
++}) {
++  const owner = (path) =>
++    packages.find((pkg) => path.startsWith(`${pkg.directory}/`));
++  const unownedPaths = paths.filter((path) => owner(path) === undefined);
++  const sharedLintInputs =
++    paths.some((path) =>
++      /(?:^|\/)package\.json$|(?:^|\/)tsconfig[^/]*\.json$|^pnpm-(?:lock|workspace)\.yaml$|^oxlint\.|^scripts\/eslint-rules\//u.test(
++        path,
++      ),
++    ) || unownedPaths.some((path) => /\.(?:[cm]?[jt]sx?)$/u.test(path));
++  const command = (pkg, script) => ({
++    package: pkg.name,
++    cwd: pkg.directory,
++    argv: ["pnpm", "--filter", pkg.name, "run", script],
++  });
++  return {
++    kind: "plan",
++    base,
++    revision,
++    changedPaths: paths,
++    unownedPaths,
++    packages: affected.map((pkg) => ({
++      name: pkg.name,
++      directory: pkg.directory,
++      reason: paths.some((path) => owner(path)?.name === pkg.name)
++        ? "changed-package"
++        : unownedPaths.length > 0
++          ? "workspace-fallback"
++          : "downstream-consumer",
++      hasTests: pkg.hasTests,
++    })),
++    typechecks: affected.map((pkg) => command(pkg, "typecheck")),
++    lints:
++      sharedLintInputs || lintPaths.length > 0
++        ? [
++            {
++              cwd: ".",
++              underBroadArgv: [
++                "node",
++                "scripts/run-oxlint.mjs",
++                ...(sharedLintInputs ? [] : lintPaths),
++              ],
++              argv: [
++                "pnpm",
++                "lint:oxlint",
++                ...(sharedLintInputs ? [] : lintPaths),
++              ],
++            },
++          ]
++        : [],
++    tests: affected
++      .filter((pkg) => pkg.hasTests)
++      .map((pkg) => command(pkg, "test")),
++  };
++}
++
++function main() {
++  const args = process.argv.slice(2);
++  assert(
++    args.length === 0 || (args.length === 2 && args[0] === "--base"),
++    "Usage: pnpm typecheck:affected [--base <revision>]",
++  );
++  const lock = spawnSync("bash", ["scripts/assert-resource-lock.sh", "broad"], {
++    cwd: ROOT,
++    stdio: "inherit",
++  });
++  assert.equal(
++    lock.status,
++    0,
++    "Use the public pnpm typecheck:affected command",
++  );
++  const fingerprint = verificationInputs(ROOT);
++  const { base, affected } = affectedWorkspace(ROOT, args[1] ?? "HEAD");
+   const startedAt = performance.now();
+   const result =
+     affected.length === 0
+diff --git a/scripts/affected-typecheck.test.mjs b/scripts/affected-typecheck.test.mjs
+index 2e3af790eb..ad735bcf9f 100644
+--- a/scripts/affected-typecheck.test.mjs
++++ b/scripts/affected-typecheck.test.mjs
+@@ -1,5 +1,17 @@
+ import assert from "node:assert/strict";
+ import { test } from "node:test";
++import { spawnSync } from "node:child_process";
++import {
++  copyFileSync,
++  existsSync,
++  mkdirSync,
++  mkdtempSync,
++  readFileSync,
++  rmSync,
++  writeFileSync,
++} from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
+ import { affectedPackages, typecheckExitCode } from "./affected-typecheck.mjs";
+ 
+ const packages = [
+@@ -47,3 +59,311 @@ test("typecheck failures and changed inputs cannot pass; emergency outcomes reta
+     137,
+   );
+ });
++
++function planFixture(t) {
++  const root = mkdtempSync(join(tmpdir(), "dnd-verification-plan-"));
++  t.after(() => rmSync(root, { recursive: true, force: true }));
++  const run = (command, args) =>
++    spawnSync(command, args, { cwd: root, encoding: "utf8" });
++  const git = (...args) => {
++    const result = run("git", args);
++    assert.equal(result.status, 0, result.stderr);
++    return result.stdout.trim();
++  };
++  mkdirSync(join(root, "scripts"));
++  for (const file of [
++    "affected-typecheck.mjs",
++    "plan-verification.mjs",
++    "workspace-projects.mjs",
++    "verification-receipts.mjs",
++  ])
++    copyFileSync(join(import.meta.dirname, file), join(root, "scripts", file));
++  writeFileSync(
++    join(root, "scripts/record-execution.cjs"),
++    'require("node:fs").writeFileSync(require("node:path").join(__dirname,"unexpected-check"),JSON.stringify({cwd:process.cwd()}));\n',
++  );
++  writeFileSync(join(root, "package.json"), JSON.stringify({ private: true }));
++  writeFileSync(
++    join(root, "pnpm-workspace.yaml"),
++    "packages:\n  - packages/*\n",
++  );
++  const manifests = [
++    { name: "surface", dependencies: {} },
++    { name: "sheet", dependencies: { surface: "workspace:*" } },
++    { name: "battle", dependencies: { surface: "workspace:*" } },
++    { name: "mcp", dependencies: { sheet: "workspace:*" } },
++    { name: "unrelated", dependencies: {} },
++    { name: "prototype", dependencies: {}, test: false },
++  ];
++  for (const { name, dependencies, test: hasTests = true } of manifests) {
++    mkdirSync(join(root, "packages", name, "content"), { recursive: true });
++    writeFileSync(
++      join(root, "packages", name, "package.json"),
++      JSON.stringify({
++        name,
++        private: true,
++        dependencies,
++        scripts: {
++          typecheck: "node ../../scripts/record-execution.cjs",
++          ...(hasTests
++            ? { test: "node ../../scripts/record-execution.cjs" }
++            : {}),
++        },
++      }),
++    );
++  }
++  writeFileSync(
++    join(root, "packages/surface/content/summon_dragon.json"),
++    '{"materialCostGp":null}\n',
++  );
++  git("init", "--quiet");
++  git("add", ".");
++  const commit = () =>
++    git(
++      "-c",
++      "user.name=Fixture",
++      "-c",
++      "user.email=fixture@example.invalid",
++      "commit",
++      "--quiet",
++      "-m",
++      "fixture",
++    );
++  commit();
++  const base = git("rev-parse", "HEAD");
++  const plan = (...args) =>
++    run(process.execPath, ["scripts/plan-verification.mjs", ...args]);
++  return { root, git, commit, base, plan };
++}
++
++test("committed Surface data changes plan Sheet, Runtime and transitive consumers without running checks", (t) => {
++  const fixture = planFixture(t);
++  writeFileSync(
++    join(fixture.root, "packages/surface/content/summon_dragon.json"),
++    '{"materialCostGp":500}\n',
++  );
++  fixture.git("add", ".");
++  fixture.commit();
++  const before = fixture.git("status", "--porcelain");
++  assert.equal(before, "");
++  const result = fixture.plan("--base", fixture.base);
++  assert.equal(result.status, 0, result.stderr);
++  const plan = JSON.parse(result.stdout);
++  assert.equal(plan.kind, "plan");
++  assert.equal(plan.base, fixture.base);
++  assert.equal(plan.revision, fixture.git("rev-parse", "HEAD"));
++  assert.deepEqual(plan.changedPaths, [
++    "packages/surface/content/summon_dragon.json",
++  ]);
++  assert.deepEqual(plan.packages.map(({ name }) => name).sort(), [
++    "battle",
++    "mcp",
++    "sheet",
++    "surface",
++  ]);
++  assert.equal(
++    plan.packages.find(({ name }) => name === "sheet").reason,
++    "downstream-consumer",
++  );
++  for (const script of ["typecheck", "test"]) {
++    const commands = plan[script === "test" ? "tests" : "typechecks"];
++    assert.deepEqual(
++      commands.find(({ package: name }) => name === "sheet"),
++      {
++        package: "sheet",
++        cwd: "packages/sheet",
++        argv: ["pnpm", "--filter", "sheet", "run", script],
++      },
++    );
++  }
++  assert.equal(fixture.git("status", "--porcelain"), before);
++  assert.equal(
++    existsSync(join(fixture.root, "scripts/unexpected-check")),
++    false,
++  );
++  assert.equal(existsSync(join(fixture.root, "node_modules")), false);
++});
++
++test("unowned root inputs widen the plan to every package and expose packages without tests", (t) => {
++  const fixture = planFixture(t);
++  mkdirSync(join(fixture.root, "plans"));
++  writeFileSync(join(fixture.root, "plans/catalog.json"), "{}\n");
++  writeFileSync(
++    join(fixture.root, "packages/surface/content/summon_dragon.json"),
++    '{"materialCostGp":500}\n',
++  );
++  const result = fixture.plan("--base", fixture.base);
++  assert.equal(result.status, 0, result.stderr);
++  const plan = JSON.parse(result.stdout);
++  assert.deepEqual(plan.unownedPaths, ["plans/catalog.json"]);
++  assert.equal(plan.packages.length, 6);
++  assert.equal(plan.typechecks.length, 6);
++  assert.equal(plan.tests.length, 5);
++  assert.deepEqual(plan.changedPaths, [
++    "packages/surface/content/summon_dragon.json",
++    "plans/catalog.json",
++  ]);
++  assert.equal(
++    plan.packages.find(({ name }) => name === "surface").reason,
++    "changed-package",
++  );
++  assert.deepEqual(
++    plan.packages.find(({ name }) => name === "prototype"),
++    {
++      name: "prototype",
++      directory: "packages/prototype",
++      reason: "workspace-fallback",
++      hasTests: false,
++    },
++  );
++  assert(!plan.tests.some(({ package: name }) => name === "prototype"));
++});
++
++test("a planned package command uses the owning directory even when launched from the workspace root", (t) => {
++  const fixture = planFixture(t);
++  writeFileSync(
++    join(fixture.root, "packages/surface/content/summon_dragon.json"),
++    '{"materialCostGp":500}\n',
++  );
++  const result = fixture.plan("--base", fixture.base);
++  assert.equal(result.status, 0, result.stderr);
++  const plan = JSON.parse(result.stdout);
++  const [command, ...args] = plan.tests.find(
++    ({ package: name }) => name === "sheet",
++  ).argv;
++  const execution = spawnSync(command, args, {
++    cwd: fixture.root,
++    encoding: "utf8",
++  });
++  assert.equal(execution.status, 0, execution.stderr);
++  const marker = JSON.parse(
++    readFileSync(join(fixture.root, "scripts/unexpected-check"), "utf8"),
++  );
++  assert.equal(marker.cwd, join(fixture.root, "packages/sheet"));
++});
++
++test("planning requires an explicit base instead of silently treating a clean composition as no work", (t) => {
++  const fixture = planFixture(t);
++  for (const args of [[], ["--base"], ["--base", fixture.base, "extra"]]) {
++    const result = fixture.plan(...args);
++    assert.notEqual(result.status, 0);
++    assert.match(result.stderr, /plan:verification --base/);
++  }
++  const result = fixture.plan("--base", fixture.base);
++  assert.equal(result.status, 0, result.stderr);
++  const plan = JSON.parse(result.stdout);
++  assert.deepEqual(plan.changedPaths, []);
++  assert.deepEqual(plan.packages, []);
++  assert.deepEqual(plan.lints, []);
++});
++
++test("changed test code selects the current public type-aware lint before expensive checks", (t) => {
++  const fixture = planFixture(t);
++  const file = "packages/surface/src/surface/schema-base.test.ts";
++  mkdirSync(join(fixture.root, "packages/surface/src/surface"), {
++    recursive: true,
++  });
++  writeFileSync(
++    join(fixture.root, file),
++    "const encodedRange = { normal: 0, long: 30 };\ntype Encoded = typeof encodedRange;\n",
++  );
++  const result = fixture.plan("--base", fixture.base);
++  assert.equal(result.status, 0, result.stderr);
++  const plan = JSON.parse(result.stdout);
++  assert.deepEqual(plan.lints, [
++    {
++      cwd: ".",
++      argv: ["pnpm", "lint:oxlint", file],
++      underBroadArgv: ["node", "scripts/run-oxlint.mjs", file],
++    },
++  ]);
++  assert.equal(
++    existsSync(join(fixture.root, "scripts/unexpected-check")),
++    false,
++  );
++});
++
++test("shared lint policy changes select full lint rather than just checking the config file", (t) => {
++  const fixture = planFixture(t);
++  writeFileSync(join(fixture.root, "oxlint.config.ts"), "export default {};\n");
++  const result = fixture.plan("--base", fixture.base);
++  assert.equal(result.status, 0, result.stderr);
++  assert.deepEqual(JSON.parse(result.stdout).lints, [
++    {
++      cwd: ".",
++      argv: ["pnpm", "lint:oxlint"],
++      underBroadArgv: ["node", "scripts/run-oxlint.mjs"],
++    },
++  ]);
++});
++
++test("data-only changes do not invent a lint run with an empty source inventory", (t) => {
++  const fixture = planFixture(t);
++  writeFileSync(
++    join(fixture.root, "packages/surface/content/summon_dragon.json"),
++    '{"materialCostGp":500}\n',
++  );
++  const result = fixture.plan("--base", fixture.base);
++  assert.equal(result.status, 0, result.stderr);
++  assert.deepEqual(JSON.parse(result.stdout).lints, []);
++});
++
++test("the affected typecheck entrypoint cannot return a successful plan even without lifecycle environment", (t) => {
++  const fixture = planFixture(t);
++  for (const lifecycle of [
++    undefined,
++    "typecheck:affected",
++    "plan:verification",
++  ]) {
++    const env = { ...process.env };
++    if (lifecycle === undefined) delete env.npm_lifecycle_event;
++    else env.npm_lifecycle_event = lifecycle;
++    const result = spawnSync(
++      process.execPath,
++      ["scripts/affected-typecheck.mjs", "--plan", "--base", fixture.base],
++      { cwd: fixture.root, encoding: "utf8", env },
++    );
++    assert.notEqual(result.status, 0);
++    assert.match(result.stderr, /Usage: pnpm typecheck:affected/);
++    assert.equal(result.stdout, "");
++  }
++});
++
++test("lint follows Oxlint policy for generated directories and declarations", (t) => {
++  const fixture = planFixture(t);
++  const files = [
++    "packages/surface/src/generated/aggregate.ts",
++    "packages/surface/src/ambient.d.ts",
++  ];
++  for (const file of files) {
++    mkdirSync(join(fixture.root, file, ".."), { recursive: true });
++    writeFileSync(join(fixture.root, file), "export {};\n");
++  }
++  const result = fixture.plan("--base", fixture.base);
++  assert.equal(result.status, 0, result.stderr);
++  assert.deepEqual(JSON.parse(result.stdout).lints[0].argv, [
++    "pnpm",
++    "lint:oxlint",
++    ...files.slice().sort(),
++  ]);
++});
++
++test("JSON inputs of shared lint rules select full root lint", (t) => {
++  for (const file of [
++    "scripts/eslint-rules/explicit-call-results-files.json",
++    "scripts/eslint-rules/workspace-import-direction-policy.json",
++  ]) {
++    const fixture = planFixture(t);
++    mkdirSync(join(fixture.root, "scripts/eslint-rules"), { recursive: true });
++    writeFileSync(join(fixture.root, file), "[]\n");
++    const result = fixture.plan("--base", fixture.base);
++    assert.equal(result.status, 0, result.stderr);
++    assert.deepEqual(JSON.parse(result.stdout).lints, [
++      {
++        cwd: ".",
++        argv: ["pnpm", "lint:oxlint"],
++        underBroadArgv: ["node", "scripts/run-oxlint.mjs"],
++      },
++    ]);
++  }
++});
+diff --git a/scripts/plan-verification.mjs b/scripts/plan-verification.mjs
+new file mode 100644
+index 0000000000..4d3336426c
+--- /dev/null
++++ b/scripts/plan-verification.mjs
+@@ -0,0 +1,14 @@
++import assert from "node:assert/strict";
++import { resolve } from "node:path";
++import { affectedWorkspace, verificationPlan } from "./affected-typecheck.mjs";
++
++const args = process.argv.slice(2);
++assert(
++  args.length === 2 && args[0] === "--base" && args[1],
++  "Usage: pnpm plan:verification --base <revision>",
++);
++const workspace = affectedWorkspace(
++  resolve(import.meta.dirname, ".."),
++  args[1],
++);
++process.stdout.write(`${JSON.stringify(verificationPlan(workspace))}\n`);

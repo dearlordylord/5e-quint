@@ -1,0 +1,212 @@
+{
+  "transformations": [
+    {
+      "artifact": "reviews/train66-enabler-code-review.md",
+      "sourceArtifact": "train66-enabler-code-review.md",
+      "originalSHA256": "14386e850533878898364fd68b4f148267310a8bac750d0864bf4df405da1c6e",
+      "selectedSHA256": "14386e850533878898364fd68b4f148267310a8bac750d0864bf4df405da1c6e",
+      "publicSHA256": "14386e850533878898364fd68b4f148267310a8bac750d0864bf4df405da1c6e",
+      "transformation": "private absolute paths replaced with descriptive placeholders; content otherwise retained; public view formatted with repository pnpm prettier"
+    },
+    {
+      "artifact": "reviews/train66-enabler-rule-review.md",
+      "sourceArtifact": "train66-enabler-rule-review.md",
+      "originalSHA256": "1ba6bac67b31efff97164f3403bc96d062b330ac9d0f8229299074d421099741",
+      "selectedSHA256": "1ba6bac67b31efff97164f3403bc96d062b330ac9d0f8229299074d421099741",
+      "publicSHA256": "1ba6bac67b31efff97164f3403bc96d062b330ac9d0f8229299074d421099741",
+      "transformation": "private absolute paths replaced with descriptive placeholders; content otherwise retained; public view formatted with repository pnpm prettier"
+    },
+    {
+      "artifact": "reviews/train66-earlylint-code-review.md",
+      "sourceArtifact": "train66-earlylint-code-review.md",
+      "originalSHA256": "f760b63ed4a3dcba502cb75538f665d167fddf442f2c73490b63aba3b3da9f6e",
+      "selectedSHA256": "f760b63ed4a3dcba502cb75538f665d167fddf442f2c73490b63aba3b3da9f6e",
+      "publicSHA256": "5669b979dbdd0b268880e517e5d4df8374cb30a20c485c69b7e303b318ce2af6",
+      "transformation": "private absolute paths replaced with descriptive placeholders; content otherwise retained; public view formatted with repository pnpm prettier"
+    },
+    {
+      "artifact": "reviews/train66-earlylint-rule-review.md",
+      "sourceArtifact": "train66-earlylint-rule-review.md",
+      "originalSHA256": "2e2191d1f338404d18b29829f0743d746fd4d348e29b56344c8921a9d0e43c58",
+      "selectedSHA256": "2e2191d1f338404d18b29829f0743d746fd4d348e29b56344c8921a9d0e43c58",
+      "publicSHA256": "2e2191d1f338404d18b29829f0743d746fd4d348e29b56344c8921a9d0e43c58",
+      "transformation": "private absolute paths replaced with descriptive placeholders; content otherwise retained; public view formatted with repository pnpm prettier"
+    },
+    {
+      "artifact": "reviews/train66-enabler-code-review-binding.json",
+      "sourceArtifact": "train66-enabler-code-review-binding.json",
+      "originalSHA256": "8878d05e0b47196bd2e22e38ea1af5ef00c9f168ebdad77a42c83de1c8833eea",
+      "publicSHA256": "0c391e50c42de06c0e0b4823f820b387f3d529b984042d26b43d34628e940007",
+      "transformation": "hash dictionaries expressed as artifact/sha256 rows; private paths replaced; public view formatted with repository pnpm prettier"
+    },
+    {
+      "artifact": "reviews/train66-enabler-rule-binding.json",
+      "sourceArtifact": "train66-enabler-rule-binding.json",
+      "originalSHA256": "a313a205b0060d6ce411030f46263775699d9f2988f17347f74b9e2566986ac0",
+      "publicSHA256": "a313a205b0060d6ce411030f46263775699d9f2988f17347f74b9e2566986ac0",
+      "transformation": "hash dictionaries expressed as artifact/sha256 rows; private paths replaced; public view formatted with repository pnpm prettier"
+    },
+    {
+      "artifact": "reviews/train66-earlylint-rule-v2-binding.json",
+      "sourceArtifact": "train66-earlylint-rule-v2-binding.json",
+      "originalSHA256": "01e078bb596e3eea5db0d8f3993e61c278309115a841e88f49b2b92381d7e90f",
+      "publicSHA256": "6c00760c2120b1c1a9682b85dcac807763989c0c251a813817aba27f2adc5e91",
+      "transformation": "hash dictionaries expressed as artifact/sha256 rows; private paths replaced; public view formatted with repository pnpm prettier"
+    },
+    {
+      "artifact": "execution/producer-node15.stdout",
+      "sourceArtifact": "early-lint-node15-tool-result.json",
+      "originalSHA256": "b0687df5365f3294775421254e456d69183e057bf81d698113d1edaf026cb453",
+      "selectedSHA256": "48c7698c2e253f73478f322af22036e608296f35bba52b365369a15f0563806e",
+      "publicSHA256": "48c7698c2e253f73478f322af22036e608296f35bba52b365369a15f0563806e",
+      "transformation": "selected actual command stdout; omitted tool envelope and session metadata; private absolute paths replaced with descriptive placeholders; content otherwise retained"
+    },
+    {
+      "artifact": "execution/root-oxlint.json",
+      "sourceArtifact": "root-oxlint.json",
+      "originalSHA256": "864de5535a5409eab3bcae16308d2dfc50f24614aa9aeca4794bcb14c3b41965",
+      "selectedSHA256": "864de5535a5409eab3bcae16308d2dfc50f24614aa9aeca4794bcb14c3b41965",
+      "publicSHA256": "f7cdce287cf99ce4914d280b155305eec49829d91d3b069b0ac636a844463deb",
+      "transformation": "private absolute paths replaced with descriptive placeholders; content otherwise retained; public view formatted with repository pnpm prettier"
+    },
+    {
+      "artifact": "execution/root-oxlint.stdout",
+      "sourceArtifact": "root-oxlint.stdout",
+      "originalSHA256": "05554ae3724cfda10a92c415e83a250a97740befed9893695e5b7f5a4e37a9e8",
+      "selectedSHA256": "05554ae3724cfda10a92c415e83a250a97740befed9893695e5b7f5a4e37a9e8",
+      "publicSHA256": "05554ae3724cfda10a92c415e83a250a97740befed9893695e5b7f5a4e37a9e8",
+      "transformation": "private absolute paths replaced with descriptive placeholders; content otherwise retained"
+    },
+    {
+      "artifact": "execution/root-oxlint.stderr",
+      "sourceArtifact": "root-oxlint.stderr",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "selectedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transformation": "private absolute paths replaced with descriptive placeholders; content otherwise retained"
+    },
+    {
+      "artifact": "execution/verification-plan.json",
+      "sourceArtifact": "verification-plan.json",
+      "originalSHA256": "18230369e565f23dffc125716b269adcf3853f251fe93108885937d7ab2012c8",
+      "selectedSHA256": "18230369e565f23dffc125716b269adcf3853f251fe93108885937d7ab2012c8",
+      "publicSHA256": "93b149adc1d65e4f655460bf7d55539f6a3beb20bf4f7d37d86f80e161044d7e",
+      "transformation": "private absolute paths replaced with descriptive placeholders; content otherwise retained; public view formatted with repository pnpm prettier"
+    },
+    {
+      "artifact": "execution/verification-plan.stdout",
+      "sourceArtifact": "verification-plan.stdout",
+      "originalSHA256": "9af16372f7bf518e7b93a7816e4a5b421077d36f00c388ddd0625db7a0568c06",
+      "selectedSHA256": "9af16372f7bf518e7b93a7816e4a5b421077d36f00c388ddd0625db7a0568c06",
+      "publicSHA256": "9af16372f7bf518e7b93a7816e4a5b421077d36f00c388ddd0625db7a0568c06",
+      "transformation": "private absolute paths replaced with descriptive placeholders; content otherwise retained"
+    },
+    {
+      "artifact": "execution/verification-plan.stderr",
+      "sourceArtifact": "verification-plan.stderr",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "selectedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transformation": "private absolute paths replaced with descriptive placeholders; content otherwise retained"
+    },
+    {
+      "artifact": "execution/complexity.json",
+      "sourceArtifact": "complexity.json",
+      "originalSHA256": "b0fc60c832b91e52f43971174a3b64cde53942e2cc28c88e81d8da0a79f45446",
+      "selectedSHA256": "b0fc60c832b91e52f43971174a3b64cde53942e2cc28c88e81d8da0a79f45446",
+      "publicSHA256": "d57a0dd702fbdb927c578242297b7957a68cb8bf351d0323f254010cb35d89e8",
+      "transformation": "private absolute paths replaced with descriptive placeholders; content otherwise retained; public view formatted with repository pnpm prettier"
+    },
+    {
+      "artifact": "execution/complexity.stdout",
+      "sourceArtifact": "complexity.stdout",
+      "originalSHA256": "0a0b998575757c0d1a41c399fdc956dd601a50143c6fba9d7ae4f3fd4cd4987b",
+      "selectedSHA256": "0a0b998575757c0d1a41c399fdc956dd601a50143c6fba9d7ae4f3fd4cd4987b",
+      "publicSHA256": "07ddf08d5388bc03f6a1a7be28c349537cabc7c3b555209f1a4bd746c8e5659a",
+      "transformation": "private absolute paths replaced with descriptive placeholders; content otherwise retained"
+    },
+    {
+      "artifact": "execution/complexity.stderr",
+      "sourceArtifact": "complexity.stderr",
+      "originalSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "selectedSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "publicSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transformation": "private absolute paths replaced with descriptive placeholders; content otherwise retained"
+    },
+    {
+      "artifact": "execution/root-terminal-verification.json",
+      "sourceArtifact": "root-terminal-verification.json",
+      "originalSHA256": "bdd827f9886669bc595e13d8ecad1dc8c480c9470c7f030b0b011177bc414133",
+      "selectedSHA256": "bdd827f9886669bc595e13d8ecad1dc8c480c9470c7f030b0b011177bc414133",
+      "publicSHA256": "bdd827f9886669bc595e13d8ecad1dc8c480c9470c7f030b0b011177bc414133",
+      "transformation": "private absolute paths replaced with descriptive placeholders; content otherwise retained; public view formatted with repository pnpm prettier"
+    },
+    {
+      "artifact": "execution/node.version",
+      "sourceArtifact": "node.version",
+      "originalSHA256": "4409d3bfa08b82f385bd424eeda65fc63b756129f0e89e82df77f1fecafccc14",
+      "selectedSHA256": "4409d3bfa08b82f385bd424eeda65fc63b756129f0e89e82df77f1fecafccc14",
+      "publicSHA256": "4409d3bfa08b82f385bd424eeda65fc63b756129f0e89e82df77f1fecafccc14",
+      "transformation": "private absolute paths replaced with descriptive placeholders; content otherwise retained"
+    },
+    {
+      "artifact": "execution/pnpm.version",
+      "sourceArtifact": "pnpm.version",
+      "originalSHA256": "2cd700c6b4a379afc7c3d561626e6636d2f4941271028190d248d9ad45783e05",
+      "selectedSHA256": "2cd700c6b4a379afc7c3d561626e6636d2f4941271028190d248d9ad45783e05",
+      "publicSHA256": "2cd700c6b4a379afc7c3d561626e6636d2f4941271028190d248d9ad45783e05",
+      "transformation": "private absolute paths replaced with descriptive placeholders; content otherwise retained"
+    },
+    {
+      "artifact": "generation/root-first-verification.json",
+      "sourceArtifact": "root-first-verification.json",
+      "originalSHA256": "6c0b5023c1f0d74956b49b0ec77793e5dc4a0f5d89cdc3c76066eff11ba0f611",
+      "publicSHA256": "6c0b5023c1f0d74956b49b0ec77793e5dc4a0f5d89cdc3c76066eff11ba0f611",
+      "transformation": "private checkout path replaced where present; public JSON formatted"
+    },
+    {
+      "artifact": "generation/root-second-verification.json",
+      "sourceArtifact": "root-second-verification.json",
+      "originalSHA256": "dde218624f355eb8bf8a14a0095c809ac0533fbcf24eb38723c409724b31ee6b",
+      "publicSHA256": "dde218624f355eb8bf8a14a0095c809ac0533fbcf24eb38723c409724b31ee6b",
+      "transformation": "private checkout path replaced where present; public JSON formatted"
+    },
+    {
+      "artifact": "generation/canonical-steps.json",
+      "sourceArtifact": "canonical-steps.json",
+      "originalSHA256": "b2a95f6a4c456ff835de365b5cb201291b3048db62bc592d3963f5e5f4bebc09",
+      "publicSHA256": "b2a95f6a4c456ff835de365b5cb201291b3048db62bc592d3963f5e5f4bebc09",
+      "transformation": "private checkout path replaced where present; public JSON formatted"
+    },
+    {
+      "artifact": "generation/first-public.child.json",
+      "sourceArtifact": "public.child.json",
+      "originalSHA256": "7d5d78f062c1d5576cbd6f95d9ea6dcf212686b6d8f1107cdd5a6f40bee028d1",
+      "publicSHA256": "b8e60b4c346acf95c477642c09e61b82b358010416c8deb51c6884ee57f4614c",
+      "transformation": "private checkout path replaced where present; public JSON formatted"
+    },
+    {
+      "artifact": "generation/first-result.json",
+      "sourceArtifact": "result.json",
+      "originalSHA256": "babdbf145801026f1e60427287d5f9c0a8c812d0ac834bbb2d76529f166ca53a",
+      "publicSHA256": "babdbf145801026f1e60427287d5f9c0a8c812d0ac834bbb2d76529f166ca53a",
+      "transformation": "private checkout path replaced where present; public JSON formatted"
+    },
+    {
+      "artifact": "generation/second-public.child.json",
+      "sourceArtifact": "public.child.json",
+      "originalSHA256": "dd0212cc9fc9213e9f3ce13e3712bd44fdb5eb34054ce22469a83d2c91323399",
+      "publicSHA256": "d092db86093833642479e185a31acb7c2df8e6b2cd3d5ee3532dc2dc01f8dc88",
+      "transformation": "private checkout path replaced where present; public JSON formatted"
+    },
+    {
+      "artifact": "generation/second-result.json",
+      "sourceArtifact": "result.json",
+      "originalSHA256": "7d1b1d0ac291a26e754b1c80726c327f70fdd19dd7586a0aca0c576ba20b82b9",
+      "publicSHA256": "7d1b1d0ac291a26e754b1c80726c327f70fdd19dd7586a0aca0c576ba20b82b9",
+      "transformation": "private checkout path replaced where present; public JSON formatted"
+    }
+  ],
+  "sourceCommit": "95bb32ebcdfbdb653939a1f1ccfad4a6581bb9b9",
+  "note": "Packaging only; no new checks were executed. Manifest hashes final public views. Original/private evidence remains unchanged."
+}

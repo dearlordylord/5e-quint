@@ -1,0 +1,23 @@
+✔ shared source changes include transitive consumers (1.122716ms)
+✔ changed test files include their owning package and consumers (0.168918ms)
+✔ root configuration and unknown ownership fail closed to all packages (0.106251ms)
+✔ no changes require no package checks (0.071417ms)
+✔ typecheck failures and changed inputs cannot pass; emergency outcomes retain 137 (0.091584ms)
+✔ committed Surface data changes plan Sheet, Runtime and transitive consumers without running checks (301.08673ms)
+✔ unowned root inputs widen the plan to every package and expose packages without tests (275.120552ms)
+✔ a planned package command uses the owning directory even when launched from the workspace root (551.432945ms)
+✔ planning requires an explicit base instead of silently treating a clean composition as no work (347.033128ms)
+✔ changed test code selects the current public type-aware lint before expensive checks (253.371945ms)
+✔ shared lint policy changes select full lint rather than just checking the config file (255.728919ms)
+✔ data-only changes do not invent a lint run with an empty source inventory (251.648225ms)
+✔ the affected typecheck entrypoint cannot return a successful plan even without lifecycle environment (107.76853ms)
+✔ lint follows Oxlint policy for generated directories and declarations (248.886206ms)
+✔ JSON inputs of shared lint rules select full root lint (537.709601ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3187.804344
