@@ -2,11 +2,11 @@
 
 ## Resume the design session
 
-[Issue #1349](https://github.com/dearlordylord/5e-quint/issues/1349) began with Reactions. The goal grew broader. **Core authors should be able to write ordinary procedures that call one another without knowing how execution pauses, persists or resumes.** The execution mechanism should know nothing about D&D Reactions.
+[Issue #1349](https://github.com/dearlordylord/5e-quint/issues/1349) began with Reactions. The goal grew broader. **Core procedures should be able to call one another without knowing how execution pauses, persists or resumes.** The execution mechanism should know nothing about D&D Reactions.
 
-**Where we stopped.** Should we include automatic build-time transformation of TypeScript in the comparison? A compiler could derive what to save from sequential code. Would that justify maintaining the transformation, diagnostics, source maps and debugging support?
+**Where we stopped.** [Chromatic Orb and Conjure Minor Elementals](procedures.md#is-surface-already-a-dag) both describe a damage-type choice. Orb keeps its choice across leaps. Elementals lets the caster choose on each qualifying attack. Can we derive when to choose and how long to keep the result from the enclosing Surface constructs? Could Trace and execution share that interpretation?
 
-Next, compare [ways to write and restore the same procedure](#which-decisions-remain). Examine precedents for replay, saved continuations, source transformation, interpreters and hybrids. Then choose which candidates merit a prototype. The [three-ray experiment](#how-to-test-a-candidate-after-comparison) comes after that choice. No mechanism has been selected.
+First check those two Surface descriptions. Then [sketch the Core procedures](procedures.md#where-should-we-resume). Use Orb to test local values, nested Counterspell to test returns and costs, and Brutal Strike with Topple and a Reaction to test independent rules on one attack. Then [compare restoration methods](#which-decisions-remain). We deferred automatic TypeScript transformation until we know what the compiler would have to guarantee. No execution mechanism has been chosen.
 
 ### What we agreed to require
 
@@ -33,7 +33,7 @@ Our working hypothesis is that ordinary nested calls, typed game values, control
 
 ### What still needs a decision
 
-The authoring model and the storage mechanism remain open. Evaluate [Effect, operation handlers and access to BattleState](#what-the-study-left-open) separately. Keep these questions from #1349 on the agenda.
+The Core procedure interface and storage mechanism remain open. See the [Effect and handler findings and the outstanding question about BattleState](#what-the-study-left-open). Keep these questions from #1349 on the agenda.
 
 - Which mistakes can types, language restrictions or lint prevent, especially reading a stale battle or accepting an answer for the wrong occurrence?
 - What does a saved battle contain? Can MCP restore an open Reaction and reject a bad answer without losing progress?
@@ -44,13 +44,19 @@ The authoring model and the storage mechanism remain open. Evaluate [Effect, ope
 
 A Reaction can change the conditions under which an action began. The engine has to remember what happened and use the new conditions for the steps ahead. In the historical example below, a turn went wrong even though the caster declined the Reaction and nobody closed the game.
 
-| If you're looking for…                                      | Start here                                                                                                                                        |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Command: Flee, `staleSubject`, or the save after fleeing    | [Why the answer is rejected](#why-does-the-engine-reject-an-answer-to-its-own-question) and [why restart matters](#why-restart-the-game)          |
-| Hellish Rebuke missing after a new source of damage, #1338  | [Who checks visibility](#who-checks-visibility-for-hellish-rebuke-and-what-goes-in-the-log) and [where replay begins](#where-should-replay-begin) |
-| Readied actions, movement, or a held spell                  | [When the trigger finishes](#when-does-a-readied-action-run) and [what survives the Ready action](#what-remains-after-the-ready-action-ends)      |
-| Counterspell against Counterspell and which slots are spent | [Expected outcomes](#nested-counterspell) and [what dquickts restored](#what-did-a-new-process-restore)                                           |
-| How to write Core procedures                                | [Ideas that work together](#which-ideas-work-together) and [open questions](#what-the-study-left-open)                                            |
+| If you're looking for…                                         | Start here                                                                                                                                                              |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Command: Flee, `staleSubject`, or the save after fleeing       | [Why the answer is rejected](#why-does-the-engine-reject-an-answer-to-its-own-question) and [why restart matters](#why-restart-the-game)                                |
+| Hellish Rebuke missing after a new source of damage, #1338     | [Who checks visibility](#who-checks-visibility-for-hellish-rebuke-and-what-goes-in-the-log) and [where replay begins](#where-should-replay-begin)                       |
+| Readied actions, movement, or a held spell                     | [When the trigger finishes](#when-does-a-readied-action-run) and [what survives the Ready action](#what-remains-after-the-ready-action-ends)                            |
+| Counterspell against Counterspell and which slots are spent    | [Expected outcomes](#nested-counterspell) and [what dquickts restored](#what-did-a-new-process-restore)                                                                 |
+| Content authorship, Dhall, licensed Units                      | [When is a Dhall edit enough?](procedures.md#who-authors-content)                                                                                                       |
+| Vertical calls, horizontal rules, Find Familiar outside battle | [Which direction does a rule extend?](procedures.md#which-direction-does-a-rule-extend)                                                                                 |
+| Required arguments, capabilities, a spell seeing the wrong hit | [What the caller supplies](procedures.md#how-does-a-procedure-require-its-arguments) and [the five observations](procedures.md#why-should-the-trace-be-a-null-b-null-a) |
+| Effect.ts, generators, invalid answers                         | [Live execution probes](procedures.md#what-did-effect-and-the-generator-actually-buy)                                                                                   |
+| Applicative, selective and monadic composition, optics         | [When to read HP](procedures.md#which-branches-can-we-inspect-before-play)                                                                                              |
+| Chromatic Orb, DAG, Trace, shared hole names                   | [Which orb can leap?](procedures.md#which-orb-can-leap)                                                                                                                 |
+| How to write Core procedures                                   | [Ideas that work together](#which-ideas-work-together) and [open questions](#what-the-study-left-open)                                                                  |
 
 This design rationale records the investigation in [#1349](https://github.com/dearlordylord/5e-quint/issues/1349). The examples describe the linked revisions. For the current protocol, see [Battle Runtime](../../../packages/battle-runtime/README.md), [ADR 0009](../../adr/0009-battle-continuation-checkpoints-and-frontiers.md) and [ADR 0010](../../adr/0010-battle-pending-procedures-derive-from-execution-requests.md).
 
@@ -246,6 +252,8 @@ Engine           Resolves the Reaction using the rules and the table's answers.
 Neon 4 proposed letting a Reaction cancel the procedure that triggered it. In this example, the engine has no remaining route to cancel. It can apply the grapple and report the result. How to handle other events during movement remains open.
 
 ## What does each layer need to know?
+
+[Content authors write Units in Dhall](procedures.md#who-authors-content). Extending Surface and implementing a shared Core procedure are separate development tasks.
 
 Take Brutal Strike out of the game. The general attack procedure remains. The choice to give up Advantage for this feature and its special effects on a hit disappear. That distinction helps draw the boundary between Surface and Core.
 
@@ -543,7 +551,7 @@ For a TypeScript transformation, the question is whether the convenience for rul
 
 ### How to test a candidate after comparison
 
-First compare the restoration methods and decide which merit a prototype. For each selected candidate, use the same [three-ray scenario](#how-can-three-rays-test-restoration).
+Once the procedure sketches expose the requirements, compare restoration methods and decide which merit a prototype. For each selected candidate, use the same [three-ray scenario](#how-can-three-rays-test-restoration).
 
 1. Play every Scorching Ray branch without restarting. Check hits, damage, Reactions, and slots against the tables. Two identical runs can share a mistake, as the rejected save in #1335 illustrates.
 2. Repeat each branch with the same answers. Restart the process at each question in turn. Check the outcomes against the tables. Report the first difference in questions, battle state, or resource use compared with uninterrupted play.
@@ -555,21 +563,15 @@ We still need to define acceptable latency. If replay costs too much, compare a 
 
 ## What the study left open
 
-These questions from #1349 could get lost in a later revision. All three options remain open.
+### Effect in TypeScript and algebraic effects
 
-### WARNING · Effect in TypeScript
+The [live probes](procedures.md#what-did-effect-and-the-generator-actually-buy) now show how each interpreter handles a bad Shield answer. The [hit isolation test](procedures.md#why-should-the-trace-be-a-null-b-null-a) shows why a typed service alone is insufficient.
 
-The Tagless Final discussion raised a practical question. Could Core express its operations with the Effect library the project already uses and dispense with a custom abstraction library? The study didn't evaluate this proposal. A useful comparison would show one procedure written with Effect and explain what the restoration mechanism still has to do.
+The proposed vocabulary was `ReadFact`, `RequestInput` and `ApplyConsequence`. For the third Shield decision a live handler waits for the table. A replay handler would consume the third accepted decision at the matching occurrence, leaving the earlier refusals attached to their own rays. That replay path remains a design requirement for a log implementation. The live probes did not exercise it.
 
-### WARNING · Algebraic effects and handlers
+### WARNING · What would restricting direct reads of BattleState buy?
 
-In one sketch, a generator could request only three operations. It could read a fact (`ReadFact`), request external input (`RequestInput`), or apply a consequence (`ApplyConsequence`). The procedure chooses the operation. A handler decides how to perform it. Branches and loops stay in TypeScript.
-
-That separation prompted the comparison with algebraic effects. What does this vocabulary add to ordinary calls, and what does it restrict? Trace one request during live play and again during replay to find out. Whether to use the Effect library is a separate question.
-
-### WARNING · Direct reads of BattleState
-
-The initial proposal barred procedures from reading battle state directly. A later version allowed controlled reads of the current immutable state without letting procedures replace it at will. The [AC example](#what-changes-during-one-call) shows when to read a value again. It leaves the read interface open. What guarantee would a complete ban add, and would it justify a separate operation for each kind of read?
+The read interface remains open. The initial proposal barred procedures from reading battle state directly. A later version allowed controlled reads of the current immutable state without letting procedures replace it at will. The [AC example](#what-changes-during-one-call) shows when to read a value again. What guarantee would a complete ban add, and would it justify a separate operation for each kind of read?
 
 Rules examples draw on [SRD 5.2.1 by Wizards of the Coast LLC](../../../.references/srd-5.2.1/attribution.md), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The examples and diagrams adapt the rules to illustrate the design questions.
 
