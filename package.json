@@ -115,6 +115,7 @@
     "check:verification-workflow": "node --test scripts/verification-workflow.test.mjs scripts/linux-verification/runner.test.mjs",
     "check:verification-platform": "node scripts/linux-verification/integration.mjs",
     "check:affected-typecheck": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh node scripts/affected-typecheck.integration.mjs",
+    "plan:verification": "node scripts/plan-verification.mjs",
     "typecheck:affected": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh node scripts/affected-typecheck.mjs",
     "typecheck": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm run typecheck:turbo",
     "typecheck:turbo": "scripts/assert-resource-lock.sh broad && node scripts/typecheck-workspace.mjs",

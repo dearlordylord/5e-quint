@@ -325,7 +325,7 @@ const DEEDS = {
     attacks: 1,
   },
   stow: {
-    match: labelled("Equip or Unequip Weapon"),
+    match: labelled("Stow Longsword held in the main hand"),
     answers: [],
     attacks: 0,
   },

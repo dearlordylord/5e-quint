@@ -2,6 +2,10 @@ Use pnpm. Implement the requested task and run focused checks.
 
 Old saves never block a change. Add no compatibility or migration code for them.
 
+When a calculation implements a named game rule, use a shared procedure named
+for that rule. For example, express the SRD's Round Down rule as
+`roundDown(damage / 2)`. Keep any exception with the rule that grants it.
+
 When you ask a person to decide a D&D rule, quote the exact SRD sentence with file
 and line from `.references/srd-5.2.1/`. Say where it is silent or ambiguous, give
 the readings and your recommendation, and say what the engine does today. If the
