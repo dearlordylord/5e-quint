@@ -44,7 +44,7 @@ async function startsElementals(
 ) {
   await createsCaster(table, "wizard9", {
     name: CASTER,
-    alsoPrefers: ["chromatic_orb", "conjure_minor_elementals"],
+    alsoPrefers: ["counterspell", "chromatic_orb", "conjure_minor_elementals"],
   });
   const warlockId = await createsCharacter(table, {
     name: FIRST,
@@ -247,8 +247,15 @@ async function expectReturnedSheets(
               currentHp: hitPointsOf(result, id),
               ...(id === CASTER
                 ? {
+                    classSpellBattleSupport: expect.arrayContaining([
+                      expect.objectContaining({
+                        spellId: "counterspell",
+                        tag: "admitted",
+                      }),
+                    ]),
                     spellSlots: expect.arrayContaining([
                       { spellLevel: 2, count: 3, expended: 1 },
+                      { spellLevel: 3, count: 3, expended: 0 },
                     ]),
                   }
                 : {
@@ -286,6 +293,17 @@ describe.each(SURFACES)(
             damage([2, 2, 3, 3], [1, 1], "acid"),
           ]);
           expect(offeredCommands(offered)).toContain(REBUKE);
+          // The Orb already uses the Wizard's slot expenditure for this turn.
+          // Declining to supply sight facts could hide an illegal Counterspell offer.
+          const rebuke =
+            offered.operation.result.envelope.frontier.choices?.find(
+              ({ choice }) => choice?.subject?.command === REBUKE,
+            )?.choice;
+          expect(
+            rebuke?.initialHoles?.some(
+              (hole) => "spellCastReactionRequests" in hole,
+            ),
+          ).toBe(false);
           expect(
             offered.operation.result.envelope.frontier.decisionHole
               ?.eligibleResponders,
