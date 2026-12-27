@@ -1,0 +1,267 @@
+import type { Battle } from "./battle.ts";
+import { Schema } from "effect";
+import { BattleFillSchema } from "../battle-reducer/battle-codecs.ts";
+import { savingThrowOutcomeRollModeIssue } from "../battle-reducer/saving-throw-outcome-check.ts";
+import { ask, askAll, refuse, type Rule } from "./engine.ts";
+
+import { spellTargetDamageDecision } from "../battle-reducer/spell-emanation-target-damage.ts";
+
+import {
+  rolledDiceTotal,
+  validateRolledDiceForDiceExpr,
+} from "@dnd/shared-algebras/runtime-dice-algebra";
+import { DieRollResult, type DamageType } from "@dnd/shared/types";
+import type {
+  BattleFill,
+  BattleConcentrationSavingThrowHole,
+  BattleDamageRelationshipDecisionHole,
+  BattleTemporaryHitPointChoiceHole,
+  BattleAttackDamageDispositionHole,
+} from "../battle-state-execution.ts";
+import type {
+  CombatantId,
+  BattleEffectExecutionRef,
+  BattleProcedureExecutionRef,
+} from "../identity.ts";
+import {
+  addDamageAmountForType,
+  damageTakenByTarget,
+} from "../battle-reducer/damage-helpers.ts";
+import { damageLifecycleConcentrationSavingThrowHoles } from "../battle-reducer/damage-apply.ts";
+
+import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
+
+export const isFill = Schema.is(BattleFillSchema);
+type Dice = Readonly<{
+  dice: number;
+  dieSize: number;
+  damageType: DamageType;
+  flat?: number;
+}>;
+type Occurrence = { attackKey: string; target: CombatantId };
+export type Question = { who: CombatantId } & (
+  | (Occurrence &
+      Dice &
+      (
+        | { kind: "damage" }
+        | { kind: "extra"; source: Exclude<Source, typeof primary> }
+      ))
+  | (Occurrence & {
+      kind: "damageTypeChoice";
+      source: BattleProcedureExecutionRef;
+      choices: readonly DamageType[];
+    })
+  | {
+      kind: "damageRelationship";
+      hole:
+        | BattleDamageRelationshipDecisionHole
+        | BattleTemporaryHitPointChoiceHole
+        | BattleAttackDamageDispositionHole;
+    }
+  | { kind: "save"; hole: BattleConcentrationSavingThrowHole; dc: number }
+);
+export type Result = { ownFaces: readonly number[]; dealt: number };
+const primary = Symbol("primary");
+type Source =
+  | typeof primary
+  | BattleEffectExecutionRef
+  | BattleProcedureExecutionRef;
+type Contribution = {
+  damageType: DamageType;
+  amount: number;
+  faces: readonly number[];
+};
+type Contributions = ReadonlyMap<Source, Contribution>;
+export type HitExtras = readonly {
+  source: Exclude<Source, typeof primary>;
+  dice: Dice;
+}[];
+type HitOps = {
+  extras(): Rule<HitExtras, Question>;
+  damage(parts: Contributions): Rule<number, Question>;
+};
+
+function* roll(
+  who: CombatantId,
+  occurrence: Occurrence,
+  source: Source,
+  spec: Dice,
+): Rule<Contribution, Question> {
+  const { dice, dieSize, damageType, flat = 0 } = spec;
+  return yield* ask(
+    {
+      who,
+      ...occurrence,
+      dice,
+      dieSize,
+      damageType,
+      ...(source === primary
+        ? { kind: "damage" as const }
+        : { kind: "extra" as const, source }),
+    },
+    (raw) => {
+      if (!Array.isArray(raw) || raw.length !== dice) return;
+      const values: number[] = Array.from(raw);
+      if (!values.every((n) => Number.isInteger(n) && n > 0)) return;
+      const faces = values.map((n) => DieRollResult(n));
+      const groups = [{ results: faces }];
+      if (validateRolledDiceForDiceExpr(groups, spec)) return;
+      return { faces, damageType, amount: rolledDiceTotal(groups) + flat };
+    },
+  );
+}
+
+function* hit(
+  attacker: CombatantId,
+  base: Dice,
+  occurrence: Occurrence,
+  ops: HitOps,
+): Rule<Result, Question> {
+  const extras = yield* ops.extras();
+  const own = yield* roll(attacker, occurrence, primary, base);
+  const parts = new Map<Source, Contribution>([[primary, own]]);
+  for (const { source, dice } of extras) {
+    if (parts.has(source)) return yield* refuse("Duplicate damage source");
+    parts.set(source, yield* roll(attacker, occurrence, source, dice));
+  }
+  const dealt = yield* ops.damage(parts);
+  return { ownFaces: own.faces, dealt };
+}
+
+function concentrationRequest(hole: BattleConcentrationSavingThrowHole) {
+  return {
+    question: {
+      kind: "save" as const,
+      who: hole.combatantId,
+      dc: hole.dc,
+      hole,
+    },
+    parse(raw: unknown) {
+      if (
+        !isFill(raw) ||
+        raw.kind !== "concentrationSavingThrow" ||
+        raw.holeId !== hole.holeId
+      )
+        return;
+      const roll = raw.value.d20TestRoll;
+      if (
+        !roll ||
+        raw.value.d20TestRerolls ||
+        savingThrowOutcomeRollModeIssue({
+          outcome: raw.value,
+          requiredRollMode: hole.rollMode,
+        })
+      )
+        return;
+      return raw;
+    },
+  };
+}
+
+export function* chooseHitExtras(
+  battle: Pick<Battle, "read">,
+  attacker: CombatantId,
+  targetId: CombatantId,
+  attackKey: string,
+): Rule<HitExtras, Question> {
+  const occurrence = { attackKey, target: targetId };
+  const fills: BattleFill[] = [];
+  while (true) {
+    const decision = spellTargetDamageDecision({
+      state: battle.read(),
+      attackerId: attacker,
+      targetId,
+      hit: true,
+      attackKey,
+      fills,
+    });
+    if (decision.tag === "invalid") return yield* refuse(decision.message);
+    if (decision.tag === "riders")
+      return decision.riders.map((rider) => ({
+        source:
+          "effectRef" in rider ? rider.effectRef : rider.sourceProcedureRef,
+        dice: {
+          ...rider.damage.expr,
+          damageType: rider.damage.damageType,
+        },
+      }));
+    const [{ kind, holeId, choices, sourceProcedureRef: source }] =
+      decision.holes;
+    const value = yield* ask(
+      { kind, who: attacker, choices, source, ...occurrence },
+      (raw) => choices.find((choice) => choice === raw),
+    );
+    fills.push({ kind, holeId, value });
+  }
+}
+
+export function resolveHit(
+  battle: Pick<Battle, "read" | "bindHit">,
+  attacker: CombatantId,
+  targetId: CombatantId,
+  base: Dice,
+  attackKey: string,
+  critical: boolean,
+  selectedExtras?: HitExtras,
+) {
+  const apply = battle.bindHit(attacker, targetId, critical);
+  const occurrence = { attackKey, target: targetId };
+  const ops: HitOps = {
+    *extras() {
+      const extras =
+        selectedExtras ??
+        (yield* chooseHitExtras(battle, attacker, targetId, attackKey));
+      return extras.map(({ source, dice }) => ({
+        source,
+        dice: { ...dice, dice: dice.dice * (critical ? 2 : 1) },
+      }));
+    },
+    *damage(parts) {
+      const state = battle.read();
+      const target = state.combatants.get(targetId);
+      if (!target) return yield* refuse("Missing damage target");
+      let totals: ReadonlyMap<DamageType, number> = new Map();
+      for (const { damageType, amount } of parts.values()) {
+        totals = addDamageAmountForType(totals, damageType, amount);
+      }
+      const damage = damageTakenByTarget(state, target, totals);
+      const holes = damageLifecycleConcentrationSavingThrowHoles({
+        state,
+        target,
+        ...damage,
+      });
+      const saves = yield* askAll(holes.map(concentrationRequest));
+      const relationships: BattleFill[] = [];
+      while (true) {
+        const applied = apply(
+          totals,
+          saves,
+          holes,
+          relationships,
+          holeId(`lab-hit:${attackKey}:${targetId}`),
+        );
+        if (applied.tag === "refused") return yield* refuse(applied.reason);
+        if (applied.tag === "damaged") return applied.dealt;
+        for (const hole of applied.holes) {
+          const fill = yield* ask(
+            { kind: "damageRelationship", who: attacker, hole },
+            (raw) =>
+              isFill(raw) &&
+              raw.kind === hole.kind &&
+              raw.holeId === hole.holeId
+                ? raw
+                : undefined,
+          );
+          relationships.push(fill);
+        }
+      }
+    },
+  };
+
+  return hit(
+    attacker,
+    { ...base, dice: base.dice * (critical ? 2 : 1) },
+    occurrence,
+    ops,
+  );
+}

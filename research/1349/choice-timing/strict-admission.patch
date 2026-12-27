@@ -1,0 +1,73 @@
+diff --git a/packages/battle-runtime/src/battle-runtime-transaction.ts b/packages/battle-runtime/src/battle-runtime-transaction.ts
+index bbf675ac19..0832e712f5 100644
+--- a/packages/battle-runtime/src/battle-runtime-transaction.ts
++++ b/packages/battle-runtime/src/battle-runtime-transaction.ts
+@@ -3221,25 +3221,26 @@ function resolveOperation(
+     });
+   return input.isReplay === true
+     ? resolution
+-    : (unaskedFactRefusal(input, resolution) ?? resolution);
++    : (unaskedAnswerRefusal(input, resolution) ?? resolution);
+ }
+
+ /**
+- * Refuses an operation that says a fact of the table which its question, as it
+- * was asked, doesn't ask for. The question stays open. An answer that is wrong
+- * in another way keeps its own refusal, and only those before it are checked. A
+- * saved game is replayed without this check: its answers were taken before.
++ * Check table facts and damage type choices against the question open at
++ * their place in a batch. Otherwise a later attack can inherit a choice
++ * nobody asked for. Saved answers have already passed this check.
+  */
+-function unaskedFactRefusal(
++function unaskedAnswerRefusal(
+   input: OperationToResolve,
+   resolution: BattleRuntimeResolutionResult,
+ ): InvalidResolution | null {
+   for (const [index, fill] of answersOf(input.operation).entries()) {
+-    if (tableFactsSaidBy(fill).length === 0) continue;
+     const asked = questionsForAnswer(input, index);
+     // After a Reaction window that the answers before it open, nobody has asked yet.
+-    if (asked === null) return null;
++    if (asked === null && fill.kind !== "damageTypeChoice") continue;
++    const holes = asked?.holes ?? [];
++    const unaskedChoice = unaskedDamageTypeChoiceIssue(holes, fill);
+     if (
++      unaskedChoice === null &&
+       resolution.tag === "invalid" &&
+       resolveOperationAnswers({
+         ...input,
+@@ -3247,19 +3248,31 @@ function unaskedFactRefusal(
+       }).tag === "invalid"
+     )
+       return null;
+-    const message = unaskedFactIssue(input, asked.holes, fill);
++    const message = unaskedChoice ?? unaskedFactIssue(input, holes, fill);
+     if (message !== null)
+       return {
+         ...invalidTransactionRetryResolution(input.session, input.transaction, {
+           reason: "invalidFill",
+           message,
+         }),
+-        ...asked.retry,
++        ...asked?.retry,
+       };
+   }
+   return null;
+ }
+
++function unaskedDamageTypeChoiceIssue(
++  holes: readonly BattleHole[],
++  fill: BattleFill,
++): string | null {
++  return !holes.some(
++      (hole) =>
++        hole.holeId === fill.holeId && battleHoleAcceptsFill(hole, fill),
++    )
++    ? "Strict probe found no matching question. Answer the current question."
++    : null;
++}
++
+ function unaskedFactIssue(
+   { pendingData, operation }: OperationToResolve,
+   holes: readonly BattleHole[],

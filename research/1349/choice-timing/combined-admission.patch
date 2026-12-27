@@ -1,0 +1,70 @@
+diff --git a/packages/battle-runtime/src/battle-runtime-transaction.ts b/packages/battle-runtime/src/battle-runtime-transaction.ts
+index cd9515e726..289aad2431 100644
+--- a/packages/battle-runtime/src/battle-runtime-transaction.ts
++++ b/packages/battle-runtime/src/battle-runtime-transaction.ts
+@@ -3225,7 +3225,7 @@ function resolveOperation(
+ }
+
+ /**
+- * Check table facts and damage type choices against the question open at
++ * Check table facts, Concentration saves and damage type choices against the question open at
+  * their place in a batch. Otherwise a later attack can inherit a choice
+  * nobody asked for. Saved answers have already passed this check.
+  */
+@@ -3235,19 +3235,19 @@ function unaskedAnswerRefusal(
+ ): InvalidResolution | null {
+   const answers = [...answersOf(input.operation).entries()].filter(
+     ([, fill]) =>
+-      fill.kind === "damageTypeChoice" || tableFactsSaidBy(fill).length > 0,
++      requiresOpenQuestion(fill) || tableFactsSaidBy(fill).length > 0,
+   );
+   for (const [index, fill] of answers) {
+     const asked = questionsForAnswer(input, index);
+     // A Reaction window can interrupt the batch before a choice is asked.
+-    if (unaskedDamageTypeChoice(asked, fill))
++    const issue = closedQuestionIssue(asked, fill);
++    if (issue !== null)
+       return invalidTransactionRetryResolution(
+         input.session,
+         input.transaction,
+         {
+           reason: "invalidFill",
+-          message:
+-            "No open question asks for this damage type. Answer the current question.",
++          message: issue,
+         },
+       );
+     if (asked === null) continue;
+@@ -3272,17 +3272,27 @@ function unaskedAnswerRefusal(
+   return null;
+ }
+
+-function unaskedDamageTypeChoice(
++function requiresOpenQuestion(fill: BattleFill): boolean {
++  return (
++    fill.kind === "damageTypeChoice" || fill.kind === "concentrationSavingThrow"
++  );
++}
++
++function closedQuestionIssue(
+   asked: QuestionsForAnswer | null,
+   fill: BattleFill,
+-): boolean {
+-  return (
+-    fill.kind === "damageTypeChoice" &&
++): string | null {
++  if (
++    requiresOpenQuestion(fill) &&
+     !asked?.holes.some(
+       (hole) =>
+         hole.holeId === fill.holeId && battleHoleAcceptsFill(hole, fill),
+     )
+-  );
++  )
++    return fill.kind === "concentrationSavingThrow"
++      ? "No open question asks for this Concentration Saving Throw. Answer the current question."
++      : "No open question asks for this damage type. Answer the current question.";
++  return null;
+ }
+
+ function unaskedFactIssue(

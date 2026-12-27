@@ -1,0 +1,149 @@
+import { expect, it } from "vitest";
+import { classLevel, movementFeet } from "@dnd/shared/types";
+import { characterId, combatantId, type CombatantId } from "../identity.ts";
+import { battleRuntimeSessionForTest } from "../battle-runtime-session.test-support.ts";
+import { casterClass, twoClassCaster } from "../two-class-spellcasting.test-support.ts";
+import {
+  attackRollFill,
+  battleProcedureExecutionRefForSpellHoleForTest,
+  endTurn,
+  fighterId,
+  requireResolved,
+  resolveBattleSubject,
+  spellRecord,
+  startBattleSessionRight,
+  targetFill,
+} from "../battle-runtime.test-support.ts";
+import { currentActorId } from "../battle-reducer/creature-state-leaves.ts";
+import { snapshotBattle } from "../battle-reducer/battle-snapshot.ts";
+import { spellAct } from "../unit-profile-admission-spell-fill.test-support.ts";
+import { openCast } from "./cast.ts";
+import { restore, start } from "./engine.ts";
+
+function pick(hole: Parameters<typeof targetFill>[0], target: CombatantId) {
+  const ref = battleProcedureExecutionRefForSpellHoleForTest(hole);
+  return targetFill(hole, target, [
+    { kind: "spellTarget", casterId: fighterId, targetId: target, sourceProcedureRef: ref, distanceFeet: movementFeet(10) },
+    { kind: "rangedAttackEnemyProximity", attackerId: fighterId, procedureRef: ref, enemies: [] },
+  ]);
+}
+
+function elementalsAndShield() {
+  const target = combatantId("choice-shield-defender");
+  const init = twoClassCaster(
+    casterClass("wizard", 3, {
+      preparedSpells: [spellRecord("conjure_minor_elementals"), spellRecord("chromatic_orb")],
+    }),
+    casterClass("ranger", 2),
+    { classLevels: [{ className: "wizard", level: classLevel(7) }, { className: "ranger", level: classLevel(1) }] },
+    { spellSlots: [{ spellLevel: 1, count: 3 }, { spellLevel: 2, count: 3 }, { spellLevel: 4, count: 1 }] },
+  );
+  const defender = twoClassCaster(
+    casterClass("wizard", 3, { preparedSpells: [spellRecord("shield")] }),
+    casterClass("ranger", 2),
+    { combatantId: target, initiative: 10, currentHp: 60, maxHp: 60 },
+    { spellSlots: [{ spellLevel: 1, count: 3 }] },
+  ).combatants[0]!;
+  if (!("creatureInit" in defender) || !defender.creatureInit)
+    throw Error("Expected admitted character defender");
+  const session = startBattleSessionRight({
+    ...init,
+    combatants: [init.combatants[0]!, {
+      ...defender,
+      creatureInit: { ...defender.creatureInit, characterId: characterId("choice-shield-character") },
+    }],
+  });
+  const elementals = spellAct({ session, spellId: "conjure_minor_elementals", slotLevel: 4 });
+  const active = requireResolved(resolveBattleSubject({ state: session.state, subject: elementals.subject, fills: [] })).state;
+  const aura = snapshotBattle(active).emanationAuras.find((a) => a.originId === fighterId);
+  if (!aura) throw Error("Missing admitted Elementals Emanation");
+  let state = requireResolved(resolveBattleSubject({
+    state: active,
+    subject: {
+      tag: "runtimeCommand",
+      actorId: fighterId,
+      command: "reportEmanationAuraMembers",
+      originId: fighterId,
+      auraRef: aura.auraRef,
+      memberIds: [target],
+    },
+    fills: [],
+  })).state;
+  do {
+    state = requireResolved(endTurn({ state, actorId: currentActorId(state) })).state;
+  } while (currentActorId(state) !== fighterId);
+  const opening = battleRuntimeSessionForTest({ ...session, state });
+  const orb = spellAct({ session: opening, spellId: "chromatic_orb", slotLevel: 2 });
+  return { session: opening, subject: orb.subject, target };
+}
+
+for (const route of ["shield-miss", "shield-hit", "decline"] as const) {
+  it(`chooses the per-hit element before ${route}, retaining it across Shield restoration`, () => {
+    const { session, subject, target } = elementalsAndShield();
+    const live = start(session, subject, openCast);
+    function answer(host: typeof live, value: unknown) {
+      const q = host.view().question;
+      if (!q) throw Error("Expected a pending question");
+      const view = host.reply({ id: q.id, who: q.who, value });
+      expect(view.rejected).toBe(false);
+      return view;
+    }
+    const first = live.view().question;
+    if (first?.kind !== "target") throw Error("Expected offered Orb target");
+    answer(live, pick(first.hole, target));
+    const attack = answer(live, "thunder").question;
+    if (attack?.kind !== "attack") throw Error("Expected attack");
+    const naturalD20 = route === "shield-miss" ? 8 : 15;
+    const choice = answer(live, attackRollFill(attack.hole, {
+      naturalD20,
+      total: naturalD20 + Number(attack.hole.attackBonus),
+    })).question;
+    expect(choice).toMatchObject({ kind: "damageTypeChoice", target });
+    if (choice?.kind !== "damageTypeChoice") throw Error("Choose Elementals before Shield");
+    expect(choice.choices).toContain("cold");
+    const shield = answer(live, "cold").question;
+    expect(shield?.kind).toBe("shield");
+    if (shield?.kind !== "shield") throw Error("Expected offered Shield");
+    const detached = restore(structuredClone(live.checkpoint()), openCast);
+    expect(detached.view().question).toEqual(shield);
+    for (const host of [live, detached]) {
+      const q = host.view().question;
+      if (q?.kind !== "shield") throw Error("Expected restored Shield");
+      const offer = q.choices[0];
+      if (!offer) throw Error("Shield must be genuinely offered");
+      const after = answer(host, route === "decline" ? "decline" : offer.procedureRef);
+      if (route === "shield-miss") {
+        expect(after.question).toBeNull();
+        expect(after.result?.hits).toEqual([]);
+        expect(after.state.combatants.get(target)?.hp).toBe(60);
+        continue;
+      }
+      expect(after.question).toMatchObject({ kind: "damage", dice: 4, dieSize: 8, damageType: "thunder", target });
+      const extra = answer(host, [1, 2, 3, 4]);
+      expect(extra.question).toMatchObject({ kind: "extra", dice: 2, dieSize: 8, damageType: "cold", target });
+      const done = answer(host, [1, 2]);
+      expect(done.question).toBeNull();
+      expect(done.result?.hits[0]?.dealt).toBe(13);
+      expect(done.state.combatants.get(target)?.hp).toBe(47);
+    }
+    expect(detached.view().state).toEqual(live.view().state);
+  });
+}
+
+it("does not choose an Elementals type or offer Shield on an initial miss", () => {
+  const { session, subject, target } = elementalsAndShield();
+  const host = start(session, subject, openCast);
+  const first = host.view().question;
+  if (first?.kind !== "target") throw Error("Expected target");
+  host.reply({ id: first.id, who: first.who, value: pick(first.hole, target) });
+  const type = host.view().question;
+  if (type?.kind !== "orbType") throw Error("Expected Orb type");
+  const attack = host.reply({ id: type.id, who: type.who, value: "thunder" }).question;
+  if (attack?.kind !== "attack") throw Error("Expected attack");
+  const done = host.reply({ id: attack.id, who: attack.who, value: attackRollFill(attack.hole, {
+    naturalD20: 1, total: 1 + Number(attack.hole.attackBonus),
+  }) });
+  expect(done.rejected).toBe(false);
+  expect(done.question).toBeNull();
+  expect(done.result?.hits).toEqual([]);
+});
